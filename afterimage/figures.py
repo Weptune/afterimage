@@ -21,7 +21,7 @@ def _style():
         "axes.facecolor": "#15111a", "axes.labelcolor": "#eee7f4", "text.color": "#eee7f4",
         "axes.edgecolor": "#786a86", "xtick.color": "#d9cfdf", "ytick.color": "#d9cfdf",
         "grid.color": "#43394c", "legend.facecolor": "#15111a", "legend.edgecolor": "#786a86",
-        "savefig.facecolor": "#15111a", "svg.hashsalt": "hypnagogia",
+        "savefig.facecolor": "#15111a", "svg.hashsalt": "afterimage",
     })
 
 
@@ -43,6 +43,7 @@ def _curves(rows, field, output, title, *, x="horizon", metric="mse", ylabel="Me
         ax.errorbar(steps, means, yerr=spread, label=LABEL.get(name, name.capitalize()), color=color,
                     elinewidth=0.65, linewidth=1.3, marker="o", ms=3, capsize=2, alpha=0.92)
     ax.set(title=title, xlabel="Autonomous steps" if x == "horizon" else "Loop length · actions", ylabel=ylabel)
+    ax.set_xticks(sorted({row[x] for row in rows}))
     ax.set_ylim(bottom=0)
     ax.grid(axis="y", alpha=0.65)
     ax.legend(fontsize=8, ncol=2, loc="upper left")
@@ -89,7 +90,7 @@ def _grid(paths, output, *, titles, columns=None, caption):
             axis.set_xticks([])
             axis.set_yticks([])
             if i == 0:
-                axis.set_ylabel(("Reality", "Imagination", "Error")[j], fontsize=9)
+                axis.set_ylabel(("Reality", "Imagination", "√ abs. error")[j], fontsize=9)
     _save(fig, output)
 
 
@@ -145,6 +146,6 @@ def generate(results, training, output):
         source = results / f"{stem}.npz"
         data[stem] = _sprites(source, output / f"{stem}-frames.png")
         shutil.copyfile(source, output / source.name)
-    (output / "site-data.js").write_text("window.HYPNAGOGIA = " + json.dumps(data, allow_nan=False) + ";\n",
+    (output / "site-data.js").write_text("window.AFTERIMAGE = " + json.dumps(data, allow_nan=False) + ";\n",
                                         encoding="utf-8")
     print(f"Figures, data and prerecordings saved in {output}")

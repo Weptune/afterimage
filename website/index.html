@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An open-loop world-model experiment in a procedural raycast maze.">
+  <meta name="afterimage-repository" content="">
+  <title>afterimage / Experiments in learned reality</title>
+  <link rel="stylesheet" href="research.css">
+  <script src="media/site-data.js" defer></script>
+  <script src="research.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#article">Skip to research</a>
+<header>
+  <div class="wrap masthead">
+    <a href="#top">AFTERIMAGE</a>
+    <nav aria-label="Research sections">
+      <a href="#replay">Rollouts</a><a href="#methods">Method</a><a href="#results">Findings</a><a href="#source">Source</a>
+    </nav>
+  </div>
+</header>
+<main id="article">
+  <section class="hero wrap" id="top">
+    <p class="eyebrow">A WORLD-MODEL STUDY</p>
+    <h1>afterimage</h1>
+    <p class="subtitle">How long can a world model dream before reality falls apart?</p>
+    <p class="abstract">A recurrent network learns to predict first-person views of a procedural maze. After one real observation, it receives only actions. The simulator runs in parallel so we can measure what the imagined trajectory retains, what it loses, and when a still image is a better prediction.</p>
+  </section>
+
+  <section class="wrap section" id="replay">
+    <div class="section-title"><h2>Open-loop rollouts</h2><p id="condition">Recorded model output</p></div>
+    <div class="views">
+      <figure><figcaption>Reality</figcaption><canvas id="real" width="48" height="32" aria-label="Ground-truth simulator frame"></canvas></figure>
+      <figure><figcaption>Imagination</figcaption><canvas id="predicted" width="48" height="32" aria-label="Frozen model prediction"></canvas></figure>
+      <figure><figcaption>Absolute error</figcaption><canvas id="error" width="48" height="32" aria-label="Absolute per-pixel RGB error on a fixed square-root display scale"></canvas></figure>
+    </div>
+    <div class="transport">
+      <label for="rollouts">Rollout</label>
+      <select id="rollouts" disabled>
+        <option value="demo">Registered example</option>
+        <option value="best">Lowest terminal error</option>
+        <option value="worst">Highest terminal error</option>
+        <option value="counterfactual-forward">Counterfactual / forward</option>
+        <option value="counterfactual-left">Counterfactual / left</option>
+        <option value="counterfactual-right">Counterfactual / right</option>
+        <option value="counterfactual-wait">Counterfactual / wait</option>
+      </select>
+      <button id="play" disabled>Play</button>
+      <input id="scrub" type="range" min="1" max="1" value="1" aria-label="Autonomous rollout step" disabled>
+      <output id="step" for="scrub"></output>
+    </div>
+    <p class="caption" id="readout">No recording loaded. Generate or deploy the media folder to enable playback.</p>
+    <div class="video-slot" id="video-slot">
+      <h3>Field recording</h3>
+      <video id="film" controls preload="none" playsinline aria-label="72-second silent demonstration with on-screen technical labels" hidden></video>
+      <p class="caption" id="film-status">The demonstration is available with the exported media.</p>
+    </div>
+  </section>
+
+  <section id="methods" class="wrap section prose">
+    <div class="section-title"><h2>Where the signal stops</h2></div>
+    <p>The model encodes a 32 × 48 RGB observation into a latent vector. A GRU combines that vector and a one-hot action with its recurrent memory. The prior head predicts the next latent and a decoder maps the new state back to pixels.</p>
+    <ol class="diagram" aria-label="Inference path from observation to autonomous decoded prediction">
+      <li><strong>Observe once</strong><span>RGB frame → encoder</span></li>
+      <li><strong>Initialize state</strong><span>Posterior z and memory h</span></li>
+      <li><strong>Advance state</strong><span>Action → GRU → latent prior</span></li>
+      <li><strong>Decode and repeat</strong><span>RGB for display · prior state for feedback</span></li>
+    </ol>
+    <p>Prediction updates the latent with each real frame after scoring the previous forecast. Dream initializes once and then feeds back the predicted state. The ground-truth simulator logs the same actions on a separate path. The Dream runtime has no replay buffer or optimizer.</p>
+  </section>
+
+  <section id="results" class="wrap section prose">
+    <div class="section-title"><h2>What survived the rollout</h2><p>120 updates / 8 held-out rollouts</p></div>
+    <p>The short run produced recognizable colors and coarse geometry. On the five-action scripts, persistence led at step 1 and the recurrent model had lower mean MSE at step 100. On the separate four-action comparison scripts the two were effectively tied by step 100 relative to the rollout variation. Visually, predictions changed little even as the real scene moved.</p>
+    <div class="figures">
+      <figure><img src="media/horizon.svg" loading="lazy" alt="Mean MSE by horizon with sample standard deviation for the recurrent model and persistence"><figcaption><a href="media/horizon.png">Horizon · PNG</a></figcaption></figure>
+      <figure><img src="media/training.svg" loading="lazy" alt="Training and validation L1 objective across 120 updates"><figcaption><a href="media/training.png">Training · PNG</a></figcaption></figure>
+      <figure><img src="media/generalization.svg" loading="lazy" alt="Familiar, unseen, altered and palette-shifted lookahead error"><figcaption><a href="media/generalization.png">World variants · PNG</a></figcaption></figure>
+      <figure><img src="media/spatial.svg" loading="lazy" alt="Initial-to-final image discrepancy after verified loops"><figcaption><a href="media/spatial.png">Spatial return · PNG</a></figcaption></figure>
+      <figure><img src="media/baselines.svg" loading="lazy" alt="Comparison on four-action scripts for all trained and persistence baselines"><figcaption><a href="media/baselines.png">Baselines · PNG</a></figcaption></figure>
+      <figure><img src="media/latents.svg" loading="lazy" alt="Actual latent and memory activations over one 100-step rollout"><figcaption><a href="media/latents.png">Latent trajectories · PNG</a></figcaption></figure>
+      <figure><img src="media/counterfactuals.svg" loading="lazy" alt="Forward, left, right and wait from one starting state"><figcaption><a href="media/counterfactuals.png">Counterfactuals · PNG</a></figcaption></figure>
+      <figure><img src="media/cases.svg" loading="lazy" alt="Lowest and highest observed terminal MSE cases with actual and predicted frames"><figcaption><a href="media/cases.png">Representative failures · PNG</a></figcaption></figure>
+    </div>
+    <p>The reset-state GRU and the contiguous GRU had the same capacity, data and budget. Their mixed results leave the spatial-memory question open. The upstream model was tested with its original weights and a frozen, temporally aligned evaluation adapter. Its training budget and native resolution differed, so that comparison is descriptive.</p>
+  </section>
+
+  <footer id="source" class="wrap section prose">
+    <div class="section-title"><h2>Source and attribution</h2></div>
+    <p>afterimage extends Mini Dreamer by Tomasz Wietrzykowski, distributed under MIT. The pinned source supplied the raycasting renderer, movement model and original CNN/GRU baseline.</p>
+    <ul class="sources">
+      <li id="project-repository" hidden><a>afterimage on GitHub</a></li>
+      <li><a href="https://github.com/tomaszwi66/mini-dreamer-world-model/tree/2ae370b49c6105fd3d2c391b3ec42e69b0ca9e0a">Mini Dreamer on GitHub</a></li>
+      <li><a href="media/study.json">Raw experiments and settings</a></li>
+      <li><a href="media/training.json">Raw training curve</a></li>
+      <li><a id="download-recording" href="media/demo.npz">Recorded frame data</a></li>
+    </ul>
+  </footer>
+</main>
+</body>
+</html>

@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import hashlib
 import importlib
+from itertools import combinations
 import math
 from pathlib import Path
 import sys
@@ -77,9 +78,12 @@ class Upstream:
         if not (source / "train.py").is_file():
             raise FileNotFoundError("Run scripts/setup.ps1 to retrieve the pinned Mini Dreamer checkout")
         sys.path.insert(0, str(source))
+        bytecode = sys.dont_write_bytecode
         try:
+            sys.dont_write_bytecode = True
             code = importlib.import_module("train")
         finally:
+            sys.dont_write_bytecode = bytecode
             sys.path.pop(0)
         self.model = code.WorldModel()
         self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True)["model"])
@@ -206,7 +210,7 @@ def run(main, device, output, *, reset=None, feedforward=None, upstream=None):
                         imagined = dream.step(action).pixels
                 spatial.append(dict(seed=seed, loop=name, length=len(actions), model=model_name,
                                     closure_mse=measure(start, imagined)["mse"], **measure(final, imagined)))
-    counterfactual = []
+    counterfactual, counterfactual_frames = [], []
     first = trial_list[0]
     world = World(first.seed, shape=shape, angle=first.angle)
     origin = primary.dream(world.observe())
@@ -220,6 +224,12 @@ def run(main, device, output, *, reset=None, feedforward=None, upstream=None):
         branch_trial = Trial(first.seed, 0, first.angle, np.repeat(int(action), 12))
         _record(primary, shape, branch_trial, output / f"counterfactual-{action.name.lower()}.npz",
                 identities["sequence"])
+        counterfactual_frames.append((actual, generated))
+    branch_pairs = list(combinations(counterfactual_frames, 2))
+    diversity = {key: float(np.mean([np.mean((left[index] - right[index]) ** 2)
+                                     for left, right in branch_pairs]))
+                 for index, key in enumerate(("actual_mse", "predicted_mse"))}
+    diversity.update(horizon=12, pairs=len(branch_pairs))
 
     terminal = [r for r in rows if r["model"] == "sequence" and r["horizon"] == max(horizons)]
     for label, case in (("best", min(terminal, key=lambda r: r["mse"])), ("worst", max(terminal, key=lambda r: r["mse"]))):
@@ -229,7 +239,8 @@ def run(main, device, output, *, reset=None, feedforward=None, upstream=None):
     _record(primary, shape, first, output / "demo.npz", identities["sequence"])
     report = dict(schema=1, config=config, device=str(device), checkpoints=identities,
                   initial_states=len(trial_list), horizon=rows, generalization=generalization,
-                  spatial=spatial, counterfactual=counterfactual, comparison=comparisons,
+                  spatial=spatial, counterfactual=counterfactual, counterfactual_diversity=diversity,
+                  comparison=comparisons,
                   summary=dict(
                       horizon=score(rows, ("model", "horizon")),
                       generalization=score(generalization, ("group", "horizon")),

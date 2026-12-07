@@ -7,9 +7,10 @@ $ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 function Invoke-Checked {
-    param([string]$Command, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-    & $Command @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE" }
+    $Program = $args[0]
+    $ProgramArgs = $args[1..($args.Count - 1)]
+    & $Program @ProgramArgs
+    if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
 }
 if ($Device -eq "cuda") {
     Invoke-Checked nvidia-smi "--query-gpu=name,driver_version,memory.total,memory.free" "--format=csv"

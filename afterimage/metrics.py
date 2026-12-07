@@ -31,9 +31,9 @@ def measure(real, predicted):
 
 
 def error_image(real, predicted):
-    """Fixed-scale mean absolute error mapped to muted lavender."""
+    """Mean absolute RGB error mapped through a fixed square-root display scale."""
     value = np.abs(real - predicted).mean(axis=2).clip(0, 1)
-    return np.rint(value[..., None] * np.array([212, 167, 255])).astype(np.uint8)
+    return np.rint(np.sqrt(value[..., None]) * np.array([212, 167, 255])).astype(np.uint8)
 
 
 def pixels(image):

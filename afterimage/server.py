@@ -32,7 +32,7 @@ class Lab:
     def __init__(self, checkpoints, recordings, device):
         self.paths = {p.name: p for p in sorted(Path(checkpoints).glob("step-*.pt"))}
         if not self.paths:
-            raise FileNotFoundError(f"No Hypnagogia checkpoints in {checkpoints}")
+            raise FileNotFoundError(f"No afterimage checkpoints in {checkpoints}")
         self.recordings, self.device = Path(recordings), device
         self.experiment = "Live navigation"
         self.load(next(reversed(self.paths)))
@@ -157,6 +157,6 @@ def launch(checkpoints, recordings, device, port):
 
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         url = f"http://127.0.0.1:{server.server_port}"
-        print(f"Hypnagogia listening at {url}", flush=True)
+        print(f"afterimage listening at {url}", flush=True)
         webbrowser.open(url)
         server.serve_forever()

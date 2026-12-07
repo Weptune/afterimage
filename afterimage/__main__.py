@@ -9,7 +9,7 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 
 def cli():
-    parser = argparse.ArgumentParser(prog="python -m hypnagogia")
+    parser = argparse.ArgumentParser(prog="python -m afterimage")
     commands = parser.add_subparsers(dest="command", required=True)
 
     def command(name, *, config=False, device=False, **options):

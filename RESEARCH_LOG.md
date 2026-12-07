@@ -3,3 +3,9 @@
 ## 2026-12-07
 
 The upstream CPU baseline confirmed that the offline collector stores the correct action and successor pose, with a source/target palette mismatch, while the evaluator and grounded playback receive the post-action frame they score. Pure Dream re-encodes generated pixels after its first movement and continues online optimization on real transitions once the buffer reaches 32. The playback trace and screenshots are in `runs/upstream`.
+
+The pinned CPU reference run reduced the afterimage validation objective from 0.3311 to 0.1012. On eight starts the one-step recurrent MSE was 0.0109 versus persistence's 0.0031. By step 100, MSE favored the recurrent model (0.0075 versus 0.0091) and MAE and SSIM favored persistence (0.0451 and 0.596 versus 0.0626 and 0.548). The four-action comparison produced a near tie at step 100. The three different ways of ranking the outputs motivate keeping both a still-frame baseline and synchronized imagery.
+
+The terminal counterfactual branches had pairwise MSE 0.000162 in the generated views and 0.02149 in the actual views. Verified loops returned to identical simulator images, while the trained predictions gave no clear endpoint memory advantage over the reset-state control. Unseen-world results changed order by horizon.
+
+Windows locks an active NumPy memory-mapped file. The integrity test now releases its read mappings before corrupting the file on purpose. The current reference tests passed after that correction.

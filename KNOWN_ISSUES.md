@@ -2,3 +2,5 @@
 
 - Sustained training and the optional curiosity study are pending.
 - The upstream README names `play_learn.py` and a placeholder clone URL. The pinned checkout provides `play.py`.
+- The present afterimage model substantially underpredicts visual differences between actions. The smoke study used one initialization per regime and four held-out layouts with two headings each. A larger, multi-seed study is needed for a generalization or memory claim.
+- No public afterimage repo URL is configured. The static page currently links to the pinned upstream repository and can show an afterimage GitHub link once a URL is supplied in its metadata.

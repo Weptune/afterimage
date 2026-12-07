@@ -31,7 +31,7 @@ def _font(size, *, serif=False):
 def _composition(scene, subtitle):
     image = Image.new("RGB", SIZE, BACKGROUND)
     draw = ImageDraw.Draw(image)
-    draw.text((42, 28), "AFTERIMAGE / HYPNAGOGIA", fill=ACCENT, font=_font(18))
+    draw.text((42, 28), "AFTERIMAGE / WORLD-MODEL STUDY", fill=ACCENT, font=_font(18))
     draw.text((42, 54), TITLES[scene], fill=INK, font=_font(51, serif=True))
     draw.text((45, 119), subtitle, fill=MUTED, font=_font(17))
     draw.line((42, 153, 1238, 153), fill="#4b3b57", width=1)
@@ -60,7 +60,7 @@ def _metric_text(frame):
 
 def _learning_data(directory, device, meta):
     if directory is None:
-        return []
+        return [], []
     if device is None:
         raise ValueError("Choose --device for learning checkpoint playback")
     paths = sorted(Path(directory).glob("step-*.pt"))
@@ -70,6 +70,7 @@ def _learning_data(directory, device, meta):
     if len(paths) > 2:
         selected.insert(1, paths[len(paths) // 2])
     examples = []
+    cut = []
     for path in selected:
         model, saved = checkpoint(path, device)
         session = Session(FrozenPredictor(model), meta["shape"], meta["seed"], angle=meta["angle"], mode="prediction")
@@ -77,7 +78,15 @@ def _learning_data(directory, device, meta):
             session.step(frame["action"])
         validation = [row["validation"]["loss"] for row in saved["history"] if "validation" in row]
         examples.append((saved["step"], validation[-1] if validation else None, session.records))
-    return examples
+        if path == selected[-1]:
+            mixed = Session(session.predictor, meta["shape"], meta["seed"], angle=meta["angle"], mode="prediction")
+            cut_at = min(6, len(meta["frames"]) // 2)
+            for index, frame in enumerate(meta["frames"][:18]):
+                if index == cut_at:
+                    mixed.set_mode("dream")
+                mixed.step(frame["action"])
+            cut = mixed.records
+    return examples, cut
 
 
 def _metric_curve(draw, frames, index, x=838, y=260, w=352, h=230):
@@ -94,7 +103,7 @@ def _metric_curve(draw, frames, index, x=838, y=260, w=352, h=230):
     draw.text((x + 38, y + h + 10), f"Autonomous steps  1–{len(frames)}", fill=MUTED, font=_font(15))
 
 
-def _render(scene, fraction, arrays, meta, learning, branches, study):
+def _render(scene, fraction, arrays, meta, learning, cut, branches, study):
     frames = meta["frames"]
     index = min(len(frames) - 1, int(fraction * len(frames)))
     width, height = 388, 334
@@ -115,19 +124,20 @@ def _render(scene, fraction, arrays, meta, learning, branches, study):
         draw.text((44, 596), f"World {meta['seed']} · identical frame target at step {sample + 1}", fill=INK, font=_font(18))
         return image
     if scene == 1:
-        if learning and fraction < 0.42:
-            sample = min(11, int(fraction * 12 / 0.42))
-            actual = learning[-1][2][sample]
-            current = {key: actual[key] for key in ("real", "predicted", "error")}
-            status = actual["status"]
-            subtitle = "Prediction / real observations update the state after each scored transition"
+        if cut:
+            sample = min(len(cut) - 1, int(fraction * len(cut)))
+            paired = cut[sample]
+            current = {key: paired[key] for key in ("real", "predicted", "error")}
+            status = paired["status"]
+            subtitle = ("Prediction / real observations update the state after each scored transition"
+                        if status["observation_input"] else "Dream / initialized from the last real frame")
         else:
             sample = min(len(frames) - 1, max(0, int((fraction - .42) * 25)))
             current = {key: arrays[key][sample] for key in ("real", "predicted", "error")}
             status = frames[sample]
             subtitle = "Dream / one initial observation, then actions alone"
         image, draw = _composition(scene, subtitle)
-        for i, (key, label) in enumerate(zip(current, ("Reality", "Model output", "Absolute error"))):
+        for i, (key, label) in enumerate(zip(current, ("Reality", "Model output", "Absolute error / sqrt scale"))):
             _panel(image, draw, 42 + i * 402, 184, width, height, label, current[key])
         draw.text((44, 563), _metric_text(status), fill=INK, font=_font(19))
         return image
@@ -136,7 +146,7 @@ def _render(scene, fraction, arrays, meta, learning, branches, study):
         _panel(image, draw, 42, 184, width, height, "Reality", arrays["real"][index])
         _panel(image, draw, 444, 184, width, height, "Imagination", arrays["predicted"][index])
         if scene == 2:
-            _panel(image, draw, 846, 184, width, height, "Absolute error", arrays["error"][index])
+            _panel(image, draw, 846, 184, width, height, "Absolute error / sqrt scale", arrays["error"][index])
         elif len(frames) > 1 and all(frame["metrics"] for frame in frames):
             _metric_curve(draw, frames, index)
         draw.text((44, 563), _metric_text(frames[index]), fill=INK, font=_font(20))
@@ -180,7 +190,7 @@ def export(recording, study_path, output, fps, frames_only, learning_path=None, 
     recording = Path(recording) if recording else study_path.parent / "demo.npz"
     arrays, meta = read_recording(recording)
     study = json.loads(study_path.read_text(encoding="utf-8")) if study_path else None
-    learning = _learning_data(learning_path, device, meta) if study else []
+    learning, cut = _learning_data(learning_path, device, meta) if study else ([], [])
     branches = []
     if study_path:
         for action in ("forward", "left", "right", "wait"):
@@ -191,7 +201,7 @@ def export(recording, study_path, output, fps, frames_only, learning_path=None, 
     scenes = range(len(TITLES)) if study else (2,)
     if frames_only or ffmpeg is None:
         output.mkdir(parents=True, exist_ok=True)
-        for number, image in enumerate(_timeline(scenes, arrays, meta, learning, branches, study)):
+        for number, image in enumerate(_timeline(scenes, arrays, meta, learning, cut, branches, study)):
             image.save(output / f"frame-{number:05d}.png")
         (output / "sequence.json").write_text(json.dumps(dict(source_fps=SAMPLE_RATE, scenes=[TITLES[s] for s in scenes])),
                                               encoding="utf-8")
@@ -203,7 +213,7 @@ def export(recording, study_path, output, fps, frames_only, learning_path=None, 
                    "-i", "-", "-vf", f"fps={fps}", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(pending)]
         with subprocess.Popen(command, stdin=subprocess.PIPE) as process:
-            for image in _timeline(scenes, arrays, meta, learning, branches, study):
+            for image in _timeline(scenes, arrays, meta, learning, cut, branches, study):
                 process.stdin.write(image.tobytes())
             process.stdin.close()
             if process.wait() != 0:
@@ -212,9 +222,9 @@ def export(recording, study_path, output, fps, frames_only, learning_path=None, 
     print(f"Exported {output}")
 
 
-def _timeline(scenes, arrays, meta, learning, branches, study):
+def _timeline(scenes, arrays, meta, learning, cut, branches, study):
     count = SAMPLE_RATE * SCENE_SECONDS
     for scene in scenes:
         print(f"Rendering {TITLES[scene]}", flush=True)
         for frame in range(count):
-            yield _render(scene, frame / count, arrays, meta, learning, branches, study)
+            yield _render(scene, frame / count, arrays, meta, learning, cut, branches, study)

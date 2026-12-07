@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>afterimage / Live instrument</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><p class="meta">AFTERIMAGE / LIVE INSTRUMENT</p><h1>afterimage</h1></div>
+    <div class="signal"><span class="lamp"></span><span id="signal">Connecting to predictor</span></div>
+  </header>
+  <section aria-label="Mode and live view">
+    <div class="bar">
+      <div class="modes" role="group" aria-label="Inference mode">
+        <button data-mode="reality">Reality</button>
+        <button data-mode="prediction">Prediction</button>
+        <button data-mode="dream">Dream</button>
+      </div>
+      <p id="experiment">Live navigation</p>
+    </div>
+    <div class="scopes">
+      <figure><figcaption><span>Reality</span><span id="resolution">RGB</span></figcaption>
+        <div class="screen"><img id="real" alt="Current ground-truth observation" hidden></div>
+      </figure>
+      <figure><figcaption><span id="model-label">Prediction</span><span id="inference">—</span></figcaption>
+        <div class="screen"><img id="predicted" alt="Synchronized model output" hidden><p id="no-model">Step to see a prediction</p></div>
+      </figure>
+      <figure><figcaption><span>Absolute error</span><span id="error-label">[0, 1]</span></figcaption>
+        <div class="screen"><img id="error" alt="Mean absolute pixel error on a fixed square-root display scale" hidden><p id="no-error">Awaiting paired frames</p></div>
+      </figure>
+    </div>
+  </section>
+  <section class="timeline" aria-label="Timeline and playback">
+    <div class="bar">
+      <div class="playback">
+        <button id="play" aria-keyshortcuts="Space">Play</button>
+        <button id="step" aria-keyshortcuts="Period">Step</button>
+        <button id="reset" aria-keyshortcuts="R">Reset</button>
+      </div>
+      <label>Speed <select id="speed"><option value="2">2 Hz</option><option value="6" selected>6 Hz</option><option value="12">12 Hz</option></select></label>
+      <span id="frame-count">0 / 0</span>
+    </div>
+    <input id="timeline" aria-label="Recorded step" type="range" min="0" max="0" value="0">
+  </section>
+  <div class="lower">
+    <section class="state" aria-labelledby="state-title">
+      <h2 id="state-title">Latent state</h2>
+      <div class="state-legend"><span>Prior latent z</span><span>Negative / positive</span></div>
+      <canvas id="latent" width="600" height="44" aria-label="Signed values of the actual prior latent vector"></canvas>
+      <div class="state-legend"><span>Recurrent memory h</span><span id="latent-count">—</span></div>
+      <canvas id="memory" width="600" height="44" aria-label="Signed values of the actual recurrent memory"></canvas>
+      <dl class="readout">
+        <div><dt>Horizon</dt><dd id="horizon">—</dd></div>
+        <div><dt>Action</dt><dd id="action">—</dd></div>
+        <div><dt>Device</dt><dd id="device">—</dd></div>
+        <div><dt>Training</dt><dd id="training">—</dd></div>
+        <div><dt>Online learning</dt><dd id="online">—</dd></div>
+        <div><dt>Checkpoint</dt><dd id="checkpoint-label">—</dd></div>
+      </dl>
+    </section>
+    <section class="controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">Experiment controls</h2>
+      <div class="fields">
+        <label for="seed">World seed</label><input id="seed" type="number" min="0" max="4294967295" value="901">
+        <label for="checkpoint">Checkpoint</label><select id="checkpoint"></select>
+        <label for="limit">Dream horizon</label><input id="limit" type="number" min="1" max="100" value="100">
+        <label for="branch">Counterfactual</label><select id="branch">
+          <option value="0">Forward</option><option value="2">Turn left</option><option value="3">Turn right</option><option value="4">Wait</option>
+        </select>
+      </div>
+      <div class="tool-buttons"><button id="run-branch">Run branch</button><button id="save">Save recording</button></div>
+      <div class="movement" aria-label="Movement controls">
+        <button data-action="0" aria-keyshortcuts="W">W · Forward</button>
+        <button data-action="1" aria-keyshortcuts="S">S · Back</button>
+        <button data-action="2" aria-keyshortcuts="A">A · Left</button>
+        <button data-action="3" aria-keyshortcuts="D">D · Right</button>
+        <button data-action="4">Wait</button>
+      </div>
+      <p class="feedback" id="feedback" role="status"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

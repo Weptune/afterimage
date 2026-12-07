@@ -1,0 +1,241 @@
+{
+  "config": {
+    "seed": 1729,
+    "data": {
+      "train_seeds": [
+        17,
+        18
+      ],
+      "validation_seeds": [
+        401
+      ],
+      "episodes_per_world": 1,
+      "steps": 40
+    },
+    "model": {
+      "shape": [
+        48,
+        64
+      ],
+      "latent": 64,
+      "hidden": 192,
+      "channels": 32,
+      "kind": "recurrent"
+    },
+    "training": {
+      "batch": 12,
+      "sequence": 12,
+      "updates": 12000,
+      "lr": 0.0003,
+      "clip": 1.0,
+      "amp": true,
+      "reconstruction": 0.5,
+      "checkpoint_every": 1000,
+      "validate_every": 250,
+      "validation_batches": 12
+    },
+    "evaluation": {
+      "test_seeds": [
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908
+      ],
+      "episodes_per_world": 8,
+      "seed": 4105,
+      "horizons": [
+        1,
+        5,
+        10,
+        25,
+        50,
+        100
+      ]
+    }
+  },
+  "regime": "sequence",
+  "latest": "step-000014.pt",
+  "runtime": {
+    "torch": "2.6.0+cpu",
+    "python": "3.10.0",
+    "cuda": null,
+    "device": "cpu",
+    "amp": false,
+    "gpu": null,
+    "parameters": 1366403
+  },
+  "manifest_sha256": "324c56a70fb6ac2d81cdf830b6e3da2b1cef56dfc264a7013aad9551fb60d4af",
+  "history": [
+    {
+      "step": 0,
+      "validation": {
+        "loss": 0.31556308766206104,
+        "reconstruction": 0.2102561096350352,
+        "prediction": 0.21043503160278001
+      }
+    },
+    {
+      "step": 1,
+      "loss": 0.32310977578163147,
+      "reconstruction": 0.21550147235393524,
+      "prediction": 0.21535903215408325,
+      "gradient": 0.22191832959651947,
+      "step_seconds": 0.49087819998385385,
+      "transitions_per_second": 293.35179277616425,
+      "elapsed_seconds": 2.4631085000000894,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 2,
+      "loss": 0.31689533591270447,
+      "reconstruction": 0.21126796305179596,
+      "prediction": 0.2112613469362259,
+      "gradient": 0.21815352141857147,
+      "step_seconds": 0.4457651000120677,
+      "transitions_per_second": 323.0400944266423,
+      "elapsed_seconds": 2.908952199970372,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 3,
+      "loss": 0.3146175146102905,
+      "reconstruction": 0.20988114178180695,
+      "prediction": 0.20967693626880646,
+      "gradient": 0.21991002559661865,
+      "step_seconds": 0.40920829999959096,
+      "transitions_per_second": 351.89902062139,
+      "elapsed_seconds": 3.318226200004574,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 4,
+      "loss": 0.31965792179107666,
+      "reconstruction": 0.2130938172340393,
+      "prediction": 0.2131110280752182,
+      "gradient": 0.22060465812683105,
+      "step_seconds": 0.400597799976822,
+      "transitions_per_second": 359.4627828917973,
+      "elapsed_seconds": 3.718916799989529,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 5,
+      "loss": 0.3174270987510681,
+      "reconstruction": 0.21205949783325195,
+      "prediction": 0.21139734983444214,
+      "gradient": 0.21864132583141327,
+      "step_seconds": 0.4044648000271991,
+      "transitions_per_second": 356.0260373469247,
+      "elapsed_seconds": 4.123472300008871,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 6,
+      "loss": 0.31641170382499695,
+      "reconstruction": 0.2112460881471634,
+      "prediction": 0.21078865230083466,
+      "gradient": 0.2182094156742096,
+      "step_seconds": 0.3917844000388868,
+      "transitions_per_second": 367.5490907389554,
+      "elapsed_seconds": 4.515371199988294,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 7,
+      "loss": 0.3167784810066223,
+      "reconstruction": 0.21147984266281128,
+      "prediction": 0.21103857457637787,
+      "gradient": 0.2209835946559906,
+      "step_seconds": 0.4177311999956146,
+      "transitions_per_second": 344.7192836003433,
+      "elapsed_seconds": 4.933199599967338,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 8,
+      "loss": 0.31574195623397827,
+      "reconstruction": 0.21067427098751068,
+      "prediction": 0.21040482819080353,
+      "gradient": 0.2196785807609558,
+      "step_seconds": 0.5100476999650709,
+      "transitions_per_second": 282.3265353610288,
+      "elapsed_seconds": 5.443345099978615,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 9,
+      "loss": 0.3143245577812195,
+      "reconstruction": 0.20970743894577026,
+      "prediction": 0.20947085320949554,
+      "gradient": 0.22216080129146576,
+      "step_seconds": 0.49717109999619424,
+      "transitions_per_second": 289.6387179405687,
+      "elapsed_seconds": 5.940624599985313,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 10,
+      "loss": 0.31083881855010986,
+      "reconstruction": 0.20728088915348053,
+      "prediction": 0.2071983814239502,
+      "gradient": 0.2185099869966507,
+      "step_seconds": 0.4516633999883197,
+      "transitions_per_second": 318.82149406775915,
+      "elapsed_seconds": 6.392363999970257,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 11,
+      "loss": 0.31005844473838806,
+      "reconstruction": 0.20708517730236053,
+      "prediction": 0.2065158635377884,
+      "gradient": 0.21770672500133514,
+      "step_seconds": 0.46010369999567047,
+      "transitions_per_second": 312.97292328089304,
+      "elapsed_seconds": 6.852550899959169,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 12,
+      "loss": 0.3092997074127197,
+      "reconstruction": 0.20677630603313446,
+      "prediction": 0.2059115618467331,
+      "gradient": 0.21247901022434235,
+      "step_seconds": 0.43869560002349317,
+      "transitions_per_second": 328.2458269293981,
+      "elapsed_seconds": 7.291337899980135,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 13,
+      "loss": 0.31402328610420227,
+      "reconstruction": 0.20936675369739532,
+      "prediction": 0.2093399167060852,
+      "gradient": 0.21285061538219452,
+      "step_seconds": 0.49671169999055564,
+      "transitions_per_second": 289.9065997493878,
+      "elapsed_seconds": 7.7881431999849156,
+      "peak_vram_mib": null
+    },
+    {
+      "step": 14,
+      "loss": 0.3091839551925659,
+      "reconstruction": 0.2062140554189682,
+      "prediction": 0.20607693493366241,
+      "gradient": 0.20507442951202393,
+      "step_seconds": 0.49881489999825135,
+      "transitions_per_second": 288.68423938520044,
+      "elapsed_seconds": 8.287046899960842,
+      "peak_vram_mib": null,
+      "validation": {
+        "loss": 0.30254703760147095,
+        "reconstruction": 0.20179671545823416,
+        "prediction": 0.201648677388827
+      }
+    }
+  ]
+}

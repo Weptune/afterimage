@@ -20,10 +20,12 @@ def main():
     output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(UPSTREAM))
+    sys.dont_write_bytecode = True
     os.environ["SDL_VIDEODRIVER"] = "dummy"
     os.environ["SDL_AUDIODRIVER"] = "dummy"
     os.environ["MPLBACKEND"] = "Agg"
     os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     os.chdir(output)
 
     import numpy as np
@@ -40,6 +42,7 @@ def main():
         raise RuntimeError("CUDA was requested but unavailable. Use --device cpu for the lightweight baseline.")
     torch.set_num_threads(2)
     torch.manual_seed(1729)
+    torch.use_deterministic_algorithms(True)
     images, actions, targets = collect_data.collect(3, 36, seed=17)
     assert images.shape == targets.shape == (105, 48, 64, 3)
     assert set(actions.tolist()) == set(world_gen.ACTIONS)

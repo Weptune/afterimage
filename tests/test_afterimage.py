@@ -8,14 +8,14 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from hypnagogia.data import Windows, collect
-from hypnagogia.environment import Action, World
-from hypnagogia.experiments import Trial, _evaluate, closure_actions, run, trials
-from hypnagogia.imagination import FrozenPredictor
-from hypnagogia.metrics import measure
-from hypnagogia.model import WorldModel, sequence_losses
-from hypnagogia.recording import Session, replay
-from hypnagogia.training import checkpoint, fit, read_config
+from afterimage.data import Windows, collect
+from afterimage.environment import Action, World
+from afterimage.experiments import Trial, _evaluate, closure_actions, run, trials
+from afterimage.imagination import FrozenPredictor
+from afterimage.metrics import measure
+from afterimage.model import WorldModel, sequence_losses
+from afterimage.recording import Session, replay
+from afterimage.training import checkpoint, fit, read_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
