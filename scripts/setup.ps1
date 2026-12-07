@@ -1,0 +1,31 @@
+param([ValidateSet("cuda", "cpu")][string]$Device = "cuda", [switch]$SkipUpstream)
+$ErrorActionPreference = "Stop"
+Set-Location (Split-Path -Parent $PSScriptRoot)
+function Invoke-Checked {
+    param([string]$Command, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
+    & $Command @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE" }
+}
+if ($Device -eq "cuda") {
+    Invoke-Checked nvidia-smi "--query-gpu=name,driver_version,memory.total,memory.free" "--format=csv"
+}
+if (!(Test-Path .venv/Scripts/python.exe)) {
+    Invoke-Checked py -3.10 -m venv .venv
+}
+$Python = ".venv/Scripts/python.exe"
+$Channel = if ($Device -eq "cuda") { "cu124" } else { "cpu" }
+$Wheel = "torch==2.6.0+$Channel"
+Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir $Wheel --index-url "https://download.pytorch.org/whl/$Channel"
+Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt
+Invoke-Checked $Python -m pip check
+Invoke-Checked $Python -c "import torch; d=torch.device('$Device'); x=torch.ones((32,32),device=d); assert (x@x)[0,0].item()==32; print(torch.__version__, d, torch.cuda.get_device_properties(0) if d.type=='cuda' else 'CPU operation passed'); print(torch.cuda.mem_get_info() if d.type=='cuda' else '')"
+if (!$SkipUpstream) {
+    $Commit = "2ae370b49c6105fd3d2c391b3ec42e69b0ca9e0a"
+    if (!(Test-Path upstream/mini-dreamer/.git)) {
+        Invoke-Checked git clone --no-checkout https://github.com/tomaszwi66/mini-dreamer-world-model.git upstream/mini-dreamer
+        Invoke-Checked git -C upstream/mini-dreamer checkout --detach $Commit
+    }
+    $Head = Invoke-Checked git -C upstream/mini-dreamer rev-parse HEAD
+    $Changes = Invoke-Checked git -C upstream/mini-dreamer status --porcelain --untracked-files=no
+    if ($Head -ne $Commit -or $Changes) { throw "Expected a clean upstream checkout at $Commit" }
+}

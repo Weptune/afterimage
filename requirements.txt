@@ -1,0 +1,5 @@
+numpy==1.26.4
+Pillow==11.3.0
+matplotlib==3.10.3
+pygame==2.6.1
+tqdm==4.67.1
