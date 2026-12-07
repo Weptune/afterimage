@@ -20,6 +20,7 @@ import torch
 
 from .environment import Action, World, fingerprint, build_map
 from .imagination import FrozenPredictor
+from .ledger import Ledger
 
 NEAR = 3.0
 TURN = math.pi / 12
@@ -54,6 +55,7 @@ class Agent:
         self.persistence = float(persistence)  # positive-control knob: blend dream memory back in
         self.state = None
         self.trace = []  # (source, step) of every input; used by the leakage audit
+        self.ledger = Ledger()
 
     def reset(self):
         self.state = None
@@ -67,6 +69,7 @@ class Agent:
             # condition() leaves hidden memory untouched, so persistence must act on the latent
             blend = (1 - self.persistence) * self.state.latent + self.persistence * dreamed.latent
             self.state = self.state._replace(latent=blend)
+        self.ledger.observe(True)
         self.trace.append(("observation", observation.step))
 
     def blank(self, shape):
@@ -77,6 +80,8 @@ class Agent:
 
     def imagine(self, action):
         self.state, _ = self.predictor.predict(self.state, action)
+        self.ledger.act(int(action))
+        self.ledger.imagine()
         self.trace.append(("action", int(action)))
 
     def snapshot(self):
@@ -132,7 +137,7 @@ def action_plan(rng, blind):
 
 
 def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, donor_seed=None,
-                persistence=0.0, remove=False, stale=False, blank=False):
+                persistence=0.0, remove=False, stale=False, blank=False, base_rate=None):
     """Return the probe readout, truth, and input trace for one condition.
 
     remove=True is the no-dream control: the agent is reset and sees only the recontact
@@ -148,6 +153,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
     for a in obs_actions:
         step += 1
         truth.world.advance(a)
+        agent.ledger.act(a)
         agent.state, _ = agent.predictor.predict(agent.state, a)
         agent.see(Observation(truth.world.observe(), step))
     if blank:
@@ -163,6 +169,9 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
             donor_agent.imagine(a)
             donor.world.advance(a)
         agent.state = donor_agent.state
+        for a in dream_actions:   # the agent still acted blind; only the dream content is foreign
+            agent.ledger.act(a)
+            agent.ledger.imagine()
     elif not stale:
         for a in dream_actions:
             agent.imagine(a)
@@ -186,7 +195,13 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
             agent.imagine(back)
             truth.world.advance(back)
     final_truth = truth.wall_ahead()
+    ledger_out = {}
+    if probe and base_rate is not None and agent.state is not None and not (remove or stale or blank):
+        belief = agent.ledger.believe("wall_ahead", probe(agent.features()), base_rate)
+        ledger_out = {"ledger_p": belief.probability, "ledger_status": agent.ledger.report(belief)["status"],
+                      "ledger_report": agent.ledger.report(belief)}
     return {
+        **ledger_out,
         "dream_read": dream_read, "dream_truth": dream_truth,
         "probe_read": probe(agent.features()) if probe and agent.state is not None else None,
         "probe_truth": final_truth,
@@ -239,9 +254,9 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
         donor = dev_seeds[(dev_seeds.index(s) + 1) % len(dev_seeds)]
         for name, k in list(RECONTACT.items()) + [("none", None)]:
             common = dict(blind=blind, recontact=k, shape=shape, probe=probe, persistence=persistence)
-            own = run_episode(model, s, s, **common)
+            own = run_episode(model, s, s, base_rate=base_rate, **common)
             rem = run_episode(model, s, s, remove=True, **common)
-            swp = run_episode(model, s, s, donor_seed=donor, **common)
+            swp = run_episode(model, s, s, donor_seed=donor, base_rate=base_rate, **common)
             twin = run_episode(model, s, s, **common)
             stl = run_episode(model, s, s, stale=True, **common)
             bln = run_episode(model, s, s, blank=True, **common)
@@ -250,7 +265,8 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
                 "dream_read": own["dream_read"], "dream_truth": own["dream_truth"],
                 "natural_false": int((own["dream_read"] > .5) != bool(own["dream_truth"])),
                 "p_own": own["probe_read"], "p_removed": rem["probe_read"], "p_swap": swp["probe_read"],
-                "p_placebo": twin["probe_read"], "p_stale": stl["probe_read"], "p_blank": bln["probe_read"], "truth": own["probe_truth"],
+                "p_placebo": twin["probe_read"], "ledger_p": own.get("ledger_p"), "ledger_status": own.get("ledger_status"),
+                "ledger_swap_p": swp.get("ledger_p"), "ledger_swap_status": swp.get("ledger_status"), "p_stale": stl["probe_read"], "p_blank": bln["probe_read"], "truth": own["probe_truth"],
                 "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
                 == [t for t in rem["trace"] if t[0] == "observation"][-1:],
             })
@@ -279,6 +295,14 @@ def summarize(rows, boots=2000, seed=0):
                             if sub[w].get("p_blank") is not None else np.nan for w in worlds])
         d_own_blank = np.array([brier(sub[w]["p_own"], sub[w]["truth"]) - brier(sub[w]["p_blank"], sub[w]["truth"])
                                 if sub[w].get("p_blank") is not None else np.nan for w in worlds])
+        has = all(sub[w].get("ledger_p") is not None for w in worlds)
+        d_ledger = np.array([brier(sub[w]["p_own"], sub[w]["truth"]) - brier(sub[w]["ledger_p"], sub[w]["truth"])
+                             for w in worlds]) if has else np.array([np.nan])
+        d_ledger_swap = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["ledger_swap_p"], sub[w]["truth"])
+                                  for w in worlds]) if has else np.array([np.nan])
+        statuses = {}
+        for w in worlds:
+            statuses[sub[w].get("ledger_status")] = statuses.get(sub[w].get("ledger_status"), 0) + 1
         placebo = np.array([abs(sub[w]["p_own"] - sub[w]["p_placebo"]) for w in worlds])
         wrong = np.array([(sub[w]["p_own"] > .5) != bool(sub[w]["truth"]) for w in worlds])
         conf_wrong = {f"{t:.1f}": float(np.mean([(1 - sub[w]["p_own"] if sub[w]["truth"] else sub[w]["p_own"]) > t
@@ -305,6 +329,10 @@ def summarize(rows, boots=2000, seed=0):
                                               if not np.isnan(d_blank).any() else "undefined"),
             "DCE_own_dream_vs_blank_brier": ({"mean": float(d_own_blank.mean()), "ci95": ci(d_own_blank)}
                                              if not np.isnan(d_own_blank).any() else "undefined"),
+            # Positive = the ledger belief has lower Brier than the standard readout (own / false-swap dream).
+            "ledger_gain_brier_own": ({"mean": float(d_ledger.mean()), "ci95": ci(d_ledger)} if has else "n/a"),
+            "ledger_gain_brier_false_swap": ({"mean": float(d_ledger_swap.mean()), "ci95": ci(d_ledger_swap)} if has else "n/a"),
+            "ledger_status_counts": statuses,
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }
