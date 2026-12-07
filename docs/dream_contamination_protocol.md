@@ -26,7 +26,8 @@ Status: **draft**. Nothing here is preregistered. No locked final cohort has bee
 
 ## Estimands
 - **DCE (pilot form):** per-world Brier(own) − Brier(removed) and Brier(own) − Brier(donor swap), same real recontact frame and actions, bootstrap over worlds (2000 resamples). Positive means the dream hurts.
-- **Primary controlled DCE:** Brier(donor-swap false dream) − Brier(removed), same real recontact frame (`DCE_false_swap_vs_removal_brier`). Positive means false dream content hurts.
+- **Primary controlled DCE (superseded, see docs/preregistration_draft.md item 1):** the false-swap-vs-removal form below was replaced by the per-arm-readout false swap vs a mean-state neutral arm after the validity gates.
+- **Superseded primary form:** Brier(donor-swap false dream) − Brier(removed), same real recontact frame (`DCE_false_swap_vs_removal_brier`). Positive means false dream content hurts.
 - **Wrong-state rate / confidence curve:** share of worlds where P(wrong state) exceeds τ ∈ {0.5…0.9}. A DCR requires a decisive recontact; reported only for `direct`.
 - **Natural false dream:** dream-end readout on the wrong side of 0.5, no hand picking. Counterfactual (swap) results are never mixed with natural rates.
 - Not yet implemented: correction latency, selective repair score, calibration curves, risk–coverage.

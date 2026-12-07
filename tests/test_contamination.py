@@ -80,6 +80,17 @@ class Contamination(unittest.TestCase):
         b = c.run_episode(m, 500_005, 5, persistence=0.9, **kw)
         np.testing.assert_array_equal(a["features"], b["features"])
 
+    def test_neutral_arm_is_content_free_and_ignores_persistence(self):
+        m = tiny()
+        ms = c.fit_mean_state(m, SHAPE, n=4)
+        kw = dict(blind=6, recontact=1, shape=SHAPE, neutral=True, mean_state=ms)
+        a = c.run_episode(m, 500_006, 6, persistence=0.0, **kw)
+        b = c.run_episode(m, 500_006, 6, persistence=0.9, **kw)
+        np.testing.assert_array_equal(a["features"], b["features"])
+        self.assertIn(("neutral_reset", 0), a["trace"])
+        other = c.run_episode(m, 500_007, 6, persistence=0.0, **kw)      # different world, same actions seed differs
+        self.assertEqual(a["trace"][-1][0], "action")
+
     def test_summary_flags_persistent_false_content_and_not_null(self):
         rng = np.random.default_rng(0)
         truth = rng.integers(0, 2, 80)

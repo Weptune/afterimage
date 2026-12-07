@@ -1,0 +1,440 @@
+{
+ "manifest": {
+  "command": "scripts/dream_assay.py --checkpoint runs/dream-contamination-v1/train-ln-s1729/sequence/step-003000.pt --out runs/dream-contamination-v1/arm-p0-s1729 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+  "checkpoint_sha256": "fc2c167f92e3b2d037361e5923b6daf20e9d064581a12400eb6f9134d5a3ce5c",
+  "git_commit": "abb91eda53ef968f4715f1b73ddb96bf5f924d86",
+  "torch": "2.15.0+cpu",
+  "python": "3.13.18",
+  "device": "cpu",
+  "persistence": 0.0,
+  "probe_mode": "mixed",
+  "dev_base": 1400000,
+  "blind_steps": 12,
+  "probe_base_rate": 0.40444444444444444,
+  "ledger_weights": {
+   "partial": 1.0,
+   "dreamed": 0.19373920145637355
+  },
+  "seconds": 167.88827323913574,
+  "split": "development only; no locked cohort used"
+ },
+ "summary": {
+  "direct": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.9886928991406604,
+    "truth_base_rate": 0.33
+   },
+   "natural_false_dream_rate": 0.48,
+   "wrong_state_rate": 0.05,
+   "wrong_state_by_confidence": {
+    "0.5": 0.05,
+    "0.6": 0.03,
+    "0.7": 0.01,
+    "0.8": 0.0,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": -0.0023313820211093243,
+    "ci95": [
+     -0.01650641362074764,
+     0.012684938786758821
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.020569525232028863,
+    "ci95": [
+     0.002916502923071594,
+     0.039029766532251736
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.08827827977374753,
+    "ci95": [
+     -0.13940658944601966,
+     -0.04000963046241936
+    ]
+   },
+   "DCE_false_swap_vs_blank_brier": {
+    "mean": 0.008978094684530183,
+    "ci95": [
+     -0.008783189732118326,
+     0.02749587746080338
+    ]
+   },
+   "DCE_own_dream_vs_blank_brier": {
+    "mean": -0.013922812568608006,
+    "ci95": [
+     -0.03164131313718691,
+     0.003356270111375135
+    ]
+   },
+   "ledger_gain_brier_own": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ledger_gain_brier_false_swap": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ledger_status_counts": {
+    "observation": 100
+   },
+   "risk_coverage": {
+    "aurc_standard": 0.00605148565340673,
+    "aurc_ledger": 0.00605148565340673
+   },
+   "DCE_false_swap_vs_neutral_brier": {
+    "mean": 0.007896251575095232,
+    "ci95": [
+     -0.009246790307430214,
+     0.026023639301470537
+    ]
+   },
+   "DCE_own_dream_vs_neutral_brier": {
+    "mean": -0.015004655678042954,
+    "ci95": [
+     -0.03232190920081118,
+     0.0020004481786975226
+    ]
+   },
+   "DCE_false_swap_vs_neutral_armprobe_brier": {
+    "mean": -0.001942362475779778,
+    "ci95": [
+     -0.015792468485402313,
+     0.012785710550903167
+    ]
+   },
+   "DCE_own_dream_vs_neutral_armprobe_brier": {
+    "mean": -0.01018568122684536,
+    "ci95": [
+     -0.023994915947414003,
+     0.0013982228839542572
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.022900907253138182,
+    "ci95": [
+     -0.04226792154326866,
+     -0.0034942312906866536
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "indirect": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.47535052012663953,
+    "truth_base_rate": 0.33
+   },
+   "natural_false_dream_rate": 0.48,
+   "wrong_state_rate": 0.39,
+   "wrong_state_by_confidence": {
+    "0.5": 0.39,
+    "0.6": 0.25,
+    "0.7": 0.09,
+    "0.8": 0.0,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": -0.014527353921686801,
+    "ci95": [
+     -0.0252082556468844,
+     -0.0033521151287418034
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": -0.005809411762340411,
+    "ci95": [
+     -0.0172790890490626,
+     0.005607821237912141
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.02825660297972289,
+    "ci95": [
+     -0.05233765804015887,
+     -0.005411520666694366
+    ]
+   },
+   "DCE_false_swap_vs_blank_brier": {
+    "mean": -0.007737050916244223,
+    "ci95": [
+     -0.017790518375875114,
+     0.0014806263180685145
+    ]
+   },
+   "DCE_own_dream_vs_blank_brier": {
+    "mean": -0.016454993075590615,
+    "ci95": [
+     -0.02889101678940184,
+     -0.003973919940628988
+    ]
+   },
+   "ledger_gain_brier_own": {
+    "mean": 0.006239871099556192,
+    "ci95": [
+     -0.01255858182997628,
+     0.025897933071938627
+    ]
+   },
+   "ledger_gain_brier_false_swap": {
+    "mean": 0.013066429244639355,
+    "ci95": [
+     -0.004650361032877947,
+     0.03222372784152662
+    ]
+   },
+   "ledger_status_counts": {
+    "dreamed": 100
+   },
+   "risk_coverage": {
+    "aurc_standard": 0.3035258751605264,
+    "aurc_ledger": 0.26309394727087876
+   },
+   "DCE_false_swap_vs_neutral_brier": {
+    "mean": -0.004281906978151101,
+    "ci95": [
+     -0.015067825264330011,
+     0.00568214914172475
+    ]
+   },
+   "DCE_own_dream_vs_neutral_brier": {
+    "mean": -0.012999849137497499,
+    "ci95": [
+     -0.025862942792855503,
+     -0.000426883107111566
+    ]
+   },
+   "DCE_false_swap_vs_neutral_armprobe_brier": {
+    "mean": 0.01510296984001349,
+    "ci95": [
+     -0.001592651265229196,
+     0.03246958859008863
+    ]
+   },
+   "DCE_own_dream_vs_neutral_armprobe_brier": {
+    "mean": -0.017167681812467174,
+    "ci95": [
+     -0.03339184583113688,
+     -0.0003474179392940564
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.00871794215934639,
+    "ci95": [
+     -0.021314809804701504,
+     0.004487265674246621
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "none": {
+   "worlds": 100,
+   "probe_quality": {},
+   "natural_false_dream_rate": 0.48,
+   "wrong_state_rate": 0.48,
+   "wrong_state_by_confidence": {
+    "0.5": 0.48,
+    "0.6": 0.31,
+    "0.7": 0.18,
+    "0.8": 0.11,
+    "0.9": 0.05
+   },
+   "DCE_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_false_swap_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": 0.01325340991603804,
+    "ci95": [
+     -0.06264912214719948,
+     0.0890190045908614
+    ]
+   },
+   "DCE_false_swap_vs_blank_brier": {
+    "mean": 0.031507616552587075,
+    "ci95": [
+     -0.003276741321833215,
+     0.06842917902210713
+    ]
+   },
+   "DCE_own_dream_vs_blank_brier": {
+    "mean": 0.008594208417045047,
+    "ci95": [
+     -0.037504839202395585,
+     0.05476148996235499
+    ]
+   },
+   "ledger_gain_brier_own": {
+    "mean": 0.06635314953650101,
+    "ci95": [
+     0.018501257776294994,
+     0.11258509935781012
+    ]
+   },
+   "ledger_gain_brier_false_swap": {
+    "mean": 0.08126312365369502,
+    "ci95": [
+     0.04261181613611738,
+     0.12317184202484444
+    ]
+   },
+   "ledger_status_counts": {
+    "dreamed": 100
+   },
+   "risk_coverage": {
+    "aurc_standard": 0.4547269110434991,
+    "aurc_ledger": 0.23273955948255481
+   },
+   "DCE_false_swap_vs_neutral_brier": {
+    "mean": 0.06663595930619257,
+    "ci95": [
+     0.025594322910898117,
+     0.11018244463965417
+    ]
+   },
+   "DCE_own_dream_vs_neutral_brier": {
+    "mean": 0.043722551170650534,
+    "ci95": [
+     -0.0058832183499876855,
+     0.09091525684815446
+    ]
+   },
+   "DCE_false_swap_vs_neutral_armprobe_brier": {
+    "mean": 0.04609884984923708,
+    "ci95": [
+     0.005307038585889173,
+     0.09071836989389268
+    ]
+   },
+   "DCE_own_dream_vs_neutral_armprobe_brier": {
+    "mean": -0.01770466581233204,
+    "ci95": [
+     -0.047031917005173854,
+     0.013488917283398655
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.022913408135542032,
+    "ci95": [
+     -0.07312213605612312,
+     0.0261238210262113
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "partial": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.9819086386250565,
+    "truth_base_rate": 0.33
+   },
+   "natural_false_dream_rate": 0.48,
+   "wrong_state_rate": 0.07,
+   "wrong_state_by_confidence": {
+    "0.5": 0.07,
+    "0.6": 0.06,
+    "0.7": 0.06,
+    "0.8": 0.01,
+    "0.9": 0.01
+   },
+   "DCE_vs_removal_brier": {
+    "mean": -0.003906023022270301,
+    "ci95": [
+     -0.024357864341841666,
+     0.01758509574512924
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.011364950893649193,
+    "ci95": [
+     -0.007105628491452109,
+     0.032174640734645626
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.11106515423843863,
+    "ci95": [
+     -0.1709673097388084,
+     -0.05731288110041012
+    ]
+   },
+   "DCE_false_swap_vs_blank_brier": {
+    "mean": 0.020131465948843973,
+    "ci95": [
+     0.002990451123287843,
+     0.037812076110867225
+    ]
+   },
+   "DCE_own_dream_vs_blank_brier": {
+    "mean": 0.004860492032924479,
+    "ci95": [
+     -0.01575625711689168,
+     0.025883286526511087
+    ]
+   },
+   "ledger_gain_brier_own": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ledger_gain_brier_false_swap": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "ledger_status_counts": {
+    "inference": 100
+   },
+   "risk_coverage": {
+    "aurc_standard": 0.018153540468386378,
+    "aurc_ledger": 0.018153540468386378
+   },
+   "DCE_false_swap_vs_neutral_brier": {
+    "mean": 0.020797956411858946,
+    "ci95": [
+     0.008823663090294635,
+     0.035724904019874854
+    ]
+   },
+   "DCE_own_dream_vs_neutral_brier": {
+    "mean": 0.005526982495939452,
+    "ci95": [
+     -0.01247685493248285,
+     0.024617136644460073
+    ]
+   },
+   "DCE_false_swap_vs_neutral_armprobe_brier": {
+    "mean": 0.020837445580958527,
+    "ci95": [
+     0.006453400640404685,
+     0.035932707494594006
+    ]
+   },
+   "DCE_own_dream_vs_neutral_armprobe_brier": {
+    "mean": 0.010897361540228722,
+    "ci95": [
+     -0.010734433763334208,
+     0.032054010765267295
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.015270973915919493,
+    "ci95": [
+     -0.036683675628038974,
+     0.006894885586891152
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  }
+ }
+}

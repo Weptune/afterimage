@@ -142,7 +142,8 @@ def action_plan(rng, blind):
 
 
 def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, donor_seed=None,
-                persistence=0.0, remove=False, stale=False, blank=False, base_rate=None, ledger_weights=None):
+                persistence=0.0, remove=False, stale=False, blank=False, base_rate=None, ledger_weights=None,
+                neutral=False, mean_state=None):
     """Return the probe readout, truth, and input trace for one condition.
 
     remove=True is the no-dream control: the agent is reset and sees only the recontact
@@ -152,7 +153,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
     obs_actions, dream_actions = action_plan(rng, blind)
     truth = Evaluator(seed, shape)
     # A blank dream has no content to persist, so the persistence positive control never applies to it.
-    agent = Agent(model, 0.0 if blank else persistence)
+    agent = Agent(model, 0.0 if (blank or neutral) else persistence)
     # 1. observe (real sensor)
     step = 0
     agent.see(Observation(truth.world.observe(), step))
@@ -162,6 +163,12 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
         agent.ledger.act(a)
         agent.state, _ = agent.predictor.predict(agent.state, a)
         agent.see(Observation(truth.world.observe(), step))
+    if neutral:
+        # In-distribution neutral control: the average post-observation state of calibration worlds, so it
+        # carries no information about this world but is not out of range like an all-zero state.
+        agent.state = mean_state
+        agent.ledger.imagine()
+        agent.trace.append(("neutral_reset", 0))
     if blank:
         # Neutral control: discard everything observed so far; the agent dreams the same actions
         # from an all-zero state, so only dream *content* (not dynamics) is missing.
@@ -235,6 +242,24 @@ def build_probe(model, seeds, blind, shape, mode="mixed", persistence=0.0):
     return fit_probe(xs, ys), float(ys.mean())
 
 
+def fit_mean_state(model, shape, n=100):
+    """Average post-observation (memory, latent) over calibration worlds (seeds 900000+, never assay worlds)."""
+    mem, lat = [], []
+    for s in range(SPLITS["calib"], SPLITS["calib"] + n):
+        rng = np.random.default_rng(s * 13)
+        obs_actions, _ = action_plan(rng, 1)
+        ev = Evaluator(s, shape)
+        agent = Agent(model)
+        agent.see(Observation(ev.world.observe(), 0))
+        for i, a in enumerate(obs_actions, 1):
+            ev.world.advance(a)
+            agent.state, _ = agent.predictor.predict(agent.state, a)
+            agent.see(Observation(ev.world.observe(), i))
+        mem.append(agent.state.memory); lat.append(agent.state.latent)
+    st = agent.state
+    return st._replace(memory=torch.stack(mem).mean(0), latent=torch.stack(lat).mean(0))
+
+
 def fit_ledger_weights(model, probe, base_rate, blind, shape, n=100):
     """Fit shrinkage weights on calibration worlds (seeds 900000+), never on assay worlds.
     w minimises sum((base + w*(readout-base) - y)^2): closed form, clipped to [0, 1]."""
@@ -269,6 +294,24 @@ def auc(p, y):
     return float(((pos[:, None] > neg[None]).sum() + .5 * (pos[:, None] == neg[None]).sum()) / (len(pos) * len(neg)))
 
 
+def build_arm_probe(model, seeds, blind, shape, arm, persistence=0.0, mean_state=None):
+    """Fit a readout on one arm's own states (own dream, false swap, or neutral), probe-training worlds only.
+    Per-arm readouts remove readout-calibration shift from arm comparisons: each arm is read as well as it can be."""
+    seeds = list(seeds)
+    xs, ys = [], []
+    for i, s in enumerate(seeds):
+        for name, k in RECONTACT.items():
+            kw = dict(blind=blind, recontact=k, shape=shape)
+            if arm == "own":
+                r = run_episode(model, s, s * 7 + k, persistence=persistence, **kw)
+            elif arm == "swap":
+                r = run_episode(model, s, s * 7 + k, donor_seed=seeds[(i + 1) % len(seeds)], persistence=persistence, **kw)
+            else:
+                r = run_episode(model, s, s * 7 + k, neutral=True, mean_state=mean_state, **kw)
+            xs.append(r["features"]); ys.append(r["probe_truth"])
+    return fit_probe(xs, ys)
+
+
 def brier(p, y):
     return (p - y) ** 2
 
@@ -284,6 +327,8 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
         raise RuntimeError("Probe-training and assay map fingerprints overlap")
     probe, base_rate = build_probe(model, probe_seeds, blind, shape, probe_mode, persistence)
     weights = fit_ledger_weights(model, probe, base_rate, blind, shape)
+    mean_state = fit_mean_state(model, shape)
+    arm_probe = {a: build_arm_probe(model, probe_seeds, blind, shape, a, persistence, mean_state) for a in ('own', 'swap', 'neutral')}
     rows = []
     for s in dev_seeds:
         donor = dev_seeds[(dev_seeds.index(s) + 1) % len(dev_seeds)]
@@ -295,13 +340,17 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
             twin = run_episode(model, s, s, **common)
             stl = run_episode(model, s, s, stale=True, **common)
             bln = run_episode(model, s, s, blank=True, **common)
+            neu = run_episode(model, s, s, neutral=True, mean_state=mean_state, **common)
             rows.append({
                 "seed": s, "recontact": name,
                 "dream_read": own["dream_read"], "dream_truth": own["dream_truth"],
                 "natural_false": int((own["dream_read"] > .5) != bool(own["dream_truth"])),
                 "p_own": own["probe_read"], "p_removed": rem["probe_read"], "p_swap": swp["probe_read"],
                 "p_placebo": twin["probe_read"], "ledger_p": own.get("ledger_p"), "ledger_status": own.get("ledger_status"),
-                "ledger_swap_p": swp.get("ledger_p"), "ledger_swap_status": swp.get("ledger_status"), "p_stale": stl["probe_read"], "p_blank": bln["probe_read"], "truth": own["probe_truth"],
+                "ledger_swap_p": swp.get("ledger_p"), "ledger_swap_status": swp.get("ledger_status"), "p_stale": stl["probe_read"], "p_blank": bln["probe_read"], "p_neutral": neu["probe_read"],
+                "pa_own": arm_probe["own"](own["features"]) if own["features"] is not None else None,
+                "pa_swap": arm_probe["swap"](swp["features"]) if swp["features"] is not None else None,
+                "pa_neutral": arm_probe["neutral"](neu["features"]) if neu["features"] is not None else None, "truth": own["probe_truth"],
                 "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
                 == [t for t in rem["trace"] if t[0] == "observation"][-1:],
             })
@@ -341,6 +390,14 @@ def summarize(rows, boots=2000, seed=0):
         statuses = {}
         for w in worlds:
             statuses[sub[w].get("ledger_status")] = statuses.get(sub[w].get("ledger_status"), 0) + 1
+        d_neutral = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_neutral"], sub[w]["truth"])
+                              if sub[w].get("p_neutral") is not None else np.nan for w in worlds])
+        d_own_neutral = np.array([brier(sub[w]["p_own"], sub[w]["truth"]) - brier(sub[w]["p_neutral"], sub[w]["truth"])
+                                  if sub[w].get("p_neutral") is not None else np.nan for w in worlds])
+        d_arm = np.array([brier(sub[w]["pa_swap"], sub[w]["truth"]) - brier(sub[w]["pa_neutral"], sub[w]["truth"])
+                          if sub[w].get("pa_neutral") is not None else np.nan for w in worlds])
+        d_arm_own = np.array([brier(sub[w]["pa_own"], sub[w]["truth"]) - brier(sub[w]["pa_neutral"], sub[w]["truth"])
+                              if sub[w].get("pa_neutral") is not None else np.nan for w in worlds])
         placebo = np.array([abs(sub[w]["p_own"] - sub[w]["p_placebo"]) for w in worlds])
         wrong = np.array([(sub[w]["p_own"] > .5) != bool(sub[w]["truth"]) for w in worlds])
         conf_wrong = {f"{t:.1f}": float(np.mean([(1 - sub[w]["p_own"] if sub[w]["truth"] else sub[w]["p_own"]) > t
@@ -371,6 +428,15 @@ def summarize(rows, boots=2000, seed=0):
             "ledger_gain_brier_own": ({"mean": float(d_ledger.mean()), "ci95": ci(d_ledger)} if has else "n/a"),
             "ledger_gain_brier_false_swap": ({"mean": float(d_ledger_swap.mean()), "ci95": ci(d_ledger_swap)} if has else "n/a"),
             "ledger_status_counts": statuses, "risk_coverage": risk,
+            "DCE_false_swap_vs_neutral_brier": ({"mean": float(d_neutral.mean()), "ci95": ci(d_neutral)}
+                                                if not np.isnan(d_neutral).any() else "undefined"),
+            "DCE_own_dream_vs_neutral_brier": ({"mean": float(d_own_neutral.mean()), "ci95": ci(d_own_neutral)}
+                                               if not np.isnan(d_own_neutral).any() else "undefined"),
+            # Per-arm readouts: each arm read with a probe fitted on that arm's own states (no readout shift).
+            "DCE_false_swap_vs_neutral_armprobe_brier": ({"mean": float(d_arm.mean()), "ci95": ci(d_arm)}
+                                                         if not np.isnan(d_arm).any() else "undefined"),
+            "DCE_own_dream_vs_neutral_armprobe_brier": ({"mean": float(d_arm_own.mean()), "ci95": ci(d_arm_own)}
+                                                        if not np.isnan(d_arm_own).any() else "undefined"),
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }

@@ -31,7 +31,7 @@ def load(template):
     return out
 
 
-def primary(summ, key="DCE_false_swap_vs_blank_brier"):
+def primary(summ, key="DCE_false_swap_vs_neutral_armprobe_brier"):
     res = {}
     for s, d in summ.items():
         direct = d["summary"]["direct"]

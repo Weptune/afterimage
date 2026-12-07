@@ -15,6 +15,7 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "probe_train": (c.SPLITS["probe_train"], 150), "dev": (c.SPLITS["dev"], 100), "dev2": (c.SPLITS["dev2"], 100),
     "dev3_blank": (700_000, 100), "dev4_ledger": (800_000, 100), "calib": (c.SPLITS["calib"], 100),
     "dev5_ledger2": (1_000_000, 100), "dev6_reality_check": (1_100_000, 100),
+    "dev7_neutral_gate_a": (1_200_000, 100), "dev8_arm_gate": (1_300_000, 100), "dev9_arm_estimate": (1_400_000, 100),
 }
 
 
@@ -39,7 +40,7 @@ files = ["afterimage/contamination.py", "afterimage/ledger.py", "afterimage/envi
 files += [f"configs/dream-contamination-local-s{s}.json" for s in (1730, 1731, 1732, 1733)]
 ckpts = {f"seed-{s}": f"runs/dream-contamination-v1/train-ln-s{s}/sequence/step-003000.pt" for s in (1729, 1730, 1731, 1732, 1733)}
 manifest = {
-    "status": "BLOCKED: the primary estimand fails its own validity gate on development data (see docs/preregistration_draft.md item 4). Do not run the final cohorts or treat this as a freeze.",
+    "status": "CANDIDATE: not binding until the owner approves and the manifest sha256 is recorded. Primary estimand (per-arm-readout false swap vs neutral) passed its positive-control gate on development cohort 1300000+ (5/5 seeds).",
     "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
     "cohorts": {k: {"seed_start": COHORTS[k], "n_worlds": N,
                     "map_fingerprint_sha256": hashlib.sha256(json.dumps(sorted(final[k].values())).encode()).hexdigest()}
