@@ -1,0 +1,10 @@
+{
+  "seed": 1729,
+  "data": {"train_seeds": [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], "validation_seeds": [401, 402, 403, 404], "episodes_per_world": 6, "steps": 768},
+  "model": {"shape": [48, 64], "latent": 64, "hidden": 192, "channels": 32, "kind": "recurrent"},
+  "training": {
+    "batch": 12, "sequence": 12, "updates": 12000, "lr": 0.0003, "clip": 1.0, "amp": true,
+    "reconstruction": 0.5, "checkpoint_every": 1000, "validate_every": 250, "validation_batches": 12
+  },
+  "evaluation": {"test_seeds": [901, 902, 903, 904, 905, 906, 907, 908], "episodes_per_world": 8, "seed": 4105, "horizons": [1, 5, 10, 25, 50, 100]}
+}

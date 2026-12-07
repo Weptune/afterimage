@@ -1,4 +1,8 @@
-param([ValidateSet("cuda", "cpu")][string]$Device = "cuda", [switch]$SkipUpstream)
+param(
+    [ValidateSet("cuda", "cpu")][string]$Device = "cuda",
+    [string]$TorchWheel,
+    [switch]$SkipUpstream
+)
 $ErrorActionPreference = "Stop"
 $env:PYTHONUTF8 = "1"
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -15,15 +19,16 @@ $Python = "$Environment/Scripts/python.exe"
 if (!(Test-Path $Python)) {
     Invoke-Checked py -3.10 -m venv $Environment
 }
-$Channel = if ($Device -eq "cuda") { "cu124" } else { "cpu" }
-if ($Device -eq "cuda") {
-    Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir "torch==2.6.0+$Channel" --index-url "https://download.pytorch.org/whl/$Channel"
+if ($TorchWheel) {
+    Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir $TorchWheel
+} elseif ($Device -eq "cuda") {
+    Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir "torch==2.6.0+cu124" --index-url "https://download.pytorch.org/whl/cu124"
 } else {
     Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir "torch==2.6.0"
 }
 Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt
 Invoke-Checked $Python -m pip check
-Invoke-Checked $Python -c "import torch; d=torch.device('$Device'); x=torch.ones((32,32),device=d); assert (x@x)[0,0].item()==32; print(torch.__version__, d, torch.cuda.get_device_properties(0) if d.type=='cuda' else 'CPU operation passed'); print(torch.cuda.mem_get_info() if d.type=='cuda' else '')"
+Invoke-Checked $Python -c "import torch; d=torch.device('$Device'); assert torch.__version__.split('+')[0]=='2.6.0'; assert d.type=='cpu' or torch.version.cuda=='12.4'; x=torch.ones((32,32),device=d); assert (x@x)[0,0].item()==32; print(torch.__version__, d, torch.cuda.get_device_properties(0) if d.type=='cuda' else 'CPU operation passed'); print(torch.cuda.mem_get_info() if d.type=='cuda' else '')"
 if (!$SkipUpstream) {
     $Commit = "2ae370b49c6105fd3d2c391b3ec42e69b0ca9e0a"
     if (!(Test-Path upstream/mini-dreamer/.git)) {
