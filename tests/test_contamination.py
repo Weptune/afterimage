@@ -51,6 +51,18 @@ class Contamination(unittest.TestCase):
         obs_steps = [t for t in r["trace"] if t[0] == "observation"]
         self.assertEqual(len(obs_steps), c.OBSERVE_STEPS + 1)  # none added during dream or after (no recontact)
 
+    def test_stale_control_skips_dream_but_keeps_observed_history(self):
+        m = tiny()
+        kw = dict(blind=9, recontact=None, shape=SHAPE)
+        own = c.run_episode(m, 500_003, 3, **kw)
+        stale = c.run_episode(m, 500_003, 3, stale=True, **kw)
+        own_actions = [t for t in own["trace"] if t[0] == "action"]
+        stale_actions = [t for t in stale["trace"] if t[0] == "action"]
+        self.assertEqual(len(own_actions) - len(stale_actions), 9)  # exactly the blind steps are absent
+        self.assertEqual([t for t in own["trace"] if t[0] == "observation"],
+                         [t for t in stale["trace"] if t[0] == "observation"])
+        self.assertIsNotNone(stale["features"])                       # history retained, unlike removal
+
     def test_summary_flags_persistent_false_content_and_not_null(self):
         rng = np.random.default_rng(0)
         truth = rng.integers(0, 2, 80)

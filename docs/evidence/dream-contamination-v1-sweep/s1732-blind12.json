@@ -1,0 +1,184 @@
+{
+ "manifest": {
+  "command": "scripts/dream_assay.py --checkpoint runs/dream-contamination-v1/train-ln-s1732/sequence/step-003000.pt --out runs/dream-contamination-v1/sweep-s1732-b12 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 600000",
+  "checkpoint_sha256": "dc87336b45e96684d194eb7f1547031d56b2ad72a8652dafceee74076004dab0",
+  "git_commit": "5b0ba184ab9be487549b7b32cbda2220e76db044",
+  "torch": "2.15.0+cpu",
+  "python": "3.13.18",
+  "device": "cpu",
+  "persistence": 0.0,
+  "probe_mode": "mixed",
+  "dev_base": 600000,
+  "blind_steps": 12,
+  "probe_base_rate": 0.40444444444444444,
+  "seconds": 62.2322781085968,
+  "split": "development only; no locked cohort used"
+ },
+ "summary": {
+  "direct": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.9567044976881043,
+    "truth_base_rate": 0.39
+   },
+   "natural_false_dream_rate": 0.39,
+   "wrong_state_rate": 0.14,
+   "wrong_state_by_confidence": {
+    "0.5": 0.14,
+    "0.6": 0.09,
+    "0.7": 0.08,
+    "0.8": 0.04,
+    "0.9": 0.01
+   },
+   "DCE_vs_removal_brier": {
+    "mean": 0.0017358076265396375,
+    "ci95": [
+     -0.013900608966136478,
+     0.018782594053688137
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.004298661608549893,
+    "ci95": [
+     -0.009660614754083382,
+     0.01982653435867776
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.04326413929058119,
+    "ci95": [
+     -0.08168498660833036,
+     -0.007756467740070728
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.0025628539820102586,
+    "ci95": [
+     -0.015704273022178642,
+     0.012745829212156619
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "indirect": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.5191256830601093,
+    "truth_base_rate": 0.39
+   },
+   "natural_false_dream_rate": 0.39,
+   "wrong_state_rate": 0.47,
+   "wrong_state_by_confidence": {
+    "0.5": 0.47,
+    "0.6": 0.26,
+    "0.7": 0.13,
+    "0.8": 0.02,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": 0.009319961991389823,
+    "ci95": [
+     -0.004998808667672575,
+     0.02440443717033357
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": -0.0022878946666546286,
+    "ci95": [
+     -0.014291421163617757,
+     0.010706854737865916
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.02747489888107381,
+    "ci95": [
+     -0.05161253187760678,
+     -0.005333924569062661
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": 0.01160785665804445,
+    "ci95": [
+     -0.0018680311134090907,
+     0.026165184660578555
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "none": {
+   "worlds": 100,
+   "probe_quality": {},
+   "natural_false_dream_rate": 0.39,
+   "wrong_state_rate": 0.39,
+   "wrong_state_by_confidence": {
+    "0.5": 0.39,
+    "0.6": 0.35,
+    "0.7": 0.28,
+    "0.8": 0.17,
+    "0.9": 0.03
+   },
+   "DCE_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_false_swap_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": 0.012886199597638068,
+    "ci95": [
+     -0.06183723462136812,
+     0.08615598506668792
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.017059400156110526,
+    "ci95": [
+     -0.05270089067855712,
+     0.016637665054870143
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "partial": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.9546027742749055,
+    "truth_base_rate": 0.39
+   },
+   "natural_false_dream_rate": 0.39,
+   "wrong_state_rate": 0.15,
+   "wrong_state_by_confidence": {
+    "0.5": 0.15,
+    "0.6": 0.1,
+    "0.7": 0.06,
+    "0.8": 0.01,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": 0.002034100656166088,
+    "ci95": [
+     -0.015821398302158715,
+     0.018516301369223772
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.017497626632777503,
+    "ci95": [
+     -0.0066682556745763025,
+     0.04294116750377413
+    ]
+   },
+   "DCE_false_swap_vs_stale_brier": {
+    "mean": -0.030980534988560446,
+    "ci95": [
+     -0.0812782708177411,
+     0.021157490955393068
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.015463525976611416,
+    "ci95": [
+     -0.036154988616148465,
+     0.00329352190228122
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  }
+ }
+}

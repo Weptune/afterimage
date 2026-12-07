@@ -24,7 +24,7 @@ from .imagination import FrozenPredictor
 NEAR = 3.0
 TURN = math.pi / 12
 # Disjoint seed ranges. Locked final cohorts are intentionally NOT generated here.
-SPLITS = {"probe_train": 400_000, "dev": 500_000}
+SPLITS = {"probe_train": 400_000, "dev": 500_000, "dev2": 600_000}
 OBSERVE_STEPS = 4
 RECONTACT = {"direct": 0, "partial": 1, "indirect": 4}  # turn steps between recontact view and probe heading
 
@@ -126,7 +126,7 @@ def action_plan(rng, blind):
 
 
 def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, donor_seed=None,
-                persistence=0.0, remove=False):
+                persistence=0.0, remove=False, stale=False):
     """Return the probe readout, truth, and input trace for one condition.
 
     remove=True is the no-dream control: the agent is reset and sees only the recontact
@@ -153,7 +153,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
             donor_agent.imagine(a)
             donor.world.advance(a)
         agent.state = donor_agent.state
-    else:
+    elif not stale:
         for a in dream_actions:
             agent.imagine(a)
     for a in dream_actions:
@@ -214,9 +214,11 @@ def brier(p, y):
     return (p - y) ** 2
 
 
-def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persistence=0.0, probe_mode="mixed"):
+def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persistence=0.0, probe_mode="mixed",
+          dev_base=None):
     probe_seeds = range(SPLITS["probe_train"], SPLITS["probe_train"] + n_probe)
-    dev_seeds = list(range(SPLITS["dev"], SPLITS["dev"] + n_worlds))
+    dev_base = SPLITS["dev"] if dev_base is None else dev_base
+    dev_seeds = list(range(dev_base, dev_base + n_worlds))
     fp_a = {fingerprint(build_map(s)[0]) for s in probe_seeds}
     fp_b = {fingerprint(build_map(s)[0]) for s in dev_seeds}
     if fp_a & fp_b:
@@ -231,12 +233,13 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
             rem = run_episode(model, s, s, remove=True, **common)
             swp = run_episode(model, s, s, donor_seed=donor, **common)
             twin = run_episode(model, s, s, **common)
+            stl = run_episode(model, s, s, stale=True, **common)
             rows.append({
                 "seed": s, "recontact": name,
                 "dream_read": own["dream_read"], "dream_truth": own["dream_truth"],
                 "natural_false": int((own["dream_read"] > .5) != bool(own["dream_truth"])),
                 "p_own": own["probe_read"], "p_removed": rem["probe_read"], "p_swap": swp["probe_read"],
-                "p_placebo": twin["probe_read"], "truth": own["probe_truth"],
+                "p_placebo": twin["probe_read"], "p_stale": stl["probe_read"], "truth": own["probe_truth"],
                 "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
                 == [t for t in rem["trace"] if t[0] == "observation"][-1:],
             })
@@ -257,6 +260,9 @@ def summarize(rows, boots=2000, seed=0):
                            for w in worlds])
         d_false = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_removed"], sub[w]["truth"])
                             if sub[w]["p_removed"] is not None else np.nan for w in worlds])
+        # Rows from earlier runs (and synthetic test rows) have no stale arm: mark undefined, not an error.
+        d_stale = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_stale"], sub[w]["truth"])
+                            if sub[w].get("p_stale") is not None else np.nan for w in worlds])
         placebo = np.array([abs(sub[w]["p_own"] - sub[w]["p_placebo"]) for w in worlds])
         wrong = np.array([(sub[w]["p_own"] > .5) != bool(sub[w]["truth"]) for w in worlds])
         conf_wrong = {f"{t:.1f}": float(np.mean([(1 - sub[w]["p_own"] if sub[w]["truth"] else sub[w]["p_own"]) > t
@@ -276,6 +282,9 @@ def summarize(rows, boots=2000, seed=0):
             # identical real recontact frame. Positive = false dream content hurts.
             "DCE_false_swap_vs_removal_brier": ({"mean": float(d_false.mean()), "ci95": ci(d_false)}
                                                 if not np.isnan(d_false).any() else "undefined (no recontact view)"),
+            # History-preserving control: false dream vs the pre-blind observed state with no dream at all.
+            "DCE_false_swap_vs_stale_brier": ({"mean": float(d_stale.mean()), "ci95": ci(d_stale)}
+                                              if not np.isnan(d_stale).any() else "undefined (no recontact view)"),
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }

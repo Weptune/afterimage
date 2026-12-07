@@ -7,3 +7,4 @@
 - No public afterimage repo URL is configured. The static page currently links to the pinned upstream repository and can show an afterimage GitHub link once a URL is supplied in its metadata.
 - Dream-contamination assay is a development pilot only: the probe is fitted on reset-state features, the reset control also drops observed history, the result rests on one training seed of the layer-norm model, and plain-head checkpoints (saturated posterior) cannot be assayed. See docs/dream_contamination_protocol.md.
 - docs/related_work_matrix.md is abstract-level; Revisit with Evidence was unreadable (fetch rate limit) and several plan arXiv IDs are unverified against titles.
+- No clean no-dream control exists yet: `removed` discards observed history, `stale` skips the motion and holds a wrong pose. Effect sign differs between them (see RESEARCH_LOG 2026-12-07 sweep). Resolve before freezing the preregistration.
