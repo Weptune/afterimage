@@ -8,3 +8,4 @@
 - Dream-contamination assay is a development pilot only: the probe is fitted on reset-state features, the reset control also drops observed history, the result rests on one training seed of the layer-norm model, and plain-head checkpoints (saturated posterior) cannot be assayed. See docs/dream_contamination_protocol.md.
 - docs/related_work_matrix.md is abstract-level; Revisit with Evidence was unreadable (fetch rate limit) and several plan arXiv IDs are unverified against titles.
 - No clean no-dream control exists yet: `removed` discards observed history, `stale` skips the motion and holds a wrong pose. Effect sign differs between them (see RESEARCH_LOG 2026-12-07 sweep). Resolve before freezing the preregistration.
+- Reality-check policies are weak: entropy-guided looks are not reliably better than a fixed route (docs/reality_check.md). No learned or information-gain policy and no odometry/dropped-frame stress tests exist yet.

@@ -1,0 +1,194 @@
+{
+ "dream=own,budget=1": {
+  "wrong_facts_before_mean": 1.672,
+  "random.brier_gain": 0.12568883334684175,
+  "random.facts_corrected": 0.42000000000000004,
+  "random.collateral_flips": 0.14999999999999997,
+  "fixed.brier_gain": 0.14949751727918179,
+  "fixed.facts_corrected": 0.4800000000000001,
+  "fixed.collateral_flips": 0.2,
+  "uncertainty.brier_gain": 0.16629927928176544,
+  "uncertainty.facts_corrected": 0.4720000000000001,
+  "uncertainty.collateral_flips": 0.12,
+  "oracle.brier_gain": 0.2041085914680228,
+  "oracle.facts_corrected": 0.8099999999999999,
+  "oracle.collateral_flips": 0.21600000000000003,
+  "uncertainty-random.brier_gain": {
+   "per_seed": [
+    0.059,
+    0.039,
+    0.036,
+    0.045,
+    0.023
+   ],
+   "mean": 0.04061044593492373,
+   "seeds_ci_above_0": 1
+  },
+  "uncertainty-fixed.brier_gain": {
+   "per_seed": [
+    0.032,
+    0.005,
+    0.002,
+    0.035,
+    0.01
+   ],
+   "mean": 0.016801762002583702,
+   "seeds_ci_above_0": 0
+  },
+  "oracle-uncertainty.brier_gain": {
+   "per_seed": [
+    -0.026,
+    0.06,
+    0.043,
+    0.076,
+    0.037
+   ],
+   "mean": 0.0378093121862573,
+   "seeds_ci_above_0": 2
+  }
+ },
+ "dream=own,budget=2": {
+  "wrong_facts_before_mean": 1.672,
+  "random.brier_gain": 0.16532441622310606,
+  "random.facts_corrected": 0.4800000000000001,
+  "random.collateral_flips": 0.10800000000000001,
+  "fixed.brier_gain": 0.15677964623978338,
+  "fixed.facts_corrected": 0.4880000000000001,
+  "fixed.collateral_flips": 0.15199999999999997,
+  "uncertainty.brier_gain": 0.14105623067920786,
+  "uncertainty.facts_corrected": 0.458,
+  "uncertainty.collateral_flips": 0.048,
+  "oracle.brier_gain": 0.17020589400105235,
+  "oracle.facts_corrected": 0.5640000000000001,
+  "oracle.collateral_flips": 0.1,
+  "uncertainty-random.brier_gain": {
+   "per_seed": [
+    -0.025,
+    -0.042,
+    0.036,
+    -0.04,
+    -0.05
+   ],
+   "mean": -0.024268185543898202,
+   "seeds_ci_above_0": 0
+  },
+  "uncertainty-fixed.brier_gain": {
+   "per_seed": [
+    -0.012,
+    -0.011,
+    0.0,
+    -0.02,
+    -0.036
+   ],
+   "mean": -0.015723415560575493,
+   "seeds_ci_above_0": 0
+  },
+  "oracle-uncertainty.brier_gain": {
+   "per_seed": [
+    0.016,
+    0.037,
+    0.016,
+    0.044,
+    0.032
+   ],
+   "mean": 0.029149663321844505,
+   "seeds_ci_above_0": 1
+  }
+ },
+ "dream=swap,budget=1": {
+  "wrong_facts_before_mean": 1.7239999999999998,
+  "random.brier_gain": 0.13189998280747742,
+  "random.facts_corrected": 0.4600000000000001,
+  "random.collateral_flips": 0.12,
+  "fixed.brier_gain": 0.15231306834483763,
+  "fixed.facts_corrected": 0.514,
+  "fixed.collateral_flips": 0.172,
+  "uncertainty.brier_gain": 0.16513963251016156,
+  "uncertainty.facts_corrected": 0.46799999999999997,
+  "uncertainty.collateral_flips": 0.076,
+  "oracle.brier_gain": 0.2136455937704258,
+  "oracle.facts_corrected": 0.852,
+  "oracle.collateral_flips": 0.19,
+  "uncertainty-random.brier_gain": {
+   "per_seed": [
+    0.029,
+    0.05,
+    0.037,
+    0.021,
+    0.029
+   ],
+   "mean": 0.03323964970268413,
+   "seeds_ci_above_0": 1
+  },
+  "uncertainty-fixed.brier_gain": {
+   "per_seed": [
+    0.021,
+    0.006,
+    0.005,
+    0.016,
+    0.015
+   ],
+   "mean": 0.012826564165323948,
+   "seeds_ci_above_0": 0
+  },
+  "oracle-uncertainty.brier_gain": {
+   "per_seed": [
+    0.02,
+    0.04,
+    0.039,
+    0.111,
+    0.033
+   ],
+   "mean": 0.048505961260264276,
+   "seeds_ci_above_0": 1
+  }
+ },
+ "dream=swap,budget=2": {
+  "wrong_facts_before_mean": 1.7239999999999998,
+  "random.brier_gain": 0.17509650434696597,
+  "random.facts_corrected": 0.514,
+  "random.collateral_flips": 0.078,
+  "fixed.brier_gain": 0.16227549676536873,
+  "fixed.facts_corrected": 0.516,
+  "fixed.collateral_flips": 0.144,
+  "uncertainty.brier_gain": 0.15282199243358421,
+  "uncertainty.facts_corrected": 0.49399999999999994,
+  "uncertainty.collateral_flips": 0.041999999999999996,
+  "oracle.brier_gain": 0.1851295528980748,
+  "oracle.facts_corrected": 0.586,
+  "oracle.collateral_flips": 0.092,
+  "uncertainty-random.brier_gain": {
+   "per_seed": [
+    -0.04,
+    -0.045,
+    0.036,
+    -0.014,
+    -0.049
+   ],
+   "mean": -0.02227451191338175,
+   "seeds_ci_above_0": 0
+  },
+  "uncertainty-fixed.brier_gain": {
+   "per_seed": [
+    -0.01,
+    -0.012,
+    -0.001,
+    0.01,
+    -0.034
+   ],
+   "mean": -0.009453504331784574,
+   "seeds_ci_above_0": 0
+  },
+  "oracle-uncertainty.brier_gain": {
+   "per_seed": [
+    0.034,
+    0.056,
+    0.017,
+    0.022,
+    0.033
+   ],
+   "mean": 0.03230756046449061,
+   "seeds_ci_above_0": 1
+  }
+ }
+}

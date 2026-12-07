@@ -92,6 +92,15 @@ class Agent:
         return torch.cat((s.memory, s.latent), dim=-1)[0].numpy().astype(np.float64)
 
 
+def wall_ahead(world):
+    """Scoring-only truth for a world at its current pose."""
+    px, py, a = world.pose
+    for d in np.arange(0.05, NEAR, 0.05):
+        if world.grid[int(py + math.sin(a) * d), int(px + math.cos(a) * d)]:
+            return 1
+    return 0
+
+
 class Evaluator:
     """Scoring-only truth. Never passed to Agent."""
 
@@ -100,11 +109,7 @@ class Evaluator:
         self.fingerprint = fingerprint(self.world.grid)
 
     def wall_ahead(self):
-        px, py, a = self.world.pose
-        for d in np.arange(0.05, NEAR, 0.05):
-            if self.world.grid[int(py + math.sin(a) * d), int(px + math.cos(a) * d)]:
-                return 1
-        return 0
+        return wall_ahead(self.world)
 
 
 def turn_action(k):

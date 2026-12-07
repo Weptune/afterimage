@@ -45,3 +45,7 @@ A hand-written source-aware update rule (report the prior when only dreamed cont
 ## 2026-12-07 (calibrated ledger)
 
 Replacing hand-set shrinkage with weights fitted on a disjoint calibration cohort removed the earlier partial-view harm and kept the benefit under ambiguity: when no real view covers the queried fact the ledger's reports score better (Brier +0.091, AURC 0.473 → 0.380) and it does not hurt directly observed facts. The dream readout deserved a small positive weight (0 to 0.43), so "always report the prior" was too blunt. This supports the direction of H4 on development data for one fact type and one model family; it is not yet evidence for H2 (a learned source-aware gate) or for selective repair.
+
+## 2026-12-07 (one-glance reality check)
+
+Entropy-guided choice of a single real look recovers roughly half of the gap between random and an oracle that reads simulator truth, with the fewest collateral flips among non-oracle policies, but the gain over a fixed route is small and not statistically reliable, and with two looks it disappears. The gap to the oracle is large (it corrects 0.81 facts per look vs 0.47), meaning the ledger's uncertainty is a weak guide to which dreamed fact is actually wrong. H3 is not supported on development data; most of the value comes from any real look correcting false facts. Next steps would be an information-gain or learned policy trained on a separate cohort, a larger horizon of dreamed facts, and noise stress tests.

@@ -1,0 +1,14 @@
+{
+ "command": "scripts/reality_check.py --checkpoint runs/dream-contamination-v1/train-ln-s1729/sequence/step-003000.pt --out runs/dream-contamination-v1/rc-s1729-swap --worlds 100 --dream swap",
+ "checkpoint_sha256": "fc2c167f92e3b2d037361e5923b6daf20e9d064581a12400eb6f9134d5a3ce5c",
+ "git_commit": "a0ac9ed03a9b669826685f4f1d3d38b2afae3f9c",
+ "torch": "2.15.0+cpu",
+ "device": "cpu",
+ "ledger_weights": {
+  "partial": 1.0,
+  "dreamed": 0.19373920145637355
+ },
+ "dream": "swap",
+ "seconds": 110.3178198337555,
+ "split": "development only"
+}
