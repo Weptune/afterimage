@@ -15,3 +15,11 @@
 - The automated tests cover transition alignment, recurrent state, frozen Dream, metrics, deterministic resume and recording replay. The project name and entry points are `afterimage`.
 - Verified the official PyTorch CUDA 12.4 wheel against its published SHA-256, ran tensor arithmetic on the RTX 3050, and completed the original baseline and all six afterimage smoke experiments on CUDA. Both larger presets finished 14-update AMP calibrations on this GPU.
 - Implemented memory transplantation and its static intervention viewer. Eight eligible real world pairs and four delay settings all gave identical learned forecasts across lanes. A probe found complete saturation of the observation posterior in all sampled reveal images. The current suite includes a memory swap wiring test.
+
+## 2026-12-07 (autonomous session, Stage 1 start)
+
+- Cloned the repo, built a CPU environment (torch 2.15.0+cpu, Python 3.13) and ran the existing suite: 16 tests passed. Added 6 contamination tests; full suite is 22 passing.
+- Added `docs/related_work_matrix.md` (abstract-level only; Revisit with Evidence unread because of fetch rate limits) and `docs/dream_contamination_protocol.md` (v0.1 draft, not preregistered).
+- Implemented the development-only assay: `afterimage/contamination.py`, `scripts/dream_assay.py`. Pilot on the shipped GRU smoke checkpoint, 100 dev worlds, 150 probe worlds (about 35 s on CPU): natural false-dream rate 0.46 (equals the wall base rate, i.e. the dream readout is nearly constant); readout AUC from rebuilt states 0.82 direct, 0.91 partial, 0.55 indirect; DCE vs removal for direct recontact 0.056 Brier, 95% CI [-0.008, 0.115] (not distinguishable from zero); donor-swap DCE about 1e-3. No claim of contamination or its absence is supported.
+- The injected-persistence positive control did not raise DCE monotonically, so the end-to-end sensitivity gate is NOT passed. Scoring-only sensitivity passes on synthetic rows. Pilot summaries: `docs/evidence/dream-contamination-v1-pilot/`.
+- Not done: five-seed models, a trained non-smoke checkpoint, calibrated/validation/final cohorts, power simulation, Reality Ledger, active-check policy, full-text paper reading.

@@ -1,0 +1,70 @@
+import unittest
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from afterimage import contamination as c
+from afterimage.environment import fingerprint, build_map
+from afterimage.model import WorldModel
+
+SHAPE = (32, 48)
+
+
+def tiny():
+    torch.manual_seed(0)
+    return WorldModel(SHAPE, 8, 16, 8).eval()
+
+
+class Contamination(unittest.TestCase):
+    def test_agent_has_no_simulator_access_and_rejects_non_observations(self):
+        agent = c.Agent(tiny())
+        self.assertFalse(any(hasattr(v, "grid") or hasattr(v, "pose") for v in vars(agent).values()))
+        with self.assertRaises(ValueError):
+            agent.see(c.Observation(np.zeros((*SHAPE, 3), np.uint8), 0, source="imagination"))
+
+    def test_observation_is_immutable(self):
+        o = c.Observation(np.zeros((*SHAPE, 3), np.uint8), 0)
+        with self.assertRaises(ValueError):
+            o.pixels[0, 0, 0] = 1
+
+    def test_split_fingerprints_disjoint(self):
+        a = {fingerprint(build_map(s)[0]) for s in range(c.SPLITS["probe_train"], c.SPLITS["probe_train"] + 40)}
+        b = {fingerprint(build_map(s)[0]) for s in range(c.SPLITS["dev"], c.SPLITS["dev"] + 40)}
+        self.assertFalse(a & b)
+
+    def test_replay_is_deterministic_and_conditions_share_real_inputs(self):
+        m = tiny()
+        kw = dict(blind=6, recontact=1, shape=SHAPE)
+        a = c.run_episode(m, 500_001, 1, **kw)
+        b = c.run_episode(m, 500_001, 1, **kw)
+        np.testing.assert_array_equal(a["features"], b["features"])
+        r = c.run_episode(m, 500_001, 1, remove=True, **kw)
+        # same real recontact observation index and same final truth in both arms
+        self.assertEqual([t for t in a["trace"] if t[0] == "observation"][-1],
+                         [t for t in r["trace"] if t[0] == "observation"][-1])
+        self.assertEqual(a["probe_truth"], r["probe_truth"])
+
+    def test_dream_phase_receives_no_observations(self):
+        m = tiny()
+        r = c.run_episode(m, 500_002, 2, blind=7, recontact=None, shape=SHAPE)
+        obs_steps = [t for t in r["trace"] if t[0] == "observation"]
+        self.assertEqual(len(obs_steps), c.OBSERVE_STEPS + 1)  # none added during dream or after (no recontact)
+
+    def test_summary_flags_persistent_false_content_and_not_null(self):
+        rng = np.random.default_rng(0)
+        truth = rng.integers(0, 2, 80)
+        base = np.where(truth == 1, .8, .2)
+
+        def rows(own):
+            return [{"seed": i, "recontact": "direct", "truth": int(truth[i]), "natural_false": 0,
+                     "dream_read": .5, "dream_truth": 0, "p_own": float(own[i]), "p_removed": float(base[i]),
+                     "p_swap": float(base[i]), "p_placebo": float(own[i])} for i in range(80)]
+        persistent = c.summarize(rows(np.where(truth == 1, .2, .8)))["direct"]["DCE_vs_removal_brier"]
+        null = c.summarize(rows(base))["direct"]["DCE_vs_removal_brier"]
+        self.assertGreater(persistent["ci95"][0], 0.3)   # sign and size recovered
+        self.assertEqual(null["mean"], 0.0)               # no false flag on ordinary behavior
+
+
+if __name__ == "__main__":
+    unittest.main()
