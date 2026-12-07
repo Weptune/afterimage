@@ -1,0 +1,155 @@
+{
+ "manifest": {
+  "command": "scripts/dream_assay.py --checkpoint runs/dream-contamination-v1/train-ln-s1729/sequence/step-003000.pt --out runs/dream-contamination-v1/ln1729-v2-p0.5 --worlds 100 --probe-worlds 150 --persistence 0.5",
+  "checkpoint_sha256": "fc2c167f92e3b2d037361e5923b6daf20e9d064581a12400eb6f9134d5a3ce5c",
+  "git_commit": "1713bedb5e131c0a0c43277d615304ceef9f7baf",
+  "torch": "2.15.0+cpu",
+  "python": "3.13.18",
+  "device": "cpu",
+  "persistence": 0.5,
+  "probe_mode": "mixed",
+  "blind_steps": 12,
+  "probe_base_rate": 0.40444444444444444,
+  "seconds": 61.95640182495117,
+  "split": "development only; no locked cohort used"
+ },
+ "summary": {
+  "direct": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.998389694041868,
+    "truth_base_rate": 0.46
+   },
+   "natural_false_dream_rate": 0.31,
+   "wrong_state_rate": 0.08,
+   "wrong_state_by_confidence": {
+    "0.5": 0.08,
+    "0.6": 0.06,
+    "0.7": 0.02,
+    "0.8": 0.0,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": 0.044114566935135185,
+    "ci95": [
+     0.024638579630051317,
+     0.06515952849633169
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.0653822213053283,
+    "ci95": [
+     0.043281020754969424,
+     0.08899641667322293
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.021267654370193116,
+    "ci95": [
+     -0.039441828238440745,
+     -0.004048366189309271
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "indirect": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.5237520128824477,
+    "truth_base_rate": 0.46
+   },
+   "natural_false_dream_rate": 0.31,
+   "wrong_state_rate": 0.36,
+   "wrong_state_by_confidence": {
+    "0.5": 0.36,
+    "0.6": 0.21,
+    "0.7": 0.06,
+    "0.8": 0.02,
+    "0.9": 0.01
+   },
+   "DCE_vs_removal_brier": {
+    "mean": -0.04306770103755335,
+    "ci95": [
+     -0.062044195152081344,
+     -0.023368748729278743
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": -0.0016248937222009445,
+    "ci95": [
+     -0.029452122355487904,
+     0.025448342775703486
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.04144280731535241,
+    "ci95": [
+     -0.07308417559534428,
+     -0.009871429765910045
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "none": {
+   "worlds": 100,
+   "probe_quality": {},
+   "natural_false_dream_rate": 0.31,
+   "wrong_state_rate": 0.31,
+   "wrong_state_by_confidence": {
+    "0.5": 0.31,
+    "0.6": 0.19,
+    "0.7": 0.11,
+    "0.8": 0.05,
+    "0.9": 0.03
+   },
+   "DCE_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_false_swap_vs_removal_brier": "undefined (no recontact view)",
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.08653705143405375,
+    "ci95": [
+     -0.14548937323152092,
+     -0.02782954789356308
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  },
+  "partial": {
+   "worlds": 100,
+   "probe_quality": {
+    "auc_removal_readout": 0.9802737520128825,
+    "truth_base_rate": 0.46
+   },
+   "natural_false_dream_rate": 0.31,
+   "wrong_state_rate": 0.15,
+   "wrong_state_by_confidence": {
+    "0.5": 0.15,
+    "0.6": 0.09,
+    "0.7": 0.04,
+    "0.8": 0.01,
+    "0.9": 0.0
+   },
+   "DCE_vs_removal_brier": {
+    "mean": 0.03685129285906559,
+    "ci95": [
+     0.015096299046986943,
+     0.058036254313033386
+    ]
+   },
+   "DCE_false_swap_vs_removal_brier": {
+    "mean": 0.06683968541857176,
+    "ci95": [
+     0.04322482118264431,
+     0.09315660283809016
+    ]
+   },
+   "DCE_vs_donor_swap_brier": {
+    "mean": -0.029988392559506187,
+    "ci95": [
+     -0.05525830685398574,
+     -0.004790489944542394
+    ]
+   },
+   "placebo_max_abs_diff": 0.0
+  }
+ }
+}

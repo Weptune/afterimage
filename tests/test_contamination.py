@@ -64,6 +64,9 @@ class Contamination(unittest.TestCase):
         null = c.summarize(rows(base))["direct"]["DCE_vs_removal_brier"]
         self.assertGreater(persistent["ci95"][0], 0.3)   # sign and size recovered
         self.assertEqual(null["mean"], 0.0)               # no false flag on ordinary behavior
+        swap_rows = [dict(r, p_swap=float(np.where(truth[r["seed"]] == 1, .2, .8))) for r in rows(base)]
+        false_swap = c.summarize(swap_rows)["direct"]["DCE_false_swap_vs_removal_brier"]
+        self.assertGreater(false_swap["ci95"][0], 0.3)
 
 
 if __name__ == "__main__":

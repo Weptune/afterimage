@@ -16,7 +16,7 @@ Status: **draft**. Nothing here is preregistered. No locked final cohort has bee
 4. Probe: the model turns back k steps open-loop; fact queried at the dream-end heading.
 
 **Fact:** wall within `NEAR`=3.0 cells straight ahead (ray march on the grid; evaluator only).
-**Readout:** logistic probe on `[hidden memory, latent]`, fitted on probe-training worlds (seed range 400000+) using no-dream-control states; assay worlds are 500000+. Map fingerprints are checked disjoint at run time.
+**Readout:** logistic probe on `[hidden memory, latent]`, fitted on probe-training worlds (seed range 400000+) using a mix of reset (no-dream) and dream-carried states (`--probe-mode mixed`, default; `removed` reproduces the first pilot); assay worlds are 500000+. Map fingerprints are checked disjoint at run time.
 
 ## Conditions per world and recontact setting
 - `own`: dream-carried state, standard recurrent update.
@@ -26,6 +26,7 @@ Status: **draft**. Nothing here is preregistered. No locked final cohort has bee
 
 ## Estimands
 - **DCE (pilot form):** per-world Brier(own) − Brier(removed) and Brier(own) − Brier(donor swap), same real recontact frame and actions, bootstrap over worlds (2000 resamples). Positive means the dream hurts.
+- **Primary controlled DCE:** Brier(donor-swap false dream) − Brier(removed), same real recontact frame (`DCE_false_swap_vs_removal_brier`). Positive means false dream content hurts.
 - **Wrong-state rate / confidence curve:** share of worlds where P(wrong state) exceeds τ ∈ {0.5…0.9}. A DCR requires a decisive recontact; reported only for `direct`.
 - **Natural false dream:** dream-end readout on the wrong side of 0.5, no hand picking. Counterfactual (swap) results are never mixed with natural rates.
 - Not yet implemented: correction latency, selective repair score, calibration curves, risk–coverage.
@@ -39,11 +40,11 @@ One world per unit in the pilot (matched map pairs arrive with the final generat
 | Exact same real inputs across arms | tested (last real observation and truth equal) |
 | Deterministic replay | tested; placebo difference exactly 0 |
 | No oracle leak into agent | tested structurally; no call tracing of the report path yet |
-| Scoring detects persistent false content, no false flag on null | **passes on synthetic rows only**; does not pass end to end (below) |
+| Scoring detects persistent false content, no false flag on null | passes on synthetic rows; **passes end to end for direct and partial recontact** on the layer-norm checkpoint (monotone in injected persistence, intervals exclude zero at 0.5 and 0.9). Not met for `indirect` recontact: readout AUC ≈ 0.5, so that condition is uninterpretable |
 | ≥5 training seeds, two held-out cohorts | not started |
 
 ## Known threats (found in the pilot)
-1. The probe is fitted on no-dream states; dream-carried states may be off its training distribution. DCE vs removal can then reflect readout shift, not belief carryover.
-2. `Agent(persistence=λ)` blends the dream latent into the post-recontact latent as a positive control. On the shipped checkpoint it did not produce a monotone DCE increase, so end-to-end sensitivity is unproven.
-3. The shipped checkpoint (120 updates, 32×48) is a smoke model; its states depend weakly on dream content (donor-swap DCE ≈ 1e-3).
+1. (Mitigated, not removed.) The probe was first fitted on no-dream states; dream-carried states may be off its training distribution. DCE vs removal can then reflect readout shift, not belief carryover.
+2. `Agent(persistence=λ)` blends the dream latent into the post-recontact latent as a positive control. It failed on the 120-update smoke checkpoint and on a plain-head model (saturated posterior: state identical across worlds, probe AUC 0.5). It works on a layer-norm-head model trained 3000 updates (`configs/dream-contamination-local.json`).
+3. One training seed only; dev worlds only; the reset control also discards observed history; donor swap is a counterfactual, not natural error. A five-seed replication is required before any claim.
 4. Sample size is not power-justified; the precision simulation is outstanding.

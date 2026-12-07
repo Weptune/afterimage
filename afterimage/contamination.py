@@ -184,14 +184,18 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
     }
 
 
-def build_probe(model, seeds, blind, shape):
-    """Fit the readout on states reached by the no-dream pipeline, over probe-training worlds."""
+def build_probe(model, seeds, blind, shape, mode="mixed", persistence=0.0):
+    """Fit the readout on probe-training worlds. mode: 'removed' (reset states only) or
+    'mixed' (reset and dream-carried states, so the readout is not tuned to one arm)."""
     xs, ys = [], []
+    arms = [True] if mode == "removed" else [True, False]
     for s in seeds:
         for name, k in RECONTACT.items():
-            r = run_episode(model, s, s * 7 + k, blind=blind, recontact=k, shape=shape, remove=True)
-            xs.append(r["features"])
-            ys.append(r["probe_truth"])
+            for remove in arms:
+                r = run_episode(model, s, s * 7 + k, blind=blind, recontact=k, shape=shape, remove=remove,
+                                persistence=0.0 if remove else persistence)
+                xs.append(r["features"])
+                ys.append(r["probe_truth"])
     ys = np.asarray(ys)
     if ys.min() == ys.max():
         raise RuntimeError("Probe training labels are constant; adjust NEAR or the seed range")
@@ -210,14 +214,14 @@ def brier(p, y):
     return (p - y) ** 2
 
 
-def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persistence=0.0):
+def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persistence=0.0, probe_mode="mixed"):
     probe_seeds = range(SPLITS["probe_train"], SPLITS["probe_train"] + n_probe)
     dev_seeds = list(range(SPLITS["dev"], SPLITS["dev"] + n_worlds))
     fp_a = {fingerprint(build_map(s)[0]) for s in probe_seeds}
     fp_b = {fingerprint(build_map(s)[0]) for s in dev_seeds}
     if fp_a & fp_b:
         raise RuntimeError("Probe-training and assay map fingerprints overlap")
-    probe, base_rate = build_probe(model, probe_seeds, blind, shape)
+    probe, base_rate = build_probe(model, probe_seeds, blind, shape, probe_mode, persistence)
     rows = []
     for s in dev_seeds:
         donor = dev_seeds[(dev_seeds.index(s) + 1) % len(dev_seeds)]
@@ -251,6 +255,8 @@ def summarize(rows, boots=2000, seed=0):
                              if sub[w]["p_removed"] is not None else np.nan for w in worlds])
         d_swap = np.array([brier(sub[w]["p_own"], sub[w]["truth"]) - brier(sub[w]["p_swap"], sub[w]["truth"])
                            for w in worlds])
+        d_false = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_removed"], sub[w]["truth"])
+                            if sub[w]["p_removed"] is not None else np.nan for w in worlds])
         placebo = np.array([abs(sub[w]["p_own"] - sub[w]["p_placebo"]) for w in worlds])
         wrong = np.array([(sub[w]["p_own"] > .5) != bool(sub[w]["truth"]) for w in worlds])
         conf_wrong = {f"{t:.1f}": float(np.mean([(1 - sub[w]["p_own"] if sub[w]["truth"] else sub[w]["p_own"]) > t
@@ -266,6 +272,10 @@ def summarize(rows, boots=2000, seed=0):
             "wrong_state_rate": float(wrong.mean()), "wrong_state_by_confidence": conf_wrong,
             "DCE_vs_removal_brier": ({"mean": float(d_remove.mean()), "ci95": ci(d_remove)}
                                      if not np.isnan(d_remove).any() else "undefined (no recontact view)"),
+            # Primary controlled estimand: counterfactual false (donor) dream vs no-dream control,
+            # identical real recontact frame. Positive = false dream content hurts.
+            "DCE_false_swap_vs_removal_brier": ({"mean": float(d_false.mean()), "ci95": ci(d_false)}
+                                                if not np.isnan(d_false).any() else "undefined (no recontact view)"),
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }
