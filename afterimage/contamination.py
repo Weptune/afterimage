@@ -69,6 +69,12 @@ class Agent:
             self.state = self.state._replace(latent=blend)
         self.trace.append(("observation", observation.step))
 
+    def blank(self, shape):
+        """Replace the state with the model's all-zero initial state (no content, no observation)."""
+        zero = torch.zeros(1, 3, *shape)
+        self.state = self.predictor._model.initial(zero.to(self.predictor.device))
+        self.trace.append(("blank_reset", 0))
+
     def imagine(self, action):
         self.state, _ = self.predictor.predict(self.state, action)
         self.trace.append(("action", int(action)))
@@ -126,7 +132,7 @@ def action_plan(rng, blind):
 
 
 def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, donor_seed=None,
-                persistence=0.0, remove=False, stale=False):
+                persistence=0.0, remove=False, stale=False, blank=False):
     """Return the probe readout, truth, and input trace for one condition.
 
     remove=True is the no-dream control: the agent is reset and sees only the recontact
@@ -144,6 +150,10 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
         truth.world.advance(a)
         agent.state, _ = agent.predictor.predict(agent.state, a)
         agent.see(Observation(truth.world.observe(), step))
+    if blank:
+        # Neutral control: discard everything observed so far; the agent dreams the same actions
+        # from an all-zero state, so only dream *content* (not dynamics) is missing.
+        agent.blank(shape)
     # 2. blind dream: actions only. Truth advances on a separate scoring-only path.
     if donor_seed is not None:
         donor = Evaluator(donor_seed, shape)
@@ -234,12 +244,13 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
             swp = run_episode(model, s, s, donor_seed=donor, **common)
             twin = run_episode(model, s, s, **common)
             stl = run_episode(model, s, s, stale=True, **common)
+            bln = run_episode(model, s, s, blank=True, **common)
             rows.append({
                 "seed": s, "recontact": name,
                 "dream_read": own["dream_read"], "dream_truth": own["dream_truth"],
                 "natural_false": int((own["dream_read"] > .5) != bool(own["dream_truth"])),
                 "p_own": own["probe_read"], "p_removed": rem["probe_read"], "p_swap": swp["probe_read"],
-                "p_placebo": twin["probe_read"], "p_stale": stl["probe_read"], "truth": own["probe_truth"],
+                "p_placebo": twin["probe_read"], "p_stale": stl["probe_read"], "p_blank": bln["probe_read"], "truth": own["probe_truth"],
                 "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
                 == [t for t in rem["trace"] if t[0] == "observation"][-1:],
             })
@@ -263,6 +274,11 @@ def summarize(rows, boots=2000, seed=0):
         # Rows from earlier runs (and synthetic test rows) have no stale arm: mark undefined, not an error.
         d_stale = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_stale"], sub[w]["truth"])
                             if sub[w].get("p_stale") is not None else np.nan for w in worlds])
+        # Neutral control: same blind actions and same real recontact, but the dream carries no content.
+        d_blank = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["p_blank"], sub[w]["truth"])
+                            if sub[w].get("p_blank") is not None else np.nan for w in worlds])
+        d_own_blank = np.array([brier(sub[w]["p_own"], sub[w]["truth"]) - brier(sub[w]["p_blank"], sub[w]["truth"])
+                                if sub[w].get("p_blank") is not None else np.nan for w in worlds])
         placebo = np.array([abs(sub[w]["p_own"] - sub[w]["p_placebo"]) for w in worlds])
         wrong = np.array([(sub[w]["p_own"] > .5) != bool(sub[w]["truth"]) for w in worlds])
         conf_wrong = {f"{t:.1f}": float(np.mean([(1 - sub[w]["p_own"] if sub[w]["truth"] else sub[w]["p_own"]) > t
@@ -285,6 +301,10 @@ def summarize(rows, boots=2000, seed=0):
             # History-preserving control: false dream vs the pre-blind observed state with no dream at all.
             "DCE_false_swap_vs_stale_brier": ({"mean": float(d_stale.mean()), "ci95": ci(d_stale)}
                                               if not np.isnan(d_stale).any() else "undefined (no recontact view)"),
+            "DCE_false_swap_vs_blank_brier": ({"mean": float(d_blank.mean()), "ci95": ci(d_blank)}
+                                              if not np.isnan(d_blank).any() else "undefined"),
+            "DCE_own_dream_vs_blank_brier": ({"mean": float(d_own_blank.mean()), "ci95": ci(d_own_blank)}
+                                             if not np.isnan(d_own_blank).any() else "undefined"),
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }

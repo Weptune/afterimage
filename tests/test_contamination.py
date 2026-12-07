@@ -63,6 +63,16 @@ class Contamination(unittest.TestCase):
                          [t for t in stale["trace"] if t[0] == "observation"])
         self.assertIsNotNone(stale["features"])                       # history retained, unlike removal
 
+    def test_blank_control_has_no_content_but_runs_same_dynamics(self):
+        m = tiny()
+        kw = dict(blind=6, recontact=None, shape=SHAPE)
+        own = c.run_episode(m, 500_004, 4, **kw)
+        blank = c.run_episode(m, 500_004, 4, blank=True, **kw)
+        self.assertIn(("blank_reset", 0), blank["trace"])
+        self.assertEqual(len([t for t in own["trace"] if t[0] == "action"]),
+                         len([t for t in blank["trace"] if t[0] == "action"]))
+        self.assertFalse(np.allclose(own["features"], blank["features"]))
+
     def test_summary_flags_persistent_false_content_and_not_null(self):
         rng = np.random.default_rng(0)
         truth = rng.integers(0, 2, 80)
