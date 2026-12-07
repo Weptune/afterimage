@@ -1,5 +1,15 @@
 # afterimage research plan
 
+> **Scope check:** this roadmap now covers both parts of the project: (1) every material requirement in the original build brief and (2) the focused visual-memory research program and paper. The original brief used the working name *Hypnagogia*; the accepted project name is **afterimage**, and this plan, repository, interface, and paper use afterimage. See the [assignment traceability and acceptance matrix](docs/assignment_traceability.md) for a requirement-by-requirement audit, current evidence, and remaining work. “Implemented” below means code or an artifact exists; it does not imply every proposed scale-up or publication-quality result is complete.
+
+## What success means
+
+afterimage is both a runnable research instrument and a defensible study. It is complete when a new contributor can set it up on supported Windows hardware, reproduce the pinned upstream baseline and the frozen reference results, run the strict observation-disconnected Dream mode without leakage, inspect honest comparisons and failure cases, and export the same data to a usable static research page and video. The paper is complete when its central claim survives a preregistered held-out test, independent training seeds, meaningful controls, uncertainty analysis, and a literature review that supports only appropriately narrow novelty language.
+
+The project is **not yet at that finish line**. The initial end-to-end implementation is unusually broad and several showcase artifacts already exist, but the strongest current wall-recall result is on a fixed-position, deterministic raycaster and a deliberately selected paired challenge cohort. The main remaining risk is scientific scope: turning that result into a controlled, independently replicated claim and extending it beyond exact-position rotation without making the paper depend on an unvalidated grander claim.
+
+For a detailed current-state audit, including what is done, partial, and pending, see [assignment traceability](docs/assignment_traceability.md). The stages below make that audit actionable.
+
 ## Goal
 
 Turn afterimage into a reproducible research project on when an action-conditioned visual world model remembers a place, retrieves the relevant evidence, and predicts a view after the sensor goes blind. Build the paper around interventions that expose what memory causes a model to predict. The longer-term ambition is to extend this from fixed-position camera rotation to spatial memory across movement and world edits.
