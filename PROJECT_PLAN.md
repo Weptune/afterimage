@@ -24,15 +24,13 @@ This establishes visual recall and angular interpolation in a deterministic rayc
 
 ## Research thesis and novelty strategy
 
-Avoid broad claims such as “world models need memory” or “we add memory to a world model.” Existing research covers recurrent memory for world-model agents, geometry-grounded video memory, memory-augmented world simulation, persistent 3D state and causal interchange interventions. The credible contribution is to combine:
+Do not describe memory augmentation, persistent visual memory, memory transplantation, or out-of-view change evaluation as novel in themselves. A preliminary literature check already found direct overlap: *Interactive Neural Computers* (submitted 24 Nov 2026) reports swapping explicit donor memory to causally change a world model's rendered output; MIND evaluates memory consistency and revisitation under actions; MemoBench tests changed objects disappearing and reappearing. WorldMem and other spatial-memory systems also retrieve views for consistent revisits. These works make the broad framing and the proposed memory-swap operation prior art.
 
-1. Pixel-matched hidden-world pairs with the same future action script and independently rendered ground truth.
-2. Balanced interventions on visual memory, recurrent state, both and neither.
-3. Per-pair audit records that connect the observed history to memory contents, predicted images and scoring targets.
-4. A demonstrated failure-to-success progression that diagnoses a saturated posterior, shows that longer training alone did not solve recall, and tests compressed visual memory.
-5. An evaluation that distinguishes retrieval of an observed image from prediction of an unobserved view after blind motion.
+**Current novelty verdict: not established; likely narrow and incremental as currently scoped.** The candidate distinction is the exact controlled task: pixel-identical anchor observations from matched hidden maps, a common blind action script, prediction of an unobserved angular view, and crossed visual-code/recurrent-state interventions scored against both possible worlds. That is a specific evaluation protocol, not a new world-model architecture, and even that distinction needs a paper-by-paper comparison before it can be claimed. The current 128-pair result is a promising project demonstration, not sufficient evidence of research novelty or generalization.
 
-The more ambitious research question is persistent, causal spatial memory. After a model sees a place, moves, revisits from a new direction, and the world changes while it is out of view, can it predict what should remain, what should change, and what evidence caused that belief? That is a stronger direction than incremental tuning of the current panorama cache.
+The contribution can become more compelling if the study shows something existing benchmarks do not directly isolate: whether a model's retained visual evidence, rather than recurrent state, pose oracle, nearest-frame copying, or decoder bias, is sufficient to determine a counterfactual *action-conditioned novel view* under controlled uncertainty. The hidden-edit extension is not automatically novel either; MemoBench is close on off-screen changes. It would need to add a distinct capability test, for example selective transfer of edit-relevant geometry under uncertain pose while preserving unrelated scene facts, with explicit memory/state cross-swaps and matched compute/storage baselines.
+
+Treat that as a research hypothesis. Before using “novel,” make a comparison table against Interactive Neural Computers, MIND, MemoBench, WorldMem, Video World Models with Long-term Spatial Memory, and causal interchange-intervention work. State exactly which benchmark axis, estimand, model class, or result is absent from each closest study. If no consequential gap remains, reposition afterimage as a careful replication/diagnostic portfolio study rather than implying a novel method.
 
 ## Phase 1: make the result reproducible
 
@@ -111,6 +109,12 @@ Required paper assets include a frozen test manifest, reproducible figure script
 
 These are starting references, not a complete novelty search. Update the literature review before selecting a venue or making a priority claim.
 
+Additional close work found in the December 2026 novelty check:
+
+- *Interactive Neural Computers* directly reports a donor-memory transplant that changes rendered output while holding other state fixed. This is especially close to the proposed intervention; compare the experiment designs and task differences before claiming novelty.
+- *MIND* benchmarks memory consistency, revisitation and action control in interactive video worlds.
+- *MemoBench* benchmarks a changing object disappearing and returning in its updated state, making the proposed hidden-edit extension overlapping prior work.
+
 ## Execution sequence
 
 **First**, verify a fresh clone and the bundled results. **Second**, make the manifest and scorer robust, then run five training seeds across two locked cohorts. **Third**, produce a paper-quality control comparison with map-pair intervals. **Fourth**, prototype pose-aware memory on a walk-away and revisit benchmark. **Fifth**, add the out-of-view edit intervention if pose and retrieval results hold up. **Finally**, freeze tests, run the final experiment, draft the paper from raw results and publish only when the owner chooses to change repository visibility.
@@ -123,3 +127,6 @@ These are starting references, not a complete novelty search. Update the literat
 - [Beyond Pixel Histories: World Models with Persistent 3D State](https://proceedings.mlr.press/v306/garcin26a.html)
 - [Inducing Causal Structure for Interpretable Neural Networks](https://proceedings.mlr.press/v162/geiger22a.html)
 - [Causal Triplet](https://proceedings.mlr.press/v213/liu23a.html)
+- [Interactive Neural Computers](https://arxiv.org/abs/2611.32811)
+- [MIND: Benchmarking Memory Consistency and Action Control in World Models](https://arxiv.org/abs/2602.08025)
+- [MemoBench: Benchmarking World Modeling in Dynamically Changing Environments](https://arxiv.org/abs/2606.27537)

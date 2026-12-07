@@ -85,9 +85,19 @@ Each gate should leave a committed artifact and a dated entry in `PROGRESS.md` a
 
 ## Novelty and paper-positioning guardrails
 
-The project should not claim to be the first world model with memory, the first persistent visual memory, or the first causal intervention on a neural representation. The literature list in [`PROJECT_PLAN.md`](../PROJECT_PLAN.md#literature-starting-point) is an initial, non-exhaustive set. Before submission, search proceedings and preprints through the submission date, read the closest methods in full, add relevant work, and explain the technical difference in a comparison table.
+The preliminary literature check finds direct overlap with important parts of this proposal. *Interactive Neural Computers* (submitted 24 Nov 2026) explicitly transplants donor memory to causally alter a world model's rendered output. MIND evaluates memory consistency, revisitation, and action control in interactive video worlds. MemoBench evaluates objects that change while out of view and return in an updated state. WorldMem and other spatial-memory systems retrieve views for consistent revisits. Therefore, neither memory transplantation, persistent visual memory, revisiting, nor out-of-view edits can be claimed as novel by themselves.
 
-The plausible contribution is a **controlled benchmark and intervention protocol**: matched hidden worlds share the same anchor and action script; the model predicts a withheld view after blind action; swapping only its encoded visual evidence tests whether that evidence drives the forecast; recurrent-state and retrieval controls identify what the intervention changes. The current fixed-view result is promising evidence that this protocol can expose a model's retained visual fact. The contribution becomes substantially more distinctive if it survives independent cohorts and extends to uncertain-pose revisits and selective world edits. These are research hypotheses until the corresponding gates pass.
+The candidate distinction is narrower: a matched pair of hidden maps has the exact same anchor image; the model takes the same blind action script; the scored target is an unseen angular view; and visual-code and recurrent-state swaps are crossed to test what evidence determines the counterfactual forecast. This may be a useful controlled evaluation protocol, but it is **not yet established as novel**. Before submission, compare the exact task, intervention controls, estimand, and baseline suite against the closest papers. If the difference is only the toy domain or implementation, position the work as a replication/diagnostic portfolio study rather than a novel method.
+
+The hidden-edit extension also needs differentiation from MemoBench: test whether uncertain-pose memory transfer selectively changes edit-relevant geometry while preserving unrelated facts, and compare explicit memory, recurrent state, pose oracle, retrieval baselines, and matched capacity. This is a research hypothesis until it produces a result the existing benchmarks do not measure.
+
+Primary references added in the 2026-12 novelty check:
+
+- [Interactive Neural Computers](https://arxiv.org/abs/2611.32811)
+- [MIND: Benchmarking Memory Consistency and Action Control in World Models](https://arxiv.org/abs/2602.08025)
+- [MemoBench: Benchmarking World Modeling in Dynamically Changing Environments](https://arxiv.org/abs/2606.27537)
+- [WorldMem: Long-term Consistent World Simulation with Memory](https://arxiv.org/abs/2504.12369)
+- [Video World Models with Long-term Spatial Memory](https://arxiv.org/abs/2506.05284)
 
 Potential paper titles, chosen only after results settle:
 
