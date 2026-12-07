@@ -15,6 +15,7 @@ from afterimage.imagination import FrozenPredictor
 from afterimage.metrics import measure
 from afterimage.model import WorldModel, sequence_losses
 from afterimage.recording import Session, replay
+from afterimage.server import Lab
 from afterimage.training import checkpoint, fit, read_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,6 +206,16 @@ class CoreTests(unittest.TestCase):
             second = run(resumed, "cpu", Path(tmp) / "trial-b")
             self.assertEqual(first["horizon"], second["horizon"])
             self.assertEqual(first["spatial"], second["spatial"])
+            lab = Lab(uninterrupted.parent, Path(tmp) / "recordings", "cpu")
+            prediction = lab.execute(dict(command="step", action=int(Action.LEFT)))
+            self.assertIn("predicted", prediction)
+            idle = lab.execute(dict(command="mode", mode="reality"))
+            self.assertEqual(idle["mode"], "reality")
+            self.assertNotIn("predicted", idle)
+            history = lab.execute(dict(command="seek", index=1))
+            self.assertEqual(history["mode"], "prediction")
+            self.assertEqual(history["live_mode"], "reality")
+            self.assertTrue(history["viewing_history"])
 
     def test_trials_are_reproducible_and_spatial_loops_close(self):
         settings = self.config["evaluation"]

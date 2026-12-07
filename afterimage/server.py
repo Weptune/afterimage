@@ -53,9 +53,14 @@ class Lab:
                       live_mode=session.mode, live_input=session.mode == "prediction",
                       experiment=self.experiment)
         if not total or index == 0:
-            return dict(result, step=0, real=_png(session.initial_real))
+            return dict(result, step=0, real=_png(session.initial_real), viewing_history=bool(total))
         row = session.records[-1] if index is None else session.records[index - 1]
+        if index is None and row["status"]["segment"] != session.segment:
+            return dict(result, step=total, real=_png(session.real))
         result.update(row["status"])
+        result["viewing_history"] = index is not None and (
+            index != total or row["status"]["segment"] != session.segment
+        )
         result["real"] = _png(row["real"])
         if result["horizon"]:
             result.update(predicted=_png(row["predicted"]), error=_png(row["error"]),
@@ -67,7 +72,7 @@ class Lab:
         session = self.session
         if command == "mode":
             session.set_mode(body["mode"])
-            return dict(self.describe(), live_mode=session.mode, live_input=session.mode == "prediction")
+            return self.describe()
         if command == "step":
             if len(session.records) >= MAX_STEPS:
                 raise ValueError("Timeline is full. Save the recording and reset the experiment.")
@@ -78,7 +83,7 @@ class Lab:
             index = int(body["index"])
             if not 0 <= index <= len(session.records):
                 raise ValueError("Timeline index is outside the recording")
-            return dict(self.describe(index), live_mode=session.mode, live_input=session.mode == "prediction")
+            return self.describe(index)
         elif command == "reset":
             seed = int(body["seed"])
             if not 0 <= seed <= 2**32 - 1:
@@ -99,7 +104,7 @@ class Lab:
             for _ in range(horizon):
                 self.session.step(action)
             self.experiment = f"Counterfactual / {action.name.lower()}"
-            return dict(self.describe(1), live_mode="dream", live_input=False)
+            return self.describe(1)
         elif command == "save":
             timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S-%fZ")
             path = self.session.save(self.recordings / f"{timestamp}.npz")

@@ -36,7 +36,7 @@ function show(payload) {
   id("horizon").textContent = data.mode === "dream" ? `${horizon} step${horizon === 1 ? "" : "s"}` : horizon ? "1 step" : "—";
   id("action").textContent = names[data.action] ?? "—";
   id("model-label").textContent = data.mode === "dream" ? "Imagination" : "Prediction";
-  id("experiment").textContent = data.experiment;
+  id("experiment").textContent = data.viewing_history ? `${data.experiment} · reviewing ${data.mode}` : data.experiment;
   id("resolution").textContent = `${data.shape[1]} × ${data.shape[0]}`;
   id("inference").textContent = data.latency_ms == null ? "—" : `${data.latency_ms.toFixed(1)} ms`;
   id("error-label").textContent = data.metrics ? `MAE ${data.metrics.mae.toFixed(3)}` : "[0, 1]";
