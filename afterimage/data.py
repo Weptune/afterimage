@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 from tempfile import mkdtemp
+from time import sleep
 
 import numpy as np
 
@@ -46,7 +47,15 @@ def collect(directory, config):
                                         steps=steps, layout=layout, episode=episode))
         manifest = dict(schema=1, seed=config["seed"], shape=shape, data=dataset, episodes=entries)
         (staging / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        staging.rename(directory)
+        for attempt in range(6):
+            try:
+                staging.rename(directory)
+                break
+            except PermissionError:
+                if attempt == 5 or directory.exists():
+                    raise
+                # Windows can briefly lock freshly written files while scanning them.
+                sleep(0.05 * 2 ** attempt)
     finally:
         if staging.exists():
             shutil.rmtree(staging)

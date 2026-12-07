@@ -9,3 +9,7 @@ The pinned CPU reference run reduced the afterimage validation objective from 0.
 The terminal counterfactual branches had pairwise MSE 0.000162 in the generated views and 0.02149 in the actual views. Verified loops returned to identical simulator images, while the trained predictions gave no clear endpoint memory advantage over the reset-state control. Unseen-world results changed order by horizon.
 
 Windows locks an active NumPy memory-mapped file. The integrity test now releases its read mappings before corrupting the file on purpose. The current reference tests passed after that correction.
+
+The CUDA wheel transfer needed resumption and a verified range assembly. The official SHA-256 matched. CUDA tensor arithmetic, the upstream smoke run, all six core afterimage experiments, and 14-update AMP calibrations on the local and extended configurations succeeded on the RTX 3050. A transient Windows error publishing the staged dataset cleared on retry. The collector now retries Windows permission errors during publication with a short bounded backoff while keeping the destination safe.
+
+The eight memory-transplant pairs had 0.00571 mean RGB MSE between actual reveals. The posterior latents and hidden states remained exactly equal across each pair's observed history. The raw encodings differed in all eight paired reveals, but all 384 inspected posterior components were exactly ±1. The primary target for a controlled training change is the saturated posterior.

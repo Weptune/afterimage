@@ -12,6 +12,7 @@ from afterimage.data import Windows, collect
 from afterimage.environment import Action, World
 from afterimage.experiments import Trial, _evaluate, closure_actions, run, trials
 from afterimage.imagination import FrozenPredictor
+from afterimage.memory import MIN_REVEAL_MSE, execute_pair, matched_pairs
 from afterimage.metrics import measure
 from afterimage.model import WorldModel, sequence_losses
 from afterimage.recording import Session, replay
@@ -232,6 +233,20 @@ class CoreTests(unittest.TestCase):
         predictor = FrozenPredictor(self.model)
         self.assertEqual(list(_evaluate(Trial(901, 0, a.angle, a.actions), self.shape, [1], {"s": predictor})),
                          list(_evaluate(Trial(901, 0, b.angle, b.actions), self.shape, [1], {"s": predictor})))
+
+    def test_memory_transplant_preserves_anchor_and_reuses_donor_state(self):
+        pair = next(matched_pairs(self.shape, set(), [910, 918, 942, 944]))
+        values, frames, trace = execute_pair(FrozenPredictor(self.model), pair, [0, 2])
+        self.assertEqual(frames.shape, (2, 2, 5, *self.shape, 3))
+        self.assertEqual(len(trace), 12)
+        self.assertGreater(max(row["latent_rms"] for row in trace), 0)
+        self.assertGreater(values[0]["hidden_rms"], 0)
+        self.assertGreaterEqual(values[0]["reveal_mse"], MIN_REVEAL_MSE)
+        self.assertEqual(values[0]["reveal_mse"], values[1]["reveal_mse"])
+        np.testing.assert_array_equal(frames[:, 0, 0], frames[:, 1, 0])
+        np.testing.assert_array_equal(frames[:, 0, 2], frames[:, 1, 3])
+        np.testing.assert_array_equal(frames[:, 0, 3], frames[:, 1, 2])
+        np.testing.assert_array_equal(frames[:, 0, 4], frames[:, 1, 4])
 
 
 if __name__ == "__main__":

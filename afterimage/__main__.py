@@ -37,6 +37,11 @@ def cli():
     entry.add_argument("--feedforward", type=Path)
     entry.add_argument("--upstream", type=Path)
     entry.add_argument("--out", required=True, type=Path)
+    entry = command("memory", device=True, help="Evaluate matched histories and memory transplantation")
+    entry.add_argument("--checkpoint", required=True, type=Path)
+    entry.add_argument("--out", required=True, type=Path)
+    entry.add_argument("--pairs", default=8, type=int)
+    entry.add_argument("--delays", default=[0, 5, 20, 50], nargs="+", type=int)
     entry = command("record", device=True)
     entry.add_argument("--checkpoint", required=True, type=Path)
     entry.add_argument("--seed", default=901, type=int)
@@ -86,6 +91,10 @@ def cli():
         from .experiments import run
 
         run(args.checkpoint, device, args.out, reset=args.reset, feedforward=args.feedforward, upstream=args.upstream)
+    elif args.command == "memory":
+        from .memory import run_memory
+
+        run_memory(args.checkpoint, device, args.out, args.pairs, args.delays)
     elif args.command == "record":
         from .environment import Action
         from .experiments import identity

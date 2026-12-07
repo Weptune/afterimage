@@ -1,0 +1,2458 @@
+{
+  "schema": 1,
+  "device": "cpu",
+  "checkpoint": {
+    "name": "step-000120.pt",
+    "step": 120,
+    "sha256": "1fdd959eafa4cd9a243345541f20767e9f199a7c0444058d822e7a49f634ab2c"
+  },
+  "shape": [
+    32,
+    48
+  ],
+  "selection": {
+    "seed_start": 901,
+    "seed_stop": 1157,
+    "reveal_mse_min": 0.004,
+    "max_pairs": 8,
+    "candidate_headings": 8
+  },
+  "actions": {
+    "reveal": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "return_to_anchor": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "delay_action": 4
+  },
+  "delays": [
+    0,
+    5,
+    20,
+    50
+  ],
+  "pairs": [
+    {
+      "seed": 910,
+      "angle": 2.356194490192345,
+      "layout_hashes": [
+        "2b753cc43384a7ba9fc973701eafbe15ea3dc81f4c81f0e9c943685793f3280a",
+        "ae025777a0c4069089119b93c08fd5efa2ab50ab9e3f92f9d20da4a20dd51905"
+      ],
+      "anchor_sha256": "c429a223653c8f1ff92f4f09ea3e6acc916213c03f768893ccb450df08a5e44b",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.0061334251630574795,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010781602739305967,
+                "mae": 0.07041161098620957,
+                "ssim": 0.5218366166915861,
+                "psnr": 19.67316674297937
+              },
+              "swapped": {
+                "mse": 0.010781602739305967,
+                "mae": 0.07041161098620957,
+                "ssim": 0.5218366166915861,
+                "psnr": 19.67316674297937
+              },
+              "erased": {
+                "mse": 0.010798799646384517,
+                "mae": 0.07052538821719484,
+                "ssim": 0.5213016363694377,
+                "psnr": 19.666245163578388
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.015355542191322439,
+                "mae": 0.08433000309742056,
+                "ssim": 0.43754127256962666,
+                "psnr": 18.137348443760875
+              },
+              "swapped": {
+                "mse": 0.015355542191322439,
+                "mae": 0.08433000309742056,
+                "ssim": 0.43754127256962666,
+                "psnr": 18.137348443760875
+              },
+              "erased": {
+                "mse": 0.01537161947049135,
+                "mae": 0.08445083806549923,
+                "ssim": 0.43706286601852723,
+                "psnr": 18.132803751777217
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.663709312373085e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.0061334251630574795,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.01078648634485422,
+                "mae": 0.07044575246982276,
+                "ssim": 0.5217161821047193,
+                "psnr": 19.67120001985488
+              },
+              "swapped": {
+                "mse": 0.01078648634485422,
+                "mae": 0.07044575246982276,
+                "ssim": 0.5217161821047193,
+                "psnr": 19.67120001985488
+              },
+              "erased": {
+                "mse": 0.010798799646384517,
+                "mae": 0.07052538821719484,
+                "ssim": 0.5213016363694377,
+                "psnr": 19.666245163578388
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.015360265514744722,
+                "mae": 0.08436852444881676,
+                "ssim": 0.4374167783849918,
+                "psnr": 18.13601277104516
+              },
+              "swapped": {
+                "mse": 0.015360265514744722,
+                "mae": 0.08436852444881676,
+                "ssim": 0.4374167783849918,
+                "psnr": 18.13601277104516
+              },
+              "erased": {
+                "mse": 0.01537161947049135,
+                "mae": 0.08445083806549923,
+                "ssim": 0.43706286601852723,
+                "psnr": 18.132803751777217
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.1833628638462622e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.0061334251630574795,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010792729511463496,
+                "mae": 0.07049430816550739,
+                "ssim": 0.5215583482778477,
+                "psnr": 19.66868707137546
+              },
+              "swapped": {
+                "mse": 0.010792729511463496,
+                "mae": 0.07049430816550739,
+                "ssim": 0.5215583482778477,
+                "psnr": 19.66868707137546
+              },
+              "erased": {
+                "mse": 0.010798799646384517,
+                "mae": 0.07052538821719484,
+                "ssim": 0.5213016363694377,
+                "psnr": 19.666245163578388
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.01536568783678987,
+                "mae": 0.08441978027500834,
+                "ssim": 0.43727900901397543,
+                "psnr": 18.134479940124784
+              },
+              "swapped": {
+                "mse": 0.01536568783678987,
+                "mae": 0.08441978027500834,
+                "ssim": 0.43727900901397543,
+                "psnr": 18.134479940124784
+              },
+              "erased": {
+                "mse": 0.01537161947049135,
+                "mae": 0.08445083806549923,
+                "ssim": 0.43706286601852723,
+                "psnr": 18.132803751777217
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 6.000884311250891e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.0061334251630574795,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010793696632243355,
+                "mae": 0.07050184671404874,
+                "ssim": 0.5215333195065682,
+                "psnr": 19.66829792384774
+              },
+              "swapped": {
+                "mse": 0.010793696632243355,
+                "mae": 0.07050184671404874,
+                "ssim": 0.5215333195065682,
+                "psnr": 19.66829792384774
+              },
+              "erased": {
+                "mse": 0.010798799646384517,
+                "mae": 0.07052538821719484,
+                "ssim": 0.5213016363694377,
+                "psnr": 19.666245163578388
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.015366494386255765,
+                "mae": 0.08442759086028673,
+                "ssim": 0.4372585059635327,
+                "psnr": 18.13425198365885
+              },
+              "swapped": {
+                "mse": 0.015366494386255765,
+                "mae": 0.08442759086028673,
+                "ssim": 0.4372585059635327,
+                "psnr": 18.13425198365885
+              },
+              "erased": {
+                "mse": 0.01537161947049135,
+                "mae": 0.08445083806549923,
+                "ssim": 0.43706286601852723,
+                "psnr": 18.132803751777217
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 5.1140491883735e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 1.683003306388855,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 17.8592529296875,
+        "absolute_logit_max": 59.191627502441406,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 918,
+      "angle": 0.7853981633974483,
+      "layout_hashes": [
+        "1ea19f0b420e192424491f48570962534319ad84c49bba9b65a760ab7c028fea",
+        "7cff1a73e2000f50cb66cdedde2d865b55069d329771dd1342791d44417a39a1"
+      ],
+      "anchor_sha256": "d318c75081405de0fa827c4d87844cecde1b93677ba1cbd0d523e8df45bf15c3",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.004323761090114185,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.008647481656659874,
+                "mae": 0.06556734122568741,
+                "ssim": 0.50621372692622,
+                "psnr": 20.63110350553248
+              },
+              "swapped": {
+                "mse": 0.008647481656659874,
+                "mae": 0.06556734122568741,
+                "ssim": 0.50621372692622,
+                "psnr": 20.63110350553248
+              },
+              "erased": {
+                "mse": 0.008672124236908905,
+                "mae": 0.06568694998471376,
+                "ssim": 0.5058944837790754,
+                "psnr": 20.61874509055515
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.010978306110615435,
+                "mae": 0.0743040880026658,
+                "ssim": 0.4964012420505494,
+                "psnr": 19.594646638533938
+              },
+              "swapped": {
+                "mse": 0.010978306110615435,
+                "mae": 0.0743040880026658,
+                "ssim": 0.4964012420505494,
+                "psnr": 19.594646638533938
+              },
+              "erased": {
+                "mse": 0.011014179159681904,
+                "mae": 0.0744654629832237,
+                "ssim": 0.49587656197116864,
+                "psnr": 19.580478634432236
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.0257814657749793e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.004323761090114185,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.008655273010977354,
+                "mae": 0.06560594337578449,
+                "ssim": 0.5061005698745551,
+                "psnr": 20.62719228737059
+              },
+              "swapped": {
+                "mse": 0.008655273010977354,
+                "mae": 0.06560594337578449,
+                "ssim": 0.5061005698745551,
+                "psnr": 20.62719228737059
+              },
+              "erased": {
+                "mse": 0.008672124236908905,
+                "mae": 0.06568694998471376,
+                "ssim": 0.5058944837790754,
+                "psnr": 20.61874509055515
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.01098980693924826,
+                "mae": 0.07435700273749211,
+                "ssim": 0.4962316367594306,
+                "psnr": 19.590099368718338
+              },
+              "swapped": {
+                "mse": 0.01098980693924826,
+                "mae": 0.07435700273749211,
+                "ssim": 0.4962316367594306,
+                "psnr": 19.590099368718338
+              },
+              "erased": {
+                "mse": 0.011014179159681904,
+                "mae": 0.0744654629832237,
+                "ssim": 0.49587656197116864,
+                "psnr": 19.580478634432236
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 2.061172318259738e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.004323761090114185,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.008664904556147483,
+                "mae": 0.06565761012219203,
+                "ssim": 0.5059510922196472,
+                "psnr": 20.62236216673869
+              },
+              "swapped": {
+                "mse": 0.008664904556147483,
+                "mae": 0.06565761012219203,
+                "ssim": 0.5059510922196472,
+                "psnr": 20.62236216673869
+              },
+              "erased": {
+                "mse": 0.008672124236908905,
+                "mae": 0.06568694998471376,
+                "ssim": 0.5058944837790754,
+                "psnr": 20.61874509055515
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.011001883473299771,
+                "mae": 0.07441728630672312,
+                "ssim": 0.49606236628140343,
+                "psnr": 19.585329592018233
+              },
+              "swapped": {
+                "mse": 0.011001883473299771,
+                "mae": 0.07441728630672312,
+                "ssim": 0.49606236628140343,
+                "psnr": 19.585329592018233
+              },
+              "erased": {
+                "mse": 0.011014179159681904,
+                "mae": 0.0744654629832237,
+                "ssim": 0.49587656197116864,
+                "psnr": 19.580478634432236
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 9.757683571777302e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.004323761090114185,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.00866632885770484,
+                "mae": 0.06566547203369232,
+                "ssim": 0.5059280380064447,
+                "psnr": 20.6216483499046
+              },
+              "swapped": {
+                "mse": 0.00866632885770484,
+                "mae": 0.06566547203369232,
+                "ssim": 0.5059280380064447,
+                "psnr": 20.6216483499046
+              },
+              "erased": {
+                "mse": 0.008672124236908905,
+                "mae": 0.06568694998471376,
+                "ssim": 0.5058944837790754,
+                "psnr": 20.61874509055515
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.011003571592398028,
+                "mae": 0.0744260234609505,
+                "ssim": 0.49603874942089593,
+                "psnr": 19.58466326559288
+              },
+              "swapped": {
+                "mse": 0.011003571592398028,
+                "mae": 0.0744260234609505,
+                "ssim": 0.49603874942089593,
+                "psnr": 19.58466326559288
+              },
+              "erased": {
+                "mse": 0.011014179159681904,
+                "mae": 0.0744654629832237,
+                "ssim": 0.49587656197116864,
+                "psnr": 19.580478634432236
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 8.201473243970268e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 2.886254072189331,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 16.047809600830078,
+        "absolute_logit_max": 54.311004638671875,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 942,
+      "angle": 3.141592653589793,
+      "layout_hashes": [
+        "8904db4584364a43448fcb311da67e01a770dfafff32fabdce20ee9c5d48aa7a",
+        "3335b512e111f603b37fd0ba6a07c6028cb1cfb36e1b7eaddaf8e7fa89ba829b"
+      ],
+      "anchor_sha256": "513d20b45c8f382893173d270a21f08a46a6e67f749e1c2090b0dee7b1f0a78b",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.005665990116450844,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.006979050130257181,
+                "mae": 0.06007611561411371,
+                "ssim": 0.5396446285231616,
+                "psnr": 21.562036821417937
+              },
+              "swapped": {
+                "mse": 0.006979050130257181,
+                "mae": 0.06007611561411371,
+                "ssim": 0.5396446285231616,
+                "psnr": 21.562036821417937
+              },
+              "erased": {
+                "mse": 0.006994137939251565,
+                "mae": 0.060182481793971315,
+                "ssim": 0.5392549879315803,
+                "psnr": 21.552658067329435
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.009093402982254167,
+                "mae": 0.07125431807233124,
+                "ssim": 0.4567923353313243,
+                "psnr": 20.41273562339384
+              },
+              "swapped": {
+                "mse": 0.009093402982254167,
+                "mae": 0.07125431807233124,
+                "ssim": 0.4567923353313243,
+                "psnr": 20.41273562339384
+              },
+              "erased": {
+                "mse": 0.009111664865003557,
+                "mae": 0.07137998786573815,
+                "ssim": 0.4561679805937423,
+                "psnr": 20.404022623657745
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.66748458718868e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.005665990116450844,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.006982240788813156,
+                "mae": 0.06010226422869083,
+                "ssim": 0.5395503418779369,
+                "psnr": 21.56005178230278
+              },
+              "swapped": {
+                "mse": 0.006982240788813156,
+                "mae": 0.06010226422869083,
+                "ssim": 0.5395503418779369,
+                "psnr": 21.56005178230278
+              },
+              "erased": {
+                "mse": 0.006994137939251565,
+                "mae": 0.060182481793971315,
+                "ssim": 0.5392549879315803,
+                "psnr": 21.552658067329435
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.009098239568789036,
+                "mae": 0.07128947194885565,
+                "ssim": 0.456610541775726,
+                "psnr": 20.41042631802249
+              },
+              "swapped": {
+                "mse": 0.009098239568789036,
+                "mae": 0.07128947194885565,
+                "ssim": 0.456610541775726,
+                "psnr": 20.41042631802249
+              },
+              "erased": {
+                "mse": 0.009111664865003557,
+                "mae": 0.07137998786573815,
+                "ssim": 0.4561679805937423,
+                "psnr": 20.404022623657745
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.2661223326464709e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.005665990116450844,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.0069870654443094414,
+                "mae": 0.06014118771417998,
+                "ssim": 0.5394226551600152,
+                "psnr": 21.55705188909768
+              },
+              "swapped": {
+                "mse": 0.0069870654443094414,
+                "mae": 0.06014118771417998,
+                "ssim": 0.5394226551600152,
+                "psnr": 21.55705188909768
+              },
+              "erased": {
+                "mse": 0.006994137939251565,
+                "mae": 0.060182481793971315,
+                "ssim": 0.5392549879315803,
+                "psnr": 21.552658067329435
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.009102679764989746,
+                "mae": 0.07132825073656729,
+                "ssim": 0.45645251839607603,
+                "psnr": 20.40830735610477
+              },
+              "swapped": {
+                "mse": 0.009102679764989746,
+                "mae": 0.07132825073656729,
+                "ssim": 0.45645251839607603,
+                "psnr": 20.40830735610477
+              },
+              "erased": {
+                "mse": 0.009111664865003557,
+                "mae": 0.07137998786573815,
+                "ssim": 0.4561679805937423,
+                "psnr": 20.404022623657745
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 8.028797477967111e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.005665990116450844,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.006987817225496383,
+                "mae": 0.0601472916896455,
+                "ssim": 0.5394019964369509,
+                "psnr": 21.5565846301888
+              },
+              "swapped": {
+                "mse": 0.006987817225496383,
+                "mae": 0.0601472916896455,
+                "ssim": 0.5394019964369509,
+                "psnr": 21.5565846301888
+              },
+              "erased": {
+                "mse": 0.006994137939251565,
+                "mae": 0.060182481793971315,
+                "ssim": 0.5392549879315803,
+                "psnr": 21.552658067329435
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.009103270275624166,
+                "mae": 0.07133386313540137,
+                "ssim": 0.4564313906931178,
+                "psnr": 20.408025628966612
+              },
+              "swapped": {
+                "mse": 0.009103270275624166,
+                "mae": 0.07133386313540137,
+                "ssim": 0.4564313906931178,
+                "psnr": 20.408025628966612
+              },
+              "erased": {
+                "mse": 0.009111664865003557,
+                "mae": 0.07137998786573815,
+                "ssim": 0.4561679805937423,
+                "psnr": 20.404022623657745
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 7.357651567286173e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 1.7957736253738403,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 16.57744789123535,
+        "absolute_logit_max": 55.644432067871094,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 944,
+      "angle": 1.5707963267948966,
+      "layout_hashes": [
+        "ba7775367d58e93e3f522a352739b361284f92421724cc5bf75dc66f4c75f050",
+        "4a5715514ef778593215e523dbd03e9ee11be776a350cf296e862d4e2c0b23cb"
+      ],
+      "anchor_sha256": "ffb309f96636ebd63d799848797adfff998e6ff3679954a4ab11ec3b8980d14b",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.004285915473303529,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.004695524948786107,
+                "mae": 0.05037601992565518,
+                "ssim": 0.6752561541859731,
+                "psnr": 23.28315847568975
+              },
+              "swapped": {
+                "mse": 0.004695524948786107,
+                "mae": 0.05037601992565518,
+                "ssim": 0.6752561541859731,
+                "psnr": 23.28315847568975
+              },
+              "erased": {
+                "mse": 0.004705917963655954,
+                "mae": 0.050455789317816704,
+                "ssim": 0.6750198154238713,
+                "psnr": 23.273556479721687
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.007651655985641932,
+                "mae": 0.060050545043648325,
+                "ssim": 0.5661041201097522,
+                "psnr": 21.162445638533022
+              },
+              "swapped": {
+                "mse": 0.007651655985641932,
+                "mae": 0.060050545043648325,
+                "ssim": 0.5661041201097522,
+                "psnr": 21.162445638533022
+              },
+              "erased": {
+                "mse": 0.007654720619687486,
+                "mae": 0.06011785465913514,
+                "ssim": 0.5658451430125044,
+                "psnr": 21.160706554611153
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 6.728824457700143e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.004285915473303529,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.004698192051007716,
+                "mae": 0.05040040292725381,
+                "ssim": 0.675181489143151,
+                "psnr": 23.280692342616618
+              },
+              "swapped": {
+                "mse": 0.004698192051007716,
+                "mae": 0.05040040292725381,
+                "ssim": 0.675181489143151,
+                "psnr": 23.280692342616618
+              },
+              "erased": {
+                "mse": 0.004705917963655954,
+                "mae": 0.050455789317816704,
+                "ssim": 0.6750198154238713,
+                "psnr": 23.273556479721687
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.0076509646624716415,
+                "mae": 0.06006481069360032,
+                "ssim": 0.5660550392313247,
+                "psnr": 21.16283803908346
+              },
+              "swapped": {
+                "mse": 0.0076509646624716415,
+                "mae": 0.06006481069360032,
+                "ssim": 0.5660550392313247,
+                "psnr": 21.16283803908346
+              },
+              "erased": {
+                "mse": 0.007654720619687486,
+                "mae": 0.06011785465913514,
+                "ssim": 0.5658451430125044,
+                "psnr": 21.160706554611153
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 5.740934932041246e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.004285915473303529,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.004702522207094325,
+                "mae": 0.05043918152093991,
+                "ssim": 0.6750514458141273,
+                "psnr": 23.27669144869396
+              },
+              "swapped": {
+                "mse": 0.004702522207094325,
+                "mae": 0.05043918152093991,
+                "ssim": 0.6750514458141273,
+                "psnr": 23.27669144869396
+              },
+              "erased": {
+                "mse": 0.004705917963655954,
+                "mae": 0.050455789317816704,
+                "ssim": 0.6750198154238713,
+                "psnr": 23.273556479721687
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.007651870069869344,
+                "mae": 0.06009160075983447,
+                "ssim": 0.5659716755142575,
+                "psnr": 21.162324129805825
+              },
+              "swapped": {
+                "mse": 0.007651870069869344,
+                "mae": 0.06009160075983447,
+                "ssim": 0.5659716755142575,
+                "psnr": 21.162324129805825
+              },
+              "erased": {
+                "mse": 0.007654720619687486,
+                "mae": 0.06011785465913514,
+                "ssim": 0.5658451430125044,
+                "psnr": 21.160706554611153
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.123153189885531e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.004285915473303529,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.004703207298727779,
+                "mae": 0.0504453506695831,
+                "ssim": 0.6750301360409341,
+                "psnr": 23.27605878853432
+              },
+              "swapped": {
+                "mse": 0.004703207298727779,
+                "mae": 0.0504453506695831,
+                "ssim": 0.6750301360409341,
+                "psnr": 23.27605878853432
+              },
+              "erased": {
+                "mse": 0.004705917963655954,
+                "mae": 0.050455789317816704,
+                "ssim": 0.6750198154238713,
+                "psnr": 23.273556479721687
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.007652056698351762,
+                "mae": 0.060095970774353996,
+                "ssim": 0.5659579237027983,
+                "psnr": 21.162218207030172
+              },
+              "swapped": {
+                "mse": 0.007652056698351762,
+                "mae": 0.060095970774353996,
+                "ssim": 0.5659579237027983,
+                "psnr": 21.162218207030172
+              },
+              "erased": {
+                "mse": 0.007654720619687486,
+                "mae": 0.06011785465913514,
+                "ssim": 0.5658451430125044,
+                "psnr": 21.160706554611153
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 2.6872931319496182e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 1.4974291324615479,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 17.968528747558594,
+        "absolute_logit_max": 58.90228271484375,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 945,
+      "angle": 4.71238898038469,
+      "layout_hashes": [
+        "3cd254a8cbd6bb64c0a8e31fd9d5d58288748460bef66457730fd16b5bb7b745",
+        "db7d20e40732e3531c6c80f30fbefede25ab1274808420827bda22c30a6ab970"
+      ],
+      "anchor_sha256": "4b9393d86f464993107cb5f2b5df81e9beaa9361b5662d2351dda35aefa4db89",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.007097000306829873,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010899485608608803,
+                "mae": 0.07197712313629584,
+                "ssim": 0.4816723517978964,
+                "psnr": 19.625939977120524
+              },
+              "swapped": {
+                "mse": 0.010899485608608803,
+                "mae": 0.07197712313629584,
+                "ssim": 0.4816723517978964,
+                "psnr": 19.625939977120524
+              },
+              "erased": {
+                "mse": 0.010907147281969062,
+                "mae": 0.07204937180762903,
+                "ssim": 0.48121931059764306,
+                "psnr": 19.622888224366108
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.016306142447984794,
+                "mae": 0.08988654812371048,
+                "ssim": 0.3807659432142476,
+                "psnr": 17.876487680647582
+              },
+              "swapped": {
+                "mse": 0.016306142447984794,
+                "mae": 0.08988654812371048,
+                "ssim": 0.3807659432142476,
+                "psnr": 17.876487680647582
+              },
+              "erased": {
+                "mse": 0.01630604556449797,
+                "mae": 0.08994451944535184,
+                "ssim": 0.3802914532902994,
+                "psnr": 17.876513484475094
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.782394936717795e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.007097000306829873,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010901326701449743,
+                "mae": 0.07199882353436099,
+                "ssim": 0.48156473211449685,
+                "psnr": 19.6252064480648
+              },
+              "swapped": {
+                "mse": 0.010901326701449743,
+                "mae": 0.07199882353436099,
+                "ssim": 0.48156473211449685,
+                "psnr": 19.6252064480648
+              },
+              "erased": {
+                "mse": 0.010907147281969062,
+                "mae": 0.07204937180762903,
+                "ssim": 0.48121931059764306,
+                "psnr": 19.622888224366108
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.01630452258960016,
+                "mae": 0.08989864602982481,
+                "ssim": 0.3806786681516374,
+                "psnr": 17.87691913186618
+              },
+              "swapped": {
+                "mse": 0.01630452258960016,
+                "mae": 0.08989864602982481,
+                "ssim": 0.3806786681516374,
+                "psnr": 17.87691913186618
+              },
+              "erased": {
+                "mse": 0.01630604556449797,
+                "mae": 0.08994451944535184,
+                "ssim": 0.3802914532902994,
+                "psnr": 17.876513484475094
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.6717777085653117e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.007097000306829873,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010903072986509946,
+                "mae": 0.07202793548478642,
+                "ssim": 0.4814450072203668,
+                "psnr": 19.624510806838302
+              },
+              "swapped": {
+                "mse": 0.010903072986509946,
+                "mae": 0.07202793548478642,
+                "ssim": 0.4814450072203668,
+                "psnr": 19.624510806838302
+              },
+              "erased": {
+                "mse": 0.010907147281969062,
+                "mae": 0.07204937180762903,
+                "ssim": 0.48121931059764306,
+                "psnr": 19.622888224366108
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.016302888585256314,
+                "mae": 0.08991770843406105,
+                "ssim": 0.38058040037699,
+                "psnr": 17.87735439430804
+              },
+              "swapped": {
+                "mse": 0.016302888585256314,
+                "mae": 0.08991770843406105,
+                "ssim": 0.38058040037699,
+                "psnr": 17.87735439430804
+              },
+              "erased": {
+                "mse": 0.01630604556449797,
+                "mae": 0.08994451944535184,
+                "ssim": 0.3802914532902994,
+                "psnr": 17.876513484475094
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.615637350386225e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.007097000306829873,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.010903354913161098,
+                "mae": 0.07203249477121669,
+                "ssim": 0.4814267345742562,
+                "psnr": 19.624398510418672
+              },
+              "swapped": {
+                "mse": 0.010903354913161098,
+                "mae": 0.07203249477121669,
+                "ssim": 0.4814267345742562,
+                "psnr": 19.624398510418672
+              },
+              "erased": {
+                "mse": 0.010907147281969062,
+                "mae": 0.07204937180762903,
+                "ssim": 0.48121931059764306,
+                "psnr": 19.622888224366108
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.01630268380883302,
+                "mae": 0.08992079478209941,
+                "ssim": 0.380565221782403,
+                "psnr": 17.877408945272265
+              },
+              "swapped": {
+                "mse": 0.01630268380883302,
+                "mae": 0.08992079478209941,
+                "ssim": 0.380565221782403,
+                "psnr": 17.877408945272265
+              },
+              "erased": {
+                "mse": 0.01630604556449797,
+                "mae": 0.08994451944535184,
+                "ssim": 0.3802914532902994,
+                "psnr": 17.876513484475094
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 3.5770622364575747e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 3.2592976093292236,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 19.47079086303711,
+        "absolute_logit_max": 66.2242202758789,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 946,
+      "angle": 0.0,
+      "layout_hashes": [
+        "96725d7eea54bb8944fb6726438b621ceac1bf157a805820131187b416a2e5d9",
+        "11e57506fa1d1d62dd12a3cc15ea1ea98e41c2ae1e59e918956a75694acf9180"
+      ],
+      "anchor_sha256": "77c4e22f5512fc2d57a7b20ce62ccecd4b69bf98b587161c7ba0e3d731985bc7",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.006857992755532417,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.0050188282476762835,
+                "mae": 0.05208543048097959,
+                "ssim": 0.6401549717737895,
+                "psnr": 22.99397666314903
+              },
+              "swapped": {
+                "mse": 0.0050188282476762835,
+                "mae": 0.05208543048097959,
+                "ssim": 0.6401549717737895,
+                "psnr": 22.99397666314903
+              },
+              "erased": {
+                "mse": 0.005039580350786536,
+                "mae": 0.05220789467501971,
+                "ssim": 0.6396556758992004,
+                "psnr": 22.976056260397183
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008632951400774773,
+                "mae": 0.07001701107300404,
+                "ssim": 0.47861032985496693,
+                "psnr": 20.638407039440203
+              },
+              "swapped": {
+                "mse": 0.008632951400774773,
+                "mae": 0.07001701107300404,
+                "ssim": 0.47861032985496693,
+                "psnr": 20.638407039440203
+              },
+              "erased": {
+                "mse": 0.00865854660055932,
+                "mae": 0.07015503316587354,
+                "ssim": 0.47805688397483087,
+                "psnr": 20.625550013233163
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 2.3173651447400394e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.006857992755532417,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005024799643033631,
+                "mae": 0.05212292836060644,
+                "ssim": 0.6400363062031994,
+                "psnr": 22.9888125045666
+              },
+              "swapped": {
+                "mse": 0.005024799643033631,
+                "mae": 0.05212292836060644,
+                "ssim": 0.6400363062031994,
+                "psnr": 22.9888125045666
+              },
+              "erased": {
+                "mse": 0.005039580350786536,
+                "mae": 0.05220789467501971,
+                "ssim": 0.6396556758992004,
+                "psnr": 22.976056260397183
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008641089255047245,
+                "mae": 0.07006107960801779,
+                "ssim": 0.478436499590064,
+                "psnr": 20.63431508951726
+              },
+              "swapped": {
+                "mse": 0.008641089255047245,
+                "mae": 0.07006107960801779,
+                "ssim": 0.478436499590064,
+                "psnr": 20.63431508951726
+              },
+              "erased": {
+                "mse": 0.00865854660055932,
+                "mae": 0.07015503316587354,
+                "ssim": 0.47805688397483087,
+                "psnr": 20.625550013233163
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.6119026632490686e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.006857992755532417,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005032933317021817,
+                "mae": 0.052176362828403294,
+                "ssim": 0.6398502102284815,
+                "psnr": 22.981788236742517
+              },
+              "swapped": {
+                "mse": 0.005032933317021817,
+                "mae": 0.052176362828403294,
+                "ssim": 0.6398502102284815,
+                "psnr": 22.981788236742517
+              },
+              "erased": {
+                "mse": 0.005039580350786536,
+                "mae": 0.05220789467501971,
+                "ssim": 0.6396556758992004,
+                "psnr": 22.976056260397183
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.00864903099932291,
+                "mae": 0.07011012296101803,
+                "ssim": 0.478261022119003,
+                "psnr": 20.63032546317872
+              },
+              "swapped": {
+                "mse": 0.00864903099932291,
+                "mae": 0.07011012296101803,
+                "ssim": 0.478261022119003,
+                "psnr": 20.63032546317872
+              },
+              "erased": {
+                "mse": 0.00865854660055932,
+                "mae": 0.07015503316587354,
+                "ssim": 0.47805688397483087,
+                "psnr": 20.625550013233163
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 8.081317500565396e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.006857992755532417,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005034176227761419,
+                "mae": 0.05218464018738208,
+                "ssim": 0.6398196699894475,
+                "psnr": 22.980715854891404
+              },
+              "swapped": {
+                "mse": 0.005034176227761419,
+                "mae": 0.05218464018738208,
+                "ssim": 0.6398196699894475,
+                "psnr": 22.980715854891404
+              },
+              "erased": {
+                "mse": 0.005039580350786536,
+                "mae": 0.05220789467501971,
+                "ssim": 0.6396556758992004,
+                "psnr": 22.976056260397183
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008650116143299294,
+                "mae": 0.07011718437489536,
+                "ssim": 0.4782365651693084,
+                "psnr": 20.629780613149123
+              },
+              "swapped": {
+                "mse": 0.008650116143299294,
+                "mae": 0.07011718437489536,
+                "ssim": 0.4782365651693084,
+                "psnr": 20.629780613149123
+              },
+              "erased": {
+                "mse": 0.00865854660055932,
+                "mae": 0.07015503316587354,
+                "ssim": 0.47805688397483087,
+                "psnr": 20.625550013233163
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 6.917290142572242e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 1.3286805152893066,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 16.27950668334961,
+        "absolute_logit_max": 54.19725799560547,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 948,
+      "angle": 3.9269908169872414,
+      "layout_hashes": [
+        "94c65f4eae62e860b1ae50e52fc2c7880b58265877b135a04be40ff23d527fde",
+        "1fec97fdee6133f364a5a39cf5998842100c5bae2da21c0948210b1570526f66"
+      ],
+      "anchor_sha256": "eaa4f29bf571b6b1a18dac4887b1c832e837ee16c2ff0bcc6c54e1c5d3a4a219",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.005934837544003674,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.0056395658164244,
+                "mae": 0.05436137908772151,
+                "ssim": 0.5782461328437519,
+                "psnr": 22.48754330553798
+              },
+              "swapped": {
+                "mse": 0.0056395658164244,
+                "mae": 0.05436137908772151,
+                "ssim": 0.5782461328437519,
+                "psnr": 22.48754330553798
+              },
+              "erased": {
+                "mse": 0.005652015827678162,
+                "mae": 0.05445661384793413,
+                "ssim": 0.5780484398028414,
+                "psnr": 22.477966306409485
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.010952905303997217,
+                "mae": 0.07178397997955067,
+                "ssim": 0.4506458685181304,
+                "psnr": 19.60470667112793
+              },
+              "swapped": {
+                "mse": 0.010952905303997217,
+                "mae": 0.07178397997955067,
+                "ssim": 0.4506458685181304,
+                "psnr": 19.60470667112793
+              },
+              "erased": {
+                "mse": 0.010954789197511729,
+                "mae": 0.0718535589629836,
+                "ssim": 0.450344093795881,
+                "psnr": 19.603959751309592
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 7.1669523841366885e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.005934837544003674,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.00564267010850238,
+                "mae": 0.05438915990978583,
+                "ssim": 0.5782108688461294,
+                "psnr": 22.485153394597145
+              },
+              "swapped": {
+                "mse": 0.00564267010850238,
+                "mae": 0.05438915990978583,
+                "ssim": 0.5782108688461294,
+                "psnr": 22.485153394597145
+              },
+              "erased": {
+                "mse": 0.005652015827678162,
+                "mae": 0.05445661384793413,
+                "ssim": 0.5780484398028414,
+                "psnr": 22.477966306409485
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.010951251618088713,
+                "mae": 0.0717960520932037,
+                "ssim": 0.45063096405912223,
+                "psnr": 19.60536242489082
+              },
+              "swapped": {
+                "mse": 0.010951251618088713,
+                "mae": 0.0717960520932037,
+                "ssim": 0.45063096405912223,
+                "psnr": 19.60536242489082
+              },
+              "erased": {
+                "mse": 0.010954789197511729,
+                "mae": 0.0718535589629836,
+                "ssim": 0.450344093795881,
+                "psnr": 19.603959751309592
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 6.441649299399228e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.005934837544003674,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005646767184005919,
+                "mae": 0.05442795645730156,
+                "ssim": 0.5781290920764655,
+                "psnr": 22.48200117838806
+              },
+              "swapped": {
+                "mse": 0.005646767184005919,
+                "mae": 0.05442795645730156,
+                "ssim": 0.5781290920764655,
+                "psnr": 22.48200117838806
+              },
+              "erased": {
+                "mse": 0.005652015827678162,
+                "mae": 0.05445661384793413,
+                "ssim": 0.5780484398028414,
+                "psnr": 22.477966306409485
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.010950430897365016,
+                "mae": 0.07181605261737584,
+                "ssim": 0.45058088402951274,
+                "psnr": 19.605687910826795
+              },
+              "swapped": {
+                "mse": 0.010950430897365016,
+                "mae": 0.07181605261737584,
+                "ssim": 0.45058088402951274,
+                "psnr": 19.605687910826795
+              },
+              "erased": {
+                "mse": 0.010954789197511729,
+                "mae": 0.0718535589629836,
+                "ssim": 0.450344093795881,
+                "psnr": 19.603959751309592
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 4.803471909477913e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.005934837544003674,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005647388147465131,
+                "mae": 0.054433932007264554,
+                "ssim": 0.5781151158388178,
+                "psnr": 22.481523619870124
+              },
+              "swapped": {
+                "mse": 0.005647388147465131,
+                "mae": 0.054433932007264554,
+                "ssim": 0.5781151158388178,
+                "psnr": 22.481523619870124
+              },
+              "erased": {
+                "mse": 0.005652015827678162,
+                "mae": 0.05445661384793413,
+                "ssim": 0.5780484398028414,
+                "psnr": 22.477966306409485
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.010950337605059781,
+                "mae": 0.071819210871278,
+                "ssim": 0.4505718634545075,
+                "psnr": 19.605724910746105
+              },
+              "swapped": {
+                "mse": 0.010950337605059781,
+                "mae": 0.071819210871278,
+                "ssim": 0.4505718634545075,
+                "psnr": 19.605724910746105
+              },
+              "erased": {
+                "mse": 0.010954789197511729,
+                "mae": 0.0718535589629836,
+                "ssim": 0.450344093795881,
+                "psnr": 19.603959751309592
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 4.539636332489324e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 4.133932113647461,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 17.696645736694336,
+        "absolute_logit_max": 60.84400177001953,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    },
+    {
+      "seed": 974,
+      "angle": 0.0,
+      "layout_hashes": [
+        "2c299e04293b329832b68966f3ce76a097b1a4179a9e68f4f694bffed0320d09",
+        "a929f16aeb9e1b9514bb23b448db78288fbb32aed6574a87cf9365c17ab818b9"
+      ],
+      "anchor_sha256": "93f88dbd054441de2b27f810ba65f2a46ac975e762406a813aa49bc413f63b3c",
+      "conditions": [
+        {
+          "delay": 0,
+          "reveal_mse": 0.005374281853539078,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005349481677288468,
+                "mae": 0.05435684033566051,
+                "ssim": 0.5924814104921667,
+                "psnr": 22.71688295660743
+              },
+              "swapped": {
+                "mse": 0.005349481677288468,
+                "mae": 0.05435684033566051,
+                "ssim": 0.5924814104921667,
+                "psnr": 22.71688295660743
+              },
+              "erased": {
+                "mse": 0.005369170502588037,
+                "mae": 0.054474721659466416,
+                "ssim": 0.5920708701526229,
+                "psnr": 22.70092804426148
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008417798359872377,
+                "mae": 0.06934887246461585,
+                "ssim": 0.4788554293330146,
+                "psnr": 20.748014815630015
+              },
+              "swapped": {
+                "mse": 0.008417798359872377,
+                "mae": 0.06934887246461585,
+                "ssim": 0.4788554293330146,
+                "psnr": 20.748014815630015
+              },
+              "erased": {
+                "mse": 0.008442543864175303,
+                "mae": 0.06948524090370888,
+                "ssim": 0.47829005003891495,
+                "psnr": 20.73526674261423
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 2.2217164801247025e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 5,
+          "reveal_mse": 0.005374281853539078,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.0053553865654843045,
+                "mae": 0.05439408889894063,
+                "ssim": 0.5923763111486378,
+                "psnr": 22.712091752154198
+              },
+              "swapped": {
+                "mse": 0.0053553865654843045,
+                "mae": 0.05439408889894063,
+                "ssim": 0.5923763111486378,
+                "psnr": 22.712091752154198
+              },
+              "erased": {
+                "mse": 0.005369170502588037,
+                "mae": 0.054474721659466416,
+                "ssim": 0.5920708701526229,
+                "psnr": 22.70092804426148
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008425433016240942,
+                "mae": 0.06939155059323336,
+                "ssim": 0.478693213005108,
+                "psnr": 20.74407769776333
+              },
+              "swapped": {
+                "mse": 0.008425433016240942,
+                "mae": 0.06939155059323336,
+                "ssim": 0.478693213005108,
+                "psnr": 20.74407769776333
+              },
+              "erased": {
+                "mse": 0.008442543864175303,
+                "mae": 0.06948524090370888,
+                "ssim": 0.47829005003891495,
+                "psnr": 20.73526674261423
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 1.5447392519046376e-05,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 20,
+          "reveal_mse": 0.005374281853539078,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005362755219315491,
+                "mae": 0.05444399476659277,
+                "ssim": 0.5922155837393924,
+                "psnr": 22.706120257717238
+              },
+              "swapped": {
+                "mse": 0.005362755219315491,
+                "mae": 0.05444399476659277,
+                "ssim": 0.5922155837393924,
+                "psnr": 22.706120257717238
+              },
+              "erased": {
+                "mse": 0.005369170502588037,
+                "mae": 0.054474721659466416,
+                "ssim": 0.5920708701526229,
+                "psnr": 22.70092804426148
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008432537047549732,
+                "mae": 0.06943808531893107,
+                "ssim": 0.4785353434241681,
+                "psnr": 20.74041742103057
+              },
+              "swapped": {
+                "mse": 0.008432537047549732,
+                "mae": 0.06943808531893107,
+                "ssim": 0.4785353434241681,
+                "psnr": 20.74041742103057
+              },
+              "erased": {
+                "mse": 0.008442543864175303,
+                "mae": 0.06948524090370888,
+                "ssim": 0.47829005003891495,
+                "psnr": 20.73526674261423
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 8.211049949058066e-06,
+          "transplant_preference": 0.0
+        },
+        {
+          "delay": 50,
+          "reveal_mse": 0.005374281853539078,
+          "forecast_separation_mse": 0.0,
+          "separation_ratio": 0.0,
+          "hidden_rms": 0.0,
+          "errors": [
+            {
+              "recipient": "standard",
+              "intact": {
+                "mse": 0.005363862845324854,
+                "mae": 0.05445162633744379,
+                "ssim": 0.5921894983779168,
+                "psnr": 22.705223356452198
+              },
+              "swapped": {
+                "mse": 0.005363862845324854,
+                "mae": 0.05445162633744379,
+                "ssim": 0.5921894983779168,
+                "psnr": 22.705223356452198
+              },
+              "erased": {
+                "mse": 0.005369170502588037,
+                "mae": 0.054474721659466416,
+                "ssim": 0.5920708701526229,
+                "psnr": 22.70092804426148
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": true
+            },
+            {
+              "recipient": "layout",
+              "intact": {
+                "mse": 0.008433500785135085,
+                "mae": 0.06944478167376171,
+                "ssim": 0.4785133483025,
+                "psnr": 20.739921103021647
+              },
+              "swapped": {
+                "mse": 0.008433500785135085,
+                "mae": 0.06944478167376171,
+                "ssim": 0.4785133483025,
+                "psnr": 20.739921103021647
+              },
+              "erased": {
+                "mse": 0.008442543864175303,
+                "mae": 0.06948524090370888,
+                "ssim": 0.47829005003891495,
+                "psnr": 20.73526674261423
+              },
+              "preference_margin": 0.0,
+              "intact_closer_to_own": false
+            }
+          ],
+          "memory_advantage": 7.175368151699987e-06,
+          "transplant_preference": 0.0
+        }
+      ],
+      "observed_history": [
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        },
+        {
+          "memory_rms": 0.0,
+          "latent_rms": 0.0
+        }
+      ],
+      "posterior_probe": {
+        "feature_rms": 0.961267352104187,
+        "latent_rms": 0.0,
+        "absolute_logit_min": 16.386241912841797,
+        "absolute_logit_max": 54.21706771850586,
+        "saturated_components": 48,
+        "total_components": 48
+      }
+    }
+  ],
+  "summary": [
+    {
+      "delay": 0,
+      "separation_ratio": 0.0,
+      "memory_advantage": 1.5829842710071186e-05,
+      "transplant_preference": 0.0,
+      "hidden_rms": 0.0
+    },
+    {
+      "delay": 5,
+      "separation_ratio": 0.0,
+      "memory_advantage": 1.1565919529883445e-05,
+      "transplant_preference": 0.0,
+      "hidden_rms": 0.0
+    },
+    {
+      "delay": 20,
+      "separation_ratio": 0.0,
+      "memory_advantage": 6.4527494075460544e-06,
+      "transplant_preference": 0.0,
+      "hidden_rms": 0.0
+    },
+    {
+      "delay": 50,
+      "separation_ratio": 0.0,
+      "memory_advantage": 5.696227999349836e-06,
+      "transplant_preference": 0.0,
+      "hidden_rms": 0.0
+    }
+  ],
+  "media": {
+    "sprite": "memory-pair.png",
+    "width": 48,
+    "height": 32
+  }
+}

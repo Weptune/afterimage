@@ -53,7 +53,7 @@ The baseline harness collects 105 transitions, trains for two epochs, runs the o
 | `local.json` | 48 × 64 | 12 × 8 | 3,000 | 4 GiB target, CUDA AMP |
 | `extended.json` | 48 × 64 | 12 × 12 | 12,000 | Longer comparisons, CUDA AMP |
 
-Two 14-update CPU calibration runs measured medians of 0.204 s and 0.456 s per update for local and extended. Simple extrapolations are about **10** and **91 minutes** of CPU update time, plus data generation, validation and checkpoints. The full presets were not used for the reference results. Check `training.json` for the measured budget and peak GPU allocation on your device.
+On the RTX 3050, two 14-update mixed-precision calibrations measured medians of 0.084 s and 0.107 s per update, with peak PyTorch allocations of 124 MiB and 183 MiB respectively. The corresponding CPU medians were 0.204 s and 0.456 s. Simple update-only extrapolations are **4** and **21 minutes** on this GPU and **10** and **91 minutes** on CPU. Data generation, validation and checkpoints add time. The full presets were not used for the reference results.
 
 ## Live interface and recording
 
@@ -70,6 +70,8 @@ Open [the local instrument](http://127.0.0.1:8765). Use **W/A/S/D** to move, **S
 ```powershell
 & $py -m afterimage figures --results runs/smoke/results --training runs/smoke/sequence/training.json --out website/media
 & $py -m afterimage video --study runs/smoke/results/study.json --learning runs/smoke/sequence --device $device --out website/media/demo.mp4
+& $py -m afterimage memory --checkpoint runs/smoke/sequence/step-000120.pt --device $device --out runs/memory
+Copy-Item -Path runs/memory/* -Destination website/media
 ffmpeg -hide_banner -loglevel error -y -ss 25 -i website/media/demo.mp4 -frames:v 1 website/media/video-poster.png
 & $py -m http.server 8766 --bind 127.0.0.1 --directory website
 ```
@@ -79,6 +81,7 @@ The static page plays recorded model output and works on ordinary static hosting
 ## Research notes
 
 - [Technical writeup](docs/technical_writeup.md) and [experimental protocol](docs/experimental_methodology.md)
+- [Memory transplantation protocol, initial results and development plan](docs/memory_transplantation.md)
 - [Upstream audit](docs/upstream_audit.md) and [architecture](docs/architecture.md)
 - [Video storyboard](docs/video_storyboard.md)
 - [Attribution](ATTRIBUTION.md) and [MIT license](LICENSE)

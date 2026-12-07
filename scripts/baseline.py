@@ -21,6 +21,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(UPSTREAM))
     sys.dont_write_bytecode = True
+    os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
     os.environ["SDL_VIDEODRIVER"] = "dummy"
     os.environ["SDL_AUDIODRIVER"] = "dummy"
     os.environ["MPLBACKEND"] = "Agg"

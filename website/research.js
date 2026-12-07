@@ -98,3 +98,33 @@ document.querySelectorAll(".figures img").forEach(figure => {
   if (figure.complete && !figure.naturalWidth) fallback();
   else figure.addEventListener("error", fallback, {once: true});
 });
+
+if (window.AFTERIMAGE_MEMORY) {
+  const memory = window.AFTERIMAGE_MEMORY;
+  const sprite = new Image();
+  function memoryFrame() {
+    const selection = el("memory-condition").value;
+    const column = {intact: 2, swapped: 3, erased: 4}[selection];
+    for (let lane = 0; lane < 2; lane += 1) {
+      [0, 1, column].forEach((source, view) => {
+        const canvas = el(`memory-${lane}-${view}`);
+        canvas.width = memory.width;
+        canvas.height = memory.height;
+        canvas.getContext("2d").drawImage(sprite, source * memory.width, lane * memory.height,
+          memory.width, memory.height, 0, 0, memory.width, memory.height);
+      });
+    }
+    const [a, b] = memory.pair.errors;
+    el("memory-scores").textContent =
+      `Reveal MSE · A ${a[selection].mse.toFixed(5)} · B ${b[selection].mse.toFixed(5)}`;
+  }
+  sprite.onload = () => {
+    el("memory-player").hidden = false;
+    el("memory-empty").hidden = true;
+    el("memory-pair-label").textContent = `Pair ${memory.seed} · ${memory.delay} wait actions`;
+    el("memory-summary").textContent = `The anchor pixels match exactly. Across ${memory.pair_count} pairs at this delay, mean transplant preference was ${memory.summary.transplant_preference.toExponential(2)} MSE.`;
+    el("memory-condition").addEventListener("change", memoryFrame);
+    memoryFrame();
+  };
+  sprite.src = `media/${memory.sprite}`;
+}

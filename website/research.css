@@ -61,6 +61,7 @@ video { display: block; width: 100%; background: #0b0910; max-height: 675px; asp
 .figures figure { border: 1px solid var(--line) }
 .figures img { display: block; width: 100%; aspect-ratio: 1.7; object-fit: contain; color: var(--muted) }
 .figures figcaption { border-top: 1px solid var(--line) }
+.memory-lane { margin: 20px 0 9px; color: var(--accent) }
 .sources { display: flex; flex-wrap: wrap; gap: 18px; list-style: none; padding-left: 0 }
 [hidden] { display: none !important }
 @media (max-width: 600px) {

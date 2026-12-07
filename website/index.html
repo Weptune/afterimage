@@ -8,6 +8,7 @@
   <title>afterimage / Experiments in learned reality</title>
   <link rel="stylesheet" href="research.css">
   <script src="media/site-data.js" defer></script>
+  <script src="media/memory-data.js" defer></script>
   <script src="research.js" defer></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
   <div class="wrap masthead">
     <a href="#top">AFTERIMAGE</a>
     <nav aria-label="Research sections">
-      <a href="#replay">Rollouts</a><a href="#methods">Method</a><a href="#results">Findings</a><a href="#source">Source</a>
+      <a href="#memory">Memory</a><a href="#replay">Rollouts</a><a href="#methods">Method</a><a href="#results">Findings</a><a href="#source">Source</a>
     </nav>
   </div>
 </header>
@@ -26,6 +27,37 @@
     <h1>afterimage</h1>
     <p class="subtitle">How long can a world model dream before reality falls apart?</p>
     <p class="abstract">A recurrent network learns to predict first-person views of a procedural maze. After one real observation, it receives only actions. The simulator runs in parallel so we can measure what the imagined trajectory retains, what it loses, and when a still image is a better prediction.</p>
+  </section>
+
+  <section class="wrap section prose" id="memory">
+    <div class="section-title"><h2>Memory transplantation</h2><p id="memory-pair-label">Identical starting pixels</p></div>
+    <p>Two worlds look the same from the starting angle. The model has already looked around the corner in both. Compare the predicted right turn with its own memory, with the other world's memory, and with memory erased.</p>
+    <div id="memory-player" hidden>
+      <div class="transport">
+        <label for="memory-condition">Intervention</label>
+        <select id="memory-condition">
+          <option value="intact">Keep memory</option>
+          <option value="swapped">Swap memories</option>
+          <option value="erased">Erase memory</option>
+        </select>
+        <output id="memory-scores" for="memory-condition" aria-live="polite"></output>
+      </div>
+      <h3 class="memory-lane">World A</h3>
+      <div class="views">
+        <figure><figcaption>Shared anchor</figcaption><canvas id="memory-0-0" aria-label="World A anchor"></canvas></figure>
+        <figure><figcaption>Actual reveal</figcaption><canvas id="memory-0-1" aria-label="World A actual reveal"></canvas></figure>
+        <figure><figcaption>Imagined reveal</figcaption><canvas id="memory-0-2" aria-label="World A imagined reveal after intervention"></canvas></figure>
+      </div>
+      <h3 class="memory-lane">World B</h3>
+      <div class="views">
+        <figure><figcaption>Shared anchor</figcaption><canvas id="memory-1-0" aria-label="World B anchor"></canvas></figure>
+        <figure><figcaption>Actual reveal</figcaption><canvas id="memory-1-1" aria-label="World B actual reveal"></canvas></figure>
+        <figure><figcaption>Imagined reveal</figcaption><canvas id="memory-1-2" aria-label="World B imagined reveal after intervention"></canvas></figure>
+      </div>
+      <p class="caption" id="memory-summary"></p>
+      <a href="media/memory.json">Download memory experiment data</a>
+    </div>
+    <p class="caption" id="memory-empty">Generate the memory experiment media to enable the comparison.</p>
   </section>
 
   <section class="wrap section" id="replay">

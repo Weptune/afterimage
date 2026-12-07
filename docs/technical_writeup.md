@@ -53,8 +53,8 @@ The familiar-world mean MSE was lower at step 1 than the held-out-world mean (0.
 
 ### What the study leaves open
 
-The next question is whether changing the objective can improve action-dependent detail while keeping the model small. A multi-step training loss could expose the model to its own prior states sooner. Reversible action scripts can be extended with intermediate-view checks so a constant forecast receives a penalty even when the endpoint returns to its origin. A larger evaluation could report across-seed variability and include several persistence variants.
+Memory transplantation starts to isolate the failure. Two mazes show a byte-identical anchor image after revealing different walls. Swapping their internal memories made no difference to any of the eight pairs' predictions. The visual encoder distinguished the actual reveal frames, while the saturated observation posterior mapped those features to identical vectors. The next controlled model change can target that bottleneck before moving to longer context and multi-step supervision. [Memory transplantation protocol and results](memory_transplantation.md).
 
-The NVIDIA driver identified a 4 GiB RTX 3050 Laptop GPU. The measured results above are the pinned CPU run. The benchmarked local and extended presets used only 14 updates for timing. Sustained training, stochastic dynamics and the optional curiosity study remain future work.
+The reported figures use the pinned CPU run. The original baseline and all six core experiments also executed on the 4 GiB RTX 3050 Laptop GPU with the CUDA 12.4 PyTorch build. The local and extended configurations were benchmarked for 14 mixed-precision updates each. Sustained training, stochastic dynamics and the optional curiosity study remain future work.
 
 For reproduction commands, the live instrument, and the static page export, see the [README](../README.md). The underlying [study JSON](evidence/study.json) contains every reported trial, the checkpoint digests, action-seed settings and aggregation inputs. The raycaster and movement implementation are reused under Mini Dreamer's MIT terms. [Attribution](../ATTRIBUTION.md).
