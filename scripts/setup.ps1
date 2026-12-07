@@ -1,5 +1,6 @@
 param([ValidateSet("cuda", "cpu")][string]$Device = "cuda", [switch]$SkipUpstream)
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 function Invoke-Checked {
     param([string]$Command, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
@@ -9,13 +10,17 @@ function Invoke-Checked {
 if ($Device -eq "cuda") {
     Invoke-Checked nvidia-smi "--query-gpu=name,driver_version,memory.total,memory.free" "--format=csv"
 }
-if (!(Test-Path .venv/Scripts/python.exe)) {
-    Invoke-Checked py -3.10 -m venv .venv
+$Environment = if ($Device -eq "cuda") { ".venv" } else { ".venv-cpu" }
+$Python = "$Environment/Scripts/python.exe"
+if (!(Test-Path $Python)) {
+    Invoke-Checked py -3.10 -m venv $Environment
 }
-$Python = ".venv/Scripts/python.exe"
 $Channel = if ($Device -eq "cuda") { "cu124" } else { "cpu" }
-$Wheel = "torch==2.6.0+$Channel"
-Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir $Wheel --index-url "https://download.pytorch.org/whl/$Channel"
+if ($Device -eq "cuda") {
+    Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir "torch==2.6.0+$Channel" --index-url "https://download.pytorch.org/whl/$Channel"
+} else {
+    Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir "torch==2.6.0"
+}
 Invoke-Checked $Python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt
 Invoke-Checked $Python -m pip check
 Invoke-Checked $Python -c "import torch; d=torch.device('$Device'); x=torch.ones((32,32),device=d); assert (x@x)[0,0].item()==32; print(torch.__version__, d, torch.cuda.get_device_properties(0) if d.type=='cuda' else 'CPU operation passed'); print(torch.cuda.mem_get_info() if d.type=='cuda' else '')"
