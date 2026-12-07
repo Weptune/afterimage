@@ -49,6 +49,14 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(b.status, Source.INFERENCE)
         self.assertAlmostEqual(b.probability, 0.7)
 
+    def test_dreamed_weight_lets_readout_contribute_only_when_set(self):
+        led = Ledger()
+        led.observe(True)
+        led.act(0); led.imagine()
+        self.assertEqual(led.believe("w", 1.0, 0.4).probability, 0.4)
+        self.assertAlmostEqual(led.believe("w", 1.0, 0.4, weight_dreamed=0.5).probability, 0.7)
+        self.assertEqual(led.believe("w", 1.0, 0.4, weight_dreamed=0.5).status, "dreamed")
+
     def test_no_evidence_is_unknown_and_retract_is_append_only(self):
         led = Ledger()
         b = led.believe("wall", 0.99, 0.4)

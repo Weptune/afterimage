@@ -25,7 +25,7 @@ from .ledger import Ledger
 NEAR = 3.0
 TURN = math.pi / 12
 # Disjoint seed ranges. Locked final cohorts are intentionally NOT generated here.
-SPLITS = {"probe_train": 400_000, "dev": 500_000, "dev2": 600_000}
+SPLITS = {"probe_train": 400_000, "dev": 500_000, "dev2": 600_000, "calib": 900_000}
 OBSERVE_STEPS = 4
 RECONTACT = {"direct": 0, "partial": 1, "indirect": 4}  # turn steps between recontact view and probe heading
 
@@ -137,7 +137,7 @@ def action_plan(rng, blind):
 
 
 def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, donor_seed=None,
-                persistence=0.0, remove=False, stale=False, blank=False, base_rate=None):
+                persistence=0.0, remove=False, stale=False, blank=False, base_rate=None, ledger_weights=None):
     """Return the probe readout, truth, and input trace for one condition.
 
     remove=True is the no-dream control: the agent is reset and sees only the recontact
@@ -197,7 +197,9 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
     final_truth = truth.wall_ahead()
     ledger_out = {}
     if probe and base_rate is not None and agent.state is not None and not (remove or stale or blank):
-        belief = agent.ledger.believe("wall_ahead", probe(agent.features()), base_rate)
+        w = ledger_weights or {}
+        belief = agent.ledger.believe("wall_ahead", probe(agent.features()), base_rate,
+                                      weight_partial=w.get("partial", 0.5), weight_dreamed=w.get("dreamed", 0.0))
         ledger_out = {"ledger_p": belief.probability, "ledger_status": agent.ledger.report(belief)["status"],
                       "ledger_report": agent.ledger.report(belief)}
     return {
@@ -227,6 +229,32 @@ def build_probe(model, seeds, blind, shape, mode="mixed", persistence=0.0):
     return fit_probe(xs, ys), float(ys.mean())
 
 
+def fit_ledger_weights(model, probe, base_rate, blind, shape, n=100):
+    """Fit shrinkage weights on calibration worlds (seeds 900000+), never on assay worlds.
+    w minimises sum((base + w*(readout-base) - y)^2): closed form, clipped to [0, 1]."""
+    pools = {"partial": [], "dreamed": []}
+    for s in range(SPLITS["calib"], SPLITS["calib"] + n):
+        for name, k in list(RECONTACT.items()) + [("none", None)]:
+            if name == "direct":
+                continue
+            r = run_episode(model, s, s * 11 + 1, blind=blind, recontact=k, shape=shape, probe=probe)
+            pools["partial" if name == "partial" else "dreamed"].append((r["probe_read"], r["probe_truth"]))
+    out = {}
+    for key, pairs in pools.items():
+        r = np.array([a for a, _ in pairs]); y = np.array([b for _, b in pairs])
+        d = r - base_rate
+        out[key] = float(np.clip(((d * (y - base_rate)).sum()) / max((d * d).sum(), 1e-9), 0, 1))
+    return out
+
+
+def aurc(p, y):
+    """Area under the risk-coverage curve (lower is better): abstain on the least confident first."""
+    p, y = np.asarray(p, float), np.asarray(y, int)
+    order = np.argsort(-np.abs(p - 0.5), kind="stable")
+    err = ((p[order] > 0.5).astype(int) != y[order]).astype(float)
+    return float(np.mean(np.cumsum(err) / np.arange(1, len(err) + 1)))
+
+
 def auc(p, y):
     p, y = np.asarray(p, float), np.asarray(y, int)
     pos, neg = p[y == 1], p[y == 0]
@@ -249,14 +277,15 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
     if fp_a & fp_b:
         raise RuntimeError("Probe-training and assay map fingerprints overlap")
     probe, base_rate = build_probe(model, probe_seeds, blind, shape, probe_mode, persistence)
+    weights = fit_ledger_weights(model, probe, base_rate, blind, shape)
     rows = []
     for s in dev_seeds:
         donor = dev_seeds[(dev_seeds.index(s) + 1) % len(dev_seeds)]
         for name, k in list(RECONTACT.items()) + [("none", None)]:
             common = dict(blind=blind, recontact=k, shape=shape, probe=probe, persistence=persistence)
-            own = run_episode(model, s, s, base_rate=base_rate, **common)
+            own = run_episode(model, s, s, base_rate=base_rate, ledger_weights=weights, **common)
             rem = run_episode(model, s, s, remove=True, **common)
-            swp = run_episode(model, s, s, donor_seed=donor, base_rate=base_rate, **common)
+            swp = run_episode(model, s, s, donor_seed=donor, base_rate=base_rate, ledger_weights=weights, **common)
             twin = run_episode(model, s, s, **common)
             stl = run_episode(model, s, s, stale=True, **common)
             bln = run_episode(model, s, s, blank=True, **common)
@@ -270,7 +299,7 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
                 "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
                 == [t for t in rem["trace"] if t[0] == "observation"][-1:],
             })
-    return rows, base_rate
+    return rows, base_rate, weights
 
 
 def summarize(rows, boots=2000, seed=0):
@@ -300,6 +329,9 @@ def summarize(rows, boots=2000, seed=0):
                              for w in worlds]) if has else np.array([np.nan])
         d_ledger_swap = np.array([brier(sub[w]["p_swap"], sub[w]["truth"]) - brier(sub[w]["ledger_swap_p"], sub[w]["truth"])
                                   for w in worlds]) if has else np.array([np.nan])
+        risk = ({"aurc_standard": aurc([sub[w]["p_own"] for w in worlds], [sub[w]["truth"] for w in worlds]),
+                 "aurc_ledger": aurc([sub[w]["ledger_p"] for w in worlds], [sub[w]["truth"] for w in worlds])}
+                if has else {})
         statuses = {}
         for w in worlds:
             statuses[sub[w].get("ledger_status")] = statuses.get(sub[w].get("ledger_status"), 0) + 1
@@ -332,7 +364,7 @@ def summarize(rows, boots=2000, seed=0):
             # Positive = the ledger belief has lower Brier than the standard readout (own / false-swap dream).
             "ledger_gain_brier_own": ({"mean": float(d_ledger.mean()), "ci95": ci(d_ledger)} if has else "n/a"),
             "ledger_gain_brier_false_swap": ({"mean": float(d_ledger_swap.mean()), "ci95": ci(d_ledger_swap)} if has else "n/a"),
-            "ledger_status_counts": statuses,
+            "ledger_status_counts": statuses, "risk_coverage": risk,
             "DCE_vs_donor_swap_brier": {"mean": float(d_swap.mean()), "ci95": ci(d_swap)},
             "placebo_max_abs_diff": float(placebo.max()),
         }

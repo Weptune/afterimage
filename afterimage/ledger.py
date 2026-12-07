@@ -96,7 +96,7 @@ class Ledger:
             return Source.INFERENCE, last
         return Source.IMAGINATION, last
 
-    def believe(self, query, readout, base_rate, query_heading=None, weight_partial=0.5):
+    def believe(self, query, readout, base_rate, query_heading=None, weight_partial=0.5, weight_dreamed=0.0):
         """Create a provenance-linked belief from a model readout. ``readout`` is the decoder's raw probability."""
         heading = self._heading if query_heading is None else query_heading
         status, last = self.coverage(heading)
@@ -107,8 +107,10 @@ class Ledger:
             p = weight_partial * readout + (1 - weight_partial) * base_rate
             supporters = (last.id,)
         elif status == Source.IMAGINATION:
-            # Only dreamed content (or a stale view) supports the claim: report the prior, not the dream.
-            p, supporters, status = base_rate, tuple(imagined[-1:]), "dreamed"
+            # Only dreamed content (or a stale view) supports the claim. By default report the prior, not the
+            # dream; weight_dreamed (fitted on a calibration split) lets the readout contribute if it earns it.
+            p = weight_dreamed * readout + (1 - weight_dreamed) * base_rate
+            supporters, status = tuple(imagined[-1:]), "dreamed"
         else:
             p, supporters, status = base_rate, (), "unknown"
         conflicts = ()
