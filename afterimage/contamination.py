@@ -151,7 +151,8 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
     rng = np.random.default_rng(rng_seed)
     obs_actions, dream_actions = action_plan(rng, blind)
     truth = Evaluator(seed, shape)
-    agent = Agent(model, persistence)
+    # A blank dream has no content to persist, so the persistence positive control never applies to it.
+    agent = Agent(model, 0.0 if blank else persistence)
     # 1. observe (real sensor)
     step = 0
     agent.see(Observation(truth.world.observe(), step))

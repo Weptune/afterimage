@@ -1,0 +1,53 @@
+"""Generate the CANDIDATE freeze manifest for the final confirmatory run. Evaluates nothing.
+
+Builds final-cohort seed lists and map fingerprints, asserts they are unique and disjoint from every
+development, calibration and probe split, and hashes the code, configs, checkpoints and protocol files.
+The freeze is only binding once the owner approves it and the manifest hash is recorded.
+"""
+import hashlib, json, subprocess
+from pathlib import Path
+from afterimage.environment import build_map, fingerprint
+from afterimage import contamination as c
+
+N = 400
+COHORTS = {"A": 2_000_000, "B": 3_000_000}
+DEV_RANGES = {  # (start, count) of every split already used for development, calibration or probe fitting
+    "probe_train": (c.SPLITS["probe_train"], 150), "dev": (c.SPLITS["dev"], 100), "dev2": (c.SPLITS["dev2"], 100),
+    "dev3_blank": (700_000, 100), "dev4_ledger": (800_000, 100), "calib": (c.SPLITS["calib"], 100),
+    "dev5_ledger2": (1_000_000, 100), "dev6_reality_check": (1_100_000, 100),
+}
+
+
+def fps(start, n):
+    return {s: fingerprint(build_map(s)[0]) for s in range(start, start + n)}
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+dev = {name: fps(*rng) for name, rng in DEV_RANGES.items()}
+dev_all = {fp for d in dev.values() for fp in d.values()}
+final = {k: fps(v, N) for k, v in COHORTS.items()}
+for k, d in final.items():
+    assert len(set(d.values())) == N, f"cohort {k} has duplicate maps"
+    assert not (set(d.values()) & dev_all), f"cohort {k} overlaps a development split"
+assert not (set(final["A"].values()) & set(final["B"].values())), "cohorts A and B overlap"
+files = ["afterimage/contamination.py", "afterimage/ledger.py", "afterimage/environment.py", "afterimage/imagination.py",
+         "afterimage/model.py", "scripts/dream_assay.py", "scripts/final_analysis.py",
+         "docs/preregistration_draft.md", "docs/dream_contamination_protocol.md", "configs/dream-contamination-local.json"]
+files += [f"configs/dream-contamination-local-s{s}.json" for s in (1730, 1731, 1732, 1733)]
+ckpts = {f"seed-{s}": f"runs/dream-contamination-v1/train-ln-s{s}/sequence/step-003000.pt" for s in (1729, 1730, 1731, 1732, 1733)}
+manifest = {
+    "status": "BLOCKED: the primary estimand fails its own validity gate on development data (see docs/preregistration_draft.md item 4). Do not run the final cohorts or treat this as a freeze.",
+    "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+    "cohorts": {k: {"seed_start": COHORTS[k], "n_worlds": N,
+                    "map_fingerprint_sha256": hashlib.sha256(json.dumps(sorted(final[k].values())).encode()).hexdigest()}
+                for k in COHORTS},
+    "disjoint_from": sorted(DEV_RANGES), "blind_steps": 12, "probe_worlds": 150, "training_seeds": [1729, 1730, 1731, 1732, 1733],
+    "persistence_arms": [0.0, 0.9], "file_sha256": {f: sha(f) for f in files},
+    "checkpoint_sha256": {k: sha(p) for k, p in ckpts.items()},
+}
+Path("docs/final_freeze_manifest.json").write_text(json.dumps(manifest, indent=1))
+print("manifest sha256:", hashlib.sha256(Path("docs/final_freeze_manifest.json").read_bytes()).hexdigest())
+print("cohorts unique and disjoint from", len(DEV_RANGES), "development splits")

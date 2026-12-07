@@ -73,6 +73,13 @@ class Contamination(unittest.TestCase):
                          len([t for t in blank["trace"] if t[0] == "action"]))
         self.assertFalse(np.allclose(own["features"], blank["features"]))
 
+    def test_blank_arm_ignores_persistence_knob(self):
+        m = tiny()
+        kw = dict(blind=6, recontact=1, shape=SHAPE, blank=True)
+        a = c.run_episode(m, 500_005, 5, persistence=0.0, **kw)
+        b = c.run_episode(m, 500_005, 5, persistence=0.9, **kw)
+        np.testing.assert_array_equal(a["features"], b["features"])
+
     def test_summary_flags_persistent_false_content_and_not_null(self):
         rng = np.random.default_rng(0)
         truth = rng.integers(0, 2, 80)

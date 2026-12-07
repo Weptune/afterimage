@@ -1,0 +1,62 @@
+{
+ "status": "BLOCKED: the primary estimand fails its own validity gate on development data (see docs/preregistration_draft.md item 4). Do not run the final cohorts or treat this as a freeze.",
+ "code_commit": "769ee59395238183734772c36a5cb0a45d0c2bb0",
+ "cohorts": {
+  "A": {
+   "seed_start": 2000000,
+   "n_worlds": 400,
+   "map_fingerprint_sha256": "c8d466a5ed1cb1c7ecd872b1521884cd678b57d5a833a0838f53abd471c16b36"
+  },
+  "B": {
+   "seed_start": 3000000,
+   "n_worlds": 400,
+   "map_fingerprint_sha256": "94b119a0271c7cde852af83521dd0b7a725448f96664e755373c900fe2bfd553"
+  }
+ },
+ "disjoint_from": [
+  "calib",
+  "dev",
+  "dev2",
+  "dev3_blank",
+  "dev4_ledger",
+  "dev5_ledger2",
+  "dev6_reality_check",
+  "probe_train"
+ ],
+ "blind_steps": 12,
+ "probe_worlds": 150,
+ "training_seeds": [
+  1729,
+  1730,
+  1731,
+  1732,
+  1733
+ ],
+ "persistence_arms": [
+  0.0,
+  0.9
+ ],
+ "file_sha256": {
+  "afterimage/contamination.py": "ea90c7bd9e7b11268823a717d88f81bb8f6c08ed3a35aa80632e666cada5f939",
+  "afterimage/ledger.py": "70ba872815b09650dcdd420d296681fd2926d374256d56683a03c563ff51c272",
+  "afterimage/environment.py": "5a1d13344a762c41e63ee80036176964d3db1b5324d228bc73138f80b3bdc0c8",
+  "afterimage/imagination.py": "a4f1ed9ed4829fa9b8c75f7faeb6dbc3701d8719ba894ffe1f992557076a88b0",
+  "afterimage/model.py": "c2f8e78bbf0e057880ca822b6d64c08d4227079acc055b99429b8a67c00dd9c3",
+  "scripts/dream_assay.py": "0369770dd555797a8a30b0a844cc08910507d6b12df07155267d01567da703ad",
+  "scripts/final_analysis.py": "3fa6ecb4e5196d7b409869941f92f5f2f7b7c1990ed031fd1b23716ca57905fd",
+  "docs/preregistration_draft.md": "b140b81e641e86b847bac5a12f5c95d338d2b67f6252b8d065b41e38b2fd11f9",
+  "docs/dream_contamination_protocol.md": "e85f2d981a1c67158744442f9e74bcead8234dc911e3cfb46d9dd1f0cbf60977",
+  "configs/dream-contamination-local.json": "8ffc5dd6fd30fd4c143f849fbd454bfa50f9e7eb5813cc76d25389789a073b27",
+  "configs/dream-contamination-local-s1730.json": "9cd7bf622afe0132890be7771ed42fb55d5ebb5dceb417bf537c99422b8e5296",
+  "configs/dream-contamination-local-s1731.json": "b3a9fe1d340beac98ec0260c06e63230afff729ac66bcd42b876673e4c9e0390",
+  "configs/dream-contamination-local-s1732.json": "0dcef84b42fd91ffcb5ffe547ca96b095a1bcb3d8d8ba8473254413616b39636",
+  "configs/dream-contamination-local-s1733.json": "2d3480e26f9d071a8ac8c2724e925f25feb0ef856823b4d7876f11c519ee161d"
+ },
+ "checkpoint_sha256": {
+  "seed-1729": "fc2c167f92e3b2d037361e5923b6daf20e9d064581a12400eb6f9134d5a3ce5c",
+  "seed-1730": "eddbd39f68386398a0b919d3787805ad8da03997d69fd6310af069d5240d1267",
+  "seed-1731": "99e4752678918df26f0db398689bdc1ac4f79daaf5b073c490f3655a0eb01e03",
+  "seed-1732": "dc87336b45e96684d194eb7f1547031d56b2ad72a8652dafceee74076004dab0",
+  "seed-1733": "be09e6cc79ed1a6530a9017475a1ddae6bc6c6d311f4598c1afb4dd33765b377"
+ }
+}
