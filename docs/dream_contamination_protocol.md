@@ -41,10 +41,10 @@ One world per unit in the pilot (matched map pairs arrive with the final generat
 | Deterministic replay | tested; placebo difference exactly 0 |
 | No oracle leak into agent | tested structurally; no call tracing of the report path yet |
 | Scoring detects persistent false content, no false flag on null | passes on synthetic rows; **passes end to end for direct and partial recontact** on the layer-norm checkpoint (monotone in injected persistence, intervals exclude zero at 0.5 and 0.9). Not met for `indirect` recontact: readout AUC ≈ 0.5, so that condition is uninterpretable |
-| ≥5 training seeds, two held-out cohorts | not started |
+| ≥5 training seeds, two held-out cohorts | five seeds done on one development cohort (direct DCE small, positive in 5/5 seeds, CI above 0 in 3/5); second independent cohort not run |
 
 ## Known threats (found in the pilot)
 1. (Mitigated, not removed.) The probe was first fitted on no-dream states; dream-carried states may be off its training distribution. DCE vs removal can then reflect readout shift, not belief carryover.
 2. `Agent(persistence=λ)` blends the dream latent into the post-recontact latent as a positive control. It failed on the 120-update smoke checkpoint and on a plain-head model (saturated posterior: state identical across worlds, probe AUC 0.5). It works on a layer-norm-head model trained 3000 updates (`configs/dream-contamination-local.json`).
 3. One training seed only; dev worlds only; the reset control also discards observed history; donor swap is a counterfactual, not natural error. A five-seed replication is required before any claim.
-4. Sample size is not power-justified; the precision simulation is outstanding.
+4. Sample size: `scripts/precision_sim.py` shows 200 worlds give about ±0.013 Brier half-width at the seed-1729 variance, but the five-seed effects are smaller (0.002 to 0.030), so size the final cohort from the five-seed spread and plan for several hundred worlds per cohort.
