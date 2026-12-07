@@ -2,6 +2,10 @@
 
 ## 2026-12-07
 
+The paper direction is now a controlled study of dream contamination after sensory recontact, with an ambitious one-glance reality check. This follows from the existing separation between Dream and observation-conditioned prediction, but it is a new untested hypothesis. The key estimand will compare downstream predictions after counterfactually swapping/removing only a false dream trace while keeping post-recontact real observations and actions fixed. Natural model errors and controlled false-dream interventions must be analyzed separately. The current wall-memory study remains Study 0.
+
+The initial literature check found close work on donor-memory transplantation, memory/revisit benchmarks, hallucination detection and correction, and evidence-conditioned generation. The candidate distinction is the causal temporal sequence `dream → matched real recontact → belief revision → limited verification`; novelty remains unverified until the related-work matrix is completed and the assay's exact overlap is checked.
+
 The upstream CPU baseline confirmed that the offline collector stores the correct action and successor pose, with a source/target palette mismatch, while the evaluator and grounded playback receive the post-action frame they score. Pure Dream re-encodes generated pixels after its first movement and continues online optimization on real transitions once the buffer reaches 32. The playback trace and screenshots are in `runs/upstream`.
 
 The pinned CPU reference run reduced the afterimage validation objective from 0.3311 to 0.1012. On eight starts the one-step recurrent MSE was 0.0109 versus persistence's 0.0031. By step 100, MSE favored the recurrent model (0.0075 versus 0.0091) and MAE and SSIM favored persistence (0.0451 and 0.596 versus 0.0626 and 0.548). The four-action comparison produced a near tie at step 100. The three different ways of ranking the outputs motivate keeping both a still-frame baseline and synchronized imagery.

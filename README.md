@@ -2,11 +2,13 @@
 
 **Research handoff:** read [CLAUDE.md](CLAUDE.md) first, then [the ambitious research and paper plan](PROJECT_PLAN.md). The repository is private at [github.com/Weptune/afterimage](https://github.com/Weptune/afterimage).
 
-**[Explore the 128-pair wall-memory study](website/scale.html)** · [Watch the recorded intervention](website/wall-transplant.mp4) · [Methods, controls and results](docs/wall_memory_study.md). Three trained visual encoders each identified 256/256 withheld walls after blind rotation. Swapping visual codes switched every choice to the donor. A full-RGB geometry control also solved this test.
+**New research direction:** *Can a world model tell what it saw from what it dreamed?* The next study will test whether false open-loop predictions persist as beliefs after real observations return, and whether one carefully chosen reality check can correct the error without erasing supported facts. This is the research plan; the contamination benchmark and Reality Ledger are not implemented yet. See the [staged plan and Claude task queue](PROJECT_PLAN.md).
 
-**How long can a world model dream before reality falls apart?**
+**Study 0 (prior pilot):** [Explore the 128-pair wall-memory study](website/scale.html) · [Watch the recorded intervention](website/wall-transplant.mp4) · [Methods, controls and results](docs/wall_memory_study.md). Three trained visual encoders each identified 256/256 withheld walls after blind rotation. Swapping visual codes switched every choice to the donor. A full-RGB geometry control also solved this test. This is background evidence for the new question, not a result about dream contamination.
 
-afterimage is a small PyTorch research project about what a recurrent model retains after its observation stream is disconnected. It includes a clean Mini Dreamer baseline, an audit, a frozen action-only Dream runtime, and a browser instrument that pairs its predictions with independent simulator frames.
+The current codebase is a working baseline and pilot instrument for that investigation.
+
+afterimage is a small PyTorch research project about the boundary between observation and imagination in a learned world model. It includes a clean Mini Dreamer baseline, an audit, a frozen action-only Dream runtime, and a browser instrument that pairs its predictions with independent simulator frames. The existing wall-recall and rollout results motivate the new question; they do not yet answer whether a model's own dream contaminates its beliefs after sensor recontact.
 
 In the reference CPU smoke study, the recurrent model's mean squared error was **0.0109** at one step and **0.0075** at 100 steps. Last-frame persistence scored **0.0031** and **0.0091** respectively. Persistence still led on MAE and SSIM at 100 steps, and the learned model produced very little visual separation between four different action scripts. Read the [technical writeup](docs/technical_writeup.md) and [raw results](docs/evidence/study.json).
 

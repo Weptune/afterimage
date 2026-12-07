@@ -1,5 +1,7 @@
 # afterimage
 
+> This document records the initial world-model baseline and Study 0 results. The current research and paper direction is now **dream contamination after sensory recontact**, with a budgeted reality check. See the [research plan](../PROJECT_PLAN.md). Do not treat the results below as evidence for that new question; its protocol and experiments are still to be built.
+
 ## How long can a world model dream before reality falls apart?
 
 The experiment starts with one image of a maze and a short list of actions. The network sees the image once. Then the simulator and the network follow the same script independently. There is a useful distinction between still having something to display after 100 steps and still predicting where the camera is looking.

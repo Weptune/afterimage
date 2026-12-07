@@ -6,7 +6,7 @@ This document audits the original pasted build brief against the repository as i
 
 The project fits the assignment's **direction and initial implementation scope**: it has a pinned upstream reproduction, a source-level audit, a distinct modular predictor and strict Dream runtime, reproducible training/evaluation commands, all six core experiment families, a local instrument, a static research site, raw evidence, figures, and a rendered demonstration video. This is substantially more than a generic dashboard or a superficial fork.
 
-It does **not yet satisfy the assignment's final-completion bar**. The most important unfinished work is not another interface feature. It is (a) independent and frozen-cohort replication of the wall-memory result, (b) broader controls and statistical reporting, (c) a translation/revisit task with realistic pose uncertainty, (d) finishing the paper from the final data, and (e) a clean-machine handoff rehearsal. Curiosity is explicitly optional and secondary. Publication-level novelty is a hypothesis to test, not an established fact.
+It does **not yet satisfy the assignment's final-completion bar**. The new central research direction is dream contamination: test whether an incorrect self-generated rollout biases later beliefs after the same real evidence returns, then test selective correction under a one-glance verification budget. The old wall-memory result is retained as Study 0/pilot. Main remaining work is a related-work audit, a leakage-tested protocol and baseline assay, source-aware model/active-check comparisons, independent frozen cohorts, a paper based on those results, and a clean-machine handoff rehearsal. Curiosity is optional and secondary. Novelty is a hypothesis to test, not an established fact.
 
 | Original brief section | Current status | Evidence in this repository | Remaining acceptance work |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ It does **not yet satisfy the assignment's final-completion bar**. The most impo
 | 6. Reproducible training pipeline and presets | Implemented; research-scale schedule remains open | `configs/`; `afterimage` CLI; training, resume and CUDA timing evidence; `README.md` | Add immutable full-run manifests and independent training seeds for the paper; publish end-to-end runtime and resource totals, not only update-only estimates. |
 | 7. Strict Pure Dream / observation isolation | Implemented and tested | Dream runtime, test suite, `docs/technical_writeup.md`, `docs/experimental_methodology.md` | Preserve the boundary in every new task: only the initial observation initializes Dream; ground truth is a scoring-only side channel; test instrumentation must reject accidental observation/state access. |
 | 8. Six required experiment families | Implemented as smoke/reference studies | `docs/evidence/study.json`; `docs/experimental_methodology.md`; figures in `docs/evidence/` | Re-run and broaden for paper-quality inference: independent model seeds, locked splits, map-pair-aware intervals, stronger baselines, and explicit negative/ambiguous cases. |
-| 9. Optional curiosity extension | Not started; correctly deferred | Tracked as optional in the original brief; not required for the memory paper | Consider only after the core paper is stable. Compare equal interaction budgets against random exploration and distinguish epistemic uncertainty from raw prediction error. |
+| 9. Optional curiosity extension | Not started; correctly deferred | Tracked as optional in the original brief; not required for the dream-contamination paper | Consider only after the core paper is stable. Compare equal interaction budgets against random exploration and distinguish epistemic uncertainty from raw prediction error. |
 | 10. Visual identity | Implemented | `website/`; `frontend/`; recorded media | Final accessibility, responsive and loading review after content freeze; keep all visuals tied to real outputs. |
 | 11. Interactive research instrument | Implemented | `frontend/`; CLI `launch`, README controls; Reality/Prediction/Dream and counterfactual playback | Clean-machine rehearsal; verify mode, observation-input, online-learning, checkpoint, device and latency labels stay truthful in all states. |
 | 12. Publication-quality visualization | Partially implemented | PNG/SVG figures and raw JSON under `docs/evidence/` | Regenerate every final figure from frozen pair-level data; show uncertainty, sample unit, exclusions and configuration; add final cohort and movement/generalization plots. |
@@ -42,29 +42,29 @@ Each gate should leave a committed artifact and a dated entry in `PROGRESS.md` a
 - Reproduce the pinned Mini Dreamer smoke trace and the committed reference afterimage run. Compare machine-readable outputs with defined tolerances and explain nondeterministic operations.
 - Validate each run manifest, checkpoint hash, dataset hash, source revision, action stream, and output archive before scoring. A partial or corrupt run must fail loudly and be resumable without silently changing its configuration.
 
-### Gate B — Frozen memory benchmark
+### Gate B — Dream-contamination protocol and benchmark
 
-- Separate development, validation, and final worlds by map fingerprint. Freeze and hash two independently generated final cohorts before choosing final checkpoints or thresholds.
-- Target at least 256 matched pairs per cohort, subject to a documented power/compute check. If the RTX 3050 cost is prohibitive, preregister a smaller defensible cohort before looking at final outcomes; never weaken the cohort after seeing results.
-- Use multiple independently initialized training seeds and report both seed-to-seed variation and pair-level uncertainty. A pair, not each lane/recipient/view, is the primary independent unit.
-- Preregister pair eligibility, ambiguity/tie handling, main outcome, secondary metrics, exclusions, checkpoint rule, stopping rule, and exact commands.
-- Include matched controls: empty/random/wrong-heading/time-shuffled memory; visual-code, recurrent-state, full-state and placebo swaps; nearest-frame/exact-copy baselines; geometry-aware full-RGB control; and an oracle renderer labeled as privileged ground truth.
-- Report recipient and donor errors, donor-preference margin, exact ties, pixel metrics, capacity in bytes, latency, and representative failures for every eligible pair. Keep unrounded model outputs as the analysis source.
+- Define observation, imagination, inference, unknown, and scoring-only ground truth as separate streams. Pair the same post-recontact real inputs across no-dream, correct-dream, natural-false-dream, and controlled dream-swap/removal conditions.
+- Separate development, calibration, validation, and final worlds by map fingerprint. Freeze and hash final cohorts before checkpoint or threshold selection.
+- Choose sample size through a documented development-only power/precision simulation. Use at least five training seeds and two independent final world cohorts, subject to preregistered resource limits.
+- Preregister natural-error selection, decisive/weak/ambiguous/no-evidence conditions, the DCR threshold rule, DCE estimand, correction latency, collateral memory loss, calibration metrics, exclusions, and exact commands.
+- Include same-world placebo, no-dream, source-blind baseline, source-tags-only, ledger/update variants, reset/overwrite, crossed dream/observation interventions, random/fixed/uncertainty/oracle reality checks, and labeled retrieval/geometry/oracle ceilings.
+- Treat a world/map pair as the primary unit. Report seed variation separately, all forecast probabilities/images, and every failure. Keep raw float outputs and record the full observation/action/provenance trace.
 
-### Gate C — Core paper result
+### Gate C — Core paper result: dream contamination and correction
 
-- Answer one falsifiable question: does an intervention on encoded visual memory change an action-conditioned blind prediction toward the world whose visual evidence supplied that memory, beyond recurrent-state and retrieval controls?
-- Make the fixed-position task's scope explicit. Do not describe this as general mapping, navigation, physical understanding, or robust memory until those tasks are tested.
-- Report a clear result even if it is mixed: recall, withheld-view prediction, transplant causal effect, and failure/ambiguous strata. Compare against persistence, nonrecurrent, upstream and simple image retrieval controls on the same frozen inputs where meaningful.
-- Reproduce all tables and figures from raw, versioned outputs with scripts. Have a second person or a fresh analysis pass independently verify every table value and caption.
+- Estimate whether changing/removing only a false dream trace changes downstream predictions after recontact observations and actions are held fixed; report Dream Contamination Rate, paired Dream Carryover Effect, correction latency, selective repair, calibration, and proper scores.
+- Test whether source-aware updating corrects false dream-origin facts without clearing correct observed facts or becoming globally uncertain. Report no-effect and negative results honestly.
+- Report natural model errors separately from deliberately counterfactual false-dream interventions. The latter identify causal effects; they do not estimate natural hallucination frequency.
+- Reproduce every table/figure from raw versioned outputs. Have a second analysis pass independently verify values, cohort hashes, captions and exclusions.
 
-### Gate D — Ambitious extension
+### Gate D — Ambitious one-glance reality check and scale-up
 
-- Build a translation/revisit benchmark with common-start, walk-away, detour, return-from-new-heading, partial-overlap, and no-overlap cases. Start with privileged relative pose as a clearly labeled ceiling, then evaluate action-derived pose and controlled odometry noise/drift.
-- Add a hidden world edit only after revisits work: change a wall/object while it is unobserved, then test persistence of unchanged regions, update of edited regions, and retention after another occlusion.
-- Evaluate whether transplanting memory transfers only edit-relevant predictions. Include same-world placebo, unrelated-region edits, incorrect edit memory, and a geometry/oracle control.
-- Treat learned write/retrieval as a separate comparison against fixed geometric memory at matched storage and compute. Do not entangle pose estimation, memory writing, retrieval and decoder changes in one ablation.
-- This extension is a route to a more distinctive follow-up paper; it is not a prerequisite for accurately publishing the fixed-camera result if it proves too costly or does not work.
+- Give the model one and then a small fixed number of reachable real observations to verify competing imagined hypotheses. Compare random, fixed-route, uncertainty/information-guided, learned, and simulator-oracle selection under equal budgets.
+- Score errors corrected per glance, information gain, reward/accuracy, correction latency, unresolved ambiguity, and damage to previously verified facts.
+- Scale from fixed-position rotations to translation/revisits, uncertain odometry, partial overlap, dynamic edits, dream-memory poisoning and multiple interacting false hypotheses.
+- Only add a second simulator or recorded visual domain after the controlled causal assay works in the raycaster. Keep simulator access evaluator-only.
+- Make each capability a separate ablation; do not combine pose estimation, belief update, ledger design and verification policy in one change.
 
 ### Gate E — Research artifact and paper release
 
@@ -76,33 +76,17 @@ Each gate should leave a committed artifact and a dated entry in `PROGRESS.md` a
 
 ## Work order and decision rules
 
-1. **Now: close handoff gaps.** Run the fresh-clone reproduction; repair only concrete failures; add manifest/split validation. Update this matrix with actual outcomes.
-2. **Lock the study before tuning.** Generate and freeze final cohorts, publish the protocol and primary estimand in the repository, then run the registered independent seeds and controls.
-3. **Decide the paper's claim from the frozen result.** If the intervention effect replicates, lead with causal behavioral evidence about visual-memory use in a narrow action-conditioned task. If it does not, report the failed replication and diagnose it; do not substitute a hand-picked cohort.
-4. **Only then expand to pose and edits.** First establish pose-aware revisits with an oracle, then remove privileged pose, then introduce hidden edits and memory transplantation. Each addition has its own benchmark and ablation.
+1. **Now: protect and reproduce.** Run the fresh-clone baseline. Preserve Study 0 and create a fresh dream-contamination run namespace.
+2. **Compare the closest literature and freeze the assay.** Write `docs/related_work_matrix.md` and `docs/dream_contamination_protocol.md`; validate source separation on development worlds.
+3. **Test the phenomenon before proposing a fix.** Measure natural false dreams and causal post-recontact carryover. If there is no robust effect, revise the thesis instead of adding an elaborate architecture.
+4. **Then test selective repair and one-glance verification.** Compare matched controls and independent seeds/cohorts.
 5. **Finish science before polish.** Freeze data, verify analysis, write methods/results/limitations, then regenerate plots, page and video from the frozen release.
 6. **Keep curiosity out of the critical path.** Revisit it as a separate project only after the memory study has a stable conclusion.
 
-## Novelty and paper-positioning guardrails
+## Novelty status
 
-The preliminary literature check finds direct overlap with important parts of this proposal. *Interactive Neural Computers* (submitted 24 Nov 2026) explicitly transplants donor memory to causally alter a world model's rendered output. MIND evaluates memory consistency, revisitation, and action control in interactive video worlds. MemoBench evaluates objects that change while out of view and return in an updated state. WorldMem and other spatial-memory systems retrieve views for consistent revisits. Therefore, neither memory transplantation, persistent visual memory, revisiting, nor out-of-view edits can be claimed as novel by themselves.
+The crowded-field audit and the candidate dream-contamination contribution are now maintained in [`PROJECT_PLAN.md`](../PROJECT_PLAN.md#novelty-position-and-related-work). Novelty is unproven until the related-work matrix compares the exact temporal intervention, equal recontact evidence, causal carryover estimand, and budgeted verification outcome with current hallucination, memory, and evidence-conditioned generation work.
 
-The candidate distinction is narrower: a matched pair of hidden maps has the exact same anchor image; the model takes the same blind action script; the scored target is an unseen angular view; and visual-code and recurrent-state swaps are crossed to test what evidence determines the counterfactual forecast. This may be a useful controlled evaluation protocol, but it is **not yet established as novel**. Before submission, compare the exact task, intervention controls, estimand, and baseline suite against the closest papers. If the difference is only the toy domain or implementation, position the work as a replication/diagnostic portfolio study rather than a novel method.
+Current working title: *Afterimage: Can a World Model Tell What It Saw from What It Dreamed?* Possible subtitle: *Measuring and correcting dream contamination after sensory recontact.* Keep this title provisional until the related-work comparison and preregistered assay validate the question. If the exact intervention is already studied, refine the research question or frame the result as a replication/diagnostic contribution.
 
-The hidden-edit extension also needs differentiation from MemoBench: test whether uncertain-pose memory transfer selectively changes edit-relevant geometry while preserving unrelated facts, and compare explicit memory, recurrent state, pose oracle, retrieval baselines, and matched capacity. This is a research hypothesis until it produces a result the existing benchmarks do not measure.
-
-Primary references added in the 2026-12 novelty check:
-
-- [Interactive Neural Computers](https://arxiv.org/abs/2611.32811)
-- [MIND: Benchmarking Memory Consistency and Action Control in World Models](https://arxiv.org/abs/2602.08025)
-- [MemoBench: Benchmarking World Modeling in Dynamically Changing Environments](https://arxiv.org/abs/2606.27537)
-- [WorldMem: Long-term Consistent World Simulation with Memory](https://arxiv.org/abs/2504.12369)
-- [Video World Models with Long-term Spatial Memory](https://arxiv.org/abs/2506.05284)
-
-Potential paper titles, chosen only after results settle:
-
-- *Afterimage: Causal Tests of Visual Memory in Action-Conditioned Prediction* — appropriate for a successful fixed-view intervention study.
-- *Afterimage: What Persists When a World Model Loses Its Sensors?* — broader framing only if multiple tasks support it.
-- *Afterimage: Counterfactual Memory for Revisiting Edited Worlds* — ambitious follow-up title only if pose uncertainty and selective edit transfer are measured convincingly.
-
-The paper should remain publishable if the ambitious extension fails: the main claim is the narrow benchmark result, and the extension is a separately reported stress test. Target venues should be selected only after the literature review, result strength, artifact policy, and current calls for papers are checked.
+The paper should remain valid if the active reality-check policy fails: dream carryover and selective repair are separable claims. Target venues should be selected only after the literature review, result strength, artifact policy, and current calls for papers are checked.

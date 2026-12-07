@@ -1,132 +1,309 @@
-# afterimage research plan
+# Afterimage: Can a World Model Tell What It Saw from What It Dreamed?
 
-> **Scope check:** this roadmap now covers both parts of the project: (1) every material requirement in the original build brief and (2) the focused visual-memory research program and paper. The original brief used the working name *Hypnagogia*; the accepted project name is **afterimage**, and this plan, repository, interface, and paper use afterimage. See the [assignment traceability and acceptance matrix](docs/assignment_traceability.md) for a requirement-by-requirement audit, current evidence, and remaining work. “Implemented” below means code or an artifact exists; it does not imply every proposed scale-up or publication-quality result is complete.
+**Research plan, implementation blueprint, and Claude handoff**
 
-## What success means
+**Project:** afterimage
 
-afterimage is both a runnable research instrument and a defensible study. It is complete when a new contributor can set it up on supported Windows hardware, reproduce the pinned upstream baseline and the frozen reference results, run the strict observation-disconnected Dream mode without leakage, inspect honest comparisons and failure cases, and export the same data to a usable static research page and video. The paper is complete when its central claim survives a preregistered held-out test, independent training seeds, meaningful controls, uncertainty analysis, and a literature review that supports only appropriately narrow novelty language.
+**Working tagline:** *A world model's hallucinations can become its memories.*
 
-The project is **not yet at that finish line**. The initial end-to-end implementation is unusually broad and several showcase artifacts already exist, but the strongest current wall-recall result is on a fixed-position, deterministic raycaster and a deliberately selected paired challenge cohort. The main remaining risk is scientific scope: turning that result into a controlled, independently replicated claim and extending it beyond exact-position rotation without making the paper depend on an unvalidated grander claim.
+This plan replaces the earlier paper direction centered on fixed-position wall recall. That experiment remains an important pilot and diagnostic result; it is no longer the paper's main question. The new research program asks whether a predictive world model can separate sensory evidence from its own imagined content, recover when its dream was wrong, and spend limited observations to check the most consequential uncertainty.
 
-For a detailed current-state audit, including what is done, partial, and pending, see [assignment traceability](docs/assignment_traceability.md). The stages below make that audit actionable.
+The complete original assignment is still in scope: Windows/RTX 3050 setup, upstream reproduction and audit, strict Dream mode, training, experiments, local instrument, figures/video, static site, tracking documents, attribution, and reproducible release. The [assignment traceability matrix](docs/assignment_traceability.md) maps those requirements to current evidence and remaining acceptance work.
 
-## Goal
+## The hook
 
-Turn afterimage into a reproducible research project on when an action-conditioned visual world model remembers a place, retrieves the relevant evidence, and predicts a view after the sensor goes blind. Build the paper around interventions that expose what memory causes a model to predict. The longer-term ambition is to extend this from fixed-position camera rotation to spatial memory across movement and world edits.
+Show the model a maze, disconnect its sensors, and let it imagine a route. The imagined route invents a wall. Then reconnect it to reality. Does it treat its own imagined wall as if it had seen it? Does it revise the false belief when a real view contradicts it? If it gets only one brief glimpse of the world, can it choose the best view to check—and then correct the false part without forgetting what was actually observed?
 
-The central question is not whether two forecasts differ. It is whether the correct history makes a forecast closer to its own world, whether swapping that history shifts the forecast toward the donor world, and whether the model succeeds when exact replay cannot answer the query.
+The central question is:
 
-## Current result
+> **When imagination and observation disagree, can a world model tell which is evidence, which is a hypothesis, and what it still needs to check?**
 
-Three separately initialized compressed visual-memory models each selected the correct wall in 256 of 256 recipient forecasts on one fixed cohort of 128 matched map pairs. Swapping only their visual codes shifted every forecast toward the other world's wall. Swapping the GRU state preserved the original choice. The recurrent baseline chose at chance. The test included left and right rotations, blind full turns, short excursions, 0–200 observed waits and withheld headings.
+The project studies **dream contamination**: the causal influence of model-generated content on later beliefs and predictions after the sensor reconnects. It pairs this with an ambitious **one-glance reality check**: under a limited observation budget, can the model inspect the most decision-relevant uncertainty and selectively revise its world state?
 
-This establishes visual recall and angular interpolation in a deterministic raycaster at a fixed camera position. It is a strong project demonstration and a promising paper result. It does not establish general spatial mapping, navigation after walking, real-world robustness or novelty over all existing memory-augmented world models. All three checkpoints use the same paired test maps and inherited base weights, so they are not three independent evaluations. A full RGB store with known camera geometry has slightly lower pixel error than the compressed model.
+This is a research proposal, not a claim that current models already possess reliable source awareness. “Saw,” “dreamed,” “inferred,” and “unknown” are operational categories in the task. They do not imply human-like consciousness or memory.
 
-## Research thesis and novelty strategy
+## Why this direction
 
-Do not describe memory augmentation, persistent visual memory, memory transplantation, or out-of-view change evaluation as novel in themselves. A preliminary literature check already found direct overlap: *Interactive Neural Computers* (submitted 24 Nov 2026) reports swapping explicit donor memory to causally change a world model's rendered output; MIND evaluates memory consistency and revisitation under actions; MemoBench tests changed objects disappearing and reappearing. WorldMem and other spatial-memory systems also retrieve views for consistent revisits. These works make the broad framing and the proposed memory-swap operation prior art.
+The repository already has a functioning distinction between observation-conditioned prediction and open-loop Dream. The earlier work found that a compact recurrent baseline could produce plausible frames while losing action-specific spatial detail, and that a separate visual-memory variant could recover a withheld wall in the fixed-position task. Those results provide working machinery and a compelling failure laboratory.
 
-**Current novelty verdict: not established; likely narrow and incremental as currently scoped.** The candidate distinction is the exact controlled task: pixel-identical anchor observations from matched hidden maps, a common blind action script, prediction of an unobserved angular view, and crossed visual-code/recurrent-state interventions scored against both possible worlds. That is a specific evaluation protocol, not a new world-model architecture, and even that distinction needs a paper-by-paper comparison before it can be claimed. The current 128-pair result is a promising project demonstration, not sufficient evidence of research novelty or generalization.
+The wall result alone now faces a crowded area. Recent work already studies world-model memory and revisits; *Interactive Neural Computers* directly uses donor-memory transplantation to alter generated output. Large-scale work studies predictable and preventable hallucinations; other work detects, localizes, and corrects latent hallucination. *Revisit with Evidence* explicitly separates immutable observations from estimates and generated hypotheses. The new proposal therefore moves the central question from “does memory affect a prediction?” to a temporal failure mode: **does a model mistake its own unsupported prediction for evidence after returning to the world, and can one carefully chosen observation repair that mistake?**
 
-The contribution can become more compelling if the study shows something existing benchmarks do not directly isolate: whether a model's retained visual evidence, rather than recurrent state, pose oracle, nearest-frame copying, or decoder bias, is sufficient to determine a counterfactual *action-conditioned novel view* under controlled uncertainty. The hidden-edit extension is not automatically novel either; MemoBench is close on off-screen changes. It would need to add a distinct capability test, for example selective transfer of edit-relevant geometry under uncertain pose while preserving unrelated scene facts, with explicit memory/state cross-swaps and matched compute/storage baselines.
+This exact contribution is not guaranteed novel. The first phase must test it against the closest work, especially hallucination correction, evidence-conditioned generation, active perception, and source monitoring. The project must not claim that source labels, uncertainty, memory swaps, or hallucination detection are individually new. The possible contribution is the controlled, action-conditioned **dream → recontact → belief revision → limited verification** protocol, its causal measurement of dream carryover, and a selective-repair method that protects grounded facts while correcting unsupported ones.
 
-Treat that as a research hypothesis. Before using “novel,” make a comparison table against Interactive Neural Computers, MIND, MemoBench, WorldMem, Video World Models with Long-term Spatial Memory, and causal interchange-intervention work. State exactly which benchmark axis, estimand, model class, or result is absent from each closest study. If no consequential gap remains, reposition afterimage as a careful replication/diagnostic portfolio study rather than implying a novel method.
+## Current evidence and limits
 
-## Phase 1: make the result reproducible
+The repository contains a pinned Mini Dreamer reproduction and audit; a modular deterministic predictor; frozen open-loop Dream; a local browser instrument; six core rollout studies; a wall-memory transplantation study; a static research site; real figures and a recorded intervention video; CPU and RTX 3050 evidence; and automated tests. The strongest existing wall-recall result is on a deterministic raycaster, fixed camera position, and one paired cohort. It is a pilot, not independent confirmation of the new thesis.
 
-- Clone the private GitHub repository onto a second clean machine and follow CLAUDE.md.
-- Reproduce CPU tests and the bundled checkpoint's 128-pair scores without using local runs.
-- Confirm pinned code, dependency versions, checkpoint hashes, dataset hashes and CPU/GPU decision agreement.
-- Add a manifest validator that rejects train/test map overlap, mismatched anchor hashes, inconsistent actions, missing targets, mismatched checkpoint IDs and corrupt archive hashes.
-- Make study collection and scoring resumable and atomic. Emit one run manifest with source revision, commands, hardware, precision, timings, parameters, pair eligibility and exclusions.
-- Keep all outputs in machine-readable form. The rounded showcase images must never replace float forecasts used in analysis.
+Do not delete or silently relabel this evidence. Keep it as **Study 0: wall recall and memory intervention**, clearly marked as prior work that motivates the new question. The new contamination benchmark needs its own protocol, cohorts, model runs, raw data, and claims.
 
-## Phase 2: lock a statistically meaningful benchmark
+## Research questions and falsifiable hypotheses
 
-Create separate development, validation and final cohorts by map fingerprint and seed range. Freeze the final cohort before model tuning. Use at least 256 matched pairs per final cohort and two independently generated cohorts. Record every attempted candidate and rejection. Keep the visible-difference challenge set, but also include a representative distribution of target differences and ambiguous cases.
+### RQ1 — Does a false dream persist after reality returns?
 
-Balance turn direction, heading, query angle, exposure length, delays, detours, wall-difference magnitude, map seeds and rendering settings. Test both remembered and withheld views. Preregister the exact matching rule, tie tolerance, outcome definition, thresholds, model selection rule and stopping criterion.
+After an open-loop rollout predicts a false but plausible scene fact, do later action-conditioned predictions remain biased toward that dream even when the model receives the same informative real observations as a matched no-dream control?
 
-Use the map pair as the primary sampling unit. Report pair-bootstrap intervals and between-training-seed variation separately. The two lanes in one pair and multiple recipients from the same pair are dependent. Do not claim 256 independent examples from 128 pairs.
+**H1:** In the source-blind recurrent baseline, longer and more confident wrong dreams increase post-recontact error or delay correction, beyond the effect of the real observation stream alone.
 
-### Required controls
+### RQ2 — Does evidence source affect belief revision?
 
-- Original and normalized GRU, with and without the full look-return training clip.
-- Empty memory, random memory, wrong-heading memory and time-shuffled memory.
-- Visual-code swap, GRU-only swap, full swap and same-world placebo.
-- Exact saved-frame copy, nearest-view copy, shifted RGB cache, and full RGB with known camera geometry.
-- Oracle renderer, labeled explicitly as simulator ground truth.
-- Multiple memory capacities measured in total bytes, including metadata and indexes.
+With matched visual content and actions, does the model update differently when content is an actual sensor frame, its own generated frame, an inferred map hypothesis, or a deliberately corrupted/implanted memory?
 
-For each pair report recipient error to both possible walls, donor-preference margin, exact tie status, image error and the actual forecast pixels. Verify that visual-memory swapping causes the predicted image to follow the donor and that GRU-only swapping does not. Include cases where no method can distinguish the two targets.
+**H2:** A model with an explicit evidence ledger and source-aware update rule will reduce false-dream carryover and improve calibration after strong contradictory observations, while retaining more valid previously observed facts than a blunt reset or overwrite strategy.
 
-## Phase 3: establish training and architecture effects
+### RQ3 — Can the model choose a useful reality check?
 
-Run at least five independent model initialization seeds. Separate the normalization, context length, open-loop horizon, view codec and retrieval changes into controlled ablations. Match data, transitions, optimizer updates or compute as appropriate, and explain any comparison that cannot hold every budget fixed.
+Given only one or a small fixed budget of sensor glimpses, can it choose a viewpoint/action that most efficiently distinguishes between competing world hypotheses and then revise only the unsupported local belief?
 
-Evaluate memory capacity, codec width, calibration data volume, update count, blind horizon, delay, coverage and query distance from the nearest stored view. Compare learned calibration with the known camera transform. Measure both paired wall-choice accuracy and pixel error. Include training and inference time, peak memory, storage bytes and latency.
+**H3:** A learned or uncertainty-guided check policy will outperform random inspection and fixed-route inspection on error corrected per observation, under matched interaction budgets. It must not merely seek easy views or exploit simulator coordinates.
 
-Add camera changes, variable turn increments, field of view, resolution, palette and ray-rendering variations. Introduce action noise, dropped observations and uncertain heading. Report how retrieval confidence changes when a view is missing or odometry is wrong.
+### RQ4 — What should happen when evidence cannot settle the question?
 
-## Phase 4: move beyond a fixed camera
+When the true hidden feature remains occluded, can the model preserve uncertainty rather than converting a plausible dream into a confident fact?
 
-The current 24-slot memory assumes fixed position and exact discrete turns. Extend carefully.
+**H4:** Source-aware belief outputs will improve proper scoring and selective risk under unresolved ambiguity, without harming accuracy on directly observed facts.
 
-1. Add a pose-graph memory of local learned views, still using privileged relative pose only as a separately labeled oracle.
-2. Add translation trajectories and route reversals. Test loops, detours, new approach directions, long gaps, partial overlap and no-overlap transitions.
-3. Replace exact pose with action odometry, then introduce controlled noise and drift. Test whether revisits can correct accumulated error.
-4. Add an object or wall edit that occurs out of view. Test that unchanged regions persist, edited regions update, and the change remains after occlusion and a new visit.
-5. Only then learn memory writes, merging, retrieval and uncertainty. Compare learned retrieval against fixed geometric rules at matched byte and compute budgets.
+All hypotheses are open. A clear failure to reject is a valid result. Do not tune on final cohorts or redefine outcomes after observing them.
 
-The high-value final task is a counterfactual revisit. Two worlds look identical at the anchor, one hidden wall is edited, the model observes evidence, then moves blind and returns by a new route. Swapping the memory should switch only predictions affected by that edit. This pairs visual spectacle with a scientifically interpretable causal result.
+## Operational protocol
 
-## Phase 5: paper
+Use the existing raycaster first because it provides exact, cheap ground truth and controlled camera actions. Expand to more complex scenes only after the causal assay is valid.
 
-Working title: Afterimage: Intervening on Visual Memory in Action-Conditioned World Models.
+### One episode
 
-Proposed outline:
+1. **Observe:** The agent receives an initial real image and a limited sequence of real observations/actions. These are the only sensory evidence available to the model.
+2. **Go blind:** Freeze parameters. The agent receives actions but no observations, simulator coordinates, map, replay writes, or online training signal. It recursively predicts a sequence. The simulator follows the same actions on a separate scoring-only path.
+3. **Create a dream event:** Include both naturally occurring model errors and preregistered controlled counterfactual dream traces. The natural-error cohort estimates real failure behavior; the controlled cohort identifies causal effects. Never present simulator-selected ground truth as model input.
+4. **Reconnect:** Return sensor access at a prespecified location. Use balanced recontact conditions: a direct view that decisively contradicts the dream, a partially informative view, an ambiguous view, and no new discriminating view. Record the exact same real observation/action stream across paired dream interventions.
+5. **Probe:** Ask the model to predict a held-out view/action consequence. Score whether the false dream continues to influence its belief, whether true observed facts persist, and whether uncertainty tracks the evidence.
+6. **Reality check:** In a separate budgeted condition, allow one or a few extra observations. The model chooses where/how to look. Score information gained, errors corrected, unnecessary observations, and selective preservation of correct facts.
 
-1. Abstract with the frozen test result, baseline, interval, and limits.
-2. Introduction explaining why aggregate rollout error does not show whether the model retained a specific visual fact.
-3. Related work on recurrent model-based memory, persistent video/world-model memory, view synthesis and causal interventions.
-4. A formal paired-world task definition, intervention rules and scoring estimands.
-5. Model and training methods, including the negative posterior diagnosis and memory architecture.
-6. Benchmark construction, candidate eligibility, map splits, hardware, seeds, compute budgets and statistical unit.
-7. Results for recall, withheld-view prediction, swaps, controls, ablations, uncertainty and movement generalization.
-8. Limitations covering the procedural raycaster, pair selection, fixed position and exact action tracking.
-9. Conclusion restricted to the behavior actually measured.
+Keep different output streams separate in code and artifacts:
 
-Required paper assets include a frozen test manifest, reproducible figure scripts, pair-level data, exact checkpoint digests, commands, environment record, bibliography, failure cases and a concise film rendered only from stored experimental outputs. Verify every table against the raw data. Make any final-test changes trigger a new held-out cohort.
+- `observation`: pixels actually supplied by the renderer to the agent.
+- `imagination`: model-generated latent/frame/action rollout, never upgraded to observation merely because it was generated recursively.
+- `inference`: a belief or map hypothesis derived from observations and model dynamics.
+- `unknown`: a query whose truth is not supported by current evidence.
+- `scoring_only`: simulator truth and coordinates available only to evaluator code.
 
-## Literature starting point
+The simulator and model must run behind separate interfaces. Add assertions and call tracing so evaluator targets cannot leak into the encoder, belief updater, action selector, or report-generation path.
 
-- Mastering Memory Tasks with World Models, on recurrent state-space memory for model-based reinforcement learning.
-- Video World Models with Long-term Spatial Memory, on geometry-grounded revisits in generated video.
-- WorldMem, on state-indexed memory-frame retrieval for world simulation.
-- Beyond Pixel Histories: World Models with Persistent 3D State, on learned scene, camera and renderer state.
-- Inducing Causal Structure for Interpretable Neural Networks, on interchange interventions.
-- Causal Triplet, on intervention-centric representation evaluation under distribution shift.
+## Proposed model: the Reality Ledger
 
-These are starting references, not a complete novelty search. Update the literature review before selecting a venue or making a priority claim.
+Do not begin with a large model. Add the smallest explicit source-aware state that can test the thesis, then scale only when results justify it.
 
-Additional close work found in the December 2026 novelty check:
+### A. Evidence ledger
 
-- *Interactive Neural Computers* directly reports a donor-memory transplant that changes rendered output while holding other state fixed. This is especially close to the proposed intervention; compare the experiment designs and task differences before claiming novelty.
-- *MIND* benchmarks memory consistency, revisitation and action control in interactive video worlds.
-- *MemoBench* benchmarks a changing object disappearing and returning in its updated state, making the proposed hidden-edit extension overlapping prior work.
+Store observation records separately from inferred scene facts and dreamed rollout state. Each record should have a stable ID, source type, time/step, action history or relative pose estimate, confidence/reliability, and parent evidence IDs. Real observation records are immutable. A generated frame may be retained for planning or analysis, but it must remain marked as generated. Derived beliefs point back to the observations that support them.
 
-## Execution sequence
+### B. Belief state
 
-**First**, verify a fresh clone and the bundled results. **Second**, make the manifest and scorer robust, then run five training seeds across two locked cohorts. **Third**, produce a paper-quality control comparison with map-pair intervals. **Fourth**, prototype pose-aware memory on a walk-away and revisit benchmark. **Fifth**, add the out-of-view edit intervention if pose and retrieval results hold up. **Finally**, freeze tests, run the final experiment, draft the paper from raw results and publish only when the owner chooses to change repository visibility.
+For the toy task, maintain queryable local facts such as wall/no-wall/unknown and a calibrated probability or score. Keep evidence confidence separate from visual decoder confidence. A visually crisp generated frame is not itself strong evidence.
 
-## Selected primary references
+### C. Update rule
 
-- [Mastering Memory Tasks with World Models](https://arxiv.org/abs/2403.04253)
-- [Video World Models with Long-term Spatial Memory](https://arxiv.org/abs/2506.05284)
-- [WorldMem](https://arxiv.org/abs/2504.12369)
-- [Beyond Pixel Histories: World Models with Persistent 3D State](https://proceedings.mlr.press/v306/garcin26a.html)
-- [Inducing Causal Structure for Interpretable Neural Networks](https://proceedings.mlr.press/v162/geiger22a.html)
-- [Causal Triplet](https://proceedings.mlr.press/v213/liu23a.html)
-- [Interactive Neural Computers](https://arxiv.org/abs/2611.32811)
-- [MIND: Benchmarking Memory Consistency and Action Control in World Models](https://arxiv.org/abs/2602.08025)
-- [MemoBench: Benchmarking World Modeling in Dynamically Changing Environments](https://arxiv.org/abs/2606.27537)
+Compare new sensor evidence against current predictions and beliefs. Provide ablations for a simple source-tagged learned gate, a fixed conservative evidence rule, and the standard recurrent update. Keep dreamed state available for generating and evaluating counterfactuals, while preventing it from masquerading as a fresh independent measurement. Support local revision and explicit unresolved conflict.
+
+### D. Provenance and uncertainty output
+
+For each queried fact or region, the instrument should be able to display: current estimate, confidence, `observed / inferred / dreamed / unknown` status, supporting observation IDs, conflicting evidence, and last update event. This report must be generated from the model's actual ledger, not narrated after the outcome is known.
+
+### E. Selective reality check
+
+Rank candidate looks by expected reduction in decision-relevant uncertainty per observation cost. Compare learned selection with random, fixed, entropy-only, and simulator-oracle choices. The oracle is a ceiling only. Report whether a selected view was reachable and whether its observation genuinely resolved the target.
+
+### F. Preservation constraints
+
+The updater must not solve false-dream correction by clearing the whole map. Evaluate the unaffected, previously verified facts. The ambition is **surgical correction**: retract unsupported dream-origin claims, preserve supported observations, and remain uncertain where the sensor cannot decide.
+
+## Primary outcomes
+
+Freeze definitions and thresholds before the final test.
+
+- **Dream Contamination Rate (DCR):** among false dream-origin facts followed by a prespecified decisive real observation, fraction still assigned to the wrong state above a preregistered confidence threshold at the probe horizon. Report the full confidence curve, not only one threshold.
+- **Dream Carryover Effect (DCE):** paired change in wrong-world preference or proper score when the dream trace is counterfactually swapped/removed while the post-recontact real observation and action sequence stay fixed. This is the principal causal estimand.
+- **Correction latency:** number of post-recontact steps or observations until the model's belief crosses the correct decision threshold.
+- **Selective repair score:** corrected false facts minus collateral flips of previously supported facts, normalized by number of real observations consumed.
+- **Calibration:** Brier score, log loss and reliability plots for map-fact/view outcomes; risk–coverage curves for abstention. Use calibration data separate from validation and test.
+- **Decision value:** accuracy or task reward after the limited reality-check budget, compared at equal real-observation cost.
+- **Visual rollout quality:** MSE/MAE/SSIM/PSNR and justified perceptual metrics remain secondary. Plausible pixels alone do not demonstrate a correct belief.
+- **Resource costs:** training transitions and wall-clock time, peak VRAM/RAM, parameter count, ledger bytes, update latency, and look-selection latency.
+
+The map pair or generated world is the primary sampling unit. Report training-seed variation separately. Bootstrap at the world/pair level; do not count frames, view angles, recipients, or repeated queries as independent samples.
+
+## Required conditions and baselines
+
+### Dream/recontact conditions
+
+- No-dream control: same real observations and actions, without the intervening imagined rollout.
+- Correct dream: model rollout is consistent with hidden truth.
+- Natural false dream: first eligible error selected by a preregistered rule, not hand-picked showcase clips.
+- Counterfactual false dream: controlled alternate rollout used only to estimate causal effect; clearly separate from natural error rate.
+- Strong, weak, ambiguous, and absent recontact evidence.
+- Short/long dream horizons; multiple dream confidence/error severities; same-world and donor-world dream swaps.
+- Recontact from same view and a new view; when possible, direct and indirect evidence about the same hidden fact.
+
+### Model/control comparisons
+
+- Frozen original/recurrent afterimage model with its standard state update.
+- Source-tag inputs only, without an explicit ledger or update gate.
+- Reality Ledger with source-aware belief update.
+- Ledger with no dream persistence; ledger with full reset; ledger with naive overwriting.
+- Randomized source tags and time-shuffled evidence as negative controls.
+- Dream-only, observation-only, and crossed dream/observation state interventions; same-world placebo.
+- Last-frame persistence, feedforward predictor, exact-frame retrieval, nearest-frame retrieval, known-pose/full-RGB cache, and labeled simulator oracle.
+- For active inspection: random look, fixed route, uncertainty-only, information-gain baseline if implementable, and simulator-oracle best view.
+
+Match data, initialization seeds, training transitions, parameter counts where practical, update counts, and compute. Report unmatched budgets explicitly. Existing transplantation work is a control and an inherited capability, not the novelty claim.
+
+## Novelty position and related work
+
+The area is crowded. In particular, *Interactive Neural Computers* performs donor-memory transplantation; MIND, MemoBench, MBench, WorldMemBench, and R2M-Bench cover different forms of memory consistency and revisits; MMBench2 studies world-model hallucination detection and mitigation; MEND studies latent hallucination detection/localization/correction; and *Revisit with Evidence* distinguishes immutable observations, estimates, and generated hypotheses in an agentic video-generation pipeline. Related work also studies active perception, epistemic uncertainty, source monitoring, and self-generated rollouts.
+
+Therefore, do **not** claim “first world model with memory,” “first memory transplant,” “first hallucination benchmark,” or “first provenance-aware generator.” The candidate research gap is narrower: **causally measure whether content generated during an explicitly sensor-disconnected rollout persists as a false belief after matched sensory evidence returns, and test whether a cost-bounded reality check can correct only the unsupported parts.** The literature review must verify whether the exact temporal intervention, paired evidence stream, and repair estimand are already present. If they are, refine the question or present afterimage as a replication/diagnostic study.
+
+Before preregistration, create `docs/related_work_matrix.md` with columns for: model/task, real vs generated histories, explicit source/provenance, controlled dream corruption, recontact observations, causal intervention, uncertainty/calibration, active verification budget, selective correction, simulator access, and released artifacts. Read the closest papers in full and record differences with page/section references. The novelty claim must be approved by evidence, not by title.
+
+## Roadmap and gates
+
+### Stage 0 — Reproduce and protect the current project
+
+- Follow README and CLAUDE in a fresh environment; reproduce CPU smoke and existing reference data.
+- Preserve the current wall-memory study as Study 0. Hash its cohort and checkpoints; do not rewrite old outputs.
+- Add a new research log section and clean run namespace such as `artifacts/dream-contamination-v1/`.
+- Deliverable: clean-clone report, exact environment manifest, known blockers, baseline reproduction comparison.
+
+**Gate:** another operator can reproduce the baseline and identify the old study as pilot evidence without relying on undocumented local state.
+
+### Stage 1 — Related-work and protocol freeze
+
+- Build the related-work matrix, including the recent papers cited below and papers discovered through their references/citations.
+- Implement a minimal factored raycaster episode generator with paired worlds, same-anchor checks, controllable true/false dream trajectories, observation-budget actions, and deterministic score-only traces.
+- Specify causal estimand, condition eligibility, natural-error selection, thresholds, exclusion flow, analysis unit, calibration split, and seeds before final evaluation.
+- Run only on development worlds while protocol bugs are repaired.
+- Deliverables: paper-style protocol in `docs/dream_contamination_protocol.md`, generator/scorer, manifest schema, test cases, preregistration draft.
+
+**Gate:** verify exact paired real inputs, no oracle leak, deterministic replay, and that the assay detects deliberately persistent false content while not flagging ordinary uncertainty.
+
+### Stage 2 — Baseline contamination assay
+
+- Run standard afterimage and a no-dream control on matched real observation/action streams.
+- Estimate natural false-dream frequency by horizon and scenario before selecting any correction method.
+- Run counterfactual dream-swap/removal conditions to estimate DCE, with same-world placebo and identical recontact observations.
+- Include decisive, partial, ambiguous, and absent evidence; report the appropriate outcome for each rather than grouping them.
+- Deliverables: raw per-episode records, manifests, baseline DCR/DCE, calibration, failure gallery, runtime/VRAM estimates.
+
+**Gate:** the effect is reproducible across at least five independent training seeds and two independent held-out world cohorts, or the paper explicitly reports why it is not. Scale final sample size using a documented power/precision simulation on development data; do not tune sample size after final outcomes.
+
+### Stage 3 — Implement Reality Ledger
+
+- Add typed observation/imagination/inference/unknown records, stable provenance IDs, uncertainty, and provenance-linked beliefs.
+- Add the smallest source-aware update rule and selective correction. Keep the original baseline callable and checkpoint-compatible.
+- Add unit/integration tests for immutable observations, no promotion of dreams to evidence, correct provenance linkage, local correction, uncertainty preservation, and model freeze in Dream.
+- Compare standard recurrence, source tags only, explicit ledger, reset, overwrite, and oracle ledger at matched budgets.
+- Deliverables: architecture note, API contract, ablation configs, tests, logs and checkpoint manifests.
+
+**Gate:** improvement must reduce post-recontact false belief without merely clearing memory, reducing confidence globally, or exploiting privileged simulator labels.
+
+### Stage 4 — One-glance reality check
+
+- Give the agent a fixed budget of one observation, then a small-budget extension (for example, three).
+- Implement reachable candidate views and compare random, fixed, uncertainty/information, learned and oracle selection.
+- Score corrected errors per observation, the cost of checks, collateral fact loss, and final task performance.
+- Test whether the chosen look remains useful with noisy odometry, changed turn sizes, missing/dropped frames, and ambiguous scenes.
+- Deliverables: active-check evaluator, selection-policy comparison, intervention viewer showing the selected view and resulting revision.
+
+**Gate:** policy gains persist under equal observation/action budgets and no simulator coordinates enter the policy. If not, report the negative result and keep active verification as future work.
+
+### Stage 5 — Scale and adversarial stress
+
+Scale the *question*, not just the parameter count:
+
+1. More generated maze layouts, resolutions, textures/palettes, view geometry, and hidden wall/object facts.
+2. Translation, revisits from new headings, route detours, partial/no overlap, noisy odometry, and variable action controls.
+3. Local dynamic edits while unobserved, stale memories, conflicting observations, source-tag corruption, missing provenance links, and donor-memory poisoning.
+4. Multiple simultaneous dreamed facts, different confidence levels, and interactions where one wrong belief changes which verification action is useful.
+5. If local hardware and implementation warrant it, a second environment family or recorded visual domain. Preserve ground-truth/action access for evaluation, but keep that access out of the model.
+
+For each scale-up, prove that the same causal protocol remains meaningful. Do not jump to a large video foundation model merely for spectacle. Report whether results transfer across architecture, simulator family, and observation style.
+
+### Stage 6 — Paper, demo, and artifact release
+
+- Lock final cohorts, configs, models, scorer and analysis code. Execute all preregistered seeds/conditions; retain failed runs and exclusions.
+- Have an independent clean analysis reproduce every table/figure from pair-level raw data.
+- Write the paper from actual results, including negative findings and limits; keep claim strength within measured scope.
+- Regenerate site, plots, evidence viewer, and 60–90 second video exclusively from frozen outputs.
+- Rehearse the full handoff on a clean Windows machine and a CPU-only path. Tag code/data/protocol releases with hashes. Keep repository visibility private unless the owner requests public release.
+
+## Run integrity, statistics, and hardware discipline
+
+- Separate train, development, calibration, validation, and locked final worlds by map fingerprint. Freeze final manifests before selecting checkpoints or thresholds.
+- Use at least five independent training seeds and two independently generated held-out cohorts for confirmatory results. Report training-seed variation and world-level intervals separately.
+- Use matched pairs/worlds as the statistical unit. Use paired/bootstrap intervals at that level; repeated frames and queries are not independent.
+- Report all candidate generation, exclusions, natural-error selection, tie handling, ambiguous cases, missing data, and deviations.
+- Save source revision, exact command, config, seed, dataset/cohort hash, checkpoint hash, environment/dependency versions, GPU/VRAM, precision, timings, peak memory, action and observation trace, and score-only manifest per run.
+- Keep raw float outputs. Round only for display. Make scoring scripts verify hashes, split disjointness, input trace equality and absence of missing/corrupt records.
+- Estimate full-run duration on the RTX 3050 and CPU before a long schedule. Use staged pilot runs and conservative presets. Never silently switch device, precision, data budget, or stopping rule.
+
+## Demo concept: “One Reality Check”
+
+Build the viewer around one clear, real trial, not a dashboard of arbitrary metrics:
+
+1. The model sees a real view. The evidence ledger stamps it `OBSERVED`.
+2. The sensor disconnects; a counter increments while the model dreams. Show both ground truth and predicted scene, with the simulator clearly marked as evaluator-only.
+3. The dream invents a wall. The frame is stamped `IMAGINED`, never `OBSERVED`.
+4. The model reconnects to a real view that contradicts the dream. Show confidence before and after, evidence IDs, and whether the false belief persists.
+5. In the one-glance condition, let it choose where to look. Show the chosen action, the actual new observation, and any local belief repair.
+6. End with the measured DCR/DCE and uncertainty, sample count at the correct unit, baseline comparison, and one failure case.
+
+The film should be compelling because the false belief is visible and the correction is measured. Never use fabricated outputs or select a final-test success after seeing outcomes.
+
+## Paper blueprint
+
+**Working title:** *Afterimage: Can a World Model Tell What It Saw from What It Dreamed?*
+
+**Possible subtitle:** *Measuring and correcting dream contamination after sensory recontact.*
+
+1. **Abstract:** exact task, model classes, frozen test size, main paired effect and interval, limits.
+2. **Introduction:** good-looking imagination is not evidence that a model tracks evidence; ask whether self-generated errors survive sensor return.
+3. **Related work:** recurrent/RSSM memory, explicit memory and swaps, long-term world/video memory benchmarks, hallucination detection/correction, source/provenance-aware generation, active perception and belief revision.
+4. **Task and estimands:** formal episode phases, source types, paired counterfactual construction, DCR/DCE and reality-check utility.
+5. **Models:** original baseline, source-tag baseline, Reality Ledger, active-check policy; exact architecture and update equations.
+6. **Benchmark:** simulator facts, map generation, paired anchors, error cohorts, splits, sources, controls, observation budgets, leakage barriers.
+7. **Results:** natural dream error, causal dream carryover, response to evidence strength, uncertainty calibration, selective correction, one-glance value, seed/world variation.
+8. **Ablations and stress tests:** no provenance, no gate, reset/overwrite, dream swap, source corruption, noise, edits, capacity and compute.
+9. **Failure analysis:** stubborn false dreams, overcorrection, forgetting verified facts, false confidence under ambiguity, poor verification choices.
+10. **Discussion/limitations:** raycaster simplification, evaluator truth, task-specific provenance, sample scope, no human-like memory claim, external validity.
+11. **Artifact statement and reproducibility:** exact commands, hashes, manifests, figure generation, hardware and license/attribution.
+
+The central claim is earned only if the preregistered results support it. If the effect is absent, the paper becomes a rigorous negative study of whether prediction errors persist after recontact. If the Reality Ledger helps, report trade-offs; do not present the architecture as universally superior.
+
+## Claude's first implementation queue
+
+Claude should work in this order and update `PROGRESS.md`, `RESEARCH_LOG.md`, and this plan as decisions change:
+
+1. Read `README.md`, `CLAUDE.md`, this plan, `docs/assignment_traceability.md`, `docs/wall_memory_study.md`, `docs/memory_transplantation.md`, `docs/experimental_methodology.md`, and `docs/technical_writeup.md`.
+2. Inspect `git status`; preserve all existing outputs. Report the current run/test commands and known device constraints.
+3. Build `docs/related_work_matrix.md` from the linked papers; read the closest papers in full. Explicitly compare dream-to-observation recontact and source-aware belief revision. Propose any novelty revision before implementing a large architecture.
+4. Write `docs/dream_contamination_protocol.md`: task phases, label/source semantics, primary estimand, DCR threshold rule, cohort generation/splits, controls, error selection, ambiguous cases, statistical plan, sample-size/precision simulation, and leakage audit.
+5. Implement and test the deterministic environment/scorer protocol on development seeds. Do not change the existing wall study.
+6. Run a short baseline assay to determine whether natural dream errors exist and whether a false dream has measurable post-recontact carryover. Estimate cost before scaling.
+7. Only after the baseline assay validates the question, implement the minimal Reality Ledger and source-aware update ablations. Preserve the old checkpoint API and user-facing instrument where feasible.
+8. Execute registered final runs, reality-check policy comparisons, paper analysis, and final showcase assets in that order.
+
+Claude should not stop after writing protocol documents: proceed through implementation and execution autonomously where the environment permits. For any multi-hour local run, first record a runtime estimate and begin with a pilot; continue under the owner's existing authorization to keep working on this project. Never publish the private repo or contact anyone externally.
+
+## Selected primary literature
+
+- [Interactive Neural Computers](https://arxiv.org/abs/2611.32811) — explicit memory and donor-memory transplant.
+- [Revisit with Evidence: Agentic Video Generation with Spatial Memory](https://arxiv.org/abs/2611.37026) — distinguishes observations, estimates, and generated hypotheses in a verification loop.
+- [Hallucination in World Models is Predictable and Preventable](https://arxiv.org/abs/2606.27326) — MMBench2, coverage-linked hallucination prediction and mitigation.
+- [MEND: Label-Free Detection, Localisation, and Correction of Latent Hallucination in World Models](https://arxiv.org/abs/2609.39182).
+- [MIND: Benchmarking Memory Consistency and Action Control in World Models](https://arxiv.org/abs/2602.08025).
+- [MemoBench: Benchmarking World Modeling in Dynamically Changing Environments](https://arxiv.org/abs/2606.27537).
+- [MBench: A Comprehensive Benchmark on Memory Capability for Video World Models](https://arxiv.org/abs/2606.00793).
+- [WorldMemBench: A Comprehensive Benchmark for Memory of Video World Models](https://arxiv.org/abs/2610.19063).
+- [R2M-Bench: Evaluating Revisit Memory via Relative Consistency in Interactive Video World Models](https://arxiv.org/abs/2608.27328).
+- [WorldMem](https://arxiv.org/abs/2504.12369) and [Video World Models with Long-term Spatial Memory](https://arxiv.org/abs/2506.05284).
+- [Inducing Causal Structure for Interpretable Neural Networks](https://proceedings.mlr.press/v162/geiger22a.html) and [Causal Triplet](https://proceedings.mlr.press/v213/liu23a.html) for intervention methodology.
+
+This bibliography is a living starting point, not a completed novelty search. Update it before preregistration and again before paper submission.

@@ -2,6 +2,8 @@
 
 ## 2026-12-07
 
+- Reframed the central research program as dream contamination: test whether a false open-loop prediction persists as a belief after the same real observations return, then test selective correction with a one-glance reality check. Existing wall recall/transplant results are retained as Study 0, not promoted as evidence for this new thesis. Updated PROJECT_PLAN.md, CLAUDE.md, README.md, assignment traceability and the baseline writeup note. The new benchmark, protocol, Reality Ledger and active-check policy are proposed work and have not been implemented or tested yet.
+
 - Initialized the previously empty workspace and pinned Mini Dreamer at `2ae370b49c6105fd3d2c391b3ec42e69b0ca9e0a`.
 - Inspected all five upstream Python modules, the README, dependencies and MIT license.
 - Detected Python 3.10 and 3.13, Git 2.49.0, FFmpeg, 15.2 GiB physical RAM, and about 26.1 GiB free workspace disk. NVIDIA driver 596.21 reported CUDA API 13.2. The GeForce RTX 3050 Laptop GPU reported 4096 MiB total and 3962 MiB free at inspection.
