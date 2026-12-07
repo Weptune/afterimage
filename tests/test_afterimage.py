@@ -8,13 +8,13 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from afterimage.data import Windows, collect
+from afterimage.data import LookReturnWindows, Windows, collect
 from afterimage.environment import Action, World
 from afterimage.experiments import Trial, _evaluate, closure_actions, run, trials
 from afterimage.imagination import FrozenPredictor
-from afterimage.memory import MIN_REVEAL_MSE, execute_pair, matched_pairs
+from afterimage.memory import MIN_REVEAL_MSE, REVEAL, execute_pair, matched_pairs, posterior_probe
 from afterimage.metrics import measure
-from afterimage.model import WorldModel, sequence_losses
+from afterimage.model import WorldModel, observation_tensor, sequence_losses
 from afterimage.recording import Session, replay
 from afterimage.server import Lab
 from afterimage.training import checkpoint, fit, read_config
@@ -106,6 +106,49 @@ class CoreTests(unittest.TestCase):
         self.assertLess(prediction.item(), 1e-7)
         _, shifted = sequence_losses(Spy(), frames.flip(1), actions)
         self.assertGreater(shifted.item(), 0.01)
+
+    def test_look_return_targets_and_transition_budget(self):
+        baseline = read_config(ROOT / "configs/smoke.json")
+        longer = read_config(ROOT / "configs/look-return.json")
+        def transitions(config):
+            t = config["training"]
+            return t["batch"] * t["sequence"] * t["updates"]
+        self.assertEqual(transitions(baseline), transitions(longer))
+        self.assertEqual(baseline["seed"], longer["seed"])
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "data"
+            collect(directory, self.config)
+            data = LookReturnWindows(directory, "train", 20)
+            frames, actions = data[3]
+            np.testing.assert_array_equal(frames[0], data.episodes[0][0][3])
+            np.testing.assert_array_equal(actions, [Action.WAIT]*2 + [Action.RIGHT]*6 +
+                                          [Action.LEFT]*6 + [Action.RIGHT]*6)
+            np.testing.assert_array_equal(frames[2], frames[14])
+            np.testing.assert_array_equal(frames[3:9], frames[15:21])
+            del data
+
+    def test_blind_training_suffix_never_conditions_on_targets(self):
+        frames = torch.randint(128, (1, 21, *self.shape, 3), dtype=torch.uint8)
+        actions = torch.zeros(1, 20, dtype=torch.long)
+        def observe_run(inputs):
+            states = []
+            hook = self.model.dynamics.register_forward_hook(
+                lambda _, args, output: states.append(output.detach().clone()))
+            try:
+                with patch.object(self.model, "condition", wraps=self.model.condition) as sensor:
+                    reconstruction, prediction = sequence_losses(self.model, inputs, actions, blind_steps=6)
+                    self.assertEqual(sensor.call_count, 15)
+                    torch.testing.assert_close(sensor.call_args.args[0], observation_tensor(inputs[:, 14], "cpu"))
+            finally:
+                hook.remove()
+            return reconstruction, prediction, torch.stack(states)
+
+        original = observe_run(frames)
+        frames[:, 15:] = 255
+        changed = observe_run(frames)
+        torch.testing.assert_close(original[0], changed[0])
+        self.assertNotEqual(original[1].item(), changed[1].item())
+        torch.testing.assert_close(original[2], changed[2], rtol=0, atol=0)
 
     def test_recurrence_action_encoding_and_shapes(self):
         obs = torch.zeros(2, 3, 16, 24)
@@ -247,6 +290,67 @@ class CoreTests(unittest.TestCase):
         np.testing.assert_array_equal(frames[:, 0, 2], frames[:, 1, 3])
         np.testing.assert_array_equal(frames[:, 0, 3], frames[:, 1, 2])
         np.testing.assert_array_equal(frames[:, 0, 4], frames[:, 1, 4])
+
+    def test_normalized_head_preserves_initial_weights_and_probes_runtime_latent(self):
+        torch.manual_seed(1234)
+        model = WorldModel(**self.config["model"], observation_head="layernorm")
+        self.assertEqual(model.state_dict().keys(), self.model.state_dict().keys())
+        for key, value in self.model.state_dict().items():
+            self.assertTrue(torch.equal(value, model.state_dict()[key]))
+
+        pair = next(matched_pairs(self.shape, set(), [910, 918, 942, 944]))
+        worlds = pair.worlds()
+        for world in worlds:
+            for action in REVEAL:
+                world.advance(action)
+        obs = observation_tensor(np.stack([world.observe() for world in worlds]), "cpu")
+        state = model.initial(obs)
+        with torch.no_grad():
+            logits = model.posterior[0](torch.cat((model.encoder(obs), state.memory), dim=-1))
+            expected = torch.tanh(torch.nn.functional.layer_norm(logits, (model.latent,)))
+            actual = model.condition(obs, state).latent
+            torch.testing.assert_close(actual, expected)
+            report = posterior_probe(model, pair, "cpu")
+            self.assertAlmostEqual(report["latent_rms"], (actual[0] - actual[1]).square().mean().sqrt().item())
+            self.assertEqual(report["saturated_components"], (actual.abs() == 1).sum().item())
+
+    def test_view_codes_survive_wait_and_dream_entry_then_clear_on_translation(self):
+        model = WorldModel(**self.config["model"], view_memory=True, view_code_width=4)
+        predictor = FrozenPredictor(model)
+        session = Session(predictor, self.shape, 17)
+        for action in [Action.RIGHT, Action.LEFT, Action.WAIT]:
+            session.step(action)
+        bank = session.state.views
+        self.assertEqual(tuple(bank.images.shape), (1, 24, 4, 1, self.shape[1]))
+        session.set_mode("dream")
+        with patch.object(predictor._model.view_memory.encoder, "forward", side_effect=AssertionError("sensor")):
+            session.step(Action.RIGHT)
+            self.assertTrue(torch.equal(bank.images, session.dream._state.views.images))
+            self.assertEqual(int(session.dream._state.views.seen.sum()), 2)
+            session.step(Action.FORWARD)
+            self.assertFalse(session.dream._state.views.seen.any())
+        with TemporaryDirectory() as tmp:
+            path = session.save(Path(tmp) / "source.npz")
+            duplicate = replay(predictor, path, Path(tmp) / "replay.npz")
+            with np.load(path) as a, np.load(duplicate) as b:
+                np.testing.assert_array_equal(a["predicted"], b["predicted"])
+
+    def test_uncovered_heading_uses_gru_and_blind_turns_never_write(self):
+        model = WorldModel(**self.config["model"], view_memory=True, view_code_width=4)
+        obs = torch.rand(2, 3, *self.shape)
+        state = model.condition(obs, model.initial(obs))
+        before = state.views
+        opposite = torch.tensor([Action.RIGHT, Action.LEFT])
+        with torch.no_grad():
+            for step in range(1, 25):
+                state = model.transition(state, opposite)
+                if step == 12:
+                    fallback = model.decoder(torch.cat((state.memory, state.latent), -1))
+                    torch.testing.assert_close(model.decode(state), fallback, atol=0, rtol=0)
+            torch.testing.assert_close(state.views.heading, torch.zeros_like(state.views.heading))
+            self.assertTrue(torch.equal(state.views.images, before.images))
+            self.assertTrue(torch.equal(state.views.seen, before.seen))
+            torch.testing.assert_close(model.decode(state), model.view_memory.decode_view(before.images[:,0]))
 
 
 if __name__ == "__main__":
