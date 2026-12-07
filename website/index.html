@@ -72,7 +72,8 @@
 
   <section id="results" class="wrap section prose">
     <div class="section-title"><h2>What survived the rollout</h2><p>120 updates / 8 held-out rollouts</p></div>
-    <p>The short run produced recognizable colors and coarse geometry. On the five-action scripts, persistence led at step 1 and the recurrent model had lower mean MSE at step 100. On the separate four-action comparison scripts the two were effectively tied by step 100 relative to the rollout variation. Visually, predictions changed little even as the real scene moved.</p>
+    <p>The short run produced recognizable colors and coarse geometry. At step 1, the model's mean squared error was 0.0109 versus 0.0031 for the last real frame. On the five-action scripts the model had lower MSE at step 100, while the last frame still had lower absolute error and higher structural similarity.</p>
+    <p>From one common starting image, four actions took the real camera to visibly different views. At step 12, the actual views differed 133 times more from one another than the model's outputs did, measured by pairwise mean squared pixel error.</p>
     <div class="figures">
       <figure><img src="media/horizon.svg" loading="lazy" alt="Mean MSE by horizon with sample standard deviation for the recurrent model and persistence"><figcaption><a href="media/horizon.png">Horizon · PNG</a></figcaption></figure>
       <figure><img src="media/training.svg" loading="lazy" alt="Training and validation L1 objective across 120 updates"><figcaption><a href="media/training.png">Training · PNG</a></figcaption></figure>
