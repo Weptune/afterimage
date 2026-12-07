@@ -1,0 +1,7 @@
+{
+  "seed_start": 20001, "seed_stop": 32001, "pairs": 128, "shape": [32, 48],
+  "observed_headings": [0, 2, 4, 6, 8], "query_headings": [4, 6, 8],
+  "waits": [0, 5, 50, 200], "minimum_reveal_mse": 0.004,
+  "minimum_correct_fraction": 0.95, "minimum_donor_fraction": 0.95,
+  "minimum_mse_reduction_vs_nearest_view": 0.5
+}

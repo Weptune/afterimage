@@ -1,9 +1,115 @@
-# afterimage project plan
+# afterimage research plan
 
-1. Pin Mini Dreamer, inventory the Windows host and verify the isolated CUDA environment.
-2. Run the original collector, trainer, evaluator and interactive dream loop.
-3. Audit data alignment, recurrence, evaluation and online updates against the source and traces.
-4. Implement afterimage as an action-conditioned recurrent latent model with an isolated Dream API.
-5. Verify deterministic data, checkpoints, end-to-end training and replay.
-6. Run horizon, spatial closure, generalization, counterfactual, ablation and baseline experiments.
-7. Build local playback, export synchronized media, and publish the lightweight findings as a portable research page.
+## Goal
+
+Turn afterimage into a reproducible research project on when an action-conditioned visual world model remembers a place, retrieves the relevant evidence, and predicts a view after the sensor goes blind. Build the paper around interventions that expose what memory causes a model to predict. The longer-term ambition is to extend this from fixed-position camera rotation to spatial memory across movement and world edits.
+
+The central question is not whether two forecasts differ. It is whether the correct history makes a forecast closer to its own world, whether swapping that history shifts the forecast toward the donor world, and whether the model succeeds when exact replay cannot answer the query.
+
+## Current result
+
+Three separately initialized compressed visual-memory models each selected the correct wall in 256 of 256 recipient forecasts on one fixed cohort of 128 matched map pairs. Swapping only their visual codes shifted every forecast toward the other world's wall. Swapping the GRU state preserved the original choice. The recurrent baseline chose at chance. The test included left and right rotations, blind full turns, short excursions, 0–200 observed waits and withheld headings.
+
+This establishes visual recall and angular interpolation in a deterministic raycaster at a fixed camera position. It is a strong project demonstration and a promising paper result. It does not establish general spatial mapping, navigation after walking, real-world robustness or novelty over all existing memory-augmented world models. All three checkpoints use the same paired test maps and inherited base weights, so they are not three independent evaluations. A full RGB store with known camera geometry has slightly lower pixel error than the compressed model.
+
+## Research thesis and novelty strategy
+
+Avoid broad claims such as “world models need memory” or “we add memory to a world model.” Existing research covers recurrent memory for world-model agents, geometry-grounded video memory, memory-augmented world simulation, persistent 3D state and causal interchange interventions. The credible contribution is to combine:
+
+1. Pixel-matched hidden-world pairs with the same future action script and independently rendered ground truth.
+2. Balanced interventions on visual memory, recurrent state, both and neither.
+3. Per-pair audit records that connect the observed history to memory contents, predicted images and scoring targets.
+4. A demonstrated failure-to-success progression that diagnoses a saturated posterior, shows that longer training alone did not solve recall, and tests compressed visual memory.
+5. An evaluation that distinguishes retrieval of an observed image from prediction of an unobserved view after blind motion.
+
+The more ambitious research question is persistent, causal spatial memory. After a model sees a place, moves, revisits from a new direction, and the world changes while it is out of view, can it predict what should remain, what should change, and what evidence caused that belief? That is a stronger direction than incremental tuning of the current panorama cache.
+
+## Phase 1: make the result reproducible
+
+- Clone the private GitHub repository onto a second clean machine and follow CLAUDE.md.
+- Reproduce CPU tests and the bundled checkpoint's 128-pair scores without using local runs.
+- Confirm pinned code, dependency versions, checkpoint hashes, dataset hashes and CPU/GPU decision agreement.
+- Add a manifest validator that rejects train/test map overlap, mismatched anchor hashes, inconsistent actions, missing targets, mismatched checkpoint IDs and corrupt archive hashes.
+- Make study collection and scoring resumable and atomic. Emit one run manifest with source revision, commands, hardware, precision, timings, parameters, pair eligibility and exclusions.
+- Keep all outputs in machine-readable form. The rounded showcase images must never replace float forecasts used in analysis.
+
+## Phase 2: lock a statistically meaningful benchmark
+
+Create separate development, validation and final cohorts by map fingerprint and seed range. Freeze the final cohort before model tuning. Use at least 256 matched pairs per final cohort and two independently generated cohorts. Record every attempted candidate and rejection. Keep the visible-difference challenge set, but also include a representative distribution of target differences and ambiguous cases.
+
+Balance turn direction, heading, query angle, exposure length, delays, detours, wall-difference magnitude, map seeds and rendering settings. Test both remembered and withheld views. Preregister the exact matching rule, tie tolerance, outcome definition, thresholds, model selection rule and stopping criterion.
+
+Use the map pair as the primary sampling unit. Report pair-bootstrap intervals and between-training-seed variation separately. The two lanes in one pair and multiple recipients from the same pair are dependent. Do not claim 256 independent examples from 128 pairs.
+
+### Required controls
+
+- Original and normalized GRU, with and without the full look-return training clip.
+- Empty memory, random memory, wrong-heading memory and time-shuffled memory.
+- Visual-code swap, GRU-only swap, full swap and same-world placebo.
+- Exact saved-frame copy, nearest-view copy, shifted RGB cache, and full RGB with known camera geometry.
+- Oracle renderer, labeled explicitly as simulator ground truth.
+- Multiple memory capacities measured in total bytes, including metadata and indexes.
+
+For each pair report recipient error to both possible walls, donor-preference margin, exact tie status, image error and the actual forecast pixels. Verify that visual-memory swapping causes the predicted image to follow the donor and that GRU-only swapping does not. Include cases where no method can distinguish the two targets.
+
+## Phase 3: establish training and architecture effects
+
+Run at least five independent model initialization seeds. Separate the normalization, context length, open-loop horizon, view codec and retrieval changes into controlled ablations. Match data, transitions, optimizer updates or compute as appropriate, and explain any comparison that cannot hold every budget fixed.
+
+Evaluate memory capacity, codec width, calibration data volume, update count, blind horizon, delay, coverage and query distance from the nearest stored view. Compare learned calibration with the known camera transform. Measure both paired wall-choice accuracy and pixel error. Include training and inference time, peak memory, storage bytes and latency.
+
+Add camera changes, variable turn increments, field of view, resolution, palette and ray-rendering variations. Introduce action noise, dropped observations and uncertain heading. Report how retrieval confidence changes when a view is missing or odometry is wrong.
+
+## Phase 4: move beyond a fixed camera
+
+The current 24-slot memory assumes fixed position and exact discrete turns. Extend carefully.
+
+1. Add a pose-graph memory of local learned views, still using privileged relative pose only as a separately labeled oracle.
+2. Add translation trajectories and route reversals. Test loops, detours, new approach directions, long gaps, partial overlap and no-overlap transitions.
+3. Replace exact pose with action odometry, then introduce controlled noise and drift. Test whether revisits can correct accumulated error.
+4. Add an object or wall edit that occurs out of view. Test that unchanged regions persist, edited regions update, and the change remains after occlusion and a new visit.
+5. Only then learn memory writes, merging, retrieval and uncertainty. Compare learned retrieval against fixed geometric rules at matched byte and compute budgets.
+
+The high-value final task is a counterfactual revisit. Two worlds look identical at the anchor, one hidden wall is edited, the model observes evidence, then moves blind and returns by a new route. Swapping the memory should switch only predictions affected by that edit. This pairs visual spectacle with a scientifically interpretable causal result.
+
+## Phase 5: paper
+
+Working title: Afterimage: Intervening on Visual Memory in Action-Conditioned World Models.
+
+Proposed outline:
+
+1. Abstract with the frozen test result, baseline, interval, and limits.
+2. Introduction explaining why aggregate rollout error does not show whether the model retained a specific visual fact.
+3. Related work on recurrent model-based memory, persistent video/world-model memory, view synthesis and causal interventions.
+4. A formal paired-world task definition, intervention rules and scoring estimands.
+5. Model and training methods, including the negative posterior diagnosis and memory architecture.
+6. Benchmark construction, candidate eligibility, map splits, hardware, seeds, compute budgets and statistical unit.
+7. Results for recall, withheld-view prediction, swaps, controls, ablations, uncertainty and movement generalization.
+8. Limitations covering the procedural raycaster, pair selection, fixed position and exact action tracking.
+9. Conclusion restricted to the behavior actually measured.
+
+Required paper assets include a frozen test manifest, reproducible figure scripts, pair-level data, exact checkpoint digests, commands, environment record, bibliography, failure cases and a concise film rendered only from stored experimental outputs. Verify every table against the raw data. Make any final-test changes trigger a new held-out cohort.
+
+## Literature starting point
+
+- Mastering Memory Tasks with World Models, on recurrent state-space memory for model-based reinforcement learning.
+- Video World Models with Long-term Spatial Memory, on geometry-grounded revisits in generated video.
+- WorldMem, on state-indexed memory-frame retrieval for world simulation.
+- Beyond Pixel Histories: World Models with Persistent 3D State, on learned scene, camera and renderer state.
+- Inducing Causal Structure for Interpretable Neural Networks, on interchange interventions.
+- Causal Triplet, on intervention-centric representation evaluation under distribution shift.
+
+These are starting references, not a complete novelty search. Update the literature review before selecting a venue or making a priority claim.
+
+## Execution sequence
+
+**First**, verify a fresh clone and the bundled results. **Second**, make the manifest and scorer robust, then run five training seeds across two locked cohorts. **Third**, produce a paper-quality control comparison with map-pair intervals. **Fourth**, prototype pose-aware memory on a walk-away and revisit benchmark. **Fifth**, add the out-of-view edit intervention if pose and retrieval results hold up. **Finally**, freeze tests, run the final experiment, draft the paper from raw results and publish only when the owner chooses to change repository visibility.
+
+## Selected primary references
+
+- [Mastering Memory Tasks with World Models](https://arxiv.org/abs/2403.04253)
+- [Video World Models with Long-term Spatial Memory](https://arxiv.org/abs/2506.05284)
+- [WorldMem](https://arxiv.org/abs/2504.12369)
+- [Beyond Pixel Histories: World Models with Persistent 3D State](https://proceedings.mlr.press/v306/garcin26a.html)
+- [Inducing Causal Structure for Interpretable Neural Networks](https://proceedings.mlr.press/v162/geiger22a.html)
+- [Causal Triplet](https://proceedings.mlr.press/v213/liu23a.html)

@@ -63,6 +63,75 @@ Recomputing $z$ from the exact same pixels isolates the difference to $h$ and th
 
 The two directions are evaluated symmetrically. The A recipient receives B's memory, and the B recipient receives A's memory. For a deterministic predictor, two forecasts initiated from the same $h$, anchor pixels and actions should match exactly. This is a wiring invariant. The evidence comes from whether the resulting forecast matches the correct visible wall and whether erased memory performs worse.
 
+## Matched training with a normalized observation head
+
+**The model retained a trace of the wall it saw. That trace was too weak to identify the wall in its imagined return view.** Both checkpoints chose the correct reveal in 8 of 16 forecasts at each delay. For every pair, both forecasts were closer in pixel MSE to the same actual reveal. A model that uses the earlier glance successfully could get both members of a pair right.
+
+The treatment inserts per-example LayerNorm across the 24 posterior preactivations immediately before the existing `tanh`. It has no learnable scale or bias. Both arms started from bit-identical weights with 159,563 trainable parameters. Each used seed 1729, the same dataset and sampled clips in the same order, 120 Adam updates, eight five-action clips per update, and float32 on the same RTX 3050 Laptop GPU. The retrained control's final weights matched the original CUDA checkpoint exactly. Both were evaluated on the same eight pairs, anchor hashes, reveal targets and wait lengths. These pairs were held out from training and had already been used to diagnose the earlier checkpoint.
+
+| Measurement | Original | LayerNorm |
+| --- | ---: | ---: |
+| Saturated posterior components across 16 actual reveal views, zero memory | 384/384 | 0/384 |
+| Mean posterior RMS difference between the two visible walls, zero memory | 0 | 0.0788 |
+| Mean recurrent-state RMS difference after turning back, before any waits | 0 | 0.00223 |
+| Validation current-frame reconstruction MAE | 0.06766 | 0.06508 |
+| Validation next-frame prediction MAE | 0.06733 | 0.06549 |
+
+At the end of each six-turn Dream, the transplant preference measures the extra MSE from using the other world's memory in place of the correct one, averaged over both recipients. A perfect prediction of both reveals would give a mean preference of 0.00571 on this cohort. At zero delay the normalized model gained only 0.0000000197. Its two forecasts differed in 31 of 36,864 displayed RGB channel values across all eight pairs, each by one level out of 255. After five waits the mean preference changed sign.
+
+| Observed waits | Mean hidden-state RMS difference | Mean transplant preference (MSE) | Pairs favoring own memory (of 8) | Correct nearest reveal (of 16) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.00223 | +1.97 × 10⁻⁸ | 7 | 8 |
+| 5 | 0.000387 | −1.08 × 10⁻⁸ | 1 | 8 |
+| 20 | 0.00000851 | −3.79 × 10⁻¹⁰ | 2 | 8 |
+| 50 | 0.0000000244 | −3.25 × 10⁻¹² | 3 | 8 |
+
+These are CUDA inference results. Repeating inference on CPU with the same weights reproduced the 7/8 positive margins at zero wait, 1/8 at five waits and 8/16 nearest reveals at every delay. Near-zero signs at the longest delay varied by device. The original head gave exactly zero preference on CPU. Erasing all memory also removes generic information about the preceding actions, so the modest advantage over erasure alone does not demonstrate wall recall.
+
+This single training seed establishes that the normalization fixed saturation on these views and that a history-dependent signal survived the return to the anchor. Forecasting the correct wall remains an open problem. The current five-action training clips never span the twelve-action look and return. Longer-context training is a direct next test of that mismatch.
+
+[Matched configs, sampling digest, validation and CPU/CUDA cross-check](evidence/head-comparison/matched-comparison.json) · [Original per-pair data](evidence/head-comparison/plain.json) · [LayerNorm per-pair data](evidence/head-comparison/layernorm.json).
+
+To reproduce from the CUDA smoke dataset, choose a fresh output directory for each run.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+foreach ($head in "plain","layernorm") {
+    $run = "runs/reproduce-heads/$head"
+    & $py -m afterimage train --config configs/smoke.json --device cuda --data runs/cuda/smoke/data --observation-head $head --out $run
+    if ($LASTEXITCODE -ne 0) { throw "Training failed for $head" }
+    & $py -m afterimage memory --device cuda --checkpoint "$run/step-000120.pt" --out "$run/memory" --pairs 8 --delays 0 5 20 50
+    if ($LASTEXITCODE -ne 0) { throw "Evaluation failed for $head" }
+}
+```
+
+## Training through the blind return view
+
+The full-clip normalized model chose the correct wall in **8 of 16 forecasts at all four delays**. Both forecasts in every pair still favored the same wall. As a positive control on the task, saving the earlier real reveal and reusing it at the end of the six blind turns identified **16 of 16** at zero delay with zero pixel error.
+
+Both normalized models started from verified identical weights at seed 1729, used the same source dataset, four training maps, Adam settings and GPU precision, and took 120 updates of 40 transitions each. The five-action model sampled eight clips per update. The full-clip model sampled two 20-action clips per update. This gave both models 4,800 training transitions. The longer arm saw 240 sampled clips, including 1,440 blind transitions.
+
+For the longer arm, each clip branches from a pose on an original training trajectory. The camera waits twice, turns right six times, turns left six times back to the anchor, then turns right six more times with the sensor disconnected. The two initial waits make the budgets match while keeping the return-to-disconnection delay at zero. All 204 distinct sampled source indices matched their saved starting image, returned exactly to the anchor, and reproduced the earlier six reveal views. The model receives RGB up to and including the anchor. All six subsequent images are used only as loss targets. Gradients from every blind prediction flow back through the observed history.
+
+| Observed waits before disconnection | Pairs favoring own memory, five-action | Pairs favoring own memory, full clip | Full-clip mean transplant preference (MSE) |
+| ---: | ---: | ---: | ---: |
+| 0 | 7/8 | 4/8 | −1.42 × 10⁻⁹ |
+| 5 | 1/8 | 2/8 | −1.42 × 10⁻⁹ |
+| 20 | 2/8 | 2/8 | −3.63 × 10⁻¹⁰ |
+| 50 | 3/8 | 5/8 | +7.42 × 10⁻¹² |
+
+At zero delay, the mean difference between recurrent states after looking back fell from 0.00223 RMS to 0.0000835 RMS. The full-clip model's two intact forecasts differed in just 7 of 36,864 displayed RGB channel values across the cohort, by one level each. The five-action model differed in 31. Mean intact reveal MSE rose from 0.00871 to 0.00897. CPU inference on the same full-clip weights reproduced the wall choices, the 4/8 zero-delay directional count and the seven one-level changes. The sign of the nearly zero margin at 50 waits varied by device.
+
+This comparison changes the action distribution, clip length, examples per update and multi-step supervision together. It evaluates the requested training recipe at one seed on eight previously examined pairs. The data support a specific conclusion: this recipe supplied a learnable earlier view, yet the trained checkpoint still produced virtually the same forecast for both wall histories. The evidence does not isolate which training change accounts for the weaker immediate signal.
+
+[Matched budgets, positive control and CPU/GPU scores](evidence/look-return/comparison.json) · [Full-clip per-pair results](evidence/look-return/memory.json) · [Training configuration](../configs/look-return.json).
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m afterimage train --device cuda --config configs/look-return.json --data runs/cuda/smoke/data --out runs/reproduce-look-return
+& $py -m afterimage memory --device cuda --checkpoint runs/reproduce-look-return/step-000120.pt --out runs/reproduce-look-return/memory --pairs 8 --delays 0 5 20 50
+```
+
 ## What counts as success
 
 For a pair, let the two actual reveal images be $R_A$ and $R_B$. Let $P_A$ and $P_B$ be the two forecasts using their own histories. Let $P_0$ be the shared-anchor forecast with zero memory. All errors use float RGB in [0, 1].

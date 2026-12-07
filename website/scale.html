@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>afterimage · The wall memory study</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 "Segoe UI",sans-serif;color:#eee8df;background:#171815}
+*{box-sizing:border-box}body{margin:0}main{width:min(1110px,94%);margin:auto;padding:25px 0 64px}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #606357;padding-bottom:12px}
+a{color:#e2c5a5}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.07}
+h1{font-size:clamp(2.6rem,6.6vw,5.6rem);letter-spacing:-.055em;margin:24px 0 8px}h2{font-size:1.7rem;margin:20px 0 9px}
+p{max-width:80ch;margin:.5rem 0 1rem}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0 12px}
+label{display:grid;gap:3px;color:#cecdc3;font-size:.9rem}select,button{font:inherit;color:inherit;background:#252722;border:1px solid #686b5f;padding:7px 10px;border-radius:3px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #efc280}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.2vw,14px)}
+figure{margin:0}figcaption{font-size:clamp(.73rem,2vw,.95rem);color:#cbc9bd}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px 12px 6px 0;text-align:left;border-bottom:1px solid #45473d}
+.scroll{overflow-x:auto}output{display:block;color:#f0cba0;font-variant-numeric:tabular-nums;margin:10px 0}.metadata{color:#cccabe}
+</style></head><body><main>
+<header><strong>afterimage</strong><a download="afterimage-evidence.zip" href="scale-evidence.zip">Download evidence</a></header>
+<h1>Which wall comes back?</h1>
+<p>Two corridors share the same straight-ahead view. The camera looks around, faces forward again, and goes blind. After a full turn and a detour, does the forecast still show the wall from the right corridor?</p>
+<p><a href="wall-transplant.mp4">Watch the first pair’s memory swap</a></p>
+<div class="tools"><label>Map pair<select id="pair"></select></label>
+<label>Target view<select id="query"><option>Withheld angle</option><option>Previously seen angle</option></select></label>
+<label>Memory intervention<select id="method"><option value="keep">Keep both memories</option><option value="view_swap">Swap visual codes</option><option value="gru_swap">Swap GRU states</option><option value="full_swap">Swap both memories</option><option value="erase">Erase history</option><option value="cached_neighbor">Copy closest observed view</option><option value="rgb-geometry">RGB memory + known geometry</option><option value="gru">Original GRU</option></select></label>
+<button id="hard">Highest-error pair</button></div>
+<p class="metadata" id="path"></p>
+<section id="lanes" aria-label="Recorded predictions"></section><output aria-live="polite" id="error"></output>
+<h2>Across the cohort</h2><div class="scroll"><table><thead><tr><th>Checkpoint</th><th>Withheld wall</th><th>Seen wall</th><th>Withheld image MSE</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>Each row evaluates the same 128 map pairs, with two possible walls per pair. A forecast counts as correct if its pixels are closer to its own real wall than to the other wall. The viewer shows initialization 1729 and includes every pair.</p>
+<p>The model stores eight learned values per image column and uses turn actions to track bearings. It combines neighboring decoded views for a missing angle. Forward or backward motion clears the visual memory. This study measures recall and interpolation while rotating at one position.</p>
+<script src="scale-data.js"></script><script src="scale.js"></script></main></body></html>

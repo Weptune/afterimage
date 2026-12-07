@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which wall did afterimage see?</title>
+<link rel="stylesheet" href="research.css">
+<style>
+main{max-width:1060px;margin:auto;padding:clamp(18px,4vw,56px)} h1{font-size:clamp(2.8rem,7vw,5rem);line-height:1.02;margin:1.1rem 0}
+#controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1.7rem 0} #controls label{display:grid;gap:.35em}
+select{background:#192225;color:#f6f4ed;border:1px solid #586767;padding:.5em}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,16px)}
+.lane figure{margin:0}.lane canvas{width:100%;height:auto;image-rendering:pixelated}
+h2{margin:1.2rem 0 .4rem} figcaption{font-size:clamp(.75rem,2vw,.95rem)} #score{display:block;margin:1rem 0}
+</style></head><body><main>
+<a href="index.html">afterimage / research</a>
+<h1>Which wall did it see?</h1>
+<p>Two corridors have exactly the same view straight ahead. After a glance to the right, the camera turns back and the sensor disconnects. Swap the two memories to see which wall appears in the blind prediction.</p>
+<div id="controls">
+<label>Experiment<select id="trial"><option value="recall">Return to the 90° view</option><option value="withheld">Predict the withheld 75° view</option></select></label>
+<label>Map pair<select id="pair"></select></label>
+<label>Memory<select id="edit"><option value="intact">Keep</option><option value="swapped">Swap</option><option value="erased">Erase</option></select></label>
+<label>Observed waits<select id="delay"></select></label></div>
+<p id="protocol"></p>
+<section id="lanes" aria-label="Recorded wall predictions"></section>
+<output id="score" aria-live="polite"></output>
+<p>Each stored heading holds 384 learned values. Turn actions select the heading. To predict a missing angle the model decodes neighboring views and shifts them into alignment. A forward or backward action clears the visual memory.</p>
+<script src="walls/results.js"></script><script src="walls.js"></script></main></body></html>

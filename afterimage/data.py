@@ -1,6 +1,7 @@
 """Collect contiguous, disk-backed episode shards, isolated by world layout."""
 
 import json
+from copy import copy
 from pathlib import Path
 import shutil
 from tempfile import mkdtemp
@@ -8,7 +9,7 @@ from time import sleep
 
 import numpy as np
 
-from .environment import Action, World, action_script, fingerprint
+from .environment import Action, LOOK_RETURN_ACTIONS, World, action_script, fingerprint
 
 
 def collect(directory, config):
@@ -99,3 +100,31 @@ class Windows:
     def batch(self, indices):
         frames, actions = zip(*(self[index] for index in indices))
         return np.stack(frames), np.stack(actions)
+
+
+class LookReturnWindows(Windows):
+    """Branch from real dataset poses into a scripted look, return and second look."""
+
+    def __init__(self, directory, split, length):
+        if length != len(LOOK_RETURN_ACTIONS):
+            raise ValueError("Look-return clips require the full 20-action script")
+        # Each source transition supplies one eligible pre-action pose.
+        super().__init__(directory, split, 1)
+        self.length = length
+        self.starts = []
+        entries = [entry for entry in self.manifest["episodes"] if entry["split"] == split]
+        for entry, (_, actions) in zip(entries, self.episodes):
+            world = World(entry["seed"], shape=self.manifest["shape"], angle=entry["angle"])
+            poses = []
+            for action in actions:
+                poses.append(world.pose)
+                world.advance(action)
+            self.starts.append((world, poses))
+
+    def __getitem__(self, index):
+        episode, offset = self.windows[index]
+        source, poses = self.starts[episode]
+        world = copy(source)  # Grid is read-only; each clip advances its own pose.
+        world.pose = poses[offset]
+        frames = [world.observe()] + [world.step(action) for action in LOOK_RETURN_ACTIONS]
+        return np.stack(frames), np.asarray(LOOK_RETURN_ACTIONS, dtype=np.uint8)

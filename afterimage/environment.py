@@ -19,6 +19,9 @@ class Action(IntEnum):
 
 
 DEFAULT_SHAPE = (48, 64)
+REVEAL = (Action.RIGHT,) * 6
+RETURN = (Action.LEFT,) * 6
+LOOK_RETURN_ACTIONS = (Action.WAIT,) * 2 + REVEAL + RETURN + REVEAL
 VARIANTS = ("standard", "layout", "palette")
 
 

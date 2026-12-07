@@ -11,15 +11,13 @@ import numpy as np
 from PIL import Image
 import torch
 
-from .environment import Action, World, build_map, fingerprint
+from .environment import Action, REVEAL, RETURN, World, build_map, fingerprint
 from .experiments import identity
 from .imagination import Dream, FrozenPredictor
 from .metrics import measure, pixels
 from .model import observation_tensor
 from .training import atomic_json, checkpoint
 
-REVEAL = (Action.RIGHT,) * 6
-RETURN = (Action.LEFT,) * 6
 VARIANTS = ("standard", "layout")
 MIN_REVEAL_MSE = 0.004
 SEED_RANGE = range(901, 1157)
@@ -55,15 +53,28 @@ def matched_pairs(shape, excluded, seed_range=SEED_RANGE):
             angle = math.tau * yaw / 8
             trial = Pair(seed, angle, tuple(shape), layouts)
             left, right = trial.worlds()
-            if not np.array_equal(left.native_observation(), right.native_observation()):
+            anchor = left.native_observation()
+            if not np.array_equal(anchor, right.native_observation()):
                 continue
             for action in REVEAL:
                 left.advance(action)
                 right.advance(action)
             if _mse(_unit(left.observe()), _unit(right.observe())) >= MIN_REVEAL_MSE:
+                for action in RETURN:
+                    left.advance(action)
+                    right.advance(action)
+                if not all(np.array_equal(anchor, world.native_observation()) for world in (left, right)):
+                    continue
                 visited.update(layouts)
                 yield trial
                 break
+
+
+def transplant(recipient, donor):
+    views = recipient.views
+    if views is not None:
+        views = views._replace(images=donor.views.images, seen=donor.views.seen)
+    return recipient._replace(memory=donor.memory, views=views)
 
 
 def execute_pair(predictor, pair, delays):
@@ -102,7 +113,7 @@ def execute_pair(predictor, pair, delays):
         previous = delay
         initial = [predictor.observe(anchor, state) for state in states]
         transplants = [
-            predictor.observe(anchor, state._replace(memory=states[1 - i].memory))
+            predictor.observe(anchor, transplant(state, states[1 - i]))
             for i, state in enumerate(states)
         ]
         rollouts = [Dream(predictor, state) for state in (*initial, *transplants, erased)]
@@ -145,8 +156,8 @@ def posterior_probe(model, pair, device):
     observation = observation_tensor(np.stack([world.observe() for world in worlds]), device)
     features = model.encoder(observation)
     joined = torch.cat((features, model.initial(observation).memory), dim=-1)
-    preactivation = model.posterior[0](joined)
-    latent = model.posterior[1](preactivation)
+    preactivation = model.posterior[:-1](joined)
+    latent = model.posterior[-1](preactivation)
     return dict(
         feature_rms=float((features[0] - features[1]).square().mean().sqrt()),
         latent_rms=float((latent[0] - latent[1]).square().mean().sqrt()),
@@ -157,7 +168,7 @@ def posterior_probe(model, pair, device):
     )
 
 
-def run_memory(path, device, output, count, delays):
+def run_memory(path, device, output, count, delays, seed_range=SEED_RANGE):
     if (not 1 <= count <= 32 or not delays or sorted(set(delays)) != delays
             or not 0 <= delays[0] <= delays[-1] <= 500):
         raise ValueError("Choose 1–32 pairs and sorted unique delays from 0 to 500")
@@ -165,7 +176,7 @@ def run_memory(path, device, output, count, delays):
     config = saved["config"]
     excluded_seeds = set(config["data"]["train_seeds"] + config["data"]["validation_seeds"])
     excluded = {fingerprint(build_map(seed)[0]) for seed in excluded_seeds}
-    candidates = (seed for seed in SEED_RANGE if seed not in excluded_seeds)
+    candidates = (seed for seed in seed_range if seed not in excluded_seeds)
     pairs = matched_pairs(config["model"]["shape"], excluded, candidates)
     predictor = FrozenPredictor(model)
     rows, examples = [], []
@@ -195,7 +206,7 @@ def run_memory(path, device, output, count, delays):
     sheet.save(output / "memory-pair.png", optimize=True)
     report = dict(
         schema=1, device=str(device), checkpoint=identity(path, saved["step"]), shape=config["model"]["shape"],
-        selection=dict(seed_start=SEED_RANGE.start, seed_stop=SEED_RANGE.stop, reveal_mse_min=MIN_REVEAL_MSE,
+        selection=dict(seed_start=seed_range.start, seed_stop=seed_range.stop, reveal_mse_min=MIN_REVEAL_MSE,
                        max_pairs=count, candidate_headings=8),
         actions=dict(reveal=[int(a) for a in REVEAL], return_to_anchor=[int(a) for a in RETURN],
                      delay_action=int(Action.WAIT)),

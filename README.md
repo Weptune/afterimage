@@ -1,5 +1,9 @@
 # afterimage
 
+**Research handoff:** read [CLAUDE.md](CLAUDE.md) first, then [the ambitious research and paper plan](PROJECT_PLAN.md). The repository is private at [github.com/Weptune/afterimage](https://github.com/Weptune/afterimage).
+
+**[Explore the 128-pair wall-memory study](website/scale.html)** · [Watch the recorded intervention](website/wall-transplant.mp4) · [Methods, controls and results](docs/wall_memory_study.md). Three trained visual encoders each identified 256/256 withheld walls after blind rotation. Swapping visual codes switched every choice to the donor. A full-RGB geometry control also solved this test.
+
 **How long can a world model dream before reality falls apart?**
 
 afterimage is a small PyTorch research project about what a recurrent model retains after its observation stream is disconnected. It includes a clean Mini Dreamer baseline, an audit, a frozen action-only Dream runtime, and a browser instrument that pairs its predictions with independent simulator frames.
@@ -82,6 +86,8 @@ The static page plays recorded model output and works on ordinary static hosting
 
 - [Technical writeup](docs/technical_writeup.md) and [experimental protocol](docs/experimental_methodology.md)
 - [Memory transplantation protocol, initial results and development plan](docs/memory_transplantation.md)
+- [Matched observation-head experiment and which-wall recall results](docs/memory_transplantation.md#matched-training-with-a-normalized-observation-head)
+- [Full look-and-return training at the same transition budget](docs/memory_transplantation.md#training-through-the-blind-return-view)
 - [Upstream audit](docs/upstream_audit.md) and [architecture](docs/architecture.md)
 - [Video storyboard](docs/video_storyboard.md)
 - [Attribution](ATTRIBUTION.md) and [MIT license](LICENSE)

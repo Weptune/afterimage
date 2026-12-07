@@ -1,0 +1,59 @@
+{
+  "seed": 1729,
+  "device": "cpu",
+  "source": {
+    "name": "step-000120.pt",
+    "step": 120,
+    "sha256": "6e40b3b98e2451d4d4de803baaa2f074cce940fb6a1ad2e65abcb8df0d7c64ae"
+  },
+  "history": [
+    {
+      "step": 0,
+      "pixels_per_turn": 6.0,
+      "validation_mse": 0.0029604423325508833
+    },
+    {
+      "step": 20,
+      "pixels_per_turn": 8.84286880493164,
+      "validation_mse": 0.0017892566975206137
+    },
+    {
+      "step": 40,
+      "pixels_per_turn": 11.475911140441895,
+      "validation_mse": 0.0005221270257607102
+    },
+    {
+      "step": 60,
+      "pixels_per_turn": 12.16856575012207,
+      "validation_mse": 0.00043959968024864793
+    },
+    {
+      "step": 80,
+      "pixels_per_turn": 11.805577278137207,
+      "validation_mse": 0.00043623620877042413
+    },
+    {
+      "step": 100,
+      "pixels_per_turn": 11.859943389892578,
+      "validation_mse": 0.00043222273234277964
+    },
+    {
+      "step": 120,
+      "pixels_per_turn": 11.899087905883789,
+      "validation_mse": 0.00043112889397889376
+    },
+    {
+      "step": 140,
+      "pixels_per_turn": 11.851461410522461,
+      "validation_mse": 0.00043265812564641237
+    },
+    {
+      "step": 160,
+      "pixels_per_turn": 11.874739646911621,
+      "validation_mse": 0.0004316322156228125
+    }
+  ],
+  "train_triplets": 256,
+  "validation_triplets": 64,
+  "calibration_updates": 160
+}

@@ -1,0 +1,360 @@
+{
+  "plain": {
+    "checkpoint": {
+      "name": "step-000120.pt",
+      "step": 120,
+      "sha256": "9ee788b9910fff7d25d26c965767050e2ac4a6e966d9b65e38f0c66f33b8ac11"
+    },
+    "config": {
+      "seed": 1729,
+      "data": {
+        "train_seeds": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "validation_seeds": [
+          401,
+          402
+        ],
+        "episodes_per_world": 2,
+        "steps": 96
+      },
+      "model": {
+        "shape": [
+          32,
+          48
+        ],
+        "latent": 24,
+        "hidden": 64,
+        "channels": 16,
+        "kind": "recurrent",
+        "observation_head": "plain"
+      },
+      "training": {
+        "batch": 8,
+        "sequence": 5,
+        "updates": 120,
+        "lr": 0.001,
+        "clip": 1.0,
+        "amp": false,
+        "reconstruction": 0.5,
+        "checkpoint_every": 40,
+        "validate_every": 20,
+        "validation_batches": 4
+      },
+      "evaluation": {
+        "test_seeds": [
+          901,
+          902,
+          903,
+          904
+        ],
+        "episodes_per_world": 2,
+        "seed": 4105,
+        "horizons": [
+          1,
+          5,
+          10,
+          25,
+          50,
+          100
+        ]
+      }
+    },
+    "runtime": {
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": false,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 159563
+    },
+    "manifest_sha256": "8f34f9965b82bc50f37f590dc44903a0469fe9eed47f12bf23e5ada60ee5d3b9",
+    "training_window_indices_sha256": "7b8ffaac267fb19605983ba124c056a030e092a46195a35a7f5ee2d4c29d6136",
+    "validation_at_step_120": {
+      "loss": 0.10115552879869938,
+      "reconstruction": 0.067660728469491,
+      "prediction": 0.06732516549527645
+    },
+    "device_results": {
+      "cpu": [
+        {
+          "delay": 0,
+          "separation_ratio": 0.0,
+          "memory_advantage": 1.587384512041247e-05,
+          "transplant_preference": 0.0,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 0,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 5,
+          "separation_ratio": 0.0,
+          "memory_advantage": 1.1612898339992818e-05,
+          "transplant_preference": 0.0,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 0,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 20,
+          "separation_ratio": 0.0,
+          "memory_advantage": 6.500968074346538e-06,
+          "transplant_preference": 0.0,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 0,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 50,
+          "separation_ratio": 0.0,
+          "memory_advantage": 5.744531996472772e-06,
+          "transplant_preference": 0.0,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 0,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        }
+      ],
+      "cuda": [
+        {
+          "delay": 0,
+          "separation_ratio": 3.891994782539753e-15,
+          "memory_advantage": 1.5873861302485946e-05,
+          "transplant_preference": 9.893115515170747e-13,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 5,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 0,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 0
+        },
+        {
+          "delay": 5,
+          "separation_ratio": 5.9786776959503076e-15,
+          "memory_advantage": 1.161308802965274e-05,
+          "transplant_preference": 2.3919527383092776e-12,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 5,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 0,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 0
+        },
+        {
+          "delay": 20,
+          "separation_ratio": 2.9676689657762547e-15,
+          "memory_advantage": 6.501151203629652e-06,
+          "transplant_preference": -5.0030536896499e-12,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 3,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 0,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 0
+        },
+        {
+          "delay": 50,
+          "separation_ratio": 4.640526015277233e-15,
+          "memory_advantage": 5.7447605002526885e-06,
+          "transplant_preference": 1.6526746334302733e-12,
+          "hidden_rms": 0.0,
+          "pairs_with_positive_preference": 5,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 0,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 0
+        }
+      ]
+    }
+  },
+  "layernorm": {
+    "checkpoint": {
+      "name": "step-000120.pt",
+      "step": 120,
+      "sha256": "23750e91523555adccfda9da058f9c5ec9deb44c39cb776836e1d6507285a12b"
+    },
+    "config": {
+      "seed": 1729,
+      "data": {
+        "train_seeds": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "validation_seeds": [
+          401,
+          402
+        ],
+        "episodes_per_world": 2,
+        "steps": 96
+      },
+      "model": {
+        "shape": [
+          32,
+          48
+        ],
+        "latent": 24,
+        "hidden": 64,
+        "channels": 16,
+        "kind": "recurrent",
+        "observation_head": "layernorm"
+      },
+      "training": {
+        "batch": 8,
+        "sequence": 5,
+        "updates": 120,
+        "lr": 0.001,
+        "clip": 1.0,
+        "amp": false,
+        "reconstruction": 0.5,
+        "checkpoint_every": 40,
+        "validate_every": 20,
+        "validation_batches": 4
+      },
+      "evaluation": {
+        "test_seeds": [
+          901,
+          902,
+          903,
+          904
+        ],
+        "episodes_per_world": 2,
+        "seed": 4105,
+        "horizons": [
+          1,
+          5,
+          10,
+          25,
+          50,
+          100
+        ]
+      }
+    },
+    "runtime": {
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": false,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 159563
+    },
+    "manifest_sha256": "8f34f9965b82bc50f37f590dc44903a0469fe9eed47f12bf23e5ada60ee5d3b9",
+    "training_window_indices_sha256": "7b8ffaac267fb19605983ba124c056a030e092a46195a35a7f5ee2d4c29d6136",
+    "validation_at_step_120": {
+      "loss": 0.09803334809839725,
+      "reconstruction": 0.06507969833910465,
+      "prediction": 0.0654934961348772
+    },
+    "device_results": {
+      "cpu": [
+        {
+          "delay": 0,
+          "separation_ratio": 2.806741796242381e-09,
+          "memory_advantage": 1.7096199777849456e-05,
+          "transplant_preference": 1.9636682378423474e-08,
+          "hidden_rms": 0.0022301763274299446,
+          "pairs_with_positive_preference": 7,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 5,
+          "separation_ratio": 1.1735766914863545e-10,
+          "memory_advantage": 2.3545733400000187e-05,
+          "transplant_preference": -1.0874242180786186e-08,
+          "hidden_rms": 0.0003872481556754792,
+          "pairs_with_positive_preference": 1,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 20,
+          "separation_ratio": 1.1717511023926865e-13,
+          "memory_advantage": 2.406722153148566e-05,
+          "transplant_preference": -3.821351995416094e-10,
+          "hidden_rms": 8.515703314060374e-06,
+          "pairs_with_positive_preference": 1,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        },
+        {
+          "delay": 50,
+          "separation_ratio": 3.353718925636197e-14,
+          "memory_advantage": 2.4070204344712272e-05,
+          "transplant_preference": 1.7210256304930546e-11,
+          "hidden_rms": 2.4824048816540767e-08,
+          "pairs_with_positive_preference": 5,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0
+        }
+      ],
+      "cuda": [
+        {
+          "delay": 0,
+          "separation_ratio": 2.806108590369489e-09,
+          "memory_advantage": 1.7096454474052467e-05,
+          "transplant_preference": 1.9663610159798613e-08,
+          "hidden_rms": 0.002230204605439212,
+          "pairs_with_positive_preference": 7,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 31,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 1
+        },
+        {
+          "delay": 5,
+          "separation_ratio": 1.1733867129528085e-10,
+          "memory_advantage": 2.3546126242908076e-05,
+          "transplant_preference": -1.0827764198217873e-08,
+          "hidden_rms": 0.0003872555416819523,
+          "pairs_with_positive_preference": 1,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 4,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 1
+        },
+        {
+          "delay": 20,
+          "separation_ratio": 1.189257845278137e-13,
+          "memory_advantage": 2.4067479704381183e-05,
+          "transplant_preference": -3.7938209984569177e-10,
+          "hidden_rms": 8.513530787013224e-06,
+          "pairs_with_positive_preference": 2,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 1,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 1
+        },
+        {
+          "delay": 50,
+          "separation_ratio": 3.365564212751355e-14,
+          "memory_advantage": 2.4070510512351988e-05,
+          "transplant_preference": -3.2480745794805782e-12,
+          "hidden_rms": 2.439963409095469e-08,
+          "pairs_with_positive_preference": 3,
+          "intact_closer_to_own": 8,
+          "pairs_with_both_intact_closer_to_own": 0,
+          "rgb_channels_different_uint8": 0,
+          "rgb_channels_total": 36864,
+          "max_uint8_difference": 0
+        }
+      ]
+    }
+  }
+}

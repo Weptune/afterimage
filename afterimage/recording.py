@@ -7,6 +7,7 @@ from time import perf_counter
 import numpy as np
 
 from .environment import Action, World
+from .imagination import Dream
 from .metrics import error_image, measure, pixels
 
 MODES = ("reality", "prediction", "dream")
@@ -32,9 +33,12 @@ class Session:
         if mode == self.mode and not restart:
             return
         self.segment += 1
+        retain_views = (mode == "dream" and self.mode == "prediction" and not restart
+                        and self.state is not None and self.state.views is not None)
+        self.dream = Dream(self.predictor, self.state) if retain_views else (
+            self.predictor.dream(self.real) if mode == "dream" else None)
         self.mode = mode
         self.state = self.predictor.observe(self.real) if mode == "prediction" else None
-        self.dream = self.predictor.dream(self.real) if mode == "dream" else None
 
     def step(self, action):
         action = Action(action)
@@ -98,7 +102,7 @@ def replay(predictor, source, destination, checkpoint=None):
     previous_segment = initial.get("segment")
     for frame in meta["frames"]:
         segment = frame.get("segment")
-        session.set_mode(frame["mode"], restart=segment != previous_segment)
+        session.set_mode(frame["mode"], restart=segment != previous_segment and frame["mode"] == session.mode)
         session.step(frame["action"])
         previous_segment = segment
     return session.save(destination)

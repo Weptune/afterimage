@@ -26,6 +26,8 @@ def cli():
     entry.add_argument("--data", required=True, type=Path)
     entry.add_argument("--out", required=True, type=Path)
     entry.add_argument("--regime", choices=("sequence", "reset", "feedforward"), default="sequence")
+    entry.add_argument("--observation-head", choices=("plain", "layernorm"),
+                       help="Override the configured posterior head for this training run")
     entry.add_argument("--resume", type=Path)
     entry.add_argument("--stop-after", type=int)
     entry = command("smoke", device=True)
@@ -42,6 +44,18 @@ def cli():
     entry.add_argument("--out", required=True, type=Path)
     entry.add_argument("--pairs", default=8, type=int)
     entry.add_argument("--delays", default=[0, 5, 20, 50], nargs="+", type=int)
+    entry.add_argument("--seed-range", nargs=2, type=int, default=[901, 1157], metavar=("START", "STOP"))
+    entry = command("calibrate-views", device=True, help="Fit the turn calibration")
+    entry.add_argument("--checkpoint", required=True, type=Path)
+    entry.add_argument("--out", required=True, type=Path)
+    entry = command("train-view-codes", device=True, help="Train compact visual codes")
+    entry.add_argument("--init-seed", type=int, help="Change only the codec weight initialization")
+    entry.add_argument("--checkpoint", required=True, type=Path)
+    entry.add_argument("--out", required=True, type=Path)
+    entry = command("unseen-heading", device=True, help="Predict a deliberately withheld visual heading")
+    entry.add_argument("--checkpoint", required=True, type=Path)
+    entry.add_argument("--cohort", required=True, type=Path)
+    entry.add_argument("--out", required=True, type=Path)
     entry = command("record", device=True)
     entry.add_argument("--checkpoint", required=True, type=Path)
     entry.add_argument("--seed", default=901, type=int)
@@ -75,7 +89,10 @@ def cli():
         collect(args.out, read_config(args.config))
         print(f"Collected {args.out}")
     elif args.command == "train":
-        print(fit(read_config(args.config), args.data, args.out, device, regime=args.regime,
+        config = read_config(args.config)
+        if args.observation_head is not None:
+            config["model"]["observation_head"] = args.observation_head
+        print(fit(config, args.data, args.out, device, regime=args.regime,
                   resume=args.resume, stop_after=args.stop_after))
     elif args.command == "smoke":
         from .experiments import run
@@ -94,7 +111,18 @@ def cli():
     elif args.command == "memory":
         from .memory import run_memory
 
-        run_memory(args.checkpoint, device, args.out, args.pairs, args.delays)
+        run_memory(args.checkpoint, device, args.out, args.pairs, args.delays, range(*args.seed_range))
+    elif args.command in ("calibrate-views", "train-view-codes"):
+        from .calibration import calibrate, fit_codes
+
+        if args.command == "calibrate-views":
+            calibrate(args.checkpoint, args.out, device)
+        else:
+            fit_codes(args.checkpoint, args.out, device, args.init_seed)
+    elif args.command == "unseen-heading":
+        from .view_study import view_study
+
+        view_study(args.checkpoint, args.cohort, args.out, device)
     elif args.command == "record":
         from .environment import Action
         from .experiments import identity
