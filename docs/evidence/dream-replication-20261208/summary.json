@@ -1,0 +1,566 @@
+{
+  "scope": "development",
+  "training": {
+    "1729": {
+      "checkpoint_sha256": "971793b577aed4e8621928ebf647acca6345512e9e8e280a7ee2a3a7f3ad02cd",
+      "dataset_manifest_sha256": "4a7cef5fe3bf3aa8224bcfa6187714ab7150a1abfabb3046dc0f01c35ddeb552",
+      "training_seconds": 321.3194310000399,
+      "validation_loss": 0.03876481298357248,
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": true,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 716499
+    },
+    "1730": {
+      "checkpoint_sha256": "8cee51a8b41b8a2eb60eaa930e1586df2db0c293486933c3f3c2f045395ac95f",
+      "dataset_manifest_sha256": "f42294a376968920fc9e1e077fe1d7fb764003c2be94eb27cc6be1ba9d5aad44",
+      "training_seconds": 373.5325756999664,
+      "validation_loss": 0.041762944776564837,
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": true,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 716499
+    },
+    "1731": {
+      "checkpoint_sha256": "3f0f79707c3366c02b9b14449d407014e1ce3c7ce1db6d425235fc74ff8365ae",
+      "dataset_manifest_sha256": "76aa31703330e15923bc8651a6333200c69aa6236f6e5e1dd79640f43523af21",
+      "training_seconds": 365.5591141000041,
+      "validation_loss": 0.03918143780902028,
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": true,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 716499
+    },
+    "1732": {
+      "checkpoint_sha256": "a668f18ccb548c221f5832630cf64739c5414318ade33bd67e30c8d05fa14816",
+      "dataset_manifest_sha256": "58b64440fad9bcfc86653295ccbd1eb60301364a1fefe26619e34ed9efe2151f",
+      "training_seconds": 369.5993360999855,
+      "validation_loss": 0.0342330695129931,
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": true,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 716499
+    },
+    "1733": {
+      "checkpoint_sha256": "a9e955d7bc1471314b799bb9ec2c5b346a15a9f91716568e07ca38777625cba6",
+      "dataset_manifest_sha256": "05dda5a21f2954dca709ac7d7ae1315fbedc97a81b44ce8628ac6811f02a8028",
+      "training_seconds": 361.49373430002015,
+      "validation_loss": 0.0384805235080421,
+      "torch": "2.6.0+cu124",
+      "python": "3.10.0",
+      "cuda": "12.4",
+      "device": "cuda",
+      "amp": true,
+      "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "parameters": 716499
+    }
+  },
+  "arms": {
+    "0": {
+      "1729": {
+        "mean": 0.012473240206779397,
+        "ci95": [
+          -0.004730311192269674,
+          0.03276904716524555
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 20,
+            "mean_brier_difference": 0.04140281453784602
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 33,
+            "mean_brier_difference": -0.015689504255665787
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 18,
+            "mean_brier_difference": 0.0650692909351635
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 29,
+            "mean_brier_difference": -0.008076754016377695
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1729/sequence/step-003000.pt --out runs/replication-20261208/s1729/dev-0 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.0,
+          "probe_mode": "mixed",
+          "dev_base": 1400000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 1.0,
+            "dreamed": 0.0
+          },
+          "seconds": 345.3756453990936,
+          "split": "development",
+          "checkpoint_sha256": "971793b577aed4e8621928ebf647acca6345512e9e8e280a7ee2a3a7f3ad02cd",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "4f12916faf490a622f009691338c3496a54c45125a5b2e7eaff9c350bbc1fc04"
+        }
+      },
+      "1730": {
+        "mean": 0.00393182978796215,
+        "ci95": [
+          -0.01133394683670578,
+          0.019883829106611534
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 22,
+            "mean_brier_difference": 0.005637836731387358
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 31,
+            "mean_brier_difference": 0.005604503064459238
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 20,
+            "mean_brier_difference": 0.020056641867750597
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 27,
+            "mean_brier_difference": -0.011323031912872423
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1730/sequence/step-003000.pt --out runs/replication-20261208/s1730/dev-0 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.0,
+          "probe_mode": "mixed",
+          "dev_base": 1400000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.9860750758053598,
+            "dreamed": 0.065675316446807
+          },
+          "seconds": 330.0997347831726,
+          "split": "development",
+          "checkpoint_sha256": "8cee51a8b41b8a2eb60eaa930e1586df2db0c293486933c3f3c2f045395ac95f",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "219bd40b0d6f7706da3bb91b988cacd296ff17e3df51767b7fa353cd47bfd51b"
+        }
+      },
+      "1731": {
+        "mean": 0.002956363698074358,
+        "ci95": [
+          -0.011310176380782433,
+          0.017491071883839325
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 15,
+            "mean_brier_difference": 0.065393565868797
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 38,
+            "mean_brier_difference": -0.018367098682885514
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 20,
+            "mean_brier_difference": 0.01038283951993365
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 27,
+            "mean_brier_difference": -0.007221265136057135
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1731/sequence/step-003000.pt --out runs/replication-20261208/s1731/dev-0 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.0,
+          "probe_mode": "mixed",
+          "dev_base": 1400000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.9754893381007708,
+            "dreamed": 0.0
+          },
+          "seconds": 329.05837774276733,
+          "split": "development",
+          "checkpoint_sha256": "3f0f79707c3366c02b9b14449d407014e1ce3c7ce1db6d425235fc74ff8365ae",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "4741f58c70036ab7ca03b258a5cfdb22e15c5ef0efe2fdf245338815a6e88056"
+        }
+      },
+      "1732": {
+        "mean": 0.01975998073863314,
+        "ci95": [
+          0.0007257297329407391,
+          0.040419580019273045
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 42,
+            "mean_brier_difference": 0.028363592119333748
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 11,
+            "mean_brier_difference": 0.03857352065863482
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 22,
+            "mean_brier_difference": -0.0012593594814728998
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 25,
+            "mean_brier_difference": 0.015524975447948706
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1732/sequence/step-003000.pt --out runs/replication-20261208/s1732/dev-0 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.0,
+          "probe_mode": "mixed",
+          "dev_base": 1400000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.9262862012964124,
+            "dreamed": 0.3655510770678021
+          },
+          "seconds": 255.83681058883667,
+          "split": "development",
+          "checkpoint_sha256": "a668f18ccb548c221f5832630cf64739c5414318ade33bd67e30c8d05fa14816",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "6675f94920f529af9ebe0a38ae0f617d090955a082f1d075c6a75baf9d11a223"
+        }
+      },
+      "1733": {
+        "mean": -0.0011147656469156113,
+        "ci95": [
+          -0.003361470700296473,
+          0.0012489910940073287
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 40,
+            "mean_brier_difference": -0.002073000031766666
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 13,
+            "mean_brier_difference": 0.003267815665195239
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 29,
+            "mean_brier_difference": -0.0030253188047871284
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 18,
+            "mean_brier_difference": 0.0009275599039107832
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1733/sequence/step-003000.pt --out runs/replication-20261208/s1733/dev-0 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1400000 --persistence 0",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.0,
+          "probe_mode": "mixed",
+          "dev_base": 1400000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.9219363585743429,
+            "dreamed": 0.47969181256897203
+          },
+          "seconds": 238.53631925582886,
+          "split": "development",
+          "checkpoint_sha256": "a9e955d7bc1471314b799bb9ec2c5b346a15a9f91716568e07ca38777625cba6",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "d4710f96fd3a76430e8f15d4e40050e9dbb10bf7aed485675050d4a6dffb43dc"
+        }
+      }
+    },
+    "0.9": {
+      "1729": {
+        "mean": 0.11402009190787478,
+        "ci95": [
+          0.08656801567268811,
+          0.14446341465799323
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 37,
+            "mean_brier_difference": 0.060670167325020175
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 19,
+            "mean_brier_difference": 0.2101789626683662
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 21,
+            "mean_brier_difference": 0.07351184063931433
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 23,
+            "mean_brier_difference": 0.15739408937552926
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1729/sequence/step-003000.pt --out runs/replication-20261208/s1729/dev-0.9 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1300000 --persistence 0.9",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.9,
+          "probe_mode": "mixed",
+          "dev_base": 1300000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.5582248709627744,
+            "dreamed": 0.690460662091356
+          },
+          "seconds": 331.241468667984,
+          "split": "development",
+          "checkpoint_sha256": "971793b577aed4e8621928ebf647acca6345512e9e8e280a7ee2a3a7f3ad02cd",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "76667fb4ec76b4c043be77888fec861ba8f981fde2a97a19111d65ea104554f1"
+        }
+      },
+      "1730": {
+        "mean": 0.0758907548885731,
+        "ci95": [
+          0.04728174766080006,
+          0.10788567493018748
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 40,
+            "mean_brier_difference": 0.01571984014617539
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 16,
+            "mean_brier_difference": 0.18538277856138163
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 14,
+            "mean_brier_difference": 0.02288798824735852
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 30,
+            "mean_brier_difference": 0.12245751968550561
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1730/sequence/step-003000.pt --out runs/replication-20261208/s1730/dev-0.9 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1300000 --persistence 0.9",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.9,
+          "probe_mode": "mixed",
+          "dev_base": 1300000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.8796297493089803,
+            "dreamed": 0.6628266022771363
+          },
+          "seconds": 344.41907715797424,
+          "split": "development",
+          "checkpoint_sha256": "8cee51a8b41b8a2eb60eaa930e1586df2db0c293486933c3f3c2f045395ac95f",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "531a73855c22ea443109f7b60a98b9b7a58154b439dde618cf94800c02d930a1"
+        }
+      },
+      "1731": {
+        "mean": 0.06417783126283506,
+        "ci95": [
+          0.04512354168055762,
+          0.0861339704821523
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 33,
+            "mean_brier_difference": 0.013349642565571519
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 23,
+            "mean_brier_difference": 0.08470179873305106
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 18,
+            "mean_brier_difference": 0.05081459468357667
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 26,
+            "mean_brier_difference": 0.11978618640211891
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1731/sequence/step-003000.pt --out runs/replication-20261208/s1731/dev-0.9 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1300000 --persistence 0.9",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.9,
+          "probe_mode": "mixed",
+          "dev_base": 1300000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.618825552056893,
+            "dreamed": 0.5809770562750459
+          },
+          "seconds": 256.7572441101074,
+          "split": "development",
+          "checkpoint_sha256": "3f0f79707c3366c02b9b14449d407014e1ce3c7ce1db6d425235fc74ff8365ae",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "11dfc917c227afde2689d190c9ec6ee15b640dd115ca986b8d2c672cd622b4b5"
+        }
+      },
+      "1732": {
+        "mean": 0.06625600501817662,
+        "ci95": [
+          0.04544048579261618,
+          0.09200891204594412
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 38,
+            "mean_brier_difference": 0.030658200130647326
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 18,
+            "mean_brier_difference": 0.08081615387723903
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 21,
+            "mean_brier_difference": 0.04945853096340065
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 23,
+            "mean_brier_difference": 0.12901169464484116
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1732/sequence/step-003000.pt --out runs/replication-20261208/s1732/dev-0.9 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1300000 --persistence 0.9",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.9,
+          "probe_mode": "mixed",
+          "dev_base": 1300000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.6753849485562539,
+            "dreamed": 0.48784330687216365
+          },
+          "seconds": 244.29956245422363,
+          "split": "development",
+          "checkpoint_sha256": "a668f18ccb548c221f5832630cf64739c5414318ade33bd67e30c8d05fa14816",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "a4e87c71d9836e621d2a41087f2af28bb9b20133f762aafba06dffc3450c5b28"
+        }
+      },
+      "1733": {
+        "mean": 0.011720472665096682,
+        "ci95": [
+          0.0007500122681761723,
+          0.025324726047789407
+        ],
+        "donor_strata": {
+          "opposite_donor_fact=False, wrong_precontact_read=False": {
+            "worlds": 35,
+            "mean_brier_difference": -0.002380507121978216
+          },
+          "opposite_donor_fact=False, wrong_precontact_read=True": {
+            "worlds": 21,
+            "mean_brier_difference": 0.011546257893498005
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=False": {
+            "worlds": 30,
+            "mean_brier_difference": 0.0262498140450586
+          },
+          "opposite_donor_fact=True, wrong_precontact_read=True": {
+            "worlds": 14,
+            "mean_brier_difference": 0.01609994133312068
+          }
+        },
+        "manifest": {
+          "command": "C:\\Users\\abhin\\afterimage\\scripts\\dream_assay.py --checkpoint runs/replication-20261208/s1733/sequence/step-003000.pt --out runs/replication-20261208/s1733/dev-0.9 --worlds 100 --probe-worlds 150 --blind 12 --dev-base 1300000 --persistence 0.9",
+          "git_commit": "039d627d832293e3ab6a5a90a1be88036df00d59",
+          "torch": "2.6.0+cpu",
+          "python": "3.10.0",
+          "device": "cpu",
+          "persistence": 0.9,
+          "probe_mode": "mixed",
+          "dev_base": 1300000,
+          "blind_steps": 12,
+          "probe_base_rate": 0.40444444444444444,
+          "ledger_weights": {
+            "partial": 0.3787664795808253,
+            "dreamed": 0.37137875175859614
+          },
+          "seconds": 254.10326194763184,
+          "split": "development",
+          "checkpoint_sha256": "a9e955d7bc1471314b799bb9ec2c5b346a15a9f91716568e07ca38777625cba6",
+          "worlds": 100,
+          "probe_worlds": 150,
+          "lock_sha256": null,
+          "rows_sha256": "54a326b70779e1884e642f33fb367c38235867df4beb84c5e33fd8b6f8210ebe"
+        }
+      }
+    }
+  },
+  "overall": {
+    "0": {
+      "mean_brier_difference": 0.007601329756906687,
+      "positive_lower_ci_seeds": 1
+    },
+    "0.9": {
+      "mean_brier_difference": 0.06641303114851124,
+      "positive_lower_ci_seeds": 5
+    }
+  }
+}

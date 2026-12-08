@@ -4,7 +4,7 @@ Builds final-cohort seed lists and map fingerprints, asserts they are unique and
 development, calibration and probe split, and hashes the code, configs, checkpoints and protocol files.
 The freeze is only binding once the owner approves it and the manifest hash is recorded.
 """
-import hashlib, json, subprocess
+import argparse, hashlib, json, subprocess
 from pathlib import Path
 from afterimage.environment import build_map, fingerprint
 from afterimage import contamination as c
@@ -17,6 +17,7 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "dev3_blank": (700_000, 100), "dev4_ledger": (800_000, 100), "calib": (c.SPLITS["calib"], 100),
     "dev5_ledger2": (1_000_000, 100), "dev6_reality_check": (1_100_000, 100),
     "handoff_smoke": (1_510_000, 4), "train": (17, 12), "validation": (401, 3), "legacy_test": (901, 6),
+    "paired_blind_readout": (1_600_000, 200),
     "dev7_neutral_gate_a": (1_200_000, 100), "dev8_arm_gate": (1_300_000, 100), "dev9_arm_estimate": (1_400_000, 100),
 }
 
@@ -41,7 +42,11 @@ files = ["afterimage/contamination.py", "afterimage/ledger.py", "afterimage/envi
          "docs/preregistration_draft.md", "docs/dream_contamination_protocol.md", "configs/dream-contamination-local.json"]
 files += ["scripts/study_lock.py", "afterimage/training.py", "afterimage/_vendor/world_gen.py"]
 files += [f"configs/dream-contamination-local-s{s}.json" for s in (1730, 1731, 1732, 1733)]
-ckpts = {f"seed-{s}": f"runs/dream-contamination-v1/train-ln-s{s}/sequence/step-003000.pt" for s in (1729, 1730, 1731, 1732, 1733)}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--checkpoint-template", default="runs/dream-contamination-v1/train-ln-s{seed}/sequence/step-003000.pt")
+parser.add_argument("--output", type=Path, default=Path("docs/final_freeze_manifest.json"))
+args = parser.parse_args()
+ckpts = {f"seed-{s}": args.checkpoint_template.format(seed=s) for s in range(1729, 1734)}
 manifest = {
     "status": "CANDIDATE: not binding until the owner approves and the manifest sha256 is recorded. Primary estimand (per-arm-readout false swap vs neutral) passed its positive-control gate on development cohort 1300000+ (5/5 seeds).",
     "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
@@ -52,6 +57,6 @@ manifest = {
     "persistence_arms": [0.0, 0.9], "file_sha256": {f: source_hash(f) for f in files},
     "checkpoint_sha256": {k: sha(p) for k, p in ckpts.items()},
 }
-Path("docs/final_freeze_manifest.json").write_text(json.dumps(manifest, indent=1))
-print("manifest sha256:", source_hash("docs/final_freeze_manifest.json"))
+args.output.write_text(json.dumps(manifest, indent=1))
+print("manifest sha256:", source_hash(args.output))
 print("cohorts unique and disjoint from", len(DEV_RANGES), "development splits")

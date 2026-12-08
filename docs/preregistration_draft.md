@@ -1,6 +1,6 @@
 # Candidate preregistration for the donor-state experiment
 
-**Draft, 8 December 2026.** The manifest at `205c793` identifies the earlier candidate. Its source hashes predate the turn repair and run validation. The two reserved final cohorts have no reported outcomes. Review the revised development estimates before recording a replacement digest.
+**Draft, 8 December 2026.** The manifest at `205c793` identifies the earlier candidate. Its source hashes predate the turn repair and run validation. The two reserved final cohorts have no reported outcomes. The [corrected development replication](evidence/dream-replication-20261208/README.md) uses five replacement weights. Review the matched-history design and dependence assumptions before recording a replacement digest.
 
 ## Primary question and decision
 
@@ -12,7 +12,7 @@ The donor for row i is also a recipient in another row. Evaluate donor reuse in 
 
 ## How to run after registration
 
-Run modules from the repository root with the CPU environment. Verify exact checkpoint bytes, use a clean source commit and regenerate the candidate with `python -m scripts.freeze_final`. Record its printed canonical SHA-256 outside the run outputs. The historical manifest cannot validate the revised runner.
+Run modules from the repository root with the CPU environment. Verify exact checkpoint bytes, use a clean source commit and create a separate candidate with `python -m scripts.freeze_final --checkpoint-template "runs/replication-20261208/s{seed}/sequence/step-003000.pt" --output docs/replication_freeze_manifest.json`. Record its printed canonical SHA-256 outside the run outputs. The historical manifest cannot validate the revised runner.
 
 ```powershell
 # Set $lock to the independently recorded digest.
@@ -20,12 +20,12 @@ foreach ($cohort in 'A','B') {
   $start = if ($cohort -eq 'A') {2000000} else {3000000}
   foreach ($seed in 1729..1733) {
     foreach ($arm in '0','0.9') {
-      & $py -m scripts.dream_assay --checkpoint "runs/dream-contamination-v1/train-ln-s$seed/sequence/step-003000.pt" --out "runs/final-$cohort-$arm-s$seed" --worlds 400 --probe-worlds 150 --blind 12 --dev-base $start --persistence $arm --lock-sha256 $lock
+      & $py -m scripts.dream_assay --checkpoint "runs/replication-20261208/s$seed/sequence/step-003000.pt" --out "runs/final-$cohort-$arm-s$seed" --worlds 400 --probe-worlds 150 --blind 12 --dev-base $start --persistence $arm --manifest docs/replication_freeze_manifest.json --lock-sha256 $lock
       if ($LASTEXITCODE) {throw "Assay failed for $cohort $seed $arm"}
     }
   }
 }
-& $py -m scripts.final_analysis --lock-sha256 $lock --cohort 'A=runs/final-A-0-s{seed}' --cohort 'B=runs/final-B-0-s{seed}' --pc 'A=runs/final-A-0.9-s{seed}' --pc 'B=runs/final-B-0.9-s{seed}'
+& $py -m scripts.final_analysis --manifest docs/replication_freeze_manifest.json --lock-sha256 $lock --cohort 'A=runs/final-A-0-s{seed}' --cohort 'B=runs/final-B-0-s{seed}' --pc 'A=runs/final-A-0.9-s{seed}' --pc 'B=runs/final-B-0.9-s{seed}'
 ```
 
 Save every run's rows, summary, model digest and registered source. The analysis checks the checkpoint identity, settings, lock, expected seeds and map fingerprints, matched sensor streams and recomputed direct results. The historical control failures and changes in estimand remain in RESEARCH_LOG.md. The original duration estimate was about 2.7 CPU hours for 20 runs.

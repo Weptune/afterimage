@@ -1,0 +1,162 @@
+{
+  "1729": {
+    "blind_readout_sha256": "babacdd819ce750d9938065f6bdc47311857b76196da1f4132e2bffc7a001768",
+    "paired_blind_sha256": "26c03a72d43475824f5639b0d246e5793a7f67ba05a3579e3a8b11b86296bce5",
+    "blind_auc": 0.6050903119868637,
+    "blind_brier": 0.24482405819076233,
+    "prior_brier": 0.24644444444444447,
+    "by_precontact_read_conflict": {
+      "False": {
+        "n": 61,
+        "mean_delta": -0.006513650440835219
+      },
+      "True": {
+        "n": 39,
+        "mean_delta": 0.0421706845530484
+      }
+    },
+    "discordant": 54,
+    "fraction_correct": {
+      "mean": 0.7592592592592593,
+      "ci95": [
+        0.6481481481481481,
+        0.8703703703703703
+      ]
+    },
+    "paired_brier_gain": {
+      "mean": 0.04883663796893214,
+      "ci95": [
+        0.023282139835113992,
+        0.0749461898036088
+      ]
+    }
+  },
+  "1730": {
+    "blind_readout_sha256": "158acaa1bed41a9db922548bb222233d941663c7665559aec104afc3979199cc",
+    "paired_blind_sha256": "d3097d0d06858b80ffb03f0dc0a0611c4bde9fb446ccfbf1504d1a4f5f141bfe",
+    "blind_auc": 0.715927750410509,
+    "blind_brier": 0.2130277821426539,
+    "prior_brier": 0.24644444444444447,
+    "by_precontact_read_conflict": {
+      "False": {
+        "n": 64,
+        "mean_delta": -0.01801128686058324
+      },
+      "True": {
+        "n": 36,
+        "mean_delta": 0.04294181494093173
+      }
+    },
+    "discordant": 54,
+    "fraction_correct": {
+      "mean": 0.7222222222222222,
+      "ci95": [
+        0.5925925925925926,
+        0.8333333333333334
+      ]
+    },
+    "paired_brier_gain": {
+      "mean": 0.07814507978112291,
+      "ci95": [
+        0.04138584150516707,
+        0.11644524388784924
+      ]
+    }
+  },
+  "1731": {
+    "blind_readout_sha256": "c081f97434e0074ab59433224914f807d54b5a3a5ef47faaccd2c4300bee4c4c",
+    "paired_blind_sha256": "bbc8fdaf99aa8eadfac8e99871c37a5ae29ba7e7e83c44917bb010ecc9aa18ac",
+    "blind_auc": 0.6711822660098522,
+    "blind_brier": 0.24522289431112276,
+    "prior_brier": 0.24644444444444447,
+    "by_precontact_read_conflict": {
+      "False": {
+        "n": 63,
+        "mean_delta": -0.008582857489490552
+      },
+      "True": {
+        "n": 37,
+        "mean_delta": 0.02260422680122542
+      }
+    },
+    "discordant": 54,
+    "fraction_correct": {
+      "mean": 0.7592592592592593,
+      "ci95": [
+        0.6296296296296297,
+        0.8703703703703703
+      ]
+    },
+    "paired_brier_gain": {
+      "mean": 0.08520818397019835,
+      "ci95": [
+        0.04576051675716873,
+        0.1258540784217707
+      ]
+    }
+  },
+  "1732": {
+    "blind_readout_sha256": "9076dbc966ab926a23a3f9567cdf852abf6b2a857a07a51ebd7c58b571424911",
+    "paired_blind_sha256": "7eab53c32709352c16663648f82acd7317d17027c8187f286fdb05a845275762",
+    "blind_auc": 0.6399835796387521,
+    "blind_brier": 0.23312885803738467,
+    "prior_brier": 0.24644444444444447,
+    "by_precontact_read_conflict": {
+      "False": {
+        "n": 61,
+        "mean_delta": 0.013004789919970434
+      },
+      "True": {
+        "n": 39,
+        "mean_delta": 0.030325792019105586
+      }
+    },
+    "discordant": 54,
+    "fraction_correct": {
+      "mean": 0.6481481481481481,
+      "ci95": [
+        0.5185185185185185,
+        0.7777777777777778
+      ]
+    },
+    "paired_brier_gain": {
+      "mean": 0.04457723403439541,
+      "ci95": [
+        0.008179283519547635,
+        0.08285434104412177
+      ]
+    }
+  },
+  "1733": {
+    "blind_readout_sha256": "943fa4201d2e09793158216012b37375d54d102b1a4d9ad0856578cb9c616427",
+    "paired_blind_sha256": "b3f3d1593467ab9affb4becdc1e11699a7ac8a7c8ce5058be9cd5da24b95c88d",
+    "blind_auc": 0.5176518883415435,
+    "blind_brier": 0.2561550773240529,
+    "prior_brier": 0.24644444444444447,
+    "by_precontact_read_conflict": {
+      "False": {
+        "n": 62,
+        "mean_delta": -0.0024681415616489115
+      },
+      "True": {
+        "n": 38,
+        "mean_delta": 0.0010933740034387198
+      }
+    },
+    "discordant": 54,
+    "fraction_correct": {
+      "mean": 0.6296296296296297,
+      "ci95": [
+        0.5,
+        0.7592592592592593
+      ]
+    },
+    "paired_brier_gain": {
+      "mean": 0.009641412026528885,
+      "ci95": [
+        -0.003941851353956154,
+        0.023501051499953966
+      ]
+    }
+  }
+}

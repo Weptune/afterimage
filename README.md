@@ -2,7 +2,7 @@
 
 **Continue the research** using [GEMINI.md](GEMINI.md) or [CLAUDE.md](CLAUDE.md). The [project plan](PROJECT_PLAN.md) sets out the remaining experiments and paper.
 
-**Current study.** After 12 blind actions, a recurrent world model sees the real maze again. On development worlds, substituting a donor state changed wall-prediction Brier error by +0.002 on average over five seeds. A planted persistence control produced a detectable change in all five. Donors can agree with the recipient about the wall. See the [paper draft](docs/paper_draft.md) for results and the [protocol](docs/dream_contamination_protocol.md) for their scope.
+**Current study.** Can a model carry information about a particular maze through 12 actions without seeing it? What happens when it sees the maze again? We retrained five recurrent models and tested both questions. After the real frame returned, replacing a neutral state with another maze's state increased wall-prediction error by 0.0076 Brier on average. One seed had a wholly positive 95% interval. The same test detected deliberately planted persistence in all five. The [replication report and figure](docs/evidence/dream-replication-20261208/README.md) also show what each model retained before the real frame arrived.
 
 **Study 0 (prior pilot):** [Explore the 128-pair wall-memory study](website/scale.html) · [Watch the recorded intervention](website/wall-transplant.mp4) · [Methods, controls and results](docs/wall_memory_study.md). Three trained visual encoders each identified 256/256 withheld walls after blind rotation. Swapping visual codes switched every choice to the donor. A full-RGB geometry control also solved this test. This is background evidence for the new question, not a result about dream contamination.
 
