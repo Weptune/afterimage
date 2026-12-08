@@ -23,3 +23,18 @@ Paired differences in Brier gain (mean of five seed means; "CI>0" is seeds whose
 **Reading.** With one look, entropy-guided choice is modestly better than random on average and has the lowest collateral flips of the non-oracle policies at both budgets, but the advantage is not statistically reliable per seed and is small next to a fixed route. With two looks it gives no advantage. Most of the benefit is that any real look corrects some false facts. The preregistered gate for Stage 4 (gains persist under equal budgets) is **not met**; per the plan this is reported as a negative or weak result and the learned policy stays future work.
 
 **Caveats.** One toy fact type; facts spaced so each look covers exactly one fact; the oracle's correction count is much larger than any non-oracle policy's (0.81 vs 0.47) because looks are chosen by readout entropy, which is only weakly related to which dreamed fact is wrong; world is the unit but the cohort is the same 100 worlds across seeds; noisy odometry, dropped frames and changed turn sizes are not tested; development data, not preregistered.
+
+## Replacement five-seed benchmark (cohort 1850000+, 8 December 2026)
+
+Verified across all five replacement CUDA-AMP models (`runs/replication-20261208/s{1729..1733}`), 100 fresh shared worlds (`1850000..1850099`), both dream types (`own`, `swap`), budgets `1` and `2`, and five policies including `raw_uncertainty` (entropy of the unshrunk model readout, removing the `w_dreamed = 0` tie degeneracy). All 10,000 rows verified for exact world coverage, uniqueness, checkpoint hashes, and exact `real_observations_used == budget` (`scripts/benchmark_reality_check.py`, `docs/evidence/dream-replication-20261208/reality-check-dev12.json`).
+
+| Condition | random (Brier / fixed / collat / sel/look) | fixed | uncertainty | raw_uncertainty | oracle (ceiling) |
+|---|---|---|---|---|---|
+| own, budget 1 | +0.146 / 0.320 / 0.092 / +0.228 | +0.135 / 0.336 / 0.074 / +0.262 | +0.136 / 0.358 / 0.080 / +0.278 | +0.137 / 0.360 / 0.104 / +0.256 | +0.192 / 0.754 / 0.156 / +0.598 |
+| own, budget 2 | +0.126 / 0.344 / 0.070 / +0.137 | +0.168 / 0.422 / 0.036 / +0.193 | +0.140 / 0.416 / 0.052 / +0.182 | +0.138 / 0.364 / 0.072 / +0.146 | +0.167 / 0.440 / 0.042 / +0.199 |
+| swap, budget 1 | +0.132 / 0.342 / 0.078 / +0.264 | +0.123 / 0.366 / 0.060 / +0.306 | +0.128 / 0.404 / 0.064 / +0.340 | +0.125 / 0.412 / 0.080 / +0.332 | +0.197 / 0.792 / 0.124 / +0.668 |
+| swap, budget 2 | +0.129 / 0.392 / 0.058 / +0.167 | +0.166 / 0.462 / 0.038 / +0.212 | +0.137 / 0.458 / 0.056 / +0.201 | +0.146 / 0.412 / 0.050 / +0.181 | +0.171 / 0.492 / 0.044 / +0.224 |
+
+**Paired verdict (H3 cleanly negative):**
+- **Budget 1:** `uncertainty − random` Brier gain `−0.0101` (`own`) / `−0.0046` (`swap`), `0/5` positive; `uncertainty − fixed` `+0.0007` / `+0.0047` (`0/5`). `raw_uncertainty − random` `−0.0094` / `−0.0078` (`0/5`); `raw_uncertainty − fixed` `+0.0015` / `+0.0015` (`0/5`) with **adverse collateral-flip increases** (`+0.030` / `+0.020`, `1/5` seeds CI > 0). Oracle beat `uncertainty` on selective repair per look by `+0.320` (`own`) and `+0.328` (`swap`) in `5/5` seeds.
+- **Budget 2 (inconclusive vs random, adverse vs fixed):** `fixed` outperformed both `uncertainty` (`dBrier = −0.0274` own / `−0.0286` swap, `0/5` positive; collateral flips `+0.016` / `+0.018`, `1/5` adverse) and `raw_uncertainty` (`dBrier = −0.0297` own [`1/5` CI < 0] / `−0.0203` swap; selective repair/look `−0.047` own [`2/5` seeds significantly worse] / `−0.031` swap; collateral flips `+0.036` / `+0.012`, `1/5` adverse).

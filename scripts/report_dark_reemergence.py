@@ -171,7 +171,7 @@ def plot(summary: dict, dest: Path):
         bx.spines[["top", "right"]].set_visible(False)
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, frameon=False, loc="lower center", bbox_to_anchor=(0.5, -0.04), ncol=4, fontsize=9)
+    fig.legend(handles, labels, frameon=False, loc="lower center", bbox_to_anchor=(0.5, -0.08), ncol=4, fontsize=9)
     fig.suptitle("Post-recontact dark re-emergence across 5 seeds (cohort 1900000, n=100 shared worlds)", fontsize=14)
     dest.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(dest, dpi=180, bbox_inches="tight")

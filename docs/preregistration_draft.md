@@ -1,21 +1,35 @@
-# Candidate preregistration for the donor-state experiment
+# Candidate preregistration for confirmatory contamination evaluation
 
-**Draft, 8 December 2026.** The manifest at `205c793` identifies the earlier candidate. Its source hashes predate the turn repair and run validation. The two reserved final cohorts have no reported outcomes. The [corrected development replication](evidence/dream-replication-20261208/README.md) uses five replacement weights. Review the matched-history design and dependence assumptions before recording a replacement digest.
+**Draft, 8 December 2026 (awaiting owner approval; final cohorts A and B remain untouched).** The historical manifest at `docs/final_freeze_manifest.json` (`205c793`) is preserved intact for the historical CPU record and cannot validate the revised runner or replacement weights. All 20 development, calibration, and probe splits (through `dev13_dark_reemergence`, seeds `1900000..1900099`) are logged in `scripts/freeze_final.py` and verified 100% map-fingerprint disjoint from cohorts A (`2000000..2000399`) and B (`3000000..3000399`).
 
-## Primary question and decision
+## Primary estimand, dependence rule, and minimum meaningful effect (MME)
 
-On direct recontact after 12 blind actions, quantify Brier(donor state) minus Brier(mean-state control) per world, each arm evaluated by its own probe trained on 150 separate worlds. The historical JSON key is `DCE_false_swap_vs_neutral_armprobe_brier`. The donor may agree with the recipient. A wrong-dream-only analysis would require its own eligibility rule and validated precontact readout. Keep all candidate worlds in the primary analysis.
+1. **Donor-swap primary estimand (legacy locked runner `scripts/dream_assay.py` + `scripts/final_analysis.py`):**
+   - Direct recontact after 12 blind actions: `DCE_false_swap_vs_neutral_armprobe_brier` (Brier(donor) − Brier(neutral), per-arm probes fitted on 150 `probe_train` worlds, all 400 worlds retained).
+   - **Dependence-aware interval (audited in `docs/evidence/dream-replication-20261208/dependence-check.json`):** Because cyclic donor assignment (`i → (i+1) mod N`) induces 1-dependence across adjacent rows, development lag-1 autocorrelation averaged `+0.031` (`p=0`) and `−0.013` (`p=0.9`), and circular block bootstrap (`L=4`) widened CI widths by at most `3.1%`. Confirmatory reporting must publish both the preregistered world-level bootstrap CI and the circular block bootstrap (`L=4`) CI side by side.
+   - **Minimum meaningful effect (MME):** `≥ +0.010` Brier across-seed mean (matching the weakest seed's positive-control floor in historical development and exceeding the `0.0076` replacement noise level), with 95% lower limit `> 0` in at least `4/5` seeds in **both** cohorts A and B, gated on planted persistence (`0.9`) lower limit `> 0` in `5/5` seeds in cohort A. An equivalence/practical-null claim requires upper 95% confidence limits below `+0.010` Brier.
+2. **Matched-history & dark re-emergence confirmatory option (`afterimage/matched_history.py`, `afterimage/dark_reemergence.py`):**
+   - Independent worlds (zero donor reuse — standard world-level bootstrap is exact), identical observed history/blind actions/real pixels across all 5 arms (`base`, `wall`, `no_wall`, `sham_pos`, `sham_neg`).
+   - Primary contrast: fixed latent-only signed shift `Δp_lat = p_lat(wall) − p_lat(no_wall)` and truth-aligned `Brier(conflict) − Brier(agree)`, reported alongside **absolute** `|Δp_wall| − |Δp_sham|`, off-heading shifts `(-6, -2, +2, +6)`, and native 1-step RGB center-cone MSE.
+   - **MME:** `Δp_lat ≥ +0.02` (and `rebound_from_h0 ≥ +0.02` for dark re-emergence at `h ∈ {1, 2, 4, 8, 12}`), strictly exceeding equal-norm sham in both signed and absolute 95% CIs, in `≥ 4/5` seeds in both cohorts A and B, with native RGB corroboration distinguishing behavioral carryover from readout-only carryover. Register this protocol in a dedicated manifest before running it on cohorts A/B.
+3. **Deterministic pre-final replay selection rule (no cherry-picking):**
+   - Select the showcase recorded episode from Cohort A (`seed 1729` or median-effect seed ranked by direct contrast) as the **unique world whose primary contrast equals the empirical median** (lower median on even `N`, breaking exact ties by smallest `world_seed`) among eligible conflicting-dream worlds in Cohort A. Publish the exact rule, world ID, and cohort aggregate together.
 
-Use the original five model seeds (1729–1733), two cohorts of 400 distinct worlds starting at 2000000 and 3000000, and persistence settings 0 and 0.9. The historical rule requires a positive across-seed mean and world-bootstrap lower 95% limit above zero in at least four seeds in **each** standard cohort. The planted-arm lower limit must exceed zero for every seed in cohort A. Report the planted control in B separately. Failure of the validity check makes the study inconclusive. Report means and intervals for each seed even when the decision is negative. An equivalence claim requires a prospectively justified margin and corresponding interval analysis.
+## Revised CPU runtime estimates (measured 8 December 2026 on this host, `OMP_NUM_THREADS=1`)
 
-The donor for row i is also a recipient in another row. Evaluate donor reuse in the uncertainty calculation on development data before registration. Recheck the positive control on fresh development worlds after the probe/turn change. Prespecify any dependence correction and secondary schedule (partial recontact and blind 4/30) before final data collection. The commands below cover the primary horizon only. The ledger and active looks are separate exploratory studies.
+- **Donor-swap `scripts/dream_assay.py` (`400` worlds × 2 cohorts × 5 seeds × 2 arms = 20 runs):** Development 100-world runs took `239–345s` (`~4.9 min`) single-threaded CPU; scaling to 400 worlds (`probe_worlds=150` constant) is `~11–14 min` per run → `~3.8–4.5 CPU hours` sequentially, or **`~45–60 min` wall-clock** running 5 seeds in parallel.
+- **Matched-history (`400` worlds × 20 runs):** 100-world runs took `~82s` in 5-seed parallel batches → `~4.5 min` per 5-seed batch at 400 worlds → **`~18 min` wall-clock** for all 20 runs.
+- **Dark re-emergence (`400` worlds × 20 runs):** 100-world runs took `~317s` per 5-seed parallel batch → `~18 min` per 5-seed batch at 400 worlds → **`~72 min` wall-clock** for all 20 runs.
+- Reserve additional time for secondary horizons (blind `4` and `30`), report verification, and figure/replay export.
 
-## How to run after registration
+## How to run after owner registration
 
-Run modules from the repository root with the CPU environment. Verify exact checkpoint bytes, use a clean source commit and create a separate candidate with `python -m scripts.freeze_final --checkpoint-template "runs/replication-20261208/s{seed}/sequence/step-003000.pt" --output docs/replication_freeze_manifest.json`. Record its printed canonical SHA-256 outside the run outputs. The historical manifest cannot validate the revised runner.
+Verify clean committed code and exact replacement checkpoint digests, then generate the separate replacement freeze manifest (preserving `docs/final_freeze_manifest.json`) and record its printed canonical SHA-256 outside the run outputs before running:
 
 ```powershell
-# Set $lock to the independently recorded digest.
+$py = ".\.venv-cpu\Scripts\python.exe"
+& $py -m scripts.freeze_final --checkpoint-template "runs/replication-20261208/s{seed}/sequence/step-003000.pt" --output docs/replication_freeze_manifest.json
+# Record the printed manifest sha256 externally as $lock before executing any cohort A/B run.
 foreach ($cohort in 'A','B') {
   $start = if ($cohort -eq 'A') {2000000} else {3000000}
   foreach ($seed in 1729..1733) {
@@ -27,5 +41,3 @@ foreach ($cohort in 'A','B') {
 }
 & $py -m scripts.final_analysis --manifest docs/replication_freeze_manifest.json --lock-sha256 $lock --cohort 'A=runs/final-A-0-s{seed}' --cohort 'B=runs/final-B-0-s{seed}' --pc 'A=runs/final-A-0.9-s{seed}' --pc 'B=runs/final-B-0.9-s{seed}'
 ```
-
-Save every run's rows, summary, model digest and registered source. The analysis checks the checkpoint identity, settings, lock, expected seeds and map fingerprints, matched sensor streams and recomputed direct results. The historical control failures and changes in estimand remain in RESEARCH_LOG.md. The original duration estimate was about 2.7 CPU hours for 20 runs.
