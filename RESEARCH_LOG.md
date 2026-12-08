@@ -2,6 +2,14 @@
 
 ## 2026-12-09 (35-model depth & width scaling: 4L, W=32, Layer-0 epistemic gate, embodied collisions & foggy recontact)
 
+### 11. Native Zero-Parameter Architectural Cure (`transformer-l0gate`, models 36–40, `dev20`, `dev22`, `dev23`)
+- **Implementation & training (`afterimage/model.py`, `tests/test_transformer_model.py`, `configs/transformer-l0gate-s{1729..1733}.json`):** Added backwards-compatible `epistemic_l0_gate=True` to `WorldModel` (zero extra parameters, exact `854,739` param match to `transformer-tagged-redark`), automatically applying a causal Layer-0 attention mask at post-gap recontact boundaries (`_epistemic_l0_mask(ctx[0, :, -1] > 0.5)`) while keeping deeper layers open. Trained 5 seeds on RTX 3050 CUDA (`runs/transformer-l0gate-20261208/`, `val = 0.0402–0.0491`, ~34 min total; **40 trained models across 8 five-seed families**).
+- **Results (zero inference wrapper, zero Layer-1 bypass):**
+  - `dev20` full horizon (`unedited-donor-transformer-l0gate.json`): **`0/5` unedited afterimages across every horizon `h ∈ {0, 1, 2, 4, 8, 12}`** (`h=2: r = −0.132, opp_dB = +0.0004`; `h=4: r = −0.128, opp_dB = +0.0004`; `h=12: r = −0.256, opp_dB = −0.0148`).
+  - `dev20` layer ablation (`unedited-layer-ablation.json`): native `flush_L0_only` achieves **`ownB = 0.0899` (`h=2`) / `0.0903` (`h=4`)** — our lowest unedited Brier across all 40 models (`−57%` vs `2L` standard `0.2124`, beating even its own `flush_all = 0.0931`). Disabling the gate at test time returns `r = +0.900, opp_dB = +0.312`, proving Layer 1 did not bypass Layer 0.
+  - `dev22` embodied collisions (`dark-navigation-dev22.json`): native `h=2/4` error stays flat at `11.4% / 11.5%` (`0/5` increase, wall collisions `18.6%` vs `90–96%` standard Transformers and `23.5%` `blind-gru`) and probe-free decoded-pixel error drops to `14.4% / 15.6%` (`0/5`, beating `blind-gru 20.9% / 26.7%`).
+  - `dev23` foggy recontact (`transformer-snr-dev23.json`): sets study highs at both ends — **`SNR=0.00 ownAUC = 0.555`** (highest blank-fog retention) and **`SNR=1.00 ownAUC = 0.950, ownBrier = 0.0856, opp_dB = −0.007 (0/5)`**.
+
 ### 10. 35-Model Generalization (`transformer-4L-blind`, `transformer-w32-blind`), `l0_flush`, `dev22` Collisions & `dev23` Foggy Recontact
 - **New policy & tests (`afterimage/provenance.py`, `tests/test_provenance.py`):** Implemented `l0_flush` (Layer-0-only KV flush at real recontact, leaving deeper layers `1..L-1` open while preserving positional alignment), added 4-layer unit test (`59/59` tests pass). Logged `dev22_dark_navigation` (`1990000..1990199`) and `dev23_transformer_snr` (`1991000..1991199`) in `scripts/freeze_final.py`; verified all 30 dev splits 100% map-fingerprint disjoint from untouched cohorts A and B.
 - **New GPU families (RTX 3050 CUDA, 3000 updates each on identical `replication-20261208` data):**

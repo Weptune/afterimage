@@ -11,6 +11,7 @@
     "transformer-blind",
     "transformer-blind-kv_flush",
     "transformer-blind-provenance_mask",
+    "transformer-l0gate",
     "transformer-tagged",
     "transformer-tagged-redark"
   ],

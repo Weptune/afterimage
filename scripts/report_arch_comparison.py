@@ -130,9 +130,10 @@ def plot_dark_reemergence(donor_data: dict[str, dict]) -> None:
         ("transformer-blind", "Untagged", PAL["transformer-blind"], "-", "o", 2.2),
         ("transformer-tagged", "Tagged (H2)", PAL["transformer-tagged"], "-", "s", 1.9),
         ("transformer-tagged-redark", "Tagged+Redark", PAL["transformer-tagged-redark"], "-", "D", 1.9),
-        ("transformer-blind-provenance_mask", "Prov. mask", PAL["provenance_mask"], "--", "^", 1.7),
-        ("blind-gru", "Blind-GRU", PAL["blind-gru"], "-", "o", 1.8),
-        ("transformer-blind-kv_flush", "KV flush", PAL["kv_flush"], "--", "v", 2.0),
+        ("transformer-blind-provenance_mask", "Prov. mask", PAL["provenance_mask"], "--", "^", 1.6),
+        ("transformer-l0gate", "L0-Gate (native)", "#15803d", "-", "P", 2.2),
+        ("blind-gru", "Blind-GRU", PAL["gru-baseline"], ":", "o", 1.7),
+        ("transformer-blind-kv_flush", "KV flush", PAL["kv_flush"], "--", "v", 1.8),
     ]
 
     # Panel A: Pearson r
@@ -463,7 +464,7 @@ def plot_depth_and_collision(nav_data: dict | None, layer_data: dict | None) -> 
             ("transformer-tagged", "Tag."),
             ("transformer-4L-blind", "4L"),
             ("transformer-w32-blind", "W32"),
-            ("transformer-blind-l0_flush", "L0 Fl."),
+            ("transformer-l0gate", "L0-Gate"),
             ("transformer-blind-kv_flush", "KV Fl."),
         ]
         order = [(k, lbl) for k, lbl in order if k in nav_data]
@@ -569,6 +570,7 @@ def plot_width_and_snr(w16_long: dict | None, w32_long: dict | None, snr_data: d
         snrs = ["0.00", "0.10", "0.25", "0.50", "1.00"]
         xs = [float(s) for s in snrs]
         specs = [
+            ("transformer-l0gate", "L0-Gate (native)", "#15803d", "-", "P"),
             ("transformer-tagged-redark-l0_flush", "Redark + L0 flush", PAL["obs"], "-", "o"),
             ("transformer-tagged-redark-kv_flush", "Redark + KV flush", PAL["kv_flush"], "--", "s"),
             ("blind-gru", "Blind-GRU", PAL["gru-baseline"], ":", "d"),
@@ -673,7 +675,8 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for key in ("gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
-                "transformer-tagged-redark", "transformer-blind-provenance_mask", "transformer-blind-kv_flush"):
+                "transformer-tagged-redark", "transformer-l0gate",
+                "transformer-blind-provenance_mask", "transformer-blind-kv_flush"):
         if key not in donor_data:
             continue
         st = donor_data[key]["regimes"]["stationary"]
@@ -800,7 +803,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "| Family | Depth | `standard` (`r` / `ownB`) | `flush_L0_only` (`r` / `ownB`) | Deep single-layer (`L1`..`L3`) | `flush_all` (`r` / `ownB`) |",
             "|---|---:|---:|---:|---:|---:|",
         ]
-        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark", "transformer-4L-blind", "transformer-w32-blind"):
+        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark", "transformer-4L-blind", "transformer-w32-blind", "transformer-l0gate"):
             if fam not in layer_data:
                 continue
             c = layer_data[fam]["configs"]
@@ -823,7 +826,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "|---|---:|---:|---:|---:|",
         ]
         for key in ("blind-gru", "transformer-blind", "transformer-tagged", "transformer-tagged-redark",
-                    "transformer-4L-blind", "transformer-w32-blind",
+                    "transformer-4L-blind", "transformer-w32-blind", "transformer-l0gate",
                     "transformer-blind-l0_flush", "transformer-blind-kv_flush",
                     "transformer-tagged-redark-l0_flush", "transformer-tagged-redark-kv_flush",
                     "transformer-4L-blind-l0_flush", "transformer-4L-blind-kv_flush",
@@ -870,7 +873,7 @@ def main() -> None:
     arch_data = {f: d for f in FAMILIES if (d := _load(f"{f}.json")) is not None}
     donor_keys = (
         "gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
-        "transformer-tagged-redark",
+        "transformer-tagged-redark", "transformer-l0gate",
         "transformer-blind-provenance_mask", "transformer-blind-kv_flush",
     )
     donor_data = {k: d for k in donor_keys if (d := _load(f"unedited-donor-{k}.json")) is not None}
