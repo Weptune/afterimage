@@ -81,6 +81,25 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 | `transformer-tagged-redark` | 8 | +0.789 / +0.197 (5/5) | +0.805 / +0.187 (5/5) | +0.717 / +0.141 (5/5) | +0.173 / +0.022 (2/5) |
 | `transformer-tagged-redark` | 12 | +0.754 / +0.206 (5/5) | +0.712 / +0.176 (5/5) | +0.392 / +0.049 (2/5) | +0.217 / +0.025 (1/5) |
 
+## 7. Unedited Layer-by-Layer Causal KV Ablation (`dev20`, Zero Synthetic Edits, `h=2`)
+
+| Family | Depth | `standard` (`r` / `ownB`) | `flush_L0_only` (`r` / `ownB`) | Deep single-layer (`L1`..`L3`) | `flush_all` (`r` / `ownB`) |
+|---|---:|---:|---:|---:|---:|
+| `transformer-blind` | 2L | +0.874 / 0.2001 | -0.542 (0/5) / 0.1305 | L1:+0.84 | -0.555 (0/5) / 0.1418 |
+| `transformer-tagged` | 2L | +0.894 / 0.1905 | -0.471 (0/5) / 0.1380 | L1:+0.87 | -0.510 (0/5) / 0.1468 |
+| `transformer-tagged-redark` | 2L | +0.754 / 0.1805 | -0.351 (0/5) / 0.1215 | L1:+0.61 | -0.560 (0/5) / 0.1285 |
+
+## 8. Closed-Loop Embodied Dark-Navigation & Wall-Collision Failures (`dev22`, 100 Disjoint Pairs, Opposite-Dream Stratum)
+
+| Model / Policy | `h=2` Lat. Err (`own -> swap`) | `h=4` Wall Collision Rate | `h=2` Ghost-Wall Swerve | `h=2` Probe-Free Pixel Err (`own -> swap`) |
+|---|---:|---:|---:|---:|
+| `blind-gru` | 13.4% → 14.8% (0/5) | 23.5% | 7.6% | 20.6% → 20.9% (0/5) |
+| `transformer-blind` | 30.0% → 71.5% (5/5) | 91.8% | 63.1% | 33.3% → 59.4% (4/5) |
+| `transformer-tagged` | 25.8% → 67.4% (5/5) | 95.9% | 56.3% | 30.6% → 54.2% (4/5) |
+| `transformer-tagged-redark` | 21.8% → 52.0% (5/5) | 81.2% | 37.6% | 29.6% → 45.1% (4/5) |
+| `transformer-blind-kv_flush` | 15.9% → 8.5% (0/5) | 4.3% | 11.2% | 16.7% → 5.4% (0/5) |
+| `transformer-tagged-redark-kv_flush` | 17.9% → 12.2% (0/5) | 7.7% | 16.8% | 20.2% → 8.9% (0/5) |
+
 ## Figures
 
 ![Dark Re-emergence Across Architectures](arch_dark_reemergence.png)
@@ -92,5 +111,7 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 ![Blind-Gap Scaling and Odometry](scaling_and_redark_mechanism.png)
 
 ![B x R Recontact Phase Boundary](recontact_phase_boundary.png)
+
+![Depth Generalization and Embodied Collision Failures](depth_and_collision.png)
 
 ![Baseline Architecture Benchmarks](arch_summary_matrix.png)

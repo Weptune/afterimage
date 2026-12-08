@@ -95,7 +95,11 @@ def _clean_ax(ax, *, grid_axis: str = "y") -> None:
 
 def _save(fig, stem: str) -> None:
     fig.savefig(EVIDENCE_DIR / f"{stem}.png", dpi=220, bbox_inches="tight", pad_inches=0.14)
-    fig.savefig(EVIDENCE_DIR / f"{stem}.svg", bbox_inches="tight", pad_inches=0.14)
+    svg_path = EVIDENCE_DIR / f"{stem}.svg"
+    fig.savefig(svg_path, bbox_inches="tight", pad_inches=0.14)
+    web_figs = Path("website/figs")
+    if web_figs.exists():
+        (web_figs / f"{stem}.svg").write_bytes(svg_path.read_bytes())
     plt.close(fig)
 
 
@@ -442,6 +446,92 @@ def plot_recontact_phase_boundary(phase_data: dict[str, dict]) -> None:
     _save(fig, "recontact_phase_boundary")
 
 
+def plot_depth_and_collision(nav_data: dict | None, layer_data: dict | None) -> None:
+    if nav_data is None and layer_data is None:
+        return
+    has_4l = layer_data is not None and "transformer-4L-blind" in layer_data
+    ncols = 3 if has_4l else 2
+    fig, axes = plt.subplots(1, ncols, figsize=(4.25 * ncols, 3.85))
+
+    # Panel A: Embodied wall-collision & probe-free decoded-pixel decision error (dev22, h=4 opp_dream)
+    ax = axes[0]
+    _clean_ax(ax)
+    if nav_data is not None:
+        order = [
+            ("blind-gru", "GRU"),
+            ("transformer-blind", "2L Unt."),
+            ("transformer-tagged", "2L Tag."),
+            ("transformer-tagged-redark", "Redark"),
+            ("transformer-4L-blind", "4L Unt."),
+            ("transformer-blind-kv_flush", "KV Flush"),
+        ]
+        order = [(k, lbl) for k, lbl in order if k in nav_data]
+        x = np.arange(len(order))
+        w = 0.36
+        coll = [nav_data[k]["horizons"]["4"]["opp_dream"]["lat"]["swap_collision"] * 100 for k, _ in order]
+        pix_err = [nav_data[k]["horizons"]["2"]["opp_dream"]["pix"]["swap_error"] * 100 for k, _ in order]
+        b1 = ax.bar(x - w / 2, coll, w, color=PAL["stale"], alpha=0.9, label="Wall collision (h=4)", zorder=3)
+        b2 = ax.bar(x + w / 2, pix_err, w, color=PAL["kv_flush"], alpha=0.85, label="Pixel-only err (h=2)", zorder=3)
+        for bar, v in zip(b1, coll):
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 1.8, f"{v:.0f}%", ha="center", va="bottom",
+                    fontsize=7.0, color=C_INK, fontweight="medium")
+        ax.set_xticks(x)
+        ax.set_xticklabels([lbl for _, lbl in order], fontsize=7.6)
+        ax.set_ylim(0, 108)
+        ax.set_ylabel("Failure rate (%)")
+        ax.set_title("Embodied dark collisions (dev22)", loc="left")
+        ax.legend(loc="upper right", handlelength=1.0, fontsize=7.6)
+
+    # Panel B: 2-Layer unedited dev20 layer-by-layer ablation (r & ownBrier)
+    ax = axes[1]
+    _clean_ax(ax)
+    if layer_data is not None and "transformer-blind" in layer_data:
+        fams2 = [
+            ("transformer-blind", "Untagged", PAL["transformer-blind"]),
+            ("transformer-tagged", "Tagged", PAL["transformer-tagged"]),
+            ("transformer-tagged-redark", "Redark", PAL["transformer-tagged-redark"]),
+        ]
+        fams2 = [t for t in fams2 if t[0] in layer_data]
+        cfgs = [("standard", "Std"), ("flush_L1_only", "L1 only"), ("flush_L0_only", "L0 only"), ("flush_all", "All")]
+        x = np.arange(len(cfgs))
+        ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+        for fk, lbl, col in fams2:
+            ys = [layer_data[fk]["configs"][ck]["2"]["pearson_r_mean"] for ck, _ in cfgs]
+            ax.plot(x, ys, color=col, marker="o", markersize=4.6, lw=2.0, label=lbl, zorder=3)
+        ax.set_xticks(x)
+        ax.set_xticklabels([lbl for _, lbl in cfgs], fontsize=8.2)
+        ax.set_ylim(-0.68, 1.02)
+        ax.set_ylabel("Unedited correlation r (h = 2)")
+        ax.set_title("Unedited L0 gate (2-layer, dev20)", loc="left")
+        ax.legend(loc="lower left", handlelength=1.1, fontsize=7.6)
+
+    # Panel C: 4-Layer depth generalization (L0 vs L1 vs L2 vs L3 vs All)
+    if has_4l:
+        ax = axes[2]
+        _clean_ax(ax)
+        ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+        d4 = layer_data["transformer-4L-blind"]["configs"]
+        cfgs4 = [("standard", "Std"), ("flush_L0_only", "L0"), ("flush_L1_only", "L1"),
+                 ("flush_L2_only", "L2"), ("flush_L3_only", "L3"), ("flush_all", "All")]
+        xs = np.arange(len(cfgs4))
+        vals = [d4[ck]["2"]["pearson_r_mean"] for ck, _ in cfgs4]
+        cols = [PAL["stale"] if v > 0.2 else PAL["obs"] for v in vals]
+        bars = ax.bar(xs, vals, width=0.58, color=cols, alpha=0.9, zorder=3)
+        for bar, v in zip(bars, vals):
+            y_txt = v + 0.03 if v >= 0 else v - 0.05
+            va = "bottom" if v >= 0 else "top"
+            ax.text(bar.get_x() + bar.get_width() / 2, y_txt, f"{v:+.2f}", ha="center", va=va,
+                    fontsize=7.6, color=C_INK, fontweight="medium")
+        ax.set_xticks(xs)
+        ax.set_xticklabels([lbl for _, lbl in cfgs4], fontsize=8.2)
+        ax.set_ylim(-0.68, 1.08)
+        ax.set_ylabel("Unedited correlation r (h = 2)")
+        ax.set_title("4-layer depth gate (dev20, 5 seeds)", loc="left")
+
+    fig.tight_layout(w_pad=1.8)
+    _save(fig, "depth_and_collision")
+
+
 def plot_summary_matrix(arch_data: dict[str, dict]) -> None:
     fams = [f for f in FAMILIES if f in arch_data]
     if not fams:
@@ -506,7 +596,9 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                  kv_redark: dict | None = None,
                  scale_data: dict[str, dict] | None = None,
                  ablat_data: dict | None = None,
-                 phase_data: dict[str, dict] | None = None) -> None:
+                 phase_data: dict[str, dict] | None = None,
+                 nav_data: dict | None = None,
+                 layer_data: dict | None = None) -> None:
     lines = [
         "# Cross-Architecture Comparison: Recurrent vs. Causal Transformer World Models [DEV]",
         "",
@@ -640,6 +732,52 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                     + " |"
                 )
 
+    if layer_data:
+        lines += [
+            "",
+            "## 7. Unedited Layer-by-Layer Causal KV Ablation (`dev20`, Zero Synthetic Edits, `h=2`)",
+            "",
+            "| Family | Depth | `standard` (`r` / `ownB`) | `flush_L0_only` (`r` / `ownB`) | Deep single-layer (`L1`..`L3`) | `flush_all` (`r` / `ownB`) |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark", "transformer-4L-blind"):
+            if fam not in layer_data:
+                continue
+            c = layer_data[fam]["configs"]
+            nl = layer_data[fam]["n_layers"]
+            deep = ", ".join(f"L{i}:{c[f'flush_L{i}_only']['2']['pearson_r_mean']:+.2f}" for i in range(1, nl))
+            lines.append(
+                f"| `{fam}` | {nl}L "
+                f"| {c['standard']['2']['pearson_r_mean']:+.3f} / {c['standard']['2']['own_brier_mean']:.4f} "
+                f"| {c['flush_L0_only']['2']['pearson_r_mean']:+.3f} ({c['flush_L0_only']['2']['opp_brier_pos_ci']}/5) / {c['flush_L0_only']['2']['own_brier_mean']:.4f} "
+                f"| {deep} "
+                f"| {c['flush_all']['2']['pearson_r_mean']:+.3f} ({c['flush_all']['2']['opp_brier_pos_ci']}/5) / {c['flush_all']['2']['own_brier_mean']:.4f} |"
+            )
+
+    if nav_data:
+        lines += [
+            "",
+            "## 8. Closed-Loop Embodied Dark-Navigation & Wall-Collision Failures (`dev22`, 100 Disjoint Pairs, Opposite-Dream Stratum)",
+            "",
+            "| Model / Policy | `h=2` Lat. Err (`own -> swap`) | `h=4` Wall Collision Rate | `h=2` Ghost-Wall Swerve | `h=2` Probe-Free Pixel Err (`own -> swap`) |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for key in ("blind-gru", "transformer-blind", "transformer-tagged", "transformer-tagged-redark",
+                    "transformer-4L-blind", "transformer-blind-kv_flush", "transformer-tagged-redark-kv_flush",
+                    "transformer-4L-blind-kv_flush"):
+            if key not in nav_data:
+                continue
+            l2 = nav_data[key]["horizons"]["2"]["opp_dream"]["lat"]
+            l4 = nav_data[key]["horizons"]["4"]["opp_dream"]["lat"]
+            p2 = nav_data[key]["horizons"]["2"]["opp_dream"]["pix"]
+            lines.append(
+                f"| `{key}` "
+                f"| {l2['own_error']*100:.1f}% → {l2['swap_error']*100:.1f}% ({l2['delta_error_pos_ci']}/5) "
+                f"| {l4['swap_collision']*100:.1f}% "
+                f"| {l2['swap_ghost_swerve']*100:.1f}% "
+                f"| {p2['own_error']*100:.1f}% → {p2['swap_error']*100:.1f}% ({p2['delta_error_pos_ci']}/5) |"
+            )
+
     lines += [
         "",
         "## Figures",
@@ -653,6 +791,8 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "![Blind-Gap Scaling and Odometry](scaling_and_redark_mechanism.png)",
         "",
         "![B x R Recontact Phase Boundary](recontact_phase_boundary.png)",
+        "",
+        "![Depth Generalization and Embodied Collision Failures](depth_and_collision.png)",
         "",
         "![Baseline Architecture Benchmarks](arch_summary_matrix.png)",
         "",
@@ -682,14 +822,17 @@ def main() -> None:
         f: d for f in TX_FAMILIES
         if (d := _load(f"recontact-phase-{f}.json")) is not None
     }
+    nav_data = _load("dark-navigation-dev22.json")
+    layer_data = _load("unedited-layer-ablation.json")
 
     plot_dark_reemergence(donor_data)
     plot_kv_mitigation(kv_blind, kv_tagged, kv_redark)
     plot_attention_and_ablation(attn_data, ablat_data)
     plot_scaling_and_odometry(scale_data)
     plot_recontact_phase_boundary(phase_data)
+    plot_depth_and_collision(nav_data, layer_data)
     plot_summary_matrix(arch_data)
-    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data, ablat_data, phase_data)
+    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data, ablat_data, phase_data, nav_data, layer_data)
 
     overall = {
         "families_loaded": sorted(arch_data.keys()),

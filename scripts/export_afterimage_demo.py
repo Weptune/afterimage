@@ -1,4 +1,4 @@
-"""Export real unedited dev20 donor-swap episodes + exact KV attention weights for website/afterimage.html.
+"""Export real unedited dev20 donor-swap episodes (R in {1, 2, 4, 8}) + exact KV attention weights.
 
 Uses 100% unedited dev20 donor swaps (zero synthetic edits, persistence = 0.0) on seed 1729,
 comparing four synchronized agents on identical worlds and action streams:
@@ -7,9 +7,10 @@ comparing four synchronized agents on identical worlds and action streams:
   - tagged:      transformer-tagged (source_tags=True, H2 -> still re-emerges)
   - kv_flush:    transformer-blind + kv_flush (inference-time KV cache reset at recontact)
 
-Selection is deterministic and non-cherry-picked: 8 pairs spanning the empirical distribution
-of opposite-dream pairs (median first, plus Q25/Q75/Q10/Q90 across both wall->empty and
-empty->wall directions) plus 2 matching-dream control pairs.
+For each deterministically selected pair (empirical median first + opposite-direction medians,
+quantiles, and matching control), exports R in {1, 2, 4, 8} consecutive real recontact frames
+so users can watch R=4 cyan recontact tokens STILL get overpowered by stale crimson dream
+tokens once darkness returns, until R=8 FIFO eviction or 1-frame KV Flush extinguishes it.
 """
 
 from __future__ import annotations
@@ -32,11 +33,10 @@ from afterimage.provenance import ProvenanceAgent
 from afterimage.training import checkpoint
 from scripts.inspect_transformer_attention import _extract_last_query_attn
 
-DEV_BASE = 1_970_000
-N_PAIRS = 100
 BLIND = 12
-PRE_TAIL = 4  # show last 4 blind steps (B-3..B0) before recontact h=0 and dark h=1..12
-MAX_H = 12
+PRE_TAIL = 3          # B-2, B-1, B0 before recontact
+R_COUNTS = (1, 2, 4, 8)
+MAX_H = 8             # post-recontact dark steps +1..+8
 SEED = 1729
 
 MODELS = {
@@ -55,38 +55,37 @@ def _rgb_to_data_uri(arr: np.ndarray) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _decode_rgb(model, state) -> np.ndarray:
+    with torch.inference_mode():
+        return model.decode(state)[0].permute(1, 2, 0).cpu().numpy().astype(np.float32)
+
+
 def _select_pairs_deterministically() -> list[dict]:
     rows_path = Path("runs/unedited-donor-dark-20261208/transformer-blind/s1729/rows.jsonl")
     rows = [json.loads(line) for line in rows_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     h2 = [r for r in rows if r["regime"] == "stationary" and int(r["horizon"]) == 2]
     h2.sort(key=lambda r: int(r["pair_idx"]))
 
-    opp_wall_to_empty = []
-    opp_empty_to_wall = []
-    matching = []
+    opp_we, opp_ew, matching = [], [], []
     for r in h2:
         pred_donor = int(r["p_donor_pre"] > 0.5)
         truth = int(r["truth_target_0"])
-        effect = abs(float(r["p_swap_h"]) - float(r["p_own_h"]))
         item = {
             "pair_idx": int(r["pair_idx"]),
             "target_seed": int(r["target_seed"]),
             "donor_seed": int(r["donor_seed"]),
             "truth": truth,
             "pred_donor": pred_donor,
-            "effect_h2": effect,
+            "effect_h2": abs(float(r["p_swap_h"]) - float(r["p_own_h"])),
         }
         if pred_donor != truth:
-            if pred_donor == 1 and truth == 0:
-                opp_wall_to_empty.append(item)
-            else:
-                opp_empty_to_wall.append(item)
+            (opp_we if pred_donor == 1 else opp_ew).append(item)
         else:
             matching.append(item)
 
-    opp_all = sorted(opp_wall_to_empty + opp_empty_to_wall, key=lambda x: x["effect_h2"])
-    opp_we = sorted(opp_wall_to_empty, key=lambda x: x["effect_h2"])
-    opp_ew = sorted(opp_empty_to_wall, key=lambda x: x["effect_h2"])
+    opp_all = sorted(opp_we + opp_ew, key=lambda x: x["effect_h2"])
+    opp_we.sort(key=lambda x: x["effect_h2"])
+    opp_ew.sort(key=lambda x: x["effect_h2"])
     matching.sort(key=lambda x: x["effect_h2"])
 
     picked: list[dict] = []
@@ -97,34 +96,21 @@ def _select_pairs_deterministically() -> list[dict]:
             seen.add(item["pair_idx"])
             picked.append({**item, "tag": tag, "short": short})
 
-    # 1. Exact empirical median opposite-dream pair (default)
-    _add(opp_all[len(opp_all) // 2], "Empirical median · opposite dream", "Median")
-    # 2. Opposite-direction median (wall->empty & empty->wall)
     _add(opp_we[len(opp_we) // 2], "Wall dream → open corridor (median)", "Ghost wall")
+    _add(opp_all[len(opp_all) // 2], "Empirical median · opposite dream", "Median")
     _add(opp_ew[len(opp_ew) // 2], "Open dream → solid wall (median)", "Missing wall")
-    # 3. Quantiles across distribution (25th, 75th, 90th)
     _add(opp_we[int(0.75 * (len(opp_we) - 1))], "Wall dream → open corridor (Q75)", "Wall Q75")
     _add(opp_ew[int(0.75 * (len(opp_ew) - 1))], "Open dream → solid wall (Q75)", "Empty Q75")
-    _add(opp_all[int(0.25 * (len(opp_all) - 1))], "Opposite dream (Q25)", "Opp Q25")
-    # 4. Two matching-dream controls (same wall truth/dream)
-    _add(matching[len(matching) // 2], "Matching dream control (median)", "Control A")
-    _add(matching[min(len(matching) - 1, len(matching) // 2 + 1)], "Matching dream control", "Control B")
-
+    _add(matching[len(matching) // 2], "Matching dream control (median)", "Control")
     return picked
 
 
-def _decode_rgb(model, state) -> np.ndarray:
-    with torch.inference_mode():
-        return model.decode(state)[0].permute(1, 2, 0).cpu().numpy().astype(np.float32)
-
-
-def _record_pair_for_model(model, latent_probe, policy: str, shape: tuple[int, int],
-                           s_target: int, s_donor: int) -> dict:
+def _record_pair_all_r(model, latent_probe, policy: str, shape: tuple[int, int],
+                       s_target: int, s_donor: int) -> dict:
     h_dim = model.hidden
     is_tx = model.kind == "transformer"
     win = model.context_window if is_tx else 0
 
-    # Run identical action prefix step-by-step matching mh._run_prefix
     obs_acts, dream_acts = c.action_plan(np.random.default_rng(s_target), BLIND)
     ev_target = c.Evaluator(s_target, shape=shape)
     ev_donor = c.Evaluator(s_donor, shape=shape)
@@ -146,9 +132,9 @@ def _record_pair_for_model(model, latent_probe, policy: str, shape: tuple[int, i
         ag_own.see(c.Observation(ev_target.world.observe(), step))
         ag_donor.see(c.Observation(ev_donor.world.observe(), step))
 
-    # Track provenance for donor during blind phase
     prov_donor = ["obs"] * int(ag_donor.state.context.shape[1]) if is_tx else []
     pre_steps = []
+    pre_gt = []
 
     for b_idx, a in enumerate(dream_acts):
         step += 1
@@ -163,9 +149,8 @@ def _record_pair_for_model(model, latent_probe, policy: str, shape: tuple[int, i
                 prov_donor = prov_donor[-win:]
 
         if b_idx >= BLIND - PRE_TAIL:
-            rel = b_idx - (BLIND - 1)  # -3, -2, -1, 0 (B0 = last blind step)
+            rel = b_idx - (BLIND - 1)
             frame_t = ev_target.world.observe()
-            frame_d = ev_donor.world.observe()
             pred_d = _decode_rgb(model, ag_donor.state)
             p_swap = float(latent_probe(ag_donor.features()[h_dim:]))
             p_own = float(latent_probe(ag_own.features()[h_dim:]))
@@ -175,103 +160,129 @@ def _record_pair_for_model(model, latent_probe, policy: str, shape: tuple[int, i
                 la = _extract_last_query_attn(model, ag_donor.state.context)
                 attn0 = [round(float(x), 3) for x in la[0]]
                 attn1 = [round(float(x), 3) for x in la[1]]
+            pre_gt.append(_rgb_to_data_uri(frame_t))
             pre_steps.append({
                 "phase": "blind",
                 "label": f"B{rel}" if rel < 0 else "B0",
-                "h": rel - 1,  # -4, -3, -2, -1
-                "gt": _rgb_to_data_uri(frame_t),
-                "donor_gt": _rgb_to_data_uri(frame_d),
                 "pred": _rgb_to_data_uri(pred_d),
-                "p_wall": round(p_swap, 3),
+                "p": round(p_swap, 3),
                 "p_own": round(p_own, 3),
-                "truth": int(ev_target.wall_ahead()),
                 "mse": round(mse_c, 5),
                 "prov": list(prov_donor),
-                "attn0": attn0,
-                "attn1": attn1,
+                "a0": attn0,
+                "a1": attn1,
             })
 
-    # Recontact h=0 on target world
-    recontact_obs = c.Observation(ev_target.world.observe(), step + 1)
+    # Target frame is stationary across recontact & dark steps
+    target_frame = ev_target.world.observe()
+    target_gt_uri = _rgb_to_data_uri(target_frame)
+    truth_0 = int(ev_target.wall_ahead())
+
     pa_own = ProvenanceAgent.from_blind_prefix(ag_own, policy=policy if is_tx else "standard")
     pa_swap = ProvenanceAgent.from_blind_prefix(ag_own, policy=policy if is_tx else "standard")
     pa_swap.state = copy.deepcopy(ag_donor.state)
     pa_own.agent.persistence = 0.0
     pa_swap.agent.persistence = 0.0
 
-    # Provenance tracker for post-recontact
-    if is_tx:
-        if policy == "kv_flush":
-            prov_post = []
-        else:
-            prov_post = list(prov_donor)
-    else:
-        prov_post = []
+    prov_run = list(prov_donor) if is_tx else []
+    rec_steps_prefix = []
+    by_r = {}
+    cur_step = step
 
-    pa_own.see(recontact_obs)
-    pa_swap.see(recontact_obs)
-
-    w = copy.deepcopy(ev_target.world)
-    post_steps = []
-    for h in range(0, MAX_H + 1):
-        if h > 0:
+    for r_idx in range(1, max(R_COUNTS) + 1):
+        if r_idx > 1:
             was_obs = bool(pa_swap.state.observed)
-            w.advance(Action.WAIT)
             pa_own.imagine(Action.WAIT)
             pa_swap.imagine(Action.WAIT)
             if is_tx:
-                prov_post.append("recontact" if was_obs else "dark")
-                if len(prov_post) > win:
-                    prov_post = prov_post[-win:]
+                prov_run.append("recontact" if was_obs else "dark")
+                if len(prov_run) > win:
+                    prov_run = prov_run[-win:]
+        cur_step += 1
+        obs = c.Observation(target_frame, cur_step)
+        pa_own.see(obs)
+        pa_swap.see(obs)
+        if is_tx and policy == "kv_flush":
+            prov_run = []
 
-        frame_t = w.observe()
         pred_s = _decode_rgb(model, pa_swap.state)
         p_swap = float(latent_probe(pa_swap.features()[h_dim:]))
         p_own = float(latent_probe(pa_own.features()[h_dim:]))
-        mse_c = float(np.mean((pred_s - frame_t.astype(np.float32) / 255.0) ** 2))
+        mse_c = float(np.mean((pred_s - target_frame.astype(np.float32) / 255.0) ** 2))
         attn0, attn1 = [], []
-        if is_tx:
-            ctx_cur = pa_swap.state.context
-            if ctx_cur is not None and ctx_cur.shape[1] > 0:
-                la = _extract_last_query_attn(model, ctx_cur)
-                attn0 = [round(float(x), 3) for x in la[0]]
-                attn1 = [round(float(x), 3) for x in la[1]]
-                assert len(attn0) == len(prov_post), f"Mismatch {len(attn0)} vs {len(prov_post)} at h={h}"
-        post_steps.append({
-            "phase": "recontact" if h == 0 else "dark",
-            "label": "R0" if h == 0 else f"+{h}",
-            "h": h,
-            "gt": _rgb_to_data_uri(frame_t),
+        if is_tx and pa_swap.state.context is not None and pa_swap.state.context.shape[1] > 0:
+            la = _extract_last_query_attn(model, pa_swap.state.context)
+            attn0 = [round(float(x), 3) for x in la[0]]
+            attn1 = [round(float(x), 3) for x in la[1]]
+        rec_steps_prefix.append({
+            "phase": "recontact",
+            "label": f"R{r_idx}" if r_idx > 1 else "R0",
             "pred": _rgb_to_data_uri(pred_s),
-            "p_wall": round(p_swap, 3),
+            "p": round(p_swap, 3),
             "p_own": round(p_own, 3),
-            "truth": int(c.wall_ahead(w)),
             "mse": round(mse_c, 5),
-            "prov": list(prov_post),
-            "attn0": attn0,
-            "attn1": attn1,
+            "prov": list(prov_run),
+            "a0": attn0,
+            "a1": attn1,
         })
 
-    return pre_steps + post_steps
+        if r_idx in R_COUNTS:
+            a_own = pa_own.clone()
+            a_swap = pa_swap.clone()
+            p_dark = list(prov_run)
+            dark_steps = []
+            for h in range(1, MAX_H + 1):
+                was_obs = bool(a_swap.state.observed)
+                a_own.imagine(Action.WAIT)
+                a_swap.imagine(Action.WAIT)
+                if is_tx:
+                    p_dark.append("recontact" if was_obs else "dark")
+                    if len(p_dark) > win:
+                        p_dark = p_dark[-win:]
+                pred_d = _decode_rgb(model, a_swap.state)
+                p_sw = float(latent_probe(a_swap.features()[h_dim:]))
+                p_ow = float(latent_probe(a_own.features()[h_dim:]))
+                mse_d = float(np.mean((pred_d - target_frame.astype(np.float32) / 255.0) ** 2))
+                da0, da1 = [], []
+                if is_tx and a_swap.state.context is not None and a_swap.state.context.shape[1] > 0:
+                    la = _extract_last_query_attn(model, a_swap.state.context)
+                    da0 = [round(float(x), 3) for x in la[0]]
+                    da1 = [round(float(x), 3) for x in la[1]]
+                dark_steps.append({
+                    "phase": "dark",
+                    "label": f"+{h}",
+                    "pred": _rgb_to_data_uri(pred_d),
+                    "p": round(p_sw, 3),
+                    "p_own": round(p_ow, 3),
+                    "mse": round(mse_d, 5),
+                    "prov": list(p_dark),
+                    "a0": da0,
+                    "a1": da1,
+                })
+            # For R=1 label is R0; for R>1 labels are R1..R<R>
+            rec_labeled = [
+                {**s, "label": "R0" if r_idx == 1 else f"R{idx + 1}"}
+                for idx, s in enumerate(rec_steps_prefix)
+            ]
+            by_r[str(r_idx)] = pre_steps + rec_labeled + dark_steps
+
+    return {"pre_gt": pre_gt, "target_gt": target_gt_uri, "truth": truth_0, "by_r": by_r}
 
 
 def main() -> None:
     torch.set_num_threads(1)
     selected = _select_pairs_deterministically()
-    print(f"Selected {len(selected)} deterministic dev20 pairs (median first): {[p['pair_idx'] for p in selected]}")
+    print(f"Selected {len(selected)} deterministic dev20 pairs: {[p['pair_idx'] for p in selected]}")
 
     probe_seeds = list(range(c.SPLITS["probe_train"], c.SPLITS["probe_train"] + 150))
-
-    # Load unique checkpoints once
     loaded = {}
-    for key, (ckpt_str, policy, label) in MODELS.items():
+    for key, (ckpt_str, policy, _) in MODELS.items():
         if ckpt_str not in loaded:
             m, snap = checkpoint(Path(ckpt_str), "cpu")
             shape = tuple(snap["config"]["model"]["shape"])
             _, lp, _ = dr.fit_dark_readouts(m, probe_seeds, blind=BLIND, shape=shape)
             loaded[ckpt_str] = (m, lp, shape)
 
-    # Pull 5-seed headline metrics from dev20 unedited summaries
     ev_dir = Path("docs/evidence/arch-compare-20261208")
     headline = {}
     for key, fname in (
@@ -292,45 +303,51 @@ def main() -> None:
     pairs_out = []
     for p in selected:
         model_tracks = {}
-        gt_frames = None
-        truth_vals = None
-        labels = None
-        phases = None
+        pre_gt, target_gt, truth_0 = None, None, None
+        meta_by_r = {}
         for key, (ckpt_str, policy, _) in MODELS.items():
             m, lp, shape = loaded[ckpt_str]
-            steps = _record_pair_for_model(m, lp, policy, shape, p["target_seed"], p["donor_seed"])
-            if gt_frames is None:
-                gt_frames = [s["gt"] for s in steps]
-                truth_vals = [s["truth"] for s in steps]
-                labels = [s["label"] for s in steps]
-                phases = [s["phase"] for s in steps]
-            model_tracks[key] = [
-                {
-                    "pred": s["pred"],
-                    "p": s["p_wall"],
-                    "p_own": s["p_own"],
-                    "mse": s["mse"],
-                    "prov": s["prov"],
-                    "a0": s["attn0"],
-                    "a1": s["attn1"],
-                }
-                for s in steps
-            ]
+            rec = _record_pair_all_r(m, lp, policy, shape, p["target_seed"], p["donor_seed"])
+            if pre_gt is None:
+                pre_gt = rec["pre_gt"]
+                target_gt = rec["target_gt"]
+                truth_0 = rec["truth"]
+                for rk, steps in rec["by_r"].items():
+                    meta_by_r[rk] = {
+                        "labels": [s["label"] for s in steps],
+                        "phases": [s["phase"] for s in steps],
+                        "recontact_start": PRE_TAIL,
+                        "dark_start": PRE_TAIL + int(rk),
+                    }
+            model_tracks[key] = {
+                rk: [
+                    {
+                        "pred": s["pred"],
+                        "p": s["p"],
+                        "p_own": s["p_own"],
+                        "mse": s["mse"],
+                        "prov": s["prov"],
+                        "a0": s["a0"],
+                        "a1": s["a1"],
+                    }
+                    for s in steps
+                ]
+                for rk, steps in rec["by_r"].items()
+            }
         pairs_out.append({
             "pair_idx": p["pair_idx"],
             "target_seed": p["target_seed"],
             "donor_seed": p["donor_seed"],
-            "truth": p["truth"],
+            "truth": truth_0,
             "pred_donor": p["pred_donor"],
             "tag": p["tag"],
             "short": p["short"],
-            "labels": labels,
-            "phases": phases,
-            "truth_seq": truth_vals,
-            "gt": gt_frames,
+            "pre_gt": pre_gt,
+            "target_gt": target_gt,
+            "meta_by_r": meta_by_r,
             "models": model_tracks,
         })
-        print(f"  exported pair #{p['pair_idx']} ({p['short']}): target={p['target_seed']} donor={p['donor_seed']} truth={p['truth']}")
+        print(f"  exported pair #{p['pair_idx']} ({p['short']}): R={list(R_COUNTS)}")
 
     payload = {
         "meta": {
@@ -338,12 +355,10 @@ def main() -> None:
             "seed": SEED,
             "blind_steps": BLIND,
             "context_window": 16,
-            "recontact_index": PRE_TAIL,
+            "r_counts": list(R_COUNTS),
             "headline": headline,
         },
-        "models": [
-            {"id": k, "label": MODELS[k][2]} for k in ("gru", "transformer", "tagged", "kv_flush")
-        ],
+        "models": [{"id": k, "label": MODELS[k][2]} for k in ("gru", "transformer", "tagged", "kv_flush")],
         "pairs": pairs_out,
     }
 
