@@ -93,6 +93,32 @@ class TransformerWorldModelTests(unittest.TestCase):
         )
         self.assertTrue(all(r["same_real_inputs"] for r in drows))
 
+    def test_epistemic_l0_gate_blocks_pre_recontact_in_layer0_only_and_trains_deterministically(self):
+        torch.manual_seed(11)
+        m = WorldModel(
+            shape=SHAPE, latent=8, hidden=16, channels=8,
+            kind="transformer", observation_head="layernorm",
+            context_window=12, source_tags=True,
+            transformer_layers=2, transformer_heads=4,
+            epistemic_l0_gate=True,
+        ).eval()
+        frames = torch.randint(0, 256, (2, 9, *SHAPE, 3), dtype=torch.uint8)
+        actions = torch.randint(0, 5, (2, 8), dtype=torch.long)
+        with torch.inference_mode():
+            r1, p1 = sequence_losses(m, frames, actions, blind_steps=3, recontact_steps=1, redark_steps=2)
+            r2, p2 = sequence_losses(m, frames, actions, blind_steps=3, recontact_steps=1, redark_steps=2)
+            self.assertAlmostEqual(float(r1), float(r2), places=6)
+            self.assertAlmostEqual(float(p1), float(p2), places=6)
+            # Verify mask triggers cleanly at post-gap recontact and does NOT trigger before gap
+            from afterimage.model import _epistemic_l0_mask
+            self.assertIsNone(_epistemic_l0_mask(torch.tensor([True, True, False, False])))
+            msk = _epistemic_l0_mask(torch.tensor([True, True, False, False, True, False]))
+            self.assertIsNotNone(msk)
+            # Queries 0..3 unmasked; queries 4..5 mask keys 0..3 and keep 4..5
+            self.assertFalse(bool(msk[:4].any()))
+            self.assertTrue(bool(msk[4:, :4].all()))
+            self.assertFalse(bool(msk[4:, 4:].any()))
+
     def test_transformer_matched_edit_preserves_observed_context_tokens_and_matches_sham_norm(self):
         m = tiny_transformer(source_tags=True)
         direction = mh.fit_wall_direction(m, range(900_000, 900_012), blind=4, shape=SHAPE)

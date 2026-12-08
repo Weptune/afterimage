@@ -37,7 +37,7 @@ class _CausalBlock(nn.Module):
             nn.Linear(d_ff, d_model),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor, attn_mask: torch.Tensor | None = None) -> torch.Tensor:
         b, t, d = x.shape
         h = self.norm1(x)
         qkv = self.qkv(h).view(b, t, 3, self.nhead, self.head_dim)
@@ -45,6 +45,8 @@ class _CausalBlock(nn.Module):
         q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)  # (B, H, T, D)
         scores = torch.matmul(q, k.transpose(-2, -1)) * (self.head_dim ** -0.5)
         mask = torch.triu(torch.ones(t, t, device=x.device, dtype=torch.bool), diagonal=1)
+        if attn_mask is not None:
+            mask = mask | attn_mask
         scores = scores.masked_fill(mask, float("-inf"))
         attn = torch.softmax(scores, dim=-1)
         out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(b, t, d)
@@ -53,10 +55,39 @@ class _CausalBlock(nn.Module):
         return x
 
 
+def _epistemic_l0_mask(obs_flags: torch.Tensor) -> torch.Tensor | None:
+    """Build causal (T, T) True=blocked mask for Layer 0 at post-gap recontact boundaries.
+
+    ``obs_flags`` is a 1D bool tensor (T,) marking real observed tokens. Whenever an observed
+    token appears *after* at least one imagined token, queries at or after that recontact
+    token mask out all keys strictly preceding that latest recontact boundary in Layer 0.
+    """
+    t = int(obs_flags.shape[0])
+    flags = obs_flags.tolist()
+    seen_imag = False
+    last_rec = -1
+    rows = []
+    any_block = False
+    for i, is_obs in enumerate(flags):
+        if is_obs:
+            if seen_imag:
+                last_rec = i
+        else:
+            seen_imag = True
+        if last_rec > 0:
+            rows.append([j < last_rec for j in range(t)])
+            any_block = True
+        else:
+            rows.append([False] * t)
+    if not any_block:
+        return None
+    return torch.tensor(rows, device=obs_flags.device, dtype=torch.bool)
+
+
 class WorldModel(nn.Module):
     def __init__(self, shape, latent, hidden, channels, kind="recurrent", observation_head="plain",
                  view_memory=False, view_code_width=0, context_window=16, source_tags=False,
-                 transformer_layers=2, transformer_heads=4):
+                 transformer_layers=2, transformer_heads=4, epistemic_l0_gate=False):
         super().__init__()
         height, width = shape
         if min(shape) < 8 or height % 8 or width % 8:
@@ -68,6 +99,7 @@ class WorldModel(nn.Module):
         self.kind, self.hidden, self.latent = kind, hidden, latent
         self.context_window = int(context_window)
         self.source_tags = bool(source_tags)
+        self.epistemic_l0_gate = bool(epistemic_l0_gate)
         self.view_memory = ViewMemory(width, height, view_code_width) if view_memory else None
         features = channels * 2
         base = (features, height // 8, width // 8)
@@ -127,7 +159,13 @@ class WorldModel(nn.Module):
             if ctx.shape[1] > self.context_window:
                 ctx = ctx[:, -self.context_window:, :]
             h = self.token_in(ctx) + self.pos_emb[:, :ctx.shape[1], :]
-            h = self.ctx_norm(self.dynamics(h))
+            if self.epistemic_l0_gate and self.source_tags:
+                l0_mask = _epistemic_l0_mask(ctx[0, :, -1] > 0.5)
+                for li, blk in enumerate(self.dynamics):
+                    h = blk(h, l0_mask if li == 0 else None)
+                h = self.ctx_norm(h)
+            else:
+                h = self.ctx_norm(self.dynamics(h))
             memory = torch.tanh(h[:, -1, :])
             return State(memory, self.prior(memory),
                          self.view_memory.advance(state.views, action) if self.view_memory else None,
