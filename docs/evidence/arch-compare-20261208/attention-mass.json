@@ -3,20 +3,20 @@
     "mean": {
       "0": {
         "1": {
-          "pre_observed": 0.3153645551645895,
-          "stale_imagined": 0.5103390738811285,
+          "pre_observed": 0.4258804091451457,
+          "stale_imagined": 0.39982321990057246,
           "recontact_obs": 0.1742963727619499,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.0759622594796383,
-          "stale_imagined": 0.8470758208824336,
+          "pre_observed": 0.36974375829829664,
+          "stale_imagined": 0.5532943220637753,
           "recontact_obs": 0.07080773408524692,
           "post_imagined": 0.006154187298176112
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.8332925494155716,
+          "pre_observed": 0.08811036390706431,
+          "stale_imagined": 0.7451821855085072,
           "recontact_obs": 0.141425119626394,
           "post_imagined": 0.025282331139636884
         },
@@ -35,20 +35,20 @@
       },
       "1": {
         "1": {
-          "pre_observed": 0.19939274908304652,
-          "stale_imagined": 0.748840273566486,
+          "pre_observed": 0.2418584692110235,
+          "stale_imagined": 0.7063745534385089,
           "recontact_obs": 0.05176697849854826,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.14120471758701023,
-          "stale_imagined": 0.7568426130407024,
+          "pre_observed": 0.19964863761144808,
+          "stale_imagined": 0.6983986930162646,
           "recontact_obs": 0.05464608592865988,
           "post_imagined": 0.04730658527533523
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.7976681666841031,
+          "pre_observed": 0.10485626958135981,
+          "stale_imagined": 0.6928118971027434,
           "recontact_obs": 0.05992026577272917,
           "post_imagined": 0.14241156954411416
         },
@@ -73,20 +73,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2630598923395155,
-              "stale_imagined": 0.5671979754928906,
+              "pre_observed": 0.3712967844697414,
+              "stale_imagined": 0.4589610833626648,
               "recontact_obs": 0.16974213439039887,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.08356631866830867,
-              "stale_imagined": 0.8466663583865375,
+              "pre_observed": 0.2966063366754679,
+              "stale_imagined": 0.6336263403793783,
               "recontact_obs": 0.060351874020416287,
               "post_imagined": 0.009415447145001962
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.9000214477162808,
+              "pre_observed": 0.06695273971417919,
+              "stale_imagined": 0.8330687080021016,
               "recontact_obs": 0.06926340396399609,
               "post_imagined": 0.030715148123636026
             },
@@ -105,20 +105,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.2525747859152034,
-              "stale_imagined": 0.6809647468477488,
+              "pre_observed": 0.3163795373728499,
+              "stale_imagined": 0.6171599953901022,
               "recontact_obs": 0.06646046987734736,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.1749155419319868,
-              "stale_imagined": 0.7097142552165314,
+              "pre_observed": 0.26992736174724996,
+              "stale_imagined": 0.6147024354012683,
               "recontact_obs": 0.07423360758461058,
               "post_imagined": 0.041136593641713265
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7922284126235172,
+              "pre_observed": 0.1390599764790386,
+              "stale_imagined": 0.6531684361444786,
               "recontact_obs": 0.07814277607947588,
               "post_imagined": 0.12962881528772413
             },
@@ -143,20 +143,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.35439676808193327,
-              "stale_imagined": 0.4582067385443952,
+              "pre_observed": 0.5119594912230968,
+              "stale_imagined": 0.3006440154032316,
               "recontact_obs": 0.18739650040864944,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.09030416696798056,
-              "stale_imagined": 0.8291075261195511,
+              "pre_observed": 0.5363570266542956,
+              "stale_imagined": 0.383054666433236,
               "recontact_obs": 0.07685428872238845,
               "post_imagined": 0.0037340198639867596
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7447631532752712,
+              "pre_observed": 0.11339448951301165,
+              "stale_imagined": 0.6313686637622595,
               "recontact_obs": 0.23263169530779124,
               "post_imagined": 0.022605151849274988
             },
@@ -175,20 +175,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.10712753439642256,
-              "stale_imagined": 0.8521143363168813,
+              "pre_observed": 0.12601309574383776,
+              "stale_imagined": 0.833228774969466,
               "recontact_obs": 0.04075813069357537,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.05697196382316179,
-              "stale_imagined": 0.850177322809468,
+              "pre_observed": 0.08159721385381999,
+              "stale_imagined": 0.8255520727788098,
               "recontact_obs": 0.042913595454301685,
               "post_imagined": 0.049937122487463056
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7949103095562896,
+              "pre_observed": 0.0317927740101004,
+              "stale_imagined": 0.7631175355461892,
               "recontact_obs": 0.04159987275546882,
               "post_imagined": 0.16348981419112532
             },
@@ -213,20 +213,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.23966003104113043,
-              "stale_imagined": 0.6025253959750989,
+              "pre_observed": 0.34306304920464753,
+              "stale_imagined": 0.4991223778115818,
               "recontact_obs": 0.1578145726118237,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.050756515536340883,
-              "stale_imagined": 0.9125767465808895,
+              "pre_observed": 0.26732190916489346,
+              "stale_imagined": 0.6960113529523368,
               "recontact_obs": 0.03236528508830815,
               "post_imagined": 0.004301456075627357
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.912888509258919,
+              "pre_observed": 0.05611996089981403,
+              "stale_imagined": 0.8567685483591049,
               "recontact_obs": 0.06603653813712299,
               "post_imagined": 0.02107495519099757
             },
@@ -245,20 +245,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.10679416839033365,
-              "stale_imagined": 0.8452022844646127,
+              "pre_observed": 0.13847244515083731,
+              "stale_imagined": 0.8135240077041089,
               "recontact_obs": 0.048003548737615344,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.0776887533813715,
-              "stale_imagined": 0.8024058200605214,
+              "pre_observed": 0.11113145872950554,
+              "stale_imagined": 0.7689631147123873,
               "recontact_obs": 0.05347594561055303,
               "post_imagined": 0.06642948381602765
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7609506511408836,
+              "pre_observed": 0.03932728495448828,
+              "stale_imagined": 0.7216233661863953,
               "recontact_obs": 0.04992678699083626,
               "post_imagined": 0.18912256442010403
             },
@@ -283,20 +283,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2735773930279538,
-              "stale_imagined": 0.5108761543521542,
+              "pre_observed": 0.36396354508120565,
+              "stale_imagined": 0.42049000229890227,
               "recontact_obs": 0.21554645157419144,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.04498316647055617,
-              "stale_imagined": 0.8369197069265647,
+              "pre_observed": 0.3108840439099731,
+              "stale_imagined": 0.5710188294871478,
               "recontact_obs": 0.113118962936569,
               "post_imagined": 0.00497816585288092
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7923999141365857,
+              "pre_observed": 0.06426868504961021,
+              "stale_imagined": 0.7281312290869755,
               "recontact_obs": 0.18867279982805485,
               "post_imagined": 0.01892727966428538
             },
@@ -315,20 +315,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.20729434745673644,
-              "stale_imagined": 0.7466073238034733,
+              "pre_observed": 0.2413581289868671,
+              "stale_imagined": 0.7125435422733426,
               "recontact_obs": 0.046098327081417666,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.14100580036087196,
-              "stale_imagined": 0.7671599383157445,
+              "pre_observed": 0.19331174302700674,
+              "stale_imagined": 0.7148539956496097,
               "recontact_obs": 0.04123023033607751,
               "post_imagined": 0.0506040349858813
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8190538504882716,
+              "pre_observed": 0.09243136475328356,
+              "stale_imagined": 0.726622485734988,
               "recontact_obs": 0.044326304553542285,
               "post_imagined": 0.13661984872072935
             },
@@ -353,20 +353,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.44612869133241473,
-              "stale_imagined": 0.4128891050411039,
+              "pre_observed": 0.5391191757470369,
+              "stale_imagined": 0.3198986206264817,
               "recontact_obs": 0.14098220482468604,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.11020112975500523,
-              "stale_imagined": 0.8101087663986255,
+              "pre_observed": 0.43754947508685293,
+              "stale_imagined": 0.4827604210667778,
               "recontact_obs": 0.07134825965855271,
               "post_imagined": 0.008341847553383559
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8163897226908011,
+              "pre_observed": 0.13981594435870648,
+              "stale_imagined": 0.6765737783320946,
               "recontact_obs": 0.15052116089500486,
               "post_imagined": 0.03308912086999044
             },
@@ -385,20 +385,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.3231729092565365,
-              "stale_imagined": 0.6193126763997134,
+              "pre_observed": 0.38706913880072535,
+              "stale_imagined": 0.5554164468555246,
               "recontact_obs": 0.05751441610278562,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.25544152843765916,
-              "stale_imagined": 0.6547557288012468,
+              "pre_observed": 0.3422754106996581,
+              "stale_imagined": 0.5679218465392478,
               "recontact_obs": 0.06137705065775663,
               "post_imagined": 0.028425691445590928
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8211976096115541,
+              "pre_observed": 0.2216699477098882,
+              "stale_imagined": 0.5995276619016658,
               "recontact_obs": 0.08560558848432265,
               "post_imagined": 0.09319680510088801
             },
@@ -423,20 +423,20 @@
     "mean": {
       "0": {
         "1": {
-          "pre_observed": 0.296029343659291,
-          "stale_imagined": 0.51550326626061,
+          "pre_observed": 0.39127352103055457,
+          "stale_imagined": 0.42025908888934643,
           "recontact_obs": 0.18846738954074682,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.09873537634167587,
-          "stale_imagined": 0.8062486676864065,
+          "pre_observed": 0.39821105999447176,
+          "stale_imagined": 0.5067729840336106,
           "recontact_obs": 0.08755158626590856,
           "post_imagined": 0.00746437089437677
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.844650554258733,
+          "pre_observed": 0.10914293535659089,
+          "stale_imagined": 0.735507618902142,
           "recontact_obs": 0.1275753885745071,
           "post_imagined": 0.027774058749522733
         },
@@ -455,20 +455,20 @@
       },
       "1": {
         "1": {
-          "pre_observed": 0.22829300004892863,
-          "stale_imagined": 0.6941106618841004,
+          "pre_observed": 0.287719736039784,
+          "stale_imagined": 0.634683925893245,
           "recontact_obs": 0.07759633642481639,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.16992900366301184,
-          "stale_imagined": 0.7044907918745886,
+          "pre_observed": 0.23659989223547745,
+          "stale_imagined": 0.6378199033021229,
           "recontact_obs": 0.07917795064393432,
           "post_imagined": 0.04640225613885558
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.7793107263050041,
+          "pre_observed": 0.12131790910847484,
+          "stale_imagined": 0.6579928171965294,
           "recontact_obs": 0.08154361651092767,
           "post_imagined": 0.13914565541944465
         },
@@ -493,20 +493,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.34793682653922586,
-              "stale_imagined": 0.4087327524740249,
+              "pre_observed": 0.43349764933343976,
+              "stale_imagined": 0.323171929679811,
               "recontact_obs": 0.24333041444420814,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.1061120402358938,
-              "stale_imagined": 0.7662936534859182,
+              "pre_observed": 0.4491042141534854,
+              "stale_imagined": 0.4233014795683266,
               "recontact_obs": 0.11486095122992993,
               "post_imagined": 0.012733354371739551
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8031569082653732,
+              "pre_observed": 0.11082842581905425,
+              "stale_imagined": 0.692328482446319,
               "recontact_obs": 0.14744013698771596,
               "post_imagined": 0.049402956006824754
             },
@@ -525,20 +525,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.28213521335739644,
-              "stale_imagined": 0.6559201641567052,
+              "pre_observed": 0.34059115034062415,
+              "stale_imagined": 0.5974642271734774,
               "recontact_obs": 0.06194462084211409,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.22402636065147818,
-              "stale_imagined": 0.6687258518440649,
+              "pre_observed": 0.2922122514108196,
+              "stale_imagined": 0.6005399610847235,
               "recontact_obs": 0.058382313856855036,
               "post_imagined": 0.048865477591753005
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7799399915942922,
+              "pre_observed": 0.1657231288962066,
+              "stale_imagined": 0.6142168626980856,
               "recontact_obs": 0.08142847619950772,
               "post_imagined": 0.13863153034821152
             },
@@ -563,20 +563,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.3860686866240576,
-              "stale_imagined": 0.44582936420105396,
+              "pre_observed": 0.5062533245934173,
+              "stale_imagined": 0.3256447262316942,
               "recontact_obs": 0.16810195066034794,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.09089614901924506,
-              "stale_imagined": 0.8291672647059022,
+              "pre_observed": 0.4495988518721424,
+              "stale_imagined": 0.47046456185300484,
               "recontact_obs": 0.07723886522464454,
               "post_imagined": 0.0026977268096379705
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8712285994369086,
+              "pre_observed": 0.10980766092194244,
+              "stale_imagined": 0.7614209385149661,
               "recontact_obs": 0.11855427744798362,
               "post_imagined": 0.010217120280285598
             },
@@ -595,20 +595,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.24136042051017284,
-              "stale_imagined": 0.7045477821613895,
+              "pre_observed": 0.3031613997556269,
+              "stale_imagined": 0.6427468029159354,
               "recontact_obs": 0.05409179679583758,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.15266958312829956,
-              "stale_imagined": 0.742999946634518,
+              "pre_observed": 0.22938962131738663,
+              "stale_imagined": 0.666279908445431,
               "recontact_obs": 0.06406792834866792,
               "post_imagined": 0.04026253906660713
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7946757959201932,
+              "pre_observed": 0.10676221874542534,
+              "stale_imagined": 0.6879135771747679,
               "recontact_obs": 0.07174680588534102,
               "post_imagined": 0.13357739927945658
             },
@@ -633,20 +633,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.21266143473912963,
-              "stale_imagined": 0.6910345750366105,
+              "pre_observed": 0.27668123484705576,
+              "stale_imagined": 0.6270147749286843,
               "recontact_obs": 0.09630398853681982,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.04179557367548114,
-              "stale_imagined": 0.934257704119591,
+              "pre_observed": 0.2017856785454205,
+              "stale_imagined": 0.7742675992496515,
               "recontact_obs": 0.020153212171280757,
               "post_imagined": 0.0037935081009345594
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.9595525724824984,
+              "pre_observed": 0.040634078880539166,
+              "stale_imagined": 0.9189184936019592,
               "recontact_obs": 0.023991464788559826,
               "post_imagined": 0.01645596602669684
             },
@@ -665,20 +665,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.1820118658291176,
-              "stale_imagined": 0.7449401181191206,
+              "pre_observed": 0.2374466658802703,
+              "stale_imagined": 0.6895053180679679,
               "recontact_obs": 0.07304801738355308,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.1081534651434049,
-              "stale_imagined": 0.7616646256763488,
+              "pre_observed": 0.1736129397666082,
+              "stale_imagined": 0.6962051510531455,
               "recontact_obs": 0.07047395984642207,
               "post_imagined": 0.05970795143395662
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7470754297263921,
+              "pre_observed": 0.08228169356007128,
+              "stale_imagined": 0.6647937361663208,
               "recontact_obs": 0.07040098509751261,
               "post_imagined": 0.1825235858000815
             },
@@ -703,20 +703,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2543302143597975,
-              "stale_imagined": 0.5574014939321205,
+              "pre_observed": 0.34511077110189947,
+              "stale_imagined": 0.46662093719001857,
               "recontact_obs": 0.18826829558238387,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.09565110683091917,
-              "stale_imagined": 0.8221651969585219,
+              "pre_observed": 0.36227555615943857,
+              "stale_imagined": 0.5555407476300025,
               "recontact_obs": 0.07347514257766306,
               "post_imagined": 0.008708552735915873
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8701030748340418,
+              "pre_observed": 0.08771340282750316,
+              "stale_imagined": 0.7823896720065386,
               "recontact_obs": 0.10039678949397057,
               "post_imagined": 0.029500140544842
             },
@@ -735,20 +735,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.15809938266407697,
-              "stale_imagined": 0.7204503809113522,
+              "pre_observed": 0.19994484390481376,
+              "stale_imagined": 0.6786049196706153,
               "recontact_obs": 0.12145023684715853,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.11727614490373525,
-              "stale_imagined": 0.6847691554622725,
+              "pre_observed": 0.1490783980448032,
+              "stale_imagined": 0.6529669023212046,
               "recontact_obs": 0.13943798177875577,
               "post_imagined": 0.05851672241464257
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7126538701355457,
+              "pre_observed": 0.07233429327141494,
+              "stale_imagined": 0.6403195768641308,
               "recontact_obs": 0.12362038687802851,
               "post_imagined": 0.16372574336943216
             },
@@ -773,20 +773,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2791495560342446,
-              "stale_imagined": 0.47451814565923994,
+              "pre_observed": 0.39482462527696044,
+              "stale_imagined": 0.35884307641652413,
               "recontact_obs": 0.24633229847997426,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.15922201194684021,
-              "stale_imagined": 0.6793595191620989,
+              "pre_observed": 0.5282909992418717,
+              "stale_imagined": 0.31029053186706734,
               "recontact_obs": 0.15202976012602448,
               "post_imagined": 0.009388712453655898
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7192116162748425,
+              "pre_observed": 0.19673110833391547,
+              "stale_imagined": 0.522480507940927,
               "recontact_obs": 0.24749427415430547,
               "post_imagined": 0.033294110888964494
             },
@@ -805,20 +805,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.2778581178838795,
-              "stale_imagined": 0.6446948640719348,
+              "pre_observed": 0.35745462031758507,
+              "stale_imagined": 0.5650983616382291,
               "recontact_obs": 0.07744701025541872,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.24751946448814124,
-              "stale_imagined": 0.6642943797557382,
+              "pre_observed": 0.3387062506377697,
+              "stale_imagined": 0.5731075936061097,
               "recontact_obs": 0.06352756938897074,
               "post_imagined": 0.024658590187318623
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8622085441485978,
+              "pre_observed": 0.17948821106925605,
+              "stale_imagined": 0.6827203330793418,
               "recontact_obs": 0.06052142849424854,
               "post_imagined": 0.07727001830004156
             },
@@ -843,20 +843,20 @@
     "mean": {
       "0": {
         "1": {
-          "pre_observed": 0.26323110076755984,
-          "stale_imagined": 0.40992464466008827,
+          "pre_observed": 0.4516036350500653,
+          "stale_imagined": 0.22155211037758274,
           "recontact_obs": 0.32684425023943187,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.1966927488609508,
-          "stale_imagined": 0.5101902594482818,
+          "pre_observed": 0.3255159128639207,
+          "stale_imagined": 0.38136709544531183,
           "recontact_obs": 0.282913160296157,
           "post_imagined": 0.010203832044033332
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.5795378759659361,
+          "pre_observed": 0.09377147996425629,
+          "stale_imagined": 0.4857663960016798,
           "recontact_obs": 0.38356139410065954,
           "post_imagined": 0.03690072874534235
         },
@@ -875,20 +875,20 @@
       },
       "1": {
         "1": {
-          "pre_observed": 0.16192272667414365,
-          "stale_imagined": 0.7627022056493298,
+          "pre_observed": 0.19916046023977835,
+          "stale_imagined": 0.725464472083695,
           "recontact_obs": 0.07537506989645773,
           "post_imagined": 0.0
         },
         "2": {
-          "pre_observed": 0.11917821799551165,
-          "stale_imagined": 0.7529428828962337,
+          "pre_observed": 0.15882829483762909,
+          "stale_imagined": 0.7132928060541162,
           "recontact_obs": 0.0810652623452479,
           "post_imagined": 0.046813637872110125
         },
         "4": {
-          "pre_observed": 0.0,
-          "stale_imagined": 0.7959518416006903,
+          "pre_observed": 0.07270772640743235,
+          "stale_imagined": 0.723244115193258,
           "recontact_obs": 0.07428227968115245,
           "post_imagined": 0.12976588097133207
         },
@@ -913,20 +913,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2409510166128166,
-              "stale_imagined": 0.41251712254830636,
+              "pre_observed": 0.41514832770684734,
+              "stale_imagined": 0.2383198114542756,
               "recontact_obs": 0.3465318588167429,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.1928350274101831,
-              "stale_imagined": 0.5192499288939871,
+              "pre_observed": 0.3189011628669687,
+              "stale_imagined": 0.39318379343720156,
               "recontact_obs": 0.2773861655965447,
               "post_imagined": 0.010528877219185233
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.5715239283617121,
+              "pre_observed": 0.1117064309027046,
+              "stale_imagined": 0.4598174974590074,
               "recontact_obs": 0.3911705332249403,
               "post_imagined": 0.03730553229805082
             },
@@ -945,20 +945,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.18333728085737674,
-              "stale_imagined": 0.7159224699856713,
+              "pre_observed": 0.22454420710913836,
+              "stale_imagined": 0.6747155437339097,
               "recontact_obs": 0.10074024974368513,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.12662615597248078,
-              "stale_imagined": 0.7127039067819715,
+              "pre_observed": 0.16578872902318836,
+              "stale_imagined": 0.6735413337312639,
               "recontact_obs": 0.10275865618139506,
               "post_imagined": 0.05791128814220428
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7491457474953495,
+              "pre_observed": 0.05873955183429644,
+              "stale_imagined": 0.6904061956610531,
               "recontact_obs": 0.09370110885240138,
               "post_imagined": 0.15715314337983727
             },
@@ -983,20 +983,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.3198339286050759,
-              "stale_imagined": 0.3058425596557208,
+              "pre_observed": 0.49711979686049745,
+              "stale_imagined": 0.12855669140029932,
               "recontact_obs": 0.37432351052761076,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.21059564700350164,
-              "stale_imagined": 0.3780725125141908,
+              "pre_observed": 0.38278658523224296,
+              "stale_imagined": 0.20588157428544945,
               "recontact_obs": 0.40357852056622506,
               "post_imagined": 0.007753324280492961
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.39869095230009405,
+              "pre_observed": 0.12696657916530968,
+              "stale_imagined": 0.2717243731347844,
               "recontact_obs": 0.5677051235735416,
               "post_imagined": 0.03360392970731482
             },
@@ -1015,20 +1015,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.1359970591338424,
-              "stale_imagined": 0.8147955539589747,
+              "pre_observed": 0.15542470440432227,
+              "stale_imagined": 0.7953679086884949,
               "recontact_obs": 0.04920738718821667,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.0995695962150421,
-              "stale_imagined": 0.8121345004421892,
+              "pre_observed": 0.11897541697417183,
+              "stale_imagined": 0.7927286796830595,
               "recontact_obs": 0.049825623441138306,
               "post_imagined": 0.03847027916228399
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8640344304405153,
+              "pre_observed": 0.03903842732310295,
+              "stale_imagined": 0.8249960031174123,
               "recontact_obs": 0.036549025006679586,
               "post_imagined": 0.09941654955153353
             },
@@ -1053,20 +1053,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2241510803901474,
-              "stale_imagined": 0.41043357473186914,
+              "pre_observed": 0.3939103825480561,
+              "stale_imagined": 0.24067427257396048,
               "recontact_obs": 0.3654153334721923,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.18991301195710547,
-              "stale_imagined": 0.5346579050658329,
+              "pre_observed": 0.3073800277338887,
+              "stale_imagined": 0.4171908892890497,
               "recontact_obs": 0.2650026201084256,
               "post_imagined": 0.010426463978365063
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.5908862879406661,
+              "pre_observed": 0.0384669459797442,
+              "stale_imagined": 0.5524193419609219,
               "recontact_obs": 0.3760236587910913,
               "post_imagined": 0.03309005215654906
             },
@@ -1085,20 +1085,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.09022066187215387,
-              "stale_imagined": 0.8562816645635758,
+              "pre_observed": 0.11419459165757871,
+              "stale_imagined": 0.8323077347781509,
               "recontact_obs": 0.053497677622362974,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.053348730727375365,
-              "stale_imagined": 0.8311968968249858,
+              "pre_observed": 0.0787798152112373,
+              "stale_imagined": 0.8057658123411238,
               "recontact_obs": 0.05530704380013049,
               "post_imagined": 0.06014733185991645
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8041654449875932,
+              "pre_observed": 0.025946031374624,
+              "stale_imagined": 0.7782194136129692,
               "recontact_obs": 0.038351472695358095,
               "post_imagined": 0.1574830833263695
             },
@@ -1123,20 +1123,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2955529260542244,
-              "stale_imagined": 0.37919241897005124,
+              "pre_observed": 0.515738814463839,
+              "stale_imagined": 0.15900653056043665,
               "recontact_obs": 0.32525464713573454,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.23486284354003145,
-              "stale_imagined": 0.40537385900737716,
+              "pre_observed": 0.3665179491066374,
+              "stale_imagined": 0.27371875344077123,
               "recontact_obs": 0.34615506801754237,
               "post_imagined": 0.013608227800577879
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.47980217390228064,
+              "pre_observed": 0.1334297562390566,
+              "stale_imagined": 0.346372417663224,
               "recontact_obs": 0.4733863589167595,
               "post_imagined": 0.046811465526698154
             },
@@ -1155,20 +1155,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.3334189085382968,
-              "stale_imagined": 0.594103718874976,
+              "pre_observed": 0.4193292299285531,
+              "stale_imagined": 0.5081933974847197,
               "recontact_obs": 0.07247737735509872,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.26898330335970966,
-              "stale_imagined": 0.6039318875875324,
+              "pre_observed": 0.3688824788061902,
+              "stale_imagined": 0.5040327121410519,
               "recontact_obs": 0.0876144360890612,
               "post_imagined": 0.03947037129371893
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7721655876142904,
+              "pre_observed": 0.2227798841148615,
+              "stale_imagined": 0.549385703499429,
               "recontact_obs": 0.10386243408313021,
               "post_imagined": 0.12397197963146027
             },
@@ -1193,20 +1193,20 @@
         "layers": {
           "0": {
             "1": {
-              "pre_observed": 0.2356665521755349,
-              "stale_imagined": 0.5416375473944935,
+              "pre_observed": 0.436100853671087,
+              "stale_imagined": 0.3412032458989415,
               "recontact_obs": 0.22269590124487876,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.15525721439393236,
-              "stale_imagined": 0.7135970917600207,
+              "pre_observed": 0.2519938393798657,
+              "stale_imagined": 0.6168604667740873,
               "recontact_obs": 0.12244342719204723,
               "post_imagined": 0.008702266941545531
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.8567860373249278,
+              "pre_observed": 0.058287687534466386,
+              "stale_imagined": 0.7984983497904614,
               "recontact_obs": 0.1095212959969649,
               "post_imagined": 0.03369266403809888
             },
@@ -1225,20 +1225,20 @@
           },
           "1": {
             "1": {
-              "pre_observed": 0.06663972296904831,
-              "stale_imagined": 0.8324076208634505,
+              "pre_observed": 0.08230956809929921,
+              "stale_imagined": 0.8167377757331997,
               "recontact_obs": 0.1009526575729251,
               "post_imagined": 0.0
             },
             "2": {
-              "pre_observed": 0.04736330370295036,
-              "stale_imagined": 0.8047472228444894,
+              "pre_observed": 0.061715034173357705,
+              "stale_imagined": 0.7903954923740821,
               "recontact_obs": 0.10982055221451446,
               "post_imagined": 0.03806891890242696
             },
             "4": {
-              "pre_observed": 0.0,
-              "stale_imagined": 0.7902479974657035,
+              "pre_observed": 0.01703473739027686,
+              "stale_imagined": 0.7732132600754267,
               "recontact_obs": 0.09894735776819288,
               "post_imagined": 0.1108046489674598
             },

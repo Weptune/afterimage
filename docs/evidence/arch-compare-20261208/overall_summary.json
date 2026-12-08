@@ -14,6 +14,15 @@
     "transformer-tagged",
     "transformer-tagged-redark"
   ],
-  "kv_blind_loaded": true,
-  "kv_tagged_loaded": true
+  "kv_loaded": [
+    "blind",
+    "tagged",
+    "redark"
+  ],
+  "phase_loaded": [
+    "transformer-blind",
+    "transformer-tagged",
+    "transformer-tagged-redark"
+  ],
+  "ablation_loaded": true
 }

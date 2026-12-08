@@ -1,13 +1,15 @@
-"""Generate cross-architecture comparison figures and Markdown evidence report.
+"""Generate minimalist, publication-grade cross-architecture figures and evidence report.
 
-Reads 5-seed summaries from docs/evidence/arch-compare-20261208/ for all 4 families
-(gru-baseline, blind-gru, transformer-blind, transformer-tagged), plus KV mitigation
-(dev19) and unedited donor-swap dark re-emergence (dev20) summaries, and emits:
-  - docs/evidence/arch-compare-20261208/arch_dark_reemergence.png
-  - docs/evidence/arch-compare-20261208/kv_mitigation_comparison.png
-  - docs/evidence/arch-compare-20261208/arch_summary_matrix.png
-  - docs/evidence/arch-compare-20261208/overall_summary.json
-  - docs/evidence/arch-compare-20261208/README.md
+Reads 5-seed summaries from docs/evidence/arch-compare-20261208/ and emits crisp
+220-DPI PNG + SVG figures with direct labels, clean axes, and minimal visual clutter:
+  - arch_dark_reemergence.{png,svg}
+  - kv_mitigation_comparison.{png,svg}
+  - attention_mass_mechanism.{png,svg}
+  - scaling_and_redark_mechanism.{png,svg}
+  - recontact_phase_boundary.{png,svg}
+  - arch_summary_matrix.{png,svg}
+  - overall_summary.json
+  - README.md
 """
 
 from __future__ import annotations
@@ -22,31 +24,79 @@ import numpy as np
 
 EVIDENCE_DIR = Path("docs/evidence/arch-compare-20261208")
 FAMILIES = ("gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged")
-FAMILY_LABELS = {
-    "gru-baseline": "GRU (teacher-forced)",
-    "blind-gru": "GRU (blind-trained)",
-    "transformer-blind": "Transformer (untagged)",
-    "transformer-tagged": "Transformer (source-tagged, H2)",
-}
-FAMILY_COLORS = {
-    "gru-baseline": "#4c78a8",
-    "blind-gru": "#54a24b",
-    "transformer-blind": "#e45756",
-    "transformer-tagged": "#f58518",
-}
-POLICY_LABELS = {
-    "standard": "Standard sliding KV",
-    "provenance_mask": "Provenance attention mask",
-    "kv_flush": "KV flush at recontact",
-    "full_reset": "Full reset at recontact",
-}
-POLICY_COLORS = {
-    "standard": "#e45756",
-    "provenance_mask": "#2a9d8f",
-    "kv_flush": "#4c78a8",
-    "full_reset": "#72b7b2",
-}
+TX_FAMILIES = ("transformer-blind", "transformer-tagged", "transformer-tagged-redark")
 HORIZONS = [0, 1, 2, 4, 8, 12]
+
+# Curated restrained editorial palette (harmonized with website/afterimage.html)
+C_INK = "#181b20"
+C_MUTED = "#6b7280"
+C_SPINE = "#d0d5dd"
+C_GRID = "#eef0f4"
+
+PAL = {
+    "gru-baseline": "#7a8699",
+    "blind-gru": "#36855b",
+    "transformer-blind": "#c93b3b",
+    "transformer-tagged": "#d47920",
+    "transformer-tagged-redark": "#7d4e8d",
+    "standard": "#c93b3b",
+    "provenance_mask": "#1f8a7a",
+    "kv_flush": "#2563a8",
+    "full_reset": "#6aa5d6",
+    "obs": "#2e9e7e",
+    "stale": "#c93b3b",
+    "recontact": "#2d92c4",
+    "dark": "#94a0b2",
+}
+
+SHORT_FAM = {
+    "gru-baseline": "GRU",
+    "blind-gru": "Blind-GRU",
+    "transformer-blind": "Untagged",
+    "transformer-tagged": "Tagged",
+    "transformer-tagged-redark": "Tagged+Redark",
+}
+
+
+def _apply_style() -> None:
+    plt.rcParams.update({
+        "figure.facecolor": "#ffffff",
+        "axes.facecolor": "#ffffff",
+        "axes.edgecolor": C_SPINE,
+        "axes.linewidth": 0.8,
+        "axes.labelcolor": C_INK,
+        "axes.titlecolor": C_INK,
+        "axes.titlesize": 10.5,
+        "axes.titleweight": "semibold",
+        "axes.titlepad": 10,
+        "axes.labelsize": 9.2,
+        "xtick.color": C_MUTED,
+        "ytick.color": C_MUTED,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Inter", "Helvetica Neue", "Arial", "DejaVu Sans"],
+        "legend.frameon": False,
+        "legend.fontsize": 8.3,
+        "svg.fonttype": "none",
+    })
+
+
+def _clean_ax(ax, *, grid_axis: str = "y") -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(C_SPINE)
+    ax.spines["bottom"].set_color(C_SPINE)
+    ax.tick_params(length=3, width=0.7, color=C_SPINE)
+    if grid_axis:
+        ax.grid(axis=grid_axis, color=C_GRID, linewidth=0.7, zorder=0)
+        ax.set_axisbelow(True)
+
+
+def _save(fig, stem: str) -> None:
+    fig.savefig(EVIDENCE_DIR / f"{stem}.png", dpi=220, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(EVIDENCE_DIR / f"{stem}.svg", bbox_inches="tight", pad_inches=0.14)
+    plt.close(fig)
 
 
 def _load(name: str) -> dict | None:
@@ -54,434 +104,420 @@ def _load(name: str) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
-def _seed_mean_se(per_seed_dict: dict[str, float]) -> tuple[float, float]:
-    vals = np.array(list(per_seed_dict.values()), dtype=np.float64)
-    return float(vals.mean()), float(vals.std(ddof=1) / np.sqrt(len(vals))) if len(vals) > 1 else 0.0
+def _place_direct_labels(ax, items: list[tuple[float, str, str]], x_pos: float, min_gap: float) -> None:
+    """Place right-margin labels with collision-free vertical spacing."""
+    if not items:
+        return
+    ordered = sorted(items, key=lambda t: t[0])
+    ys = [t[0] for t in ordered]
+    for i in range(1, len(ys)):
+        if ys[i] - ys[i - 1] < min_gap:
+            ys[i] = ys[i - 1] + min_gap
+    for (_, txt, col), y in zip(ordered, ys):
+        ax.text(x_pos, y, txt, color=col, fontsize=8.2, fontweight="medium", va="center", ha="left")
 
 
-def plot_dark_reemergence(arch_data: dict[str, dict], donor_data: dict[str, dict]) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(12.5, 9.2), dpi=180)
+def plot_dark_reemergence(donor_data: dict[str, dict]) -> None:
+    if not donor_data:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.1))
     hs = HORIZONS
-
-    # Panel A: Synthetic stationary signed shift (p=0.0, dev17)
-    ax = axes[0, 0]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    for fam in FAMILIES:
-        if fam not in arch_data:
-            continue
-        dr_st = arch_data[fam]["overall"]["dark_reemergence"]["stationary"]
-        means, ses = [], []
-        for h in hs:
-            m, se = _seed_mean_se(dr_st[str(h)]["p0_signed"]["per_seed"])
-            means.append(m); ses.append(se)
-        means, ses = np.array(means), np.array(ses)
-        col = FAMILY_COLORS[fam]
-        ax.plot(hs, means, marker="o", lw=2.0, color=col, label=FAMILY_LABELS[fam])
-        ax.fill_between(hs, means - ses, means + ses, color=col, alpha=0.14)
-    ax.set_title("A. Synthetic Dark Re-emergence (Stationary, p=0.0, dev17)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Signed latent shift (wall - no_wall)")
-    ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
-
-    # Panel B: Synthetic moving Brier harm (p=0.0, dev17)
-    ax = axes[0, 1]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    for fam in FAMILIES:
-        if fam not in arch_data:
-            continue
-        dr_mv = arch_data[fam]["overall"]["dark_reemergence"]["moving"]
-        means, ses = [], []
-        for h in hs:
-            m, se = _seed_mean_se(dr_mv[str(h)]["p0_brier"]["per_seed"])
-            means.append(m); ses.append(se)
-        means, ses = np.array(means), np.array(ses)
-        col = FAMILY_COLORS[fam]
-        ax.plot(hs, means, marker="s", lw=2.0, color=col, label=FAMILY_LABELS[fam])
-        ax.fill_between(hs, means - ses, means + ses, color=col, alpha=0.14)
-    ax.set_title("B. Synthetic Moving Brier Harm (conflict - agree, p=0.0)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Brier harm (conflict - agree)")
-    ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
-
-    # Panel C: Unedited donor-swap Pearson r (stationary, dev20)
-    ax = axes[1, 0]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    donor_specs = [
-        ("gru-baseline", "GRU (teacher-forced)", "#4c78a8", "-", "o"),
-        ("blind-gru", "GRU (blind-trained)", "#54a24b", "-", "o"),
-        ("transformer-blind", "Transformer untagged (standard)", "#e45756", "-", "D"),
-        ("transformer-tagged", "Transformer tagged (H2, standard)", "#f58518", "-", "s"),
-        ("transformer-blind-provenance_mask", "Transformer untagged + prov. mask", "#2a9d8f", "--", "^"),
-        ("transformer-blind-kv_flush", "Transformer untagged + KV flush", "#6c757d", ":", "v"),
+    specs = [
+        ("transformer-blind", "Untagged", PAL["transformer-blind"], "-", "o", 2.2),
+        ("transformer-tagged", "Tagged (H2)", PAL["transformer-tagged"], "-", "s", 1.9),
+        ("transformer-tagged-redark", "Tagged+Redark", PAL["transformer-tagged-redark"], "-", "D", 1.9),
+        ("transformer-blind-provenance_mask", "Prov. mask", PAL["provenance_mask"], "--", "^", 1.7),
+        ("blind-gru", "Blind-GRU", PAL["blind-gru"], "-", "o", 1.8),
+        ("transformer-blind-kv_flush", "KV flush", PAL["kv_flush"], "--", "v", 2.0),
     ]
-    for key, lbl, col, ls, mk in donor_specs:
+
+    # Panel A: Pearson r
+    ax = axes[0]
+    _clean_ax(ax)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":", zorder=1)
+    lbls_a = []
+    for key, lbl, col, ls, mk, lw in specs:
         if key not in donor_data:
             continue
         reg = donor_data[key]["regimes"]["stationary"]
         vals = [reg[str(h)]["pearson_r_mean"] for h in hs]
-        ax.plot(hs, vals, marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
-    ax.set_title("C. Unedited Donor-Swap Correlation r (Pre vs Post, dev20)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Pearson r(donor_pre - own_pre, swap_h - own_h)")
+        ax.plot(hs, vals, color=col, ls=ls, marker=mk, markersize=4.2, lw=lw, zorder=3)
+        lbls_a.append((vals[-1], lbl, col))
+    _place_direct_labels(ax, lbls_a, 12.35, min_gap=0.115)
+    ax.set_title("Unedited donor-swap correlation (dev20)", loc="left")
+    ax.set_xlabel("Dark steps after recontact (h)")
+    ax.set_ylabel("Pre-vs-post correlation r")
     ax.set_xticks(hs)
-    ax.set_ylim(-0.7, 1.05)
-    ax.grid(alpha=0.25)
+    ax.set_xlim(-0.3, 15.6)
+    ax.set_ylim(-0.68, 1.02)
 
-    # Panel D: Unedited donor-swap opposite-dream Brier harm (stationary, dev20)
-    ax = axes[1, 1]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    for key, lbl, col, ls, mk in donor_specs:
+    # Panel B: Opposite-dream Brier harm
+    ax = axes[1]
+    _clean_ax(ax)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":", zorder=1)
+    lbls_b = []
+    for key, lbl, col, ls, mk, lw in specs:
         if key not in donor_data:
             continue
         reg = donor_data[key]["regimes"]["stationary"]
         vals = [reg[str(h)]["opp_dream_brier_mean"] for h in hs]
-        ax.plot(hs, vals, marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
-    ax.set_title("D. Unedited Opposite-Dream Brier Harm (swap - own, dev20)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Brier harm on opposite-dream pairs")
+        ax.plot(hs, vals, color=col, ls=ls, marker=mk, markersize=4.2, lw=lw, zorder=3)
+        lbls_b.append((vals[-1], lbl, col))
+    _place_direct_labels(ax, lbls_b, 12.35, min_gap=0.028)
+    ax.set_title("Opposite-dream Brier harm (dev20)", loc="left")
+    ax.set_xlabel("Dark steps after recontact (h)")
+    ax.set_ylabel("ΔBrier (swap − own)")
     ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
+    ax.set_xlim(-0.3, 15.6)
+    ax.set_ylim(-0.085, 0.305)
 
-    handles_top, labels_top = axes[0, 0].get_legend_handles_labels()
-    handles_bot, labels_bot = axes[1, 0].get_legend_handles_labels()
-    axes[0, 1].legend(handles_top, labels_top, loc="upper right", fontsize=8.2, framealpha=0.92)
-    axes[1, 1].set_ylim(-0.08, 0.30)
-    fig.legend(handles_bot, labels_bot, loc="lower center", ncol=3, fontsize=8.4, frameon=True, bbox_to_anchor=(0.5, 0.005))
-    fig.suptitle("Latent Afterimages Across Recurrent and Causal Transformer World Models (5 Seeds, [DEV])",
-                 fontsize=13, fontweight="bold", y=0.985)
-    fig.tight_layout(rect=[0, 0.075, 1, 0.955])
-    fig.savefig(EVIDENCE_DIR / "arch_dark_reemergence.png", dpi=180)
-    plt.close(fig)
+    fig.tight_layout(w_pad=2.2)
+    _save(fig, "arch_dark_reemergence")
 
 
-def plot_kv_mitigation(kv_blind: dict | None, kv_tagged: dict | None) -> None:
+def plot_kv_mitigation(kv_blind: dict | None, kv_tagged: dict | None, kv_redark: dict | None) -> None:
     if kv_blind is None:
         return
-    fig, axes = plt.subplots(2, 2, figsize=(12.5, 9.0), dpi=180)
+    fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.85))
     hs = HORIZONS
-    policies = ("standard", "provenance_mask", "kv_flush", "full_reset")
+    policies = (
+        ("standard", "Standard", PAL["standard"], "-", "o"),
+        ("provenance_mask", "Prov. mask", PAL["provenance_mask"], "--", "^"),
+        ("kv_flush", "KV flush", PAL["kv_flush"], "-", "s"),
+        ("full_reset", "Full reset", PAL["full_reset"], ":", "d"),
+    )
 
-    # Panel A: transformer-blind adversarial dark re-emergence shift (stationary)
-    ax = axes[0, 0]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    for pol in policies:
+    # Panel A: Adversarial shift (untagged, stationary)
+    ax = axes[0]
+    _clean_ax(ax)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+    lbls = []
+    for pol, lbl, col, ls, mk in policies:
         vals = [kv_blind["policies"][pol]["stationary"][str(h)]["signed_shift_wall_mean"] for h in hs]
-        ax.plot(hs, vals, marker="o", lw=2.0, color=POLICY_COLORS[pol], label=POLICY_LABELS[pol])
-    ax.set_title("A. Untagged: Adversarial Shift (Stationary, dev19)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Signed latent shift (wall - no_wall)")
+        ax.plot(hs, vals, color=col, ls=ls, marker=mk, markersize=4.0, lw=2.0)
+        lbls.append((vals[-1], lbl, col))
+    _place_direct_labels(ax, lbls, 12.35, min_gap=0.012)
+    ax.set_title("Adversarial shift (untagged)", loc="left")
+    ax.set_xlabel("Dark steps (h)")
+    ax.set_ylabel("Signed shift (wall − no-wall)")
     ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
+    ax.set_xlim(-0.3, 15.8)
+    ax.set_ylim(-0.036, 0.098)
 
-    # Panel B: transformer-blind unedited baseBrier (moving)
-    ax = axes[0, 1]
-    for pol in policies:
+    # Panel B: Unedited moving baseBrier
+    ax = axes[1]
+    _clean_ax(ax)
+    lbls_b = []
+    for pol, lbl, col, ls, mk in policies:
         vals = [kv_blind["policies"][pol]["moving"][str(h)]["base_brier_mean"] for h in hs]
-        ax.plot(hs, vals, marker="s", lw=2.0, color=POLICY_COLORS[pol], label=POLICY_LABELS[pol])
-    ax.set_title("B. Untagged: Unedited Wall Brier (Moving, lower=better)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Unedited base Brier score")
+        ax.plot(hs, vals, color=col, ls=ls, marker=mk, markersize=4.0, lw=2.0)
+        lbls_b.append((vals[-1], lbl, col))
+    _place_direct_labels(ax, lbls_b, 12.35, min_gap=0.011)
+    ax.set_title("Unedited moving error (lower = better)", loc="left")
+    ax.set_xlabel("Dark steps (h)")
+    ax.set_ylabel("Base Brier score")
     ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
+    ax.set_xlim(-0.3, 15.8)
 
-    # Panel C: transformer-blind unedited center RGB MSE (stationary)
-    ax = axes[1, 0]
-    for pol in policies:
-        vals = [kv_blind["policies"][pol]["stationary"][str(h)]["base_decode_mse_center_mean"] * 1e3 for h in hs]
-        ax.plot(hs, vals, marker="^", lw=2.0, color=POLICY_COLORS[pol], label=POLICY_LABELS[pol])
-    ax.set_title("C. Untagged: Unedited Visual Error (Stationary, lower=better)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Unedited center RGB MSE (x 10^-3)")
-    ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
+    # Panel C: h=4 shift across all 3 Transformer families
+    ax = axes[2]
+    _clean_ax(ax)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+    fams_avail = [(lbl, d) for lbl, d in (
+        ("Untagged", kv_blind), ("Tagged", kv_tagged), ("Redark", kv_redark)
+    ) if d is not None]
+    x = np.arange(len(fams_avail))
+    w = 0.24
+    for j, (pol, lbl, col) in enumerate((
+        ("standard", "Standard", PAL["standard"]),
+        ("provenance_mask", "Prov. mask", PAL["provenance_mask"]),
+        ("kv_flush", "KV flush", PAL["kv_flush"]),
+    )):
+        vals = [d["policies"][pol]["stationary"]["4"]["signed_shift_wall_mean"] for _, d in fams_avail]
+        bars = ax.bar(x + (j - 1) * w, vals, width=w * 0.9, color=col, label=lbl, zorder=3)
+        for b, v in zip(bars, vals):
+            if v > 0.02:
+                ax.text(b.get_x() + b.get_width() / 2, v + 0.003, f"{v:.2f}", ha="center", va="bottom",
+                        fontsize=7.8, color=C_MUTED)
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for lbl, _ in fams_avail])
+    ax.set_title("Dark shift at h = 4 (dev19)", loc="left")
+    ax.set_ylabel("Signed shift (wall − no-wall)")
+    ax.set_ylim(-0.038, 0.135)
+    ax.legend(loc="upper right", ncol=1, handlelength=1.1)
 
-    # Panel D: transformer-tagged adversarial shift (stationary) if available, else moving shift of blind
-    ax = axes[1, 1]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    if kv_tagged is not None:
-        for pol in policies:
-            vals = [kv_tagged["policies"][pol]["stationary"][str(h)]["signed_shift_wall_mean"] for h in hs]
-            ax.plot(hs, vals, marker="D", lw=2.0, color=POLICY_COLORS[pol], label=POLICY_LABELS[pol])
-        ax.set_title("D. Tagged (H2): Adversarial Shift (Stationary, dev19)")
-        ax.set_ylabel("Signed latent shift (wall - no_wall)")
-    else:
-        for pol in policies:
-            vals = [kv_blind["policies"][pol]["moving"][str(h)]["signed_shift_wall_mean"] for h in hs]
-            ax.plot(hs, vals, marker="D", lw=2.0, color=POLICY_COLORS[pol], label=POLICY_LABELS[pol])
-        ax.set_title("D. Untagged: Adversarial Shift (Moving, dev19)")
-        ax.set_ylabel("Signed latent shift (wall - no_wall)")
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_xticks(hs)
-    ax.grid(alpha=0.25)
+    fig.tight_layout(w_pad=2.0)
+    _save(fig, "kv_mitigation_comparison")
 
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=9.2, frameon=True, bbox_to_anchor=(0.5, 0.01))
-    fig.suptitle("Inference-Time KV Provenance Policies Eliminate Afterimages and Improve Unedited Accuracy (5 Seeds, dev19)",
-                 fontsize=12.2, fontweight="bold", y=0.98)
-    fig.tight_layout(rect=[0, 0.06, 1, 0.94])
-    fig.savefig(EVIDENCE_DIR / "kv_mitigation_comparison.png", dpi=180)
-    plt.close(fig)
+
+def plot_attention_and_ablation(attn_data: dict | None, ablat_data: dict | None) -> None:
+    if attn_data is None:
+        return
+    has_ab = ablat_data is not None and "transformer-blind" in ablat_data
+    ncols = 2 if has_ab else 1
+    fig, axes = plt.subplots(1, ncols, figsize=(11.4 if has_ab else 6.0, 4.0))
+    if not has_ab:
+        axes = [axes]
+
+    # Panel A: Stacked attention mass at h=4 for L0 vs L1 across all 3 families
+    ax = axes[0]
+    _clean_ax(ax)
+    fams = [f for f in TX_FAMILIES if f in attn_data]
+    bars_x = []
+    bars_lbl = []
+    vals_by_bucket = {b: [] for b in ("recontact_obs", "pre_observed", "post_imagined", "stale_imagined")}
+    pos = 0.0
+    bar_fam = {"transformer-blind": "Untagged", "transformer-tagged": "Tagged", "transformer-tagged-redark": "Redark"}
+    for f in fams:
+        for li in ("0", "1"):
+            row = attn_data[f]["mean"][li]["4"]
+            for b in vals_by_bucket:
+                vals_by_bucket[b].append(row[b] * 100.0)
+            bars_x.append(pos)
+            bars_lbl.append(f"{bar_fam[f]}\nL{li}")
+            pos += 1.0
+        pos += 0.55
+
+    bars_x = np.array(bars_x)
+    bottom = np.zeros(len(bars_x))
+    for b, lbl, col in (
+        ("recontact_obs", "Recontact", PAL["recontact"]),
+        ("pre_observed", "Pre-obs", PAL["obs"]),
+        ("post_imagined", "Dark", PAL["dark"]),
+        ("stale_imagined", "Stale dream", PAL["stale"]),
+    ):
+        arr = np.array(vals_by_bucket[b])
+        ax.bar(bars_x, arr, width=0.72, bottom=bottom, color=col, edgecolor="#ffffff", lw=0.7, label=lbl, zorder=3)
+        for xi, v, bt in zip(bars_x, arr, bottom):
+            if v >= 13.0:
+                ax.text(xi, bt + v / 2.0, f"{v:.0f}%", ha="center", va="center", color="#ffffff",
+                        fontsize=7.8, fontweight="semibold")
+        bottom += arr
+    ax.set_xticks(bars_x)
+    ax.set_xticklabels(bars_lbl, fontsize=7.8)
+    ax.set_ylim(0, 108)
+    ax.set_ylabel("Softmax attention mass at h = 4 (%)")
+    ax.set_title("Layer-0 vs. Layer-1 attention mass (dev17)", loc="left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=4, handlelength=1.0, columnspacing=1.1)
+
+    # Panel B: Causal Layer-0 vs Layer-1 & logit-bias alpha ablation
+    if has_ab:
+        ax = axes[1]
+        _clean_ax(ax)
+        ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+        cfgs = ["alpha_0.0", "alpha_1.0", "alpha_2.0", "alpha_4.0", "alpha_8.0", "alpha_inf"]
+        x_lbls = ["0", "−1", "−2", "−4", "−8", "−∞"]
+        xs = np.arange(len(cfgs))
+        for f, lbl, col, mk in (
+            ("transformer-blind", "Untagged", PAL["transformer-blind"], "o"),
+            ("transformer-tagged", "Tagged", PAL["transformer-tagged"], "s"),
+            ("transformer-tagged-redark", "Tagged+Redark", PAL["transformer-tagged-redark"], "D"),
+        ):
+            if f not in ablat_data:
+                continue
+            ys = [ablat_data[f]["configs"][k]["shift_mean"] for k in cfgs]
+            ax.plot(xs, ys, color=col, marker=mk, markersize=4.5, lw=2.0, label=lbl, zorder=3)
+            if f == "transformer-blind":
+                y_l0 = ablat_data[f]["configs"]["mask_L0_only"]["shift_mean"]
+                y_l1 = ablat_data[f]["configs"]["mask_L1_only"]["shift_mean"]
+                ax.scatter([5], [y_l0], color=PAL["obs"], marker="^", s=54, zorder=5)
+                ax.scatter([5], [y_l1], color=PAL["kv_flush"], marker="v", s=54, zorder=5)
+                ax.text(4.85, y_l0 + 0.015, f"Mask L0 only ({y_l0:+.3f})", ha="right", fontsize=7.8, fontweight="medium", color=PAL["obs"])
+                ax.text(4.85, y_l1 + 0.008, f"Mask L1 only ({y_l1:+.3f})", ha="right", fontsize=7.8, fontweight="medium", color=PAL["kv_flush"])
+        ax.set_xticks(xs)
+        ax.set_xticklabels(x_lbls)
+        ax.set_xlabel("Logit penalty −α on stale dream keys")
+        ax.set_ylabel("Dark shift at h = 4")
+        ax.set_title("Causal bottleneck: Layer-0 gate & penalty α", loc="left")
+        ax.legend(loc="lower left", handlelength=1.2)
+
+    fig.tight_layout(w_pad=2.2)
+    _save(fig, "attention_mass_mechanism")
+
+
+def plot_scaling_and_odometry(scale_data: dict[str, dict]) -> None:
+    if not scale_data:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.0))
+    gaps = [2, 4, 8, 12]
+
+    # Panel A: Shift scaling with blind-gap length
+    ax = axes[0]
+    _clean_ax(ax)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+    lbls_a = []
+    for fk, lbl, col, ls, mk, key in (
+        ("transformer-blind", "Untagged", PAL["transformer-blind"], "-", "o", "std_h2_shift"),
+        ("transformer-tagged", "Tagged", PAL["transformer-tagged"], "-", "s", "std_h2_shift"),
+        ("transformer-tagged-redark", "Tagged+Redark", PAL["transformer-tagged-redark"], "-", "D", "std_h2_shift"),
+        ("transformer-blind", "KV flush", PAL["kv_flush"], "--", "^", "fl_h2_shift"),
+    ):
+        if fk not in scale_data:
+            continue
+        vals = [scale_data[fk]["gaps"][str(g)].get(key) for g in gaps]
+        if any(v is None for v in vals):
+            continue
+        ax.plot(gaps, vals, color=col, ls=ls, marker=mk, markersize=4.5, lw=2.0)
+        lbls_a.append((vals[-1], lbl, col))
+    _place_direct_labels(ax, lbls_a, 12.35, min_gap=0.011)
+    ax.set_xticks(gaps)
+    ax.set_xlim(1.6, 15.8)
+    ax.set_ylim(-0.036, 0.098)
+    ax.set_xlabel("Pre-recontact blind gap B (steps)")
+    ax.set_ylabel("Dark shift at h = 2")
+    ax.set_title("Afterimages scale with blind-gap length (dev21)", loc="left")
+
+    # Panel B: Short-gap odometry trade-off (unedited h=4 baseBrier)
+    ax = axes[1]
+    _clean_ax(ax)
+    if "transformer-blind" in scale_data:
+        gd = scale_data["transformer-blind"]["gaps"]
+        lbls_b = []
+        for key, lbl, col, ls, mk in (
+            ("std_h4_base_brier", "Standard", PAL["standard"], "-", "o"),
+            ("pm_h4_base_brier", "Prov. mask", PAL["provenance_mask"], "--", "^"),
+            ("fl_h4_base_brier", "KV flush", PAL["kv_flush"], "-", "s"),
+        ):
+            vals = [gd[str(g)].get(key) for g in gaps]
+            if any(v is None for v in vals):
+                continue
+            ax.plot(gaps, vals, color=col, ls=ls, marker=mk, markersize=4.5, lw=2.1)
+            lbls_b.append((vals[-1], lbl, col))
+        _place_direct_labels(ax, lbls_b, 12.35, min_gap=0.011)
+    ax.set_xticks(gaps)
+    ax.set_xlim(1.6, 15.6)
+    ax.set_xlabel("Pre-recontact blind gap B (steps)")
+    ax.set_ylabel("Unedited h = 4 base Brier (lower = better)")
+    ax.set_title("KV flush dominates across all gap lengths", loc="left")
+
+    fig.tight_layout(w_pad=2.2)
+    _save(fig, "scaling_and_redark_mechanism")
+
+
+def plot_recontact_phase_boundary(phase_data: dict[str, dict]) -> None:
+    if not phase_data:
+        return
+    fams = [f for f in TX_FAMILIES if f in phase_data]
+    if not fams:
+        return
+    fig, axes = plt.subplots(1, len(fams), figsize=(3.9 * len(fams) + 0.6, 3.6), sharey=True)
+    if len(fams) == 1:
+        axes = [axes]
+    bs = [4, 8, 12]
+    rs = [1, 2, 4, 8]
+
+    for idx, (ax, fam) in enumerate(zip(axes, fams)):
+        mat = np.zeros((len(bs), len(rs)))
+        opp = np.zeros((len(bs), len(rs)))
+        for i, b in enumerate(bs):
+            for j, r in enumerate(rs):
+                cell = phase_data[fam]["grid"][str(b)][str(r)]["2"]
+                mat[i, j] = cell["pearson_r_mean"]
+                opp[i, j] = cell["opp_brier_mean"]
+        ax.imshow(mat, cmap="RdBu_r", vmin=-0.65, vmax=0.95, aspect="auto")
+        for i in range(len(bs)):
+            for j in range(len(rs)):
+                v = 0.0 if abs(mat[i, j]) < 0.005 else mat[i, j]
+                ov = 0.0 if abs(opp[i, j]) < 0.005 else opp[i, j]
+                txt_col = "#ffffff" if (v > 0.52 or v < -0.45) else C_INK
+                ax.text(j, i - 0.11, f"{v:+.2f}", ha="center", va="center",
+                        fontsize=9.2, fontweight="semibold", color=txt_col)
+                ax.text(j, i + 0.22, f"{ov:+.2f}", ha="center", va="center",
+                        fontsize=7.0, color=txt_col, alpha=0.82)
+        ax.set_xticks(range(len(rs)))
+        ax.set_xticklabels([f"R={r}" for r in rs])
+        ax.set_yticks(range(len(bs)))
+        ax.set_yticklabels([f"B={b}" for b in bs])
+        ax.set_xlabel("Consecutive real frames (R)")
+        if idx == 0:
+            ax.set_ylabel("Blind gap length (B)")
+        ax.set_title(SHORT_FAM[fam], loc="left")
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.tick_params(length=0)
+
+    fig.suptitle("B × R phase boundary at h = 2  (top: r, bottom: opp ΔBrier · dev20 unedited)",
+                 fontsize=9.6, color=C_MUTED, y=1.02)
+    fig.tight_layout(w_pad=1.2)
+    _save(fig, "recontact_phase_boundary")
 
 
 def plot_summary_matrix(arch_data: dict[str, dict]) -> None:
     fams = [f for f in FAMILIES if f in arch_data]
     if not fams:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.4), dpi=180)
+    fig, axes = plt.subplots(1, 3, figsize=(11.6, 3.6))
     x = np.arange(len(fams))
-    short_map = {
-        "gru-baseline": "GRU\n(baseline)",
-        "blind-gru": "GRU\n(blind)",
-        "transformer-blind": "Transformer\n(untagged)",
-        "transformer-tagged": "Transformer\n(tagged, H2)",
-    }
-    short = [short_map[f] for f in fams]
-    cols = [FAMILY_COLORS[f] for f in fams]
+    short = [SHORT_FAM[f] for f in fams]
+    cols = [PAL[f] for f in fams]
 
-    # Panel A: Blind wall ranking & natural precontact AUC
+    # Panel A: Blind spatial memory
     ax = axes[0]
-    w = 0.35
+    _clean_ax(ax)
+    w = 0.34
     pair_acc = [arch_data[f]["overall"]["paired_blind_acc_mean"] for f in fams]
     nat_auc = [arch_data[f]["overall"]["natural_pre_auc"] for f in fams]
-    ax.bar(x - w / 2, pair_acc, w, color=cols, alpha=0.9, label="Paired blind acc")
-    ax.bar(x + w / 2, nat_auc, w, color=cols, alpha=0.45, hatch="//", edgecolor="#333333", label="Natural pre AUC")
-    ax.axhline(0.5, color="#666666", lw=0.9, ls="--")
-    ax.set_xticks(x); ax.set_xticklabels(short, fontsize=8)
-    ax.set_ylim(0.4, 0.85)
-    ax.set_ylabel("Accuracy / AUC")
-    ax.set_title("A. Blind Spatial Memory")
-    ax.legend(fontsize=8, loc="upper left")
-    ax.grid(axis="y", alpha=0.25)
+    ax.bar(x - w / 2, pair_acc, w, color=cols, alpha=0.92, label="Paired acc", zorder=3)
+    ax.bar(x + w / 2, nat_auc, w, color=cols, alpha=0.38, label="Pre AUC", zorder=3)
+    ax.axhline(0.5, color="#b8bec8", lw=0.9, ls=":")
+    ax.set_xticks(x); ax.set_xticklabels(short)
+    ax.set_ylim(0.42, 0.84)
+    ax.set_ylabel("Score")
+    ax.set_title("Blind spatial memory", loc="left")
+    ax.legend(loc="upper left")
 
-    # Panel B: Immediate recontact carryover (direct, partial, blank SNR=0)
+    # Panel B: Immediate recontact carryover (dev16)
     ax = axes[1]
+    _clean_ax(ax)
     w = 0.25
     d0 = [arch_data[f]["overall"]["matched_p0_direct_signed"]["mean"] for f in fams]
     p0 = [arch_data[f]["overall"]["matched_p0_partial_signed"]["mean"] for f in fams]
     s0 = [arch_data[f]["overall"]["snr0_signed"]["mean"] for f in fams]
-    ax.bar(x - w, d0, w, color="#4c78a8", label="Direct (h=0)")
-    ax.bar(x, p0, w, color="#e45756", label="Partial (1-step)")
-    ax.bar(x + w, s0, w, color="#bab0ac", label="Blank fog (SNR=0)")
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    ax.set_xticks(x); ax.set_xticklabels(short, fontsize=8)
-    ax.set_ylabel("Signed latent shift (p=0.0)")
-    ax.set_title("B. Immediate Recontact Carryover (dev16)")
-    ax.legend(fontsize=8, loc="upper left")
-    ax.grid(axis="y", alpha=0.25)
+    ax.bar(x - w, d0, w, color=PAL["kv_flush"], label="Direct (h=0)", zorder=3)
+    ax.bar(x, p0, w, color=PAL["standard"], label="Partial (1-step)", zorder=3)
+    ax.bar(x + w, s0, w, color="#c8cdd6", label="Fog (SNR=0)", zorder=3)
+    ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+    ax.set_xticks(x); ax.set_xticklabels(short)
+    ax.set_ylabel("Signed shift (p = 0)")
+    ax.set_title("Immediate recontact (dev16)", loc="left")
+    ax.legend(loc="upper left")
 
-    # Panel C: Natural false-dream correction error (k=1 vs k=4)
+    # Panel C: Natural false-dream correction (dev18)
     ax = axes[2]
-    w = 0.35
-    k1 = [arch_data[f]["overall"]["natural_false_k1_wrong"] for f in fams]
-    k4 = [arch_data[f]["overall"]["natural_false_k4_wrong"] for f in fams]
-    ax.bar(x - w / 2, k1, w, color="#f58518", label="After 1 real frame")
-    ax.bar(x + w / 2, k4, w, color="#2a9d8f", label="After 4 real frames")
-    ax.set_xticks(x); ax.set_xticklabels(short, fontsize=8)
-    ax.set_ylim(0.0, 0.25)
-    ax.set_ylabel("Fraction still wrong on natural false dreams")
-    ax.set_title("C. Natural False-Dream Correction (dev18)")
-    ax.legend(fontsize=8, loc="upper right")
-    ax.grid(axis="y", alpha=0.25)
+    _clean_ax(ax)
+    w = 0.34
+    k1 = [arch_data[f]["overall"]["natural_false_k1_wrong"] * 100 for f in fams]
+    k4 = [arch_data[f]["overall"]["natural_false_k4_wrong"] * 100 for f in fams]
+    ax.bar(x - w / 2, k1, w, color=PAL["transformer-tagged"], label="1 real frame", zorder=3)
+    ax.bar(x + w / 2, k4, w, color=PAL["provenance_mask"], label="4 real frames", zorder=3)
+    ax.set_xticks(x); ax.set_xticklabels(short)
+    ax.set_ylim(0, 22)
+    ax.set_ylabel("Still wrong (%)")
+    ax.set_title("Natural false-dream latency (dev18)", loc="left")
+    ax.legend(loc="upper right")
 
-    fig.suptitle("Comparative Architecture Baseline Benchmarks (5 Seeds Each, [DEV])", fontsize=12.5, fontweight="bold", y=0.99)
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
-    fig.savefig(EVIDENCE_DIR / "arch_summary_matrix.png", dpi=180)
-    plt.close(fig)
-
-
-def plot_attention_mass(attn_data: dict | None) -> None:
-    if attn_data is None:
-        return
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.3), dpi=180, sharey=True)
-    hs = [1, 2, 4, 8, 12]
-    x = np.arange(len(hs))
-    buckets = ("recontact_obs", "pre_observed", "post_imagined", "stale_imagined")
-    b_labels = {
-        "recontact_obs": "Fresh recontact obs (t=16)",
-        "pre_observed": "Pre-gap obs (0..3)",
-        "post_imagined": "Post-recontact dark (17..)",
-        "stale_imagined": "Stale pre-recontact dream (4..15)",
-    }
-    b_colors = {
-        "recontact_obs": "#2a9d8f",
-        "pre_observed": "#4c78a8",
-        "post_imagined": "#72b7b2",
-        "stale_imagined": "#e45756",
-    }
-    for ax, (fam, title) in zip(
-        axes,
-        (("transformer-blind", "A. Transformer (untagged) — Layer 1 Attention"),
-         ("transformer-tagged", "B. Transformer (source-tagged, H2) — Layer 1 Attention")),
-    ):
-        if fam not in attn_data:
-            continue
-        l1 = attn_data[fam]["mean"]["1"]
-        bottom = np.zeros(len(hs))
-        for b in buckets:
-            vals = np.array([l1[str(h)][b] for h in hs]) * 100.0
-            ax.bar(x, vals, width=0.58, bottom=bottom, color=b_colors[b], label=b_labels[b], edgecolor="white", lw=0.6)
-            for xi, v, bt in zip(x, vals, bottom):
-                if v >= 10.0:
-                    ax.text(xi, bt + v / 2.0, f"{v:.0f}%", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
-            bottom += vals
-        ax.set_xticks(x); ax.set_xticklabels([f"h={h}" for h in hs])
-        ax.set_xlabel("Post-recontact dark steps (h)")
-        ax.set_ylim(0, 102)
-        ax.set_title(title)
-        ax.grid(axis="y", alpha=0.22)
-    axes[0].set_ylabel("Mean softmax attention mass (%)")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=8.8, frameon=True, bbox_to_anchor=(0.5, 0.01))
-    fig.suptitle("Why Soft Source Tags Fail: 70-80% of Post-Recontact Attention Still Targets Stale Dream Tokens (5 Seeds, dev17)",
-                 fontsize=11.5, fontweight="bold", y=0.98)
-    fig.tight_layout(rect=[0, 0.11, 1, 0.93])
-    fig.savefig(EVIDENCE_DIR / "attention_mass_mechanism.png", dpi=180)
-    plt.close(fig)
-
-
-def plot_scaling_and_redark(
-    attn_data: dict | None,
-    donor_data: dict[str, dict],
-    scale_data: dict[str, dict],
-) -> None:
-    if attn_data is None or not scale_data:
-        return
-    fig, axes = plt.subplots(2, 2, figsize=(12.6, 9.0), dpi=180)
-
-    # Panel A: Layer-0 vs Layer-1 Recontact vs Stale Attention at h=4 across all 3 Transformer families
-    ax = axes[0, 0]
-    fams3 = [f for f in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark") if f in attn_data]
-    x = np.arange(len(fams3))
-    w = 0.20
-    l0_rec = [attn_data[f]["mean"]["0"]["4"]["recontact_obs"] * 100 for f in fams3]
-    l0_st = [attn_data[f]["mean"]["0"]["4"]["stale_imagined"] * 100 for f in fams3]
-    l1_rec = [attn_data[f]["mean"]["1"]["4"]["recontact_obs"] * 100 for f in fams3]
-    l1_st = [attn_data[f]["mean"]["1"]["4"]["stale_imagined"] * 100 for f in fams3]
-    ax.bar(x - 1.5 * w, l0_rec, w, color="#2a9d8f", label="L0 recontact obs")
-    ax.bar(x - 0.5 * w, l0_st, w, color="#f4a261", label="L0 stale dream")
-    ax.bar(x + 0.5 * w, l1_rec, w, color="#264653", label="L1 recontact obs")
-    ax.bar(x + 1.5 * w, l1_st, w, color="#e45756", label="L1 stale dream")
-    lbls = ["Untagged", "Tagged (H2)", "Tagged + Redark"]
-    ax.set_xticks(x); ax.set_xticklabels(lbls[:len(fams3)], fontsize=9)
-    ax.set_ylim(0, 100)
-    ax.set_ylabel("Softmax attention mass at h=4 (%)")
-    ax.set_title("A. L0 Learns Recontact Under Redark; L1 Stays Locked on Stale")
-    ax.legend(fontsize=7.8, loc="upper left", ncol=2, framealpha=0.92)
-    ax.grid(axis="y", alpha=0.25)
-
-    # Panel B: Blind-gap scaling law (h=2 shift vs blind in {2,4,8,12}, dev21)
-    ax = axes[0, 1]
-    gaps = [2, 4, 8, 12]
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    specs_b = [
-        ("transformer-blind", "Untagged (standard)", "#e45756", "-", "o", "std_h2_shift"),
-        ("transformer-tagged", "Tagged H2 (standard)", "#f58518", "-", "s", "std_h2_shift"),
-        ("transformer-tagged-redark", "Tagged + Redark (standard)", "#8c564b", "-", "D", "std_h2_shift"),
-        ("transformer-blind", "Untagged + KV flush", "#4c78a8", "--", "^", "fl_h2_shift"),
-    ]
-    for fk, lbl, col, ls, mk, key in specs_b:
-        if fk not in scale_data:
-            continue
-        vals = [scale_data[fk]["gaps"][str(g)].get(key) for g in gaps]
-        if any(v is None for v in vals):
-            continue
-        ax.plot(gaps, vals, marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
-    ax.set_xticks(gaps)
-    ax.set_xlabel("Pre-recontact blind gap length (steps)")
-    ax.set_ylabel("Signed latent shift at h=2")
-    ax.set_title("B. Afterimages Scale Monotonically with Blind-Gap Length (dev21)")
-    ax.legend(fontsize=8.0, loc="upper left", framealpha=0.92)
-    ax.grid(alpha=0.25)
-
-    # Panel C: Short-gap odometry trade-off (unedited h=4 baseBrier vs blind, dev21)
-    ax = axes[1, 0]
-    if "transformer-blind" in scale_data:
-        gd = scale_data["transformer-blind"]["gaps"]
-        ax.plot(gaps, [gd[str(g)]["std_h4_base_brier"] for g in gaps], marker="o", lw=2.0, color="#e45756", label="Standard sliding KV")
-        ax.plot(gaps, [gd[str(g)]["pm_h4_base_brier"] for g in gaps], marker="^", lw=2.0, color="#2a9d8f", label="Provenance mask (odometry gap at b=2..8)")
-        if gd["2"].get("fl_h4_base_brier") is not None:
-            ax.plot(gaps, [gd[str(g)]["fl_h4_base_brier"] for g in gaps], marker="s", lw=2.2, color="#4c78a8", label="KV flush (dominates all gap lengths)")
-    ax.set_xticks(gaps)
-    ax.set_ylim(0.095, 0.238)
-    ax.set_xlabel("Pre-recontact blind gap length (steps)")
-    ax.set_ylabel("Unedited h=4 base Brier (lower=better)")
-    ax.set_title("C. Short-Gap Odometry Trade-Off: KV Flush Beats Mid-Masking")
-    ax.legend(fontsize=7.8, loc="upper left", framealpha=0.92)
-    ax.grid(alpha=0.25)
-
-    # Panel D: Unedited donor-swap r across all 3 Transformer families + kv_flush (dev20)
-    ax = axes[1, 1]
-    hs = HORIZONS
-    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
-    d_specs = [
-        ("transformer-blind", "Untagged (standard)", "#e45756", "-", "o"),
-        ("transformer-tagged", "Tagged H2 (standard)", "#f58518", "-", "s"),
-        ("transformer-tagged-redark", "Tagged + Redark (standard)", "#8c564b", "-", "D"),
-        ("transformer-blind-kv_flush", "Untagged + KV flush", "#4c78a8", "--", "^"),
-        ("blind-gru", "Blind-trained GRU", "#54a24b", ":", "v"),
-    ]
-    for dk, lbl, col, ls, mk in d_specs:
-        if dk not in donor_data:
-            continue
-        reg = donor_data[dk]["regimes"]["stationary"]
-        ax.plot(hs, [reg[str(h)]["pearson_r_mean"] for h in hs], marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
-    ax.set_xticks(hs)
-    ax.set_ylim(-0.7, 1.05)
-    ax.set_xlabel("Post-recontact dark steps (h)")
-    ax.set_ylabel("Pearson r (donor_pre - own_pre vs swap_h - own_h)")
-    ax.set_title("D. Re-Darkening Curriculum Helps Soft Tags but Still Leaks (dev20)")
-    ax.legend(fontsize=7.6, loc="center", bbox_to_anchor=(0.47, 0.45), framealpha=0.94)
-    ax.grid(alpha=0.25)
-
-    fig.suptitle("Mechanistic Scaling Law, Odometry Trade-Off, and Re-Darkening Curriculum (25 Models, [DEV])",
-                 fontsize=12.5, fontweight="bold", y=0.985)
-    fig.tight_layout(rect=[0, 0, 1, 0.955])
-    fig.savefig(EVIDENCE_DIR / "scaling_and_redark_mechanism.png", dpi=180)
-    plt.close(fig)
+    fig.tight_layout(w_pad=2.0)
+    _save(fig, "arch_summary_matrix")
 
 
 def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                  kv_blind: dict | None, kv_tagged: dict | None,
                  attn_data: dict | None = None,
                  kv_redark: dict | None = None,
-                 scale_data: dict[str, dict] | None = None) -> None:
+                 scale_data: dict[str, dict] | None = None,
+                 ablat_data: dict | None = None,
+                 phase_data: dict[str, dict] | None = None) -> None:
     lines = [
         "# Cross-Architecture Comparison: Recurrent vs. Causal Transformer World Models [DEV]",
         "",
         "All results below are from **development cohorts only** (`1600000+`, `dev16=1930000+`, `dev17=1940000+`, "
-        "`dev18=1950000+`, `dev19=1960000+`, `dev20=1970000+`), verified 100% map-fingerprint disjoint from all prior "
-        "development splits and from reserved final cohorts A (`2000000+`) and B (`3000000+`).",
+        "`dev18=1950000+`, `dev19=1960000+`, `dev20=1970000+`, `dev21=1980000+`), verified 100% map-fingerprint disjoint "
+        "from reserved final cohorts A (`2000000+`) and B (`3000000+`). All Transformer provenance, attention-mass, "
+        "ablation, and blind-gap scaling tables below use the exact **5-token observed prefix boundary** (`OBSERVED_PREFIX_TOKENS = 5`).",
         "",
-        "## 1. Unified Five-Seed Benchmark Across Four Model Families (20 Trained Models)",
+        "## 1. Unedited Donor-Swap Dark Re-emergence (Zero Synthetic Edits, `dev20`, 100 Disjoint Pairs)",
         "",
-        "| Family | Pair Blind Acc (`1600000+`) | Nat. Pre AUC (`dev18`) | Direct `p=0` Shift (`dev16`) | Partial `p=0` Shift (`dev16`) | Blank `SNR=0` Shift (`dev16`) | Dark Stat `h=2` Shift (`dev17`) | Dark Stat `h=4` Brier (`dev17`) | Dark Mov `h=4` Shift / RGB (`dev17`) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for fam in FAMILIES:
-        if fam not in arch_data:
-            continue
-        o = arch_data[fam]["overall"]
-        ds2 = o["dark_reemergence"]["stationary"]["2"]
-        ds4 = o["dark_reemergence"]["stationary"]["4"]
-        dm4 = o["dark_reemergence"]["moving"]["4"]
-        lines.append(
-            f"| `{fam}` | {o['paired_blind_acc_mean']:.3f} ({o['paired_blind_pos_seeds']}/5) "
-            f"| {o['natural_pre_auc']:.3f} "
-            f"| {o['matched_p0_direct_signed']['mean']:+.4f} ({o['matched_p0_direct_signed']['pos_ci_seeds']}/5) "
-            f"| {o['matched_p0_partial_signed']['mean']:+.4f} ({o['matched_p0_partial_signed']['pos_ci_seeds']}/5) "
-            f"| {o['snr0_signed']['mean']:+.5f} ({o['snr0_signed']['pos_ci_seeds']}/5) "
-            f"| {ds2['p0_signed']['mean']:+.4f} ({ds2['p0_signed']['pos_ci_seeds']}/5) "
-            f"| {ds4['p0_brier']['mean']:+.4f} ({ds4['p0_brier']['pos_ci_seeds']}/5) "
-            f"| {dm4['p0_signed']['mean']:+.4f} ({dm4['p0_signed']['pos_ci_seeds']}/5) / {dm4['p0_rgb']['mean']:+.5f} ({dm4['p0_rgb']['pos_ci_seeds']}/5) |"
-        )
-
-    lines += [
-        "",
-        "## 2. Unedited Donor-Swap Dark Re-emergence (Zero Synthetic Edits, `dev20`, 100 Independent Pairs)",
-        "",
-        "| Family / Policy | Stat `h=0` `r` / `transfer` | Stat `h=2` `r` / `transfer` | Stat `h=2` Opp-Dream `dBrier` | Stat `h=4` `r` / `transfer` | Stat `h=4` Opp-Dream `dBrier` | Mov `h=4` `r` / Opp-Dream `dBrier` |",
+        "| Family / Policy | Stat `h=0` `r` / `transfer` | Stat `h=2` `r` / `transfer` | Stat `h=2` Opp-Dream `dBrier` | Stat `h=4` `r` / `transfer` | Stat `h=4` Opp-Dream `dBrier` | Stat `h=8` `r` / Opp-Dream `dBrier` |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for key in ("gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
@@ -489,20 +525,19 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         if key not in donor_data:
             continue
         st = donor_data[key]["regimes"]["stationary"]
-        mv = donor_data[key]["regimes"]["moving"]
         lines.append(
             f"| `{key}` | {st['0']['pearson_r_mean']:+.3f} / {st['0']['directional_transfer_mean']:+.4f} ({st['0']['directional_transfer_pos_ci']}/5) "
             f"| {st['2']['pearson_r_mean']:+.3f} / {st['2']['directional_transfer_mean']:+.4f} ({st['2']['directional_transfer_pos_ci']}/5) "
             f"| {st['2']['opp_dream_brier_mean']:+.4f} ({st['2']['opp_dream_brier_pos_ci']}/5) "
             f"| {st['4']['pearson_r_mean']:+.3f} / {st['4']['directional_transfer_mean']:+.4f} ({st['4']['directional_transfer_pos_ci']}/5) "
             f"| {st['4']['opp_dream_brier_mean']:+.4f} ({st['4']['opp_dream_brier_pos_ci']}/5) "
-            f"| {mv['4']['pearson_r_mean']:+.3f} / {mv['4']['opp_dream_brier_mean']:+.4f} ({mv['4']['opp_dream_brier_pos_ci']}/5) |"
+            f"| {st['8']['pearson_r_mean']:+.3f} / {st['8']['opp_dream_brier_mean']:+.4f} ({st['8']['opp_dream_brier_pos_ci']}/5) |"
         )
 
     if kv_blind is not None:
         lines += [
             "",
-            "## 3. Inference-Time KV Provenance Policies (`dev19`, 100 Fresh Worlds, 5 Seeds)",
+            "## 2. Inference-Time KV Provenance Policies (`dev19`, 5-Token Boundary, 100 Worlds, 5 Seeds)",
             "",
             "| Model & Policy | Stat `h=4` Adv. Shift | Stat `h=4` Brier `C-A` | Stat `h=4` Unedited AUC / Brier | Stat `h=12` Unedited Center RGB | Mov `h=8` Unedited AUC / Brier | Stat `h=4` Off-Heading Brier |",
             "|---|---:|---:|---:|---:|---:|---:|",
@@ -527,14 +562,12 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
     if attn_data is not None:
         lines += [
             "",
-            "## 4. Direct Softmax Attention-Mass Mechanism (`dev17`, 5 Seeds)",
-            "",
-            "Mean fraction of softmax attention mass from the final query token onto each provenance bucket during post-recontact darkness (`stationary`):",
+            "## 3. Direct Softmax Attention-Mass Mechanism (`dev17`, 5-Token Boundary, 5 Seeds)",
             "",
             "| Model & Layer | `h=1` Stale / Recontact | `h=2` Stale / Recontact | `h=4` Stale / Recontact | `h=8` Stale / Recontact |",
             "|---|---:|---:|---:|---:|",
         ]
-        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark"):
+        for fam in TX_FAMILIES:
             if fam not in attn_data:
                 continue
             for li in ("0", "1"):
@@ -547,15 +580,35 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                     f"| {row['8']['stale_imagined']*100:.1f}% / {row['8']['recontact_obs']*100:.1f}% |"
                 )
 
+    if ablat_data is not None:
+        lines += [
+            "",
+            "## 4. Causal Layer & Logit-Penalty `α` Ablation (`dev19`, `stat h=4`, 5-Token Boundary)",
+            "",
+            "| Family | `standard` | `mask_L0_only` | `mask_L1_only` | `alpha=-1` | `alpha=-2` | `alpha=-4` | `alpha=-8` | `mask_both` |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+        for fam in TX_FAMILIES:
+            if fam not in ablat_data:
+                continue
+            c = ablat_data[fam]["configs"]
+            lines.append(
+                f"| `{fam}` "
+                + " ".join(f"| {c[k]['shift_mean']:+.4f} ({c[k]['shift_pos_ci']}/5)" for k in (
+                    "standard", "mask_L0_only", "mask_L1_only", "alpha_1.0", "alpha_2.0", "alpha_4.0", "alpha_8.0", "mask_both"
+                ))
+                + " |"
+            )
+
     if scale_data:
         lines += [
             "",
-            "## 5. Blind-Gap Scaling Law & Short-Gap Odometry Trade-Off (`dev21`, `blind ∈ {2,4,8,12}`, 5 Seeds)",
+            "## 5. Blind-Gap Scaling Law & Short-Gap Odometry (`dev21`, `B ∈ {2,4,8,12}`, 5-Token Boundary)",
             "",
-            "| Model | `blind` | L1 Stale Mass (`h=2`) | `h=2` Shift (`std` / `pmask` / `flush`) | `h=4` Unedited `baseBrier` (`std` / `pmask` / `flush`) |",
+            "| Model | `B` | L1 Stale (`h=2`) | `h=2` Shift (`std` / `pmask` / `flush`) | `h=4` Unedited `baseBrier` (`std` / `pmask` / `flush`) |",
             "|---|---:|---:|---:|---:|",
         ]
-        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark"):
+        for fam in TX_FAMILIES:
             if fam not in scale_data:
                 continue
             for g in (2, 4, 8, 12):
@@ -568,6 +621,25 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                     f"| {r['std_h4_base_brier']:.4f} / {r['pm_h4_base_brier']:.4f} / {fl_b} |"
                 )
 
+    if phase_data:
+        lines += [
+            "",
+            "## 6. Multi-Frame Recontact Phase Boundary (`B × R`, Unedited `dev20` Donor Swaps, `h=2`)",
+            "",
+            "| Model | `B` | `R=1` (`r` / opp `dBrier`) | `R=2` (`r` / opp `dBrier`) | `R=4` (`r` / opp `dBrier`) | `R=8` (`r` / opp `dBrier`) |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for fam in TX_FAMILIES:
+            if fam not in phase_data:
+                continue
+            for b in (4, 8, 12):
+                cells = [phase_data[fam]["grid"][str(b)][str(r)]["2"] for r in (1, 2, 4, 8)]
+                lines.append(
+                    f"| `{fam}` | {b} "
+                    + " ".join(f"| {c['pearson_r_mean']:+.3f} / {c['opp_brier_mean']:+.3f} ({c['opp_brier_pos_ci']}/5)" for c in cells)
+                    + " |"
+                )
+
     lines += [
         "",
         "## Figures",
@@ -576,9 +648,11 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "",
         "![KV Provenance Mitigation Benchmark](kv_mitigation_comparison.png)",
         "",
-        "![Attention Mass Mechanism](attention_mass_mechanism.png)",
+        "![Attention Mass and Causal Circuit](attention_mass_mechanism.png)",
         "",
-        "![Scaling Law, Odometry Trade-Off, and Re-Darkening Curriculum](scaling_and_redark_mechanism.png)",
+        "![Blind-Gap Scaling and Odometry](scaling_and_redark_mechanism.png)",
+        "",
+        "![B x R Recontact Phase Boundary](recontact_phase_boundary.png)",
         "",
         "![Baseline Architecture Benchmarks](arch_summary_matrix.png)",
         "",
@@ -587,6 +661,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
 
 
 def main() -> None:
+    _apply_style()
     arch_data = {f: d for f in FAMILIES if (d := _load(f"{f}.json")) is not None}
     donor_keys = (
         "gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
@@ -598,26 +673,33 @@ def main() -> None:
     kv_tagged = _load("kv-mitigation-transformer-tagged.json")
     kv_redark = _load("kv-mitigation-transformer-tagged-redark.json")
     attn_data = _load("attention-mass.json")
+    ablat_data = _load("attention-ablation.json")
     scale_data = {
-        f: d for f in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark")
+        f: d for f in TX_FAMILIES
         if (d := _load(f"blind-gap-scaling-{f}.json")) is not None
     }
+    phase_data = {
+        f: d for f in TX_FAMILIES
+        if (d := _load(f"recontact-phase-{f}.json")) is not None
+    }
 
-    plot_dark_reemergence(arch_data, donor_data)
-    plot_kv_mitigation(kv_blind, kv_tagged)
-    plot_attention_mass(attn_data)
-    plot_scaling_and_redark(attn_data, donor_data, scale_data)
+    plot_dark_reemergence(donor_data)
+    plot_kv_mitigation(kv_blind, kv_tagged, kv_redark)
+    plot_attention_and_ablation(attn_data, ablat_data)
+    plot_scaling_and_odometry(scale_data)
+    plot_recontact_phase_boundary(phase_data)
     plot_summary_matrix(arch_data)
-    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data)
+    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data, ablat_data, phase_data)
 
     overall = {
         "families_loaded": sorted(arch_data.keys()),
         "donor_loaded": sorted(donor_data.keys()),
-        "kv_blind_loaded": kv_blind is not None,
-        "kv_tagged_loaded": kv_tagged is not None,
+        "kv_loaded": [k for k, v in (("blind", kv_blind), ("tagged", kv_tagged), ("redark", kv_redark)) if v is not None],
+        "phase_loaded": sorted(phase_data.keys()),
+        "ablation_loaded": ablat_data is not None,
     }
     (EVIDENCE_DIR / "overall_summary.json").write_text(json.dumps(overall, indent=2) + "\n", encoding="utf-8")
-    print("Generated cross-architecture figures and README:", json.dumps(overall))
+    print("Generated minimalist cross-architecture figures and README:", json.dumps(overall))
 
 
 if __name__ == "__main__":
