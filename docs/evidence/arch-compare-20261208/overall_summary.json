@@ -1,0 +1,18 @@
+{
+  "families_loaded": [
+    "blind-gru",
+    "gru-baseline",
+    "transformer-blind",
+    "transformer-tagged"
+  ],
+  "donor_loaded": [
+    "blind-gru",
+    "gru-baseline",
+    "transformer-blind",
+    "transformer-blind-kv_flush",
+    "transformer-blind-provenance_mask",
+    "transformer-tagged"
+  ],
+  "kv_blind_loaded": true,
+  "kv_tagged_loaded": true
+}

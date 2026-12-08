@@ -1,0 +1,842 @@
+{
+  "transformer-blind": {
+    "mean": {
+      "0": {
+        "1": {
+          "pre_observed": 0.3153645551645895,
+          "stale_imagined": 0.5103390738811285,
+          "recontact_obs": 0.1742963727619499,
+          "post_imagined": 0.0
+        },
+        "2": {
+          "pre_observed": 0.0759622594796383,
+          "stale_imagined": 0.8470758208824336,
+          "recontact_obs": 0.07080773408524692,
+          "post_imagined": 0.006154187298176112
+        },
+        "4": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.8332925494155716,
+          "recontact_obs": 0.141425119626394,
+          "post_imagined": 0.025282331139636884
+        },
+        "8": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.7356023051563425,
+          "recontact_obs": 0.19340510180452838,
+          "post_imagined": 0.07099259510993762
+        },
+        "12": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.2846042152752052,
+          "recontact_obs": 0.2782002120016259,
+          "post_imagined": 0.43719557489685756
+        }
+      },
+      "1": {
+        "1": {
+          "pre_observed": 0.19939274908304652,
+          "stale_imagined": 0.748840273566486,
+          "recontact_obs": 0.05176697849854826,
+          "post_imagined": 0.0
+        },
+        "2": {
+          "pre_observed": 0.14120471758701023,
+          "stale_imagined": 0.7568426130407024,
+          "recontact_obs": 0.05464608592865988,
+          "post_imagined": 0.04730658527533523
+        },
+        "4": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.7976681666841031,
+          "recontact_obs": 0.05992026577272917,
+          "post_imagined": 0.14241156954411416
+        },
+        "8": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.5928242026390508,
+          "recontact_obs": 0.0671112030858785,
+          "post_imagined": 0.34006459315959364
+        },
+        "12": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.4117707779640332,
+          "recontact_obs": 0.07993174014543183,
+          "post_imagined": 0.5082974841892719
+        }
+      }
+    },
+    "per_seed": {
+      "1729": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.2630598923395155,
+              "stale_imagined": 0.5671979754928906,
+              "recontact_obs": 0.16974213439039887,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.08356631866830867,
+              "stale_imagined": 0.8466663583865375,
+              "recontact_obs": 0.060351874020416287,
+              "post_imagined": 0.009415447145001962
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.9000214477162808,
+              "recontact_obs": 0.06926340396399609,
+              "post_imagined": 0.030715148123636026
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8107361974497326,
+              "recontact_obs": 0.10002889010123908,
+              "post_imagined": 0.08923491087509319
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3372779556724709,
+              "recontact_obs": 0.14199400503188372,
+              "post_imagined": 0.5207280382013414
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.2525747859152034,
+              "stale_imagined": 0.6809647468477488,
+              "recontact_obs": 0.06646046987734736,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.1749155419319868,
+              "stale_imagined": 0.7097142552165314,
+              "recontact_obs": 0.07423360758461058,
+              "post_imagined": 0.041136593641713265
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7922284126235172,
+              "recontact_obs": 0.07814277607947588,
+              "post_imagined": 0.12962881528772413
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.5849106583558022,
+              "recontact_obs": 0.08775249801576138,
+              "post_imagined": 0.3273368430975825
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3661807103268802,
+              "recontact_obs": 0.1394401875883341,
+              "post_imagined": 0.4943791046924889
+            }
+          }
+        }
+      },
+      "1730": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.35439676808193327,
+              "stale_imagined": 0.4582067385443952,
+              "recontact_obs": 0.18739650040864944,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.09030416696798056,
+              "stale_imagined": 0.8291075261195511,
+              "recontact_obs": 0.07685428872238845,
+              "post_imagined": 0.0037340198639867596
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7447631532752712,
+              "recontact_obs": 0.23263169530779124,
+              "post_imagined": 0.022605151849274988
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6362804546215921,
+              "recontact_obs": 0.2862009093724191,
+              "post_imagined": 0.07751864280338851
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.20794897478044733,
+              "recontact_obs": 0.48796998400241137,
+              "post_imagined": 0.30408105133625213
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.10712753439642256,
+              "stale_imagined": 0.8521143363168813,
+              "recontact_obs": 0.04075813069357537,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.05697196382316179,
+              "stale_imagined": 0.850177322809468,
+              "recontact_obs": 0.042913595454301685,
+              "post_imagined": 0.049937122487463056
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7949103095562896,
+              "recontact_obs": 0.04159987275546882,
+              "post_imagined": 0.16348981419112532
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6049447958311066,
+              "recontact_obs": 0.03982741206076753,
+              "post_imagined": 0.3552277892548591
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.44882793142460287,
+              "recontact_obs": 0.03240999281522818,
+              "post_imagined": 0.5187620826391504
+            }
+          }
+        }
+      },
+      "1731": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.23966003104113043,
+              "stale_imagined": 0.6025253959750989,
+              "recontact_obs": 0.1578145726118237,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.050756515536340883,
+              "stale_imagined": 0.9125767465808895,
+              "recontact_obs": 0.03236528508830815,
+              "post_imagined": 0.004301456075627357
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.912888509258919,
+              "recontact_obs": 0.06603653813712299,
+              "post_imagined": 0.02107495519099757
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8448482599580893,
+              "recontact_obs": 0.09179421320790425,
+              "post_imagined": 0.06335752182174474
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3692212653736351,
+              "recontact_obs": 0.16646981552243234,
+              "post_imagined": 0.4643089216179214
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.10679416839033365,
+              "stale_imagined": 0.8452022844646127,
+              "recontact_obs": 0.048003548737615344,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.0776887533813715,
+              "stale_imagined": 0.8024058200605214,
+              "recontact_obs": 0.05347594561055303,
+              "post_imagined": 0.06642948381602765
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7609506511408836,
+              "recontact_obs": 0.04992678699083626,
+              "post_imagined": 0.18912256442010403
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.5510909197479487,
+              "recontact_obs": 0.04822063639760017,
+              "post_imagined": 0.4006884481012821
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3422557916492224,
+              "recontact_obs": 0.050077184196561576,
+              "post_imagined": 0.6076670284569263
+            }
+          }
+        }
+      },
+      "1732": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.2735773930279538,
+              "stale_imagined": 0.5108761543521542,
+              "recontact_obs": 0.21554645157419144,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.04498316647055617,
+              "stale_imagined": 0.8369197069265647,
+              "recontact_obs": 0.113118962936569,
+              "post_imagined": 0.00497816585288092
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7923999141365857,
+              "recontact_obs": 0.18867279982805485,
+              "post_imagined": 0.01892727966428538
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7290905764285163,
+              "recontact_obs": 0.23576375875622035,
+              "post_imagined": 0.035145670132687885
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.26515451457176825,
+              "recontact_obs": 0.23151601903053234,
+              "post_imagined": 0.5033294678204947
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.20729434745673644,
+              "stale_imagined": 0.7466073238034733,
+              "recontact_obs": 0.046098327081417666,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.14100580036087196,
+              "stale_imagined": 0.7671599383157445,
+              "recontact_obs": 0.04123023033607751,
+              "post_imagined": 0.0506040349858813
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8190538504882716,
+              "recontact_obs": 0.044326304553542285,
+              "post_imagined": 0.13661984872072935
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6236704896646552,
+              "recontact_obs": 0.04581447233445943,
+              "post_imagined": 0.33051503435708585
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.4660234178416431,
+              "recontact_obs": 0.04766601578798145,
+              "post_imagined": 0.4863105632644147
+            }
+          }
+        }
+      },
+      "1733": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.44612869133241473,
+              "stale_imagined": 0.4128891050411039,
+              "recontact_obs": 0.14098220482468604,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.11020112975500523,
+              "stale_imagined": 0.8101087663986255,
+              "recontact_obs": 0.07134825965855271,
+              "post_imagined": 0.008341847553383559
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8163897226908011,
+              "recontact_obs": 0.15052116089500486,
+              "post_imagined": 0.03308912086999044
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6570560373237823,
+              "recontact_obs": 0.2532377375848591,
+              "post_imagined": 0.08970622991677374
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.24341836597770453,
+              "recontact_obs": 0.36305123642086984,
+              "post_imagined": 0.3935303955082782
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.3231729092565365,
+              "stale_imagined": 0.6193126763997134,
+              "recontact_obs": 0.05751441610278562,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.25544152843765916,
+              "stale_imagined": 0.6547557288012468,
+              "recontact_obs": 0.06137705065775663,
+              "post_imagined": 0.028425691445590928
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8211976096115541,
+              "recontact_obs": 0.08560558848432265,
+              "post_imagined": 0.09319680510088801
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.5995041495957412,
+              "recontact_obs": 0.11394099662080408,
+              "post_imagined": 0.2865548509871587
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.4355660385778174,
+              "recontact_obs": 0.13006532033905388,
+              "post_imagined": 0.43436864189337937
+            }
+          }
+        }
+      }
+    }
+  },
+  "transformer-tagged": {
+    "mean": {
+      "0": {
+        "1": {
+          "pre_observed": 0.296029343659291,
+          "stale_imagined": 0.51550326626061,
+          "recontact_obs": 0.18846738954074682,
+          "post_imagined": 0.0
+        },
+        "2": {
+          "pre_observed": 0.09873537634167587,
+          "stale_imagined": 0.8062486676864065,
+          "recontact_obs": 0.08755158626590856,
+          "post_imagined": 0.00746437089437677
+        },
+        "4": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.844650554258733,
+          "recontact_obs": 0.1275753885745071,
+          "post_imagined": 0.027774058749522733
+        },
+        "8": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.7241304744689405,
+          "recontact_obs": 0.19061771262064575,
+          "post_imagined": 0.0852518114747072
+        },
+        "12": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.2714665557330518,
+          "recontact_obs": 0.30740395320579406,
+          "post_imagined": 0.42112949026907154
+        }
+      },
+      "1": {
+        "1": {
+          "pre_observed": 0.22829300004892863,
+          "stale_imagined": 0.6941106618841004,
+          "recontact_obs": 0.07759633642481639,
+          "post_imagined": 0.0
+        },
+        "2": {
+          "pre_observed": 0.16992900366301184,
+          "stale_imagined": 0.7044907918745886,
+          "recontact_obs": 0.07917795064393432,
+          "post_imagined": 0.04640225613885558
+        },
+        "4": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.7793107263050041,
+          "recontact_obs": 0.08154361651092767,
+          "post_imagined": 0.13914565541944465
+        },
+        "8": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.5754263517512008,
+          "recontact_obs": 0.09739879054250196,
+          "post_imagined": 0.32717485729185863
+        },
+        "12": {
+          "pre_observed": 0.0,
+          "stale_imagined": 0.3887694403309142,
+          "recontact_obs": 0.10707839235270511,
+          "post_imagined": 0.5041521691522795
+        }
+      }
+    },
+    "per_seed": {
+      "1729": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.34793682653922586,
+              "stale_imagined": 0.4087327524740249,
+              "recontact_obs": 0.24333041444420814,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.1061120402358938,
+              "stale_imagined": 0.7662936534859182,
+              "recontact_obs": 0.11486095122992993,
+              "post_imagined": 0.012733354371739551
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8031569082653732,
+              "recontact_obs": 0.14744013698771596,
+              "post_imagined": 0.049402956006824754
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6666525827930309,
+              "recontact_obs": 0.18123382178950123,
+              "post_imagined": 0.15211359813994932
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.24418094624979858,
+              "recontact_obs": 0.3170608441065997,
+              "post_imagined": 0.43875820608547655
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.28213521335739644,
+              "stale_imagined": 0.6559201641567052,
+              "recontact_obs": 0.06194462084211409,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.22402636065147818,
+              "stale_imagined": 0.6687258518440649,
+              "recontact_obs": 0.058382313856855036,
+              "post_imagined": 0.048865477591753005
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7799399915942922,
+              "recontact_obs": 0.08142847619950772,
+              "post_imagined": 0.13863153034821152
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.586173212393187,
+              "recontact_obs": 0.12145224141888321,
+              "post_imagined": 0.29237454709596933
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3886938421241939,
+              "recontact_obs": 0.1375787053350359,
+              "post_imagined": 0.47372745925094933
+            }
+          }
+        }
+      },
+      "1730": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.3860686866240576,
+              "stale_imagined": 0.44582936420105396,
+              "recontact_obs": 0.16810195066034794,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.09089614901924506,
+              "stale_imagined": 0.8291672647059022,
+              "recontact_obs": 0.07723886522464454,
+              "post_imagined": 0.0026977268096379705
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8712285994369086,
+              "recontact_obs": 0.11855427744798362,
+              "post_imagined": 0.010217120280285598
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7984849493410002,
+              "recontact_obs": 0.16404732226161287,
+              "post_imagined": 0.03746772878464981
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3203749687488016,
+              "recontact_obs": 0.3506403252854943,
+              "post_imagined": 0.32898470007115976
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.24136042051017284,
+              "stale_imagined": 0.7045477821613895,
+              "recontact_obs": 0.05409179679583758,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.15266958312829956,
+              "stale_imagined": 0.742999946634518,
+              "recontact_obs": 0.06406792834866792,
+              "post_imagined": 0.04026253906660713
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7946757959201932,
+              "recontact_obs": 0.07174680588534102,
+              "post_imagined": 0.13357739927945658
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6214206367032602,
+              "recontact_obs": 0.09447990101878531,
+              "post_imagined": 0.28409946204395964
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.4953484654612839,
+              "recontact_obs": 0.11223422259688959,
+              "post_imagined": 0.3924173154105665
+            }
+          }
+        }
+      },
+      "1731": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.21266143473912963,
+              "stale_imagined": 0.6910345750366105,
+              "recontact_obs": 0.09630398853681982,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.04179557367548114,
+              "stale_imagined": 0.934257704119591,
+              "recontact_obs": 0.020153212171280757,
+              "post_imagined": 0.0037935081009345594
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.9595525724824984,
+              "recontact_obs": 0.023991464788559826,
+              "post_imagined": 0.01645596602669684
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.912779074293212,
+              "recontact_obs": 0.03722903109504841,
+              "post_imagined": 0.049991893049736974
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3422182654909557,
+              "recontact_obs": 0.07262399846687913,
+              "post_imagined": 0.5851577387127327
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.1820118658291176,
+              "stale_imagined": 0.7449401181191206,
+              "recontact_obs": 0.07304801738355308,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.1081534651434049,
+              "stale_imagined": 0.7616646256763488,
+              "recontact_obs": 0.07047395984642207,
+              "post_imagined": 0.05970795143395662
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7470754297263921,
+              "recontact_obs": 0.07040098509751261,
+              "post_imagined": 0.1825235858000815
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.4983977247867733,
+              "recontact_obs": 0.07406509950757027,
+              "post_imagined": 0.4275371750071645
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.2776967137027532,
+              "recontact_obs": 0.0879564550332725,
+              "post_imagined": 0.6343468337133527
+            }
+          }
+        }
+      },
+      "1732": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.2543302143597975,
+              "stale_imagined": 0.5574014939321205,
+              "recontact_obs": 0.18826829558238387,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.09565110683091917,
+              "stale_imagined": 0.8221651969585219,
+              "recontact_obs": 0.07347514257766306,
+              "post_imagined": 0.008708552735915873
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8701030748340418,
+              "recontact_obs": 0.10039678949397057,
+              "post_imagined": 0.029500140544842
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7569107963005081,
+              "recontact_obs": 0.15158368391916155,
+              "post_imagined": 0.09150551803664712
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.2690081738925073,
+              "recontact_obs": 0.22795835030265152,
+              "post_imagined": 0.5030334796949318
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.15809938266407697,
+              "stale_imagined": 0.7204503809113522,
+              "recontact_obs": 0.12145023684715853,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.11727614490373525,
+              "stale_imagined": 0.6847691554622725,
+              "recontact_obs": 0.13943798177875577,
+              "post_imagined": 0.05851672241464257
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7126538701355457,
+              "recontact_obs": 0.12362038687802851,
+              "post_imagined": 0.16372574336943216
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.49692465788684786,
+              "recontact_obs": 0.119847629746655,
+              "post_imagined": 0.3832277079764754
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.3045706818252802,
+              "recontact_obs": 0.11203264533774927,
+              "post_imagined": 0.5833966727927327
+            }
+          }
+        }
+      },
+      "1733": {
+        "n_layers": 2,
+        "n_worlds": 100,
+        "layers": {
+          "0": {
+            "1": {
+              "pre_observed": 0.2791495560342446,
+              "stale_imagined": 0.47451814565923994,
+              "recontact_obs": 0.24633229847997426,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.15922201194684021,
+              "stale_imagined": 0.6793595191620989,
+              "recontact_obs": 0.15202976012602448,
+              "post_imagined": 0.009388712453655898
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.7192116162748425,
+              "recontact_obs": 0.24749427415430547,
+              "post_imagined": 0.033294110888964494
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.48582496961695143,
+              "recontact_obs": 0.41899470403790473,
+              "post_imagined": 0.09518031936255283
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.18155042428319576,
+              "recontact_obs": 0.5687362478673458,
+              "post_imagined": 0.24971332678105682
+            }
+          },
+          "1": {
+            "1": {
+              "pre_observed": 0.2778581178838795,
+              "stale_imagined": 0.6446948640719348,
+              "recontact_obs": 0.07744701025541872,
+              "post_imagined": 0.0
+            },
+            "2": {
+              "pre_observed": 0.24751946448814124,
+              "stale_imagined": 0.6642943797557382,
+              "recontact_obs": 0.06352756938897074,
+              "post_imagined": 0.024658590187318623
+            },
+            "4": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.8622085441485978,
+              "recontact_obs": 0.06052142849424854,
+              "post_imagined": 0.07727001830004156
+            },
+            "8": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.6742155269859359,
+              "recontact_obs": 0.07714908102061599,
+              "post_imagined": 0.2486353943357244
+            },
+            "12": {
+              "pre_observed": 0.0,
+              "stale_imagined": 0.4775374985410599,
+              "recontact_obs": 0.08558993346057832,
+              "post_imagined": 0.4368725645937957
+            }
+          }
+        }
+      }
+    }
+  }
+}

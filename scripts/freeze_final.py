@@ -23,7 +23,8 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "dev12_reality_check": (1_850_000, 100), "dev13_dark_reemergence": (1_900_000, 100),
     "dev14_dose_response": (1_910_000, 100), "dev15_ambiguity": (1_920_000, 100),
     "dev16_arch_compare": (1_930_000, 100), "dev17_arch_dark": (1_940_000, 100),
-    "dev18_natural_latency": (1_950_000, 200),
+    "dev18_natural_latency": (1_950_000, 200), "dev19_kv_mitigation": (1_960_000, 100),
+    "dev20_unedited_donor_dark": (1_970_000, 200),
 }
 
 
