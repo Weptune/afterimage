@@ -56,15 +56,20 @@ def collect_run_files(root: Path, *, include_v2: bool = False) -> list[Path]:
                 files.append(root / "runs" / "dark-reemergence-20261208" / f"s{s}-p{arm}" / name)
 
     if include_v2:
-        # 6. Additional 15 final model checkpoints (blind-gru, transformer-blind, transformer-tagged) + training histories
-        for run_dir in ("blind-gru-20261208", "transformer-blind-20261208", "transformer-tagged-20261208"):
+        # 6. Additional 20 final model checkpoints (blind-gru, transformer-blind, transformer-tagged, transformer-tagged-redark) + training histories
+        for run_dir in (
+            "blind-gru-20261208",
+            "transformer-blind-20261208",
+            "transformer-tagged-20261208",
+            "transformer-tagged-redark-20261208",
+        ):
             for s in SEEDS:
                 sd = root / "runs" / run_dir / f"s{s}" / "sequence"
                 files.append(sd / "training.json")
                 files.append(sd / "step-003000.pt")
 
         # 7. Dose-response (dev14), evidence-strength (dev15), natural-latency (dev18),
-        #    arch-eval (dev16-18), kv-mitigation (dev19), and unedited-donor-dark (dev20) raw JSON/JSONL rows & summaries
+        #    arch-eval (dev16-18), kv-mitigation (dev19), unedited-donor-dark (dev20), and blind-gap-scaling (dev21) raw JSON/JSONL rows & summaries
         for extra_dir in (
             "dose-response-20261208",
             "evidence-strength-20261208",
@@ -72,6 +77,7 @@ def collect_run_files(root: Path, *, include_v2: bool = False) -> list[Path]:
             "arch-eval-20261208",
             "kv-mitigation-20261208",
             "unedited-donor-dark-20261208",
+            "blind-gap-scaling-20261208",
         ):
             base = root / "runs" / extra_dir
             if not base.exists():
@@ -144,6 +150,7 @@ def build_archive(root: Path, out_dir: Path, branch: str = "codex/dream-study-ha
             ("arch_dark_reemergence.png", root / "docs/evidence/arch-compare-20261208/arch_dark_reemergence.png"),
             ("kv_mitigation_comparison.png", root / "docs/evidence/arch-compare-20261208/kv_mitigation_comparison.png"),
             ("attention_mass_mechanism.png", root / "docs/evidence/arch-compare-20261208/attention_mass_mechanism.png"),
+            ("scaling_and_redark_mechanism.png", root / "docs/evidence/arch-compare-20261208/scaling_and_redark_mechanism.png"),
             ("arch_summary_matrix.png", root / "docs/evidence/arch-compare-20261208/arch_summary_matrix.png"),
         ]
 

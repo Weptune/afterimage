@@ -1,6 +1,6 @@
 # Candidate preregistration for confirmatory contamination evaluation
 
-**Draft, 8 December 2026 (awaiting owner approval; final cohorts A and B remain untouched).** The historical manifest at `docs/final_freeze_manifest.json` (`205c793`) is preserved intact for the historical CPU record and cannot validate the revised runner or replacement weights. All 27 development, calibration, and probe splits (through `dev20_unedited_donor_dark`, seeds `1970000..1970199`) are logged in `scripts/freeze_final.py` and verified 100% map-fingerprint disjoint from cohorts A (`2000000..2000399`) and B (`3000000..3000399`).
+**Draft, 8 December 2026 (awaiting owner approval; final cohorts A and B remain untouched).** The historical manifest at `docs/final_freeze_manifest.json` (`205c793`) is preserved intact for the historical CPU record and cannot validate the revised runner or replacement weights. All 28 development, calibration, and probe splits (through `dev21_blind_sweep`, seeds `1980000..1980099`) are logged in `scripts/freeze_final.py` and verified 100% map-fingerprint disjoint from cohorts A (`2000000..2000399`) and B (`3000000..3000399`).
 
 ## Primary estimand, dependence rule, and minimum meaningful effect (MME)
 

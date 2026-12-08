@@ -14,6 +14,11 @@
   - Inference-time **`provenance_mask`** (`afterimage/provenance.py`, zero retraining) eliminated dark re-emergence across **10/10 Transformers (`0/5`, `0/5` on `dev19`)**, boosted unedited stationary `h=4` AUC (`0.869 → 0.946` untagged, `0.863 → 0.962` tagged), cut stationary `h=12` center RGB MSE by `37%` (beating `kv_flush` and `full_reset`), and achieved the lowest moving `h=4` unedited Brier (`0.1252 / 0.1331` vs `0.1939 / 0.1928` standard).
   - 56 unit tests pass; all 27 dev splits in `scripts/freeze_final.py` verified 100% disjoint from untouched final cohorts A (`2000000+`) and B (`3000000+`).
 
+- **Re-darkening curriculum (`transformer-tagged-redark`, 25 models total), blind-gap scaling law & short-gap odometry trade-off (`dev17`, `dev19–dev21`):**
+  - Trained 5 seeds of `transformer-tagged-redark` (`initial_obs=2 → blind_1=3 → recontact=1 → redark=2`, `val = 0.0414–0.0479`). Layer-0 `recontact_obs` attention jumped `3–4×` (`12.8% → 38.4%` at `h=4`), cutting synthetic `dev19` shift by `42%` (`+0.115 → +0.067`) and `dev20` `h=12` `r` from `+0.675 → +0.148` — yet Layer 1 stayed locked at `75–80%` on stale imagined keys, leaving `5/5` significant afterimages on `dev19`, `dev20` (`h=2 r = +0.754`, `h=4` opposite-dream `dBrier = +0.224`), and `dev21` (even at in-distribution `blind=2`). Pairing `transformer-tagged-redark` with `kv_flush` achieved the best overall unedited accuracy (`stat h=4 AUC = 0.975, Brier = 0.0825`; `mov h=4 Brier = 0.1074`, `0/5` afterimages).
+  - Sweeping `blind ∈ {2, 4, 8, 12}` on `dev21_blind_sweep` (`1980000+`, 28 dev splits verified 100% disjoint from cohorts A/B) established a monotonic attention-mass scaling law AND revealed an important odometry trade-off: mid-sequence `provenance_mask` degrades unedited `h=4 baseBrier` on short/medium gaps (`b=2,4,8`) by leaving stale pre-gap poses `0..3` visible across masked actions, whereas **`kv_flush`** strictly dominates across **all** blind lengths (`0/5` afterimages; `−25% to −30%` Brier reduction).
+  - Added 5th camera-ready figure (`scaling_and_redark_mechanism.png`); 57 unit tests pass.
+
 ## 2026-12-08 (matched history, benchmarks, and post-recontact dark re-emergence)
 
 - Verified the five-seed replication archive (`report_replication`, `plot_replication`, exact JSON match) and passed all first-session Windows CPU checks (48 unit tests now passing).
