@@ -1,0 +1,76 @@
+{
+  "seed": 1731,
+  "data": {
+    "train_seeds": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "validation_seeds": [
+      401,
+      402,
+      403
+    ],
+    "episodes_per_world": 4,
+    "steps": 384
+  },
+  "model": {
+    "shape": [
+      48,
+      64
+    ],
+    "latent": 48,
+    "hidden": 128,
+    "channels": 24,
+    "kind": "transformer",
+    "observation_head": "layernorm",
+    "context_window": 16,
+    "source_tags": true,
+    "transformer_layers": 2,
+    "transformer_heads": 4
+  },
+  "training": {
+    "batch": 12,
+    "sequence": 8,
+    "updates": 3000,
+    "lr": 0.0005,
+    "clip": 1.0,
+    "amp": true,
+    "reconstruction": 0.5,
+    "checkpoint_every": 300,
+    "validate_every": 150,
+    "validation_batches": 8,
+    "blind_steps": 3,
+    "recontact_steps": 1,
+    "redark_steps": 2
+  },
+  "evaluation": {
+    "test_seeds": [
+      901,
+      902,
+      903,
+      904,
+      905,
+      906
+    ],
+    "episodes_per_world": 5,
+    "seed": 4105,
+    "horizons": [
+      1,
+      5,
+      10,
+      25,
+      50,
+      100
+    ]
+  }
+}

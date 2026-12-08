@@ -11,7 +11,8 @@
     "transformer-blind",
     "transformer-blind-kv_flush",
     "transformer-blind-provenance_mask",
-    "transformer-tagged"
+    "transformer-tagged",
+    "transformer-tagged-redark"
   ],
   "kv_blind_loaded": true,
   "kv_tagged_loaded": true

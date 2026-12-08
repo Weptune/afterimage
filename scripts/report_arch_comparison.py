@@ -341,9 +341,112 @@ def plot_attention_mass(attn_data: dict | None) -> None:
     plt.close(fig)
 
 
+def plot_scaling_and_redark(
+    attn_data: dict | None,
+    donor_data: dict[str, dict],
+    scale_data: dict[str, dict],
+) -> None:
+    if attn_data is None or not scale_data:
+        return
+    fig, axes = plt.subplots(2, 2, figsize=(12.6, 9.0), dpi=180)
+
+    # Panel A: Layer-0 vs Layer-1 Recontact vs Stale Attention at h=4 across all 3 Transformer families
+    ax = axes[0, 0]
+    fams3 = [f for f in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark") if f in attn_data]
+    x = np.arange(len(fams3))
+    w = 0.20
+    l0_rec = [attn_data[f]["mean"]["0"]["4"]["recontact_obs"] * 100 for f in fams3]
+    l0_st = [attn_data[f]["mean"]["0"]["4"]["stale_imagined"] * 100 for f in fams3]
+    l1_rec = [attn_data[f]["mean"]["1"]["4"]["recontact_obs"] * 100 for f in fams3]
+    l1_st = [attn_data[f]["mean"]["1"]["4"]["stale_imagined"] * 100 for f in fams3]
+    ax.bar(x - 1.5 * w, l0_rec, w, color="#2a9d8f", label="L0 recontact obs")
+    ax.bar(x - 0.5 * w, l0_st, w, color="#f4a261", label="L0 stale dream")
+    ax.bar(x + 0.5 * w, l1_rec, w, color="#264653", label="L1 recontact obs")
+    ax.bar(x + 1.5 * w, l1_st, w, color="#e45756", label="L1 stale dream")
+    lbls = ["Untagged", "Tagged (H2)", "Tagged + Redark"]
+    ax.set_xticks(x); ax.set_xticklabels(lbls[:len(fams3)], fontsize=9)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Softmax attention mass at h=4 (%)")
+    ax.set_title("A. L0 Learns Recontact Under Redark; L1 Stays Locked on Stale")
+    ax.legend(fontsize=7.8, loc="upper left", ncol=2, framealpha=0.92)
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel B: Blind-gap scaling law (h=2 shift vs blind in {2,4,8,12}, dev21)
+    ax = axes[0, 1]
+    gaps = [2, 4, 8, 12]
+    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
+    specs_b = [
+        ("transformer-blind", "Untagged (standard)", "#e45756", "-", "o", "std_h2_shift"),
+        ("transformer-tagged", "Tagged H2 (standard)", "#f58518", "-", "s", "std_h2_shift"),
+        ("transformer-tagged-redark", "Tagged + Redark (standard)", "#8c564b", "-", "D", "std_h2_shift"),
+        ("transformer-blind", "Untagged + KV flush", "#4c78a8", "--", "^", "fl_h2_shift"),
+    ]
+    for fk, lbl, col, ls, mk, key in specs_b:
+        if fk not in scale_data:
+            continue
+        vals = [scale_data[fk]["gaps"][str(g)].get(key) for g in gaps]
+        if any(v is None for v in vals):
+            continue
+        ax.plot(gaps, vals, marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
+    ax.set_xticks(gaps)
+    ax.set_xlabel("Pre-recontact blind gap length (steps)")
+    ax.set_ylabel("Signed latent shift at h=2")
+    ax.set_title("B. Afterimages Scale Monotonically with Blind-Gap Length (dev21)")
+    ax.legend(fontsize=8.0, loc="upper left", framealpha=0.92)
+    ax.grid(alpha=0.25)
+
+    # Panel C: Short-gap odometry trade-off (unedited h=4 baseBrier vs blind, dev21)
+    ax = axes[1, 0]
+    if "transformer-blind" in scale_data:
+        gd = scale_data["transformer-blind"]["gaps"]
+        ax.plot(gaps, [gd[str(g)]["std_h4_base_brier"] for g in gaps], marker="o", lw=2.0, color="#e45756", label="Standard sliding KV")
+        ax.plot(gaps, [gd[str(g)]["pm_h4_base_brier"] for g in gaps], marker="^", lw=2.0, color="#2a9d8f", label="Provenance mask (odometry gap at b=2..8)")
+        if gd["2"].get("fl_h4_base_brier") is not None:
+            ax.plot(gaps, [gd[str(g)]["fl_h4_base_brier"] for g in gaps], marker="s", lw=2.2, color="#4c78a8", label="KV flush (dominates all gap lengths)")
+    ax.set_xticks(gaps)
+    ax.set_ylim(0.095, 0.238)
+    ax.set_xlabel("Pre-recontact blind gap length (steps)")
+    ax.set_ylabel("Unedited h=4 base Brier (lower=better)")
+    ax.set_title("C. Short-Gap Odometry Trade-Off: KV Flush Beats Mid-Masking")
+    ax.legend(fontsize=7.8, loc="upper left", framealpha=0.92)
+    ax.grid(alpha=0.25)
+
+    # Panel D: Unedited donor-swap r across all 3 Transformer families + kv_flush (dev20)
+    ax = axes[1, 1]
+    hs = HORIZONS
+    ax.axhline(0.0, color="#666666", lw=0.9, ls="--")
+    d_specs = [
+        ("transformer-blind", "Untagged (standard)", "#e45756", "-", "o"),
+        ("transformer-tagged", "Tagged H2 (standard)", "#f58518", "-", "s"),
+        ("transformer-tagged-redark", "Tagged + Redark (standard)", "#8c564b", "-", "D"),
+        ("transformer-blind-kv_flush", "Untagged + KV flush", "#4c78a8", "--", "^"),
+        ("blind-gru", "Blind-trained GRU", "#54a24b", ":", "v"),
+    ]
+    for dk, lbl, col, ls, mk in d_specs:
+        if dk not in donor_data:
+            continue
+        reg = donor_data[dk]["regimes"]["stationary"]
+        ax.plot(hs, [reg[str(h)]["pearson_r_mean"] for h in hs], marker=mk, lw=2.0, ls=ls, color=col, label=lbl)
+    ax.set_xticks(hs)
+    ax.set_ylim(-0.7, 1.05)
+    ax.set_xlabel("Post-recontact dark steps (h)")
+    ax.set_ylabel("Pearson r (donor_pre - own_pre vs swap_h - own_h)")
+    ax.set_title("D. Re-Darkening Curriculum Helps Soft Tags but Still Leaks (dev20)")
+    ax.legend(fontsize=7.6, loc="center", bbox_to_anchor=(0.47, 0.45), framealpha=0.94)
+    ax.grid(alpha=0.25)
+
+    fig.suptitle("Mechanistic Scaling Law, Odometry Trade-Off, and Re-Darkening Curriculum (25 Models, [DEV])",
+                 fontsize=12.5, fontweight="bold", y=0.985)
+    fig.tight_layout(rect=[0, 0, 1, 0.955])
+    fig.savefig(EVIDENCE_DIR / "scaling_and_redark_mechanism.png", dpi=180)
+    plt.close(fig)
+
+
 def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                  kv_blind: dict | None, kv_tagged: dict | None,
-                 attn_data: dict | None = None) -> None:
+                 attn_data: dict | None = None,
+                 kv_redark: dict | None = None,
+                 scale_data: dict[str, dict] | None = None) -> None:
     lines = [
         "# Cross-Architecture Comparison: Recurrent vs. Causal Transformer World Models [DEV]",
         "",
@@ -382,7 +485,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for key in ("gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
-                "transformer-blind-provenance_mask", "transformer-blind-kv_flush"):
+                "transformer-tagged-redark", "transformer-blind-provenance_mask", "transformer-blind-kv_flush"):
         if key not in donor_data:
             continue
         st = donor_data[key]["regimes"]["stationary"]
@@ -404,7 +507,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "| Model & Policy | Stat `h=4` Adv. Shift | Stat `h=4` Brier `C-A` | Stat `h=4` Unedited AUC / Brier | Stat `h=12` Unedited Center RGB | Mov `h=8` Unedited AUC / Brier | Stat `h=4` Off-Heading Brier |",
             "|---|---:|---:|---:|---:|---:|---:|",
         ]
-        for fam_lbl, kv_d in (("transformer-blind", kv_blind), ("transformer-tagged", kv_tagged)):
+        for fam_lbl, kv_d in (("transformer-blind", kv_blind), ("transformer-tagged", kv_tagged), ("transformer-tagged-redark", kv_redark)):
             if kv_d is None:
                 continue
             for pol in ("standard", "provenance_mask", "kv_flush", "full_reset"):
@@ -431,7 +534,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "| Model & Layer | `h=1` Stale / Recontact | `h=2` Stale / Recontact | `h=4` Stale / Recontact | `h=8` Stale / Recontact |",
             "|---|---:|---:|---:|---:|",
         ]
-        for fam in ("transformer-blind", "transformer-tagged"):
+        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark"):
             if fam not in attn_data:
                 continue
             for li in ("0", "1"):
@@ -444,6 +547,27 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
                     f"| {row['8']['stale_imagined']*100:.1f}% / {row['8']['recontact_obs']*100:.1f}% |"
                 )
 
+    if scale_data:
+        lines += [
+            "",
+            "## 5. Blind-Gap Scaling Law & Short-Gap Odometry Trade-Off (`dev21`, `blind ∈ {2,4,8,12}`, 5 Seeds)",
+            "",
+            "| Model | `blind` | L1 Stale Mass (`h=2`) | `h=2` Shift (`std` / `pmask` / `flush`) | `h=4` Unedited `baseBrier` (`std` / `pmask` / `flush`) |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark"):
+            if fam not in scale_data:
+                continue
+            for g in (2, 4, 8, 12):
+                r = scale_data[fam]["gaps"][str(g)]
+                fl_s = f"{r['fl_h2_shift']:+.4f} ({r['fl_h2_pos_ci']}/5)" if r.get("fl_h2_shift") is not None else "—"
+                fl_b = f"{r['fl_h4_base_brier']:.4f}" if r.get("fl_h4_base_brier") is not None else "—"
+                lines.append(
+                    f"| `{fam}` | {g} | {r['l1_stale_attn_h2']*100:.1f}% "
+                    f"| {r['std_h2_shift']:+.4f} ({r['std_h2_pos_ci']}/5) / {r['pm_h2_shift']:+.4f} ({r['pm_h2_pos_ci']}/5) / {fl_s} "
+                    f"| {r['std_h4_base_brier']:.4f} / {r['pm_h4_base_brier']:.4f} / {fl_b} |"
+                )
+
     lines += [
         "",
         "## Figures",
@@ -453,6 +577,8 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "![KV Provenance Mitigation Benchmark](kv_mitigation_comparison.png)",
         "",
         "![Attention Mass Mechanism](attention_mass_mechanism.png)",
+        "",
+        "![Scaling Law, Odometry Trade-Off, and Re-Darkening Curriculum](scaling_and_redark_mechanism.png)",
         "",
         "![Baseline Architecture Benchmarks](arch_summary_matrix.png)",
         "",
@@ -464,18 +590,25 @@ def main() -> None:
     arch_data = {f: d for f in FAMILIES if (d := _load(f"{f}.json")) is not None}
     donor_keys = (
         "gru-baseline", "blind-gru", "transformer-blind", "transformer-tagged",
+        "transformer-tagged-redark",
         "transformer-blind-provenance_mask", "transformer-blind-kv_flush",
     )
     donor_data = {k: d for k in donor_keys if (d := _load(f"unedited-donor-{k}.json")) is not None}
     kv_blind = _load("kv-mitigation-transformer-blind.json")
     kv_tagged = _load("kv-mitigation-transformer-tagged.json")
+    kv_redark = _load("kv-mitigation-transformer-tagged-redark.json")
     attn_data = _load("attention-mass.json")
+    scale_data = {
+        f: d for f in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark")
+        if (d := _load(f"blind-gap-scaling-{f}.json")) is not None
+    }
 
     plot_dark_reemergence(arch_data, donor_data)
     plot_kv_mitigation(kv_blind, kv_tagged)
     plot_attention_mass(attn_data)
+    plot_scaling_and_redark(attn_data, donor_data, scale_data)
     plot_summary_matrix(arch_data)
-    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data)
+    write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data)
 
     overall = {
         "families_loaded": sorted(arch_data.keys()),

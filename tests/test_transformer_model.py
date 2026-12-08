@@ -58,6 +58,24 @@ class TransformerWorldModelTests(unittest.TestCase):
         finally:
             torch.use_deterministic_algorithms(False)
 
+    def test_sequence_losses_redark_schedule_never_conditions_on_blind_or_redark_frames(self):
+        m = tiny_transformer(source_tags=True).eval()
+        frames = torch.randint(0, 256, (2, 9, *SHAPE, 3), dtype=torch.uint8)
+        actions = torch.randint(0, 5, (2, 8), dtype=torch.long)
+        with torch.inference_mode():
+            # blind_steps=3, recontact_steps=1, redark_steps=2 on count=9 -> obs at {0,1,5}, blind at {2,3,4,6,7}
+            r1, _ = sequence_losses(m, frames, actions, blind_steps=3, recontact_steps=1, redark_steps=2)
+            frames2 = frames.clone()
+            for idx in (2, 3, 4, 6, 7):
+                frames2[:, idx] = 255 - frames2[:, idx]
+            r2, _ = sequence_losses(m, frames2, actions, blind_steps=3, recontact_steps=1, redark_steps=2)
+            self.assertAlmostEqual(float(r1), float(r2), places=6)
+            # Perturbing recontact frame t=5 MUST change reconstruction loss
+            frames3 = frames.clone()
+            frames3[:, 5] = 255 - frames3[:, 5]
+            r3, _ = sequence_losses(m, frames3, actions, blind_steps=3, recontact_steps=1, redark_steps=2)
+            self.assertNotAlmostEqual(float(r1), float(r3), places=4)
+
     def test_transformer_runs_in_contamination_matched_history_and_dark_reemergence(self):
         m = tiny_transformer(source_tags=False)
         rows, _, _ = c.assay(m, n_probe=10, n_worlds=4, blind=3, shape=SHAPE, dev_base=1_930_000)

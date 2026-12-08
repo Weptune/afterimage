@@ -148,27 +148,45 @@ def observation_tensor(frames, device):
     return torch.as_tensor(frames, device=device).permute(0, 3, 1, 2).float().div_(255)
 
 
-def sequence_losses(model, frames, actions, *, reset=False, blind_steps=0, recontact_steps=0):
+def sequence_losses(model, frames, actions, *, reset=False, blind_steps=0, recontact_steps=0, redark_steps=0):
     """Predict frame t+1 before conditioning on it; backpropagate through the clip.
 
     When ``blind_steps > 0`` and ``recontact_steps == 0``, the final ``blind_steps``
-    transitions run open-loop (original behavior).  When ``recontact_steps > 0``, the
-    blind gap ends ``recontact_steps`` steps before the end of the clip so the model
-    also experiences real sensory recontact after imagination during training.
+    transitions run open-loop (original behavior).  When ``recontact_steps > 0`` and
+    ``redark_steps == 0``, the blind gap ends ``recontact_steps`` steps before the end
+    of the clip so the model experiences real sensory recontact during training.  When
+    ``redark_steps > 0``, the clip runs ``initial_obs -> blind_1 -> recontact -> redark``
+    so the loss directly supervises post-recontact dark rollout after sensory correction.
     """
     batch, count = frames.shape[:2]
-    if not 0 <= blind_steps < count or recontact_steps < 0 or blind_steps + recontact_steps >= count or (reset and blind_steps):
+    if redark_steps < 0 or recontact_steps < 0 or blind_steps < 0:
+        raise ValueError("Blind, recontact, and redark steps must be non-negative")
+    if reset and (blind_steps or redark_steps):
+        raise ValueError("Blind/redark schedules require continuous recurrent state")
+    if redark_steps > 0:
+        if blind_steps < 1 or recontact_steps < 1 or (1 + blind_steps + recontact_steps + redark_steps > count - 1):
+            raise ValueError("Redark schedule requires positive blind/recontact steps fitting inside count - 1")
+    elif not 0 <= blind_steps < count or blind_steps + recontact_steps >= count:
         raise ValueError("Blind suffix requires a valid horizon and continuous recurrent state")
     normalized = observation_tensor(frames.flatten(0, 1), frames.device).unflatten(0, (batch, count))
     reconstruction, prediction = [], []
     state = model.initial(normalized[:, 0])
-    blind_start = count - 1 - blind_steps - recontact_steps
-    blind_end = count - 1 - recontact_steps
+    if redark_steps > 0:
+        redark_start = count - 1 - redark_steps
+        recontact_start = redark_start - recontact_steps
+        blind1_start = recontact_start - blind_steps
+    else:
+        blind_start = count - 1 - blind_steps - recontact_steps
+        blind_end = count - 1 - recontact_steps
     for t in range(count - 1):
         current = normalized[:, t]
         if reset:
             state = model.initial(current)
-        if not (blind_steps > 0 and blind_start < t <= blind_end):
+        if redark_steps > 0:
+            is_blind = (blind1_start <= t < recontact_start) or (t >= redark_start)
+        else:
+            is_blind = bool(blind_steps > 0 and blind_start < t <= blind_end)
+        if not is_blind:
             state = model.condition(current, state)
             reconstruction.append(F.l1_loss(model.decode(state), current))
         state = model.transition(state, actions[:, t])

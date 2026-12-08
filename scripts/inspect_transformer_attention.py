@@ -107,6 +107,7 @@ def main() -> None:
     for fam, tmpl in (
         ("transformer-blind", "runs/transformer-blind-20261208/s{seed}/sequence/step-003000.pt"),
         ("transformer-tagged", "runs/transformer-tagged-20261208/s{seed}/sequence/step-003000.pt"),
+        ("transformer-tagged-redark", "runs/transformer-tagged-redark-20261208/s{seed}/sequence/step-003000.pt"),
     ):
         per_seed = {}
         for s in SEEDS:
