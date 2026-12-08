@@ -1,12 +1,14 @@
 # Reality Ledger (minimal, v0.1)
 
+> Historical development results from commit `205c793`. Reproduce the affected probe fits after the recontact-turn correction. See [the protocol](dream_contamination_protocol.md).
+
 Code: `afterimage/ledger.py`; integration: `Agent.ledger` in `afterimage/contamination.py`; tests: `tests/test_ledger.py`.
 
 **What it is.** An append-only log of typed records (`observation`, `imagination`) plus provenance-linked beliefs. A belief's status is derived from what supports it: `observed` (a real frame covers the queried view), `inferred` (a real frame only partly covers it), `dreamed` (only imagination supports it), `unknown` (nothing does). Observation records can only be created from sensor frames; nothing is ever edited; `retract` appends a superseding `unknown` belief. The ledger sees only the agent's own actions (turn counts, whether it moved), never simulator truth.
 
 **Update rule.** observed: use the model readout. inferred: `w_partial·readout + (1−w_partial)·base_rate`. dreamed: `w_dreamed·readout + (1−w_dreamed)·base_rate`; unknown: the prior. The two weights are fitted per trained model by closed-form least squares on a separate calibration cohort (seeds 900000+) and clipped to [0, 1]; they are never fitted on assay worlds. The first version used fixed weights (0.5 and 0), which is what failed below.
 
-**Not built yet.** A learned source-tag gate, a calibrated shrinkage weight, selective local correction of a retracted fact while holding others, conflict resolution between observations, and the active reality-check policy.
+**Not built yet.** A learned source gate, local correction with preservation of unrelated facts, and conflict resolution. A separate development evaluator compares active looks.
 
 ## Development results (cohort 800000+, 100 worlds, blind 12, five seeds)
 Gain = Brier(standard readout) − Brier(ledger belief); positive means the ledger is better.

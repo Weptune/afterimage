@@ -1,5 +1,9 @@
 # Research log
 
+## 2026-12-08
+
+The donor replay found 44/100 conflicting wall facts on the planted-control development cohort and 47/100 on the primary development cohort. The revised assay logs donor truth, the donor dream readout and recipient input agreement across arms. Outbound recontact turns now reach the agent. The revised final analysis checks run identities and recomputes its primary scores from the registered worlds. The original five model files were absent locally. No final outcomes were collected. [Commands and continuation priorities](GEMINI.md).
+
 ## 2026-12-07
 
 The paper direction is now a controlled study of dream contamination after sensory recontact, with an ambitious one-glance reality check. This follows from the existing separation between Dream and observation-conditioned prediction, but it is a new untested hypothesis. The key estimand will compare downstream predictions after counterfactually swapping/removing only a false dream trace while keeping post-recontact real observations and actions fixed. Natural model errors and controlled false-dream interventions must be analyzed separately. The current wall-memory study remains Study 0.

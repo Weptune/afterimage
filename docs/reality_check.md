@@ -1,5 +1,7 @@
 # One-glance reality check (Stage 4, development pilot)
 
+> Historical development results from commit `205c793`. Reproduce the affected probe fits after the recontact-turn correction. See [the protocol](dream_contamination_protocol.md).
+
 Code: `afterimage/reality_check.py`, `scripts/reality_check.py`, `scripts/analyze_reality_check.py`; tests: `tests/test_reality_check.py`; evidence: `docs/evidence/dream-contamination-v1-reality-check/`.
 
 **Task.** After a 12-step blind dream the agent holds ledger beliefs about four wall-ahead facts at headings −6, −2, +2, +6 turn steps (30 to 90° apart, so one real frame covers one fact). It may take a budget of 1 or 2 real looks (turning is free, frames are the budget). Policies see only ledger beliefs: **random**, **fixed** (always the first remaining heading), **uncertainty** (highest-entropy belief). The **oracle** reads simulator truth and is a ceiling only. A learned policy and an information-gain policy are not implemented.

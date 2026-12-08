@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-08
+
+The donor replay found 44/100 conflicting wall facts on the planted-control development cohort and 47/100 on the primary development cohort. The revised assay logs donor truth, the donor dream readout and recipient input agreement across arms. Outbound recontact turns now reach the agent. The revised final analysis checks run identities and recomputes its primary scores from the registered worlds. The original five model files were absent locally. No final outcomes were collected. [Commands and continuation priorities](GEMINI.md).
+
+The revised CPU suite passed 41 tests. The post-repair smoke ran 4 development worlds with 12 probe worlds and a 2-step blind interval. All 16 rows passed the matched-pixel check. [Audit output](docs/evidence/dream-contamination-v1-handoff/audit.json).
+
 ## 2026-12-07
 
 - Reframed the central research program as dream contamination: test whether a false open-loop prediction persists as a belief after the same real observations return, then test selective correction with a one-glance reality check. Existing wall recall/transplant results are retained as Study 0, not promoted as evidence for this new thesis. Updated PROJECT_PLAN.md, CLAUDE.md, README.md, assignment traceability and the baseline writeup note. The new benchmark, protocol, Reality Ledger and active-check policy are proposed work and have not been implemented or tested yet.

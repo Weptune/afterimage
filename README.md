@@ -1,8 +1,8 @@
 # afterimage
 
-**Research handoff:** read [CLAUDE.md](CLAUDE.md) first, then [the ambitious research and paper plan](PROJECT_PLAN.md). The repository is private at [github.com/Weptune/afterimage](https://github.com/Weptune/afterimage).
+**Continue the research** using [GEMINI.md](GEMINI.md) or [CLAUDE.md](CLAUDE.md). The [project plan](PROJECT_PLAN.md) sets out the remaining experiments and paper.
 
-**New research direction:** *Can a world model tell what it saw from what it dreamed?* The next study will test whether false open-loop predictions persist as beliefs after real observations return, and whether one carefully chosen reality check can correct the error without erasing supported facts. This is the research plan; the contamination benchmark and Reality Ledger are not implemented yet. See the [staged plan and Claude task queue](PROJECT_PLAN.md).
+**Current study.** After 12 blind actions, a recurrent world model sees the real maze again. On development worlds, substituting a donor state changed wall-prediction Brier error by +0.002 on average over five seeds. A planted persistence control produced a detectable change in all five. Donors can agree with the recipient about the wall. See the [paper draft](docs/paper_draft.md) for results and the [protocol](docs/dream_contamination_protocol.md) for their scope.
 
 **Study 0 (prior pilot):** [Explore the 128-pair wall-memory study](website/scale.html) · [Watch the recorded intervention](website/wall-transplant.mp4) · [Methods, controls and results](docs/wall_memory_study.md). Three trained visual encoders each identified 256/256 withheld walls after blind rotation. Swapping visual codes switched every choice to the donor. A full-RGB geometry control also solved this test. This is background evidence for the new question, not a result about dream contamination.
 

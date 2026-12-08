@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-08",
+  "geometry_replay": [
+    {
+      "base": 1300000,
+      "worlds": 100,
+      "same_wall_fact": 56,
+      "opposite_wall_fact": 44
+    },
+    {
+      "base": 1400000,
+      "worlds": 100,
+      "same_wall_fact": 53,
+      "opposite_wall_fact": 47
+    }
+  ],
+  "smoke": {
+    "checkpoint": "artifacts/rotation-v1/gru/step-000120.pt",
+    "seed_start": 1510000,
+    "worlds": 4,
+    "probe_worlds": 12,
+    "blind_steps": 2,
+    "rows": 16,
+    "identical_real_inputs_all_rows": true,
+    "direct_development_strata": {
+      "opposite_donor_fact=False, wrong_precontact_read=False": {
+        "worlds": 2,
+        "mean_brier_difference": 0.028929445530123048
+      },
+      "opposite_donor_fact=False, wrong_precontact_read=True": {
+        "worlds": 1,
+        "mean_brier_difference": -0.08374573308405159
+      },
+      "opposite_donor_fact=True, wrong_precontact_read=True": {
+        "worlds": 1,
+        "mean_brier_difference": -0.24637949532524728
+      }
+    }
+  }
+}

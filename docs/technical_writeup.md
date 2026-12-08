@@ -1,6 +1,8 @@
 # afterimage
 
-> This document records the initial world-model baseline and Study 0 results. The current research and paper direction is now **dream contamination after sensory recontact**, with a budgeted reality check. See the [research plan](../PROJECT_PLAN.md). Do not treat the results below as evidence for that new question; its protocol and experiments are still to be built.
+> The newer [development paper](paper_draft.md) now contains the implemented contamination assay and pilot results. This page records the earlier baseline.
+
+> This document records the initial world-model baseline and Study 0 results. The current research and paper direction is now **dream contamination after sensory recontact**, with a budgeted reality check. See the [research plan](../PROJECT_PLAN.md). Do not treat the results below as evidence for that new question; its evidence is reported separately in the development paper.
 
 ## How long can a world model dream before reality falls apart?
 

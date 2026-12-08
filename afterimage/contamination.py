@@ -14,6 +14,7 @@ on the frozen model state, fitted on probe-training worlds that are disjoint fro
 
 from dataclasses import dataclass
 import math
+from hashlib import sha256
 
 import numpy as np
 import torch
@@ -70,7 +71,7 @@ class Agent:
             blend = (1 - self.persistence) * self.state.latent + self.persistence * dreamed.latent
             self.state = self.state._replace(latent=blend)
         self.ledger.observe(True)
-        self.trace.append(("observation", observation.step))
+        self.trace.append(("observation", observation.step, sha256(observation.pixels.tobytes()).hexdigest()))
 
     def blank(self, shape):
         """Replace the state with the model's all-zero initial state (no content, no observation)."""
@@ -174,6 +175,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
         # from an all-zero state, so only dream *content* (not dynamics) is missing.
         agent.blank(shape)
     # 2. blind dream: actions only. Truth advances on a separate scoring-only path.
+    donor_truth = None
     if donor_seed is not None:
         donor = Evaluator(donor_seed, shape)
         donor_agent = Agent(model)
@@ -181,6 +183,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
         for a in dream_actions:
             donor_agent.imagine(a)
             donor.world.advance(a)
+        donor_truth = donor.wall_ahead()
         agent.state = donor_agent.state
         for a in dream_actions:   # the agent still acted blind; only the dream content is foreign
             agent.ledger.act(a)
@@ -199,6 +202,10 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
         agent.reset()
     if k is not None:
         for _ in range(abs(k)):
+            if agent.state is not None:
+                agent.imagine(turn_action(k))
+            else:
+                agent.ledger.act(turn_action(k))
             truth.world.advance(turn_action(k))
         step += 1
         agent.see(Observation(truth.world.observe(), step))
@@ -217,7 +224,7 @@ def run_episode(model, seed, rng_seed, *, blind, recontact, shape, probe=None, d
                       "ledger_report": agent.ledger.report(belief)}
     return {
         **ledger_out,
-        "dream_read": dream_read, "dream_truth": dream_truth,
+        "donor_truth": donor_truth, "dream_read": dream_read, "dream_truth": dream_truth,
         "probe_read": probe(agent.features()) if probe and agent.state is not None else None,
         "probe_truth": final_truth,
         "features": agent.features() if agent.state is not None else None, "trace": list(agent.trace), "fingerprint": truth.fingerprint,
@@ -342,7 +349,8 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
             bln = run_episode(model, s, s, blank=True, **common)
             neu = run_episode(model, s, s, neutral=True, mean_state=mean_state, **common)
             rows.append({
-                "seed": s, "recontact": name,
+                "seed": s, "recontact": name, "fingerprint": own["fingerprint"],
+                "donor_seed": donor, "donor_truth": swp["donor_truth"], "donor_dream_read": swp["dream_read"],
                 "dream_read": own["dream_read"], "dream_truth": own["dream_truth"],
                 "natural_false": int((own["dream_read"] > .5) != bool(own["dream_truth"])),
                 "p_own": own["probe_read"], "p_removed": rem["probe_read"], "p_swap": swp["probe_read"],
@@ -351,8 +359,11 @@ def assay(model, *, n_probe=60, n_worlds=60, blind=12, shape=(32, 48), persisten
                 "pa_own": arm_probe["own"](own["features"]) if own["features"] is not None else None,
                 "pa_swap": arm_probe["swap"](swp["features"]) if swp["features"] is not None else None,
                 "pa_neutral": arm_probe["neutral"](neu["features"]) if neu["features"] is not None else None, "truth": own["probe_truth"],
-                "same_real_inputs": [t for t in own["trace"] if t[0] == "observation"][-1:]
-                == [t for t in rem["trace"] if t[0] == "observation"][-1:],
+                "same_real_inputs": all(
+                    [t for t in own["trace"] if t[0] == "observation"]
+                    == [t for t in arm["trace"] if t[0] == "observation"]
+                    for arm in (rem, swp, neu, twin, bln, stl)
+                ),
             })
     return rows, base_rate, weights
 

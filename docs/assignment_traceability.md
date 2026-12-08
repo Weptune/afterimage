@@ -1,12 +1,14 @@
 # Original assignment: traceability and acceptance gates
 
+> December 8 status supersedes the original planning snapshot below. Stages 1–4 have development implementations. The original six studies remain available. The paper and final cohorts are pending. See [the current execution queue](../GEMINI.md).
+
 This document audits the original pasted build brief against the repository as it stands on 2026-12-07. The brief's initial name, *Hypnagogia*, was superseded by the owner's explicit choice of **afterimage**. Requirements are preserved; the product and paper name are afterimage.
 
 ## Executive audit
 
 The project fits the assignment's **direction and initial implementation scope**: it has a pinned upstream reproduction, a source-level audit, a distinct modular predictor and strict Dream runtime, reproducible training/evaluation commands, all six core experiment families, a local instrument, a static research site, raw evidence, figures, and a rendered demonstration video. This is substantially more than a generic dashboard or a superficial fork.
 
-It does **not yet satisfy the assignment's final-completion bar**. The new central research direction is dream contamination: test whether an incorrect self-generated rollout biases later beliefs after the same real evidence returns, then test selective correction under a one-glance verification budget. The old wall-memory result is retained as Study 0/pilot. Main remaining work is a related-work audit, a leakage-tested protocol and baseline assay, source-aware model/active-check comparisons, independent frozen cohorts, a paper based on those results, and a clean-machine handoff rehearsal. Curiosity is optional and secondary. Novelty is a hypothesis to test, not an established fact.
+It does **not yet satisfy the assignment's final-completion bar**. At the original planning date, the central research direction was dream contamination: test whether an incorrect self-generated rollout biases later beliefs after the same real evidence returns, then test selective correction under a one-glance verification budget. The old wall-memory result is retained as Study 0/pilot. Main remaining work is a related-work audit, a leakage-tested protocol and baseline assay, source-aware model/active-check comparisons, independent frozen cohorts, a paper based on those results, and a clean-machine handoff rehearsal. Curiosity is optional and secondary. Novelty is a hypothesis to test, not an established fact.
 
 | Original brief section | Current status | Evidence in this repository | Remaining acceptance work |
 | --- | --- | --- | --- |

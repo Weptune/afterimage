@@ -1,5 +1,13 @@
 # Afterimage: Can a World Model Tell What It Saw from What It Dreamed?
 
+## Status on 8 December 2026
+
+The development study now includes five trained GRU seeds, the recontact assay, a calibrated Reality Ledger and four one-glance policies. Direct recontact gave a mean donor-minus-neutral Brier difference of +0.002. None of the five world-level intervals excluded zero in the positive direction. Injected persistence passed the development check in all five seeds. The final cohorts remain unused.
+
+A simulator replay found opposite wall facts in 47 of 100 donor pairs on the unmodified-model cohort and 44 of 100 on the planted-control cohort. Swapping the entire state also changes observed history. The historical primary score measures donor-state substitution and decodability under separate probes. A claim about a specific false dream requires establishing what the donor model predicted before recontact. The calibrated ledger and one-glance results are separate development experiments.
+
+The stages below describe the overall research design. Resume at the current execution queue near the end.
+
 **Research plan, implementation blueprint, and Claude handoff**
 
 **Project:** afterimage
@@ -277,20 +285,15 @@ The film should be compelling because the false belief is visible and the correc
 
 The central claim is earned only if the preregistered results support it. If the effect is absent, the paper becomes a rigorous negative study of whether prediction errors persist after recontact. If the Reality Ledger helps, report trade-offs; do not present the architecture as universally superior.
 
-## Claude's first implementation queue
+## Current execution queue for Gemini and Claude
 
-Claude should work in this order and update `PROGRESS.md`, `RESEARCH_LOG.md`, and this plan as decisions change:
+1. Fetch the five original checkpoints from the training machine and verify all five byte hashes against the historical candidate manifest. If they are lost, train a separately versioned replication, rerun development controls and register the replacement hashes.
+2. Repeat the instrumented development assay. Publish per-world donor truth, precontact readout and matched real-input checks. Fit a dream-time readout on independent worlds and validate calibration at the actual intervention time. Estimate donor effects separately for agreement and conflict. Add a matched-history donor and a common readout or native forecast to isolate content from history and readout changes.
+3. Repeat the development assay after the outbound-turn repair, including refitting the probes used for direct recontact. Keep the earlier values labeled with their original implementation. Compare the ledger against shrinkage toward the prior without a ledger. Treat entropy-guided inspection as exploratory until it beats both random and fixed policies under equal budgets.
+4. Write one definitive protocol with the target effect, minimum meaningful effect and uncertainty rule before testing. Lock the source, checkpoint bytes, cohorts and scorer. Run the registered standard and planted arms on both untouched cohorts. Publish the resulting intervals and decision even if the experiment is inconclusive.
+5. Use a recorded trial selected by a rule set before final evaluation. Show sensor disconnect, donor intervention, real frame, pre/post forecasts and the aggregate across worlds. Export the figure, replay and paper from the same raw rows. Keep the older rotation video labeled Study 0.
 
-1. Read `README.md`, `CLAUDE.md`, this plan, `docs/assignment_traceability.md`, `docs/wall_memory_study.md`, `docs/memory_transplantation.md`, `docs/experimental_methodology.md`, and `docs/technical_writeup.md`.
-2. Inspect `git status`; preserve all existing outputs. Report the current run/test commands and known device constraints.
-3. Build `docs/related_work_matrix.md` from the linked papers; read the closest papers in full. Explicitly compare dream-to-observation recontact and source-aware belief revision. Propose any novelty revision before implementing a large architecture.
-4. Write `docs/dream_contamination_protocol.md`: task phases, label/source semantics, primary estimand, DCR threshold rule, cohort generation/splits, controls, error selection, ambiguous cases, statistical plan, sample-size/precision simulation, and leakage audit.
-5. Implement and test the deterministic environment/scorer protocol on development seeds. Do not change the existing wall study.
-6. Run a short baseline assay to determine whether natural dream errors exist and whether a false dream has measurable post-recontact carryover. Estimate cost before scaling.
-7. Only after the baseline assay validates the question, implement the minimal Reality Ledger and source-aware update ablations. Preserve the old checkpoint API and user-facing instrument where feasible.
-8. Execute registered final runs, reality-check policy comparisons, paper analysis, and final showcase assets in that order.
-
-Claude should not stop after writing protocol documents: proceed through implementation and execution autonomously where the environment permits. For any multi-hour local run, first record a runtime estimate and begin with a pilot; continue under the owner's existing authorization to keep working on this project. Never publish the private repo or contact anyone externally.
+See [GEMINI.md](GEMINI.md) for branch, commands, artifacts and recovery paths.
 
 ## Selected primary literature
 

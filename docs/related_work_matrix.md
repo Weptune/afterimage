@@ -1,6 +1,6 @@
 # Related-work matrix (Stage 1 draft, 2026-12-07)
 
-**Evidence level: abstract pages only.** The plan requires reading the closest papers in full with page/section references. That has NOT been done. Cells say "not stated" where the abstract page was silent; that is not evidence of absence. `Revisit with Evidence` (2611.37026) could not be fetched in three tries, including a retry hours later (fetch-service rate limit, not a site refusal); WorldMemBench (2610.19063) was read at abstract level in a later pass; MBench (2606.00793), WorldMem (2504.12369) and the long-term spatial-memory paper (2506.05284) were not read at all in this pass.
+**Original abstract survey, 7 December.** The plan requires reading the closest papers in full with page/section references. That has NOT been done. Cells say "not stated" where the abstract page was silent; that is not evidence of absence. `Revisit with Evidence` (2611.37026) could not be fetched in three tries, including a retry hours later (fetch-service rate limit, not a site refusal); WorldMemBench (2610.19063) was read at abstract level in a later pass; MBench (2606.00793), WorldMem (2504.12369) and the long-term spatial-memory paper (2506.05284) were not read at all in this pass.
 
 | Paper | Model / task | Real vs generated history | Explicit source/provenance | Controlled dream corruption | Recontact observations | Causal intervention | Uncertainty / calibration | Active verification budget | Selective correction | Read |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -14,13 +14,13 @@
 | Revisit with Evidence (2611.37026) | Agentic video generation with spatial memory | per the plan: separates observations, estimates, hypotheses | per the plan: yes | unknown | unknown | unknown | unknown | verification loop (per plan) | unknown | **unread** |
 | Spatia (2512.15716) | Video generation with updatable point-cloud memory | memory updated from generated clips via SLAM | no | no | revisits | no | no | no | memory update | search snippet only |
 
-## Provisional verdict
 
-Nothing read so far contains the full sequence this project proposes: matched real recontact after an explicitly sensor-disconnected rollout, a paired counterfactual dream swap/removal estimand, and a cost-bounded repair step. That is weak evidence, not a novelty finding, because (a) only abstracts were read and (b) the closest paper (Revisit with Evidence) is unread. **Do not state novelty in any paper draft until that paper and the MEND and Interactive Neural Computers full texts are read.** If they cover the temporal intervention, present afterimage as a diagnostic or replication study.
+## Methods checked on 8 December
 
-Also unresolved: the arXiv identifiers in PROJECT_PLAN.md were taken as given; several (e.g. 2611.xxxxx) post-date the author's knowledge, and each should be checked against the paper title when the PDFs are read.
+| Primary text | Relevant experiment or mechanism | Comparison to afterimage |
+| --- | --- | --- |
+| [Revisit with Evidence, sections 3.2 and 3.4](https://arxiv.org/html/2611.37026v1) | Real camera views supply support for geometry changes. Generated views add no observation count. A verifier can reject revisions. | Direct precedent for provenance and selective updates. Compare its scene-level tests with the paired post-recontact wall score. |
+| [MEND, section VII-A and tables III–IV](https://arxiv.org/html/2609.39182v1) | A score-based update repeatedly corrects latent rollouts. The authors discuss valid but incorrect alternative futures. | A plausible false wall can require new sensory evidence to distinguish it. Evaluate after supplying the same evidence in both arms. |
+| [Interactive Neural Computers, sections 5.2–5.3](https://arxiv.org/html/2611.32811v1) | The authors transplant an explicit memory bank between known shapes while keeping other state fixed. | A stronger specificity control than swapping afterimage's entire recurrent state. Adopt a known conflicting fact and report a native forecast alongside the probes. |
 
-## Next actions
-1. Full-text read: Revisit with Evidence, MEND, Interactive Neural Computers; record section/page references per column.
-2. Read the three unread benchmarks and the two spatial-memory papers.
-3. Search for active-perception and source-monitoring work in world models (plan section on related work).
+These section checks update the historical abstract table. A full survey of active perception, calibration and source monitoring remains open. Cite the specific task and measured outcome in any novelty comparison.
