@@ -103,7 +103,7 @@ def eval_family(family: str, ckpt_tmpl: str, *, dev_base: int = 1_960_000, n_wor
             obs0 = c.Observation(ev0.world.observe(), step0 + 1)
             arm_states, _ = mh.build_arm_states(base_agent.state, direction, world_seed=s, edit_scale=1.0)
             ctx_len = int(base_agent.state.context.shape[1])
-            obs_n = min(c.OBSERVE_STEPS, ctx_len)
+            obs_n = min(mh.OBSERVED_PREFIX_TOKENS, ctx_len)
             stale0 = [False] * obs_n + [True] * (ctx_len - obs_n)
             re_states = {}
             for arm in ("base", "wall", "no_wall"):
@@ -157,6 +157,7 @@ def main() -> None:
     results = {}
     for fam, tmpl in (
         ("transformer-blind", "runs/transformer-blind-20261208/s{seed}/sequence/step-003000.pt"),
+        ("transformer-tagged", "runs/transformer-tagged-20261208/s{seed}/sequence/step-003000.pt"),
         ("transformer-tagged-redark", "runs/transformer-tagged-redark-20261208/s{seed}/sequence/step-003000.pt"),
     ):
         results[fam] = eval_family(fam, tmpl)

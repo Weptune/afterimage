@@ -27,6 +27,8 @@ RECONTACT_CONDITIONS = (("direct", 0), ("partial", 1), ("none", None))
 ARMS = ("base", "wall", "no_wall", "sham_pos", "sham_neg")
 CLAMP = 0.999
 DEFAULT_STEP_NORM = 0.8
+# 4 observed transitions + the 1st blind transition (which starts from the final real observation)
+OBSERVED_PREFIX_TOKENS = c.OBSERVE_STEPS + 1
 
 
 def _state_to_vec(state) -> np.ndarray:
@@ -219,10 +221,11 @@ def _apply_matched_sham(base_block: np.ndarray, unit_dir: np.ndarray, target_nor
 def build_arm_states(base_state, direction: dict, *, world_seed: int, edit_scale: float = 1.0):
     """Return dict of blind-end states and exact applied (memory, latent) L2 norms for all 5 arms.
 
-    For ``kind="transformer"`` states carrying a token ``context`` buffer, the observed
-    prefix tokens (first ``OBSERVE_STEPS`` entries) remain untouched across all arms so
-    observed history is strictly matched, while only the blind-imagined tokens' latent
-    slice receives the same ``±dz`` / exact norm-matched orthogonal ``±u_sham_z`` edit.
+    For ``kind="transformer"`` states carrying a token ``context`` buffer, all real-observation
+    prefix tokens (first ``OBSERVED_PREFIX_TOKENS = OBSERVE_STEPS + 1 = 5`` entries, since the
+    first blind action transitions out of the final real observation) remain untouched across
+    all arms so observed history is strictly matched, while only the purely imagined tokens'
+    latent slice receives the same ``±dz`` / exact norm-matched orthogonal ``±u_sham_z`` edit.
     """
     vec = _state_to_vec(base_state)
     h_dim = base_state.memory.shape[-1]
@@ -231,7 +234,7 @@ def build_arm_states(base_state, direction: dict, *, world_seed: int, edit_scale
     dm, dz = direction["dm"] * edit_scale, direction["dz"] * edit_scale
     u_m, u_z = sample_world_sham(direction, world_seed)
 
-    has_ctx = getattr(base_state, "context", None) is not None and base_state.context.shape[1] > c.OBSERVE_STEPS
+    has_ctx = getattr(base_state, "context", None) is not None and base_state.context.shape[1] > OBSERVED_PREFIX_TOKENS
     ctx_base_np = base_state.context[0].detach().cpu().numpy().astype(np.float64) if has_ctx else None
 
     states = {"base": base_state}
@@ -245,7 +248,7 @@ def build_arm_states(base_state, direction: dict, *, world_seed: int, edit_scale
         if has_ctx:
             ctx_ed = ctx_base_np.copy()
             t_norms = []
-            for idx in range(c.OBSERVE_STEPS, ctx_ed.shape[0]):
+            for idx in range(OBSERVED_PREFIX_TOKENS, ctx_ed.shape[0]):
                 tok_z, tn = _apply_clamped_step(ctx_ed[idx, :z_dim], sign * dz)
                 ctx_ed[idx, :z_dim] = tok_z
                 t_norms.append(tn)
@@ -262,7 +265,7 @@ def build_arm_states(base_state, direction: dict, *, world_seed: int, edit_scale
         st = _vec_to_state(base_state, np.concatenate([em, ez]))
         if has_ctx:
             ctx_ed = ctx_base_np.copy()
-            for j, idx in enumerate(range(c.OBSERVE_STEPS, ctx_ed.shape[0])):
+            for j, idx in enumerate(range(OBSERVED_PREFIX_TOKENS, ctx_ed.shape[0])):
                 tok_z, _ = _apply_matched_sham(ctx_ed[idx, :z_dim], sign * u_z, ctx_token_norms[ref_name][j])
                 ctx_ed[idx, :z_dim] = tok_z
             st = st._replace(context=torch.as_tensor(

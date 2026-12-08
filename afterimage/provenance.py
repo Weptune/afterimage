@@ -117,8 +117,13 @@ class ProvenanceAgent:
 
     @classmethod
     def from_blind_prefix(cls, base_agent: c.Agent, *, policy: KVPolicy = "standard",
-                          observe_steps: int = c.OBSERVE_STEPS) -> "ProvenanceAgent":
-        """Initialize from a blind-end agent produced by ``matched_history._run_prefix``."""
+                          observe_steps: int = c.OBSERVE_STEPS + 1) -> "ProvenanceAgent":
+        """Initialize from a blind-end agent produced by ``matched_history._run_prefix``.
+
+        ``observe_steps`` defaults to ``OBSERVE_STEPS + 1 = 5`` because the four observed
+        transitions plus the first blind transition (which starts from the final real
+        observation) all encode real observations (``flag == 1.0`` on source-tagged models).
+        """
         ag = copy.deepcopy(base_agent)
         if ag.state is None or ag.state.context is None:
             return cls(ag, policy=policy, ctx_imagined=[], ctx_stale=[])

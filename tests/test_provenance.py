@@ -47,10 +47,10 @@ class ProvenancePolicyTests(unittest.TestCase):
 
         pa_clean = ProvenanceAgent.from_blind_prefix(ag, policy="provenance_mask")
         pa_corrupt = ProvenanceAgent.from_blind_prefix(ag, policy="provenance_mask")
-        # Corrupt ONLY the blind-imagined KV tokens (indices 4..9), keeping memory and observed 0..3 identical.
+        # Corrupt ONLY the purely imagined KV tokens (indices 5..end), keeping memory and all 5 real observed tokens 0..4 identical.
         ctx_bad = pa_corrupt.state.context.clone()
         torch.manual_seed(999)
-        ctx_bad[:, c.OBSERVE_STEPS:, :m.latent] += 5.0 * torch.randn_like(ctx_bad[:, c.OBSERVE_STEPS:, :m.latent])
+        ctx_bad[:, mh.OBSERVED_PREFIX_TOKENS:, :m.latent] += 5.0 * torch.randn_like(ctx_bad[:, mh.OBSERVED_PREFIX_TOKENS:, :m.latent])
         pa_corrupt.state = pa_corrupt.state._replace(context=ctx_bad)
 
         pa_clean.see(obs)
@@ -100,6 +100,16 @@ class ProvenancePolicyTests(unittest.TestCase):
             fa.see(obs); fb.see(obs)
             fa.imagine(Action.WAIT); fb.imagine(Action.WAIT)
             self.assertEqual(float((fa.state.latent - fb.state.latent).abs().max().item()), 0.0)
+
+    def test_provenance_mask_aligns_exactly_with_source_tag_flags_across_gaps(self):
+        m = self._make_transformer(source_tags=True)
+        for blind in (2, 4, 8, 12):
+            ag, _, _, _, _ = mh._run_prefix(m, seed=505, rng_seed=505, blind=blind, shape=(48, 64))
+            pa = ProvenanceAgent.from_blind_prefix(ag, policy="provenance_mask")
+            flags = [float(v) for v in ag.state.context[0, :, -1].tolist()]
+            expected_imagined = [f == 0.0 for f in flags]
+            self.assertEqual(flags.count(1.0), 5, f"Expected 5 observed tokens at blind={blind}")
+            self.assertEqual(pa.ctx_imagined, expected_imagined, f"Provenance mask mismatch at blind={blind}")
 
     def test_full_reset_blocks_both_memory_and_context_carryover(self):
         m = self._make_transformer(source_tags=True)

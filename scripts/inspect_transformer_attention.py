@@ -70,7 +70,7 @@ def measure_seed(ckpt_path: Path, *, dev_base: int = 1_940_000, n_worlds: int = 
         ag, ev, _, _, step0 = mh._run_prefix(model, s, s, blind=blind, shape=shape)
         # Token provenance tags for current ctx (length = min(OBSERVE_STEPS + blind, win))
         ctx_len = int(ag.state.context.shape[1])
-        obs_n = min(c.OBSERVE_STEPS, ctx_len)
+        obs_n = min(mh.OBSERVED_PREFIX_TOKENS, ctx_len)
         prov = ["pre_observed"] * obs_n + ["stale_imagined"] * (ctx_len - obs_n)
 
         # Direct real recontact

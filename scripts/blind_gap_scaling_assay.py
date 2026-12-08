@@ -76,7 +76,7 @@ def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_980_000,
 
             # Measure Layer-0 and Layer-1 attention mass on stale imagined tokens at h=2 (unedited base)
             ctx_len = int(base_agent.state.context.shape[1])
-            obs_n = min(c.OBSERVE_STEPS, ctx_len)
+            obs_n = min(mh.OBSERVED_PREFIX_TOKENS, ctx_len)
             prov = ["pre_obs"] * obs_n + ["stale_imag"] * (ctx_len - obs_n)
             ag_att = copy.deepcopy(base_agent)
             ag_att.see(obs0)
