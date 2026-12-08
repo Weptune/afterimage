@@ -70,6 +70,21 @@ Mean fraction of softmax attention mass from the final query token onto each pro
 | `transformer-tagged-redark` | 8 | 62.4% | +0.0437 (5/5) / -0.0025 (0/5) / -0.0206 (0/5) | 0.1723 / 0.1811 / 0.1172 |
 | `transformer-tagged-redark` | 12 | 75.3% | +0.0515 (5/5) / -0.0102 (0/5) / -0.0177 (0/5) | 0.1454 / 0.1050 / 0.1117 |
 
+## 6. Causal Layer-Selective Masking & Attention Logit-Bias Sweep (`dev19`, `stat h=4`, 5 Seeds)
+
+Causal intervention shows **Layer 0 (not Layer 1)** drives `93–100%` of the latent afterimage despite Layer 1 placing `75–80%` attention mass on stale keys, and overcoming `12:1` stale-key dilution requires `α ≥ 4–8` nats of logit suppression (`attention-ablation.json`):
+
+| Intervention | `transformer-blind` Shift (`dev19 h=4`) | `transformer-blind` `baseBrier` | `transformer-tagged-redark` Shift (`dev19 h=4`) | `transformer-tagged-redark` `baseBrier` |
+|---|---:|---:|---:|---:|
+| `standard` (`α=0.0`) | +0.0887 (5/5) | 0.1543 | +0.0665 (5/5) | 0.1259 |
+| `mask_L0_only` | -0.0145 (0/5) | 0.1028 | +0.0045 (3/5) | 0.0785 |
+| `mask_L1_only` | +0.0861 (5/5) | 0.1541 | +0.0541 (5/5) | 0.1206 |
+| `mask_both` (`α=∞`) | -0.0238 (0/5) | 0.1098 | -0.0154 (0/5) | 0.0805 |
+| `α = 1.0` | +0.0826 (4/5) | 0.1445 | +0.0465 (5/5) | 0.1031 |
+| `α = 2.0` | +0.0742 (3/5) | 0.1338 | +0.0275 (3/5) | 0.0860 |
+| `α = 4.0` | +0.0471 (3/5) | 0.1140 | +0.0034 (1/5) | 0.0799 |
+| `α = 8.0` | -0.0106 (2/5) | 0.1075 | -0.0124 (1/5) | 0.0800 |
+
 ## Figures
 
 ![Dark Re-emergence Across Architectures](arch_dark_reemergence.png)
