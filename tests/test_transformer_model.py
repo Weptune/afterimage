@@ -75,6 +75,24 @@ class TransformerWorldModelTests(unittest.TestCase):
         )
         self.assertTrue(all(r["same_real_inputs"] for r in drows))
 
+    def test_transformer_matched_edit_preserves_observed_context_tokens_and_matches_sham_norm(self):
+        m = tiny_transformer(source_tags=True)
+        direction = mh.fit_wall_direction(m, range(900_000, 900_012), blind=4, shape=SHAPE)
+        ag, *_ = mh._run_prefix(m, 1_930_000, 1_930_000, blind=4, shape=SHAPE)
+        states, _ = mh.build_arm_states(ag.state, direction, world_seed=1_930_000, edit_scale=1.0)
+        base_ctx = states["base"].context[0].numpy()
+        for arm in ("wall", "no_wall", "sham_pos", "sham_neg"):
+            ctx = states[arm].context[0].numpy()
+            # Observed prefix tokens (0..OBSERVE_STEPS-1) must be bit-identical
+            np.testing.assert_array_equal(ctx[:c.OBSERVE_STEPS], base_ctx[:c.OBSERVE_STEPS])
+            # Action & source-tag columns of blind tokens must also be untouched
+            np.testing.assert_array_equal(ctx[c.OBSERVE_STEPS:, 8:], base_ctx[c.OBSERVE_STEPS:, 8:])
+        # Blind context token norms match between wall and sham_pos
+        for idx in range(c.OBSERVE_STEPS, base_ctx.shape[0]):
+            nw = np.linalg.norm(states["wall"].context[0, idx, :8].numpy() - base_ctx[idx, :8])
+            ns = np.linalg.norm(states["sham_pos"].context[0, idx, :8].numpy() - base_ctx[idx, :8])
+            self.assertAlmostEqual(float(nw), float(ns), places=5)
+
 
 if __name__ == "__main__":
     unittest.main()

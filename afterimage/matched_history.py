@@ -217,26 +217,58 @@ def _apply_matched_sham(base_block: np.ndarray, unit_dir: np.ndarray, target_nor
 
 
 def build_arm_states(base_state, direction: dict, *, world_seed: int, edit_scale: float = 1.0):
-    """Return dict of blind-end states and exact applied (memory, latent) L2 norms for all 5 arms."""
+    """Return dict of blind-end states and exact applied (memory, latent) L2 norms for all 5 arms.
+
+    For ``kind="transformer"`` states carrying a token ``context`` buffer, the observed
+    prefix tokens (first ``OBSERVE_STEPS`` entries) remain untouched across all arms so
+    observed history is strictly matched, while only the blind-imagined tokens' latent
+    slice receives the same ``±dz`` / exact norm-matched orthogonal ``±u_sham_z`` edit.
+    """
     vec = _state_to_vec(base_state)
     h_dim = base_state.memory.shape[-1]
+    z_dim = base_state.latent.shape[-1]
     base_m, base_z = vec[:h_dim], vec[h_dim:]
     dm, dz = direction["dm"] * edit_scale, direction["dz"] * edit_scale
     u_m, u_z = sample_world_sham(direction, world_seed)
 
+    has_ctx = getattr(base_state, "context", None) is not None and base_state.context.shape[1] > c.OBSERVE_STEPS
+    ctx_base_np = base_state.context[0].detach().cpu().numpy().astype(np.float64) if has_ctx else None
+
     states = {"base": base_state}
     norms = {"base": {"mem": 0.0, "lat": 0.0, "total": 0.0}}
+    ctx_token_norms = {}
 
     for name, sign in (("wall", 1.0), ("no_wall", -1.0)):
         em, nm = _apply_clamped_step(base_m, sign * dm)
         ez, nz = _apply_clamped_step(base_z, sign * dz)
-        states[name] = _vec_to_state(base_state, np.concatenate([em, ez]))
+        st = _vec_to_state(base_state, np.concatenate([em, ez]))
+        if has_ctx:
+            ctx_ed = ctx_base_np.copy()
+            t_norms = []
+            for idx in range(c.OBSERVE_STEPS, ctx_ed.shape[0]):
+                tok_z, tn = _apply_clamped_step(ctx_ed[idx, :z_dim], sign * dz)
+                ctx_ed[idx, :z_dim] = tok_z
+                t_norms.append(tn)
+            ctx_token_norms[name] = t_norms
+            st = st._replace(context=torch.as_tensor(
+                ctx_ed, dtype=base_state.context.dtype, device=base_state.context.device
+            ).unsqueeze(0))
+        states[name] = st
         norms[name] = {"mem": nm, "lat": nz, "total": float(math.hypot(nm, nz))}
 
     for sham_name, ref_name, sign in (("sham_pos", "wall", 1.0), ("sham_neg", "no_wall", -1.0)):
         em, nm = _apply_matched_sham(base_m, sign * u_m, norms[ref_name]["mem"])
         ez, nz = _apply_matched_sham(base_z, sign * u_z, norms[ref_name]["lat"])
-        states[sham_name] = _vec_to_state(base_state, np.concatenate([em, ez]))
+        st = _vec_to_state(base_state, np.concatenate([em, ez]))
+        if has_ctx:
+            ctx_ed = ctx_base_np.copy()
+            for j, idx in enumerate(range(c.OBSERVE_STEPS, ctx_ed.shape[0])):
+                tok_z, _ = _apply_matched_sham(ctx_ed[idx, :z_dim], sign * u_z, ctx_token_norms[ref_name][j])
+                ctx_ed[idx, :z_dim] = tok_z
+            st = st._replace(context=torch.as_tensor(
+                ctx_ed, dtype=base_state.context.dtype, device=base_state.context.device
+            ).unsqueeze(0))
+        states[sham_name] = st
         norms[sham_name] = {"mem": nm, "lat": nz, "total": float(math.hypot(nm, nz))}
 
     return states, norms
