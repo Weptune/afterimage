@@ -264,6 +264,10 @@ def fit_mean_state(model, shape, n=100):
             agent.see(Observation(ev.world.observe(), i))
         mem.append(agent.state.memory); lat.append(agent.state.latent)
     st = agent.state
+    if st.context is not None:
+        # Neutral content-free context of matching length for transformer dynamics
+        return st._replace(memory=torch.stack(mem).mean(0), latent=torch.stack(lat).mean(0),
+                           context=torch.zeros_like(st.context), observed=False)
     return st._replace(memory=torch.stack(mem).mean(0), latent=torch.stack(lat).mean(0))
 
 

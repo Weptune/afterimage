@@ -21,6 +21,7 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "dev7_neutral_gate_a": (1_200_000, 100), "dev8_arm_gate": (1_300_000, 100), "dev9_arm_estimate": (1_400_000, 100),
     "dev10_matched_proto": (1_700_000, 100), "dev11_matched_history": (1_800_000, 100),
     "dev12_reality_check": (1_850_000, 100), "dev13_dark_reemergence": (1_900_000, 100),
+    "dev14_dose_response": (1_910_000, 100), "dev15_ambiguity": (1_920_000, 100),
 }
 
 

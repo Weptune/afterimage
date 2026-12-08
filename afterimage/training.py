@@ -84,7 +84,8 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
     if protocol == "look_return" and regime != "sequence":
         raise ValueError("Look-return training requires the recurrent sequence regime")
     dataset_type = LookReturnWindows if protocol == "look_return" else Windows
-    blind_steps = len(REVEAL) if protocol == "look_return" else 0
+    blind_steps = len(REVEAL) if protocol == "look_return" else int(settings.get("blind_steps", 0))
+    recontact_steps = 0 if protocol == "look_return" else int(settings.get("recontact_steps", 0))
     train = dataset_type(directory, "train", settings["sequence"])
     validation = dataset_type(directory, "validation", settings["sequence"])
     if (train.manifest["shape"] != config["model"]["shape"] or train.manifest["data"] != config["data"]
@@ -134,7 +135,9 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
         frames = torch.as_tensor(frames, device=device)
         actions = torch.as_tensor(actions, dtype=torch.long, device=device)
         with torch.autocast(device_type=device.type, enabled=amp, dtype=torch.float16):
-            reconstruction, prediction = sequence_losses(model, frames, actions, reset=reset, blind_steps=blind_steps)
+            reconstruction, prediction = sequence_losses(
+                model, frames, actions, reset=reset, blind_steps=blind_steps, recontact_steps=recontact_steps
+            )
             total = settings["reconstruction"] * reconstruction + prediction
         return total, reconstruction, prediction
 

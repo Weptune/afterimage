@@ -14,20 +14,60 @@ class State(NamedTuple):
     memory: torch.Tensor
     latent: torch.Tensor
     views: Views | None = None
+    context: torch.Tensor | None = None
+    observed: bool = False
+
+
+class _CausalBlock(nn.Module):
+    """Deterministic pre-LN causal self-attention block compatible with use_deterministic_algorithms(True)."""
+
+    def __init__(self, d_model: int, nhead: int, d_ff: int):
+        super().__init__()
+        if d_model % nhead:
+            raise ValueError("d_model must be divisible by nhead")
+        self.nhead = nhead
+        self.head_dim = d_model // nhead
+        self.norm1 = nn.LayerNorm(d_model)
+        self.qkv = nn.Linear(d_model, 3 * d_model)
+        self.proj = nn.Linear(d_model, d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, d_ff),
+            nn.SiLU(),
+            nn.Linear(d_ff, d_model),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b, t, d = x.shape
+        h = self.norm1(x)
+        qkv = self.qkv(h).view(b, t, 3, self.nhead, self.head_dim)
+        q, k, v = qkv.unbind(dim=2)  # each (B, T, H, D)
+        q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)  # (B, H, T, D)
+        scores = torch.matmul(q, k.transpose(-2, -1)) * (self.head_dim ** -0.5)
+        mask = torch.triu(torch.ones(t, t, device=x.device, dtype=torch.bool), diagonal=1)
+        scores = scores.masked_fill(mask, float("-inf"))
+        attn = torch.softmax(scores, dim=-1)
+        out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(b, t, d)
+        x = x + self.proj(out)
+        x = x + self.ffn(self.norm2(x))
+        return x
 
 
 class WorldModel(nn.Module):
     def __init__(self, shape, latent, hidden, channels, kind="recurrent", observation_head="plain",
-                 view_memory=False, view_code_width=0):
+                 view_memory=False, view_code_width=0, context_window=16, source_tags=False,
+                 transformer_layers=2, transformer_heads=4):
         super().__init__()
         height, width = shape
         if min(shape) < 8 or height % 8 or width % 8:
             raise ValueError("Observation height and width must be positive multiples of eight")
-        if kind not in ("recurrent", "feedforward"):
+        if kind not in ("recurrent", "feedforward", "transformer"):
             raise ValueError(f"Unknown dynamics model {kind!r}")
         if observation_head not in ("plain", "layernorm"):
             raise ValueError(f"Unknown observation head {observation_head!r}")
         self.kind, self.hidden, self.latent = kind, hidden, latent
+        self.context_window = int(context_window)
+        self.source_tags = bool(source_tags)
         self.view_memory = ViewMemory(width, height, view_code_width) if view_memory else None
         features = channels * 2
         base = (features, height // 8, width // 8)
@@ -43,10 +83,18 @@ class WorldModel(nn.Module):
             # Normalize each example independently and keep both arms parameter-matched.
             head.append(nn.LayerNorm(latent, elementwise_affine=False))
         self.posterior = nn.Sequential(*head, nn.Tanh())
-        self.dynamics = (
-            nn.GRUCell(latent + len(Action), hidden) if kind == "recurrent"
-            else nn.Sequential(nn.Linear(latent + len(Action), hidden), nn.Tanh())
-        )
+        if kind == "recurrent":
+            self.dynamics = nn.GRUCell(latent + len(Action), hidden)
+        elif kind == "feedforward":
+            self.dynamics = nn.Sequential(nn.Linear(latent + len(Action), hidden), nn.Tanh())
+        else:
+            self.token_in = nn.Linear(latent + len(Action) + 1, hidden)
+            self.pos_emb = nn.Parameter(torch.zeros(1, self.context_window, hidden))
+            nn.init.normal_(self.pos_emb, std=0.02)
+            self.dynamics = nn.Sequential(*[
+                _CausalBlock(hidden, transformer_heads, hidden) for _ in range(transformer_layers)
+            ])
+            self.ctx_norm = nn.LayerNorm(hidden)
         self.prior = nn.Sequential(nn.Linear(hidden, latent), nn.Tanh())
         self.decoder = nn.Sequential(
             nn.Linear(hidden + latent, flattened), nn.Unflatten(1, base), nn.SiLU(),
@@ -56,22 +104,39 @@ class WorldModel(nn.Module):
         )
 
     def initial(self, observation):
+        ctx = observation.new_zeros(observation.shape[0], 0, self.latent + len(Action) + 1) if self.kind == "transformer" else None
         return State(observation.new_zeros(observation.shape[0], self.hidden),
                      observation.new_zeros(observation.shape[0], self.latent),
-                     self.view_memory.initial(observation) if self.view_memory else None)
+                     self.view_memory.initial(observation) if self.view_memory else None,
+                     ctx, False)
 
     def condition(self, observation, state):
-        memory = state.memory if self.kind == "recurrent" else torch.zeros_like(state.memory)
+        memory = state.memory if self.kind in ("recurrent", "transformer") else torch.zeros_like(state.memory)
         code = self.encoder(observation)
         return State(memory, self.posterior(torch.cat((code, memory), dim=-1)),
-                     self.view_memory.observe(state.views, observation) if self.view_memory else None)
+                     self.view_memory.observe(state.views, observation) if self.view_memory else None,
+                     state.context, True)
 
     def transition(self, state, action):
         encoded = F.one_hot(action, len(Action)).to(state.latent.dtype)
+        if self.kind == "transformer":
+            flag_val = 1.0 if (self.source_tags and state.observed) else 0.0
+            flag = state.latent.new_full((state.latent.shape[0], 1), flag_val)
+            tok = torch.cat((state.latent, encoded, flag), dim=-1).unsqueeze(1)
+            ctx = tok if (state.context is None or state.context.shape[1] == 0) else torch.cat((state.context, tok), dim=1)
+            if ctx.shape[1] > self.context_window:
+                ctx = ctx[:, -self.context_window:, :]
+            h = self.token_in(ctx) + self.pos_emb[:, :ctx.shape[1], :]
+            h = self.ctx_norm(self.dynamics(h))
+            memory = torch.tanh(h[:, -1, :])
+            return State(memory, self.prior(memory),
+                         self.view_memory.advance(state.views, action) if self.view_memory else None,
+                         ctx, False)
         values = torch.cat((state.latent, encoded), dim=-1)
         memory = self.dynamics(values, state.memory) if self.kind == "recurrent" else self.dynamics(values)
         return State(memory, self.prior(memory),
-                     self.view_memory.advance(state.views, action) if self.view_memory else None)
+                     self.view_memory.advance(state.views, action) if self.view_memory else None,
+                     None, False)
 
     def decode(self, state):
         fallback = self.decoder(torch.cat((state.memory, state.latent), dim=-1))
@@ -83,21 +148,27 @@ def observation_tensor(frames, device):
     return torch.as_tensor(frames, device=device).permute(0, 3, 1, 2).float().div_(255)
 
 
-def sequence_losses(model, frames, actions, *, reset=False, blind_steps=0):
-    """Predict frame t+1 before conditioning on it; backpropagate through the clip."""
+def sequence_losses(model, frames, actions, *, reset=False, blind_steps=0, recontact_steps=0):
+    """Predict frame t+1 before conditioning on it; backpropagate through the clip.
+
+    When ``blind_steps > 0`` and ``recontact_steps == 0``, the final ``blind_steps``
+    transitions run open-loop (original behavior).  When ``recontact_steps > 0``, the
+    blind gap ends ``recontact_steps`` steps before the end of the clip so the model
+    also experiences real sensory recontact after imagination during training.
+    """
     batch, count = frames.shape[:2]
-    if not 0 <= blind_steps < count or (reset and blind_steps):
+    if not 0 <= blind_steps < count or recontact_steps < 0 or blind_steps + recontact_steps >= count or (reset and blind_steps):
         raise ValueError("Blind suffix requires a valid horizon and continuous recurrent state")
     normalized = observation_tensor(frames.flatten(0, 1), frames.device).unflatten(0, (batch, count))
     reconstruction, prediction = [], []
     state = model.initial(normalized[:, 0])
+    blind_start = count - 1 - blind_steps - recontact_steps
+    blind_end = count - 1 - recontact_steps
     for t in range(count - 1):
         current = normalized[:, t]
         if reset:
             state = model.initial(current)
-        # Condition once on the anchor at the start of the blind suffix.
-        # Subsequent real frames serve only as prediction targets.
-        if t <= count - 1 - blind_steps:
+        if not (blind_steps > 0 and blind_start < t <= blind_end):
             state = model.condition(current, state)
             reconstruction.append(F.l1_loss(model.decode(state), current))
         state = model.transition(state, actions[:, t])
