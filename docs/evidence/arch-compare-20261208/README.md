@@ -88,6 +88,8 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 | `transformer-blind` | 2L | +0.874 / 0.2001 | -0.542 (0/5) / 0.1305 | L1:+0.84 | -0.555 (0/5) / 0.1418 |
 | `transformer-tagged` | 2L | +0.894 / 0.1905 | -0.471 (0/5) / 0.1380 | L1:+0.87 | -0.510 (0/5) / 0.1468 |
 | `transformer-tagged-redark` | 2L | +0.754 / 0.1805 | -0.351 (0/5) / 0.1215 | L1:+0.61 | -0.560 (0/5) / 0.1285 |
+| `transformer-4L-blind` | 4L | +0.847 / 0.1987 | -0.407 (0/5) / 0.1448 | L1:+0.81, L2:+0.84, L3:+0.84 | -0.485 (0/5) / 0.1520 |
+| `transformer-w32-blind` | 2L | +0.936 / 0.2108 | -0.444 (0/5) / 0.1307 | L1:+0.91 | -0.559 (0/5) / 0.1379 |
 
 ## 8. Closed-Loop Embodied Dark-Navigation & Wall-Collision Failures (`dev22`, 100 Disjoint Pairs, Opposite-Dream Stratum)
 
@@ -97,8 +99,16 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 | `transformer-blind` | 30.0% → 71.5% (5/5) | 91.8% | 63.1% | 33.3% → 59.4% (4/5) |
 | `transformer-tagged` | 25.8% → 67.4% (5/5) | 95.9% | 56.3% | 30.6% → 54.2% (4/5) |
 | `transformer-tagged-redark` | 21.8% → 52.0% (5/5) | 81.2% | 37.6% | 29.6% → 45.1% (4/5) |
+| `transformer-4L-blind` | 31.7% → 69.3% (5/5) | 90.0% | 62.2% | 30.9% → 52.9% (5/5) |
+| `transformer-w32-blind` | 33.5% → 77.6% (5/5) | 91.7% | 70.0% | 34.9% → 73.9% (5/5) |
+| `transformer-blind-l0_flush` | 15.0% → 7.8% (0/5) | 7.3% | 9.1% | 17.1% → 9.8% (0/5) |
 | `transformer-blind-kv_flush` | 15.9% → 8.5% (0/5) | 4.3% | 11.2% | 16.7% → 5.4% (0/5) |
+| `transformer-tagged-redark-l0_flush` | 13.8% → 11.7% (0/5) | 12.6% | 13.5% | 19.5% → 9.7% (0/5) |
 | `transformer-tagged-redark-kv_flush` | 17.9% → 12.2% (0/5) | 7.7% | 16.8% | 20.2% → 8.9% (0/5) |
+| `transformer-4L-blind-l0_flush` | 15.4% → 12.5% (0/5) | 11.4% | 15.6% | 15.0% → 11.5% (0/5) |
+| `transformer-4L-blind-kv_flush` | 17.4% → 15.0% (0/5) | 6.9% | 21.6% | 17.0% → 9.5% (0/5) |
+| `transformer-w32-blind-l0_flush` | 19.2% → 11.7% (0/5) | 18.4% | 7.7% | 18.5% → 10.3% (0/5) |
+| `transformer-w32-blind-kv_flush` | 19.3% → 10.9% (0/5) | 18.5% | 8.0% | 18.5% → 5.7% (0/5) |
 
 ## Figures
 
@@ -113,5 +123,7 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 ![B x R Recontact Phase Boundary](recontact_phase_boundary.png)
 
 ![Depth Generalization and Embodied Collision Failures](depth_and_collision.png)
+
+![Context-Window Width Scaling and Foggy Recontact SNR](width_and_snr.png)
 
 ![Baseline Architecture Benchmarks](arch_summary_matrix.png)

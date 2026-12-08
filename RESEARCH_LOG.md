@@ -1,5 +1,18 @@
 # Research log
 
+## 2026-12-09 (35-model depth & width scaling: 4L, W=32, Layer-0 epistemic gate, embodied collisions & foggy recontact)
+
+### 10. 35-Model Generalization (`transformer-4L-blind`, `transformer-w32-blind`), `l0_flush`, `dev22` Collisions & `dev23` Foggy Recontact
+- **New policy & tests (`afterimage/provenance.py`, `tests/test_provenance.py`):** Implemented `l0_flush` (Layer-0-only KV flush at real recontact, leaving deeper layers `1..L-1` open while preserving positional alignment), added 4-layer unit test (`59/59` tests pass). Logged `dev22_dark_navigation` (`1990000..1990199`) and `dev23_transformer_snr` (`1991000..1991199`) in `scripts/freeze_final.py`; verified all 30 dev splits 100% map-fingerprint disjoint from untouched cohorts A and B.
+- **New GPU families (RTX 3050 CUDA, 3000 updates each on identical `replication-20261208` data):**
+  - `transformer-4L-blind` (`4` layers, `1,053,907` params, `runs/transformer-4L-blind-20261208/`): `val = 0.0424–0.0482` (~70 min total).
+  - `transformer-w32-blind` (`context_window=32`, `2` layers, `runs/transformer-w32-blind-20261208/`): `val = 0.0398–0.0469` (~40 min total; lowest val loss in the study).
+- **Unedited Layer-0 Epistemic Entry Gate (`scripts/unedited_layer_ablation.py`, `unedited-layer-ablation.json`, 25 Transformers on `dev20`):** Flushing Layer 0 alone eliminates unedited afterimages across all **25/25 Transformers** (`r`: `+0.874 → −0.542` `2L`, `+0.894 → −0.471` `Tagged`, `+0.754 → −0.351` `Redark`, `+0.847 → −0.407` `4L`, `+0.936 → −0.444` `W=32`; `0/5` in every family) and **strictly beats `flush_all` on unedited own-world Brier in 5/5 families** (`0.1293 vs 0.1417`, `0.1332 vs 0.1416`, `0.1141 vs 0.1196`, `0.1414 vs 0.1503`, `0.1316 vs 0.1381`), whereas flushing L1, L2, or L3 alone leaves `r = +0.81..+0.94` (`5/5`).
+- **Linear Context-Window Scaling Law (`recontact-phase-w16-long.json` vs `recontact-phase-w32-long.json`):** At `B=12`, `W=16` collapses at `R=8` (`opp_dB +0.020, 1/5`), whereas `W=32` stays massive at `R=8` (`r = +0.885, +0.223 [5/5]`) and **`R=16` (`r = +0.794, +0.189 [5/5]`)**, collapsing only at `R=24` (`+0.034`) — matching `R*(W) ≈ W − 8`.
+- **Embodied Wall-Collision & Probe-Free Pixel-Only Failures (`scripts/dark_navigation_assay.py`, `dark-navigation-dev22.json`, `dev22`):** On opposite-dream pairs at `h=2/4`, `blind-gru` stays clean (`14.8%` latent, `20.9%` pixel-only, `0/5`), while standard Transformers suffer `90.0–95.9%` wall collision rates (`W=32`: `86.5%` total error, `77.7%` probe-free pixel-only error, `5/5`). `l0_flush` and `kv_flush` cut wall collisions `12–21×` (`4.3–11.4%`) and probe-free visual errors `5–11×` (`5.4–12.0%`, `0/5`).
+- **Foggy Recontact (`scripts/transformer_snr_assay.py`, `transformer-snr-dev23.json`, `dev23`):** `kv_flush` over-flushes on blank fog (`SNR=0.00 ownAUC = 0.356–0.393`), while `transformer-tagged-redark + l0_flush` strictly Pareto-dominates `kv_flush` at every `SNR ∈ {0.0, 0.10, 0.25, 0.50, 1.0}` (`0.549 → 0.936` vs `0.393 → 0.924`, `0/5` afterimages).
+- **Minimalist visual & interactive upgrades (`website/afterimage.html`, `website/figs/*.svg`, `depth_and_collision.{png,svg}`, `width_and_snr.{png,svg}`):** Added `4L` and `L0 Flush` to the 6-model switcher, live `FWD · CRASH` / `TURN · GHOST` / `SAFE` action badges, `R = 1 · 2 · 4 · 8` recontact picker, and all 7 vector SVG figures; verified zero console/network errors at `1280×900`.
+
 ## 2026-12-08 (5-token boundary audit & clean reruns, `B × R` phase boundary, minimalist figures & interactive KV X-Ray)
 
 ### 9. Exact 5-Token Observed Prefix Fix, Clean Reruns, `B × R` Multi-Frame Recontact Phase Boundary, and Minimalist Visual Suite

@@ -459,11 +459,12 @@ def plot_depth_and_collision(nav_data: dict | None, layer_data: dict | None) -> 
     if nav_data is not None:
         order = [
             ("blind-gru", "GRU"),
-            ("transformer-blind", "2L Unt."),
-            ("transformer-tagged", "2L Tag."),
-            ("transformer-tagged-redark", "Redark"),
-            ("transformer-4L-blind", "4L Unt."),
-            ("transformer-blind-kv_flush", "KV Flush"),
+            ("transformer-blind", "2L"),
+            ("transformer-tagged", "Tag."),
+            ("transformer-4L-blind", "4L"),
+            ("transformer-w32-blind", "W32"),
+            ("transformer-blind-l0_flush", "L0 Fl."),
+            ("transformer-blind-kv_flush", "KV Fl."),
         ]
         order = [(k, lbl) for k, lbl in order if k in nav_data]
         x = np.arange(len(order))
@@ -530,6 +531,65 @@ def plot_depth_and_collision(nav_data: dict | None, layer_data: dict | None) -> 
 
     fig.tight_layout(w_pad=1.8)
     _save(fig, "depth_and_collision")
+
+
+def plot_width_and_snr(w16_long: dict | None, w32_long: dict | None, snr_data: dict | None) -> None:
+    if w32_long is None and snr_data is None:
+        return
+    has_w = w16_long is not None and w32_long is not None
+    ncols = 2 if (has_w and snr_data is not None) else 1
+    fig, axes = plt.subplots(1, ncols, figsize=(5.6 * ncols, 3.85))
+    if ncols == 1:
+        axes = [axes]
+    ax_idx = 0
+
+    if has_w:
+        ax = axes[ax_idx]; ax_idx += 1
+        _clean_ax(ax)
+        ax.axhline(0.0, color="#b8bec8", lw=0.9, ls=":")
+        rs = [1, 2, 4, 8, 16, 24]
+        xs = np.arange(len(rs))
+        y16 = [w16_long["grid"]["12"][str(r)]["2"]["opp_brier_mean"] for r in rs]
+        y32 = [w32_long["grid"]["12"][str(r)]["2"]["opp_brier_mean"] for r in rs]
+        ax.plot(xs, y32, color=PAL["stale"], marker="o", markersize=4.8, lw=2.2)
+        ax.plot(xs, y16, color=PAL["kv_flush"], marker="s", markersize=4.5, lw=2.0, ls="--")
+        ax.text(3.0, y32[3] + 0.018, "W = 32 (wide)", color=PAL["stale"], fontsize=8.4, fontweight="semibold", ha="center")
+        ax.text(3.0, y16[3] - 0.030, "W = 16 (base)", color=PAL["kv_flush"], fontsize=8.4, fontweight="semibold", ha="center")
+        ax.set_xticks(xs)
+        ax.set_xticklabels([f"R={r}" for r in rs])
+        ax.set_ylim(-0.055, 0.305)
+        ax.set_xlabel("Consecutive real frames (R) after B = 12")
+        ax.set_ylabel("Opposite-dream ΔBrier (h = 2)")
+        ax.set_title("Wider context prolongs afterimages (dev20)", loc="left")
+
+    if snr_data is not None:
+        ax = axes[ax_idx]
+        _clean_ax(ax)
+        ax.axhline(0.5, color="#b8bec8", lw=0.9, ls=":")
+        snrs = ["0.00", "0.10", "0.25", "0.50", "1.00"]
+        xs = [float(s) for s in snrs]
+        specs = [
+            ("transformer-tagged-redark-l0_flush", "Redark + L0 flush", PAL["obs"], "-", "o"),
+            ("transformer-tagged-redark-kv_flush", "Redark + KV flush", PAL["kv_flush"], "--", "s"),
+            ("blind-gru", "Blind-GRU", PAL["gru-baseline"], ":", "d"),
+            ("transformer-blind", "2L Standard", PAL["stale"], "-", "^"),
+        ]
+        for k, lbl, col, ls, mk in specs:
+            if k not in snr_data:
+                continue
+            ys = [snr_data[k]["snrs"][s]["own_auc_mean"] for s in snrs]
+            ax.plot(xs, ys, color=col, ls=ls, marker=mk, markersize=4.4, lw=2.0, label=lbl)
+        ax.set_xticks(xs)
+        ax.set_xticklabels(["0", ".10", ".25", ".50", "1.0"])
+        ax.set_xlim(-0.04, 1.06)
+        ax.set_ylim(0.32, 1.00)
+        ax.set_xlabel("Recontact visual clarity (SNR)")
+        ax.set_ylabel("Post-recontact dark AUC (h = 2)")
+        ax.set_title("L0 flush avoids fog over-flushing (dev23)", loc="left")
+        ax.legend(loc="upper left", handlelength=1.4, fontsize=8.0)
+
+    fig.tight_layout(w_pad=2.0)
+    _save(fig, "width_and_snr")
 
 
 def plot_summary_matrix(arch_data: dict[str, dict]) -> None:
@@ -740,7 +800,7 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "| Family | Depth | `standard` (`r` / `ownB`) | `flush_L0_only` (`r` / `ownB`) | Deep single-layer (`L1`..`L3`) | `flush_all` (`r` / `ownB`) |",
             "|---|---:|---:|---:|---:|---:|",
         ]
-        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark", "transformer-4L-blind"):
+        for fam in ("transformer-blind", "transformer-tagged", "transformer-tagged-redark", "transformer-4L-blind", "transformer-w32-blind"):
             if fam not in layer_data:
                 continue
             c = layer_data[fam]["configs"]
@@ -763,8 +823,11 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
             "|---|---:|---:|---:|---:|",
         ]
         for key in ("blind-gru", "transformer-blind", "transformer-tagged", "transformer-tagged-redark",
-                    "transformer-4L-blind", "transformer-blind-kv_flush", "transformer-tagged-redark-kv_flush",
-                    "transformer-4L-blind-kv_flush"):
+                    "transformer-4L-blind", "transformer-w32-blind",
+                    "transformer-blind-l0_flush", "transformer-blind-kv_flush",
+                    "transformer-tagged-redark-l0_flush", "transformer-tagged-redark-kv_flush",
+                    "transformer-4L-blind-l0_flush", "transformer-4L-blind-kv_flush",
+                    "transformer-w32-blind-l0_flush", "transformer-w32-blind-kv_flush"):
             if key not in nav_data:
                 continue
             l2 = nav_data[key]["horizons"]["2"]["opp_dream"]["lat"]
@@ -793,6 +856,8 @@ def write_report(arch_data: dict[str, dict], donor_data: dict[str, dict],
         "![B x R Recontact Phase Boundary](recontact_phase_boundary.png)",
         "",
         "![Depth Generalization and Embodied Collision Failures](depth_and_collision.png)",
+        "",
+        "![Context-Window Width Scaling and Foggy Recontact SNR](width_and_snr.png)",
         "",
         "![Baseline Architecture Benchmarks](arch_summary_matrix.png)",
         "",
@@ -824,6 +889,9 @@ def main() -> None:
     }
     nav_data = _load("dark-navigation-dev22.json")
     layer_data = _load("unedited-layer-ablation.json")
+    snr_data = _load("transformer-snr-dev23.json")
+    w16_long = _load("recontact-phase-w16-long.json")
+    w32_long = _load("recontact-phase-w32-long.json")
 
     plot_dark_reemergence(donor_data)
     plot_kv_mitigation(kv_blind, kv_tagged, kv_redark)
@@ -831,6 +899,7 @@ def main() -> None:
     plot_scaling_and_odometry(scale_data)
     plot_recontact_phase_boundary(phase_data)
     plot_depth_and_collision(nav_data, layer_data)
+    plot_width_and_snr(w16_long, w32_long, snr_data)
     plot_summary_matrix(arch_data)
     write_report(arch_data, donor_data, kv_blind, kv_tagged, attn_data, kv_redark, scale_data, ablat_data, phase_data, nav_data, layer_data)
 

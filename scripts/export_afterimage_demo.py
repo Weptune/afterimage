@@ -41,8 +41,10 @@ SEED = 1729
 
 MODELS = {
     "gru": ("runs/blind-gru-20261208/s1729/sequence/step-003000.pt", "standard", "GRU"),
-    "transformer": ("runs/transformer-blind-20261208/s1729/sequence/step-003000.pt", "standard", "Transformer"),
+    "transformer": ("runs/transformer-blind-20261208/s1729/sequence/step-003000.pt", "standard", "2L"),
     "tagged": ("runs/transformer-tagged-20261208/s1729/sequence/step-003000.pt", "standard", "Tagged"),
+    "tx4l": ("runs/transformer-4L-blind-20261208/s1729/step-003000.pt", "standard", "4L"),
+    "l0_flush": ("runs/transformer-blind-20261208/s1729/sequence/step-003000.pt", "l0_flush", "L0 Flush"),
     "kv_flush": ("runs/transformer-blind-20261208/s1729/sequence/step-003000.pt", "kv_flush", "KV Flush"),
 }
 
@@ -213,7 +215,7 @@ def _record_pair_all_r(model, latent_probe, policy: str, shape: tuple[int, int],
         if is_tx and pa_swap.state.context is not None and pa_swap.state.context.shape[1] > 0:
             la = _extract_last_query_attn(model, pa_swap.state.context)
             attn0 = [round(float(x), 3) for x in la[0]]
-            attn1 = [round(float(x), 3) for x in la[1]]
+            attn1 = [round(float(x), 3) for x in la[-1]]
         rec_steps_prefix.append({
             "phase": "recontact",
             "label": f"R{r_idx}" if r_idx > 1 else "R0",
@@ -246,8 +248,17 @@ def _record_pair_all_r(model, latent_probe, policy: str, shape: tuple[int, int],
                 da0, da1 = [], []
                 if is_tx and a_swap.state.context is not None and a_swap.state.context.shape[1] > 0:
                     la = _extract_last_query_attn(model, a_swap.state.context)
-                    da0 = [round(float(x), 3) for x in la[0]]
-                    da1 = [round(float(x), 3) for x in la[1]]
+                    if policy == "l0_flush":
+                        # Reflect actual masked L0 attention (pre-recontact slots zeroed in L0 softmax)
+                        raw0 = np.array(la[0], dtype=np.float64)
+                        keep = np.array([p in ("recontact", "dark") for p in p_dark], dtype=np.float64)
+                        m0 = raw0 * keep
+                        if m0.sum() > 0:
+                            m0 = m0 / m0.sum()
+                        da0 = [round(float(x), 3) for x in m0]
+                    else:
+                        da0 = [round(float(x), 3) for x in la[0]]
+                    da1 = [round(float(x), 3) for x in la[-1]]
                 dark_steps.append({
                     "phase": "dark",
                     "label": f"+{h}",
@@ -298,6 +309,23 @@ def main() -> None:
             "h2_r": round(st["2"]["pearson_r_mean"], 2),
             "h2_opp_brier": round(st["2"]["opp_dream_brier_mean"], 3),
             "h2_pos": int(st["2"]["opp_dream_brier_pos_ci"]),
+        }
+    layer_ab = json.loads((ev_dir / "unedited-layer-ablation.json").read_text(encoding="utf-8"))
+    if "transformer-4L-blind" in layer_ab:
+        c4 = layer_ab["transformer-4L-blind"]["configs"]["standard"]["2"]
+        headline["tx4l"] = {
+            "h0_r": round(layer_ab["transformer-4L-blind"]["configs"]["standard"]["0"]["pearson_r_mean"], 2),
+            "h2_r": round(c4["pearson_r_mean"], 2),
+            "h2_opp_brier": round(c4["opp_brier_mean"], 3),
+            "h2_pos": int(c4["opp_brier_pos_ci"]),
+        }
+    if "transformer-blind" in layer_ab:
+        cl0 = layer_ab["transformer-blind"]["configs"]["flush_L0_only"]["2"]
+        headline["l0_flush"] = {
+            "h0_r": headline["transformer"]["h0_r"],
+            "h2_r": round(cl0["pearson_r_mean"], 2),
+            "h2_opp_brier": round(cl0["opp_brier_mean"], 3),
+            "h2_pos": int(cl0["opp_brier_pos_ci"]),
         }
 
     pairs_out = []
@@ -358,7 +386,7 @@ def main() -> None:
             "r_counts": list(R_COUNTS),
             "headline": headline,
         },
-        "models": [{"id": k, "label": MODELS[k][2]} for k in ("gru", "transformer", "tagged", "kv_flush")],
+        "models": [{"id": k, "label": MODELS[k][2]} for k in ("gru", "transformer", "tagged", "tx4l", "l0_flush", "kv_flush")],
         "pairs": pairs_out,
     }
 

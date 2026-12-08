@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-09 (35-model depth & width scaling, `l0_flush`, embodied collisions, and foggy recontact)
+
+- **35 trained models across 7 five-seed families:** Trained 5 seeds each of **`transformer-4L-blind`** (`4` layers, `1.05M` params, `val = 0.0424–0.0482`) and **`transformer-w32-blind`** (`context_window=32`, `val = 0.0398–0.0469`) on RTX 3050 CUDA. Registered `dev22_dark_navigation` and `dev23_transformer_snr` in `scripts/freeze_final.py` (all 30 dev splits verified 100% disjoint from untouched cohorts A and B).
+- **Layer-0 Epistemic Entry Gate (`l0_flush` in `afterimage/provenance.py`, `59/59` tests):** Proved across all **25/25 Transformers** (2L, 4L, W=32) that flushing Layer 0 alone eliminates unedited `dev20` afterimages (`0/5`) and **strictly beats `flush_all` (`kv_flush`) on unedited own-world Brier in 5/5 families**, while flushing any deeper single layer (`L1`, `L2`, `L3`) leaves `r = +0.81..+0.94` (`5/5`).
+- **Linear Context-Window Scaling Law (`R*(W) ≈ W − 8`):** Doubling `W = 16 → 32` keeps `B = 12` snapping back even after **`R = 16` consecutive real frames** (`r = +0.794`, `opp_dB = +0.189`, `5/5`), collapsing only at `R = 24` (vs `R = 8` for `W = 16`).
+- **Embodied `dev22` collisions & `dev23` foggy recontact:** Standard Transformers hit **`90–96%` wall collision rates** and **`53–78%` probe-free pixel-only action errors** (`5/5`); `l0_flush` / `kv_flush` cut collisions `12–21×` (`4–11%`) and pixel-only errors `5–11×` (`5–12%`, `0/5`). Under foggy recontact (`dev23`), `redark + l0_flush` strictly Pareto-dominates `kv_flush` at every `SNR ∈ {0..1}` (`0.549 vs 0.393` on blank fog; `0.936 vs 0.924` on clear reality).
+- **6-model interactive KV Attention X-Ray & 7 minimalist SVG figures:** Upgraded `website/afterimage.html` (`GRU · 2L · Tagged · 4L · L0 Flush · KV Flush`, `R = 1 · 2 · 4 · 8`, live action badges, and 7-figure vector gallery) and verified visually in the browser (`0` errors, `1280×900`).
+
 ## 2026-12-08 (5-token boundary clean reruns, `B × R` phase boundary, minimalist visuals & KV Attention X-Ray UI)
 
 - **Exact 5-token observed-prefix fix & clean reruns (`afterimage/{matched_history,provenance}.py`, `tests/test_{provenance,transformer_model}.py`):** Fixed the 4-vs-5 observed-token boundary (`OBSERVED_PREFIX_TOKENS = 5`, matching all 5 `flag=1.0` tokens across `B ∈ {2, 4, 8, 12}`), verified 58/58 unit tests pass, and cleanly reran all affected 15-model Transformer assays into fresh `v2` run directories:

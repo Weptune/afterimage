@@ -577,31 +577,56 @@
     /* Minimal 5-seed footer strip */
     .metrics-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
       padding-top: 2px;
     }
-    @media (max-width: 720px) { .metrics-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) { .metrics-strip { grid-template-columns: repeat(3, 1fr); } }
 
     .metric-cell {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
       transition: border-color 0.15s;
     }
     .metric-cell:hover { border-color: var(--border-strong); }
     .metric-cell.active { border-color: rgba(255, 255, 255, 0.34); }
 
-    .metric-cell .m-name { font-size: 11px; color: var(--ink-dim); display: flex; justify-content: space-between; }
-    .metric-cell .m-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 600; color: var(--ink); }
-    .metric-cell .m-sub { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--ink-faint); }
+    .metric-cell .m-name { font-size: 10.5px; color: var(--ink-dim); display: flex; justify-content: space-between; }
+    .metric-cell .m-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .metric-cell .m-sub { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 9.8px; color: var(--ink-faint); }
     .m-bad { color: #eb6f6f !important; }
     .m-good { color: #64cca9 !important; }
+
+    .action-tag {
+      position: absolute;
+      bottom: 9px;
+      right: 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(10, 11, 13, 0.72);
+      color: #c2cad6;
+    }
+    .action-tag[data-status="bad"] {
+      color: #f38888;
+      border-color: rgba(217, 76, 76, 0.55);
+      background: rgba(45, 14, 16, 0.78);
+    }
+    .action-tag[data-status="ok"] {
+      color: #7ee0c0;
+      border-color: rgba(46, 158, 126, 0.45);
+      background: rgba(12, 34, 28, 0.72);
+    }
 
     /* Minimalist SVG Findings Gallery */
     .gallery {
@@ -669,6 +694,7 @@
         </div>
         <div class="frame-wrap">
           <img id="pred-img" alt="World model decoded prediction">
+          <span class="action-tag" id="action-tag"></span>
         </div>
         <div class="belief-bar-row">
           <span class="belief-label">P(WALL)</span>
@@ -739,6 +765,7 @@
     <div class="fig-card"><img src="figs/kv_mitigation_comparison.svg" alt="KV provenance mitigation" loading="lazy"></div>
     <div class="fig-card"><img src="figs/scaling_and_redark_mechanism.svg" alt="Blind-gap scaling and odometry trade-off" loading="lazy"></div>
     <div class="fig-card"><img src="figs/depth_and_collision.svg" alt="4-layer depth generalization and embodied collision failures" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/width_and_snr.svg" alt="Context-window width scaling and foggy recontact SNR trade-off" loading="lazy" onerror="this.parentElement.hidden=true"></div>
   </section>
 </div>
 
@@ -848,9 +875,9 @@ window.addEventListener("DOMContentLoaded", () => {
     cell.dataset.id = m.id;
     const isBad = h.h2_pos >= 4;
     cell.innerHTML = `
-      <div class="m-name"><span>${m.label}</span><span>5 seeds · h=+2</span></div>
+      <div class="m-name"><span>${m.label}</span><span>h=+2</span></div>
       <div class="m-val ${isBad ? "m-bad" : "m-good"}">r = ${h.h2_r >= 0 ? "+" : ""}${h.h2_r.toFixed(2)}</div>
-      <div class="m-sub">opp ΔBrier ${h.h2_opp_brier >= 0 ? "+" : ""}${h.h2_opp_brier.toFixed(3)} · ${h.h2_pos}/5</div>
+      <div class="m-sub">ΔB ${h.h2_opp_brier >= 0 ? "+" : ""}${h.h2_opp_brier.toFixed(2)} · ${h.h2_pos}/5</div>
     `;
     cell.addEventListener("click", () => {
       modelId = m.id;
@@ -1055,6 +1082,21 @@ window.addEventListener("DOMContentLoaded", () => {
     $("model-viewport-label").textContent = mInfo.label;
     $("pred-img").src = step.pred;
     $("mse-pill").textContent = `MSE ${step.mse.toFixed(4)}`;
+
+    const predWall = step.p > 0.5 ? 1 : 0;
+    const actEl = $("action-tag");
+    if (phase === "blind") {
+      actEl.hidden = true;
+    } else {
+      actEl.hidden = false;
+      if (predWall === truth) {
+        actEl.dataset.status = "ok";
+        actEl.textContent = truth === 1 ? "TURN · SAFE" : "FWD · SAFE";
+      } else {
+        actEl.dataset.status = "bad";
+        actEl.textContent = truth === 1 ? "FWD · CRASH" : "TURN · GHOST";
+      }
+    }
 
     const err = Math.abs(step.p - truth);
     const fill = $("belief-fill");
