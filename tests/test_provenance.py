@@ -111,6 +111,29 @@ class ProvenancePolicyTests(unittest.TestCase):
             self.assertEqual(flags.count(1.0), 5, f"Expected 5 observed tokens at blind={blind}")
             self.assertEqual(pa.ctx_imagined, expected_imagined, f"Provenance mask mismatch at blind={blind}")
 
+    def test_l0_flush_masks_only_layer0_and_supports_4_layers(self):
+        torch.manual_seed(99)
+        m4 = WorldModel(
+            shape=(48, 64), latent=16, hidden=32, channels=16,
+            kind="transformer", observation_head="layernorm",
+            context_window=16, source_tags=False,
+            transformer_layers=4, transformer_heads=4,
+        ).eval()
+        ag, ev, _, _, step0 = mh._run_prefix(m4, seed=606, rng_seed=606, blind=6, shape=(48, 64))
+        obs = c.Observation(ev.world.observe(), step0 + 1)
+
+        pa_l0 = ProvenanceAgent.from_blind_prefix(ag, policy="l0_flush")
+        pa_std = ProvenanceAgent.from_blind_prefix(ag, policy="standard")
+        pa_l0.see(obs); pa_std.see(obs)
+        self.assertTrue(all(pa_l0.ctx_stale))
+        pa_l0.imagine(Action.WAIT); pa_std.imagine(Action.WAIT)
+        # New recontact token is unmasked (False); pre-recontact tokens remain True
+        self.assertFalse(pa_l0.ctx_stale[-1])
+        self.assertTrue(all(pa_l0.ctx_stale[:-1]))
+        # Output differs from standard (L0 was masked) and preserves full context length
+        self.assertEqual(pa_l0.state.context.shape, pa_std.state.context.shape)
+        self.assertGreater(float((pa_l0.state.latent - pa_std.state.latent).abs().max().item()), 1e-4)
+
     def test_full_reset_blocks_both_memory_and_context_carryover(self):
         m = self._make_transformer(source_tags=True)
         ag, ev, _, _, step0 = mh._run_prefix(m, seed=404, rng_seed=404, blind=6, shape=(48, 64))

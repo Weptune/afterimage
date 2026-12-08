@@ -28,8 +28,8 @@ from . import contamination as c
 from .environment import Action
 from .model import State, WorldModel
 
-KVPolicy = Literal["standard", "provenance_mask", "kv_flush", "full_reset"]
-KV_POLICIES: tuple[KVPolicy, ...] = ("standard", "provenance_mask", "kv_flush", "full_reset")
+KVPolicy = Literal["standard", "provenance_mask", "l0_flush", "kv_flush", "full_reset"]
+KV_POLICIES: tuple[KVPolicy, ...] = ("standard", "provenance_mask", "l0_flush", "kv_flush", "full_reset")
 
 
 def _causal_block_masked(block, x: torch.Tensor, key_ignore_mask: torch.Tensor | None) -> torch.Tensor:
@@ -67,11 +67,15 @@ def transformer_transition_masked(
     state: State,
     action: torch.Tensor,
     key_ignore_mask: torch.Tensor | None = None,
+    *,
+    mask_layers: set[int] | None = None,
 ) -> State:
     """Run ``WorldModel.transition`` for ``kind=='transformer'`` with optional stale-key masking.
 
     ``key_ignore_mask`` aligns with the post-append sliding context window ``ctx`` (length ``T``).
-    When ``key_ignore_mask`` is ``None`` or all-False, outputs match ``model.transition`` identically.
+    When ``mask_layers`` is provided, masking is applied only in those layer indices (e.g. ``{0}``
+    for ``l0_flush``). When ``key_ignore_mask`` is ``None`` or all-False, outputs match
+    ``model.transition`` identically.
     """
     if model.kind != "transformer":
         raise ValueError(f"transformer_transition_masked requires kind='transformer', got {model.kind!r}")
@@ -85,8 +89,9 @@ def transformer_transition_masked(
     if key_ignore_mask is not None and len(key_ignore_mask) > model.context_window:
         key_ignore_mask = key_ignore_mask[-model.context_window:]
     h = model.token_in(ctx) + model.pos_emb[:, :ctx.shape[1], :]
-    for block in model.dynamics:
-        h = _causal_block_masked(block, h, key_ignore_mask)
+    for li, block in enumerate(model.dynamics):
+        use_mask = key_ignore_mask if (mask_layers is None or li in mask_layers) else None
+        h = _causal_block_masked(block, h, use_mask)
     h = model.ctx_norm(h)
     memory = torch.tanh(h[:, -1, :])
     return State(
@@ -173,6 +178,9 @@ class ProvenanceAgent:
             elif self.policy == "provenance_mask":
                 # Discredit all prior imagined tokens upon receiving a fresh real observation.
                 self.ctx_stale = [s or im for s, im in zip(self.ctx_stale, self.ctx_imagined)]
+            elif self.policy == "l0_flush":
+                # Block all pre-recontact tokens in Layer 0 only, keeping deeper layers open.
+                self.ctx_stale = [True] * len(self.ctx_stale)
 
     def _next_masks(self, was_observed: bool) -> tuple[list[bool], list[bool]]:
         new_im = self.ctx_imagined + [not was_observed]
@@ -200,9 +208,12 @@ class ProvenanceAgent:
             new_im, new_st = self._next_masks(was_obs)
             device = self.agent.state.latent.device
             act_t = torch.tensor([int(act)], device=device, dtype=torch.long)
-            mask_t = torch.tensor(new_st, device=device, dtype=torch.bool) if self.policy == "provenance_mask" else None
+            mask_t = torch.tensor(new_st, device=device, dtype=torch.bool) if self.policy in ("provenance_mask", "l0_flush") else None
+            mask_layers = {0} if self.policy == "l0_flush" else None
             with torch.inference_mode():
-                self.agent.state = transformer_transition_masked(self.model, self.agent.state, act_t, mask_t)
+                self.agent.state = transformer_transition_masked(
+                    self.model, self.agent.state, act_t, mask_t, mask_layers=mask_layers
+                )
             self.ctx_imagined = new_im
             self.ctx_stale = new_st
         self.agent.trace.append(("imagine", int(act)))

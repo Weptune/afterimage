@@ -25,7 +25,7 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "dev16_arch_compare": (1_930_000, 100), "dev17_arch_dark": (1_940_000, 100),
     "dev18_natural_latency": (1_950_000, 200), "dev19_kv_mitigation": (1_960_000, 100),
     "dev20_unedited_donor_dark": (1_970_000, 200), "dev21_blind_sweep": (1_980_000, 100),
-    "dev22_dark_navigation": (1_990_000, 200),
+    "dev22_dark_navigation": (1_990_000, 200), "dev23_transformer_snr": (1_991_000, 200),
 }
 
 

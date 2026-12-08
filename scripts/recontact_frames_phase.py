@@ -33,7 +33,9 @@ def _brier(p: float, y: int) -> float:
     return (p - y) ** 2
 
 
-def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_970_000, n_pairs: int = 100) -> dict:
+def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_970_000, n_pairs: int = 100,
+             blind_gaps: tuple[int, ...] = BLIND_GAPS,
+             r_counts: tuple[int, ...] = RECONTACT_COUNTS) -> dict:
     torch.set_num_threads(1)
     model, snap = checkpoint(ckpt_path, "cpu")
     shape = tuple(snap["config"]["model"]["shape"])
@@ -50,14 +52,14 @@ def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_970_000, n_pa
     _, latent_probe, _ = dr.fit_dark_readouts(model, probe_seeds, blind=12, shape=shape)
 
     grid: dict[str, dict[str, dict]] = {}
-    max_r = max(RECONTACT_COUNTS)
+    max_r = max(r_counts)
     max_h = max(DARK_HORIZONS)
-    r_set = set(RECONTACT_COUNTS)
+    r_set = set(r_counts)
     h_set = set(DARK_HORIZONS)
 
-    for blind in BLIND_GAPS:
+    for blind in blind_gaps:
         acc: dict[tuple[int, int], list[dict]] = {
-            (r_cnt, h): [] for r_cnt in RECONTACT_COUNTS for h in DARK_HORIZONS
+            (r_cnt, h): [] for r_cnt in r_counts for h in DARK_HORIZONS
         }
         for s_target, s_donor in pair_seeds:
             ag_own, ev_target, obs_a, dream_a, step0 = mh._run_prefix(
@@ -110,7 +112,7 @@ def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_970_000, n_pa
                             })
 
         grid[str(blind)] = {}
-        for r_cnt in RECONTACT_COUNTS:
+        for r_cnt in r_counts:
             grid[str(blind)][str(r_cnt)] = {}
             for h in DARK_HORIZONS:
                 rows = acc[(r_cnt, h)]
@@ -135,16 +137,18 @@ def run_seed(ckpt_path: Path, out_path: Path, *, dev_base: int = 1_970_000, n_pa
     return out
 
 
-def aggregate(out_runs: Path, out_summary: Path, *, family: str, seeds=SEEDS) -> dict:
+def aggregate(out_runs: Path, out_summary: Path, *, family: str, seeds=SEEDS,
+              blind_gaps: tuple[int, ...] = BLIND_GAPS,
+              r_counts: tuple[int, ...] = RECONTACT_COUNTS) -> dict:
     per_seed = {str(s): json.loads((out_runs / f"s{s}.json").read_text(encoding="utf-8")) for s in seeds}
-    agg = {"family": family, "seeds": list(seeds), "grid": {}, "per_seed": per_seed}
+    agg = {"family": family, "seeds": list(seeds), "blind_gaps": list(blind_gaps), "r_counts": list(r_counts), "grid": {}, "per_seed": per_seed}
     print(f"=== B vs R Phase Boundary: {family} (5 seeds, dev20 unedited 100 pairs) ===")
-    for b in BLIND_GAPS:
+    for b in blind_gaps:
         bs_str = str(b)
         agg["grid"][bs_str] = {}
         line_r = []
         line_db = []
-        for r_cnt in RECONTACT_COUNTS:
+        for r_cnt in r_counts:
             rs_str = str(r_cnt)
             agg["grid"][bs_str][rs_str] = {}
             for h in DARK_HORIZONS:
@@ -177,12 +181,17 @@ def main() -> None:
     ap.add_argument("--out-summary", type=Path, default=None)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--aggregate", action="store_true")
+    ap.add_argument("--blind-gaps", type=int, nargs="+", default=list(BLIND_GAPS))
+    ap.add_argument("--r-counts", type=int, nargs="+", default=list(RECONTACT_COUNTS))
     args = ap.parse_args()
+    bg = tuple(args.blind_gaps)
+    rc = tuple(args.r_counts)
     if args.seed is not None:
-        run_seed(Path(args.ckpt_template.format(seed=args.seed)), args.out_runs / f"s{args.seed}.json")
+        run_seed(Path(args.ckpt_template.format(seed=args.seed)), args.out_runs / f"s{args.seed}.json",
+                 blind_gaps=bg, r_counts=rc)
         print(f"[{args.family} s{args.seed}] done")
     if args.aggregate:
-        aggregate(args.out_runs, args.out_summary, family=args.family)
+        aggregate(args.out_runs, args.out_summary, family=args.family, blind_gaps=bg, r_counts=rc)
 
 
 if __name__ == "__main__":
