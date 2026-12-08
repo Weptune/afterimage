@@ -35,8 +35,9 @@ class RealityCheck(unittest.TestCase):
     def test_non_oracle_policies_run_without_truth_and_truth_probe_does_not_mutate_world(self):
         pose = self.world.pose
         bel = rc.beliefs(self.agent, flat_probe, 0.4, WEIGHTS)
-        for pol in ("random", "fixed", "uncertainty"):
-            self.assertIn(rc.choose(pol, bel, list(rc.FACTS), np.random.default_rng(0), truth=None), rc.FACTS)
+        for pol in ("random", "fixed", "uncertainty", "raw_uncertainty"):
+            self.assertIn(rc.choose(pol, bel, list(rc.FACTS), np.random.default_rng(0), truth=None,
+                                    raw_probs={o: 0.4 + 0.05 * i for i, o in enumerate(rc.FACTS)}), rc.FACTS)
         rc.truth_at(self.world, 4)
         self.assertEqual(self.world.pose, pose)
 

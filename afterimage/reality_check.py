@@ -55,13 +55,26 @@ def entropy(p):
     return -(p * math.log(p) + (1 - p) * math.log(1 - p))
 
 
-def choose(policy, bel, remaining, rng, truth=None):
+def raw_readouts(agent, probe, offsets=FACTS, at=0):
+    """Unshrunk model readout probabilities for each candidate heading (agent-side only, no truth)."""
+    out = {}
+    for o in offsets:
+        probe_agent = copy.deepcopy(agent)
+        _turn(probe_agent, o - at)
+        out[o] = float(probe(probe_agent.features()))
+    return out
+
+
+def choose(policy, bel, remaining, rng, truth=None, raw_probs=None):
     if policy == "random":
         return int(rng.choice(remaining))
     if policy == "fixed":
         return remaining[0]
     if policy == "uncertainty":
         return max(remaining, key=lambda o: (entropy(bel[o].probability), -abs(o)))
+    if policy == "raw_uncertainty":
+        probs = raw_probs if raw_probs is not None else {o: bel[o].probability for o in remaining}
+        return max(remaining, key=lambda o: (entropy(probs[o]), -abs(o)))
     if policy == "oracle":  # ceiling only: reads simulator truth
         return max(remaining, key=lambda o: (bel[o].probability - truth[o]) ** 2)
     raise ValueError(policy)
@@ -107,7 +120,8 @@ def run_policy(agent0, world, step0, policy, budget, probe, base_rate, weights, 
     for _ in range(budget):
         remaining = [o for o in FACTS if o not in looked]
         bel = beliefs(agent, probe, base_rate, weights, at=cur)
-        pick = choose(policy, bel, remaining, rng, truth)
+        raw_p = raw_readouts(agent, probe, offsets=remaining, at=cur) if policy == "raw_uncertainty" else None
+        pick = choose(policy, bel, remaining, rng, truth, raw_probs=raw_p)
         cur = look(agent, world, cur, pick, step := step + 1)
         looked.append(pick)
     post = beliefs(agent, probe, base_rate, weights, at=cur)
@@ -130,7 +144,7 @@ def score(pre, post, truth, looked):
 
 
 def evaluate(model, *, n_probe=150, n_worlds=100, blind=12, shape=(32, 48), dev_base=1_100_000,
-             budgets=(1, 2), dream="own"):
+             budgets=(1, 2), dream="own", policies=("random", "fixed", "uncertainty", "raw_uncertainty", "oracle")):
     probe_seeds = range(c.SPLITS["probe_train"], c.SPLITS["probe_train"] + n_probe)
     probe, base_rate = c.build_probe(model, probe_seeds, blind, shape)
     weights = c.fit_ledger_weights(model, probe, base_rate, blind, shape)
@@ -140,10 +154,12 @@ def evaluate(model, *, n_probe=150, n_worlds=100, blind=12, shape=(32, 48), dev_
         donor = seeds[(i + 1) % len(seeds)] if dream == "swap" else None
         agent, world, step0 = prepare(model, s, s, blind=blind, shape=shape, donor_seed=donor)
         for budget in budgets:
-            for policy in ("random", "fixed", "uncertainty", "oracle"):
+            for policy in policies:
                 rng = np.random.default_rng(s * 31 + budget)
                 pre, post, truth, looked, n_real = run_policy(agent, world, step0, policy, budget, probe,
                                                                base_rate, weights, rng)
+                sc = score(pre, post, truth, looked)
                 rows.append({"seed": s, "budget": budget, "policy": policy, "dream": dream,
-                             **score(pre, post, truth, looked), "real_observations_used": n_real})
+                             **sc, "selective_repair_per_look": (sc["facts_corrected"] - sc["collateral_flips"]) / budget,
+                             "real_observations_used": n_real})
     return rows, weights
