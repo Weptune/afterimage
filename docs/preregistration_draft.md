@@ -1,6 +1,6 @@
 # Candidate preregistration for confirmatory contamination evaluation
 
-**Draft, 8 December 2026 (awaiting owner approval; final cohorts A and B remain untouched).** The historical manifest at `docs/final_freeze_manifest.json` (`205c793`) is preserved intact for the historical CPU record and cannot validate the revised runner or replacement weights. All 20 development, calibration, and probe splits (through `dev13_dark_reemergence`, seeds `1900000..1900099`) are logged in `scripts/freeze_final.py` and verified 100% map-fingerprint disjoint from cohorts A (`2000000..2000399`) and B (`3000000..3000399`).
+**Draft, 8 December 2026 (awaiting owner approval; final cohorts A and B remain untouched).** The historical manifest at `docs/final_freeze_manifest.json` (`205c793`) is preserved intact for the historical CPU record and cannot validate the revised runner or replacement weights. All 27 development, calibration, and probe splits (through `dev20_unedited_donor_dark`, seeds `1970000..1970199`) are logged in `scripts/freeze_final.py` and verified 100% map-fingerprint disjoint from cohorts A (`2000000..2000399`) and B (`3000000..3000399`).
 
 ## Primary estimand, dependence rule, and minimum meaningful effect (MME)
 
@@ -12,7 +12,10 @@
    - Independent worlds (zero donor reuse — standard world-level bootstrap is exact), identical observed history/blind actions/real pixels across all 5 arms (`base`, `wall`, `no_wall`, `sham_pos`, `sham_neg`).
    - Primary contrast: fixed latent-only signed shift `Δp_lat = p_lat(wall) − p_lat(no_wall)` and truth-aligned `Brier(conflict) − Brier(agree)`, reported alongside **absolute** `|Δp_wall| − |Δp_sham|`, off-heading shifts `(-6, -2, +2, +6)`, and native 1-step RGB center-cone MSE.
    - **MME:** `Δp_lat ≥ +0.02` (and `rebound_from_h0 ≥ +0.02` for dark re-emergence at `h ∈ {1, 2, 4, 8, 12}`), strictly exceeding equal-norm sham in both signed and absolute 95% CIs, in `≥ 4/5` seeds in both cohorts A and B, with native RGB corroboration distinguishing behavioral carryover from readout-only carryover. Register this protocol in a dedicated manifest before running it on cohorts A/B.
-3. **Deterministic pre-final replay selection rule (no cherry-picking):**
+3. **Causal Transformer latent-afterimage & KV provenance confirmatory option (`scripts/benchmark_transformer_mitigation.py`, `scripts/unedited_donor_dark_assay.py`):**
+   - Evaluates the 5-seed `transformer-blind` and `transformer-tagged` checkpoints (`runs/transformer-{blind,tagged}-20261208/s<seed>/sequence/step-003000.pt`) on cohorts A and B (`400` worlds each for `dev19`-style matched-history KV mitigation; `200` independent zero-reuse pairs each for `dev20`-style unedited donor-swap dark re-emergence).
+   - Primary confirmatory contrasts at `h ∈ {2, 4}`: (a) `standard` dark re-emergence (`Δp_lat ≥ +0.02` & Brier `C−A > 0` synthetic; `r > 0` & opposite-dream `dBrier > 0` unedited) in `≥ 4/5` seeds across both cohorts A and B; (b) `provenance_mask − standard` elimination of synthetic re-emergence (`0/5` positive) AND paired reduction in unedited moving `h=4` `baseBrier` and stationary `h=12` center RGB MSE in `≥ 4/5` seeds across both cohorts.
+4. **Deterministic pre-final replay selection rule (no cherry-picking):**
    - Select the showcase recorded episode from Cohort A (`seed 1729` or median-effect seed ranked by direct contrast) as the **unique world whose primary contrast equals the empirical median** (lower median on even `N`, breaking exact ties by smallest `world_seed`) among eligible conflicting-dream worlds in Cohort A. Publish the exact rule, world ID, and cohort aggregate together.
 
 ## Revised CPU runtime estimates (measured 8 December 2026 on this host, `OMP_NUM_THREADS=1`)

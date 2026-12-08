@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-08 (dose–response, SNR overwrite, 20-model cross-architecture study, and KV provenance)
+
+- **Dose–response & SNR overwrite (`dev14`, `dev15`):** Established 5/5-seed matched-history detection floor at `λ* = 0.20` (`+0.0677` shift, `+0.0396` Brier) and `λ* = 0.35` on `|w|−|s|` (`docs/evidence/dose-response-20261208/`). Showed `SNR = 0.00` uniform gray fog wipes `+0.70` blind beliefs to `−0.0038` in teacher-forced GRUs (`docs/evidence/evidence-strength-20261208/`).
+- **20-model cross-architecture comparison (`dev16–dev18`, `docs/evidence/arch-compare-20261208/`):** Implemented deterministic 2-layer Causal Transformer (`kind="transformer"`, optional `source_tags`) and trained 15 new RTX 3050 models (`blind-gru`, `transformer-blind`, `transformer-tagged`, 5 seeds each on identical `replication-20261208` data). Evaluated all 20 models across `1600000+` and `dev16–dev18`:
+  - `blind-gru` raised blind spatial memory (`pair_acc 74.4%`, `nat_pre_auc 0.741`) but still gave `0/5` ordinary carryover and `0/5` dark re-emergence.
+  - `transformer-blind` looked corrected at `h=0` (`0/5` positive) yet re-emerged in `5/5` seeds at stationary `h=2` (`+0.0852` shift, `+0.0689` Brier) and `3/5` at moving `h=4` (`+0.0722` shift, `+0.00026` RGB).
+  - `transformer-tagged` (**H2 falsified**) achieved lowest val loss (`0.0417–0.0467`) yet suffered `5/5` moving `h=4` dark re-emergence (`+0.1046` shift, `+0.0887` Brier, `+0.00048` RGB, `4/5` full behavioral).
+  - Completed `docs/related_work_matrix.md` and `dev18` natural-error latency (`86–89%` Frame-1 correction across all 4 families).
+- **100% unedited donor-swap dark re-emergence (`dev20`), attention mass (`dev17`), and KV provenance (`dev19`):**
+  - On 100 independent disjoint pairs with zero synthetic edits (`dev20`), `transformer-blind` and `transformer-tagged` leaped from `r = −0.267 / −0.195` (`h=0`, `0/5`) to **`r = +0.874 / +0.894` (`h=2`, `5/5`, opposite-dream `dBrier = +0.262 / +0.267`, `5/5`)**, while both GRU families remained negative (`r = −0.435 / −0.287`, `0/5`).
+  - Direct attention inspection (`attention-mass.json`) showed `76–85%` of post-recontact dark attention mass in `transformer-blind` — and still `70–85%` in `transformer-tagged` — targets stale pre-recontact imagined keys (`4..15`) vs `6–9%` on the fresh recontact token.
+  - Inference-time **`provenance_mask`** (`afterimage/provenance.py`, zero retraining) eliminated dark re-emergence across **10/10 Transformers (`0/5`, `0/5` on `dev19`)**, boosted unedited stationary `h=4` AUC (`0.869 → 0.946` untagged, `0.863 → 0.962` tagged), cut stationary `h=12` center RGB MSE by `37%` (beating `kv_flush` and `full_reset`), and achieved the lowest moving `h=4` unedited Brier (`0.1252 / 0.1331` vs `0.1939 / 0.1928` standard).
+  - 56 unit tests pass; all 27 dev splits in `scripts/freeze_final.py` verified 100% disjoint from untouched final cohorts A (`2000000+`) and B (`3000000+`).
+
 ## 2026-12-08 (matched history, benchmarks, and post-recontact dark re-emergence)
 
 - Verified the five-seed replication archive (`report_replication`, `plot_replication`, exact JSON match) and passed all first-session Windows CPU checks (48 unit tests now passing).
