@@ -102,5 +102,31 @@ $py = ".\.venv-cpu\Scripts\python.exe"
 & $py -m scripts.confirmatory_runner --cohort A --manifest docs/confirmatory_v2_manifest.json --lock-sha256 $lock --allow-final-cohorts --out runs/final-v2-cohortA
 & $py -m scripts.confirmatory_runner --cohort B --manifest docs/confirmatory_v2_manifest.json --lock-sha256 $lock --allow-final-cohorts --out runs/final-v2-cohortB
 # 3. Independently reproduce the primary table from saved raw JSONL rows (zero weights / zero PyTorch required):
-& $py -m scripts.reproduce_confirmatory_table --run-dir runs/final-v2-cohortA --run-dir-b runs/final-v2-cohortB --out docs/evidence/confirmatory-final/primary_table.json
+& $py -m scripts.reproduce_confirmatory_table --run-dir runs/final-v2-cohortA --run-dir-b runs/final-v2-cohortB --manifest docs/confirmatory_v2_manifest.json --lock-sha256 $lock --out docs/evidence/confirmatory-final/primary_table.json
 ```
+
+---
+
+## 6. Protocol-to-Code Enforcement Checklist & Open Decisions Before Lock
+
+| Criterion ID | Written Rule (`Section 3–4`) | Enforcing Function (`scripts/reproduce_confirmatory_table.py` / `confirmatory_runner.py`) | Verifying Unit Test (`tests/test_confirmatory_pipeline.py`) |
+|---|---|---|---|
+| `ep1_redark_harm` | `tagged-redark` `U_rec >= 0.08` & `ci95[0] > 0.05` in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_all_criteria_pass_and_shuffled_rows_produce_exact_identical_table` |
+| `ep1_blind_harm` | `transformer-blind` `U_rec >= 0.08` & `ci95[0] > 0.05` in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_single_failure_passing_tagged_baseline_with_failing_ordinary_baseline` |
+| `ep1_l0gate_residual` | `l0gate` `U_rec <= 0.08` & `ci95[1] < 0.10` in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_single_failure_ep1_l0gate_residual_only` |
+| `ep1_l0gate_vs_redark_reduction` | Paired `U_rec(l0gate) - U_rec(redark) <= -0.05` & `ci95[1] < 0` in `>= 4/5` seeds (by `world_seed`) | `compute_cohort_table`, `evaluate_cohort_decision` | `test_all_criteria_pass_and_shuffled_rows_produce_exact_identical_table` |
+| `ep2_degenerate_controls_margin` | `max(always_turn, always_forward)` trails `own_net_success` by `> 0.20` (`5/5` `l0gate` seeds & baseline means) | `evaluate_cohort_decision` | `test_single_failure_degenerate_control_margin` |
+| `ep2_redark_harm_all` / `_opp` | `tagged-redark` `delta_nav <= -0.05` (all) & `<= -0.10` (`opp_dream`), `ci95[1] < 0` in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_single_failure_conflicting_donor_subgroup_only` |
+| `ep2_blind_harm_all` / `_opp` | `transformer-blind` `delta_nav <= -0.05` (all) & `<= -0.10` (`opp_dream`), `ci95[1] < 0` in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_single_failure_passing_tagged_baseline_with_failing_ordinary_baseline` |
+| `ep2_l0gate_residual_all` / `_opp` | `l0gate` `delta_nav >= -0.03` & `ci95[0] > -0.05` (all), `ci95[0] > -0.08` (`opp_dream`) in `>= 4/5` seeds | `evaluate_cohort_decision` | `test_all_criteria_pass_and_shuffled_rows_produce_exact_identical_table` |
+| `ep2_l0gate_own_floor_every_seed` | `l0gate` `own_net_success >= 0.80` in **every seed (`5/5`)** (not average) | `evaluate_cohort_decision` | `test_single_failure_l0gate_own_mean_above_80_but_one_seed_below_80` |
+| `ep2_l0gate_vs_redark_gain_all` / `_opp` | Paired gain `>= +0.04` (all) & `>= +0.08` (`opp_dream` common intersection), `ci95[0] > 0` in `>= 4/5` seeds | `_paired_nav_gain_on_ids`, `evaluate_cohort_decision` | `test_single_failure_conflicting_donor_subgroup_only`, `test_opp_dream_subset_difference_is_flagged_explicitly` |
+| Explicit ID pairing & shuffle invariance | Match by `(world_idx, world_seed)` and `(pair_idx, target_seed, donor_seed, mode, condition)`; reject missing/duplicate/mismatched IDs | `_index_rec_rows`, `_index_nav_rows` | `test_all_criteria_pass_and_shuffled_rows_produce_exact_identical_table`, `test_duplicate_missing_and_mismatched_ids_fail_validation` |
+| Full manifest & live code/protocol/checkpoint lock | Verify `MANIFEST_HASHED_FILES` (protocol + 15 code files), all checkpoints, specs, seeds, cohorts, and settings before running A/B | `build_confirmatory_manifest`, `verify_manifest_lock` | `test_tampered_jsonl_and_altered_code_lock_failures` |
+| Strict A + B agreement & anti-cheat gates | Require exact `{A, B}`, same lock hash, full 5 seeds & 5 models, full 400/200 counts; reject duplicate A, dev tables, partial runs | `evaluate_two_cohort_agreement` | `test_reserved_cohorts_blocked_and_final_agreement_rejects_bad_inputs` |
+
+### Open Protocol Decisions Requiring Owner Judgment Before Locking
+1. **Paired `opp_dream` population for `Δ_nav(l0gate) − Δ_nav(tagged-redark)` (Section 3, Endpoint 2 item 3):** On `dev24`, `transformer-l0gate` and `transformer-tagged-redark` select different `opp_dream` subsets in `5/5` seeds (`41–46` common pairs vs `50–54` per model). The scorer currently evaluates the paired criterion on the **common intersection** (`nav_opp_intersection`) while also reporting the **baseline-defined** subset (`nav_opp_redark_subset`) and the **model-independent geometry** subset (`nav_opp_truth_geometry`: `truth_donor_0 != truth_0`). Confirm which population should govern the locked primary pass/fail rule.
+2. **Degenerate-control `> 20 pp` margin scope (Section 3, Endpoint 2 Definitions):** Confirm whether `own_net_success - max(always_turn, always_forward) > 0.20` should be required in `5/5` seeds for `transformer-l0gate` plus the 5-seed mean for `tagged-redark` and `transformer-blind` (currently implemented), or in `5/5` seeds for all three Transformers (or all five models including `blind-gru`).
+3. **Secondary foggy-return & two-cycle trade-off audit packaging (Section 4 item 4):** Confirm whether `SNR ∈ {0, 0.25, 0.5, 1.0}` and `C2_fresh` on the first 100 pairs of Cohorts A and B should be integrated into `confirmatory_runner.py` under the same manifest lock before locking, or run as a separate locked secondary script after the co-primary runner.
+

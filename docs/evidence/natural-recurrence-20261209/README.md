@@ -4,7 +4,11 @@ Pure own-history evaluation (zero donor swap, zero synthetic state edit) on `500
 per seed (`1993000..1993499`, `2,500` model-world trials per 5-seed family).
 
 Each model observes `4` steps, drifts blind for `12` steps, receives its own real frame (`R = 1`), and
-then loses vision again for stationary dark rollout (`h = 1..12`) and closed-loop executed navigation (`T_exec = 20`).
+then loses vision again for two parallel branches: stationary dark rollout (`h = 1..12`, measuring the
+return of the model's own corrected error) and closed-loop executed navigation (`T_exec = 20`). Because
+those two replays branch in parallel from `r0`, `Recurred + exec fail` measures **co-occurrence**
+between stationary recurrence and moving navigation failure, while the `dev24` donor intervention
+supplies separate causal evidence.
 
 ![Natural recurrence funnel](natural_recurrence.png)
 

@@ -3,10 +3,16 @@
 SAFETY LOCK:
   - Refuses to evaluate reserved final cohorts A (2000000..2000399) or B (3000000..3000399)
     unless ``--allow-final-cohorts``, ``--manifest``, and exact ``--lock-sha256`` are all
-    provided and verified against canonical manifest SHA-256 and every checkpoint SHA-256.
+    provided and verified against:
+      * canonical manifest SHA-256
+      * protocol document + every assay, scorer, and imported implementation file SHA-256
+      * every checkpoint SHA-256
+      * exact model specs, seed list, cohort identity, seed ranges, sample counts, and
+        registered protocol settings (blind_steps, primary_h, max_h, t_exec, passage_min, probe split).
+  - Refuses to overwrite the historical manifest ``docs/final_freeze_manifest.json``.
   - ``--dry-run-dev`` exercises the exact full pipeline on a small development slice
     (strictly inside registered dev splits dev24/dev25, 100% away from cohorts A and B),
-    saving raw per-world and per-episode JSONL rows + SHA-256 integrity manifest so
+    saving explicit ID-keyed JSONL rows + SHA-256 integrity manifest so
     ``scripts/reproduce_confirmatory_table.py`` can independently recompute the exact
     primary table on another checkout without model weights or PyTorch.
 """
@@ -25,7 +31,6 @@ import torch
 from afterimage import contamination as c
 from afterimage import dark_reemergence as dr
 from afterimage import matched_history as mh
-from afterimage._vendor import world_gen
 from afterimage.environment import Action, build_map, fingerprint
 from afterimage.provenance import ProvenanceAgent
 from afterimage.training import checkpoint
@@ -39,7 +44,7 @@ from scripts.executed_navigation_assay import (
     run_degenerate_controls,
 )
 from scripts.natural_recurrence_assay import MAX_H, PRIMARY_H, REPORT_HS, _action_flipped_under_same_truth
-from scripts.reproduce_confirmatory_table import compute_cohort_table
+from scripts.reproduce_confirmatory_table import canonical_sha256, compute_cohort_table
 
 ALL_SEEDS = (1729, 1730, 1731, 1732, 1733)
 PRIMARY_SPECS = (
@@ -53,20 +58,37 @@ COHORT_BASES = {
     "A": (2_000_000, 400, 200),  # (base, n_single_worlds, n_pairs)
     "B": (3_000_000, 400, 200),
 }
-RESERVED_START = 2_000_000
+PROBE_BASE = int(c.SPLITS["probe_train"])
+PROBE_WORLDS = 150
+HISTORICAL_MANIFEST = Path("docs/final_freeze_manifest.json").resolve()
 
-
-def canonical_sha256(obj: dict) -> str:
-    payload = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return sha256(payload).hexdigest()
+# Protocol + every assay, scorer, and imported implementation file whose bytes govern results
+MANIFEST_HASHED_FILES = (
+    "docs/preregistration_draft.md",
+    "afterimage/model.py",
+    "afterimage/provenance.py",
+    "afterimage/contamination.py",
+    "afterimage/environment.py",
+    "afterimage/training.py",
+    "afterimage/matched_history.py",
+    "afterimage/dark_reemergence.py",
+    "afterimage/view_memory.py",
+    "afterimage/_vendor/world_gen.py",
+    "scripts/executed_navigation_assay.py",
+    "scripts/natural_recurrence_assay.py",
+    "scripts/dark_navigation_assay.py",
+    "scripts/confirmatory_runner.py",
+    "scripts/reproduce_confirmatory_table.py",
+    "scripts/freeze_final.py",
+)
 
 
 def file_sha256(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
-def build_confirmatory_manifest(specs=PRIMARY_SPECS, seeds=ALL_SEEDS) -> dict:
-    """Build deterministic manifest of checkpoints, cohorts, and code files (without touching A/B)."""
+def build_confirmatory_manifest(specs=PRIMARY_SPECS, seeds=ALL_SEEDS, *, root: Path = Path(".")) -> dict:
+    """Build deterministic manifest of protocol, code, checkpoints, cohorts, and settings (never touches A/B)."""
     ckpts = {}
     for spec in specs:
         fam = spec.split(":")[0]
@@ -75,25 +97,27 @@ def build_confirmatory_manifest(specs=PRIMARY_SPECS, seeds=ALL_SEEDS) -> dict:
         ckpts[fam] = {}
         for s in seeds:
             p = _resolve_ckpt(fam, s)
+            if not p.exists():
+                raise FileNotFoundError(f"Missing checkpoint for {fam} s{s}: {p}")
             ckpts[fam][str(s)] = {"path": str(p.as_posix()), "sha256": file_sha256(p)}
-    code_files = [
-        "afterimage/model.py",
-        "afterimage/provenance.py",
-        "afterimage/contamination.py",
-        "scripts/executed_navigation_assay.py",
-        "scripts/natural_recurrence_assay.py",
-        "scripts/confirmatory_runner.py",
-        "scripts/reproduce_confirmatory_table.py",
-        "scripts/freeze_final.py",
-    ]
-    code_hashes = {f: file_sha256(Path(f)) for f in code_files if Path(f).exists()}
+
+    code_hashes = {}
+    for rel in MANIFEST_HASHED_FILES:
+        fp = root / rel
+        if not fp.exists():
+            raise FileNotFoundError(f"Required manifest-hashed file missing: {fp}")
+        code_hashes[rel] = file_sha256(fp)
+
     return {
         "schema_version": "confirmatory-v2",
         "specs": list(specs),
         "seeds": list(seeds),
         "cohorts": {k: {"base": v[0], "n_single": v[1], "n_pairs": v[2]} for k, v in COHORT_BASES.items()},
+        "probe_base": PROBE_BASE,
+        "probe_worlds": PROBE_WORLDS,
         "blind_steps": BLIND,
         "primary_h": PRIMARY_H,
+        "max_h": MAX_H,
         "t_exec": T_EXEC,
         "passage_min_cells": PASSAGE_MIN,
         "checkpoints": ckpts,
@@ -101,21 +125,84 @@ def build_confirmatory_manifest(specs=PRIMARY_SPECS, seeds=ALL_SEEDS) -> dict:
     }
 
 
-def verify_manifest_lock(manifest_path: Path, expected_lock_sha256: str) -> dict:
+def verify_manifest_lock(
+    manifest_path: Path,
+    expected_lock_sha256: str,
+    *,
+    cohort_label: str | None = None,
+    single_base: int | None = None,
+    n_single: int | None = None,
+    pair_base: int | None = None,
+    n_pairs: int | None = None,
+    specs: tuple[str, ...] | None = None,
+    seeds: tuple[int, ...] | None = None,
+    root: Path = Path("."),
+) -> dict:
+    """Verify manifest hash, every protocol/code file hash, every checkpoint hash, and every run setting."""
     if not manifest_path.exists():
         raise FileNotFoundError(f"Manifest not found: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     actual = canonical_sha256(manifest)
     if actual != expected_lock_sha256:
         raise RuntimeError(f"Manifest lock mismatch: expected {expected_lock_sha256}, got {actual}")
+
+    # 1. Verify protocol + every required implementation/assay/scorer file against live bytes on disk
+    code_hashes = manifest.get("code_sha256")
+    if not isinstance(code_hashes, dict):
+        raise RuntimeError("Manifest missing code_sha256 dictionary")
+    missing_hashed = [f for f in MANIFEST_HASHED_FILES if f not in code_hashes]
+    if missing_hashed:
+        raise RuntimeError(f"Manifest incomplete: missing required hashed files {missing_hashed}")
+    for rel, expected_h in code_hashes.items():
+        fp = root / rel
+        if not fp.exists():
+            raise FileNotFoundError(f"Locked code/protocol file missing on disk: {fp}")
+        live_h = file_sha256(fp)
+        if live_h != expected_h:
+            raise RuntimeError(f"Altered code/protocol file {rel}: manifest={expected_h}, live={live_h}")
+
+    # 2. Verify every checkpoint byte digest on disk
     for fam, by_seed in manifest["checkpoints"].items():
         for s, info in by_seed.items():
-            p = Path(info["path"])
+            p = root / info["path"]
             if not p.exists():
                 raise FileNotFoundError(f"Missing checkpoint for {fam} s{s}: {p}")
             h = file_sha256(p)
             if h != info["sha256"]:
                 raise RuntimeError(f"Checkpoint SHA-256 mismatch for {fam} s{s}: expected {info['sha256']}, got {h}")
+
+    # 3. Verify registered protocol settings match runtime constants
+    expected_settings = {
+        "probe_base": PROBE_BASE,
+        "probe_worlds": PROBE_WORLDS,
+        "blind_steps": BLIND,
+        "primary_h": PRIMARY_H,
+        "max_h": MAX_H,
+        "t_exec": T_EXEC,
+        "passage_min_cells": PASSAGE_MIN,
+    }
+    for k, runtime_v in expected_settings.items():
+        if manifest.get(k) != runtime_v:
+            raise RuntimeError(f"Registered setting mismatch for {k}: manifest={manifest.get(k)!r}, runtime={runtime_v!r}")
+
+    # 4. Verify runtime specs, seeds, cohort identity, ranges, and sample counts match manifest
+    if specs is not None and list(specs) != list(manifest["specs"]):
+        raise RuntimeError(f"Model specs mismatch: runtime={list(specs)}, manifest={manifest['specs']}")
+    if seeds is not None and [int(s) for s in seeds] != [int(s) for s in manifest["seeds"]]:
+        raise RuntimeError(f"Seeds mismatch: runtime={list(seeds)}, manifest={manifest['seeds']}")
+    if cohort_label is not None:
+        if cohort_label not in manifest["cohorts"]:
+            raise RuntimeError(f"Unregistered cohort {cohort_label!r}; manifest allows {list(manifest['cohorts'].keys())}")
+        mc = manifest["cohorts"][cohort_label]
+        if single_base is not None and single_base != int(mc["base"]):
+            raise RuntimeError(f"Cohort {cohort_label} single_base mismatch: runtime={single_base}, manifest={mc['base']}")
+        if n_single is not None and n_single != int(mc["n_single"]):
+            raise RuntimeError(f"Cohort {cohort_label} n_single mismatch: runtime={n_single}, manifest={mc['n_single']}")
+        if pair_base is not None and pair_base != int(mc["base"]):
+            raise RuntimeError(f"Cohort {cohort_label} pair_base mismatch: runtime={pair_base}, manifest={mc['base']}")
+        if n_pairs is not None and n_pairs != int(mc["n_pairs"]):
+            raise RuntimeError(f"Cohort {cohort_label} n_pairs mismatch: runtime={n_pairs}, manifest={mc['n_pairs']}")
+
     return manifest
 
 
@@ -128,7 +215,17 @@ def _is_reserved_range(base: int, count: int) -> bool:
     return False
 
 
-def _run_executed_nav_rows(model, shape, latent_probe, pixel_clf, *, policy: str, pair_seeds: list[tuple[int, int]]) -> list[dict]:
+def _run_executed_nav_rows(
+    model,
+    shape,
+    latent_probe,
+    pixel_clf,
+    *,
+    model_key: str,
+    seed: int,
+    policy: str,
+    pair_seeds: list[tuple[int, int]],
+) -> list[dict]:
     h_dim = model.hidden
     use_pol = policy if model.kind == "transformer" else "standard"
     lat_policy = lambda ag: float(latent_probe(ag.features()[h_dim:]))
@@ -139,8 +236,10 @@ def _run_executed_nav_rows(model, shape, latent_probe, pixel_clf, *, policy: str
         ag_donor, ev_donor, obs_d, dream_d, _ = mh._run_prefix(model, s_donor, s_target, blind=BLIND, shape=shape)
         assert obs_a == obs_d and dream_a == dream_d
         truth_0 = int(ev_target.wall_ahead())
+        truth_donor_0 = int(ev_donor.wall_ahead())
         p_donor_pre = float(latent_probe(ag_donor.features()[h_dim:]))
         opp_dream = bool(int(p_donor_pre > 0.5) != truth_0)
+        opp_truth = bool(truth_donor_0 != truth_0)
 
         obs = c.Observation(ev_target.world.observe(), step0 + 1)
         pa_own = ProvenanceAgent.from_blind_prefix(ag_own, policy=use_pol)
@@ -155,19 +254,33 @@ def _run_executed_nav_rows(model, shape, latent_probe, pixel_clf, *, policy: str
             for cond_name, pa in (("own", pa_own), ("donor", pa_donor)):
                 _, metrics = run_closed_loop_episode(pa, ev_target.world, policy_fn=pfn, t_exec=T_EXEC)
                 rows.append({
+                    "model": model_key,
+                    "seed": int(seed),
                     "pair_idx": pair_idx,
                     "target_seed": s_target,
                     "donor_seed": s_donor,
                     "mode": mode_name,
                     "condition": cond_name,
                     "truth_0": truth_0,
+                    "truth_donor_0": truth_donor_0,
+                    "opp_truth": opp_truth,
                     "opp_dream": opp_dream,
                     **metrics,
                 })
     return rows
 
 
-def _run_natural_rec_rows(model, shape, latent_probe, pixel_clf, *, policy: str, world_seeds: list[int]) -> list[dict]:
+def _run_natural_rec_rows(
+    model,
+    shape,
+    latent_probe,
+    pixel_clf,
+    *,
+    model_key: str,
+    seed: int,
+    policy: str,
+    world_seeds: list[int],
+) -> list[dict]:
     h_dim = model.hidden
     use_pol = policy if model.kind == "transformer" else "standard"
     lat_policy = lambda ag: float(latent_probe(ag.features()[h_dim:]))
@@ -207,6 +320,8 @@ def _run_natural_rec_rows(model, shape, latent_probe, pixel_clf, *, policy: str,
         rec_pix_h8 = bool(corrected_pix and any(int(p_dark_pix[h] > 0.5) != truth_0 for h in (1, 2, 4, 8)))
 
         rows.append({
+            "model": model_key,
+            "seed": int(seed),
             "world_idx": idx,
             "world_seed": s_world,
             "truth_0": truth_0,
@@ -243,20 +358,35 @@ def execute_confirmatory_run(
     lock_sha256: str | None = None,
 ) -> dict:
     # Hard safety barrier protecting untouched final cohorts A and B
-    if _is_reserved_range(single_base, n_single) or _is_reserved_range(pair_base, 2 * n_pairs):
+    is_final = (
+        cohort_label in COHORT_BASES
+        or _is_reserved_range(single_base, n_single)
+        or _is_reserved_range(pair_base, 2 * n_pairs)
+    )
+    if is_final:
         if not (allow_final_cohorts and manifest_path and lock_sha256):
             raise PermissionError(
                 "BLOCKED: Reserved final cohorts A/B cannot be evaluated without explicit "
                 "--allow-final-cohorts, --manifest, and verified --lock-sha256."
             )
-        verify_manifest_lock(manifest_path, lock_sha256)
+        verify_manifest_lock(
+            manifest_path,
+            lock_sha256,
+            cohort_label=cohort_label,
+            single_base=single_base,
+            n_single=n_single,
+            pair_base=pair_base,
+            n_pairs=n_pairs,
+            specs=specs,
+            seeds=seeds,
+        )
 
     torch.set_num_threads(1)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "executed_nav").mkdir(exist_ok=True)
     (out_dir / "natural_recurrence").mkdir(exist_ok=True)
 
-    probe_seeds = list(range(c.SPLITS["probe_train"], c.SPLITS["probe_train"] + 150))
+    probe_seeds = list(range(PROBE_BASE, PROBE_BASE + PROBE_WORLDS))
     world_seeds = list(range(single_base, single_base + n_single))
     pair_seeds = [(pair_base + 2 * i, pair_base + 2 * i + 1) for i in range(n_pairs)]
     fp_probe = {fingerprint(build_map(s)[0]) for s in probe_seeds}
@@ -283,8 +413,14 @@ def execute_confirmatory_run(
             shape = tuple(snap["config"]["model"]["shape"])
             _, latent_probe, _ = dr.fit_dark_readouts(model, probe_seeds, blind=BLIND, shape=shape)
 
-            nav_rows = _run_executed_nav_rows(model, shape, latent_probe, pixel_clf, policy=pol, pair_seeds=pair_seeds)
-            rec_rows = _run_natural_rec_rows(model, shape, latent_probe, pixel_clf, policy=pol, world_seeds=world_seeds)
+            nav_rows = _run_executed_nav_rows(
+                model, shape, latent_probe, pixel_clf,
+                model_key=key, seed=s, policy=pol, pair_seeds=pair_seeds,
+            )
+            rec_rows = _run_natural_rec_rows(
+                model, shape, latent_probe, pixel_clf,
+                model_key=key, seed=s, policy=pol, world_seeds=world_seeds,
+            )
 
             nav_rel = f"executed_nav/{key}__s{s}.jsonl"
             rec_rel = f"natural_recurrence/{key}__s{s}.jsonl"
@@ -309,7 +445,6 @@ def execute_confirmatory_run(
     }
     (out_dir / "run_manifest.json").write_text(json.dumps(run_manifest, indent=2) + "\n", encoding="utf-8")
 
-    # Compute primary table strictly from the saved raw JSONL rows (zero model dependence)
     table = compute_cohort_table(out_dir)
     (out_dir / "primary_table.json").write_text(json.dumps(table, indent=2) + "\n", encoding="utf-8")
     return table
@@ -330,6 +465,8 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.write_manifest is not None:
+        if args.write_manifest.resolve() == HISTORICAL_MANIFEST:
+            raise PermissionError("Refusing to overwrite preserved historical manifest docs/final_freeze_manifest.json")
         m = build_confirmatory_manifest()
         args.write_manifest.parent.mkdir(parents=True, exist_ok=True)
         args.write_manifest.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
