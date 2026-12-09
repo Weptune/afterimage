@@ -1,5 +1,23 @@
 # Research log
 
+## 2026-12-09 (LOCKED CONFIRMATORY EVALUATION — RESERVED COHORTS A & B)
+
+### 20. Locked Final Confirmatory Run on Cohorts A & B (`docs/confirmatory_v2_manifest.json`, commit `5b57b6d`)
+- **Lock & commands:** Generated and committed `docs/confirmatory_v2_manifest.json` at `5b57b6d` (code at `9ed272b5193aadec0953195b77d41a558ccecc35`, canonical SHA-256 `d8c259baad43c564b08681b8c87d65c306f2b8cd9443f16b7e7a5251e43bedfc`, historical `docs/final_freeze_manifest.json` preserved untouched). Executed all four locked runs in parallel (`OMP_NUM_THREADS=1`):
+  - `runs/final-v2-cohortA` (`~73 min`) & `runs/final-v2-cohortB` (`~73 min`) via `scripts/confirmatory_runner.py`
+  - `runs/final-v2-secondary-cohortA` (`~25 min`) & `runs/final-v2-secondary-cohortB` (`~25 min`) via `scripts/confirmatory_secondary_audit.py`
+  - Independently reproduced `docs/evidence/confirmatory-final/primary_table.json` via `scripts/reproduce_confirmatory_table.py` and verified bit-for-bit match in isolated zero-PyTorch check (`sys.modules["torch"] = None`); verified and saved `docs/evidence/confirmatory-final/secondary_summary.json` and `README.md`.
+- **Headline confirmatory outcomes (published verbatim regardless of direction):**
+  - **Overall preregistered status:** **`UNREPLICATED_OR_INCONCLUSIVE`** (Endpoint 1 fully confirmed; Endpoint 2 failed several preregistered thresholds).
+  - **Co-Primary Endpoint 1 (Natural Own-History Recurrence, 400 worlds × 5 seeds / cohort, zero swaps): `CONFIRMED` (`4/4` criteria passed `5/5` seeds in BOTH Cohort A and Cohort B):**
+    - `transformer-blind`: `19.60%` uncond (`86.0%` cond, `5/5`) in A; `23.80%` uncond (`87.5%` cond, `5/5`) in B.
+    - `transformer-tagged-redark`: `16.40%` uncond (`69.3%` cond, `5/5`) in A; `20.05%` uncond (`69.3%` cond, `5/5`) in B.
+    - `transformer-l0gate`: `4.15%` uncond (`17.6%` cond, `5/5` hi<10%) in A; `3.45%` uncond (`12.3%` cond, `5/5` hi<10%) in B; paired reduction vs `tagged-redark`: `−12.25 pp (5/5)` in A, `−16.60 pp (5/5)` in B.
+  - **Co-Primary Endpoint 2 (Executed Closed-Loop Navigation, 200 pairs × 5 seeds / cohort): `DID NOT PASS`:**
+    - Passed in both cohorts: `ep2_blind_harm_opp` (`−17.85 pp [4/5]` in A, `−20.16 pp [5/5]` in B) and `ep2_l0gate_own_floor_every_seed` (`87.9% [5/5]` in A, `88.4% [5/5]` in B).
+    - Failed preregistered thresholds: `all 200` baseline harm (`−1.90 / −5.30 pp [1/5]` `redark`, `−3.80 / −6.40 pp [1/5]` `blind`) because concordant donors offset conflicting-donor harm; `l0gate` `all 200` residual (`−4.50 pp [0/5]` in A, `−3.10 pp [0/5]` in B) and `l0_flush` (`−7.90 pp [4/5]` in A & B) because foreign-maze donor swaps still perturb non-conflicting pairs through unmasked Layer 1; paired `l0gate − redark` common `opp_dream` intersection averaged `+13.44 pp` (A) and `+15.75 pp` (B) (`> +8 pp` mean) but hit `2/5` and `3/5` seed CIs > 0 instead of `≥ 4/5`; `ep2_degenerate_controls_margin` passed in A (`blind` `+20.1 pp`) and missed in B by `0.1 pp` (`blind` `+19.9 pp` vs `> 20.0 pp`, while `l0gate` beat controls by `+28–32.5 pp` in `5/5` seeds in both cohorts).
+  - **Locked Secondary Fog & Two-Cycle Audit (First 100 pairs of A & B, independent of primary verdict):** Replicated `dev26` in both cohorts — `transformer-l0gate` suppressed `C2_fresh` (`+0.0103 [0/5]` in A, `+0.0038 [0/5]` in B vs `+0.1306 [5/5]` / `+0.1195 [5/5]` for `tagged-redark`), improved clear-vision `SNR=1.0` own Brier (`−0.052 [4/5]` in A, `−0.074 [5/5]` in B), left a small Cycle-1 residual (`+0.010 [0/5]` / `+0.021 [3/5]`), and replicated the foggy-return own-memory cost at `SNR ≤ 0.5` (`43.3% / 30.4%` retention vs `58.5–65.0%` for `transformer-blind`, `+0.059 [3/5]` / `+0.071 [3/5]` own Brier cost vs `tagged-redark` at `SNR=0.5`).
+
 ## 2026-12-09 (Final pre-lock hardening: mandatory A+B manifest/inventory check & raw probability flag verification)
 
 ### 19. Mandatory A+B Checkpoint Inventory Lock & Independent Probability-to-Flag Recomputation (`scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`, `tests/test_confirmatory_pipeline.py`)
