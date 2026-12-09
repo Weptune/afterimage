@@ -457,17 +457,19 @@ def evaluate_cohort_decision(
     opp_pair = pr["nav_opp_intersection"]
     g_opp = opp_pair["mitigation_gain_mean"]
     g_opp_cnt = opp_pair["mitigation_pos_ci"]
+    g_opp_ns = opp_pair["n_per_seed"]
     ok_gain_opp = (g_opp >= 0.08) and (g_opp_cnt >= req)
     criteria["ep2_l0gate_vs_redark_gain_opp"] = _crit(
         ok_gain_opp,
-        measured=g_opp,
-        threshold=f"paired opp_dream (intersection) gain >= +0.08 AND lower95 > 0 in >= {req}/{n_seeds} seeds",
+        measured={"mean": g_opp, "n_per_seed": g_opp_ns},
+        threshold=f"paired opp_dream (common intersection) 5-seed mean >= +0.08 AND per-seed lower95 > 0 in >= {req}/{n_seeds} seeds",
         seeds_passing=g_opp_cnt,
         seeds_required=req,
         per_seed=[opp_pair["per_seed"][str(s)] for s in seeds],
         reason=(
-            f"Paired opp_dream (intersection) gain={g_opp:+.4f} (lower95>0 in {g_opp_cnt}/{n_seeds} seeds)"
-            + (" meets opp_dream gain threshold" if ok_gain_opp else f" FAILS (need mean>=+0.08 and >={req}/{n_seeds} seeds with lo>0)")
+            f"Paired opp_dream (common intersection, n_per_seed={g_opp_ns}) gain={g_opp:+.4f} "
+            f"(lower95>0 in {g_opp_cnt}/{n_seeds} seeds)"
+            + (" meets opp_dream gain threshold" if ok_gain_opp else f" FAILS (need 5-seed mean>=+0.08 and >={req}/{n_seeds} seeds with lo>0)")
         ),
     )
 
@@ -672,16 +674,19 @@ def compute_cohort_table(run_dir: Path) -> dict:
                 "per_seed_overlap": overlap_ps,
             },
             "nav_opp_intersection": {
+                "n_per_seed": [opp_inter_ps[str(s)]["n"] for s in seeds],
                 "mitigation_gain_mean": round(float(np.mean([opp_inter_ps[str(s)]["mean"] for s in seeds])), 6),
                 "mitigation_pos_ci": sum(1 for s in seeds if opp_inter_ps[str(s)]["ci95"][0] > 0),
                 "per_seed": opp_inter_ps,
             },
             "nav_opp_redark_subset": {
+                "n_per_seed": [opp_redark_ps[str(s)]["n"] for s in seeds],
                 "mitigation_gain_mean": round(float(np.mean([opp_redark_ps[str(s)]["mean"] for s in seeds])), 6),
                 "mitigation_pos_ci": sum(1 for s in seeds if opp_redark_ps[str(s)]["ci95"][0] > 0),
                 "per_seed": opp_redark_ps,
             },
             "nav_opp_truth_geometry": {
+                "n_per_seed": [opp_truth_ps[str(s)]["n"] for s in seeds],
                 "mitigation_gain_mean": round(float(np.mean([opp_truth_ps[str(s)]["mean"] for s in seeds])), 6),
                 "mitigation_pos_ci": sum(1 for s in seeds if opp_truth_ps[str(s)]["ci95"][0] > 0),
                 "per_seed": opp_truth_ps,

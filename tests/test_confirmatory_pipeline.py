@@ -14,9 +14,17 @@ from scripts.confirmatory_runner import (
     ALL_SEEDS,
     MANIFEST_HASHED_FILES,
     PRIMARY_SPECS,
+    SECONDARY_FAMILIES,
+    SECONDARY_N_PAIRS,
+    SECONDARY_OFFSETS,
+    SECONDARY_SNR_LIST,
+    SECONDARY_TWO_CYCLE_BLIND1,
+    SECONDARY_TWO_CYCLE_DARK,
+    assert_fresh_final_out_dir,
     execute_confirmatory_run,
     verify_manifest_lock,
 )
+from scripts.confirmatory_secondary_audit import execute_secondary_audit
 from scripts.reproduce_confirmatory_table import (
     EXPECTED_FINAL_MODELS,
     canonical_sha256,
@@ -322,6 +330,11 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
             ov = pairing["per_seed_overlap"]["1729"]
             self.assertFalse(ov["exact_same_pairs"])
             self.assertEqual(ov["n_intersection"], 43)
+            pr = tbl["paired"]["l0gate_minus_tagged_redark"]
+            self.assertEqual(pr["nav_opp_intersection"]["n_per_seed"], [43] * 5)
+            self.assertEqual(pr["nav_opp_redark_subset"]["n_per_seed"], [50] * 5)
+            self.assertEqual(pr["nav_opp_truth_geometry"]["n_per_seed"], [50] * 5)
+            self.assertEqual(tbl["decision"]["criteria"]["ep2_l0gate_vs_redark_gain_opp"]["measured"]["n_per_seed"], [43] * 5)
 
     def test_duplicate_missing_and_mismatched_ids_fail_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -425,12 +438,32 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
                 "max_h": 12,
                 "t_exec": 20,
                 "passage_min_cells": 1.5,
+                "secondary_audit": {
+                    "families": list(SECONDARY_FAMILIES),
+                    "seeds": list(ALL_SEEDS),
+                    "pair_selection": "first_100_pairs",
+                    "n_pairs": SECONDARY_N_PAIRS,
+                    "cohorts": {
+                        "A": {"pair_base": 2_000_000, "n_pairs": SECONDARY_N_PAIRS},
+                        "B": {"pair_base": 3_000_000, "n_pairs": SECONDARY_N_PAIRS},
+                    },
+                    "blind_steps": 12,
+                    "two_cycle_blind1": SECONDARY_TWO_CYCLE_BLIND1,
+                    "two_cycle_dark": SECONDARY_TWO_CYCLE_DARK,
+                    "snr_list": list(SECONDARY_SNR_LIST),
+                    "offsets": list(SECONDARY_OFFSETS),
+                },
                 "checkpoints": {"transformer-l0gate": {"1729": {"path": "ckpts/m.pt", "sha256": ckpt_h}}},
                 "code_sha256": code_hashes,
             }
             mp = root / "manifest.json"
             mp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
             lock = canonical_sha256(manifest)
+
+            # Confirm imagination.py and secondary audit modules are explicitly locked
+            self.assertIn("afterimage/imagination.py", MANIFEST_HASHED_FILES)
+            self.assertIn("scripts/confirmatory_secondary_audit.py", MANIFEST_HASHED_FILES)
+            self.assertIn("scripts/audit_native_l0gate.py", MANIFEST_HASHED_FILES)
 
             # Clean verification passes
             verify_manifest_lock(
@@ -444,6 +477,12 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
                     mp, lock, cohort_label="A", single_base=2_000_000, n_single=100,
                     pair_base=2_000_000, n_pairs=200, specs=PRIMARY_SPECS, seeds=ALL_SEEDS, root=root,
                 )
+
+            # Alter 1 byte of afterimage/imagination.py -> MUST FAIL
+            (root / "afterimage/imagination.py").write_text("tampered imagination!\n", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                verify_manifest_lock(mp, lock, root=root)
+            (root / "afterimage/imagination.py").write_text("original afterimage/imagination.py\n", encoding="utf-8")
 
             # Alter 1 byte of locked code file -> MUST FAIL
             (root / "afterimage/model.py").write_text("tampered!\n", encoding="utf-8")
@@ -460,6 +499,41 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
             ckpt_p.write_bytes(b"weights-v2")
             with self.assertRaises(RuntimeError):
                 verify_manifest_lock(mp, lock, root=root)
+
+    def test_secondary_lock_and_nonempty_final_out_dir_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            nonempty = Path(tmp) / "existing_final"
+            nonempty.mkdir()
+            (nonempty / "prior_result.json").write_text("{}", encoding="utf-8")
+
+            # Direct helper rejects non-empty directory, allows fresh or empty directory
+            with self.assertRaises(FileExistsError):
+                assert_fresh_final_out_dir(nonempty)
+            empty_dir = Path(tmp) / "empty_ok"
+            empty_dir.mkdir()
+            assert_fresh_final_out_dir(empty_dir)
+            assert_fresh_final_out_dir(Path(tmp) / "fresh_ok")
+
+            # Primary final run refuses existing non-empty output dir before touching anything
+            with self.assertRaises(FileExistsError):
+                execute_confirmatory_run(
+                    cohort_label="A", single_base=2_000_000, n_single=400, pair_base=2_000_000, n_pairs=200,
+                    out_dir=nonempty, allow_final_cohorts=True,
+                    manifest_path=Path(tmp) / "m.json", lock_sha256="f" * 64,
+                )
+
+            # Secondary final audit refuses reserved cohort without approval+lock AND refuses non-empty dir
+            with self.assertRaises(PermissionError):
+                execute_secondary_audit(
+                    cohort_label="A", pair_base=2_000_000, n_pairs=100,
+                    out_dir=Path(tmp) / "sec_a", allow_final_cohorts=False,
+                )
+            with self.assertRaises(FileExistsError):
+                execute_secondary_audit(
+                    cohort_label="A", pair_base=2_000_000, n_pairs=100,
+                    out_dir=nonempty, allow_final_cohorts=True,
+                    manifest_path=Path(tmp) / "m.json", lock_sha256="f" * 64,
+                )
 
     def test_reserved_cohorts_blocked_and_final_agreement_rejects_bad_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

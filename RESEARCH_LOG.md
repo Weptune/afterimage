@@ -1,5 +1,19 @@
 # Research log
 
+## 2026-12-09 (Final pre-lock candidate: owner protocol decisions frozen + locked secondary audit + full rehearsal)
+
+### 18. Locked Secondary Audit, Complete 22-File Manifest Lock & Dev Rehearsal (`scripts/confirmatory_secondary_audit.py`, `scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`, `docs/preregistration_draft.md`)
+- **Owner protocol decisions implemented & frozen in `docs/preregistration_draft.md` (v2.1):**
+  1. Paired conflicting-donor pass/fail criterion (`ep2_l0gate_vs_redark_gain_opp`) uses the **common intersection** with exact per-seed denominator `n_per_seed` reported; all-200-pair comparison remains the main population-wide result, with baseline-defined (`nav_opp_redark_subset`) and geometry-defined (`nav_opp_truth_geometry`) subsets published alongside as secondary comparisons.
+  2. Degenerate-control margin (`> 20 pp` above `max(always_turn, always_forward)`) enforced in `5/5` seeds for `transformer-l0gate` and on the 5-seed mean for `transformer-tagged-redark` and `transformer-blind`, alongside the separate `≥ 80%` own-memory floor in `5/5` `transformer-l0gate` seeds.
+  3. Built locked secondary executable `scripts/confirmatory_secondary_audit.py` under the **same pre-outcome manifest lock** (`secondary_audit` block: first `100` pairs of A & B, `SNR ∈ {0.0, 0.25, 0.5, 1.0}`, off-heading `±30°, ±90°`, two-cycle `C1/C2_persist/C2_fresh`), keeping the co-primary verdict strictly independent.
+  4. Expanded `MANIFEST_HASHED_FILES` to all **22** local files in the transitive import graph (`docs/preregistration_draft.md`, `afterimage/imagination.py`, all 13 other imported `afterimage/*.py` modules, and all 7 primary/secondary/assay/scorer/freeze scripts) and added `assert_fresh_final_out_dir` refusing any existing non-empty output directory on final runs.
+- **Verification (development-only; cohorts A & B and `docs/final_freeze_manifest.json` untouched; final manifest not yet generated):**
+  - `& .\.venv-cpu\Scripts\python.exe -m unittest discover -s tests -v` → **`76/76` passed** (`89.9 s`), including new tests for `afterimage/imagination.py` tamper detection, secondary lock checks, `n_per_seed` denominators, and non-empty final output directory refusal (`FileExistsError`).
+  - Primary dev rehearsal: `runs/rehearsal-v3-dev/primary` (`8` dev24 pairs, `16` dev25 worlds, seeds `1729, 1730`) → isolated zero-PyTorch (`sys.modules["torch"] = None`) reproduction matched `primary_table.json` bit-for-bit (`opp_dream intersection n_per_seed = [5, 4]`, `14/14` structured criteria).
+  - Secondary dev rehearsal: `runs/rehearsal-v3-dev/secondary` (`8` dev26 pairs, seeds `1729, 1730`) → `compute_secondary_summary` matched `secondary_summary.json` bit-for-bit (`SNR = [0.0, 0.25, 0.5, 1.0]`).
+  - In-memory `build_confirmatory_manifest()` verified `22` hashed files (`afterimage/imagination.py` included) and `20` checkpoints.
+
 ## 2026-12-09 (Confirmatory scorer reconciliation, explicit ID pairing, and strict manifest lock)
 
 ### 17. Confirmatory Pipeline Enforcement & Single-Criterion Audit (`scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`, `tests/test_confirmatory_pipeline.py`)

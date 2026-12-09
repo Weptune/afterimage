@@ -62,14 +62,26 @@ PROBE_BASE = int(c.SPLITS["probe_train"])
 PROBE_WORLDS = 150
 HISTORICAL_MANIFEST = Path("docs/final_freeze_manifest.json").resolve()
 
-# Protocol + every assay, scorer, and imported implementation file whose bytes govern results
+# Frozen secondary fog & two-cycle trade-off audit configuration (under the same pre-outcome lock)
+SECONDARY_FAMILIES = ("transformer-l0gate", "transformer-tagged-redark", "transformer-blind")
+SECONDARY_N_PAIRS = 100
+SECONDARY_TWO_CYCLE_BLIND1 = 6
+SECONDARY_TWO_CYCLE_DARK = 4
+SECONDARY_SNR_LIST = (0.0, 0.25, 0.5, 1.0)
+SECONDARY_OFFSETS = (-6, -2, 2, 6)
+
+# Complete transitive closure of protocol + primary/secondary runners, scorers, and local imported modules
 MANIFEST_HASHED_FILES = (
     "docs/preregistration_draft.md",
+    "afterimage/__init__.py",
     "afterimage/model.py",
     "afterimage/provenance.py",
     "afterimage/contamination.py",
+    "afterimage/imagination.py",
     "afterimage/environment.py",
     "afterimage/training.py",
+    "afterimage/data.py",
+    "afterimage/ledger.py",
     "afterimage/matched_history.py",
     "afterimage/dark_reemergence.py",
     "afterimage/view_memory.py",
@@ -77,10 +89,21 @@ MANIFEST_HASHED_FILES = (
     "scripts/executed_navigation_assay.py",
     "scripts/natural_recurrence_assay.py",
     "scripts/dark_navigation_assay.py",
+    "scripts/audit_native_l0gate.py",
     "scripts/confirmatory_runner.py",
+    "scripts/confirmatory_secondary_audit.py",
     "scripts/reproduce_confirmatory_table.py",
     "scripts/freeze_final.py",
 )
+
+
+def assert_fresh_final_out_dir(out_dir: Path) -> None:
+    """Refuse an existing non-empty output directory on final runs to prevent accidental overwrites."""
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise FileExistsError(
+            f"Refusing to overwrite existing non-empty final output directory: {out_dir}. "
+            "Supply a fresh output path."
+        )
 
 
 def file_sha256(path: Path) -> str:
@@ -120,6 +143,18 @@ def build_confirmatory_manifest(specs=PRIMARY_SPECS, seeds=ALL_SEEDS, *, root: P
         "max_h": MAX_H,
         "t_exec": T_EXEC,
         "passage_min_cells": PASSAGE_MIN,
+        "secondary_audit": {
+            "families": list(SECONDARY_FAMILIES),
+            "seeds": list(seeds),
+            "pair_selection": "first_100_pairs",
+            "n_pairs": SECONDARY_N_PAIRS,
+            "cohorts": {k: {"pair_base": v[0], "n_pairs": SECONDARY_N_PAIRS} for k, v in COHORT_BASES.items()},
+            "blind_steps": BLIND,
+            "two_cycle_blind1": SECONDARY_TWO_CYCLE_BLIND1,
+            "two_cycle_dark": SECONDARY_TWO_CYCLE_DARK,
+            "snr_list": list(SECONDARY_SNR_LIST),
+            "offsets": list(SECONDARY_OFFSETS),
+        },
         "checkpoints": ckpts,
         "code_sha256": code_hashes,
     }
@@ -184,6 +219,23 @@ def verify_manifest_lock(
     for k, runtime_v in expected_settings.items():
         if manifest.get(k) != runtime_v:
             raise RuntimeError(f"Registered setting mismatch for {k}: manifest={manifest.get(k)!r}, runtime={runtime_v!r}")
+
+    sec = manifest.get("secondary_audit")
+    if not isinstance(sec, dict):
+        raise RuntimeError("Manifest missing secondary_audit configuration block")
+    expected_sec = {
+        "families": list(SECONDARY_FAMILIES),
+        "pair_selection": "first_100_pairs",
+        "n_pairs": SECONDARY_N_PAIRS,
+        "blind_steps": BLIND,
+        "two_cycle_blind1": SECONDARY_TWO_CYCLE_BLIND1,
+        "two_cycle_dark": SECONDARY_TWO_CYCLE_DARK,
+        "snr_list": list(SECONDARY_SNR_LIST),
+        "offsets": list(SECONDARY_OFFSETS),
+    }
+    for k, runtime_v in expected_sec.items():
+        if sec.get(k) != runtime_v:
+            raise RuntimeError(f"Registered secondary_audit mismatch for {k}: manifest={sec.get(k)!r}, runtime={runtime_v!r}")
 
     # 4. Verify runtime specs, seeds, cohort identity, ranges, and sample counts match manifest
     if specs is not None and list(specs) != list(manifest["specs"]):
@@ -369,6 +421,7 @@ def execute_confirmatory_run(
                 "BLOCKED: Reserved final cohorts A/B cannot be evaluated without explicit "
                 "--allow-final-cohorts, --manifest, and verified --lock-sha256."
             )
+        assert_fresh_final_out_dir(out_dir)
         verify_manifest_lock(
             manifest_path,
             lock_sha256,
