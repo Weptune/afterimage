@@ -1,5 +1,15 @@
 # Research log
 
+## 2026-12-09 (Final pre-lock hardening: mandatory A+B manifest/inventory check & raw probability flag verification)
+
+### 19. Mandatory A+B Checkpoint Inventory Lock & Independent Probability-to-Flag Recomputation (`scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`, `tests/test_confirmatory_pipeline.py`)
+- **Scientific protocol preserved:** `docs/preregistration_draft.md` (v2.1) kept unchanged as written.
+- **Strict A+B verifier lock & inventory:** `evaluate_two_cohort_agreement(..., strict_final=True)` and CLI `--run-dir-b` now require both `--manifest` and `--lock-sha256` (rejecting omitted lock arguments) and verify the exact `checkpoint_sha256` inventory for every expected model and seed across both Cohort A and Cohort B (rejecting an empty inventory or even one missing seed hash).
+- **Full-precision probabilities & flag verification:** `_run_natural_rec_rows` now writes full-precision IEEE-754 floats (`p_pre`, `p_r0`, `p_dark["1".."12"]`, `p_pre_pix`, `p_r0_pix`, `p_dark_pix["1","2","4","8","12"]`) alongside `truth_0`. Standalone `_verify_and_recompute_rec_flags` recomputes all 10 latent and pixel recurrence flags strictly from those raw values and rejects any stored-vs-recomputed disagreement.
+- **Verification (development-only; cohorts A & B and historical manifest untouched; final manifest not yet generated):**
+  - `& .\.venv-cpu\Scripts\python.exe -m unittest discover -s tests -v` → **`77/77` passed** (`84.4 s`), including new tests for one missing seed hash, an empty checkpoint inventory, omitted lock arguments, and stored-flag tampering with intact underlying probabilities.
+  - Fresh dev rehearsals `runs/rehearsal-v4-dev/{primary,secondary}` completed cleanly; isolated temp-checkout zero-PyTorch (`sys.modules["torch"] = None`) reconstruction of `runs/rehearsal-v4-dev/primary` reproduced the exact bit-for-bit table and 14-criterion verdict (`EXACT MATCH`).
+
 ## 2026-12-09 (Final pre-lock candidate: owner protocol decisions frozen + locked secondary audit + full rehearsal)
 
 ### 18. Locked Secondary Audit, Complete 22-File Manifest Lock & Dev Rehearsal (`scripts/confirmatory_secondary_audit.py`, `scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`, `docs/preregistration_draft.md`)

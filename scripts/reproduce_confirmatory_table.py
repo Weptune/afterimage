@@ -84,6 +84,74 @@ def verify_row_integrity(run_dir: Path) -> dict:
     return manifest
 
 
+LATENT_DARK_HORIZONS = tuple(range(1, 13))
+PIXEL_DARK_HORIZONS = (1, 2, 4, 8, 12)
+PRIMARY_DARK_H = 8
+
+
+def _verify_and_recompute_rec_flags(r: dict, *, key: tuple[int, int], model_key: str, seed: int) -> dict:
+    """Recompute every recurrence flag strictly from full-precision probabilities + truth_0; reject any mismatch."""
+    for req_f in ("truth_0", "p_pre", "p_r0", "p_dark", "p_pre_pix", "p_r0_pix", "p_dark_pix", "exec_net_success"):
+        if req_f not in r:
+            raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) missing required prediction field {req_f!r}")
+    truth_0 = int(r["truth_0"])
+    if truth_0 not in (0, 1):
+        raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) invalid truth_0={truth_0!r}")
+
+    p_pre = float(r["p_pre"])
+    p_r0 = float(r["p_r0"])
+    p_dark = r["p_dark"]
+    if not isinstance(p_dark, dict):
+        raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) p_dark must be a dict")
+    for h in LATENT_DARK_HORIZONS:
+        if str(h) not in p_dark:
+            raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) missing p_dark[{str(h)!r}]")
+
+    p_pre_pix = float(r["p_pre_pix"])
+    p_r0_pix = float(r["p_r0_pix"])
+    p_dark_pix = r["p_dark_pix"]
+    if not isinstance(p_dark_pix, dict):
+        raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) p_dark_pix must be a dict")
+    for h in PIXEL_DARK_HORIZONS:
+        if str(h) not in p_dark_pix:
+            raise ValueError(f"Recurrence row {key} ({model_key} s{seed}) missing p_dark_pix[{str(h)!r}]")
+
+    exp_init_err = bool(int(p_pre > 0.5) != truth_0)
+    exp_corrected = bool(exp_init_err and (int(p_r0 > 0.5) == truth_0))
+    exp_rec_steps = [h for h in LATENT_DARK_HORIZONS if exp_corrected and (int(float(p_dark[str(h)]) > 0.5) != truth_0)]
+    exp_rec_any_h8 = bool(any(h <= PRIMARY_DARK_H for h in exp_rec_steps))
+    exp_rec_any_h12 = bool(len(exp_rec_steps) > 0)
+    exp_first_ret = exp_rec_steps[0] if exp_rec_steps else None
+    exp_dark_err_h4 = bool(int(float(p_dark["4"]) > 0.5) != truth_0)
+
+    exp_init_err_pix = bool(int(p_pre_pix > 0.5) != truth_0)
+    exp_corrected_pix = bool(exp_init_err_pix and (int(p_r0_pix > 0.5) == truth_0))
+    exp_rec_pix_h8 = bool(exp_corrected_pix and any(int(float(p_dark_pix[str(h)]) > 0.5) != truth_0 for h in (1, 2, 4, 8)))
+    exp_rec_exec_fail = bool(exp_rec_any_h8 and (not bool(r["exec_net_success"])))
+
+    expected_flags = {
+        "initial_error": exp_init_err,
+        "corrected": exp_corrected,
+        "recurred_any_h8": exp_rec_any_h8,
+        "recurred_any_h12": exp_rec_any_h12,
+        "first_return_step": exp_first_ret,
+        "dark_err_h4": exp_dark_err_h4,
+        "initial_error_pix": exp_init_err_pix,
+        "corrected_pix": exp_corrected_pix,
+        "recurred_pix_h8": exp_rec_pix_h8,
+        "recurred_and_exec_fail": exp_rec_exec_fail,
+    }
+    for fname, exp_val in expected_flags.items():
+        if fname in r and r[fname] != exp_val:
+            raise ValueError(
+                f"Recurrence flag disagreement on {key} ({model_key} s{seed}) field {fname!r}: "
+                f"stored={r[fname]!r} != recomputed={exp_val!r} from raw probabilities"
+            )
+    recomputed = dict(r)
+    recomputed.update(expected_flags)
+    return recomputed
+
+
 def _index_rec_rows(
     rows: list[dict],
     *,
@@ -92,7 +160,7 @@ def _index_rec_rows(
     single_base: int,
     n_single: int,
 ) -> dict[tuple[int, int], dict]:
-    """Validate and index natural-recurrence rows strictly by (world_idx, world_seed)."""
+    """Validate, recompute recurrence flags from raw probabilities, and index strictly by (world_idx, world_seed)."""
     expected_keys = {(i, single_base + i) for i in range(n_single)}
     indexed: dict[tuple[int, int], dict] = {}
     for row_num, r in enumerate(rows):
@@ -105,7 +173,7 @@ def _index_rec_rows(
         k = (int(r["world_idx"]), int(r["world_seed"]))
         if k in indexed:
             raise ValueError(f"Duplicate recurrence world key {k} in {model_key} s{seed}")
-        indexed[k] = r
+        indexed[k] = _verify_and_recompute_rec_flags(r, key=k, model_key=model_key, seed=seed)
     if set(indexed.keys()) != expected_keys:
         missing = sorted(expected_keys - set(indexed.keys()))[:5]
         extra = sorted(set(indexed.keys()) - expected_keys)[:5]
@@ -748,29 +816,44 @@ def evaluate_two_cohort_agreement(
         if lock_a != lock_b:
             raise ValueError(f"Final analysis lock mismatch between Cohort A ({lock_a}) and Cohort B ({lock_b})")
 
-        if approved_manifest is not None:
-            actual_manifest_hash = canonical_sha256(approved_manifest)
-            if expected_lock_sha256 is not None and actual_manifest_hash != expected_lock_sha256:
-                raise ValueError(f"Approved manifest hash mismatch: expected {expected_lock_sha256}, got {actual_manifest_hash}")
-            if lock_a != actual_manifest_hash:
-                raise ValueError(f"Run lock {lock_a} does not match approved manifest hash {actual_manifest_hash}")
-            exp_seeds = [int(s) for s in approved_manifest["seeds"]]
-            exp_models = [_spec_to_model_key(sp) for sp in approved_manifest["specs"]]
-            exp_cohorts = {
-                k: {
-                    "single_base": int(v["base"]),
-                    "n_single": int(v["n_single"]),
-                    "pair_base": int(v["base"]),
-                    "n_pairs": int(v["n_pairs"]),
-                }
-                for k, v in approved_manifest["cohorts"].items()
+        if not isinstance(approved_manifest, dict):
+            raise ValueError("Final A+B verification requires the approved manifest (--manifest)")
+        if not isinstance(expected_lock_sha256, str) or not expected_lock_sha256.strip():
+            raise ValueError("Final A+B verification requires the independently recorded manifest digest (--lock-sha256)")
+
+        actual_manifest_hash = canonical_sha256(approved_manifest)
+        if actual_manifest_hash != expected_lock_sha256:
+            raise ValueError(f"Approved manifest hash mismatch: expected {expected_lock_sha256}, got {actual_manifest_hash}")
+        if lock_a != actual_manifest_hash:
+            raise ValueError(f"Run lock {lock_a} does not match approved manifest hash {actual_manifest_hash}")
+
+        exp_specs = list(approved_manifest["specs"])
+        exp_seeds = [int(s) for s in approved_manifest["seeds"]]
+        exp_seed_strs = [str(s) for s in exp_seeds]
+        exp_models = [_spec_to_model_key(sp) for sp in exp_specs]
+        exp_cohorts = {
+            k: {
+                "single_base": int(v["base"]),
+                "n_single": int(v["n_single"]),
+                "pair_base": int(v["base"]),
+                "n_pairs": int(v["n_pairs"]),
             }
-        else:
-            if expected_lock_sha256 is not None and lock_a != expected_lock_sha256:
-                raise ValueError(f"Run lock {lock_a} does not match expected_lock_sha256 {expected_lock_sha256}")
-            exp_seeds = EXPECTED_FINAL_SEEDS
-            exp_models = EXPECTED_FINAL_MODELS
-            exp_cohorts = EXPECTED_FINAL_COHORTS
+            for k, v in approved_manifest["cohorts"].items()
+        }
+        # Build exact expected checkpoint inventory for every expected model and seed
+        manifest_ckpts = approved_manifest.get("checkpoints")
+        if not isinstance(manifest_ckpts, dict) or not manifest_ckpts:
+            raise ValueError("Approved manifest missing non-empty checkpoints inventory")
+        exp_ckpt_inventory: dict[str, dict[str, str]] = {}
+        for sp, mkey in zip(exp_specs, exp_models):
+            fam = sp.split(":")[0]
+            if fam not in manifest_ckpts or not isinstance(manifest_ckpts[fam], dict):
+                raise ValueError(f"Approved manifest missing checkpoint family {fam!r}")
+            exp_ckpt_inventory[mkey] = {}
+            for s_str in exp_seed_strs:
+                if s_str not in manifest_ckpts[fam] or "sha256" not in manifest_ckpts[fam][s_str]:
+                    raise ValueError(f"Approved manifest missing checkpoint hash for {fam} s{s_str}")
+                exp_ckpt_inventory[mkey][s_str] = str(manifest_ckpts[fam][s_str]["sha256"])
 
         for label, tbl in (("A", table_a), ("B", table_b)):
             if list(tbl.get("seeds", [])) != exp_seeds:
@@ -781,13 +864,29 @@ def evaluate_two_cohort_agreement(
             for fld in ("single_base", "n_single", "pair_base", "n_pairs"):
                 if int(tbl.get(fld, -1)) != ec[fld]:
                     raise ValueError(f"Cohort {label} {fld} mismatch: got {tbl.get(fld)}, expected {ec[fld]}")
-            if approved_manifest is not None:
-                for key, by_seed in tbl.get("checkpoint_sha256", {}).items():
-                    fam = key.split("-l0_flush")[0].split("-kv_flush")[0]
-                    for s_str, h in by_seed.items():
-                        exp_h = approved_manifest["checkpoints"][fam][s_str]["sha256"]
-                        if h != exp_h:
-                            raise ValueError(f"Cohort {label} checkpoint hash mismatch for {key} s{s_str}")
+
+            # Require exact checkpoint inventory for every expected model and seed
+            actual_ckpts = tbl.get("checkpoint_sha256")
+            if not isinstance(actual_ckpts, dict) or not actual_ckpts:
+                raise ValueError(f"Cohort {label} missing or empty checkpoint_sha256 inventory")
+            if set(actual_ckpts.keys()) != set(exp_ckpt_inventory.keys()):
+                missing_m = sorted(set(exp_ckpt_inventory.keys()) - set(actual_ckpts.keys()))
+                extra_m = sorted(set(actual_ckpts.keys()) - set(exp_ckpt_inventory.keys()))
+                raise ValueError(f"Cohort {label} checkpoint model inventory mismatch: missing={missing_m}, extra={extra_m}")
+            for mkey, exp_by_seed in exp_ckpt_inventory.items():
+                got_by_seed = actual_ckpts.get(mkey)
+                if not isinstance(got_by_seed, dict) or set(got_by_seed.keys()) != set(exp_by_seed.keys()):
+                    missing_s = sorted(set(exp_by_seed.keys()) - set(got_by_seed.keys() if isinstance(got_by_seed, dict) else ()))
+                    extra_s = sorted(set(got_by_seed.keys() if isinstance(got_by_seed, dict) else ()) - set(exp_by_seed.keys()))
+                    raise ValueError(
+                        f"Cohort {label} checkpoint seed inventory mismatch for {mkey!r}: missing={missing_s}, extra={extra_s}"
+                    )
+                for s_str, exp_h in exp_by_seed.items():
+                    if got_by_seed[s_str] != exp_h:
+                        raise ValueError(
+                            f"Cohort {label} checkpoint hash mismatch for {mkey} s{s_str}: "
+                            f"got {got_by_seed[s_str]!r}, expected {exp_h!r}"
+                        )
 
     da, db = table_a.get("decision", {}), table_b.get("decision", {})
     group_keys = (
@@ -837,8 +936,10 @@ def main() -> None:
 
     out_payload = table_a
     if args.run_dir_b is not None:
+        if args.manifest is None or not args.lock_sha256:
+            ap.error("Final A+B verification (--run-dir-b) requires both --manifest and --lock-sha256")
         table_b = compute_cohort_table(args.run_dir_b)
-        approved = json.loads(args.manifest.read_text(encoding="utf-8")) if args.manifest is not None else None
+        approved = json.loads(args.manifest.read_text(encoding="utf-8"))
         out_payload = {
             "cohort_A": table_a,
             "cohort_B": table_b,

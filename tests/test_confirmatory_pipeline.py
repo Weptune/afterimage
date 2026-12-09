@@ -92,22 +92,47 @@ def _make_synthetic_run(
     ckpt_hashes = {}
 
     for m in models:
-        ckpt_hashes[m] = {str(s): f"{m}-{s}" for s in seeds}
+        fam = m.split("-l0_flush")[0].split("-kv_flush")[0]
+        ckpt_hashes[m] = {str(s): f"{fam}-{s}" for s in seeds}
         for si, s in enumerate(seeds):
             # --- Natural recurrence rows ---
             r_rate = rec_rates.get(m, [0.05] * n_s)[si]
             n_rec = int(round(r_rate * n_single))
             rec_rows = []
             for i in range(n_single):
+                truth_0 = i % 2
                 is_rec = i < n_rec
+                is_corr = is_rec or (i < n_single // 4)
+                is_init = is_corr or (i < n_single // 3)
+                # Consistent full-precision probabilities matching truth_0 and flags
+                p_right = 0.87654321 if truth_0 == 1 else 0.12345679
+                p_wrong = 0.12345679 if truth_0 == 1 else 0.87654321
+                p_pre = p_wrong if is_init else p_right
+                p_r0 = p_right if (is_corr or not is_init) else p_wrong
+                p_dark = {
+                    str(h): (p_wrong if (is_rec and h >= 2) else p_right)
+                    for h in range(1, 13)
+                }
+                p_pre_pix = p_wrong if is_rec else p_right
+                p_r0_pix = p_right
+                p_dark_pix = {
+                    str(h): (p_wrong if (is_rec and h >= 2) else p_right)
+                    for h in (1, 2, 4, 8, 12)
+                }
                 rec_rows.append({
                     "model": m,
                     "seed": s,
                     "world_idx": i,
                     "world_seed": single_base + i,
-                    "truth_0": i % 2,
-                    "initial_error": is_rec or (i < n_single // 3),
-                    "corrected": is_rec or (i < n_single // 4),
+                    "truth_0": truth_0,
+                    "p_pre": p_pre,
+                    "p_r0": p_r0,
+                    "p_dark": p_dark,
+                    "p_pre_pix": p_pre_pix,
+                    "p_r0_pix": p_r0_pix,
+                    "p_dark_pix": p_dark_pix,
+                    "initial_error": is_init,
+                    "corrected": is_corr,
                     "recurred_any_h8": is_rec,
                     "recurred_any_h12": is_rec,
                     "first_return_step": 2 if is_rec else None,
@@ -362,10 +387,17 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compute_cohort_table(p_dup)
 
-            # 3. Mismatched truth_0 between models on same world ID
+            # 3. Mismatched truth_0 between models on same world ID (with consistent probabilities for that row)
             p_bad = _make_synthetic_run(Path(tmp) / "bad_truth", n_single=20, n_pairs=20)
             rows = [json.loads(ln) for ln in (p_bad / rel).read_text(encoding="utf-8").splitlines()]
             rows[0]["truth_0"] = 1 - rows[0]["truth_0"]
+            # Flip probabilities too so flag recomputation passes and cross-model truth_0 mismatch is isolated
+            rows[0]["p_pre"] = 1.0 - rows[0]["p_pre"]
+            rows[0]["p_r0"] = 1.0 - rows[0]["p_r0"]
+            rows[0]["p_dark"] = {k: 1.0 - v for k, v in rows[0]["p_dark"].items()}
+            rows[0]["p_pre_pix"] = 1.0 - rows[0]["p_pre_pix"]
+            rows[0]["p_r0_pix"] = 1.0 - rows[0]["p_r0_pix"]
+            rows[0]["p_dark_pix"] = {k: 1.0 - v for k, v in rows[0]["p_dark_pix"].items()}
             txt = "\n".join(json.dumps(r) for r in rows) + "\n"
             (p_bad / rel).write_text(txt, encoding="utf-8")
             m = json.loads((p_bad / "run_manifest.json").read_text(encoding="utf-8"))
@@ -535,6 +567,24 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
                     manifest_path=Path(tmp) / "m.json", lock_sha256="f" * 64,
                 )
 
+    def test_flag_disagreement_with_intact_raw_probabilities_is_rejected(self):
+        """Altering a stored recurrence flag while leaving raw probabilities intact MUST fail validation."""
+        with tempfile.TemporaryDirectory() as tmp:
+            rel = "natural_recurrence/transformer-l0gate__s1729.jsonl"
+            for field in ("recurred_any_h8", "corrected", "recurred_pix_h8"):
+                p = _make_synthetic_run(Path(tmp) / f"flag_{field}", n_single=20, n_pairs=20)
+                rows = [json.loads(ln) for ln in (p / rel).read_text(encoding="utf-8").splitlines()]
+                # Flip ONLY the stored flag while keeping p_pre, p_r0, p_dark, pixel probs, and truth_0 intact
+                rows[0][field] = not bool(rows[0][field])
+                txt = "\n".join(json.dumps(r) for r in rows) + "\n"
+                (p / rel).write_text(txt, encoding="utf-8")
+                # Re-hash so file SHA-256 passes and the flag recomputer itself must catch the discrepancy
+                m = json.loads((p / "run_manifest.json").read_text(encoding="utf-8"))
+                m["row_sha256"][rel] = _sha256_bytes((p / rel).read_bytes())
+                (p / "run_manifest.json").write_text(json.dumps(m), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, f"flag disagreement.*{field}"):
+                    compute_cohort_table(p)
+
     def test_reserved_cohorts_blocked_and_final_agreement_rejects_bad_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             # Reserved cohort A/B blocked without explicit approval + manifest + lock
@@ -549,8 +599,24 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
                     out_dir=Path(tmp) / "blocked_b", allow_final_cohorts=True,
                 )
 
+            # Build approved manifest matching synthetic checkpoints and compute exact canonical lock
+            fams = sorted({sp.split(":")[0] for sp in PRIMARY_SPECS})
+            approved_manifest = {
+                "schema_version": "confirmatory-v2",
+                "specs": list(PRIMARY_SPECS),
+                "seeds": list(ALL_SEEDS),
+                "cohorts": {
+                    "A": {"base": 2_000_000, "n_single": 400, "n_pairs": 200},
+                    "B": {"base": 3_000_000, "n_single": 400, "n_pairs": 200},
+                },
+                "checkpoints": {
+                    fam: {str(s): {"path": f"runs/{fam}/s{s}.pt", "sha256": f"{fam}-{s}"} for s in ALL_SEEDS}
+                    for fam in fams
+                },
+            }
+            lock = canonical_sha256(approved_manifest)
+
             # Build full-scale synthetic A (400/200) and B (400/200) with matching lock
-            lock = "b" * 64
             pa = _make_synthetic_run(
                 Path(tmp) / "A", cohort="A", single_base=2_000_000, n_single=400,
                 pair_base=2_000_000, n_pairs=200, lock_sha256=lock,
@@ -562,41 +628,79 @@ class ConfirmatoryPipelineTests(unittest.TestCase):
             ta = compute_cohort_table(pa)
             tb = compute_cohort_table(pb)
 
-            # Valid A + B confirms
-            ag = evaluate_two_cohort_agreement(ta, tb, strict_final=True, expected_lock_sha256=lock)
+            # Valid A + B with approved manifest & exact digest confirms
+            ag = evaluate_two_cohort_agreement(
+                ta, tb, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+            )
             self.assertEqual(ag["overall_status"], "CONFIRMED")
+
+            # Omitted lock arguments (--manifest or --lock-sha256) -> REJECTED
+            with self.assertRaisesRegex(ValueError, "approved manifest"):
+                evaluate_two_cohort_agreement(ta, tb, strict_final=True, approved_manifest=None, expected_lock_sha256=lock)
+            with self.assertRaisesRegex(ValueError, "manifest digest"):
+                evaluate_two_cohort_agreement(ta, tb, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=None)
+            with self.assertRaisesRegex(ValueError, "manifest digest"):
+                evaluate_two_cohort_agreement(ta, tb, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256="")
+
+            # Empty checkpoint inventory -> REJECTED
+            tb_empty_inv = copy.deepcopy(tb)
+            tb_empty_inv["checkpoint_sha256"] = {}
+            with self.assertRaisesRegex(ValueError, "empty checkpoint_sha256"):
+                evaluate_two_cohort_agreement(
+                    ta, tb_empty_inv, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
+
+            # One missing seed hash in checkpoint inventory -> REJECTED
+            tb_missing_seed = copy.deepcopy(tb)
+            del tb_missing_seed["checkpoint_sha256"]["transformer-l0gate"]["1733"]
+            with self.assertRaisesRegex(ValueError, "checkpoint seed inventory mismatch.*1733"):
+                evaluate_two_cohort_agreement(
+                    ta, tb_missing_seed, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
 
             # Cohort A supplied twice -> REJECTED
             with self.assertRaises(ValueError):
-                evaluate_two_cohort_agreement(ta, ta, strict_final=True)
+                evaluate_two_cohort_agreement(
+                    ta, ta, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
 
             # Development table -> REJECTED
             t_dev = copy.deepcopy(tb)
             t_dev["cohort"] = "DEV_DRYRUN"
             with self.assertRaises(ValueError):
-                evaluate_two_cohort_agreement(ta, t_dev, strict_final=True)
+                evaluate_two_cohort_agreement(
+                    ta, t_dev, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
 
             # Partial run (only 3 seeds or n_single=100) -> REJECTED
             t_part = copy.deepcopy(tb)
             t_part["seeds"] = [1729, 1730, 1731]
             with self.assertRaises(ValueError):
-                evaluate_two_cohort_agreement(ta, t_part, strict_final=True)
+                evaluate_two_cohort_agreement(
+                    ta, t_part, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
             t_small = copy.deepcopy(tb)
             t_small["n_single"] = 100
             with self.assertRaises(ValueError):
-                evaluate_two_cohort_agreement(ta, t_small, strict_final=True)
+                evaluate_two_cohort_agreement(
+                    ta, t_small, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
 
             # Mismatched locks -> REJECTED
             t_badlock = copy.deepcopy(tb)
             t_badlock["manifest_lock_sha256"] = "c" * 64
             with self.assertRaises(ValueError):
-                evaluate_two_cohort_agreement(ta, t_badlock, strict_final=True)
+                evaluate_two_cohort_agreement(
+                    ta, t_badlock, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+                )
 
             # Cohort B failing one criterion yields UNREPLICATED_OR_INCONCLUSIVE
             tb_fail = copy.deepcopy(tb)
             tb_fail["decision"]["ep2_gate_mitigation_pass"] = False
             tb_fail["decision"]["criteria"]["ep2_l0gate_own_floor_every_seed"]["passed"] = False
-            ag_fail = evaluate_two_cohort_agreement(ta, tb_fail, strict_final=True, expected_lock_sha256=lock)
+            ag_fail = evaluate_two_cohort_agreement(
+                ta, tb_fail, strict_final=True, approved_manifest=approved_manifest, expected_lock_sha256=lock,
+            )
             self.assertEqual(ag_fail["overall_status"], "UNREPLICATED_OR_INCONCLUSIVE")
             self.assertFalse(ag_fail["per_criterion_agreed"]["ep2_l0gate_own_floor_every_seed"]["both_passed"])
 
