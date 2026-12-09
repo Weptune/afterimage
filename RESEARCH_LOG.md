@@ -1,5 +1,22 @@
 # Research log
 
+## 2026-12-09 (ROUND 2 `[DEV]`: PRECISION-GATED ALL-LAYER EPISTEMIC GATE `transformer-epistemic-v2`, 45 MODELS)
+
+### 22. Round 2 Diagnosis (`dev27`), 5-Seed CUDA Training, and Full Benchmark (`dev28`)
+- **Commands & runtimes:**
+  - `& .\.venv-cpu\Scripts\python.exe -u -m scripts.round2_diagnostics` (~10 min on fresh disjoint `dev27 = 1995000..1995199`) + 1-seed `zero_mem_at_rec` causal check (~1 min).
+  - `$env:CUBLAS_WORKSPACE_CONFIG=":4096:8"; & .\.venv\Scripts\python.exe -m afterimage train --config configs/transformer-epistemic-v2-s{1729..1733}.json --device cuda --data runs/replication-20261208/s<seed>/data --out runs/transformer-epistemic-v2-20261209/s<seed>/sequence` (~47 min total for 5 seeds on RTX 3050 CUDA; final `val = 0.0419, 0.0455, 0.0435, 0.0437, 0.0410`; exact `854,739` params).
+  - `& .\.venv-cpu\Scripts\python.exe -u -m scripts.round2_benchmark` (parallel across 4 families × 5 seeds on fresh disjoint `dev28 = 1996000..1996399`, verified 100% map-fingerprint disjoint from all 34 prior dev splits and Cohorts A & B) + `& .\.venv-cpu\Scripts\python.exe -m scripts.report_round2`.
+- **Files:** `afterimage/model.py` (`frame_precision`, `_epistemic_v2_attn_bias`, `epistemic_gate_v2=True`), `tests/test_epistemic_v2.py`, `configs/transformer-epistemic-v2-s{1729..1733}.json`, `scripts/freeze_final.py` (35 dev splits), `scripts/round2_diagnostics.py`, `scripts/round2_benchmark.py`, `scripts/report_round2.py`, `runs/round2-diag-dev27/`, `runs/transformer-epistemic-v2-20261209/`, `runs/round2-eval-dev28/`, `docs/evidence/round2-epistemic-v2/{summary.json,README.md,round2_summary.{png,svg}}`, `website/figs/round2_summary.svg`.
+- **Key findings & failure cases:**
+  - *Contrastive `state.memory` shortcut:* `dev27` falsified our initial Layer-1-only hypothesis (`all_layers` masking still gave `−18.2 pp` on `SAME` on `transformer-blind`) and traced the `SAME` drop to stale blind `state.memory` entering `posterior(code, memory)` at recontact (`zero_mem_at_rec` collapsed `SAME` from `−13.2 pp → +0.0 pp`).
+  - *Full `dev28` outcomes (`transformer-epistemic-v2` vs `l0gate` / `tagged-redark` / `blind`):*
+    - Natural recurrence (`2,000` trials, zero swaps): **`3.90%` (`15.7%` cond, `12` rec+fail, `89.25%` own nav)** vs `3.95% / 17.10% / 21.80%` (paired `−13.20 pp [5/5]` vs `tagged-redark`).
+    - Executed navigation (`200` pairs × 5 seeds): **`ALL 89.6% → 89.7% (+0.1 pp)`, `OPP 88.4% → 88.4% (+0.0 pp)`, `SAME 90.7% → 90.9% (+0.2 pp)`** (`0/5` negCI; eliminating `l0gate`'s `−5.7 pp [2/5]` `SAME` drop).
+    - Multi-frame (`R=1,4,8`) & 2-cycle: `0/5` donor contamination everywhere (`−0.0003` to `+0.0007`), removing `l0gate`'s `+0.0152 [2/5]` C1 residual.
+    - Foggy return (`SNR = 0.0..1.0`): **`94.9–95.4%`** pre-gap correct retention across all SNRs (`ownB = 0.203..0.205` at `SNR ≤ 0.5`, `0.078` at `SNR = 1.0`), winning **`5/5` paired CIs** vs `tagged-redark` at every SNR and **`5/5` (`−0.445..−0.448`)** vs `l0gate` across `SNR = 0.0..0.5`.
+    - TV static & Gaussian noise: **`95.4%`** retention (`0.203` vs `0.647` `l0gate`) on `static_0.30`; light noise `σ = 0.05` cleanly gated (`0.086`, `oppDonB = 0.111`). **Failure case:** at moderate additive Gaussian noise `σ = 0.15`, pixel `coherence` drops conservatively (`ownB = 0.205, oppDonB = 0.561`) even though the Conv2d encoder can still denoise `σ = 0.15` (`l0gate`: `0.083 / 0.086`).
+
 ## 2026-12-09 (LOCKED CONFIRMATORY EVALUATION — RESERVED COHORTS A & B)
 
 ### 21. Confirmatory Publication, Figure, and Locked Cohort A Replay (`docs/paper_draft.md`, `README.md`, `website/replay.html`, `docs/evidence/confirmatory-final/confirmatory_ab.{png,svg}`)

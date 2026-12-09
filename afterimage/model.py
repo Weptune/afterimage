@@ -16,6 +16,7 @@ class State(NamedTuple):
     views: Views | None = None
     context: torch.Tensor | None = None
     observed: bool = False
+    obs_conf: torch.Tensor | None = None
 
 
 class _CausalBlock(nn.Module):
@@ -37,7 +38,12 @@ class _CausalBlock(nn.Module):
             nn.Linear(d_ff, d_model),
         )
 
-    def forward(self, x: torch.Tensor, attn_mask: torch.Tensor | None = None) -> torch.Tensor:
+    def forward(
+        self,
+        x: torch.Tensor,
+        attn_mask: torch.Tensor | None = None,
+        attn_bias: torch.Tensor | None = None,
+    ) -> torch.Tensor:
         b, t, d = x.shape
         h = self.norm1(x)
         qkv = self.qkv(h).view(b, t, 3, self.nhead, self.head_dim)
@@ -47,6 +53,12 @@ class _CausalBlock(nn.Module):
         mask = torch.triu(torch.ones(t, t, device=x.device, dtype=torch.bool), diagonal=1)
         if attn_mask is not None:
             mask = mask | attn_mask
+        if attn_bias is not None:
+            # attn_bias has shape (B, 1, T, T) or (T, T); mask any -inf entries cleanly
+            inf_mask = torch.isneginf(attn_bias)
+            finite_bias = torch.where(inf_mask, torch.zeros_like(attn_bias), attn_bias)
+            scores = scores + finite_bias
+            mask = mask | inf_mask
         scores = scores.masked_fill(mask, float("-inf"))
         attn = torch.softmax(scores, dim=-1)
         out = torch.matmul(attn, v).transpose(1, 2).contiguous().view(b, t, d)
@@ -84,10 +96,81 @@ def _epistemic_l0_mask(obs_flags: torch.Tensor) -> torch.Tensor | None:
     return torch.tensor(rows, device=obs_flags.device, dtype=torch.bool)
 
 
+def frame_precision(
+    observation: torch.Tensor,
+    *,
+    c_lo: float = 0.045,
+    c_hi: float = 0.105,
+) -> torch.Tensor:
+    """Intrinsic simulator-free structural visual precision in [0, 1] per frame (B, 1).
+
+    Combines 4x4 block-averaged spatial contrast with spatial coherence
+    ``var(pool(x)) / (var(x) + 1e-6)`` so both uniform gray fog (zero contrast) and
+    high-frequency additive white noise / TV static (near-zero coherence) map to 0.0,
+    while structured real scenes map cleanly to 1.0.
+    """
+    pooled = F.avg_pool2d(observation.float(), kernel_size=4, stride=4)
+    v_raw = observation.float().var(dim=(1, 2, 3), unbiased=False)
+    v_pool = pooled.var(dim=(1, 2, 3), unbiased=False)
+    coherence = v_pool / (v_raw + 1e-6)
+    signal = torch.sqrt(v_pool.clamp_min(0.0)) * coherence
+    conf = ((signal - c_lo) / max(c_hi - c_lo, 1e-6)).clamp(0.0, 1.0)
+    return conf.to(dtype=observation.dtype).unsqueeze(-1)
+
+
+def _epistemic_v2_attn_bias(
+    flags: torch.Tensor,
+    *,
+    alpha: float = 8.0,
+    imag_thresh: float = 0.5,
+) -> torch.Tensor | None:
+    """Build batched (B, 1, T, T) transition-only, precision-weighted epistemic attention bias.
+
+    ``flags`` has shape ``(B, T)`` with values in ``[0, 1]`` recording token sensory precision
+    (``0.0`` for imagined or blank-fog tokens, ``(0, 1)`` for foggy observations, ``1.0`` for
+    clear real observations). A position ``k`` is a post-gap recontact transition iff ``k > 0``,
+    ``flags[b, k] > 0``, and ``flags[b, k - 1] < imag_thresh`` — so consecutive clear real
+    frames (``R = 2, 4, 8``) never block each other. For each query ``i`` and earlier key
+    ``j < i``, let ``g`` be the maximum transition precision at any ``k`` with ``j < k <= i``:
+      * ``g == 0`` -> ``0.0`` (unblocked)
+      * ``g >= 0.999`` -> ``-inf`` (exact hard block)
+      * ``0 < g < 0.999`` -> ``-alpha * g`` (smooth precision-weighted logit penalty)
+    """
+    b, t = flags.shape
+    if t <= 1:
+        return None
+    f_list = flags.detach().to(dtype=torch.float32).cpu().tolist()
+    any_nonzero = False
+    out = [[[0.0] * t for _ in range(t)] for _ in range(b)]
+    for bi in range(b):
+        row_f = f_list[bi]
+        # Mark transition-only post-gap recontact strengths per position k
+        trans = [0.0] * t
+        for k in range(1, t):
+            if row_f[k] > 0.0 and row_f[k - 1] < imag_thresh:
+                trans[k] = float(row_f[k])
+        if not any(v > 0.0 for v in trans):
+            continue
+        any_nonzero = True
+        for i in range(t):
+            max_g = 0.0
+            for j in range(i - 1, -1, -1):
+                if trans[j + 1] > max_g:
+                    max_g = trans[j + 1]
+                if max_g >= 0.999:
+                    out[bi][i][j] = float("-inf")
+                elif max_g > 0.0:
+                    out[bi][i][j] = -alpha * max_g
+    if not any_nonzero:
+        return None
+    return torch.tensor(out, device=flags.device, dtype=flags.dtype).unsqueeze(1)
+
+
 class WorldModel(nn.Module):
     def __init__(self, shape, latent, hidden, channels, kind="recurrent", observation_head="plain",
                  view_memory=False, view_code_width=0, context_window=16, source_tags=False,
-                 transformer_layers=2, transformer_heads=4, epistemic_l0_gate=False):
+                 transformer_layers=2, transformer_heads=4, epistemic_l0_gate=False,
+                 epistemic_gate_v2=False, epistemic_v2_alpha=8.0):
         super().__init__()
         height, width = shape
         if min(shape) < 8 or height % 8 or width % 8:
@@ -100,6 +183,8 @@ class WorldModel(nn.Module):
         self.context_window = int(context_window)
         self.source_tags = bool(source_tags)
         self.epistemic_l0_gate = bool(epistemic_l0_gate)
+        self.epistemic_gate_v2 = bool(epistemic_gate_v2)
+        self.epistemic_v2_alpha = float(epistemic_v2_alpha)
         self.view_memory = ViewMemory(width, height, view_code_width) if view_memory else None
         features = channels * 2
         base = (features, height // 8, width // 8)
@@ -145,21 +230,45 @@ class WorldModel(nn.Module):
     def condition(self, observation, state):
         memory = state.memory if self.kind in ("recurrent", "transformer") else torch.zeros_like(state.memory)
         code = self.encoder(observation)
+        if self.kind == "transformer" and self.epistemic_gate_v2 and self.source_tags:
+            conf = frame_precision(observation).to(dtype=memory.dtype)  # (B, 1)
+            if state.context is not None and state.context.shape[1] > 0:
+                prev_imag = (state.context[:, -1, -1:] < 0.5).to(dtype=memory.dtype)
+            else:
+                prev_imag = torch.zeros_like(conf)
+            # Decouple stale blind memory at imagined -> observed transition in proportion to precision
+            decouple = prev_imag * conf
+            mem_in = (1.0 - decouple) * memory
+            z_post = self.posterior(torch.cat((code, mem_in), dim=-1))
+            # Precision-weighted belief update: uninformative fog (conf=0) preserves prior state
+            latent = conf * z_post + (1.0 - conf) * state.latent
+            mem_out = mem_in
+            return State(mem_out, latent,
+                         self.view_memory.observe(state.views, observation) if self.view_memory else None,
+                         state.context, True, conf)
         return State(memory, self.posterior(torch.cat((code, memory), dim=-1)),
                      self.view_memory.observe(state.views, observation) if self.view_memory else None,
-                     state.context, True)
+                     state.context, True, None)
 
     def transition(self, state, action):
         encoded = F.one_hot(action, len(Action)).to(state.latent.dtype)
         if self.kind == "transformer":
-            flag_val = 1.0 if (self.source_tags and state.observed) else 0.0
-            flag = state.latent.new_full((state.latent.shape[0], 1), flag_val)
+            if self.epistemic_gate_v2 and self.source_tags and state.observed and state.obs_conf is not None:
+                flag = state.obs_conf.to(device=state.latent.device, dtype=state.latent.dtype)
+            else:
+                flag_val = 1.0 if (self.source_tags and state.observed) else 0.0
+                flag = state.latent.new_full((state.latent.shape[0], 1), flag_val)
             tok = torch.cat((state.latent, encoded, flag), dim=-1).unsqueeze(1)
             ctx = tok if (state.context is None or state.context.shape[1] == 0) else torch.cat((state.context, tok), dim=1)
             if ctx.shape[1] > self.context_window:
                 ctx = ctx[:, -self.context_window:, :]
             h = self.token_in(ctx) + self.pos_emb[:, :ctx.shape[1], :]
-            if self.epistemic_l0_gate and self.source_tags:
+            if self.epistemic_gate_v2 and self.source_tags:
+                v2_bias = _epistemic_v2_attn_bias(ctx[:, :, -1], alpha=self.epistemic_v2_alpha)
+                for blk in self.dynamics:
+                    h = blk(h, attn_bias=v2_bias)
+                h = self.ctx_norm(h)
+            elif self.epistemic_l0_gate and self.source_tags:
                 l0_mask = _epistemic_l0_mask(ctx[0, :, -1] > 0.5)
                 for li, blk in enumerate(self.dynamics):
                     h = blk(h, l0_mask if li == 0 else None)
@@ -169,12 +278,12 @@ class WorldModel(nn.Module):
             memory = torch.tanh(h[:, -1, :])
             return State(memory, self.prior(memory),
                          self.view_memory.advance(state.views, action) if self.view_memory else None,
-                         ctx, False)
+                         ctx, False, None)
         values = torch.cat((state.latent, encoded), dim=-1)
         memory = self.dynamics(values, state.memory) if self.kind == "recurrent" else self.dynamics(values)
         return State(memory, self.prior(memory),
                      self.view_memory.advance(state.views, action) if self.view_memory else None,
-                     None, False)
+                     None, False, None)
 
     def decode(self, state):
         fallback = self.decoder(torch.cat((state.memory, state.latent), dim=-1))
