@@ -1,0 +1,191 @@
+{
+  "schema_version": "confirmatory-v2",
+  "specs": [
+    "transformer-l0gate:standard",
+    "transformer-tagged-redark:standard",
+    "transformer-blind:standard",
+    "transformer-blind:l0_flush",
+    "blind-gru:standard"
+  ],
+  "seeds": [
+    1729,
+    1730,
+    1731,
+    1732,
+    1733
+  ],
+  "cohorts": {
+    "A": {
+      "base": 2000000,
+      "n_single": 400,
+      "n_pairs": 200
+    },
+    "B": {
+      "base": 3000000,
+      "n_single": 400,
+      "n_pairs": 200
+    }
+  },
+  "probe_base": 400000,
+  "probe_worlds": 150,
+  "blind_steps": 12,
+  "primary_h": 8,
+  "max_h": 12,
+  "t_exec": 20,
+  "passage_min_cells": 1.5,
+  "secondary_audit": {
+    "families": [
+      "transformer-l0gate",
+      "transformer-tagged-redark",
+      "transformer-blind"
+    ],
+    "seeds": [
+      1729,
+      1730,
+      1731,
+      1732,
+      1733
+    ],
+    "pair_selection": "first_100_pairs",
+    "n_pairs": 100,
+    "cohorts": {
+      "A": {
+        "pair_base": 2000000,
+        "n_pairs": 100
+      },
+      "B": {
+        "pair_base": 3000000,
+        "n_pairs": 100
+      }
+    },
+    "blind_steps": 12,
+    "two_cycle_blind1": 6,
+    "two_cycle_dark": 4,
+    "snr_list": [
+      0.0,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "offsets": [
+      -6,
+      -2,
+      2,
+      6
+    ]
+  },
+  "checkpoints": {
+    "transformer-l0gate": {
+      "1729": {
+        "path": "runs/transformer-l0gate-20261208/s1729/step-003000.pt",
+        "sha256": "02c5c3e35c77f4f9763c369984437c5be3172c34d4f46028c80e436175dd9fca"
+      },
+      "1730": {
+        "path": "runs/transformer-l0gate-20261208/s1730/step-003000.pt",
+        "sha256": "545dcd8f17c12236ea230fd1f7cae1101c6a1c2847d7d2e3d347db525a1dde97"
+      },
+      "1731": {
+        "path": "runs/transformer-l0gate-20261208/s1731/step-003000.pt",
+        "sha256": "166e3439bf4663a6d0a482d47e5eeced8aa4cbf97c311fa5b4a23e4e5f4d33f8"
+      },
+      "1732": {
+        "path": "runs/transformer-l0gate-20261208/s1732/step-003000.pt",
+        "sha256": "f63cbc5d4a2f2dba9ec6a33f507bace5980e321403003dc7f3e436bb3ae9eedf"
+      },
+      "1733": {
+        "path": "runs/transformer-l0gate-20261208/s1733/step-003000.pt",
+        "sha256": "4c19449cd6e98df2b91175368f38d95765e5f80782fda305d8b77ce16c9a80d2"
+      }
+    },
+    "transformer-tagged-redark": {
+      "1729": {
+        "path": "runs/transformer-tagged-redark-20261208/s1729/sequence/step-003000.pt",
+        "sha256": "cca51d1d329047e42f03b54f3f5aa45c16bd8346cb93a0411d9ea26b135667f5"
+      },
+      "1730": {
+        "path": "runs/transformer-tagged-redark-20261208/s1730/sequence/step-003000.pt",
+        "sha256": "e68f83253476de2932c716e92adb82d5a4f8866122244f9880b3b62ff0f06a32"
+      },
+      "1731": {
+        "path": "runs/transformer-tagged-redark-20261208/s1731/sequence/step-003000.pt",
+        "sha256": "d3bf8cfb7683ff7a9baeb941998686af4d80abb44fcb4e37a477263841840a31"
+      },
+      "1732": {
+        "path": "runs/transformer-tagged-redark-20261208/s1732/sequence/step-003000.pt",
+        "sha256": "a4532844067f75ba679913d046fb0d8afbdd90e7e8013fd7f67c1bff57fdfce7"
+      },
+      "1733": {
+        "path": "runs/transformer-tagged-redark-20261208/s1733/sequence/step-003000.pt",
+        "sha256": "8c245403fe58f4da0944ac4097bae7071329e845349a5bd745d227ab6203094c"
+      }
+    },
+    "transformer-blind": {
+      "1729": {
+        "path": "runs/transformer-blind-20261208/s1729/sequence/step-003000.pt",
+        "sha256": "846468c1b814622fe596995e0523ea295e8004d026ec0b4599114fc644b8005d"
+      },
+      "1730": {
+        "path": "runs/transformer-blind-20261208/s1730/sequence/step-003000.pt",
+        "sha256": "ecfddd2ce825ece34a553f699ce4509f2b5fbb0cdaf88dff15a6e9b17a7def2f"
+      },
+      "1731": {
+        "path": "runs/transformer-blind-20261208/s1731/sequence/step-003000.pt",
+        "sha256": "2f7c10574dc3b38da513fdb4378aa4107df49d203a3d5fd073131f6657b9a598"
+      },
+      "1732": {
+        "path": "runs/transformer-blind-20261208/s1732/sequence/step-003000.pt",
+        "sha256": "25bd45dec58712e84a1edfdfa5bb52fbf196a3444429eedab5383b180b63e397"
+      },
+      "1733": {
+        "path": "runs/transformer-blind-20261208/s1733/sequence/step-003000.pt",
+        "sha256": "b5207d80ca3ba9f383b381dc19745ed15280e271fc8cbb6f1439104e4abd78d1"
+      }
+    },
+    "blind-gru": {
+      "1729": {
+        "path": "runs/blind-gru-20261208/s1729/sequence/step-003000.pt",
+        "sha256": "09aea0826eddf4154af5c74ff38a2f89f2a31cd7ccfb97174e2f0c105e4cd7d2"
+      },
+      "1730": {
+        "path": "runs/blind-gru-20261208/s1730/sequence/step-003000.pt",
+        "sha256": "e4455d7b9228601f8de69a6efddbb37d90550493c68bcd6819c8d2f1e32f1ff4"
+      },
+      "1731": {
+        "path": "runs/blind-gru-20261208/s1731/sequence/step-003000.pt",
+        "sha256": "34868330a71756ee9bf6250282304afacf2b04739d93b611c441092ba0a43561"
+      },
+      "1732": {
+        "path": "runs/blind-gru-20261208/s1732/sequence/step-003000.pt",
+        "sha256": "5c13a397f71a42aaee22d02e60f002d6dc54e79a20c7124583af421fbe4e2033"
+      },
+      "1733": {
+        "path": "runs/blind-gru-20261208/s1733/sequence/step-003000.pt",
+        "sha256": "a65604d96a52980c044371cea68356787ab914dca455fcaf6a5e6d09e5ebc5fd"
+      }
+    }
+  },
+  "code_sha256": {
+    "docs/preregistration_draft.md": "9744ee2a516328f6ec505be5c46a76d564e64167d8d935c02e5da649a1874eaa",
+    "afterimage/__init__.py": "a29b86f54310022581b1935d2a79fd75e6b701f0dbe7f8abd18fb243b13abe5e",
+    "afterimage/model.py": "6869061a92001e15ca78de282b8b59a2843e5bd53c609ae1222599258775b8c3",
+    "afterimage/provenance.py": "48318cd54ccc7d1c52995d20573e35d04a1e27d8a0fd969df7ef5a95b3d71bed",
+    "afterimage/contamination.py": "3e429771af6b669f23bcaf078ce1152df1fbb4249d434603904feefae32f178d",
+    "afterimage/imagination.py": "a4f1ed9ed4829fa9b8c75f7faeb6dbc3701d8719ba894ffe1f992557076a88b0",
+    "afterimage/environment.py": "5a1d13344a762c41e63ee80036176964d3db1b5324d228bc73138f80b3bdc0c8",
+    "afterimage/training.py": "5832fc4fc640b1b08142322742c4b6664cc8360c6cdd41846a917bc13030247a",
+    "afterimage/data.py": "3720488c954905fbbf90545b5840616e43dec6453eb9e44c1b28870ed4f31be3",
+    "afterimage/ledger.py": "51b9622c9391eb101cc2236a1e2d2321a91ee2ebe00b6982c771138fd65df8e9",
+    "afterimage/matched_history.py": "ad687d02c0e19be4f11ed52eab451c3093a095590c295be19fa19d5a0673e4cc",
+    "afterimage/dark_reemergence.py": "f1f6a46a9eb17f2aa712b0ffa0f88391871a5ef324ee3fc69dafb56a6f532ce5",
+    "afterimage/view_memory.py": "13d0bdf87269bc4bbda24d0d2806aec607903b310fffed49d91f0b5b286f2696",
+    "afterimage/_vendor/world_gen.py": "32c8a3bb2dc45755ec2b97f656de7f11416d8177f0e801c1631311acd54ab8ed",
+    "scripts/executed_navigation_assay.py": "3d6be12a183cef89ad0ea939013b503ad3527787d56541842843c36a7d472f59",
+    "scripts/natural_recurrence_assay.py": "4a9a9e71241b6387684a79c89858fef82de1e9d9065f9a4f327088ed6412ed51",
+    "scripts/dark_navigation_assay.py": "afc3bc122a38407aa25c3faff7332eb5494f90a73d6bd24f337f560020e0b89e",
+    "scripts/audit_native_l0gate.py": "95fb43be22e73b3f13bafac7840fccd071f41826f96a16f7482069064cf0944f",
+    "scripts/confirmatory_runner.py": "7e681f009cf283b5e229e74f4d7d97f8af294ac27bbdefcdc943bf505fa9d237",
+    "scripts/confirmatory_secondary_audit.py": "582930bb16f86517144365569dbaf074afd816cc4a57b7460fcb17ce68b401e3",
+    "scripts/reproduce_confirmatory_table.py": "b7ba11ee8e819afdfcc3c82f564f2b55006556c82b33c7159f61f852778c458e",
+    "scripts/freeze_final.py": "b545eab5ae5ec4cb3035e2f36e4ee58085f41e3f0948d7816cc25ca5239fc74e"
+  }
+}
