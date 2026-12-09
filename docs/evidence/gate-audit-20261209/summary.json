@@ -1,0 +1,2742 @@
+{
+  "dev_base": 1994000,
+  "n_pairs": 100,
+  "blind_steps": 12,
+  "r_list": [
+    1,
+    4,
+    8
+  ],
+  "snr_list": [
+    0.0,
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "equivalence_and_masks": {
+    "transformer-l0gate": {
+      "equivalence_n_checks": 140,
+      "equivalence_max_abs_diff": {
+        "memory": 0.0,
+        "latent": 0.0,
+        "context": 0.0,
+        "decode": 0.0
+      },
+      "equivalence_exact_zero": true,
+      "mask_traces": {
+        "R1_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "l0_blocked_imag_indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.96794761
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000010",
+            "l0_blocked_count": 14,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2
+            ],
+            "l0_blocked_imag_indices": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_unblocked_indices": [
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.93844306
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000100",
+            "l0_blocked_count": 13,
+            "l0_blocked_real_indices": [
+              0,
+              1
+            ],
+            "l0_blocked_imag_indices": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_unblocked_indices": [
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.9036515
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001000",
+            "l0_blocked_count": 12,
+            "l0_blocked_real_indices": [
+              0
+            ],
+            "l0_blocked_imag_indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_unblocked_indices": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.87209978
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000000000010000",
+            "l0_blocked_count": 11,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_unblocked_indices": [
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.90842752
+          }
+        ],
+        "R4_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "l0_blocked_imag_indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.96794761
+          },
+          {
+            "step": "rec2",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000011",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97599051
+          },
+          {
+            "step": "rec3",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97419674
+          },
+          {
+            "step": "rec4",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97305123
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "0000000000011110",
+            "l0_blocked_count": 14,
+            "l0_blocked_real_indices": [
+              11,
+              12,
+              13
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_unblocked_indices": [
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.96644257
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "0000000000111100",
+            "l0_blocked_count": 13,
+            "l0_blocked_real_indices": [
+              10,
+              11,
+              12
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.94807044
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "0000000001111000",
+            "l0_blocked_count": 12,
+            "l0_blocked_real_indices": [
+              9,
+              10,
+              11
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "l0_unblocked_indices": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.92050748
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000000011110000",
+            "l0_blocked_count": 11,
+            "l0_blocked_real_indices": [
+              8,
+              9,
+              10
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "l0_unblocked_indices": [
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.87996995
+          }
+        ],
+        "R8_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "l0_blocked_imag_indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.96794761
+          },
+          {
+            "step": "rec2",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000011",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97599051
+          },
+          {
+            "step": "rec3",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97419674
+          },
+          {
+            "step": "rec4",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97305123
+          },
+          {
+            "step": "rec5",
+            "ctx_len": 16,
+            "obs_flags": "0000000000011111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.98442735
+          },
+          {
+            "step": "rec6",
+            "ctx_len": 16,
+            "obs_flags": "0000000000111111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.98414909
+          },
+          {
+            "step": "rec7",
+            "ctx_len": 16,
+            "obs_flags": "0000000001111111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.98148569
+          },
+          {
+            "step": "rec8",
+            "ctx_len": 16,
+            "obs_flags": "0000000011111111",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97898307
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "0000000111111110",
+            "l0_blocked_count": 14,
+            "l0_blocked_real_indices": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "l0_unblocked_indices": [
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.94888323
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "0000001111111100",
+            "l0_blocked_count": 13,
+            "l0_blocked_real_indices": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "l0_unblocked_indices": [
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.91097305
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "0000011111111000",
+            "l0_blocked_count": 12,
+            "l0_blocked_real_indices": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_unblocked_indices": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.87925849
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000111111110000",
+            "l0_blocked_count": 11,
+            "l0_blocked_real_indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_blocked_imag_indices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "l0_unblocked_indices": [
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.82026859
+          }
+        ],
+        "two_cycle": [
+          {
+            "step": "c1_rec",
+            "ctx_len": 11,
+            "obs_flags": "11111000001",
+            "l0_blocked_count": 10,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              10
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.9677933
+          },
+          {
+            "step": "c1_dark1",
+            "ctx_len": 12,
+            "obs_flags": "111110000010",
+            "l0_blocked_count": 10,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              10,
+              11
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.92924166
+          },
+          {
+            "step": "c1_dark2",
+            "ctx_len": 13,
+            "obs_flags": "1111100000100",
+            "l0_blocked_count": 10,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              10,
+              11,
+              12
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.88966876
+          },
+          {
+            "step": "c1_dark3",
+            "ctx_len": 14,
+            "obs_flags": "11111000001000",
+            "l0_blocked_count": 10,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.84990282
+          },
+          {
+            "step": "c1_dark4",
+            "ctx_len": 15,
+            "obs_flags": "111110000010000",
+            "l0_blocked_count": 10,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "l0_unblocked_indices": [
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.81152138
+          },
+          {
+            "step": "c2_rec",
+            "ctx_len": 16,
+            "obs_flags": "1111100000100001",
+            "l0_blocked_count": 15,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              10
+            ],
+            "l0_blocked_imag_indices": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_unblocked_indices": [
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.97148295
+          },
+          {
+            "step": "c2_dark1",
+            "ctx_len": 16,
+            "obs_flags": "1111000001000010",
+            "l0_blocked_count": 14,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              3,
+              9
+            ],
+            "l0_blocked_imag_indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_unblocked_indices": [
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.92408878
+          },
+          {
+            "step": "c2_dark2",
+            "ctx_len": 16,
+            "obs_flags": "1110000010000100",
+            "l0_blocked_count": 13,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              2,
+              8
+            ],
+            "l0_blocked_imag_indices": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_unblocked_indices": [
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.89743889
+          },
+          {
+            "step": "c2_dark3",
+            "ctx_len": 16,
+            "obs_flags": "1100000100001000",
+            "l0_blocked_count": 12,
+            "l0_blocked_real_indices": [
+              0,
+              1,
+              7
+            ],
+            "l0_blocked_imag_indices": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_unblocked_indices": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.86745144
+          },
+          {
+            "step": "c2_dark4",
+            "ctx_len": 16,
+            "obs_flags": "1000001000010000",
+            "l0_blocked_count": 11,
+            "l0_blocked_real_indices": [
+              0,
+              6
+            ],
+            "l0_blocked_imag_indices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_unblocked_indices": [
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.79077924
+          }
+        ]
+      }
+    },
+    "transformer-tagged-redark": {
+      "equivalence_n_checks": 140,
+      "equivalence_max_abs_diff": {
+        "memory": 0.0,
+        "latent": 0.0,
+        "context": 0.0,
+        "decode": 0.0
+      },
+      "equivalence_exact_zero": true,
+      "mask_traces": {
+        "R1_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000010",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000100",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000000000010000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          }
+        ],
+        "R4_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec2",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000011",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec3",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec4",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "0000000000011110",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "0000000000111100",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "0000000001111000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000000011110000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          }
+        ],
+        "R8_then_4dark": [
+          {
+            "step": "rec1",
+            "ctx_len": 16,
+            "obs_flags": "1111000000000001",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec2",
+            "ctx_len": 16,
+            "obs_flags": "1110000000000011",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec3",
+            "ctx_len": 16,
+            "obs_flags": "1100000000000111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec4",
+            "ctx_len": 16,
+            "obs_flags": "1000000000001111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec5",
+            "ctx_len": 16,
+            "obs_flags": "0000000000011111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec6",
+            "ctx_len": 16,
+            "obs_flags": "0000000000111111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec7",
+            "ctx_len": 16,
+            "obs_flags": "0000000001111111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "rec8",
+            "ctx_len": 16,
+            "obs_flags": "0000000011111111",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark1",
+            "ctx_len": 16,
+            "obs_flags": "0000000111111110",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark2",
+            "ctx_len": 16,
+            "obs_flags": "0000001111111100",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark3",
+            "ctx_len": 16,
+            "obs_flags": "0000011111111000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "dark4",
+            "ctx_len": 16,
+            "obs_flags": "0000111111110000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          }
+        ],
+        "two_cycle": [
+          {
+            "step": "c1_rec",
+            "ctx_len": 11,
+            "obs_flags": "11111000001",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c1_dark1",
+            "ctx_len": 12,
+            "obs_flags": "111110000010",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c1_dark2",
+            "ctx_len": 13,
+            "obs_flags": "1111100000100",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c1_dark3",
+            "ctx_len": 14,
+            "obs_flags": "11111000001000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c1_dark4",
+            "ctx_len": 15,
+            "obs_flags": "111110000010000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c2_rec",
+            "ctx_len": 16,
+            "obs_flags": "1111100000100001",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c2_dark1",
+            "ctx_len": 16,
+            "obs_flags": "1111000001000010",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c2_dark2",
+            "ctx_len": 16,
+            "obs_flags": "1110000010000100",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c2_dark3",
+            "ctx_len": 16,
+            "obs_flags": "1100000100001000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          },
+          {
+            "step": "c2_dark4",
+            "ctx_len": 16,
+            "obs_flags": "1000001000010000",
+            "l0_blocked_count": 0,
+            "l0_blocked_real_indices": [],
+            "l0_blocked_imag_indices": [],
+            "l0_unblocked_indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "l0_attn_mass_on_blocked": 0.0,
+            "l1_attn_mass_on_l0_blocked": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "models": {
+    "transformer-l0gate": {
+      "family": "transformer-l0gate",
+      "seeds": [
+        1729,
+        1730,
+        1731,
+        1732,
+        1733
+      ],
+      "multi_r": {
+        "1": {
+          "own_brier_h4": 0.08288884556123985,
+          "donor_brier_h4": 0.09425635665968954,
+          "delta_brier_h4_all": 0.011367511098449686,
+          "delta_brier_h4_pos_ci": 1,
+          "delta_brier_h4_opp": -0.011552263082494761,
+          "own_err_h4": 0.11199999999999999,
+          "donor_err_h4": 0.132,
+          "delta_brier_h8_all": 0.004741666995419214,
+          "delta_brier_h8_pos_ci": 0
+        },
+        "4": {
+          "own_brier_h4": 0.08599832308404012,
+          "donor_brier_h4": 0.08946757288577813,
+          "delta_brier_h4_all": 0.003469249801738002,
+          "delta_brier_h4_pos_ci": 0,
+          "delta_brier_h4_opp": 0.023926224525359675,
+          "own_err_h4": 0.11399999999999999,
+          "donor_err_h4": 0.12,
+          "delta_brier_h8_all": 0.001496935194790861,
+          "delta_brier_h8_pos_ci": 0
+        },
+        "8": {
+          "own_brier_h4": 0.0854529526087108,
+          "donor_brier_h4": 0.08737488935263245,
+          "delta_brier_h4_all": 0.001921936743921634,
+          "delta_brier_h4_pos_ci": 0,
+          "delta_brier_h4_opp": 0.017906599944283154,
+          "own_err_h4": 0.1,
+          "donor_err_h4": 0.11199999999999999,
+          "delta_brier_h8_all": 0.0016830162185327798,
+          "delta_brier_h8_pos_ci": 0
+        }
+      },
+      "two_cycle": {
+        "c1_own_brier": 0.07667530390212737,
+        "c1_don_brier": 0.08753668820901492,
+        "c1_delta_brier": 0.010861384306887533,
+        "c1_pos_ci": 2,
+        "c1_own_err": 0.10600000000000001,
+        "c1_don_err": 0.12200000000000003,
+        "c2_own_brier": 0.08167136085149782,
+        "c2_don_brier": 0.08601269610927889,
+        "c2_delta_brier": 0.004341335257781077,
+        "c2_pos_ci": 0,
+        "c2_fresh_brier": 0.0822689011041298,
+        "c2_fresh_delta_brier": 0.0005975402526319978,
+        "c2_fresh_pos_ci": 0,
+        "c2_own_err": 0.11200000000000002,
+        "c2_don_err": 0.12,
+        "c2_fresh_err": 0.122
+      },
+      "fog": {
+        "0.0": {
+          "own_brier_r0": 0.6065037939401,
+          "own_brier_h4": 0.5846952772833298,
+          "donor_brier_h4": 0.5879609830453545,
+          "delta_brier_h4": 0.0032657057620247973,
+          "delta_brier_h4_pos_ci": 2,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.63,
+          "donor_err_h4": 0.63,
+          "own_correct_retention_h4": 0.28672834391972757,
+          "per_seed_own_brier_h4": [
+            0.6267,
+            0.6165,
+            0.4373,
+            0.6204,
+            0.6225
+          ],
+          "per_seed_retention_h4": [
+            0.2817,
+            0.2647,
+            0.3,
+            0.2817,
+            0.3056
+          ]
+        },
+        "0.1": {
+          "own_brier_r0": 0.6105095381787723,
+          "own_brier_h4": 0.583699342994433,
+          "donor_brier_h4": 0.5865970438264259,
+          "delta_brier_h4": 0.0028977008319928045,
+          "delta_brier_h4_pos_ci": 1,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.63,
+          "donor_err_h4": 0.63,
+          "own_correct_retention_h4": 0.28672834391972757,
+          "per_seed_own_brier_h4": [
+            0.6274,
+            0.6194,
+            0.4297,
+            0.6195,
+            0.6225
+          ],
+          "per_seed_retention_h4": [
+            0.2817,
+            0.2647,
+            0.3,
+            0.2817,
+            0.3056
+          ]
+        },
+        "0.25": {
+          "own_brier_r0": 0.6140844437325774,
+          "own_brier_h4": 0.5857118378741364,
+          "donor_brier_h4": 0.5873464530087228,
+          "delta_brier_h4": 0.0016346151345863823,
+          "delta_brier_h4_pos_ci": 1,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.63,
+          "donor_err_h4": 0.63,
+          "own_correct_retention_h4": 0.28672834391972757,
+          "per_seed_own_brier_h4": [
+            0.6279,
+            0.6229,
+            0.4386,
+            0.6171,
+            0.6221
+          ],
+          "per_seed_retention_h4": [
+            0.2817,
+            0.2647,
+            0.3,
+            0.2817,
+            0.3056
+          ]
+        },
+        "0.5": {
+          "own_brier_r0": 0.5823458202225329,
+          "own_brier_h4": 0.5856404510329671,
+          "donor_brier_h4": 0.5808487603429634,
+          "delta_brier_h4": -0.004791690690003838,
+          "delta_brier_h4_pos_ci": 0,
+          "own_err_r0": 0.628,
+          "own_err_h4": 0.6279999999999999,
+          "donor_err_h4": 0.626,
+          "own_correct_retention_h4": 0.28672834391972757,
+          "per_seed_own_brier_h4": [
+            0.6195,
+            0.6242,
+            0.4677,
+            0.603,
+            0.6138
+          ],
+          "per_seed_retention_h4": [
+            0.2817,
+            0.2647,
+            0.3,
+            0.2817,
+            0.3056
+          ]
+        },
+        "1.0": {
+          "own_brier_r0": 0.06693282111558829,
+          "own_brier_h4": 0.08288884556123985,
+          "donor_brier_h4": 0.09425635665968954,
+          "delta_brier_h4": 0.011367511098449686,
+          "delta_brier_h4_pos_ci": 1,
+          "own_err_r0": 0.07799999999999999,
+          "own_err_h4": 0.11199999999999999,
+          "donor_err_h4": 0.132,
+          "own_correct_retention_h4": 0.9289505003879486,
+          "per_seed_own_brier_h4": [
+            0.0833,
+            0.094,
+            0.0871,
+            0.0758,
+            0.0742
+          ],
+          "per_seed_retention_h4": [
+            0.9155,
+            0.9265,
+            0.9286,
+            0.9437,
+            0.9306
+          ]
+        }
+      },
+      "off_heading": {
+        "pre_off_brier": 0.28791159577665537,
+        "pre_off_err": 0.425,
+        "clear_off_brier": 0.24911930856984715,
+        "clear_off_err": 0.3715,
+        "blank_fog_off_brier": 0.3924720131752392,
+        "blank_fog_off_err": 0.5235000000000001
+      }
+    },
+    "transformer-tagged-redark": {
+      "family": "transformer-tagged-redark",
+      "seeds": [
+        1729,
+        1730,
+        1731,
+        1732,
+        1733
+      ],
+      "multi_r": {
+        "1": {
+          "own_brier_h4": 0.17043388151947822,
+          "donor_brier_h4": 0.20580644779602936,
+          "delta_brier_h4_all": 0.03537256627655113,
+          "delta_brier_h4_pos_ci": 2,
+          "delta_brier_h4_opp": 0.164812077378442,
+          "own_err_h4": 0.25599999999999995,
+          "donor_err_h4": 0.29800000000000004,
+          "delta_brier_h8_all": 0.024490261441036658,
+          "delta_brier_h8_pos_ci": 1
+        },
+        "4": {
+          "own_brier_h4": 0.13269119580604033,
+          "donor_brier_h4": 0.13194084988905558,
+          "delta_brier_h4_all": -0.000750345916984737,
+          "delta_brier_h4_pos_ci": 1,
+          "delta_brier_h4_opp": 0.0403707058034747,
+          "own_err_h4": 0.21200000000000002,
+          "donor_err_h4": 0.194,
+          "delta_brier_h8_all": 0.0010343597934128665,
+          "delta_brier_h8_pos_ci": 0
+        },
+        "8": {
+          "own_brier_h4": 0.10423981070083257,
+          "donor_brier_h4": 0.10998572090744221,
+          "delta_brier_h4_all": 0.005745910206609643,
+          "delta_brier_h4_pos_ci": 0,
+          "delta_brier_h4_opp": -0.023319801120930857,
+          "own_err_h4": 0.14,
+          "donor_err_h4": 0.148,
+          "delta_brier_h8_all": 0.0011602443844769559,
+          "delta_brier_h8_pos_ci": 0
+        }
+      },
+      "two_cycle": {
+        "c1_own_brier": 0.16203816137777713,
+        "c1_don_brier": 0.26429454199752067,
+        "c1_delta_brier": 0.1022563806197436,
+        "c1_pos_ci": 5,
+        "c1_own_err": 0.22999999999999998,
+        "c1_don_err": 0.414,
+        "c2_own_brier": 0.14141931689197967,
+        "c2_don_brier": 0.23457471232127122,
+        "c2_delta_brier": 0.09315539542929152,
+        "c2_pos_ci": 5,
+        "c2_fresh_brier": 0.27978157573448825,
+        "c2_fresh_delta_brier": 0.13836225884250855,
+        "c2_fresh_pos_ci": 5,
+        "c2_own_err": 0.2,
+        "c2_don_err": 0.358,
+        "c2_fresh_err": 0.42000000000000004
+      },
+      "fog": {
+        "0.0": {
+          "own_brier_r0": 0.6108980683453634,
+          "own_brier_h4": 0.5834137663180485,
+          "donor_brier_h4": 0.5667530628567515,
+          "delta_brier_h4": -0.016660703461296975,
+          "delta_brier_h4_pos_ci": 0,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.61,
+          "donor_err_h4": 0.6079999999999999,
+          "own_correct_retention_h4": 0.32691784046519323,
+          "per_seed_own_brier_h4": [
+            0.626,
+            0.4867,
+            0.6091,
+            0.626,
+            0.5693
+          ],
+          "per_seed_retention_h4": [
+            0.2941,
+            0.4925,
+            0.3043,
+            0.2899,
+            0.2537
+          ]
+        },
+        "0.1": {
+          "own_brier_r0": 0.608003367784976,
+          "own_brier_h4": 0.5908703350190376,
+          "donor_brier_h4": 0.5768958523107353,
+          "delta_brier_h4": -0.013974482708302441,
+          "delta_brier_h4_pos_ci": 0,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.6199999999999999,
+          "donor_err_h4": 0.6159999999999999,
+          "own_correct_retention_h4": 0.3090073927039992,
+          "per_seed_own_brier_h4": [
+            0.6278,
+            0.5318,
+            0.61,
+            0.6246,
+            0.5601
+          ],
+          "per_seed_retention_h4": [
+            0.2941,
+            0.403,
+            0.3043,
+            0.2899,
+            0.2537
+          ]
+        },
+        "0.25": {
+          "own_brier_r0": 0.6027447536510178,
+          "own_brier_h4": 0.5929844232521619,
+          "donor_brier_h4": 0.5874543306968065,
+          "delta_brier_h4": -0.0055300925553554295,
+          "delta_brier_h4_pos_ci": 0,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.626,
+          "donor_err_h4": 0.626,
+          "own_correct_retention_h4": 0.2939954956674429,
+          "per_seed_own_brier_h4": [
+            0.6285,
+            0.5861,
+            0.6112,
+            0.6069,
+            0.5323
+          ],
+          "per_seed_retention_h4": [
+            0.2941,
+            0.3134,
+            0.3043,
+            0.3043,
+            0.2537
+          ]
+        },
+        "0.5": {
+          "own_brier_r0": 0.5555786117875159,
+          "own_brier_h4": 0.518256121249596,
+          "donor_brier_h4": 0.5013903614294881,
+          "delta_brier_h4": -0.016865759820108024,
+          "delta_brier_h4_pos_ci": 0,
+          "own_err_r0": 0.62,
+          "own_err_h4": 0.5980000000000001,
+          "donor_err_h4": 0.592,
+          "own_correct_retention_h4": 0.3372141848303241,
+          "per_seed_own_brier_h4": [
+            0.6263,
+            0.5823,
+            0.5798,
+            0.3981,
+            0.4049
+          ],
+          "per_seed_retention_h4": [
+            0.2941,
+            0.2687,
+            0.3043,
+            0.5652,
+            0.2537
+          ]
+        },
+        "1.0": {
+          "own_brier_r0": 0.06984396457814072,
+          "own_brier_h4": 0.17043388151947822,
+          "donor_brier_h4": 0.20580644779602936,
+          "delta_brier_h4": 0.03537256627655113,
+          "delta_brier_h4_pos_ci": 2,
+          "own_err_r0": 0.094,
+          "own_err_h4": 0.25599999999999995,
+          "donor_err_h4": 0.29800000000000004,
+          "own_correct_retention_h4": 0.9087204641752873,
+          "per_seed_own_brier_h4": [
+            0.1685,
+            0.1567,
+            0.1526,
+            0.1525,
+            0.2219
+          ],
+          "per_seed_retention_h4": [
+            0.9265,
+            0.9104,
+            0.9275,
+            0.8986,
+            0.8806
+          ]
+        }
+      },
+      "off_heading": {
+        "pre_off_brier": 0.2878829505604895,
+        "pre_off_err": 0.4325,
+        "clear_off_brier": 0.2655623918698983,
+        "clear_off_err": 0.42299999999999993,
+        "blank_fog_off_brier": 0.39140768667345466,
+        "blank_fog_off_err": 0.519
+      }
+    },
+    "transformer-blind": {
+      "family": "transformer-blind",
+      "seeds": [
+        1729,
+        1730,
+        1731,
+        1732,
+        1733
+      ],
+      "multi_r": {
+        "1": {
+          "own_brier_h4": 0.18765623154956818,
+          "donor_brier_h4": 0.2564813684368305,
+          "delta_brier_h4_all": 0.06882513688726234,
+          "delta_brier_h4_pos_ci": 4,
+          "delta_brier_h4_opp": 0.24794396913709105,
+          "own_err_h4": 0.28400000000000003,
+          "donor_err_h4": 0.39,
+          "delta_brier_h8_all": 0.05235551907583119,
+          "delta_brier_h8_pos_ci": 4
+        },
+        "4": {
+          "own_brier_h4": 0.17017196933148118,
+          "donor_brier_h4": 0.2132880148832906,
+          "delta_brier_h4_all": 0.043116045551809444,
+          "delta_brier_h4_pos_ci": 3,
+          "delta_brier_h4_opp": 0.1641120955635853,
+          "own_err_h4": 0.266,
+          "donor_err_h4": 0.33,
+          "delta_brier_h8_all": 0.017131158793779418,
+          "delta_brier_h8_pos_ci": 1
+        },
+        "8": {
+          "own_brier_h4": 0.12895915784524806,
+          "donor_brier_h4": 0.14141507124091685,
+          "delta_brier_h4_all": 0.012455913395668814,
+          "delta_brier_h4_pos_ci": 1,
+          "delta_brier_h4_opp": 0.025755373120073304,
+          "own_err_h4": 0.174,
+          "donor_err_h4": 0.2,
+          "delta_brier_h8_all": 0.011822315184705898,
+          "delta_brier_h8_pos_ci": 1
+        }
+      },
+      "two_cycle": {
+        "c1_own_brier": 0.1686761611809037,
+        "c1_don_brier": 0.31321547942504385,
+        "c1_delta_brier": 0.14453931824414018,
+        "c1_pos_ci": 5,
+        "c1_own_err": 0.238,
+        "c1_don_err": 0.47400000000000003,
+        "c2_own_brier": 0.153601800287432,
+        "c2_don_brier": 0.29373874030548125,
+        "c2_delta_brier": 0.14013694001804927,
+        "c2_pos_ci": 5,
+        "c2_fresh_brier": 0.3039264530032392,
+        "c2_fresh_delta_brier": 0.15032465271580717,
+        "c2_fresh_pos_ci": 5,
+        "c2_own_err": 0.22199999999999998,
+        "c2_don_err": 0.47800000000000004,
+        "c2_fresh_err": 0.484
+      },
+      "fog": {
+        "0.0": {
+          "own_brier_r0": 0.6092930428204053,
+          "own_brier_h4": 0.3850478794252271,
+          "donor_brier_h4": 0.40419053860275395,
+          "delta_brier_h4": 0.019142659177526968,
+          "delta_brier_h4_pos_ci": 2,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.46399999999999997,
+          "donor_err_h4": 0.522,
+          "own_correct_retention_h4": 0.5954440833930019,
+          "per_seed_own_brier_h4": [
+            0.2135,
+            0.569,
+            0.2053,
+            0.3205,
+            0.617
+          ],
+          "per_seed_retention_h4": [
+            0.8219,
+            0.2836,
+            0.9167,
+            0.6029,
+            0.3521
+          ]
+        },
+        "0.1": {
+          "own_brier_r0": 0.6069682083075661,
+          "own_brier_h4": 0.39180871180650845,
+          "donor_brier_h4": 0.41166596341340106,
+          "delta_brier_h4": 0.019857251606892484,
+          "delta_brier_h4_pos_ci": 2,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.47400000000000003,
+          "donor_err_h4": 0.5279999999999999,
+          "own_correct_retention_h4": 0.578156027299577,
+          "per_seed_own_brier_h4": [
+            0.23,
+            0.5719,
+            0.2049,
+            0.3298,
+            0.6224
+          ],
+          "per_seed_retention_h4": [
+            0.7945,
+            0.2687,
+            0.9167,
+            0.5588,
+            0.3521
+          ]
+        },
+        "0.25": {
+          "own_brier_r0": 0.5989578505221507,
+          "own_brier_h4": 0.3964395722125958,
+          "donor_brier_h4": 0.41480844619294344,
+          "delta_brier_h4": 0.018368873980347665,
+          "delta_brier_h4_pos_ci": 1,
+          "own_err_r0": 0.63,
+          "own_err_h4": 0.472,
+          "donor_err_h4": 0.5279999999999999,
+          "own_correct_retention_h4": 0.5640544962762088,
+          "per_seed_own_brier_h4": [
+            0.2718,
+            0.5576,
+            0.2028,
+            0.3297,
+            0.6203
+          ],
+          "per_seed_retention_h4": [
+            0.7534,
+            0.2687,
+            0.9167,
+            0.5294,
+            0.3521
+          ]
+        },
+        "0.5": {
+          "own_brier_r0": 0.5322759791004331,
+          "own_brier_h4": 0.36341293058735563,
+          "donor_brier_h4": 0.39329109857050276,
+          "delta_brier_h4": 0.029878167983147096,
+          "delta_brier_h4_pos_ci": 1,
+          "own_err_r0": 0.628,
+          "own_err_h4": 0.462,
+          "donor_err_h4": 0.52,
+          "own_correct_retention_h4": 0.5687463901678519,
+          "per_seed_own_brier_h4": [
+            0.2969,
+            0.4253,
+            0.2025,
+            0.3091,
+            0.5832
+          ],
+          "per_seed_retention_h4": [
+            0.6438,
+            0.3582,
+            0.9167,
+            0.5588,
+            0.3662
+          ]
+        },
+        "1.0": {
+          "own_brier_r0": 0.08164122710819312,
+          "own_brier_h4": 0.18765623154956818,
+          "donor_brier_h4": 0.2564813684368305,
+          "delta_brier_h4": 0.06882513688726234,
+          "delta_brier_h4_pos_ci": 4,
+          "own_err_r0": 0.118,
+          "own_err_h4": 0.28400000000000003,
+          "donor_err_h4": 0.39,
+          "own_correct_retention_h4": 0.9120358840677614,
+          "per_seed_own_brier_h4": [
+            0.1785,
+            0.2004,
+            0.1973,
+            0.1807,
+            0.1814
+          ],
+          "per_seed_retention_h4": [
+            0.9178,
+            0.9254,
+            0.9167,
+            0.9412,
+            0.8592
+          ]
+        }
+      },
+      "off_heading": {
+        "pre_off_brier": 0.27731051407085694,
+        "pre_off_err": 0.41950000000000004,
+        "clear_off_brier": 0.2686640180364285,
+        "clear_off_err": 0.4125,
+        "blank_fog_off_brier": 0.34614764711562673,
+        "blank_fog_off_err": 0.47650000000000003
+      }
+    }
+  },
+  "head_to_head": {
+    "l0gate_minus_tagged_redark": {
+      "fog": {
+        "0.0": {
+          "delta_own_brier_h4_mean": 0.0012815109652812864,
+          "delta_own_brier_pos_ci_cost": 2,
+          "delta_own_brier_neg_ci_gain": 2,
+          "delta_own_err_h4_mean": 0.02,
+          "delta_donor_brier_h4_mean": 0.02120792018860305,
+          "per_seed_delta_own_brier": [
+            0.0008,
+            0.1298,
+            -0.1718,
+            -0.0056,
+            0.0532
+          ]
+        },
+        "0.1": {
+          "delta_own_brier_h4_mean": -0.007170992024604549,
+          "delta_own_brier_pos_ci_cost": 2,
+          "delta_own_brier_neg_ci_gain": 2,
+          "delta_own_err_h4_mean": 0.01,
+          "delta_donor_brier_h4_mean": 0.009701191515690703,
+          "per_seed_delta_own_brier": [
+            -0.0004,
+            0.0876,
+            -0.1804,
+            -0.005,
+            0.0624
+          ]
+        },
+        "0.25": {
+          "delta_own_brier_h4_mean": -0.007272585378025534,
+          "delta_own_brier_pos_ci_cost": 2,
+          "delta_own_brier_neg_ci_gain": 2,
+          "delta_own_err_h4_mean": 0.004,
+          "delta_donor_brier_h4_mean": -0.000107877688083724,
+          "per_seed_delta_own_brier": [
+            -0.0006,
+            0.0368,
+            -0.1725,
+            0.0102,
+            0.0898
+          ]
+        },
+        "0.5": {
+          "delta_own_brier_h4_mean": 0.06738432978337114,
+          "delta_own_brier_pos_ci_cost": 3,
+          "delta_own_brier_neg_ci_gain": 2,
+          "delta_own_err_h4_mean": 0.03,
+          "delta_donor_brier_h4_mean": 0.07945839891347532,
+          "per_seed_delta_own_brier": [
+            -0.0068,
+            0.042,
+            -0.1122,
+            0.2049,
+            0.209
+          ]
+        },
+        "1.0": {
+          "delta_own_brier_h4_mean": -0.08754503595823837,
+          "delta_own_brier_pos_ci_cost": 0,
+          "delta_own_brier_neg_ci_gain": 5,
+          "delta_own_err_h4_mean": -0.144,
+          "delta_donor_brier_h4_mean": -0.1115500911363398,
+          "per_seed_delta_own_brier": [
+            -0.0852,
+            -0.0626,
+            -0.0655,
+            -0.0767,
+            -0.1476
+          ]
+        }
+      },
+      "off_heading": {
+        "clear": {
+          "delta_off_brier_mean": -0.016443083300051113,
+          "delta_off_brier_pos_ci_cost": 0,
+          "delta_off_err_mean": -0.051500000000000004
+        },
+        "blank_fog": {
+          "delta_off_brier_mean": 0.0010643265017844794,
+          "delta_off_brier_pos_ci_cost": 2,
+          "delta_off_err_mean": 0.0045
+        }
+      }
+    }
+  }
+}
