@@ -1,8 +1,40 @@
 # Research log
 
-## 2026-12-09 (35-model depth & width scaling: 4L, W=32, Layer-0 epistemic gate, embodied collisions & foggy recontact)
+## 2026-12-09 (Milestones 1–3: executed navigation `dev24`, natural recurrence `dev25`, and native Layer-0 gate audit `dev26`)
 
-### 11. Native Zero-Parameter Architectural Cure (`transformer-l0gate`, models 36–40, `dev20`, `dev22`, `dev23`)
+### 14. Native First-Layer Gate Audit (`scripts/audit_native_l0gate.py`, `dev26_gate_audit`, commit `f496bc9`)
+- **Command & runtime:** `$env:OMP_NUM_THREADS="1"; & .\.venv-cpu\Scripts\python.exe -u -m scripts.audit_native_l0gate` (~15 min parallel across 3 families × 5 seeds × 100 disjoint pairs `1994000..1994199`, plus `scripts/report_gate_audit.py` and `tests/test_gate_audit.py`).
+- **Files:** `runs/gate-audit-20261209/`, `docs/evidence/gate-audit-20261209/{summary.json,README.md,gate_audit.{png,svg}}`.
+- **Results & failure cases:**
+  - *Equivalence:* Direct `WorldModel.transition` (`c.Agent`) vs `ProvenanceAgent(policy="standard")` agreed to exact `0.0` max abs diff across `140` step checks on `R=4`, dark, and 2-cycle rollouts for both `transformer-l0gate` and `transformer-tagged-redark`.
+  - *Step-by-step mask & `R>1` quirk:* Layer-0 attention mass on blocked keys was exact `0.000000` at every gated step while Layer 1 remained unmasked (`0.79–0.98` mass on earlier keys). On consecutive real frames (`R=4, 8`), `_epistemic_l0_mask` advances `last_rec` on every real frame while any `0` remains in the 16-token window, blocking `rec1..rec3` in Layer 0; own Brier stayed low (`0.0829` at `R=1`, `0.0860` at `R=4`, `0.0855` at `R=8`, beating `tagged-redark` `0.1704 / 0.1327 / 0.1042`) but flat.
+  - *Two-cycle & residuals:* `transformer-l0gate` held small Cycle-1 residual (`+0.0109 [2/5]`), `C2_persist = +0.0043 [0/5]`, and **`C2_fresh = +0.0006 [0/5]`** vs **`+0.1384 [5/5]`** for `tagged-redark` and **`+0.1503 [5/5]`** for `transformer-blind`.
+  - *Foggy-return memory cost (`SNR = 0.0..0.5`):* Ungated `transformer-blind` retained `56.4–59.5%` of pre-gap correct own beliefs (`ownBrier = 0.385–0.396`), whereas both `tagged-redark` (`29.4–33.7%`) and `l0gate` (`28.7%` flat, `ownBrier = 0.584–0.586`) lost pre-gap memory. At `SNR=0.5`, `l0gate` paid `+0.0674` own Brier cost (`3/5` cost CIs) vs `tagged-redark`, reversing to `−0.0875` (`5/5` gain CIs) at clear `SNR=1.0`.
+- **Interpretation:** The native Layer-0 gate works identically on the normal inference path and across repeated dark/light cycles, but unconditional observation gating carries a genuine cost when returning vision is foggy or uninformative (`SNR ≤ 0.5`).
+
+### 13. Natural Own-History Error Recurrence Funnel (`scripts/natural_recurrence_assay.py`, `dev25_natural_recurrence`, commit `755b198`)
+- **Command & runtime:** `$env:OMP_NUM_THREADS="1"; & .\.venv-cpu\Scripts\python.exe -u -m scripts.natural_recurrence_assay --aggregate-pairs` (~15 min across 6 parallel workers × 5 seeds × 500 fresh single worlds `1993000..1993499` = `2,500` trials/family, zero donor swaps, zero synthetic edits, plus `scripts/report_natural_recurrence.py`).
+- **Files:** `runs/natural-recurrence-20261209/`, `docs/evidence/natural-recurrence-20261209/{summary.json,README.md,natural_recurrence.{png,svg}}`.
+- **Results:**
+  - `transformer-blind`: `2500 -> 782` initial errors (`31.3%`) `-> 620` corrected (`79.3%`) `-> 532` recurred (`85.8%` cond, `21.28%` uncond; pixel `83.7% / 14.44%`), `510` action flips, `193` (`7.72%`) recurrence execution failures.
+  - `transformer-tagged-redark`: `2500 -> 762 -> 616 -> 415` recurred (`67.4%` cond, `16.60%` uncond), `426` action flips, `118` (`4.72%`) recurrence execution failures.
+  - `transformer-l0gate`: `2500 -> 780 -> 643 -> 117` recurred (`18.2%` cond, `4.68%` uncond; pixel `14.7% / 2.28%`), `311` action flips, `23` (`0.92%`) recurrence execution failures.
+  - `transformer-blind + l0_flush` (identical `620` corrected worlds): `99` recurred (`16.0%` cond, `3.96%` uncond), `33` (`1.32%`) recurrence execution failures.
+  - `blind-gru`: `2500 -> 782 -> 628 -> 246` recurred (`39.2%` cond, `9.84%` uncond), `64` (`2.56%`) recurrence execution failures.
+  - *Paired common-world comparisons:* `l0gate − tagged-redark`: `−11.92 pp` unconditional (`5/5`), `68.9% → 14.7%` on `446` common corrected worlds (`5/5`), `+5.88 pp` all-worlds own-history net success; `l0_flush − transformer-blind`: `−17.32 pp` unconditional (`5/5`), `85.8% → 15.9%` on all `620` common corrected worlds (`5/5`), `+4.52 pp` all-worlds net success (vs `+0.20 pp` for `kv_flush`).
+- **Interpretation:** Natural own-history recurrence is frequent rather than rare (~1 in 5 worlds in `transformer-blind`, mostly returning at `h = 1–2`), eliminating the objection that latent afterimages are a donor-swap artifact.
+
+### 12. Executed-Action Closed-Loop Simulator Navigation (`scripts/executed_navigation_assay.py`, `dev24_executed_nav`, commit `ef8bebc`)
+- **Command & runtime:** `$env:OMP_NUM_THREADS="1"; & .\.venv-cpu\Scripts\python.exe -u -m scripts.executed_navigation_assay` (~6 min across 6 parallel workers × 5 seeds × 100 disjoint pairs `1992000..1992199`, `T_exec = 20` real simulator steps, plus `scripts/report_executed_nav.py` and `tests/test_executed_navigation.py`).
+- **Files:** `runs/executed-nav-20261209/` (per-episode JSONL replay traces), `docs/evidence/executed-nav-20261209/{summary.json,README.md,executed_navigation.{png,svg}}`.
+- **Results:**
+  - *Degenerate controls:* `always_turn` (`0.0%` coll, `0.0%` open passage, `11.9` unnec turns, `43.0%` net success); `always_forward` (`44.0%` coll, `97.7%` wall-start coll, `96.5%` open passage, `56.0%` net success).
+  - *Conflicting donor (`opp_dream`, `n ≈ 51–52/seed`):* `transformer-blind` net success dropped `89.3% → 64.1%` (`−25.2 pp`, `5/5`; collisions `8.7% → 20.3%` latent / `24.6% → 37.6%` pixel; open-corridor passage `94.2% → 55.3%`, `5/5`); `transformer-tagged-redark` dropped `88.4% → 67.7%` (`−20.7 pp`, `3/5`; collisions `10.1% → 21.2%` latent / `21.8% → 38.4%` pixel; open passage `95.1% → 66.1%`, `4/5`). `transformer-l0gate` held `91.0% → 89.8%` (`−1.2 pp`, `0/5`; collisions `8.2% → 9.0%`, `0/5`; all-100 worlds `90.4% → 91.8%`, `0/5`; unnec turns `2.30 → 2.45`). `l0_flush` (`90.0% → 90.2%`, `0/5`) and `blind-gru` (`88.2% → 86.6%`, `0/5`) also held steady.
+- **Interpretation:** Historical `dev22` should be labeled "wrong-forward decision"; real executed collisions (`8.7% → 20.3%` latent, `24.6% → 37.6%` pixel) are smaller than stationary wrong-forward decisions because early turns rotate away from walls, while phantom-wall stalls in open corridors (`94.2% → 55.3%`, `5/5`) are the largest executed harm.
+
+## 2026-12-09 (35-model depth & width scaling: 4L, W=32, Layer-0 epistemic gate, stationary `dev22` wrong-forward decisions & foggy recontact)
+
+### 11. Native First-Layer Gate Training & Initial Benchmarks (`transformer-l0gate`, models 36–40, `dev20`, `dev22`, `dev23`)
 - **Implementation & training (`afterimage/model.py`, `tests/test_transformer_model.py`, `configs/transformer-l0gate-s{1729..1733}.json`):** Added backwards-compatible `epistemic_l0_gate=True` to `WorldModel` (zero extra parameters, exact `854,739` param match to `transformer-tagged-redark`), automatically applying a causal Layer-0 attention mask at post-gap recontact boundaries (`_epistemic_l0_mask(ctx[0, :, -1] > 0.5)`) while keeping deeper layers open. Trained 5 seeds on RTX 3050 CUDA (`runs/transformer-l0gate-20261208/`, `val = 0.0402–0.0491`, ~34 min total; **40 trained models across 8 five-seed families**).
 - **Results (zero inference wrapper, zero Layer-1 bypass):**
   - `dev20` full horizon (`unedited-donor-transformer-l0gate.json`): **`0/5` unedited afterimages across every horizon `h ∈ {0, 1, 2, 4, 8, 12}`** (`h=2: r = −0.132, opp_dB = +0.0004`; `h=4: r = −0.128, opp_dB = +0.0004`; `h=12: r = −0.256, opp_dB = −0.0148`).

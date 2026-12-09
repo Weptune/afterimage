@@ -1,6 +1,11 @@
 # Cross-Architecture Comparison: Recurrent vs. Causal Transformer World Models [DEV]
 
-All results below are from **development cohorts only** (`1600000+`, `dev16=1930000+`, `dev17=1940000+`, `dev18=1950000+`, `dev19=1960000+`, `dev20=1970000+`, `dev21=1980000+`), verified 100% map-fingerprint disjoint from reserved final cohorts A (`2000000+`) and B (`3000000+`). All Transformer provenance, attention-mass, ablation, and blind-gap scaling tables below use the exact **5-token observed prefix boundary** (`OBSERVED_PREFIX_TOKENS = 5`).
+All results below are from **development cohorts only** (`1600000+` through `dev23=1991000+`), verified 100% map-fingerprint disjoint from reserved final cohorts A (`2000000+`) and B (`3000000+`). For closed-loop executed simulator collisions, natural own-history recurrence, and the native Layer-0 gate audit, see the companion evidence directories:
+- [Executed-Action Closed-Loop Simulator Navigation (`dev24`)](../executed-nav-20261209/README.md)
+- [Natural Own-History Error Recurrence Funnel (`dev25`)](../natural-recurrence-20261209/README.md)
+- [Audit of Native First-Layer Gate (`dev26`)](../gate-audit-20261209/README.md)
+
+All Transformer provenance, attention-mass, ablation, and blind-gap scaling tables below use the exact **5-token observed prefix boundary** (`OBSERVED_PREFIX_TOKENS = 5`).
 
 ## 1. Unedited Donor-Swap Dark Re-emergence (Zero Synthetic Edits, `dev20`, 100 Disjoint Pairs)
 
@@ -82,6 +87,15 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 | `transformer-tagged-redark` | 8 | +0.789 / +0.197 (5/5) | +0.805 / +0.187 (5/5) | +0.717 / +0.141 (5/5) | +0.173 / +0.022 (2/5) |
 | `transformer-tagged-redark` | 12 | +0.754 / +0.206 (5/5) | +0.712 / +0.176 (5/5) | +0.392 / +0.049 (2/5) | +0.217 / +0.025 (1/5) |
 
+### 6b. Tested Context-Window Prediction (`W=16` vs `W=32`, `B=12`, Unedited `dev20`, `h=2`)
+
+| Context Window | `R=8` (`r` / opp `dBrier`) | `R=16` (`r` / opp `dBrier`) | `R=24` residual (`r` / opp `dBrier` / all-world `dBrier`) |
+|---|---:|---:|---:|
+| `W=16` (`transformer-blind`) | +0.102 / +0.0202 (1/5) | -0.583 / -0.0250 (0/5) | +0.604 / +0.0183 (5/5) / +0.0041 (0/5) |
+| `W=32` (`transformer-w32-blind`) | +0.885 / +0.2233 (5/5) | +0.794 / +0.1894 (5/5) | +0.179 / +0.0344 (3/5) / +0.0148 (2/5) |
+
+Doubling the tested window from `W=16` to `W=32` successfully matched the FIFO prediction that `R=8` and `R=16` real frames would still re-emerge on `W=32`, while a smaller positive residual persisted at `R=24` (`+0.0344 [3/5]` on `W=32`, `+0.0183 [5/5]` on `W=16`).
+
 ## 7. Unedited Layer-by-Layer Causal KV Ablation (`dev20`, Zero Synthetic Edits, `h=2`)
 
 | Family | Depth | `standard` (`r` / `ownB`) | `flush_L0_only` (`r` / `ownB`) | Deep single-layer (`L1`..`L3`) | `flush_all` (`r` / `ownB`) |
@@ -93,9 +107,11 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 | `transformer-w32-blind` | 2L | +0.936 / 0.2108 | -0.444 (0/5) / 0.1307 | L1:+0.91 | -0.559 (0/5) / 0.1379 |
 | `transformer-l0gate` | 2L | +0.900 / 0.2262 | -0.132 (0/5) / 0.0899 | L1:+0.84 | -0.484 (0/5) / 0.0926 |
 
-## 8. Closed-Loop Embodied Dark-Navigation & Wall-Collision Failures (`dev22`, 100 Disjoint Pairs, Opposite-Dream Stratum)
+## 8. Stationary Wrong-Forward Decision Assay (`dev22`, 100 Disjoint Pairs, Opposite-Dream Stratum)
 
-| Model / Policy | `h=2` Lat. Err (`own -> swap`) | `h=4` Wall Collision Rate | `h=2` Ghost-Wall Swerve | `h=2` Probe-Free Pixel Err (`own -> swap`) |
+> **Terminology note:** `dev22` holds the agent stationary (`Action.WAIT`) and scores whether it *would* choose `FORWARD` with a wall ahead (**wrong-forward decision**). For actual physical **collisions** when chosen actions move the agent in the raycaster simulator (plus open-corridor passage, unnecessary turns, and degenerate controls), see [`docs/evidence/executed-nav-20261209/README.md`](../executed-nav-20261209/README.md).
+
+| Model / Policy | `h=2` Lat. Err (`own -> swap`) | `h=4` Wrong-Forward Decision Rate | `h=2` Ghost-Wall Swerve | `h=2` Probe-Free Pixel Err (`own -> swap`) |
 |---|---:|---:|---:|---:|
 | `blind-gru` | 13.4% → 14.8% (0/5) | 23.5% | 7.6% | 20.6% → 20.9% (0/5) |
 | `transformer-blind` | 30.0% → 71.5% (5/5) | 91.8% | 63.1% | 33.3% → 59.4% (4/5) |
@@ -125,7 +141,7 @@ All results below are from **development cohorts only** (`1600000+`, `dev16=1930
 
 ![B x R Recontact Phase Boundary](recontact_phase_boundary.png)
 
-![Depth Generalization and Embodied Collision Failures](depth_and_collision.png)
+![Depth Generalization and Stationary Wrong-Forward Decisions](depth_and_collision.png)
 
 ![Context-Window Width Scaling and Foggy Recontact SNR](width_and_snr.png)
 

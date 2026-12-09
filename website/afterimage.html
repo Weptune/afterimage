@@ -653,6 +653,7 @@
   <header class="topbar">
     <div class="brand">
       <a class="wordmark" href="index.html">afterimage</a>
+      <a class="back" href="replay.html">Executed Replay</a>
       <a class="back" href="scale.html">Study 0</a>
     </div>
 
@@ -764,8 +765,11 @@
     <div class="fig-card"><img src="figs/attention_mass_mechanism.svg" alt="Layer-0 causal gate and attention mass" loading="lazy"></div>
     <div class="fig-card"><img src="figs/kv_mitigation_comparison.svg" alt="KV provenance mitigation" loading="lazy"></div>
     <div class="fig-card"><img src="figs/scaling_and_redark_mechanism.svg" alt="Blind-gap scaling and odometry trade-off" loading="lazy"></div>
-    <div class="fig-card"><img src="figs/depth_and_collision.svg" alt="4-layer depth generalization and embodied collision failures" loading="lazy" onerror="this.parentElement.hidden=true"></div>
-    <div class="fig-card"><img src="figs/width_and_snr.svg" alt="Context-window width scaling and foggy recontact SNR trade-off" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/executed_navigation.svg" alt="Executed closed-loop simulator navigation (dev24)" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/natural_recurrence.svg" alt="Natural own-history error recurrence funnel (dev25)" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/gate_audit.svg" alt="Native first-layer gate audit: multi-frame, 2-cycle, and fog cost (dev26)" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/depth_and_collision.svg" alt="4-layer depth generalization and stationary wrong-forward decisions (dev22)" loading="lazy" onerror="this.parentElement.hidden=true"></div>
+    <div class="fig-card"><img src="figs/width_and_snr.svg" alt="Tested context-window widths (W=16 vs W=32) and foggy recontact SNR" loading="lazy" onerror="this.parentElement.hidden=true"></div>
   </section>
 </div>
 
@@ -1094,7 +1098,7 @@ window.addEventListener("DOMContentLoaded", () => {
         actEl.textContent = truth === 1 ? "TURN · SAFE" : "FWD · SAFE";
       } else {
         actEl.dataset.status = "bad";
-        actEl.textContent = truth === 1 ? "FWD · CRASH" : "TURN · GHOST";
+        actEl.textContent = truth === 1 ? "WRONG FWD" : "TURN · GHOST";
       }
     }
 

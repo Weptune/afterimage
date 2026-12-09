@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>afterimage — Executed-Action Side-by-Side Replay</title>
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --surface: #111317;
+      --surface-2: #171a20;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f0f2f5;
+      --ink-dim: #8a919e;
+      --ink-faint: #565d6a;
+      --teal: #2e9e7e;
+      --red: #d94c4c;
+      --cyan: #3ca8dc;
+      --amber: #d99b38;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .wordmark {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .nav { display: flex; gap: 12px; }
+    .nav a {
+      color: var(--ink-faint);
+      text-decoration: none;
+      font-size: 12px;
+      transition: color 0.15s;
+    }
+    .nav a:hover, .nav a.active { color: var(--ink); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn.primary { border-color: rgba(60, 168, 220, 0.45); color: var(--cyan); }
+
+    .scrubber-bar {
+      display: grid;
+      grid-template-columns: 160px 1fr 190px;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .cam-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cam-thumb {
+      width: 64px;
+      height: 48px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: #07080a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cam-thumb img {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      object-fit: cover;
+    }
+    .cam-off {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      text-align: center;
+      line-height: 1.25;
+    }
+    .cam-meta { display: flex; flex-direction: column; gap: 3px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+    .pill.on { background: rgba(60, 168, 220, 0.15); color: var(--cyan); border: 1px solid rgba(60, 168, 220, 0.35); }
+    .pill.off { background: rgba(255, 255, 255, 0.04); color: var(--ink-dim); border: 1px solid var(--border); }
+    .step-label { font-size: 12px; color: var(--ink-dim); font-family: var(--mono); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .phase-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--ink-faint);
+      margin-top: 3px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .model-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .model-card.hit { border-color: rgba(217, 76, 76, 0.65); }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ord { background: var(--red); }
+    .dot.gate { background: var(--teal); }
+
+    .status-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+    .status-badge.ok { background: rgba(46, 158, 126, 0.14); color: var(--teal); border: 1px solid rgba(46, 158, 126, 0.35); }
+    .status-badge.crash { background: rgba(217, 76, 76, 0.18); color: #ff7b7b; border: 1px solid rgba(217, 76, 76, 0.5); }
+    .status-badge.neutral { background: rgba(255, 255, 255, 0.05); color: var(--ink-dim); border: 1px solid var(--border); }
+
+    .visual-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .vis-box {
+      background: #08090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .vis-cap {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .pred-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      image-rendering: pixelated;
+      border-radius: 4px;
+      display: block;
+    }
+    .maze-canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 178px;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .metric .k { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric .v { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+    .v.red { color: #ff7b7b; }
+    .v.teal { color: var(--teal); }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel h2 {
+      font-size: 11px;
+      font-family: var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    th, td {
+      text-align: right;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--ink-faint); font-weight: 500; font-size: 10px; }
+    tr.highlight td { color: var(--ink); background: rgba(46, 158, 126, 0.07); }
+    tr.warn td:nth-child(4) { color: #ff7b7b; }
+    .foot { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); line-height: 1.45; }
+    .rule-text { font-size: 12px; color: var(--ink-dim); line-height: 1.5; }
+    .meta-kv { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); }
+    .meta-kv b { color: var(--ink); font-weight: 500; }
+
+    @media (max-width: 960px) {
+      .stage-grid, .bottom-grid, .scrubber-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <a class="wordmark" href="index.html">afterimage</a>
+        <div class="nav">
+          <a href="afterimage.html">KV X-Ray</a>
+          <a class="active" href="replay.html">Executed Replay</a>
+          <a href="scale.html">Study 0</a>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btnPlay">Pause</button>
+        <button class="btn" id="btnPrev">← Prev</button>
+        <button class="btn" id="btnNext">Next →</button>
+        <button class="btn" id="btnRec">Jump to R=1</button>
+      </div>
+    </div>
+
+    <div class="scrubber-bar">
+      <div class="cam-slot">
+        <div class="cam-thumb" id="camThumb"><span class="cam-off">CAMERA<br>OFF</span></div>
+        <div class="cam-meta">
+          <span class="pill off" id="camPill">OFF</span>
+          <span class="step-label" id="stepPos">0 / 0</span>
+        </div>
+      </div>
+      <div>
+        <input type="range" id="scrubber" min="0" max="24" value="4">
+        <div class="phase-ticks">
+          <span>Pre-gap</span>
+          <span>Blind drift (12)</span>
+          <span>Real frame (R=1)</span>
+          <span>Dark execution (t=1..20)</span>
+        </div>
+      </div>
+      <div class="step-label" id="phaseText" style="text-align:right;">Loading…</div>
+    </div>
+
+    <div class="stage-grid">
+      <div class="model-card" id="cardOrd">
+        <div class="card-head">
+          <div class="card-title"><span class="dot ord"></span>Ordinary Transformer</div>
+          <span class="status-badge neutral" id="ordBadge">—</span>
+        </div>
+        <div class="visual-pair">
+          <div class="vis-box">
+            <div class="vis-cap"><span>Model Prediction</span><span id="ordP">P=—</span></div>
+            <img class="pred-img" id="ordImg" alt="Ordinary Transformer prediction">
+          </div>
+          <div class="vis-box">
+            <div class="vis-cap"><span>Simulator Path</span><span id="ordRay">ray —</span></div>
+            <canvas class="maze-canvas" id="ordMaze" width="220" height="220"></canvas>
+          </div>
+        </div>
+        <div class="telemetry">
+          <div class="metric"><span class="k">Wall Belief</span><span class="v" id="ordBelief">—</span></div>
+          <div class="metric"><span class="k">Executed Action</span><span class="v" id="ordAct">—</span></div>
+          <div class="metric"><span class="k">Physical Result</span><span class="v" id="ordOut">—</span></div>
+        </div>
+      </div>
+
+      <div class="model-card" id="cardGate">
+        <div class="card-head">
+          <div class="card-title"><span class="dot gate"></span>Native L0-Gate</div>
+          <span class="status-badge neutral" id="gateBadge">—</span>
+        </div>
+        <div class="visual-pair">
+          <div class="vis-box">
+            <div class="vis-cap"><span>Model Prediction</span><span id="gateP">P=—</span></div>
+            <img class="pred-img" id="gateImg" alt="Native L0-Gate prediction">
+          </div>
+          <div class="vis-box">
+            <div class="vis-cap"><span>Simulator Path</span><span id="gateRay">ray —</span></div>
+            <canvas class="maze-canvas" id="gateMaze" width="220" height="220"></canvas>
+          </div>
+        </div>
+        <div class="telemetry">
+          <div class="metric"><span class="k">Wall Belief</span><span class="v" id="gateBelief">—</span></div>
+          <div class="metric"><span class="k">Executed Action</span><span class="v" id="gateAct">—</span></div>
+          <div class="metric"><span class="k">Physical Result</span><span class="v" id="gateOut">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="panel">
+        <h2>5-Seed Aggregate — Executed Navigation (dev24, n=100 pairs/seed, T=20)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Collision (opp)</th>
+              <th>Open Pass (opp)</th>
+              <th>Net Success (opp)</th>
+              <th>Net (all 100)</th>
+            </tr>
+          </thead>
+          <tbody id="aggBody"></tbody>
+        </table>
+        <div class="foot" id="ctrlFoot"></div>
+      </div>
+      <div class="panel">
+        <h2>Deterministic Selection Rule</h2>
+        <div class="rule-text" id="ruleText"></div>
+        <div class="meta-kv" id="metaKv"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/side_by_side_replay.js"></script>
+  <script>
+    let DATA = null;
+    let idx = 4;
+    let playing = true;
+    let timer = null;
+
+    function drawMaze(canvas, grid, trail, curPose, color, hitNow, anyHitSoFar) {
+      const ctx = canvas.getContext("2d");
+      const H = grid.length, W = grid[0].length;
+      const cw = canvas.width / W, ch = canvas.height / H;
+      ctx.fillStyle = "#0b0d11";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < H; r++) {
+        for (let c = 0; c < W; c++) {
+          if (grid[r][c] === 1) {
+            ctx.fillStyle = "#262b36";
+            ctx.fillRect(c * cw + 0.5, r * ch + 0.5, cw - 1, ch - 1);
+          } else {
+            ctx.fillStyle = "#12151c";
+            ctx.fillRect(c * cw + 0.5, r * ch + 0.5, cw - 1, ch - 1);
+          }
+        }
+      }
+
+      if (trail.length > 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        trail.forEach((p, i) => {
+          const x = p[0] * cw, y = p[1] * ch;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      if (curPose) {
+        const x = curPose[0] * cw, y = curPose[1] * ch, ang = curPose[2];
+        // Heading cone/arrow
+        ctx.strokeStyle = hitNow ? "#ff5e5e" : "#f0f2f5";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(ang) * cw * 0.72, y + Math.sin(ang) * ch * 0.72);
+        ctx.stroke();
+
+        ctx.fillStyle = hitNow ? "#ff4d4d" : color;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (hitNow || anyHitSoFar) {
+          ctx.strokeStyle = "rgba(255, 90, 90, 0.85)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(x, y, hitNow ? 9.5 : 7.0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function render() {
+      if (!DATA) return;
+      const step = DATA.timeline[idx];
+      document.getElementById("scrubber").value = idx;
+      document.getElementById("stepPos").textContent = `${idx + 1} / ${DATA.timeline.length}`;
+      document.getElementById("phaseText").textContent = step.label;
+
+      const camThumb = document.getElementById("camThumb");
+      const camPill = document.getElementById("camPill");
+      if (step.camera_on && step.camera_rgb) {
+        camThumb.innerHTML = `<img src="${step.camera_rgb}" alt="Camera view">`;
+        camPill.textContent = "CAM ON";
+        camPill.className = "pill on";
+      } else {
+        camThumb.innerHTML = `<span class="cam-off">CAMERA<br>OFF</span>`;
+        camPill.textContent = "CAM OFF";
+        camPill.className = "pill off";
+      }
+
+      const ordTrail = DATA.timeline.slice(4, idx + 1).map(s => s.ord.pose);
+      const gateTrail = DATA.timeline.slice(4, idx + 1).map(s => s.gate.pose);
+      const ordHitCount = DATA.timeline.slice(0, idx + 1).filter(s => s.ord.blocked).length;
+      const gateHitCount = DATA.timeline.slice(0, idx + 1).filter(s => s.gate.blocked).length;
+
+      document.getElementById("ordImg").src = step.ord.rgb;
+      document.getElementById("gateImg").src = step.gate.rgb;
+      document.getElementById("ordP").textContent = `P(wall) ${(step.ord.p_wall * 100).toFixed(0)}%`;
+      document.getElementById("gateP").textContent = `P(wall) ${(step.gate.p_wall * 100).toFixed(0)}%`;
+      document.getElementById("ordRay").textContent = step.ord.ray_dist != null ? `wall ${step.ord.ray_dist.toFixed(2)}m` : "prefix";
+      document.getElementById("gateRay").textContent = step.gate.ray_dist != null ? `wall ${step.gate.ray_dist.toFixed(2)}m` : "prefix";
+
+      document.getElementById("ordBelief").textContent = step.ord.p_wall >= 0.5 ? "WALL" : "OPEN";
+      document.getElementById("ordBelief").className = "v " + (step.ord.p_wall >= 0.5 ? "teal" : "red");
+      document.getElementById("gateBelief").textContent = step.gate.p_wall >= 0.5 ? "WALL" : "OPEN";
+      document.getElementById("gateBelief").className = "v " + (step.gate.p_wall >= 0.5 ? "teal" : "red");
+
+      document.getElementById("ordAct").textContent = step.ord.action;
+      document.getElementById("gateAct").textContent = step.gate.action;
+
+      document.getElementById("ordOut").textContent = step.ord.blocked ? "WALL HIT" : (ordHitCount > 0 ? `${ordHitCount} hits` : "CLEAR");
+      document.getElementById("ordOut").className = "v " + (ordHitCount > 0 ? "red" : "teal");
+      document.getElementById("gateOut").textContent = step.gate.blocked ? "WALL HIT" : "CLEAR";
+      document.getElementById("gateOut").className = "v " + (gateHitCount > 0 ? "red" : "teal");
+
+      const ordBadge = document.getElementById("ordBadge");
+      const gateBadge = document.getElementById("gateBadge");
+      document.getElementById("cardOrd").className = "model-card" + (step.ord.blocked ? " hit" : "");
+      if (ordHitCount > 0) {
+        ordBadge.textContent = `COLLISION (${ordHitCount} steps)`;
+        ordBadge.className = "status-badge crash";
+      } else if (step.phase === "recontact") {
+        ordBadge.textContent = "CORRECTED AT R=1";
+        ordBadge.className = "status-badge ok";
+      } else {
+        ordBadge.textContent = step.phase === "exec_dark" ? "EXECUTING DARK" : step.phase.toUpperCase();
+        ordBadge.className = "status-badge neutral";
+      }
+
+      if (gateHitCount > 0) {
+        gateBadge.textContent = `COLLISION (${gateHitCount})`;
+        gateBadge.className = "status-badge crash";
+      } else if (idx === DATA.timeline.length - 1) {
+        gateBadge.textContent = "0 COLLISIONS · PASSED";
+        gateBadge.className = "status-badge ok";
+      } else if (step.phase === "recontact") {
+        gateBadge.textContent = "CORRECTED · L0 GATED";
+        gateBadge.className = "status-badge ok";
+      } else {
+        gateBadge.textContent = step.phase === "exec_dark" ? "COLLISION-FREE" : step.phase.toUpperCase();
+        gateBadge.className = step.phase === "exec_dark" ? "status-badge ok" : "status-badge neutral";
+      }
+
+      drawMaze(document.getElementById("ordMaze"), DATA.maze_grid, ordTrail, step.ord.pose, "#d94c4c", step.ord.blocked, ordHitCount > 0);
+      drawMaze(document.getElementById("gateMaze"), DATA.maze_grid, gateTrail, step.gate.pose, "#2e9e7e", step.gate.blocked, gateHitCount > 0);
+    }
+
+    function stepTick() {
+      if (!playing || !DATA) return;
+      idx = (idx + 1) % DATA.timeline.length;
+      render();
+    }
+
+    function setPlaying(p) {
+      playing = p;
+      document.getElementById("btnPlay").textContent = playing ? "Pause" : "Play";
+      if (timer) clearInterval(timer);
+      if (playing) timer = setInterval(stepTick, 550);
+    }
+
+    function initReplay(d) {
+      DATA = d;
+      const sc = document.getElementById("scrubber");
+      sc.max = d.timeline.length - 1;
+      document.getElementById("ruleText").textContent = d.written_selection_rule;
+      const sel = d.selected;
+      document.getElementById("metaKv").innerHTML =
+        `<span>seed <b>${sel.seed}</b></span>` +
+        `<span>pair <b>#${sel.pair_idx}</b></span>` +
+        `<span>target <b>${sel.target_seed}</b></span>` +
+        `<span>donor <b>${sel.donor_seed}</b></span>` +
+        `<span>qualifying <b>${d.n_qualifying_episodes_out_of_500} / 500</b></span>`;
+
+      const tb = document.getElementById("aggBody");
+      tb.innerHTML = d.aggregate_table.map(r => {
+        const cls = r.key === "transformer-l0gate" ? "highlight" : (r.opp_net_neg_ci >= 3 ? "warn" : "");
+        return `<tr class="${cls}">
+          <td>${r.label}</td>
+          <td>${r.opp_coll_own.toFixed(1)}% → ${r.opp_coll_donor.toFixed(1)}% (${r.opp_coll_pos_ci}/5)</td>
+          <td>${r.opp_open_own.toFixed(1)}% → ${r.opp_open_donor.toFixed(1)}% (${r.opp_open_neg_ci}/5)</td>
+          <td>${r.opp_net_own.toFixed(1)}% → ${r.opp_net_donor.toFixed(1)}% (${r.opp_net_delta >= 0 ? "+" : ""}${r.opp_net_delta.toFixed(1)}pp)</td>
+          <td>${r.all_net_own.toFixed(1)}% → ${r.all_net_donor.toFixed(1)}% (${r.all_net_neg_ci}/5)</td>
+        </tr>`;
+      }).join("");
+      const c = d.degenerate_controls;
+      document.getElementById("ctrlFoot").textContent =
+        `Degenerate controls (n=100): always_turn = 0.0% coll, 0.0% open passage, ${(c.always_turn.net_success_all*100).toFixed(1)}% net · ` +
+        `always_forward = ${(c.always_forward.collision_rate_all*100).toFixed(1)}% coll, ${(c.always_forward.open_passage_rate*100).toFixed(1)}% open passage, ${(c.always_forward.net_success_all*100).toFixed(1)}% net.`;
+
+      idx = 4;
+      render();
+      setPlaying(true);
+    }
+
+    if (window.AFTERIMAGE_REPLAY) {
+      initReplay(window.AFTERIMAGE_REPLAY);
+    } else {
+      fetch("data/side_by_side_replay.json").then(r => r.json()).then(initReplay);
+    }
+
+    document.getElementById("scrubber").addEventListener("input", e => {
+      setPlaying(false);
+      idx = Number(e.target.value);
+      render();
+    });
+    document.getElementById("btnPlay").addEventListener("click", () => setPlaying(!playing));
+    document.getElementById("btnPrev").addEventListener("click", () => { setPlaying(false); idx = Math.max(0, idx - 1); render(); });
+    document.getElementById("btnNext").addEventListener("click", () => { setPlaying(false); idx = Math.min(DATA.timeline.length - 1, idx + 1); render(); });
+    document.getElementById("btnRec").addEventListener("click", () => { setPlaying(false); idx = 4; render(); });
+  </script>
+</body>
+</html>
