@@ -1,5 +1,15 @@
 # Research log
 
+## 2026-12-09 (Milestones 4–5: paper/demo alignment, side-by-side replay, and confirmatory runner)
+
+### 16. Confirmatory Preregistration v2 & Zero-Torch Table Reproducer (`docs/preregistration_draft.md`, `scripts/confirmatory_runner.py`, `scripts/reproduce_confirmatory_table.py`)
+- **Command & verification:** `& .\.venv-cpu\Scripts\python.exe -m scripts.confirmatory_runner --dry-run-dev --dry-run-pairs 8 --dry-run-worlds 16 --dry-run-seeds 1729 1730 --out runs/confirmatory-dryrun-dev` followed by `& .\.venv-cpu\Scripts\python.exe -m scripts.reproduce_confirmatory_table --run-dir runs/confirmatory-dryrun-dev --verify-against runs/confirmatory-dryrun-dev/primary_table.json` and an isolated temp-dir check with `sys.modules["torch"] = None` (`EXACT BIT-FOR-BIT MATCH`). Full test suite: `67/67` unit tests passing (`tests/test_confirmatory_pipeline.py` confirms Cohort A/B hard block without manifest lock + tamper rejection + two-cohort agreement rule).
+- **Status:** Final cohorts A (`2000000..2000399`) and B (`3000000..3000399`) remain 100% untouched awaiting explicit owner approval of the exact protocol and manifest; historical `docs/final_freeze_manifest.json` preserved intact.
+
+### 15. Paper, Docs, Evidence Index & Side-by-Side Executed Maze Replay (commit `89c544c`)
+- **Files:** `scripts/export_side_by_side_replay.py`, `website/replay.html`, `website/data/side_by_side_replay.{json,js}`, `website/afterimage.html`, `website/index.html`, `website/figs/{executed_navigation,natural_recurrence,gate_audit}.svg`, `README.md`, `docs/paper_draft.md`, `PROGRESS.md`, `KNOWN_ISSUES.md`, `docs/evidence/arch-compare-20261208/README.md`.
+- **Verification:** Deterministic written selection rule chose `seed 1729, pair #2` (`target=1992004, donor=1992005`, `23/500` qualifying trials: `11` physical wall-hit steps on `transformer-blind` vs `0` on `transformer-l0gate`). Browser verification at `1280×900` confirmed 0 console errors, 0 broken images, 0 overflow, and clean alignment alongside the 5-seed `dev24` aggregate table.
+
 ## 2026-12-09 (Milestones 1–3: executed navigation `dev24`, natural recurrence `dev25`, and native Layer-0 gate audit `dev26`)
 
 ### 14. Native First-Layer Gate Audit (`scripts/audit_native_l0gate.py`, `dev26_gate_audit`, commit `f496bc9`)
