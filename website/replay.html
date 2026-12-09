@@ -270,7 +270,7 @@
 
     .bottom-grid {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.65fr 1fr;
       gap: 12px;
     }
     .panel {
@@ -301,9 +301,32 @@
       text-align: right;
       padding: 5px 6px;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
     th:first-child, td:first-child { text-align: left; }
     th { color: var(--ink-faint); font-weight: 500; font-size: 10px; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .verdict-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .v-pill {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .v-pill.pass { background: rgba(46, 158, 126, 0.14); color: var(--teal); border: 1px solid rgba(46, 158, 126, 0.35); }
+    .v-pill.mixed { background: rgba(217, 155, 56, 0.14); color: var(--amber); border: 1px solid rgba(217, 155, 56, 0.4); }
     tr.highlight td { color: var(--ink); background: rgba(46, 158, 126, 0.07); }
     tr.warn td:nth-child(4) { color: #ff7b7b; }
     .foot { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); line-height: 1.45; }
@@ -403,15 +426,21 @@
 
     <div class="bottom-grid">
       <div class="panel">
-        <h2>5-Seed Aggregate — Executed Navigation (dev24, n=100 pairs/seed, T=20)</h2>
+        <div class="panel-head">
+          <h2>Locked Cohort A &amp; B Confirmatory Aggregate (5 seeds)</h2>
+          <div class="verdict-row">
+            <span class="v-pill pass" id="ep1Pill">EP1 CONFIRMED (5/5)</span>
+            <span class="v-pill mixed" id="ep2Pill">EP2 UNCONFIRMED</span>
+          </div>
+        </div>
         <table>
           <thead>
             <tr>
               <th>Model</th>
-              <th>Collision (opp)</th>
-              <th>Open Pass (opp)</th>
-              <th>Net Success (opp)</th>
-              <th>Net (all 100)</th>
+              <th>EP1 Uncond (A / B)</th>
+              <th>EP1 Cond (A / B)</th>
+              <th>EP2 Opp Δ (A / B)</th>
+              <th>EP2 All Δ (A / B)</th>
             </tr>
           </thead>
           <tbody id="aggBody"></tbody>
@@ -419,7 +448,10 @@
         <div class="foot" id="ctrlFoot"></div>
       </div>
       <div class="panel">
-        <h2>Deterministic Selection Rule</h2>
+        <div class="panel-head">
+          <h2>Deterministic Selection Rule</h2>
+          <span class="v-pill pass" id="cohortBadge">COHORT A</span>
+        </div>
         <div class="rule-text" id="ruleText"></div>
         <div class="meta-kv" id="metaKv"></div>
       </div>
@@ -584,27 +616,30 @@
       document.getElementById("ruleText").textContent = d.written_selection_rule;
       const sel = d.selected;
       document.getElementById("metaKv").innerHTML =
+        `<span>cohort <b>A (locked)</b></span>` +
         `<span>seed <b>${sel.seed}</b></span>` +
         `<span>pair <b>#${sel.pair_idx}</b></span>` +
         `<span>target <b>${sel.target_seed}</b></span>` +
         `<span>donor <b>${sel.donor_seed}</b></span>` +
-        `<span>qualifying <b>${d.n_qualifying_episodes_out_of_500} / 500</b></span>`;
+        `<span>candidates <b>${d.n_candidate_wall_divergences_out_of_1000} / 1000</b></span>`;
 
+      const fmtPp = v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}`;
       const tb = document.getElementById("aggBody");
       tb.innerHTML = d.aggregate_table.map(r => {
-        const cls = r.key === "transformer-l0gate" ? "highlight" : (r.opp_net_neg_ci >= 3 ? "warn" : "");
+        const cls = r.key === "transformer-l0gate" ? "highlight" : (r.opp_net_a_delta <= -10 ? "warn" : "");
         return `<tr class="${cls}">
           <td>${r.label}</td>
-          <td>${r.opp_coll_own.toFixed(1)}% → ${r.opp_coll_donor.toFixed(1)}% (${r.opp_coll_pos_ci}/5)</td>
-          <td>${r.opp_open_own.toFixed(1)}% → ${r.opp_open_donor.toFixed(1)}% (${r.opp_open_neg_ci}/5)</td>
-          <td>${r.opp_net_own.toFixed(1)}% → ${r.opp_net_donor.toFixed(1)}% (${r.opp_net_delta >= 0 ? "+" : ""}${r.opp_net_delta.toFixed(1)}pp)</td>
-          <td>${r.all_net_own.toFixed(1)}% → ${r.all_net_donor.toFixed(1)}% (${r.all_net_neg_ci}/5)</td>
+          <td>${r.ep1_uncond_a.toFixed(1)}% / ${r.ep1_uncond_b.toFixed(1)}%</td>
+          <td>${r.ep1_cond_a.toFixed(0)}% / ${r.ep1_cond_b.toFixed(0)}%</td>
+          <td>${fmtPp(r.opp_net_a_delta)} / ${fmtPp(r.opp_net_b_delta)}pp</td>
+          <td>${fmtPp(r.all_net_a_delta)} / ${fmtPp(r.all_net_b_delta)}pp</td>
         </tr>`;
       }).join("");
-      const c = d.degenerate_controls;
+      const ca = d.degenerate_controls.A, cb = d.degenerate_controls.B;
       document.getElementById("ctrlFoot").textContent =
-        `Degenerate controls (n=100): always_turn = 0.0% coll, 0.0% open passage, ${(c.always_turn.net_success_all*100).toFixed(1)}% net · ` +
-        `always_forward = ${(c.always_forward.collision_rate_all*100).toFixed(1)}% coll, ${(c.always_forward.open_passage_rate*100).toFixed(1)}% open passage, ${(c.always_forward.net_success_all*100).toFixed(1)}% net.`;
+        `Overall status: ${d.overall_status} · Lock ${d.manifest_lock_sha256.slice(0, 8)} · ` +
+        `Controls A/B: always_turn ${(ca.always_turn.net_success_all*100).toFixed(1)}%/${(cb.always_turn.net_success_all*100).toFixed(1)}%, ` +
+        `always_forward ${(ca.always_forward.net_success_all*100).toFixed(1)}%/${(cb.always_forward.net_success_all*100).toFixed(1)}%.`;
 
       idx = 4;
       render();

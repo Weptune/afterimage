@@ -11,6 +11,8 @@
 
 ## 1. Preregistered Overall Verdict
 
+![Locked Cohort A and B confirmatory outcomes](confirmatory_ab.png)
+
 **Overall Two-Cohort Status: `UNREPLICATED_OR_INCONCLUSIVE`**
 
 - **Co-Primary Endpoint 1 (Pure Own-History Natural Error Recurrence): `CONFIRMED` (`4/4` criteria passed `5/5` seeds in BOTH Cohort A and Cohort B).**

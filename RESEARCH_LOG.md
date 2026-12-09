@@ -2,6 +2,12 @@
 
 ## 2026-12-09 (LOCKED CONFIRMATORY EVALUATION — RESERVED COHORTS A & B)
 
+### 21. Confirmatory Publication, Figure, and Locked Cohort A Replay (`docs/paper_draft.md`, `README.md`, `website/replay.html`, `docs/evidence/confirmatory-final/confirmatory_ab.{png,svg}`)
+- **Commands:**
+  - `& .\.venv-cpu\Scripts\python.exe -m scripts.report_confirmatory_final` → generated minimalist 2-panel Cohort A + B figure `docs/evidence/confirmatory-final/confirmatory_ab.{png,svg}` and copied SVG to `website/figs/confirmatory_ab.svg` (added to `#view-figs` in `website/afterimage.html` and embedded in `docs/evidence/confirmatory-final/README.md`).
+  - `$env:OMP_NUM_THREADS="1"; $env:MKL_NUM_THREADS="1"; & .\.venv-cpu\Scripts\python.exe -m scripts.export_side_by_side_replay --cohort-a` → deterministically selected locked Cohort A `seed=1731, pair_idx=160` (`target=2000320, donor=2000321`, out of `69/1000` wall-divergence pairs; `3` collision steps on `transformer-blind` vs `0` on `transformer-l0gate`) and wrote `website/data/side_by_side_replay.{json,js}`.
+- **Verification:** Updated `website/replay.html` to display the locked Cohort A & B aggregate table (`EP1 CONFIRMED (5/5)`, `EP2 UNCONFIRMED`, `UNREPLICATED_OR_INCONCLUSIVE`, lock prefix `d8c259ba`, and A/B degenerate controls) beside the Cohort A replay; verified in browser at `1280×900` (`0` console errors, `0` horizontal overflow, screenshot inspected). Updated `docs/paper_draft.md` (Section 5.11 + Abstract/Limitations/Discussion/Reproducibility), `README.md`, `PROGRESS.md`, and `KNOWN_ISSUES.md` with verbatim locked A & B outcomes and the Layer-1 foreign-maze non-conflicting perturbation finding.
+
 ### 20. Locked Final Confirmatory Run on Cohorts A & B (`docs/confirmatory_v2_manifest.json`, commit `5b57b6d`)
 - **Lock & commands:** Generated and committed `docs/confirmatory_v2_manifest.json` at `5b57b6d` (code at `9ed272b5193aadec0953195b77d41a558ccecc35`, canonical SHA-256 `d8c259baad43c564b08681b8c87d65c306f2b8cd9443f16b7e7a5251e43bedfc`, historical `docs/final_freeze_manifest.json` preserved untouched). Executed all four locked runs in parallel (`OMP_NUM_THREADS=1`):
   - `runs/final-v2-cohortA` (`~73 min`) & `runs/final-v2-cohortB` (`~73 min`) via `scripts/confirmatory_runner.py`
