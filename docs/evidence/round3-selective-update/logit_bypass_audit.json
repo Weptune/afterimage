@@ -1,0 +1,32 @@
+{
+  "finding": "Uncapped additive attention-bias gates (-alpha*s) suffer a raw dot-product bypass: in s1730 Layer 0, raw Q*K^T/sqrt(d) grew to +24.4 on stale key 6 (0 deg), overcoming the -14.57 gate bias (+9.83 > +6.8 on recontact key 9) and routing 0.248 head weight back to the contradicted pre-gap observation.",
+  "remedy": "Zero-parameter attention logit soft-capping (cap=8.0 * tanh(scores/8.0), alpha=32.0) applied identically across all Round 3 v3 candidates (enc-conf, selective, and ablations).",
+  "uncapped_pilot_seeds": {
+    "1729": {
+      "selective_weights": {
+        "s_on_hid_90deg_obs_key0": 0.0789,
+        "s_on_vis_0deg_obs_key6": 0.5925,
+        "s_on_stale_blind_keys7_8": 0.5246
+      },
+      "dev30_vis_r0_pct": 100.0,
+      "dev30_vis_h4_pct": 80.47,
+      "dev30_hid_pct": 83.59,
+      "dev30_joint_pct": 67.97,
+      "dev28_n15_opp_don_brier": 0.1585,
+      "dev28_occluder_own_brier": 0.2357
+    },
+    "1730": {
+      "selective_weights": {
+        "s_on_hid_90deg_obs_key0": 0.1871,
+        "s_on_vis_0deg_obs_key6": 0.448,
+        "s_on_stale_blind_keys7_8": 0.4405
+      },
+      "dev30_vis_r0_pct": 100.0,
+      "dev30_vis_h4_pct": 47.66,
+      "dev30_hid_pct": 76.56,
+      "dev30_joint_pct": 36.72,
+      "dev28_n15_opp_don_brier": 0.1293,
+      "dev28_occluder_own_brier": 0.3236
+    }
+  }
+}

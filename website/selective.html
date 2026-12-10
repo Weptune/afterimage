@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>afterimage — Selective Memory Revision Replay</title>
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --surface: #111317;
+      --surface-2: #171a20;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f0f2f5;
+      --ink-dim: #8a919e;
+      --ink-faint: #565d6a;
+      --teal: #2e9e7e;
+      --red: #d94c4c;
+      --cyan: #3ca8dc;
+      --amber: #d99b38;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .wordmark {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .nav { display: flex; gap: 12px; }
+    .nav a {
+      color: var(--ink-faint);
+      text-decoration: none;
+      font-size: 12px;
+      transition: color 0.15s;
+    }
+    .nav a:hover, .nav a.active { color: var(--ink); }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab:hover { border-color: var(--border-strong); color: var(--ink); }
+    .tab.active {
+      border-color: rgba(46, 158, 126, 0.55);
+      background: rgba(46, 158, 126, 0.12);
+      color: var(--ink);
+    }
+    .tab.warn.active {
+      border-color: rgba(217, 76, 76, 0.55);
+      background: rgba(217, 76, 76, 0.12);
+    }
+
+    .scrubber-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+    }
+    .cam-group { display: flex; align-items: center; gap: 10px; }
+    .cam-box {
+      width: 56px;
+      height: 44px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: #060709;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .cam-box img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .cam-dark {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--ink-faint);
+      letter-spacing: 0.08em;
+    }
+    .phase-meta { display: flex; flex-direction: column; gap: 2px; min-width: 148px; }
+    .phase-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+    }
+    .sha-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+    }
+
+    .slider-wrap { display: flex; flex-direction: column; gap: 5px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+    .stage-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+    }
+    .stage-ticks span.now { color: var(--ink); font-weight: 600; }
+
+    .btn-row { display: flex; gap: 6px; }
+    .btn {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn.primary { border-color: rgba(46, 158, 126, 0.5); color: var(--teal); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title { font-size: 13px; font-weight: 600; }
+    .card-sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-dim); }
+    .badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--teal); border-color: rgba(46,158,126,0.45); background: rgba(46,158,126,0.1); }
+    .badge.bad { color: var(--red); border-color: rgba(217,76,76,0.45); background: rgba(217,76,76,0.1); }
+    .badge.neutral { color: var(--amber); border-color: rgba(217,155,56,0.45); background: rgba(217,155,56,0.1); }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .maze-canvas {
+      width: 205px;
+      height: 205px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #08090c;
+      display: block;
+    }
+
+    .metrics { display: flex; flex-direction: column; gap: 10px; }
+    .belief-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .b-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .b-label { font-weight: 600; letter-spacing: 0.02em; }
+    .b-label.vis { color: var(--cyan); }
+    .b-label.hid { color: var(--amber); }
+    .b-val { font-family: var(--mono); font-size: 11px; color: var(--ink); }
+    .bar-track {
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.2s ease;
+    }
+    .bar-mid {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255,255,255,0.32);
+    }
+    .b-sub {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.8px;
+      color: var(--ink-dim);
+    }
+
+    .gate-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .gate-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.8px;
+      color: var(--ink-dim);
+    }
+    .gate-cells {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+    }
+    .gcell {
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .agg-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .agg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--ink-dim);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .agg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .agg-table th {
+      text-align: right;
+      color: var(--ink-faint);
+      font-weight: 500;
+      padding: 3px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .agg-table th:first-child, .agg-table td:first-child { text-align: left; padding-left: 2px; }
+    .agg-table td {
+      text-align: right;
+      padding: 4px 8px;
+      color: var(--ink-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .agg-table tr.hi td { color: var(--ink); font-weight: 600; }
+    .agg-table tr.hi td:nth-child(4) { color: var(--teal); }
+    .rule-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="wordmark" href="index.html">afterimage</a>
+      <nav class="nav">
+        <a href="index.html">Overview</a>
+        <a href="afterimage.html">Afterimage</a>
+        <a href="replay.html">Replay</a>
+        <a class="active" href="selective.html">Selective</a>
+      </nav>
+    </div>
+    <div class="tabs" id="modeTabs">
+      <button class="tab active" data-mode="two_histories">Same Maze · Two Histories</button>
+      <button class="tab" data-mode="vs_wholeframe">Selective vs Whole-Frame</button>
+      <button class="tab warn" data-mode="failure">Honest Failure</button>
+    </div>
+  </header>
+
+  <section class="scrubber-bar">
+    <div class="cam-group">
+      <div class="cam-box" id="camBox"><span class="cam-dark">DARK</span></div>
+      <div class="phase-meta">
+        <div class="phase-pill" id="phasePill">PARTIAL GLIMPSE</div>
+        <div class="sha-tag" id="shaTag">glimpse sha256: —</div>
+      </div>
+    </div>
+    <div class="slider-wrap">
+      <input type="range" id="stepSlider" min="0" max="6" value="3" step="1">
+      <div class="stage-ticks" id="stageTicks">
+        <span>0 · Mem Hid</span>
+        <span>1 · Mem Vis</span>
+        <span>2 · Dark Gap</span>
+        <span class="now">3 · Glimpse</span>
+        <span>4 · Dark Belief</span>
+        <span>5 · Leg Hid</span>
+        <span>6 · Leg Vis</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="playBtn">Play</button>
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+  </section>
+
+  <section class="grid-2" id="cardsGrid"></section>
+
+  <section class="agg-bar">
+    <div class="agg-head">
+      <span><strong>5-Seed Aggregate</strong> · dev30 selective update (128 counterbalanced worlds × 5 seeds) &amp; dev28 degradations</span>
+      <span id="epMeta" style="font-family:var(--mono);font-size:10.5px;"></span>
+    </div>
+    <table class="agg-table" id="aggTable">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Visible Fixed</th>
+          <th>Hidden Kept</th>
+          <th>Joint [95% CI]</th>
+          <th>2-Leg Route</th>
+          <th>Collisions</th>
+          <th>Noise σ=.15</th>
+          <th>Occluder*</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="rule-note" id="ruleNote"></div>
+  </section>
+</div>
+
+<script src="data/selective_replay.js"></script>
+<script>
+(function () {
+  const D = window.SELECTIVE_REPLAY;
+  if (!D) {
+    document.getElementById("cardsGrid").innerHTML =
+      '<div class="card"><div class="card-title">Missing website/data/selective_replay.js</div></div>';
+    return;
+  }
+
+  const DIRS = [[1,0,0],[0,1,Math.PI/2],[-1,0,Math.PI],[0,-1,3*Math.PI/2]];
+  const STAGE_NAMES = [
+    "PRE-GAP · OBSERVE HIDDEN",
+    "PRE-GAP · OBSERVE VISIBLE",
+    "DARK GAP (2 STEPS)",
+    "PARTIAL GLIMPSE (1 FRAME)",
+    "DARKNESS RETURNS (BELIEFS)",
+    "EXECUTE LEG 1 · HIDDEN",
+    "EXECUTE LEG 2 · VISIBLE"
+  ];
+  const MODEL_NAMES = {
+    "r3-selective": "Epistemic-v3 (Selective)",
+    "r3-sel-no-content": "Sel − Content (ablation)",
+    "r3-sel-no-motor": "Sel − Motor (ablation)",
+    "r3-enc-conf": "Enc-Conf (whole-frame)",
+    "r3-v2-seq16": "v2-seq16 (matched data)",
+    "v2-recal": "v2-recal (threshold)",
+    "frozen-v2": "Frozen v2 (whole-frame)"
+  };
+
+  let mode = "two_histories";
+  let stage = 3;
+  let timer = null;
+
+  const slider = document.getElementById("stepSlider");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function pairForMode() {
+    if (mode === "two_histories") {
+      const c = D.success_case;
+      return {
+        spec: c.spec,
+        idx: c.idx,
+        rule: D.selection_rule.success_rule,
+        panels: [
+          { title: "History 1 · Wrong Visible + True Hidden", sub: "Epistemic-v3 (Selective)", ep: c.r3_selective_vis_wrong_hid_right, role: "primary" },
+          { title: "History 2 · True Visible + Wrong Hidden", sub: "Same maze · same glimpse", ep: c.r3_selective_vis_right_hid_wrong, role: "counterfactual" }
+        ]
+      };
+    }
+    if (mode === "vs_wholeframe") {
+      const c = D.success_case;
+      return {
+        spec: c.spec,
+        idx: c.idx,
+        rule: D.selection_rule.success_rule,
+        panels: [
+          { title: "Epistemic-v3 (Selective)", sub: "Wrong Visible + True Hidden", ep: c.r3_selective_vis_wrong_hid_right, role: "primary" },
+          { title: "Frozen v2 (Whole-Frame)", sub: "Same maze · same history · same glimpse", ep: c.frozen_v2_vis_wrong_hid_right, role: "primary" }
+        ]
+      };
+    }
+    const f = D.failure_case;
+    return {
+      spec: f.spec,
+      idx: f.idx,
+      rule: D.selection_rule.failure_rule,
+      panels: [
+        { title: "Epistemic-v3 · Real Failure", sub: "Wrong Visible + True Hidden", ep: f.r3_selective_vis_wrong_hid_right, role: "primary" },
+        { title: "Frozen v2 (Reference)", sub: "Same episode", ep: f.frozen_v2_vis_wrong_hid_right, role: "primary" }
+      ]
+    };
+  }
+
+  function truthWord(v) { return v ? "WALL" : "OPEN"; }
+
+  function beliefAtStage(ep, st) {
+    if (st <= 2) return { pv: ep.p_vis_pre, ph: ep.p_hid_pre, tag: "Pre-glimpse" };
+    if (st === 3) return { pv: ep.p_vis_r0, ph: ep.p_hid_pre, tag: "At glimpse" };
+    return { pv: ep.p_vis_dark, ph: ep.p_hid_dark, tag: "In darkness" };
+  }
+
+  function drawMaze(canvas, spec, ep, st) {
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const grid = spec.grid;
+    const N = grid.length;
+    const cell = W / N;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        ctx.fillStyle = grid[r][c] ? "#1d222b" : "#0b0d11";
+        ctx.fillRect(c * cell, r * cell, cell, cell);
+      }
+    }
+
+    // Highlight VIS and HID corridor cells (d = 1..3 from center (6,6))
+    const c0 = 6, r0 = 6;
+    const [vx, vy, va] = DIRS[spec.vis_dir];
+    const [hx, hy, ha] = DIRS[spec.hid_dir];
+
+    for (let d = 1; d <= 3; d++) {
+      ctx.fillStyle = "rgba(60, 168, 220, 0.14)";
+      ctx.fillRect((c0 + d * vx) * cell, (r0 + d * vy) * cell, cell, cell);
+      ctx.fillStyle = "rgba(217, 155, 56, 0.14)";
+      ctx.fillRect((c0 + d * hx) * cell, (r0 + d * hy) * cell, cell, cell);
+    }
+
+    // Draw toggle gates distinctly at dist=2
+    const drawGate = (gx, gy, isWall, col, lbl) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      if (isWall) {
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(gx * cell + 2, gy * cell + 2, cell - 4, cell - 4);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.setLineDash([3, 2]);
+        ctx.strokeRect(gx * cell + 2, gy * cell + 2, cell - 4, cell - 4);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = col;
+      ctx.font = "bold 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(lbl, (gx + 0.5) * cell, (gy + 0.5) * cell + 3);
+    };
+    drawGate(c0 + 2 * vx, r0 + 2 * vy, spec.f_vis === 1, "#3ca8dc", "V");
+    drawGate(c0 + 2 * hx, r0 + 2 * hy, spec.f_hid === 1, "#d99b38", "H");
+
+    // Pose & executed trail
+    const pts = ep.trace.points;
+    let pose = { x: 6.5, y: 6.5, a: st === 0 ? ha : va };
+    let lit = (st === 0 || st === 1 || st === 3);
+
+    if (st >= 5) {
+      const targetPhase = st === 5 ? ["turn_hid", "leg_hid", "ret_hid"] : ["turn_hid", "leg_hid", "ret_hid", "turn_vis", "leg_vis"];
+      const sub = pts.filter(p => targetPhase.includes(p.phase));
+      if (sub.length) {
+        ctx.beginPath();
+        ctx.strokeStyle = ep.collision_any ? "rgba(217,76,76,0.85)" : "rgba(46,158,126,0.85)";
+        ctx.lineWidth = 2.2;
+        sub.forEach((p, idx) => {
+          const px = p.x * cell, py = p.y * cell;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        sub.forEach(p => {
+          if (p.coll) {
+            ctx.fillStyle = "#d94c4c";
+            ctx.beginPath();
+            ctx.arc(p.x * cell, p.y * cell, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        pose = sub[sub.length - 1];
+      }
+    }
+
+    // FOV cone
+    const ax = pose.x * cell, ay = pose.y * cell;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.arc(ax, ay, cell * 3.1, pose.a - 0.55, pose.a + 0.55);
+    ctx.closePath();
+    ctx.fillStyle = lit ? "rgba(60, 168, 220, 0.24)" : "rgba(255,255,255,0.06)";
+    ctx.fill();
+
+    // Agent dot
+    ctx.fillStyle = lit ? "#3ca8dc" : "#f0f2f5";
+    ctx.beginPath();
+    ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function gateCellColor(bias, isRecontact) {
+    if (isRecontact) return "rgba(46,158,126,0.55)";
+    const mag = Math.min(1, Math.abs(bias) / 22.0);
+    if (mag < 0.25) return "rgba(217,155,56,0.38)"; // spared
+    return `rgba(217,76,76,${(0.18 + 0.55 * mag).toFixed(2)})`; // suppressed
+  }
+
+  function render() {
+    const cfg = pairForMode();
+    const spec = cfg.spec;
+
+    // Topbar camera & stage
+    document.getElementById("phasePill").textContent = STAGE_NAMES[stage];
+    const p0 = cfg.panels[0].ep;
+    document.getElementById("shaTag").textContent =
+      `glimpse sha256: ${p0.frames.glimpse_sha16} · vis=${spec.vis_which}(${truthWord(spec.f_vis)}) hid(${truthWord(spec.f_hid)})`;
+    const camBox = document.getElementById("camBox");
+    if (stage === 0) camBox.innerHTML = `<img src="${p0.frames.mem_hid}" alt="mem hid">`;
+    else if (stage === 1) camBox.innerHTML = `<img src="${p0.frames.mem_vis}" alt="mem vis">`;
+    else if (stage === 3) camBox.innerHTML = `<img src="${p0.frames.glimpse}" alt="glimpse">`;
+    else camBox.innerHTML = `<span class="cam-dark">DARK</span>`;
+
+    document.querySelectorAll("#stageTicks span").forEach((el, idx) => {
+      el.classList.toggle("now", idx === stage);
+    });
+
+    const grid = document.getElementById("cardsGrid");
+    grid.innerHTML = "";
+    cfg.panels.forEach((pan, pi) => {
+      const ep = pan.ep;
+      const b = beliefAtStage(ep, stage);
+      let badgeCls = ep.route_complete ? "ok" : "bad";
+      let badgeTxt = ep.route_complete ? "2-LEG ROUTE OK" : (ep.collision_any ? "COLLISION" : "WRONG LEG");
+      if (pan.role === "counterfactual") {
+        const keptPrior = ep.hid_correct === 0 && ep.vis_correct === 1;
+        badgeCls = keptPrior ? "neutral" : "bad";
+        badgeTxt = keptPrior ? "MEMORY RETAINED" : "OVERWRITTEN";
+      }
+
+      const gate = ep.gate_bias || [];
+      const keyLabels = ["H90", "75", "60", "45", "30", "15", "V0", "B1", "B2", "GL"];
+      const gateHtml = gate.length ? `
+        <div class="gate-block">
+          <div class="gate-head"><span>Gate on prior memory keys</span><span>amber=spared · red=blocked</span></div>
+          <div class="gate-cells">
+            ${gate.slice(0, 10).map((val, ki) =>
+              `<div class="gcell" title="key ${ki}: bias ${val}" style="background:${gateCellColor(val, ki === gate.length - 1)}">${keyLabels[ki] || ki}</div>`
+            ).join("")}
+          </div>
+        </div>` : "";
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="card-title">${pan.title}</div>
+            <div class="card-sub">${pan.sub}</div>
+          </div>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
+        </div>
+        <div class="card-body">
+          <canvas class="maze-canvas" id="maze_${pi}" width="205" height="205"></canvas>
+          <div class="metrics">
+            <div class="belief-block">
+              <div class="b-row">
+                <span class="b-label vis">Visible (${spec.vis_which}) · True ${truthWord(spec.f_vis)}</span>
+                <span class="b-val">p=${(b.pv * 100).toFixed(0)}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${(b.pv * 100).toFixed(1)}%;background:${((b.pv >= 0.5) === (spec.f_vis === 1)) ? 'var(--teal)' : 'var(--red)'}"></div>
+                <div class="bar-mid"></div>
+              </div>
+              <div class="b-sub">
+                <span>prior ${truthWord(ep.f_vis_mem)} (${(ep.p_vis_pre*100).toFixed(0)}%)</span>
+                <span>→ dark ${(ep.p_vis_dark*100).toFixed(0)}% · ${ep.enter_vis ? 'ENTER' : 'STOP'}</span>
+              </div>
+            </div>
+            <div class="belief-block">
+              <div class="b-row">
+                <span class="b-label hid">Hidden · True ${truthWord(spec.f_hid)}</span>
+                <span class="b-val">p=${(b.ph * 100).toFixed(0)}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${(b.ph * 100).toFixed(1)}%;background:${((b.ph >= 0.5) === (spec.f_hid === 1)) ? 'var(--teal)' : 'var(--amber)'}"></div>
+                <div class="bar-mid"></div>
+              </div>
+              <div class="b-sub">
+                <span>prior ${truthWord(ep.f_hid_mem)} (${(ep.p_hid_pre*100).toFixed(0)}%)</span>
+                <span>→ dark ${(ep.p_hid_dark*100).toFixed(0)}% · ${ep.enter_hid ? 'ENTER' : 'STOP'}</span>
+              </div>
+            </div>
+            ${gateHtml}
+          </div>
+        </div>`;
+      grid.appendChild(card);
+      drawMaze(card.querySelector(`#maze_${pi}`), spec, ep, stage);
+    });
+
+    document.getElementById("epMeta").textContent = `dev30 idx=${cfg.idx} (seed ${spec.seed})`;
+    document.getElementById("ruleNote").textContent = `Selection rule: ${cfg.rule}`;
+  }
+
+  function renderAggregate() {
+    const tb = document.querySelector("#aggTable tbody");
+    tb.innerHTML = "";
+    const order = ["r3-selective", "r3-sel-no-content", "r3-sel-no-motor", "r3-enc-conf", "r3-v2-seq16", "v2-recal", "frozen-v2"];
+    order.forEach(m => {
+      const a = D.aggregate_models && D.aggregate_models[m];
+      if (!a) return;
+      const tr = document.createElement("tr");
+      if (m === "r3-selective") tr.className = "hi";
+      tr.innerHTML = `
+        <td>${MODEL_NAMES[m] || m}</td>
+        <td>${a.vis_pct.toFixed(1)}%</td>
+        <td>${a.hid_pct.toFixed(1)}%</td>
+        <td>${a.joint_pct.toFixed(1)}% [${a.joint_ci95[0].toFixed(1)}, ${a.joint_ci95[1].toFixed(1)}]</td>
+        <td>${a.route_pct.toFixed(1)}%</td>
+        <td>${a.coll_pct.toFixed(1)}%</td>
+        <td>${a.n15_oppB.toFixed(3)}</td>
+        <td>${a.occl_ownB.toFixed(3)}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+
+  document.querySelectorAll("#modeTabs .tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modeTabs .tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.dataset.mode;
+      render();
+    });
+  });
+
+  slider.addEventListener("input", () => {
+    stage = Number(slider.value);
+    render();
+  });
+
+  playBtn.addEventListener("click", () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = "Play";
+      return;
+    }
+    playBtn.textContent = "Pause";
+    timer = setInterval(() => {
+      stage = (stage + 1) % 7;
+      slider.value = String(stage);
+      render();
+    }, 1150);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
+    stage = 3;
+    slider.value = "3";
+    render();
+  });
+
+  renderAggregate();
+  render();
+})();
+</script>
+</body>
+</html>
