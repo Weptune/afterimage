@@ -9,8 +9,8 @@
 \setlength{\parskip}{2.5pt}
 \setlength{\parindent}{1em}
 \raggedbottom
-\title{\textbf{Afterimage}\\What should a world model remember\\when the camera comes back on?}
-\author{Anonymous manuscript for author review}
+\title{\textbf{Afterimage}\\Revising Contradicted Beliefs\\Without Erasing Unseen Memories}
+\author{Weptune}
 \date{}
 \begin{document}
 \maketitle\vspace{-1.3em}
@@ -111,6 +111,7 @@ In the \textbf{success replay} (left, Development replay~10), the earlier maze h
 In the \textbf{failure replay} (right, Development replay~0---the exact same maze shown in Figure~\ref{fig:camera}), both passages in the current maze are open, while the earlier maze placed a wall straight ahead. Before the glimpse, the model predicted a front wall ($p = 0.97$, matching the earlier front frame), and notably \emph{already predicted a side wall} ($p = 0.74$) despite having seen an open side corridor earlier. When the new glimpse reveals the open front corridor, the model reads it accurately right at the glimpse: its wall probability drops to \textbf{0.10}. Yet the instant the camera goes dark again, the probability snaps back above the 0.5 decision threshold on the very first dark step (\textbf{0.67}) and stays high through step four (\textbf{0.69}), so the front copy decides to wait. Its side copy finishes at 0.72 and waits as well. The agent stands still at the dot and misses an entirely open junction. Avoiding collisions is easy if a model hesitates; here the leftover influence of the earlier front wall pulled the model back to caution as soon as vision disappeared.
 
 \input{discussion}
+\input{conclusion}
 
 \section*{Evidence and reproduction}
 The locked confirmatory revision (\href{https://github.com/Weptune/afterimage/tree/dbc46db}{\texttt{dbc46db}}) archives the preregistered protocol, manifest lock, scoring code, and summaries for both held-out cohorts. The companion archive \path{afterimage-cd-rows.zip} contains every raw Cohort~C and~D episode row together with a standalone script (\path{reproduce_results.py}) that reconstructs all cohort tables and the \texttt{CONFIRMED} verdict with PyTorch disabled. Rebuilding checkpoints from scratch requires the training code and datasets in the repository; verifying every headline number in this paper requires only the released row archive. The appendix provides exact equations, all seven model families, the complete preregistered scorecard, per-seed breakdowns, and the full visual-stress and navigation matrix.

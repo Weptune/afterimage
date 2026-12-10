@@ -72,8 +72,7 @@ Recalibrated v2            & 854{,}739 & 99.7 / 99.8 & 46.4 / 52.2 & 46.3 / 52.2
 Frozen v2                  & 854{,}739 & 99.7 / 99.8 & 48.4 / 53.1 & 48.3 / 53.1 & 38.6 / 33.9 & 212/452 $\mid$ 197/475 \\
 \bottomrule
 \end{tabular}
-\end{table}
-\vspace{-12pt}\needspace{7\baselineskip}
+\end{table}\needspace{7\baselineskip}
 \section{Locked Confirmatory Decision Scorecard and Per-Seed Breakdown}
 \label{app:lock}
 
@@ -128,7 +127,6 @@ Frozen v2          & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16]
 \bottomrule
 \end{tabular}
 \end{table}
-\vspace{-12pt}
 
 % ===========================================================================
 \needspace{7\baselineskip}
@@ -137,13 +135,11 @@ Frozen v2          & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16]
 
 Table~\ref{tab:stress} reports all nine visual degradation sweeps (100 disjoint pairs $\times$ 5 seeds), single-corridor natural own-history recurrence (400 worlds $\times$ 5 seeds), and executed closed-loop single-corridor navigation (200 disjoint pairs $\times$ 5 seeds, $T_{\rm exec}=20$; degenerate controls: \texttt{always\_turn} 42.5\% C / 38.5\% D, \texttt{always\_forward} 59.0\% C / 60.5\% D). On the separate two-fact natural own-history arm ($B=6$, zero swaps), \texttt{vis\_wrong\_hid\_right} cases were rare across 640 trials per cohort: Selective had $n=5$ (C: 40.0\% joint, 100\% hid) and $n=11$ (D: 27.3\% joint, 100\% hid); Learned whole-frame had $n=11$ (C: 72.7\%) and $n=16$ (D: 37.5\%); Frozen~v2 had $n=30$ (C: 46.7\%) and $n=49$ (D: 69.4\%). On \texttt{neither\_visible} (blank gray glimpse), Selective dropped to 3.0\% (C) and 2.3\% (D) joint accuracy, consistent with the separate pixel-isolation checks.
 
-\vspace{-6pt}
 \begin{table}[H]
 \centering
 \caption{\textbf{Full visual degradation, recurrence, and single-corridor navigation matrix (Cohorts C and D).} Clean and noise columns give opposite-donor Brier ($\downarrow$); Occl.\ gives own-memory Brier ($\downarrow$); Fog and Stat give own-memory retention ($\uparrow$); Rec gives unconditional single-corridor own-error recurrence (\%); Nav gives own $\to$ donor net success (\%) and discordant pair counts (\texttt{own1/don0 : own0/don1} over 1{,}000 pairs).}
 \label{tab:stress}
 \scriptsize
-\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{2.7pt}
 \begin{tabular}{@{}lcrrrrrrrrr@{}}
 \toprule
@@ -166,13 +162,11 @@ Frozen v2        & C & .120 & .158 & .564 & .589 & .524 & 87.4/87.4/88.5 & 87.4 
 \bottomrule
 \end{tabular}
 \end{table}
-\vspace{-12pt}
 
 % ===========================================================================
 
-\vspace{-6pt}
+\needspace{8\baselineskip}
 \section{Hidden answers when both models started correctly}
-\vspace{-4pt}
 \begin{table}[H]
 \centering
 \caption{\textbf{Post hoc common-start analysis matched on exact \texttt{(seed, world\_id)} trials where both models entered the glimpse with a correct hidden readout.} Reported as descriptive evidence separate from the locked primary verdict.}
@@ -188,14 +182,12 @@ Cohort D & 341 & \textbf{6} (1.76\%) & 171 (50.15\%) & 168 & 3 & 167 / 3 & 79.2\
 \bottomrule
 \end{tabular}
 \end{table}
-\vspace{-12pt}
 
-\vspace{-8pt}
+\clearpage
 \section{Which old view was suppressed in the successful replay?}
 \label{app:trace}
-\vspace{-2pt}
 In the left example of Figure~\ref{fig:route}, the selective model imposed an attention penalty of 0.39~nats on the earliest side view and 21.84~nats on the earlier front view. A larger penalty makes a stored view harder to consult. The matched whole-frame model imposed the same penalty on both (29.6~nats). At the hidden query, the selective model's first attention layer placed 85.7\% of its weight on the first three, side-facing views. This trace comes from one development episode (layout~1998010, training seed~1729, archived in \path{paper/data/gate_trace_dev30_s1729_idx10.json}), separate from the paired comparisons on held-out layouts.
 
-\vspace{-4pt}
+\medskip
 \paragraph{Figure-to-data provenance.}
 All five figures build without PyTorch via \path{paper/make_reader_figures.py}: Figs.~\ref{fig:camera} and~\ref{fig:route} read archived frames, poses, and curves from \path{website/data/selective_replay.json}; Fig.~\ref{fig:isolation} renders the counterfactual pair directly from the pure-NumPy simulator on layout~1998000 and asserts exact pixel equality; Fig.~\ref{fig:answers} reads \path{cohortC_summary.json} and \path{cohortD_summary.json}; and Fig.~\ref{fig:loss} reads \path{paper/data/transition_audit_cd.json} derived from \path{paper/afterimage-cd-rows.zip}.

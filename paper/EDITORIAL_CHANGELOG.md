@@ -1,3 +1,12 @@
+## Visual polish, title, author, conclusions page, and Appendix F spacing
+
+- **Title & Author:** Retitled to *Afterimage: Revising Contradicted Beliefs Without Erasing Unseen Memories* and updated author line to `Weptune`.
+- **Redesigned Figures 3 & 4 (`paper/make_reader_figures.py`):** Replaced bare horizontal line charts with sculpted vertical grouped bars + 5-seed dot overlays + paired-gain pills in `figures/answers.pdf`, and 100% stacked Kept-vs-Lost segmented bars in framed cards in `figures/memory_loss.pdf`; added matching hairline frames and card styling to Figures 1, 2, and 5.
+- **Standalone Conclusions page (`paper/conclusion.tex`):** Added Section 6 (`Conclusion`) on its own page summarizing the three locked findings, honest trade-offs, next heading-overlap experiment, and evaluation takeaway.
+- **Appendix F spacing (`paper/supplement.tex`):** Removed all negative `\vspace` hacks below Table 5 and placed Appendix F cleanly on its own closing page (17 pages total; clean-room ZIP rebuilt with `conclusion.tex` and verified).
+
+---
+
 ## Expanded simulation-first research paper pass
 
 **9-page baseline preserved at commit:** `90bf971` (5 pages main + references, 4 pages supplement, 3 figures).  

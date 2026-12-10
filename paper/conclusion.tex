@@ -1,0 +1,21 @@
+\clearpage
+\section{Conclusion}
+\label{sec:conclusion}
+
+A useful world model cannot treat every new picture as a reason to start from scratch, nor can it cling to old views that fresh evidence has already overturned. In the real world---and even at a simple four-way corridor junction---most new observations are \emph{partial}: they contradict one specific piece of stored memory while saying nothing about places outside the camera's field of view.
+
+\paragraph{What the locked experiments established.}
+Testing models on two prospectively locked sets of held-out mazes (Cohorts~C and~D, 128 counterbalanced layouts across five trained runs each) yielded three concrete, reproducible findings:
+\begin{enumerate}[leftmargin=1.5em,itemsep=4pt,topsep=4pt]
+\item \textbf{Scoring only what is visible hides memory erasure.} When evaluated strictly on the passage straight ahead, the training-matched learned whole-frame model looked clearly superior (97.7\% on Cohort~C and 95.3\% on Cohort~D vs.\ 85.3\% and 82.7\% for the selective model). Yet once we also asked about the unseen side passage---which we proved is bit-for-bit invisible in the returning frame---the ranking flipped decisively: the selective model answered both passages correctly on \textbf{74.1\%} and \textbf{71.6\%} of trials, versus \textbf{47.8\%} and \textbf{48.3\%} for the whole-frame model (+26.25 and +23.28 percentage points, favored by all five training runs in both cohorts).
+\item \textbf{The advantage comes from keeping correct memories alive through the glimpse.} On exact matched trials where \emph{both} models already answered the side passage correctly beforehand (post hoc descriptive check), the whole-frame update lost half of those answers (162 of 323 on C; 171 of 341 on D), whereas the selective update lost fewer than 2\% (4 of 323 and 6 of 341). Executing those dark answers in the simulator cut collisions from 42.0\%/42.7\% down to 7.0\% in both cohorts.
+\item \textbf{Learned visual confidence repairs brittle pixel thresholds.} Unlike earlier handcrafted pixel-precision gates, learning frame confidence from self-supervised reconstruction error handled moderate Gaussian noise ($\sigma = 0.15$) and generalized to a held-out center occluder never seen during training while retaining nearly 90\% accuracy under blank fog and TV static.
+\end{enumerate}
+
+\paragraph{What the study does \emph{not} prove, and what comes next.}
+Selective memory revision is an epistemic trade-off rather than a universal upgrade. Protecting unseen views also preserved wrong unseen memories (13.6\% and 18.4\% hidden accuracy when the earlier side view was deliberately wrong). Giving the selective model two sequential glimpses to both passages degraded its accuracy (33.1\% and 35.0\%) below the earlier whole-frame baseline, and simpler whole-frame updates still outperformed it on the unseen center occluder and single-corridor sequential navigation. Naturally occurring front errors without deliberate swaps were too rare (5 on C, 11 on D) to measure how often this mechanism helps during ordinary unprompted exploration.
+
+Most importantly, because our junction pairs perpendicular corridors ($0^\circ$ vs.\ $90^\circ$) and training mismatches used a $\cos\Delta\theta > 0.7$ heading cone, the single highest-value next experiment is a direct test against an explicit fixed heading-overlap baseline on fresh worlds with non-perpendicular viewing angles and partially occluded views. That test will separate how much of selective revision comes from learned visual matching versus simple camera geometry.
+
+\paragraph{Takeaway.}
+Whenever a world model successfully updates its prediction after seeing new evidence, evaluation should ask one more question: \emph{what does the model now believe about the part of the world the new image could not show?} Asking that second question turns an apparent win for blanket memory resets into a clear diagnostic of selective belief revision.
