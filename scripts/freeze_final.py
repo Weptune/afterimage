@@ -29,6 +29,7 @@ DEV_RANGES = {  # (start, count) of every split already used for development, ca
     "dev24_executed_nav": (1_992_000, 200), "dev25_natural_recurrence": (1_993_000, 500),
     "dev26_gate_audit": (1_994_000, 200),
     "dev27_round2_diag": (1_995_000, 200), "dev28_round2_eval": (1_996_000, 400),
+    "dev29_selective_update": (1_997_000, 200), "dev30_selective_eval": (1_998_000, 400),
 }
 
 

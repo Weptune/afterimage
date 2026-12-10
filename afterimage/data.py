@@ -128,3 +128,42 @@ class LookReturnWindows(Windows):
         world.pose = poses[offset]
         frames = [world.observe()] + [world.step(action) for action in LOOK_RETURN_ACTIONS]
         return np.stack(frames), np.asarray(LOOK_RETURN_ACTIONS, dtype=np.uint8)
+
+
+class MixedSelectiveWindows(Windows):
+    """50/50 mix of standard trajectory windows and self-supervised turn-recontact-return clips.
+
+    Branches strictly from the saved dataset's own world poses (zero new worlds, zero wall labels).
+    Even indices return the unmodified saved trajectory slice (length=16); odd indices branch into
+    a 16-action clip: 6 turns (90 deg, L/R balanced) -> 4 WAITs (covering blind + recontact) ->
+    either 6 WAITs (staying at recontact heading) or 6 reverse turns back to the initial heading.
+    """
+
+    def __init__(self, directory, split, length):
+        if length != 16:
+            raise ValueError("MixedSelectiveWindows requires sequence length 16")
+        super().__init__(directory, split, length)
+        self.starts = []
+        entries = [entry for entry in self.manifest["episodes"] if entry["split"] == split]
+        for entry, (_, actions) in zip(entries, self.episodes):
+            world = World(entry["seed"], shape=self.manifest["shape"], angle=entry["angle"])
+            poses = []
+            for action in actions:
+                poses.append(world.pose)
+                world.advance(action)
+            self.starts.append((world, poses))
+
+    def __getitem__(self, index):
+        if index % 2 == 0:
+            return super().__getitem__(index)
+        episode, offset = self.windows[index]
+        source, poses = self.starts[episode]
+        world = copy(source)
+        world.pose = poses[offset]
+        turn_fwd = Action.RIGHT if (index // 2) % 2 == 0 else Action.LEFT
+        turn_back = Action.LEFT if turn_fwd == Action.RIGHT else Action.RIGHT
+        stay = ((index // 4) % 2 == 0)
+        tail = (Action.WAIT,) * 6 if stay else (turn_back,) * 6
+        script = (turn_fwd,) * 6 + (Action.WAIT,) * 4 + tail
+        frames = [world.observe()] + [world.step(a) for a in script]
+        return np.stack(frames), np.asarray(script, dtype=np.uint8)

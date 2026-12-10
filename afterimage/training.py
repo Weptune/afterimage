@@ -10,7 +10,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from .data import LookReturnWindows, Windows
+from .data import LookReturnWindows, MixedSelectiveWindows, Windows
 from .environment import REVEAL
 from .model import WorldModel, sequence_losses
 
@@ -79,14 +79,21 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
         raise ValueError("Choose a new output directory when resuming a checkpoint from another run")
     settings = config["training"]
     protocol = settings.get("clip_protocol", "trajectory")
-    if protocol not in ("trajectory", "look_return"):
+    if protocol not in ("trajectory", "look_return", "mixed_selective"):
         raise ValueError(f"Unknown clip protocol {protocol!r}")
-    if protocol == "look_return" and regime != "sequence":
-        raise ValueError("Look-return training requires the recurrent sequence regime")
-    dataset_type = LookReturnWindows if protocol == "look_return" else Windows
+    if protocol in ("look_return", "mixed_selective") and regime != "sequence":
+        raise ValueError("Look-return / mixed-selective training requires the recurrent sequence regime")
+    if protocol == "look_return":
+        dataset_type = LookReturnWindows
+    elif protocol == "mixed_selective":
+        dataset_type = MixedSelectiveWindows
+    else:
+        dataset_type = Windows
     blind_steps = len(REVEAL) if protocol == "look_return" else int(settings.get("blind_steps", 0))
     recontact_steps = 0 if protocol == "look_return" else int(settings.get("recontact_steps", 0))
     redark_steps = 0 if protocol == "look_return" else int(settings.get("redark_steps", 0))
+    corrupt_recontact_prob = float(settings.get("corrupt_recontact_prob", 0.0))
+    partial_mismatch_prob = float(settings.get("partial_mismatch_prob", 0.0))
     train = dataset_type(directory, "train", settings["sequence"])
     validation = dataset_type(directory, "validation", settings["sequence"])
     if (train.manifest["shape"] != config["model"]["shape"] or train.manifest["data"] != config["data"]
@@ -131,7 +138,7 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
     reset = regime == "reset"
     begun = perf_counter()
 
-    def losses(dataset, indices):
+    def losses(dataset, indices, *, train_mode=False):
         frames, actions = dataset.batch(indices)
         frames = torch.as_tensor(frames, device=device)
         actions = torch.as_tensor(actions, dtype=torch.long, device=device)
@@ -139,6 +146,9 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
             reconstruction, prediction = sequence_losses(
                 model, frames, actions, reset=reset,
                 blind_steps=blind_steps, recontact_steps=recontact_steps, redark_steps=redark_steps,
+                corrupt_recontact_prob=(corrupt_recontact_prob if train_mode else 0.0),
+                partial_mismatch_prob=(partial_mismatch_prob if train_mode else 0.0),
+                train_conf_loss=train_mode,
             )
             total = settings["reconstruction"] * reconstruction + prediction
         return total, reconstruction, prediction
@@ -146,7 +156,7 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
     @torch.inference_mode()
     def validate():
         model.eval()
-        values = [tuple(float(value) for value in losses(validation, indices)) for indices in valid_indices]
+        values = [tuple(float(value) for value in losses(validation, indices, train_mode=False)) for indices in valid_indices]
         model.train()
         return dict(zip(("loss", "reconstruction", "prediction"), np.mean(values, axis=0).tolist()))
 
@@ -176,7 +186,7 @@ def fit(config, directory, output, device, *, regime="sequence", resume=None, st
         for step in range(start + 1, finish + 1):
             tick = perf_counter()
             optimizer.zero_grad(set_to_none=True)
-            total, reconstruction, prediction = losses(train, sampling.integers(len(train), size=settings["batch"]))
+            total, reconstruction, prediction = losses(train, sampling.integers(len(train), size=settings["batch"]), train_mode=True)
             if not torch.isfinite(total):
                 raise RuntimeError(f"Non-finite loss at step {step}")
             if scaler is None:
