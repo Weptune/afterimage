@@ -1,0 +1,166 @@
+{
+  "C": {
+    "pooled_transitions": {
+      "r3-selective": {
+        "n_trials": 640,
+        "n_pre_correct": 517,
+        "lost": 8,
+        "kept": 509,
+        "gained": 41,
+        "stayed_wrong": 82,
+        "lost_pct_of_pre_correct": 1.55
+      },
+      "r3-enc-conf": {
+        "n_trials": 640,
+        "n_pre_correct": 372,
+        "lost": 183,
+        "kept": 189,
+        "gained": 125,
+        "stayed_wrong": 143,
+        "lost_pct_of_pre_correct": 49.19
+      },
+      "frozen-v2": {
+        "n_trials": 640,
+        "n_pre_correct": 452,
+        "lost": 212,
+        "kept": 240,
+        "gained": 70,
+        "stayed_wrong": 118,
+        "lost_pct_of_pre_correct": 46.9
+      },
+      "v2-recal": {
+        "n_trials": 640,
+        "n_pre_correct": 451,
+        "lost": 225,
+        "kept": 226,
+        "gained": 71,
+        "stayed_wrong": 118,
+        "lost_pct_of_pre_correct": 49.89
+      },
+      "r3-v2-seq16": {
+        "n_trials": 640,
+        "n_pre_correct": 506,
+        "lost": 243,
+        "kept": 263,
+        "gained": 65,
+        "stayed_wrong": 69,
+        "lost_pct_of_pre_correct": 48.02
+      },
+      "r3-sel-no-motor": {
+        "n_trials": 640,
+        "n_pre_correct": 485,
+        "lost": 18,
+        "kept": 467,
+        "gained": 73,
+        "stayed_wrong": 82,
+        "lost_pct_of_pre_correct": 3.71
+      },
+      "r3-sel-no-content": {
+        "n_trials": 640,
+        "n_pre_correct": 426,
+        "lost": 125,
+        "kept": 301,
+        "gained": 105,
+        "stayed_wrong": 109,
+        "lost_pct_of_pre_correct": 29.34
+      }
+    },
+    "post_hoc_common_start_sel_vs_enc": {
+      "n_matched_trials": 323,
+      "sel_lost": 4,
+      "sel_lost_pct": 1.24,
+      "enc_lost": 162,
+      "enc_lost_pct": 50.15,
+      "sel_kept_enc_lost": 161,
+      "enc_kept_sel_lost": 3,
+      "both_kept": 158,
+      "both_lost": 1,
+      "sel_joint_ok": 271,
+      "sel_joint_pct": 83.9,
+      "enc_joint_ok": 156,
+      "enc_joint_pct": 48.3
+    }
+  },
+  "D": {
+    "pooled_transitions": {
+      "r3-selective": {
+        "n_trials": 640,
+        "n_pre_correct": 542,
+        "lost": 12,
+        "kept": 530,
+        "gained": 23,
+        "stayed_wrong": 75,
+        "lost_pct_of_pre_correct": 2.21
+      },
+      "r3-enc-conf": {
+        "n_trials": 640,
+        "n_pre_correct": 388,
+        "lost": 188,
+        "kept": 200,
+        "gained": 122,
+        "stayed_wrong": 130,
+        "lost_pct_of_pre_correct": 48.45
+      },
+      "frozen-v2": {
+        "n_trials": 640,
+        "n_pre_correct": 475,
+        "lost": 197,
+        "kept": 278,
+        "gained": 62,
+        "stayed_wrong": 103,
+        "lost_pct_of_pre_correct": 41.47
+      },
+      "v2-recal": {
+        "n_trials": 640,
+        "n_pre_correct": 475,
+        "lost": 202,
+        "kept": 273,
+        "gained": 61,
+        "stayed_wrong": 104,
+        "lost_pct_of_pre_correct": 42.53
+      },
+      "r3-v2-seq16": {
+        "n_trials": 640,
+        "n_pre_correct": 529,
+        "lost": 240,
+        "kept": 289,
+        "gained": 47,
+        "stayed_wrong": 64,
+        "lost_pct_of_pre_correct": 45.37
+      },
+      "r3-sel-no-motor": {
+        "n_trials": 640,
+        "n_pre_correct": 516,
+        "lost": 22,
+        "kept": 494,
+        "gained": 59,
+        "stayed_wrong": 65,
+        "lost_pct_of_pre_correct": 4.26
+      },
+      "r3-sel-no-content": {
+        "n_trials": 640,
+        "n_pre_correct": 440,
+        "lost": 114,
+        "kept": 326,
+        "gained": 98,
+        "stayed_wrong": 102,
+        "lost_pct_of_pre_correct": 25.91
+      }
+    },
+    "post_hoc_common_start_sel_vs_enc": {
+      "n_matched_trials": 341,
+      "sel_lost": 6,
+      "sel_lost_pct": 1.76,
+      "enc_lost": 171,
+      "enc_lost_pct": 50.15,
+      "sel_kept_enc_lost": 168,
+      "enc_kept_sel_lost": 3,
+      "both_kept": 167,
+      "both_lost": 3,
+      "sel_joint_ok": 270,
+      "sel_joint_pct": 79.18,
+      "enc_joint_ok": 163,
+      "enc_joint_pct": 47.8
+    }
+  }
+}
