@@ -2,23 +2,24 @@
 
 SAFETY LOCK:
   - Reserved final cohorts C (4000000..4000399) and D (5000000..5000399) are strictly protected.
-  - Refuses to evaluate Cohort C or D unless ``--allow-final-cohorts-cd``, ``--manifest``, and exact
-    ``--lock-sha256`` are all provided and match:
-      * canonical manifest SHA-256
-      * SHA-256 of protocol doc + every assay, scorer, and imported implementation file
-      * SHA-256 of all 5-seed checkpoints for every registered Round 3 model family
-      * exact cohort fingerprint disjointness from all 37 dev splits and Cohorts A & B
-      * fresh non-empty output directory guard
+  - ``run-cohort`` takes world ranges, counts, models, seeds, and checkpoints strictly from the
+    approved manifest, verifies live code/protocol AND checkpoint SHA-256 hashes before inference,
+    refuses non-empty output directories, and refuses Cohort C/D unless ``--allow-final-cohorts-cd``
+    is passed alongside a verified ``--manifest`` and ``--lock-sha256``.
+  - ``verify-cd`` runs with ZERO PyTorch imports, checks every raw JSON file's model/seed inventory,
+    checkpoint SHA-256, exact episode/world IDs, counts, and cohort lock against the approved
+    manifest (rejecting relabeled dev rows, duplicate cohorts, or tampered files), and enforces all
+    registered R3-EP1, R3-EP2, and both-cohort C+D criteria.
   - Refuses to overwrite ``docs/final_freeze_manifest.json`` or ``docs/confirmatory_v2_manifest.json``.
-  - ``verify-cd`` runs with ZERO PyTorch imports and enforces the exact preregistered R3-EP1,
-    R3-EP2, and both-cohort C+D agreement criteria directly from archived raw JSON rows.
 """
 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from scripts.reproduce_round3_table import SEEDS, compute_round3_summary
@@ -28,6 +29,11 @@ COHORTS_CD = {
     "D": {"base": 5_000_000, "n_worlds": 400, "n_selective": 128, "n_pairs": 200, "n_audit": 100},
 }
 
+RESERVED_FINAL_RANGES = (
+    (4_000_000, 4_000_400),  # Cohort C
+    (5_000_000, 5_000_400),  # Cohort D
+)
+
 R3_REGISTERED_MODELS = (
     "r3-selective",
     "r3-enc-conf",
@@ -36,6 +42,28 @@ R3_REGISTERED_MODELS = (
     "frozen-v2",
     "r3-sel-no-motor",
     "r3-sel-no-content",
+)
+
+EXPECTED_SELECTIVE_CONDS = (
+    "vis_wrong_hid_right__partial",
+    "vis_right_hid_wrong__partial",
+    "both_right__partial",
+    "both_wrong__partial",
+    "vis_wrong_hid_right__both_visible",
+    "vis_wrong_hid_right__neither_visible",
+    "both_right__neither_visible",
+)
+
+EXPECTED_DEG_KEYS = (
+    "clear_1.00",
+    "fog_0.00",
+    "fog_0.25",
+    "fog_0.50",
+    "noise_0.05",
+    "noise_0.15",
+    "noise_0.30",
+    "static_0.30",
+    "occluder_center",
 )
 
 PROTECTED_MANIFESTS = (
@@ -64,14 +92,14 @@ MANIFEST_HASHED_FILES = (
     "scripts/freeze_final.py",
 )
 
-# Preregistered Round 3 Cohort C/D Thresholds
+# Preregistered Round 3 Cohort C/D Thresholds (FIXED — do not tune after development selection)
 CRITERIA = {
     "ep1_min_gain_vs_frozen_v2_pp": 10.0,
     "ep1_min_gain_vs_enc_conf_pp": 10.0,
     "ep1_min_pos_seeds": 4,
     "ep1_min_pos_ci_seeds": 3,
     "ep1_min_reversal_joint_pct": 60.0,
-    "ep1_min_hid_ovw_reduction_pp": 15.0,
+    "ep1_min_final_hid_err_reduction_pp": 15.0,
     "ep1_max_counterfactual_hid_wrong_acc_pct": 25.0,
     "ep2_max_noise15_opp_brier": 0.20,
     "ep2_min_noise15_gain_vs_v2": 0.25,
@@ -89,6 +117,21 @@ def canonical_sha256(obj: dict) -> str:
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def assert_fresh_out_dir(out_dir: Path) -> None:
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise FileExistsError(
+            f"Refusing to overwrite existing non-empty output directory: {out_dir}. Supply a fresh path."
+        )
+
+
+def _touches_reserved_cd(base: int, n_worlds: int) -> bool:
+    end = base + n_worlds
+    for lo, hi in RESERVED_FINAL_RANGES:
+        if base < hi and end > lo:
+            return True
+    return False
 
 
 def verify_cd_disjointness() -> dict[str, str]:
@@ -119,11 +162,28 @@ def verify_cd_disjointness() -> dict[str, str]:
     return digests
 
 
-def build_cd_manifest(*, root: Path = Path(".")) -> dict:
-    """Build deterministic pre-outcome candidate manifest for Round 3 Cohorts C & D (evaluates nothing)."""
+def build_cd_manifest(
+    *,
+    root: Path = Path("."),
+    cohorts_override: dict[str, dict] | None = None,
+    is_dev_rehearsal: bool = False,
+) -> dict:
+    """Build deterministic pre-outcome candidate manifest (evaluates nothing)."""
     from scripts.round3_benchmark import resolve_r3_model
 
-    cd_digests = verify_cd_disjointness()
+    if cohorts_override is not None:
+        cohorts_block = {}
+        for cname, cfg in cohorts_override.items():
+            if is_dev_rehearsal and _touches_reserved_cd(int(cfg["base"]), int(cfg["n_worlds"])):
+                raise PermissionError(f"Dev rehearsal manifest may not touch reserved C/D range: {cfg}")
+            cohorts_block[cname] = {**cfg, "is_dev_dry_run": bool(is_dev_rehearsal)}
+    else:
+        cd_digests = verify_cd_disjointness()
+        cohorts_block = {
+            cname: {**cfg, "map_fingerprint_sha256": cd_digests[cname], "is_dev_dry_run": False}
+            for cname, cfg in COHORTS_CD.items()
+        }
+
     ckpts: dict[str, dict[str, dict]] = {}
     for m in R3_REGISTERED_MODELS:
         ckpts[m] = {}
@@ -147,20 +207,23 @@ def build_cd_manifest(*, root: Path = Path(".")) -> dict:
 
     return {
         "schema": "afterimage-r3-cd-v1",
-        "status": "PROSPECTIVE_CANDIDATE_NOT_BINDING_UNTIL_OWNER_APPROVAL",
+        "status": "DEV_REHEARSAL_MANIFEST" if is_dev_rehearsal else "PROSPECTIVE_CANDIDATE_NOT_BINDING_UNTIL_OWNER_APPROVAL",
         "seeds": list(SEEDS),
         "models": list(R3_REGISTERED_MODELS),
-        "cohorts": {
-            cname: {**cfg, "map_fingerprint_sha256": cd_digests[cname]}
-            for cname, cfg in COHORTS_CD.items()
-        },
+        "cohorts": cohorts_block,
         "criteria": dict(CRITERIA),
         "file_sha256": files,
         "checkpoint_sha256": ckpts,
     }
 
 
-def verify_manifest_lock(manifest_path: Path, expected_lock_sha256: str, *, root: Path = Path(".")) -> dict:
+def verify_manifest_lock(
+    manifest_path: Path,
+    expected_lock_sha256: str,
+    *,
+    root: Path = Path("."),
+    verify_live_checkpoints: bool = False,
+) -> dict:
     if not manifest_path or not expected_lock_sha256:
         raise ValueError("Both --manifest and --lock-sha256 are strictly required.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -181,13 +244,223 @@ def verify_manifest_lock(manifest_path: Path, expected_lock_sha256: str, *, root
             raise ValueError(f"Missing model {m} in manifest checkpoint inventory")
         for s in SEEDS:
             entry = ckpts[m].get(str(s))
-            if not entry or not entry.get("sha256"):
-                raise ValueError(f"Missing checkpoint hash for {m} seed {s}")
+            if not entry or not entry.get("sha256") or not entry.get("path"):
+                raise ValueError(f"Missing checkpoint path/hash for {m} seed {s}")
+            if verify_live_checkpoints:
+                cp = root / entry["path"]
+                if not cp.exists():
+                    raise FileNotFoundError(f"Missing live checkpoint before inference: {cp}")
+                live_h = file_sha256(cp)
+                if live_h != entry["sha256"]:
+                    raise ValueError(f"Live checkpoint SHA-256 mismatch for {m} s{s}: {live_h} != {entry['sha256']}")
     for rel, expected_h in manifest.get("file_sha256", {}).items():
         fp = root / rel
-        if fp.exists() and file_sha256(fp) != expected_h:
+        if not fp.exists():
+            raise FileNotFoundError(f"Missing manifest-hashed file: {rel}")
+        if file_sha256(fp) != expected_h:
             raise ValueError(f"Code/protocol file altered since lock: {rel}")
     return manifest
+
+
+def _run_worker_task(args_tuple):
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    from afterimage import selective_update as su
+    from scripts.round3_benchmark import run_one
+
+    model_id, seed, out_dir_s, base, n_sel, n_worlds, n_pairs, n_audit, ckpt_s, ov = args_tuple
+    specs = su.build_counterbalanced_specs(base, n_sel)
+    run_one(
+        model_id,
+        seed,
+        Path(out_dir_s),
+        specs,
+        gen_base=base,
+        n_single=n_worlds,
+        n_pairs=n_pairs,
+        n_audit=n_audit,
+        ckpt_path=Path(ckpt_s),
+        attr_overrides=ov,
+        use_explicit_overrides=True,
+    )
+    return model_id, seed
+
+
+def run_locked_cohort(
+    *,
+    cohort_name: str,
+    manifest_path: Path,
+    expected_lock_sha256: str,
+    out_dir: Path,
+    allow_final_cohorts_cd: bool = False,
+    workers: int = 1,
+    root: Path = Path("."),
+) -> Path:
+    """Execute one locked cohort strictly from the approved manifest after live code & checkpoint checks."""
+    manifest = verify_manifest_lock(
+        manifest_path, expected_lock_sha256, root=root, verify_live_checkpoints=True
+    )
+    if cohort_name not in manifest.get("cohorts", {}):
+        raise ValueError(f"Cohort {cohort_name!r} not declared in manifest")
+    ccfg = manifest["cohorts"][cohort_name]
+    base = int(ccfg["base"])
+    n_worlds = int(ccfg["n_worlds"])
+    n_sel = int(ccfg["n_selective"])
+    n_pairs = int(ccfg["n_pairs"])
+    n_audit = int(ccfg["n_audit"])
+    is_dev = bool(ccfg.get("is_dev_dry_run", False))
+
+    if (cohort_name in ("C", "D") or _touches_reserved_cd(base, n_worlds) or not is_dev) and not allow_final_cohorts_cd:
+        if cohort_name in ("C", "D") or _touches_reserved_cd(base, n_worlds):
+            raise PermissionError(
+                f"Refusing to evaluate reserved final cohort {cohort_name!r} (base={base}) without --allow-final-cohorts-cd."
+            )
+
+    assert_fresh_out_dir(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Validate task & degenerate controls on this exact cohort range
+    from afterimage import selective_update as su
+    from scripts.executed_navigation_assay import run_degenerate_controls
+    from scripts.selective_update_assay import validate_task_and_controls
+
+    specs = su.build_counterbalanced_specs(base, n_sel)
+    val = validate_task_and_controls(specs)
+    pair_seeds = [(base + 2 * i, base + 2 * i + 1) for i in range(n_pairs)]
+    val["degenerate_controls"] = run_degenerate_controls(pair_seeds)
+    (out_dir / "dev30_task_validation.json").write_text(json.dumps(val, indent=2) + "\n", encoding="utf-8")
+
+    tasks = []
+    for m in manifest["models"]:
+        for s in manifest["seeds"]:
+            entry = manifest["checkpoint_sha256"][m][str(s)]
+            tasks.append((
+                m, int(s), str(out_dir), base, n_sel, n_worlds, n_pairs, n_audit,
+                str(root / entry["path"]), entry["attr_overrides"],
+            ))
+
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            list(ex.map(_run_worker_task, tasks))
+    else:
+        for t in tasks:
+            _run_worker_task(t)
+
+    meta = {
+        "cohort": cohort_name,
+        "lock_sha256": expected_lock_sha256,
+        "base": base,
+        "n_worlds": n_worlds,
+        "n_selective": n_sel,
+        "n_pairs": n_pairs,
+        "n_audit": n_audit,
+        "models": list(manifest["models"]),
+        "seeds": list(manifest["seeds"]),
+        "is_dev_dry_run": is_dev,
+    }
+    (out_dir / "cohort_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return out_dir
+
+
+def validate_raw_cohort_directory(
+    cohort_dir: Path,
+    *,
+    cohort_name: str,
+    manifest: dict,
+    expected_lock_sha256: str,
+    allow_dev_rehearsal: bool = False,
+) -> dict:
+    """Strictly verify cohort_meta, model/seed inventory, checkpoint hashes, raw episode IDs, and counts."""
+    meta_path = cohort_dir / "cohort_meta.json"
+    if not meta_path.exists():
+        raise ValueError(f"Missing cohort_meta.json in {cohort_dir}")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    if meta.get("cohort") != cohort_name:
+        raise ValueError(f"Cohort meta mismatch in {cohort_dir}: expected {cohort_name!r}, got {meta.get('cohort')!r}")
+    if meta.get("lock_sha256") != expected_lock_sha256:
+        raise ValueError(f"Cohort {cohort_name} lock_sha256 mismatch: {meta.get('lock_sha256')} != {expected_lock_sha256}")
+    if not allow_dev_rehearsal and meta.get("is_dev_dry_run"):
+        raise ValueError(f"Refusing to issue a final C+D verdict from development dry-run directory: {cohort_dir}")
+
+    if cohort_name not in manifest.get("cohorts", {}):
+        raise ValueError(f"Manifest missing cohort definition for {cohort_name!r}")
+    ccfg = manifest["cohorts"][cohort_name]
+    base = int(ccfg["base"])
+    n_worlds = int(ccfg["n_worlds"])
+    n_sel = int(ccfg["n_selective"])
+    n_pairs = int(ccfg["n_pairs"])
+    n_audit = int(ccfg["n_audit"])
+
+    for k, exp_v in (("base", base), ("n_worlds", n_worlds), ("n_selective", n_sel), ("n_pairs", n_pairs), ("n_audit", n_audit)):
+        if k in meta and int(meta[k]) != exp_v:
+            raise ValueError(f"Cohort {cohort_name} meta {k}={meta[k]} != manifest {exp_v}")
+
+    exp_sel_ids = set(range(base, base + n_sel))
+    exp_rec_ids = {(i, base + i) for i in range(n_worlds)}
+    exp_nav_ids = {(i, base + 2 * i, base + 2 * i + 1) for i in range(n_pairs)}
+    exp_deg_ids = {(i, base + 2 * i, base + 2 * i + 1) for i in range(n_audit)}
+
+    exp_models = tuple(manifest["models"])
+    exp_seeds = tuple(int(s) for s in manifest["seeds"])
+    exp_ckpts = manifest["checkpoint_sha256"]
+
+    for m in exp_models:
+        for s in exp_seeds:
+            fpath = cohort_dir / f"{m}_s{s}.json"
+            if not fpath.exists():
+                raise ValueError(f"Cohort {cohort_name} missing required raw file: {fpath.name}")
+            d = json.loads(fpath.read_text(encoding="utf-8"))
+            if d.get("model_id") != m or int(d.get("seed", -1)) != s:
+                raise ValueError(f"Cohort {cohort_name} file {fpath.name} internal model_id/seed mismatch")
+            exp_h = exp_ckpts[m][str(s)]["sha256"]
+            if d.get("checkpoint_sha256") != exp_h:
+                raise ValueError(f"Cohort {cohort_name} checkpoint hash mismatch for {m} s{s}: {d.get('checkpoint_sha256')} != {exp_h}")
+
+            # 1. Selective-update raw IDs & counts across all 7 conditions + natural arm
+            sel = d.get("selective_dev30", {})
+            for ck in EXPECTED_SELECTIVE_CONDS:
+                if ck not in sel:
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} missing selective condition {ck}")
+                rows = sel[ck]
+                if len(rows) != n_sel:
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} {ck} count {len(rows)} != expected {n_sel}")
+                got_ids = {int(r["seed"]) for r in rows}
+                if got_ids != exp_sel_ids:
+                    raise ValueError(
+                        f"Cohort {cohort_name} {m} s{s} {ck} raw world IDs do not match expected range "
+                        f"[{base}..{base + n_sel - 1}] (got min={min(got_ids)}, max={max(got_ids)})"
+                    )
+            nat_rows = d.get("selective_dev30_natural", [])
+            if len(nat_rows) != n_sel or {int(r["seed"]) for r in nat_rows} != exp_sel_ids:
+                raise ValueError(f"Cohort {cohort_name} {m} s{s} natural-arm raw IDs/count mismatch")
+
+            # 2. Generalization recurrence, navigation, and degradation raw IDs & counts
+            gen = d.get("generalization_dev28", {})
+            rec_rows = gen.get("rec_rows", [])
+            if len(rec_rows) != n_worlds:
+                raise ValueError(f"Cohort {cohort_name} {m} s{s} rec_rows count {len(rec_rows)} != {n_worlds}")
+            if {(int(r["world_idx"]), int(r["world_seed"])) for r in rec_rows} != exp_rec_ids:
+                raise ValueError(f"Cohort {cohort_name} {m} s{s} rec_rows world_seed IDs mismatch expected base {base}")
+
+            nav_rows = gen.get("nav_rows", [])
+            if len(nav_rows) != n_pairs:
+                raise ValueError(f"Cohort {cohort_name} {m} s{s} nav_rows count {len(nav_rows)} != {n_pairs}")
+            if {(int(r["pair_idx"]), int(r["target_seed"]), int(r["donor_seed"])) for r in nav_rows} != exp_nav_ids:
+                raise ValueError(f"Cohort {cohort_name} {m} s{s} nav_rows pair/seed IDs mismatch expected base {base}")
+
+            deg_rows = gen.get("deg_rows", {})
+            for dk in EXPECTED_DEG_KEYS:
+                if dk not in deg_rows:
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} missing degradation key {dk}")
+                drows = deg_rows[dk]
+                if len(drows) != n_audit:
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} deg_rows[{dk}] count {len(drows)} != {n_audit}")
+                if not all("target_seed" in r and "donor_seed" in r for r in drows):
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} deg_rows[{dk}] missing target_seed/donor_seed IDs")
+                if {(int(r["pair_idx"]), int(r["target_seed"]), int(r["donor_seed"])) for r in drows} != exp_deg_ids:
+                    raise ValueError(f"Cohort {cohort_name} {m} s{s} deg_rows[{dk}] pair/seed IDs mismatch expected base {base}")
+
+    return {"cohort": cohort_name, "base": base, "n_worlds": n_worlds, "n_selective": n_sel, "n_pairs": n_pairs, "n_audit": n_audit}
 
 
 def _check(name: str, passed: bool, measured, threshold, reason: str) -> dict:
@@ -217,39 +490,72 @@ def score_single_cohort(summary: dict, *, cohort_name: str, manifest: dict | Non
     v2 = models["frozen-v2"]
     v2r = models["v2-recal"]
     p_v2 = paired["r3-selective_minus_frozen-v2"]
+    p_v2r = paired["r3-selective_minus_v2-recal"]
     p_ec = paired["r3-selective_minus_r3-enc-conf"]
 
     ep1_checks = []
-    # 1a. Joint & Route gain vs frozen-v2 >= 10pp, world CI > 0, >=4/5 pos seeds, >=3/5 pos CI seeds
-    pos_seeds_v2 = sum(1 for v in p_v2["per_seed_joint_pp"].values() if v > 0)
+    # 1a. Joint & Route separately vs frozen-v2: mean >= +10pp, world CI > 0, >=4/5 pos seeds, >=3/5 pos CI seeds
+    j_pos_v2 = sum(1 for v in p_v2["per_seed_joint_pp"].values() if v > 0)
+    r_pos_v2 = sum(1 for v in p_v2["per_seed_route_pp"].values() if v > 0)
+    j_ok_v2 = (
+        p_v2["dev30_primary_joint_pp"] >= CRITERIA["ep1_min_gain_vs_frozen_v2_pp"]
+        and p_v2["dev30_world_clustered_ci95_pp"][0] > 0.0
+        and j_pos_v2 >= CRITERIA["ep1_min_pos_seeds"]
+        and p_v2["per_seed_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"]
+    )
+    r_ok_v2 = (
+        p_v2["dev30_primary_route_pp"] >= CRITERIA["ep1_min_gain_vs_frozen_v2_pp"]
+        and p_v2["dev30_route_world_clustered_ci95_pp"][0] > 0.0
+        and r_pos_v2 >= CRITERIA["ep1_min_pos_seeds"]
+        and p_v2["per_seed_route_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"]
+    )
     ep1_checks.append(_check(
         "ep1_vs_frozen_v2",
-        p_v2["dev30_primary_joint_pp"] >= CRITERIA["ep1_min_gain_vs_frozen_v2_pp"]
-        and p_v2["dev30_primary_route_pp"] >= CRITERIA["ep1_min_gain_vs_frozen_v2_pp"]
-        and p_v2["dev30_world_clustered_ci95_pp"][0] > 0.0
-        and p_v2["dev30_route_world_clustered_ci95_pp"][0] > 0.0
-        and pos_seeds_v2 >= CRITERIA["ep1_min_pos_seeds"]
-        and p_v2["per_seed_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"],
-        {"joint_pp": p_v2["dev30_primary_joint_pp"], "route_pp": p_v2["dev30_primary_route_pp"],
-         "ci95": p_v2["dev30_world_clustered_ci95_pp"], "pos_seeds": pos_seeds_v2, "pos_ci": p_v2["per_seed_pos_ci_count"]},
-        f">=+{CRITERIA['ep1_min_gain_vs_frozen_v2_pp']}pp, CI>0, >=4/5 seeds, >=3/5 posCI",
-        "r3-selective must beat frozen-v2 on joint belief and executed 2-leg route",
+        j_ok_v2 and r_ok_v2,
+        {
+            "joint_pp": p_v2["dev30_primary_joint_pp"],
+            "joint_ci95": p_v2["dev30_world_clustered_ci95_pp"],
+            "joint_pos_seeds": j_pos_v2,
+            "joint_pos_ci": p_v2["per_seed_pos_ci_count"],
+            "route_pp": p_v2["dev30_primary_route_pp"],
+            "route_ci95": p_v2["dev30_route_world_clustered_ci95_pp"],
+            "route_pos_seeds": r_pos_v2,
+            "route_pos_ci": p_v2["per_seed_route_pos_ci_count"],
+        },
+        f"Joint AND Route each >=+{CRITERIA['ep1_min_gain_vs_frozen_v2_pp']}pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "r3-selective must beat frozen-v2 on joint belief AND executed 2-leg route separately",
     ))
 
-    # 1b. Joint & Route gain vs training-matched r3-enc-conf >= 10pp, world CI > 0, >=4/5 pos seeds, >=3/5 pos CI
-    pos_seeds_ec = sum(1 for v in p_ec["per_seed_joint_pp"].values() if v > 0)
+    # 1b. Joint & Route separately vs training-matched r3-enc-conf
+    j_pos_ec = sum(1 for v in p_ec["per_seed_joint_pp"].values() if v > 0)
+    r_pos_ec = sum(1 for v in p_ec["per_seed_route_pp"].values() if v > 0)
+    j_ok_ec = (
+        p_ec["dev30_primary_joint_pp"] >= CRITERIA["ep1_min_gain_vs_enc_conf_pp"]
+        and p_ec["dev30_world_clustered_ci95_pp"][0] > 0.0
+        and j_pos_ec >= CRITERIA["ep1_min_pos_seeds"]
+        and p_ec["per_seed_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"]
+    )
+    r_ok_ec = (
+        p_ec["dev30_primary_route_pp"] >= CRITERIA["ep1_min_gain_vs_enc_conf_pp"]
+        and p_ec["dev30_route_world_clustered_ci95_pp"][0] > 0.0
+        and r_pos_ec >= CRITERIA["ep1_min_pos_seeds"]
+        and p_ec["per_seed_route_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"]
+    )
     ep1_checks.append(_check(
         "ep1_vs_enc_conf",
-        p_ec["dev30_primary_joint_pp"] >= CRITERIA["ep1_min_gain_vs_enc_conf_pp"]
-        and p_ec["dev30_primary_route_pp"] >= CRITERIA["ep1_min_gain_vs_enc_conf_pp"]
-        and p_ec["dev30_world_clustered_ci95_pp"][0] > 0.0
-        and p_ec["dev30_route_world_clustered_ci95_pp"][0] > 0.0
-        and pos_seeds_ec >= CRITERIA["ep1_min_pos_seeds"]
-        and p_ec["per_seed_pos_ci_count"] >= CRITERIA["ep1_min_pos_ci_seeds"],
-        {"joint_pp": p_ec["dev30_primary_joint_pp"], "route_pp": p_ec["dev30_primary_route_pp"],
-         "ci95": p_ec["dev30_world_clustered_ci95_pp"], "pos_seeds": pos_seeds_ec, "pos_ci": p_ec["per_seed_pos_ci_count"]},
-        f">=+{CRITERIA['ep1_min_gain_vs_enc_conf_pp']}pp, CI>0, >=4/5 seeds, >=3/5 posCI",
-        "r3-selective must beat training-matched whole-frame r3-enc-conf",
+        j_ok_ec and r_ok_ec,
+        {
+            "joint_pp": p_ec["dev30_primary_joint_pp"],
+            "joint_ci95": p_ec["dev30_world_clustered_ci95_pp"],
+            "joint_pos_seeds": j_pos_ec,
+            "joint_pos_ci": p_ec["per_seed_pos_ci_count"],
+            "route_pp": p_ec["dev30_primary_route_pp"],
+            "route_ci95": p_ec["dev30_route_world_clustered_ci95_pp"],
+            "route_pos_seeds": r_pos_ec,
+            "route_pos_ci": p_ec["per_seed_route_pos_ci_count"],
+        },
+        f"Joint AND Route each >=+{CRITERIA['ep1_min_gain_vs_enc_conf_pp']}pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "r3-selective must beat training-matched whole-frame r3-enc-conf on joint belief AND route separately",
     ))
 
     # 1c. Visibility reversal (both A-visible and B-visible >= 60%) and beats obs_only (50%) CI > 50%
@@ -266,18 +572,27 @@ def score_single_cohort(summary: dict, *, cohort_name: str, manifest: dict | Non
         "Must follow evidence in both A-visible and B-visible directions and beat obs_only ceiling",
     ))
 
-    # 1d. Hidden overwrite reduction >= 15pp vs r3-enc-conf + counterfactual memory reliance
-    ovw_delta = p_ec["dev30_hid_overwrite_delta_pp"]
-    ovw_ci_hi = p_ec["dev30_hid_overwrite_ci95_pp"][1]
+    # 1d. Final hidden error (1 - final hid accuracy) reduction >= 15pp vs r3-enc-conf + counterfactual memory reliance
+    # (Actual before-correct -> after-wrong overwrite transitions reported alongside for transparency.)
+    fhe_delta = p_ec["dev30_final_hid_err_delta_pp"]
+    fhe_ci_hi = p_ec["dev30_final_hid_err_ci95_pp"][1]
     cf_hid_acc = sel["selective_dev30"]["vis_right_hid_wrong__partial"]["hid_pct"]
+    pr_sel = sel["selective_dev30"]["vis_wrong_hid_right__partial"]
     ep1_checks.append(_check(
-        "ep1_overwrite_and_memory_reliance",
-        ovw_delta <= -CRITERIA["ep1_min_hid_ovw_reduction_pp"]
-        and ovw_ci_hi < 0.0
+        "ep1_final_hid_err_and_memory_reliance",
+        fhe_delta <= -CRITERIA["ep1_min_final_hid_err_reduction_pp"]
+        and fhe_ci_hi < 0.0
         and cf_hid_acc <= CRITERIA["ep1_max_counterfactual_hid_wrong_acc_pct"],
-        {"ovw_delta_pp": ovw_delta, "ovw_ci_hi": ovw_ci_hi, "cf_hid_wrong_acc_pct": cf_hid_acc},
-        f"ovw <= -{CRITERIA['ep1_min_hid_ovw_reduction_pp']}pp (CI<0), cf_hid <= {CRITERIA['ep1_max_counterfactual_hid_wrong_acc_pct']}%",
-        "Must substantially cut hidden overwrite while proving genuine prior memory use",
+        {
+            "final_hid_err_delta_pp": fhe_delta,
+            "final_hid_err_ci_hi": fhe_ci_hi,
+            "cf_hid_wrong_acc_pct": cf_hid_acc,
+            "actual_overwrite_uncond_pct": pr_sel["actual_overwrite_uncond_pct"],
+            "actual_overwrite_cond_pct": pr_sel["actual_overwrite_cond_pct"],
+            "actual_overwrite_uncond_delta_pp_vs_enc_conf": p_ec["dev30_actual_overwrite_uncond_delta_pp"],
+        },
+        f"final_hid_err <= -{CRITERIA['ep1_min_final_hid_err_reduction_pp']}pp (CI<0), cf_hid <= {CRITERIA['ep1_max_counterfactual_hid_wrong_acc_pct']}%",
+        "Must reduce final hidden error (1 - final hid accuracy) while proving genuine prior memory use",
     ))
 
     ep2_checks = []
@@ -293,19 +608,27 @@ def score_single_cohort(summary: dict, *, cohort_name: str, manifest: dict | Non
         "Must fix frozen-v2 moderate Gaussian noise failure",
     ))
 
-    # 2b. Held-out localized center occluder own Brier vs frozen-v2 & v2-recal
+    # 2b. Held-out localized center occluder own Brier vs BOTH frozen-v2 AND v2-recal (gains & CIs enforced separately!)
     occ_sel = sel["dev28_degradations"]["occluder_center"]["own_brier"]
     occ_v2 = v2["dev28_degradations"]["occluder_center"]["own_brier"]
     occ_v2r = v2r["dev28_degradations"]["occluder_center"]["own_brier"]
-    occ_ci_hi = p_v2["dev28_occluder_own_brier_ci95"][1]
+    occ_ci_v2 = p_v2["dev28_occluder_own_brier_ci95"]
+    occ_ci_v2r = p_v2r["dev28_occluder_own_brier_ci95"]
     ep2_checks.append(_check(
         "ep2_heldout_occluder",
         (occ_v2 - occ_sel) >= CRITERIA["ep2_min_occluder_gain_vs_v2"]
         and (occ_v2r - occ_sel) >= CRITERIA["ep2_min_occluder_gain_vs_v2"]
-        and occ_ci_hi < 0.0,
-        {"sel_occ": occ_sel, "v2_occ": occ_v2, "v2r_occ": occ_v2r, "delta_ci_hi": occ_ci_hi},
-        f"gain >= {CRITERIA['ep2_min_occluder_gain_vs_v2']} vs v2 & v2-recal, CI<0",
-        "Must generalize to unseen localized center occluder better than pixel gates",
+        and occ_ci_v2[1] < 0.0
+        and occ_ci_v2r[1] < 0.0,
+        {
+            "sel_occ": occ_sel,
+            "v2_occ": occ_v2,
+            "v2r_occ": occ_v2r,
+            "delta_ci95_vs_v2": occ_ci_v2,
+            "delta_ci95_vs_v2r": occ_ci_v2r,
+        },
+        f"gain >= {CRITERIA['ep2_min_occluder_gain_vs_v2']} AND CI<0 separately vs BOTH frozen-v2 and v2-recal",
+        "Must generalize to unseen localized center occluder better than both pixel gates separately",
     ))
 
     # 2c. Fog 0.0 and TV static retention >= 85%
@@ -349,23 +672,36 @@ def verify_cd_verdict(
     *,
     manifest_path: Path,
     expected_lock_sha256: str,
+    cohort_c_name: str = "C",
+    cohort_d_name: str = "D",
+    allow_dev_rehearsal: bool = False,
     root: Path = Path("."),
 ) -> dict:
-    """Zero-PyTorch C+D verifier requiring approved lock, distinct C and D cohorts, and both-cohort agreement."""
+    """Zero-PyTorch two-cohort verifier checking lock, inventory, raw episode IDs/counts, and both-cohort agreement."""
+    if cohort_c_name == cohort_d_name:
+        raise ValueError(f"Cohort names must be distinct, got {cohort_c_name!r} twice")
+    if cohort_c_dir.resolve() == cohort_d_dir.resolve():
+        raise ValueError("Refusing to verify identical cohort directory twice")
     manifest = verify_manifest_lock(manifest_path, expected_lock_sha256, root=root)
-    meta_c = json.loads((cohort_c_dir / "cohort_meta.json").read_text(encoding="utf-8"))
-    meta_d = json.loads((cohort_d_dir / "cohort_meta.json").read_text(encoding="utf-8"))
-    if meta_c.get("cohort") != "C" or meta_d.get("cohort") != "D":
-        raise ValueError(f"Expected distinct cohorts C and D, got {meta_c.get('cohort')!r} and {meta_d.get('cohort')!r}")
-    if meta_c.get("lock_sha256") != expected_lock_sha256 or meta_d.get("lock_sha256") != expected_lock_sha256:
-        raise ValueError("Cohort run lock_sha256 does not match approved manifest lock")
-    if meta_c.get("is_dev_dry_run") or meta_d.get("is_dev_dry_run"):
-        raise ValueError("Refusing to issue a final C+D verdict from development dry-run directories")
+
+    val_c = validate_raw_cohort_directory(
+        cohort_c_dir, cohort_name=cohort_c_name, manifest=manifest,
+        expected_lock_sha256=expected_lock_sha256, allow_dev_rehearsal=allow_dev_rehearsal,
+    )
+    val_d = validate_raw_cohort_directory(
+        cohort_d_dir, cohort_name=cohort_d_name, manifest=manifest,
+        expected_lock_sha256=expected_lock_sha256, allow_dev_rehearsal=allow_dev_rehearsal,
+    )
+    # Verify raw world ranges of the two cohorts are strictly disjoint
+    c_range = set(range(val_c["base"], val_c["base"] + max(val_c["n_worlds"], val_c["n_selective"], 2 * val_c["n_pairs"])))
+    d_range = set(range(val_d["base"], val_d["base"] + max(val_d["n_worlds"], val_d["n_selective"], 2 * val_d["n_pairs"])))
+    if c_range & d_range:
+        raise ValueError(f"Cohorts {cohort_c_name} and {cohort_d_name} have overlapping world ID ranges!")
 
     sum_c = compute_round3_summary(cohort_c_dir)
     sum_d = compute_round3_summary(cohort_d_dir)
-    res_c = score_single_cohort(sum_c, cohort_name="C", manifest=manifest)
-    res_d = score_single_cohort(sum_d, cohort_name="D", manifest=manifest)
+    res_c = score_single_cohort(sum_c, cohort_name=cohort_c_name, manifest=manifest)
+    res_d = score_single_cohort(sum_d, cohort_name=cohort_d_name, manifest=manifest)
 
     both_ep1 = res_c["ep1_pass"] and res_d["ep1_pass"]
     both_ep2 = res_c["ep2_pass"] and res_d["ep2_pass"]
@@ -381,8 +717,8 @@ def verify_cd_verdict(
         "lock_sha256": expected_lock_sha256,
         "ep1_both_cohorts": both_ep1,
         "ep2_both_cohorts": both_ep2,
-        "cohort_C": res_c,
-        "cohort_D": res_d,
+        f"cohort_{cohort_c_name}": res_c,
+        f"cohort_{cohort_d_name}": res_d,
     }
 
 
@@ -390,10 +726,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_dis = sub.add_parser("check-disjoint", help="Verify Cohorts C & D are disjoint from all dev splits and A/B")
+    sub.add_parser("check-disjoint", help="Verify Cohorts C & D are disjoint from all dev splits and A/B")
 
-    p_man = sub.add_parser("build-manifest", help="Generate candidate manifest (requires explicit owner approval before C/D)")
+    p_man = sub.add_parser("build-manifest", help="Generate candidate manifest (requires owner approval before C/D)")
     p_man.add_argument("--out", type=Path, required=True)
+
+    p_run = sub.add_parser("run-cohort", help="Execute a locked cohort strictly from an approved manifest")
+    p_run.add_argument("--cohort", type=str, required=True)
+    p_run.add_argument("--manifest", type=Path, required=True)
+    p_run.add_argument("--lock-sha256", type=str, required=True)
+    p_run.add_argument("--out", type=Path, required=True)
+    p_run.add_argument("--workers", type=int, default=1)
+    p_run.add_argument("--allow-final-cohorts-cd", action="store_true")
 
     p_dev = sub.add_parser("score-dev", help="Score dev30+dev28 development summary against prospective C/D criteria")
     p_dev.add_argument("--run-dir", type=Path, default=Path("runs/round3-eval-dev30"))
@@ -403,6 +747,9 @@ def main() -> None:
     p_ver.add_argument("--cohort-d", type=Path, required=True)
     p_ver.add_argument("--manifest", type=Path, required=True)
     p_ver.add_argument("--lock-sha256", type=str, required=True)
+    p_ver.add_argument("--cohort-c-name", type=str, default="C")
+    p_ver.add_argument("--cohort-d-name", type=str, default="D")
+    p_ver.add_argument("--allow-dev-rehearsal", action="store_true")
 
     args = ap.parse_args()
     if args.cmd == "check-disjoint":
@@ -418,14 +765,29 @@ def main() -> None:
         args.out.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote candidate manifest -> {args.out}")
         print(f"Canonical lock SHA-256: {canonical_sha256(m)}")
+    elif args.cmd == "run-cohort":
+        out = run_locked_cohort(
+            cohort_name=args.cohort,
+            manifest_path=args.manifest,
+            expected_lock_sha256=args.lock_sha256,
+            out_dir=args.out,
+            allow_final_cohorts_cd=args.allow_final_cohorts_cd,
+            workers=args.workers,
+        )
+        print(f"Completed locked cohort {args.cohort} -> {out}")
     elif args.cmd == "score-dev":
         s = compute_round3_summary(args.run_dir)
         res = score_single_cohort(s, cohort_name="DEV_REHEARSAL")
         print(json.dumps(res, indent=2))
     elif args.cmd == "verify-cd":
         res = verify_cd_verdict(
-            args.cohort_c, args.cohort_d,
-            manifest_path=args.manifest, expected_lock_sha256=args.lock_sha256,
+            args.cohort_c,
+            args.cohort_d,
+            manifest_path=args.manifest,
+            expected_lock_sha256=args.lock_sha256,
+            cohort_c_name=args.cohort_c_name,
+            cohort_d_name=args.cohort_d_name,
+            allow_dev_rehearsal=args.allow_dev_rehearsal,
         )
         print(json.dumps(res, indent=2))
 

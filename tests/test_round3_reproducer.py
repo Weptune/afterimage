@@ -132,10 +132,21 @@ class TestRound3Reproducer(unittest.TestCase):
                     json.dumps(_make_synthetic_seed_payload(s, joint_boost=False)), encoding="utf-8"
                 )
             s1 = compute_round3_summary(tdir)
-            self.assertEqual(s1["models"]["r3-selective"]["selective_dev30"]["vis_wrong_hid_right__partial"]["joint_pct"], 100.0)
-            self.assertEqual(s1["models"]["frozen-v2"]["selective_dev30"]["vis_wrong_hid_right__partial"]["joint_pct"], 50.0)
+            sel_pr = s1["models"]["r3-selective"]["selective_dev30"]["vis_wrong_hid_right__partial"]
+            v2_pr = s1["models"]["frozen-v2"]["selective_dev30"]["vis_wrong_hid_right__partial"]
+            self.assertEqual(sel_pr["joint_pct"], 100.0)
+            self.assertEqual(v2_pr["joint_pct"], 50.0)
+            self.assertEqual(sel_pr["final_hid_err_pct"], 0.0)
+            self.assertEqual(v2_pr["final_hid_err_pct"], 50.0)
+            # In _make_synthetic_seed_payload: p_hid_pre=0.9 always, f_hid=1 on half (idx 2,3,6,7,10,11,14,15);
+            # for frozen-v2 hid_ok=0 on odd idx -> 4/8 pre-correct rows flip to wrong => 25.0% uncond, 50.0% cond!
+            self.assertEqual(sel_pr["actual_overwrite_uncond_pct"], 0.0)
+            self.assertEqual(v2_pr["actual_overwrite_uncond_pct"], 25.0)
+            self.assertEqual(v2_pr["actual_overwrite_cond_pct"], 50.0)
             pair = s1["paired_world_clustered"]["r3-selective_minus_frozen-v2"]
             self.assertEqual(pair["dev30_primary_joint_pp"], 50.0)
+            self.assertEqual(pair["dev30_final_hid_err_delta_pp"], -50.0)
+            self.assertEqual(pair["dev30_actual_overwrite_uncond_delta_pp"], -25.0)
             self.assertEqual(pair["per_seed_pos_ci_count"], 5)
             self.assertLess(pair["dev28_occluder_own_brier_delta"], -0.3)
 

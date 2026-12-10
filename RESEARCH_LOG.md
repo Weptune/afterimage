@@ -1,5 +1,20 @@
 # Research log
 
+## 2026-12-10 (PRE-LOCK HARDENING FOR ROUND 3 COHORTS C & D: LOCKED `run-cohort`, RAW-ID VERIFIER, SCORER GAP FIXES & TWO-RANGE DEV REHEARSAL)
+
+### 24. Confirmatory Round 3 C/D Hardening & End-to-End Two-Range Development Rehearsal (`scripts/confirmatory_r3_cd.py`, `scripts/reproduce_round3_table.py`, `scripts/round3_benchmark.py`, `tests/test_confirmatory_r3_cd.py`)
+- **Models & numerical thresholds kept strictly fixed; Cohorts C & D untouched.**
+- **Implemented locked `run-cohort` command (`scripts/confirmatory_r3_cd.py`):** Reads cohort world ranges (`base`, `n_worlds`, `n_selective`, `n_pairs`, `n_audit`), `models`, `seeds`, and checkpoint paths/overrides exclusively from the approved manifest; verifies live SHA-256 hashes of all 18 tracked code/protocol files AND all 35 checkpoints BEFORE inference; enforces fresh non-empty output directory (`FileExistsError`); refuses Cohort C/D without `--allow-final-cohorts-cd`; writes `target_seed` and `donor_seed` on every degradation row as well as `cohort_meta.json`.
+- **Hardened zero-PyTorch `verify-cd` raw-row verifier:** Validates every raw `{model}_s{seed}.json` file's model/seed inventory, checkpoint SHA-256, exact episode/world IDs (`seed`, `world_seed`, `target_seed`, `donor_seed`, `pair_idx`), exact row counts across all 7 selective conditions, natural arm, recurrence, navigation, and 9 degradation sweeps, cohort lock digest, and cross-cohort disjointness. Relabeling development rows as C and D (even with forged `cohort_meta.json`) is rejected immediately.
+- **Fixed both scorer gaps & separated final hidden error from actual overwrites:**
+  1. `ep1_vs_frozen_v2` and `ep1_vs_enc_conf` now enforce mean `>= +10pp`, world CI `> 0`, `>= 4/5` positive seeds, and `>= 3/5` positive seed CIs **separately** for Joint Belief AND Executed 2-Leg Route Completion against BOTH baselines.
+  2. `ep2_heldout_occluder` now enforces gain `>= 0.10` AND world-clustered 95% CI upper bound `< 0` **separately** against BOTH `frozen-v2` AND `v2-recal`.
+  3. Renamed `1 − final hidden accuracy` accurately to **`final_hid_err_pct`** (`dev30_final_hid_err_delta_pp`, preserving the exact numerical endpoint) and computed actual **`before-correct → after-wrong` overwrite transitions** separately (`r3-selective`: **`0.8%` uncond / `1.1%` cond** vs `29.1% / 49.9%` `r3-enc-conf`, `39.1% / 52.3%` `r3-v2-seq16`, `29.2% / 43.1%` `v2-recal`, `27.2% / 40.4%` `frozen-v2`).
+- **Verification & two-range dev rehearsal:**
+  - `tests/test_confirmatory_r3_cd.py` + `tests/test_round3_reproducer.py`: added relabeled dev-row forgery rejection test, 8 isolated single-rule failure tests (breaking only one written rule at a time), locked-runner pre-inference tamper/safety tests, and zero-PyTorch subprocess checks.
+  - Full CLI rehearsal (`runs/r3-cd-rehearsal-v2/`, lock `b486d9036485f8fa...`): executed all 7 models × 5 seeds (`70` real inferences via `run-cohort --workers 6`) across two strictly disjoint dev ranges (`DEV_R1: 1997000..1997015` and `DEV_R2: 1998200..1998215`), verified with `sys.modules["torch"] = None` in `verify-cd`, and confirmed strict final mode (`allow_dev_rehearsal=False`) rejects the dev rehearsal directories.
+  - Full `dev30 + dev28` `score-dev` passes all 8 tightened criteria (`ep1_pass: true, ep2_pass: true`).
+
 ## 2026-12-10 (ROUND 3 `[DEV]`: SELECTIVE EPISTEMIC MEMORY REVISION UNDER PARTIAL OBSERVATIONS, 70 MODELS TOTAL)
 
 ### 23. Two-Fact Selective-Update Assay (`dev29–dev30`), Logit-Bypass Discovery, 25 New CUDA Models, Full 7-Model Benchmark & Prospective C/D Protocol

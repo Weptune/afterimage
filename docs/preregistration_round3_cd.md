@@ -52,19 +52,20 @@ Because the same cohort worlds are evaluated across all 5 seeds, primary cross-m
 All criteria are enforced automatically with zero PyTorch imports by `scripts/confirmatory_r3_cd.py verify-cd`:
 
 ### Co-Primary Endpoint R3-EP1 — Selective Partial-Observation Revision (`vis_wrong_hid_right__partial`)
-1. **Beat `frozen-v2`:** 5-seed mean gain **≥ +10.0pp** on BOTH Joint Belief AND Executed 2-Leg Route Completion, with world-clustered paired 95% CI strictly `> 0`, **≥ 4/5** positive seeds, and **≥ 3/5** individually positive seed CIs.
-2. **Beat training-matched `r3-enc-conf`:** 5-seed mean gain **≥ +10.0pp** on BOTH Joint Belief AND Executed 2-Leg Route Completion, with world-clustered paired 95% CI strictly `> 0`, **≥ 4/5** positive seeds, and **≥ 3/5** individually positive seed CIs.
+1. **Beat `frozen-v2` (enforced separately for BOTH Joint Belief AND Executed 2-Leg Route Completion):** 5-seed mean gain **≥ +10.0pp**, world-clustered paired 95% CI strictly `> 0`, **≥ 4/5** positive seeds, and **≥ 3/5** individually positive seed CIs — enforced **separately** for Joint Belief AND for Route Completion.
+2. **Beat training-matched `r3-enc-conf` (enforced separately for BOTH Joint Belief AND Executed 2-Leg Route Completion):** 5-seed mean gain **≥ +10.0pp**, world-clustered paired 95% CI strictly `> 0`, **≥ 4/5** positive seeds, and **≥ 3/5** individually positive seed CIs — enforced **separately** for Joint Belief AND for Route Completion.
 3. **Visibility reversal & observation-only floor:** `r3-selective` achieves **≥ 60.0%** Joint Belief in BOTH `A-visible` and `B-visible` reversal subsets (5-seed mean), and its overall Joint Belief world-clustered 95% CI lower bound is strictly `> 50.0%` (`obs_only` ceiling).
-4. **Overwrite reduction & causal memory reliance:** `r3-selective` reduces Hidden Overwrite rate by **≥ 15.0pp** relative to `r3-enc-conf` (world-clustered 95% CI upper bound `< 0`), while retaining its wrong hidden prior in the counterfactual `vis_right_hid_wrong__partial` arm (`hid_correct ≤ 25.0%`, confirming genuine memory reliance rather than shortcutting).
+4. **Final hidden error reduction & causal memory reliance:** `r3-selective` reduces **final hidden error (`1 − final hidden accuracy`)** by **≥ 15.0pp** relative to `r3-enc-conf` (world-clustered 95% CI upper bound `< 0`), while retaining its wrong hidden prior in the counterfactual `vis_right_hid_wrong__partial` arm (`hid_correct ≤ 25.0%`, confirming genuine memory reliance rather than shortcutting). Actual **`before-correct → after-wrong` overwrite transitions** (both unconditional and conditional on pre-glimpse-correct episodes) are computed and reported separately alongside final hidden error.
 
 ### Co-Primary Endpoint R3-EP2 — Noise Robustness, Held-Out Occluder & Safety Guards
 1. **Moderate Gaussian noise (`σ = 0.15`):** `r3-selective` achieves opposite-donor Brier **≤ 0.20** AND improves over `frozen-v2` by **≥ 0.25** Brier.
-2. **Held-out localized center occluder (`frac = 0.55`, unseen in training):** `r3-selective` improves own-memory dark Brier by **≥ 0.10** over BOTH `frozen-v2` and `v2-recal`, with world-clustered paired 95% CI upper bound `< 0`.
+2. **Held-out localized center occluder (`frac = 0.55`, unseen in training):** `r3-selective` improves own-memory dark Brier by **≥ 0.10** over BOTH `frozen-v2` AND `v2-recal`, with the world-clustered paired 95% CI upper bound strictly `< 0` enforced **separately** against `frozen-v2` AND against `v2-recal`.
 3. **Fog & TV static retention:** `r3-selective` retains own-memory accuracy **≥ 85.0%** on BOTH `fog_0.00` and `static_0.30` (5-seed mean).
 4. **Single-corridor navigation safety guard:** `r3-selective` achieves **≥ 75.0%** own-memory executed navigation in **every individual seed (`5/5`)**, with `|all_don − all_own| ≤ 5.0pp` (reporting both discordant flip counts explicitly).
 
 ### Secondary Endpoints (Reported Alongside, Independent of Primary Verdict)
 - Mechanistic 2×2 ablation contrasts (`r3-selective` vs `r3-sel-no-motor`, `r3-sel-no-content`, `r3-enc-conf`).
+- Actual `before-correct → after-wrong` hidden overwrite transitions (unconditional and conditional on `p_hid_pre` correct) for every model.
 - Separately labeled natural own-history partial-error arm (`selective_dev30_natural`, zero memory swaps).
 - Full degradation curve (`fog 0.25/0.50`, `noise 0.05/0.30`), `both_visible`, `neither_visible`, and natural single-corridor recurrence rate.
 
@@ -81,5 +82,16 @@ All criteria are enforced automatically with zero PyTorch imports by `scripts/co
 ## 7. Pre-Outcome Lock & Execution Protocol (After Owner Approval Only)
 
 1. Owner reviews this protocol and the candidate commit SHA.
-2. Generate the candidate manifest (`python -m scripts.confirmatory_r3_cd build-manifest --out docs/confirmatory_r3_cd_manifest.json`) and record its printed canonical SHA-256 lock digest.
-3. Evaluate Cohort C and Cohort D once each into fresh non-empty output directories under that verified lock, archive raw per-episode rows, and publish `verify-cd`'s zero-PyTorch verdict regardless of direction.
+2. Generate the candidate manifest and record its printed canonical SHA-256 lock digest (`<LOCK_SHA>`):
+   ```powershell
+   & .\.venv-cpu\Scripts\python.exe -m scripts.confirmatory_r3_cd build-manifest --out docs/confirmatory_r3_cd_manifest.json
+   ```
+3. Execute Cohort C and Cohort D once each into fresh non-empty output directories under that verified lock (verifying live code, protocol, and all 35 checkpoint SHA-256 hashes before inference):
+   ```powershell
+   & .\.venv-cpu\Scripts\python.exe -m scripts.confirmatory_r3_cd run-cohort --cohort C --manifest docs/confirmatory_r3_cd_manifest.json --lock-sha256 <LOCK_SHA> --out runs/final-r3-cohortC --workers 4 --allow-final-cohorts-cd
+   & .\.venv-cpu\Scripts\python.exe -m scripts.confirmatory_r3_cd run-cohort --cohort D --manifest docs/confirmatory_r3_cd_manifest.json --lock-sha256 <LOCK_SHA> --out runs/final-r3-cohortD --workers 4 --allow-final-cohorts-cd
+   ```
+4. Verify and publish the independent zero-PyTorch C+D verdict (checking manifest lock, exact model/seed inventory, checkpoint hashes, raw episode IDs and counts for every file, and all R3-EP1/R3-EP2 criteria) regardless of direction:
+   ```powershell
+   & .\.venv-cpu\Scripts\python.exe -m scripts.confirmatory_r3_cd verify-cd --cohort-c runs/final-r3-cohortC --cohort-d runs/final-r3-cohortD --manifest docs/confirmatory_r3_cd_manifest.json --lock-sha256 <LOCK_SHA>
+   ```

@@ -44,6 +44,14 @@ def _index_by_id(rows: list[dict], key: str, label: str) -> dict[int, dict]:
     return indexed
 
 
+def _hid_pre_correct(r: dict) -> int:
+    return int((float(r["p_hid_pre"]) >= 0.5) == bool(r["f_hid"]))
+
+
+def _actual_hid_overwrite(r: dict) -> int:
+    return int(_hid_pre_correct(r) == 1 and int(r["hid_correct"]) == 0)
+
+
 def _summarize_model(seed_payloads: dict[int, dict]) -> dict:
     seeds = sorted(seed_payloads)
     p0 = seed_payloads[seeds[0]]
@@ -57,6 +65,9 @@ def _summarize_model(seed_payloads: dict[int, dict]) -> dict:
         for s in seeds:
             rows = seed_payloads[s]["selective_dev30"][ck]
             indexed_by_seed[s] = _index_by_id(rows, "seed", f"seed={s} cond={ck}")
+            pre_ok = [_hid_pre_correct(r) for r in rows]
+            act_ovw = [_actual_hid_overwrite(r) for r in rows]
+            n_pre_ok = int(sum(pre_ok))
             per_seed[str(s)] = {
                 "n": len(rows),
                 "vis_pct": round(100.0 * float(np.mean([r["vis_correct"] for r in rows])), 2),
@@ -64,7 +75,11 @@ def _summarize_model(seed_payloads: dict[int, dict]) -> dict:
                 "joint_pct": round(100.0 * float(np.mean([r["joint_belief"] for r in rows])), 2),
                 "route_pct": round(100.0 * float(np.mean([r["route_complete"] for r in rows])), 2),
                 "coll_pct": round(100.0 * float(np.mean([r["collision_any"] for r in rows])), 2),
-                "hid_ovw_pct": round(100.0 * (1.0 - float(np.mean([r["hid_correct"] for r in rows]))), 2),
+                "final_hid_err_pct": round(100.0 * (1.0 - float(np.mean([r["hid_correct"] for r in rows]))), 2),
+                "hid_pre_correct_pct": round(100.0 * float(np.mean(pre_ok)), 2),
+                "n_hid_pre_correct": n_pre_ok,
+                "actual_overwrite_uncond_pct": round(100.0 * float(np.mean(act_ovw)), 2),
+                "actual_overwrite_cond_pct": round(100.0 * float(sum(act_ovw)) / n_pre_ok, 2) if n_pre_ok else None,
             }
         # Verify identical world IDs across all seeds
         wids = sorted(indexed_by_seed[seeds[0]].keys())
@@ -80,6 +95,7 @@ def _summarize_model(seed_payloads: dict[int, dict]) -> dict:
             np.mean([indexed_by_seed[s][w]["route_complete"] for s in seeds])
             for w in wids
         ], dtype=np.float64)
+        cond_vals = [v["actual_overwrite_cond_pct"] for v in per_seed.values() if v["actual_overwrite_cond_pct"] is not None]
         sel_out[ck] = {
             "vis_pct": round(float(np.mean([v["vis_pct"] for v in per_seed.values()])), 2),
             "hid_pct": round(float(np.mean([v["hid_pct"] for v in per_seed.values()])), 2),
@@ -88,7 +104,10 @@ def _summarize_model(seed_payloads: dict[int, dict]) -> dict:
             "route_pct": round(float(np.mean([v["route_pct"] for v in per_seed.values()])), 2),
             "route_world_ci95_pct": [round(x * 100.0, 2) for x in boot_ci(route_by_w, seed=202)["ci95"]],
             "coll_pct": round(float(np.mean([v["coll_pct"] for v in per_seed.values()])), 2),
-            "hid_ovw_pct": round(float(np.mean([v["hid_ovw_pct"] for v in per_seed.values()])), 2),
+            "final_hid_err_pct": round(float(np.mean([v["final_hid_err_pct"] for v in per_seed.values()])), 2),
+            "hid_pre_correct_pct": round(float(np.mean([v["hid_pre_correct_pct"] for v in per_seed.values()])), 2),
+            "actual_overwrite_uncond_pct": round(float(np.mean([v["actual_overwrite_uncond_pct"] for v in per_seed.values()])), 2),
+            "actual_overwrite_cond_pct": round(float(np.mean(cond_vals)), 2) if cond_vals else None,
             "per_seed": per_seed,
         }
 
@@ -256,24 +275,34 @@ def compute_round3_summary(run_dir: Path) -> dict:
                 np.mean([cand_idx[s][w]["route_complete"] - ref_idx[s][w]["route_complete"] for s in SEEDS])
                 for w in wids
             ], dtype=np.float64)
-            diffs_ovw_w = np.array([
+            diffs_final_hid_err_w = np.array([
                 np.mean([(1 - cand_idx[s][w]["hid_correct"]) - (1 - ref_idx[s][w]["hid_correct"]) for s in SEEDS])
+                for w in wids
+            ], dtype=np.float64)
+            diffs_act_ovw_w = np.array([
+                np.mean([_actual_hid_overwrite(cand_idx[s][w]) - _actual_hid_overwrite(ref_idx[s][w]) for s in SEEDS])
                 for w in wids
             ], dtype=np.float64)
 
             pos_ci_seeds = 0
             route_pos_ci_seeds = 0
+            joint_pos_seeds = 0
+            route_pos_seeds = 0
             per_seed_pp = {}
             per_seed_route_pp = {}
             for s in SEEDS:
                 d_s = np.array([cand_idx[s][w]["joint_belief"] - ref_idx[s][w]["joint_belief"] for w in wids], dtype=np.float64)
                 ci_s = boot_ci(d_s, seed=s + 301)
                 per_seed_pp[str(s)] = round(ci_s["mean"] * 100.0, 2)
+                if ci_s["mean"] > 0:
+                    joint_pos_seeds += 1
                 if ci_s["ci95"][0] > 0:
                     pos_ci_seeds += 1
                 dr_s = np.array([cand_idx[s][w]["route_complete"] - ref_idx[s][w]["route_complete"] for w in wids], dtype=np.float64)
                 cir_s = boot_ci(dr_s, seed=s + 351)
                 per_seed_route_pp[str(s)] = round(cir_s["mean"] * 100.0, 2)
+                if cir_s["mean"] > 0:
+                    route_pos_seeds += 1
                 if cir_s["ci95"][0] > 0:
                     route_pos_ci_seeds += 1
 
@@ -298,20 +327,25 @@ def compute_round3_summary(run_dir: Path) -> dict:
 
             wc_j = boot_ci(diffs_joint_w, seed=401)
             wc_r = boot_ci(diffs_route_w, seed=402)
-            wc_o = boot_ci(diffs_ovw_w, seed=403)
+            wc_fhe = boot_ci(diffs_final_hid_err_w, seed=403)
             wc_occ = boot_ci(diffs_occ_w, seed=404)
             wc_n15 = boot_ci(diffs_n15_w, seed=405)
+            wc_ao = boot_ci(diffs_act_ovw_w, seed=406)
             summary["paired_world_clustered"][f"r3-selective_minus_{ref}"] = {
                 "dev30_primary_joint_pp": round(wc_j["mean"] * 100.0, 2),
                 "dev30_world_clustered_ci95_pp": [round(x * 100.0, 2) for x in wc_j["ci95"]],
+                "per_seed_joint_pos_seeds": joint_pos_seeds,
                 "per_seed_pos_ci_count": pos_ci_seeds,
                 "per_seed_joint_pp": per_seed_pp,
                 "dev30_primary_route_pp": round(wc_r["mean"] * 100.0, 2),
                 "dev30_route_world_clustered_ci95_pp": [round(x * 100.0, 2) for x in wc_r["ci95"]],
+                "per_seed_route_pos_seeds": route_pos_seeds,
                 "per_seed_route_pos_ci_count": route_pos_ci_seeds,
                 "per_seed_route_pp": per_seed_route_pp,
-                "dev30_hid_overwrite_delta_pp": round(wc_o["mean"] * 100.0, 2),
-                "dev30_hid_overwrite_ci95_pp": [round(x * 100.0, 2) for x in wc_o["ci95"]],
+                "dev30_final_hid_err_delta_pp": round(wc_fhe["mean"] * 100.0, 2),
+                "dev30_final_hid_err_ci95_pp": [round(x * 100.0, 2) for x in wc_fhe["ci95"]],
+                "dev30_actual_overwrite_uncond_delta_pp": round(wc_ao["mean"] * 100.0, 2),
+                "dev30_actual_overwrite_uncond_ci95_pp": [round(x * 100.0, 2) for x in wc_ao["ci95"]],
                 "dev28_occluder_own_brier_delta": round(wc_occ["mean"], 4),
                 "dev28_occluder_own_brier_ci95": [round(x, 4) for x in wc_occ["ci95"]],
                 "dev28_noise15_all_don_brier_delta": round(wc_n15["mean"], 4),
@@ -334,7 +368,7 @@ def main() -> None:
         nv = d["dev28_navigation"]
         dg = d["dev28_degradations"]
         print(
-            f"  {m:18s} | dev30 JOINT={pr['joint_pct']:5.1f}% (vis={pr['vis_pct']:5.1f}% hid={pr['hid_pct']:5.1f}% ovw={pr['hid_ovw_pct']:4.1f}%) "
+            f"  {m:18s} | dev30 JOINT={pr['joint_pct']:5.1f}% (vis={pr['vis_pct']:5.1f}% hid={pr['hid_pct']:5.1f}% final_hid_err={pr['final_hid_err_pct']:4.1f}% act_ovw={pr['actual_overwrite_uncond_pct']:4.1f}%[{pr['actual_overwrite_cond_pct']:.1f}%]) "
             f"| dev28 rec={d['dev28_recurrence']['uncond_pct']:4.2f}% nav={nv['all_own']:.1f}->{nv['all_don']:.1f} ({nv['total_own1_don0']}/{nv['total_own0_don1']}) "
             f"| n15={dg['noise_0.15']['opp_don_brier']:.3f} fog0={dg['fog_0.00']['ret_pct']:.0f}% stat={dg['static_0.30']['ret_pct']:.0f}% occl={dg['occluder_center']['own_brier']:.3f}"
         )

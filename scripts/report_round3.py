@@ -174,8 +174,8 @@ def write_readme(summary: dict) -> None:
         "",
         "## 1. Primary Two-Fact Selective-Update Assay (`dev30`, `vis_wrong_hid_right`, partial glimpse)",
         "",
-        "| Model | Params | Vis Corrected | Hid Retained (`Ovw`) | **Joint Belief [95% world CI]** | **2-Leg Route** | Collisions | A-vis / B-vis Joint |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Model | Params | Vis Corrected | Hid Retained (Final Hid Err) | Actual Ovw `pre✓→post✗` (uncond / cond) | **Joint Belief [95% world CI]** | **2-Leg Route** | Collisions | A-vis / B-vis Joint |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for m in order:
         d = models[m]
@@ -183,8 +183,10 @@ def write_readme(summary: dict) -> None:
         ci = pr["joint_world_ci95_pct"]
         ra = d["selective_dev30"]["primary_reversal_A_visible"]["joint_pct"]
         rb = d["selective_dev30"]["primary_reversal_B_visible"]["joint_pct"]
+        cond_s = f"{pr['actual_overwrite_cond_pct']:.1f}%" if pr.get("actual_overwrite_cond_pct") is not None else "n/a"
         lines.append(
-            f"| `{m}` | {d['parameters']:,} | {pr['vis_pct']:.1f}% | {pr['hid_pct']:.1f}% ({pr['hid_ovw_pct']:.1f}%) "
+            f"| `{m}` | {d['parameters']:,} | {pr['vis_pct']:.1f}% | {pr['hid_pct']:.1f}% ({pr['final_hid_err_pct']:.1f}%) "
+            f"| {pr['actual_overwrite_uncond_pct']:.1f}% ({cond_s}) "
             f"| **{pr['joint_pct']:.1f}%** `[{ci[0]:.1f}, {ci[1]:.1f}]` | **{pr['route_pct']:.1f}%** | {pr['coll_pct']:.1f}% | {ra:.1f}% / {rb:.1f}% |"
         )
 
@@ -215,18 +217,20 @@ def write_readme(summary: dict) -> None:
             "",
             "## 3. World-Clustered Paired Contrasts (`r3-selective` minus reference)",
             "",
-            "| Contrast | `dev30` Joint `Δ` `[95% world CI]` (posCI/5) | `dev30` Route `Δ` `[95% world CI]` (posCI/5) | `dev30` Hid Overwrite `Δ` | `dev28` Held-Out Occluder `Δ ownB` |",
-            "|---|---:|---:|---:|---:|",
+            "| Contrast | `dev30` Joint `Δ` `[95% world CI]` (posCI/5) | `dev30` Route `Δ` `[95% world CI]` (posCI/5) | `dev30` Final Hid Err `Δ` | `dev30` Actual Ovw `Δ` | `dev28` Held-Out Occluder `Δ ownB` |",
+            "|---|---:|---:|---:|---:|---:|",
         ]
         for k, v in summary["paired_world_clustered"].items():
             ci_j = v["dev30_world_clustered_ci95_pp"]
             ci_r = v["dev30_route_world_clustered_ci95_pp"]
-            ci_o = v["dev30_hid_overwrite_ci95_pp"]
+            ci_fhe = v["dev30_final_hid_err_ci95_pp"]
+            ci_ao = v["dev30_actual_overwrite_uncond_ci95_pp"]
             ci_occ = v["dev28_occluder_own_brier_ci95"]
             lines.append(
                 f"| `{k}` | **{v['dev30_primary_joint_pp']:+.1f}pp** `[{ci_j[0]:+.1f}, {ci_j[1]:+.1f}]` ({v['per_seed_pos_ci_count']}/5) "
                 f"| **{v['dev30_primary_route_pp']:+.1f}pp** `[{ci_r[0]:+.1f}, {ci_r[1]:+.1f}]` ({v['per_seed_route_pos_ci_count']}/5) "
-                f"| {v['dev30_hid_overwrite_delta_pp']:+.1f}pp `[{ci_o[0]:+.1f}, {ci_o[1]:+.1f}]` "
+                f"| {v['dev30_final_hid_err_delta_pp']:+.1f}pp `[{ci_fhe[0]:+.1f}, {ci_fhe[1]:+.1f}]` "
+                f"| {v['dev30_actual_overwrite_uncond_delta_pp']:+.1f}pp `[{ci_ao[0]:+.1f}, {ci_ao[1]:+.1f}]` "
                 f"| {v['dev28_occluder_own_brier_delta']:+.4f} `[{ci_occ[0]:+.4f}, {ci_occ[1]:+.4f}]` |"
             )
 

@@ -160,15 +160,25 @@ def run_selective_dev30(model, shape, latent_probe, specs: list[su.TwoFactSpec])
     return by_cond, nat_rows
 
 
-def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
+def run_generalization_dev28(
+    model,
+    shape,
+    latent_probe,
+    seed: int,
+    *,
+    gen_base: int = DEV28_BASE,
+    n_single: int = DEV28_N_SINGLE,
+    n_pairs: int = DEV28_N_PAIRS,
+    n_audit: int = DEV28_N_AUDIT,
+) -> dict:
     h_dim = model.hidden
     lat_policy = lambda ag: float(latent_probe(ag.features()[h_dim:]))
 
-    # 1. Natural own-history recurrence (400 single worlds)
+    # 1. Natural own-history recurrence (n_single single worlds)
     rec_rows = []
     with torch.inference_mode():
-        for wi in range(DEV28_N_SINGLE):
-            w_seed = DEV28_BASE + wi
+        for wi in range(n_single):
+            w_seed = gen_base + wi
             ag, ev, _, _, step0 = mh._run_prefix(model, w_seed, w_seed, blind=12, shape=shape)
             truth_0 = int(ev.wall_ahead())
             p_pre = float(latent_probe(ag.features()[h_dim:]))
@@ -196,11 +206,11 @@ def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
                 "rec_and_fail": int(rec_h8 == 1 and not nav_m["net_success"]),
             })
 
-        # 2. Executed closed-loop navigation (200 disjoint pairs)
+        # 2. Executed closed-loop navigation (n_pairs disjoint pairs)
         nav_rows = []
-        for pi in range(DEV28_N_PAIRS):
-            s_t = DEV28_BASE + 2 * pi
-            s_d = DEV28_BASE + 2 * pi + 1
+        for pi in range(n_pairs):
+            s_t = gen_base + 2 * pi
+            s_d = gen_base + 2 * pi + 1
             ag_own, ev_t, _, _, step0 = mh._run_prefix(model, s_t, s_t, blind=12, shape=shape)
             ag_don, _, _, _, _ = mh._run_prefix(model, s_d, s_t, blind=12, shape=shape)
             truth_0 = int(ev_t.wall_ahead())
@@ -217,7 +227,7 @@ def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
                 row[f"{cname}_coll"] = int(m["collision_any"])
             nav_rows.append(row)
 
-        # 3. Full degradation + held-out localized center occluder sweep (100 pairs)
+        # 3. Full degradation + held-out localized center occluder sweep (n_audit pairs)
         rng_n = np.random.default_rng(10_000 + seed)
         deg_cases = [
             ("clear_1.00", lambda f: f.copy()),
@@ -231,9 +241,9 @@ def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
             ("occluder_center", lambda f: center_occluder_frame(f, 0.55)),
         ]
         deg_rows = {name: [] for name, _ in deg_cases}
-        for pi in range(DEV28_N_AUDIT):
-            s_t = DEV28_BASE + 2 * pi
-            s_d = DEV28_BASE + 2 * pi + 1
+        for pi in range(n_audit):
+            s_t = gen_base + 2 * pi
+            s_d = gen_base + 2 * pi + 1
             ag_own, ev_t, _, _, step0 = mh._run_prefix(model, s_t, s_t, blind=12, shape=shape)
             ag_don, _, _, _, _ = mh._run_prefix(model, s_d, s_t, blind=12, shape=shape)
             truth_0 = int(ev_t.wall_ahead())
@@ -248,7 +258,15 @@ def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
                     st_tmp = model.condition(observation_tensor(fr[None], "cpu"), ag_own.state)
                     if st_tmp.obs_conf is not None:
                         conf_val = round(float(st_tmp.obs_conf.item()), 4)
-                r_deg = {"pair_idx": pi, "truth_0": truth_0, "own_pre_correct": own_pre_ok, "opp_dream": opp_dream, "conf": conf_val}
+                r_deg = {
+                    "pair_idx": pi,
+                    "target_seed": s_t,
+                    "donor_seed": s_d,
+                    "truth_0": truth_0,
+                    "own_pre_correct": own_pre_ok,
+                    "opp_dream": opp_dream,
+                    "conf": conf_val,
+                }
                 for tag, src in (("own", ag_own), ("don", ag_don)):
                     pa = ProvenanceAgent.from_blind_prefix(ag_own, policy="standard")
                     pa.state = copy.deepcopy(src.state)
@@ -264,9 +282,26 @@ def run_generalization_dev28(model, shape, latent_probe, seed: int) -> dict:
     return {"rec_rows": rec_rows, "nav_rows": nav_rows, "deg_rows": deg_rows}
 
 
-def run_one(model_id: str, seed: int, out_dir: Path, specs: list[su.TwoFactSpec]) -> None:
+def run_one(
+    model_id: str,
+    seed: int,
+    out_dir: Path,
+    specs: list[su.TwoFactSpec],
+    *,
+    gen_base: int = DEV28_BASE,
+    n_single: int = DEV28_N_SINGLE,
+    n_pairs: int = DEV28_N_PAIRS,
+    n_audit: int = DEV28_N_AUDIT,
+    ckpt_path: Path | None = None,
+    attr_overrides: dict | None = None,
+    use_explicit_overrides: bool = False,
+) -> Path:
     torch.set_num_threads(1)
-    ckpt, ov = resolve_r3_model(model_id, seed)
+    if ckpt_path is not None:
+        ckpt = ckpt_path
+        ov = attr_overrides if use_explicit_overrides else resolve_r3_model(model_id, seed)[1]
+    else:
+        ckpt, ov = resolve_r3_model(model_id, seed)
     model, snap = checkpoint(ckpt, "cpu")
     shape = tuple(snap["config"]["model"]["shape"])
     if ov:
@@ -276,7 +311,10 @@ def run_one(model_id: str, seed: int, out_dir: Path, specs: list[su.TwoFactSpec]
     _, latent_probe, _ = dr.fit_dark_readouts(model, probe_seeds, blind=12, shape=shape)
 
     sel_by_cond, sel_nat = run_selective_dev30(model, shape, latent_probe, specs)
-    gen_dev28 = run_generalization_dev28(model, shape, latent_probe, seed)
+    gen_dev28 = run_generalization_dev28(
+        model, shape, latent_probe, seed,
+        gen_base=gen_base, n_single=n_single, n_pairs=n_pairs, n_audit=n_audit,
+    )
     sw = inspect_selective_weights(model, shape)
 
     payload = {
@@ -300,7 +338,9 @@ def run_one(model_id: str, seed: int, out_dir: Path, specs: list[su.TwoFactSpec]
     v = 100.0 * np.mean([r["vis_correct"] for r in pr])
     h = 100.0 * np.mean([r["hid_correct"] for r in pr])
     n15 = [r["don_b"] for r in gen_dev28["deg_rows"]["noise_0.15"] if r["opp_dream"] == 1]
-    print(f"DONE {model_id:18s} s{seed} | dev30 JOINT={j:5.1f}% (vis={v:5.1f}% hid={h:5.1f}%) | dev28 n15_oppB={np.mean(n15):.3f}", flush=True)
+    n15_val = float(np.mean(n15)) if n15 else float("nan")
+    print(f"DONE {model_id:18s} s{seed} | sel JOINT={j:5.1f}% (vis={v:5.1f}% hid={h:5.1f}%) | n15_oppB={n15_val:.3f}", flush=True)
+    return out_path
 
 
 def main() -> None:
