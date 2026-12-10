@@ -1,452 +1,71 @@
-\documentclass[10pt,letterpaper]{article}
-
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs,tabularx,array}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{enumitem}
-\usepackage{microtype}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.96in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,enumitem,microtype}
+\usepackage{float,needspace}
 \usepackage[hidelinks]{hyperref}
-
-\definecolor{accent}{HTML}{0F766E}
+\definecolor{accent}{HTML}{12675E}
 \definecolor{slateink}{HTML}{334155}
-\definecolor{rulegray}{HTML}{CBD5E1}
-
-\setlength{\parindent}{1em}
-\setlength{\parskip}{2.5pt}
 \setlength{\emergencystretch}{2em}
-
-\renewcommand{\arraystretch}{1.12}
-
-\title{%
-  \vspace{-1.4em}
-  {\color{accent}\rule{\linewidth}{1.4pt}}\\[0.55em]
-  \textbf{\Large Afterimage: Selective Belief Revision Without Overwriting\\Unobserved Memory in World Models}\\[0.25em]
-  {\color{rulegray}\rule{\linewidth}{0.7pt}}
-}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1em}
+\raggedbottom
+\title{\textbf{Afterimage}\\What should a world model remember\\when the camera comes back on?}
 \author{Anonymous manuscript for author review}
 \date{}
-
 \begin{document}
-\maketitle
-\vspace{-1.2em}
-
+\maketitle\vspace{-1.3em}
 \begin{abstract}
-\noindent When a new observation contradicts one part of a world model's memory while saying nothing about another, can the model revise the contradicted belief without erasing the unobserved one? We study this question in a deterministic first-person raycast simulator at a two-corridor junction where two binary gates vary independently. The agent receives a visual history that is misleading about one corridor and accurate about the perpendicular side corridor, followed by a blind gap and a single front-facing glimpse. Rendering verification confirms that toggling the hidden side corridor leaves every pixel of the glimpse bit-for-bit identical. Holding training data, seeds, corruption schedule, logit capping, and learned sensory confidence fixed, we compare a learned whole-frame attention gate against a lightweight pairwise selective gate ($+4{,}497$ parameters) that scores whether a new glimpse supersedes each earlier memory entry using token content and action-integrated relative motion. Across two prospectively locked, map-fingerprint-disjoint cohorts of 128 layouts evaluated with five fixed training seeds ($640$ model--world trials per cohort), a single-location evaluation favors the whole-frame gate (97.7\% and 95.3\% visible accuracy vs.\ 85.3\% and 82.7\% for the selective model). Requiring both corridors to be answered correctly reverses the ranking: the selective model achieves 74.1\% and 71.6\% joint accuracy versus 47.8\% and 48.3\% for the matched whole-frame comparator, yielding paired world-clustered gains of $+26.3$ percentage points (95\% CI $[17.2, 34.7]$) on Cohort~C and $+23.3$ points ($[14.7, 31.6]$) on Cohort~D. On post hoc matched trials where both models entered the glimpse with a correct hidden belief, the selective model lost 1.2\% and 1.8\% of those answers versus 50.2\% in both cohorts for the whole-frame gate. These gains come with explicit, measured costs: lower visible accuracy, retention of false hidden priors when uncontradicted, weaker multi-glimpse integration, small residual drift in single-corridor navigation, and lower accuracy than the whole-frame gate on an unseen center occluder.
+An agent looks around a junction. Its earlier view of the side passage is still accurate, but its view of the passage ahead is out of date. One new camera frame shows the front passage. Can the agent correct its answer about the front while keeping its answer about the side? We compare two models trained on the same data. One learns how much to trust the new frame. The other also learns which earlier views the frame calls into question. On two held-out sets of simulated mazes, the selective model answered both questions correctly in 74.1\% and 71.6\% of trials. The model that updated all earlier views together scored 47.8\% and 48.3\%, even though it was more accurate about the passage it could see. Preserving a hidden memory also preserved errors when that memory was wrong.
 \end{abstract}
+\begin{figure}[!ht]\centering
+\includegraphics[width=.98\linewidth]{figures/camera_sequence.pdf}
+\caption{Three frames from a recorded episode. The small maps are for the reader. The dot marks the camera and the wedge its viewing direction. In the final frame the front passage has opened. The side passage is outside the picture.}\label{fig:camera}
+\end{figure}
 
 \input{introduction}
 
-% ===========================================================================
-\section{A Counterfactual Test of Selective Memory Revision}
-\label{sec:task}
+\section{What information reaches the agent?}\label{sec:task}
+The simulator puts the agent at a junction with two perpendicular passages. Either passage can be open or blocked by a nearby wall. To give the agent a misleading history, we first render a version of the maze in which the front passage has the opposite state from the one it will see later. The side passage stays the same. The agent sees the side, turns through six steps to face forward, then waits two steps with its camera off. Its one new picture comes from the target maze. The model receives images and actions; the researcher can inspect the map.
 
-\paragraph{Two independently controlled spatial facts.}
-We use a deterministic first-person $48\times 64$ RGB raycaster (horizontal field of view $60^\circ$) on $12\times 12$ grid mazes. Each layout places the agent at the center junction $(6.5, 6.5)$ with two perpendicular corridors, $A$ and $B$ ($90^\circ$ apart), cleared to distance 4 cells and fitted with independently toggleable binary gates $(f_A, f_B) \in \{0, 1\}^2$ at distance 2 cells (wall at 1.50 cells when $f=1$, open passage $\ge 4.50$ cells when $f=0$). Each cohort uses $n=128$ layouts spanning two exact 64-cell counterbalanced cycles over the four cardinal orientations of $A$, turn direction (left vs.\ right), which corridor is revealed at recontact ($A$ vs.\ $B$), and all four truth combinations $(f_A, f_B)$. Exhaustive rendering checks on both locked cohorts verified \emph{pixel isolation} on 100.0\% of layouts: toggling the hidden gate changes zero of the $48\times 64\times 3 = 9{,}216$ RGB values in the visible glimpse. A linear pixel classifier trained on separate worlds decoded the visible gate from the glimpse and the hidden gate from the pre-gap side view with 100.0\% accuracy on both cohorts.
+The experiment works only if the final picture gives away nothing about the side passage. For each layout we changed the side gate, rendered the front view again, and compared every pixel. The two pictures were identical on all tested layouts. Changing the front gate did change the image. We also reversed which corridor was shown and balanced wall and open cases. A controller that used the picture for the front and always guessed open for the side got both right 50\% of the time. A controller given the picture and the correct earlier side fact got 100\%. Simply repeating both facts from the earlier maze gave 0\% because the front fact had changed.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig1_task.pdf}
-\caption{\textbf{The two-fact counterfactual junction task on development layout \texttt{seed=1997000}.} Left column (\emph{reader view only}): exact $7\times 7$ crop of the simulator grid around junction $(6.5,6.5)$ at the target glimpse, showing the agent's $60^\circ$ field-of-view wedge illuminating the front gate ($F$, open) while leaving the perpendicular side gate ($S$) outside view. Middle columns (\emph{agent observations}): actual $48\times 64$ simulator frames (integer $4\times$ nearest-neighbor upscaled) across the episode---(1) earlier side view (blocked in Row~A, open in Row~B), (2) earlier front view after turning $90^\circ$ (misleading wall in both rows), and (3) one target-world front glimpse after a 2-step blind gap. The two glimpse frames are verified bit-for-bit identical ($0/9{,}216$ RGB diffs), yet after the camera goes dark again (4) a correct update must output the same front answer (\textsc{open}) and opposite side answers (\textsc{wall} vs.\ \textsc{open}).}
-\label{fig:task}
+\paragraph{How we ask a model a question.}
+These models predict images. For each trained model we fitted a small classifier on 150 separate probe worlds. It reads the model's internal state and returns a probability that there is a wall ahead. We count a probability of at least one half as a wall. An answer becoming wrong therefore means that this readout changed. It does not by itself show that the model erased a stored image.
+
+After the glimpse, we copy the same memory state twice. The first copy waits four steps in darkness and answers about the front. The second turns ninety degrees in darkness and answers about the side. We then execute the two choices in the simulator: enter a passage judged open, or wait if it is judged blocked. Entering a wall can cause a collision; waiting in an open passage misses it. Completing both legs uses the same decisions as getting both answers right. The second answer is computed from the copied state, before the first leg is executed.
+
+\section{Two ways to use a new picture}
+Both models learn a confidence score for the new frame. A blank gray frame gives little reason to change an old belief. A clear picture poses a harder problem. It deserves attention, but its field of view is limited.
+
+The \textbf{whole-frame model} uses one confidence score to reduce access to all earlier entries in its short memory. For the \textbf{selective model}, how strongly an old entry is suppressed also depends on what it contains and how the camera has moved since it was recorded. An earlier front-facing view and a side-facing view can therefore receive different weights after the same glimpse. Both models use the same training data, action sequences, image corruptions, and training budget. The selective mechanism adds 4,497 parameters to the 855,540-parameter whole-frame model. The supplement specifies the equations and training procedure.
+
+\paragraph{How we tested the comparison.}
+We developed the models on separate mazes. We then recorded the checkpoints, tests, comparison rules and world ranges before running two new sets of mazes, called C and D. Each set contains 128 layouts for the two-passage task. Five independently trained versions of each model saw those same layouts, giving 640 model--layout trials per set. To estimate uncertainty in a difference between models, we paired their answers on each layout, averaged over the five training runs, and resampled the layouts 2,000 times. The intervals describe variation across layouts for these trained models.
+
+\section{The answer depends on which passage you score}
+\begin{figure}[ht]\centering
+\includegraphics[width=.98\linewidth]{figures/answers.pdf}
+\caption{Accuracy on each question and on both in the same trial. The whole-frame model reads the new front view more accurately. Asking for the side as well changes which model wins. Each panel uses the same 128 layouts across five training runs.}\label{fig:answers}
 \end{figure}
 
-\paragraph{Episode timeline and controlled histories.}
-Every episode begins at the junction facing the hidden corridor with the camera on (step $t=0$). The agent observes that corridor and executes six $15^\circ$ turn actions with the camera on to face the visible corridor ($t=0\dots 5$), observes the visible corridor and executes \textsc{wait} ($t=6$), and then waits two dark steps with the camera off ($t=7, 8$). At step $t=9$, the camera returns for one glimpse of the true target world. In the \emph{primary arm} (\texttt{vis\_wrong\_hid\_right}), the pre-gap history is rendered from the counterfactual geometry $(1-f_{\rm vis}, f_{\rm hid})$: misleading about the visible corridor, accurate about the hidden corridor. Crucially, this defines correctness of the \emph{supplied history}; an individual model's decoded pre-glimpse prediction can already disagree with that history, so we record pre-glimpse beliefs separately and measure actual pre-to-post transitions. Secondary arms reverse which prior is wrong (\texttt{vis\_right\_hid\_wrong}), supply two right or two wrong facts, show both corridors sequentially (\texttt{both\_visible}: observing front, turning $90^\circ$ with camera on to observe side, and turning back), or replace the glimpse with blank gray (\texttt{neither\_visible}). A separate \emph{natural-error arm} runs pure own history with a 6-step blind gap and zero geometry swaps.
+If we had asked only about the newly visible passage, we would have chosen the whole-frame model. It answered correctly on 97.7\% of trials in C and 95.3\% in D. Ask about the hidden passage as well and its success rate falls to about one half. The selective model got both answers right in 474 of 640 trials on C and 458 of 640 on D. The matched whole-frame model got 306 and 309 of those trials right. The paired advantage was 26.25 percentage points on C (95\% interval 17.19--34.69) and 23.28 on D (14.69--31.56). All five training runs favored the selective model in both sets.
 
-\paragraph{Readouts, metrics, and physical route coupling.}
-For each trained checkpoint, a regularized logistic wall probe is fitted once on 150 disjoint probe worlds and applied to the model's 48-dimensional latent state $z$ with a 0.5 threshold. Before the glimpse, we record $p_{\rm hid}^{\rm pre}$ by cloning the blind-end state and executing six dark $15^\circ$ turns to face the hidden corridor. After the glimpse ($t=9$), two clones of the post-glimpse state are evaluated in darkness: one waits four dark steps at the visible heading to yield $p_{\rm vis}^{\rm dark}$ (matching the $h=4$ dark horizon of our earlier recurrence studies), and the second executes six dark turns ($90^\circ$) to yield $p_{\rm hid}^{\rm dark}$ (filling all 16 context slots: 7 pre-gap observed + 2 blind + 1 glimpse + 6 dark turns). From these predictions we define five metrics:\footnote{Rounding convention: prose and figure labels round percentages and percentage points half-up to one decimal place and Brier errors to three decimal places; Appendix tables report exact locked summary precision (two decimals for percentages, four for Brier).}
-\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-\item \emph{Visible accuracy} and \emph{hidden accuracy}: fraction of trials where $\mathbb{I}[p_{\rm vis}^{\rm dark}\ge 0.5]=f_{\rm vis}$ and $\mathbb{I}[p_{\rm hid}^{\rm dark}\ge 0.5]=f_{\rm hid}$, respectively.
-\item \emph{Joint accuracy}: fraction of trials where \emph{both} readouts are correct simultaneously.
-\item \emph{Final hidden error}: $1 - \text{hidden accuracy}$ (includes episodes where the model was already wrong before the glimpse).
-\item \emph{Actual correct-to-wrong overwrite}: trials where the hidden readout was correct \emph{before} the glimpse ($\mathbb{I}[p_{\rm hid}^{\rm pre}\ge 0.5]=f_{\rm hid}$) and became wrong \emph{after} it ($\mathbb{I}[p_{\rm hid}^{\rm dark}\ge 0.5]\neq f_{\rm hid}$), reported both unconditionally over all trials and conditionally over pre-correct trials.
-\end{itemize}
-To verify physical consequences, the simulator executes the resulting enter-or-wait decisions ($\text{enter}\iff p < 0.5$) along both corridor legs from the junction (11 forward steps per entry, checking blocked-motion wall collisions and $\ge 1.45$-cell open passage). Because both legs are executed deterministically from the two cloned post-glimpse readouts, \emph{two-leg route completion and joint accuracy agree by construction} (100\% match on every cohort); we therefore treat two-leg execution as a physical consequence readout rather than an independent policy evaluation, and rely on a separate single-corridor closed-loop assay (20 consecutive dark steps, replanning at each step) to test repeatedly updated closed-loop control.
+\paragraph{Did the agent lose something it already knew?}
+The models sometimes started the glimpse with different answers. We therefore also examined trials where \emph{both} had correctly identified the hidden passage beforehand. In C there were 323 such trials. After the glimpse the selective model had lost the correct answer on \textbf{4}; the whole-frame model had lost it on \textbf{162}. In D the counts were \textbf{6} and \textbf{171} out of 341. This comparison was made after the main analysis and is descriptive. Table~\ref{tab:primary} gives counts with each model's own starting denominator.
 
-\paragraph{Non-learned feasibility controls.}
-On both Cohort~C and Cohort~D, an \emph{observation-only} controller that decodes the visible glimpse perfectly and guesses the hidden corridor achieves exactly 50.0\% joint accuracy, 50.0\% route completion, and 50.0\% collisions. A \emph{memory-only} controller trusting the supplied history achieves 0.0\% joint accuracy (because the visible gate changed) and 50.0\% collisions. An \emph{oracle} combining the glimpse with the hidden ground truth achieves 100.0\% joint accuracy and 0.0\% collisions. Learned models observe only raw frames and actions; geometry labels enter solely during probe fitting and evaluation.
+\paragraph{What helped, and at what cost?}
+We trained two further versions, each with one input to the selector removed. Without an explicit estimate of camera movement, accuracy on both passages fell to 63.3\% and 62.7\%. Without the content-matching input, it fell to 54.5\% in both sets. When we reversed the intervention and supplied a \emph{wrong} hidden history, the selective model answered the hidden question correctly on only 13.6\% and 18.4\% of trials. Keeping an old view helps when it remains reliable; an unseen error can survive for the same reason.
 
-% ===========================================================================
-\section{Method: Global Trust Versus Selective Supersession}
-\label{sec:method}
-
-\paragraph{Shared architecture and matched comparator.}
-All Round~3 models share an identical 3-layer convolutional encoder ($48\times 64\times 3 \to z\in\mathbb{R}^{48}$), layer-normalized posterior head, 2-layer 4-head pre-LN causal Transformer ($d=128$, context window $W=16$), prior head, and transposed-convolutional decoder. Each context token concatenates $(z_t, \mathrm{one\_hot}(a_t), f_t)\in\mathbb{R}^{54}$, where $f_t\in[0,1]$ records sensory confidence ($f_t=0$ on blind steps). Our primary comparison pairs two models trained with identical seeds ($1729$--$1733$), datasets, curriculum, corruptions, attention logit capping, and global confidence head:
-\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-\item \textbf{Learned whole-frame (\texttt{r3-enc-conf}, $855{,}540$ params):} learns a scalar confidence per returning frame and suppresses all pre-gap tokens equally.
-\item \textbf{Selective (\texttt{r3-selective}, $860{,}037$ params; $+4{,}497$ over whole-frame):} shares the exact same confidence head and posterior decoupling, adding a small pairwise selector over earlier tokens.
-\end{itemize}
-To isolate components and anchor against prior rounds, we also evaluate two equal-size ablations ($860{,}037$ params) that zero either the motion inputs (\textbf{Without movement}) or the content inputs (\textbf{Without content}) to the selector, alongside three handcrafted pixel-precision whole-frame baselines ($854{,}739$ params): \textbf{Frozen~v2} (Round~2 weights), \textbf{Recalibrated~v2} (zero-retrain pixel-threshold adjustment for moderate noise), and \textbf{Matched pixel gate} (\texttt{r3-v2-seq16}, retrained on the identical Round~3 curriculum).
-
-\paragraph{Observation update at sensory return.}
-When an observation $o_t$ arrives with encoder code $c_t=\mathrm{Enc}(o_t)$, both learned variants estimate global sensory trust via a detached 2-layer MLP ($\mathbb{R}^{48}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$): $f_t^{\rm raw} = \sigma(\mathrm{conf\_head}(\mathrm{sg}[c_t]))$. Let $r_t = \mathbb{I}[\text{context non-empty and } f_{t-1}<0.5]$ mark the first real observation after a blind gap. Stale recurrent memory entering the posterior is decoupled in proportion to $r_t f_t^{\rm raw}$:
-\begin{align}
-m_t^{\rm in} &= (1 - r_t f_t^{\rm raw})\,m_{t-1}, &
-z_t^{\rm post} &= \mathrm{Post}(c_t, m_t^{\rm in}), \nonumber\\
-w_t &= r_t f_t^{\rm raw} + (1 - r_t), &
-z_t &= w_t z_t^{\rm post} + (1 - w_t) z_{t-1},
-\label{eq:cond}
-\end{align}
-storing $f_t = w_t$ on the emitted token. During uninterrupted initial vision ($r_t=0$), $w_t=1$ so the encoder and posterior receive clean full updates; gating engages strictly upon sensory return ($r_t=1$).
-
-\paragraph{Pairwise selective supersession and capped attention.}
-Let $h_0,\dots,h_{T-1}\in\mathbb{R}^{128}$ be the context token embeddings plus learned positional embeddings. A position $k\ge 1$ is a \emph{recontact transition} iff $f_k > 0$ and $f_{k-1} < 0.5$. For each pair $(k, j)$, the selective model scores whether glimpse $k$ supersedes earlier key $j$:
-\begin{align}
-s_{kj} &= \sigma\!\left(g\!\left([Q h_k \odot K h_j,\ d_{kj},\ f_j]\right)\right) \in (0,1), \label{eq:skj}\\
-B_{ij} &= -\alpha \max_{\substack{j < k \le i \\ k\text{ recontact}}} \bigl(f_k s_{kj}\bigr), \qquad \alpha = 32, \label{eq:bias}
-\end{align}
-where $Q, K \in \mathbb{R}^{16\times 128}$, $g:\mathbb{R}^{21}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$ (\texttt{SiLU}), an empty maximum contributes $0$, and $d_{kj} = (\cos\Delta\theta_{kj}, \sin\Delta\theta_{kj}, \Delta x_{kj}^{\rm loc}/6, \Delta y_{kj}^{\rm loc}/6)$ is integrated solely from the model's own one-hot action buffer ($\pm\pi/12$ per turn, $\pm 1$ per forward/backward step, rotated into key $j$'s frame; zero simulator pose access). The matched whole-frame comparator sets $s_{kj}\equiv 1$, collapsing Eq.~\eqref{eq:bias} to a uniform penalty across all $j<k$.
-
-During development, an uncapped selective pilot (seed~1730) grew raw dot-product logits $\ell_{ij}=q_i^\top k_j/\sqrt{d_h}$ up to $+24.4$ on contradicted front keys, outbidding an additive $-14.6$ gate bias and dropping joint accuracy to 36.7\%. Both Transformer layers in all newly trained Round~3 models therefore apply zero-parameter soft logit capping before adding $B_{ij}$:
-\begin{equation}
-\tilde{\ell}_{ij} = c\,\tanh(\ell_{ij}/c) + B_{ij}, \qquad c = 8.0.
-\label{eq:cap}
-\end{equation}
-Because $|\,c\tanh(\cdot)\,| < 8$, a strong selective penalty ($B_{ij} \le -20$ nats) mathematically prevents raw logit bypass, while an unblocked key ($B_{ij}\approx 0$) remains freely accessible. Note that $B_{ij}$ modifies attention access rather than erasing stored vectors; a low wall readout after the glimpse does not prove internal representation erasure.
-
-\paragraph{Self-supervised training and disclosed inductive biases.}
-Each newly trained Round~3 checkpoint trains for $3{,}000$ Adam updates ($\mathrm{lr}=5\times 10^{-4}$, batch $12\times 16$ steps, CUDA AMP) on the identical five-seed datasets. Half of each batch samples saved exploration trajectories; half samples scripted turn-and-return or turn-and-wait clips from saved poses so earlier views remain predictive after blindness. Each clip undergoes at most one of two disclosed augmentations (zero simulator wall labels):
-\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-\item \emph{Partial history mismatch ($p=0.35$):} pre-recontact frames whose action-integrated heading lies within a $\pm 45^\circ$ cone of the recontact heading ($\cos\Delta\theta > 0.7$) are replaced with frames from the next clip in the batch, while out-of-cone frames and all clean post-recontact targets remain from the original clip. This supplies a clear geometric inductive bias during training and is applied identically across \texttt{r3-selective}, \texttt{r3-enc-conf}, \texttt{r3-v2-seq16}, and both ablations.
-\item \emph{Recontact corruption ($p=0.35$, sampled only on non-mismatched clips):} the recontact frame is perturbed uniformly from seven corruptions---blank gray fog ($\mathrm{SNR}=0$), heavy/moderate fog ($\mathrm{SNR}=0.25, 0.50$), Gaussian noise ($\sigma=0.05, 0.15, 0.30$), and pure TV static ($\sigma=0.30$)---while clean targets stay fixed. A localized center occluder is \emph{never} shown during training and is held out for out-of-distribution testing.
-\end{itemize}
-At recontact, $\mathrm{conf\_head}$ receives a self-supervised binary cross-entropy loss (weight $0.1$, detached encoder input) with target
-\begin{equation}
-y_{\rm conf} = \mathrm{clip}_{[0,1]}\!\left(\frac{e_{\rm gray} - e_{\rm obs}}{0.70\,e_{\rm gray} + 10^{-4}}\right),
-\label{eq:conf_tgt}
-\end{equation}
-where $e_{\rm obs}$ and $e_{\rm gray}$ are single-frame $\ell_1$ reconstruction errors against the clean target with zero memory input.
-
-% ===========================================================================
-\section{Experimental Design and Confirmatory Protocol}
-\label{sec:design}
-
-\paragraph{Separation of development and locked confirmation.}
-Task design, model architecture, logit capping ($c=8.0$), and criterion thresholds were finalized on development splits (\texttt{dev28}--\texttt{dev30}; 37 total dev splits). All development results---including \texttt{r3-selective} scoring 67.0\% versus 49.1\% for \texttt{r3-enc-conf} on \texttt{dev30}---are strictly exploratory. Prior to evaluating any final world, we froze all 18 tracked code and protocol files and all 35 checkpoints (7 model families $\times$ 5 seeds) in a pre-outcome manifest (candidate commit \texttt{516198a}, lock commit \texttt{0343eb8}, canonical SHA-256 \texttt{8b433b3b...}).
-
-\paragraph{Held-out cohorts and statistical inference.}
-Reserved Cohorts~C (seeds \texttt{4000000}--\texttt{4000399}) and~D (seeds \texttt{5000000}--\texttt{5000399}) contain 400 worlds each and were verified 100\% map-fingerprint disjoint from all 37 development splits, from earlier Cohorts~A and~B, and from each other. Within each cohort, the two-fact assay uses 128 counterbalanced layouts repeated across all 5 fixed training seeds, yielding $128 \times 5 = 640$ \emph{model--world trials} per condition (not 640 independent worlds). Separate cohort subsets measure single-corridor natural recurrence (400 worlds), closed-loop single-corridor donor navigation (200 disjoint pairs), and nine visual degradations including the unseen localized center occluder (100 disjoint pairs).
-
-Because layouts are shared across seeds and models, primary paired contrasts average each model difference across the five seeds \emph{within each layout} and resample the 128 layouts 2{,}000 times to form a world-clustered 95\% bootstrap interval (conditional on the five fixed checkpoints). Individual per-seed intervals are also computed across the 128 layouts. The locked decision rule required \emph{eight grouped criteria} (four selective-revision criteria and four stress/safety criteria, detailed in Appendix~\ref{app:lock}) to pass individually in Cohort~C and individually in Cohort~D. These eight grouped checks summarize correlated inequalities rather than 16 independent significance tests.
-
-% ===========================================================================
-\section{Results}
-\label{sec:results}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig2_reversal.pdf}
-\caption{\textbf{Main locked result: model ranking reverses on joint accuracy across both reserved cohorts.} \textbf{A.}~Accuracy across 640 model--world trials (128 shared layouts $\times$ 5 seeds) on the primary arm (\texttt{vis\_wrong\_hid\_right}) for Cohort~C ($\bullet$, solid) and Cohort~D ($\square$, dashed). Scoring only the visible corridor favors the training-matched learned whole-frame gate (97.7\% / 95.3\% vs.\ 85.3\% / 82.7\%); scoring both corridors together reverses the ordering (47.8\% / 48.3\% vs.\ 74.1\% / 71.6\%). \textbf{B.}~Paired world-clustered gains of the selective model on joint accuracy (percentage points, 95\% CI over 128 layouts, averaging across 5 fixed seeds per layout). Primary comparators appear above the dotted rule; equal-size ablations appear below.}
-\label{fig:reversal}
+\begin{figure}[ht]\centering
+\includegraphics[width=.99\linewidth]{figures/recorded_routes.pdf}
+\caption{Two development replays of the selective model. The outlined dot is the start, the arrow points toward the last camera view, and the green line marks executed movement. In the failure case the agent stays at the dot. Both maps and camera images come from the replay.}\label{fig:route}
 \end{figure}
-
-\subsection{Primary Result: The Model-Ranking Reversal}
-Across both untouched cohorts, the locked zero-PyTorch verifier returned \texttt{CONFIRMED}, with all eight grouped criteria passing on Cohort~C and all eight passing on Cohort~D (Appendix~\ref{app:lock}). Table~\ref{tab:primary} and Figure~\ref{fig:reversal} summarize all seven five-seed families.
-
-If evaluated solely on the newly visible corridor, every whole-frame model appears superior: Learned whole-frame reached 97.7\% on Cohort~C and 95.3\% on Cohort~D (Frozen~v2: 99.7\% and 99.8\%), whereas Selective scored 85.3\% and 82.7\%. Requiring both facts to be right simultaneously reverses the ranking completely. Selective solved 474/640 trials (74.1\%, 95\% CI $[68.4, 79.4]$) on Cohort~C and 458/640 (71.6\%, $[65.8, 77.0]$) on Cohort~D, cutting physical wall collisions roughly fivefold to 7.0\% in both cohorts. Every whole-frame baseline remained pinned near the 50\% observation-only ceiling: Learned whole-frame solved 306/640 (47.8\%, 42.0\% collisions) on Cohort~C and 309/640 (48.3\%, 42.7\% collisions) on Cohort~D, and Frozen~v2 scored 48.3\% and 53.1\%.
-
-Paired world-clustered gains of Selective over Learned whole-frame were \textbf{$+26.3$~pp} ($[17.2, 34.7]$, positive in 5/5 seeds and individually significant in 5/5) on Cohort~C and \textbf{$+23.3$~pp} ($[14.7, 31.6]$, 5/5 positive seeds, 4/5 individually significant) on Cohort~D. Paired gains over Frozen~v2 were \textbf{$+25.8$~pp} ($[16.9, 34.4]$, 5/5, 5/5) on Cohort~C and \textbf{$+18.4$~pp} ($[8.8, 27.7]$, 5/5, 4/5) on Cohort~D. Reversing which corridor was visible preserved performance symmetrically: Selective achieved 73.1\% ($A$ visible) and 75.0\% ($B$ visible) on Cohort~C, and 71.9\% / 71.2\% on Cohort~D.
-
-\begin{table}[t]
-\centering
-\caption{\textbf{Two-fact primary outcomes on locked Cohorts C and D.} Each entry shows Cohort~C / Cohort~D across 640 model--world trials (128 layouts $\times$ 5 fixed seeds). Joint accuracy equals two-leg route completion by construction (Section~\ref{sec:task}). The rightmost column reports pooled descriptive counts of previously correct hidden answers lost after the glimpse (model-specific pre-correct denominators); seed-averaged conditional rates appear in Appendix~\ref{app:lock}.}
-\label{tab:primary}
-\footnotesize
-\setlength{\tabcolsep}{4.4pt}
-\begin{tabular}{@{}lrrrrrc@{}}
-\toprule
-Model (5 seeds) & Params & Visible (\%) & Hidden (\%) & Joint / Route (\%) & Coll.\ (\%) & Lost / Pre-ok (C $\mid$ D) \\
-\midrule
-\textbf{Selective}         & 860{,}037 & 85.3 / 82.7 & \textbf{85.9 / 86.4} & \textbf{74.1 / 71.6} & \textbf{7.0 / 7.0} & \textbf{8/517} $\mid$ \textbf{12/542} \\
-Without movement           & 860{,}037 & 74.7 / 72.0 & 84.4 / 86.4 & 63.3 / 62.7 & 12.3 / 10.5 & 18/485 $\mid$ 22/516 \\
-Without content            & 860{,}037 & 86.7 / 82.7 & 63.4 / 66.2 & 54.5 / 54.5 & 29.8 / 28.8 & 125/426 $\mid$ 114/440 \\
-\midrule
-Learned whole-frame        & 855{,}540 & 97.7 / 95.3 & 49.1 / 50.3 & 47.8 / 48.3 & 42.0 / 42.7 & 183/372 $\mid$ 188/388 \\
-Matched pixel gate         & 854{,}739 & 98.8 / 97.7 & 51.2 / 52.5 & 50.9 / 51.2 & 33.8 / 33.4 & 243/509 $\mid$ 240/531 \\
-Recalibrated v2            & 854{,}739 & 99.7 / 99.8 & 46.4 / 52.2 & 46.3 / 52.2 & 39.2 / 34.7 & 225/456 $\mid$ 202/484 \\
-Frozen v2                  & 854{,}739 & 99.7 / 99.8 & 48.4 / 53.1 & 48.3 / 53.1 & 38.6 / 33.9 & 212/452 $\mid$ 197/475 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Mechanism and Memory Transitions: What ``Preservation'' Means}
-Figure~\ref{fig:mech} dissects how the selective gate operates and verifies that the hidden-corridor advantage reflects preservation at the glimpse rather than a pre-glimpse head start.
-
-\paragraph{Real gate trace.}
-On named development episode \texttt{dev30 \#10} (seed~1729, world \texttt{1998010}; Figure~\ref{fig:mech}B,D), both models assign high sensory trust to the clear front glimpse ($f_9 = 0.98$ for Selective, $0.93$ for Learned whole-frame). Because Learned whole-frame sets $s_{kj}\equiv 1$, it applies a flat bias of $B_{14,j} = -29.6$~nats across every pre-gap key ($j=0\dots 8$), driving Layer-0 attention on earlier side-corridor views to $0.0\%$. By contrast, Selective assigns $s_{9,0}=0.012$ ($B_{14,0}=-0.4$~nats) to the $90^\circ$ side view while suppressing the contradicted $0^\circ$ front view ($s_{9,6}=0.698$, $B_{14,6}=-21.8$~nats) and stale blind tokens ($B=-18.0, -16.5$~nats). At the dark hidden query ($i=14$), Selective routes 85.8\% of its Layer-0 attention weight onto earlier side-corridor keys ($j=0\dots 2$) and 0.0\% onto the old front keys.
-
-\paragraph{Pooled transitions and post hoc common-start check.}
-Across all 640 primary trials, Selective entered the glimpse with more pre-correct hidden readouts than Learned whole-frame (517 vs.\ 372 on Cohort~C; 542 vs.\ 388 on Cohort~D), because Selective trains under preserved out-of-cone context. On these model-specific denominators, Selective lost \textbf{8 of 517} (1.6\%) previously correct hidden answers on Cohort~C and \textbf{12 of 542} (2.2\%) on Cohort~D (seed-averaged conditional rates: 1.56\% and 2.23\%), whereas Learned whole-frame lost \textbf{183 of 372} (49.2\%) on Cohort~C and \textbf{188 of 388} (48.5\%) on Cohort~D (seed-averaged: 50.08\% and 49.35\%).
-
-To test whether the unequal starting denominators explain the gain, we performed a \emph{post hoc descriptive common-start analysis} matching exact \texttt{(seed, world\_id)} trials where \emph{both} models answered the hidden query correctly before the glimpse (Figure~\ref{fig:mech}C; Table~\ref{tab:common_start} in Appendix~\ref{app:history}). On Cohort~C ($n=323$ matched trials), Selective lost \textbf{4/323} (1.2\%) versus \textbf{162/323} (50.2\%) for Learned whole-frame---a discordant asymmetry of \textbf{161} trials where only Selective kept the memory versus \textbf{3} where only Learned whole-frame kept it (joint accuracy 83.9\% vs.\ 48.3\%). Cohort~D replicated this closely ($n=341$ matched trials): \textbf{6/341} (1.8\%) lost versus \textbf{171/341} (50.2\%), with \textbf{168} versus \textbf{3} discordant pairs (joint accuracy 79.2\% vs.\ 47.8\%). Meanwhile, on pre-wrong trials Learned whole-frame flipped to correct roughly half the time (125/268 on C; 122/252 on D), confirming that its whole-frame reset reduces hidden answers to coin-flip guessing, whereas Selective genuinely preserves prior state.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig3_mechanism.pdf}
-\caption{\textbf{Gate computation, named-episode trace, and hidden-answer loss counts.} \textbf{A.}~Shared sensory trust $f_k$ versus where Learned whole-frame ($s_{kj}\equiv 1$) and Selective ($s_{kj}\in(0,1)$) diverge. \textbf{B.}~Exact additive attention bias $B_{14,j}$ (nats; lower values block access) on named episode \texttt{dev30 \#10} (\texttt{seed=1998010}, checkpoint seed~1729): Selective spares the $90^\circ$ side view ($-0.4$~nats) and blocks the contradicted $0^\circ$ front view ($-21.8$~nats), whereas Learned whole-frame blocks every pre-gap key uniformly ($-29.6$~nats). \textbf{C.}~Percentage of previously correct hidden answers lost after the glimpse, both pooled over model-specific pre-correct denominators and restricted (\emph{post hoc*}) to exact \texttt{(seed, world\_id)} trials where both models started correct. \textbf{D.}~Resulting Layer-0 mean attention weights at the dark hidden query ($i=14$) on the same episode: Selective routes 85.8\% of its mass to earlier side keys ($j=0\dots 2$) and 0.0\% to contradicted front/blind keys ($j=6\dots 8$).}
-\label{fig:mech}
-\end{figure}
-
-\subsection{Ablations, Failure Regimes, and Generalization}
-
-\paragraph{Both motion and content inputs contribute.}
-Zeroing explicit relative motion (Without movement) lowered joint accuracy by $10.8$~pp ($[6.7, 14.5]$) on Cohort~C and $8.9$~pp ($[4.8, 13.0]$) on Cohort~D, with the drop concentrated on visible correction (85.3\% $\to$ 74.7\% on C; 82.7\% $\to$ 72.0\% on D) while hidden retention stayed intact (84.4\% / 86.4\%). Zeroing content matching (Without content) cost $19.5$~pp ($[12.3, 26.1]$) on Cohort~C and $17.0$~pp ($[10.6, 23.1]$) on Cohort~D, spiking pooled hidden losses to 125/426 (29.3\%) and 114/440 (25.9\%) and collisions to 29.8\% and 28.8\%. Individual seeds varied: seed~1732 of Without content partially compensated via motion alone (76.6\% on C, 71.9\% on D), whereas the other four seeds stayed at 46.9\%--53.1\%.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig4_failures_stress.pdf}
-\caption{\textbf{Honest failure regimes and visual stress generalization across Cohorts C ($\bullet$) and D ($\square$).} Bars show the two-cohort mean; markers separate Cohort~C and Cohort~D. \textbf{A.}~Three regimes where selective suppression pays a cost or loses to simpler whole-frame models: lower visible accuracy on the primary arm, retention of false hidden priors under the wrong-hidden counterfactual, and weaker accuracy when both corridors are shown sequentially. \textbf{B.}~Brier error (lower is better) under moderate Gaussian noise ($\sigma=0.15$, opposite-donor trials) and an unseen localized center occluder ($\mathrm{frac}=0.55$, own-memory trials). Selective resolves Frozen~v2's noise failure and beats both pixel gates on the occluder, while simpler Learned whole-frame achieves the lowest occluder error.}
-\label{fig:fail}
-\end{figure}
-
-\paragraph{Where selective suppression loses (Figure~\ref{fig:fail}A).}
-Three controlled failure regimes qualify the headline gain:
-\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-\item \emph{Visible-correction cost:} Sparing out-of-cone keys costs Selective 12.4~pp (C) and 12.7~pp (D) on the visible query relative to Learned whole-frame, because softened suppression occasionally allows residual pre-gap context to dilute the fresh glimpse during dark rollout.
-\item \emph{Preserving false hidden memories:} In the counterfactual \texttt{vis\_right\_hid\_wrong} arm, where the supplied side memory is false and the glimpse cannot reveal it, Selective's hidden accuracy falls to 13.6\% (C) and 18.4\% (D), versus 49.1\% and 50.3\% for Learned whole-frame. A gate that preserves unobserved memory preserves unobserved errors until new evidence arrives.
-\item \emph{Sequential multi-glimpse degradation:} When both corridors are revealed sequentially (\texttt{both\_visible}), Selective drops to 33.1\% (C) and 35.0\% (D) joint accuracy, trailing Frozen~v2 (52.2\% and 52.7\%). Soft pairwise suppression trained for one-glimpse correction interferes when two sequential observations must be integrated across 12 consecutive turns.
-\end{enumerate}
-
-\paragraph{Stress generalization and single-corridor navigation (Figure~\ref{fig:fail}B; Appendix~\ref{app:stress}).}
-On moderate Gaussian noise ($\sigma=0.15$, contradictory-donor trials), Selective reduced Brier error from 0.564 to \textbf{0.132} on Cohort~C and from 0.557 to \textbf{0.140} on Cohort~D, resolving Frozen~v2's pixel-coherence failure. On the held-out localized center occluder ($\mathrm{frac}=0.55$, never seen in training), Selective beat both pixel gates (0.332 vs.\ 0.524/0.523 on C; 0.350 vs.\ 0.575/0.574 on D; all paired CIs strictly $<0$). Notably, Learned whole-frame scored even lower on the occluder (\textbf{0.252} on C, \textbf{0.258} on D), isolating learned encoder confidence as the driver of out-of-distribution degradation calibration while selective routing drives partial-observation retention. On blank gray fog and pure TV static, Selective retained 89.0\% (C) and 88.2\% (D) of own-memory accuracy.
-
-Finally, on the separate single-corridor closed-loop navigation test ($T_{\rm exec}=20$, 200 pairs $\times$ 5 seeds), Selective cleared the 75\% per-seed floor in every seed (minimum seed 79.5\% on C, 80.5\% on D; means 85.7\% $\to$ 83.8\% on C and 83.4\% $\to$ 82.0\% on D, beating the better degenerate control by $>22$~pp). Yet those modest net shifts ($-1.9$ and $-1.4$~pp) conceal \textbf{47} donor-induced losses and \textbf{28} gains on Cohort~C, and \textbf{42} losses and \textbf{28} gains on Cohort~D (across 1{,}000 paired comparisons per cohort), compared with only $0/2$ and $0/3$ changed outcomes for whole-frame Frozen~v2. When an entire episode involves only one corridor, a hard whole-frame wipe still offers cleaner isolation.
-
-% ===========================================================================
-\section{Related Work}
-\label{sec:related}
-
-We organize prior work around four scientific questions; all comparisons to external methods below are conceptual, while all direct empirical comparisons in this study are within our matched Transformer family.
-
-\paragraph{Learned state estimation under partial observation.}
-Differentiable filters such as Backprop~KF~\cite{haarnoja2016} learn observation noise models and gain schedules end to end to fuse uncertain measurements with dynamical priors. Our learned sensory confidence head plays an analogous global weighting role at sensory return, whereas the two-fact assay tests whether a sequence model can localize that update across independently changing spatial facts inside an unstructured attention cache.
-
-\paragraph{Spatial memory and revisit consistency.}
-Explicit spatial architectures sidestep global overwrite by indexing memory geometrically. Active Neural SLAM~\cite{chaplot2020} constructs an explicit top-down map for exploration; WorldMem~\cite{xiao2025} augments video world models with a pose- and timestamp-indexed frame bank and state-aware memory attention; and Revisit with Evidence~\cite{zhong2026} coordinates immutable historical observations, geometry tools, and verifier rollbacks around a video generator. Our study does not propose an external spatial map; instead, it introduces a pixel-isolated counterfactual test to measure belief revision versus collateral memory loss when both facts live inside a single learned KV sequence, and highlights a fixed heading-overlap rule as an important baseline bridging geometric indexing and learned attention.
-
-\paragraph{Learned forgetting in attention and neural memory.}
-Several recent architectures introduce adaptive forgetting into Transformers: Forgetting Transformer (FoX)~\cite{lin2025} adds a data-dependent scalar forget gate to causal softmax attention; FiX~\cite{li2026} extends forgetting to element-wise value modulation; Selective Attention~\cite{leviathan2024} lets tokens softly mask unneeded earlier keys; and Titans~\cite{behrouz2025} updates test-time neural memory via surprise and decay. Monotone whole-step decay (as in FoX and our whole-frame baselines) cannot spare an unobserved fact stored at the same pre-gap step, while our development audit shows that unbounded soft additive biases can be outbid by raw $Q\cdot K$ logit growth unless attention logits are capped. Our contribution is not priority for gated attention or motion-aware memory, but a matched causal intervention showing when pairwise suppression beats global forgetting and where it fails.
-
-\paragraph{Detecting and correcting world-model errors.}
-MEND~\cite{alrasheed2026} detects, localizes, and corrects latent rollout hallucinations using an inference-time score network without ground-truth error labels. Whereas MEND corrects drift during open-loop rollouts without real sensory recontact, Afterimage studies what happens \emph{after} a real frame contradicts an earlier belief---first showing in Cohorts~A and~B that corrected errors recur once darkness returns, and here separating genuine selective revision from collateral erasure of unobserved facts.
+In the left replay in Figure~\ref{fig:route}, the agent waits at a real front wall and enters the open side passage. In the right replay, it initially reads the front glimpse correctly: its wall probability is 0.10. After four steps in darkness this rises to 0.69, so it waits at an open passage. It also waits at the side. Avoiding a collision is easy here; realizing that it is safe to move is what the model misses. The examples are the archived development success and failure selected by the replay rules, separate from the held-out accuracy measurements.
 
 \input{discussion}
-
-% ===========================================================================
-\clearpage
-\section*{Reproducibility and Artifact Availability}
-The frozen protocol, model configurations, locked manifest, zero-PyTorch verifier, figure generator, and archived summaries reside at commit \texttt{dbc46db} of the Afterimage repository (with the pre-outcome lock stamped at \texttt{0343eb8} from candidate \texttt{516198a}). The companion evidence archive (\path{afterimage-cd-rows.zip}) bundles all 70 locked raw Cohort~C and~D JSON files together with a standalone zero-PyTorch script (\path{reproduce_results.py}) that reproduces both cohort summaries and the full \texttt{CONFIRMED} verdict without model weights or PyTorch. Full weight checkpoints (35 models) are archived separately in the local study archive; Appendix~\ref{app:repro} distinguishes weight-free score reconstruction from retraining and includes a pre-submission venue checklist.
-
-\begin{thebibliography}{10}
-\small
-\bibitem{haarnoja2016}
-T.~Haarnoja, A.~Ajay, S.~Levine, and P.~Abbeel.
-Backprop KF: Learning discriminative deterministic state estimators.
-In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2016.
-\href{https://arxiv.org/abs/1605.07148}{arXiv:1605.07148}.
-
-\bibitem{chaplot2020}
-D.~S. Chaplot, D.~Gandhi, S.~Gupta, A.~Gupta, and R.~Salakhutdinov.
-Learning to explore using active neural SLAM.
-In \emph{International Conference on Learning Representations (ICLR)}, 2020.
-\href{https://arxiv.org/abs/2004.05155}{arXiv:2004.05155}.
-
-\bibitem{leviathan2024}
-Y.~Leviathan, M.~Kalman, and Y.~Matias.
-Selective attention improves Transformer.
-\emph{arXiv preprint}, 2024.
-\href{https://arxiv.org/abs/2410.02703}{arXiv:2410.02703}.
-
-\bibitem{behrouz2025}
-A.~Behrouz, P.~Zhong, and V.~Mirrokni.
-Titans: Learning to memorize at test time.
-\emph{arXiv preprint}, 2025.
-\href{https://arxiv.org/abs/2501.00663}{arXiv:2501.00663}.
-
-\bibitem{lin2025}
-Z.~Lin, E.~Nikishin, X.~O. He, and A.~Courville.
-Forgetting Transformer: Softmax attention with a forget gate.
-In \emph{International Conference on Learning Representations (ICLR)}, 2025.
-\href{https://arxiv.org/abs/2503.02130}{arXiv:2503.02130}.
-
-\bibitem{xiao2025}
-Z.~Xiao, Y.~Lan, Y.~Zhou, W.~Ouyang, S.~Yang, Y.~Zeng, and X.~Pan.
-WorldMem: Long-term consistent world simulation with memory.
-In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
-\href{https://arxiv.org/abs/2504.12369}{arXiv:2504.12369}.
-
-\bibitem{li2026}
-R.~Li, R.~Liu, L.~Qing, and B.~Tang.
-FiX: Introducing fine-grained forget gate into softmax attention.
-In \emph{International Conference on Machine Learning (ICML)}, PMLR~306, 2026.
-\href{https://proceedings.mlr.press/v306/li26dl.html}{PMLR v306}.
-
-\bibitem{alrasheed2026}
-A.~J. Alrasheed et~al.
-MEND: Label-free detection, localisation, and correction of latent hallucination in world models.
-\emph{arXiv preprint}, 2026.
-\href{https://arxiv.org/abs/2609.39182}{arXiv:2609.39182}.
-
-\bibitem{zhong2026}
-Q.~Zhong, J.~Wang, S.~Wang, and C.~Xue.
-Revisit with Evidence: Agentic video generation with spatial memory.
-\emph{arXiv preprint}, 2026.
-\href{https://arxiv.org/abs/2611.37026}{arXiv:2611.37026}.
-\end{thebibliography}
-
-% ===========================================================================
-\clearpage
-\appendix
-
-\section{Locked Confirmatory Decision Scorecard and Per-Seed Breakdown}
-\label{app:lock}
-
-Candidate code and checkpoints were frozen at commit \texttt{516198a}, locked pre-outcome at \texttt{0343eb8} in \path{docs/confirmatory_r3_cd_manifest.json} (canonical SHA-256 prefix \texttt{8b433b3b21204db9}; full digest \texttt{8b433b3b21204db966c89651110ae4fb} \texttt{7ae364f8bdb23c6eb1635b6c737b9136}), and evaluated once on Cohorts~C and~D (\texttt{dbc46db}). The binding verdict required all eight grouped criteria (four in Endpoint~1, four in Endpoint~2) to pass in Cohort~C and independently in Cohort~D. All eight passed in both cohorts (\texttt{CONFIRMED}).
-
-\begin{table}[ht]
-\centering
-\caption{\textbf{Exact preregistered scorecard reproduced with PyTorch disabled (\texttt{verdict.json}).} Joint and route inequalities in Criteria~1--2 were enforced separately against each baseline; occluder intervals in Criterion~6 were enforced separately against Frozen~v2 and Recalibrated~v2.}
-\label{tab:scorecard}
-\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Grouped criterion & Registered threshold & Cohort C (\texttt{4000000+}) & Cohort D (\texttt{5000000+}) \\
-\midrule
-1. Gain vs.\ Frozen v2 & Joint \& Route each $\ge +10.0$~pp, CI $>0$, $\ge 4/5$ pos, $\ge 3/5$ posCI & $+25.78$~pp $[16.87, 34.38]$ (5/5, 5/5); Route $[16.87, 34.84]$ & $+18.44$~pp $[8.75, 27.66]$ (5/5, 4/5); Route $[8.75, 27.81]$ \\
-2. Gain vs.\ Learned whole-frame & Joint \& Route each $\ge +10.0$~pp, CI $>0$, $\ge 4/5$ pos, $\ge 3/5$ posCI & $+26.25$~pp $[17.19, 34.69]$ (5/5, 5/5); Route $[17.50, 34.53]$ & $+23.28$~pp $[14.69, 31.56]$ (5/5, 4/5); Route $[14.37, 31.87]$ \\
-3. Reversal \& obs-only floor & $A, B \ge 60.0\%$; overall Joint CI lo $>50.0\%$ & $A=73.12\%$, $B=75.00\%$; CI lo $68.44\%$ & $A=71.88\%$, $B=71.25\%$; CI lo $65.78\%$ \\
-4. Final hid.\ err.\ \& memory reliance & Final hid.\ err.\ $\le -15.0$~pp (CI $<0$); CF hid.\ $\le 25.0\%$ & $-36.88$~pp (CI hi $-27.97$); CF $13.59\%$ & $-36.09$~pp (CI hi $-26.71$); CF $18.44\%$ \\
-5. Noise $\sigma=0.15$ opp.\ Brier & $\le 0.20$ and gain $\ge 0.25$ vs.\ Frozen v2 & $0.1323$ vs.\ $0.5643$ (gain $+0.4320$) & $0.1403$ vs.\ $0.5573$ (gain $+0.4170$) \\
-6. Held-out occluder own Brier & Gain $\ge 0.10$ \& CI $<0$ separately vs.\ Frozen \& Recal.\ v2 & $0.3315$ vs.\ $0.5236$ $[-0.2482,-0.1326]$ \& $0.5232$ $[-0.2477,-0.1324]$ & $0.3495$ vs.\ $0.5748$ $[-0.2825,-0.1653]$ \& $0.5744$ $[-0.2820,-0.1650]$ \\
-7. Fog / static retention & $\ge 85.0\%$ on both & $89.0\%$ / $89.0\%$ & $88.2\%$ / $88.2\%$ \\
-8. Single-corridor nav guard & Every seed $\ge 75.0\%$; $|\Delta|\le 5.0$~pp & Min seed $79.5\%$; $|\Delta|=1.90$~pp & Min seed $80.5\%$; $|\Delta|=1.40$~pp \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[ht]
-\centering
-\caption{\textbf{Per-seed primary joint accuracy (\%) and seed-averaged actual overwrite rates across all seven families.} Each seed evaluates the same 128 counterbalanced layouts per cohort. Seed-averaged conditional overwrite rates average per-seed ratios and therefore differ slightly from pooled ratios in Table~\ref{tab:primary}.}
-\label{tab:per_seed}
-\scriptsize
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{@{}lccccccccc@{}}
-\toprule
-Model & Coh. & s1729 & s1730 & s1731 & s1732 & s1733 & Mean [95\% world CI] & Hid.\ err. & Ovw.\ u (cond) \\
-\midrule
-Selective          & C & 70.3 & 83.6 & 75.8 & 77.3 & 63.3 & \textbf{74.06} [68.44, 79.38] & 14.06\% & 1.25\% (1.56\%) \\
-                   & D & 64.8 & 83.6 & 73.4 & 68.0 & 68.0 & \textbf{71.56} [65.78, 77.03] & 13.59\% & 1.87\% (2.23\%) \\
-Without movement   & C & 67.2 & 74.2 & 74.2 & 64.1 & 36.7 & 63.28 [58.13, 68.28] & 15.63\% & 2.81\% (4.10\%) \\
-                   & D & 66.4 & 75.8 & 77.3 & 57.0 & 36.7 & 62.66 [57.81, 67.19] & 13.59\% & 3.44\% (4.97\%) \\
-Without content    & C & 46.9 & 53.1 & 46.9 & 76.6 & 49.2 & 54.53 [49.22, 60.00] & 36.56\% & 19.53\% (32.98\%) \\
-                   & D & 47.7 & 53.1 & 50.0 & 71.9 & 50.0 & 54.53 [49.53, 59.69] & 33.75\% & 17.81\% (29.88\%) \\
-Learned whole-frame & C & 51.6 & 50.8 & 46.1 & 46.1 & 44.5 & 47.81 [41.56, 54.37] & 50.94\% & 28.59\% (50.08\%) \\
-                   & D & 52.3 & 48.4 & 46.9 & 43.8 & 50.0 & 48.28 [41.87, 54.53] & 49.69\% & 29.37\% (49.35\%) \\
-Matched pixel gate & C & 55.5 & 49.2 & 50.8 & 50.0 & 49.2 & 50.94 [44.84, 57.04] & 48.75\% & 37.97\% (47.99\%) \\
-                   & D & 57.0 & 49.2 & 50.8 & 49.2 & 50.0 & 51.25 [45.78, 57.03] & 47.50\% & 37.50\% (45.34\%) \\
-Recalibrated v2    & C & 51.6 & 43.8 & 44.5 & 46.1 & 45.3 & 46.25 [39.22, 53.12] & 53.59\% & 35.16\% (49.71\%) \\
-                   & D & 55.5 & 49.2 & 53.1 & 50.8 & 52.3 & 52.19 [45.47, 59.06] & 47.81\% & 31.56\% (42.20\%) \\
-Frozen v2          & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16] & 51.56\% & 33.12\% (46.68\%) \\
-                   & D & 56.2 & 51.6 & 54.7 & 50.0 & 53.1 & 53.12 [46.25, 60.16] & 46.88\% & 30.78\% (41.20\%) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% ===========================================================================
-\section{Full Stress Matrix, Navigation Audit, and Secondary Arms}
-\label{app:stress}
-
-Table~\ref{tab:stress} reports all nine visual degradation sweeps (100 disjoint pairs $\times$ 5 seeds), single-corridor natural own-history recurrence (400 worlds $\times$ 5 seeds), and executed closed-loop single-corridor navigation (200 disjoint pairs $\times$ 5 seeds, $T_{\rm exec}=20$; degenerate controls: \texttt{always\_turn} 42.5\% C / 38.5\% D, \texttt{always\_forward} 59.0\% C / 60.5\% D). On the separate two-fact natural own-history arm ($B=6$, zero swaps), \texttt{vis\_wrong\_hid\_right} cases were rare across 640 trials per cohort: Selective had $n=5$ (C: 40.0\% joint, 100\% hid) and $n=11$ (D: 27.3\% joint, 100\% hid); Learned whole-frame had $n=11$ (C: 72.7\%) and $n=16$ (D: 37.5\%); Frozen~v2 had $n=30$ (C: 46.7\%) and $n=49$ (D: 69.4\%). On \texttt{neither\_visible} (blank gray glimpse), Selective dropped to 3.0\% (C) and 2.3\% (D) joint accuracy, confirming zero hidden leakage.
-
-\begin{table}[ht]
-\centering
-\caption{\textbf{Full visual degradation, recurrence, and single-corridor navigation matrix (Cohorts C and D).} Clean and noise columns give opposite-donor Brier ($\downarrow$); Occl.\ gives own-memory Brier ($\downarrow$); Fog and Stat give own-memory retention ($\uparrow$); Rec gives unconditional single-corridor own-error recurrence (\%); Nav gives own $\to$ donor net success (\%) and discordant pair counts (\texttt{own1/don0 : own0/don1} over 1{,}000 pairs).}
-\label{tab:stress}
-\scriptsize
-\setlength{\tabcolsep}{2.7pt}
-\begin{tabular}{@{}lcrrrrrrrrr@{}}
-\toprule
-Model & C/D & Clean & N.05 & N.15 & N.30 & Occl. & Fog 0/25/50 & Stat & Rec & Nav Own$\to$Don (1/0:0/1) \\
-\midrule
-Selective        & C & .136 & .136 & \textbf{.132} & .154 & \textbf{.332} & 89.0/87.7/88.7 & 89.0 & 6.85 & 85.7$\to$83.8 (47:28) \\
-                 & D & .136 & .135 & \textbf{.140} & .171 & \textbf{.349} & 88.2/89.4/89.4 & 88.2 & 8.10 & 83.4$\to$82.0 (42:28) \\
-No movement      & C & .146 & .146 & .147 & .175 & .295 & 93.3/91.4/91.7 & 93.3 & 7.70 & 89.2$\to$87.4 (37:19) \\
-                 & D & .143 & .143 & .144 & .176 & .298 & 92.0/92.5/91.4 & 92.0 & 10.05 & 85.5$\to$85.2 (27:24) \\
-No content       & C & .157 & .158 & .165 & .218 & .258 & 88.9/81.6/86.3 & 89.2 & 8.50 & 88.7$\to$89.4 (9:16) \\
-                 & D & .148 & .149 & .153 & .198 & .258 & 89.9/84.5/86.8 & 89.9 & 10.45 & 83.9$\to$83.8 (13:12) \\
-Whole-frame      & C & .153 & .152 & .152 & .163 & .252 & 86.2/83.7/93.1 & 85.9 & 5.40 & 89.6$\to$90.0 (11:15) \\
-                 & D & .144 & .144 & .143 & .155 & .258 & 88.0/82.3/88.4 & 88.0 & 7.70 & 83.4$\to$83.0 (9:5) \\
-Matched pixel    & C & .119 & .119 & .234 & .453 & .552 & 85.0/85.0/86.0 & 85.0 & 5.90 & 87.9$\to$87.9 (0:0) \\
-                 & D & .095 & .096 & .203 & .448 & .608 & 87.8/87.8/88.6 & 87.8 & 7.15 & 83.8$\to$83.8 (0:0) \\
-Recalib.\ v2     & C & .120 & .120 & .169 & .521 & .523 & 87.4/87.4/87.9 & 87.4 & 3.35 & 91.7$\to$91.7 (0:0) \\
-                 & D & .099 & .098 & .149 & .502 & .574 & 90.8/90.8/90.8 & 90.8 & 3.90 & 89.6$\to$89.6 (0:0) \\
-Frozen v2        & C & .120 & .158 & .564 & .589 & .524 & 87.4/87.4/88.5 & 87.4 & 3.50 & 91.5$\to$91.7 (0:2) \\
-                 & D & .100 & .125 & .557 & .599 & .575 & 90.8/90.8/90.6 & 90.8 & 4.15 & 89.2$\to$89.5 (0:3) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-% ===========================================================================
-\section{Post Hoc Common-Start Analysis, Prior A/B History, and Skeptical Review}
-\label{app:history}
-\label{app:review}
-
-\paragraph{Post hoc common-start transition audit.}
-To verify that the selective model's hidden-memory advantage is not an artifact of entering the glimpse with more pre-correct hidden answers (Table~\ref{tab:primary}), Table~\ref{tab:common_start} restricts the comparison (\emph{post hoc}, descriptive, separate from the locked verdict) to exact \texttt{(seed, world\_id)} trials where \emph{both} Selective and Learned whole-frame answered the hidden query correctly before the glimpse.
-
-\begin{table}[ht]
-\centering
-\caption{\textbf{Post hoc common-start analysis matched on exact \texttt{(seed, world\_id)} trials where both models entered the glimpse with a correct hidden readout.} Reported as descriptive evidence separate from the locked primary verdict.}
-\label{tab:common_start}
-\footnotesize
-\setlength{\tabcolsep}{4.6pt}
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-Cohort & $n$ & Sel.\ lost (\%) & WF lost (\%) & Sel.\ only & WF only & Both K / L & Joint (Sel.\ vs.\ WF) \\
-\midrule
-Cohort C & 323 & \textbf{4} (1.24\%) & 162 (50.15\%) & 161 & 3 & 158 / 1 & 83.9\% vs.\ 48.3\% \\
-Cohort D & 341 & \textbf{6} (1.76\%) & 171 (50.15\%) & 168 & 3 & 167 / 3 & 79.2\% vs.\ 47.8\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Prior Round 1 (Cohorts A \& B) and Round 2 motivation.}
-An earlier locked study on disjoint reserved Cohorts~A (\texttt{2000000+}) and~B (\texttt{3000000+}; manifest \texttt{docs/confirmatory\_v2\_manifest.json}, commit \texttt{5b57b6d}) tested whether initially wrong blind predictions, once corrected by a real frame, return when darkness resumes. Its pure own-history recurrence endpoint was \texttt{CONFIRMED} in 5/5 seeds in both cohorts: unconditional recurrence was 19.60\% (A) and 23.80\% (B) in the ordinary Transformer (16.40\% and 20.05\% with source tags and re-darkening training), cut to 4.15\% and 3.45\% by a first-layer gate. Its separate donor-navigation endpoint missed its full registered criteria (concordant donors diluted all-pair baseline drops and unmasked Layer-1 carryover plus stale recurrent memory entering the posterior hurt non-conflicting trajectories), yielding an overall A/B verdict of \texttt{UNREPLICATED\_OR\_INCONCLUSIVE}. Round~2 introduced pixel-precision whole-frame gating (Frozen~v2), which removed single-corridor donor flips on \texttt{dev28} ($0/1$ discordant outcomes) and preserved fog/static memory, but failed at moderate Gaussian noise ($\sigma=0.15$: 0.561 Brier) and exposed the whole-frame partial-observation ceiling addressed here.
-
-\paragraph{Skeptical review summary and ranked next experiments.}
-Prior to finalizing this manuscript, we audited it from three reviewer perspectives:
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
-\item \emph{Empirical ML reviewer:} Challenged the unequal pre-glimpse denominators (517 vs.\ 372) and the training cone inductive bias ($\cos\Delta\theta > 0.7$). Resolved in part by adding the post hoc common-start table (161 vs.\ 3 and 168 vs.\ 3 discordant survival) and foregrounding the missing fixed heading-overlap baseline.
-\item \emph{World-model researcher:} Challenged whether two-leg execution is an independent behavioral test and whether gate internals match the prose. Resolved by stating the fork-and-execute coupling explicitly in Section~\ref{sec:task} and adding the named-episode bias and Layer-0 attention trace in Figure~\ref{fig:mech}.
-\item \emph{Statistical reviewer:} Challenged distinguishing 128 shared layouts from 640 independent trials and eight grouped criteria from 16 independent discoveries. Resolved by stating the exact resampling unit and grouping structure in Section~\ref{sec:design} and Table~\ref{tab:scorecard}.
-\end{itemize}
-
-\noindent\textbf{Ranked follow-up experiments (on fresh development splits, leaving C and D untouched):}
-(1)~\emph{Highest priority:} A fixed heading-overlap heuristic ($\cos\Delta\theta > 0.7$) sharing Selective's exact learned confidence head on new layouts with varied non-perpendicular viewpoints ($30^\circ, 45^\circ, 60^\circ, 90^\circ$) and partial visual overlap, separating genuine content relevance from memorized turn thresholds (low cost: inference-only on existing checkpoints + 1 new eval split).
-(2)~Continuous two-decision closed-loop navigation where the agent chooses its second leg from the post-first-leg state under noisy odometry.
-(3)~Multi-glimpse training schedules to resolve the \texttt{both\_visible} degradation (33.1\% / 35.0\%).
-
-% ===========================================================================
-\vspace{-2pt}
-\section{Clean-Room Reproduction, Artifact Map, and Release Checklist}
-\label{app:repro}
-
-\paragraph{Weight-free numerical reproduction vs.\ retraining.}
-Extracting \path{afterimage-cd-rows.zip} into an empty directory with Python~3.10+ and NumPy (zero PyTorch, zero checkpoints) and running \texttt{python reproduce\_results.py} verifies all 18 manifest-hashed files, all 70 raw Cohort~C and~D JSON records (exact world IDs, counts, and checkpoint hashes), both summary files, and the full \texttt{CONFIRMED} verdict bit-for-bit. Retraining checkpoints requires PyTorch with CUDA~12.4 and the local five-seed trajectory datasets.
-
-\paragraph{Data-to-figure mapping.}
-All figures rebuild with zero PyTorch via \texttt{python paper/make\_figures.py}:
-\begin{itemize}[leftmargin=1.4em,itemsep=0.5pt,topsep=1pt]\raggedright
-\item \path{fig1_task.pdf}: pure-NumPy raycaster (\path{afterimage/environment.py}) on \texttt{seed=1997000}; asserts pixel identity.
-\item \path{fig2_reversal.pdf} and \path{fig4_failures_stress.pdf}: locked summaries under \path{docs/evidence/confirmatory-r3-cd/} (\path{cohortC_summary.json} and \path{cohortD_summary.json}).
-\item \path{fig3_mechanism.pdf}: archived named-episode trace (\path{paper/data/gate_trace_dev30_s1729_idx10.json}) and raw-row transition counts (\path{paper/data/transition_audit_cd.json}).
-\end{itemize}
-
-\paragraph{Pre-submission release checklist (for author confirmation).}
-(1)~Replace anonymous byline with final author names, affiliations, contributions, funding, and conflict disclosures.
-(2)~For double-blind review, replace identifying repository URLs and commit references with an anonymized artifact mirror; for arXiv, upload \texttt{afterimage-tex.zip} directly.
-(3)~Confirm venue-specific AI-assistance disclosure and artifact-redistribution terms for checkpoints.
+\section*{Evidence and reproduction}
+The \href{https://github.com/Weptune/afterimage/tree/dbc46db}{result revision} contains the fixed protocol, scorer, and both cohort summaries. The companion \texttt{afterimage-cd-rows.zip} contains the raw results and a verifier that reconstructs the verdict without model weights. Both sets passed the eight registered groups of criteria, including the separate tests for noisy images and navigation. The appendix gives the scorecard, confidence intervals, and per-seed results.
+\input{references}
+\clearpage\appendix\small
+\input{supplement}
 \end{document}

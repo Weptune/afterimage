@@ -1,3 +1,13 @@
+## Reader and simulation pass
+
+Reviewed the 15-page PDF at revision 3b9c8aa. Its first figure on page 3 divided attention among five columns. Page 6 joined three different questions with trend lines, and the mechanism figure on page 8 mixed an architecture diagram, a single episode and population results. The abstract introduced implementation details before a reader had seen the task.
+
+The nine-page revision opens with three actual frames and maps, gives one matched-model comparison its own chart, then shows simulator paths from a recorded success and a recorded failure. Five pages carry the narrative and references. Four hold the equations, tables and supplementary measurements. Antigravity provided an editorial pass on the opening and discussion. The figures and final prose were edited and inspected locally.
+
+Current figure entry point: run the project Python on paper/make_reader_figures.py from the study checkout. The camera sequence draws on website/data/selective_replay.json, development replay 0. The two routes use replays 10 and 0 from that file. Their decision traces are executed simulator actions. The colored wedges and maps are reader aids; the agent receives camera frames and actions. The results chart reads both locked cohort summaries. The standalone source ZIP includes the rendered vector figures.
+
+For subsequent Antigravity edits: keep one question per figure. Show the observation before naming the measurement. Explain any internal model term through an operation the reader can picture. Keep model-world counts, confidence intervals and negative results accurate. Inspect the actual compiled PDF after each layout change. The previous publication pass is documented below.
+
 # Editorial Change Note & Review-Readiness Assessment
 
 **Baseline preserved at commit:** `6cf7703` (7-page manuscript draft, 2 figures, 1 main table + 1 appendix table).  
@@ -39,3 +49,4 @@
 - **Weakest claim:** Generalization beyond a deterministic $48\times 64$ raycaster with two binary facts at perpendicular headings and exact discrete actions—especially given sparse natural own-history errors (`n=5` on C, `n=11` on D) and the coupled two-leg execution design.
 - **Most important missing comparison:** A non-learned fixed heading-overlap baseline (`cos Δθ > 0.7`, matching the disclosed training mismatch cone) sharing the exact same learned `conf_head` and action-integrated odometry.
 - **Single highest-value next experiment:** Evaluate that fixed heading-overlap heuristic against `r3-selective` on fresh development layouts with varied non-perpendicular viewpoints ($30^\circ, 45^\circ, 60^\circ, 90^\circ$) and partial visual overlap (low cost, zero retraining needed for the heuristic, cleanly separating genuine content relevance from memorized turn thresholds while keeping C & D untouched).
+
