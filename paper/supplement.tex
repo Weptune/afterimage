@@ -1,5 +1,6 @@
 \needspace{7\baselineskip}
 \section{Implementation and training}
+\label{app:impl}
 \paragraph{Shared architecture and matched comparator.}
 All Round~3 models share an identical 3-layer convolutional encoder ($48\times 64\times 3 \to z\in\mathbb{R}^{48}$), layer-normalized posterior head, 2-layer 4-head pre-LN causal Transformer ($d=128$, context window $W=16$), prior head, and transposed-convolutional decoder. Each context token concatenates $(z_t, \mathrm{one\_hot}(a_t), f_t)\in\mathbb{R}^{54}$, where $f_t\in[0,1]$ records sensory confidence ($f_t=0$ on blind steps). Our primary comparison pairs two models trained with identical seeds ($1729$--$1733$), datasets, curriculum, corruptions, attention logit capping, and global confidence head:
 \begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
@@ -66,16 +67,17 @@ Without movement           & 860{,}037 & 74.7 / 72.0 & 84.4 / 86.4 & 63.3 / 62.7
 Without content            & 860{,}037 & 86.7 / 82.7 & 63.4 / 66.2 & 54.5 / 54.5 & 29.8 / 28.8 & 125/426 $\mid$ 114/440 \\
 \midrule
 Learned whole-frame        & 855{,}540 & 97.7 / 95.3 & 49.1 / 50.3 & 47.8 / 48.3 & 42.0 / 42.7 & 183/372 $\mid$ 188/388 \\
-Matched pixel gate         & 854{,}739 & 98.8 / 97.7 & 51.2 / 52.5 & 50.9 / 51.2 & 33.8 / 33.4 & 243/509 $\mid$ 240/531 \\
-Recalibrated v2            & 854{,}739 & 99.7 / 99.8 & 46.4 / 52.2 & 46.3 / 52.2 & 39.2 / 34.7 & 225/456 $\mid$ 202/484 \\
+Matched pixel gate         & 854{,}739 & 98.8 / 97.7 & 51.2 / 52.5 & 50.9 / 51.2 & 33.8 / 33.4 & 243/506 $\mid$ 240/529 \\
+Recalibrated v2            & 854{,}739 & 99.7 / 99.8 & 46.4 / 52.2 & 46.3 / 52.2 & 39.2 / 34.7 & 225/451 $\mid$ 202/475 \\
 Frozen v2                  & 854{,}739 & 99.7 / 99.8 & 48.4 / 53.1 & 48.3 / 53.1 & 38.6 / 33.9 & 212/452 $\mid$ 197/475 \\
 \bottomrule
 \end{tabular}
-\end{table}\needspace{7\baselineskip}
+\end{table}
+\vspace{-12pt}\needspace{7\baselineskip}
 \section{Locked Confirmatory Decision Scorecard and Per-Seed Breakdown}
 \label{app:lock}
 
-Candidate code and checkpoints were frozen at commit \texttt{516198a}, locked pre-outcome at \texttt{0343eb8} in \path{docs/confirmatory_r3_cd_manifest.json} (canonical SHA-256 prefix \texttt{8b433b3b21204db9}; full digest \texttt{8b433b3b21204db966c89651110ae4fb} \texttt{7ae364f8bdb23c6eb1635b6c737b9136}), and evaluated once on Cohorts~C and~D (\texttt{dbc46db}). The binding verdict required all eight grouped criteria (four in Endpoint~1, four in Endpoint~2) to pass in Cohort~C and independently in Cohort~D. All eight passed in both cohorts (\texttt{CONFIRMED}).
+Candidate code and checkpoints were frozen at commit \texttt{516198a}, locked pre-outcome at \texttt{0343eb8} in \path{docs/confirmatory_r3_cd_manifest.json} (canonical SHA-256 digest \texttt{8b433b3b} \texttt{21204db9} \texttt{66c89651} \texttt{110ae4fb} \texttt{7ae364f8} \texttt{bdb23c6e} \texttt{b1635b6c} \texttt{737b9136}), and evaluated once on Cohorts~C and~D (\texttt{dbc46db}). The binding verdict required all eight grouped criteria (four in Endpoint~1, four in Endpoint~2) to pass in Cohort~C and independently in Cohort~D. All eight passed in both cohorts (\texttt{CONFIRMED}).
 
 \begin{table}[H]
 \centering
@@ -126,6 +128,7 @@ Frozen v2          & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16]
 \bottomrule
 \end{tabular}
 \end{table}
+\vspace{-12pt}
 
 % ===========================================================================
 \needspace{7\baselineskip}
@@ -134,11 +137,13 @@ Frozen v2          & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16]
 
 Table~\ref{tab:stress} reports all nine visual degradation sweeps (100 disjoint pairs $\times$ 5 seeds), single-corridor natural own-history recurrence (400 worlds $\times$ 5 seeds), and executed closed-loop single-corridor navigation (200 disjoint pairs $\times$ 5 seeds, $T_{\rm exec}=20$; degenerate controls: \texttt{always\_turn} 42.5\% C / 38.5\% D, \texttt{always\_forward} 59.0\% C / 60.5\% D). On the separate two-fact natural own-history arm ($B=6$, zero swaps), \texttt{vis\_wrong\_hid\_right} cases were rare across 640 trials per cohort: Selective had $n=5$ (C: 40.0\% joint, 100\% hid) and $n=11$ (D: 27.3\% joint, 100\% hid); Learned whole-frame had $n=11$ (C: 72.7\%) and $n=16$ (D: 37.5\%); Frozen~v2 had $n=30$ (C: 46.7\%) and $n=49$ (D: 69.4\%). On \texttt{neither\_visible} (blank gray glimpse), Selective dropped to 3.0\% (C) and 2.3\% (D) joint accuracy, consistent with the separate pixel-isolation checks.
 
+\vspace{-6pt}
 \begin{table}[H]
 \centering
 \caption{\textbf{Full visual degradation, recurrence, and single-corridor navigation matrix (Cohorts C and D).} Clean and noise columns give opposite-donor Brier ($\downarrow$); Occl.\ gives own-memory Brier ($\downarrow$); Fog and Stat give own-memory retention ($\uparrow$); Rec gives unconditional single-corridor own-error recurrence (\%); Nav gives own $\to$ donor net success (\%) and discordant pair counts (\texttt{own1/don0 : own0/don1} over 1{,}000 pairs).}
 \label{tab:stress}
 \scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{2.7pt}
 \begin{tabular}{@{}lcrrrrrrrrr@{}}
 \toprule
@@ -161,11 +166,13 @@ Frozen v2        & C & .120 & .158 & .564 & .589 & .524 & 87.4/87.4/88.5 & 87.4 
 \bottomrule
 \end{tabular}
 \end{table}
+\vspace{-12pt}
 
 % ===========================================================================
 
-\needspace{7\baselineskip}
+\vspace{-6pt}
 \section{Hidden answers when both models started correctly}
+\vspace{-4pt}
 \begin{table}[H]
 \centering
 \caption{\textbf{Post hoc common-start analysis matched on exact \texttt{(seed, world\_id)} trials where both models entered the glimpse with a correct hidden readout.} Reported as descriptive evidence separate from the locked primary verdict.}
@@ -181,8 +188,14 @@ Cohort D & 341 & \textbf{6} (1.76\%) & 171 (50.15\%) & 168 & 3 & 167 / 3 & 79.2\
 \bottomrule
 \end{tabular}
 \end{table}
+\vspace{-12pt}
 
-\needspace{7\baselineskip}
-\needspace{7\baselineskip}
+\vspace{-8pt}
 \section{Which old view was suppressed in the successful replay?}
-In the left example of Figure~\ref{fig:route}, the selective model imposed an attention penalty of 0.39 nats on the earliest side view and 21.84 nats on the earlier front view. A larger penalty makes a stored view harder to consult. The matched whole-frame model imposed the same penalty on both (29.6 nats). At the hidden query, the selective model's first attention layer placed 85.7\% of its weight on the first three, side-facing views. This is a trace from one development episode (layout 1998010, training seed 1729), separate from the paired comparisons on held-out layouts.
+\label{app:trace}
+\vspace{-2pt}
+In the left example of Figure~\ref{fig:route}, the selective model imposed an attention penalty of 0.39~nats on the earliest side view and 21.84~nats on the earlier front view. A larger penalty makes a stored view harder to consult. The matched whole-frame model imposed the same penalty on both (29.6~nats). At the hidden query, the selective model's first attention layer placed 85.7\% of its weight on the first three, side-facing views. This trace comes from one development episode (layout~1998010, training seed~1729, archived in \path{paper/data/gate_trace_dev30_s1729_idx10.json}), separate from the paired comparisons on held-out layouts.
+
+\vspace{-4pt}
+\paragraph{Figure-to-data provenance.}
+All five figures build without PyTorch via \path{paper/make_reader_figures.py}: Figs.~\ref{fig:camera} and~\ref{fig:route} read archived frames, poses, and curves from \path{website/data/selective_replay.json}; Fig.~\ref{fig:isolation} renders the counterfactual pair directly from the pure-NumPy simulator on layout~1998000 and asserts exact pixel equality; Fig.~\ref{fig:answers} reads \path{cohortC_summary.json} and \path{cohortD_summary.json}; and Fig.~\ref{fig:loss} reads \path{paper/data/transition_audit_cd.json} derived from \path{paper/afterimage-cd-rows.zip}.
