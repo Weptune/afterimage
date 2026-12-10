@@ -1,0 +1,264 @@
+{
+  "verdict": "CONFIRMED",
+  "lock_sha256": "8b433b3b21204db966c89651110ae4fb7ae364f8bdb23c6eb1635b6c737b9136",
+  "ep1_both_cohorts": true,
+  "ep2_both_cohorts": true,
+  "cohort_C": {
+    "cohort": "C",
+    "ep1_pass": true,
+    "ep2_pass": true,
+    "cohort_pass": true,
+    "ep1_checks": [
+      {
+        "criterion": "ep1_vs_frozen_v2",
+        "passed": true,
+        "measured": {
+          "joint_pp": 25.78,
+          "joint_ci95": [
+            16.87,
+            34.38
+          ],
+          "joint_pos_seeds": 5,
+          "joint_pos_ci": 5,
+          "route_pp": 25.78,
+          "route_ci95": [
+            16.87,
+            34.84
+          ],
+          "route_pos_seeds": 5,
+          "route_pos_ci": 5
+        },
+        "threshold": "Joint AND Route each >=+10.0pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "reason": "r3-selective must beat frozen-v2 on joint belief AND executed 2-leg route separately"
+      },
+      {
+        "criterion": "ep1_vs_enc_conf",
+        "passed": true,
+        "measured": {
+          "joint_pp": 26.25,
+          "joint_ci95": [
+            17.19,
+            34.69
+          ],
+          "joint_pos_seeds": 5,
+          "joint_pos_ci": 5,
+          "route_pp": 26.25,
+          "route_ci95": [
+            17.5,
+            34.53
+          ],
+          "route_pos_seeds": 5,
+          "route_pos_ci": 5
+        },
+        "threshold": "Joint AND Route each >=+10.0pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "reason": "r3-selective must beat training-matched whole-frame r3-enc-conf on joint belief AND route separately"
+      },
+      {
+        "criterion": "ep1_reversal_and_obs_only_floor",
+        "passed": true,
+        "measured": {
+          "A_vis_pct": 73.12,
+          "B_vis_pct": 75.0,
+          "joint_ci95_lo": 68.44
+        },
+        "threshold": "A & B >= 60.0%, joint CI lo > 50%",
+        "reason": "Must follow evidence in both A-visible and B-visible directions and beat obs_only ceiling"
+      },
+      {
+        "criterion": "ep1_final_hid_err_and_memory_reliance",
+        "passed": true,
+        "measured": {
+          "final_hid_err_delta_pp": -36.88,
+          "final_hid_err_ci_hi": -27.97,
+          "cf_hid_wrong_acc_pct": 13.59,
+          "actual_overwrite_uncond_pct": 1.25,
+          "actual_overwrite_cond_pct": 1.56,
+          "actual_overwrite_uncond_delta_pp_vs_enc_conf": -27.34
+        },
+        "threshold": "final_hid_err <= -15.0pp (CI<0), cf_hid <= 25.0%",
+        "reason": "Must reduce final hidden error (1 - final hid accuracy) while proving genuine prior memory use"
+      }
+    ],
+    "ep2_checks": [
+      {
+        "criterion": "ep2_noise_015",
+        "passed": true,
+        "measured": {
+          "sel_n15_oppB": 0.1323,
+          "v2_n15_oppB": 0.5643,
+          "gain": 0.432
+        },
+        "threshold": "<= 0.2 and gain >= 0.25",
+        "reason": "Must fix frozen-v2 moderate Gaussian noise failure"
+      },
+      {
+        "criterion": "ep2_heldout_occluder",
+        "passed": true,
+        "measured": {
+          "sel_occ": 0.3315,
+          "v2_occ": 0.5236,
+          "v2r_occ": 0.5232,
+          "delta_ci95_vs_v2": [
+            -0.2482,
+            -0.1326
+          ],
+          "delta_ci95_vs_v2r": [
+            -0.2477,
+            -0.1324
+          ]
+        },
+        "threshold": "gain >= 0.1 AND CI<0 separately vs BOTH frozen-v2 and v2-recal",
+        "reason": "Must generalize to unseen localized center occluder better than both pixel gates separately"
+      },
+      {
+        "criterion": "ep2_fog_static_retention",
+        "passed": true,
+        "measured": {
+          "fog0_ret_pct": 89.0,
+          "static_ret_pct": 89.0
+        },
+        "threshold": ">= 85.0% on both",
+        "reason": "Must retain own memory under blank fog and pure TV static"
+      },
+      {
+        "criterion": "ep2_nav_safety_guard",
+        "passed": true,
+        "measured": {
+          "min_seed_own_nav_pct": 79.5,
+          "abs_all_delta_pp": 1.9
+        },
+        "threshold": "every seed >= 75.0%, |delta| <= 5.0pp",
+        "reason": "Must preserve reliable single-corridor closed-loop navigation"
+      }
+    ]
+  },
+  "cohort_D": {
+    "cohort": "D",
+    "ep1_pass": true,
+    "ep2_pass": true,
+    "cohort_pass": true,
+    "ep1_checks": [
+      {
+        "criterion": "ep1_vs_frozen_v2",
+        "passed": true,
+        "measured": {
+          "joint_pp": 18.44,
+          "joint_ci95": [
+            8.75,
+            27.66
+          ],
+          "joint_pos_seeds": 5,
+          "joint_pos_ci": 4,
+          "route_pp": 18.44,
+          "route_ci95": [
+            8.75,
+            27.81
+          ],
+          "route_pos_seeds": 5,
+          "route_pos_ci": 4
+        },
+        "threshold": "Joint AND Route each >=+10.0pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "reason": "r3-selective must beat frozen-v2 on joint belief AND executed 2-leg route separately"
+      },
+      {
+        "criterion": "ep1_vs_enc_conf",
+        "passed": true,
+        "measured": {
+          "joint_pp": 23.28,
+          "joint_ci95": [
+            14.69,
+            31.56
+          ],
+          "joint_pos_seeds": 5,
+          "joint_pos_ci": 4,
+          "route_pp": 23.28,
+          "route_ci95": [
+            14.37,
+            31.87
+          ],
+          "route_pos_seeds": 5,
+          "route_pos_ci": 4
+        },
+        "threshold": "Joint AND Route each >=+10.0pp, CI>0, >=4/5 seeds, >=3/5 posCI",
+        "reason": "r3-selective must beat training-matched whole-frame r3-enc-conf on joint belief AND route separately"
+      },
+      {
+        "criterion": "ep1_reversal_and_obs_only_floor",
+        "passed": true,
+        "measured": {
+          "A_vis_pct": 71.88,
+          "B_vis_pct": 71.25,
+          "joint_ci95_lo": 65.78
+        },
+        "threshold": "A & B >= 60.0%, joint CI lo > 50%",
+        "reason": "Must follow evidence in both A-visible and B-visible directions and beat obs_only ceiling"
+      },
+      {
+        "criterion": "ep1_final_hid_err_and_memory_reliance",
+        "passed": true,
+        "measured": {
+          "final_hid_err_delta_pp": -36.09,
+          "final_hid_err_ci_hi": -26.71,
+          "cf_hid_wrong_acc_pct": 18.44,
+          "actual_overwrite_uncond_pct": 1.87,
+          "actual_overwrite_cond_pct": 2.23,
+          "actual_overwrite_uncond_delta_pp_vs_enc_conf": -27.5
+        },
+        "threshold": "final_hid_err <= -15.0pp (CI<0), cf_hid <= 25.0%",
+        "reason": "Must reduce final hidden error (1 - final hid accuracy) while proving genuine prior memory use"
+      }
+    ],
+    "ep2_checks": [
+      {
+        "criterion": "ep2_noise_015",
+        "passed": true,
+        "measured": {
+          "sel_n15_oppB": 0.1403,
+          "v2_n15_oppB": 0.5573,
+          "gain": 0.417
+        },
+        "threshold": "<= 0.2 and gain >= 0.25",
+        "reason": "Must fix frozen-v2 moderate Gaussian noise failure"
+      },
+      {
+        "criterion": "ep2_heldout_occluder",
+        "passed": true,
+        "measured": {
+          "sel_occ": 0.3495,
+          "v2_occ": 0.5748,
+          "v2r_occ": 0.5744,
+          "delta_ci95_vs_v2": [
+            -0.2825,
+            -0.1653
+          ],
+          "delta_ci95_vs_v2r": [
+            -0.282,
+            -0.165
+          ]
+        },
+        "threshold": "gain >= 0.1 AND CI<0 separately vs BOTH frozen-v2 and v2-recal",
+        "reason": "Must generalize to unseen localized center occluder better than both pixel gates separately"
+      },
+      {
+        "criterion": "ep2_fog_static_retention",
+        "passed": true,
+        "measured": {
+          "fog0_ret_pct": 88.2,
+          "static_ret_pct": 88.2
+        },
+        "threshold": ">= 85.0% on both",
+        "reason": "Must retain own memory under blank fog and pure TV static"
+      },
+      {
+        "criterion": "ep2_nav_safety_guard",
+        "passed": true,
+        "measured": {
+          "min_seed_own_nav_pct": 80.5,
+          "abs_all_delta_pp": 1.4
+        },
+        "threshold": "every seed >= 75.0%, |delta| <= 5.0pp",
+        "reason": "Must preserve reliable single-corridor closed-loop navigation"
+      }
+    ]
+  }
+}
