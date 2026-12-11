@@ -1,3 +1,12 @@
+## Abstract and introduction rewrite: lead with the problem, plain prose (2026-12-11)
+
+- **Abstract.** Now states the problem (a frame carries information only about its field of view, so an update should revise contradicted views and keep views of places the frame does not show), why scoring the visible region tests only the first requirement, the test, one rounded headline result (74% and 72% against 48% on the locked cohorts, from 74.1/71.6 and 47.8/48.3), the mechanism finding, and the evaluation recommendation. Removed the development-world figures (timing 78.9 to 58.0, cone 68.6 against 67.0) and the ungated and task-trained baseline sentences; they remain in Section 6 and Appendix F.
+- **Introduction.** The opening paragraphs now set out the problem before the junction appears: a wall can be missing from a frame because the world changed or because the camera points elsewhere, an update can fail in either direction, and scoring only the visible region cannot detect the second failure. The locked percentages moved out of the introduction; Section 5 reports them. Contributions go from four to three (the matched baselines and the gate audit are one contribution) and carry no numbers.
+- **Style pass.** Replaced short rhetorical sentences, cleft constructions ("what helped was...") and "X, not Y" reveals with plain statements in the abstract, introduction, conclusion (first paragraph, mechanism summary, and the former "Takeaway" paragraph, now "Implication for evaluation"), the Section 6 heading on overlap, one Section 6 sentence on timing, and the Section 7 heading on stale views.
+- No result, number, figure or table changed. Page count unchanged (19).
+
+---
+
 ## Post-review revision: matched baselines, gate audit and honest reframing (2026-12-11)
 
 **Previous draft preserved at commit:** `12c4630` (17-page PDF, title *Revising Contradicted Beliefs Without Erasing Unseen Memories*).

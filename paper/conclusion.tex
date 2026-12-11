@@ -1,16 +1,16 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Most new observations are partial: they contradict one stored view and say nothing about places outside the field of view. A useful world model should revise the first and keep the second.
+Most new observations are partial. A new frame can contradict a stored view of the region it shows and carries no information about regions outside the field of view, so a world model should revise the first kind of stored view and keep the second.
 
 \paragraph{What the locked experiment established.}
 On two held-out cohorts locked before testing, a learned per-view attention gate answered both junction questions correctly on 74.1\% and 71.6\% of trials, 24 to 26 points above the read-front floor, where a training-matched whole-frame gate sat at 47.8\% and 48.3\%. On trials where both models began with the side answer right, the whole-frame update lost half of those answers and the selective update fewer than 2\%. Scored on the visible passage alone, the whole-frame gate looked better (97.7\% and 95.3\% against 85.3\% and 82.7\%).
 
 \paragraph{What the follow-up showed about the mechanism.}
-The learned gate does not detect contradiction. It discounts stored views by heading overlap and token position, its penalties follow the agent's next action, and its benefit depends on the exact timing used in training. A hand-written heading cone with no learned selector matched it on the standard junction and was more robust to timing. Two simple alternatives failed in the expected ways: without any gate the correction does not survive darkness, and a whole-frame gate trained end to end still resets fully. On this task, then, what helped was a crude inverse sensor model, \emph{discount what the new frame faced}, which robotics mapping has used for decades \cite{elfes1989,thrun2005}.
+The learned gate does not detect contradiction. It discounts stored views by heading overlap and token position, its penalties follow the agent's next action, and its benefit depends on the exact timing used in training. A hand-written heading cone with no learned selector matched it on the standard junction and was more robust to timing. Two simple alternatives failed in the expected ways: without any gate the correction does not survive darkness, and a whole-frame gate trained end to end still resets fully. On this task the benefit came from a crude inverse sensor model that discounts stored views facing the same direction as the new frame, an approach long used in robot mapping \cite{elfes1989,thrun2005}.
 
 \paragraph{What remains open.}
 Protecting unseen views also protected wrong ones (13.6\% and 18.4\% side accuracy when the earlier side view was wrong). Every model trained on this curriculum failed when given two glimpses. Natural errors were too rare to say whether selective updating helps in ordinary exploration. And none of the models generalized to viewing angles narrower than $60^\circ$, so whether a learned gate can discount by content, which is what a contradiction detector would need, is still untested here.
 
-\paragraph{Takeaway.}
-Whenever a world model updates its prediction after new evidence, evaluation should ask one more question: \emph{what does the model now believe about the part of the world the new frame could not show?} In this study that question separated models that a visible-only score ranked the other way round, and then showed that a simple heading rule explains most of the difference.
+\paragraph{Implication for evaluation.}
+When a world model is evaluated after it receives new evidence, its predictions about the parts of the world the evidence does not show should be scored along with its predictions about the parts it does show. In this study, scoring both ranked the two gated models in the opposite order from scoring the visible passage alone, and the follow-up experiments showed that a simple heading rule accounts for most of the difference.
