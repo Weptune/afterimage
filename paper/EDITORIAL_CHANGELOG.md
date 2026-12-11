@@ -1,3 +1,28 @@
+## Post-review revision: matched baselines, gate audit and honest reframing (2026-12-11)
+
+**Previous draft preserved at commit:** `12c4630` (17-page PDF, title *Revising Contradicted Beliefs Without Erasing Unseen Memories*).
+**Revised manuscript:** `paper/main.pdf`. Locked Cohort C/D numbers are unchanged; every new number comes from development worlds and is pulled into the text by macros generated from `docs/evidence/dev32-baselines-and-angles/summary.json` (`scripts/report_dev33.py` writes `paper/dev33_tables.tex`).
+
+What changed and why:
+1. **Title and framing.** The old title claimed the gate revises *contradicted* beliefs. The dev31/dev34 audit shows it penalizes an agreeing earlier front view as much as a contradicted one (16.02 vs 16.64 nats, front query; 20.95 vs 21.36, side query). New title: *What a Partial Glimpse Should Not Erase: A Pixel-Isolated Test of Memory Updates in a Small World Model*. The abstract, introduction and conclusion now present the evaluation lesson plus what the gate actually computes.
+2. **New sections.** Related work (occupancy grids, AGM revision, Neural Map, GQN, Memory Maze, Dreamer, Never Look Back, attention forgetting incl. First Passage Attention); Models (with the three dev-only baselines); Section 6 *What the selective gate computes* (overlap not contradiction, action dependence, token-position dependence, matched baselines, position-matched angle sweep); Appendix F (dev tables) and a name-mapping table (Table 1) in Appendix A.
+3. **New figure** `figures/gate_heatmap.pdf` (Figure 6), rebuilt from `scripts/dev34_gate_profiles.py` outputs so both post-glimpse queries are shown. The earlier dev31 heatmap mixed front-query values with a caption implying side-query values.
+4. **Corrections.**
+   - Confidence head: only the encoder input is stop-gradient; the head also receives prediction-loss gradients (the text said it was trained *solely* from reconstruction error).
+   - Replay-10 gate trace: 0.39/21.84 nats are the side-query values (reproduced exactly, 85.7% layer-0 attention on keys 0-2); the front-query values are 3.95/17.12. The old trace JSON had no generating script; `paper/data/gate_trace_replay10_both_queries.json` now comes from `scripts/dev34_gate_profiles.py`.
+   - Two-glimpse failure is curriculum-wide (all Round 3-curriculum models 33-39%, including the whole-frame gate at 34.8/36.1 and the retrained pixel gate at 34.5/33.3), not specific to applying the selective gate twice.
+   - Whole-frame gate's side answer is history-independent (identical 49.06/50.31 in primary and reversed arms); stated explicitly, and the ranking reversal is described as what its design predicts.
+   - Collisions described as the same answers executed, not independent evidence.
+   - Noise claim now names the recalibrated pixel threshold (0.169/0.149 at sigma 0.15) and puts the learned head's advantage at sigma 0.30; the old conclusion's third finding (about the confidence head shared by both models) is folded into Section 7.
+   - Figure 3 text referred to "top/middle/bottom bars" of a left-to-right chart; fixed. Legend now says *50% line* with the read-front floor explained.
+   - Abstract no longer lists an untested alternative as a cost of preserving memory.
+   - `m_t` defined; capped-logit bound stated precisely; training timing (returning frame always at token 10) disclosed; dev32 augmentation masks disclosed as drawn from a separate generator.
+   - DreamerV3 reference: Nature 640(8059):647-653 (was 638:642-649).
+   - Wrong-to-right side flips (41/123 C, 23/98 D) reported with the front-to-side readout bleed explanation.
+5. **Prose.** Removed all em dashes, the repeated headline numbers, "exact same", and promotional adjectives; internal model codes replaced by descriptive names in the main text (Table 1 in Appendix A maps them).
+
+---
+
 ## Visual polish, title, author, conclusions page, and Appendix F spacing
 
 - **Title & Author:** Retitled to *Afterimage: Revising Contradicted Beliefs Without Erasing Unseen Memories* and updated author line to `Weptune`.

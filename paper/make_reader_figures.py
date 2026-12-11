@@ -123,8 +123,8 @@ def draw_map(ax: plt.Axes, grid: np.ndarray, heading: int | None = None,
     add_hairline_border(ax, color=FRAME_EDGE, lw=0.7)
     if highlight_cell is not None:
         r, c = highlight_cell
-        ax.add_patch(Rectangle((c + 0.06, r + 0.06), 0.88, 0.88, fill=False,
-                               edgecolor=ORANGE, lw=1.35, ls="--", zorder=5))
+        ax.add_patch(Rectangle((c + 0.03, r + 0.03), 0.94, 0.94, fill=False,
+                               edgecolor="#d9481f", lw=1.8, ls="--", zorder=5))
     if heading is not None:
         a = heading * math.pi / 2.0
         p = np.array([6.5, 6.5])
@@ -151,8 +151,8 @@ def camera_sequence(case: dict) -> None:
     ep = case["r3_selective_vis_wrong_hid_right"]
     assert (spec["f_vis"], spec["f_hid"], ep["f_vis_mem"]) == (0, 0, 1)
 
-    fig = plt.figure(figsize=(7.0, 3.40))
-    fw, fh = 0.300, (0.300 * 7.0 * 48.0 / 64.0) / 3.40
+    fig = plt.figure(figsize=(7.0, 3.55))
+    fw, fh = 0.300, (0.300 * 7.0 * 48.0 / 64.0) / 3.55
     steps = [
         ("mem_hid", "1. Earlier view", "Side passage is open", spec["hid_dir"], "Facing the\nside passage"),
         ("mem_vis", "2. After turning forward", "A wall straight ahead", spec["vis_dir"], "Facing\nforward"),
@@ -162,21 +162,21 @@ def camera_sequence(case: dict) -> None:
         x = 0.02 + 0.33 * i
         fig.text(x, 0.945, kicker, color=TEAL if i == 2 else MUTED, fontsize=8.4,
                  weight="bold" if i == 2 else "normal")
-        fig.text(x, 0.875, title, weight="bold", fontsize=10.1)
-        ax = fig.add_axes([x, 0.382, fw, fh])
+        fig.text(x, 0.878, title, weight="bold", fontsize=10.1)
+        ax = fig.add_axes([x, 0.402, fw, fh])
         ax.imshow(frame(ep, key), interpolation="nearest", aspect="equal")
         add_hairline_border(ax, color=TEAL if i == 2 else FRAME_EDGE, lw=1.05 if i == 2 else 0.7)
 
         grid = np.array(spec["grid"]).copy()
         if key != "glimpse":
             grid[6, 8] = ep["f_vis_mem"]
-        mp_w = 0.130
-        mp_h = (mp_w * 7.0) / 3.40
-        mp = fig.add_axes([x + 0.002, 0.062, mp_w, mp_h])
+        mp_w = 0.150
+        mp_h = (mp_w * 7.0) / 3.55
+        mp = fig.add_axes([x + 0.002, 0.068, mp_w, mp_h])
         draw_map(mp, grid, heading=heading)
-        fig.text(x + 0.144, 0.062 + mp_h * 0.5, note, va="center", color=MUTED, fontsize=8.1, linespacing=1.25)
+        fig.text(x + 0.162, 0.068 + mp_h * 0.5, note, va="center", color=MUTED, fontsize=8.0, linespacing=1.25)
 
-    fig.text(0.02, 0.012, "Reader maps above show the true maze and camera direction (hidden from the agent).",
+    fig.text(0.02, 0.014, "Reader maps above show the true maze and camera direction (hidden from the agent).",
              color=MUTED, fontsize=7.6, style="italic")
     save(fig, "camera_sequence")
 
@@ -257,18 +257,22 @@ def ranking() -> None:
     """Figure 3: Sculpted vertical grouped bar chart with 5-seed overlays and paired gain pills."""
     fig = plt.figure(figsize=(7.0, 3.55))
 
-    # Top centered legend bar with crisp swatches
-    leg = fig.add_axes([0, 0.87, 1, 0.13], facecolor="none")
+    # Top centered legend bar with crisp swatches + exact 50% floor definition
+    leg = fig.add_axes([0, 0.865, 1, 0.135], facecolor="none")
     leg.set(xlim=(0, 1), ylim=(0, 1))
     leg.axis("off")
-    leg.add_patch(FancyBboxPatch((0.08, 0.28), 0.024, 0.44, boxstyle="round,pad=0,rounding_size=0.006",
+    leg.add_patch(FancyBboxPatch((0.02, 0.44), 0.022, 0.42, boxstyle="round,pad=0,rounding_size=0.005",
                                  facecolor=TEAL, edgecolor="none"))
-    leg.text(0.114, 0.50, "Selective memory", va="center", fontsize=9.1, weight="bold", color=INK)
-    leg.add_patch(FancyBboxPatch((0.33, 0.28), 0.024, 0.44, boxstyle="round,pad=0,rounding_size=0.006",
+    leg.text(0.052, 0.65, "Selective gate", va="center", fontsize=8.8, weight="bold", color=INK)
+    leg.add_patch(FancyBboxPatch((0.255, 0.44), 0.022, 0.42, boxstyle="round,pad=0,rounding_size=0.005",
                                  facecolor=ORANGE, edgecolor="none"))
-    leg.text(0.364, 0.50, "Learned whole-frame memory", va="center", fontsize=9.1, weight="bold", color=INK)
-    leg.scatter([0.695], [0.50], s=26, facecolor="white", edgecolor=MUTED, lw=1.2, zorder=4)
-    leg.text(0.712, 0.50, "Individual training seeds (5)", va="center", fontsize=8.4, color=MUTED)
+    leg.text(0.287, 0.65, "Whole-frame gate", va="center", fontsize=8.8, weight="bold", color=INK)
+    leg.scatter([0.545], [0.65], s=24, facecolor="white", edgecolor=MUTED, lw=1.2, zorder=4)
+    leg.text(0.562, 0.65, "Individual seeds (5)", va="center", fontsize=8.1, color=MUTED)
+    leg.plot([0.755, 0.790], [0.65, 0.65], color=MUTED, ls="--", lw=1.15)
+    leg.text(0.800, 0.65, "50% line", va="center", fontsize=8.1, color=MUTED)
+    leg.text(0.50, 0.12, "50% is chance for one passage. For Both, chance is 25% and 50% is the read-front floor (read the new frame, guess the side).",
+             ha="center", va="center", fontsize=7.3, color=MUTED, style="italic")
 
     metrics = [("vis_pct", "Front\n(visible)"), ("hid_pct", "Side\n(hidden)"), ("joint_pct", "Both\n(joint)")]
     seed_offsets = np.linspace(-0.085, 0.085, 5)
@@ -281,7 +285,7 @@ def ranking() -> None:
         fig.text(cx + 0.022, 0.805, f"Cohort {cohort}", fontsize=10.5, weight="bold", color=INK)
         fig.text(cx + 0.145, 0.806, "128 held-out layouts × 5 seeds", fontsize=7.6, color=MUTED)
 
-        ax = fig.add_axes([cx + 0.076, 0.225, 0.374, 0.535], facecolor="none")
+        ax = fig.add_axes([cx + 0.068, 0.225, 0.382, 0.535], facecolor="none")
         ax.set(xlim=(-0.55, 2.55), ylim=(0, 112))
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
@@ -292,14 +296,13 @@ def ranking() -> None:
         ax.add_patch(FancyBboxPatch((1.56, 0), 0.88, 108, boxstyle="round,pad=0,rounding_size=0.06",
                                     facecolor=TEAL_LIGHT, edgecolor="none", alpha=0.55, zorder=0))
 
-        # Horizontal gridlines and emphasized 50% chance guide
+        # Horizontal gridlines and emphasized 50% front-only floor guide
         for ytick in (25, 75, 100):
             ax.axhline(ytick, color=GRID, lw=0.75, zorder=1)
-        ax.axhline(50, color=MUTED, lw=1.05, ls="--", alpha=0.65, zorder=2)
+        ax.axhline(50, color=MUTED, lw=1.05, ls="--", alpha=0.70, zorder=2)
 
         ax.set_yticks([0, 25, 50, 75, 100])
-        ax.set_yticklabels(["0%", "25%", "50%\nchance", "75%", "100%"], fontsize=7.1)
-        ax.get_yticklabels()[2].set_fontstyle("italic")
+        ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=7.4)
         ax.set_xticks([0, 1, 2])
         ax.set_xticklabels([lbl for _, lbl in metrics], fontsize=8.0, color=INK)
         ax.tick_params(axis="x", length=0, pad=5)
@@ -384,8 +387,8 @@ def memory_loss() -> None:
         ax.axvline(50, color=MUTED, lw=0.85, ls=":", alpha=0.55, zorder=0)
 
         rows = [
-            (1.22, "Selective memory", n - cs["sel_lost"], cs["sel_lost"]),
-            (0.22, "Learned whole-frame", n - cs["enc_lost"], cs["enc_lost"]),
+            (1.22, "Selective gate", n - cs["sel_lost"], cs["sel_lost"]),
+            (0.22, "Whole-frame gate", n - cs["enc_lost"], cs["enc_lost"]),
         ]
         bar_h = 0.44
         for y0, label, kept, lost in rows:
@@ -459,34 +462,53 @@ def routes(replay: dict) -> None:
         ax_map.scatter(pts[0]["x"], pts[0]["y"], s=34, c="white", edgecolors=TEAL, lw=1.6, zorder=7)
         fig.text(x + fw + 0.016, 0.543, "Reader map + path", color=MUTED, fontsize=7.4)
 
-        # Middle: step-by-step front wall probability in darkness
-        ax_p = fig.add_axes([x + 0.044, 0.258, 0.382, 0.215], facecolor="white")
+        # Middle-left: step-by-step front wall probability in darkness; middle-right: side pre -> dark belief
+        ax_p = fig.add_axes([x + 0.044, 0.258, 0.270, 0.215], facecolor="white")
         vc = ep["vis_curve"]
         xs = np.arange(len(vc))
         ax_p.axhspan(0.5, 1.22, color=ORANGE_SOFT, alpha=0.35, zorder=0)
         ax_p.axhspan(-0.06, 0.5, color=TEAL_LIGHT, alpha=0.35, zorder=0)
         ax_p.axhline(0.5, color=MUTED, ls="--", lw=0.95, zorder=2)
-        ax_p.plot(xs, vc, "-o", color=TEAL, lw=2.0, ms=4.5, markeredgecolor="white", markeredgewidth=0.7, zorder=4)
-        ax_p.set(xlim=(-0.28, 4.45), ylim=(-0.06, 1.22))
+        ax_p.plot(xs, vc, "-o", color=TEAL, lw=1.9, ms=4.2, markeredgecolor="white", markeredgewidth=0.7, zorder=4)
+        ax_p.set(xlim=(-0.30, 4.45), ylim=(-0.06, 1.22))
         ax_p.set_xticks(xs)
-        ax_p.set_xticklabels(["glimpse", "+1", "+2", "+3", "+4 dark"], fontsize=7.2)
+        ax_p.set_xticklabels(["glimpse", "+1", "+2", "+3", "+4"], fontsize=6.9)
         ax_p.set_yticks([0.0, 0.5, 1.0])
-        ax_p.set_yticklabels(["0.0", "0.5", "1.0"], fontsize=7.2)
+        ax_p.set_yticklabels(["0.0", "0.5", "1.0"], fontsize=7.1)
         ax_p.spines["top"].set_visible(False)
         ax_p.spines["right"].set_visible(False)
         ax_p.spines["left"].set_color(CARD_EDGE)
         ax_p.spines["bottom"].set_color(CARD_EDGE)
-        ax_p.set_title("Front wall probability in darkness", fontsize=7.9,
-                       color=INK, weight="bold", loc="left", pad=4)
-        ax_p.text(4.38, 0.54, "wait", ha="right", va="bottom", fontsize=6.8, color=MUTED)
-        ax_p.text(4.38, 0.45, "enter", ha="right", va="top", fontsize=6.8, color=MUTED)
+        ax_p.set_title("Front p(wall) in darkness", fontsize=7.6, color=INK, weight="bold", loc="left", pad=4)
         if is_ok:
-            ax_p.text(0.0, 1.06, "1.00", va="bottom", ha="center", fontsize=7.3, color=TEAL, weight="bold")
-            ax_p.text(4.0, 0.90, "0.83", va="bottom", ha="center", fontsize=7.3, color=TEAL, weight="bold")
+            ax_p.text(0.05, 1.06, "1.00", va="bottom", ha="center", fontsize=7.1, color=TEAL, weight="bold")
+            ax_p.text(4.0, 0.90, "0.83", va="bottom", ha="center", fontsize=7.1, color=TEAL, weight="bold")
         else:
-            ax_p.text(0.22, 0.08, "0.10", va="center", ha="left", fontsize=7.3, color=TEAL, weight="bold")
-            ax_p.text(1.0, 0.76, "0.67", va="bottom", ha="center", fontsize=7.3, color=TEAL, weight="bold")
-            ax_p.text(4.0, 0.78, "0.69", va="bottom", ha="center", fontsize=7.3, color=TEAL, weight="bold")
+            ax_p.text(0.24, 0.08, "0.10", va="center", ha="left", fontsize=7.1, color=TEAL, weight="bold")
+            ax_p.text(1.0, 0.75, "0.67", va="bottom", ha="center", fontsize=7.1, color=TEAL, weight="bold")
+            ax_p.text(4.0, 0.77, "0.69", va="bottom", ha="center", fontsize=7.1, color=TEAL, weight="bold")
+
+        # Companion mini-plot: side wall probability (before glimpse -> after dark turn)
+        ax_s = fig.add_axes([x + 0.332, 0.258, 0.095, 0.215], facecolor="white")
+        ax_s.axhspan(0.5, 1.22, color=ORANGE_SOFT, alpha=0.35, zorder=0)
+        ax_s.axhspan(-0.06, 0.5, color=TEAL_LIGHT, alpha=0.35, zorder=0)
+        ax_s.axhline(0.5, color=MUTED, ls="--", lw=0.95, zorder=2)
+        sp_pre, sp_dark = ep["p_hid_pre"], ep["p_hid_dark"]
+        ax_s.plot([0, 1], [sp_pre, sp_dark], "-s", color="#3a5268", lw=1.7, ms=4.2,
+                  markeredgecolor="white", markeredgewidth=0.6, zorder=4)
+        ax_s.set(xlim=(-0.38, 1.38), ylim=(-0.06, 1.22))
+        ax_s.set_xticks([0, 1])
+        ax_s.set_xticklabels(["pre", "dark"], fontsize=6.9)
+        ax_s.set_yticks([])
+        ax_s.spines["top"].set_visible(False)
+        ax_s.spines["right"].set_visible(False)
+        ax_s.spines["left"].set_color(CARD_EDGE)
+        ax_s.spines["bottom"].set_color(CARD_EDGE)
+        ax_s.set_title("Side p(wall)", fontsize=7.6, color=INK, weight="bold", loc="left", pad=4)
+        ax_s.text(0, sp_pre + (0.08 if sp_pre > 0.5 else 0.09), f"{sp_pre:.2f}",
+                  ha="center", va="bottom", fontsize=6.8, color="#3a5268", weight="bold")
+        ax_s.text(1, sp_dark + (0.08 if sp_dark > 0.5 else 0.09), f"{sp_dark:.2f}",
+                  ha="center", va="bottom", fontsize=6.8, color="#3a5268", weight="bold")
 
         if is_ok:
             summary = (
@@ -496,13 +518,87 @@ def routes(replay: dict) -> None:
             )
         else:
             summary = (
-                "Front copy (4 dark steps): p = 0.69 → wait (open!)\n"
-                "Side copy (turn 90° dark): p = 0.72 → wait (0.74 pre)\n"
+                "Front copy (4 dark steps): p = 0.69 → wait (actually open)\n"
+                "Side copy (turn 90° dark): p = 0.72 → wait (was 0.74)\n"
                 "Executed result: stays at dot; misses open junction."
             )
-        fig.text(x, 0.040, summary, fontsize=7.45, color=INK, va="bottom", linespacing=1.45)
+        fig.text(x, 0.040, summary, fontsize=7.25, color=INK, va="bottom", linespacing=1.45)
 
     save(fig, "recorded_routes")
+
+
+def gate_heatmap() -> None:
+    """Gate figure: penalty the selective gate puts on each stored token, by query and by history.
+
+    Data: docs/evidence/dev31-mechanistic-audit/gate_profiles_both_queries_dev30.json and
+    paper/data/gate_trace_replay10_both_queries.json, both written by scripts/dev34_gate_profiles.py.
+    """
+    prof_path = ROOT / "docs/evidence/dev31-mechanistic-audit/gate_profiles_both_queries_dev30.json"
+    trace_path = PAPER / "data/gate_trace_replay10_both_queries.json"
+    if not (prof_path.exists() and trace_path.exists()):
+        return
+    prof = json.loads(prof_path.read_bytes())["aggregate"]
+    trace = json.loads(trace_path.read_bytes())["models"]
+
+    fig = plt.figure(figsize=(7.0, 4.55))
+    key_labels = ["90°\nside", "75°", "60°", "45°", "30°", "15°", "0°\nfront", "dark", "dark", "glimpse"]
+    xs = np.arange(10)
+    GRAY = "#6b7b88"
+
+    draw_card(fig, 0.015, 0.505, 0.97, 0.478, facecolor=CARD_BG, edgecolor=CARD_EDGE, radius=0.012)
+    fig.text(0.035, 0.946, "A. Mean penalty on each stored token after the glimpse (640 development trials)",
+             fontsize=9.0, weight="bold", color=INK)
+    ax = fig.add_axes([0.095, 0.60, 0.865, 0.255], facecolor="white")
+    ax.axvspan(2.55, 6.45, color=ORANGE_SOFT, alpha=0.55, zorder=0)
+    ax.text(4.5, 24.5, "training mismatch cone (±45°)", ha="center", va="top", fontsize=7.0,
+            color=ORANGE, style="italic")
+    series = [
+        ("vis_wrong_hid_right", "side_query", TEAL, "-", "o", "Side query, front view contradicted"),
+        ("vis_right_hid_wrong", "side_query", TEAL, "--", "s", "Side query, front view agrees"),
+        ("vis_wrong_hid_right", "front_query", GRAY, "-", "o", "Front query, front view contradicted"),
+        ("vis_right_hid_wrong", "front_query", GRAY, "--", "s", "Front query, front view agrees"),
+    ]
+    for arm, q, col, ls, mk, lab in series:
+        ys = prof[arm][q]["mean_nats_by_key"]
+        ax.plot(xs, ys, ls=ls, marker=mk, color=col, lw=1.8 if ls == "-" else 1.4, ms=4.2,
+                markeredgecolor="white", markeredgewidth=0.6, label=lab, zorder=4 if ls == "-" else 5)
+    ax.set(xlim=(-0.45, 9.45), ylim=(-1.0, 26.5))
+    ax.set_yticks([0, 5, 10, 15, 20, 25])
+    ax.set_ylabel("Penalty (nats)", fontsize=7.9, color=MUTED)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(key_labels, fontsize=6.9)
+    for ytick in (5, 10, 15, 20, 25):
+        ax.axhline(ytick, color=GRID, lw=0.7, zorder=1)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(CARD_EDGE)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, fontsize=6.7, ncol=2,
+              columnspacing=1.6, handlelength=2.4)
+
+    draw_card(fig, 0.015, 0.02, 0.97, 0.462, facecolor=CARD_BG, edgecolor=CARD_EDGE, radius=0.012)
+    fig.text(0.035, 0.442, "B. Development replay 10, front view contradicted (penalty in nats)",
+             fontsize=9.0, weight="bold", color=INK)
+    sel = trace["r3-selective"]["vis_wrong_hid_right"]
+    wf = trace["r3-enc-conf"]["vis_wrong_hid_right"]
+    mat = np.array([sel["nats_side_query"], sel["nats_front_query"], wf["nats_side_query"]])
+    ax_h = fig.add_axes([0.235, 0.085, 0.725, 0.31])
+    ax_h.imshow(mat, cmap="YlOrRd", vmin=0.0, vmax=30.0, aspect="auto")
+    ax_h.set_yticks([0, 1, 2])
+    ax_h.set_yticklabels(["Selective,\nside query", "Selective,\nfront query", "Whole-frame,\neither query"],
+                         fontsize=7.4, color=INK, fontweight="bold")
+    ax_h.set_xticks(xs)
+    ax_h.set_xticklabels(["90°", "75°", "60°", "45°", "30°", "15°", "0°", "dark", "dark", "glimpse"], fontsize=7.3)
+    ax_h.tick_params(length=0)
+    for r in range(mat.shape[0]):
+        for col in range(mat.shape[1]):
+            v = mat[r, col]
+            ax_h.text(col, r, f"{v:.1f}", ha="center", va="center", fontsize=7.2,
+                      color="white" if v >= 16.5 else INK, weight="bold" if col in (0, 6) else "normal")
+    for sp in ax_h.spines.values():
+        sp.set_edgecolor(CARD_EDGE)
+        sp.set_linewidth(0.8)
+    save(fig, "gate_heatmap")
 
 
 if __name__ == "__main__":
@@ -512,4 +608,5 @@ if __name__ == "__main__":
     ranking()
     memory_loss()
     routes(replay)
-    print("Generated all 5 upgraded figures cleanly.")
+    gate_heatmap()
+    print("Generated all 6 upgraded figures cleanly.")

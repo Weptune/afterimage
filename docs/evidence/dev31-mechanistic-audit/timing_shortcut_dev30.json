@@ -1,0 +1,188 @@
+{
+  "r3-selective": {
+    "standard_b2": {
+      "vis_pct": 83.12,
+      "hid_pct": 78.91,
+      "joint_pct": 67.03,
+      "per_seed_joint": [
+        60.94,
+        80.47,
+        69.53,
+        67.97,
+        56.25
+      ]
+    },
+    "short_blind_b1": {
+      "vis_pct": 96.72,
+      "hid_pct": 57.97,
+      "joint_pct": 56.72,
+      "per_seed_joint": [
+        54.69,
+        75.0,
+        39.84,
+        62.5,
+        51.56
+      ]
+    },
+    "extra_side_s2_b1": {
+      "vis_pct": 75.62,
+      "hid_pct": 83.44,
+      "joint_pct": 65.0,
+      "per_seed_joint": [
+        59.38,
+        78.12,
+        64.84,
+        66.41,
+        56.25
+      ]
+    },
+    "extra_front_f2_b1": {
+      "vis_pct": 83.12,
+      "hid_pct": 78.91,
+      "joint_pct": 67.03,
+      "per_seed_joint": [
+        60.94,
+        80.47,
+        69.53,
+        67.97,
+        56.25
+      ]
+    },
+    "evict_long_blind_b4": {
+      "vis_pct": 93.28,
+      "hid_pct": 68.44,
+      "joint_pct": 64.53,
+      "per_seed_joint": [
+        63.28,
+        64.06,
+        62.5,
+        58.59,
+        74.22
+      ]
+    }
+  },
+  "r3-sel-no-motor": {
+    "standard_b2": {
+      "vis_pct": 70.47,
+      "hid_pct": 77.97,
+      "joint_pct": 55.31,
+      "per_seed_joint": [
+        57.81,
+        68.75,
+        71.88,
+        53.91,
+        24.22
+      ]
+    },
+    "short_blind_b1": {
+      "vis_pct": 93.59,
+      "hid_pct": 58.59,
+      "joint_pct": 55.62,
+      "per_seed_joint": [
+        57.03,
+        62.5,
+        41.41,
+        67.19,
+        50.0
+      ]
+    },
+    "extra_side_s2_b1": {
+      "vis_pct": 62.34,
+      "hid_pct": 84.38,
+      "joint_pct": 51.41,
+      "per_seed_joint": [
+        53.12,
+        64.06,
+        76.56,
+        48.44,
+        14.84
+      ]
+    },
+    "extra_front_f2_b1": {
+      "vis_pct": 70.47,
+      "hid_pct": 77.97,
+      "joint_pct": 55.31,
+      "per_seed_joint": [
+        57.81,
+        68.75,
+        71.88,
+        53.91,
+        24.22
+      ]
+    },
+    "evict_long_blind_b4": {
+      "vis_pct": 83.12,
+      "hid_pct": 62.19,
+      "joint_pct": 52.97,
+      "per_seed_joint": [
+        50.78,
+        52.34,
+        41.41,
+        54.69,
+        65.62
+      ]
+    }
+  },
+  "r3-sel-no-content": {
+    "standard_b2": {
+      "vis_pct": 83.59,
+      "hid_pct": 63.12,
+      "joint_pct": 51.88,
+      "per_seed_joint": [
+        47.66,
+        47.66,
+        50.0,
+        69.53,
+        44.53
+      ]
+    },
+    "short_blind_b1": {
+      "vis_pct": 97.81,
+      "hid_pct": 58.91,
+      "joint_pct": 57.19,
+      "per_seed_joint": [
+        45.31,
+        50.0,
+        50.78,
+        72.66,
+        67.19
+      ]
+    },
+    "extra_side_s2_b1": {
+      "vis_pct": 82.5,
+      "hid_pct": 65.94,
+      "joint_pct": 52.81,
+      "per_seed_joint": [
+        47.66,
+        51.56,
+        53.91,
+        71.09,
+        39.84
+      ]
+    },
+    "extra_front_f2_b1": {
+      "vis_pct": 82.97,
+      "hid_pct": 63.28,
+      "joint_pct": 51.72,
+      "per_seed_joint": [
+        47.66,
+        46.88,
+        50.78,
+        68.75,
+        44.53
+      ]
+    },
+    "evict_long_blind_b4": {
+      "vis_pct": 80.47,
+      "hid_pct": 58.75,
+      "joint_pct": 48.44,
+      "per_seed_joint": [
+        44.53,
+        49.22,
+        26.56,
+        71.09,
+        50.78
+      ]
+    }
+  }
+}

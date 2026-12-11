@@ -1,0 +1,14 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Updating only what the sensor saw.}
+Robot mapping solved a version of this problem long before learned world models. An occupancy grid updates only the cells inside a sensor's field of view and leaves every other cell at its previous estimate \cite{elfes1989,thrun2005}; the inverse sensor model decides which cells a reading speaks to. Our task asks whether a learned latent model, with no explicit map, behaves the same way after one partial glimpse. The fixed heading-cone baseline in Section~\ref{sec:models} is a crude learned-map analogue of an inverse sensor model: it discounts stored views that faced the same way as the new frame and leaves the rest alone.
+
+\paragraph{Belief revision.}
+Formal belief revision asks how to accept new information while giving up as little of the old belief set as consistency allows \cite{alchourron1985}. Our two-fact test is a behavioral version of that minimal-change requirement: revise the fact the glimpse contradicts, keep the fact it says nothing about. We do not claim the models implement any formal revision operator.
+
+\paragraph{Spatial memory in learned agents and world models.}
+Learned maps and view memories let agents retrieve earlier observations when they return to a place \cite{parisotto2018,chaplot2020,eslami2018}, and recent video world models retrieve stored views to stay consistent on revisits \cite{xiao2025,zhong2026}. Latent world models such as Dreamer \cite{hafner2025} and learned filters \cite{haarnoja2016} weigh a new observation against a predicted state, and label-free methods now try to detect and repair hallucinated latents \cite{alrasheed2026}. Memory Maze probes long-term memory in 3D mazes with linear readouts \cite{pasukonis2022}, and Never Look Back measures whether object memory persists for objects that were not touched while other parts of a scene changed \cite{chaudhari2026}, which is the closest evaluation to ours in spirit. Our contribution is narrower: a pixel-isolated pair of questions that scores a correction and a preserved unseen fact on the same trial.
+
+\paragraph{Forgetting inside attention.}
+Several recent architectures let a Transformer down-weight stale tokens: scalar or element-wise forget gates on attention logits \cite{lin2025,li2026}, learned selective masking \cite{leviathan2024}, test-time memorization \cite{behrouz2025}, and First Passage Attention, which lowers a key's logit according to later events in the sequence \cite{liu2026}. The selective gate studied here belongs to this family: a later recontact token lowers the logits of chosen earlier keys. We use it as an object of study rather than propose it as a general architecture.

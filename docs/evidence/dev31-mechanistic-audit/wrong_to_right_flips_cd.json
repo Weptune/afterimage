@@ -1,0 +1,310 @@
+{
+  "C": {
+    "r3-selective": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 66,
+          "gained": 27,
+          "pre_right": 254,
+          "lost": 0,
+          "p_hid_pre_sum": 179.04588000000024,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 57,
+          "gained": 14,
+          "pre_right": 263,
+          "lost": 8,
+          "p_hid_pre_sum": 187.67291000000012,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3943,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.3971,
+          "pre_bleed_diff": 0.0028,
+          "mean_p_hid_dark_when_f_vis_0": 0.3573,
+          "mean_p_hid_dark_when_f_vis_1": 0.3958,
+          "post_bleed_diff": 0.0385
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.7219,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.7786,
+          "pre_bleed_diff": 0.0567,
+          "mean_p_hid_dark_when_f_vis_0": 0.8011,
+          "mean_p_hid_dark_when_f_vis_1": 0.8284,
+          "post_bleed_diff": 0.0273
+        }
+      }
+    },
+    "r3-enc-conf": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 201,
+          "gained": 112,
+          "pre_right": 119,
+          "lost": 32,
+          "p_hid_pre_sum": 164.99237000000002,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 67,
+          "gained": 13,
+          "pre_right": 253,
+          "lost": 151,
+          "p_hid_pre_sum": 166.16602999999992,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3527,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.5867,
+          "pre_bleed_diff": 0.2339,
+          "mean_p_hid_dark_when_f_vis_0": 0.247,
+          "mean_p_hid_dark_when_f_vis_1": 0.4227,
+          "post_bleed_diff": 0.1757
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.4445,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.6858,
+          "pre_bleed_diff": 0.2413,
+          "mean_p_hid_dark_when_f_vis_0": 0.2378,
+          "mean_p_hid_dark_when_f_vis_1": 0.4257,
+          "post_bleed_diff": 0.1878
+        }
+      }
+    },
+    "r3-sel-no-motor": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 91,
+          "gained": 50,
+          "pre_right": 229,
+          "lost": 2,
+          "p_hid_pre_sum": 163.46497999999997,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 64,
+          "gained": 23,
+          "pre_right": 256,
+          "lost": 16,
+          "p_hid_pre_sum": 171.12728000000004,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3534,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.3783,
+          "pre_bleed_diff": 0.025,
+          "mean_p_hid_dark_when_f_vis_0": 0.322,
+          "mean_p_hid_dark_when_f_vis_1": 0.3408,
+          "post_bleed_diff": 0.0188
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.6433,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.7162,
+          "pre_bleed_diff": 0.0728,
+          "mean_p_hid_dark_when_f_vis_0": 0.7261,
+          "mean_p_hid_dark_when_f_vis_1": 0.7852,
+          "post_bleed_diff": 0.059
+        }
+      }
+    },
+    "r3-sel-no-content": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 152,
+          "gained": 89,
+          "pre_right": 168,
+          "lost": 15,
+          "p_hid_pre_sum": 167.85313,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 62,
+          "gained": 16,
+          "pre_right": 258,
+          "lost": 110,
+          "p_hid_pre_sum": 163.83521000000002,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3462,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.514,
+          "pre_bleed_diff": 0.1678,
+          "mean_p_hid_dark_when_f_vis_0": 0.289,
+          "mean_p_hid_dark_when_f_vis_1": 0.4356,
+          "post_bleed_diff": 0.1465
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.5351,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.6778,
+          "pre_bleed_diff": 0.1426,
+          "mean_p_hid_dark_when_f_vis_0": 0.4713,
+          "mean_p_hid_dark_when_f_vis_1": 0.6019,
+          "post_bleed_diff": 0.1306
+        }
+      }
+    }
+  },
+  "D": {
+    "r3-selective": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 48,
+          "gained": 15,
+          "pre_right": 272,
+          "lost": 3,
+          "p_hid_pre_sum": 189.42395,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 50,
+          "gained": 8,
+          "pre_right": 270,
+          "lost": 9,
+          "p_hid_pre_sum": 183.42638000000005,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3594,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.389,
+          "pre_bleed_diff": 0.0296,
+          "mean_p_hid_dark_when_f_vis_0": 0.3447,
+          "mean_p_hid_dark_when_f_vis_1": 0.3739,
+          "post_bleed_diff": 0.0292
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.7949,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.787,
+          "pre_bleed_diff": -0.0079,
+          "mean_p_hid_dark_when_f_vis_0": 0.8011,
+          "mean_p_hid_dark_when_f_vis_1": 0.8652,
+          "post_bleed_diff": 0.064
+        }
+      }
+    },
+    "r3-enc-conf": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 199,
+          "gained": 109,
+          "pre_right": 121,
+          "lost": 41,
+          "p_hid_pre_sum": 166.02363999999997,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 53,
+          "gained": 13,
+          "pre_right": 267,
+          "lost": 147,
+          "p_hid_pre_sum": 163.41914,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3185,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.5886,
+          "pre_bleed_diff": 0.27,
+          "mean_p_hid_dark_when_f_vis_0": 0.2642,
+          "mean_p_hid_dark_when_f_vis_1": 0.4019,
+          "post_bleed_diff": 0.1377
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.4491,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.7028,
+          "pre_bleed_diff": 0.2538,
+          "mean_p_hid_dark_when_f_vis_0": 0.2769,
+          "mean_p_hid_dark_when_f_vis_1": 0.4164,
+          "post_bleed_diff": 0.1395
+        }
+      }
+    },
+    "r3-sel-no-motor": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 75,
+          "gained": 45,
+          "pre_right": 245,
+          "lost": 5,
+          "p_hid_pre_sum": 171.05170999999993,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 49,
+          "gained": 14,
+          "pre_right": 271,
+          "lost": 17,
+          "p_hid_pre_sum": 171.3577299999999,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3331,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.3619,
+          "pre_bleed_diff": 0.0289,
+          "mean_p_hid_dark_when_f_vis_0": 0.3047,
+          "mean_p_hid_dark_when_f_vis_1": 0.3357,
+          "post_bleed_diff": 0.031
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.7071,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.7379,
+          "pre_bleed_diff": 0.0308,
+          "mean_p_hid_dark_when_f_vis_0": 0.7465,
+          "mean_p_hid_dark_when_f_vis_1": 0.8134,
+          "post_bleed_diff": 0.0669
+        }
+      }
+    },
+    "r3-sel-no-content": {
+      "by_corridor_agreement": {
+        "same_truth_fvis_eq_fhid": {
+          "pre_wrong": 139,
+          "gained": 81,
+          "pre_right": 181,
+          "lost": 20,
+          "p_hid_pre_sum": 171.54818999999992,
+          "n": 320
+        },
+        "diff_truth_fvis_ne_fhid": {
+          "pre_wrong": 61,
+          "gained": 17,
+          "pre_right": 259,
+          "lost": 94,
+          "p_hid_pre_sum": 165.6090499999999,
+          "n": 320
+        }
+      },
+      "front_to_side_bleed": {
+        "f_hid_0": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.3248,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.4959,
+          "pre_bleed_diff": 0.1711,
+          "mean_p_hid_dark_when_f_vis_0": 0.2991,
+          "mean_p_hid_dark_when_f_vis_1": 0.42,
+          "post_bleed_diff": 0.1209
+        },
+        "f_hid_1": {
+          "mean_p_hid_pre_when_f_vis_mem_0": 0.5763,
+          "mean_p_hid_pre_when_f_vis_mem_1": 0.7103,
+          "pre_bleed_diff": 0.134,
+          "mean_p_hid_dark_when_f_vis_0": 0.5122,
+          "mean_p_hid_dark_when_f_vis_1": 0.6188,
+          "post_bleed_diff": 0.1066
+        }
+      }
+    }
+  }
+}
