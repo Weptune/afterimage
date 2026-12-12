@@ -1,0 +1,34 @@
+\subsection{Can a learned matcher recognize a repainted door?}
+\label{sec:painted}
+
+The solid signs make color a perfect identifier. For a harder test we paint four light stripes into nine possible positions on each sign. Earlier views have different background colors. At return, either the original paint is intact, both signs receive the same new paint and the stripe pattern shifts sideways by up to 8\% of its width, or the shifted sign also has a gray patch covering 32\% of its width. In the last two conditions the surviving stripes tell the doors apart. Each door in an episode has a different pattern. Of the 126 possible patterns, 84 appear only in training and the other 42 only in evaluation. All three conditions use the same 192 evaluation scenes, with two identity queries per scene. This is a development study added after the locked junction experiment.
+
+\paragraph{What was trained.}
+Two methods extract the bright sign from camera pixels and read a horizontal line through its center. The hand-written method compares the visible stripes at seven possible alignments. The learned matcher takes the stripe intensity and visibility at 36 positions. Two one-dimensional convolutional layers encode each sign, and a small network scores the difference between each earlier sign and the new one. We trained its 7,681 parameters on 512 scenes using the identity of the revealed door as supervision. Each of five training runs used 600 Adam updates with batches of 64. The two choices are scored with shared weights, so reversing the order of the memories reverses their scores. This matcher has a different input and training objective from the junction world model.
+
+\input{painted_scores}
+\begin{table}[!ht]\centering
+\caption{Correct door identity (\%). Each column contains 384 choices on unseen sign patterns. Trained methods show the mean of five runs. Full images include the hallway and the door. In crop rows, the bright sign is located from pixels and enlarged to fill the image.}
+\label{tab:painted}
+\begin{tabular}{lrrr}\toprule
+Method & Stable & Repainted & Partly covered \\ \midrule
+\paintedRows
+\bottomrule\end{tabular}
+\end{table}
+
+With part of the repainted sign covered, color matching fell to 50.3\% identity accuracy. The trained matcher reached 97.6\% and stripe alignment reached 97.1\%. Their paired difference was $+0.42$ percentage points (95\% interval $-1.09$ to $+1.98$, resampling the 192 scenes 4,000 times with all five fits held fixed). The data support recognizing previously unseen patterns under these particular changes in appearance. They give little reason to prefer the trained matcher over stripe alignment.
+
+\paragraph{What transferred from the original model?}
+We took the image encoder from each of the five locked selective models, verified its checkpoint digest, and left its weights fixed. First we assigned a returning frame to the earlier frame whose encoder output was closest in cosine similarity. We then trained a small supervised comparison head on differences between those same outputs. All the transfer inputs have two earlier open doors and a blocked returning door, so wall state alone cannot identify which door returned. As a diagnostic we repeated the comparison with an enlarged sign and with a randomly initialized encoder of identical architecture. Across these comparisons the head receives the same identity labels, training scenes, batch size and update count. The original memory gate is never called in this diagnostic.
+
+The trained comparison head recovered door identity from full-frame frozen features on 97.8\% of stable-sign queries and 52.4\% of partly covered queries (chance is 50\%). Enlarging the partly covered sign lifted the same encoder and readout architecture to 62.9\%, a paired gain of 10.47 points (95\% interval 8.12 to 12.87). A randomly initialized encoder given the enlarged sign reached 66.5\% with its trained head. The benefit of enlarging the sign therefore extends to an encoder with untrained weights. These tests establish which cues these readouts can recover; other ways of reading the original model remain possible.
+
+\paragraph{Can a wrong match cause a wrong turn?}
+We fed each method's updated door answers into a two-junction route in the raycaster. Answer A chooses north or south. The simulator executes the turn and up to 20 forward steps. A wrong first turn hits a wall. A correct turn reaches a second junction, where a red or blue wall in the arriving camera frame determines how to interpret answer B: the two colors reverse the mapping between B and an east or west turn. The controller reads the cue and drives again from the pose it just reached. We cross the image choices with all eight combinations of earlier door states and returning state, and with both cue colors. We verify that these state changes leave the stripe descriptors unchanged. Identical route configurations reuse the same deterministic simulator trace.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.98\linewidth]{figures/painted_route.pdf}
+\caption{A scored development replay. The first two frames show the earlier doors; the third shows the partly covered sign at return. Both controllers take the same first turn and see the red wall shown below. The trained matcher kept the right status for B and reaches the exit. The color matcher associated the new view with A and hits the wall at the second turn. Lines trace executed poses, and the cross marks a collision.}\label{fig:painted-route}
+\end{figure}
+
+On partly covered signs, the trained matcher reached the exit on 98.2\% of these balanced cases. The color controller reached it on 62.7\%. Forcing the trained controller to assume a red cue at the second junction reduced completion to 49.4\%. With the cue available, route completion equals joint door accuracy by construction. The replay shows the physical consequence of a specific wrong memory assignment. The hand-coded steering and small family of maps limit what this says about learned navigation.

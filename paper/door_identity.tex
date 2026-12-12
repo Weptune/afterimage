@@ -1,0 +1,29 @@
+\section{When two doors face the same way}
+\label{sec:identity}
+
+The fixed heading rule succeeds at the original junction because the two memories face different ways. We built a second simulator test in which pointing the camera in the same direction can reveal either of two remembered doors. The camera first sees both doors in separate bays. Each door has a painted sign that stays with it. While the camera is dark, the doors can exchange bays. At return the camera sees only one bay, from a slightly closer position. The revealed door may have changed from open to blocked or from blocked to open. The covered door keeps its earlier state. The question asks for the current status of each door in the original viewing order, so the agent must match the new view to one of its two memories before it can update the right answer.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.98\linewidth]{figures/door_identity.pdf}
+\caption{Two raycast episodes with the same earlier views and the same camera pose at return. Door A and door B were both open. In the upper episode, the sign in bay 1 identifies door A, which is now blocked. In the lower episode the sign identifies door B, so door A remains open and the answer for door B changes. All pixels outside the sign match between the two glimpses.}\label{fig:identity}
+\end{figure}
+
+\paragraph{What the pixels reveal.}
+For each of 128 development scenes we enumerate 32 cases, crossing four combinations of earlier states, both return bays, whether the doors exchange bays, and both states of the visible door. The scenes vary wall palette, sign color and camera depth within one room geometry. In every case, flipping the state of the door behind the opaque screen leaves the return image byte-identical. Changing the visible state changes the image. Exchanging door identity at the same bay and visible state changes only sign pixels. Thus a policy that ignores the sign can encounter identical inputs with different correct answers. The two answers agree across the identity swap only when both earlier doors already had the newly visible state, one quarter of this balanced test. For the other three quarters an identity-blind policy can be right on at most one member of the pair. This gives an overall ceiling of $62.5\%$ for a policy that sees prior door states and return geometry but lacks the current sign.
+
+\begin{table}[!ht]\centering
+\caption{Development controls in the same-heading door test. The denominator is 4,096 trials overall and 2,048 trials where the revealed door actually changed. Each column counts trials on which both door answers are right. All policies are deterministic.}
+\label{tab:door-identity}
+\begin{tabular}{lrr}\toprule
+Policy & All trials & Revealed door changed \\ \midrule
+Keep both earlier answers & 50\% & 0\% \\
+Copy new status to both doors & 50\% & 50\% \\
+Update the first memory (same heading) & 62.5\% & 50\% \\
+Update the memory from the current bay & 62.5\% & 50\% \\
+Match the sign to an earlier image & 100\% & 100\% \\
+Update the simulator's revealed identity & 100\% & 100\% \\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{A simple visual match solves the test.}
+The image-based controls read wall status from whether the floor is visible at a fixed pixel. The sign matcher also finds the bright pixels of each painted sign, matches the new sign to the nearest mean RGB color in the two earlier images, and overwrites just that door's status. It answers both questions correctly on every case, while the heading and bay policies reach the identity-blind ceiling (Table~\ref{tab:door-identity}). The test shows why identifying a remembered object can matter even with the camera pose fixed. Its stable, easily segmented signs also make it a small benchmark for memory assignment. The next experiment changes the appearance of the signs and executes a route using the resulting memory.

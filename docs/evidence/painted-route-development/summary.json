@@ -1,0 +1,245 @@
+{
+  "train_scenes": 512,
+  "eval_scenes": 192,
+  "optimizer_updates": 600,
+  "parameters": 7681,
+  "arms": {
+    "stable": {
+      "first": {
+        "identity": 0.5,
+        "joint": 0.625,
+        "route": 0.625,
+        "collision": 0.375,
+        "route_without_cue": 0.375,
+        "hidden_lost": 0.25
+      },
+      "color": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "template": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "1729": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "1730": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "1731": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "1732": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "1733": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "learned": {
+        "identity": 1.0,
+        "joint": 1.0,
+        "route": 1.0,
+        "collision": 0.0,
+        "route_without_cue": 0.5,
+        "hidden_lost": 0.0
+      },
+      "learned_minus_template_identity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "repainted": {
+      "first": {
+        "identity": 0.5,
+        "joint": 0.625,
+        "route": 0.625,
+        "collision": 0.375,
+        "route_without_cue": 0.375,
+        "hidden_lost": 0.25
+      },
+      "color": {
+        "identity": 0.4973958333333333,
+        "joint": 0.623046875,
+        "route": 0.623046875,
+        "collision": 0.376953125,
+        "route_without_cue": 0.3743489583333333,
+        "hidden_lost": 0.2513020833333333
+      },
+      "template": {
+        "identity": 0.9895833333333334,
+        "joint": 0.9921875,
+        "route": 0.9921875,
+        "collision": 0.0078125,
+        "route_without_cue": 0.4973958333333333,
+        "hidden_lost": 0.005208333333333333
+      },
+      "1729": {
+        "identity": 0.9921875,
+        "joint": 0.994140625,
+        "route": 0.994140625,
+        "collision": 0.005859375,
+        "route_without_cue": 0.498046875,
+        "hidden_lost": 0.00390625
+      },
+      "1730": {
+        "identity": 0.9869791666666666,
+        "joint": 0.990234375,
+        "route": 0.990234375,
+        "collision": 0.009765625,
+        "route_without_cue": 0.4967447916666667,
+        "hidden_lost": 0.006510416666666667
+      },
+      "1731": {
+        "identity": 0.9895833333333334,
+        "joint": 0.9921875,
+        "route": 0.9921875,
+        "collision": 0.0078125,
+        "route_without_cue": 0.4973958333333333,
+        "hidden_lost": 0.005208333333333333
+      },
+      "1732": {
+        "identity": 0.9869791666666666,
+        "joint": 0.990234375,
+        "route": 0.990234375,
+        "collision": 0.009765625,
+        "route_without_cue": 0.4967447916666667,
+        "hidden_lost": 0.006510416666666667
+      },
+      "1733": {
+        "identity": 0.9921875,
+        "joint": 0.994140625,
+        "route": 0.994140625,
+        "collision": 0.005859375,
+        "route_without_cue": 0.498046875,
+        "hidden_lost": 0.00390625
+      },
+      "learned": {
+        "identity": 0.9895833333333334,
+        "joint": 0.9921875,
+        "route": 0.9921875,
+        "collision": 0.0078125,
+        "route_without_cue": 0.4973958333333333,
+        "hidden_lost": 0.005208333333333333
+      },
+      "learned_minus_template_identity": [
+        5.782411586589357e-19,
+        -0.011979166666666666,
+        0.012500000000000002
+      ]
+    },
+    "partly_covered": {
+      "first": {
+        "identity": 0.5,
+        "joint": 0.625,
+        "route": 0.625,
+        "collision": 0.375,
+        "route_without_cue": 0.375,
+        "hidden_lost": 0.25
+      },
+      "color": {
+        "identity": 0.5026041666666666,
+        "joint": 0.626953125,
+        "route": 0.626953125,
+        "collision": 0.373046875,
+        "route_without_cue": 0.3756510416666667,
+        "hidden_lost": 0.24869791666666666
+      },
+      "template": {
+        "identity": 0.9713541666666666,
+        "joint": 0.978515625,
+        "route": 0.978515625,
+        "collision": 0.021484375,
+        "route_without_cue": 0.4928385416666667,
+        "hidden_lost": 0.014322916666666666
+      },
+      "1729": {
+        "identity": 0.9713541666666666,
+        "joint": 0.978515625,
+        "route": 0.978515625,
+        "collision": 0.021484375,
+        "route_without_cue": 0.4928385416666667,
+        "hidden_lost": 0.014322916666666666
+      },
+      "1730": {
+        "identity": 0.9791666666666666,
+        "joint": 0.984375,
+        "route": 0.984375,
+        "collision": 0.015625,
+        "route_without_cue": 0.4947916666666667,
+        "hidden_lost": 0.010416666666666666
+      },
+      "1731": {
+        "identity": 0.96875,
+        "joint": 0.9765625,
+        "route": 0.9765625,
+        "collision": 0.0234375,
+        "route_without_cue": 0.4921875,
+        "hidden_lost": 0.015625
+      },
+      "1732": {
+        "identity": 0.9765625,
+        "joint": 0.982421875,
+        "route": 0.982421875,
+        "collision": 0.017578125,
+        "route_without_cue": 0.494140625,
+        "hidden_lost": 0.01171875
+      },
+      "1733": {
+        "identity": 0.9817708333333334,
+        "joint": 0.986328125,
+        "route": 0.986328125,
+        "collision": 0.013671875,
+        "route_without_cue": 0.4954427083333333,
+        "hidden_lost": 0.009114583333333334
+      },
+      "learned": {
+        "identity": 0.9755208333333334,
+        "joint": 0.9816406250000002,
+        "route": 0.9816406250000002,
+        "collision": 0.018359375,
+        "route_without_cue": 0.4938802083333333,
+        "hidden_lost": 0.012239583333333333
+      },
+      "learned_minus_template_identity": [
+        0.004166666666666668,
+        -0.010937499999999998,
+        0.01980468750000005
+      ]
+    }
+  }
+}

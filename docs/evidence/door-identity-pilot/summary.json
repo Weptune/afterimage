@@ -1,0 +1,50 @@
+{
+  "first_seed": 4010000,
+  "independent_scenes": 128,
+  "trials_per_scene": 32,
+  "changed_trials_per_scene": 16,
+  "metrics": {
+    "history_only": {
+      "joint": 2048,
+      "changed_joint": 0,
+      "visible": 2048,
+      "hidden": 4096,
+      "visible_corrections": 0
+    },
+    "whole_frame": {
+      "joint": 2048,
+      "changed_joint": 1024,
+      "visible": 4096,
+      "hidden": 2048,
+      "visible_corrections": 2048
+    },
+    "heading": {
+      "joint": 2560,
+      "changed_joint": 1024,
+      "visible": 3072,
+      "hidden": 3072,
+      "visible_corrections": 1024
+    },
+    "bay": {
+      "joint": 2560,
+      "changed_joint": 1024,
+      "visible": 3072,
+      "hidden": 3072,
+      "visible_corrections": 1024
+    },
+    "sign": {
+      "joint": 4096,
+      "changed_joint": 2048,
+      "visible": 4096,
+      "hidden": 4096,
+      "visible_corrections": 2048
+    },
+    "oracle": {
+      "joint": 4096,
+      "changed_joint": 2048,
+      "visible": 4096,
+      "hidden": 4096,
+      "visible_corrections": 2048
+    }
+  }
+}

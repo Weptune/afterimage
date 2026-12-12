@@ -1,3 +1,14 @@
+## Trained matching, encoder transfer and continuous routes (2026-12-12)
+
+- Added a five-seed study on disjoint training and evaluation glyphs, including hand-written alignment, color matching, masked signs, frozen original image encoders, random encoder controls, and sign enlargement. A second training run reproduced all five matchers' individual choices.
+- Added the two-junction route, camera-cue ablation, simulator replay, and a table rebuilt from archived choices. The paper distinguishes supervised sign matching, the original frozen image encoder, and the locked memory-gate result.
+
+## Combined paper with same-heading door pilot (2026-12-12)
+
+- Added one development experiment to the manuscript, with rendered paired episodes, explicit pixel checks and deterministic controls over 4,096 cases. The heading and bay controls score 62.5% joint. Matching the painted sign to a prior image scores 100%.
+- Corrected the margins over the 50% floor and retained separate paired gains over the whole-frame gate. Rebuilt the paper from its source archive, independently reconstructed the locked C/D result from the evidence archive, and regenerated the mechanism tables from the development summary.
+- The existing DOI resolves to the earlier published PDF. The revised title page identifies the link accordingly.
+
 ## Abstract and introduction rewrite: lead with the problem, plain prose (2026-12-11)
 
 - **Abstract.** Now states the problem (a frame carries information only about its field of view, so an update should revise contradicted views and keep views of places the frame does not show), why scoring the visible region tests only the first requirement, the test, one rounded headline result (74% and 72% against 48% on the locked cohorts, from 74.1/71.6 and 47.8/48.3), the mechanism finding, and the evaluation recommendation. Removed the development-world figures (timing 78.9 to 58.0, cone 68.6 against 67.0) and the ungated and task-trained baseline sentences; they remain in Section 6 and Appendix F.

@@ -12,7 +12,8 @@
 \input{dev33_tables}
 \title{\textbf{Afterimage}\\What a Partial Glimpse Should Not Erase:\\A Pixel-Isolated Test of Memory Updates in a Small World Model}
 \author{Weptune}
-\date{\small Preprint, December 2026 \quad DOI: \href{https://doi.org/10.5281/zenodo.25075704}{10.5281/zenodo.25075704}}
+\date{\small Revised preprint, December 2026 \quad
+  Earlier version: \href{https://doi.org/10.5281/zenodo.25075704}{10.5281/zenodo.25075704}}
 \begin{document}
 \maketitle\vspace{-1.3em}
 \input{abstract}
@@ -85,7 +86,7 @@ On the newly visible passage alone (left group in each panel of Figure~\ref{fig:
 \paragraph{Both passages.}
 On the side passage (middle group) the whole-frame gate falls to 49.1\% and 50.3\%. Its side answer does not depend on history: when the earlier side view is made wrong instead of right, it scores exactly the same 49.1\% and 50.3\%. Its joint accuracy (right group) is 47.8\% (306 of 640) and 48.3\% (309 of 640), at the read-front floor. The selective gate gives up about 12 points on the front to keep 85.9\% and 86.4\% on the side, and gets both right on 74.1\% (474 of 640) and 71.6\% (458 of 640). The paired gain is $+26.25$ points on C (95\% interval 17.19 to 34.69) and $+23.28$ on D (14.69 to 31.56); all five training runs favored the selective gate in both cohorts, and swapping which passage was shown at the end barely changed its score (73.1\% vs.\ 75.0\% on C, 71.9\% vs.\ 71.2\% on D). All eight preregistered criteria passed in both cohorts (Table~\ref{tab:scorecard}).
 
-Given how the whole-frame gate works, a joint score at the floor is what its design predicts, so the ranking reversal is not itself a surprise. The informative results are that the selective gate clears the floor by 24 to 26 points, and that an evaluation scoring only the visible passage would have ranked the two models the wrong way round.
+The selective gate exceeds the 50\% read-front floor by 24.06 points on C and 21.56 on D. An evaluation scoring only the visible passage would have ranked the two models in the opposite order from an evaluation requiring both answers.
 
 \paragraph{Did the selective gate start ahead?}
 Before the glimpse, the selective model already answered the side correctly more often (517 of 640 trials on C and 542 on D, against 372 and 388). A post hoc check, added after the locked verdict, restricts to trials where both models were right before the glimpse (Figure~\ref{fig:loss}). On those 323 trials in C the selective gate lost the side answer 4 times (1.2\%) and the whole-frame gate 162 times (50.2\%); on 341 trials in D, 6 (1.8\%) against 171 (50.1\%).
@@ -109,11 +110,15 @@ Figure~\ref{fig:route} shows two development replays of the selective model (see
 \end{figure}
 
 \input{mechanism}
+\input{door_identity}
+\input{painted_route}
 \input{discussion}
 \input{conclusion}
 
 \section*{Evidence and reproduction}
 The locked confirmatory revision (\href{https://github.com/Weptune/afterimage/tree/dbc46db}{\texttt{dbc46db}}) archives the preregistered protocol, manifest lock, scoring code and summaries for both held-out cohorts. The archive \path{afterimage-cd-rows.zip} holds every raw Cohort~C and~D row and a script (\path{reproduce_results.py}) that rebuilds the cohort tables and the \texttt{CONFIRMED} verdict with PyTorch disabled. The development-world results in Section~\ref{sec:mechanism} were produced after the locked evaluation by \path{scripts/dev31_mechanistic_audit.py}, \path{scripts/dev32_train_baselines.py}, \path{scripts/dev33_eval_baselines_and_angles.py} and \path{scripts/dev34_gate_profiles.py}; they are not preregistered and use development worlds only.
+
+The separate development test in Section~\ref{sec:identity} can be rebuilt with \path{scripts/door_identity_pilot.py}, using NumPy, Pillow and Matplotlib. The repository includes the scoring command, exact counts and pixel checks in \path{docs/evidence/door-identity-pilot/}.
 
 \input{references}
 \clearpage\appendix\small
