@@ -401,3 +401,56 @@ To distinguish visual information from action cues, we added a fresh development
 **First learned model.** Plain full-history Transformer world model: context 24, 6,000 updates, 76 min CPU, SHA-256 `9ad407cc…1532`. Results: 50.0% safe choice, always left, 0/384 fork reversals, lamp 50%. It does not render the signs after the reveal (0% of frames), although held-out next-frame L1 is low (0.014).
 
 **Decision.** Perception, not memory, is the first bottleneck for a pixel world model here. Next: supplied visual events versus RGB on the same backbone (plus a context-limited control), a supervised RGB decision comparator and a cue-weighted world model (labeled privileged), then the two-assignment model. [Evidence](docs/evidence/latch-development/README.md)
+
+## 14 December 2026 — same odds, different answer: access, audit, composition, interventions and the carousel reference
+
+**Assignment.** `CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md` with `artifacts/latch-v1/INDEPENDENT_REVIEW.md`. Branch `claude/same-odds` from `cfe4974`. Development ranges: latch readers 7,500,000+, latch development 7,100,000+, decision calibration 7,500,000+ and mean images 7,600,000+, carousel training 7,400,000+, carousel development 7,300,000+. Reserved latch range 7,900,000+ untouched.
+
+**Reproduced first.**
+- Checkpoint hash `9ad407cc…1532`.
+- `independent_audit.py` exactly.
+- `independent_probe.py`: 42 of 50 values identical; the other 8 are near-chance values differing in the third decimal.
+- C/D `CONFIRMED`.
+
+**Decision audit** (`scripts/latch_decision_audit.py`, 768 episodes):
+- The scorer is right on true frames: 100%, choosing left 50% of the time.
+- Every variant of scoring the model's own predictions gives 50%.
+- Calibration fits zero weight.
+- The model predicts "left opens" in every episode, so the failure is in the predictions, not the scorer.
+
+**Access** (`scripts/latch_access.py`, 87 min CPU). On the frozen model, history readers recover fault 100%, recorder 95.7% and left colour 81.7%, but the safe bay at only 50.0%. The aligned MLP gets 84.8%, and the hand rule on aligned component readers 93.4%. The prefix-removal control takes the fault to 50%. Random networks under MLP readers gave chance for fault and recorder. A ridge probe on the same features (`scripts/latch_random_reconcile.py`) recovers 80–100% fault and 61–97% recorder, depending on the initialization. Both earlier reports stand. Probe choice matters.
+
+**Composition** (`scripts/latch_composition.py`):
+- History readers trained on the safe label do not fit their own training data, at either 3k or 30k updates.
+- On true one-hot facts an MLP gets 100%; with 200 noise dimensions, 48.3% on test (100% on train).
+- A jointly supervised pooled reader failed even on its component targets, so it is uninformative.
+
+**End-to-end RGB Transformer** (`scripts/latch_supervised.py --model classifier`, 3,000 updates, 5–8 min each):
+- Label + lamp + fault heads: 50.0% in seeds 1729–1731. Its answers follow the irrelevant lamp: lamp input swaps flip 100% of them.
+- Adding recorder and left-colour heads: 100% in all three seeds, with 192/192 groups and 384/384 + 384/384 fork reversals.
+- Either colour head alone (with the fault head): 100%.
+- Frame recall (not privileged; weight 1, 24 × 32 target): 50%.
+
+**A prediction tested.** Written before running (`docs/evidence/same-odds-development/PREDICTIONS.md`), using the leap of Abbe, Boix-Adserà and Misiakiewicz (2023):
+- With no fault head, a recorder head alone should fail. Result: 50.0%.
+- With no fault head, recorder and left-colour heads together should succeed. Result: 100.0%.
+
+**Interventions** (`scripts/latch_interventions.py`, 768 recipients × 5 factors × 6 models):
+- On the three solving models, input interventions do exactly what the logic requires. Fault and recorder flip 100% of answers; both together, lamp and sham flip 0%. The lamp swap flips the lamp answer 100%.
+- Editing the first-block states only at the evidence positions flips 12–64%. The evidence has already been copied forward into later states and into the decision position, with a split that varies by seed: the fault sits mostly in later states for seed 1729 (70 vs 30) and mostly in the decision position for seed 1731 (19 vs 81).
+- Mixed edits (both, sham) flip 6–45%: off-distribution states.
+
+**Carousel** (`afterimage/carousel_doors.py`, `scripts/carousel_reference.py`, `scripts/carousel_replay.py`):
+- The exact enumerator agrees with the cyclic rule on 54/54 cases.
+- Bayes ceilings: only order + flash + photo solves decisive cases; every other subset gives at most 50% on them, and the marginal updater gives 50%.
+- 192 + 192 rendered pairs, all assertions passed; paired replay recorded; RGB tracker 1,296/1,296.
+- The ceiling table first mixed the "told the case class" definition into per-class columns. It was corrected before reporting, and both definitions are now written.
+- First learners (4,000 updates, batch 16, about 70 min each) are at chance, 32–36%. Component heads show flash bay and photo bay at 100%, but order and photographed door at chance: the per-layout door colours make identity a matching problem.
+
+**Decision.** The latch failure is located in the learning signal for composing facts from different times, not in storage or scoring. The fix that works is privileged. Next:
+- a fixed-identity carousel (running) to test the same explanation on a second task;
+- then a non-privileged route: a curriculum, or episodes in which fewer facts vary;
+- world-model variants under the same leap analysis;
+- the multi-hypothesis model.
+
+[Evidence](docs/evidence/same-odds-development/README.md)

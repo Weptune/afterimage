@@ -136,6 +136,37 @@ def main():
         text, summ = supervised(sup, args.out / "latch_supervised_rows.csv")
         (args.out / "latch_supervised_summary.json").write_text(json.dumps(summ, indent=1))
         parts += ["## Supervised RGB sequence classifiers (768 development episodes each)", text]
+    rec = args.runs / "latch/access/random_reconcile.json"
+    if rec.exists():
+        r = json.loads(rec.read_text())
+        shutil.copy(rec, args.out / "latch_random_reconcile.json")
+        cols = [f"{f}/{m}" for f in ("fault", "recorder", "left_colour") for m in ("ridge", "mlp")]
+        lines = ["| Network | " + " | ".join(cols) + " |", "|---|" + "---:|" * len(cols)]
+        for name, v in r.items():
+            lines.append(f"| {name} | " + " | ".join(pct(v[c]) for c in cols) + " |")
+        parts += ["## Single-frame facts from trained and random networks (same features, two probes)", "\n".join(lines)]
+    diag = args.runs / "latch/access/composition_diag.json"
+    if diag.exists():
+        d = json.loads(diag.read_text())
+        shutil.copy(diag, args.out / "latch_composition_diag.json")
+        lines = ["| Reader | safe | fault | recorder | left colour |", "|---|---:|---:|---:|---:|"]
+        for name, v in d.items():
+            last = v["test_curve"][-1]
+            lines.append(f"| jointly supervised history reader, {name} | " + " | ".join(pct(last[k]) for k in ("safe", "fault", "rec", "left")) + " |")
+        parts += ["## Jointly supervised history readers (test, final checkpoint)", "\n".join(lines)]
+    inter = args.runs / "latch/interventions/interventions_summary.json"
+    if inter.exists():
+        d = json.loads(inter.read_text())
+        shutil.copy(inter, args.out / "latch_interventions_summary.json")
+        shutil.copy(inter.parent / "intervention_rows.csv", args.out / "latch_intervention_rows.csv")
+        levels = ("input", "stored_l0", "span_l0", "final_l0", "stored_l1")
+        lines = ["| Model | Factor | n | " + " | ".join(levels) + " | lamp answer flips (input) |",
+                 "|---|---|---:|" + "---:|" * (len(levels) + 1)]
+        for model, fs in d.items():
+            for factor, v in fs.items():
+                lines.append(f"| {model} | {factor} | {v['n']} | " + " | ".join(pct(v[f'{l}_flip']) for l in levels) +
+                             f" | {pct(v['input_lamp_flip'])} |")
+        parts += ["## Interventions: percentage of safe-bay answers that flip", "\n".join(lines)]
     ref = args.runs / "carousel/reference"
     for name in ("carousel_reference_summary.json", "carousel_symbolic_rows.csv", "carousel_pair_rows.csv"):
         if (ref / name).exists():

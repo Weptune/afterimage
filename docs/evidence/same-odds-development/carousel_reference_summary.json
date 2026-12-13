@@ -1,0 +1,178 @@
+{
+  "truth_table": [
+    {
+      "order": "A->B->C",
+      "arrangements": [
+        "ABC",
+        "BCA",
+        "CAB"
+      ],
+      "bay_identity_marginals": [
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ],
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ],
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ]
+      ],
+      "jammed_marginals_flash_at_bay2": [
+        0.3333,
+        0.3333,
+        0.3333
+      ],
+      "photo": "bay 1 held A",
+      "jammed": "B",
+      "jammed_by_enumeration": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "order": "A->C->B",
+      "arrangements": [
+        "ACB",
+        "BAC",
+        "CBA"
+      ],
+      "bay_identity_marginals": [
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ],
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ],
+        [
+          0.3333,
+          0.3333,
+          0.3333
+        ]
+      ],
+      "jammed_marginals_flash_at_bay2": [
+        0.3333,
+        0.3333,
+        0.3333
+      ],
+      "photo": "bay 1 held A",
+      "jammed": "C",
+      "jammed_by_enumeration": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "ceilings": {
+    "nothing": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "order": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "flash": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "photo": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "order+flash": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "order+photo": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "flash+photo": {
+      "decisive (flash bay != photo bay)": 0.5,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 0.6666666666666666
+    },
+    "order+flash+photo": {
+      "decisive (flash bay != photo bay)": 1.0,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 1.0
+    }
+  },
+  "ceilings_if_told_case_class": {
+    "nothing": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "order": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "flash": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "photo": {
+      "decisive (flash bay != photo bay)": 0.5,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 0.6666666666666666
+    },
+    "order+flash": {
+      "decisive (flash bay != photo bay)": 0.3333333333333333,
+      "easy (flash bay == photo bay)": 0.3333333333333333,
+      "all": 0.3333333333333333
+    },
+    "order+photo": {
+      "decisive (flash bay != photo bay)": 0.5,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 0.6666666666666666
+    },
+    "flash+photo": {
+      "decisive (flash bay != photo bay)": 0.5,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 0.6666666666666666
+    },
+    "order+flash+photo": {
+      "decisive (flash bay != photo bay)": 1.0,
+      "easy (flash bay == photo bay)": 1.0,
+      "all": 1.0
+    }
+  },
+  "elementary_cases": {
+    "decisive": 36,
+    "easy": 18
+  },
+  "exact_enumerator_accuracy": 1.0,
+  "cyclic_rule_agrees_with_enumeration": true,
+  "marginal_updater_expected_accuracy": {
+    "decisive": 0.5,
+    "easy": 1.0
+  },
+  "rendered_pairs": {
+    "same_history_two_photos": 192,
+    "opposite_orders_same_photo": 192
+  },
+  "rendered_layouts": "7300000..+15",
+  "pixel_assertions": "all passed"
+}

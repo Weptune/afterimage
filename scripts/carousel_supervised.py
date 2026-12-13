@@ -44,12 +44,12 @@ def sample(rng, holdout):
             return make_case(rng, s, f, j, k)
 
 
-def batch(step, size, holdout, library):
+def batch(step, size, holdout, library, identity="matched"):
     rng = np.random.default_rng([1729, step, 5])
     timing = [(w, d) for w in range(2) for d in (1, 2)][int(rng.integers(4))]
     eps = []
     for i in range(size):
-        layout = Layout.from_seed(TRAIN_START + step * size + i, library, timing=timing)
+        layout = Layout.from_seed(TRAIN_START + step * size + i, library, timing=timing, identity=identity)
         eps.append(build(layout, sample(rng, holdout), "repair_0"))
     return eps
 
@@ -148,7 +148,7 @@ def train(args, library):
     hold = HOLDOUTS[args.holdout]
     history, began = [], time.perf_counter()
     for step in range(1, args.updates + 1):
-        eps = batch(step + 100_000 * (args.seed - 1729), args.batch, hold, library)
+        eps = batch(step + 100_000 * (args.seed - 1729), args.batch, hold, library, args.identity)
         f, a, v, y = tensors(eps)
         out = model(f, a, v, eps[0].layout.reveal)
         loss = F.cross_entropy(out["repair_bay"], y[:, 0]) + F.cross_entropy(out["jammed"], y[:, 1])
@@ -156,14 +156,19 @@ def train(args, library):
             loss = loss + sum(F.cross_entropy(out[k], y[:, 2 + i]) for i, k in enumerate(AUX))
         opt.zero_grad(set_to_none=True); loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
-        history.append(dict(step=step, loss=float(loss), repair_acc=float((out["repair_bay"].argmax(1) == y[:, 0]).float().mean())))
+        row = dict(step=step, loss=float(loss), repair_acc=float((out["repair_bay"].argmax(1) == y[:, 0]).float().mean()))
+        for i, k in enumerate(AUX):
+            if k in out:
+                row[f"{k}_acc"] = float((out[k].argmax(1) == y[:, 2 + i]).float().mean())
+        history.append(row)
         if step % 100 == 0:
             r = history[-100:]
-            print(f"{step} loss={np.mean([x['loss'] for x in r]):.3f} repair={np.mean([x['repair_acc'] for x in r]):.3f}", flush=True)
+            extra = " ".join(f"{k}={np.mean([x[k + '_acc'] for x in r]):.2f}" for k in AUX if k + "_acc" in r[-1])
+            print(f"{step} loss={np.mean([x['loss'] for x in r]):.3f} repair={np.mean([x['repair_acc'] for x in r]):.3f} {extra}", flush=True)
         if step % 1000 == 0 or step == args.updates:
             torch.save(dict(model=model.state_dict(), step=step, seed=args.seed, holdout=args.holdout, aux=args.aux_components), args.out / f"step-{step:06d}.pt")
     (args.out / "training.json").write_text(json.dumps(dict(meta=dict(updates=args.updates, batch=args.batch, seed=args.seed,
-        holdout=args.holdout, aux_components=args.aux_components, parameters=sum(p.numel() for p in model.parameters()), wall_seconds=time.perf_counter() - began),
+        holdout=args.holdout, aux_components=args.aux_components, identity=args.identity, parameters=sum(p.numel() for p in model.parameters()), wall_seconds=time.perf_counter() - began),
         history=history)))
     return model
 
@@ -226,6 +231,8 @@ def main():
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--dev-layouts", type=int, default=24)
     parser.add_argument("--tracker-only", action="store_true")
+    parser.add_argument("--identity", choices=("matched", "fixed"), default="matched",
+                        help="matched: door colours drawn per layout; fixed: A red, B green, C blue")
     parser.add_argument("--aux-components", action="store_true",
                         help="Also supervise order, flash bay, photo bay and photographed door (privileged)")
     args = parser.parse_args()
@@ -234,7 +241,7 @@ def main():
     model = None if args.tracker_only else train(args, train_lib)
     if model is not None:
         model.eval()
-    rows = evaluate(model, layout_range(DEV_START, args.dev_layouts, dev_lib), HOLDOUTS[args.holdout])
+    rows = evaluate(model, layout_range(DEV_START, args.dev_layouts, dev_lib, args.identity), HOLDOUTS[args.holdout])
     summary = summarize(rows)
     (args.out / "eval.json").write_text(json.dumps(dict(summary=summary, rows=rows), indent=1))
     print(json.dumps(summary, indent=1))

@@ -130,12 +130,21 @@ class Layout:
     dark: int                  # dark frames between the flash and the turn to the board, 1..2
 
     @classmethod
-    def from_seed(cls, seed, library, *, timing=None):
+    def from_seed(cls, seed, library, *, timing=None, identity="matched"):
+        """identity="matched": each door's dominant colour channel is drawn per layout, so a door is
+        recognised only by matching it to the reference board. identity="fixed": A is always
+        red-dominant, B green, C blue (same random draws otherwise), which makes door identity a
+        first-order visual feature and isolates the memory question."""
         rng = np.random.default_rng([seed, 31337])
         rows = rng.choice(len(library), 3, replace=False)
         shapes = tuple(tuple(int(v) for v in library[r]) for r in rows)
         colors = []
-        for channel in rng.permutation(3):
+        channels = rng.permutation(3)
+        if identity == "fixed":
+            channels = np.arange(3)
+        elif identity != "matched":
+            raise ValueError(identity)
+        for channel in channels:
             rgb = rng.integers(55, 156, size=3)
             rgb[channel] = rng.integers(216, 256)
             colors.append(tuple(int(v) for v in rgb))
@@ -408,9 +417,9 @@ def libraries():
     return glyph_sets()
 
 
-def layout_range(start, count, library):
+def layout_range(start, count, library, identity="matched"):
     timings = [(w, d) for w in range(2) for d in (1, 2)]
-    return [Layout.from_seed(start + i, library, timing=timings[i % len(timings)]) for i in range(count)]
+    return [Layout.from_seed(start + i, library, timing=timings[i % len(timings)], identity=identity) for i in range(count)]
 
 
 PERMUTATIONS = tuple(permutations(range(3)))

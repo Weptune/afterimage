@@ -1,0 +1,369 @@
+{
+ "classifier-aux-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "parameters": 378292,
+   "wall_seconds": 462.9480573429996,
+   "threads": 1
+  }
+ },
+ "classifier-aux-s1730": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1730,
+   "decision_weight": 0.1,
+   "parameters": 378292,
+   "wall_seconds": 466.9001334589998,
+   "threads": 1
+  }
+ },
+ "classifier-aux-s1731": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1731,
+   "decision_weight": 0.1,
+   "aux": [
+    "recorder",
+    "final_left"
+   ],
+   "recall_weight": 0.0,
+   "parameters": 378292,
+   "wall_seconds": 470.8829993160002,
+   "threads": 1
+  }
+ },
+ "classifier-final_left-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "aux": [
+    "final_left"
+   ],
+   "recall_weight": 0.0,
+   "parameters": 377905,
+   "wall_seconds": 599.6165953310001,
+   "threads": 1
+  }
+ },
+ "classifier-nofault-components-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "aux": [
+    "recorder",
+    "final_left"
+   ],
+   "recall_weight": 0.0,
+   "fault_head": false,
+   "parameters": 378034,
+   "wall_seconds": 344.1718649639997,
+   "threads": 1
+  }
+ },
+ "classifier-nofault-recorder-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.2890625,
+   "lamp": 1.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 90,
+    "both_correct": 45
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "aux": [
+    "recorder"
+   ],
+   "recall_weight": 0.0,
+   "fault_head": false,
+   "parameters": 377647,
+   "wall_seconds": 348.2396295540002,
+   "threads": 1
+  }
+ },
+ "classifier-recall-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.5729166666666666,
+   "lamp": 1.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 168,
+    "both_correct": 84
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "aux": [],
+   "recall_weight": 1.0,
+   "parameters": 1008814,
+   "wall_seconds": 445.00874442199984,
+   "threads": 1
+  }
+ },
+ "classifier-recorder-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 1.0,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    192,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 384
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "aux": [
+    "recorder"
+   ],
+   "recall_weight": 0.0,
+   "parameters": 377905,
+   "wall_seconds": 511.68533077699976,
+   "threads": 1
+  }
+ },
+ "classifier-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1729,
+   "decision_weight": 0.1,
+   "parameters": 377518,
+   "wall_seconds": 300.445106218,
+   "threads": 1
+  }
+ },
+ "classifier-s1730": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1730,
+   "decision_weight": 0.1,
+   "parameters": 377518,
+   "wall_seconds": 276.150934797,
+   "threads": 1
+  }
+ },
+ "classifier-s1731": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.5,
+   "lamp": 1.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   }
+  },
+  "meta": {
+   "model": "classifier",
+   "updates": 3000,
+   "seed": 1731,
+   "decision_weight": 0.1,
+   "parameters": 377518,
+   "wall_seconds": 450.81659607100005,
+   "threads": 1
+  }
+ }
+}

@@ -102,7 +102,7 @@ def train(args):
     visible = np.load(args.data / "train" / "visible.npy", mmap_mode="r")
     ids = json.loads((args.data / "train" / "ids.json").read_text())
     if args.model == "classifier":
-        heads = {"safe_bay": 2, "lamp": 2, "fault": 2}
+        heads = {"safe_bay": 2, "lamp": 2} if args.no_fault_head else {"safe_bay": 2, "lamp": 2, "fault": 2}
         heads.update({k: 3 for k in aux_names(args)})
         model = SequenceClassifier(heads, context=24)
         if args.recall_weight > 0:
@@ -124,7 +124,7 @@ def train(args):
         if args.model == "classifier":
             stop = reveal_index(visible[i])
             out = model(f, a, v, stop, return_state=True)
-            loss = sum(F.cross_entropy(out[k], y[:, j]) for j, k in enumerate(("safe_bay", "lamp", "fault")))
+            loss = sum(F.cross_entropy(out[k], y[:, j]) for j, k in enumerate(("safe_bay", "lamp", "fault")) if k in out)
             if aux_names(args):
                 comp = torch.tensor([component_labels(x) for x in ids[i]])
                 for k in aux_names(args):
@@ -153,6 +153,7 @@ def train(args):
                        args.out / f"step-{step:06d}.pt")
     meta = dict(model=args.model, updates=args.updates, seed=args.seed, decision_weight=args.decision_weight,
                 aux=list(aux_names(args)) if args.model == "classifier" else [], recall_weight=args.recall_weight,
+                fault_head=not args.no_fault_head,
                 parameters=sum(p.numel() for p in params), wall_seconds=time.perf_counter() - began, threads=args.threads)
     (args.out / "training.json").write_text(json.dumps(dict(meta=meta, history=history)))
     return model, head
@@ -222,6 +223,8 @@ def main():
                         help="Also supervise recorder and final-left colour channels (decomposed supervision)")
     parser.add_argument("--aux-only", nargs="+", choices=("recorder", "final_left"),
                         help="Supervise only the named component(s) (ablation of --aux-components)")
+    parser.add_argument("--no-fault-head", action="store_true",
+                        help="Drop the fault-side head (tests which supervised facts make the label learnable)")
     parser.add_argument("--recall-weight", type=float, default=0.0,
                         help="Weight of the non-privileged retrospective frame-recall loss")
     args = parser.parse_args()
@@ -229,10 +232,10 @@ def main():
     if args.eval_only:
         snap = torch.load(args.eval_only, map_location="cpu", weights_only=True)
         if snap["kind"] == "classifier":
-            heads = {"safe_bay": 2, "lamp": 2, "fault": 2}
-            for k in ("recorder", "final_left"):
+            heads = {"safe_bay": 2, "lamp": 2}
+            for k in ("fault", "recorder", "final_left"):
                 if f"heads.{k}.weight" in snap["model"]:
-                    heads[k] = 3
+                    heads[k] = 2 if k == "fault" else 3
             model = SequenceClassifier(heads, context=24); head = None
             if any(k.startswith("recall.") for k in snap["model"]):
                 model.enable_recall(24)
