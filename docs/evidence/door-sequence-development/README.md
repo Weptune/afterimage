@@ -57,7 +57,7 @@ Two runs shared two cores at a time, so wall times are not clean speed compariso
 
 Overfit check: `selective` was trained for 2,400 updates on the first 8 stream batches. On those same 96 clips it read 97.9% visible and 89.6% hidden. Targets, action indices and the readout work. This number says nothing about generalization.
 
-### Result: every world model learned the bay rule
+### The three memory-preserving variants favored the earlier bay
 
 Development scenes, all arms pooled (13,824 episodes per model). The full per-arm table is in [pilot_table.md](pilot_table.md).
 
@@ -82,7 +82,7 @@ For the sign-swap pair above, the three memory models produce the same predicted
 - **Training removes identity from the pooled code.** A logistic probe used the same budget for every encoder (|code(glimpse) − code(view)| for both views; fit on 108 scenes, test on 108). On stable signs, a randomly initialized encoder of the same architecture let the probe recover the returned door 89.1% of the time. The trained encoders reached 61–70%. On repainted signs, every encoder was at 49–54% ([probe_summary.json](probe_summary.json)).
 - **The spatial comparison carries color identity, but the gate ignores it.** Without any fitting, its stride-4 map similarity ranks the correct earlier view first in 87.4% of stable cases (random-init maps: 93.1%), and 51–52% for repainted stripes. The learned gate suppressed the second view more than the first (0.176 versus 0.054) whether A or B returned: a heading rule.
 
-The negative result therefore points upstream of the gate. Future-frame prediction at this resolution and sign size gives the model no reason to keep or render the identity cue. Even a correct comparison signal is not used, because the bay rule already earns 75% of hidden answers.
+The negative result therefore points upstream of the gate. The pixel objective rewards door identity on informative pairs, but the small sign contributes relatively little to whole-frame error. Even a correct comparison signal is not used, because the bay rule already earns 75% of hidden answers.
 
 ## Next decision
 
@@ -137,7 +137,7 @@ On partly covered signs, spatial minus selective on the primary endpoint was +0.
 
 **What changed and what did not.** The encoders now carry identity. With the same probe budget as in the pilot, the trained 12,000-update encoders recovered the returned door on 97–99% of stable cases, 75–79% of repainted cases and 66–69% of partly covered cases. Before the change they scored 61–70% and about 50%. Without any fitting, the spatial map comparison now ranks the correct earlier view first in 99.5% of stable cases and 66.7% of repainted cases. The gate still ignores that signal: it suppressed the two earlier views almost equally (0.358 vs 0.352), whichever door returned. Meanwhile the models now render the repainted sign color in the hidden bay, but they lose the door state there: the door region is predicted as an average of open and shut ([figure](large-sign/pilot_predictions_pair-large.png)).
 
-**Interpretation.** At 64 × 48 with this architecture and budget, future-frame prediction did not learn identity-based memory assignment in either geometry. With small signs, identity was not represented and the gate used heading (the bay rule). With large signs, identity is represented and even ranked correctly by the comparison, but the gate is not trained to use it. Remembering the hidden door's status also got worse, because the loss now favors rendering the sign. The supported claim is a negative one, specific to the conditions tested here. It is not a general impossibility result. Explicit sign alignment (95.8–99.1%) remains far ahead of every prediction-trained model on the same scenes.
+**Interpretation.** At 64 × 48 with this architecture and budget, future-frame prediction did not learn identity-based memory assignment in either geometry. With small signs, stable identity was weakly accessible from the pooled code, and the memory-preserving models favored the earlier bay. With large signs, identity is represented and even ranked correctly by the comparison, but the gate is not trained to use it. Hidden-door status accuracy also fell on convergent cases. A trade-off with sign reconstruction is plausible, but the loss allocation was not independently manipulated. The supported claim is a negative one, specific to the conditions tested here. It is not a general impossibility result. Explicit sign alignment (95.8–99.1%) remains far ahead of every prediction-trained model on the same scenes.
 
 **Next decision.** Close this branch as it stands for the paper. One option remains, clearly labeled as a separate experiment: add an auxiliary correspondence target, a supervised "which earlier view matches" signal into the gate. That would test whether the bottleneck is the training signal rather than the representation. It counts as privileged supervision and must be reported that way.
 
@@ -151,3 +151,9 @@ Reproduce the follow-up:
 #   the same for whole_frame and spatial; evaluate and report as above with --sign-profile large --tag=-large --step 12000
 & $py -m scripts.door_sequence_probe --data runs/door-seq-large/data --runs runs/door-seq-large --out large-probe.json --checkpoint selective=runs/door-seq-large/s1729-selective-12k/step-012000.pt
 ```
+
+## Paired prediction check for the manuscript
+
+Run from the repository root: `python -m scripts.score_door_sign_pairs --out runs/sign_pair_readouts.csv` (create the output parent if needed). The script joins hidden-query predictions to both episode IDs in each divergent sign-swap pair. The [archived counts](sign_pair_readouts.csv) distinguish changing the binary answer, getting both members right, and having a tie or abstention on either member. Pairs share scenes. This is a post hoc description of the existing seed, not additional independent training runs.
+
+For the 864 partly covered large-sign pairs the spatial model changed its hidden answer on 32 pairs and solved both members of 16. The selective model changed on 33 and solved both on 16. Alignment changed on 792 and solved both on 792. None of these three methods had an unresolved pair in this condition.

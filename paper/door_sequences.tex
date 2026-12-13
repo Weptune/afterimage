@@ -1,0 +1,24 @@
+\subsection{Does a world model use a sign that it can recognize?}
+\label{sec:sequence}
+
+The stripe matcher receives an extracted sign and learns which earlier door it belongs to. We next trained world models on the harder task of predicting the actual future camera frame from RGB images, actions and the sensor flag. In this experiment the bays are perpendicular. The camera sees A, turns to B, loses vision and glimpses the second bay again. The doors may have exchanged places, and the revealed door may have opened or closed. In the hidden query, the camera turns back in darkness. If A and B initially had different states, the correct hidden answer depends on which door returned. If both started open or both started closed, the agent can answer by retaining their common earlier state.
+
+Each of 216 development scenes supplies 64 balanced episodes and two query forks per episode. We score the predicted hidden frame against open and closed simulator renders on the pixels where those renders differ. A sign-swap pair holds the earlier images, actions, camera pose and visible door status fixed. Changing the sign in the return image can then reverse the correct hidden answer. Separate history-flip pairs hold the return image fixed while reversing an earlier door state. These controls distinguish the need to identify the visible door from the need to remember the other one.
+
+\paragraph{Small signs encouraged reliance on bay position.}
+At training seed 1729 we compared four predictors using the same stream of 16-action clips for 6,000 updates each: ungated, whole-frame, per-token selective, and a selective variant with an additional comparison of spatial feature maps. All four answered the visible question correctly. When the two earlier door states differed, the per-token model was correct on 84.3\% of cases without a swap and 15.6\% after a swap, pooling the four appearance conditions. Its accuracy was 99.5\% when the earlier states agreed. This pattern is consistent with remembering a door's previous bay and failing to follow it when it moves. The whole-frame model scored 50\% even when the earlier states agreed.
+
+\paragraph{Larger signs made identity readable.}
+We increased the frontal sign area from about 3\% to 14\% of a frame. In a planned retention check after 3,000 updates, a fitted readout of the selective encoder identified stable signs on 99.2\% of queries and repainted signs on 68.3\%. The 6,000-update selective model subsequently missed the hidden-memory floor, triggering a second pass over the training stream. Three variants reached 12,000 updates. The spatial and per-token variants both restarted their Adam moments at 6,000 updates. The whole-frame variant retained its moments. The ungated baseline was omitted from this extension.
+
+At 12,000 updates the three models still answered the visible question correctly. On hidden queries where assignment mattered, accuracy pooled over appearance conditions was 50.0\% for whole-frame, 49.9\% for per-token and 50.0\% for spatial. On stable signs the spatial comparison ranked the correct earlier view first in 99.5\% of cases. A correct internal ranking therefore coexisted with poor hidden-door predictions.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.98\linewidth]{figures/sequence_predictions.png}
+\caption{One large-sign pair on development scene 6200003. Only 143 pixels in the returning glimpse differ. The left column shows the true future view of the hidden bay. Each predictor gives a frame read as closed for both members, although the upper target is open.}\label{fig:sequence}
+\end{figure}
+
+\paragraph{Did changing the sign change the answer?}
+In a post hoc check we paired the individual predictions for partly covered, large signs. In all 864 pairs the correct hidden state reverses. The spatial model changed its binary answer in 32 pairs and got both members right in 16. The per-token model changed its answer in 33 pairs and got both right in 16. The hand-written stripe alignment rule got both right in 792 pairs. This direct comparison helps interpret a mean near 50\%: the learned models usually gave the same door answer to both members.
+
+These runs separate recognizing the returned door from using its identity to predict the unseen door. They also expose a second problem: with large signs the spatial model scored only 50.1\% on the hidden door even when both earlier states agreed. Thus a failure to retain door state can limit performance alongside a failure to select the right memory. Neither sign size met the pilot's criteria for a five-seed study. These estimates describe a single training seed, the tested loss and architectures, and one development generator.
