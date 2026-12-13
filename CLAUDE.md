@@ -1,5 +1,15 @@
 # Afterimage — research handoff for Claude
 
+**Start here on main, 14 December 2026.** Read the [current assignment](CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md), the [independent review](artifacts/latch-v1/INDEPENDENT_REVIEW.md), and the [latch pilot evidence](docs/evidence/latch-development/README.md). The earlier handoff below explains the paper and the experiments that led here. The first latch pilot is complete. Its native policy always chose left, while supervised readers with known timestamps and a hand-written rule recovered the right choice on all 768 development episodes.
+
+On a fresh clone, run this once from the repository root using the project Python environment. It creates a working copy of the checkpoint, training log, review, probe code and expected results. The command stops if `runs/latch` already exists. In that case compare the existing files with `artifacts/latch-v1` and copy only missing inputs. Use the tracked JSON as the reference when rerunning the probe.
+
+```sh
+python -c "import shutil; shutil.copytree('artifacts/latch-v1', 'runs/latch')"
+```
+
+The full training streams and earlier door-model weights are separate local artifacts. The first frozen latch analysis uses the included checkpoint and regenerates its small evaluation set.
+
 **Start here. Snapshot prepared 13 December 2026.** The owner wants one readable, evidence-driven paper with real simulator visuals. The proofread scientific baseline is commit `7f485e1` on `codex/dream-study-handoff`. The paper is [paper/main.pdf](paper/main.pdf). The latest completed experiment tested which door a new observation belongs to. **Update on the door-sequence branch.** The paired generator, seed-1729 pilot and large-sign extension described in Section 6 are complete. The proofread baseline is followed by a manuscript section reporting these single-seed development results. Read [the sequence evidence](docs/evidence/door-sequence-development/README.md) and [the new section](paper/door_sequences.tex) first. The next mechanistic question is whether supplying the correct assignment can rescue hidden status when that status is still retained.
 
 ## 1. Get the right checkout

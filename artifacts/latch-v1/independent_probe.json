@@ -1,0 +1,108 @@
+{
+  "trained": {
+    "event_encoder_side": 1.0,
+    "lamp_encoder_lamp": 1.0,
+    "clue_encoder_panel_color": 1.0,
+    "final_encoder_left_color": 0.9895833333333334,
+    "encoder_hand_rule": 0.9947916666666666,
+    "event_latent_side": 1.0,
+    "lamp_latent_lamp": 1.0,
+    "clue_latent_panel_color": 1.0,
+    "final_latent_left_color": 1.0,
+    "latent_hand_rule": 1.0,
+    "preclue_stored_event_side": 1.0,
+    "decision_lamp_lamp": 1.0,
+    "decision_event_side": 1.0,
+    "decision_panel_panel_color": 1.0,
+    "decision_aligned_rule": 1.0,
+    "decision_current_mlp_train_test": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5013020634651184
+      ],
+      [
+        0.5,
+        0.5013020634651184
+      ]
+    ],
+    "decision_aligned_mlp_train_test": [
+      [
+        0.7838541865348816,
+        0.7786458134651184
+      ],
+      [
+        0.7122395634651184,
+        0.6901041865348816
+      ],
+      [
+        0.6328125,
+        0.64453125
+      ]
+    ],
+    "preclue_current_side": 0.859375,
+    "preclue_current_lamp": 1.0,
+    "decision_current_side": 0.71484375,
+    "decision_current_lamp": 0.9986979166666666,
+    "decision_current_panel_color": 0.7044270833333334,
+    "decision_current_left_color": 1.0,
+    "decision_current_safe_bay": 0.5026041666666666,
+    "decision_current_swap": 0.4921875
+  },
+  "random": {
+    "event_encoder_side": 1.0,
+    "lamp_encoder_lamp": 1.0,
+    "clue_encoder_panel_color": 1.0,
+    "final_encoder_left_color": 1.0,
+    "encoder_hand_rule": 1.0,
+    "event_latent_side": 0.90625,
+    "lamp_latent_lamp": 1.0,
+    "clue_latent_panel_color": 0.9088541666666666,
+    "final_latent_left_color": 0.8932291666666666,
+    "latent_hand_rule": 0.8125,
+    "preclue_stored_event_side": 0.90625,
+    "decision_lamp_lamp": 1.0,
+    "decision_event_side": 0.90625,
+    "decision_panel_panel_color": 0.9088541666666666,
+    "decision_aligned_rule": 0.8125,
+    "decision_current_mlp_train_test": [
+      [
+        0.5013020634651184,
+        0.4986979067325592
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5006510615348816,
+        0.5
+      ]
+    ],
+    "decision_aligned_mlp_train_test": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "preclue_current_side": 0.8802083333333334,
+    "preclue_current_lamp": 1.0,
+    "decision_current_side": 0.7994791666666666,
+    "decision_current_lamp": 1.0,
+    "decision_current_panel_color": 0.9583333333333334,
+    "decision_current_left_color": 0.95703125,
+    "decision_current_safe_bay": 0.48828125,
+    "decision_current_swap": 0.5013020833333334
+  }
+}
