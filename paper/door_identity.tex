@@ -12,7 +12,7 @@ The fixed heading rule succeeds at the original junction because the two memorie
 For each of 128 development scenes we enumerate 32 cases, crossing four combinations of earlier states, both return bays, whether the doors exchange bays, and both states of the visible door. The scenes vary wall palette, sign color and camera depth within one room geometry. In every case, flipping the state of the door behind the opaque screen leaves the return image byte-identical. Changing the visible state changes the image. Exchanging door identity at the same bay and visible state changes only sign pixels. Thus a policy that ignores the sign can encounter identical inputs with different correct answers. The two answers agree across the identity swap only when both earlier doors already had the newly visible state, one quarter of this balanced test. For the other three quarters an identity-blind policy can be right on at most one member of the pair. This gives an overall ceiling of $62.5\%$ for a policy that sees prior door states and return geometry but lacks the current sign.
 
 \begin{table}[!ht]\centering
-\caption{Development controls in the same-heading door test. The denominator is 4,096 trials overall and 2,048 trials where the revealed door actually changed. Each column counts trials on which both door answers are right. All policies are deterministic.}
+\caption{Development controls in the same-heading door test. The denominator is 4,096 trials overall and 2,048 trials where the revealed door actually changed. Each percentage gives the fraction of trials with both door answers correct. All policies are deterministic.}
 \label{tab:door-identity}
 \begin{tabular}{lrr}\toprule
 Policy & All trials & Revealed door changed \\ \midrule
@@ -21,7 +21,7 @@ Copy new status to both doors & 50\% & 50\% \\
 Update the first memory (same heading) & 62.5\% & 50\% \\
 Update the memory from the current bay & 62.5\% & 50\% \\
 Match the sign to an earlier image & 100\% & 100\% \\
-Update the simulator's revealed identity & 100\% & 100\% \\
+Update the correct door (oracle) & 100\% & 100\% \\
 \bottomrule\end{tabular}
 \end{table}
 

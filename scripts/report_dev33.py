@@ -121,7 +121,7 @@ def build(summary: dict) -> str:
                     f"\\textbf{{{macros[k + 'Joint']}}} & {seeds} & {macros[k + 'RevHid']} & {macros[k + 'TwoGlimpse']} \\\\")
     lines += [r"\newcommand{\devBaselineTable}{%",
               r"\begin{tabular}{@{}lrrrrlrr@{}}", r"\toprule",
-              r"Model (5 seeds) & Params & Front & Side & Both & Both, per seed & Side, reversed & Two glimpses \\",
+              r"Model (5 seeds) & Params & Front & Side & Both & Both, per seed & Side, reversed & Both visible \\",
               r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}}"]
 
     # Table: angle sweep (position matched), side accuracy and joint

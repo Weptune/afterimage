@@ -23,13 +23,13 @@ Pixel-threshold gate (earlier study) & \texttt{frozen-v2} & 854{,}739 & 1, Round
 \midrule
 Ungated Transformer (dev only) & \texttt{plain-nogate} & 854{,}739 & no penalty \\
 Task-trained whole-frame (dev only) & \texttt{task-wholeframe} & 855{,}540 & 1, confidence from prediction loss only \\
-Fixed heading cone (dev only) & \texttt{fixed-heading-cone} & 855{,}540 & $\mathbb{1}[\cos\Delta\theta_{kj}>0.7]$ \\
+Fixed heading cone (dev only) & \texttt{fixed-heading-cone} & 855{,}540 & $\mathbf{1}[\cos\Delta\theta_{kj}>0.7]$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Observation update at sensory return.}
-When an observation $o_t$ arrives with encoder code $c_t=\mathrm{Enc}(o_t)$, the learned-confidence models compute $f_t^{\rm raw} = \sigma(\mathrm{conf\_head}(\mathrm{sg}[c_t]))$ with a 2-layer MLP ($\mathbb{R}^{48}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$). The stop-gradient $\mathrm{sg}$ applies to the encoder code only: the head's own parameters receive gradients from the prediction loss through $f_t$ as well as from the confidence target in Eq.~\eqref{eq:conf_tgt}. Let $r_t = \mathbb{I}[\text{context non-empty and } f_{t-1}<0.5]$ mark the first real observation after a dark gap. The memory entering the posterior is scaled down in proportion to $r_t f_t^{\rm raw}$:
+When an observation $o_t$ arrives with encoder code $c_t=\mathrm{Enc}(o_t)$, the learned-confidence models compute $f_t^{\rm raw} = \sigma(\mathrm{conf\_head}(\mathrm{sg}[c_t]))$ with a 2-layer MLP ($\mathbb{R}^{48}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$). The stop-gradient $\mathrm{sg}$ applies to the encoder code only: the head's own parameters receive gradients from the prediction loss through $f_t$ as well as from the confidence target in Eq.~\eqref{eq:conf_tgt}. Let $r_t = \mathbf{1}[\text{context non-empty and } f_{t-1}<0.5]$ mark the first real observation after a dark gap. The memory entering the posterior is scaled down in proportion to $r_t f_t^{\rm raw}$:
 \begin{align}
 m_t^{\rm in} &= (1 - r_t f_t^{\rm raw})\,m_{t-1}, &
 z_t^{\rm post} &= \mathrm{Post}(c_t, m_t^{\rm in}), \nonumber\\
@@ -40,22 +40,22 @@ z_t &= w_t z_t^{\rm post} + (1 - w_t) z_{t-1},
 storing $f_t = w_t$ on the emitted token. During uninterrupted vision ($r_t=0$), $w_t=1$; gating engages only at sensory return ($r_t=1$). The task-trained whole-frame baseline removes the stop-gradient and the confidence target and initializes the head's output bias at zero ($f^{\rm raw}=0.5$).
 
 \paragraph{Pairwise selective supersession and capped attention.}
-Let $h_0,\dots,h_{T-1}\in\mathbb{R}^{128}$ be the context token embeddings plus learned positional embeddings. A position $k\ge 1$ is a \emph{recontact transition} iff $f_k > 0$ and $f_{k-1} < 0.5$. For each pair $(k, j)$, the selective model scores whether glimpse $k$ supersedes earlier key $j$:
+Let $h_0,\dots,h_{T-1}\in\mathbb{R}^{128}$ be the context token embeddings plus learned positional embeddings. A position $k\ge 1$ is a \emph{recontact transition} if and only if $f_k > 0$ and $f_{k-1} < 0.5$. For each pair $(k, j)$, the selective model scores whether glimpse $k$ supersedes earlier key $j$:
 \begin{align}
 s_{kj} &= \sigma\!\left(g\!\left([Q h_k \odot K h_j,\ d_{kj},\ f_j]\right)\right) \in (0,1), \label{eq:skj}\\
 B_{ij} &= -\alpha \max_{\substack{j < k \le i \\ k\text{ recontact}}} \bigl(f_k s_{kj}\bigr), \qquad \alpha = 32, \label{eq:bias}
 \end{align}
-where $Q, K \in \mathbb{R}^{16\times 128}$, $g:\mathbb{R}^{21}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$ (\texttt{SiLU}), an empty maximum contributes $0$, and $d_{kj} = (\cos\Delta\theta_{kj}, \sin\Delta\theta_{kj}, \Delta x_{kj}^{\rm loc}/6, \Delta y_{kj}^{\rm loc}/6)$ is integrated solely from the model's own one-hot action buffer ($\pm\pi/12$ per turn, $\pm 1$ per forward/backward step, rotated into key $j$'s frame; zero simulator pose access). The matched whole-frame comparator sets $s_{kj}\equiv 1$, collapsing Eq.~\eqref{eq:bias} to a uniform penalty across all $j<k$; the fixed heading cone sets $s_{kj}=\mathbb{1}[\cos\Delta\theta_{kj}>0.7]$ from the same odometry. Because $h_k$ contains $\mathrm{one\_hot}(a_k)$, the selective weight of the glimpse token depends on the first action taken after the glimpse; with a single recontact, Eq.~\eqref{eq:bias} is then fixed for every later query.
+where $Q, K \in \mathbb{R}^{16\times 128}$, $g:\mathbb{R}^{21}\!\to\!\mathbb{R}^{16}\!\to\!\mathbb{R}$ (\texttt{SiLU}), an empty maximum contributes $0$, and $d_{kj} = (\cos\Delta\theta_{kj}, \sin\Delta\theta_{kj}, \Delta x_{kj}^{\rm loc}/6, \Delta y_{kj}^{\rm loc}/6)$ is integrated solely from the model's own one-hot action buffer ($\pm\pi/12$ per turn, $\pm 1$ per forward/backward step, rotated into key $j$'s frame; zero simulator pose access). The matched whole-frame comparator sets $s_{kj}\equiv 1$, collapsing Eq.~\eqref{eq:bias} to a uniform penalty across all $j<k$; the fixed heading cone sets $s_{kj}=\mathbf{1}[\cos\Delta\theta_{kj}>0.7]$ from the same odometry. Because $h_k$ contains $\mathrm{one\_hot}(a_k)$, the selective weight of the glimpse token depends on the first action taken after the glimpse; with a single recontact, Eq.~\eqref{eq:bias} is then fixed for every later query.
 
 During development, an uncapped selective pilot (seed~1730) grew raw dot-product logits $\ell_{ij}=q_i^\top k_j/\sqrt{d_h}$ up to $+24.4$ on contradicted front keys, outbidding an additive $-14.6$ gate bias and dropping joint accuracy to 36.7\%. Both Transformer layers in all newly trained Round~3 models therefore apply zero-parameter soft logit capping before adding $B_{ij}$:
 \begin{equation}
 \tilde{\ell}_{ij} = c\,\tanh(\ell_{ij}/c) + B_{ij}, \qquad c = 8.0.
 \label{eq:cap}
 \end{equation}
-Because $|\,c\tanh(\cdot)\,| < 8$, raw logits span less than 16 nats, so a penalty of 20 nats or more leaves a key at least 4 nats below any unpenalized key, while an unpenalized key ($B_{ij}\approx 0$) stays fully accessible. Note that $B_{ij}$ modifies attention access rather than erasing stored vectors; a low wall readout after the glimpse does not prove internal representation erasure.
+Because $|\,c\tanh(\cdot)\,| < 8$, capped logits span less than 16 nats, so a penalty of 20 nats or more leaves a key at least 4 nats below any unpenalized key, while an unpenalized key ($B_{ij}\approx 0$) stays fully accessible. Note that $B_{ij}$ modifies attention access rather than erasing stored vectors; a low wall readout after the glimpse does not prove internal representation erasure.
 
 \paragraph{Self-supervised training and disclosed inductive biases.}
-Each newly trained Round~3 checkpoint trains for $3{,}000$ Adam updates ($\mathrm{lr}=5\times 10^{-4}$, batch $12\times 16$ steps, CUDA AMP) on the identical five-seed datasets. Half of each batch samples saved exploration trajectories; half samples scripted turn-and-return or turn-and-wait clips from saved poses so earlier views remain predictive after blindness. Every clip uses the same schedule: 7 visible frames, 3 dark steps, the returning frame at token 10 and 5 dark steps. The three development-only baselines were trained with \path{scripts/dev32_train_baselines.py}, which feeds all three models the same batch indices as the Round~3 runs (sampling seed $+13$) and the same augmentation probabilities; their mismatch and corruption masks come from a separate generator (seed $+101$), so which clips were augmented differs from the Round~3 runs. Each clip undergoes at most one of two disclosed augmentations (zero simulator wall labels):
+Each newly trained Round~3 model trained for $3{,}000$ Adam updates ($\mathrm{lr}=5\times 10^{-4}$, batch $12\times 16$ steps, CUDA AMP) on the dataset for its corresponding seed. Half of the training windows are saved exploration trajectories. The other half are scripted turn-and-return or turn-and-wait clips from saved poses so earlier views remain predictive after blindness. Every clip uses the same schedule: 7 visible frames, 3 dark steps, the returning frame at token 10 and 5 dark steps. The three development-only baselines were trained with \path{scripts/dev32_train_baselines.py}, which feeds all three models the same batch indices as the Round~3 runs (sampling seed $+13$) and the same augmentation probabilities; their mismatch and corruption masks come from a separate generator (seed $+101$), so which clips were augmented differs from the Round~3 runs. Each clip undergoes at most one of two disclosed augmentations (zero simulator wall labels):
 \begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
 \item \emph{Partial history mismatch ($p=0.35$):} pre-recontact frames whose action-integrated heading lies within a $\pm 45^\circ$ cone of the recontact heading ($\cos\Delta\theta > 0.7$) are replaced with frames from the next clip in the batch, while out-of-cone frames and all clean post-recontact targets remain from the original clip. This rule is itself a heading cone and is applied identically to every Round~3 and development-only model.
 \item \emph{Recontact corruption ($p=0.35$, sampled only on non-mismatched clips):} the recontact frame is perturbed uniformly from seven corruptions, blank gray fog ($\mathrm{SNR}=0$), heavy/moderate fog ($\mathrm{SNR}=0.25, 0.50$), Gaussian noise ($\sigma=0.05, 0.15, 0.30$), and pure TV static ($\sigma=0.30$), while clean targets stay fixed. A localized center occluder is \emph{never} shown during training and is held out for out-of-distribution testing.
@@ -95,7 +95,7 @@ Pixel-threshold, earlier   & 854{,}739 & 99.7 / 99.8 & 48.4 / 53.1 & 48.3 / 53.1
 \section{Locked Confirmatory Decision Scorecard and Per-Seed Breakdown}
 \label{app:lock}
 
-Candidate code and checkpoints were frozen at commit \texttt{516198a}, locked pre-outcome at \texttt{0343eb8} in \path{docs/confirmatory_r3_cd_manifest.json} (canonical SHA-256 digest \texttt{8b433b3b} \texttt{21204db9} \texttt{66c89651} \texttt{110ae4fb} \texttt{7ae364f8} \texttt{bdb23c6e} \texttt{b1635b6c} \texttt{737b9136}), and evaluated once on Cohorts~C and~D (\texttt{dbc46db}). The binding verdict required all eight grouped criteria (four in Endpoint~1, four in Endpoint~2) to pass in Cohort~C and independently in Cohort~D. All eight passed in both cohorts (\texttt{CONFIRMED}).
+Here, pp denotes percentage points, CI denotes a 95\% confidence interval, and CF denotes the counterfactual with an incorrect earlier side view. In the scorecard, pos counts seeds with a positive gain and posCI counts seeds whose interval lies above zero. Candidate code and checkpoints were frozen at commit \texttt{516198a}, locked pre-outcome at \texttt{0343eb8} in \path{docs/confirmatory_r3_cd_manifest.json} (canonical SHA-256 digest \texttt{8b433b3b} \texttt{21204db9} \texttt{66c89651} \texttt{110ae4fb} \texttt{7ae364f8} \texttt{bdb23c6e} \texttt{b1635b6c} \texttt{737b9136}), and evaluated once on Cohorts~C and~D (\texttt{dbc46db}). The binding verdict required all eight grouped criteria (four in Endpoint~1, four in Endpoint~2) to pass in Cohort~C and independently in Cohort~D. All eight passed in both cohorts (\texttt{CONFIRMED}).
 
 \begin{table}[H]
 \centering
@@ -110,7 +110,7 @@ Grouped criterion & Registered threshold & Cohort C (\texttt{4000000+}) & Cohort
 1. Gain vs.\ pixel-threshold (earlier) & Joint \& Route each $\ge +10.0$~pp, CI $>0$, $\ge 4/5$ pos, $\ge 3/5$ posCI & $+25.78$~pp $[16.87, 34.38]$ (5/5, 5/5); Route $[16.87, 34.84]$ & $+18.44$~pp $[8.75, 27.66]$ (5/5, 4/5); Route $[8.75, 27.81]$ \\
 2. Gain vs.\ whole-frame gate & Joint \& Route each $\ge +10.0$~pp, CI $>0$, $\ge 4/5$ pos, $\ge 3/5$ posCI & $+26.25$~pp $[17.19, 34.69]$ (5/5, 5/5); Route $[17.50, 34.53]$ & $+23.28$~pp $[14.69, 31.56]$ (5/5, 4/5); Route $[14.37, 31.87]$ \\
 3. Reversal \& obs-only floor & $A, B \ge 60.0\%$; overall Joint CI lo $>50.0\%$ & $A=73.12\%$, $B=75.00\%$; CI lo $68.44\%$ & $A=71.88\%$, $B=71.25\%$; CI lo $65.78\%$ \\
-4. Final hid.\ err.\ \& memory reliance & Final hid.\ err.\ $\le -15.0$~pp (CI $<0$); CF hid.\ $\le 25.0\%$ & $-36.88$~pp (CI hi $-27.97$); CF $13.59\%$ & $-36.09$~pp (CI hi $-26.71$); CF $18.44\%$ \\
+4. Final hid.\ err.\ \& memory reliance & Hidden error difference vs.\ whole-frame $\le -15.0$~pp (CI $<0$); CF hid.\ $\le 25.0\%$ & $-36.88$~pp (CI hi $-27.97$); CF $13.59\%$ & $-36.09$~pp (CI hi $-26.71$); CF $18.44\%$ \\
 5. Noise $\sigma=0.15$ opp.\ Brier & $\le 0.20$ and gain $\ge 0.25$ vs.\ pixel-threshold (earlier) & $0.1323$ vs.\ $0.5643$ (gain $+0.4320$) & $0.1403$ vs.\ $0.5573$ (gain $+0.4170$) \\
 6. Held-out occluder own Brier & Gain $\ge 0.10$ \& CI $<0$ separately vs.\ earlier \& recalibrated pixel-threshold & $0.3315$ vs.\ $0.5236$ $[-0.2482,-0.1326]$ \& $0.5232$ $[-0.2477,-0.1324]$ & $0.3495$ vs.\ $0.5748$ $[-0.2825,-0.1653]$ \& $0.5744$ $[-0.2820,-0.1650]$ \\
 7. Fog / static retention & $\ge 85.0\%$ on both & $89.0\%$ / $89.0\%$ & $88.2\%$ / $88.2\%$ \\
@@ -121,7 +121,7 @@ Grouped criterion & Registered threshold & Cohort C (\texttt{4000000+}) & Cohort
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Per-seed primary joint accuracy (\%) and seed-averaged actual overwrite rates across all seven families.} Each seed evaluates the same 128 counterbalanced layouts per cohort. Seed-averaged conditional overwrite rates average per-seed ratios and therefore differ slightly from pooled ratios in Table~\ref{tab:primary}.}
+\caption{\textbf{Per-seed primary joint accuracy (\%) and seed-averaged actual overwrite rates across all seven families.} Each trained model is evaluated on the same 128 counterbalanced layouts per cohort. Seed-averaged conditional overwrite rates average per-seed ratios and therefore differ slightly from pooled ratios in Table~\ref{tab:primary}.}
 \label{tab:per_seed}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
@@ -152,11 +152,11 @@ Pixel, earlier     & C & 51.6 & 46.1 & 50.0 & 48.4 & 45.3 & 48.28 [41.09, 55.16]
 \section{Full Stress Matrix, Navigation Audit, and Secondary Arms}
 \label{app:stress}
 
-Table~\ref{tab:stress} reports all nine visual degradation sweeps (100 disjoint pairs $\times$ 5 seeds), single-corridor natural own-history recurrence (400 worlds $\times$ 5 seeds), and executed closed-loop single-corridor navigation (200 disjoint pairs $\times$ 5 seeds, $T_{\rm exec}=20$; degenerate controls: \texttt{always\_turn} 42.5\% C / 38.5\% D, \texttt{always\_forward} 59.0\% C / 60.5\% D). On the separate two-fact natural own-history arm ($B=6$, zero swaps), \texttt{vis\_wrong\_hid\_right} cases were rare across 640 trials per cohort: the selective gate had $n=5$ (C: 40.0\% joint, 100\% hid) and $n=11$ (D: 27.3\% joint, 100\% hid); the whole-frame gate had $n=11$ (C: 72.7\%) and $n=16$ (D: 37.5\%); the earlier pixel-threshold gate had $n=30$ (C: 46.7\%) and $n=49$ (D: 69.4\%). On \texttt{neither\_visible} (blank gray glimpse), the selective gate dropped to 3.0\% (C) and 2.3\% (D) joint accuracy, consistent with the separate pixel-isolation checks.
+Table~\ref{tab:stress} reports all nine visual degradation sweeps (100 disjoint pairs $\times$ 5 seeds), recurrence of the model's own errors in a single corridor (400 worlds $\times$ 5 seeds), and executed closed-loop single-corridor navigation (200 disjoint pairs $\times$ 5 seeds, $T_{\rm exec}=20$; degenerate controls: \texttt{always\_turn} 42.5\% C / 38.5\% D, \texttt{always\_forward} 59.0\% C / 60.5\% D). On the separate two-fact natural own-history arm ($B=6$, zero swaps), \texttt{vis\_wrong\_hid\_right} cases were rare across 640 trials per cohort: the selective gate had $n=5$ (C: 40.0\% joint, 100\% hid) and $n=11$ (D: 27.3\% joint, 100\% hid); the whole-frame gate had $n=11$ (C: 72.7\%) and $n=16$ (D: 37.5\%); the earlier pixel-threshold gate had $n=30$ (C: 46.7\%) and $n=49$ (D: 69.4\%). On \texttt{neither\_visible} (blank gray glimpse), the selective gate dropped to 3.0\% (C) and 2.3\% (D) joint accuracy, showing how rarely it answered both questions correctly when the informative front frame was withheld.
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Full visual degradation, recurrence, and single-corridor navigation matrix (Cohorts C and D).} Clean and noise columns give opposite-donor Brier ($\downarrow$); Occl.\ gives own-memory Brier ($\downarrow$); Fog and Stat give own-memory retention ($\uparrow$); Rec gives unconditional single-corridor own-error recurrence (\%); Nav gives own $\to$ donor net success (\%) and discordant pair counts (\texttt{own1/don0 : own0/don1} over 1{,}000 pairs).}
+\caption{\textbf{Full visual degradation, recurrence, and single-corridor navigation matrix (Cohorts C and D).} Clean and noise columns give opposite-donor Brier ($\downarrow$); Occl.\ gives own-memory Brier ($\downarrow$); Fog and Stat give own-memory retention ($\uparrow$); Rec gives unconditional single-corridor own-error recurrence (\%); Nav gives own $\to$ donor net success (\%) and discordant pair counts (\texttt{own1/don0 : own0/don1} over 1{,}000 seed--pair trials).}
 \label{tab:stress}
 \scriptsize
 \setlength{\tabcolsep}{2.7pt}
@@ -194,7 +194,7 @@ Pixel, earlier   & C & .120 & .158 & .564 & .589 & .524 & 87.4/87.4/88.5 & 87.4 
 \setlength{\tabcolsep}{4.6pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-Cohort & $n$ & Sel.\ lost (\%) & WF lost (\%) & Sel.\ only & WF only & Both K / L & Joint (Sel.\ vs.\ WF) \\
+Cohort & $n$ & Sel.\ lost (\%) & WF lost (\%) & Only Sel.\ kept & Only WF kept & Both kept/lost & Joint (Sel.\ vs.\ WF) \\
 \midrule
 Cohort C & 323 & \textbf{4} (1.24\%) & 162 (50.15\%) & 161 & 3 & 158 / 1 & 83.9\% vs.\ 48.3\% \\
 Cohort D & 341 & \textbf{6} (1.76\%) & 171 (50.15\%) & 168 & 3 & 167 / 3 & 79.2\% vs.\ 47.8\% \\
@@ -210,7 +210,7 @@ All numbers in this appendix come from development worlds after the locked evalu
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Matched comparison on the 128 development layouts (dev30).} Front, side and both: primary arm (front view contradicted, side view right), \% correct over 640 trials. Side, reversed: side accuracy when the earlier side view is wrong and the front view right. Two glimpses: joint accuracy when the agent sees both passages before going dark.}
+\caption{\textbf{Matched comparison on the 128 development layouts (dev30).} Front, side and both: primary arm (front view contradicted, side view right), \% correct over 640 trials. Side, reversed: side accuracy when the earlier side view is wrong and the front view right. The final column gives joint accuracy after the 13-frame look at both passages.}
 \label{tab:dev-baselines}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
