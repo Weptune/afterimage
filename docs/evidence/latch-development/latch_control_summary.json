@@ -1,0 +1,78 @@
+{
+  "dev_layouts": 96,
+  "first_dev_layout": 7100000,
+  "episodes": 1536,
+  "pair_families": {
+    "fixed_early": 768,
+    "fixed_late": 768
+  },
+  "pixel_assertions": "all passed",
+  "solver": 1.0,
+  "tracker": 1.0,
+  "four_cases": {
+    "fault_left_A": {
+      "episodes": 384,
+      "jammed": {
+        "A": 384,
+        "B": 0
+      },
+      "solver": 1.0,
+      "tracker": 1.0,
+      "safe_route_completed": 1.0,
+      "unsafe_route_completed": 0.0
+    },
+    "fault_left_B": {
+      "episodes": 384,
+      "jammed": {
+        "A": 0,
+        "B": 384
+      },
+      "solver": 1.0,
+      "tracker": 1.0,
+      "safe_route_completed": 1.0,
+      "unsafe_route_completed": 0.0
+    },
+    "fault_right_A": {
+      "episodes": 384,
+      "jammed": {
+        "A": 0,
+        "B": 384
+      },
+      "solver": 1.0,
+      "tracker": 1.0,
+      "safe_route_completed": 1.0,
+      "unsafe_route_completed": 0.0
+    },
+    "fault_right_B": {
+      "episodes": 384,
+      "jammed": {
+        "A": 384,
+        "B": 0
+      },
+      "solver": 1.0,
+      "tracker": 1.0,
+      "safe_route_completed": 1.0,
+      "unsafe_route_completed": 0.0
+    }
+  },
+  "reader_train_layouts": "7500000..7500383",
+  "readers_cnn_note": "The CNN readers in this file did not fit even the training set (all 0.5); they are superseded by readers.json (standardized-pixel MLP).",
+  "readers_cnn": {
+    "early_only": {
+      "train": 0.5,
+      "held_out": 0.5
+    },
+    "late_only": {
+      "train": 0.5,
+      "held_out": 0.5
+    },
+    "final_only": {
+      "train": 0.5,
+      "held_out": 0.5
+    },
+    "all_key_frames": {
+      "train": 0.5,
+      "held_out": 0.5
+    }
+  }
+}

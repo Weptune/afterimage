@@ -1,0 +1,21 @@
+{
+  "early_only": {
+    "train": 0.5,
+    "held_out": 0.5
+  },
+  "late_only": {
+    "train": 0.5,
+    "held_out": 0.5
+  },
+  "final_only": {
+    "train": 0.5,
+    "held_out": 0.5
+  },
+  "all_key_frames": {
+    "train": 1.0,
+    "held_out": 1.0
+  },
+  "target": "safe bay (0 left, 1 right); balanced, chance 0.5",
+  "train_layouts": "7500000..+255",
+  "held_out_layouts": "7100000..+95"
+}

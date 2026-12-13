@@ -1,0 +1,7 @@
+{
+  "checkpoint": "runs/latch/s1729-tagged-c24/step-006000.pt",
+  "layouts": 16,
+  "mean_prediction_l1": 0.013875397737137973,
+  "outcome_region_l1": 0.0905877872282872,
+  "signs_rendered_after_reveal": 0.0
+}

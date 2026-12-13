@@ -28,15 +28,16 @@ BASE = dict(shape=(48, 64), latent=48, hidden=128, channels=24, kind="transforme
 VARIANTS = ("tagged", "whole_frame", "selective", "spatial")
 
 
-def build_model(variant):
+def build_model(variant, context=16):
+    base = dict(BASE, context_window=int(context))
     if variant == "tagged":
-        return WorldModel(**BASE)
+        return WorldModel(**base)
     if variant == "whole_frame":
-        return WorldModel(**BASE, epistemic_gate_v3="enc_conf")
+        return WorldModel(**base, epistemic_gate_v3="enc_conf")
     if variant == "selective":
-        return WorldModel(**BASE, epistemic_gate_v3="selective")
+        return WorldModel(**base, epistemic_gate_v3="selective")
     if variant == "spatial":
-        return SpatialMatchWorldModel(**BASE, epistemic_gate_v3="selective")
+        return SpatialMatchWorldModel(**base, epistemic_gate_v3="selective")
     raise ValueError(f"Unknown variant {variant!r}")
 
 

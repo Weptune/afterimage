@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "checkpoint": "runs/latch/s1729-tagged-c24/step-006000.pt",
+    "variant": "tagged",
+    "context": 24,
+    "step": 6000
+  },
+  "summary": {
+    "episodes": 768,
+    "layouts": 48,
+    "safe_choice": 0.5,
+    "route_completed": 0.5,
+    "lamp_correct": 0.5,
+    "by_case": {
+      "fault_left_A": 0.5,
+      "fault_left_B": 0.5,
+      "fault_right_A": 0.5,
+      "fault_right_B": 0.5
+    },
+    "fixed_early": {
+      "pairs": 384,
+      "reversed": 0,
+      "both_correct": 0,
+      "lamp_changed": 0
+    },
+    "fixed_late": {
+      "pairs": 384,
+      "reversed": 0,
+      "both_correct": 0
+    },
+    "all_four_correct": {
+      "groups": 192,
+      "count": 0
+    },
+    "always_same_bay": 1.0
+  }
+}

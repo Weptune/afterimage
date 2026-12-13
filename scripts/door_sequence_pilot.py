@@ -122,7 +122,8 @@ def file_digest(path):
 
 # ----------------------------------------------------------------------------- training
 
-def train(data, out, variant, updates, *, subset=None, threads=2, log_every=50, save_every=500, cycle=False, resume=None):
+def train(data, out, variant, updates, *, subset=None, threads=2, log_every=50, save_every=500, cycle=False, resume=None,
+          context=16):
     torch.set_num_threads(threads)
     torch.manual_seed(SEED)
     torch.use_deterministic_algorithms(True)
@@ -133,7 +134,7 @@ def train(data, out, variant, updates, *, subset=None, threads=2, log_every=50, 
     available = len(frames) if subset is None else subset
     if updates > len(frames) and subset is None and not cycle:
         raise ValueError("Training stream is shorter than the update budget; pass --cycle to reuse it in order")
-    model = build_model(variant)
+    model = build_model(variant, context)
     params = sum(p.numel() for p in model.parameters())
     optimizer = torch.optim.Adam(model.parameters(), lr=5e-4)
     history, begun, start = [], time.perf_counter(), 1
@@ -169,15 +170,15 @@ def train(data, out, variant, updates, *, subset=None, threads=2, log_every=50, 
                   f"{np.mean([r['step_seconds'] for r in recent]):.3f}s/step", flush=True)
         if step % save_every == 0 or step == updates:
             path = out / f"step-{step:06d}.pt"
-            torch.save(dict(variant=variant, step=step, model=model.state_dict(), params=params,
+            torch.save(dict(variant=variant, step=step, model=model.state_dict(), params=params, context=context,
                             optimizer=optimizer.state_dict(), rng=torch.get_rng_state()), path)
-    runtime = dict(variant=variant, updates=updates, subset=subset, parameters=params, cycle=cycle,
+    runtime = dict(variant=variant, context=context, updates=updates, subset=subset, parameters=params, cycle=cycle,
                    resumed_from=None if resume is None else str(resume), resumed_at=start - 1,
                    adam_state_restored=resume is not None and "optimizer" in snap,
-                   clips_per_update=int(frames.shape[1]), transitions=updates * int(frames.shape[1]) * LENGTH,
+                   clips_per_update=int(frames.shape[1]), transitions=updates * int(frames.shape[1]) * (int(frames.shape[2]) - 1),
                    wall_seconds=time.perf_counter() - begun, threads=threads, torch=torch.__version__,
                    peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
-                   mean_transitions_per_second=(updates - start + 1) * int(frames.shape[1]) * LENGTH / (time.perf_counter() - begun),
+                   mean_transitions_per_second=(updates - start + 1) * int(frames.shape[1]) * (int(frames.shape[2]) - 1) / (time.perf_counter() - begun),
                    checkpoint=str(path), checkpoint_sha256=file_digest(path),
                    data=json.loads((data / "data.json").read_text()))
     (out / "training.json").write_text(json.dumps(dict(runtime=runtime, history=history)))
@@ -214,7 +215,7 @@ def readout(pred, cands):
 def evaluate(data, checkpoint, out_path, *, scenes=None, threads=2, keep=None):
     torch.set_num_threads(threads)
     snap = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    model = build_model(snap["variant"])
+    model = build_model(snap["variant"], snap.get("context", 16))
     model.load_state_dict(snap["model"])
     model.eval()
     inputs = np.load(data / "dev" / "inputs.npy", mmap_mode="r")
@@ -347,6 +348,7 @@ def main():
     t.add_argument("--threads", type=int, default=2)
     t.add_argument("--cycle", action="store_true", help="Reuse the stream in order when updates exceed its length")
     t.add_argument("--resume", type=Path, help="Continue from a checkpoint saved with optimizer state")
+    t.add_argument("--context", type=int, default=16, help="Transformer context window in tokens")
     e = sub.add_parser("evaluate")
     e.add_argument("--data", type=Path, required=True)
     e.add_argument("--checkpoint", type=Path, required=True)
@@ -358,7 +360,7 @@ def main():
         make_data(args.out, args.updates, args.workers, args.sign_profile)
     elif args.command == "train":
         train(args.data, args.out, args.variant, args.updates, subset=args.subset, threads=args.threads,
-              cycle=args.cycle, resume=args.resume)
+              cycle=args.cycle, resume=args.resume, context=args.context)
     else:
         rows = evaluate(args.data, args.checkpoint, args.out, scenes=args.scenes, threads=args.threads)
         print(json.dumps(summarize(rows), indent=1, default=float))

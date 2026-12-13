@@ -1,0 +1,240 @@
+{
+ "layout": 7100000,
+ "selection": "first development layout; arrangement B-left, lamp on; video case fault left, recorder A, swap",
+ "checkpoint": "runs/latch/s1729-tagged-c24/step-006000.pt",
+ "step": 6000,
+ "contact_sheet": [
+  {
+   "id": "7100000-fault_left_A-swap1-lamp1",
+   "case": "fault_left_A",
+   "jammed": "A",
+   "safe": "B",
+   "safe_bay": 0,
+   "model_bay": 0,
+   "model_correct": 1,
+   "route_completed": 1
+  },
+  {
+   "id": "7100000-fault_left_B-swap0-lamp1",
+   "case": "fault_left_B",
+   "jammed": "B",
+   "safe": "A",
+   "safe_bay": 1,
+   "model_bay": 0,
+   "model_correct": 0,
+   "route_completed": 0
+  },
+  {
+   "id": "7100000-fault_right_A-swap1-lamp1",
+   "case": "fault_right_A",
+   "jammed": "B",
+   "safe": "A",
+   "safe_bay": 1,
+   "model_bay": 0,
+   "model_correct": 0,
+   "route_completed": 0
+  },
+  {
+   "id": "7100000-fault_right_B-swap0-lamp1",
+   "case": "fault_right_B",
+   "jammed": "A",
+   "safe": "B",
+   "safe_bay": 0,
+   "model_bay": 0,
+   "model_correct": 1,
+   "route_completed": 1
+  }
+ ],
+ "video": {
+  "id": "7100000-fault_left_A-swap1-lamp1",
+  "case": "fault_left_A",
+  "actions": [
+   2,
+   2,
+   2,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   2,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "visible": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "safe_bay": 0,
+  "route": {
+   "completed": true,
+   "path": [
+    [
+     3.0,
+     5.5
+    ],
+    [
+     3.215483553789442,
+     5.373244968359152
+    ],
+    [
+     3.4309671075788843,
+     5.246489936718303
+    ],
+    [
+     3.646450661368327,
+     5.119734905077455
+    ],
+    [
+     3.861934215157769,
+     4.992979873436607
+    ],
+    [
+     4.077417768947211,
+     4.866224841795758
+    ],
+    [
+     4.292901322736654,
+     4.73946981015491
+    ],
+    [
+     4.5083848765260965,
+     4.612714778514062
+    ],
+    [
+     4.7,
+     4.5
+    ],
+    [
+     4.95,
+     4.5
+    ],
+    [
+     5.2,
+     4.5
+    ],
+    [
+     5.45,
+     4.5
+    ],
+    [
+     5.7,
+     4.5
+    ],
+    [
+     5.95,
+     4.5
+    ],
+    [
+     6.2,
+     4.5
+    ],
+    [
+     6.45,
+     4.5
+    ],
+    [
+     6.7,
+     4.5
+    ],
+    [
+     6.95,
+     4.5
+    ],
+    [
+     7.2,
+     4.5
+    ],
+    [
+     7.45,
+     4.5
+    ],
+    [
+     7.7,
+     4.5
+    ],
+    [
+     7.95,
+     4.5
+    ],
+    [
+     8.2,
+     4.5
+    ],
+    [
+     8.45,
+     4.5
+    ],
+    [
+     8.7,
+     4.5
+    ],
+    [
+     8.95,
+     4.5
+    ],
+    [
+     9.2,
+     4.5
+    ],
+    [
+     9.45,
+     4.5
+    ],
+    [
+     9.7,
+     4.5
+    ],
+    [
+     9.95,
+     4.5
+    ],
+    [
+     10.2,
+     4.5
+    ],
+    [
+     10.45,
+     4.5
+    ],
+    [
+     10.5,
+     4.5
+    ]
+   ]
+  },
+  "seconds": 21.333333333333332
+ }
+}

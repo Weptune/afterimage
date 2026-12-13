@@ -1,0 +1,2628 @@
+{
+ "std-selective": {
+  "checkpoint": "runs/door-seq-pilot/s1729-selective/step-006000.pt",
+  "scenes": [
+   0,
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   70,
+   75,
+   80,
+   85,
+   90,
+   95,
+   100,
+   105,
+   110,
+   115,
+   120,
+   125,
+   130,
+   135,
+   140,
+   145,
+   150,
+   155,
+   160,
+   165,
+   170,
+   175,
+   180,
+   185,
+   190,
+   195,
+   200,
+   205,
+   210,
+   215
+  ],
+  "summary": {
+   "episodes": 2816,
+   "retained_both_before_glimpse": 1328,
+   "all/native/stable": {
+    "divergent_swap": [
+     0.1761,
+     176
+    ],
+    "divergent_noswap": [
+     0.8239,
+     176
+    ],
+    "convergent": [
+     0.9915,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1688,
+    "att_g1_when_a_returned": 0.0866,
+    "att_g0_when_b_returned": 0.169,
+    "att_g1_when_b_returned": 0.0865
+   },
+   "all/native/repainted": {
+    "divergent_swap": [
+     0.1761,
+     176
+    ],
+    "divergent_noswap": [
+     0.8239,
+     176
+    ],
+    "convergent": [
+     0.9943,
+     352
+    ],
+    "att_g0_when_a_returned": 0.169,
+    "att_g1_when_a_returned": 0.0867,
+    "att_g0_when_b_returned": 0.1687,
+    "att_g1_when_b_returned": 0.0866
+   },
+   "all/native/partly_covered": {
+    "divergent_swap": [
+     0.1534,
+     176
+    ],
+    "divergent_noswap": [
+     0.8352,
+     176
+    ],
+    "convergent": [
+     0.9915,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1724,
+    "att_g1_when_a_returned": 0.0866,
+    "att_g0_when_b_returned": 0.1723,
+    "att_g1_when_b_returned": 0.0866
+   },
+   "all/native/fully_hidden": {
+    "divergent_swap": [
+     0.1477,
+     176
+    ],
+    "divergent_noswap": [
+     0.8523,
+     176
+    ],
+    "convergent": [
+     1.0,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1759,
+    "att_g1_when_a_returned": 0.0857,
+    "att_g0_when_b_returned": 0.1759,
+    "att_g1_when_b_returned": 0.0857
+   },
+   "all/native/any": {
+    "divergent_swap": [
+     0.1634,
+     704
+    ],
+    "divergent_noswap": [
+     0.8338,
+     704
+    ],
+    "convergent": [
+     0.9943,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.1715,
+    "att_g1_when_a_returned": 0.0864,
+    "att_g0_when_b_returned": 0.1715,
+    "att_g1_when_b_returned": 0.0863
+   },
+   "all/correct/stable": {
+    "divergent_swap": [
+     0.6193,
+     176
+    ],
+    "divergent_noswap": [
+     0.7216,
+     176
+    ],
+    "convergent": [
+     0.6676,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2735,
+    "att_g0_when_b_returned": 0.3763,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/repainted": {
+    "divergent_swap": [
+     0.608,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.6619,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2732,
+    "att_g0_when_b_returned": 0.3776,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/partly_covered": {
+    "divergent_swap": [
+     0.5909,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.6335,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2705,
+    "att_g0_when_b_returned": 0.3745,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/fully_hidden": {
+    "divergent_swap": [
+     0.5795,
+     176
+    ],
+    "divergent_noswap": [
+     0.6761,
+     176
+    ],
+    "convergent": [
+     0.6307,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2692,
+    "att_g0_when_b_returned": 0.3739,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/any": {
+    "divergent_swap": [
+     0.5994,
+     704
+    ],
+    "divergent_noswap": [
+     0.7003,
+     704
+    ],
+    "convergent": [
+     0.6484,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2716,
+    "att_g0_when_b_returned": 0.3756,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/wrong/stable": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.375,
+     176
+    ],
+    "convergent": [
+     0.6648,
+     352
+    ],
+    "att_g0_when_a_returned": 0.378,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2707
+   },
+   "all/wrong/repainted": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.3864,
+     176
+    ],
+    "convergent": [
+     0.6634,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3778,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2721
+   },
+   "all/wrong/partly_covered": {
+    "divergent_swap": [
+     0.3239,
+     176
+    ],
+    "divergent_noswap": [
+     0.3977,
+     176
+    ],
+    "convergent": [
+     0.6307,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3753,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2701
+   },
+   "all/wrong/fully_hidden": {
+    "divergent_swap": [
+     0.3239,
+     176
+    ],
+    "divergent_noswap": [
+     0.4205,
+     176
+    ],
+    "convergent": [
+     0.6307,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3739,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2692
+   },
+   "all/wrong/any": {
+    "divergent_swap": [
+     0.3068,
+     704
+    ],
+    "divergent_noswap": [
+     0.3949,
+     704
+    ],
+    "convergent": [
+     0.6474,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.3762,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2705
+   },
+   "all/permuted/stable": {
+    "divergent_swap": [
+     0.2273,
+     176
+    ],
+    "divergent_noswap": [
+     0.7784,
+     176
+    ],
+    "convergent": [
+     0.8977,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1327,
+    "att_g1_when_a_returned": 0.0573,
+    "att_g0_when_b_returned": 0.1328,
+    "att_g1_when_b_returned": 0.0588
+   },
+   "all/permuted/repainted": {
+    "divergent_swap": [
+     0.2216,
+     176
+    ],
+    "divergent_noswap": [
+     0.7727,
+     176
+    ],
+    "convergent": [
+     0.892,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1326,
+    "att_g1_when_a_returned": 0.058,
+    "att_g0_when_b_returned": 0.1323,
+    "att_g1_when_b_returned": 0.0581
+   },
+   "all/permuted/partly_covered": {
+    "divergent_swap": [
+     0.2216,
+     176
+    ],
+    "divergent_noswap": [
+     0.7784,
+     176
+    ],
+    "convergent": [
+     0.9006,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1377,
+    "att_g1_when_a_returned": 0.0574,
+    "att_g0_when_b_returned": 0.1371,
+    "att_g1_when_b_returned": 0.0571
+   },
+   "all/permuted/fully_hidden": {
+    "divergent_swap": [
+     0.2045,
+     176
+    ],
+    "divergent_noswap": [
+     0.7955,
+     176
+    ],
+    "convergent": [
+     0.8977,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1448,
+    "att_g1_when_a_returned": 0.0559,
+    "att_g0_when_b_returned": 0.1448,
+    "att_g1_when_b_returned": 0.0559
+   },
+   "all/permuted/any": {
+    "divergent_swap": [
+     0.2188,
+     704
+    ],
+    "divergent_noswap": [
+     0.7812,
+     704
+    ],
+    "convergent": [
+     0.897,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.1369,
+    "att_g1_when_a_returned": 0.0571,
+    "att_g0_when_b_returned": 0.1367,
+    "att_g1_when_b_returned": 0.0575
+   },
+   "all/ranked_correct/stable": {
+    "divergent_swap": [
+     0.358,
+     176
+    ],
+    "divergent_noswap": [
+     0.8636,
+     176
+    ],
+    "convergent": [
+     0.929,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0937,
+    "att_g1_when_a_returned": 0.1008,
+    "att_g0_when_b_returned": 0.1657,
+    "att_g1_when_b_returned": 0.0526
+   },
+   "all/ranked_correct/repainted": {
+    "divergent_swap": [
+     0.358,
+     176
+    ],
+    "divergent_noswap": [
+     0.8693,
+     176
+    ],
+    "convergent": [
+     0.9261,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0934,
+    "att_g1_when_a_returned": 0.1012,
+    "att_g0_when_b_returned": 0.1648,
+    "att_g1_when_b_returned": 0.0532
+   },
+   "all/ranked_correct/partly_covered": {
+    "divergent_swap": [
+     0.358,
+     176
+    ],
+    "divergent_noswap": [
+     0.8693,
+     176
+    ],
+    "convergent": [
+     0.929,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0973,
+    "att_g1_when_a_returned": 0.1021,
+    "att_g0_when_b_returned": 0.1713,
+    "att_g1_when_b_returned": 0.0527
+   },
+   "all/ranked_correct/fully_hidden": {
+    "divergent_swap": [
+     0.3409,
+     176
+    ],
+    "divergent_noswap": [
+     0.8636,
+     176
+    ],
+    "convergent": [
+     0.9403,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1016,
+    "att_g1_when_a_returned": 0.1019,
+    "att_g0_when_b_returned": 0.1789,
+    "att_g1_when_b_returned": 0.0507
+   },
+   "all/ranked_correct/any": {
+    "divergent_swap": [
+     0.3537,
+     704
+    ],
+    "divergent_noswap": [
+     0.8665,
+     704
+    ],
+    "convergent": [
+     0.9311,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.0965,
+    "att_g1_when_a_returned": 0.1015,
+    "att_g0_when_b_returned": 0.1702,
+    "att_g1_when_b_returned": 0.0523
+   },
+   "all/ranked_wrong/stable": {
+    "divergent_swap": [
+     0.1364,
+     176
+    ],
+    "divergent_noswap": [
+     0.6477,
+     176
+    ],
+    "convergent": [
+     0.929,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1653,
+    "att_g1_when_a_returned": 0.0528,
+    "att_g0_when_b_returned": 0.0936,
+    "att_g1_when_b_returned": 0.1013
+   },
+   "all/ranked_wrong/repainted": {
+    "divergent_swap": [
+     0.1307,
+     176
+    ],
+    "divergent_noswap": [
+     0.6364,
+     176
+    ],
+    "convergent": [
+     0.9318,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1654,
+    "att_g1_when_a_returned": 0.0535,
+    "att_g0_when_b_returned": 0.0927,
+    "att_g1_when_b_returned": 0.1011
+   },
+   "all/ranked_wrong/partly_covered": {
+    "divergent_swap": [
+     0.1307,
+     176
+    ],
+    "divergent_noswap": [
+     0.6534,
+     176
+    ],
+    "convergent": [
+     0.929,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1717,
+    "att_g1_when_a_returned": 0.0527,
+    "att_g0_when_b_returned": 0.0972,
+    "att_g1_when_b_returned": 0.1019
+   },
+   "all/ranked_wrong/fully_hidden": {
+    "divergent_swap": [
+     0.1364,
+     176
+    ],
+    "divergent_noswap": [
+     0.6591,
+     176
+    ],
+    "convergent": [
+     0.9403,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1789,
+    "att_g1_when_a_returned": 0.0507,
+    "att_g0_when_b_returned": 0.1016,
+    "att_g1_when_b_returned": 0.1019
+   },
+   "all/ranked_wrong/any": {
+    "divergent_swap": [
+     0.1335,
+     704
+    ],
+    "divergent_noswap": [
+     0.6491,
+     704
+    ],
+    "convergent": [
+     0.9325,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.1703,
+    "att_g1_when_a_returned": 0.0524,
+    "att_g0_when_b_returned": 0.0963,
+    "att_g1_when_b_returned": 0.1016
+   },
+   "all/hard_bay/stable": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.7216,
+     176
+    ],
+    "convergent": [
+     0.7131,
+     352
+    ],
+    "att_g0_when_a_returned": 0.378,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3763,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/repainted": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.7116,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3778,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3776,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/partly_covered": {
+    "divergent_swap": [
+     0.3239,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.6875,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3753,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3745,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/fully_hidden": {
+    "divergent_swap": [
+     0.3239,
+     176
+    ],
+    "divergent_noswap": [
+     0.6761,
+     176
+    ],
+    "convergent": [
+     0.6875,
+     352
+    ],
+    "att_g0_when_a_returned": 0.3739,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3739,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/any": {
+    "divergent_swap": [
+     0.3068,
+     704
+    ],
+    "divergent_noswap": [
+     0.7003,
+     704
+    ],
+    "convergent": [
+     0.6999,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.3762,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3756,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/native/stable": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.9866,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1991,
+    "att_g1_when_a_returned": 0.0915,
+    "att_g0_when_b_returned": 0.1994,
+    "att_g1_when_b_returned": 0.0914
+   },
+   "retained/native/repainted": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.9911,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1994,
+    "att_g1_when_a_returned": 0.0916,
+    "att_g0_when_b_returned": 0.199,
+    "att_g1_when_b_returned": 0.0916
+   },
+   "retained/native/partly_covered": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.9866,
+     224
+    ],
+    "att_g0_when_a_returned": 0.203,
+    "att_g1_when_a_returned": 0.0917,
+    "att_g0_when_b_returned": 0.2027,
+    "att_g1_when_b_returned": 0.0917
+   },
+   "retained/native/fully_hidden": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     1.0,
+     224
+    ],
+    "att_g0_when_a_returned": 0.2066,
+    "att_g1_when_a_returned": 0.0908,
+    "att_g0_when_b_returned": 0.2066,
+    "att_g1_when_b_returned": 0.0908
+   },
+   "retained/native/any": {
+    "divergent_swap": [
+     0.0,
+     216
+    ],
+    "divergent_noswap": [
+     1.0,
+     216
+    ],
+    "convergent": [
+     0.9911,
+     896
+    ],
+    "att_g0_when_a_returned": 0.202,
+    "att_g1_when_a_returned": 0.0914,
+    "att_g0_when_b_returned": 0.2019,
+    "att_g1_when_b_returned": 0.0914
+   },
+   "retained/correct/stable": {
+    "divergent_swap": [
+     0.7037,
+     54
+    ],
+    "divergent_noswap": [
+     0.5556,
+     54
+    ],
+    "convergent": [
+     0.75,
+     224
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2709,
+    "att_g0_when_b_returned": 0.3855,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/repainted": {
+    "divergent_swap": [
+     0.6852,
+     54
+    ],
+    "divergent_noswap": [
+     0.537,
+     54
+    ],
+    "convergent": [
+     0.7411,
+     224
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.271,
+    "att_g0_when_b_returned": 0.3855,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/partly_covered": {
+    "divergent_swap": [
+     0.6667,
+     54
+    ],
+    "divergent_noswap": [
+     0.4444,
+     54
+    ],
+    "convergent": [
+     0.7143,
+     224
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2744,
+    "att_g0_when_b_returned": 0.384,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/fully_hidden": {
+    "divergent_swap": [
+     0.6667,
+     54
+    ],
+    "divergent_noswap": [
+     0.4074,
+     54
+    ],
+    "convergent": [
+     0.7188,
+     224
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2777,
+    "att_g0_when_b_returned": 0.3877,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/any": {
+    "divergent_swap": [
+     0.6806,
+     216
+    ],
+    "divergent_noswap": [
+     0.4861,
+     216
+    ],
+    "convergent": [
+     0.731,
+     896
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.2735,
+    "att_g0_when_b_returned": 0.3857,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/wrong/stable": {
+    "divergent_swap": [
+     0.4815,
+     54
+    ],
+    "divergent_noswap": [
+     0.2778,
+     54
+    ],
+    "convergent": [
+     0.75,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3865,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2709
+   },
+   "retained/wrong/repainted": {
+    "divergent_swap": [
+     0.4815,
+     54
+    ],
+    "divergent_noswap": [
+     0.3148,
+     54
+    ],
+    "convergent": [
+     0.7455,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3858,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2704
+   },
+   "retained/wrong/partly_covered": {
+    "divergent_swap": [
+     0.5741,
+     54
+    ],
+    "divergent_noswap": [
+     0.3333,
+     54
+    ],
+    "convergent": [
+     0.7098,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3835,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2744
+   },
+   "retained/wrong/fully_hidden": {
+    "divergent_swap": [
+     0.5926,
+     54
+    ],
+    "divergent_noswap": [
+     0.3333,
+     54
+    ],
+    "convergent": [
+     0.7188,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3877,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2777
+   },
+   "retained/wrong/any": {
+    "divergent_swap": [
+     0.5324,
+     216
+    ],
+    "divergent_noswap": [
+     0.3148,
+     216
+    ],
+    "convergent": [
+     0.731,
+     896
+    ],
+    "att_g0_when_a_returned": 0.3859,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.2733
+   },
+   "retained/permuted/stable": {
+    "divergent_swap": [
+     0.2037,
+     54
+    ],
+    "divergent_noswap": [
+     0.7963,
+     54
+    ],
+    "convergent": [
+     0.9509,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1501,
+    "att_g1_when_a_returned": 0.0541,
+    "att_g0_when_b_returned": 0.1494,
+    "att_g1_when_b_returned": 0.0548
+   },
+   "retained/permuted/repainted": {
+    "divergent_swap": [
+     0.2037,
+     54
+    ],
+    "divergent_noswap": [
+     0.7778,
+     54
+    ],
+    "convergent": [
+     0.9464,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1494,
+    "att_g1_when_a_returned": 0.0549,
+    "att_g0_when_b_returned": 0.1483,
+    "att_g1_when_b_returned": 0.0547
+   },
+   "retained/permuted/partly_covered": {
+    "divergent_swap": [
+     0.1852,
+     54
+    ],
+    "divergent_noswap": [
+     0.8148,
+     54
+    ],
+    "convergent": [
+     0.9554,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1555,
+    "att_g1_when_a_returned": 0.054,
+    "att_g0_when_b_returned": 0.1547,
+    "att_g1_when_b_returned": 0.0538
+   },
+   "retained/permuted/fully_hidden": {
+    "divergent_swap": [
+     0.1852,
+     54
+    ],
+    "divergent_noswap": [
+     0.8148,
+     54
+    ],
+    "convergent": [
+     0.9554,
+     224
+    ],
+    "att_g0_when_a_returned": 0.163,
+    "att_g1_when_a_returned": 0.0539,
+    "att_g0_when_b_returned": 0.163,
+    "att_g1_when_b_returned": 0.0539
+   },
+   "retained/permuted/any": {
+    "divergent_swap": [
+     0.1944,
+     216
+    ],
+    "divergent_noswap": [
+     0.8009,
+     216
+    ],
+    "convergent": [
+     0.952,
+     896
+    ],
+    "att_g0_when_a_returned": 0.1545,
+    "att_g1_when_a_returned": 0.0542,
+    "att_g0_when_b_returned": 0.1539,
+    "att_g1_when_b_returned": 0.0543
+   },
+   "retained/ranked_correct/stable": {
+    "divergent_swap": [
+     0.2037,
+     54
+    ],
+    "divergent_noswap": [
+     0.9815,
+     54
+    ],
+    "convergent": [
+     0.9196,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1104,
+    "att_g1_when_a_returned": 0.1025,
+    "att_g0_when_b_returned": 0.1822,
+    "att_g1_when_b_returned": 0.0431
+   },
+   "retained/ranked_correct/repainted": {
+    "divergent_swap": [
+     0.2037,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.9196,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1097,
+    "att_g1_when_a_returned": 0.1029,
+    "att_g0_when_b_returned": 0.1812,
+    "att_g1_when_b_returned": 0.0435
+   },
+   "retained/ranked_correct/partly_covered": {
+    "divergent_swap": [
+     0.2037,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.9241,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1145,
+    "att_g1_when_a_returned": 0.1045,
+    "att_g0_when_b_returned": 0.1892,
+    "att_g1_when_b_returned": 0.0436
+   },
+   "retained/ranked_correct/fully_hidden": {
+    "divergent_swap": [
+     0.2222,
+     54
+    ],
+    "divergent_noswap": [
+     1.0,
+     54
+    ],
+    "convergent": [
+     0.942,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1195,
+    "att_g1_when_a_returned": 0.105,
+    "att_g0_when_b_returned": 0.1981,
+    "att_g1_when_b_returned": 0.0423
+   },
+   "retained/ranked_correct/any": {
+    "divergent_swap": [
+     0.2083,
+     216
+    ],
+    "divergent_noswap": [
+     0.9954,
+     216
+    ],
+    "convergent": [
+     0.9263,
+     896
+    ],
+    "att_g0_when_a_returned": 0.1135,
+    "att_g1_when_a_returned": 0.1037,
+    "att_g0_when_b_returned": 0.1877,
+    "att_g1_when_b_returned": 0.0432
+   },
+   "retained/ranked_wrong/stable": {
+    "divergent_swap": [
+     0.0185,
+     54
+    ],
+    "divergent_noswap": [
+     0.7963,
+     54
+    ],
+    "convergent": [
+     0.9196,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1819,
+    "att_g1_when_a_returned": 0.0432,
+    "att_g0_when_b_returned": 0.1103,
+    "att_g1_when_b_returned": 0.1027
+   },
+   "retained/ranked_wrong/repainted": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     0.7963,
+     54
+    ],
+    "convergent": [
+     0.9241,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1823,
+    "att_g1_when_a_returned": 0.0438,
+    "att_g0_when_b_returned": 0.1088,
+    "att_g1_when_b_returned": 0.1028
+   },
+   "retained/ranked_wrong/partly_covered": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     0.7963,
+     54
+    ],
+    "convergent": [
+     0.9241,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1899,
+    "att_g1_when_a_returned": 0.0436,
+    "att_g0_when_b_returned": 0.1143,
+    "att_g1_when_b_returned": 0.1042
+   },
+   "retained/ranked_wrong/fully_hidden": {
+    "divergent_swap": [
+     0.0,
+     54
+    ],
+    "divergent_noswap": [
+     0.7778,
+     54
+    ],
+    "convergent": [
+     0.942,
+     224
+    ],
+    "att_g0_when_a_returned": 0.1981,
+    "att_g1_when_a_returned": 0.0423,
+    "att_g0_when_b_returned": 0.1195,
+    "att_g1_when_b_returned": 0.105
+   },
+   "retained/ranked_wrong/any": {
+    "divergent_swap": [
+     0.0046,
+     216
+    ],
+    "divergent_noswap": [
+     0.7917,
+     216
+    ],
+    "convergent": [
+     0.9275,
+     896
+    ],
+    "att_g0_when_a_returned": 0.188,
+    "att_g1_when_a_returned": 0.0432,
+    "att_g0_when_b_returned": 0.1132,
+    "att_g1_when_b_returned": 0.1037
+   },
+   "retained/hard_bay/stable": {
+    "divergent_swap": [
+     0.4815,
+     54
+    ],
+    "divergent_noswap": [
+     0.5556,
+     54
+    ],
+    "convergent": [
+     0.7545,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3865,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3855,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/repainted": {
+    "divergent_swap": [
+     0.4815,
+     54
+    ],
+    "divergent_noswap": [
+     0.537,
+     54
+    ],
+    "convergent": [
+     0.7545,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3858,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3855,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/partly_covered": {
+    "divergent_swap": [
+     0.5741,
+     54
+    ],
+    "divergent_noswap": [
+     0.4444,
+     54
+    ],
+    "convergent": [
+     0.7277,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3835,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.384,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/fully_hidden": {
+    "divergent_swap": [
+     0.5926,
+     54
+    ],
+    "divergent_noswap": [
+     0.4074,
+     54
+    ],
+    "convergent": [
+     0.7411,
+     224
+    ],
+    "att_g0_when_a_returned": 0.3877,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3877,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/any": {
+    "divergent_swap": [
+     0.5324,
+     216
+    ],
+    "divergent_noswap": [
+     0.4861,
+     216
+    ],
+    "convergent": [
+     0.7444,
+     896
+    ],
+    "att_g0_when_a_returned": 0.3859,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.3857,
+    "att_g1_when_b_returned": 0.0
+   }
+  }
+ },
+ "std-spatial": {
+  "checkpoint": "runs/door-seq-pilot/s1729-spatial/step-006000.pt",
+  "scenes": [
+   0,
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   65,
+   70,
+   75,
+   80,
+   85,
+   90,
+   95,
+   100,
+   105,
+   110,
+   115,
+   120,
+   125,
+   130,
+   135,
+   140,
+   145,
+   150,
+   155,
+   160,
+   165,
+   170,
+   175,
+   180,
+   185,
+   190,
+   195,
+   200,
+   205,
+   210,
+   215
+  ],
+  "summary": {
+   "episodes": 2816,
+   "retained_both_before_glimpse": 1168,
+   "all/native/stable": {
+    "divergent_swap": [
+     0.1364,
+     176
+    ],
+    "divergent_noswap": [
+     0.858,
+     176
+    ],
+    "convergent": [
+     0.983,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1404,
+    "att_g1_when_a_returned": 0.2377,
+    "att_g0_when_b_returned": 0.1402,
+    "att_g1_when_b_returned": 0.2376
+   },
+   "all/native/repainted": {
+    "divergent_swap": [
+     0.1364,
+     176
+    ],
+    "divergent_noswap": [
+     0.8665,
+     176
+    ],
+    "convergent": [
+     0.9858,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1402,
+    "att_g1_when_a_returned": 0.2374,
+    "att_g0_when_b_returned": 0.14,
+    "att_g1_when_b_returned": 0.2371
+   },
+   "all/native/partly_covered": {
+    "divergent_swap": [
+     0.1307,
+     176
+    ],
+    "divergent_noswap": [
+     0.8693,
+     176
+    ],
+    "convergent": [
+     0.983,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1433,
+    "att_g1_when_a_returned": 0.2392,
+    "att_g0_when_b_returned": 0.1432,
+    "att_g1_when_b_returned": 0.2391
+   },
+   "all/native/fully_hidden": {
+    "divergent_swap": [
+     0.1307,
+     176
+    ],
+    "divergent_noswap": [
+     0.8693,
+     176
+    ],
+    "convergent": [
+     0.983,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1471,
+    "att_g1_when_a_returned": 0.2406,
+    "att_g0_when_b_returned": 0.1471,
+    "att_g1_when_b_returned": 0.2406
+   },
+   "all/native/any": {
+    "divergent_swap": [
+     0.1335,
+     704
+    ],
+    "divergent_noswap": [
+     0.8658,
+     704
+    ],
+    "convergent": [
+     0.9837,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.1427,
+    "att_g1_when_a_returned": 0.2387,
+    "att_g0_when_b_returned": 0.1426,
+    "att_g1_when_b_returned": 0.2386
+   },
+   "all/correct/stable": {
+    "divergent_swap": [
+     0.5511,
+     176
+    ],
+    "divergent_noswap": [
+     0.7045,
+     176
+    ],
+    "convergent": [
+     0.6278,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.4649,
+    "att_g0_when_b_returned": 0.2372,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/repainted": {
+    "divergent_swap": [
+     0.5511,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.6307,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.4649,
+    "att_g0_when_b_returned": 0.2386,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/partly_covered": {
+    "divergent_swap": [
+     0.5511,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.6307,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.456,
+    "att_g0_when_b_returned": 0.2344,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/fully_hidden": {
+    "divergent_swap": [
+     0.5511,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.6165,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.453,
+    "att_g0_when_b_returned": 0.2265,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/correct/any": {
+    "divergent_swap": [
+     0.5511,
+     704
+    ],
+    "divergent_noswap": [
+     0.706,
+     704
+    ],
+    "convergent": [
+     0.6264,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.4597,
+    "att_g0_when_b_returned": 0.2342,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/wrong/stable": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.4432,
+     176
+    ],
+    "convergent": [
+     0.6335,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2379,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.4645
+   },
+   "all/wrong/repainted": {
+    "divergent_swap": [
+     0.2784,
+     176
+    ],
+    "divergent_noswap": [
+     0.4432,
+     176
+    ],
+    "convergent": [
+     0.6364,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2387,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.4661
+   },
+   "all/wrong/partly_covered": {
+    "divergent_swap": [
+     0.2784,
+     176
+    ],
+    "divergent_noswap": [
+     0.4545,
+     176
+    ],
+    "convergent": [
+     0.6335,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2336,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.4562
+   },
+   "all/wrong/fully_hidden": {
+    "divergent_swap": [
+     0.3125,
+     176
+    ],
+    "divergent_noswap": [
+     0.4489,
+     176
+    ],
+    "convergent": [
+     0.6165,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2265,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.453
+   },
+   "all/wrong/any": {
+    "divergent_swap": [
+     0.2898,
+     704
+    ],
+    "divergent_noswap": [
+     0.4474,
+     704
+    ],
+    "convergent": [
+     0.63,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.2342,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.46
+   },
+   "all/permuted/stable": {
+    "divergent_swap": [
+     0.3068,
+     176
+    ],
+    "divergent_noswap": [
+     0.6761,
+     176
+    ],
+    "convergent": [
+     0.7528,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0818,
+    "att_g1_when_a_returned": 0.1666,
+    "att_g0_when_b_returned": 0.0811,
+    "att_g1_when_b_returned": 0.1668
+   },
+   "all/permuted/repainted": {
+    "divergent_swap": [
+     0.3182,
+     176
+    ],
+    "divergent_noswap": [
+     0.6705,
+     176
+    ],
+    "convergent": [
+     0.7642,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0806,
+    "att_g1_when_a_returned": 0.1679,
+    "att_g0_when_b_returned": 0.0803,
+    "att_g1_when_b_returned": 0.1668
+   },
+   "all/permuted/partly_covered": {
+    "divergent_swap": [
+     0.3352,
+     176
+    ],
+    "divergent_noswap": [
+     0.6761,
+     176
+    ],
+    "convergent": [
+     0.7528,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0841,
+    "att_g1_when_a_returned": 0.1718,
+    "att_g0_when_b_returned": 0.0838,
+    "att_g1_when_b_returned": 0.1718
+   },
+   "all/permuted/fully_hidden": {
+    "divergent_swap": [
+     0.3352,
+     176
+    ],
+    "divergent_noswap": [
+     0.6648,
+     176
+    ],
+    "convergent": [
+     0.75,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0887,
+    "att_g1_when_a_returned": 0.1743,
+    "att_g0_when_b_returned": 0.0887,
+    "att_g1_when_b_returned": 0.1743
+   },
+   "all/permuted/any": {
+    "divergent_swap": [
+     0.3239,
+     704
+    ],
+    "divergent_noswap": [
+     0.6719,
+     704
+    ],
+    "convergent": [
+     0.755,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.0838,
+    "att_g1_when_a_returned": 0.1702,
+    "att_g0_when_b_returned": 0.0835,
+    "att_g1_when_b_returned": 0.1699
+   },
+   "all/ranked_correct/stable": {
+    "divergent_swap": [
+     0.3239,
+     176
+    ],
+    "divergent_noswap": [
+     0.7557,
+     176
+    ],
+    "convergent": [
+     0.8239,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0471,
+    "att_g1_when_a_returned": 0.3158,
+    "att_g0_when_b_returned": 0.0995,
+    "att_g1_when_b_returned": 0.1352
+   },
+   "all/ranked_correct/repainted": {
+    "divergent_swap": [
+     0.3409,
+     176
+    ],
+    "divergent_noswap": [
+     0.7727,
+     176
+    ],
+    "convergent": [
+     0.821,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0469,
+    "att_g1_when_a_returned": 0.316,
+    "att_g0_when_b_returned": 0.0988,
+    "att_g1_when_b_returned": 0.1342
+   },
+   "all/ranked_correct/partly_covered": {
+    "divergent_swap": [
+     0.3125,
+     176
+    ],
+    "divergent_noswap": [
+     0.75,
+     176
+    ],
+    "convergent": [
+     0.821,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0486,
+    "att_g1_when_a_returned": 0.3217,
+    "att_g0_when_b_returned": 0.1022,
+    "att_g1_when_b_returned": 0.1395
+   },
+   "all/ranked_correct/fully_hidden": {
+    "divergent_swap": [
+     0.3011,
+     176
+    ],
+    "divergent_noswap": [
+     0.7386,
+     176
+    ],
+    "convergent": [
+     0.8153,
+     352
+    ],
+    "att_g0_when_a_returned": 0.05,
+    "att_g1_when_a_returned": 0.323,
+    "att_g0_when_b_returned": 0.101,
+    "att_g1_when_b_returned": 0.1477
+   },
+   "all/ranked_correct/any": {
+    "divergent_swap": [
+     0.3196,
+     704
+    ],
+    "divergent_noswap": [
+     0.7543,
+     704
+    ],
+    "convergent": [
+     0.8203,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.0481,
+    "att_g1_when_a_returned": 0.3191,
+    "att_g0_when_b_returned": 0.1004,
+    "att_g1_when_b_returned": 0.1391
+   },
+   "all/ranked_wrong/stable": {
+    "divergent_swap": [
+     0.233,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.8267,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0989,
+    "att_g1_when_a_returned": 0.1364,
+    "att_g0_when_b_returned": 0.0472,
+    "att_g1_when_b_returned": 0.316
+   },
+   "all/ranked_wrong/repainted": {
+    "divergent_swap": [
+     0.2386,
+     176
+    ],
+    "divergent_noswap": [
+     0.6591,
+     176
+    ],
+    "convergent": [
+     0.821,
+     352
+    ],
+    "att_g0_when_a_returned": 0.0992,
+    "att_g1_when_a_returned": 0.1354,
+    "att_g0_when_b_returned": 0.0466,
+    "att_g1_when_b_returned": 0.3153
+   },
+   "all/ranked_wrong/partly_covered": {
+    "divergent_swap": [
+     0.2443,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.8182,
+     352
+    ],
+    "att_g0_when_a_returned": 0.1018,
+    "att_g1_when_a_returned": 0.1402,
+    "att_g0_when_b_returned": 0.0485,
+    "att_g1_when_b_returned": 0.3206
+   },
+   "all/ranked_wrong/fully_hidden": {
+    "divergent_swap": [
+     0.2614,
+     176
+    ],
+    "divergent_noswap": [
+     0.6989,
+     176
+    ],
+    "convergent": [
+     0.8153,
+     352
+    ],
+    "att_g0_when_a_returned": 0.101,
+    "att_g1_when_a_returned": 0.1477,
+    "att_g0_when_b_returned": 0.05,
+    "att_g1_when_b_returned": 0.323
+   },
+   "all/ranked_wrong/any": {
+    "divergent_swap": [
+     0.2443,
+     704
+    ],
+    "divergent_noswap": [
+     0.6832,
+     704
+    ],
+    "convergent": [
+     0.8203,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.1002,
+    "att_g1_when_a_returned": 0.1399,
+    "att_g0_when_b_returned": 0.0481,
+    "att_g1_when_b_returned": 0.3187
+   },
+   "all/hard_bay/stable": {
+    "divergent_swap": [
+     0.2898,
+     176
+    ],
+    "divergent_noswap": [
+     0.7045,
+     176
+    ],
+    "convergent": [
+     0.7074,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2379,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2372,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/repainted": {
+    "divergent_swap": [
+     0.2784,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.7188,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2387,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2386,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/partly_covered": {
+    "divergent_swap": [
+     0.2784,
+     176
+    ],
+    "divergent_noswap": [
+     0.7159,
+     176
+    ],
+    "convergent": [
+     0.7188,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2336,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2344,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/fully_hidden": {
+    "divergent_swap": [
+     0.3125,
+     176
+    ],
+    "divergent_noswap": [
+     0.6875,
+     176
+    ],
+    "convergent": [
+     0.6932,
+     352
+    ],
+    "att_g0_when_a_returned": 0.2265,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2265,
+    "att_g1_when_b_returned": 0.0
+   },
+   "all/hard_bay/any": {
+    "divergent_swap": [
+     0.2898,
+     704
+    ],
+    "divergent_noswap": [
+     0.706,
+     704
+    ],
+    "convergent": [
+     0.7095,
+     1408
+    ],
+    "att_g0_when_a_returned": 0.2342,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2342,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/native/stable": {
+    "divergent_swap": [
+     0.0,
+     40
+    ],
+    "divergent_noswap": [
+     1.0,
+     40
+    ],
+    "convergent": [
+     0.9717,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1953,
+    "att_g1_when_a_returned": 0.2003,
+    "att_g0_when_b_returned": 0.1952,
+    "att_g1_when_b_returned": 0.2002
+   },
+   "retained/native/repainted": {
+    "divergent_swap": [
+     0.0,
+     40
+    ],
+    "divergent_noswap": [
+     1.0,
+     40
+    ],
+    "convergent": [
+     0.9764,
+     212
+    ],
+    "att_g0_when_a_returned": 0.195,
+    "att_g1_when_a_returned": 0.1998,
+    "att_g0_when_b_returned": 0.195,
+    "att_g1_when_b_returned": 0.1997
+   },
+   "retained/native/partly_covered": {
+    "divergent_swap": [
+     0.0,
+     40
+    ],
+    "divergent_noswap": [
+     1.0,
+     40
+    ],
+    "convergent": [
+     0.9717,
+     212
+    ],
+    "att_g0_when_a_returned": 0.198,
+    "att_g1_when_a_returned": 0.2013,
+    "att_g0_when_b_returned": 0.1981,
+    "att_g1_when_b_returned": 0.2014
+   },
+   "retained/native/fully_hidden": {
+    "divergent_swap": [
+     0.0,
+     40
+    ],
+    "divergent_noswap": [
+     1.0,
+     40
+    ],
+    "convergent": [
+     0.9717,
+     212
+    ],
+    "att_g0_when_a_returned": 0.2021,
+    "att_g1_when_a_returned": 0.2027,
+    "att_g0_when_b_returned": 0.2021,
+    "att_g1_when_b_returned": 0.2027
+   },
+   "retained/native/any": {
+    "divergent_swap": [
+     0.0,
+     160
+    ],
+    "divergent_noswap": [
+     1.0,
+     160
+    ],
+    "convergent": [
+     0.9729,
+     848
+    ],
+    "att_g0_when_a_returned": 0.1976,
+    "att_g1_when_a_returned": 0.201,
+    "att_g0_when_b_returned": 0.1976,
+    "att_g1_when_b_returned": 0.201
+   },
+   "retained/correct/stable": {
+    "divergent_swap": [
+     0.6,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8443,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.5124,
+    "att_g0_when_b_returned": 0.2013,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/repainted": {
+    "divergent_swap": [
+     0.6,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8491,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.5099,
+    "att_g0_when_b_returned": 0.2041,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/partly_covered": {
+    "divergent_swap": [
+     0.625,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8491,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.511,
+    "att_g0_when_b_returned": 0.1956,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/fully_hidden": {
+    "divergent_swap": [
+     0.625,
+     40
+    ],
+    "divergent_noswap": [
+     0.65,
+     40
+    ],
+    "convergent": [
+     0.8349,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.5151,
+    "att_g0_when_b_returned": 0.1776,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/correct/any": {
+    "divergent_swap": [
+     0.6125,
+     160
+    ],
+    "divergent_noswap": [
+     0.6875,
+     160
+    ],
+    "convergent": [
+     0.8443,
+     848
+    ],
+    "att_g0_when_a_returned": 0.0,
+    "att_g1_when_a_returned": 0.5121,
+    "att_g0_when_b_returned": 0.1947,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/wrong/stable": {
+    "divergent_swap": [
+     0.3,
+     40
+    ],
+    "divergent_noswap": [
+     0.4,
+     40
+    ],
+    "convergent": [
+     0.8396,
+     212
+    ],
+    "att_g0_when_a_returned": 0.2043,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.512
+   },
+   "retained/wrong/repainted": {
+    "divergent_swap": [
+     0.275,
+     40
+    ],
+    "divergent_noswap": [
+     0.4,
+     40
+    ],
+    "convergent": [
+     0.8491,
+     212
+    ],
+    "att_g0_when_a_returned": 0.2053,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.5116
+   },
+   "retained/wrong/partly_covered": {
+    "divergent_swap": [
+     0.3,
+     40
+    ],
+    "divergent_noswap": [
+     0.4,
+     40
+    ],
+    "convergent": [
+     0.8538,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1956,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.5121
+   },
+   "retained/wrong/fully_hidden": {
+    "divergent_swap": [
+     0.35,
+     40
+    ],
+    "divergent_noswap": [
+     0.375,
+     40
+    ],
+    "convergent": [
+     0.8349,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1776,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.5151
+   },
+   "retained/wrong/any": {
+    "divergent_swap": [
+     0.3063,
+     160
+    ],
+    "divergent_noswap": [
+     0.3937,
+     160
+    ],
+    "convergent": [
+     0.8443,
+     848
+    ],
+    "att_g0_when_a_returned": 0.1957,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.0,
+    "att_g1_when_b_returned": 0.5127
+   },
+   "retained/permuted/stable": {
+    "divergent_swap": [
+     0.375,
+     40
+    ],
+    "divergent_noswap": [
+     0.65,
+     40
+    ],
+    "convergent": [
+     0.8821,
+     212
+    ],
+    "att_g0_when_a_returned": 0.102,
+    "att_g1_when_a_returned": 0.1567,
+    "att_g0_when_b_returned": 0.1026,
+    "att_g1_when_b_returned": 0.1563
+   },
+   "retained/permuted/repainted": {
+    "divergent_swap": [
+     0.35,
+     40
+    ],
+    "divergent_noswap": [
+     0.625,
+     40
+    ],
+    "convergent": [
+     0.8868,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1016,
+    "att_g1_when_a_returned": 0.1575,
+    "att_g0_when_b_returned": 0.1013,
+    "att_g1_when_b_returned": 0.1566
+   },
+   "retained/permuted/partly_covered": {
+    "divergent_swap": [
+     0.375,
+     40
+    ],
+    "divergent_noswap": [
+     0.625,
+     40
+    ],
+    "convergent": [
+     0.8821,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1045,
+    "att_g1_when_a_returned": 0.1618,
+    "att_g0_when_b_returned": 0.1044,
+    "att_g1_when_b_returned": 0.1619
+   },
+   "retained/permuted/fully_hidden": {
+    "divergent_swap": [
+     0.375,
+     40
+    ],
+    "divergent_noswap": [
+     0.625,
+     40
+    ],
+    "convergent": [
+     0.8868,
+     212
+    ],
+    "att_g0_when_a_returned": 0.108,
+    "att_g1_when_a_returned": 0.1674,
+    "att_g0_when_b_returned": 0.108,
+    "att_g1_when_b_returned": 0.1674
+   },
+   "retained/permuted/any": {
+    "divergent_swap": [
+     0.3688,
+     160
+    ],
+    "divergent_noswap": [
+     0.6312,
+     160
+    ],
+    "convergent": [
+     0.8844,
+     848
+    ],
+    "att_g0_when_a_returned": 0.104,
+    "att_g1_when_a_returned": 0.1609,
+    "att_g0_when_b_returned": 0.1041,
+    "att_g1_when_b_returned": 0.1606
+   },
+   "retained/ranked_correct/stable": {
+    "divergent_swap": [
+     0.425,
+     40
+    ],
+    "divergent_noswap": [
+     0.6,
+     40
+    ],
+    "convergent": [
+     0.8679,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0575,
+    "att_g1_when_a_returned": 0.3263,
+    "att_g0_when_b_returned": 0.0995,
+    "att_g1_when_b_returned": 0.1211
+   },
+   "retained/ranked_correct/repainted": {
+    "divergent_swap": [
+     0.425,
+     40
+    ],
+    "divergent_noswap": [
+     0.625,
+     40
+    ],
+    "convergent": [
+     0.8679,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0572,
+    "att_g1_when_a_returned": 0.3278,
+    "att_g0_when_b_returned": 0.0989,
+    "att_g1_when_b_returned": 0.1216
+   },
+   "retained/ranked_correct/partly_covered": {
+    "divergent_swap": [
+     0.425,
+     40
+    ],
+    "divergent_noswap": [
+     0.6,
+     40
+    ],
+    "convergent": [
+     0.8726,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0588,
+    "att_g1_when_a_returned": 0.3357,
+    "att_g0_when_b_returned": 0.0998,
+    "att_g1_when_b_returned": 0.1271
+   },
+   "retained/ranked_correct/fully_hidden": {
+    "divergent_swap": [
+     0.425,
+     40
+    ],
+    "divergent_noswap": [
+     0.625,
+     40
+    ],
+    "convergent": [
+     0.8774,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0601,
+    "att_g1_when_a_returned": 0.3344,
+    "att_g0_when_b_returned": 0.0971,
+    "att_g1_when_b_returned": 0.137
+   },
+   "retained/ranked_correct/any": {
+    "divergent_swap": [
+     0.425,
+     160
+    ],
+    "divergent_noswap": [
+     0.6125,
+     160
+    ],
+    "convergent": [
+     0.8715,
+     848
+    ],
+    "att_g0_when_a_returned": 0.0584,
+    "att_g1_when_a_returned": 0.3311,
+    "att_g0_when_b_returned": 0.0988,
+    "att_g1_when_b_returned": 0.1267
+   },
+   "retained/ranked_wrong/stable": {
+    "divergent_swap": [
+     0.375,
+     40
+    ],
+    "divergent_noswap": [
+     0.575,
+     40
+    ],
+    "convergent": [
+     0.8726,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0986,
+    "att_g1_when_a_returned": 0.1232,
+    "att_g0_when_b_returned": 0.058,
+    "att_g1_when_b_returned": 0.327
+   },
+   "retained/ranked_wrong/repainted": {
+    "divergent_swap": [
+     0.4,
+     40
+    ],
+    "divergent_noswap": [
+     0.575,
+     40
+    ],
+    "convergent": [
+     0.8726,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0994,
+    "att_g1_when_a_returned": 0.1225,
+    "att_g0_when_b_returned": 0.0571,
+    "att_g1_when_b_returned": 0.3266
+   },
+   "retained/ranked_wrong/partly_covered": {
+    "divergent_swap": [
+     0.4,
+     40
+    ],
+    "divergent_noswap": [
+     0.575,
+     40
+    ],
+    "convergent": [
+     0.8679,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0994,
+    "att_g1_when_a_returned": 0.1273,
+    "att_g0_when_b_returned": 0.0588,
+    "att_g1_when_b_returned": 0.3337
+   },
+   "retained/ranked_wrong/fully_hidden": {
+    "divergent_swap": [
+     0.375,
+     40
+    ],
+    "divergent_noswap": [
+     0.575,
+     40
+    ],
+    "convergent": [
+     0.8774,
+     212
+    ],
+    "att_g0_when_a_returned": 0.0971,
+    "att_g1_when_a_returned": 0.137,
+    "att_g0_when_b_returned": 0.0601,
+    "att_g1_when_b_returned": 0.3344
+   },
+   "retained/ranked_wrong/any": {
+    "divergent_swap": [
+     0.3875,
+     160
+    ],
+    "divergent_noswap": [
+     0.575,
+     160
+    ],
+    "convergent": [
+     0.8726,
+     848
+    ],
+    "att_g0_when_a_returned": 0.0986,
+    "att_g1_when_a_returned": 0.1275,
+    "att_g0_when_b_returned": 0.0585,
+    "att_g1_when_b_returned": 0.3304
+   },
+   "retained/hard_bay/stable": {
+    "divergent_swap": [
+     0.3,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8349,
+     212
+    ],
+    "att_g0_when_a_returned": 0.2043,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2013,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/repainted": {
+    "divergent_swap": [
+     0.275,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8491,
+     212
+    ],
+    "att_g0_when_a_returned": 0.2053,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.2041,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/partly_covered": {
+    "divergent_swap": [
+     0.3,
+     40
+    ],
+    "divergent_noswap": [
+     0.7,
+     40
+    ],
+    "convergent": [
+     0.8538,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1956,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.1956,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/fully_hidden": {
+    "divergent_swap": [
+     0.35,
+     40
+    ],
+    "divergent_noswap": [
+     0.65,
+     40
+    ],
+    "convergent": [
+     0.8302,
+     212
+    ],
+    "att_g0_when_a_returned": 0.1776,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.1776,
+    "att_g1_when_b_returned": 0.0
+   },
+   "retained/hard_bay/any": {
+    "divergent_swap": [
+     0.3063,
+     160
+    ],
+    "divergent_noswap": [
+     0.6875,
+     160
+    ],
+    "convergent": [
+     0.842,
+     848
+    ],
+    "att_g0_when_a_returned": 0.1957,
+    "att_g1_when_a_returned": 0.0,
+    "att_g0_when_b_returned": 0.1947,
+    "att_g1_when_b_returned": 0.0
+   }
+  }
+ }
+}
