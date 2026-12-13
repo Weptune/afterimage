@@ -1,0 +1,713 @@
+{
+  "scenes": 216,
+  "first_scene": 6200000,
+  "episodes": 13824,
+  "pairs": {
+    "history_flip": {
+      "total": 6912,
+      "divergent": 6912
+    },
+    "sign_swap": {
+      "total": 6912,
+      "divergent": 3456
+    }
+  },
+  "oracle_ambiguous": {
+    "stable": 0.0,
+    "repainted": 0.0023148148148148147,
+    "partly_covered": 0.018518518518518517,
+    "fully_hidden": 1.0
+  },
+  "table": {
+    "stable": {
+      "last_frame_hidden0": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "last_frame_copy": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "history_only": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "invert_visible": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "bay_rule": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "brightness_match": {
+        "visible": 1.0,
+        "hidden": 0.7488425925925926,
+        "joint": 0.7488425925925926,
+        "hidden_divergent": 0.4976851851851852,
+        "hidden_divergent_swap": 0.24768518518518517,
+        "joint_divergent": 0.4976851851851852,
+        "identity": 0.49855324074074076
+      },
+      "color_match": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "stripe_alignment": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "oracle": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "matcher1729": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "matcher1730": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "matcher1731": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "matcher1732": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "matcher1733": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      },
+      "stripe_matcher_mean": {
+        "visible": 1.0,
+        "hidden": 1.0,
+        "joint": 1.0,
+        "hidden_divergent": 1.0,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 1.0,
+        "identity": 1.0
+      }
+    },
+    "repainted": {
+      "last_frame_hidden0": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "last_frame_copy": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "history_only": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "invert_visible": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "bay_rule": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "brightness_match": {
+        "visible": 1.0,
+        "hidden": 0.7497106481481481,
+        "joint": 0.7497106481481481,
+        "hidden_divergent": 0.4994212962962963,
+        "hidden_divergent_swap": 0.24768518518518517,
+        "joint_divergent": 0.4994212962962963,
+        "identity": 0.5008680555555556
+      },
+      "color_match": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.49074074074074076,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "stripe_alignment": {
+        "visible": 1.0,
+        "hidden": 0.9953703703703703,
+        "joint": 0.9953703703703703,
+        "hidden_divergent": 0.9907407407407407,
+        "hidden_divergent_swap": 0.9861111111111112,
+        "joint_divergent": 0.9907407407407407,
+        "identity": 0.9907407407407407
+      },
+      "oracle": {
+        "visible": 1.0,
+        "hidden": 0.9994212962962963,
+        "joint": 0.9994212962962963,
+        "hidden_divergent": 0.9988425925925926,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 0.9988425925925926,
+        "identity": 0.9988425925925926
+      },
+      "matcher1729": {
+        "visible": 1.0,
+        "hidden": 0.9918981481481481,
+        "joint": 0.9918981481481481,
+        "hidden_divergent": 0.9837962962962963,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 0.9837962962962963,
+        "identity": 0.9837962962962963
+      },
+      "matcher1730": {
+        "visible": 1.0,
+        "hidden": 0.9918981481481481,
+        "joint": 0.9918981481481481,
+        "hidden_divergent": 0.9837962962962963,
+        "hidden_divergent_swap": 0.9953703703703703,
+        "joint_divergent": 0.9837962962962963,
+        "identity": 0.9837962962962963
+      },
+      "matcher1731": {
+        "visible": 1.0,
+        "hidden": 0.9907407407407407,
+        "joint": 0.9907407407407407,
+        "hidden_divergent": 0.9814814814814815,
+        "hidden_divergent_swap": 1.0,
+        "joint_divergent": 0.9814814814814815,
+        "identity": 0.9814814814814815
+      },
+      "matcher1732": {
+        "visible": 1.0,
+        "hidden": 0.9930555555555556,
+        "joint": 0.9930555555555556,
+        "hidden_divergent": 0.9861111111111112,
+        "hidden_divergent_swap": 0.9953703703703703,
+        "joint_divergent": 0.9861111111111112,
+        "identity": 0.9861111111111112
+      },
+      "matcher1733": {
+        "visible": 1.0,
+        "hidden": 0.9942129629629629,
+        "joint": 0.9942129629629629,
+        "hidden_divergent": 0.9884259259259259,
+        "hidden_divergent_swap": 0.9953703703703703,
+        "joint_divergent": 0.9884259259259259,
+        "identity": 0.9884259259259259
+      },
+      "stripe_matcher_mean": {
+        "visible": 1.0,
+        "hidden": 0.992361111111111,
+        "joint": 0.992361111111111,
+        "hidden_divergent": 0.9847222222222222,
+        "hidden_divergent_swap": 0.9972222222222221,
+        "joint_divergent": 0.9847222222222222,
+        "identity": 0.9847222222222222
+      }
+    },
+    "partly_covered": {
+      "last_frame_hidden0": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "last_frame_copy": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "history_only": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "invert_visible": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "bay_rule": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "brightness_match": {
+        "visible": 1.0,
+        "hidden": 0.7494212962962963,
+        "joint": 0.7494212962962963,
+        "hidden_divergent": 0.4988425925925926,
+        "hidden_divergent_swap": 0.2650462962962963,
+        "joint_divergent": 0.4988425925925926,
+        "identity": 0.5
+      },
+      "color_match": {
+        "visible": 1.0,
+        "hidden": 0.7534722222222222,
+        "joint": 0.7534722222222222,
+        "hidden_divergent": 0.5069444444444444,
+        "hidden_divergent_swap": 0.49537037037037035,
+        "joint_divergent": 0.5069444444444444,
+        "identity": 0.5069444444444444
+      },
+      "stripe_alignment": {
+        "visible": 1.0,
+        "hidden": 0.9826388888888888,
+        "joint": 0.9826388888888888,
+        "hidden_divergent": 0.9652777777777778,
+        "hidden_divergent_swap": 0.9722222222222222,
+        "joint_divergent": 0.9652777777777778,
+        "identity": 0.9652777777777778
+      },
+      "oracle": {
+        "visible": 1.0,
+        "hidden": 0.9953703703703703,
+        "joint": 0.9953703703703703,
+        "hidden_divergent": 0.9907407407407407,
+        "hidden_divergent_swap": 0.9953703703703703,
+        "joint_divergent": 0.9907407407407407,
+        "identity": 0.9907407407407407
+      },
+      "matcher1729": {
+        "visible": 1.0,
+        "hidden": 0.9872685185185185,
+        "joint": 0.9872685185185185,
+        "hidden_divergent": 0.9745370370370371,
+        "hidden_divergent_swap": 0.9861111111111112,
+        "joint_divergent": 0.9745370370370371,
+        "identity": 0.9745370370370371
+      },
+      "matcher1730": {
+        "visible": 1.0,
+        "hidden": 0.9837962962962963,
+        "joint": 0.9837962962962963,
+        "hidden_divergent": 0.9675925925925926,
+        "hidden_divergent_swap": 0.9768518518518519,
+        "joint_divergent": 0.9675925925925926,
+        "identity": 0.9675925925925926
+      },
+      "matcher1731": {
+        "visible": 1.0,
+        "hidden": 0.9791666666666666,
+        "joint": 0.9791666666666666,
+        "hidden_divergent": 0.9583333333333334,
+        "hidden_divergent_swap": 0.9675925925925926,
+        "joint_divergent": 0.9583333333333334,
+        "identity": 0.9583333333333334
+      },
+      "matcher1732": {
+        "visible": 1.0,
+        "hidden": 0.9849537037037037,
+        "joint": 0.9849537037037037,
+        "hidden_divergent": 0.9699074074074074,
+        "hidden_divergent_swap": 0.9861111111111112,
+        "joint_divergent": 0.9699074074074074,
+        "identity": 0.9699074074074074
+      },
+      "matcher1733": {
+        "visible": 1.0,
+        "hidden": 0.9849537037037037,
+        "joint": 0.9849537037037037,
+        "hidden_divergent": 0.9699074074074074,
+        "hidden_divergent_swap": 0.9814814814814815,
+        "joint_divergent": 0.9699074074074074,
+        "identity": 0.9699074074074074
+      },
+      "stripe_matcher_mean": {
+        "visible": 1.0,
+        "hidden": 0.9840277777777778,
+        "joint": 0.9840277777777778,
+        "hidden_divergent": 0.9680555555555557,
+        "hidden_divergent_swap": 0.9796296296296296,
+        "joint_divergent": 0.9680555555555557,
+        "identity": 0.9680555555555557
+      }
+    },
+    "fully_hidden": {
+      "last_frame_hidden0": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "last_frame_copy": {
+        "visible": 1.0,
+        "hidden": 0.5,
+        "joint": 0.5,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "history_only": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "invert_visible": {
+        "visible": 0.5,
+        "hidden": 0.75,
+        "joint": 0.375,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.25,
+        "identity": 0.5
+      },
+      "bay_rule": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.0,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "brightness_match": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.43171296296296297,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "color_match": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.4722222222222222,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "stripe_alignment": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "oracle": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "matcher1729": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.4537037037037037,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "matcher1730": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.4583333333333333,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "matcher1731": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.49537037037037035,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "matcher1732": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.4398148148148148,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "matcher1733": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.5416666666666666,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      },
+      "stripe_matcher_mean": {
+        "visible": 1.0,
+        "hidden": 0.75,
+        "joint": 0.75,
+        "hidden_divergent": 0.5,
+        "hidden_divergent_swap": 0.47777777777777775,
+        "joint_divergent": 0.5,
+        "identity": 0.5
+      }
+    }
+  },
+  "pair_both_correct": {
+    "history_flip": {
+      "stable": {
+        "pairs": 1728,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.5,
+        "invert_visible": 0.5,
+        "bay_rule": 0.5,
+        "brightness_match": 0.4976851851851852,
+        "color_match": 1.0,
+        "stripe_alignment": 1.0,
+        "oracle": 1.0,
+        "matcher1729": 1.0,
+        "matcher1730": 1.0,
+        "matcher1731": 1.0,
+        "matcher1732": 1.0,
+        "matcher1733": 1.0
+      },
+      "repainted": {
+        "pairs": 1728,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.5,
+        "invert_visible": 0.5,
+        "bay_rule": 0.5,
+        "brightness_match": 0.4994212962962963,
+        "color_match": 0.5,
+        "stripe_alignment": 0.9907407407407407,
+        "oracle": 0.9976851851851852,
+        "matcher1729": 0.9837962962962963,
+        "matcher1730": 0.9837962962962963,
+        "matcher1731": 0.9814814814814815,
+        "matcher1732": 0.9861111111111112,
+        "matcher1733": 0.9884259259259259
+      },
+      "partly_covered": {
+        "pairs": 1728,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.5,
+        "invert_visible": 0.5,
+        "bay_rule": 0.5,
+        "brightness_match": 0.4988425925925926,
+        "color_match": 0.5069444444444444,
+        "stripe_alignment": 0.9652777777777778,
+        "oracle": 0.9814814814814815,
+        "matcher1729": 0.9745370370370371,
+        "matcher1730": 0.9675925925925926,
+        "matcher1731": 0.9583333333333334,
+        "matcher1732": 0.9699074074074074,
+        "matcher1733": 0.9699074074074074
+      },
+      "fully_hidden": {
+        "pairs": 1728,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.5,
+        "invert_visible": 0.5,
+        "bay_rule": 0.5,
+        "brightness_match": 0.5,
+        "color_match": 0.5,
+        "stripe_alignment": 0.0,
+        "oracle": 0.0,
+        "matcher1729": 0.5,
+        "matcher1730": 0.5,
+        "matcher1731": 0.5,
+        "matcher1732": 0.5,
+        "matcher1733": 0.5
+      }
+    },
+    "sign_swap": {
+      "stable": {
+        "pairs": 864,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.0,
+        "invert_visible": 0.0,
+        "bay_rule": 0.0,
+        "brightness_match": 0.016203703703703703,
+        "color_match": 1.0,
+        "stripe_alignment": 1.0,
+        "oracle": 1.0,
+        "matcher1729": 1.0,
+        "matcher1730": 1.0,
+        "matcher1731": 1.0,
+        "matcher1732": 1.0,
+        "matcher1733": 1.0
+      },
+      "repainted": {
+        "pairs": 864,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.0,
+        "invert_visible": 0.0,
+        "bay_rule": 0.0,
+        "brightness_match": 0.013888888888888888,
+        "color_match": 0.0,
+        "stripe_alignment": 0.9814814814814815,
+        "oracle": 0.9953703703703703,
+        "matcher1729": 0.9675925925925926,
+        "matcher1730": 0.9675925925925926,
+        "matcher1731": 0.9629629629629629,
+        "matcher1732": 0.9722222222222222,
+        "matcher1733": 0.9768518518518519
+      },
+      "partly_covered": {
+        "pairs": 864,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.0,
+        "invert_visible": 0.0,
+        "bay_rule": 0.0,
+        "brightness_match": 0.013888888888888888,
+        "color_match": 0.013888888888888888,
+        "stripe_alignment": 0.9305555555555556,
+        "oracle": 0.9675925925925926,
+        "matcher1729": 0.9490740740740741,
+        "matcher1730": 0.9351851851851852,
+        "matcher1731": 0.9166666666666666,
+        "matcher1732": 0.9398148148148148,
+        "matcher1733": 0.9398148148148148
+      },
+      "fully_hidden": {
+        "pairs": 864,
+        "last_frame_hidden0": 0.0,
+        "last_frame_copy": 0.0,
+        "history_only": 0.0,
+        "invert_visible": 0.0,
+        "bay_rule": 0.0,
+        "brightness_match": 0.0,
+        "color_match": 0.0,
+        "stripe_alignment": 0.0,
+        "oracle": 0.0,
+        "matcher1729": 0.0,
+        "matcher1730": 0.0,
+        "matcher1731": 0.0,
+        "matcher1732": 0.0,
+        "matcher1733": 0.0
+      }
+    }
+  }
+}

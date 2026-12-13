@@ -1,0 +1,34 @@
+[
+  {
+    "family": "sign_swap",
+    "scene": 6200003,
+    "arm": "partly_covered",
+    "ids": [
+      "6200003-partly_covered-p01-s0-c0",
+      "6200003-partly_covered-p01-s1-c1"
+    ],
+    "changed_pixels": {
+      "first view": 0,
+      "second view": 0,
+      "return glimpse": 30,
+      "hidden query target": 495,
+      "visible query target": 30
+    }
+  },
+  {
+    "family": "history_flip",
+    "scene": 6200003,
+    "arm": "repainted",
+    "ids": [
+      "6200003-repainted-p00-s0-c0",
+      "6200003-repainted-p10-s0-c0"
+    ],
+    "changed_pixels": {
+      "first view": 450,
+      "second view": 0,
+      "return glimpse": 0,
+      "hidden query target": 450,
+      "visible query target": 0
+    }
+  }
+]

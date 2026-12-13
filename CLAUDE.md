@@ -152,6 +152,8 @@ The last two commands have distinct outputs. For a fresh joint report, run them 
 
 ## 6. Your next assignment
 
+> **Status, 13 December 2026.** Milestones 1–3 ran on development data; see [the door-sequence evidence](docs/evidence/door-sequence-development/README.md). The paired generator, controls and oracle pass. In the matched seed-1729 pilot, every world model learned the bay rule: divergent hidden accuracy was 50%, and 10–16% after swaps. The spatial candidate gained +0.2 points, so five-seed scaling was not justified. The next decision is in the research log: first make the identity cue matter to pixel prediction, and check that with the encoder probe before retraining. The plan below is kept as written.
+
 **Can a world model that receives full images and actions learn, through future-frame prediction, which earlier door to update and which to preserve when position and color are unreliable?** Existing scripts answer adjacent questions. Simply training another classifier on `descriptor(frame)` would repeat completed work. A useful result could be an improvement, a well-localized failure, or evidence that a cheap alignment rule is sufficient. Owner priority is a stronger single paper with a defensible claim.
 
 ### First session — build a task where answering correctly requires both pieces of evidence
