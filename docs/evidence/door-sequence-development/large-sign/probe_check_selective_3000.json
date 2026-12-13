@@ -1,0 +1,27 @@
+{
+  "train_scenes": 108,
+  "test_scenes": 108,
+  "probe": "logistic on |code(return)-code(view)| for both views; 300 L-BFGS steps, L2 1e-3",
+  "models": {
+    "random_init": {
+      "stable": 0.9340277777777778,
+      "repainted": 0.6070601851851852,
+      "partly_covered": 0.5711805555555556,
+      "fully_hidden": 0.5,
+      "train_all": 0.7190393518518519,
+      "spatial_score_identity": {
+        "stable": 1.0,
+        "repainted": 0.5532407407407407,
+        "partly_covered": 0.5462962962962963,
+        "fully_hidden": 0.5
+      }
+    },
+    "selective": {
+      "stable": 0.9918981481481481,
+      "repainted": 0.6828703703703703,
+      "partly_covered": 0.5561342592592593,
+      "fully_hidden": 0.5,
+      "train_all": 0.7175925925925926
+    }
+  }
+}

@@ -82,6 +82,8 @@ def main():
     parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--variants", nargs="+", default=["whole_frame", "selective", "spatial", "tagged"])
+    parser.add_argument("--checkpoint", action="append", default=[], metavar="VARIANT=PATH",
+                        help="Probe these checkpoints instead of runs/s1729-<variant>/step-006000.pt")
     args = parser.parse_args()
     torch.set_num_threads(2)
     triples, labels, arms, scenes = frames_for(args.data)
@@ -90,8 +92,10 @@ def main():
     models = {}
     torch.manual_seed(1729)
     models["random_init"] = build_model("spatial")
-    for v in args.variants:
-        path = args.runs / f"s1729-{v}" / "step-006000.pt"
+    chosen = [tuple(c.split("=", 1)) for c in args.checkpoint] or [
+        (v, args.runs / f"s1729-{v}" / "step-006000.pt") for v in args.variants]
+    for v, path in chosen:
+        path = Path(path)
         if path.exists():
             snap = torch.load(path, map_location="cpu", weights_only=True)
             m = build_model(v)

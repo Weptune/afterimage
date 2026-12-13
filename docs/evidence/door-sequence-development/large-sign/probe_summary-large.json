@@ -1,0 +1,47 @@
+{
+  "train_scenes": 108,
+  "test_scenes": 108,
+  "probe": "logistic on |code(return)-code(view)| for both views; 300 L-BFGS steps, L2 1e-3",
+  "models": {
+    "random_init": {
+      "stable": 0.9340277777777778,
+      "repainted": 0.6070601851851852,
+      "partly_covered": 0.5711805555555556,
+      "fully_hidden": 0.5,
+      "train_all": 0.7190393518518519,
+      "spatial_score_identity": {
+        "stable": 1.0,
+        "repainted": 0.5532407407407407,
+        "partly_covered": 0.5462962962962963,
+        "fully_hidden": 0.5
+      }
+    },
+    "selective": {
+      "stable": 0.9716435185185185,
+      "repainted": 0.7488425925925926,
+      "partly_covered": 0.6643518518518519,
+      "fully_hidden": 0.5,
+      "train_all": 0.7701099537037037
+    },
+    "spatial": {
+      "stable": 0.9878472222222222,
+      "repainted": 0.7847222222222222,
+      "partly_covered": 0.6915509259259259,
+      "fully_hidden": 0.5,
+      "train_all": 0.7873263888888888,
+      "spatial_score_identity": {
+        "stable": 0.9953703703703703,
+        "repainted": 0.6669560185185185,
+        "partly_covered": 0.5607638888888888,
+        "fully_hidden": 0.5
+      }
+    },
+    "whole_frame": {
+      "stable": 0.9722222222222222,
+      "repainted": 0.7928240740740741,
+      "partly_covered": 0.6875,
+      "fully_hidden": 0.5,
+      "train_all": 0.7728587962962963
+    }
+  }
+}

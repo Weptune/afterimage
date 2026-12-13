@@ -28,6 +28,18 @@ H, W = world_gen.IMG_H, world_gen.IMG_W
 CAMERA = (4.5, 5.5)
 SIGN_HALF = 0.24
 SIGN_ROWS = (0.45, 0.30)          # world heights of sign top and bottom, as in DoorScene
+# "standard" matches DoorScene. "large" is a development variant in which the sign spans
+# almost the whole entrance width and the upper half of the opening (about 14% of a frontal
+# frame instead of 3%), so stripes are several pixels wide. The door stays visible below it.
+SIGN_PROFILES = {"standard": (0.24, (0.45, 0.30)), "large": (0.45, (0.45, 0.05))}
+PROFILE = "standard"
+
+
+def set_sign_profile(name):
+    """Select the sign geometry for every later rendering in this process."""
+    global SIGN_HALF, SIGN_ROWS, PROFILE
+    SIGN_HALF, SIGN_ROWS = SIGN_PROFILES[name]
+    PROFILE = name
 COVER_WIDTH = 0.32
 COVER_RGB = (224, 224, 224)
 ARMS = ("stable", "repainted", "partly_covered", "fully_hidden")

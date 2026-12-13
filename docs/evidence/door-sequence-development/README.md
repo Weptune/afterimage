@@ -108,3 +108,46 @@ From the repository root, with the CPU environment. `$py` is the Python interpre
 The data step writes about 16 GB: an 11 GB training stream and a 5 GB development set. `data.json` records SHA-256 digests of the action and visibility arrays (train actions `93ce10c6…5a25`, train visibility `53c6f4dd…cc3d`, development actions `e6046897…f9e1`). The stripe matchers are the five checkpoints from `runs/painted-route-repeat/checkpoints`. They reproduce the published painted-route summary exactly. On the owner's Python 3.10 / NumPy 1.26 environment, the door-sequence tests pass, and the controls for the first 24 development scenes reproduce `control_rows.csv.gz` byte for byte.
 
 `eval_rows-<variant>.csv.gz` holds one row per development episode and query fork. It records the read status, correctness, the assignment readout, L1 errors in the full frame, door region and sign region, and the gate's confidence and its suppression of the first and second earlier views.
+
+## Follow-up: signs large enough to resolve
+
+The plan, decision rule and amendment were written before scoring, in [SIGN_SALIENCE_PLAN.md](SIGN_SALIENCE_PLAN.md). Only the sign geometry changed (`--sign-profile large`). A frontal sign became about 34 × 13 pixels, roughly 14% of the frame, with stripes about 4 pixels wide. The door stays visible below the sign. Scenes, cases, actions, timing and the visibility schedule are the same as in the pilot; the action and visibility digests are unchanged. Rows, tables and figures are in [`large-sign/`](large-sign/).
+
+**Controls.** Every pixel assertion passed again (6,912 + 6,912 pairs). The sign-swap glimpse now differs in about 143 pixels instead of 30. On partly covered signs where the two assignments give different answers: last frame, history-only, bay and color rules all scored 50% (0% after swaps for the history and bay rules). Stripe alignment scored 95.8%, the supervised matcher 96.9% and the oracle 99.9%. Fully hidden signs left every method at 50%.
+
+**Retention check, which passed.** After 3,000 updates, the `selective` encoder kept identity on stable signs at 99.2%; a random encoder scored 93.4%. On repainted signs it scored 68.3%. Under the rule written in advance, this justified retraining.
+
+**Matched retrain.** At 6,000 updates, `selective` failed the convergent hidden floor (52.3%). Under the amendment, every variant was therefore continued to 12,000 updates on the same stream. `tagged` was dropped to bound compute. Disclosure: `whole_frame` started after checkpoints began saving optimizer state, so its continuation kept its Adam moments. `selective` and `spatial` restarted theirs at update 6,000. The primary contrast, spatial against selective, received identical treatment.
+
+| 12,000 updates | Parameters | Wall time (both halves) | Checkpoint SHA-256 |
+|---|---:|---:|---|
+| whole_frame | 855,540 | 139 min | `b8c31817ce5cf359ea86bb2e292c8536f1066ff830c00fe24c39b20bff621321` |
+| selective | 860,037 | 146 min | `9c64dbe9b370638cd3a7f00b6da4057966664cf34b20bcf3b498a3446228efc1` |
+| spatial | 860,886 | 209 min | `0d7397778de9542091e5ef23eb2298b2f5b8009ea94143e780a832b03e095963` |
+
+Development scenes, all arms pooled:
+
+| | Visible | Hidden, convergent | Hidden, divergent | …no swap | …swapped |
+|---|---:|---:|---:|---:|---:|
+| whole_frame | 100% | 50.0% | 50.0% | 50.0% | 50.0% |
+| selective | 100% | 64.0% | 49.9% | 63.1% | 36.7% |
+| spatial | 100% | 50.1% | 50.0% | 49.9% | 50.2% |
+
+On partly covered signs, spatial minus selective on the primary endpoint was +0.06 points [−0.23, +0.35]. On repainted signs it was +0.46 [+0.03, +0.93]. All three variants fail the convergent floor and the identity rule, so none passes this follow-up.
+
+**What changed and what did not.** The encoders now carry identity. With the same probe budget as in the pilot, the trained 12,000-update encoders recovered the returned door on 97–99% of stable cases, 75–79% of repainted cases and 66–69% of partly covered cases. Before the change they scored 61–70% and about 50%. Without any fitting, the spatial map comparison now ranks the correct earlier view first in 99.5% of stable cases and 66.7% of repainted cases. The gate still ignores that signal: it suppressed the two earlier views almost equally (0.358 vs 0.352), whichever door returned. Meanwhile the models now render the repainted sign color in the hidden bay, but they lose the door state there: the door region is predicted as an average of open and shut ([figure](large-sign/pilot_predictions_pair-large.png)).
+
+**Interpretation.** At 64 × 48 with this architecture and budget, future-frame prediction did not learn identity-based memory assignment in either geometry. With small signs, identity was not represented and the gate used heading (the bay rule). With large signs, identity is represented and even ranked correctly by the comparison, but the gate is not trained to use it. Remembering the hidden door's status also got worse, because the loss now favors rendering the sign. The supported claim is a negative one, specific to the conditions tested here. It is not a general impossibility result. Explicit sign alignment (95.8–99.1%) remains far ahead of every prediction-trained model on the same scenes.
+
+**Next decision.** Close this branch as it stands for the paper. One option remains, clearly labeled as a separate experiment: add an auxiliary correspondence target, a supervised "which earlier view matches" signal into the gate. That would test whether the bottleneck is the training signal rather than the representation. It counts as privileged supervision and must be reported that way.
+
+Reproduce the follow-up:
+
+```powershell
+& $py -m scripts.door_sequence_controls --out runs/door-seq-large/controls --sign-profile large
+& $py -m scripts.door_sequence_pilot data --out runs/door-seq-large/data --updates 6000 --sign-profile large
+& $py -m scripts.door_sequence_pilot train --data runs/door-seq-large/data --out runs/door-seq-large/s1729-selective --variant selective --updates 6000 --threads 1
+& $py -m scripts.door_sequence_pilot train --data runs/door-seq-large/data --out runs/door-seq-large/s1729-selective-12k --variant selective --updates 12000 --cycle --resume runs/door-seq-large/s1729-selective/step-006000.pt --threads 1
+#   the same for whole_frame and spatial; evaluate and report as above with --sign-profile large --tag=-large --step 12000
+& $py -m scripts.door_sequence_probe --data runs/door-seq-large/data --runs runs/door-seq-large --out large-probe.json --checkpoint selective=runs/door-seq-large/s1729-selective-12k/step-012000.pt
+```

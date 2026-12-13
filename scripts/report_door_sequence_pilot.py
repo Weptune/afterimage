@@ -11,6 +11,7 @@ import torch
 from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
+from afterimage import door_sequences
 from afterimage.door_sequences import Case, build, libraries, query_candidates, scene_range
 from afterimage.door_world_model import build_model, door_losses
 from scripts.door_sequence_controls import DEV_START
@@ -37,8 +38,10 @@ def predicted_pair_figure(checkpoints, path):
     pw, ph = 64 * s, 48 * s
     canvas = Image.new("RGB", (220 + (len(checkpoints) + 1) * (pw + 14), 120 + 2 * (ph + 60)), "white")
     d = ImageDraw.Draw(canvas)
-    d.text((20, 16), "Predicted hidden-bay frame for the sign-swap pair (scene 6200003, partly covered)", font=big, fill="#15253a")
-    d.text((20, 52), "Same history and pose; only 30 sign pixels in the glimpse differ. Correct answers: a = A open, b = B shut.",
+    changed = int(np.any(eps[0].inputs[scene.return_index] != eps[1].inputs[scene.return_index], axis=-1).sum())
+    d.text((20, 16), f"Predicted hidden-bay frame for the sign-swap pair (scene 6200003, partly covered, {door_sequences.PROFILE} signs)",
+           font=big, fill="#15253a")
+    d.text((20, 52), f"Same history and pose; only {changed} sign pixels in the glimpse differ. Correct answers: a = A open, b = B shut.",
            font=small, fill="#3a4a5a")
     preds = {}
     for name, ckpt in checkpoints.items():
@@ -81,7 +84,11 @@ def main():
     parser.add_argument("--runs", type=Path, required=True, help="Directory holding eval-<variant>.json")
     parser.add_argument("--controls", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--sign-profile", choices=sorted(door_sequences.SIGN_PROFILES), default="standard")
+    parser.add_argument("--tag", default="", help="Suffix for output names, e.g. -large")
+    parser.add_argument("--step", type=int, default=6000, help="Checkpoint step drawn in the prediction figure")
     args = parser.parse_args()
+    door_sequences.set_sign_profile(args.sign_profile)
     args.out.mkdir(parents=True, exist_ok=True)
     evals = {v: json.loads((args.runs / f"eval-{v}.json").read_text()) for v in ORDER
              if (args.runs / f"eval-{v}.json").exists()}
@@ -105,12 +112,12 @@ def main():
     out = dict(models=summaries, contrasts=contrasts, training=training,
                evaluation={v: dict(checkpoint=Path(e["checkpoint"]).as_posix(), sha256=e["checkpoint_sha256"]) for v, e in evals.items()})
     for v, e in evals.items():
-        with gzip.open(args.out / f"eval_rows-{v}.csv.gz", "wt", newline="") as f:
+        with gzip.open(args.out / f"eval_rows{args.tag}-{v}.csv.gz", "wt", newline="") as f:
             w = csv.DictWriter(f, fieldnames=ROW_KEYS, extrasaction="ignore")
             w.writeheader()
             for r in e["rows"]:
                 w.writerow({k: (round(r[k], 5) if isinstance(r.get(k), float) else r.get(k)) for k in ROW_KEYS})
-    (args.out / "pilot_summary.json").write_text(json.dumps(out, indent=2, default=float) + "\n")
+    (args.out / f"pilot_summary{args.tag}.json").write_text(json.dumps(out, indent=2, default=float) + "\n")
     rows = []
     for arm in ("stable", "repainted", "partly_covered", "fully_hidden"):
         rows.append(f"\n**{arm}**\n\n| Method | Visible | Hidden | Hidden, divergent | Hidden, divergent and swapped | Joint, divergent |\n|---|---:|---:|---:|---:|---:|")
@@ -120,10 +127,10 @@ def main():
         for v, s in summaries.items():
             t = s[arm]
             rows.append(f"| world model: {v} | {t['visible']:.1%} | {t['hidden']:.1%} | {t['hidden_divergent']:.1%} | {t['hidden_divergent_swap']:.1%} | {t['joint_divergent']:.1%} |")
-    (args.out / "pilot_table.md").write_text("\n".join(rows).replace("%", "%") + "\n")
-    ckpts = {v: args.runs / f"s1729-{v}" / "step-006000.pt" for v in evals}
-    fig = predicted_pair_figure(ckpts, args.out / "pilot_predictions_pair.png")
-    (args.out / "pilot_predictions_pair.json").write_text(json.dumps(fig, indent=2) + "\n")
+    (args.out / f"pilot_table{args.tag}.md").write_text("\n".join(rows).replace("%", "%") + "\n")
+    ckpts = {v: args.runs / f"s1729-{v}" / f"step-{args.step:06d}.pt" for v in evals}
+    fig = predicted_pair_figure(ckpts, args.out / f"pilot_predictions_pair{args.tag}.png")
+    (args.out / f"pilot_predictions_pair{args.tag}.json").write_text(json.dumps(fig, indent=2) + "\n")
     print("\n".join(rows))
     print(json.dumps(contrasts, indent=1))
 

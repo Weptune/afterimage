@@ -1,0 +1,38 @@
+{
+  "whole_frame": [
+    {
+      "id": "6200003-partly_covered-p01-s0-c0",
+      "status": 1,
+      "answer": 0
+    },
+    {
+      "id": "6200003-partly_covered-p01-s1-c1",
+      "status": 1,
+      "answer": 1
+    }
+  ],
+  "selective": [
+    {
+      "id": "6200003-partly_covered-p01-s0-c0",
+      "status": 1,
+      "answer": 0
+    },
+    {
+      "id": "6200003-partly_covered-p01-s1-c1",
+      "status": 1,
+      "answer": 1
+    }
+  ],
+  "spatial": [
+    {
+      "id": "6200003-partly_covered-p01-s0-c0",
+      "status": 1,
+      "answer": 0
+    },
+    {
+      "id": "6200003-partly_covered-p01-s1-c1",
+      "status": 1,
+      "answer": 1
+    }
+  ]
+}

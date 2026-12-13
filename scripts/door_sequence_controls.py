@@ -19,6 +19,7 @@ import torch
 from afterimage.door_sequences import (ARMS, BAYS, CASES, Case, LENGTH, TURN, World, build,
                                        grid_for, libraries, nearest_status, query_candidates,
                                        read_status, scene_range, sign_columns)
+from afterimage import door_sequences
 from afterimage.door_identity import read_sign
 from afterimage.painted_route import descriptor, template_scores
 from scripts.painted_route_study import Matcher
@@ -31,8 +32,9 @@ CONTROLLERS = ("last_frame_hidden0", "last_frame_copy", "history_only", "invert_
 
 
 def sign_row(depth):
-    low = int(np.ceil(24 - 48 * 0.45 / depth))
-    high = int(np.ceil(24 - 48 * 0.30 / depth))
+    top, bottom = door_sequences.SIGN_ROWS
+    low = int(np.ceil(24 - 48 * top / depth))
+    high = int(np.ceil(24 - 48 * bottom / depth))
     return (low + high - 1) // 2
 
 
@@ -326,7 +328,9 @@ def main():
     parser.add_argument("--scenes", type=int, default=DEV_SCENES)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--rescore", action="store_true", help="Recompute the summary from saved rows")
+    parser.add_argument("--sign-profile", choices=sorted(door_sequences.SIGN_PROFILES), default="standard")
     args = parser.parse_args()
+    door_sequences.set_sign_profile(args.sign_profile)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.rescore:
         rows, pairs = load_rows(args.out / "control_rows.csv.gz"), load_rows(args.out / "pair_rows.csv.gz")
@@ -335,7 +339,7 @@ def main():
     _, library = libraries()
     scenes = scene_range(DEV_START, args.scenes, library)
     states = [torch.load(args.matchers / f"matcher-{s}.pt", weights_only=True)["state_dict"] for s in MATCHER_SEEDS]
-    with Pool(args.workers) as pool:
+    with Pool(args.workers, initializer=door_sequences.set_sign_profile, initargs=(args.sign_profile,)) as pool:
         results = pool.map(score_scene, [(s.seed, s, states) for s in scenes], chunksize=4)
     rows = [r for rs, _ in results for r in rs]
     pairs = [p for _, ps in results for p in ps]
@@ -352,7 +356,7 @@ def main():
 
 
 def write_summary(args, rows, pairs, n_scenes):
-    summary = dict(scenes=n_scenes, first_scene=DEV_START, episodes=len(rows),
+    summary = dict(sign_profile=door_sequences.PROFILE, scenes=n_scenes, first_scene=DEV_START, episodes=len(rows),
                    pairs={fam: dict(total=sum(p["family"] == fam for p in pairs),
                                     divergent=sum(p["family"] == fam and p["divergent"] for p in pairs))
                           for fam in ("history_flip", "sign_swap")},
