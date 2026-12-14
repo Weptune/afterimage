@@ -133,3 +133,26 @@ def build_noisy(layout, cue1, lamp1, cue2, world, fault, photo_bays, now, repair
     seen = np.array(seen)
     return dict(targets=frames, inputs=np.where(seen[:, None, None, None], frames, 0).astype(np.uint8), visible=seen,
                 actions=np.array(acts, np.uint8), success=now[repair] == world[fault])
+
+
+def best_one_bit_memory(rows=None):
+    """Best accuracy of any memory that keeps one bit about cue 1 (any function of its vote and
+    reliability), with the optimal decision from that bit and cue 2. Returns (overall, conflict, code).
+    A memory of the vote alone is one such bit; the best bit records "cue 1 voted confidently for one
+    particular class", which is asymmetric."""
+    from itertools import product as _p
+    rows = rows or joint_table()
+    best = None
+    for code in _p((0, 1), repeat=4):
+        f = lambda r: code[2 * r["c1"] + (r["r1"] == Fr(9, 10))]
+        groups = {}
+        for r in rows:
+            groups.setdefault((f(r), r["c2"]), {0: 0, 1: 0})[r["h"]] += r["p"]
+        rule = {k: max(v, key=v.get) for k, v in groups.items()}
+        acc = sum(max(v.values()) for v in groups.values())
+        num = sum(r["p"] for r in rows if r["c1"] != r["c2"] and rule[(f(r), r["c2"])] == r["h"])
+        den = sum(r["p"] for r in rows if r["c1"] != r["c2"])
+        cand = (acc, num / den, code)
+        if best is None or cand[:2] > best[:2]:
+            best = cand
+    return best
