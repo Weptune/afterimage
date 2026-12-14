@@ -1,0 +1,29 @@
+[
+ {
+  "run": "runs/carousel/structured/f1-structured-i1",
+  "episodes": 1296,
+  "max_abs_repair_prob_diff": 1.1920928955078125e-07,
+  "max_abs_jammed_prob_diff": 1.1920928955078125e-07,
+  "argmax_disagreements": 0,
+  "memory_floats_full": 6,
+  "memory_floats_compact": 1
+ },
+ {
+  "run": "runs/carousel/structured/f2-structured-i3",
+  "episodes": 1296,
+  "max_abs_repair_prob_diff": 5.960464477539063e-08,
+  "max_abs_jammed_prob_diff": 5.960464477539063e-08,
+  "argmax_disagreements": 0,
+  "memory_floats_full": 6,
+  "memory_floats_compact": 1
+ },
+ {
+  "run": "runs/carousel/structured/pilot-f0-structured-i1",
+  "episodes": 1296,
+  "max_abs_repair_prob_diff": 5.960464477539063e-08,
+  "max_abs_jammed_prob_diff": 5.960464477539063e-08,
+  "argmax_disagreements": 0,
+  "memory_floats_full": 6,
+  "memory_floats_compact": 1
+ }
+]
