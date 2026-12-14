@@ -146,7 +146,9 @@ def _active_agent(fold, seed=1):
     """Retrain (deterministically) the predictive agent of the archived run for this fold and seed."""
     import torch
     from scripts.fourdoor_active_learners import train_agent
-    cache = ROOT / "runs" / "fourdoor" / "active" / f"agent-f{fold}-i{seed}.pt"
+    import scripts.fourdoor_active_learners as fal
+    fal.OFFERS = "balanced"                      # the corrected (v2) training design
+    cache = ROOT / "runs" / "fourdoor" / "active" / f"agent-v2-f{fold}-i{seed}.pt"
     from scripts.fourdoor_active_learners import Agent
     ag = Agent()
     if cache.exists():
