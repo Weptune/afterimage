@@ -187,6 +187,13 @@ def evaluate(args):
                 s[f"agree_{h}"] = float(np.mean([r["choice"] == r[f"pred_{h}"] for r in sel]))
             summary.setdefault(name, {})[t] = s
     (args.out / "model_summary.json").write_text(json.dumps(summary, indent=1))
+    import subprocess
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    manifest = dict(code_commit=commit, predictions_commit=args.predictions_commit,
+                    predictions_sha256=hashlib.sha256((args.out / "predictions.csv").read_bytes()).hexdigest(),
+                    checkpoints={str(c): hashlib.sha256(Path(c).read_bytes()).hexdigest() for c in args.checkpoints},
+                    model_rows_sha256=hashlib.sha256((args.out / "model_rows.csv").read_bytes()).hexdigest())
+    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print(json.dumps(summary, indent=1))
 
 
@@ -196,6 +203,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--layouts", type=int, default=48)
     p.add_argument("--checkpoints", nargs="*", type=Path, default=[])
+    p.add_argument("--predictions-commit", default="")
     a = p.parse_args()
     predict(a) if a.command == "predict" else evaluate(a)
 
