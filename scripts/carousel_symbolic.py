@@ -91,7 +91,38 @@ class GRU(nn.Module):
         return self.out(self.gru(x)[0][:, -1])
 
 
-LEARNERS = dict(mlp=MLP, transformer=Tiny, gru=GRU)
+class Circular(nn.Module):
+    """Bay-equivariant learner: per-bay channels processed by circular convolutions over the bay
+    axis (weights shared across bays), with a pooled summary, and one repair logit per bay. Its
+    output rotates with any cyclic relabeling of the bays, which is an exact symmetry of the task."""
+
+    def __init__(self, width=64):
+        super().__init__()
+        self.c1 = nn.Conv1d(11, width, 3, padding=1, padding_mode="circular")
+        self.c2 = nn.Conv1d(2 * width, width, 3, padding=1, padding_mode="circular")
+        self.c3 = nn.Conv1d(2 * width, width, 3, padding=1, padding_mode="circular")
+        self.out = nn.Conv1d(width, 1, 1)
+
+    def forward(self, x):
+        h = per_bay(x)
+        for conv in (self.c1, self.c2, self.c3):
+            h = F.relu(conv(h if conv is self.c1 else torch.cat((h, h.mean(-1, keepdim=True).expand_as(h)), 1)))
+        return self.out(h)[:, 0]
+
+
+def per_bay(x):
+    """Token tensor (B, 4, 13) -> per-bay channels (B, 11, 3): before identity (3), flash (1),
+    photo mark (1), photo identity (3, broadcast), final identity (3)."""
+    b = x.shape[0]
+    before = x[:, 0, 4:13].view(b, 3, 3)
+    flash = x[:, 1, 4:7].view(b, 3, 1)
+    mark = x[:, 2, 4:7].view(b, 3, 1)
+    photo_id = x[:, 2, 7:10].view(b, 1, 3).expand(b, 3, 3)
+    now = x[:, 3, 4:13].view(b, 3, 3)
+    return torch.cat((before, flash, mark, photo_id, now), -1).transpose(1, 2)
+
+
+LEARNERS = dict(mlp=MLP, transformer=Tiny, gru=GRU, circular=Circular)
 
 
 def sample_cases(rng, fold, n):

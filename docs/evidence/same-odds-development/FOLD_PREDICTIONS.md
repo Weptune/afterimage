@@ -87,3 +87,11 @@ Pool `matched-s1` (data stream 1, door colours drawn per layout). A door can be 
 | unstructured | < 10% | < 10% |
 
 **Outcome that would matter:** a structured model that falls below 50% on seen pairs here while succeeding with fixed colours. Learning to match from the decision label would then be the limit, not keeping the hypotheses.
+
+## F. A bay-equivariant generic learner (registered before training)
+
+`scripts/carousel_symbolic.py --learners circular`: perfect-perception inputs arranged per bay and processed by circular convolutions over the bay axis, with weights shared across bays. Its output rotates with any cyclic relabeling of the bays, which is an exact symmetry of the carousel task. It has no hypothesis structure and is trained on the repair bay only, with the same budget as section A and 5 seeds × 3 folds.
+
+**Prediction:** seen decisive pairs ≥ 90%, held-out decisive pairs ≥ 80% in every fold. Each held-out (f, j) is a cyclic rotation of a trained pair with the same displacement, so equivariance alone should carry the relationship.
+
+**Disclosure.** This symmetry plays the same role as training-time augmentation by relabeling bays, and such augmentation would leak held-out cases. The result therefore shows which inductive bias suffices; it does not show that an ordinary network discovers the relationship. In camera images the bays sit on a line, not a cycle, so an image model does not get this symmetry for free.
