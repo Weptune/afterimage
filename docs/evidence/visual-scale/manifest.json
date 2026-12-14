@@ -1,0 +1,9 @@
+{
+  "hashes": {
+    "train": "f4ffa5812be163eb53e5253e3da1f8c76f0c340a809a67cbcc81708fdef3f0e4",
+    "dev": "47b886b3ce8d835d4aca7a7172989ada668eea74160aa71900a88c8095b83bd6",
+    "paint": "45b0051a03df66e75bd0560ce41b24a49cce8b3c578d1011214c98743d3b293b"
+  },
+  "torch": "2.6.0+cu124",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU"
+}

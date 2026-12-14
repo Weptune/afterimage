@@ -13,7 +13,8 @@ STAGES = (
     "intro", "failure", "recurrence", "junction", "identity", "painted",
     "sequence", "latch", "principle", "carousel", "parity", "mechanism",
     "noisy", "capacity", "active", "matched", "transfer", "second",
-    "camera", "calibration", "sensor", "recheck", "monitor", "restore", "twins", "scalecheck", "limits", "conclusion",
+    "camera", "calibration", "sensor", "recheck", "monitor", "restore", "twins", "scalecheck",
+    "visualscale", "movie", "timingtest", "bay", "pool", "limits", "conclusion",
 )
 
 

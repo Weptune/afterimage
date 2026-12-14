@@ -16,10 +16,14 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 36–37 | Some faults look perfectly normal. A monitor, occasional trusted comparisons and checks of an earlier correction handle different failures. |
 | 38 | A network learns when to check. Identical pictures from a healthy and a faulty device expose the limit of its prediction. |
 | 39 | A 30-run width study separates the decision to check from the accuracy possible with one direct measurement. |
-| 40–42 | Related work, limitations, conclusions and references |
-| 43–46 | Protocols, controls, supplied information, predictions and an evidence index |
+| 40–42 | Visual prediction from 112K to 30.6M parameters, a longer training control and tests of event selection, normalization and image loss. |
+| 43–44 | Which inspection is worth buying? Changing how evidence is aggregated restores transfer to 16 and 32 bays. |
+| 45–47 | Related work, limitations, conclusions and references |
+| 48–52 | Protocols, controls, supplied information, predictions, the evidence index and per-run visual results |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
+
+See [visual scaling and inspection](../docs/evidence/visual-scale/README.md) for Figures 20–22, the 81 visual fits and the 12 inspection systems.
 
 ## Build and verify
 

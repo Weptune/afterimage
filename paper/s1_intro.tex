@@ -23,7 +23,7 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent Follow the page numbers to see how each result led to the next test.
 
 \begin{center}\small
-\renewcommand{\arraystretch}{1.19}
+\renewcommand{\arraystretch}{1.07}
 \begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Question & Test\\\midrule
@@ -40,6 +40,8 @@ Page & Question & Test\\\midrule
 \pageref{sec:camera} & Can it read the camera? & Replace event symbols with simulator images and turn the camera.\\
 \pageref{sec:calibration} & Can it check the wiring? & Hide the individual moves and corrupt one reading.\\
 \pageref{sec:recheck} & Can it check its own camera? & Choose a test, detect a hidden fault and notice when it ends.\\
+\pageref{sec:visualscale} & Was the model too small? & Increase training, scale and the amount of visual experience.\\
+\pageref{sec:bay} & Does inspection transfer? & Train with four and eight doors. Test with up to 32.\\
 \bottomrule
 \end{tabularx}
 \end{center}

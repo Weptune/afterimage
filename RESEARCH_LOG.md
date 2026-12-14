@@ -548,3 +548,9 @@ Then trained five networks using one random comparison per 16-episode history. T
 ## 14 December 2026 | Testing the small model explanation
 
 Added the [paired width comparison](docs/evidence/active-recheck/README.md) and page 39 of the single manuscript. Across 30 verifier fits, all matched at 62.24% with a required direct check. At the lower learning rate, the larger networks made fewer unnecessary purchases. Independently enumerated the best possible result with the true substitution direction supplied, 64.34% expected at one check. This study tests four count features and a fixed training budget. Whether larger visual or recurrent models fix earlier failures remains unanswered. The 94 targeted tests and archive reconstruction passed.
+
+## 15 December 2026 | Scaling, supervision and active transfer
+
+The [development sequence](docs/VISUAL_SCALE_PLAN.md) and [complete archive](docs/evidence/visual-scale/README.md) cover 81 latch predictors and 12 active inspection systems. Increased model sizes to 30.6M parameters and distinct training examples from 256 to 25,600 on the focused latch task. A longer run eliminated the small GRU's failure. Matched fault changes supplied a spatial loss for predicting both outcomes. With ordinary image loss added, three temporal summaries and separate normalization produced 100% cart decisions and 0.000280 mean squared image error. Earlier trials showed strong dependence on normalization.
+
+Changing how features are pooled transferred learned inspections from training arrays of four and eight to held-out 16 and 32. Giving only the new inspection policy to the original RGB repair network restored 99.96% at 32. The opposite exchange achieved 75%. The number of plausible targets was fixed. Added three evidence figures, five main pages and a methods appendix. Independently reconstructed scores and ran 102 targeted tests. No new locked evaluations.

@@ -1,0 +1,121 @@
+\clearpage
+\section{Which failures disappear with scale?}
+\label{sec:visualscale}
+
+The previous ceiling concerns an agent looking at four counts. It tells us little about why the original visual world model failed. We return to the latch in Section~\ref{sec:latch}. If we can teach an agent to predict what the cart will encounter, which matters more, its size, its experience or the details we ask it to predict?
+
+\paragraph{Start with a focused prediction.}
+The agent sees three camera frames, taken at the fault, the recorder flash and the reveal. We average each $4\times4$ block of pixels, producing three $16\times12$ RGB images. We run the cart both ways in the simulator and ask for the colour at the centre of the chosen latch after each action. The agent picks the less red prediction. These two target colours identify the safe action exactly. This gives the agent the useful moments, a precise prediction target and both outcomes during training.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/visual_losses.pdf}
+\caption{How a short run can mislead. Each line gives mean training error on the two latch colours in blocks of 20 updates. Shading spans three initializations. We first stopped at 600 updates. We then repeated the smallest network for 3,600 updates, of which the first 1,200 are shown. The first 600 losses matched the original runs exactly.}
+\label{fig:visloss}
+\end{figure}
+
+\paragraph{Change the network, then the budget.}
+We trained recurrent networks with 112 thousand, 951 thousand, 10.1 million and 30.6 million parameters. All saw the same batches within each seed. At update 600 the smallest averaged 49.90\% on held-out cases and solved no complete group of eight. Each larger model solved every group. By update 3,600 the smallest also solved every group in all three runs. The initial gap measured how quickly the models learned under this recipe. It would have been a mistake to call it a minimum network size.
+
+\paragraph{Change the amount of experience.}
+Each layout gives 16 cases. We hold the layout and lamp fixed within a group and vary the fault side, recorded door and exchange. At 951 thousand parameters we drew batches from nested sets of 16, 160 and 1,600 layouts. All three settings fit the training sample. The smallest pool gave 90.79\% held-out accuracy and 76.30\% complete groups. Both larger pools reached 100\% on both measures. Cycling the paint channels gave 89.58\%, 100\% and 100\%. These are 10-fold and 100-fold increases in distinct episodes at fixed updates (Appendix~\ref{app:visualscale}).
+
+\clearpage
+\subsection{What did the predicted pictures get wrong?}
+\label{sec:movie}
+At the largest pool, a two-layer Transformer and a network that stores and concatenates all three image embeddings also solved the focused task. A much smaller network with 4,934 parameters succeeded given the sign locations, their colour similarities and a difference between the two latch regions. We next asked the 352-unit recurrent network to predict the entire downsampled outcome for each action.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/visual_forks.pdf}
+\caption{A change of fault side on the first held-out layout. Signs, door movement and lamp stay fixed. The white outlines mark the cells used to choose an action. Numbers give predicted or actual red intensity from zero to one. Under ordinary image loss the model sends the cart right twice. After additional training on the latch colours, its predicted \emph{images} give the correct choice twice. Both networks saw the three selected frames.}
+\label{fig:visualforks}
+\end{figure}
+
+\paragraph{Accurate backgrounds can coexist with a wrong decision.}
+With the three frames supplied, mean squared image error was just 0.00042 on a zero-to-one scale. Nevertheless, every run chose right in all 2,048 cases. The pooled cells also contain some of the cart, so we gave each side its own scale using the training extremes. Accuracy was still 49.90\%. Scaling each output pixel by its training variability before fitting brought image error down to 0.00035 but left the original decision at 50\%.
+
+\paragraph{Change the target, keep the readout.}
+We added a second output trained on the two latch colours alongside the full images. We gave the two mean squared errors equal weight. At evaluation we ignored the extra output and read the same two cells of the predicted images. Accuracy rose from 50\% to 100\% in all three runs, including on repainted scenes. This shows that task-specific supervision can change what the model renders. The training signal already reveals which action succeeds.
+
+\clearpage
+\subsection{Remove the timestamps}
+\label{sec:timingtest}
+The agent now sees the whole sequence through the reveal, including the lamp, camera turn and dark interval. We read the recurrent state at the reveal. It receives neither a labelled fault frame nor a labelled recorder frame. All runs below predict both outcomes from observations made before the cart moves.
+
+\paragraph{A confound in the timing comparison.}
+With both losses, accuracy fell from 100\% on three selected views to 50\% on the movie. But we had standardized each selected view separately across training episodes. For the movie we used one mean and standard deviation per pixel and colour channel across time. Applying those shared statistics to the very same three selected views also gave 50\%. The earlier comparison cannot isolate the value of knowing when to look.
+
+\paragraph{Summarize the whole movie.}
+We tried learning three weighted averages of visible frames. A small network scores each frame for each average. One run reached 90.92\% and two scored 50\%. A simpler strategy discards time order. At each pixel and channel keep the minimum, mean and maximum over nonblack frames. With separate statistics for each summary, all three models solved all cases. Independent standardization matters here too.
+
+\begin{table}[H]\centering\small
+\caption{Decisions from predicted images. Means over three seeds. Error is ordinary RGB mean squared error, multiplied by 1,000. All models receive 600 updates and the 1,600-layout training pool. The wider movie model has 11.5 million parameters.}
+\label{tab:timingtest}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llrrr}\toprule
+Input & Loss or control & Exact (\%) & Repaint (\%) & Error\\\midrule
+Full sequence & Image & 50.00 & 50.00 & 0.46\\
+Full sequence & Image, wider network & 50.00 & 50.00 & 0.36\\
+Full sequence & Image and latch & 50.00 & 50.00 & 0.69\\
+Learned averages & Image and latch & 63.64 & 63.93 & 0.87\\
+Three summaries & Image & 50.00 & 50.00 & 0.50\\
+Three summaries & Image and latch, shared scale & 67.06 & 66.19 & 1.20\\
+Three summaries & Image and latch, separate scales & 100 & 100 & 0.38\\
+Three summaries & Changed pixels alone & 100 & 100 & 64.58\\
+Three summaries & Image and changed pixels & 100 & 100 & 0.28\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Can the images tell us where to put the loss?}
+We paired training worlds that differed only in which latch flashed. We weighted each output colour by its mean squared change across these pairs, rescaling the weights to average one. This requires matched interventions but no supplied latch coordinates for learning. Weighting alone gave perfect choices and poor backgrounds. Adding ordinary image loss kept all decisions correct and reduced error from 0.06458 to 0.00028. On three selected views the same combined loss gave 100\% accuracy and 0.00018 error. The simulator keeps the camera aligned. A moving camera could make irrelevant pixels change as well.
+
+\clearpage
+\section{Can the agent learn to ask for evidence in a larger world?}
+\label{sec:bay}
+The latch experiment shows how much help can be hidden in a choice of input frames. We return to the question of evidence with a different training signal. The agent can pay for one inspection. It must learn which inspection is useful from the repair that follows.
+
+\paragraph{Two copies of one sign.}
+A recorder shows the sign of a jammed door. The doors have moved and the agent must find the jammed door's current bay. Each door carries a distinct nine-bar sign. One display always copies an unrelated sign. In half the histories a second display also copies the jammed sign, leaving two equally plausible targets. A paid inspection reads the actual sign in one bay. We sample RGB values from the simulator's sign material, with small independent variations in each reading. These are aligned strips of colour. We do not simulate travel between bays.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/bay_pair.pdf}
+\caption{The first ambiguous eight-bay evaluation pair. We show the recorded stripe patterns without the small colour variations. The initial images, including those variations, are identical in both worlds. The doors in bays 1 and 2 have traded places. The agent inspects bay 2. In the second world a mismatch sends it to bay 1. Checking the repeated sign at bays 7 and 8 would tell it nothing.}
+\label{fig:baypair}
+\end{figure}
+
+\paragraph{How the agent learns.}
+We teach a repair network the correct bay on episodes with either a randomly chosen inspection or no inspection. We freeze it. On new episodes we train a second network to predict whether the repair will succeed. It only gets the success or failure of the one sampled choice. Nobody labels which bay to inspect. At evaluation it compares its predicted success for stopping with the best predicted success after inspection, less a price of 0.10.
+
+\paragraph{What is attainable?}
+With no check, the best policy gets all unambiguous histories and half of ambiguous ones right, or 75\% overall. Checking either plausible target resolves the ambiguity. An ideal agent therefore gets 100\% at half a check per episode, for net reward 0.95.
+
+\clearpage
+\subsection{A policy that stopped asking}
+\label{sec:pool}
+Each network processes the bays using the same weights. It first computes 64 features per bay, then sums each feature across bays. The score for a bay depends on its own features and on this shared summary. The model sees the recorder, reported sign, available inspection result and whether that bay was inspected. In one version we also give it absolute colour differences from the recorder.
+
+\paragraph{Train on four and eight doors.}
+Both versions learned where to look at these sizes. Increasing the number of doors exposed a sharp failure. At 16 bays the version given differences never inspected. It solved every unambiguous history, yet failed to solve both members of even one ambiguous pair. This explains how 75\% accuracy can hide a total loss of useful checking.
+
+\paragraph{Limit what gets added.}
+We retrained from the same initializations on the same episodes. For each feature we now sum the two largest values across bays. Different features can pick different bays. This supplies a bias toward a small number of relevant items. It adds no weights. We chose the change after seeing the 16-bay failure.
+
+\begin{table}[H]\centering\small
+\caption{Transfer to larger arrays. Mean percentages across three initializations. Both requires a correct repair in both physical worlds sharing the same initial images. Random checks use the same purchase decisions as the two-largest policy. Values are rounded.}
+\label{tab:bay}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrr}\toprule
+& & \multicolumn{2}{c}{Sum all} & \multicolumn{2}{c}{Two largest} & Random\\
+Input & Bays & Exact & Both & Exact & Both & Exact\\\midrule
+RGB & 4  & 99.97 & 99.89 & 99.99 & 99.95 & 87.92\\
+    & 8  & 99.97 & 99.89 & 99.99 & 99.97 & 81.40\\
+    & 16 & 75.34 & 1.35 & 99.996 & 99.98 & 78.32\\
+    & 32 & 75.00 & 0 & 99.98 & 99.93 & 76.42\\\midrule
+RGB and differences & 4 & 100 & 100 & 100 & 100 & 87.93\\
+    & 8 & 100 & 100 & 100 & 100 & 81.41\\
+    & 16 & 75 & 0 & 100 & 100 & 78.32\\
+    & 32 & 75 & 0 & 100 & 100 & 76.43\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Exchange the two networks.}
+At 32 bays, keep the original RGB repair network and give it the new inspection policy. Accuracy returns to 99.96\%. Keep the original inspection policy and give it the new repair network instead, and accuracy stays at 75\%. Replaying the original display when a fresh reading was requested also gives 75\%. The failure is in obtaining the evidence. The original repair network can still use it.
+
+At each size we give equal weight to 2,048 unambiguous histories and 2,048 ambiguous pairs. The two-largest policies spent exactly half a check per episode. The number of plausible targets stays fixed as the array grows. These experiments test transfer to more distractors. They leave open what happens when the number of competing explanations grows too.
