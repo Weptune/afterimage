@@ -284,7 +284,7 @@ def build(layout, case, query, repair):
     tl = ActiveTimeline(len(case.swaps), layout.wait, layout.dark)
     actions, seen = schedule(tl, query, repair)
     from ._vendor import world_gen
-    pose = (*fd.CAMERA, fd.FACING_BOARD % math.tau)
+    pose = (*fd.CAMERA, (fd.FACING_BOARD + layout.yaw) % math.tau)
     poses = [pose]
     for act in actions:
         if act in fd._RAYCAST_ACTION:
