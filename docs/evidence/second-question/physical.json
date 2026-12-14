@@ -1,0 +1,1702 @@
+[
+ {
+  "seed": 1,
+  "depth": 1,
+  "n": 576,
+  "counts": {
+   "copy": {
+    "literal": 288,
+    "optimal": 288,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 96,
+    "optimal": 288,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 96,
+    "optimal": 288,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 576,
+    "optimal": 576,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 0,
+    "optimal": 288,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 288,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 480,
+    "states": 96
+   },
+   "float_2": {
+    "optimal": 576,
+    "states": 144
+   },
+   "float_None": {
+    "optimal": 576,
+    "states": 144
+   }
+  },
+  "operators": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 1,
+  "depth": 2,
+  "n": 2880,
+  "counts": {
+   "copy": {
+    "literal": 576,
+    "optimal": 768,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 2880,
+    "optimal": 2880,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 864,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 2112,
+    "states": 384
+   },
+   "float_2": {
+    "optimal": 2880,
+    "states": 720
+   },
+   "float_None": {
+    "optimal": 2880,
+    "states": 720
+   }
+  },
+  "operators": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "depth": 1,
+  "n": 576,
+  "counts": {
+   "copy": {
+    "literal": 288,
+    "optimal": 288,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 576,
+    "optimal": 576,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 0,
+    "optimal": 288,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 192,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 288,
+    "states": 48
+   },
+   "float_2": {
+    "optimal": 576,
+    "states": 144
+   },
+   "float_None": {
+    "optimal": 576,
+    "states": 144
+   }
+  },
+  "operators": [
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    3,
+    2,
+    0,
+    1
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 2,
+  "depth": 2,
+  "n": 2880,
+  "counts": {
+   "copy": {
+    "literal": 576,
+    "optimal": 768,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 384,
+    "optimal": 864,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 384,
+    "optimal": 864,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 2880,
+    "optimal": 2880,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 864,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 1248,
+    "states": 168
+   },
+   "float_2": {
+    "optimal": 2880,
+    "states": 720
+   },
+   "float_None": {
+    "optimal": 2880,
+    "states": 720
+   }
+  },
+  "operators": [
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    3,
+    2,
+    0,
+    1
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "depth": 1,
+  "n": 576,
+  "counts": {
+   "copy": {
+    "literal": 288,
+    "optimal": 288,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 576,
+    "optimal": 576,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 0,
+    "optimal": 288,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 192,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 384,
+    "states": 96
+   },
+   "float_2": {
+    "optimal": 576,
+    "states": 144
+   },
+   "float_None": {
+    "optimal": 576,
+    "states": 144
+   }
+  },
+  "operators": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 3,
+  "depth": 2,
+  "n": 2880,
+  "counts": {
+   "copy": {
+    "literal": 576,
+    "optimal": 768,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 480,
+    "optimal": 960,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 480,
+    "optimal": 960,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 2880,
+    "optimal": 2880,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 960,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 960,
+    "states": 24
+   },
+   "float_2": {
+    "optimal": 2880,
+    "states": 720
+   },
+   "float_None": {
+    "optimal": 2880,
+    "states": 720
+   }
+  },
+  "operators": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "depth": 1,
+  "n": 576,
+  "counts": {
+   "copy": {
+    "literal": 288,
+    "optimal": 288,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 96,
+    "optimal": 192,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 576,
+    "optimal": 576,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 0,
+    "optimal": 288,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 192,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 288,
+    "states": 72
+   },
+   "float_2": {
+    "optimal": 576,
+    "states": 144
+   },
+   "float_None": {
+    "optimal": 576,
+    "states": 144
+   }
+  },
+  "operators": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 4,
+  "depth": 2,
+  "n": 2880,
+  "counts": {
+   "copy": {
+    "literal": 576,
+    "optimal": 768,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 672,
+    "optimal": 864,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 672,
+    "optimal": 864,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 2880,
+    "optimal": 2880,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 864,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 960,
+    "states": 48
+   },
+   "float_2": {
+    "optimal": 2880,
+    "states": 720
+   },
+   "float_None": {
+    "optimal": 2880,
+    "states": 720
+   }
+  },
+  "operators": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 5,
+  "depth": 1,
+  "n": 576,
+  "counts": {
+   "copy": {
+    "literal": 288,
+    "optimal": 288,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 0,
+    "optimal": 192,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 0,
+    "optimal": 192,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 576,
+    "optimal": 576,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 0,
+    "optimal": 288,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 192,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 384,
+    "states": 72
+   },
+   "float_2": {
+    "optimal": 576,
+    "states": 144
+   },
+   "float_None": {
+    "optimal": 576,
+    "states": 144
+   }
+  },
+  "operators": [
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    3,
+    2,
+    0,
+    1
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ },
+ {
+  "seed": 5,
+  "depth": 2,
+  "n": 2880,
+  "counts": {
+   "copy": {
+    "literal": 576,
+    "optimal": 768,
+    "states": 24
+   },
+   "rounded": {
+    "literal": 768,
+    "optimal": 768,
+    "states": 24
+   },
+   "final_argmax": {
+    "literal": 768,
+    "optimal": 768,
+    "states": 24
+   },
+   "calibrated": {
+    "literal": 2880,
+    "optimal": 2880,
+    "states": 24
+   },
+   "wrong_anchor": {
+    "literal": 768,
+    "optimal": 864,
+    "states": 24
+   },
+   "float_0": {
+    "optimal": 768,
+    "states": 24
+   },
+   "float_1": {
+    "optimal": 1056,
+    "states": 96
+   },
+   "float_2": {
+    "optimal": 2880,
+    "states": 720
+   },
+   "float_None": {
+    "optimal": 2880,
+    "states": 720
+   }
+  },
+  "operators": [
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    3,
+    2,
+    0,
+    1
+   ]
+  ],
+  "anchors": [
+   1,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "calibrated": [
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ],
+   [
+    3,
+    1,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ]
+  ],
+  "wrong_anchor": [
+   [
+    2,
+    3,
+    1,
+    0
+   ],
+   [
+    3,
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    1,
+    2,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ]
+  ]
+ }
+]

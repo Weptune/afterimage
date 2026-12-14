@@ -1,0 +1,192 @@
+[
+ {
+  "rounded": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "calibrated": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "wrong_anchor": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  }
+ },
+ {
+  "rounded": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "calibrated": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "wrong_anchor": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  }
+ },
+ {
+  "rounded": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "calibrated": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "wrong_anchor": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  }
+ },
+ {
+  "rounded": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "calibrated": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "wrong_anchor": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  }
+ },
+ {
+  "rounded": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "calibrated": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "wrong_anchor": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  }
+ }
+]

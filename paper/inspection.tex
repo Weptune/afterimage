@@ -30,7 +30,7 @@ Learned updates & 5,760 & 0.900\\\bottomrule
 
 At price 0.50 both routing models still inspected and earned 0.50. The other models declined for 0.25. At 0.80 all models declined, as they should. These price responses come from planning with an explicit cost.
 
-Omitting both learned updates at evaluation reduced reward to 0.200 in each run. Reversing their order gave 0.200--0.204. The same trained head can act correctly when given the right relation, but the updates must be applied in order. These comparisons test reuse of a structured representation across longer sequences. They do not test learning to read the board from pixels.
+Omitting both learned updates at evaluation reduced reward to 0.200 in each run. Reversing their order gave 0.200--0.204. The same trained head can act correctly when given the right relation, but the updates must be applied in order. These comparisons isolate the symbolic planning step. Section~\ref{sec:camera} replaces the input symbols with camera observations.
 
 \subsection{Correct decisions with a different model of motion}
 \label{sec:transfer}

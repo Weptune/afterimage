@@ -522,3 +522,7 @@ The leap count predicted 4 of the 6 outcomes. It missed the two mixed runs, whic
 ## 14 December 2026 | Matched camera choice and memory capacity
 
 See [the evidence index](docs/evidence/memory-action/README.md). Plans 0adb251 and 003122b. New runs are development only. The original active v2 value near 0.84 grants oracle repair. Its own held reward was negative. The 30,000-update symbolic pilot was archived for two seeds on one fold despite the previous message. The one-bit conflict ceiling was qualified. New memory, visual replication, camera inspection and post-hoc transfer findings are integrated in the manuscript.
+
+## 14 December 2026 | A second question and an image-driven planner
+
+Plans 8010335, 40d18f2, 297342f and da16c52. [Results and exact reproduction steps](docs/evidence/second-question/README.md). Source-slot failure concerns rounded states only. Six physical anchor observations resolve an exact ambiguity. Mixture learning recovered the useful pairing without board labels. Auxiliary event supervision, a frozen token planner and a small image inventory remain. The follow-up alignment block and secondary all-wheel replay are development analyses. The 26-page manuscript replaces the earlier 22-page development draft.

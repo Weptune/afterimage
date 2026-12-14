@@ -1,3 +1,14 @@
+# Current development checkpoint | 14 December 2026
+
+Branch codex/memory-action. See [the 26-page draft](paper/main.pdf), [the experiment plan](docs/SECOND_QUESTION_PLAN.md) and [the evidence and reproduction index](docs/evidence/second-question/README.md). These are development results. No reserved data or external publication. All 75 targeted tests passed.
+
+- After two exchanges the best full lookup on the rounded route recovers 26.7–33.3% of physical destinations. Keeping two decimals of soft state distinguishes all required answers on the finite grid. Six trusted source observations calibrate the operators.
+- Modular visual planners now consume rendered frames. Supervision remains on exchange, offer and flash reading. The mixture learns the initial board from downstream outcomes with a frozen token-trained planner. It recovers opposite pairs exactly on the nominal test and compresses 24 displayed boards into 4–10 codes. All five planners pass every nominal pair. The direct reader failed in two runs.
+- On a separate block at 12 rotations, four-event registration raised mean complete-pair success from 9.7% to 89.5%. Across all eight wheels the aligned result is 25,744/28,800. All 2,880 original seed-one actor replays agree with the simulator latch.
+- The 125 prediction files, new weights and scripts are archived. All jobs finished. Future work should hold out board designs, remove additional supervision, benchmark under variable action times and test a physical measurement learned from an image. The current nominal boards come from a small fixed template set. Do not describe this as a general learned visual simulator.
+
+## Previous cycle, superseded
+
 # Afterimage | 14 December 2026 | codex/memory-action
 
 The latest completed development cycle starts from b268959. Read docs/evidence/memory-action/README.md and docs/MEMORY_ACTION_PLAN.md. The 22-page paper/main.pdf includes the new experiments and the earlier negative controls. All 67 targeted tests passed. No local training jobs are outstanding. No sealed cohorts were used. No merge or publication.

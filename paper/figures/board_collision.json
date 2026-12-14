@@ -1,0 +1,12 @@
+{
+  "selection": "First same-palette seed-1 code collision at slot one",
+  "indices": [
+    1,
+    6
+  ],
+  "cases": [
+    "active-r1023-s0102-w0-f0-o12-c1-n3012",
+    "active-r3021-s0102-w3-f0-o23-c1-n1320"
+  ],
+  "code": "3021"
+}

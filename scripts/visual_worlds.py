@@ -44,14 +44,20 @@ def observe(layout,case):
             shots[0]["inputs"][reveal])
 
 
+def mixed_angles():
+    values=np.array([.75,1.25,2.25,2.75,3.75,5.5])
+    return np.random.default_rng(617).permutation(np.tile(np.r_[values,-values],60))
+
+
 def make(yaw,offset=10000):
     CACHE.mkdir(exist_ok=True,parents=True)
     path=CACHE/f"view{yaw}.npz"
     items=[]
     for k,(lay,pair) in enumerate(trials(offset)):
+        degrees=mixed_angles()[k] if yaw=='mixed' else yaw
         group=[]
         for c in pair:
-            pre,photos,now=observe(replace(lay,yaw=np.deg2rad(yaw)),c)
+            pre,photos,now=observe(replace(lay,yaw=np.deg2rad(degrees)),c)
             group.append(pre)
             items.append((pre,photos,now))
         assert np.array_equal(group[0][2:],group[1][2:])

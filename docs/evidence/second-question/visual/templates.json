@@ -1,0 +1,18 @@
+{
+ "route": {
+  "total": 120,
+  "correct": 120
+ },
+ "move": {
+  "total": 30,
+  "correct": 30
+ },
+ "offer": {
+  "total": 60,
+  "correct": 60
+ },
+ "fault": {
+  "total": 20,
+  "correct": 20
+ }
+}

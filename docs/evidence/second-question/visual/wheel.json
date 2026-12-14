@@ -1,0 +1,172 @@
+[
+ {
+  "run": "mixture-s1-yaw0",
+  "complete": 5760,
+  "total": 5760,
+  "per_wheel": [
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720
+  ],
+  "all_eight": 720,
+  "net": 0.9
+ },
+ {
+  "run": "mixture-s2-yaw0",
+  "complete": 5760,
+  "total": 5760,
+  "per_wheel": [
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720
+  ],
+  "all_eight": 720,
+  "net": 0.9
+ },
+ {
+  "run": "mixture-s3-yaw0",
+  "complete": 5760,
+  "total": 5760,
+  "per_wheel": [
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720
+  ],
+  "all_eight": 720,
+  "net": 0.9
+ },
+ {
+  "run": "mixture-s4-yaw0",
+  "complete": 5760,
+  "total": 5760,
+  "per_wheel": [
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720
+  ],
+  "all_eight": 720,
+  "net": 0.9
+ },
+ {
+  "run": "mixture-s5-yaw0",
+  "complete": 5760,
+  "total": 5760,
+  "per_wheel": [
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720,
+   720
+  ],
+  "all_eight": 720,
+  "net": 0.9
+ },
+ {
+  "run": "multi-s1-mixed",
+  "complete": 5122,
+  "total": 5760,
+  "per_wheel": [
+   637,
+   640,
+   641,
+   641,
+   641,
+   638,
+   642,
+   642
+  ],
+  "all_eight": 620,
+  "net": 0.8316840277777778
+ },
+ {
+  "run": "multi-s2-mixed",
+  "complete": 5100,
+  "total": 5760,
+  "per_wheel": [
+   635,
+   638,
+   637,
+   638,
+   639,
+   636,
+   639,
+   638
+  ],
+  "all_eight": 619,
+  "net": 0.830295138888889
+ },
+ {
+  "run": "multi-s3-mixed",
+  "complete": 5234,
+  "total": 5760,
+  "per_wheel": [
+   651,
+   653,
+   655,
+   655,
+   655,
+   653,
+   656,
+   656
+  ],
+  "all_eight": 634,
+  "net": 0.8434895833333333
+ },
+ {
+  "run": "multi-s4-mixed",
+  "complete": 5120,
+  "total": 5760,
+  "per_wheel": [
+   637,
+   639,
+   641,
+   640,
+   641,
+   639,
+   641,
+   642
+  ],
+  "all_eight": 619,
+  "net": 0.8305555555555556
+ },
+ {
+  "run": "multi-s5-mixed",
+  "complete": 5168,
+  "total": 5760,
+  "per_wheel": [
+   644,
+   646,
+   646,
+   646,
+   646,
+   644,
+   648,
+   648
+  ],
+  "all_eight": 626,
+  "net": 0.83828125
+ }
+]

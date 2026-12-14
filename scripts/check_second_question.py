@@ -68,7 +68,7 @@ def recount(rows):
 
 def visual():
     all_data={}
-    for part in ("results","alignment","mixture"):
+    for part in ("results","alignment","mixture","mixed"):
         results=json.loads((V/f"{part}.json").read_text())
         assert not set(results).intersection(all_data)
         all_data.update(results)
@@ -76,6 +76,7 @@ def visual():
               for tag in (["outcome","mixture"]+
                            (["supervised","erase"] if yaw in ANGLES[:3] else ["unshifted"])+
                            (["aligned"] if yaw!=0 else []))}
+    expected.update(f"{tag}-s{seed}-mixed" for tag in ("raw","single","multi") for seed in range(1,6))
     assert set(all_data)==expected
     audit=[]
     contexts={}
@@ -99,6 +100,10 @@ def visual():
             global_best=max(sum(move(mapping,pred)==true for true,pred in decisions) for mapping in BOARDS)
             audit.append(dict(run=key,distinct=len(groups),literal=scores["route_ok"],
                               global_rename=global_best,best_lookup=upper,pairing=scores["pairing_ok"]))
+    for mode in ("raw","single","multi"):
+        results=[all_data[f"{mode}-s{i}-mixed"] for i in range(1,6)]
+        print(mode,[(k,round(np.mean([r[k] for r in results]),6)) for k in
+                    ("both_informative","both_complete","net")])
     for row in audit:
         print(row)
     for yaw in ANGLES:
@@ -108,6 +113,30 @@ def visual():
                 continue
             print(yaw,tag,[r["both_complete"] for r in results],round(np.mean([r["net"] for r in results]),4))
     return audit
+
+
+def wheels():
+    data=json.loads((V/"wheel.json").read_text())
+    assert len(data)==10 and len({v["run"] for v in data})==10
+    for record in data:
+        key=record["run"]
+        with gzip.open(V/f"{key}.csv.gz","rt") as f:
+            source=list(csv.DictReader(f))
+        with np.load(V/f"wheel-{key}.npz") as z:
+            rows=z["rows"].reshape(1440,8,6)
+        for i,ref in enumerate(source):
+            _,_,w,f,ab,now,_=parse(ref["case"])
+            assert rows[i,int(w),3]==int(ref["send"])
+            for wheel,(idx,wi,a,b,correct,useful) in enumerate(rows[i]):
+                actual=parse(ref["case"].replace(f"-w{w}-",f"-w{wheel}-"))[-1]
+                assert idx==i and wi==wheel and a==int(ref["choice"]) and b in ID
+                assert correct==(actual[f]==now[b])
+                assert useful==(a!=2 and (actual[ab[a]]-actual[f])%4==2)
+        both=rows.reshape(720,2,8,6)[:,:,:,4:].all(axis=(1,3))
+        assert record["complete"]==both.sum() and record["all_eight"]==both.all(1).sum()
+        assert record["per_wheel"]==both.sum(0).tolist()
+        assert abs(record["net"]-(rows[:,:,4].mean()-.1*(rows[:,:,2]!=2).mean()))<1e-10
+    print("Wheel checks",sum(r["complete"] for r in data if "multi" in r["run"]))
 
 
 def physical():
@@ -123,3 +152,4 @@ def physical():
 if __name__=="__main__":
     physical()
     visual()
+    wheels()
