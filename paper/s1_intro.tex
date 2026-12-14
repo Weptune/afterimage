@@ -5,13 +5,13 @@ Look at the two rows of Figure~\ref{fig:films}. In both, four doors stand in fou
 
 In the top row it should go to door A; in the bottom row, to door D. The only difference is the early view, ABCD in one row and ABDC in the other. Once the shuffle has happened, and until the second photograph, the two rows agree on every single-door probability and on every probability for a \emph{pair} of doors in a pair of bays: no single-door or pairwise statistic of the belief tells them apart. Yet after two identical photographs they demand opposite actions (Figure~\ref{fig:argument}). What the early view had to leave behind was a single relation between all four doors, their parity, which matters only once the second photograph arrives.
 
-\begin{figure}[!t]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{figures/parity_films.pdf}
 \caption{Two recorded episodes from the simulator (four-door tuning layout 110{,}100{,}000). The camera input differs only in the early view. Everything from the moment the lights go out to the decision, including the flash, both photographs and the reveal, is pixel-identical (checked by an audit for every matched pair). The jammed door, and therefore the correct repair, differ. Bays are numbered 1--4 from the left. Labels outside the images are for the reader; the agent receives only the frames, its actions and a sensor flag.}
 \label{fig:films}
 \end{figure}
 
-\begin{figure}[!t]\centering
+\begin{figure}[!ht]\centering
 \includegraphics[width=.95\linewidth]{figures/parity_argument.pdf}
 \caption{Why the two histories need different repairs. Before any photograph each door is the jammed one with probability $1/4$ in both histories; after the first, each remaining door with probability $1/3$ in both. After the second only two completions remain, one even and one odd. The unseen shuffle preserves parity, so each history allows exactly one of them.}
 \label{fig:argument}
