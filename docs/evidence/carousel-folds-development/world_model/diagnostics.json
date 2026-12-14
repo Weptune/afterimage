@@ -1,0 +1,65 @@
+{
+ "episodes": 864,
+ "episodes_correct": 290,
+ "choices": {
+  "0": 0,
+  "1": 180,
+  "2": 684
+ },
+ "any_positive_margin": 0,
+ "max_margin": -48.016639709472656,
+ "mean_margin_by_bay": [
+  -63.46500734488169,
+  -61.472873272719205,
+  -60.803766793674896
+ ],
+ "true_bay_margin_above_mean_of_others": 380,
+ "always_bay": [
+  290,
+  287,
+  287
+ ],
+ "held_episodes": 288,
+ "figure": {
+  "layout": 30000000,
+  "pair": "30000000-opposite-f0j1k0-st2-now021",
+  "panels": [
+   {
+    "which": "a",
+    "query": "repair_0",
+    "margin": -65.68871307373047,
+    "correct_bay": 1
+   },
+   {
+    "which": "a",
+    "query": "repair_1",
+    "margin": -64.90306854248047,
+    "correct_bay": 1
+   },
+   {
+    "which": "a",
+    "query": "repair_2",
+    "margin": -61.70310592651367,
+    "correct_bay": 1
+   },
+   {
+    "which": "b",
+    "query": "repair_0",
+    "margin": -65.6913070678711,
+    "correct_bay": 2
+   },
+   {
+    "which": "b",
+    "query": "repair_1",
+    "margin": -64.95158386230469,
+    "correct_bay": 2
+   },
+   {
+    "which": "b",
+    "query": "repair_2",
+    "margin": -61.72093200683594,
+    "correct_bay": 2
+   }
+  ]
+ }
+}
