@@ -1,0 +1,23 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Updating only what the sensor saw.}
+An occupancy grid updates only the cells inside a sensor's field of view \cite{elfes1989,thrun2005}, and formal belief revision asks for the smallest change consistent with new information \cite{alchourron1985}. Our junction test is a behavioural version of that requirement for a learned latent model. The fixed heading-cone baseline is an inverse sensor model written by hand.
+
+\paragraph{Memory in learned agents and world models.}
+Learned maps and view memories let agents retrieve earlier observations \cite{parisotto2018,chaplot2020,eslami2018}, and recent video world models retrieve stored views to stay consistent on revisits \cite{xiao2025,zhong2026}. Memory Maze probes what agents retain with linear readouts \cite{pasukonis2022}. Never Look Back measures whether object memory survives while other parts of a scene change \cite{chaudhari2026}. Ni et al.\ separate remembering from credit assignment and find that Transformers help the first but not the second \cite{ni2023}; our latch result is consistent with that division. Readers recover the needed facts, but a learner trained on the decision does not find which facts to combine.
+
+\paragraph{Object permanence and shell games.}
+Tracking benchmarks test whether vision systems follow objects through containment and occlusion \cite{vanhoorick2023}. Shell-game evaluations of vision-language models find that many real clips can be solved by re-identifying an object from a single frame \cite{shellgame2026}. The closest recent world-model work trains video models on 150 generated permanence and solidity tasks, including a rotating carousel of cups \cite{wrop2026}. It does not hold out task compositions or compare a structured model. Our carousel differs in three ways: both histories give every door the same probability, the late evidence is identical across histories, and whole combinations are held out.
+
+\paragraph{Learning to combine facts.}
+Parities are hard for gradient-based learners because no small subset of the inputs correlates with the label. Learning proceeds after a long plateau whose length grows steeply with the number of relevant bits \cite{barak2022}. Leap complexity predicts which sparse targets stochastic gradient descent learns efficiently \cite{abbe2023leap}, and curricula or biased inputs can create a staircase that makes a parity learnable \cite{abbe2023curriculum}. We used these results as a source of predictions about which auxiliary targets would help. They predicted most outcomes. They missed two mixed-curriculum runs, which found a colour-specific shortcut instead.
+
+\paragraph{Systematic generalization.}
+Generic attention models often fail on held-out combinations of familiar parts, while modules with built-in structure generalize \cite{bahdanau2019}. More diverse training combinations shrink the gap \cite{clevrhope2024}. Our perfect-perception learners show the same split: a multilayer perceptron fits every seen combination and fails every held-out one, while a learner that is equivariant to relabeling the bays generalizes completely.
+
+\paragraph{Learned perception inside an exact filter.}
+Differentiable filters train measurement and motion models through a Bayes filter with algorithmic priors \cite{jonschkowski2018,haarnoja2016,kloss2021}. Our structured model is a discrete filter of this kind over the six door arrangements, with a learned matching measurement model. We claim no novelty for the architecture. The new evidence is a matched comparison: with the same learned perception and the same decision-only training, the filter learns perception and extends the relationship to held-out combinations, while generic heads do neither. With supervised perception, an equivariant head also generalizes.
+
+\paragraph{Probes, use and interventions.}
+High probe accuracy does not show that a model uses a property \cite{hewitt2019,elazar2021}. We keep three levels apart: what a fitted reader can recover, what the model's own output does, and what changes under an intervention. Our random-network reconciliation shows how strongly the probe recipe matters. A ridge probe and an MLP probe disagree by up to 40 points on the same random features.
