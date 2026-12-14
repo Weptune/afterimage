@@ -95,3 +95,13 @@ Pool `matched-s1` (data stream 1, door colours drawn per layout). A door can be 
 **Prediction:** seen decisive pairs ≥ 90%, held-out decisive pairs ≥ 80% in every fold. Each held-out (f, j) is a cyclic rotation of a trained pair with the same displacement, so equivariance alone should carry the relationship.
 
 **Disclosure.** This symmetry plays the same role as training-time augmentation by relabeling bays, and such augmentation would leak held-out cases. The result therefore shows which inductive bias suffices; it does not show that an ordinary network discovers the relationship. In camera images the bays sit on a line, not a cycle, so an image model does not get this symmetry for free.
+
+## G. An action-conditioned image world model (registered before training)
+
+`scripts/carousel_world_model.py`: the existing pixel world model (`door_world_model`, the "tagged" variant with context 32, the same family as the latch and door-sequence models). It is trained only to reconstruct and predict camera frames. The data are 2,000 batches of 4 clips, each with one repair branch, from carousel/train stream 3, excluding fold 0's held-out cases. Training is 6,000 updates, with seed 1729 inside the existing trainer.
+
+**Decision.** For each development branch, the model conditions on what it saw up to the reveal and imagines each repair action in darkness. It picks the bay whose imagined latch is closest to a repaired render. A positive control with true outcome frames scores 108/108.
+
+**Prediction:** at most 10% of decisive pairs both right, on seen and on held-out pairs. The latch world model never imagined a door state that depended on remembered evidence, and nothing here gives a stronger signal.
+
+**Outcome that would matter:** at least 50% on seen pairs. That would make a pixel world model a serious contender on this task and would call for the full fold comparison.
