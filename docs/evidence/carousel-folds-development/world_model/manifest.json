@@ -1,0 +1,7 @@
+{
+ "code_commit": "c6cefdd2cdea77f1607718facc0ad19f801f79f2",
+ "checkpoint": "runs/carousel/wm/f0-tagged/step-006000.pt",
+ "checkpoint_sha256": "1f9eeaca922356da50df54a0db80ac5e20c73a5aa9561502f70839560a6cee0b",
+ "rows_sha256": "99fc07c615f66bf3c171aa04d15d57c42cb0a2d672060a885549201d26671d3a",
+ "predictions_commit": "30809827d7c5633e791b0e6c663df82423e7ddb0"
+}
