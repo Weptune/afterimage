@@ -1,0 +1,27 @@
+# Afterimage manuscript
+
+Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in local run folders and material in the archive are historical snapshots. The study grew across several model families, with different measurements and degrees of supervision. Read the first two pages for the question, the main finding and a linked guide.
+
+| Pages | Argument |
+| --- | --- |
+| 1–2 | What can a correct prediction tell us about memory? |
+| 3–4 | Exchanging wall memories changes forecasts. A real glimpse can correct an error that later returns. The locked A/B study passed recurrence alone and was inconclusive overall. |
+| 5–6 | Updating earlier views selectively helps retain an unseen passage on C/D. A heading rule is a strong development control. |
+| 7–13 | Moving and repainting doors reveal location and colour shortcuts. A reader can recover facts the cart fails to use. |
+| 13–20 | Hidden motion determines which relations survive. One photograph makes order useful. Two make parity decisive even when all pairwise probabilities agree. |
+| 21–26 | The reliability of the next clue changes how many messages the agent needs. The earlier wiring determines which camera is worth buying. |
+| 27–30 | A second question exposes ambiguity after rounding. Physical measurements resolve it. Rendered images introduce a separate camera-alignment problem. |
+| 30–33 | Related work, limitations, conclusions and references |
+| 34–37 | Protocols, controls, supplied information, predictions and an evidence index |
+
+## Build and verify
+
+Edit [main.tex](main.tex) and the sections it includes. Run the following from the repository root with Python and Tectonic on PATH.
+
+```sh
+python paper/build.py
+```
+
+The script checks the order of the research stages, references, citations and missing assets. It builds [afterimage-tex.zip](afterimage-tex.zip) with the used sources and graphics only. It extracts the archive in a clean directory and compiles it before updating the canonical PDF and ZIP. To edit the standalone source elsewhere, extract it and compile main.tex with Tectonic. The source archive contains no checkpoints or training data.
+
+For a new study, explain the previous result that motivated it, what was changed or held fixed, the population and scoring unit, the result including negative controls, and what remains unresolved. Update the linked guide and the evidence index. Extend STAGES in build.py if the study becomes a new stage. Keep historical locked verdicts separate from development findings.

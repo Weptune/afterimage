@@ -28,7 +28,7 @@ On an identity board we observed which source arrived at bay 1 after each of the
 
 \section{Can the agent read the route from images?}
 \label{sec:camera}
-We connected the five frozen planners to the simulator's $64\times48$ camera stream. The agents now have to read the initial board, follow two exchanges, locate the fault, choose one of two cameras and send a cart using the purchased photograph and the final view. This is a modular visual system. Its decision rule was trained previously on exact event tokens.
+The wiring test used an exact description of each event. That left a gap between the planning result and the original camera problem. We connected the five frozen planners to the simulator's $64\times48$ camera stream. The agents now have to read the initial board, follow two exchanges, locate the fault, choose one of two cameras and send a cart using the purchased photograph and the final view. This is a modular visual system. Its decision rule was trained previously on exact event tokens.
 
 \paragraph{What is still supplied.}
 The parser uses the sensor flag and the known order and two-frame duration of the cards. Small supervised networks read the exchange symbols, fault location and offered bays from RGB averaged in four horizontal bands. We reuse the visual filter's sign encoder and fixed sign boxes to match the selected photograph and final doors to the reference board. Price is fixed at 0.10. The simulator renders both possible purchases for replay. The planner receives only pre-purchase frames when it chooses. The sign reader then receives only the chosen photograph. We score the cart's predicted bay against the simulator's actual jammed door. An agent that skips inspection receives a blank image and defaults to the first identity.
@@ -43,7 +43,7 @@ The second version assigns a probability to each of the 24 valid initial boards.
 \paragraph{Success on the original view.}
 For each of the 30 two-exchange sequences and 24 ordered fault and offer combinations we sampled one matched pair. Each pair shares its layout, timing, hidden wheel state, later images up to purchase and final reveal. We count a pair as complete only if the agent chooses the informative photograph and repairs the right door in \emph{both} histories. Both the supervised and the 24-board readers completed 720/720 pairs in each of five runs. Replacing the initial board by a constant gave zero complete pairs. The five seeds share the visual templates, sign encoder and evaluation histories.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{figures/board_collision.pdf}
 \caption{Two different camera images produce the same stored board. The bright bars count the slots connected to successive bays. The first slot is 2 in the upper image and 4 in the lower one. The reader preserves which bays are opposite in both cases. The example is the first such collision with the same palette in seed 1. Bars on the right show the percentage of 1,440 histories decoded correctly under each criterion.}
 \label{fig:boardcollision}
@@ -54,7 +54,7 @@ The reader recovered the correct opposite pairing on all 1,440 histories in ever
 \subsection{A small camera movement can undo the result}
 The uncorrected supervised reader completed only 29--74 of 720 pairs under rotations of $+3^\circ$ or $-3^\circ$. The offer itself provides a landmark. Before purchasing a photograph we tested horizontal shifts from $-6$ to $+6$ pixels against all nominal offer templates. A second method adds the minimum squared error for each exchange image and the flash, using each event's own templates. Both methods compare the central 52 columns and apply a single shift to every frame. Neither receives the true camera angle.
 
-\begin{figure}[!ht]\centering
+\begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{figures/visual_shift.pdf}
 \caption{New camera angles and fresh layouts with the 24-board reader. Each angle has 60 matched pairs. Lines connect means across five runs and shading spans the runs. The same histories and actions are available to all methods. Accuracy varies across angles, including some small rotations.}
 \label{fig:shift}

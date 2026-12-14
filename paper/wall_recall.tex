@@ -1,0 +1,30 @@
+\clearpage
+\section{Can the agent remember a wall?}
+\label{sec:failure}
+
+\paragraph{Why we stopped scoring only the next frame.}
+In our first CPU pilot, a recurrent image predictor made a mean squared pixel error of 0.0075 after 100 steps, compared with 0.0091 for repeating the last frame. Repetition still won on mean absolute error and structural similarity. Even very different action sequences produced similar forecasts. A model can keep the average colours of a corridor and miss the one detail that changes what the agent should do. We needed a test with two distinct right answers.
+
+\paragraph{A fork with the same ending.}
+We paired mazes whose side walls differed but whose straight-ahead images were byte-identical. The agent looked to the side, turned back to the shared view and turned again in darkness. We scored which of the two real side views was closer to its forecast. If the earlier glance mattered, exchanging the two agents' memories at the shared view should exchange their answers.
+
+In the first model every one of 384 measured components of the observation code was saturated across 16 reveal images with memory set to zero. Normalizing the inputs to the final nonlinearity removed that saturation. The two histories now left measurably different recurrent states, yet the forecasts still favoured the same wall in both members of every pair. We retrained on clips long enough to cover the look, return and blind prediction. Holding the seed and 4,800 training transitions fixed, this too gave 8/16 correct at each of four delays. The stored difference was too small to change a choice.
+
+\paragraph{Give the camera a memory indexed by turns.}
+We added 24 storage slots, one per bearing. Only real images can write them. For an unseen angle we shifted and blended the nearest stored views, using the recurrent forecast where they did not overlap. Each learned code held 384 numbers per image. Translation clears the bank because a turn count cannot tell us where the agent walked.
+
+\begin{table}[H]\centering\small
+\caption{Which wall did the forecast resemble? The 128 pairs were chosen for visible differences at the target angles. Each model saw the same 256 worlds. A swap changes only the indicated part of the agent.}
+\label{tab:walls}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lr}\toprule
+Memory at a previously unseen bearing & Correct recipient wall\\\midrule
+Recurrent model trained on full clips & 128/256\\
+Copy one neighbouring view & 204/256\\
+Learned visual bank, each of three runs & 256/256\\
+\quad Exchange only recurrent states & 256/256\\
+\quad Exchange only visual banks & 0/256\\
+Full images with known camera geometry & 256/256\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Every swapped bank made the model choose the other wall. Full images and known geometry also solved the test. This was a useful way to store observations at a fixed location. But in these mazes the stored wall was always still there. What if the old prediction is wrong when the lights return?

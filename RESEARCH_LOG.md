@@ -526,3 +526,9 @@ See [the evidence index](docs/evidence/memory-action/README.md). Plans 0adb251 a
 ## 14 December 2026 | A second question and an image-driven planner
 
 Plans 8010335, 40d18f2, 297342f and da16c52. [Results and exact reproduction steps](docs/evidence/second-question/README.md). Source-slot failure concerns rounded states only. Six physical anchor observations resolve an exact ambiguity. Mixture learning recovered the useful pairing without board labels. Auxiliary event supervision, a frozen token planner and a small image inventory remain. The follow-up alignment block and secondary all-wheel replay are development analyses. The 26-page manuscript replaces the earlier 22-page development draft.
+
+## 14 December 2026 | One manuscript from wall recall to physical calibration
+
+Restored the early image-prediction, memory-swap, recurrence, junction, moving-door and latch work to the main argument. Kept the inconclusive A/B joint verdict separate from the successful C/D junction test. Integrated the three-door forecast diagnosis and the four-door memory interventions beside their respective experiments. Distinguished symbolic inspection, the physical question asked of rounded memory, and image-based replay.
+
+The root is `paper/main.tex`. The new build script collects its dependencies and compiles an isolated copy of the archive before updating `paper/main.pdf`. The PDF contains 15 figures and 16 tables. Checked all pages, archive membership, guide destinations, internal links and cross-references. Both `scripts.check_memory_action` and `scripts.check_second_question` passed on the archived development records. No new training or evaluation on reserved layouts.

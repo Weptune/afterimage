@@ -1,6 +1,10 @@
-# Current development checkpoint | 14 December 2026
+# Afterimage | 14 December 2026
 
-Branch codex/memory-action. See [the 26-page draft](paper/main.pdf), [the experiment plan](docs/SECOND_QUESTION_PLAN.md) and [the evidence and reproduction index](docs/evidence/second-question/README.md). These are development results. No reserved data or external publication. All 75 targeted tests passed.
+The [single integrated paper](paper/main.pdf) now covers the full experimental sequence. See the [paper guide](paper/README.md) for its page map, build command and archive. The source and figures in the ZIP were compiled in isolation. The PDF has 32 bookmarks and 77 verified internal links. Both archived analysis checks passed again. This was a manuscript revision with no new training or reserved evaluations.
+
+## Latest development results
+
+The latest runs used development data only. All 75 targeted tests passed.
 
 - After two exchanges the best full lookup on the rounded route recovers 26.7–33.3% of physical destinations. Keeping two decimals of soft state distinguishes all required answers on the finite grid. Six trusted source observations calibrate the operators.
 - Modular visual planners now consume rendered frames. Supervision remains on exchange, offer and flash reading. The mixture learns the initial board from downstream outcomes with a frozen token-trained planner. It recovers opposite pairs exactly on the nominal test and compresses 24 displayed boards into 4–10 codes. All five planners pass every nominal pair. The direct reader failed in two runs.
@@ -11,7 +15,7 @@ Branch codex/memory-action. See [the 26-page draft](paper/main.pdf), [the experi
 
 # Afterimage | 14 December 2026 | codex/memory-action
 
-The latest completed development cycle starts from b268959. Read docs/evidence/memory-action/README.md and docs/MEMORY_ACTION_PLAN.md. The 22-page paper/main.pdf includes the new experiments and the earlier negative controls. All 67 targeted tests passed. No local training jobs are outstanding. No sealed cohorts were used. No merge or publication.
+The latest completed development cycle starts from b268959. Read docs/evidence/memory-action/README.md and docs/MEMORY_ACTION_PLAN.md. The previous 22-page draft included the new experiments and the earlier negative controls. All 67 targeted tests passed. No local training jobs are outstanding. No sealed cohorts were used. No merge or publication.
 
 - 20 matched inspection models trained, all five learned routing runs reached the optimal 0.90 on unseen two-exchange histories. Only 4 of 30 decoded moves matched physical motion, all 30 preserved opposite pairs. Post-hoc rounding preserved 0.90 through tested sequences of 32 exchanges.
 - Exact and fitted finite memories verified the three versus four message boundary under different future evidence. The gradient learner was less reliable than exhaustive fitting.

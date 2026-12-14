@@ -1,31 +1,45 @@
-\section{Introduction}
+\section{What can a correct prediction tell us?}
 \label{sec:intro}
 
-Four doors stand in four bays (Figure~\ref{fig:films}). The lights go out. The doors are shuffled by an even number of swaps. The latch at the first bay flashes. A door has jammed. Two photographs then show that the second bay held door B and the third held door C at that moment. From here on the camera sees exactly the same pixels in both rows. Where should the repair cart go?
+An agent looks down a side passage, turns to face a wall and loses vision. The next frame shows an open corridor ahead. It should change its mind about the wall. What should happen to its memory of the side passage?
+
+A world model predicts future observations from past observations and actions \cite{hafner2025}. We use a small simulator to ask what those predictions depend on. We can replay a scene with a different past, exchange the memories of two agents or change the question after a memory has been written. Our recurring test is simple. Can the agent give \emph{both} correct answers when two histories lead to the same view?
+
+\paragraph{One question, several models.}
+We began with a model that predicts images. When it failed, we tried an explicit store of earlier views. Moving doors then forced us to ask what those views meant. Eventually we could specify, before training, exactly which histories an agent would have to distinguish. We tested that prediction on models given the events directly and on models that read the camera images.
+
+The distinction matters. An engineered filter can show that a small memory is sufficient even when a neural network trained on the same decisions fails to discover it. A network that gets every decision right can still be wrong about what moved. We test the latter possibility by changing the question after training.
+
+\clearpage
+\pdfbookmark[1]{A guide to the experiments}{guide}
+\noindent{\large\bfseries A guide to the experiments}
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth]{figures/parity_films.pdf}
-\caption{Two recorded episodes from the simulator. The camera input differs only in the early view. Everything from the moment the lights go out to the decision, including the flash, both photographs and the reveal, is pixel-identical. The jammed door, and therefore the correct repair, differ. Bays are numbered 1--4 from the left. Labels are for the reader.}
-\label{fig:films}
+\includegraphics[width=.94\linewidth]{figures/camera_sequence.pdf}
+\caption{A junction replay. The side passage disappears from view. Only the front passage is visible when the camera returns. A good prediction of that frame tells us little about the side passage.}
+\label{fig:camera}
 \end{figure}
 
-In the top row it should go to door A; in the bottom row, to door D. The only difference is the early view, ABCD in one row and ABDC in the other. After the shuffle, before the first photograph, the two rows agree on every single-door probability and on every probability for a \emph{pair} of doors in a pair of bays: no single-door or pairwise statistic of the belief tells them apart. Yet after two identical photographs they demand opposite actions (Figure~\ref{fig:argument}). What the early view had to leave behind was a single relation between all four doors, their parity, which matters only once the second photograph arrives.
+\noindent Each experiment removes an explanation that the previous one left open. The page numbers link to the corresponding tests.
 
-\begin{figure}[!ht]\centering
-\includegraphics[width=.95\linewidth]{figures/parity_argument.pdf}
-\caption{Why the two histories need different repairs. Before any photograph each door is the jammed one with probability $1/4$ in both histories; after the first, each remaining door with probability $1/3$ in both. After the second only two completions remain, one even and one odd. The unseen shuffle preserves parity, so each history allows exactly one of them.}
-\label{fig:argument}
-\end{figure}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Page & Question & Test\\\midrule
+\pageref{sec:failure} & Did the agent remember? & Exchange memories between mazes with identical final views.\\
+\pageref{sec:recurrence} & Did a correction last? & Show the truth, then take vision away again.\\
+\pageref{sec:junction} & What survived the update? & Ask about a second passage outside the image.\\
+\pageref{sec:identity} & Was it following a direction? & Move two doors and repaint their signs.\\
+\pageref{sec:latch} & Did it use the stored facts? & Compare what a reader can recover with where the cart goes.\\
+\pageref{sec:carousel} & Are individual odds enough? & Spin three doors and show one photograph.\\
+\pageref{sec:parity} & Are pairwise odds enough? & Shuffle four doors and show two photographs.\\
+\pageref{sec:capacity} & How much memory is needed? & Change the reliability of a future clue.\\
+\pageref{sec:matched} & Which clue is worth buying? & Reverse the useful camera by changing the earlier wiring.\\
+\pageref{sec:second} & Did it learn the wiring? & Ask which slot feeds a bay, then supply six physical measurements.\\
+\pageref{sec:camera} & Can it read the camera? & Replace event symbols with simulator images and turn the camera.\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-A world model, a predictor of future observations from past observations and actions \cite{hafner2025}, is supposed to carry forward what later evidence will need. This paper asks what that is in a family of controlled worlds, and whether learned models carry it. Section~\ref{sec:principle} shows how to preserve the full predictive distribution for a class of hidden motions. Section~\ref{sec:capacity} then asks how much of that information a decision actually needs. We then test the consequences in four rendered tasks whose matched episodes are identical wherever the question says they should be:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
-\item a three-door carousel, where one remembered bit gives the same clue opposite meanings;
-\item the four-door parity mystery above, where even every pairwise association is insufficient;
-\item a noisy version, where an agent must keep how sure it was in order to know when a contradicting clue should change its mind;
-\item an active version, where the remembered relation decides which of two photographs is worth buying.
-\end{itemize}
-
-\paragraph{Findings.} A structured visual filter retained a relation lost by pairwise summaries. In a second test, changing only the reliability of a future cue increased the minimum memory for optimal decisions from three messages to four. Finally, an agent given event tokens learned to inspect the right camera even when its learned updates differed from the physical movements. We show which aspect of motion it preserved, ask a second question that exposes the missing information, and test a camera-based version of the agent.
-
-\paragraph{Status of the evidence.}
-The mathematical statements are exact and are checked by enumeration. All new experiments use development data. Predictions and follow-up analyses are distinguished in Appendix~\ref{app:predictions}. The one locked, replicated result from this project, summarised in Section~\ref{sec:failure}, concerns a different test. No confirmatory cohort has been opened for the new experiments.
+\noindent\textbf{How strong is the evidence?} The first locked maze study was inconclusive overall. The second passed its own criteria. The moving-door, memory and camera studies that follow are development experiments. The exact results describe the rules of these small worlds. They place no general limit on what a neural network can learn.

@@ -1,6 +1,14 @@
-> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/second-question/README.md) and [the revised paper](paper/main.pdf). The material below records a previous stage.
+# Afterimage
 
-# Afterimage — research handoff for Claude
+**[Read the complete paper](paper/main.pdf)** · [Editable source](paper/main.tex) · [Standalone TeX archive](paper/afterimage-tex.zip) · [Build and reading guide](paper/README.md)
+
+The paper follows the project from the first wall forecasts through memory swaps, two locked maze studies, moving doors, parity, choosing a camera and testing what the agent learned about the wiring. Page 2 links to each question. Page 37 maps the findings to the evidence. The first locked study was inconclusive overall. The second passed on its own terms. The later door and inspection experiments are development results.
+
+For future edits, keep one manuscript rooted at `paper/main.tex`. Run `python paper/build.py` from the project root. Read [STATUS.md](STATUS.md) for current work and the [latest evidence index](docs/evidence/second-question/README.md) for reproduction.
+
+## Earlier project notes
+
+The material below records the state of the project at earlier milestones.
 
 **Start here on main, 14 December 2026.** Read the [current assignment](CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md), the [independent review](artifacts/latch-v1/INDEPENDENT_REVIEW.md), and the [latch pilot evidence](docs/evidence/latch-development/README.md). The earlier handoff below explains the paper and the experiments that led here. The first latch pilot is complete. Its native policy always chose left, while supervised readers with known timestamps and a hand-written rule recovered the right choice on all 768 development episodes.
 

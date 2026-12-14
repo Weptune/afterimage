@@ -1,38 +1,37 @@
-\section{Earlier results summarised in Section~\ref{sec:failure}}
+\section{How to read the maze and door experiments}
 \label{app:earlier}
 
-\paragraph{The junction study (locked).}
-The junction test uses a deterministic raycaster with $64\times48$ RGB frames and independently toggleable passages. In the primary arm the earlier front state is wrong and the earlier side state is correct; changing only the side state leaves every pixel of the return frame unchanged. Two locked cohorts (C and D) each contain 128 primary layouts evaluated by the same five trained seeds, 640 trials per setting; all eight registered criteria passed separately in each cohort. Table~\ref{tab:junction} restates the primary outcome. The registered protocol, manifest and raw rows are in the repository; \path{paper/afterimage-cd-rows.zip} (SHA-256 \texttt{922b183a\ldots0db0}) reconstructs both cohort summaries and the locked verdict without loading models, and was re-run for this version. An earlier locked comparison (cohorts A and B) of natural error recurrence and executed navigation was \texttt{UNREPLICATED\_OR\_INCONCLUSIVE} overall and is not revisited. A fixed heading-cone rule reached similar joint accuracy on development layouts (67.0\% learned gate versus 68.6\% cone), so the study shows heading-based retrieval, not a learned contradiction detector. The previous release of this manuscript describes these studies in full.
+\paragraph{Development and locked evidence.}
+The early wall experiments, the studies of moving doors and all later tests of relations use development data. A locked evaluation fixes the models, scoring rules and test sets before observing the results. Only Sections~\ref{sec:recurrence} and~\ref{sec:junction} report such tests. They answer different questions. The second study does not change the verdict of the first.
 
-\begin{table}[!ht]\centering\small
-\caption{Locked junction study, primary arm (640 trials per cohort and setting).}
-\label{tab:junction}
-\begin{tabular}{lcc}\toprule
-& Cohort C & Cohort D\\\midrule
-Selective gate, visible passage correct & 85.3\% & 82.7\%\\
-Whole-frame gate, visible passage correct & 97.7\% & 95.3\%\\
-Selective gate, both answers correct & 74.06\% & 71.56\%\\
-Whole-frame gate, both answers correct & 47.81\% & 48.28\%\\
-Paired gain, percentage points [95\% interval] & $+26.25$ [17.19, 34.69] & $+23.28$ [14.69, 31.56]\\\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Early wall controls.}
+The normalized and unnormalized observation heads started from identical weights. Both used seed 1729 and 120 updates of eight five-action clips. The longer run used two 20-action clips per update. The eight pilot pairs had already been used for diagnosis. For the separate scale test we trained each visual code on 1,536 images from 64 maps for 1,600 updates. Observations came every $30^\circ$ through $120^\circ$. We tested intervening angles of $45^\circ$, $75^\circ$ or $105^\circ$ after 0, 5, 50 or 200 waits and a full blind revolution with reversals. Each pair contributed one delay, direction and depth. We selected maps whose differences were detectable at both the seen and intervening angles. See \path{docs/memory_transplantation.md} and \path{docs/wall_memory_study.md}.
 
-\paragraph{The latch and repainting studies (development).}
-Details, predictions and corrections are in \path{docs/evidence/same-odds-development/} and \path{docs/evidence/recolor-development/}. The repainting test permuted the RGB channels of both door colours together so that the recorder panel kept its meaning; every changed pixel lies inside sign and recorder paint. Predictions for five hypotheses were committed before evaluation.
+\paragraph{Other attempts to use a single look.}
+The early recurrent experiments also tested an explicit record of which bearings had been observed. On uncovered views the calibrated record did not show a consistent advantage over using the prior alone. Selecting one look by predictive uncertainty failed to beat random or fixed looks. These comparisons motivated a later design in which the value of a photograph could be calculated exactly (Section~\ref{sec:active}). The archived comparisons are in \path{docs/evidence/dream-replication-20261208/}.
 
-\section{Simulator, data ranges and matched groups}
+\paragraph{A and B.}
+The primary scores use five training seeds, 1729--1733, with 3,000 updates per trained model. Navigation success required no collision and, on an open start, at least 1.5 cells of forward progress along the initial heading. The first-layer gate succeeded with its own history on 87.9\% and 88.4\% of trials. On the shared conflicting pairs the gate's improvement in resistance to a donor over the matched baseline was 13.44 and 15.75 points. Only two and three of the five seed intervals excluded zero in the required direction, below the four required in each cohort. Other misses included the all-pair bounds and a baseline control margin in B. In the separate fog check, at half signal the gate raised mean squared probability error over the matched baseline by 0.059 and 0.071. Clear views lowered it by 0.052 and 0.074. The full set of 14 criteria is in \path{docs/evidence/confirmatory-final/}. The follow-up using visual quality is in \path{docs/evidence/round2-epistemic-v2/}.
+
+\paragraph{C and D.}
+The matched Transformers used a 16-step context. Half the training clips came from exploration and half from scripted turns. We trained each seed for 3,000 updates. A confidence head compared reconstruction with a blank grey reference. At the returning view both gates lowered earlier attention scores in proportion to confidence. The selective gate learned an additional multiplier per stored token from visual features, actions and relative motion. A linear wall reader was fitted on 150 separate worlds. The front query waited four steps, the side query turned six. The balanced layouts give 50\% joint accuracy for reading the front and guessing the side. The paired gains in Table~\ref{tab:junction} have 95\% intervals of [17.19, 34.69] and [14.69, 31.56] percentage points. The locked records are in \path{docs/evidence/confirmatory-r3-cd/} and \path{paper/afterimage-cd-rows.zip}.
+
+\paragraph{Moving doors and the latch.}
+The latch test used 48 layouts with 16 cases each. Five hypotheses were committed before applying the eight paint transformations. Each transformation reuses the same cases.
+
+\clearpage\section{Simulator, data ranges and matched groups}
 \label{app:sim}
 
 \paragraph{Renderer.}
-All tasks use the same vendored raycaster for walls and floors ($64\times48$ pixels, 60$^\circ$ field of view). Boards, door signs, latches and the cart are vertical world-space quads projected column by column; the four-door renderer caches each quad's projection per camera pose and draws a 32-frame episode in about 8\,ms on one CPU core. Door signs are a hue and a four-bar stripe pattern; each layout draws four distinct hues from eight and four distinct patterns from six, so a door is identified by matching it to the reference board, not by a fixed colour.
+The later door tasks use the same vendored raycaster for walls and floors ($64\times48$ pixels, 60$^\circ$ field of view). Boards, door signs, latches and the cart are vertical world-space quads projected column by column; the four-door renderer caches each quad's projection per camera pose and draws a 32-frame episode in about 8\,ms on one CPU core. Door signs are a hue and a four-bar stripe pattern; each layout draws four distinct hues from eight and four distinct patterns from six, so a door is identified by matching it to the reference board, not by a fixed colour.
 
 \paragraph{Hidden operations.}
 In the parity task the renderer applies exchanges behind the shutters, padding the dark interval to four frames. Tests apply every element of each movement law to every arrangement through the simulator's own operations and compare with the intended permutation. Even permutations use zero or two exchanges.
 
 \paragraph{Seed ranges.}
-Every layout seed is drawn through a protected allocator (\path{afterimage/splits.py}) that refuses reserved ranges. New ranges for this cycle: four-door training 100,000,000--109,999,999 (ten streams), development 110,000,000--110,099,999, tuning 110,100,000--110,199,999, shift tests 110,200,000--110,299,999, active-task ranges from 120,000,000, and a sealed four-door confirmatory range 190,000,000--190,999,999. The historical cohorts A--D and the reserved latch and carousel ranges are untouched.
+The new multi-door tests draw layout seeds through a protected allocator (\path{afterimage/splits.py}) that refuses reserved ranges. New ranges for this cycle include four-door training 100,000,000--109,999,999 (ten streams), development 110,000,000--110,099,999, tuning 110,100,000--110,199,999, shift tests 110,200,000--110,299,999, active-task ranges from 120,000,000, and a sealed four-door confirmatory range 190,000,000--190,999,999. No new experiment in this cycle used historical cohorts A--D or reserved latch and carousel layouts.
 
-\section{Evaluation version 2 for the carousel}
+\section{Did the timing of the carousel affect the result?}
 \label{app:timing}
 
 The historical carousel evaluation constructed each development layout with \texttt{layout\_range(seed, 1, \ldots)[0]}, which restarts the timing cycle at every call, so all 24 layouts had timing (wait, dark) $=(0,1)$. Training pools covered all four timings. Version 2 keeps the same 24 layout seeds, appearances, histories and final arrangements and crosses each with all four timings (the explicit-timing constructor draws the same appearance for every timing). Every frozen checkpoint (60 runs) was rescored; at timing $(0,1)$ every probability reproduced version 1 to within $1.3\times10^{-10}$. Across the other three timings no pair count changed for any model or readout (\path{docs/evidence/carousel-timing-v2/table.md}).
@@ -40,7 +39,7 @@ The historical carousel evaluation constructed each development layout with \tex
 \section{Supplied assistance and supervision}
 \label{app:supervision}
 
-\begin{table}[!ht]\centering\small
+\begin{table}[H]\centering\small
 \caption{What each model receives. ``Events'' means the frame indices of the board, early view, flash, photographs and reveal; ``boxes'' means pixel boxes from renderer geometry; ``tokens'' means exact symbolic content of each event.}
 \label{tab:supervision}
 \begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}>{\raggedright}p{3.0cm}>{\raggedright}p{3.4cm}X}\toprule
@@ -60,7 +59,7 @@ Visual inspection & camera frames, sensor flag & event labels, earlier outcome m
 \section{Predictions and their outcomes}
 \label{app:predictions}
 
-Predictions were committed before the corresponding runs: \path{docs/evidence/fourdoor-development/PREDICTIONS.md} and \path{PREDICTIONS_NOISY_ACTIVE.md} for this cycle, and the files listed there for earlier ones. Filter performance supported P5 and P6 on the available runs. The learned transition missed the mass criterion in P8. P12 passed and P13 failed. The original active split admitted an offer shortcut. The initial one-bit prediction used the wrong bound. The longer symbolic pilot covers only one fold, and the supervised comparators are incomplete. We leave missing cells unresolved.
+We recorded the four-door predictions in \path{docs/evidence/fourdoor-development/}. The filter exceeded its 95\% target with the event times supplied, and keeping only the pair tables eliminated complete-pair success as expected. The learned movement law missed its target of 90\% probability on the correct parity class per row. Learning when to read the events fell short of the predicted 80\% pair score. The original active split admitted an offer shortcut. The initial one-bit prediction used the wrong bound. The longer symbolic pilot covers only one fold, and the supervised comparators are incomplete. We leave missing cells unresolved.
 
 The continuation plan (\path{docs/MEMORY_ACTION_PLAN.md}) specified the second visual initialization, discrete memory and the matched inspection comparisons. The learned exchange variant was planned after seeing initial recurrent results. All five seeds exceeded 0.65 reward. The permutation analysis, rounding and longer sequence tests were exploratory.
 
@@ -69,4 +68,27 @@ The follow-up (\path{docs/SECOND_QUESTION_PLAN.md}) predicted less than 60\% lit
 \section{Reproduction}
 \label{app:repro}
 
-The initial tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md} and \path{docs/evidence/second-question/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay and exchange figure use \path{paper/make_matched.py} and \path{paper/make_transfer.py}.
+For the maze results, start with Tables~\ref{tab:ab} and~\ref{tab:junction}. For the relational tasks, a useful first check is to compare the two histories in Figure~\ref{fig:films}, then reproduce the count in Table~\ref{tab:parity-memory}. For the transfer result, compare the rounded and unrounded rows of Table~\ref{tab:physical}. The two rows refer to different information available to a decoder.
+
+\begin{table}[H]\centering\small
+\caption{Where to check the evidence. All directories are relative to \protect\path{docs/evidence/}. Earlier rows measure individual predictions or trials. Later pair results require both histories to succeed.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Experiment & Evidence directory or file\\\midrule
+Wall recall & \path{head-comparison/}, \path{look-return/}, \path{view-codes/}\\
+State edits and recurrence & \path{matched-history-20261208/}, \path{arch-compare-20261208/}\\
+Locked studies & \path{confirmatory-final/}, \path{confirmatory-r3-cd/}\\
+Heading controls & \path{dev31-mechanistic-audit/}, \path{dev32-baselines-and-angles/}\\
+Moving doors & \path{door-identity-pilot/}, \path{painted-route-development/}, \path{door-sequence-development/}\\
+Latch and repainting & \path{latch-development/}, \path{same-odds-development/}, \path{recolor-development/}\\
+Carousel & \path{ledger/coverage.md}, \path{carousel-timing-v2/}, \path{carousel-folds-development/}\\
+Parity and uncertainty & \path{fourdoor-development/}, \path{memory-action/}\\
+Matched inspection and transfer & \path{memory-action/}, \path{second-question/}\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Checking the latest experiments without training.}
+From the project root, run \texttt{python -m scripts.check\_memory\_action} followed by \texttt{python -m scripts.check\_second\_question}. These checks read archived results. They do not fit a model or score a new cohort.
+
+\paragraph{Source material.}
+The carousel and parity tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md} and \path{docs/evidence/second-question/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay, exchange and visual transfer figures use \path{paper/make_matched.py}, \path{paper/make_transfer.py} and \path{paper/make_second_question.py}.
