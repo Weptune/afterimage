@@ -1,0 +1,33 @@
+{
+ "parity_films": {
+  "layout_seed": 110100000,
+  "namespace": "fourdoor/tune",
+  "cases": [
+   "parity-eABCD-g0123-f0-p1B2C-nBADC",
+   "parity-eABDC-g2130-f0-p1B2C-nBADC"
+  ],
+  "frames": [
+   0,
+   5,
+   null,
+   12,
+   19,
+   21,
+   27,
+   29
+  ],
+  "timeline": {
+   "view": 5,
+   "flash": 12,
+   "photo": 19,
+   "reveal": 27
+  }
+ },
+ "parity_argument": {
+  "layout_seed": 110100000,
+  "cases": [
+   "parity-eABCD-g0123-f0-p1B2C-nBADC",
+   "parity-eABDC-g2130-f0-p1B2C-nBADC"
+  ]
+ }
+}
