@@ -21,7 +21,7 @@ from torch.nn import functional as F
 from afterimage.carousel_doors import Layout, build, layout_range, libraries
 from afterimage.carousel_folds import displacement, held_out
 from afterimage.carousel_pairs import audit, opposite_pairs
-from afterimage.hypothesis_model import Structured, Unstructured
+from afterimage.hypothesis_model import Equivariant, Structured, Unstructured
 from afterimage.splits import allocate
 from scripts.carousel_matched_eval import git_commit, sha256, write_csv
 from scripts.carousel_train import Pool
@@ -93,7 +93,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pool", type=Path, required=True)
     p.add_argument("--fold", required=True)
-    p.add_argument("--model", choices=("structured", "unstructured"), required=True)
+    p.add_argument("--model", choices=("structured", "unstructured", "equivariant"), required=True)
     p.add_argument("--memory", choices=("joint", "marginal", "commit"), default="joint",
                    help="memory used in training (structured only); evaluation reports all three")
     p.add_argument("--transition", choices=("rotation", "learned"), default="rotation",
@@ -112,7 +112,8 @@ def main():
     torch.set_num_threads(1)
     pool = EventPool(a.pool, fold)
     torch.manual_seed(a.init_seed)
-    model = Structured(a.memory, a.transition) if a.model == "structured" else Unstructured()
+    model = (Structured(a.memory, a.transition) if a.model == "structured" else
+             Equivariant() if a.model == "equivariant" else Unstructured())
     opt = torch.optim.Adam(model.parameters(), lr=a.lr)
     rng = np.random.default_rng([a.order_seed, 2026])
     history, began = [], time.perf_counter()

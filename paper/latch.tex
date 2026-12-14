@@ -1,0 +1,28 @@
+\section{Remembered, but not used}
+\label{sec:latch}
+
+The door tests show that a returning door must be recognized before its memory can be updated. The latch test asks the next question: if the relevant facts are stored, will the model use them?
+
+\paragraph{The task.}
+Two doors, A and B, stand in two bays. A latch flashes at the left or right bay: one latch has jammed. The camera goes dark and the doors may exchange bays. A recorder panel then shows which door was in the left bay at the moment of the fault. When the shutters open, the cart must be sent through the bay whose door is intact. The safe bay is the fault side combined with whether the recorder's door is the one now on the left:
+\[ \text{safe bay} = \text{fault side} \oplus [\text{recorder door} = \text{door now on the left}] .\]
+A service lamp seen at the start is unrelated to the answer. Every single clue is at chance on its own, and saved-state forks change only the fault frames or only the recorder frames (Appendix~\ref{app:latch}).
+
+\paragraph{The frozen world model stores the facts.}
+The pixel world model of Section~\ref{sec:sequence} was trained on this task (seed 1729, 6,000 updates). Its own imagined outcomes choose the left bay in all 768 development episodes, so it scores 50\%. Both imagined doors look intact: every margin is negative on both sides, and a scorer given the true outcome frames is right on every episode (Appendix~\ref{app:latch}). Yet the facts are in its memory. Readers fitted on 1{,}280 training episodes recover the fault side (100\%), the recorder colour (95.7\%) and the current left colour (81.7\%) from its stored tokens. A hand rule applied to three aligned component readers gives 93.4\%. These are statements about information a fitted reader can reach, not about what the model uses. Random encoders also expose much of each single-frame fact to a ridge probe (fault 80--100\%, recorder 61--97\% across four initializations), while the trained encoder exposes all three perfectly.
+
+\paragraph{The combination is the obstacle.}
+Readers trained on the safe bay alone, with access to every stored token, stay at 50\% even on their own training data, at 3{,}000 and at 30{,}000 updates. Given the three correct moments, an MLP reaches 93.9\%. Given true one-hot facts it reaches 100\%. Adding 200 irrelevant dimensions to those facts leaves it at 48.3\% on test and 100\% on training: memorization without generalization. Under the task's own factor distribution, no single observable feature and no pair that omits the fault side carries any information about the answer (Appendix~\ref{app:latch}). A fitted reader cannot find the relevant moments by climbing toward the label one feature at a time.
+
+\paragraph{Which extra targets make the label learnable.}
+We trained an RGB sequence Transformer with the world model's encoder and context (378k parameters) to predict the safe bay. [[LATCH-MATCHED]]
+
+\paragraph{A frozen model chose by paint.}
+Without any component labels, two decision-only models trained on a mixture of easy and full episodes reached 85.4\% (656 of 768). A simple description reproduces all 768 choices of both: go opposite the fault, and account for the doors swapping only when one door sign is blue-dominant. Under the task's factor distribution this is the best rule that compares a single colour channel, worth 83.3\% in expectation and 85.4\% on these 48 layouts (34 contain a blue door). Red and green rules are worth exactly as much.
+
+We tested the description causally. The doors were repainted by permuting the RGB channels of both door colours together, so that the recorder panel, which is painted from the same colours, keeps its meaning. Glyphs, the red fault latch, the lamp, geometry, timing, the case and the correct answer were unchanged, and every changed pixel was audited to lie inside the sign and recorder paint. Predictions for five hypotheses were committed before evaluation. Exchanging the green and blue channels changed 256 of 768 decisions in each model. Exchanging red and green, which leaves blue where it was, changed none (Figure~\ref{fig:recolor}). The blue-membership rule predicted every one of the 6{,}144 choices of each model; each alternative (identity matching, no swap, red or green membership) disagreed with 19--35\% of choices on at least one repaint. Paint alone moves confident decisions, while the physical event and its correct answer stay the same. [[RECOLOR-SEEDS]]
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.99\linewidth]{figures/recolor_pair_six.png}
+\caption{One development episode (layout 7{,}100{,}000, fault on the left, door A recorded, doors swapped) under all six consistent channel permutations. Top: the recorder panel; bottom: the doors after the dark. These are the model's camera inputs. The frozen decision-only model chooses correctly exactly when one door is blue-dominant, although the correct bay is the same in all six.}\label{fig:recolor}
+\end{figure}
