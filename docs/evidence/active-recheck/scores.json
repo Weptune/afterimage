@@ -1,0 +1,1283 @@
+{
+ "order": [
+  0,
+  1,
+  2,
+  8,
+  9,
+  13,
+  28,
+  22,
+  19,
+  3,
+  4,
+  5,
+  6,
+  7,
+  10,
+  11,
+  12,
+  14,
+  15,
+  16,
+  17,
+  18,
+  20,
+  21,
+  23,
+  24,
+  25,
+  26,
+  27,
+  29
+ ],
+ "price": 0.1,
+ "mixed": {
+  "total": {
+   "n": 262144,
+   "rows": {
+    "raw": {
+     "accuracy": 0.059467315673828125,
+     "extra": 0.0,
+     "net": 0.059467315673828125
+    },
+    "no_check": {
+     "accuracy": 0.4483833312988281,
+     "extra": 0.0,
+     "net": 0.4483833312988281
+    },
+    "same_camera": {
+     "accuracy": 0.4483833312988281,
+     "extra": 0.818359375,
+     "net": 0.3665473937988281
+    },
+    "random_episode_random_test": {
+     "accuracy": 0.616707510749499,
+     "extra": 0.818359375,
+     "net": 0.5348715732494991
+    },
+    "random_test_same_episodes": {
+     "accuracy": 0.6537854512532553,
+     "extra": 0.818359375,
+     "net": 0.5719495137532553
+    },
+    "best_fixed_same_episodes": {
+     "accuracy": 0.8613929748535156,
+     "extra": 0.818359375,
+     "net": 0.7795570373535157
+    },
+    "original_seventh": {
+     "accuracy": 0.8613929748535156,
+     "extra": 0.818359375,
+     "net": 0.7795570373535157
+    },
+    "direct_same_episodes": {
+     "accuracy": 0.7191505432128906,
+     "extra": 0.818359375,
+     "net": 0.6373146057128907
+    },
+    "always_best": {
+     "accuracy": 0.9055938720703125,
+     "extra": 1.0,
+     "net": 0.8055938720703125
+    },
+    "three_extra": {
+     "accuracy": 0.994873046875,
+     "extra": 3.0,
+     "net": 0.694873046875
+    },
+    "active": {
+     "accuracy": 0.9052162170410156,
+     "extra": 0.818359375,
+     "net": 0.8233802795410157
+    }
+   },
+   "best_fixed_index": 6,
+   "corrections": 119756,
+   "spoiled": 0,
+   "raw_errors": 246555,
+   "pre_errors": 144603,
+   "pre_errors_flagged": 143548,
+   "purchases": 214528,
+   "new_queries": 121344
+  },
+  "by_size": {
+   "1": {
+    "n": 46528,
+    "rows": {
+     "raw": {
+      "accuracy": 0.08803301237964237,
+      "extra": 0.0,
+      "net": 0.08803301237964237
+     },
+     "no_check": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "same_camera": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_episode_random_test": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_test_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "original_seventh": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "direct_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 42432,
+    "pre_errors": 0,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   },
+   "2": {
+    "n": 93184,
+    "rows": {
+     "raw": {
+      "accuracy": 0.06593406593406594,
+      "extra": 0.0,
+      "net": 0.06593406593406594
+     },
+     "no_check": {
+      "accuracy": 0.5,
+      "extra": 0.0,
+      "net": 0.5
+     },
+     "same_camera": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.7551510989010989,
+      "extra": 1.0,
+      "net": 0.6551510989010989
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.7551510989010989,
+      "extra": 1.0,
+      "net": 0.6551510989010989
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "original_seventh": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "direct_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 46592,
+    "spoiled": 0,
+    "raw_errors": 87040,
+    "pre_errors": 46592,
+    "pre_errors_flagged": 46592,
+    "purchases": 93184,
+    "new_queries": 0
+   },
+   "4": {
+    "n": 78016,
+    "rows": {
+     "raw": {
+      "accuracy": 0.04922067268252666,
+      "extra": 0.0,
+      "net": 0.04922067268252666
+     },
+     "no_check": {
+      "accuracy": 0.25,
+      "extra": 0.0,
+      "net": 0.25
+     },
+     "same_camera": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.5319045665846323,
+      "extra": 1.0,
+      "net": 0.4319045665846323
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.5319045665846323,
+      "extra": 1.0,
+      "net": 0.4319045665846323
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.8613617719442166,
+      "extra": 1.0,
+      "net": 0.7613617719442166
+     },
+     "original_seventh": {
+      "accuracy": 0.8613617719442166,
+      "extra": 1.0,
+      "net": 0.7613617719442166
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 58512,
+    "spoiled": 0,
+    "raw_errors": 74176,
+    "pre_errors": 58512,
+    "pre_errors_flagged": 58512,
+    "purchases": 78016,
+    "new_queries": 78016
+   },
+   "8": {
+    "n": 34816,
+    "rows": {
+     "raw": {
+      "accuracy": 0.034926470588235295,
+      "extra": 0.0,
+      "net": 0.034926470588235295
+     },
+     "no_check": {
+      "accuracy": 0.125,
+      "extra": 0.0,
+      "net": 0.125
+     },
+     "same_camera": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.32666973039215685,
+      "extra": 1.0,
+      "net": 0.22666973039215685
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.32666973039215685,
+      "extra": 1.0,
+      "net": 0.22666973039215685
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.4811580882352941,
+      "extra": 1.0,
+      "net": 0.38115808823529407
+     },
+     "original_seventh": {
+      "accuracy": 0.4811580882352941,
+      "extra": 1.0,
+      "net": 0.38115808823529407
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "always_best": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "three_extra": {
+      "accuracy": 0.9788602941176471,
+      "extra": 3.0,
+      "net": 0.678860294117647
+     },
+     "active": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 13056,
+    "spoiled": 0,
+    "raw_errors": 33600,
+    "pre_errors": 30464,
+    "pre_errors_flagged": 30464,
+    "purchases": 34816,
+    "new_queries": 34816
+   },
+   "16": {
+    "n": 8512,
+    "rows": {
+     "raw": {
+      "accuracy": 0.03195488721804511,
+      "extra": 0.0,
+      "net": 0.03195488721804511
+     },
+     "no_check": {
+      "accuracy": 0.0625,
+      "extra": 0.0,
+      "net": 0.0625
+     },
+     "same_camera": {
+      "accuracy": 0.0625,
+      "extra": 1.0,
+      "net": -0.037500000000000006
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.18638784461152882,
+      "extra": 1.0,
+      "net": 0.08638784461152882
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.18638784461152882,
+      "extra": 1.0,
+      "net": 0.08638784461152882
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.24812030075187969,
+      "extra": 1.0,
+      "net": 0.14812030075187968
+     },
+     "original_seventh": {
+      "accuracy": 0.24812030075187969,
+      "extra": 1.0,
+      "net": 0.14812030075187968
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "always_best": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "three_extra": {
+      "accuracy": 0.9586466165413534,
+      "extra": 3.0,
+      "net": 0.6586466165413534
+     },
+     "active": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 1596,
+    "spoiled": 0,
+    "raw_errors": 8240,
+    "pre_errors": 7980,
+    "pre_errors_flagged": 7980,
+    "purchases": 8512,
+    "new_queries": 8512
+   },
+   "32": {
+    "n": 1024,
+    "rows": {
+     "raw": {
+      "accuracy": 0.01953125,
+      "extra": 0.0,
+      "net": 0.01953125
+     },
+     "no_check": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "same_camera": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "original_seventh": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "always_best": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "three_extra": {
+      "accuracy": 0.78125,
+      "extra": 3.0,
+      "net": 0.48124999999999996
+     },
+     "active": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 1004,
+    "pre_errors": 992,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   },
+   "64": {
+    "n": 64,
+    "rows": {
+     "raw": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "no_check": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "same_camera": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "original_seventh": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "always_best": {
+      "accuracy": 0.0625,
+      "extra": 1.0,
+      "net": -0.037500000000000006
+     },
+     "three_extra": {
+      "accuracy": 0.5,
+      "extra": 3.0,
+      "net": 0.19999999999999996
+     },
+     "active": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 63,
+    "pre_errors": 63,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   }
+  },
+  "active_minus_fixed_ci": [
+   0.03289794921875,
+   0.0556640625
+  ]
+ },
+ "identity": {
+  "total": {
+   "n": 262144,
+   "rows": {
+    "raw": {
+     "accuracy": 0.059467315673828125,
+     "extra": 0.0,
+     "net": 0.059467315673828125
+    },
+    "no_check": {
+     "accuracy": 0.4483833312988281,
+     "extra": 0.0,
+     "net": 0.4483833312988281
+    },
+    "same_camera": {
+     "accuracy": 0.4483833312988281,
+     "extra": 0.818359375,
+     "net": 0.3665473937988281
+    },
+    "random_episode_random_test": {
+     "accuracy": 0.6152877191702525,
+     "extra": 0.818359375,
+     "net": 0.5334517816702524
+    },
+    "random_test_same_episodes": {
+     "accuracy": 0.6520703633626302,
+     "extra": 0.818359375,
+     "net": 0.5702344258626302
+    },
+    "best_fixed_same_episodes": {
+     "accuracy": 0.8599891662597656,
+     "extra": 0.818359375,
+     "net": 0.7781532287597657
+    },
+    "original_seventh": {
+     "accuracy": 0.8599891662597656,
+     "extra": 0.818359375,
+     "net": 0.7781532287597657
+    },
+    "direct_same_episodes": {
+     "accuracy": 0.7191505432128906,
+     "extra": 0.818359375,
+     "net": 0.6373146057128907
+    },
+    "always_best": {
+     "accuracy": 0.9055938720703125,
+     "extra": 1.0,
+     "net": 0.8055938720703125
+    },
+    "three_extra": {
+     "accuracy": 0.9818115234375,
+     "extra": 3.0,
+     "net": 0.6818115234375
+    },
+    "active": {
+     "accuracy": 0.9052162170410156,
+     "extra": 0.818359375,
+     "net": 0.8233802795410157
+    }
+   },
+   "best_fixed_index": 6,
+   "corrections": 119756,
+   "spoiled": 0,
+   "raw_errors": 246555,
+   "pre_errors": 144603,
+   "pre_errors_flagged": 143548,
+   "purchases": 214528,
+   "new_queries": 121344
+  },
+  "by_size": {
+   "1": {
+    "n": 46528,
+    "rows": {
+     "raw": {
+      "accuracy": 0.08803301237964237,
+      "extra": 0.0,
+      "net": 0.08803301237964237
+     },
+     "no_check": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "same_camera": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_episode_random_test": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_test_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "original_seventh": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "direct_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 42432,
+    "pre_errors": 0,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   },
+   "2": {
+    "n": 93184,
+    "rows": {
+     "raw": {
+      "accuracy": 0.06593406593406594,
+      "extra": 0.0,
+      "net": 0.06593406593406594
+     },
+     "no_check": {
+      "accuracy": 0.5,
+      "extra": 0.0,
+      "net": 0.5
+     },
+     "same_camera": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.7561011904761905,
+      "extra": 1.0,
+      "net": 0.6561011904761905
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.7561011904761905,
+      "extra": 1.0,
+      "net": 0.6561011904761905
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "original_seventh": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "direct_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 46592,
+    "spoiled": 0,
+    "raw_errors": 87040,
+    "pre_errors": 46592,
+    "pre_errors_flagged": 46592,
+    "purchases": 93184,
+    "new_queries": 0
+   },
+   "4": {
+    "n": 78016,
+    "rows": {
+     "raw": {
+      "accuracy": 0.04922067268252666,
+      "extra": 0.0,
+      "net": 0.04922067268252666
+     },
+     "no_check": {
+      "accuracy": 0.25,
+      "extra": 0.0,
+      "net": 0.25
+     },
+     "same_camera": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.5271192234071643,
+      "extra": 1.0,
+      "net": 0.42711922340716435
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.5271192234071642,
+      "extra": 1.0,
+      "net": 0.42711922340716424
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.8556193601312552,
+      "extra": 1.0,
+      "net": 0.7556193601312552
+     },
+     "original_seventh": {
+      "accuracy": 0.8556193601312552,
+      "extra": 1.0,
+      "net": 0.7556193601312552
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 58512,
+    "spoiled": 0,
+    "raw_errors": 74176,
+    "pre_errors": 58512,
+    "pre_errors_flagged": 58512,
+    "purchases": 78016,
+    "new_queries": 78016
+   },
+   "8": {
+    "n": 34816,
+    "rows": {
+     "raw": {
+      "accuracy": 0.034926470588235295,
+      "extra": 0.0,
+      "net": 0.034926470588235295
+     },
+     "no_check": {
+      "accuracy": 0.125,
+      "extra": 0.0,
+      "net": 0.125
+     },
+     "same_camera": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.32309283088235297,
+      "extra": 1.0,
+      "net": 0.22309283088235296
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.32309283088235297,
+      "extra": 1.0,
+      "net": 0.22309283088235296
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.48299632352941174,
+      "extra": 1.0,
+      "net": 0.3829963235294117
+     },
+     "original_seventh": {
+      "accuracy": 0.48299632352941174,
+      "extra": 1.0,
+      "net": 0.3829963235294117
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "always_best": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     },
+     "three_extra": {
+      "accuracy": 0.9338235294117647,
+      "extra": 3.0,
+      "net": 0.6338235294117647
+     },
+     "active": {
+      "accuracy": 0.5,
+      "extra": 1.0,
+      "net": 0.4
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 13056,
+    "spoiled": 0,
+    "raw_errors": 33600,
+    "pre_errors": 30464,
+    "pre_errors_flagged": 30464,
+    "purchases": 34816,
+    "new_queries": 34816
+   },
+   "16": {
+    "n": 8512,
+    "rows": {
+     "raw": {
+      "accuracy": 0.03195488721804511,
+      "extra": 0.0,
+      "net": 0.03195488721804511
+     },
+     "no_check": {
+      "accuracy": 0.0625,
+      "extra": 0.0,
+      "net": 0.0625
+     },
+     "same_camera": {
+      "accuracy": 0.0625,
+      "extra": 1.0,
+      "net": -0.037500000000000006
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.18165726817042605,
+      "extra": 1.0,
+      "net": 0.08165726817042604
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.18165726817042605,
+      "extra": 1.0,
+      "net": 0.08165726817042604
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "original_seventh": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "always_best": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     },
+     "three_extra": {
+      "accuracy": 0.7781954887218046,
+      "extra": 3.0,
+      "net": 0.4781954887218045
+     },
+     "active": {
+      "accuracy": 0.25,
+      "extra": 1.0,
+      "net": 0.15
+     }
+    },
+    "best_fixed_index": 6,
+    "corrections": 1596,
+    "spoiled": 0,
+    "raw_errors": 8240,
+    "pre_errors": 7980,
+    "pre_errors_flagged": 7980,
+    "purchases": 8512,
+    "new_queries": 8512
+   },
+   "32": {
+    "n": 1024,
+    "rows": {
+     "raw": {
+      "accuracy": 0.01953125,
+      "extra": 0.0,
+      "net": 0.01953125
+     },
+     "no_check": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "same_camera": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "original_seventh": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     },
+     "always_best": {
+      "accuracy": 0.125,
+      "extra": 1.0,
+      "net": 0.024999999999999994
+     },
+     "three_extra": {
+      "accuracy": 0.484375,
+      "extra": 3.0,
+      "net": 0.18437499999999996
+     },
+     "active": {
+      "accuracy": 0.03125,
+      "extra": 0.0,
+      "net": 0.03125
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 1004,
+    "pre_errors": 992,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   },
+   "64": {
+    "n": 64,
+    "rows": {
+     "raw": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "no_check": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "same_camera": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "random_episode_random_test": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "random_test_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "original_seventh": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "direct_same_episodes": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     },
+     "always_best": {
+      "accuracy": 0.0625,
+      "extra": 1.0,
+      "net": -0.037500000000000006
+     },
+     "three_extra": {
+      "accuracy": 0.25,
+      "extra": 3.0,
+      "net": -0.050000000000000044
+     },
+     "active": {
+      "accuracy": 0.015625,
+      "extra": 0.0,
+      "net": 0.015625
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 63,
+    "pre_errors": 63,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   }
+  },
+  "active_minus_fixed_ci": [
+   0.03338623046875,
+   0.05816802978515623
+  ]
+ },
+ "clean": {
+  "total": {
+   "n": 262144,
+   "rows": {
+    "raw": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "no_check": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "same_camera": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "random_episode_random_test": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "random_test_same_episodes": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "best_fixed_same_episodes": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "original_seventh": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "direct_same_episodes": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    },
+    "always_best": {
+     "accuracy": 1.0,
+     "extra": 1.0,
+     "net": 0.9
+    },
+    "three_extra": {
+     "accuracy": 1.0,
+     "extra": 3.0,
+     "net": 0.7
+    },
+    "active": {
+     "accuracy": 1.0,
+     "extra": 0.0,
+     "net": 1.0
+    }
+   },
+   "best_fixed_index": 0,
+   "corrections": 0,
+   "spoiled": 0,
+   "raw_errors": 0,
+   "pre_errors": 0,
+   "pre_errors_flagged": 0,
+   "purchases": 0,
+   "new_queries": 0
+  },
+  "by_size": {
+   "1": {
+    "n": 262144,
+    "rows": {
+     "raw": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "no_check": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "same_camera": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_episode_random_test": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "random_test_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "best_fixed_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "original_seventh": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "direct_same_episodes": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     },
+     "always_best": {
+      "accuracy": 1.0,
+      "extra": 1.0,
+      "net": 0.9
+     },
+     "three_extra": {
+      "accuracy": 1.0,
+      "extra": 3.0,
+      "net": 0.7
+     },
+     "active": {
+      "accuracy": 1.0,
+      "extra": 0.0,
+      "net": 1.0
+     }
+    },
+    "best_fixed_index": 0,
+    "corrections": 0,
+    "spoiled": 0,
+    "raw_errors": 0,
+    "pre_errors": 0,
+    "pre_errors_flagged": 0,
+    "purchases": 0,
+    "new_queries": 0
+   }
+  },
+  "active_minus_fixed_ci": [
+   0.0,
+   0.0
+  ]
+ }
+}
