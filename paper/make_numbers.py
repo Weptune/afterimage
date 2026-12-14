@@ -104,6 +104,13 @@ def three_door():
     define("ClassavgMargHeld", frac(*by["classavg"]), s)
     lo = min(by[f"noise_{i}"][0] for i in range(3)); hi = max(by[f"noise_{i}"][0] for i in range(3))
     define("NoiseMargHeld", f"{n(lo)}--{n(hi)}/{n(by['noise_0'][1])}", s)
+    # Pixel world model diagnosis.
+    wm = json.loads((EV / "carousel-folds-development" / "world_model" / "diagnostics.json").read_text())
+    s = "docs/evidence/carousel-folds-development/world_model/diagnostics.json"
+    define("WMBayTwo", n(wm["choices"]["2"]), s)
+    define("WMEpisodes", n(wm["episodes"]), s)
+    define("WMCorrect", frac(wm["episodes_correct"], wm["episodes"]), s)
+    define("WMMaxMargin", f"{wm['max_margin']:.0f}", s)
     # Timing v2: does any count change?
     tv = (EV / "carousel-timing-v2" / "table.md").read_text()
     define("TimingVTwoRows", str(sum(1 for l in tv.splitlines() if l.startswith("| ") and "/" in l)), "docs/evidence/carousel-timing-v2/table.md")
