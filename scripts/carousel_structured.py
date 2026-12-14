@@ -18,7 +18,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from afterimage.carousel_doors import Layout, build, layout_range, libraries
+from afterimage.carousel_doors import Layout, arrangement, build, layout_range, libraries
 from afterimage.carousel_folds import displacement, held_out
 from afterimage.carousel_pairs import audit, opposite_pairs
 from afterimage.hypothesis_model import Equivariant, Structured, Unstructured
@@ -45,6 +45,9 @@ class EventPool(Pool):
         frames = torch.from_numpy(np.asarray(g["frames"][idx]))
         ev = {k: frames[:, p] for k, p in pos.items()}
         y = {k: torch.from_numpy(v[idx]) for k, v in g["labels"].items()}
+        eps = [g["episodes"][i] for i in idx]
+        y["view_ids"] = torch.tensor([list(arrangement(e["start"], e["order"])) for e in eps])
+        y["now_ids"] = torch.tensor([[int(c) for c in e["now"]] for e in eps])
         return ev, y
 
 
@@ -98,6 +101,8 @@ def main():
                    help="memory used in training (structured only); evaluation reports all three")
     p.add_argument("--transition", choices=("rotation", "learned"), default="rotation",
                    help="structured only: hard-coded cyclic rotation, or a learned 6 x 6 transition")
+    p.add_argument("--perception-labels", action="store_true",
+                   help="also supervise perception directly (identities per bay, photo identity, flash and photo bays): privileged")
     p.add_argument("--init-seed", type=int, required=True)
     p.add_argument("--order-seed", type=int, default=0)
     p.add_argument("--updates", type=int, default=3000)
@@ -121,6 +126,12 @@ def main():
         ev, y = pool.batch(rng, a.batch)
         out = model(ev)
         loss = F.nll_loss(out["repair_bay"], y["repair_bay"])
+        if a.perception_labels:
+            pp = model.perception(ev)
+            loss = loss + (F.cross_entropy(pp["view"].flatten(0, 1), y["view_ids"].flatten())
+                           + F.cross_entropy(pp["now"].flatten(0, 1), y["now_ids"].flatten())
+                           + F.cross_entropy(pp["photo"], y["photo_door"]) + F.cross_entropy(pp["flash"], y["flash_bay"])
+                           + F.cross_entropy(pp["mark"], y["photo_bay"]))
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -144,7 +155,7 @@ def main():
                     config=vars(a) | dict(out=str(a.out), pool=str(a.pool)), wall_seconds=wall,
                     parameters=sum(x.numel() for x in model.parameters()), checkpoint_sha256=sha256(a.out / "final.pt"),
                     rows_sha256=sha256(a.out / "rows.csv"),
-                    supplied="event timing; fixed crop boxes from renderer geometry",
+                    supplied="event timing; fixed crop boxes from renderer geometry" + ("; perception labels (privileged)" if a.perception_labels else ""),
                     hard_coded=("hypothesis space, exact Bayesian combination" + (", cyclic rotation" if a.transition == "rotation" else "; transition learned"))
                     if a.model == "structured" else "none")
     (a.out / "manifest.json").write_text(json.dumps(manifest, indent=1, default=str))
