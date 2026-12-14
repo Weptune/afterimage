@@ -11,7 +11,7 @@ CACHE = Path("runs/visual-inspection")
 YAWS = (0, -3, 3)
 
 
-def trials():
+def trials(offset=10000):
     """One board pair per word, fault, ordered offer. Wheel cycles over eight states per word."""
     rng = np.random.default_rng(40127)
     it = iter(histories(2))
@@ -22,7 +22,7 @@ def trials():
         pair = options[rng.integers(8)]
         wheel = k % 8
         now = fa.ROUTES[rng.integers(24)]
-        layout = fd.Layout.from_seed(allocate("active/dev",10000+k),timing=(k%2,1+k//2%2))
+        layout = fd.Layout.from_seed(allocate("active/dev",offset+k),timing=(k%2,1+k//2%2))
         yield layout, tuple(fa.ActiveCase(start,changes,wheel,f,offer,now) for start,changes,f,offer in pair)
 
 
@@ -44,11 +44,11 @@ def observe(layout,case):
             shots[0]["inputs"][reveal])
 
 
-def make(yaw):
+def make(yaw,offset=10000):
     CACHE.mkdir(exist_ok=True,parents=True)
     path=CACHE/f"view{yaw}.npz"
     items=[]
-    for k,(lay,pair) in enumerate(trials()):
+    for k,(lay,pair) in enumerate(trials(offset)):
         group=[]
         for c in pair:
             pre,photos,now=observe(replace(lay,yaw=np.deg2rad(yaw)),c)
