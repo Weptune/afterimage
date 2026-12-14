@@ -53,6 +53,16 @@ NAMESPACES = {ns.name: ns for ns in (
     Namespace("latch/dev2", 50_000_000, 50_100_000),
     Namespace("recolor/dev", 50_100_000, 50_200_000),
     Namespace("reserved/carousel_confirmatory", 90_000_000, 91_000_000, reserved=True),
+    # Four-door experiments (passive bridge, parity mystery, noisy parity), from 14 December 2026.
+    Namespace("fourdoor/train", 100_000_000, 110_000_000, streams=10),
+    Namespace("fourdoor/dev", 110_000_000, 110_100_000),
+    Namespace("fourdoor/tune", 110_100_000, 110_200_000),
+    Namespace("fourdoor/shift", 110_200_000, 110_300_000),
+    # Active inspection experiment.
+    Namespace("active/train", 120_000_000, 130_000_000, streams=10),
+    Namespace("active/dev", 130_000_000, 130_100_000),
+    Namespace("active/tune", 130_100_000, 130_200_000),
+    Namespace("reserved/fourdoor_confirmatory", 190_000_000, 191_000_000, reserved=True),
 )}
 
 
