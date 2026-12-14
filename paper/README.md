@@ -11,8 +11,9 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 13–20 | Hidden motion determines which relations survive. One photograph makes order useful. Two make parity decisive even when all pairwise probabilities agree. |
 | 21–26 | The reliability of the next clue changes how many messages the agent needs. The earlier wiring determines which camera is worth buying. |
 | 27–30 | A second question exposes ambiguity after rounding. Physical measurements resolve it. Rendered images introduce a separate camera-alignment problem. |
-| 30–33 | Related work, limitations, conclusions and references |
-| 34–37 | Protocols, controls, supplied information, predictions and an evidence index |
+| 31–33 | The agent identifies the wiring from pairs of commands. A nine-test design corrects one false reading. Repeated visual errors can still defeat it. |
+| 33–36 | Related work, limitations, conclusions and references |
+| 37–40 | Protocols, controls, supplied information, predictions and an evidence index |
 
 ## Build and verify
 

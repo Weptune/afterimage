@@ -65,6 +65,7 @@ The continuation plan (\path{docs/MEMORY_ACTION_PLAN.md}) specified the second v
 
 The follow-up (\path{docs/SECOND_QUESTION_PLAN.md}) predicted less than 60\% literal accuracy on physical destinations and full recovery with calibration. Both held. A direct visual reader stalled in two runs. We specified the board mixture after that observation, and all five runs exceeded the 95\% nominal threshold. The mixed-angle block followed the offer-only alignment tests and remained a development check.
 
+The compound measurement predictions and successive sensor designs were recorded in \path{docs/ACTIVE_CALIBRATION_PLAN.md}. The nine-test and early exit predictions held. The first contrast reader missed its predicted 90\%. The subsequent three-column reader exceeded 95\% on the fresh angles.
 \section{Reproduction}
 \label{app:repro}
 
@@ -83,12 +84,13 @@ Moving doors & \path{door-identity-pilot/}, \path{painted-route-development/}, \
 Latch and repainting & \path{latch-development/}, \path{same-odds-development/}, \path{recolor-development/}\\
 Carousel & \path{ledger/coverage.md}, \path{carousel-timing-v2/}, \path{carousel-folds-development/}\\
 Parity and uncertainty & \path{fourdoor-development/}, \path{memory-action/}\\
-Matched inspection and transfer & \path{memory-action/}, \path{second-question/}\\\bottomrule
+Matched inspection and transfer & \path{memory-action/}, \path{second-question/}\\
+Physical diagnostic and sensor & \path{active-calibration/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
 \paragraph{Checking the latest experiments without training.}
-From the project root, run \texttt{python -m scripts.check\_memory\_action} followed by \texttt{python -m scripts.check\_second\_question}. These checks read archived results. They do not fit a model or score a new cohort.
+From the project root, run \texttt{python -m scripts.check\_memory\_action} followed by \texttt{python -m scripts.check\_second\_question} and \texttt{python -m scripts.check\_calibration}. These checks read archived results. They do not fit a model or score a new cohort.
 
 \paragraph{Source material.}
 The carousel and parity tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md} and \path{docs/evidence/second-question/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay, exchange and visual transfer figures use \path{paper/make_matched.py}, \path{paper/make_transfer.py} and \path{paper/make_second_question.py}.

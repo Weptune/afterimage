@@ -1,5 +1,13 @@
 # Afterimage | 14 December 2026
 
+The [40-page manuscript](paper/main.pdf) adds a physical wiring diagnostic on pages 31–33. The [new evidence](docs/evidence/active-calibration/README.md) includes exact schedules, raw responses, fitted sensor readers and an independent scorer. All 82 targeted tests passed. There are 35 bookmarks and 82 verified internal links. This is development work. No reserved cohorts, external submission or push.
+
+Six chosen compound measurements distinguish all 4,096 tables. Nine are necessary and sufficient in the worst case with one wrong answer. Two wrong reports can defeat the check. A learned seven-weight tick reader matched a hand rule at 128 fresh angles but both failed under cropping. The original inspection models remain frozen.
+
+The next question is whether an agent can recognize that a sensor is unreliable and choose a different observation before silently accepting the wrong table. Compare with simply reading all nine and using a separate view. Keep both the physical observation budget and the cost of changing views explicit.
+
+## Previous manuscript revision
+
 The [single integrated paper](paper/main.pdf) now covers the full experimental sequence. See the [paper guide](paper/README.md) for its page map, build command and archive. The source and figures in the ZIP were compiled in isolation. The PDF has 32 bookmarks and 77 verified internal links. Both archived analysis checks passed again. This was a manuscript revision with no new training or reserved evaluations.
 
 ## Latest development results

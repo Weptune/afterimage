@@ -1,0 +1,74 @@
+\clearpage
+\section{Can the agent check its own wiring?}
+\label{sec:calibration}
+
+The six measurements in Section~\ref{sec:second} handed the agent a reliable answer for each individual command. Suppose the cabinet is sealed. The agent can run two different commands in order, but it can read only the final source at bay 1. Can it design a short test of the wiring? What if one reading is wrong?
+
+\paragraph{What the agent knows.}
+We freeze the five inspection models. All five agree on the group of four possible movements for each command. We treat the six commands as opaque buttons. Each can implement any one of its four movements, fixed across uses. This gives $4^6=4{,}096$ possible wiring tables. The original simulator is one of them. They are alternatives consistent with the repair task, not independent training runs. A technician given the exact meaning of each button would already know the answer.
+
+\paragraph{Six readings without errors.}
+Each test starts from the identity board. There are 30 ordered pairs of different commands. The agent predicts the source each pair would show under each possible table. It searches for a set of tests that separates all the tables. Five readings could distinguish at most $4^5=1{,}024$ cases, even if each test depended on earlier answers. Six suffice. The first six columns in Figure~\ref{fig:calibration} give one such design. Only 135,488 of the 593,775 possible six-test sets (22.8\%) separate every table. This percentage measures how often a random design works universally.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/calibration.pdf}
+\caption{A diagnostic run on the simulator's original wiring. A command pair $1\to2$ means pressing button 1 and then button 2. In A we deliberately changed report three from 2 to 1. The counts allow one false report throughout, so even six readings leave 19 candidates. In B the lower strips enlarge part of the centre row of each rendered display. At $+10^\circ$ two different sources give byte-identical images.}
+\label{fig:calibration}
+\end{figure}
+
+\clearpage
+\subsection{A test that tolerates one false report}
+A wrong reading can turn a perfect six-test answer into a perfectly plausible wrong table. To guard against this, the agent keeps any table that disagrees with at most one report. It stops when exactly one table remains. If none remain, it reports a failure.
+
+\begin{proposition}
+For these command groups, nine two-command tests are necessary and sufficient in the worst case to identify the wiring with up to one false report. Seven are sufficient on a clean run under this same guarantee.
+\end{proposition}
+\begin{proof}
+Even a policy that chooses its next test after reading the previous answer needs at least nine tests in the worst case. Pad shorter paths to eight if eight suffice. Each table can produce 25 distinct answer strings, one truthful and three possible substitutions at each of eight positions. The first changed answer distinguishes the paths even if later tests differ. Distinct tables must have disjoint strings. But $4{,}096\times25>4^8$.
+
+For sufficiency we give a finite certificate. We computed the answers to Figure~\ref{fig:calibration}A for every table. After deleting \emph{any} two of the nine columns, the 4,096 remaining rows were still distinct in all 36 checks. Thus two rows differ in at least three places, so a single change cannot bring one within one error of another. Deleting any one of the first seven columns also leaves distinct rows. A truthful seven-answer prefix therefore rules out every other table even allowing one mistake.
+\end{proof}
+
+\paragraph{What actually adapts?}
+The first seven measurements either resolve the wiring or leave seven candidates. The eighth test can isolate at most three of seven candidates with its four answers. The selected eighth test separates them into groups of sizes 1, 1, 1 and 4 for every alarm, as checked by enumeration. The ninth separates the last four. Searching for different follow-ups after each alarm gave no advantage here. The useful adaptation was deciding \emph{when to stop}. Simply reading each of six tests twice and breaking a tie with a third reading takes 12 or 13 tests.
+
+\paragraph{Every single error, then a deliberate violation.}
+We tried all nine scheduled error locations and all three wrong values for every table. We count errors scheduled after an early exit as unread. Both policies recovered all 110,592 cases. Early stopping used 8.22 readings on average, or 8.57 when the error fell in the first seven. We then placed two errors in the nine scheduled reports in every possible way. Early stopping often accepted a wrong explanation before a later answer could contradict it.
+
+\begin{table}[H]\centering\small
+\caption{Two scheduled errors, outside the guarantee. Each row totals 1,327,104 cases. An early exit can avoid a later error or miss evidence that something went wrong.}
+\label{tab:twofault}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+Rule & Correct table & Wrong table accepted & No table fits\\\midrule
+Stop when unique & 147,456 & 1,179,648 & 0\\
+Always read nine & 0 & 626,688 & 700,416\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{A camera can repeat the same mistake}
+\label{sec:sensor}
+One false report is a convenient mathematical model. Camera errors need not obey it. We rendered the diagnostic display with the other three fields blank. The number of white ticks in the first field gives the source, from one to four. Each reader sees a $64\times48$ image. Only its predicted source reaches the diagnostic policy. This is an additional physical sensor. No number of ordinary wheel photographs could provide this information.
+
+\paragraph{A failed prediction.}
+We trained a classifier on 220 labelled images covering four sources, five wall palettes and eleven whole-degree angles from $-5^\circ$ to $5^\circ$. Each of five runs fitted every training image. With one camera angle held fixed across tests, the same visual error could recur at each appearance of a source. Across the first twelve fractional angles the stopping rule recovered only 24.4\% of tables on average. Allowing the angle to vary independently per reading gave 10.1\%. Neither condition confines mistakes to one reading.
+
+We next trained a shared function of the RGB change between adjacent columns along the centre row and summed its outputs. This built in the idea of counting. We predicted at least 90\% recovery on 96 further angles. It reached 86.8\%, exactly matching a rule that counts separate white runs. At 13 angles two adjacent ticks merged (Figure~\ref{fig:calibration}B).
+
+\paragraph{Using the width of a stripe.}
+One tick spans at most two columns in the training images. To detect wider runs we thresholded each central pixel and counted the seven nonempty patterns of three neighbouring bits. We fitted one weight per pattern to predict the tick count. All learned readers used five initializations and 400 full-batch Adam updates. This last reader uses squared count loss and a strong geometric assumption.
+
+\begin{table}[H]\centering\small
+\caption{Exact wiring recovery with early stopping (\%). Each angle is crossed with all 4,096 tables. The 96 angles informed the final design. The 128 new angles were drawn uniformly within $\pm6^\circ$. The same synthetic displays recur across tables.}
+\label{tab:camera-check}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+Source reader & 96 angles & 128 new angles & $\pm8^\circ,\pm10^\circ$\\\midrule
+Position-specific classifier & 40.9 & 38.7 & 0.02\\
+Learned adjacent contrast & 86.8 & 84.0 & 50.01\\
+Count white runs & 86.8 & 84.0 & 50.01\\
+Learned three-column weights & 100 & 100 & 50.01\\
+Count wide runs twice & 100 & 100 & 50.01\\\bottomrule
+\end{tabular*}
+\end{table}
+
+All five three-column readers decoded all 512 new images correctly. A hand rule counting a run of at least three columns twice tied them. At the wider angles some ticks left the frame. These results concern a supervised display with known geometry and a fixed set of command groups. They establish neither general visual recognition nor autonomous discovery of the diagnostic sensor.
