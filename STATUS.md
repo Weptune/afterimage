@@ -1,10 +1,18 @@
 # Afterimage | 15 December 2026
 
-The [52-page manuscript](paper/main.pdf) now includes the [visual scale and inspection results](docs/evidence/visual-scale/README.md) on pages 40–44 and 52. The archive scorer reconstructs 81 latch runs and 12 active systems. All 102 targeted tests passed. The source archive compiled independently with 49 source files. Verified 91 internal links and 47 bookmarks. All new work uses development data.
+The single [57-page paper](paper/main.pdf) now includes [fallible inspection and timing](docs/evidence/fallible-reference/README.md) on pages 45–48 and 57. The [plan](docs/FALLIBLE_REFERENCE_PLAN.md) records the sequence of development experiments. The source archive builds in a clean directory with 52 files. Verified 95 internal links and 52 bookmarks. All 112 targeted tests passed.
+
+In 32 bays the frozen visual policy can almost reach the single-query limit even with 16 plausible targets, but loses badly when the instrument reverses answers. With two candidates the correct door and the polarity of the instrument are jointly ambiguous. A separate controller learns when to spend one of four checks on a known non-target. At 0.03 per check it solves 94.65% on both 90% and 10% truthful instruments. Timing matters on changing devices. Exchanging the schedules across paired streams reduces net reward from 0.706 to 0.686 with two targets. A random sensor still wastes money. A device stuck on no passes every control.
+
+Next test whether the policy can learn the choice of a useful control directly from images. Include asymmetric errors where negative controls are reassuring but positive examples are unreliable. Preserve the current task as a supplied-information comparison. Keep all reserved cohorts closed.
+
+## Earlier visual scaling results, 15 December 2026
+
+The [visual scale and inspection results](docs/evidence/visual-scale/README.md) now appear on pages 40–44 and 56. The archive scorer reconstructs 81 latch runs and 12 active systems. All 102 targeted tests passed. The source archive compiled independently with 49 source files. Verified 91 internal links and 47 bookmarks. All new work uses development data.
 
 At 600 updates, the 112K recurrent network scored 49.90% on a focused prediction that the larger models solved. With six times the updates it reached 100%. The 30.6M model only received the three selected frames. On full pictures ordinary image loss left decisions at chance. Using paired fault interventions alongside image loss on temporal summaries restored 100% without event timestamps. Input normalization is consequential.
 
-At 32 bays the original RGB repair network reached 99.96% when given the new inspection policy. The reverse exchange left it at 75%. We train with four and eight doors and test with up to 32 aligned sign strips. There are at most two plausible targets. Next test increasing ambiguity separately from distractor count and vary reference reliability. Keep the current 32-bay comparison as a development result and protect all reserved cohorts.
+At 32 bays the original RGB repair network reached 99.96% when given the new inspection policy. The reverse exchange left it at 75%. We train with four and eight doors and test with up to 32 aligned sign strips. There are at most two plausible targets. The next study above varies ambiguity and reference reliability. Keep the current 32-bay comparison as a development result and protect all reserved cohorts.
 
 ## Previous sensor results, 14 December 2026
 

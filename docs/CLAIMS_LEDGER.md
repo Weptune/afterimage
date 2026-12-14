@@ -1,4 +1,6 @@
-> [Visual scaling and larger arrays](evidence/visual-scale/README.md) covers pages 40–44 and 52. The small model caught up after longer training. Matched interventions were supplied for the combined image objective. Increasing distractors to 32 preserves a two-candidate problem.
+> [Fallible reference and controls](evidence/fallible-reference/README.md) covers pages 45–48 and 57. The one-check transfer uses frozen visual models. The repeated test supplies the candidates and inspection routines. Training assumes a three-mode simulator. The five-mode observer is a separate model-based diagnostic. The timing gain controls the number of diagnostic purchases across streams, with all candidate costs charged. Neither near-chance reliability nor constant answers are solved.
+
+> [Visual scaling and larger arrays](evidence/visual-scale/README.md) covers pages 40–44 and 56. The small model caught up after longer training. Matched interventions were supplied for the combined image objective. Increasing distractors to 32 preserves a two-candidate problem.
 
 > [Active checks and evidence limits](evidence/active-recheck/README.md) covers pages 34–39. The width study applies to the four-count verifier alone. Keep the learned choices separate from the designed monitor and reliable reference. An observationally identical healthy world triggers the very same checks.
 
