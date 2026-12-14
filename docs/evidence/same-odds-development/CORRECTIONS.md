@@ -106,3 +106,9 @@ The counting rule is a source of predictions, not an established mechanism. It m
 ## 10. Image and video re-encoding in transfer
 
 The PNG and MP4 files committed to the owner's machine differ byte-wise from the ones generated in the cloud workspace. The file transfer re-encodes them. The PNG pixels and the decoded MP4 frames were checked and are identical.
+
+## 11. The "colour" component labels were dominant-channel labels
+
+In both `scripts/latch_supervised.py` and the new curriculum heads, the recorder-colour and current-left-colour targets are the **dominant RGB channel** of the door's paint (red, green or blue). The two doors of a layout always have different dominant channels. A model supervised this way can decide "same or different" by comparing two 3-way channel predictions; it never has to match glyphs or exact colours.
+
+So the 50% → 100% result shows that supervising channel identity makes the label learnable. It does not show identity matching. This is the same channel feature that the unsupervised mixed-curriculum models used for blue alone (see `docs/evidence/recolor-development/`).

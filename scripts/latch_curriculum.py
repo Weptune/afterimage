@@ -64,7 +64,11 @@ def batch(step, seed, stage, rng, library, size=8, stream=None):
     eps = [build(layout, c, "send_left") for c in cases]
     f = torch.from_numpy(np.stack([e.inputs for e in eps]))
     a = torch.from_numpy(np.stack([e.actions for e in eps])).long()
-    y = torch.tensor([c.safe_bay for c in cases])
+    y = dict(safe_bay=torch.tensor([c.safe_bay for c in cases]),
+             lamp=torch.tensor([c.lamp for c in cases]),
+             fault=torch.tensor([c.fault_bay for c in cases]),
+             recorder=torch.tensor([int(np.argmax(layout.colors[c.left_at_fault])) for c in cases]),
+             final_left=torch.tensor([int(np.argmax(layout.colors[c.occupant(0, True)])) for c in cases]))
     return f, a, [bool(x) for x in eps[0].visible], layout.reveal, y
 
 
@@ -94,6 +98,8 @@ def main():
     p.add_argument("--data-stream", type=int, default=None,
                    help="protected latch/train data stream; omit only to reproduce the historical seed-1729 runs")
     p.add_argument("--predictions-commit", default="")
+    p.add_argument("--extra-heads", nargs="*", default=[], choices=("lamp", "fault", "recorder", "final_left"),
+                   help="additional training targets (recorder and final_left are dominant colour channels)")
     p.add_argument("--compare", type=int, default=0, help="Learned comparison features (0 = none)")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
@@ -103,19 +109,20 @@ def main():
     # Case sampling and the schedule follow the data stream, not the model seed (legacy: the seed).
     rng = np.random.default_rng([a.seed, 77] if a.data_stream is None else [a.data_stream, 77, 2026])
     train_lib, dev_lib = libraries()
-    model = SequenceClassifier({"safe_bay": 2}, context=24, compare=a.compare)
+    sizes = dict(safe_bay=2, lamp=2, fault=2, recorder=3, final_left=3)
+    model = SequenceClassifier({k: sizes[k] for k in ["safe_bay", *a.extra_heads]}, context=24, compare=a.compare)
     opt = torch.optim.Adam(model.parameters(), lr=5e-4)
     history, began = [], time.perf_counter()
     for step in range(1, a.updates + 1):
         stage = stage_for(a.schedule, step, a.stage_updates, rng)
         f, act, v, stop, y = batch(step, a.seed, stage, rng, train_lib, stream=a.data_stream)
         out = model(f, act, v, stop)
-        loss = F.cross_entropy(out["safe_bay"], y)
+        loss = sum(F.cross_entropy(out[k], y[k]) for k in ["safe_bay", *a.extra_heads])
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
-        history.append(dict(step=step, stage=stage, loss=float(loss), acc=float((out["safe_bay"].argmax(1) == y).float().mean())))
+        history.append(dict(step=step, stage=stage, loss=float(loss), acc=float((out["safe_bay"].argmax(1) == y["safe_bay"]).float().mean())))
         if step % 100 == 0:
             r = history[-100:]
             by = {s: np.mean([x["acc"] for x in r if x["stage"] == s]) for s in STAGES if any(x["stage"] == s for x in r)}
@@ -129,7 +136,7 @@ def main():
         keys = {(c.fault_bay, c.left_at_fault, c.swap, c.lamp) for c in pool}
         sel = [r for r in rows if (r["fault_bay"], r["left_at_fault"], r["swap"], r["lamp"]) in keys]
         summary[f"dev_{name}"] = [float(np.mean([r["correct"] for r in sel])), len(sel)]
-    meta = dict(schedule=a.schedule, compare=a.compare, data_stream=a.data_stream, predictions_commit=a.predictions_commit, updates=a.updates, stage_updates=a.stage_updates, seed=a.seed, batch=8,
+    meta = dict(schedule=a.schedule, compare=a.compare, extra_heads=a.extra_heads, data_stream=a.data_stream, predictions_commit=a.predictions_commit, updates=a.updates, stage_updates=a.stage_updates, seed=a.seed, batch=8,
                 parameters=sum(p.numel() for p in model.parameters()), wall_seconds=time.perf_counter() - began)
     (a.out / "training.json").write_text(json.dumps(dict(meta=meta, history=history)))
     (a.out / "eval.json").write_text(json.dumps(dict(summary=summary, rows=rows), indent=1))
