@@ -1,0 +1,23 @@
+\section{Where the result comes from}
+\label{sec:mechanism}
+
+\paragraph{What was supplied.}
+Table~\ref{tab:supervision} (Appendix~\ref{app:supervision}) lists, for every model, its inputs, its training signal and what is built in. The filters are told which frame holds each event and where to look in it, and they contain the space of arrangements and exact Bayesian combination. A learned transition matrix removes the movement law from that list, not the hypothesis space. \TimeLadder
+
+\paragraph{Editing the retained relation.}
+In the four-door filter the belief just before the first photograph is an explicit 24-arrangement distribution, so its parity probability $q$ can be edited while every later input stays fixed. For each matched development pair we replaced the recipient's belief at that point and let the rest of the model run unchanged (Table~\ref{tab:interventions}). Replacing only $q$ with the opposite-parity donor's value moved every recipient to the donor's answer; a same-parity donor with a different early arrangement moved none; leaving the belief in place changed nothing. Projecting the belief onto its single-door and pairwise tables made the answer a coin toss. A random edit of the same Euclidean size that leaves $q$ unchanged, by moving mass within the parity classes, changed \OrthChanged{} of answers: after two photographs the filter compares two specific arrangements, so a large distortion inside a class can still matter. These edits act on a designed model and show where its answer is decided; they are not evidence about the generic learners, which did not learn the task.
+
+\begin{table}[!ht]\centering\small
+\caption{Edits at the moment before the first photograph in the four-door filter (decision-only training, learned perception). Each matched pair contributes two recipients. Counts over all filter runs listed in \path{docs/evidence/fourdoor-development/interventions/}.}
+\label{tab:interventions}
+\InterventionTable
+\end{table}
+
+\paragraph{Why the pixel world model failed.}
+The three-door pixel world model chose bay 2 on \WMBayTwo{} of \WMEpisodes{} development episodes and was right on \WMCorrect. Splitting by fold membership does not help: it answered no decisive pair correctly, seen or held out. Its imagined outcome frames explain why (Figure~\ref{fig:wm}). After every repair action it imagines the doors still behind closed shutters, with no cart; the imagined frames are nearly the same for every history and every action, and none of the \WMEpisodes{} episodes has an imagined latch that looks more repaired than unrepaired. A scorer given the simulator's true outcome frames picks the right bay every time. The model fails at action-conditioned imagination after the reveal, before any question of memory arises.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.95\linewidth]{figures/wm_imagined.pdf}
+\caption{The three-door pixel world model's imagined outcome after each repair (left of each pair) and the simulator's actual outcome (right), for the two members of one matched pair (development layout 30{,}000{,}000). The model imagines closed shutters and no cart after every action. ``Margin'' is the imagined frame's distance to an unrepaired latch minus its distance to a repaired one, on the pixels where those two renders differ; it is negative for all actions in all episodes.}
+\label{fig:wm}
+\end{figure}
