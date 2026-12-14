@@ -32,9 +32,9 @@ def main():
                 shutil.copyfile(d / f, out / f)
             gz(d / "rows.csv.gz", out / "rows.csv.gz")
             n += 1
-    for name, path in (("symbolic_parity", SRC / "symbolic/parity/rows.csv.gz"), ("noisy_lamp", SRC / "noisy/lamp/rows.csv"),
-                       ("noisy_numeric", SRC / "noisy/numeric/rows.csv"), ("active_v1", SRC / "active/v1/rows.csv"),
-                       ("active_long_f2", SRC / "active/long-f2-i1/rows.csv")):
+    for name, path in (("symbolic_parity", SRC / "symbolic/parity/rows.csv.gz"), ("symbolic_parity_long", SRC / "symbolic/parity-long/rows.csv.gz"), ("noisy_lamp", SRC / "noisy/lamp/rows.csv"),
+                       ("noisy_parity_lamp", SRC / "noisy/parity-lamp/rows.csv"), ("noisy_parity_numeric", SRC / "noisy/parity-numeric/rows.csv"), ("active_v1", SRC / "active/v1/rows.csv"),
+                       ("active_v2", SRC / "active/v2/rows.csv"), ("active_v2_long_f2", SRC / "active/v2-long-f2-i1/rows.csv")):
         if path.exists():
             gz(path, DST / name / "rows.csv.gz")
             man = path.parent / "manifest.json"
