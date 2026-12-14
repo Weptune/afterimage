@@ -6,9 +6,9 @@ An agent looks down a side passage, turns to face a wall and loses vision. The n
 A world model predicts future observations from past observations and actions \cite{hafner2025}. We use a small simulator to ask what those predictions depend on. We can replay a scene with a different past, exchange the memories of two agents or change the question after a memory has been written. Our recurring test is simple. Can the agent give \emph{both} correct answers when two histories lead to the same view?
 
 \paragraph{One question, several models.}
-We began with a model that predicts images. When it failed, we tried an explicit store of earlier views. Moving doors then forced us to ask what those views meant. Eventually we could specify, before training, exactly which histories an agent would have to distinguish. We tested that prediction on models given the events directly and on models that read the camera images.
+We began by predicting images, then stored earlier views explicitly. Moving doors forced us to ask what those views meant. Eventually we could specify which histories a model needed to distinguish. We tested that prediction on agents given events directly and on agents reading camera images.
 
-The distinction matters. An engineered filter can show that a small memory is sufficient even when a neural network trained on the same decisions fails to discover it. A network that gets every decision right can still be wrong about what moved. We test the latter possibility by changing the question after training.
+A small memory may suffice even when training fails to produce it. Conversely, a perfect repair policy can still be wrong about what moved. We expose that difference by changing the question after training.
 
 \clearpage
 \pdfbookmark[1]{A guide to the experiments}{guide}
@@ -23,7 +23,7 @@ The distinction matters. An engineered filter can show that a small memory is su
 \noindent Follow the page numbers to see how each result led to the next test.
 
 \begin{center}\small
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.19}
 \begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Question & Test\\\midrule
@@ -39,6 +39,7 @@ Page & Question & Test\\\midrule
 \pageref{sec:second} & Did it learn the wiring? & Ask which slot feeds a bay, then supply six physical measurements.\\
 \pageref{sec:camera} & Can it read the camera? & Replace event symbols with simulator images and turn the camera.\\
 \pageref{sec:calibration} & Can it check the wiring? & Hide the individual moves and corrupt one reading.\\
+\pageref{sec:recheck} & Can it check its own camera? & Choose a test, detect a hidden fault and notice when it ends.\\
 \bottomrule
 \end{tabularx}
 \end{center}

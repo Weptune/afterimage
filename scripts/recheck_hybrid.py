@@ -17,7 +17,7 @@ def one_way(a, b, mistakes):
     return prior, act, post[np.arange(N), act]
 
 
-def run_policy(observations, random_j, take, trigger, y):
+def run_policy(observations, random_j, take, trigger, y, guard="frozen"):
     """The caller hides the fault, the time of change and the current true wiring."""
     raised, target, _ = alarms(observations)
     codes = observations @ POW
@@ -31,6 +31,8 @@ def run_policy(observations, random_j, take, trigger, y):
         audits = errors = 0
         for t, x in enumerate(stream):
             phase[i, t] = state
+            if state == 5:
+                continue
             j = -1
             if state == 0:
                 # Spend at most eight targeted checks before a contradiction.
@@ -47,6 +49,10 @@ def run_policy(observations, random_j, take, trigger, y):
                     j = hits[0]
             elif state == 3:
                 pred[i, t] = inverse[reverse[x] @ POW]
+                if guard != "frozen" and (guard == "always" or (t-diagnosed) % 4 == 0):
+                    affected = np.flatnonzero(reverse[x] != x)
+                    if len(affected):
+                        j = random_j[i, t] if guard == "uniform" else affected[0]
             else:
                 key = codes[i, t]
                 pred[i, t] = prior[key]
@@ -55,6 +61,12 @@ def run_policy(observations, random_j, take, trigger, y):
                 continue
             response = take(i, t, j)
             query[i, t], observed[i, t] = j, response
+            if state == 3:
+                # Ask where the current correction and the original camera disagree.
+                if response == x[j] and reverse[x[j]] != x[j]:
+                    state = 5
+                    pred[i, t] = inverse[codes[i, t]]
+                continue
             if state == 4:
                 pred[i, t] = posterior[key, response]
                 continue
@@ -69,6 +81,7 @@ def run_policy(observations, random_j, take, trigger, y):
                     reverse = np.arange(4)
                     reverse[[a, b]] = [b, a]
                     state = 3
+                    diagnosed = t
                 else:
                     state, audits, errors = 2, 0, 0
             elif state == 2:

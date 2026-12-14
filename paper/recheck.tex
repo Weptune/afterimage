@@ -1,0 +1,100 @@
+\clearpage
+\section{When should the agent doubt its own camera?}
+\label{sec:recheck}
+
+A camera can fail in two quite different ways. It can show a blank display where there should be a number. Or it can show a perfectly legible number that happens to be wrong. We begin with the blank. We then remove that visible warning and ask what the agent can discover by comparing its experience across episodes.
+
+\paragraph{One more measurement.}
+The agent sees the six displays from Section~\ref{sec:calibration}. It may stop or run any one of the 30 command pairs on a reliable, centred instrument. A correct wiring earns one point. The extra measurement costs 0.10 points. No credit is given for a partially correct table.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/recheck.pdf}
+\caption{A real ambiguity in the simulated display. The six full images are identical across A--D. We show crops. Centring the camera for either missing reading leaves two possibilities. Pressing buttons 2 and 4 in sequence gives four different tick counts. The agent chooses this test before seeing the bottom-right column.}
+\label{fig:recheck}
+\end{figure}
+
+\paragraph{Recognizing ambiguity.}
+During calibration we pair 256 initial pictures with centred views of the same source. For each pattern of bright pixels along the centre row, the agent stores the set of answers the trained reader gave on the centred views. The five readers agree. At test time it receives no camera angle or error flag. In this display a simple blank detector could also locate every ambiguity.
+
+\paragraph{Choosing a question.}
+Suppose $m$ equally likely tables fit the pictures. If a test has $k$ different answers among them, one table in each answer group can be guessed correctly. Expected accuracy therefore rises from $1/m$ to $k/m$. The planner buys the best test if $(k-1)/m>0.10$. Even a very uncertain agent may decline. With 32 candidates and only four possible answers, the best gain is at most $3/32$.
+
+\clearpage
+\subsection{Can a network learn which test to buy?}
+We first measure what is possible with the planner. Each of 64 camera configurations specifies six independent chances of clipping ($+10^\circ$ with probability one half, otherwise centred) and six known random permutations of the source names. We cross each configuration with every wiring. The extra instrument uses the original names. Removing the permutations also gives 90.52\% exact recovery. With clean pictures the planner always stops and is always correct.
+
+\begin{table}[H]\centering\small
+\caption{What the extra test buys. Exact means the percentage of entire wirings recovered. Net is the fraction correct less 0.10 per extra test. The middle four policies buy on exactly the planner's episodes. Random choices are averaged analytically.}
+\label{tab:recheck}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+Policy & Exact (\%) & Extra tests & Net\\\midrule
+Keep the first calibrated guess & 44.84 & 0 & .448\\
+Random episodes and tests at matched cost & 61.67 & .818 & .535\\\midrule
+Random test & 65.38 & .818 & .572\\
+Best repeat of an initial test & 71.92 & .818 & .637\\
+Best single fixed test & 86.14 & .818 & .780\\
+Choose among all 30 & \textbf{90.52} & .818 & \textbf{.823}\\\midrule
+Always buy the most informative test & 90.56 & 1 & .806\\
+Always buy the next three tests of the nine & 99.49 & 3 & .695\\\bottomrule
+\end{tabular*}
+\end{table}
+
+The planner changed 119,756 errors into correct answers in 262,144 cases. A correct first guess always survived because the true table passes the trusted test and we always pick the first surviving table. The gain over the strongest fixed test was 4.38 percentage points (95\% interval 3.29--5.57, resampling 64 configurations 5,000 times and reselecting the fixed test). The same display templates recur across tables.
+
+In the 78,016 cases with two ambiguous readings, the example in Figure~\ref{fig:recheck} generalizes. The planner recovered every table. The best direct repeat recovered 50\% and the best fixed test 86.14\%. Looking again from the same clipped angle provides no new evidence.
+
+\paragraph{Learning the choice.}
+For each field we encode certainty as zero and a pair of possible sources by the bitwise exclusive-or of their two-bit indices. A network with two 96-unit hidden layers predicts the success of stopping and of each test. Training uses the outcomes of all 31 choices on 64 sampled tables per pattern. We subtract the price at decision time. The candidate sets and final update remain supplied.
+
+Uniform sampling over patterns taught all ten networks to buy even on every clean case. Only one pattern is fully certain. We repeated training, drawing half of each batch uniformly over the allowed numbers of ambiguous fields and then over patterns of that size. All ten now stopped on every clean case. Five networks trained without any of the 135 two-field patterns averaged 99.08\% on them and 90.25\% overall at 0.821 extra tests. Five trained with them reached 99.10\% and 90.29\%. These are choices learned from simulated outcomes with a designed representation.
+
+\clearpage
+\subsection{A wrong reading that looks right}
+\label{sec:monitor}
+
+Now the display sometimes shows two ticks when the true source is three. We do this on half the appearances of source three. The resulting picture is identical to a genuine two. Every string of six numbers describes some valid wiring. The earlier agent therefore never paid to check. It was right only 46.08\% of the time.
+
+\paragraph{Giving the agent a reason to doubt.}
+We supplied 128 pairs from the faulty instrument and a trusted one. The first disagreement came on pair eight. Of 53 apparent twos, 17 were threes. The planner used these frequencies to weight candidate tables. For each possible test answer it kept the largest table probability in that group, then summed these maxima to score the test. Across 64 new configurations it recovered 85.81\% of wirings, compared with 79.86\% for the best fixed test on the same purchases. On a healthy device it needlessly checked 82.20\% of cases. We had told it when to collect the pairs.
+
+\paragraph{Can it initiate that comparison?}
+We next draw a fresh uniform wiring every episode while keeping the same instrument. Its six readings, in the original source names, should be independent and uniform. A one-way error makes one number unusually common and another unusually rare. We hide the time and direction of the change. Each condition has 768 streams of 128 episodes, 64 per ordered pair of labels. The first 32 episodes are clean.
+
+The monitor compares two explanations of the readings so far. Under a half-rate substitution the likelihood relative to a healthy camera is multiplied by $1.5$ for each excess label and $0.5$ for each depleted label. We average over 12 directions and 128 possible onset times, including future onsets. When this ratio reaches 100, the monitor checks the suspected excess label up to eight times, at most once per episode. If it sees a conflict it can estimate the error rate and use the weighted planner.
+
+It raised an alarm on 767 of 768 one-way changes, with a median delay of 23 episodes among alarms. It also fired on three healthy streams. Targeting the suspect number exposed 708 faulty streams, compared with 529 for a random field on the same audit episodes. Across all 96 affected episodes, exact recovery rose from 45.05\% to 68.95\%. Checking fixed 18,455 answers and spoiled 833. In the last 32 episodes it reached 78.80\%.
+
+\paragraph{An invisible fault.}
+Suppose instead that two labels trade places. Each six-number string still occurs with probability $4^{-6}$. Even an unlimited history of these readings has the same distribution under both explanations. The monitor fired on just three streams. Checking a random field every 16 episodes exposed 760 swaps.
+
+We combined both triggers. If the display says $b$ and a trusted check says $a$, the agent next looks for a displayed $a$. A trusted $b$ implies an exchange under our two fault models. Otherwise it estimates the one-way error using eight further checks of $b$. On fresh streams this recovered 95.49\% of wirings in the last 32 episodes of a swap, but only 66.15\% over all 96 affected episodes. Periodic checks alone with the same follow-up reached 95.36\% late. The added monitor helped on one-way errors (78.07\% versus 60.42\% late).
+
+\clearpage
+\subsection{What if the camera gets better?}
+\label{sec:restore}
+
+A repaired camera created a new problem. The agent kept reversing the two labels after the instrument was already correct. When we restored the display for the last 32 episodes, its accuracy fell to 13.27\%. A useful correction had become the source of the error.
+
+\paragraph{Testing the correction itself.}
+Every fourth episode after diagnosing a swap, the agent looks for a field where the raw display and its correction disagree. If there is one, it buys a trusted reading. If the raw display wins, it retires the swap immediately and reinterprets the whole current display. A control checks a random field on the same schedule. The policies stop checking at different times.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/restoration.pdf}
+\caption{Recovery after an unannounced repair. We align 768 new streams by the first restored picture for scoring only. Each stream uses 128 new wiring draws. The swap starts between episodes 17 and 40 and ends before an episode chosen uniformly from 81 to 97. The controller receives neither time.}
+\label{fig:restoration}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{The first 32 episodes after restoration and the matching window when the swap persists. Tests and net reward are averages over all 128 episodes of the restoration condition, including discovery of the original fault.}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
+After diagnosis & Restored (\%) & Persistent (\%) & Tests & Net\\\midrule
+Keep the correction & 9.18 & 96.21 & .033 & .528\\
+Random field every fourth episode & 83.39 & 96.21 & .117 & .759\\
+Disputed field every fourth episode & 95.71 & 96.21 & .109 & \textbf{.791}\\
+Disputed field whenever present & 100 & 96.21 & .326 & .780\\\bottomrule
+\end{tabular*}
+\end{table}
+
+Targeting a disagreement gained 12.32 percentage points over a random field (95\% interval 11.02--13.63, 5,000 paired bootstrap samples of streams). In the 710 streams where the agent had already diagnosed the swap, it retired all 710 corrections and reached 95.36\%. When the swap persisted it retired none. In that condition continued checks cost reward without improving accuracy.
+
+This result depends on a reliable second instrument and a narrow set of possible changes. The agent can decide where new evidence would distinguish its current explanation from a rival. We supplied those explanations and the rule for abandoning one.
