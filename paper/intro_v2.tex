@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:intro}
+
+Look at the two rows of Figure~\ref{fig:carousel}. In both, three doors stand on a carousel, a latch flashes at the right-hand bay while the shutters are closed, and a photograph then shows that door A was in the middle bay at that moment. Before the photograph, each door was equally likely to be the jammed one in both rows. After it, the evidence is the same down to the last pixel. Which door should the cart repair?
+
+The answer differs between the rows. It depends on something seen earlier: the order in which the doors stood on the carousel. In the first row the order was A, B, C, so the door to the right of A is B. In the second it was A, C, B, so it is C. The late clue does not carry the answer by itself. What it means depends on a relationship established earlier and kept through a period of blindness.
+
+A world model, a predictor of future observations from past observations and actions \cite{hafner2025}, is supposed to carry exactly this kind of information. This paper asks three questions about what such a model must remember for later evidence to be useful.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+\item \textbf{Can it revise one fact while keeping another?} A new frame may contradict one stored view and say nothing about a place out of sight. A model can predict the new view well by discarding memory wholesale, and the loss only shows when both facts are scored (Section~\ref{sec:results}).
+\item \textbf{Can it tell which remembered object a new observation shows?} When objects can move unseen, the same view direction can show different objects (Sections~\ref{sec:identity} and~\ref{sec:latch}).
+\item \textbf{Can it apply a remembered relationship in a combination it has never seen?} The carousel requires combining an earlier order with a later photograph. We hold out whole combinations of bays from training (Section~\ref{sec:carousel}).
+\end{enumerate}
+
+Every test is built from paired simulator episodes whose camera inputs are byte-identical wherever the question says they should be. The correct answer is changed only by the intended evidence. The findings, in order:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Locked result.} On two locked held-out cohorts, a Transformer world model that discounts each stored view separately answered both questions at a maze junction correctly on 74\% and 72\% of trials. A training-matched model that discounts all stored views together predicted the visible passage more accurately but scored 48\%. A fixed heading rule explains most of the selective model's advantage. An earlier locked comparison, of executed navigation, was inconclusive, and we report it as such.
+\item \textbf{Stored but not used.} A pixel world model kept every fact needed to solve a two-door latch task: fitted readers recover each one, and a hand rule applied to their outputs reaches 93\%. Its own imagined outcomes still choose at chance. Readers and sequence models trained on the decision alone could not combine the facts. Supplying labels for intermediate visual facts made the combination learnable.
+\item \textbf{Shortcuts that look like reasoning.} Models trained without such labels reached 85\% by a rule keyed to whether a door sign is blue. Repainting the doors, with the event and the correct answer unchanged, flipped 256 of 768 decisions exactly as that rule predicts.
+\item \textbf{Relationships in unfamiliar combinations.} [[INTRO-CAROUSEL]]
+\end{itemize}
+All new results in Sections~\ref{sec:latch} and~\ref{sec:carousel} are development results. Each was predicted in a file committed before training, including the predictions that failed. No confirmatory cohort has been opened for them.
