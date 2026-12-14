@@ -50,3 +50,22 @@ for model, key in (("filter", "Filter"), ("learned", "Learned")):
         if g:
             define(f"Par{key}{mk}Held", frac(g[2], g[3]), src)
             define(f"Par{key}{mk}Seen", frac(g[0], g[1]), src)
+
+# Learned movement law: mass on same-parity arrangements.
+law = json.loads((FD / "learned_law.json").read_text())
+vals = [v["same_parity_mass_mean"] for v in law.values()]
+define("LearnedLawMass", f"{min(vals):.3f}--{max(vals):.3f}" if len(vals) > 1 else f"{vals[0]:.3f}",
+       "docs/evidence/fourdoor-development/learned_law.json")
+define("LearnedLawRuns", str(len(vals)), "docs/evidence/fourdoor-development/learned_law.json")
+
+# Shift evaluation.
+shift = {}
+for line in (FD / "shift" / "table.md").read_text().splitlines()[2:]:
+    c = [x.strip() for x in line.split("|")[1:-1]]
+    s_ok, s_n = map(int, c[1].split("/")); h_ok, h_n = map(int, c[2].split("/"))
+    shift[c[0]] = (s_ok + h_ok, s_n + h_n)
+for cond, key in (("base", "Base"), ("palette", "Palette"), ("cover30", "Cover"), ("yaw3", "YawThree"), ("yaw6", "YawSix")):
+    define(f"Shift{key}", frac(*shift[cond]), "docs/evidence/fourdoor-development/shift/table.md")
+stage = json.loads((FD / "shift" / "perception_by_stage.json").read_text())
+define("ShiftYawPhotoBay", f"{100 * stage['yaw3']['photo_bay']:.0f}\\%", "docs/evidence/fourdoor-development/shift/perception_by_stage.json")
+define("ShiftYawPhotoId", f"{100 * stage['yaw3']['photo_id']:.0f}\\%", "docs/evidence/fourdoor-development/shift/perception_by_stage.json")
