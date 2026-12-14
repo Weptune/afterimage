@@ -84,3 +84,15 @@ P13. Learned times: low confidence either way. I predict >= 80% of held-out pair
      of each event's selection weight on frames pixel-identical to the true event frame. Failure
      condition: either bound missed. A failure would be reported as a limit of decision-only credit
      assignment through soft selection.
+
+## Visual shift evaluation of frozen filters (written before running `scripts/fourdoor_shift_eval.py`)
+
+Frozen supplied-law filters (initialization 1, every fold available), 8 development layouts, matched
+opposite-parity pairs, evaluation only.
+
+S1. New sign colours (eight colours never used in training): >= 80% of pairs (identity is matched to
+    the board, but the encoder only saw eight hues). Low confidence.
+S2. Grey strip over the left 30% of every sign: >= 90% (hue and two stripes remain).
+S3. Camera turned 3 degrees (supplied boxes shift by about 3 pixels): >= 70%.
+S4. Camera turned 6 degrees: < 50% (boxes now straddle neighbouring signs). This would show the
+    dependence on supplied boxes, not a memory failure.

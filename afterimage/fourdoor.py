@@ -96,6 +96,9 @@ class Layout:
     patterns: tuple                    # pattern index per identity
     wait: int = 0                      # extra early-view frames, 0..1
     dark: int = 1                      # extra dark frames after the flash, 1..2
+    custom_rgb: tuple | None = None    # shift tests: explicit sign colours per identity (overrides hues)
+    cover: float = 0.0                 # shift tests: fraction of every sign hidden by a grey strip (left side)
+    yaw: float = 0.0                   # shift tests: camera yaw offset in radians, applied to every pose
 
     @classmethod
     def from_seed(cls, seed, *, timing=(0, 1), hue_set=None):
@@ -109,17 +112,20 @@ class Layout:
 
     def sign(self, ident):
         """Texture (TEX, 3) uint8 of the sign of identity ``ident``."""
-        return _sign_tex(self.hues[ident], self.patterns[ident])
+        rgb = self.custom_rgb[ident] if self.custom_rgb is not None else HUES[self.hues[ident]]
+        return _sign_tex(tuple(rgb), self.patterns[ident], self.cover)
 
 
 @lru_cache(maxsize=None)
-def _sign_tex(hue, pattern):
+def _sign_tex(color, pattern, cover=0.0):
     u = (np.arange(TEX) + 0.5) / TEX
     bars = np.asarray(PATTERNS[pattern])[np.minimum(3, (u * 4).astype(int))]
-    rgb = np.tile(np.asarray(HUES[hue], float), (TEX, 1))
+    rgb = np.tile(np.asarray(color, float), (TEX, 1))
     rgb[bars == 1] *= 0.38
     edge = (u < 0.06) | (u > 0.94)
     rgb[edge] = 30
+    if cover > 0:
+        rgb[u < cover] = 205
     return rgb.astype(np.uint8)
 
 
@@ -495,7 +501,7 @@ class Episode:
 def build(layout, case, repair=0):
     tl = timeline(layout, case)
     actions, seen = schedule(tl, repair)
-    pose = (*CAMERA, FACING_BOARD % math.tau)
+    pose = (*CAMERA, (FACING_BOARD + layout.yaw) % math.tau)
     poses = [pose]
     for act in actions:
         if act in _RAYCAST_ACTION:
