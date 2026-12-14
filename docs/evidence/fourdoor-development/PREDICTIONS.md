@@ -71,3 +71,16 @@ P10. MLP head + perception labels: <= 20% of seen and of held-out pairs (the thr
      reached 0-7%).
 P11. Bay-set head + perception labels: low confidence. I predict >= 50% of seen pairs, and, if so,
      held-out within 20 points of seen.
+
+## Assistance ladder, first rung (learned event times), written before its runs
+
+`scripts/fourdoor_learned_time.py`: the filter with supplied event times versus the same filter whose
+event frames are chosen by a causal GRU over all frames seen up to the reveal (softmax per event type),
+crop boxes still supplied. Reduced pool (4,000 episodes, stream 1), 8 development layouts (384 matched
+pairs), fold 0, initialization 1, 3,000 updates, batch 16.
+
+P12. Supplied times on the reduced pool: >= 95% of held-out pairs (as P5).
+P13. Learned times: low confidence either way. I predict >= 80% of held-out pairs, with at least half
+     of each event's selection weight on frames pixel-identical to the true event frame. Failure
+     condition: either bound missed. A failure would be reported as a limit of decision-only credit
+     assignment through soft selection.
