@@ -1,0 +1,20 @@
+{
+ "folds": [
+  0,
+  1,
+  2
+ ],
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "updates": 3000,
+ "test_cases": 600,
+ "offers": "balanced",
+ "predictions_commit": "f657fed6d3022e2c839870a049fdd875c1b53805",
+ "out": "runs/fourdoor/active/v2",
+ "wall_seconds": 3597.2703524689996
+}
