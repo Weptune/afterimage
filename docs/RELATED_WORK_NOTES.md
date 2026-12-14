@@ -68,7 +68,7 @@ Relation to Afterimage: our structured model is a discrete differentiable filter
 ### Systematic and compositional generalization
 
 - **Bahdanau et al., "Systematic Generalization: What Is Required and Can It Be Learned?", ICLR 2019.** Generic attention models generalize poorly to held-out combinations; tree-structured module networks generalize almost perfectly.
-- **CLEVR-HOPE (Rahim, Sharma, Saphra et al., EMNLP 2024).** The systematicity gap shrinks with more diverse training combinations, not with more data.
+- **CLEVR-HOPE ("Attribute Diversity Determines the Systematicity Gap in VQA", EMNLP 2024; authors include Y. Sharma and N. Saphra; full author list to check).** The systematicity gap shrinks with more diverse training combinations, not with more data.
 - **Behavioural versus representational systematicity (arXiv 2506.04461, 2025).** Argues that claims need to be backed by mechanistic analysis.
 - **Dimitriadis and Samothrakis (IEEE TCDS).** Near-perfect out-of-distribution accuracy can come from task-specific biases rather than reusable compositional features.
   - Relation to Afterimage: our structured model's held-out success comes from a supplied hypothesis space and rotation, so it must be described in exactly that way. The learned-transition variant tests how much of the structure has to be supplied.
