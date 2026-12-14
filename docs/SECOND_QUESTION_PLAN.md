@@ -15,3 +15,9 @@ Use active/train stream 3 for learning a visual interface and disjoint active/de
 ## Delivery
 
 Save reproducible counts, predictions, checkpoints and tests. Update the integrated manuscript, figures and handoff. No public submission, GitHub push, paid compute or opening a final cohort.
+
+## After nominal parsing and the 3 degree failures
+
+The labelled reader saw all 120 nominal route/palette images in training. It is a composition control. The fixed-view reader failed at both signs of 3 degrees. Test a single integer horizontal alignment per episode using only the observed offer and a bank of nominal training offer images. Choose the least squared pixel error across all offer identities, palettes and shifts of up to six columns. Apply the same translation to all events. No pose metadata. Estimate on development only. Test new 1.5 and -4.25 degree views on disjoint development appearances at offset 12000. Compare realigned and unchanged inputs. Expect improvement, without presuming complete recovery.
+
+Also freeze each old planner and train a fresh route-image reader from sampled jammed-door outcomes with no route labels, retaining exchange and late symbol supervision. Fit only on zero and one exchange. Test nominal performance and transfer to the calibrated views. Report all seeds. The main risk is that predicting hue and location still requires the supplied sign boxes. Evaluate role-equivalence of recovered route representations and describe any training failure.
