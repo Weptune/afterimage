@@ -74,3 +74,62 @@ def purchase_values(cost=Fr(2, 5)):
     always = sum(v["buy"] for v in out.values()) / 2
     never = Fr(1, 4)
     return out, dict(calibrated=calibrated, always_buy=always, never_buy=never)
+
+
+# ----------------------------------------------------------------------------- rendering
+
+GAUGE = {"amber": 0.60, "green": 0.90, "white": 0.75}       # names kept from the token learners
+
+
+def build_noisy(layout, cue1, lamp1, cue2, world, fault, photo_bays, now, repair, wait=0, dark=1):
+    """Render one noisy-parity episode. cue1/cue2: arrangements shown on the inspection board (cue2 may
+    be None for the purchase variant); world: the arrangement at the flash (never shown directly)."""
+    import math
+    import numpy as np
+    from . import fourdoor as fd
+    from ._vendor import world_gen
+    S = fd.Scene
+    scenes, acts, seen = [], [], []
+
+    def add(scene, action, visible):
+        scenes.append(scene); acts.append(action); seen.append(visible)
+    for _ in range(2):
+        add(S("board", None, True, board="reference"), fd.WAIT, True)
+    for arr, lamp in ((cue1, lamp1), (cue2, "white")):
+        if arr is None:
+            continue
+        for _ in range(2):
+            add(S("board", None, True, board="cue", photo=arr, lamp=GAUGE[lamp]), fd.WAIT, True)
+    for _ in range(4):
+        add(S("bays", world, True, board="off"), fd.RIGHT, False)
+    for _ in range(fd.HIDDEN + wait):
+        add(S("bays", world, True, board="off"), fd.WAIT, False)
+    latch = [fd.LATCH_OFF] * 4
+    latch[fault] = fd.LATCH_RED
+    for _ in range(2):
+        add(S("bays", world, True, tuple(latch), fault, board="off"), fd.WAIT, True)
+    for _ in range(dark):
+        add(S("bays", world, True, board="off"), fd.WAIT, False)
+    for _ in range(4):
+        add(S("board", world, True, board="off"), fd.LEFT, False)
+    for b in photo_bays:
+        for _ in range(2):
+            add(S("board", now, True, board="photo", photo=(b, world[b])), fd.WAIT, True)
+    for _ in range(4):
+        add(S("bays", now, True, board="off"), fd.RIGHT, False)
+    add(S("bays", now, False, board="off"), fd.REPAIR[repair], True)
+    lat = [fd.LATCH_OFF] * 4
+    if now[repair] == world[fault]:
+        lat[repair] = fd.REPAIRED
+    for _ in range(2):
+        add(S("bays", now, False, tuple(lat), board="off", cart=repair), fd.WAIT, True)
+    pose = (*fd.CAMERA, fd.FACING_BOARD % math.tau)
+    frames = []
+    for sc, a in zip(scenes, acts):
+        frames.append(fd.render(layout, sc, pose))
+        if a in fd._RAYCAST_ACTION:
+            pose = world_gen.apply_action(fd.GRID, *pose, fd._RAYCAST_ACTION[int(a)])
+    frames = np.stack(frames)
+    seen = np.array(seen)
+    return dict(targets=frames, inputs=np.where(seen[:, None, None, None], frames, 0).astype(np.uint8), visible=seen,
+                actions=np.array(acts, np.uint8), success=now[repair] == world[fault])

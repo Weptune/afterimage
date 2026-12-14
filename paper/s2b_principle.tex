@@ -1,0 +1,23 @@
+\section{What must be remembered: the orbit of the unseen motion}
+\label{sec:principle}
+
+All of the tasks below share one structure, and one elementary fact says what any memory must keep.
+
+\paragraph{Setting.}
+Doors stand in bays; an \emph{arrangement} $a$ assigns a door to every bay. While the camera is blind, the doors are moved by a permutation $g$ of the bays drawn uniformly from a known set $G$ that is closed under composition and inversion (a group): rotations of a carousel, even permutations, or the turns and flips of a wheel. Write $a\circ g$ for the arrangement after the move. Later observations (a flash, photographs, a reveal) depend only on the arrangement after the move.
+
+\begin{proposition}
+\label{prop:orbit}
+Let $p$ be any belief about the arrangement before the unseen move. After it, the probability of arrangement $a$ is $p(aG)/|G|$, where $aG=\{a\circ g: g\in G\}$ is the orbit (coset) of $a$. Hence the belief after the move, and every later prediction or decision, depends on the history only through the masses $p(C)$ of the $n!/|G|$ cosets $C$. Two histories that give the same coset masses are indistinguishable by any later evidence; two that give different coset masses may require different actions.
+\end{proposition}
+\noindent\emph{Proof.} $\Pr(a\circ g^{-1}\text{ was the arrangement})$ summed over the $|G|$ equally likely $g$ gives $\sum_{e\in aG} p(e)/|G|$, since $e\circ g=a$ exactly when $e=a\circ g^{-1}\in aG$. \qed
+
+\smallskip
+The proposition answers the title question for this family of worlds: before it knows the question, a memory must keep the belief over orbits of the motion it cannot see, and nothing else matters. The experiments instantiate it with different groups (verified by enumeration in \path{tests/test_fourdoor.py}):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{Three-door carousel} (rotations, $|G|=3$): two cosets, the two cyclic orders. One number suffices (Section~\ref{sec:carousel}). Per-door odds are the same in both cosets, so a memory of per-door odds loses everything.
+\item \textbf{Four-door parity} (even permutations, $|G|=12$): two cosets, the two parity classes. They share every single-door and every pairwise table, so even a memory of all pairwise associations loses everything (Section~\ref{sec:parity}).
+\item \textbf{Noisy parity}: the same two cosets, but the evidence leaves their masses uncertain, so the memory must keep a graded number rather than a choice (Section~\ref{sec:noisy}).
+\item \textbf{Active inspection} (wheel turns and flips, $|G|=8$): three cosets, one for each way of pairing the four bays into opposite pairs. Which photograph is informative depends only on that coset (Section~\ref{sec:active}).
+\end{itemize}
+Which statistics fail is a property of the group. For rotations of four doors the six cosets do differ in their pairwise tables, so a pairwise memory would suffice there; the parity task is built so that it does not. The proposition is elementary and its consequences for tracking are known from the Fourier theory of permutations \cite{kondor2007,huang2009}. Its use here is as a design principle: it tells us which matched histories a learner must separate, what an ideal memory needs, and what any given compression can achieve.

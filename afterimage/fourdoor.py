@@ -194,7 +194,7 @@ class Scene:
     offer: tuple | None = None                   # active task: two marked bays and a price tick count
     cart: int | None = None
     route: tuple | None = None                   # active task: wheel slot feeding each bay
-    lamp: tuple | None = None                    # noisy task: reliability lamp colour on the board
+    lamp: float | None = None                    # noisy task: reliability gauge (0..1) on the board
 
 
 def _board_tex(layout, scene):
@@ -229,7 +229,9 @@ def _board_tex(layout, scene):
             lo, hi = 0.02 + b * 0.19, 0.02 + b * 0.19 + 0.16
             m = (u >= lo) & (u < hi)
             t[m] = layout.sign(ident)[((u[m] - lo) / (hi - lo) * TEX).astype(int)]
-        t[(u >= 0.82) & (u < 0.97)] = lamp
+        # Reliability gauge: a white bar whose length is the cue's reliability (fraction of the slot).
+        t[(u >= 0.80) & (u < 0.98)] = (70, 70, 76)
+        t[(u >= 0.80) & (u < 0.80 + 0.18 * lamp)] = (240, 240, 240)
     elif scene.board == "offer":
         # Two price-tagged options: a slot strip per option with its bay marked, plus price ticks.
         bays, ticks = scene.offer

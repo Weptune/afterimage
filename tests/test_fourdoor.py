@@ -177,3 +177,32 @@ class Rendering(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CosetPrinciple(unittest.TestCase):
+    """After uniform hidden motion by a group G, the belief depends on the early belief only through
+    its mass on each coset eG; the number of cosets is 24/|G|."""
+
+    def test_belief_after_motion_is_coset_mass(self):
+        import random
+        from afterimage.fourdoor_active import ROUTES, WHEELS, arrangement
+        rot = list(ROTATIONS)
+        groups = {"C4": rot, "A4": list(EVEN), "S4": list(ALL)}
+        rng = random.Random(0)
+        for name, G in groups.items():
+            cosets = {frozenset(compose(e, g) for g in G) for e in ALL}
+            self.assertEqual(len(cosets), 24 // len(G))
+            for _ in range(20):
+                w = [rng.random() for _ in ALL]
+                prior = {e: x / sum(w) for e, x in zip(ALL, w)}
+                after = Counter()
+                for e, p in prior.items():
+                    for g in G:
+                        after[compose(e, g)] += p / len(G)
+                for a in ALL:
+                    coset = next(c for c in cosets if a in c)
+                    self.assertAlmostEqual(after[a], sum(prior[e] for e in coset) / len(G))
+        # Active task: the arrangements reachable from a route form a coset of the wheel group,
+        # and there are exactly three such sets, one per opposite-bay pairing.
+        sets = {frozenset(arrangement(r, w) for w in WHEELS) for r in ROUTES}
+        self.assertEqual(len(sets), 3)
