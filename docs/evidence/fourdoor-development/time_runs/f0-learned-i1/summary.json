@@ -1,0 +1,58 @@
+{
+ "learned:joint opposite held": {
+  "pairs_ok": 4,
+  "pairs": 32,
+  "episodes_ok": 22,
+  "episodes": 64
+ },
+ "learned:joint opposite seen": {
+  "pairs_ok": 5,
+  "pairs": 160,
+  "episodes_ok": 85,
+  "episodes": 320
+ },
+ "learned:joint opposite_minimal held": {
+  "pairs_ok": 2,
+  "pairs": 32,
+  "episodes_ok": 22,
+  "episodes": 64
+ },
+ "learned:joint opposite_minimal seen": {
+  "pairs_ok": 6,
+  "pairs": 160,
+  "episodes_ok": 71,
+  "episodes": 320
+ },
+ "learned:pairs opposite held": {
+  "pairs_ok": 0,
+  "pairs": 32,
+  "episodes_ok": 14,
+  "episodes": 64
+ },
+ "learned:pairs opposite seen": {
+  "pairs_ok": 5,
+  "pairs": 160,
+  "episodes_ok": 80,
+  "episodes": 320
+ },
+ "learned:pairs opposite_minimal held": {
+  "pairs_ok": 0,
+  "pairs": 32,
+  "episodes_ok": 20,
+  "episodes": 64
+ },
+ "learned:pairs opposite_minimal seen": {
+  "pairs_ok": 6,
+  "pairs": 160,
+  "episodes_ok": 86,
+  "episodes": 320
+ },
+ "weight_on_true_event_frame": {
+  "board": 0.13282999999743575,
+  "view": 0.17036469536833465,
+  "flash": 0.14047492768925926,
+  "photo0": 0.13789419926858196,
+  "photo1": 0.13819115568185225,
+  "reveal": 0.07599933291203342
+ }
+}

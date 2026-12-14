@@ -1,0 +1,38 @@
+{
+ "unstructured:none opposite held": {
+  "pairs_ok": 0,
+  "pairs": 96,
+  "episodes_ok": 47,
+  "episodes": 192
+ },
+ "unstructured:none opposite seen": {
+  "pairs_ok": 2,
+  "pairs": 480,
+  "episodes_ok": 233,
+  "episodes": 960
+ },
+ "unstructured:none opposite_minimal held": {
+  "pairs_ok": 1,
+  "pairs": 96,
+  "episodes_ok": 48,
+  "episodes": 192
+ },
+ "unstructured:none opposite_minimal seen": {
+  "pairs_ok": 2,
+  "pairs": 480,
+  "episodes_ok": 237,
+  "episodes": 960
+ },
+ "unstructured:none same_parity held": {
+  "pairs_ok": 22,
+  "pairs": 96,
+  "episodes_ok": 50,
+  "episodes": 192
+ },
+ "unstructured:none same_parity seen": {
+  "pairs_ok": 111,
+  "pairs": 480,
+  "episodes_ok": 243,
+  "episodes": 960
+ }
+}

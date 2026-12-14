@@ -1,0 +1,182 @@
+{
+ "learned:commit opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:commit opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:commit opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:commit opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:commit same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:commit same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:joint opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:joint opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:joint opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:joint opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:joint same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:joint same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:marginal opposite held": {
+  "pairs_ok": 22,
+  "pairs": 96,
+  "episodes_ok": 91,
+  "episodes": 192
+ },
+ "learned:marginal opposite seen": {
+  "pairs_ok": 116,
+  "pairs": 480,
+  "episodes_ok": 483,
+  "episodes": 960
+ },
+ "learned:marginal opposite_minimal held": {
+  "pairs_ok": 25,
+  "pairs": 96,
+  "episodes_ok": 92,
+  "episodes": 192
+ },
+ "learned:marginal opposite_minimal seen": {
+  "pairs_ok": 130,
+  "pairs": 480,
+  "episodes_ok": 487,
+  "episodes": 960
+ },
+ "learned:marginal same_parity held": {
+  "pairs_ok": 22,
+  "pairs": 96,
+  "episodes_ok": 90,
+  "episodes": 192
+ },
+ "learned:marginal same_parity seen": {
+  "pairs_ok": 120,
+  "pairs": 480,
+  "episodes_ok": 472,
+  "episodes": 960
+ },
+ "learned:pairs opposite held": {
+  "pairs_ok": 28,
+  "pairs": 96,
+  "episodes_ok": 106,
+  "episodes": 192
+ },
+ "learned:pairs opposite seen": {
+  "pairs_ok": 131,
+  "pairs": 480,
+  "episodes_ok": 510,
+  "episodes": 960
+ },
+ "learned:pairs opposite_minimal held": {
+  "pairs_ok": 26,
+  "pairs": 96,
+  "episodes_ok": 100,
+  "episodes": 192
+ },
+ "learned:pairs opposite_minimal seen": {
+  "pairs_ok": 133,
+  "pairs": 480,
+  "episodes_ok": 502,
+  "episodes": 960
+ },
+ "learned:pairs same_parity held": {
+  "pairs_ok": 27,
+  "pairs": 96,
+  "episodes_ok": 100,
+  "episodes": 192
+ },
+ "learned:pairs same_parity seen": {
+  "pairs_ok": 129,
+  "pairs": 480,
+  "episodes_ok": 497,
+  "episodes": 960
+ },
+ "learned:parity opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:parity opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:parity opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:parity opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "learned:parity same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "learned:parity same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ }
+}

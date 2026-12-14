@@ -1,0 +1,20 @@
+{
+ "code_commit": "918682f739fb3659d8d5677374bede1bab468c20-dirty",
+ "predictions_commit": "4b5faffc342c5c37dd3a0687657f789e51b257e7",
+ "config": {
+  "cmd": "train",
+  "pool": "runs/fourdoor/pools/parity-full-s1",
+  "dev": "runs/fourdoor/dev/parity-full-v1",
+  "time": "supplied",
+  "fold": 0,
+  "init_seed": 1,
+  "updates": 3000,
+  "batch": 16,
+  "predictions_commit": "4b5faffc342c5c37dd3a0687657f789e51b257e7",
+  "out": "runs/fourdoor/time/f0-supplied-i1"
+ },
+ "pool_frames_sha256": "c988729a6977c88f5333359250d7219b5ed6ff84c3520ff7e8c929f7bcd22b0c",
+ "wall_seconds": 305.9263383689995,
+ "parameters": 14915,
+ "checkpoint_sha256": "e8281b28ae10d24824453975d8c0cbb152facb6a86717fd7d72306c6b258e522"
+}

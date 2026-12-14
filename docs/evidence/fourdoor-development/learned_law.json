@@ -1,0 +1,37 @@
+{
+ "f0-learned-i1": {
+  "same_parity_mass_mean": 0.7682738304138184,
+  "same_parity_mass_min": 0.7522706985473633,
+  "row_entropy_mean": 3.0244181156158447,
+  "uniform_entropy": 3.178053855895996,
+  "even_law_entropy": 2.4849066734313965
+ },
+ "f1-learned-i1": {
+  "same_parity_mass_mean": 0.7685300707817078,
+  "same_parity_mass_min": 0.7553844451904297,
+  "row_entropy_mean": 3.02420973777771,
+  "uniform_entropy": 3.178053855895996,
+  "even_law_entropy": 2.4849066734313965
+ },
+ "f2-learned-i1": {
+  "same_parity_mass_mean": 0.7684170603752136,
+  "same_parity_mass_min": 0.7550666332244873,
+  "row_entropy_mean": 3.024421453475952,
+  "uniform_entropy": 3.178053855895996,
+  "even_law_entropy": 2.4849066734313965
+ },
+ "f3-learned-i1": {
+  "same_parity_mass_mean": 0.7680733799934387,
+  "same_parity_mass_min": 0.7592723369598389,
+  "row_entropy_mean": 3.024812698364258,
+  "uniform_entropy": 3.178053855895996,
+  "even_law_entropy": 2.4849066734313965
+ },
+ "f4-learned-i1": {
+  "same_parity_mass_mean": 0.7684442400932312,
+  "same_parity_mass_min": 0.7554824352264404,
+  "row_entropy_mean": 3.0244359970092773,
+  "uniform_entropy": 3.178053855895996,
+  "even_law_entropy": 2.4849066734313965
+ }
+}

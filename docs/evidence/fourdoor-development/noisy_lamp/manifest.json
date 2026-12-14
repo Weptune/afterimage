@@ -1,0 +1,20 @@
+{
+ "models": [
+  "gru",
+  "mlp",
+  "sign",
+  "scalar"
+ ],
+ "condition": "lamp",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "updates": 3000,
+ "batch": 128,
+ "predictions_commit": "16f1c6f1c6d4c76a20b70f04404fc599d0bb3781",
+ "out": "runs/fourdoor/noisy/lamp"
+}
