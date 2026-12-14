@@ -1,0 +1,11266 @@
+[
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 0,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 1,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   1,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   2,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   0,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   1,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   2,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   0,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   1,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   2,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3,
+   0
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 32768
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   0,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 0,
+   "wrong": 4096,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   1
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   2
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ },
+ {
+  "mask": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   3
+  ],
+  "errors": 2,
+  "six": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 24576
+  },
+  "stop": {
+   "correct": 4096,
+   "rejected": 0,
+   "wrong": 0,
+   "readings": 28672
+  },
+  "fixed": {
+   "correct": 0,
+   "rejected": 4096,
+   "wrong": 0,
+   "readings": 36864
+  }
+ }
+]
