@@ -29,3 +29,7 @@ The learned controller scored near 95% at two targets under either polarity but 
 ## Horizon control after observing that the two-episode planner never starts
 
 Hold the five-mode observer, three candidate plans, prior, transitions, fees, inspection budget, and draws fixed. Use approximate point-based value iteration over the five-mode probabilities to extend the horizon from two to 24 episodes. Apply the 24-episode rule at every step. Use the simplex grid with denominator 6, the equal prior, near-corner points and 128 fixed Dirichlet draws. Keep the best contingent plan vector at each point, removing duplicates between backups. Check that the first backup plus immediate decisions matches the earlier two-step computation at sampled beliefs. Report every setting and trade-off. This is a model-based follow-up to the same development data. Do not call it a learned fault model or a proven optimum.
+
+## Frozen generalization before writing up
+
+Without further fitting, run the learned controller at intermediate agreement rates .2, .3, .4, .6, .7 and .8 plus the familiar .1, .5 and .9. Use 256 new matched streams, 96 episodes, for each k and price. Use common noise and paired complementary error for reflected rates. Report costs and accuracy. Do not conceal losses relative to guessing on weak sensors. No additional choices will be tuned from this sweep.
