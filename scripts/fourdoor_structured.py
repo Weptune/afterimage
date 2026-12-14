@@ -132,8 +132,8 @@ class Pool:
         x = torch.from_numpy(np.asarray(self.frames[idx]))
         ev = {k: x[:, i] for i, k in enumerate(EVENTS)}
         if labels:
-            return ev, torch.from_numpy(self.y[idx]), {k: torch.from_numpy(v[idx]) for k, v in self.labels.items()}
-        return ev, torch.from_numpy(self.y[idx])
+            return ev, torch.from_numpy(self.y[idx]).long(), {k: torch.from_numpy(v[idx]).long() for k, v in self.labels.items()}
+        return ev, torch.from_numpy(self.y[idx]).long()
 
 
 def build_model(kind, law):
