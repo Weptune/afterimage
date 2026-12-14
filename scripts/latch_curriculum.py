@@ -31,6 +31,7 @@ from torch.nn import functional as F
 
 from afterimage.latch_doors import CASES, Layout, build, layout_range, libraries
 from afterimage.sequence_models import SequenceClassifier
+from afterimage.splits import AllocationError, allocate, legacy_seed
 from scripts.latch_supervised import summarize
 
 STAGES = {
@@ -48,8 +49,16 @@ def stage_for(schedule, step, stage_updates, rng):
     return str(rng.choice(["easy_fault", "easy_compare", "full"], p=[0.4, 0.3, 0.3]))
 
 
-def batch(step, seed, stage, rng, library, size=8):
-    layout = Layout.from_seed(7_000_000 + 100_000 * (seed - 1729) + step, library)
+def batch(step, seed, stage, rng, library, size=8, stream=None):
+    """stream=None reproduces the historical runs (legacy seeding, valid only for seed 1729);
+    otherwise layouts come from the protected latch/train namespace, independent of the model seed."""
+    if stream is None:
+        layout_seed, home = legacy_seed("latch_curriculum", seed=seed, step=step)
+        if home != "latch/train_stream":
+            raise AllocationError(f"legacy seeding for seed {seed} lands in {home}; use --data-stream")
+    else:
+        layout_seed = allocate("latch/train", step, stream=stream)
+    layout = Layout.from_seed(layout_seed, library)
     pool = STAGES[stage]
     cases = [pool[i] for i in rng.choice(len(pool), size, replace=len(pool) < size)]
     eps = [build(layout, c, "send_left") for c in cases]
@@ -82,20 +91,24 @@ def main():
     p.add_argument("--stage-updates", type=int, default=1500)
     p.add_argument("--seed", type=int, default=1729)
     p.add_argument("--dev-layouts", type=int, default=48)
+    p.add_argument("--data-stream", type=int, default=None,
+                   help="protected latch/train data stream; omit only to reproduce the historical seed-1729 runs")
+    p.add_argument("--predictions-commit", default="")
     p.add_argument("--compare", type=int, default=0, help="Learned comparison features (0 = none)")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     torch.manual_seed(a.seed)
-    rng = np.random.default_rng([a.seed, 77])
+    # Case sampling and the schedule follow the data stream, not the model seed (legacy: the seed).
+    rng = np.random.default_rng([a.seed, 77] if a.data_stream is None else [a.data_stream, 77, 2026])
     train_lib, dev_lib = libraries()
     model = SequenceClassifier({"safe_bay": 2}, context=24, compare=a.compare)
     opt = torch.optim.Adam(model.parameters(), lr=5e-4)
     history, began = [], time.perf_counter()
     for step in range(1, a.updates + 1):
         stage = stage_for(a.schedule, step, a.stage_updates, rng)
-        f, act, v, stop, y = batch(step, a.seed, stage, rng, train_lib)
+        f, act, v, stop, y = batch(step, a.seed, stage, rng, train_lib, stream=a.data_stream)
         out = model(f, act, v, stop)
         loss = F.cross_entropy(out["safe_bay"], y)
         opt.zero_grad(set_to_none=True)
@@ -116,7 +129,7 @@ def main():
         keys = {(c.fault_bay, c.left_at_fault, c.swap, c.lamp) for c in pool}
         sel = [r for r in rows if (r["fault_bay"], r["left_at_fault"], r["swap"], r["lamp"]) in keys]
         summary[f"dev_{name}"] = [float(np.mean([r["correct"] for r in sel])), len(sel)]
-    meta = dict(schedule=a.schedule, compare=a.compare, updates=a.updates, stage_updates=a.stage_updates, seed=a.seed, batch=8,
+    meta = dict(schedule=a.schedule, compare=a.compare, data_stream=a.data_stream, predictions_commit=a.predictions_commit, updates=a.updates, stage_updates=a.stage_updates, seed=a.seed, batch=8,
                 parameters=sum(p.numel() for p in model.parameters()), wall_seconds=time.perf_counter() - began)
     (a.out / "training.json").write_text(json.dumps(dict(meta=meta, history=history)))
     (a.out / "eval.json").write_text(json.dumps(dict(summary=summary, rows=rows), indent=1))
