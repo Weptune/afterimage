@@ -11,6 +11,7 @@ latch_access recipe on the same features.
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -21,6 +22,14 @@ from torch import nn
 from afterimage.door_world_model import build_model
 from afterimage.latch_doors import CASES, Case, build, layout_range, libraries
 from scripts.latch_forks import to_tensor
+
+
+def state_hash(model):
+    h = hashlib.sha256()
+    for k, v in sorted(model.state_dict().items()):
+        h.update(k.encode())
+        h.update(v.cpu().numpy().tobytes())
+    return h.hexdigest()[:16]
 
 
 def make_batch(layout):
@@ -81,8 +90,12 @@ def main():
     torch.set_num_threads(1)
     train, test = libraries()
     nets = {}
+    # The review's probe seeds 1729 and then builds TWO models, the trained one first; its random
+    # network is the second construction. The first construction (used in this script's first
+    # version and labelled "review_random_seed1729" there) is a different network.
     torch.manual_seed(1729)
-    nets["review_random_seed1729"] = build_model("tagged", 24).eval()
+    nets["seed1729_first_construction"] = build_model("tagged", 24).eval()
+    nets["review_random_second_construction"] = build_model("tagged", 24).eval()
     for s in range(3):
         torch.manual_seed(10_000 + s)
         nets[f"access_random_{s}"] = build_model("tagged", 24).eval()
@@ -94,7 +107,12 @@ def main():
     batches = [make_batch(l) for l in layouts]
     y = np.concatenate([b[2] for b in batches])
     res = {}
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    hashes = {name: state_hash(m) for name, m in nets.items()}
+    print(json.dumps(hashes), flush=True)
     for name, model in nets.items():
+        if name != "trained":
+            torch.save(model.state_dict(), a.out.parent / f"random_net_{name}.pt")
         feats = [features(model, ep, batch) for ep, batch, _ in batches]
         r = {}
         for key, col, label in (("event", 0, "fault"), ("clue", 1, "recorder"), ("final", 2, "left_colour")):
@@ -102,8 +120,9 @@ def main():
             r[f"{label}/ridge"] = ridge(x, y[:, col], n)
             r[f"{label}/mlp"] = mlp(x, y[:, col], n)
             r[f"{label}/latent_scale"] = float(np.abs(x).mean())
+        r["state_sha256_16"] = hashes[name]
         res[name] = r
-        print(name, json.dumps({k: round(v, 3) for k, v in r.items()}), flush=True)
+        print(name, json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()}), flush=True)
     a.out.write_text(json.dumps(res, indent=1))
 
 
