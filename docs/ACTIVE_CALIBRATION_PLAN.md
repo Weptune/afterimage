@@ -1,0 +1,12 @@
+# Can a repair agent check its own wiring?
+
+Development plan, 14 December 2026, following 143e5ac. Use archived rounded moves from the five inspection planners. Freeze all weights. No new data splits, training, or reserved worlds.
+
+The original six-label demonstration supplied an answer for every individual exchange. Remove that access. Each diagnostic starts from a known identity board and runs two distinct opaque commands, in order. A separate physical sensor reports just the source at bay 1 before the wheel turns. Never reveal intermediate states, other bays or true move labels to the planner. We assume the learned inspection-equivalence class for each command is correct. Treat all four compatible movements per command as possible, independently. The 4,096 tables are a synthetic family, not 4,096 trained models or independent maps. The original simulator is one member. If told that each symbol is a particular physical swap, an agent could bypass this problem entirely.
+
+## Predictions before search
+
+- Six four-way answers are necessary for clean exact identification. Predict a policy can select six compound measurements that suffice. Compare with random sampling without replacement at the same budget, the supplied direct labels, and inspection observations alone. Verify recovery of the actual simulator moves on all five runs.
+- Make one report arbitrarily wrong or allow all reports to be correct. Predict that a fixed schedule of nine distinct probes suffices for guaranteed recovery. Eight cannot cover all one-error transcripts. Do not claim optimality unless verified. If nine fails, retain that miss and report the smallest verified upper bound.
+- Use answers to decide when to stop and which follow-up to request. Require unique identification under the stated error model. Predict fewer than nine readings in the clean case, with exact correction of all tested single errors. Report worst case, clean cost and corrupted-path costs separately. Compare with stopping early on a fixed order and with a repeated-reading control. Do not conflate a lower average with a lower worst-case guarantee.
+- Stress beyond the assumption using two wrong answers. Report silent mistakes and detectable failures. Preserve any negative results. Verify algebra against direct composition, archive schedules and outcomes, independently reconstruct results, update main.pdf. This is an exact planning and identifiability experiment with a symbolic sensor, not learned visual calibration.
