@@ -18,12 +18,16 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 39 | A 30-run width study separates the decision to check from the accuracy possible with one direct measurement. |
 | 40–42 | Visual prediction from 112K to 30.6M parameters, a longer training control and tests of event selection, normalization and image loss. |
 | 43–44 | Which inspection is worth buying? Changing how evidence is aggregated restores transfer to 16 and 32 bays. |
-| 45–47 | Related work, limitations, conclusions and references |
-| 48–52 | Protocols, controls, supplied information, predictions, the evidence index and per-run visual results |
+| 45–46 | Vary the number of plausible targets. Two candidates can hide a reversed sensor. A known non-target supplies a paid control. |
+| 47–48 | When should the agent check again? Exchange test schedules, reverse the sensor without warning and try a device stuck on no. |
+| 48–51 | Related work, limitations, conclusions and references |
+| 52–57 | Protocols, controls, supplied information, predictions, the evidence index per-run visual results and fallible reference methods |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
 See [visual scaling and inspection](../docs/evidence/visual-scale/README.md) for Figures 20–22, the 81 visual fits and the 12 inspection systems.
+
+See [fallible reference and timing](../docs/evidence/fallible-reference/README.md) for Figures 23–24, Tables 23–25 and 29, the paid observations and matched schedule exchanges.
 
 ## Build and verify
 

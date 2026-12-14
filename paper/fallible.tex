@@ -1,0 +1,111 @@
+\clearpage
+\section{What if the reference can lie?}
+\label{sec:fallible}
+
+The 32-bay task had two conveniences. At most two doors could be the target, and a close inspection always settled the question. We now keep 32 bays, vary the number of plausible targets and let the inspection itself give a convincing wrong answer.
+
+\paragraph{First, keep the visual networks frozen.}
+We show the recorded sign at $k$ displays, only one of which belongs to the jammed door. The unrelated duplicate remains. With probability $p$ an inspection reports the correct match status. Otherwise it shows the recorded sign at a wrong bay or a different sign at the right one. We score each possible outcome of the policy's one inspection and weight the results by its probability.
+
+\begin{table}[H]\centering\small
+\caption{Correct repair (\%) across 4,096 new displays per size and the three frozen RGB policies from Section~\ref{sec:pool}. The first row is unambiguous. These policies always checked when there were at least two candidates.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}rrrrrr}\toprule
+Candidates & No check & $p=1$ & $p=.9$ & $p=.5$ & $p=.1$\\\midrule
+1 & 100 & 100 & 100 & 100 & 100\\
+2 & 49.42 & 99.98 & 89.99 & 50.01 & 10.03\\
+4 & 24.50 & 49.78 & 44.81 & 24.90 & 5.00\\
+8 & 12.35 & 24.46 & 22.02 & 12.23 & 2.45\\
+16 & 5.93 & 12.36 & 11.13 & 6.18 & 1.24\\\bottomrule
+\end{tabular*}
+\end{table}
+
+A single perfect yes-or-no answer splits the $k$ equally likely targets into at most two groups. It can therefore give at most $2/k$ exact recovery for $k\ge2$. The frozen networks come close. With a device that is usually backwards, using it can be worse than guessing.
+
+\paragraph{Can the agent work out which way to read it?}
+For the remaining experiments we supply the set of plausible bays and ask binary questions. Each episode draws one new target uniformly. A device answers correctly with probability $.9$, $.5$ or $.1$, independently on each use while in that mode. Neither the mode nor the result of a repair is shown at test time. A correct repair pays one unit. We allow four checks, including repeats, at 0.03 each. We also repeat the study at the earlier price of 0.10.
+
+\paragraph{Two targets create an exact ambiguity.}
+Switch which of the two doors is the target and flip whether each reply is truthful. An inspection of either candidate now has the opposite physical answer and the opposite error, so the reported answer is unchanged. The next action sees the same history. This argument repeats for any adaptive sequence of checks restricted to the two candidates. With equal odds of the two worlds, a policy can get only one member of each pair right. This limit holds even with unlimited memory.
+
+For $k>2$, the chance that the first candidate checked gives a positive answer is
+$ p/k+(1-p)(1-1/k) $. With four candidates it is 30\% on a usually correct device and 70\% on a usually reversed one. More plausible targets make the repair harder but can make the sensor easier to interpret.
+
+\clearpage
+\subsection{Why inspect a door that cannot be the target?}
+\label{sec:excluded}
+
+We trained five small networks to estimate agreement from the number of candidates and counts of positive first reports in up to 32 past episodes. Each training example ends with a new report and the outcome of attempting that repair. We train the network to predict whether they agree. We supply no reliability labels. At test time a planner takes the estimated rate as fixed for the current episode. It scores each possible check by averaging over its answers and the best remaining actions, including stopping. Later questions in an episode can depend on earlier answers, so only the first report enters the frequency estimate.
+
+\paragraph{A controller that never gets started.}
+The networks initially predict close to 50\% agreement. The planner then declines to spend anything and never learns. We added a scheduled first check every fourth episode if the planner would otherwise stop. With four candidates it now repairs 79.61\% correctly on the usually right device and 80.40\% on the reversed one in the last 32 episodes. With two candidates the paired average remains exactly 50\%.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/trust_witness.pdf}
+\caption{The first episode of the first paired two-target stream, with a new option. The sensor can inspect a bay whose sign rules it out. The two target readings are identical. The response at the excluded bay changes which way the controller interprets them. Both repairs succeed here. A single excluded-bay check can itself be wrong.}
+\label{fig:witness}
+\end{figure}
+
+\paragraph{A paid negative control.}
+Every excluded bay has a known physical answer of no. A yes there is evidence against the device's ordinary interpretation. We let the agent spend one of its four checks on this question. It pays the same price and must use the same faulty instrument.
+
+We train a new controller to decide when to buy that test and whether to use, ignore or invert subsequent replies. Its memory holds the last three control replies and the time since the last control, capped at 12 episodes. We optimize expected repair reward minus costs under a supplied model of changing devices. The three ways of handling replies are built in. The policy learns which one to choose. Appendix~\ref{app:trust} describes the training information and controls.
+
+\clearpage
+\subsection{When does the agent change its mind?}
+\label{sec:polarity}
+
+Across 256 streams of 96 episodes, the two-target controller repairs 94.65\% correctly on the usually right device and 94.65\% on the usually reversed one. It chooses to invert in 95.23\% of episodes on the latter. Replacing the control reply with a fair coin leaves the paired average at 50\%. Each test still costs 0.03. The control works because its physical answer is known, even though its reported answer is noisy.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/trust_switch.pdf}
+\caption{A. The device reverses at episode 49. Accuracy falls to 16.8\% on that episode and reaches 90.2\% four episodes later. B. The frozen two-target policy on fresh streams. We tested all nine rates and trained at 10\%, 50\% and 90\%. Sensors near chance cost more to use than they return.}
+\label{fig:trustswitch}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{All 96 episodes, including discovery time. Correct repair (\%) and mean paid checks, counting the negative control. The final column shows the percentage of episodes in which the controller buys that control on the 90\% device.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrr}\toprule
+Candidates & $p=.9$ & $p=.5$ & $p=.1$ & Checks at $.9$ & Control (\%)\\\midrule
+2 & 94.65 & 49.38 & 94.65 & 2.52 & 41.66\\
+4 & 81.82 & 24.75 & 81.82 & 3.15 & 41.34\\
+8 & 46.49 & 12.84 & 46.49 & 3.40 & 22.78\\
+16 & 21.26 & 6.24 & 21.03 & 2.94 & 18.95\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Is learning when to check worthwhile?}
+With two targets at 0.03 per check, three identical control replies lead to another test three episodes later. After a mixture of replies the agent checks again next episode. Does this timing help? We paired streams where the sensor could change mode and exchanged their test schedules. This preserves the total number of control checks at every episode. Each agent still interprets its own readings and pays for any further questions.
+
+Using its own schedule, the agent solves 78.35\% of repairs, compared with 75.89\% after the exchange. Net reward rises from 0.686 to 0.706 (difference 0.020, paired 95\% interval 0.014--0.025). With the same simple majority rule on both sides, the gain is 0.018. On the original random device the controller earns only 0.411 against 0.50 for guessing.
+
+At 0.10 per inspection, the learned policies for eight and sixteen candidates never buy a reading. A system that declines to investigate may have learned that the possible benefit is small at the offered price.
+
+\clearpage
+\subsection{A device stuck on no passes every negative control}
+\label{sec:stuck}
+
+A reader stuck on no will look perfect whenever we test it on an excluded bay. On a real target it also says no. In fresh four-target streams our learned controller spends 3.34 checks per episode on this device, reaches chance accuracy and earns 0.147 net. It would earn 0.25 in expectation by leaving the sensor alone.
+
+\paragraph{Compare two types of observation.}
+We give a separate model-based planner five possible explanations. The instrument may be usually right, random, usually reversed, stuck on no or stuck on yes. One version updates its probabilities from paid negative controls alone. The other also remembers the first paid candidate reading from each episode. These are questions it already bought. The first candidate can occasionally produce a yes on a functioning sensor even if every negative control has returned no.
+
+With four targets and a reader stuck on no, incorporating both types of observation reduces purchases from 3.16 to 0.66 per episode. Net reward rises from 0.152 to 0.231. The planner never sees the true repair outcome. This comparison uses knowledge of possible failures that the learned controller lacked.
+
+\begin{table}[H]\centering\small
+\caption{When does a longer horizon help? Mean net reward across 256 fresh streams at 0.03 per check. Both planners use both types of paid evidence. The short planner values the current and next episode. The longer one approximates 24 episodes.}
+\label{tab:horizon}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
+& 2 targets & 4 targets & 8 targets & 16 targets\\\midrule
+Usually right, short & .870 & .715 & .253 & .062\\
+Usually right, longer & .880 & .734 & .377 & .062\\
+Stuck on no, short & .485 & .231 & .119 & .062\\
+Stuck on no, longer & .483 & .215 & .093 & .062\\
+Reverses halfway, short & .817 & .674 & .222 & .062\\
+Reverses halfway, longer & .854 & .705 & .357 & .062\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{The cost of remaining curious.}
+With eight targets a longer horizon helps when the device works or reverses. It hurts when the device is stuck. With sixteen, both planners stop before collecting any evidence. The earlier learned controller still investigates at this price and earns 0.124 on the usually right device, but loses 0.056 per episode on the stuck one. The planners were designed for different fault distributions. None dominates across all of them.
+
+These failures put a condition on the earlier result. An excluded door can reveal whether the instrument reverses answers only because we assume its errors on that door tell us something about its errors on plausible doors. Knowing the answer to one kind of question may teach the wrong lesson about another.

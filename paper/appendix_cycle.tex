@@ -90,7 +90,8 @@ Parity and uncertainty & \path{fourdoor-development/}, \path{memory-action/}\\
 Matched inspection and transfer & \path{memory-action/}, \path{second-question/}\\
 Physical diagnostic and sensor & \path{active-calibration/}\\
 Choosing checks and detecting changes & \path{active-recheck/}\\
-Visual scale and larger arrays & \path{visual-scale/}\\\bottomrule
+Visual scale and larger arrays & \path{visual-scale/}\\
+Fallible reference and controls & \path{fallible-reference/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -103,9 +104,10 @@ python -m scripts.check_calibration
 python -m scripts.check_recheck
 python -m scripts.check_recheck_scale
 python -m scripts.check_visual_scale
+python -m scripts.check_fallible
 \end{verbatim}
 \paragraph{Source material.}
-The carousel and parity tables use \path{paper/numbers.tex}. Some early training files remain outside the repository. The experiment directories above contain claim indexes and commands. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The figure scripts in \path{paper/} include \path{make_cycle_figures.py}, \path{make_matched.py}, \path{make_transfer.py}, \path{make_second_question.py}, \path{make_recheck.py} and \path{make_visual_scale.py}.
+The carousel and parity tables use \path{paper/numbers.tex}. Some early training files remain outside the repository. The experiment directories above contain claim indexes and commands. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The figure scripts in \path{paper/} include \path{make_cycle_figures.py}, \path{make_matched.py}, \path{make_transfer.py}, \path{make_second_question.py}, \path{make_recheck.py} \path{make_visual_scale.py} and \path{make_fallible.py}.
 
 \clearpage
 \section{Visual scaling and inspection protocols}
@@ -141,3 +143,33 @@ We used AdamW at 0.001 with gradient norm clipped at one. Each recurrent predict
 
 \paragraph{Larger arrays.}
 We use the same sign split, sampling distinct patterns within an episode. Each bar has colour $(230,25,25)$ or $(230,164,164)$ before independent uniform variation of up to six units per channel. Each of the two networks trains for 1,200 updates of 128 fresh episodes, alternating four and eight bays, with AdamW at 0.002. The training sampler stops with probability 0.33 and otherwise inspects a uniformly chosen bay. The repair network uses cross-entropy on the correct bay. The inspection network uses binary cross-entropy for the frozen repair network's success after the sampled choice. Each training stage uses the same episodes across pooling variants within seed. Decisions cost 0.10 per inspection. The archive records all test choices and the cross-network exchanges.
+
+\clearpage
+\section{Learning to test a fallible sensor}
+\label{app:trust}
+
+\paragraph{What the agent sees.}
+The first experiment in Section~\ref{sec:fallible} reuses the three visual policies that sum the two largest values per feature. All other tests supply the plausible set. A new uniform target is drawn each episode. Only the device can persist. The agent sees the answers it buys. It never receives the target, the mode or the repair outcome during evaluation. The model that knows the mode in the table below is a privileged comparison.
+
+\paragraph{Learning from candidates.}
+We generated 196,608 training examples with $k\in\{2,3,4,6,8\}$ and equal frequencies of the three agreement rates. Given $n$ past first answers of which $h$ were positive, the inputs are $1/k$, $n/32$ and $h/n-0.5$ (zero when $n=0$). Two hidden layers of 48 SiLU units predict whether the next report agrees with a repair attempt. We minimized binary cross-entropy for 2,400 AdamW steps of 256 examples at 0.003 for each of five initializations. At test we retain the last 32 first answers. We round predicted agreement to the nearest percent and clip to 1--99\%. A dynamic program compares stopping with each possible query, averaging recursively over the two replies under this fixed estimate. The scheduled variant forces a first check in episodes 1, 5, 9 and so on if the agent would stop.
+
+\paragraph{Learning to buy a control.}
+For each price and size we fit two tables. One decides whether to pay for an excluded bay. Given the updated history, the other chooses between stopping and using a candidate plan for 90\% or 10\% agreement. Plans use the same dynamic program with the remaining budget. There are 15 possible histories of up to three control replies, including the empty history. The initial age is 12. Training starts with equal odds of the three device modes and a $1/32$ chance per episode of changing to a uniformly chosen different mode. We sum over hidden modes and histories to differentiate expected net return for 48 episodes. We use 320 Adam steps at 0.13, initialization seed 8311 and deterministic choices at test. This procedure requires the simulator's probabilities during training.
+
+\begin{table}[H]\centering\small
+\caption{Mean net reward with changing modes, 0.03 per check. Scheduled controls use a majority of up to three control replies and stop on ties. The last column knows the current mode for free.}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrr}\toprule
+Targets & Never check & Every fourth & Every episode & Learned & Mode given\\\midrule
+2 & .499 & .665 & .691 & .706 & .779\\
+4 & .248 & .484 & .495 & .512 & .595\\
+8 & .127 & .230 & .202 & .245 & .312\\
+16 & .063 & .074 & .052 & .082 & .115\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Allowing for stuck replies.}
+We add two modes, retain the same switch probability and start with equal probabilities over all five. The two-episode planner sums over all replies for the available plans. For the 24-episode approximation we retain the best contingent plan at each of 344 probability vectors per iteration (210 grid points, the prior, five near the corners and 128 random draws). We apply the same horizon at each decision. This restricted search gives no guarantee of optimality. The sequence of development tests, including the timing comparison added after the scheduled controls, is recorded in \path{docs/FALLIBLE_REFERENCE_PLAN.md}.
+
+\paragraph{Uncertainty.}
+Each condition has 256 independent streams of 96 episodes. Matched policies share targets and errors by query position. For the timing test we pair adjacent streams, exchange their control schedules and replay the original devices and targets. We resample 128 intact pairs 5,000 times and take the 2.5th and 97.5th percentiles. This measures variation across streams for a fixed controller, excluding variation from refitting.
