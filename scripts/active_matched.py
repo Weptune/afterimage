@@ -16,7 +16,7 @@ from afterimage.fourdoor_active import ROUTES, WHEELS, apply_swaps, role
 
 OUT = Path("docs/evidence/memory-action/active")
 SWAPS = tuple(combinations(range(4), 2))
-MODELS = ("blind", "plain", "routed")
+MODELS = ("blind", "plain", "routed", "learned")
 STEPS = 2000
 BATCH = 128
 
@@ -62,6 +62,8 @@ class Planner(nn.Module):
             self.start = nn.Linear(16, 48)
             self.update = nn.GRUCell(6, 48)
             width += 48
+        if name == "learned":
+            self.ops = nn.Parameter(.01 * torch.randn(6, 4, 4))
         self.head = nn.Sequential(nn.Linear(width, 64), nn.SiLU(), nn.Linear(64, 64),
                                   nn.SiLU(), nn.Linear(64, 4))
 
@@ -69,6 +71,14 @@ class Planner(nn.Module):
         start, moves, fault, offer, fault_slot, offer_slot = inputs
         if self.name == "routed":
             fault, offer = fault_slot, offer_slot
+        if self.name == "learned":
+            route = start.view(-1,4,4)
+            bank = self.ops.softmax(-1)
+            for m in moves.unbind(1):
+                transform = bank[m.argmax(-1)]
+                route = torch.where(m.any(1)[:,None,None], transform @ route, route)
+            fault = (fault[:,None,:] @ route).squeeze(1)
+            offer = offer @ route
         if self.name == "plain":
             h = self.start(start)
             for m in moves.unbind(1):
@@ -129,12 +139,12 @@ def score(p, fs, slots, price):
                 oracle_repair=float(perfect[idx,action].mean()), oracle=float(perfect.max(1).mean()))
 
 
-def run():
+def run(models=MODELS):
     torch.set_num_threads(1)
     OUT.mkdir(exist_ok=True, parents=True)
     train = features([0,1])
     held = features([2])
-    for name in MODELS:
+    for name in models:
         for seed in range(1,6):
             prefix = OUT / f"{name}-{seed}"
             path = prefix.with_suffix(".npz")
@@ -144,6 +154,14 @@ def run():
                     arrays = {s: torch.cat([model(chunk).softmax(-1) for chunk in
                               zip(*(a.split(512) for a in data[0]))]).numpy()
                               for s,data in (("seen",train),("held",held))}
+                    if name == "learned":
+                        inputs = held[0]
+                        arrays["matrices"] = model.ops.softmax(-1).numpy()
+                        for key, edits in (("skip",torch.zeros_like(inputs[1])),
+                                           ("reverse",inputs[1].flip(1))):
+                            edited = (inputs[0], edits, *inputs[2:])
+                            arrays[key] = torch.cat([model(chunk).softmax(-1) for chunk in
+                                          zip(*(a.split(512) for a in edited))]).numpy()
                 torch.save(model.state_dict(),prefix.with_suffix(".pt"))
                 temp = prefix.with_suffix(".tmp.npz")
                 np.savez_compressed(temp,**arrays)
@@ -153,10 +171,14 @@ def run():
             with np.load(path) as data:
                 for s,(_,fs,slots) in (("seen",train),("held",held)):
                     result[s] = {str(c):score(data[s],fs,slots,c) for c in (.1,.5,.8)}
+                if name == "learned":
+                    expected = np.array([apply_swaps(range(4), [s]) for s in SWAPS])
+                    result["rows_recovered"] = int((data["matrices"].argmax(-1)==expected).sum())
+                    for key in ("skip","reverse"):
+                        result[key] = score(data[key],*held[1:],.1)
             prefix.with_suffix(".json").write_text(json.dumps(result,indent=1)+"\n")
             print(name,seed, result["held"]["0.1"],flush=True)
 
 
 if __name__ == "__main__":
     run()
-
