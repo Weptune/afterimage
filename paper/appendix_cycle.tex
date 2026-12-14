@@ -1,0 +1,66 @@
+\section{Earlier results summarised in Section~\ref{sec:failure}}
+\label{app:earlier}
+
+\paragraph{The junction study (locked).}
+The junction test uses a deterministic raycaster with $64\times48$ RGB frames and independently toggleable passages. In the primary arm the earlier front state is wrong and the earlier side state is correct; changing only the side state leaves every pixel of the return frame unchanged. Two locked cohorts (C and D) each contain 128 primary layouts evaluated by the same five trained seeds, 640 trials per setting; all eight registered criteria passed separately in each cohort. Table~\ref{tab:junction} restates the primary outcome. The registered protocol, manifest and raw rows are in the repository; \path{paper/afterimage-cd-rows.zip} (SHA-256 \texttt{922b183a\ldots0db0}) reconstructs both cohort summaries and the locked verdict without loading models, and was re-run for this version. An earlier locked comparison (cohorts A and B) of natural error recurrence and executed navigation was \texttt{UNREPLICATED\_OR\_INCONCLUSIVE} overall and is not revisited. A fixed heading-cone rule reached similar joint accuracy on development layouts (67.0\% learned gate versus 68.6\% cone), so the study shows heading-based retrieval, not a learned contradiction detector. The previous release of this manuscript describes these studies in full.
+
+\begin{table}[!ht]\centering\small
+\caption{Locked junction study, primary arm (640 trials per cohort and setting).}
+\label{tab:junction}
+\begin{tabular}{lcc}\toprule
+& Cohort C & Cohort D\\\midrule
+Selective gate, visible passage correct & 85.3\% & 82.7\%\\
+Whole-frame gate, visible passage correct & 97.7\% & 95.3\%\\
+Selective gate, both answers correct & 74.06\% & 71.56\%\\
+Whole-frame gate, both answers correct & 47.81\% & 48.28\%\\
+Paired gain, percentage points [95\% interval] & $+26.25$ [17.19, 34.69] & $+23.28$ [14.69, 31.56]\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The latch and repainting studies (development).}
+Details, predictions and corrections are in \path{docs/evidence/same-odds-development/} and \path{docs/evidence/recolor-development/}. The repainting test permuted the RGB channels of both door colours together so that the recorder panel kept its meaning; every changed pixel lies inside sign and recorder paint. Predictions for five hypotheses were committed before evaluation.
+
+\section{Simulator, data ranges and matched groups}
+\label{app:sim}
+
+\paragraph{Renderer.}
+All tasks use the same vendored raycaster for walls and floors ($64\times48$ pixels, 60$^\circ$ field of view). Boards, door signs, latches and the cart are vertical world-space quads projected column by column; the four-door renderer caches each quad's projection per camera pose and draws a 32-frame episode in about 8\,ms on one CPU core. Door signs are a hue and a four-bar stripe pattern; each layout draws four distinct hues from eight and four distinct patterns from six, so a door is identified by matching it to the reference board, not by a fixed colour.
+
+\paragraph{Hidden operations.}
+Hidden motion is realised by physical operations applied one per dark frame (a carousel step or an exchange of two bays), padded with no-operations to four frames. Tests apply every element of each movement law to every arrangement through the simulator's own operations and compare with the intended permutation. Even permutations use zero or two exchanges.
+
+\paragraph{Seed ranges.}
+Every layout seed is drawn through a protected allocator (\path{afterimage/splits.py}) that refuses reserved ranges. New ranges for this cycle: four-door training 100,000,000--109,999,999 (ten streams), development 110,000,000--110,099,999, tuning 110,100,000--110,199,999, shift tests 110,200,000--110,299,999, active-task ranges from 120,000,000, and a sealed four-door confirmatory range 190,000,000--190,999,999. The historical cohorts A--D and the reserved latch and carousel ranges are untouched.
+
+\section{Evaluation version 2 for the carousel}
+\label{app:timing}
+
+The historical carousel evaluation constructed each development layout with \texttt{layout\_range(seed, 1, \ldots)[0]}, which restarts the timing cycle at every call, so all 24 layouts had timing (wait, dark) $=(0,1)$. Training pools covered all four timings. Version 2 keeps the same 24 layout seeds, appearances, histories and final arrangements and crosses each with all four timings (the explicit-timing constructor draws the same appearance for every timing). Every frozen checkpoint (60 runs) was rescored; at timing $(0,1)$ every probability reproduced version 1 to within $1.3\times10^{-10}$. Across the other three timings no pair count changed for any model or readout (\path{docs/evidence/carousel-timing-v2/table.md}).
+
+\section{Supplied assistance and supervision}
+\label{app:supervision}
+
+\begin{table}[!ht]\centering\small
+\caption{What each model receives. ``Events'' means the frame indices of the board, early view, flash, photographs and reveal; ``boxes'' means pixel boxes from renderer geometry; ``tokens'' means exact symbolic content of each event.}
+\label{tab:supervision}
+\begin{tabularx}{\linewidth}{>{\raggedright}p{3.6cm}>{\raggedright}p{3.0cm}>{\raggedright}p{3.4cm}X}\toprule
+Model & Inputs & Training signal & Built in\\\midrule
+Filter (3 or 4 doors) & events, boxes, pixels & repair bay & arrangements, movement law (or learned matrix), Bayesian combination\\
+MLP / bay-set head on the filter's perception & events, boxes, pixels & repair bay & none beyond perception\\
+Equivariant head + perception labels & events, boxes, pixels & repair bay + identities per bay, photo door, flash and photo bays (privileged) & cyclic weight sharing\\
+RGB sequence Transformer & all frames, actions, sensor flag & repair bay (+ component labels in one variant) & none\\
+Pixel world model & all frames, actions, sensor flag & next-frame prediction & none\\
+Symbolic learners & tokens & repair bay & none (MLP, GRU, Transformer); bay or cyclic symmetry (bay-set, circular)\\
+Noisy and active learners & tokens & repair bay; all-action logs (active) & planning by expected value (predictive agent)\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Predictions and their outcomes}
+\label{app:predictions}
+
+Predictions were committed before the corresponding runs: \path{docs/evidence/fourdoor-development/PREDICTIONS.md} and \path{PREDICTIONS_NOISY_ACTIVE.md} for this cycle, and the files listed there for earlier ones. \PredictionOutcomes
+
+\section{Reproduction}
+\label{app:repro}
+
+Every number in this paper is a macro in \path{paper/numbers.tex}, generated by \path{paper/make_numbers.py} from archived rows under \path{docs/evidence/}; the generator fails if a source is missing. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Commands for every run are listed in \path{HANDOFF.md} and the job registry under \path{runs/queue/}.

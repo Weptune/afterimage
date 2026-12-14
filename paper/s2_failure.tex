@@ -1,0 +1,12 @@
+\section{How a useful memory can fail}
+\label{sec:failure}
+
+Two earlier results from this project motivate the question and are summarised here; details are in Appendix~\ref{app:earlier}.
+
+\paragraph{Scoring the visible fact rewards forgetting.}
+At a simulated maze junction a world model sees, after a blind interval, one frame showing that the passage ahead has changed. The side passage is out of view and the frame is pixel-identical whether it is open or blocked. On two locked held-out cohorts of 128 layouts and five trained seeds each, a Transformer that discounts each stored view separately answered both passage questions correctly on 74.1\% and 71.6\% of trials. A training-matched model that discounts all stored views together predicted the visible passage more accurately (97.7\% and 95.3\%, against 85.3\% and 82.7\%) and answered both correctly on only 47.8\% and 48.3\%. Measured on the newly visible fact alone, the model that discarded memory looked better. A fixed rule based on viewing direction later reached similar joint accuracy on development layouts, so that result is about what is retained, not about a learned detector of contradiction.
+
+\paragraph{Stored is not used, and accuracy can hide a shortcut.}
+In a two-door latch task a pixel world model stored every fact the decision needed: fitted readers recovered the fault side (100\%), the recorder's door colour (95.7\%) and the current left door's colour (81.7\%) from its memory, and a hand rule applied to those readers reached 93.4\%. Its own imagined outcomes chose the left bay on all 768 development episodes. Two decision-only sequence models later reached 85.4\% on the same task. A rule keyed to whether a door sign is blue predicted every one of their 6{,}144 choices across six repaintings of the doors. Exchanging the green and blue channels, which leaves the physical event and the correct answer unchanged, flipped 256 of 768 decisions in each model; exchanging red and green flipped none.
+
+These are the two failure modes the rest of the paper is designed to separate: a memory scored only on the current question can discard what the next observation needs, and a model that reaches high accuracy may be answering a different question than the one we posed. Every later test therefore uses matched episodes whose inputs are identical wherever the question says they should be, and asks for \emph{both} members of a pair to be right.

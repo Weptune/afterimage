@@ -1,0 +1,20 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Distributions over permutations.}
+Tracking several objects whose identities can be confused leads to beliefs over permutations. Kondor, Howard and Jebara \cite{kondor2007} and Huang, Guestrin and Guibas \cite{huang2009} keep low-frequency Fourier coefficients of such beliefs, of which first-order marginals (per-object, per-track odds) and second-order marginals (pairs) are the lowest bands. Our parity construction is a concrete case of what that truncation discards: the sign representation of the symmetric group. That the even permutations act $(n-2)$-transitively is classical \cite{dixon1996}. We claim no novelty for the mathematics. The contribution is a rendered, pixel-audited task in which this information loss decides a physical action, matched so that every later input is identical, and measurements of what learned models do with it.
+
+\paragraph{Shell games and object permanence.}
+Video benchmarks test whether models follow objects through occlusion and containment \cite{girdhar2020cater,vanhoorick2023}. Shell-game evaluations of vision-language models find that many real clips can be solved by recognizing an object in a single frame \cite{shellgame2026}, and a recurrent vision-language model trained with per-frame supervision tracks a ball through visible swaps, with a cache transfer between games switching 98\% of later answers \cite{ye2026shell}. In those tasks the motion is visible and the tracked quantity is one object's position. In ours the motion is never seen, only its law is known, and what must be retained is a relation whose value is invisible until a later observation arrives.
+
+\paragraph{State tracking and belief representations.}
+Siems et al.\ study state tracking with permutations and partial reveals, and argue that marginal belief representations can fail under adversarial reveals \cite{siems2026}. Memory benchmarks for agents probe what is retained \cite{pasukonis2022,morad2023}, and Ni et al.\ separate remembering from credit assignment \cite{ni2023}. Our matched pairs make the retained relation the only thing that can change an answer, and our exact tables state what a given compression can achieve.
+
+\paragraph{Learning parity-like functions.}
+Parities resist gradient-based learning because no small set of inputs correlates with the label \cite{barak2022}. The parity of a permutation is a different function, a global cycle property, but the same difficulty plausibly applies to a learner that must discover it from a repair signal.
+
+\paragraph{Structured and equivariant models.}
+Differentiable filters train measurement and motion models through a Bayes filter with algorithmic priors \cite{jonschkowski2018,haarnoja2016,kloss2021}; our filter is one such model over door arrangements, with a learned matching measurement model. Modules with built-in structure generalize to held-out combinations where generic attention models fail \cite{bahdanau2019}. We report equivariant comparators because they are the strongest simple competitor to the filter.
+
+\paragraph{Value of information and interventions.}
+Choosing an observation by its expected effect on a later decision is classical decision theory \cite{howard1966}. Our active test makes the value of each observation depend on a remembered relation and supplies the exact optimum. We use interchange interventions \cite{geiger2021} to test whether the retained relation causes the downstream choice, and keep apart what a fitted probe can read, what the model's output does, and what changes under an edit \cite{hewitt2019}.
