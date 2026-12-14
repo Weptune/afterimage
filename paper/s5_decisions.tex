@@ -1,0 +1,32 @@
+\section{When should the agent change its mind, or pay to look?}
+\label{sec:decisions}
+
+Two objections remain. The first: an agent could pick the most likely early arrangement and forget its uncertainty. The second: remembering a relation is only useful once the answer arrives; it says nothing about which observation to seek. We built one test for each, with exact optima, and trained learners on exact event tokens. These learners are not visual. They isolate what kind of memory a decision needs once perception is solved.
+
+\subsection{Confidence that changes a later decision}
+\label{sec:noisy}
+
+\paragraph{The task.}
+The hidden parity class $H$ of the arrangement at the flash is equally likely to be even or odd, and the actual arrangement is never shown. A first inspection image shows an arrangement drawn from class $H$ with probability $r_1$ and from the other class otherwise; a lamp shows whether $r_1=0.60$ (amber) or $0.90$ (green), equally often. A second image is drawn independently in the same way with $r_2=0.75$. Then come the flash, two photographs and the reveal, as before. With both photographs the two remaining doors are placed by parity, so the chance of a correct repair equals the posterior probability of the chosen class. Observations are sampled forward from this process.
+
+\paragraph{Exact predictions.}
+When the two images disagree, the posterior for the first image's class is $1/3$ after an amber first image and $3/4$ after a green one: the agent should reverse in the first case and hold in the second, although its best guess before the second image was the same. A memory that keeps the full posterior (or, equivalently, the log odds) is right on $33/40$ of episodes and on $7/10$ of conflicts. A memory that keeps only which class the first image favoured is capped at $3/4$ overall and exactly $1/2$ on conflicts: averaged over the two lamp colours, the first image is exactly as reliable as the second, so the conflict is a coin toss. (Table~\ref{tab:noisy}.) A second variant offers both photographs as a sealed purchase at cost 0.40 before the second image, which is then absent. Without photographs the repair succeeds with probability $1/4$; with them, with the current confidence. The calibrated agent declines after an amber image ($0.20<0.25$) and buys after a green one ($0.50$), for an expected $3/8$; always buying gives $7/20$ and never buying $1/4$.
+
+\paragraph{Learners.}
+\NoisyResults
+
+\subsection{Choosing which photograph to buy}
+\label{sec:active}
+
+\paragraph{The task.}
+Four doors ride on a wheel in the board's order A, B, C, D. Each bay is fed by one wheel slot, and an early route board shows which (Figure~\ref{fig:active}); later frames may show cable exchanges between two bays. In the dark the wheel turns by a random offset and flips over half the time, unseen: eight equally likely wheel states. Bay $f$ flashes. The board then offers two photographs, each of a marked bay, at a price, or the agent may commit at once. After an unseen rearrangement and the reveal, it sends the cart. Reward is 1 for repairing the jammed door, minus the price.
+
+In every history each bay is equally likely to hold any door. The bay fed by the slot opposite the flashing bay's slot names the jammed door exactly, because opposite doors on the wheel are fixed pairs (A with C, B with D). A bay fed by a neighbouring slot leaves two candidates, because the flip is unknown. Which offered bay is the opposite one depends only on the remembered route. In the worked example, two routes differ only in which of bays 2 and 3 is fed by the opposite slot. With price 0.10 and balanced histories, committing at once is worth $1/4$, always buying the less informative photograph $2/5$, the best fixed choice of photograph $13/20$, and choosing by the remembered route $9/10$.
+
+\paragraph{The family.}
+Training and test cases draw the flashing bay, the route, zero to two visible cable exchanges, the wheel state and the reveal at random, with the offered pair containing one opposite and one neighbouring bay in random order (decisive cases), or two neighbours (ties). Prices of 0.1, 0.3 and 0.8 appear in training; 0.2, 0.5 and 0.9 only at test. At 0.8 and 0.9 committing is optimal. Three folds each hold out one of the three ways to pair the four bays into opposite pairs: eight of the 24 final routes, an unseen route family.
+
+\paragraph{Learners.}
+All learners see exact tokens and are trained from all-action simulator logs: for each sampled hidden state, the photograph from every offered bay and the outcome of every repair. No oracle query label is used. The predictive agent learns to predict the photographed door for any bay and the jammed door given what it has seen, then plans: the value of buying a photograph is the expected best repair after it, averaged over the predicted photograph, minus the price. The model-free agent regresses the realized net reward of each action when the repair is made by the same learned predictor. A no-history control removes the route and exchanges.
+
+\ActiveResults
