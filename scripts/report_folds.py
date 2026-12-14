@@ -42,7 +42,7 @@ def collect(args):
     cells = defaultdict(list)   # family -> list of (order, f, j, held, correct)
     specs = []
     for d in sorted(glob.glob("runs/carousel/structured/*f*-*-i*/rows.csv")):
-        m = re.search(r"/(?:pilot-)?f(\d)-(\w+)-i(\d+)/", d)
+        m = re.search(r"/(?:pilot-)?f(\d)-([\w-]+?)-i(\d+)/", d)
         specs.append((d, int(m.group(1)), int(m.group(3)), m.group(2)))
     for d in sorted(glob.glob("runs/carousel/folds/*-f*-*-i*/rows.csv")):
         m = re.search(r"/(\w+)-f(\d)-(\w+)-i(\d+)/", d)
