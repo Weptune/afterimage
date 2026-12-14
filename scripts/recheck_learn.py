@@ -41,15 +41,20 @@ def model():
                          nn.SiLU(), nn.Linear(96, 31))
 
 
-def fit(patterns, targets, exclude_two, seed):
+def fit(patterns, targets, exclude_two, seed, balanced=False):
     use = (patterns != 0).sum(1) != 2 if exclude_two else np.ones(len(patterns), bool)
     x = torch.eye(4)[torch.tensor(patterns[use], dtype=torch.long)].flatten(1)
     y = torch.tensor(targets[:, use].mean(0), dtype=torch.float32)
     torch.manual_seed(seed)
     net = model()
     opt = torch.optim.Adam(net.parameters(), lr=.003)
+    sizes = (patterns[use] != 0).sum(1)
+    weights = torch.tensor(1. / np.bincount(sizes)[sizes], dtype=torch.float32)
     for _ in range(1800):
-        idx = torch.randint(len(x), (192,))
+        if balanced:
+            idx = torch.cat([torch.randint(len(x), (96,)), torch.multinomial(weights, 96, True)])
+        else:
+            idx = torch.randint(len(x), (192,))
         loss = (net(x[idx])-y[idx]).square().mean()
         opt.zero_grad()
         loss.backward()
@@ -77,11 +82,16 @@ def evaluate(net, answers, allowed, centred):
     return action, final, stats
 
 
-def run():
+def run(balanced=False):
     torch.set_num_threads(1)
     y, _ = library()
-    x, truth, rewards_by_world = rewards(y)
-    np.savez_compressed(OUT/"training.npz", features=x, worlds=truth, reward=rewards_by_world)
+    prefix = "balanced-" if balanced else ""
+    if balanced:
+        with np.load(OUT/"training.npz") as bank:
+            x, rewards_by_world = bank["features"], bank["reward"]
+    else:
+        x, truth, rewards_by_world = rewards(y)
+        np.savez_compressed(OUT/"training.npz", features=x, worlds=truth, reward=rewards_by_world)
     with np.load(OUT/"mixed.npz") as f:
         allowed = f["allowed"]
     with np.load(OUT/"frames.npz") as f:
@@ -90,16 +100,17 @@ def run():
     results, traces = {}, {}
     for held in (True, False):
         for seed in range(1, 6):
-            key = f"{'held' if held else 'full'}-{seed}"
-            net = fit(x, rewards_by_world, held, seed)
+            key = prefix + f"{'held' if held else 'full'}-{seed}"
+            net = fit(x, rewards_by_world, held, seed, balanced)
             action, final, stats = evaluate(net, y, allowed, centred)
             torch.save(net.state_dict(), OUT/f"{key}.pt")
             results[key] = stats
             traces[key+"_actions"], traces[key+"_pred"] = action, final
             print(key, stats, flush=True)
-    (OUT/"learned.json").write_text(json.dumps(results, indent=1)+"\n")
-    np.savez_compressed(OUT/"learned.npz", **traces)
+    (OUT/f"{prefix}learned.json").write_text(json.dumps(results, indent=1)+"\n")
+    np.savez_compressed(OUT/f"{prefix}learned.npz", **traces)
 
 
 if __name__ == "__main__":
     run()
+    run(True)
