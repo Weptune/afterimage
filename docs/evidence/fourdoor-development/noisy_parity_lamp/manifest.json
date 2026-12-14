@@ -1,0 +1,21 @@
+{
+ "models": [
+  "gru",
+  "mlp",
+  "sign",
+  "scalar"
+ ],
+ "condition": "lamp",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "updates": 3000,
+ "batch": 128,
+ "tokens": "parity",
+ "predictions_commit": "50d4ad6aafba164e2c53534ad3ef573cd9c8eb86",
+ "out": "runs/fourdoor/noisy/parity-lamp"
+}
