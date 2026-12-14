@@ -12,8 +12,13 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 21–26 | The reliability of the next clue changes how many messages the agent needs. The earlier wiring determines which camera is worth buying. |
 | 27–30 | A second question exposes ambiguity after rounding. Physical measurements resolve it. Rendered images introduce a separate camera-alignment problem. |
 | 31–33 | The agent identifies the wiring from pairs of commands. A nine-test design corrects one false reading. Repeated visual errors can still defeat it. |
-| 33–36 | Related work, limitations, conclusions and references |
-| 37–40 | Protocols, controls, supplied information, predictions and an evidence index |
+| 34–35 | A blank display leaves several possible wirings. One chosen measurement can resolve two ambiguities. Networks learn to choose among the tests. |
+| 36–37 | Some faults look perfectly normal. A monitor, occasional trusted comparisons and checks of an earlier correction handle different failures. |
+| 38 | A network learns when to check. Identical pictures from a healthy and a faulty device expose the limit of its prediction. |
+| 39–41 | Related work, limitations, conclusions and references |
+| 42–45 | Protocols, controls, supplied information, predictions and an evidence index |
+
+See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
 ## Build and verify
 

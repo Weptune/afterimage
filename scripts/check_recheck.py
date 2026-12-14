@@ -117,13 +117,58 @@ def check_streams(y):
                         assert np.isclose((exact-.1*paid)[:, 32:].mean(), record["net"])
 
 
+def check_sparse(y):
+    power = 4**np.arange(6)
+    inverse = (y[:, :6] @ power).argsort()
+    with np.load(ROOT/"sparse.npz") as bank:
+        ids = bank["ids"]
+        rows = np.arange(len(ids))
+        shown = y[bank["twins"], :6]
+        correct = y[ids, :6]
+        change = shown != correct
+        assert np.all(shown[change] == (correct[change]+1)%4)
+        assert np.array_equal(inverse[shown @ power], bank["twins"])
+        for seed, record in info("sparse").items():
+            assert np.array_equal(bank[seed+"_fault_score"], bank[seed+"_twin_score"])
+            for name in ("fault", "healthy", "twin"):
+                key = seed+"_"+name+"_"
+                history = correct if name == "healthy" else shown
+                last = history[:, -1]
+                truth = shown[:, -1] if name == "twin" else correct[:, -1]
+                score = bank[key+"score"]
+                q = np.where(score.max(1) > .1, score.argmax(1), -1)
+                paid = q >= 0
+                assert np.array_equal(q, bank[key+"learned_query"])
+                assert np.array_equal(bank[key+"receipt"], np.where(paid, truth[rows, q], -1))
+                counts = (history.reshape(len(ids), -1, 1) == last[:, None, :]).sum(1)
+                popular = counts.argmax(1)
+                assert np.isclose(record[name]["calibration"]["brier"],
+                                  np.mean((score-(last != truth))**2))
+                for policy, action in dict(passive=np.full(len(q), -1), learned=q,
+                        random=np.where(paid, bank["field"], -1),
+                        mode=np.where(paid, popular, -1), always_mode=popular,
+                        shuffled=bank[key+"shuffled_query"]).items():
+                    m = record[name][policy]
+                    changed = last.copy()
+                    take = action >= 0
+                    idx = rows[take], action[take]
+                    changed[idx] = truth[idx]
+                    if policy == "learned":
+                        assert np.array_equal(inverse[changed @ power], bank[key+"prediction"])
+                    assert m["found"] == (changed != last).any(1).mean()
+                    assert m["buy"] == take.mean()
+                    assert m["exact"] == (changed == truth).all(1).mean()
+                    assert np.isclose(m["net"], m["exact"]-.1*m["buy"])
+
+
 def run():
     with np.load(ROOT.parent/"active-calibration"/"family.npz") as data:
         y = data["answers"][:, info("scores")["order"]]
     check_sets(y)
     check_streams(y)
+    check_sparse(y)
     print("Verified RGB equivalence classes, all 30 test partitions, selected reports, "
-          "20 learned policy scores, stream receipts and recovery windows.")
+          "25 learned policy scores, stream receipts, recovery windows and matched healthy twins.")
 
 
 if __name__ == "__main__":

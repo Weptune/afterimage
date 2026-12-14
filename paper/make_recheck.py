@@ -103,6 +103,54 @@ def recovery():
         save(fig,"restoration")
 
 
+def twins():
+    with np.load(src.parent/"active-calibration"/"family.npz") as lib:
+        y = lib["answers"][:, json.loads((src/"scores.json").read_text())["order"]]
+    with np.load(src/"sparse.npz") as bank, np.load(src/"drift.npz") as f:
+        x = y[bank["twins"], :6]
+        z = y[bank["ids"], :6]
+        q = bank["1_fault_learned_query"]
+        picks = np.arange(len(q))
+        ok = (x[:, -1] != z[:, -1]).sum(1) == 1
+        i = np.flatnonzero(ok & (q >= 0) & (x[picks, -1, q] != z[picks, -1, q]))[0]
+        pictures = f["frames"][i%64]
+        field = q[i]
+        chosen = x[i, -1, field]
+        assert field == bank["1_twin_learned_query"][i]
+        reports = [bank[f"1_{key}_receipt"][i] for key in ("fault", "twin")]
+    fig = plt.figure(figsize=(10, 3.58))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis("off")
+
+    def label(u, v, s, size=12, color=navy, weight="normal", ha="left"):
+        ax.text(u, v, s, fontsize=size, color=color, weight=weight, ha=ha, va="center")
+
+    def photo(left, bottom, symbol):
+        pane = fig.add_axes([left, bottom, .137, .17])
+        pane.imshow(pictures[symbol, 12:36, :42], interpolation="nearest", aspect="auto")
+        pane.axis("off")
+
+    label(.01, .93, "Both cameras show the same six readings", 15, weight="bold")
+    label(.01, .825, f"Over 16 episodes, the display showed {chosen+1} on {(x[i]==chosen).sum()} of 96 readings. The agent checks the first such field.", 11)
+    for k, symbol in enumerate(x[i, -1]):
+        left = .016+k*.166
+        if k == field:
+            ax.add_patch(Rectangle((left-.005, .585), .147, .20, color=blue, lw=0))
+        photo(left, .60, symbol)
+        label(left+.068, .537, str(symbol+1)+("  ·  check" if k == field else ""), 11,
+              blue if k == field else grey, "bold", "center")
+    for m, (report, title, color) in enumerate(zip(reports, ["Faulty camera","Healthy camera"], [rust,teal])):
+        left = .004 + .502*m
+        ax.add_patch(Rectangle((left, .02), .489, .428, color="#F0F5F8", lw=0))
+        label(left+.018, .364, title, 14, color, "bold")
+        photo(left+.018, .087, report)
+        label(left+.178, .218, f"Reference shows {report+1}", 12, navy, "bold")
+        label(left+.178, .121, f"Change {chosen+1} to {report+1}" if chosen != report else f"Keep {chosen+1}", 12, color)
+    save(fig, "sensor_twins")
+
+
 if __name__ == "__main__":
     example()
     recovery()
+    twins()

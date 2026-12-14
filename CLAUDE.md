@@ -2,9 +2,9 @@
 
 **[Read the complete paper](paper/main.pdf)** · [Editable source](paper/main.tex) · [Standalone TeX archive](paper/afterimage-tex.zip) · [Build and reading guide](paper/README.md)
 
-The paper follows the project from the first wall forecasts through memory swaps, two locked maze studies, moving doors, parity, choosing a camera and testing what the agent learned about the wiring. Pages 31–33 show how to check that wiring when one physical measurement can be wrong. Page 2 links to each question. Page 40 maps the findings to the evidence. The first locked study was inconclusive overall. The second passed on its own terms. The later door and inspection experiments are development results.
+The paper follows the project from the first wall forecasts through memory swaps, two locked maze studies, moving doors, parity, choosing a camera and testing what the agent learned about the wiring. Pages 31–33 show how to check that wiring when one physical measurement can be wrong. Pages 34–38 ask whether the agent can recognize an unreliable display, choose evidence and notice a repair. Page 2 links to the questions and page 45 maps the findings to the evidence. The first locked study was inconclusive overall. The second passed on its own terms. The later door and inspection experiments are development results.
 
-For future edits, keep one manuscript rooted at `paper/main.tex`. Run `python paper/build.py` from the project root. Read [STATUS.md](STATUS.md) for current work and the [latest evidence index](docs/evidence/active-calibration/README.md) for reproduction.
+For future edits, keep one manuscript rooted at `paper/main.tex`. Run `python paper/build.py` from the project root. Read [STATUS.md](STATUS.md) for current work and the [latest evidence index](docs/evidence/active-recheck/README.md) for reproduction.
 
 ## Earlier project notes
 

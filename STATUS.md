@@ -1,10 +1,16 @@
 # Afterimage | 14 December 2026
 
+The [45-page manuscript](paper/main.pdf) now follows the sensor experiments through a repaired camera and a healthy world that exactly imitates a fault. See [pages 34–38 and the archived experiments](docs/evidence/active-recheck/README.md). All 91 targeted tests passed. The reconstruction covers 25 trained policy scores and the paired stream decisions. We verified 40 bookmarks, 88 internal links and the 45 files in the TeX archive. Development only.
+
+The one-check planner takes exact wiring recovery from 44.84% to 90.52% under clipping. A frequency monitor misses swaps, so an occasional trusted comparison is necessary under our uniform population. A designed check of the correction gets 95.71% in the first 32 episodes after an unexpected repair. A separate network trained on sparse comparisons improves from 50.78% with random fields at the same purchase events to 61.00%. The most common available label ties it. Identical histories under a healthy device cost 88.01 unnecessary checks per 100 histories.
+
+The next open question is how to choose evidence when the reference can also fail. Preserve the matched healthy controls. Distinguish two agreeing but dependent devices from independent evidence. Specify when the true cause is identifiable before training. Continue in the single manuscript.
+
+## Previous calibration study
+
 The [40-page manuscript](paper/main.pdf) adds a physical wiring diagnostic on pages 31–33. The [new evidence](docs/evidence/active-calibration/README.md) includes exact schedules, raw responses, fitted sensor readers and an independent scorer. All 82 targeted tests passed. There are 35 bookmarks and 82 verified internal links. This is development work. No reserved cohorts, external submission or push.
 
 Six chosen compound measurements distinguish all 4,096 tables. Nine are necessary and sufficient in the worst case with one wrong answer. Two wrong reports can defeat the check. A learned seven-weight tick reader matched a hand rule at 128 fresh angles but both failed under cropping. The original inspection models remain frozen.
-
-The next question is whether an agent can recognize that a sensor is unreliable and choose a different observation before silently accepting the wrong table. Compare with simply reading all nine and using a separate view. Keep both the physical observation budget and the cost of changing views explicit.
 
 ## Previous manuscript revision
 
