@@ -43,4 +43,12 @@ Trained from the repair decision alone, the structured model learns its percepti
 
 \subsection{What the structure buys, and what was supplied}
 
-[[CAR-ABLATE]]
+Which ingredient does the work? We separated two jobs, learning perception from the repair decision and extending the relationship to unseen combinations, using four comparators that share the structured model's perception module, inputs, data and budget (Table~\ref{tab:carousel}).
+
+\emph{Extending the relationship.} With perfect perception, a network that is equivariant to relabeling the bays cyclically, a circular convolution over the bay axis with no hypothesis space, generalized completely: 100\% of held-out pairs in all 15 runs. On images, the same equivariant head reached 96--100\% of held-out pairs once its perception was supervised directly with privileged identity labels (one seed per fold). An MLP head with the same supervised perception did not fit even the seen cases (0--7\%). Generalizing to unseen combinations therefore does not require keeping several hypotheses. It requires an architecture in which the same operation applies at every relative position, which both the filter and the equivariant head provide.
+
+\emph{Learning perception from the decision.} Without perception labels, only the filter learned anything. The MLP and equivariant heads stayed at chance on seen and held-out pairs alike, [[LONG-BUDGET]]. Through the filter, the gradient of the repair loss reaches each matching score directly: changing one identity likelihood changes the posterior over arrangements, and with it the answer. Through a generic head, a matching score affects the answer only together with the others, the same difficulty that stopped the latch learners.
+
+\emph{The rotation need not be supplied.} Replacing the supplied rotation with a free $6\times 6$ transition matrix over arrangements, initialized uniform and learned from the decision, gave [[LEARNED-COUNTS]]. On average [[LEARNED-ROT]] of each learned row's mass lay on the three cyclic rotations. The hypothesis space and the exact combination are what must be supplied, together with the event timing and crop boxes.
+
+\emph{A pixel world model.} [[WM-RESULT]]
