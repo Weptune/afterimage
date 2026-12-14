@@ -1,0 +1,63 @@
+{
+ "code_commit": "c283b474be08a1db5c92ff53c791b775f1d22d15",
+ "predictions_commit": "edbed2d7d329f94ca3277d519c75ea131d011391",
+ "config": {
+  "pool": "runs/carousel/pools/fixed-s0",
+  "fold": "0",
+  "targets": "decision",
+  "init_seed": 1,
+  "order_seed": 0,
+  "updates": 6000,
+  "batch": 16,
+  "lr": 0.0005,
+  "save_every": 1000,
+  "dev_layouts": 24,
+  "predictions_commit": "edbed2d7d329f94ca3277d519c75ea131d011391",
+  "out": "runs/carousel/folds/fixed-f0-decision-i1",
+  "resume": true
+ },
+ "fold": "0",
+ "targets": [
+  "repair_bay"
+ ],
+ "pool_frames_sha256": [
+  "1386d99bd901485eed474821a5da9477614a0ba11e01e16355abc56cdd67fa54",
+  "99b6c8e6599a6c6f992942749fc706939a82054d21f1ce191c68d7f1cad6a01b",
+  "cf3e4f19841ecf8a39bfdbc74390d7594aab549c2cc4ab21a8c26d7241f9811c",
+  "b2150337b5f022fb4ca83b037a9a54380f4abb69cdf0b88f28f28b7c65e1e72c"
+ ],
+ "pool_stream": 0,
+ "identity": "fixed",
+ "training_episodes_available": 18668,
+ "parameters": 378155,
+ "wall_seconds_this_session": 1677.6677936999997,
+ "final_checkpoint": "runs/carousel/folds/fixed-f0-decision-i1/step-006000.pt",
+ "checkpoint_sha256": "6ccd6395dfd854b7057e9ce2a45694f0ec4c2cc6ee6494748e870d6bd28d0964",
+ "dev_layouts": [
+  30000000,
+  30000001,
+  30000002,
+  30000003,
+  30000004,
+  30000005,
+  30000006,
+  30000007,
+  30000008,
+  30000009,
+  30000010,
+  30000011,
+  30000012,
+  30000013,
+  30000014,
+  30000015,
+  30000016,
+  30000017,
+  30000018,
+  30000019,
+  30000020,
+  30000021,
+  30000022,
+  30000023
+ ],
+ "rows_sha256": "3a334133605958b715cd90f26f0cdf38915237f0fb6495cee540f0216296a92a"
+}

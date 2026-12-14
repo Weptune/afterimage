@@ -1,0 +1,25 @@
+{
+ "code_commit": "b002fc86ba4717b937879afd24182d77970cb15b",
+ "predictions_commit": "68ca0f01e6f155e7f25a51064efafe57f0605c9f",
+ "config": {
+  "pool": "runs/carousel/pools/fixed-s0",
+  "fold": "2",
+  "model": "structured",
+  "memory": "joint",
+  "transition": "rotation",
+  "init_seed": 2,
+  "order_seed": 0,
+  "updates": 3000,
+  "batch": 16,
+  "lr": 0.001,
+  "dev_layouts": 24,
+  "predictions_commit": "68ca0f01e6f155e7f25a51064efafe57f0605c9f",
+  "out": "runs/carousel/structured/f2-structured-i2"
+ },
+ "wall_seconds": 120.29645157499999,
+ "parameters": 14915,
+ "checkpoint_sha256": "328a01692a7cb62467ce13f126c9165d4fc701d3356d73980291fdc4f2c3dd71",
+ "rows_sha256": "dc7da3b780d9055800489911a5ec2a2c6f07c808f12f6aaf6c7fe4f09d79e777",
+ "supplied": "event timing; fixed crop boxes from renderer geometry",
+ "hard_coded": "hypothesis space, exact Bayesian combination, cyclic rotation"
+}

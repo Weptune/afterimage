@@ -1,0 +1,258 @@
+{
+ "runs/carousel/folds/fixed-f0-decision-i1/step-006000.pt": {
+  "all": {
+   "opposite_decisive_both_repair": {
+    "mean": 0.0,
+    "n": 432,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.33217592592592593,
+    "n": 864,
+    "layouts": 24,
+    "ci95": [
+     0.30787037037037035,
+     0.35532407407407407
+    ]
+   },
+   "repair_opposite_easy": {
+    "mean": 0.3333333333333333,
+    "n": 432,
+    "layouts": 24,
+    "ci95": [
+     0.2638888888888889,
+     0.4074074074074074
+    ]
+   },
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 288,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 432,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "legacy_held": {
+   "opposite_decisive_both_repair": null,
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.4444444444444444,
+    "n": 144,
+    "layouts": 24,
+    "ci95": [
+     0.3611111111111111,
+     0.5277777777777778
+    ]
+   },
+   "repair_opposite_easy": null,
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 48,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 48,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "legacy_seen": {
+   "opposite_decisive_both_repair": {
+    "mean": 0.0,
+    "n": 288,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.30972222222222223,
+    "n": 720,
+    "layouts": 24,
+    "ci95": [
+     0.2861111111111111,
+     0.3333333333333333
+    ]
+   },
+   "repair_opposite_easy": {
+    "mean": 0.3333333333333333,
+    "n": 432,
+    "layouts": 24,
+    "ci95": [
+     0.2638888888888889,
+     0.4074074074074074
+    ]
+   },
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 240,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 384,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "fold0_held": {
+   "opposite_decisive_both_repair": {
+    "mean": 0.0,
+    "n": 144,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.3402777777777778,
+    "n": 288,
+    "layouts": 24,
+    "ci95": [
+     0.3090277777777778,
+     0.37161458333333286
+    ]
+   },
+   "repair_opposite_easy": null,
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "fold1_held": {
+   "opposite_decisive_both_repair": {
+    "mean": 0.0,
+    "n": 144,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.3298611111111111,
+    "n": 288,
+    "layouts": 24,
+    "ci95": [
+     0.2881944444444444,
+     0.3680555555555556
+    ]
+   },
+   "repair_opposite_easy": null,
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "fold2_held": {
+   "opposite_decisive_both_repair": {
+    "mean": 0.0,
+    "n": 144,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "opposite_decisive_both_identity": null,
+   "repair_opposite_decisive": {
+    "mean": 0.3263888888888889,
+    "n": 288,
+    "layouts": 24,
+    "ci95": [
+     0.2916666666666667,
+     0.3576388888888889
+    ]
+   },
+   "repair_opposite_easy": null,
+   "identity_opposite_decisive": null,
+   "photos_both_repair": {
+    "mean": 0.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "nuisance_consistent": {
+    "mean": 1.0,
+    "n": 96,
+    "layouts": 24,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ }
+}
