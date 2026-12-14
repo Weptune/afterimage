@@ -81,3 +81,22 @@ AV2. Predictive agent with the route, 3,000 updates: seen <= 0.70 (the v1 retrai
      predictor ignored the route; I expect the same without the shortcut) -- i.e. no better than no
      history. Low confidence.
 AV3. 20,000 updates (fold 2, initialization 1): seen >= 0.80; held-out family <= 0.70.
+
+## Noisy learners: outcome of the arrangement-token run, and a parity-token condition (before running it)
+
+Outcome (lamp condition, 4 models x 5 initializations, archived as `noisy_lamp`): every learner is at
+chance between the two completions, overall and on conflicts (49.8-50.4% in every cell; exact optimum
+75.7%/90.1% overall by lamp, 67.7%/75.8% on conflicts). NP1 and NP3 failed; NP2 is uninformative (the
+unconstrained models are at the same level as the one-bit model). The learners did not discover the
+parity of the cue arrangements from the repair signal at this budget. The numeric condition was
+stopped before completion for the same reason (no rows written).
+
+Parity-token condition (`--tokens parity`, privileged): each cue is given as the class it favours, and
+the later evidence as the repair bay of the even and of the odd completion, so only the memory format
+is tested.
+
+NQ1. GRU, MLP and one-number bottleneck: within 2 points of 33/40 overall and of 7/10 on conflicts;
+     reverse on >= 90% of amber conflicts and hold on >= 90% of green conflicts.
+NQ2. One-bit bottleneck: within 2 points of 1/2 on conflicts and 3/4 overall.
+NQ3. Numeric reliability, held-out values 0.55, 0.70, 0.80, 0.95: GRU reverses on most conflicts at 0.55
+     and 0.70 and holds at 0.80 and 0.95.

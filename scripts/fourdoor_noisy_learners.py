@@ -56,8 +56,18 @@ def sample(rng, n, r1_values=(0.6, 0.9)):
                 post1=post1, rep_even=rep[:, 0], rep_odd=rep[:, 1])
 
 
-def tensors(d, condition):
+def tensors(d, condition, tokens="arrangement"):
+    """tokens="arrangement": cue images given as exact arrangements (the learner must compute parity).
+    tokens="parity": each cue given as the class it favours, and the later evidence as the repair bay
+    of the even and of the odd completion (privileged: the parity computation is done for the learner)."""
     oh = lambda x, n=4: F.one_hot(torch.as_tensor(np.asarray(x), dtype=torch.long), n).float()
+    if tokens == "parity":
+        lamp = (torch.as_tensor(d["r1"], dtype=torch.float32)[:, None] if condition == "numeric"
+                else F.one_hot(torch.as_tensor((d["r1"] > 0.75).astype(int)), 2).float())
+        cue1 = torch.cat([F.one_hot(torch.as_tensor(d["says1"]), 2).float(), lamp], 1)
+        cue2 = F.pad(F.one_hot(torch.as_tensor(d["says2"]), 2).float(), (0, 14))
+        later = torch.cat([oh(d["rep_even"]), oh(d["rep_odd"]), torch.zeros(len(d["y"]), 28)], 1)
+        return F.pad(cue1, (0, 16 + (1 if condition == "numeric" else 2) - cue1.shape[1])), cue2, later
     lamp = (torch.as_tensor(d["r1"], dtype=torch.float32)[:, None] if condition == "numeric"
             else F.one_hot(torch.as_tensor((d["r1"] > 0.75).astype(int)), 2).float())
     cue1 = torch.cat([oh(d["c1"]).flatten(1), lamp], 1)
@@ -103,6 +113,7 @@ def main():
     p.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
     p.add_argument("--updates", type=int, default=3000)
     p.add_argument("--batch", type=int, default=128)
+    p.add_argument("--tokens", choices=("arrangement", "parity"), default="arrangement")
     p.add_argument("--predictions-commit", default="")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
@@ -122,13 +133,13 @@ def main():
             rng = np.random.default_rng([seed, 31])
             for step in range(a.updates):
                 d = sample(rng, a.batch)
-                loss = F.cross_entropy(net(*tensors(d, a.condition)), torch.as_tensor(d["y"]))
+                loss = F.cross_entropy(net(*tensors(d, a.condition, a.tokens)), torch.as_tensor(d["y"]))
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 opt.step()
             for tname, d in tests.items():
                 with torch.inference_mode():
-                    pr = F.softmax(net(*tensors(d, a.condition)).double(), -1).numpy()
+                    pr = F.softmax(net(*tensors(d, a.condition, a.tokens)).double(), -1).numpy()
                 ch = pr.argmax(1)
                 conflict = d["says1"] != d["says2"]
                 chose_cue2 = np.where(d["says2"] == 1, ch == d["rep_odd"], ch == d["rep_even"])
@@ -138,7 +149,7 @@ def main():
                 for r1 in sorted(set(d["r1"].tolist())):
                     m = d["r1"] == r1
                     for subset, mm in (("all", m), ("conflict", m & conflict)):
-                        rows.append(dict(model=name, condition=a.condition, seed=seed, test=tname, r1=r1, subset=subset,
+                        rows.append(dict(model=name, condition=a.condition, tokens=a.tokens, seed=seed, test=tname, r1=r1, subset=subset,
                                          n=int(mm.sum()), correct=int((ch[mm] == d["y"][mm]).sum()),
                                          exact_correct=int((exact_choice[mm] == d["y"][mm]).sum()),
                                          chose_cue2=int(chose_cue2[mm].sum()),
