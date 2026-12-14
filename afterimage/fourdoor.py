@@ -193,6 +193,8 @@ class Scene:
     photo: tuple | None = None                   # (bay, identity)
     offer: tuple | None = None                   # active task: two marked bays and a price tick count
     cart: int | None = None
+    route: tuple | None = None                   # active task: wheel slot feeding each bay
+    lamp: tuple | None = None                    # noisy task: reliability lamp colour on the board
 
 
 def _board_tex(layout, scene):
@@ -212,6 +214,22 @@ def _board_tex(layout, scene):
         lo, hi = 0.40, 0.98
         m = (u >= lo) & (u < hi)
         t[m] = layout.sign(k)[((u[m] - lo) / (hi - lo) * TEX).astype(int)]
+    elif scene.board == "route":
+        # One column per bay; the number of bright ticks in a column is (wheel slot + 1).
+        for b, slot in enumerate(scene.route):
+            base = b / N + 0.03
+            for i in range(slot + 1):
+                lo = base + 0.02 + i * 0.05
+                t[(u >= lo) & (u < lo + 0.03)] = (235, 235, 235)
+            t[(u >= (b + 1) / N - 0.02) & (u < (b + 1) / N)] = (20, 20, 24)
+    elif scene.board == "cue":
+        # Noisy task: an inspection image of an arrangement (four small signs) and a reliability lamp.
+        arr, lamp = scene.photo, scene.lamp
+        for b, ident in enumerate(arr):
+            lo, hi = 0.02 + b * 0.19, 0.02 + b * 0.19 + 0.16
+            m = (u >= lo) & (u < hi)
+            t[m] = layout.sign(ident)[((u[m] - lo) / (hi - lo) * TEX).astype(int)]
+        t[(u >= 0.82) & (u < 0.97)] = lamp
     elif scene.board == "offer":
         # Two price-tagged options: a slot strip per option with its bay marked, plus price ticks.
         bays, ticks = scene.offer
