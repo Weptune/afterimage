@@ -238,6 +238,45 @@ def fig_active():
 FIGS["active_replay"] = fig_active
 
 
+def fig_noisy():
+    """Two histories that differ only in the first cue's reliability lamp."""
+    from fractions import Fraction as Fr
+    from afterimage.fourdoor_noisy import build_noisy, posterior_h1
+    seed = allocate("fourdoor/tune", 1)
+    lay = fd.Layout.from_seed(seed, timing=(0, 1))
+    cue1, cue2 = (0, 1, 2, 3), (1, 0, 2, 3)                 # even, then odd: the cues disagree
+    world = (3, 1, 2, 0)                                     # odd completion (shared; never shown)
+    now = (1, 0, 3, 2)
+    f, photos = 0, (1, 2)
+    comp = {fd.parity(a): a for a in fd.ALL if a[1] == world[1] and a[2] == world[2]}
+    rows_ = []
+    for lamp, r1 in (("amber", Fr(3, 5)), ("green", Fr(9, 10))):
+        p_even = 1 - posterior_h1([(0, r1), (1, Fr(3, 4))])  # cue 1 says even (0), cue 2 says odd (1)
+        best = 0 if p_even > Fr(1, 2) else 1
+        repair = now.index(comp[best][f])
+        rows_.append((lamp, p_even, best, repair, build_noisy(lay, cue1, lamp, cue2, world, f, photos, now, repair)))
+    cols = [("Board", 0), ("Cue 1: even,\ngauge $r_1$", 2), ("Cue 2: odd,\ngauge 0.75", 4), ("Bay 1\nflashes", 14),
+            ("Photo 1", 21), ("Photo 2", 23), ("Reveal", 29)]
+    fig, axes = plt.subplots(2, len(cols), figsize=(6.6, 1.8), gridspec_kw=dict(wspace=0.05, hspace=0.06))
+    for r, (lamp, p_even, best, repair, ep) in enumerate(rows_):
+        for k, (title, t) in enumerate(cols):
+            show(axes[r, k], ep["inputs"][t], title if r == 0 else None)
+        axes[r, 0].set_ylabel(f"$r_1$ = {0.6 if lamp == 'amber' else 0.9}", fontsize=7, rotation=0, ha="right", va="center", labelpad=4)
+        verdict = "reverse" if best == 1 else "hold"
+        axes[r, -1].text(1.05, 0.5, f"P(even) = {p_even}\n{verdict}: repair bay {repair + 1}", transform=axes[r, -1].transAxes,
+                         fontsize=7, va="center", color=ACCENT if r == 0 else ACCENT2)
+    out = OUT / "noisy_pair.pdf"
+    fig.savefig(out, bbox_inches="tight", dpi=300)
+    fig.savefig(out.with_suffix(".png"), bbox_inches="tight", dpi=200)
+    plt.close(fig)
+    manifest_update("noisy_pair", dict(layout_seed=seed, namespace="fourdoor/tune", cue1=cue1, cue2=cue2, world=world, now=now,
+                                       fault=f, photo_bays=photos, frames=[t for _, t in cols]))
+    return out
+
+
+FIGS["noisy_pair"] = fig_noisy
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(FIGS)
     OUT.mkdir(parents=True, exist_ok=True)

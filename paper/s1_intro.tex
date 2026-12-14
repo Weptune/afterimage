@@ -1,0 +1,31 @@
+\section{Introduction}
+\label{sec:intro}
+
+Look at the two rows of Figure~\ref{fig:films}. In both, four doors stand in four bays. The lights go out and the doors are shuffled unseen. A latch flashes at the first bay: one door has jammed. Two photographs then show that the second bay held door B and the third held door C at that moment. From here on the camera sees exactly the same pixels in both rows. Where should the repair cart go?
+
+In the top row it should go to door A; in the bottom row, to door D. The only difference is the early view, ABCD in one row and ABDC in the other. Once the shuffle has happened, and until the second photograph, the two rows agree on every single-door probability and on every probability for a \emph{pair} of doors in a pair of bays: no single-door or pairwise statistic of the belief tells them apart. Yet after two identical photographs they demand opposite actions (Figure~\ref{fig:argument}). What the early view had to leave behind was a single relation between all four doors, their parity, which matters only once the second photograph arrives.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\linewidth]{figures/parity_films.pdf}
+\caption{Two recorded episodes from the simulator (four-door tuning layout 110{,}100{,}000). The camera input differs only in the early view. Everything from the moment the lights go out to the decision, including the flash, both photographs and the reveal, is pixel-identical (checked by an audit for every matched pair). The jammed door, and therefore the correct repair, differ. Bays are numbered 1--4 from the left. Labels outside the images are for the reader; the agent receives only the frames, its actions and a sensor flag.}
+\label{fig:films}
+\end{figure}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=.95\linewidth]{figures/parity_argument.pdf}
+\caption{Why the two histories need different repairs. Before any photograph each door is the jammed one with probability $1/4$ in both histories; after the first, each remaining door with probability $1/3$ in both. After the second only two completions remain, one even and one odd. The unseen shuffle preserves parity, so each history allows exactly one of them.}
+\label{fig:argument}
+\end{figure}
+
+A world model, a predictor of future observations from past observations and actions \cite{hafner2025}, is supposed to carry forward what later evidence will need. This paper asks what that is in a family of controlled worlds, and whether learned models carry it. Section~\ref{sec:principle} gives the answer for the whole family: when objects are moved unseen by a known kind of motion, a memory must keep its belief over the orbits of that motion, and nothing else matters. We then test the consequences in four rendered tasks whose matched episodes are identical wherever the question says they should be:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item a three-door carousel, where one remembered bit gives the same clue opposite meanings;
+\item the four-door parity mystery above, where even every pairwise association is insufficient;
+\item a noisy version, where an agent must keep how sure it was in order to know when a contradicting clue should change its mind;
+\item an active version, where the remembered relation decides which of two photographs is worth buying.
+\end{itemize}
+
+\paragraph{Findings.} \IntroFindings
+
+\paragraph{Status of the evidence.}
+The mathematical statements are exact and are checked by enumeration. Every learned result in Sections~\ref{sec:carousel}--\ref{sec:mechanism} is a development result on protected development layouts, predicted in a file committed before the corresponding runs; failed predictions are reported. The one locked, replicated result from this project, summarised in Section~\ref{sec:failure}, concerns a different test. No confirmatory cohort has been opened for the new experiments.
