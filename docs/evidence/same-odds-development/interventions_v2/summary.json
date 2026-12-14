@@ -1,0 +1,1864 @@
+{
+ "classifier-aux-s1729": {
+  "fault/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.16145833333333334,
+   "n": 768,
+   "mean_edit_norm": 25.58115126689275
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 25.581151170035202
+  },
+  "fault/span/real": {
+   "flip": 0.6953125,
+   "n": 768,
+   "mean_edit_norm": 45.07538072268168
+  },
+  "fault/span/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 27.524628520011902
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.0013020833333333333,
+   "n": 768,
+   "mean_edit_norm": 45.075380593538284
+  },
+  "fault/final/real": {
+   "flip": 0.3046875,
+   "n": 768,
+   "mean_edit_norm": 10.05741552511851
+  },
+  "fault/final/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 21.568757817149162
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 10.057415533810854
+  },
+  "recorder/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.25390625,
+   "n": 768,
+   "mean_edit_norm": 23.462644636631012
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.25390625,
+   "n": 768,
+   "mean_edit_norm": 23.462644636631012
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.0026041666666666665,
+   "n": 768,
+   "mean_edit_norm": 23.46264464656512
+  },
+  "recorder/span/real": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 27.524628520011902
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 27.524628520011902
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.0026041666666666665,
+   "n": 768,
+   "mean_edit_norm": 27.524628579616547
+  },
+  "recorder/final/real": {
+   "flip": 0.7760416666666666,
+   "n": 768,
+   "mean_edit_norm": 16.41516149540742
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 21.568757817149162
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.020833333333333332,
+   "n": 768,
+   "mean_edit_norm": 16.41516153390209
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.359375,
+   "n": 768,
+   "mean_edit_norm": 35.02003096540769
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.25390625,
+   "n": 768,
+   "mean_edit_norm": 23.462644636631012
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 35.02003085116545
+  },
+  "both/span/real": {
+   "flip": 0.41796875,
+   "n": 768,
+   "mean_edit_norm": 50.41489430268606
+  },
+  "both/span/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 27.524628520011902
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.0013020833333333333,
+   "n": 768,
+   "mean_edit_norm": 50.41489401459694
+  },
+  "both/final/real": {
+   "flip": 0.41796875,
+   "n": 768,
+   "mean_edit_norm": 18.510673977434635
+  },
+  "both/final/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 21.568757817149162
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.032552083333333336,
+   "n": 768,
+   "mean_edit_norm": 18.510674003511667
+  },
+  "lamp/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 28.32685875892639
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 28.326858672002952
+  },
+  "lamp/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 44.23061819871267
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 27.524628520011902
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 44.230618342757225
+  },
+  "lamp/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.4832009699496969
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.22395833333333334,
+   "n": 768,
+   "mean_edit_norm": 21.568757817149162
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.4832009701036479
+  },
+  "joint_input_consistency": {
+   "rate": 1.0,
+   "n": 768
+  }
+ },
+ "classifier-aux-s1730": {
+  "fault/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.2864583333333333,
+   "n": 768,
+   "mean_edit_norm": 25.78755420446396
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.06770833333333333,
+   "n": 768,
+   "mean_edit_norm": 25.787554492553074
+  },
+  "fault/span/real": {
+   "flip": 0.6002604166666666,
+   "n": 768,
+   "mean_edit_norm": 39.54806993405024
+  },
+  "fault/span/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 26.96359231074651
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.07942708333333333,
+   "n": 768,
+   "mean_edit_norm": 39.54807017246882
+  },
+  "fault/final/real": {
+   "flip": 0.3997395833333333,
+   "n": 768,
+   "mean_edit_norm": 10.288906627645096
+  },
+  "fault/final/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 20.665177017450333
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 10.288906633233031
+  },
+  "recorder/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.6354166666666666,
+   "n": 768,
+   "mean_edit_norm": 24.531148612499237
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.6354166666666666,
+   "n": 768,
+   "mean_edit_norm": 24.531148612499237
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.0234375,
+   "n": 768,
+   "mean_edit_norm": 24.53114851315816
+  },
+  "recorder/span/real": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 26.96359231074651
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 26.96359231074651
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.01953125,
+   "n": 768,
+   "mean_edit_norm": 26.963592228790123
+  },
+  "recorder/final/real": {
+   "flip": 0.3880208333333333,
+   "n": 768,
+   "mean_edit_norm": 12.045173396666845
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 20.665177017450333
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.006510416666666667,
+   "n": 768,
+   "mean_edit_norm": 12.045173436092833
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.4479166666666667,
+   "n": 768,
+   "mean_edit_norm": 37.11045159896215
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.6354166666666666,
+   "n": 768,
+   "mean_edit_norm": 24.531148612499237
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.14973958333333334,
+   "n": 768,
+   "mean_edit_norm": 37.1104519267877
+  },
+  "both/span/real": {
+   "flip": 0.3125,
+   "n": 768,
+   "mean_edit_norm": 47.39196741580963
+  },
+  "both/span/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 26.96359231074651
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.09895833333333333,
+   "n": 768,
+   "mean_edit_norm": 47.39196722706159
+  },
+  "both/final/real": {
+   "flip": 0.3125,
+   "n": 768,
+   "mean_edit_norm": 15.49315457046032
+  },
+  "both/final/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 20.665177017450333
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.00390625,
+   "n": 768,
+   "mean_edit_norm": 15.49315457418561
+  },
+  "lamp/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 27.54163404305776
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 27.541633514066536
+  },
+  "lamp/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 40.64718004067739
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 26.96359231074651
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 40.64718029896418
+  },
+  "lamp/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.7352430586712823
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.6119791666666666,
+   "n": 768,
+   "mean_edit_norm": 20.665177017450333
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.7352430580043195
+  },
+  "joint_input_consistency": {
+   "rate": 1.0,
+   "n": 768
+  }
+ },
+ "classifier-aux-s1731": {
+  "fault/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.11979166666666667,
+   "n": 768,
+   "mean_edit_norm": 25.67119441429774
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 25.671194503704708
+  },
+  "fault/span/real": {
+   "flip": 0.19010416666666666,
+   "n": 768,
+   "mean_edit_norm": 37.877291321754456
+  },
+  "fault/span/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 21.757878998915356
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.00390625,
+   "n": 768,
+   "mean_edit_norm": 37.87729133665562
+  },
+  "fault/final/real": {
+   "flip": 0.8098958333333334,
+   "n": 768,
+   "mean_edit_norm": 13.098563050230345
+  },
+  "fault/final/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 18.33618784447511
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 13.09856304526329
+  },
+  "recorder/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.2903645833333333,
+   "n": 768,
+   "mean_edit_norm": 18.33272071679433
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.2903645833333333,
+   "n": 768,
+   "mean_edit_norm": 18.33272071679433
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.024739583333333332,
+   "n": 768,
+   "mean_edit_norm": 18.332720678299665
+  },
+  "recorder/span/real": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 21.757878998915356
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 21.757878998915356
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.026041666666666668,
+   "n": 768,
+   "mean_edit_norm": 21.75787901878357
+  },
+  "recorder/final/real": {
+   "flip": 0.7083333333333334,
+   "n": 768,
+   "mean_edit_norm": 15.152433231472969
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 18.33618784447511
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.0026041666666666665,
+   "n": 768,
+   "mean_edit_norm": 15.152433225885034
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.059895833333333336,
+   "n": 768,
+   "mean_edit_norm": 36.882519483566284
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.2903645833333333,
+   "n": 768,
+   "mean_edit_norm": 18.33272071679433
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.006510416666666667,
+   "n": 768,
+   "mean_edit_norm": 36.88251944382986
+  },
+  "both/span/real": {
+   "flip": 0.12369791666666667,
+   "n": 768,
+   "mean_edit_norm": 42.87639772891998
+  },
+  "both/span/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 21.757878998915356
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.006510416666666667,
+   "n": 768,
+   "mean_edit_norm": 42.876397942503296
+  },
+  "both/final/real": {
+   "flip": 0.12369791666666667,
+   "n": 768,
+   "mean_edit_norm": 16.154244504868984
+  },
+  "both/final/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 18.33618784447511
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.005208333333333333,
+   "n": 768,
+   "mean_edit_norm": 16.15424446637432
+  },
+  "lamp/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 27.442108074824016
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 27.44210749367873
+  },
+  "lamp/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 41.47170309225718
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 21.757878998915356
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 41.471703266104065
+  },
+  "lamp/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.7325957802012842
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": 18.33618784447511
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.7325957765304949
+  },
+  "joint_input_consistency": {
+   "rate": 1.0,
+   "n": 768
+  }
+ },
+ "classifier-s1729": {
+  "fault/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.2981770833333333,
+   "n": 768,
+   "mean_edit_norm": 75.58613046010335
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 75.5861310462157
+  },
+  "fault/span/real": {
+   "flip": 0.265625,
+   "n": 768,
+   "mean_edit_norm": 214.35327816009521
+  },
+  "fault/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851895057907
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 214.35327873627344
+  },
+  "fault/final/real": {
+   "flip": 0.265625,
+   "n": 768,
+   "mean_edit_norm": 78.46435968081157
+  },
+  "fault/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.3667016992500673
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.3411458333333333,
+   "n": 768,
+   "mean_edit_norm": 78.46435961127281
+  },
+  "recorder/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.0206374928044775
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.0206374928044775
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.0206374849076383
+  },
+  "recorder/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851895057907
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851895057907
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851894010169
+  },
+  "recorder/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.018703600111966107
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.3667016992500673
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0187036000531234
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.25,
+   "n": 768,
+   "mean_edit_norm": 134.16846346855164
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.0206374928044775
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 134.1684635480245
+  },
+  "both/span/real": {
+   "flip": 0.265625,
+   "n": 768,
+   "mean_edit_norm": 214.36481865247092
+  },
+  "both/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851895057907
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 214.36481895049414
+  },
+  "both/final/real": {
+   "flip": 0.265625,
+   "n": 768,
+   "mean_edit_norm": 78.46435944239299
+  },
+  "both/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.3667016992500673
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.3072916666666667,
+   "n": 768,
+   "mean_edit_norm": 78.46435950199763
+  },
+  "lamp/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.5,
+   "n": 768,
+   "mean_edit_norm": 83.78519598642985
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 83.78519643346469
+  },
+  "lamp/span/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": 113.68233227729797
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 2.020851895057907
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.25,
+   "n": 768,
+   "mean_edit_norm": 113.6823324362437
+  },
+  "lamp/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5849791320458356
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.3667016992500673
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5849791339047196
+  },
+  "joint_input_consistency": {
+   "rate": 0.0,
+   "n": 768
+  }
+ },
+ "classifier-s1730": {
+  "fault/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 78.3780955473582
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 78.37809634208679
+  },
+  "fault/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 155.47128041585287
+  },
+  "fault/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.757618282455951
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 155.47128132979074
+  },
+  "fault/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 55.446436335643135
+  },
+  "fault/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.39891791723979
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.203125,
+   "n": 768,
+   "mean_edit_norm": 55.44643643995126
+  },
+  "recorder/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.7501448881812394
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.7501448881812394
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.7501448915184785
+  },
+  "recorder/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.757618282455951
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.757618282455951
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.7576182897901163
+  },
+  "recorder/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.12967923862985722
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.39891791723979
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.12967923884207266
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 110.68072617053986
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.7501448881812394
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 110.68072698513667
+  },
+  "both/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 155.48186246554056
+  },
+  "both/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.757618282455951
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 155.48186320066452
+  },
+  "both/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 55.4465700785319
+  },
+  "both/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.39891791723979
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.20442708333333334,
+   "n": 768,
+   "mean_edit_norm": 55.4465701431036
+  },
+  "lamp/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.18098958333333334,
+   "n": 768,
+   "mean_edit_norm": 77.71792499224345
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.005208333333333333,
+   "n": 768,
+   "mean_edit_norm": 77.71792522072792
+  },
+  "lamp/span/real": {
+   "flip": 0.421875,
+   "n": 768,
+   "mean_edit_norm": 118.98256870110829
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.757618282455951
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.24869791666666666,
+   "n": 768,
+   "mean_edit_norm": 118.98256676395734
+  },
+  "lamp/final/real": {
+   "flip": 0.578125,
+   "n": 768,
+   "mean_edit_norm": 23.903037652373314
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.39891791723979
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0859375,
+   "n": 768,
+   "mean_edit_norm": 23.903037779033184
+  },
+  "joint_input_consistency": {
+   "rate": 0.0,
+   "n": 768
+  }
+ },
+ "classifier-s1731": {
+  "fault/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 70.27707954247792
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 70.27707959214847
+  },
+  "fault/span/real": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 235.19558350245157
+  },
+  "fault/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.070742756050701
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 235.1955836613973
+  },
+  "fault/final/real": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 87.89804704984029
+  },
+  "fault/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5555321007656554
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.3307291666666667,
+   "n": 768,
+   "mean_edit_norm": 87.89804694056511
+  },
+  "recorder/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.0693581123681117
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.0693581123681117
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.0693581084876012
+  },
+  "recorder/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.070742756050701
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.070742756050701
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.0707427575835027
+  },
+  "recorder/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.025948838809174646
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5555321007656554
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.025948838886372155
+  },
+  "both/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 143.26314266522726
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.0693581123681117
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 143.2631435394287
+  },
+  "both/span/real": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 235.19829630851746
+  },
+  "both/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.070742756050701
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 235.1982986330986
+  },
+  "both/final/real": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 87.89804738759995
+  },
+  "both/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5555321007656554
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.3177083333333333,
+   "n": 768,
+   "mean_edit_norm": 87.89804715911548
+  },
+  "lamp/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 92.01122268040974
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 92.0112240811189
+  },
+  "lamp/span/real": {
+   "flip": 0.5,
+   "n": 768,
+   "mean_edit_norm": 145.10631203651428
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.070742756050701
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.14322916666666666,
+   "n": 768,
+   "mean_edit_norm": 145.10631384452185
+  },
+  "lamp/final/real": {
+   "flip": 0.5,
+   "n": 768,
+   "mean_edit_norm": 25.955662603179615
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.5555321007656554
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.10416666666666667,
+   "n": 768,
+   "mean_edit_norm": 25.95566262801488
+  },
+  "joint_input_consistency": {
+   "rate": 0.0,
+   "n": 768
+  }
+ },
+ "mixed-cmp0-s1729": {
+  "fault/input/real": {
+   "flip": 1.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "fault/evidence/real": {
+   "flip": 0.05078125,
+   "n": 768,
+   "mean_edit_norm": 193.9208370844523
+  },
+  "fault/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/evidence/noise": {
+   "flip": 0.0026041666666666665,
+   "n": 768,
+   "mean_edit_norm": 193.92083700497946
+  },
+  "fault/span/real": {
+   "flip": 0.16536458333333334,
+   "n": 768,
+   "mean_edit_norm": 266.82519761721295
+  },
+  "fault/span/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 116.42345591510336
+  },
+  "fault/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/span/noise": {
+   "flip": 0.009114583333333334,
+   "n": 768,
+   "mean_edit_norm": 266.82519914706546
+  },
+  "fault/final/real": {
+   "flip": 0.8346354166666666,
+   "n": 768,
+   "mean_edit_norm": 61.46232120196024
+  },
+  "fault/final/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 45.78841808019206
+  },
+  "fault/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "fault/final/noise": {
+   "flip": 0.010416666666666666,
+   "n": 768,
+   "mean_edit_norm": 61.46232150991758
+  },
+  "recorder/input/real": {
+   "flip": 0.7083333333333334,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "recorder/evidence/real": {
+   "flip": 0.08854166666666667,
+   "n": 768,
+   "mean_edit_norm": 109.38496595683198
+  },
+  "recorder/evidence/same_ans": {
+   "flip": 0.08854166666666667,
+   "n": 768,
+   "mean_edit_norm": 109.38496595683198
+  },
+  "recorder/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/evidence/noise": {
+   "flip": 0.009114583333333334,
+   "n": 768,
+   "mean_edit_norm": 109.38496572741617
+  },
+  "recorder/span/real": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 116.42345591510336
+  },
+  "recorder/span/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 116.42345591510336
+  },
+  "recorder/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/span/noise": {
+   "flip": 0.006510416666666667,
+   "n": 768,
+   "mean_edit_norm": 116.42345571440335
+  },
+  "recorder/final/real": {
+   "flip": 0.6171875,
+   "n": 768,
+   "mean_edit_norm": 38.594437744449046
+  },
+  "recorder/final/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 45.78841808019206
+  },
+  "recorder/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "recorder/final/noise": {
+   "flip": 0.0078125,
+   "n": 768,
+   "mean_edit_norm": 38.59443776301729
+  },
+  "both/input/real": {
+   "flip": 0.2916666666666667,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "both/evidence/real": {
+   "flip": 0.08854166666666667,
+   "n": 768,
+   "mean_edit_norm": 240.90152502059937
+  },
+  "both/evidence/same_ans": {
+   "flip": 0.08854166666666667,
+   "n": 768,
+   "mean_edit_norm": 109.38496595683198
+  },
+  "both/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/evidence/noise": {
+   "flip": 0.018229166666666668,
+   "n": 768,
+   "mean_edit_norm": 240.9015230933825
+  },
+  "both/span/real": {
+   "flip": 0.10416666666666667,
+   "n": 768,
+   "mean_edit_norm": 291.55699555079144
+  },
+  "both/span/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 116.42345591510336
+  },
+  "both/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/span/noise": {
+   "flip": 0.013020833333333334,
+   "n": 768,
+   "mean_edit_norm": 291.55699716011685
+  },
+  "both/final/real": {
+   "flip": 0.3958333333333333,
+   "n": 768,
+   "mean_edit_norm": 43.470486169060074
+  },
+  "both/final/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 45.78841808019206
+  },
+  "both/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "both/final/noise": {
+   "flip": 0.013020833333333334,
+   "n": 768,
+   "mean_edit_norm": 43.47048615912596
+  },
+  "lamp/input/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": null
+  },
+  "lamp/evidence/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 53.451066970825195
+  },
+  "lamp/evidence/same_ans": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/evidence/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 53.45106691618761
+  },
+  "lamp/span/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 56.98900957902273
+  },
+  "lamp/span/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 116.42345591510336
+  },
+  "lamp/span/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/span/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 56.98900836209456
+  },
+  "lamp/final/real": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.6563561888372174
+  },
+  "lamp/final/same_ans": {
+   "flip": 0.09114583333333333,
+   "n": 768,
+   "mean_edit_norm": 45.78841808019206
+  },
+  "lamp/final/identity": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 0.0
+  },
+  "lamp/final/noise": {
+   "flip": 0.0,
+   "n": 768,
+   "mean_edit_norm": 1.6563561967566531
+  },
+  "joint_input_consistency": {
+   "rate": 0.7083333333333334,
+   "n": 768
+  }
+ }
+}
