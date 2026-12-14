@@ -42,3 +42,23 @@ For every held-out episode of every learner, the choice is labelled with each ex
 - **nearest_seen:** the answer of the training case(s) at the smallest Hamming distance over (order, flash bay, photo bay) with the same photographed door. A tie between different answers counts as no match.
 
 Counts are reported with all matches listed, and a choice that matches several explanations counts for each.
+
+## C. Same perception, with and without hypothesis structure (`scripts/carousel_structured.py`)
+
+Registered before any training of these models. Both models receive five event frames per episode, at supplied event times, and fixed crop boxes from the renderer geometry. Both use the same learned perception module: a shared crop encoder that compares every sign to the three reference slots, plus latch and bay-mark scorers. Both are trained on the repair bay only, from the same `fixed-s0` pool, with batch 16, Adam 1e-3, 3,000 updates and the same batch order.
+
+- **structured:** exact combination over the 6 arrangements, with the unseen turn as a cyclic rotation. Hard-coded.
+- **unstructured:** an MLP on the same perception features.
+
+Pilot first: fold 0, initialization seed 1, both models. Then seeds 1–5 on all three folds if the pilot trains.
+
+| Model | Seen decisive pairs | Held-out decisive pairs |
+|---|---|---|
+| structured, joint memory | ≥ 90% if perception is learned from the decision alone; I am unsure it will be | within 5 points of its seen-pair score |
+| the same trained structured model, evaluated with marginal memory | 0% (decisive episodes 50%) | 0% |
+| the same trained structured model, evaluated with committed memory | equal to joint (clean views) | equal to joint |
+| unstructured | uncertain | < 20% |
+
+**Most informative outcome:** the structured model is at least 80% on held-out pairs while the unstructured model is below 20%, with the same perception and the same supervision. That would isolate the hypothesis structure as what lets the relationship extend to an unseen combination.
+
+**Outcome that would weaken it:** the structured model fails to learn perception from the decision label (seen pairs below 50%). The comparison would then need component or matching supervision, which would be disclosed.
