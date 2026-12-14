@@ -474,3 +474,47 @@ The leap count predicted 4 of the 6 outcomes. It missed the two mixed runs, whic
 **Decision.** For the paper: storage is not the bottleneck, and neither is scoring. Learning to compose facts from different times is, when the only signal is the composite. Learners that do compose (given component signals) learn a table that does not extend to held-out combinations. The next experiments are a learner with an explicit hypothesis structure, compared on held-out combinations against the exact enumerator, and more seeds for the carousel and curriculum results.
 
 [Evidence](docs/evidence/same-odds-development/README.md)
+
+## 14 December 2026 (continuation assignment) — corrections, matched evaluation, recolouring, three folds, structured model
+
+**Assignment:** `CLAUDE_SAME_ODDS_CONTINUATION.md`. Branch `claude/same-odds`, continuing from `da325ec`.
+
+**Corrections.** All eight audit findings were verified (`docs/evidence/same-odds-development/CORRECTIONS.md`), plus one found here (section 11): the colour component labels were dominant-channel labels.
+- Supervision matrix: taken from checkpoint heads.
+- Latch margins: all negative, so both doors are imagined intact.
+- Probes: 17 of 70 values differ, by up to 4.6 points.
+- The review's random network is the second construction after seed 1729. It reproduces the review exactly, and its weight hashes are pinned.
+- The broad span and final "shams" were not shams.
+- Learned carousel pairs: only 93 of 432 matched. Reproduced exactly.
+- Legacy seeding would have collided for seeds 1730, 1731 and 1738.
+
+**Infrastructure** (`ddd0781`):
+- `afterimage/splits.py`: protected allocator. New ranges are carousel 20M–30.2M and latch 40M–50.2M; reserved 90M+ and historical ranges are refused.
+- `afterimage/carousel_pairs.py`: shared matched pairs, pixel-audited.
+- `afterimage/carousel_folds.py`: three folds by the unordered {f, j}.
+- `scripts/carousel_score.py`: scorer that works from rows alone, with tamper tests.
+- `scripts/carousel_pool.py` and `scripts/carousel_train.py`: shared 24,000-episode pool and a resumable trainer. Resuming reproduces the weights exactly.
+
+**Historical rescoring on matched pairs:**
+- Fixed-identity component model: 288/288 seen decisive pairs. Legacy held-out episodes: 0/144, of which 121 answer the opposite order and 23 the photographed door.
+- Common solver: the same model's own components composed with the rule give 139/144 on those episodes.
+
+**Recolouring** (predictions `70b568d`, result `fda7816`):
+- Both frozen mixed-curriculum models follow the blue-membership rule on all 6,144 repainted episodes.
+- Exchanging green and blue flips 256 of 768 decisions; exchanging red and green flips 0.
+
+**Perfect-perception folds** (predictions `edbed2d`):
+- MLP and GRU: seen pairs 100% and held-out pairs about 0%, across 5 seeds × 3 folds. On held-out cases they copy the photographed door, which equals the training-frequency predictor.
+- The small Transformer does not fit (I predicted ≥ 90%: wrong).
+
+**Structured model** (predictions `68ca0f0`, `e6ea5c7`):
+- Shared learned crop matching, exact filter over 6 arrangements, trained from the repair decision only.
+- Fold 0, seed 1, rotation supplied: 144/144 held-out pairs. The same weights with marginal memory: 0/144.
+- Unstructured comparator with the same perception: 0/432.
+- Learned 6 × 6 transition: also 144/144. The learned matrix puts 92% of each row on the three cyclic rotations.
+- Supplied throughout: event timing and crop boxes.
+
+**Running** (queues in `runs/queue/`):
+- RGB three-fold pilot (decision and components, seed 1);
+- 43 structured, learned and unstructured runs (5 seeds × 3 folds);
+- then mixed-curriculum seeds for the recolouring replication, and the matched latch target comparison (predictions `85b53e0`).
