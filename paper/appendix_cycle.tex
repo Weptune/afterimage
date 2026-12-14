@@ -67,6 +67,8 @@ The follow-up (\path{docs/SECOND_QUESTION_PLAN.md}) predicted less than 60\% lit
 
 The compound measurement predictions and successive sensor designs were recorded in \path{docs/ACTIVE_CALIBRATION_PLAN.md}. The nine-test and early exit predictions held. The first contrast reader missed its predicted 90\%. The subsequent three-column reader exceeded 95\% on the fresh angles.
 The successive checks in \path{docs/ACTIVE_RECHECK_PLAN.md} followed the clipping failure. We added balanced training after unnecessary purchases, periodic checks after the invisible swap and checks of the correction after the failed restoration. Each follow-up is exploratory.
+
+The sequence of visual scale tests is recorded in \path{docs/VISUAL_SCALE_PLAN.md}. The extended small model run, timing controls, weighted losses and pooling change followed earlier results. All comparisons are developmental.
 \section{Reproduction}
 \label{app:repro}
 
@@ -87,7 +89,8 @@ Carousel & \path{ledger/coverage.md}, \path{carousel-timing-v2/}, \path{carousel
 Parity and uncertainty & \path{fourdoor-development/}, \path{memory-action/}\\
 Matched inspection and transfer & \path{memory-action/}, \path{second-question/}\\
 Physical diagnostic and sensor & \path{active-calibration/}\\
-Choosing checks and detecting changes & \path{active-recheck/}\\\bottomrule
+Choosing checks and detecting changes & \path{active-recheck/}\\
+Visual scale and larger arrays & \path{visual-scale/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -99,6 +102,42 @@ python -m scripts.check_second_question
 python -m scripts.check_calibration
 python -m scripts.check_recheck
 python -m scripts.check_recheck_scale
+python -m scripts.check_visual_scale
 \end{verbatim}
 \paragraph{Source material.}
-The carousel and parity tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md} and \path{docs/evidence/second-question/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay, exchange and visual transfer figures use \path{paper/make_matched.py}, \path{paper/make_transfer.py} and \path{paper/make_second_question.py}. Figures~\ref{fig:recheck}--\ref{fig:twins} use \path{paper/make_recheck.py}.
+The carousel and parity tables use \path{paper/numbers.tex}. Some early training files remain outside the repository. The experiment directories above contain claim indexes and commands. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The figure scripts in \path{paper/} include \path{make_cycle_figures.py}, \path{make_matched.py}, \path{make_transfer.py}, \path{make_second_question.py}, \path{make_recheck.py} and \path{make_visual_scale.py}.
+
+\clearpage
+\section{Visual scaling and inspection protocols}
+\label{app:visualscale}
+
+\paragraph{What varied across runs.}
+We sampled 128 development layouts from \path{latch/dev2} at offset 70,000. Their 42 possible sign patterns are disjoint from the 84 training patterns. We used \path{latch/train} stream 9 at offset 200,000 for training. We paired each case with both cart actions. Every training run sampled batches of 128 with replacement, using the same index stream across architectures at a given seed and pool size. All three initializations used the same layouts. The 2,048 development cases therefore count once. We report repainting separately because those cases reuse the same underlying worlds.
+
+\begin{table}[H]\centering\small
+\caption{Per-run held-out cart accuracy (\%). Each row uses 600 updates unless marked. The focused target consists of two RGB triples. The others read actions from predicted images. All rows use 1,600 training layouts unless stated.}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
+Input and training target & Parameters & Seed 1 & Seed 2 & Seed 3\\\midrule
+Focused GRU & 112,038 & 50.00 & 49.90 & 49.80\\
+Same, 3,600 updates & 112,038 & 100 & 100 & 100\\
+Focused GRU, 16 layouts & 951,462 & 88.67 & 93.75 & 89.94\\
+Focused GRU, 160 layouts & 951,462 & 100 & 100 & 100\\
+Focused GRU & 951,462 & 100 & 100 & 100\\
+Focused GRU & 10,082,598 & 100 & 100 & 100\\
+Focused GRU & 30,556,518 & 100 & 100 & 100\\
+Focused Transformer & 1,002,630 & 100 & 100 & 100\\
+Store all three embeddings & 1,349,126 & 100 & 100 & 100\\
+Supplied regional comparisons & 4,934 & 100 & 100 & 100\\\midrule
+Full movie, image loss & 11,513,952 & 50 & 50 & 50\\
+Learned averages, extra latch target & 1,395,241 & 90.92 & 50 & 50\\
+Summaries, extra latch target, shared scale & 1,358,118 & 59.03 & 92.14 & 50\\
+Summaries, extra latch target, separate scales & 1,358,118 & 100 & 100 & 100\\
+Summaries, image and changed pixels & 1,356,000 & 100 & 100 & 100\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Optimization and readout.}
+We used AdamW at 0.001 with gradient norm clipped at one. Each recurrent predictor embeds a flattened image with a linear layer, layer normalization and a SiLU activation before a one-layer GRU. A linear layer predicts both actions together. The three selected views and temporal summaries each use separate training means and standard deviations per coordinate by default, with a 0.04 floor on the standard deviation. The full sequence shares statistics over time. We score red at zero-based row 7, columns 7 and 8 for left and right respectively. The simulator's true images always select the safe bay at these coordinates.
+
+\paragraph{Larger arrays.}
+We use the same sign split, sampling distinct patterns within an episode. Each bar has colour $(230,25,25)$ or $(230,164,164)$ before independent uniform variation of up to six units per channel. Each of the two networks trains for 1,200 updates of 128 fresh episodes, alternating four and eight bays, with AdamW at 0.002. The training sampler stops with probability 0.33 and otherwise inspects a uniformly chosen bay. The repair network uses cross-entropy on the correct bay. The inspection network uses binary cross-entropy for the frozen repair network's success after the sampled choice. Each training stage uses the same episodes across pooling variants within seed. Decisions cost 0.10 per inspection. The archive records all test choices and the cross-network exchanges.
