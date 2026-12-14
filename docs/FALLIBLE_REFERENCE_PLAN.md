@@ -33,3 +33,7 @@ Hold the five-mode observer, three candidate plans, prior, transitions, fees, in
 ## Frozen generalization before writing up
 
 Without further fitting, run the learned controller at intermediate agreement rates .2, .3, .4, .6, .7 and .8 plus the familiar .1, .5 and .9. Use 256 new matched streams, 96 episodes, for each k and price. Use common noise and paired complementary error for reflected rates. Report costs and accuracy. Do not conceal losses relative to guessing on weak sensors. No additional choices will be tuned from this sweep.
+
+## Isolate when the controller investigates
+
+The scheduled controls use a different interpretation rule. On the existing 256 Markov streams pair adjacent independent streams and exchange only their learned schedules of paid excluded-bay checks. Replay with each recipient's own sensor, targets and error draws. This preserves the count by episode across streams, while breaking dependence on the recipient's history. Recompute subsequent candidate actions with the same frozen choice table. Some new histories may be rare in training, so repeat both schedules with identical fixed majority interpretation using up to three control replies and stopping on ties. Compare net reward and accuracy, charging actual candidate purchases. Resample 128 whole pairs for paired intervals. Test all sizes and both prices. This is a development diagnostic on the same data.
