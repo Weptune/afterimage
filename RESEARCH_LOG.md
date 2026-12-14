@@ -518,3 +518,7 @@ The leap count predicted 4 of the 6 outcomes. It missed the two mixed runs, whic
 - RGB three-fold pilot (decision and components, seed 1);
 - 43 structured, learned and unstructured runs (5 seeds × 3 folds);
 - then mixed-curriculum seeds for the recolouring replication, and the matched latch target comparison (predictions `85b53e0`).
+
+## 14 December 2026 | Matched camera choice and memory capacity
+
+See [the evidence index](docs/evidence/memory-action/README.md). Plans 0adb251 and 003122b. New runs are development only. The original active v2 value near 0.84 grants oracle repair. Its own held reward was negative. The 30,000-update symbolic pilot was archived for two seeds on one fold despite the previous message. The one-bit conflict ceiling was qualified. New memory, visual replication, camera inspection and post-hoc transfer findings are integrated in the manuscript.

@@ -1,0 +1,182 @@
+{
+ "filter:commit opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:commit opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:commit opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:commit opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:commit same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:commit same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:joint opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:joint opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:joint opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:joint opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:joint same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:joint same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:marginal opposite held": {
+  "pairs_ok": 0,
+  "pairs": 96,
+  "episodes_ok": 96,
+  "episodes": 192
+ },
+ "filter:marginal opposite seen": {
+  "pairs_ok": 0,
+  "pairs": 480,
+  "episodes_ok": 480,
+  "episodes": 960
+ },
+ "filter:marginal opposite_minimal held": {
+  "pairs_ok": 0,
+  "pairs": 96,
+  "episodes_ok": 96,
+  "episodes": 192
+ },
+ "filter:marginal opposite_minimal seen": {
+  "pairs_ok": 0,
+  "pairs": 480,
+  "episodes_ok": 480,
+  "episodes": 960
+ },
+ "filter:marginal same_parity held": {
+  "pairs_ok": 43,
+  "pairs": 96,
+  "episodes_ok": 86,
+  "episodes": 192
+ },
+ "filter:marginal same_parity seen": {
+  "pairs_ok": 241,
+  "pairs": 480,
+  "episodes_ok": 482,
+  "episodes": 960
+ },
+ "filter:pairs opposite held": {
+  "pairs_ok": 0,
+  "pairs": 96,
+  "episodes_ok": 96,
+  "episodes": 192
+ },
+ "filter:pairs opposite seen": {
+  "pairs_ok": 0,
+  "pairs": 480,
+  "episodes_ok": 480,
+  "episodes": 960
+ },
+ "filter:pairs opposite_minimal held": {
+  "pairs_ok": 0,
+  "pairs": 96,
+  "episodes_ok": 96,
+  "episodes": 192
+ },
+ "filter:pairs opposite_minimal seen": {
+  "pairs_ok": 0,
+  "pairs": 480,
+  "episodes_ok": 480,
+  "episodes": 960
+ },
+ "filter:pairs same_parity held": {
+  "pairs_ok": 43,
+  "pairs": 96,
+  "episodes_ok": 86,
+  "episodes": 192
+ },
+ "filter:pairs same_parity seen": {
+  "pairs_ok": 241,
+  "pairs": 480,
+  "episodes_ok": 482,
+  "episodes": 960
+ },
+ "filter:parity opposite held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:parity opposite seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:parity opposite_minimal held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:parity opposite_minimal seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ },
+ "filter:parity same_parity held": {
+  "pairs_ok": 96,
+  "pairs": 96,
+  "episodes_ok": 192,
+  "episodes": 192
+ },
+ "filter:parity same_parity seen": {
+  "pairs_ok": 480,
+  "pairs": 480,
+  "episodes_ok": 960,
+  "episodes": 960
+ }
+}

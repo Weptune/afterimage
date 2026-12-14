@@ -1,3 +1,5 @@
+> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/memory-action/README.md) and [the revised paper](paper/main.pdf). The material below records a previous stage.
+
 # afterimage
 
 **Read the [paper](paper/main.pdf).** A world model can get better at predicting what it just saw while losing track of what it saw earlier. Across two locked maze cohorts, the selective model answered both passage questions correctly on 74.1% and 71.6% of trials, compared with 47.8% and 48.3% for a training-matched whole-frame model. The paper also includes a development test in which two doors face the same direction and can exchange bays. A heading rule scores 62.5% on both answers, and a rule that matches the painted signs to earlier views scores 100%. [Same-heading test and reproduction command](docs/evidence/door-identity-pilot/README.md)

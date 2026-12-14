@@ -1,3 +1,5 @@
+> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/memory-action/README.md) and [the revised paper](paper/main.pdf). The earlier handoff below records a previous stage.
+
 # Afterimage handoff (next cycle)
 
 Read this file first. It is kept current; older handoffs (`HANDOFF_SAME_ODDS.md`, `CLAUDE.md`) describe

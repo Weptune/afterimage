@@ -73,3 +73,31 @@ class Inspection(unittest.TestCase):
             a.score(2*p,fs,slots,.1)
         with self.assertRaises(AssertionError):
             a.score(p,fs,slots[::-1]*0,.1)
+
+    def test_different_moves_can_preserve_all_opposite_pairs(self):
+        from scripts.exchange_transfer import equivalent
+        self.assertTrue(equivalent((1,2,3,0),(2,1,0,3)))
+        self.assertFalse(equivalent((0,1,2,3),(2,1,0,3)))
+        self.assertFalse(equivalent((1,1,2,3),(2,1,0,3)))
+
+    def test_no_hidden_route_for_learned_or_plain_models(self):
+        import torch
+        x = a.features([0])[0]
+        x = tuple(z[:8] for z in x)
+        for name in ("blind","plain","learned"):
+            model = a.Planner(name)
+            shuffled = (*x[:4],x[4].flip(1),x[5].flip(1))
+            with torch.inference_mode():
+                self.assertTrue(torch.equal(model(x),model(shuffled)))
+
+    def test_operator_lookup_matches_routing_when_given_correct_matrices(self):
+        import torch
+        model = a.Planner("learned")
+        oracle = a.Planner("routed")
+        oracle.head.load_state_dict(model.head.state_dict())
+        with torch.no_grad():
+            perm = torch.tensor([apply_swaps(range(4),[s]) for s in a.SWAPS])
+            model.ops.copy_(torch.eye(4)[perm]*100)
+            for depth in (0,1,2):
+                x = tuple(t[::17] for t in a.features([depth])[0])
+                self.assertTrue(torch.allclose(oracle(x),model(x),atol=1e-6))

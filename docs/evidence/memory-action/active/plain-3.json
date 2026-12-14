@@ -1,0 +1,83 @@
+{
+ "model": "plain",
+ "seed": 3,
+ "updates": 2000,
+ "batch": 128,
+ "sha256": "7932aa88ecebba8b592ca5cdbd65a17baa58f3ab5adab481aa24ff3336d16d1b",
+ "seen": {
+  "0.1": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 20,
+   "informative": 1346,
+   "commits": 0,
+   "correct_actions": 1346,
+   "net": 0.4007440476190477,
+   "oracle_query": 0.9000000000000002,
+   "oracle_repair": 0.6503720238095239,
+   "oracle": 0.9000000000000002
+  },
+  "0.5": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 0,
+   "informative": 0,
+   "commits": 2688,
+   "correct_actions": 0,
+   "net": 0.25,
+   "oracle_query": 0.5,
+   "oracle_repair": 0.25,
+   "oracle": 0.5
+  },
+  "0.8": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 0,
+   "informative": 0,
+   "commits": 2688,
+   "correct_actions": 2688,
+   "net": 0.25,
+   "oracle_query": 0.25,
+   "oracle_repair": 0.25,
+   "oracle": 0.25
+  }
+ },
+ "held": {
+  "0.1": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 36,
+   "informative": 5764,
+   "commits": 0,
+   "correct_actions": 5764,
+   "net": 0.40034722222222235,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.6501736111111113,
+   "oracle": 0.9000000000000004
+  },
+  "0.5": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 0,
+   "informative": 0,
+   "commits": 11520,
+   "correct_actions": 0,
+   "net": 0.25,
+   "oracle_query": 0.5,
+   "oracle_repair": 0.25,
+   "oracle": 0.5
+  },
+  "0.8": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 0,
+   "informative": 0,
+   "commits": 11520,
+   "correct_actions": 11520,
+   "net": 0.25,
+   "oracle_query": 0.25,
+   "oracle_repair": 0.25,
+   "oracle": 0.25
+  }
+ }
+}

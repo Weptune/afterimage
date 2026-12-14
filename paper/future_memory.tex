@@ -1,0 +1,37 @@
+\subsection{The same past can require more memory}
+\label{sec:capacity}
+Suppose the first recorder has already spoken. We can store one of three instructions: \emph{follow the next vote}, \emph{choose even} or \emph{choose odd}. Store the first instruction after either weak vote. After a strong vote, store its answer. This works because the second recorder, with reliability 0.75, beats a weak first recorder and loses to a strong one. Three messages preserve every optimal decision, even though there are four possible first reports.
+
+Now change only what the next recorder might be. After the memory has been written, announce a second reliability of either 0.55 or 0.75, independently and with equal probability. When the second recorder is weaker than both first recorders, even a weak first vote must be recoverable.
+
+\begin{table}[!ht]\centering\small
+\caption{What the agent should do after the second vote. Follow means copy that vote. The last column alone requires three distinct instructions. Reading both columns requires four distinct rows.}
+\label{tab:instructions}
+\begin{tabular}{lcc}\toprule
+First report & Second reliability 0.55 & Second reliability 0.75\\\midrule
+Weak even & Even & Follow\\
+Weak odd & Odd & Follow\\
+Strong even & Even & Even\\
+Strong odd & Odd & Odd\\\bottomrule
+\end{tabular}
+\end{table}
+
+This is also a lower bound. Each possible late input has positive probability after every early report. If two early reports demand different actions for some late input, a shared memory message costs accuracy on at least one of them. All preferences here are strict. Conversely, reports with the same action for every later input can share a message. The result concerns optimal decisions. Reporting the exact posterior after the first report would require four values in either setting.
+
+\paragraph{Fitting a discrete memory.}
+We sampled 65,536 labelled outcomes per seed, pairing initial cues across regimes. The encoder saw only the first vote and its strength. The decoder received one discrete message plus the later vote and reliability. We fitted an empirical accuracy maximizer over partitions of the four reports and, separately, a categorical encoder and binary decoder by gradient descent on expected training accuracy (Adam, 600 updates, learning rate 0.06). Only the highest-probability message and a hard decision were used at evaluation. We evaluated the resulting rules on the exact population. These are small decision problems with explicit votes supplied.
+
+\begin{table}[!ht]\centering\small
+\caption{Exact maximum accuracy (\%) and number of gradient runs attaining that budget's maximum out of five. Exhaustive empirical fitting attained every maximum in all five runs. The two regimes have different intrinsic difficulty. Compare budgets within a column.}
+\label{tab:memory}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{Always 0.75} & \multicolumn{2}{c}{0.55 or 0.75}\\
+Messages & Maximum & Runs & Maximum & Runs\\\midrule
+1 & 75.00 & 5 & 65.00 & 5\\
+2 & 78.75 & 3 & 75.00 & 5\\
+3 & \textbf{82.50} & 1 & 77.50 & 1\\
+4 & 82.50 & 5 & \textbf{78.75} & 1\\\bottomrule
+\end{tabular}
+\end{table}
+
+The additional message is worth 1.25 percentage points when the next reliability varies. The effect is small but exact. The gap between the two fitting methods also shows why a failed training run cannot establish a memory lower bound.
