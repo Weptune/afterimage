@@ -1,3 +1,5 @@
+> The exact six and nine diagnostic budgets, two-error failure and camera stress results are indexed in [the calibration evidence](evidence/active-calibration/README.md).
+
 > The physical destination, visual inspection and camera alignment claims are indexed in [the second-question evidence](evidence/second-question/README.md).
 
 > For the memory-capacity, matched inspection, longer sequence and second image initialization results in the revised paper, see [the new claim index](evidence/memory-action/README.md). The generated table below covers the previous sweep.

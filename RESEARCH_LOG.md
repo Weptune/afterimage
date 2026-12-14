@@ -532,3 +532,9 @@ Plans 8010335, 40d18f2, 297342f and da16c52. [Results and exact reproduction ste
 Restored the early image-prediction, memory-swap, recurrence, junction, moving-door and latch work to the main argument. Kept the inconclusive A/B joint verdict separate from the successful C/D junction test. Integrated the three-door forecast diagnosis and the four-door memory interventions beside their respective experiments. Distinguished symbolic inspection, the physical question asked of rounded memory, and image-based replay.
 
 The root is `paper/main.tex`. The new build script collects its dependencies and compiles an isolated copy of the archive before updating `paper/main.pdf`. The PDF contains 15 figures and 16 tables. Checked all pages, archive membership, guide destinations, internal links and cross-references. Both `scripts.check_memory_action` and `scripts.check_second_question` passed on the archived development records. No new training or evaluation on reserved layouts.
+
+## 14 December 2026 | Compound calibration and correlated sensor error
+
+Following 143e5ac, tested all 4,096 tables consistent with the five frozen inspection planners. A six-test subset separates clean tables. A nested nine-test design corrects one arbitrary false report. A fixed query order ties the best conditional follow-ups on the selected seven-test prefix. Early stopping saves measurements but accepts 88.9% wrong tables under two scheduled errors. Independent verification and sensor results are in [the evidence index](docs/evidence/active-calibration/README.md).
+
+The first counting model missed the predicted 90% on the 96-angle sweep. A three-column model matched the simple hand control across all 128 new angles. Clipping remains a failure. Updated the single manuscript, main.pdf, standalone archive, reading guide and simulator figure. All 82 targeted tests passed.
