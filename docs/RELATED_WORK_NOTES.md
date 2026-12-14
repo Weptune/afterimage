@@ -68,7 +68,7 @@ Relation to Afterimage: our structured model is a discrete differentiable filter
 ### Systematic and compositional generalization
 
 - **Bahdanau et al., "Systematic Generalization: What Is Required and Can It Be Learned?", ICLR 2019.** Generic attention models generalize poorly to held-out combinations; tree-structured module networks generalize almost perfectly.
-- **CLEVR-HOPE ("Attribute Diversity Determines the Systematicity Gap in VQA", EMNLP 2024; authors include Y. Sharma and N. Saphra; full author list to check).** The systematicity gap shrinks with more diverse training combinations, not with more data.
+- **CLEVR-HOPE (Berlot-Attwell, Agrawal, Carrell, Sharma and Saphra, "Attribute Diversity Determines the Systematicity Gap in VQA", EMNLP 2024).** The systematicity gap shrinks with more diverse training combinations, not with more data.
 - **Behavioural versus representational systematicity (arXiv 2506.04461, 2025).** Argues that claims need to be backed by mechanistic analysis.
 - **Dimitriadis and Samothrakis (IEEE TCDS).** Near-perfect out-of-distribution accuracy can come from task-specific biases rather than reusable compositional features.
   - Relation to Afterimage: our structured model's held-out success comes from a supplied hypothesis space and rotation, so it must be described in exactly that way. The learned-transition variant tests how much of the structure has to be supplied.
@@ -77,7 +77,7 @@ Relation to Afterimage: our structured model is a discrete differentiable filter
 
 - **TCOW (Van Hoorick et al., CVPR 2023).** Tracking through containment and occlusion.
 - **MET-Bench (arXiv 2502.10886).** Multimodal entity tracking with a shell game, for vision-language models.
-- **arXiv 2603.08436 (2026).** Many real shell-game clips can be solved by re-identifying an object from a single frame instead of tracking it.
+- **Liu and Lee, "Can Vision-Language Models Solve the Shell Game?", arXiv 2603.08436 (2026).** Many real shell-game clips can be solved by re-identifying an object from a single frame instead of tracking it.
 - **WROP, "Training Object Permanence in World Models" (arXiv 2609.28654, September 2026).** Video world models on 150 generated tasks, including a rotating carousel of three cups (180-degree turn).
   - It does not test held-out task compositions, does not combine an earlier relational observation with later evidence that is identical across histories, and compares no structured hypothesis model.
   - It is the closest recent world-model benchmark and must be cited. Our carousel differs in three ways: equal marginal odds across histories, identical late evidence with different correct answers, and structural holdouts.
