@@ -1,0 +1,11 @@
+# Scaling from visual evidence to action
+
+Development plan, 14 December 2026. The original 705-to-530,433 parameter comparison used four engineered counts. It cannot settle whether a visual model can learn the relevant relations.
+
+## Experiment 1. A focused visual prediction with both cart actions
+
+Use the existing latch simulator. Render the fault, recorder and reveal frames. Give the three full RGB images at their event times after fixed 4 by 4 average pooling. Predict the RGB value at the centre of the chosen latch after sending a cart, with outputs for both actions and squared loss. Choose the less red latch. This deliberately supplies timing, where to evaluate the future and paired action supervision. Both RGB values are equivalent to success labels. This diagnoses learning the relation separately from full image synthesis. Preserve the original full-image failure.
+
+Use all 16 balanced cases per layout in fixed nested training pools of 16, 160 and 1,600 layouts (256, 2,560 and 25,600 episodes). Use latch/train stream 9 offset 200000 and latch/dev2 offset 70000 for 128 fresh layouts with the disjoint sign library. Compare recurrent widths near 0.1, 1, 10 and 30 million parameters at the largest pool. Cross pool size at roughly 1M parameters. Include a Transformer, a model storing all three frame embeddings explicitly and a model supplied with sign matching structure. Use three seeds 1 to 3, 600 updates of 128 examples, AdamW, gradient clipping at 1. Use identical batch indices across architectures in a condition. Report fixed-budget performance, including failures, training sample accuracy, held-out accuracy, exact groups and RGB error. Compare each with the same scenes under a consistent red/green/blue channel cycle on the signs and panel only. Evaluate all cases sharing the same layout and lamp jointly. This excludes constant and single-clue shortcuts. Check prediction against actual simulated outcomes.
+
+The 30M condition is contingent on device memory and runtime. Archive evaluation predictions, configuration, seeds and learning traces. Use local checkpoints outside the source archive. Do not open confirmatory cohorts. Plan the many-door active experiment separately before running it.
