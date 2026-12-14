@@ -1,0 +1,14 @@
+[
+ {
+  "run": "mixture-s1-yaw0",
+  "episodes": 1440,
+  "green": 1440,
+  "repaired_pairs": 720
+ },
+ {
+  "run": "multi-s1-mixed",
+  "episodes": 1440,
+  "green": 1346,
+  "repaired_pairs": 651
+ }
+]

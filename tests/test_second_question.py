@@ -10,6 +10,8 @@ from scripts.visual_worlds import trials, observe
 from scripts.visual_inspection import plan, decide, planner, visual_filter, VIEWS, templates
 from scripts.register_inspection import estimate, reader, shift
 from scripts.board_mixture import Board,likelihoods
+from scripts.alignment_test import offsets,mixed_angles
+from scripts.check_second_question import parse
 from scripts.active_matched import features
 
 
@@ -93,3 +95,19 @@ class VisualTests(unittest.TestCase):
         self.assertTrue(torch.equal(original,changed))
         self.assertTrue(torch.allclose(original.exp().sum(-1),torch.ones_like(original[...,0])))
         self.assertFalse(torch.equal(original[:,0],original[:,2]))
+
+    def test_alignment_cannot_see_the_early_route(self):
+        pre=self.img[0]
+        edited=pre.clone()
+        edited[:,:2]=255-edited[:,:2]
+        for method,v in offsets(pre).items():
+            self.assertTrue(torch.equal(v,offsets(edited)[method]))
+            self.assertEqual(v.tolist(),[0,0])
+        self.assertEqual(set(Counter(mixed_angles()).values()),{60})
+        self.assertEqual(len(set(mixed_angles())),12)
+
+    def test_case_identifier_recovery(self):
+        for lay,pair in trials(14000):
+            for c in pair:
+                self.assertEqual(parse(c.id)[-1],c.at_fault)
+                self.assertEqual(parse(c.id)[0],c.route0)

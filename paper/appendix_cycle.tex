@@ -52,7 +52,8 @@ RGB sequence Transformer & all frames, actions, sensor flag & repair bay (+ comp
 Pixel world model & all frames, actions, sensor flag & next-frame prediction & none\\
 Symbolic learners & tokens & repair bay & none (MLP, GRU, Transformer); bay or cyclic symmetry (bay-set, circular)\\
 Noisy decisions & votes or arrangements & repair target or hidden class & discrete codes in the capacity test\\
-Matched inspection & route, exchange tokens, fault, cameras & jammed identity after each photo & uniform photo prior, known costs, routing as specified in Section~\ref{sec:matched}\\\bottomrule
+Matched inspection & route, exchange tokens, fault, cameras & jammed identity after each photo & uniform photo prior, known costs, routing as specified in Section~\ref{sec:matched}\\
+Visual inspection & camera frames, sensor flag & event labels, earlier outcome models & fixed sign crops, event order, two-frame cards, 24 candidate boards in the mixture\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -63,7 +64,9 @@ Predictions were committed before the corresponding runs: \path{docs/evidence/fo
 
 The continuation plan (\path{docs/MEMORY_ACTION_PLAN.md}) specified the second visual initialization, discrete memory and the matched inspection comparisons. The learned exchange variant was planned after seeing initial recurrent results. All five seeds exceeded 0.65 reward. The permutation analysis, rounding and longer sequence tests were exploratory.
 
+The follow-up (\path{docs/SECOND_QUESTION_PLAN.md}) predicted less than 60\% literal accuracy on physical destinations and full recovery with calibration. Both held. A direct visual reader stalled in two runs. We specified the board mixture after that observation, and all five runs exceeded the 95\% nominal threshold. The mixed-angle block followed the offer-only alignment tests and remained a development check.
+
 \section{Reproduction}
 \label{app:repro}
 
-The initial tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay and exchange figure use \path{paper/make_matched.py} and \path{paper/make_transfer.py}.
+The initial tables use \path{paper/numbers.tex}, generated from archived predictions and summary ledgers. Some earlier training files remain outside the repository. The additional runs, scorer and direct links between claims and results are listed in \path{docs/evidence/memory-action/README.md} and \path{docs/evidence/second-question/README.md}. The exact puzzles are checked by \path{tests/test_fourdoor.py}, \path{tests/test_fourdoor_models.py}, \path{tests/test_fourdoor_active_noisy.py} and \path{tests/test_compact.py}, and cross-checked against an independently written enumerator supplied with the assignment (\path{tests/reference/check_puzzles_companion.py}). Figures are drawn by \path{paper/make_cycle_figures.py} from simulator renders and archived rows; the figure manifest records layout seeds and case identifiers. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The inspection replay and exchange figure use \path{paper/make_matched.py} and \path{paper/make_transfer.py}.

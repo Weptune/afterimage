@@ -16,7 +16,7 @@ def reader():
     return nets.eval()
 
 
-def estimate(offer, nominal):
+def residuals(offer, nominal):
     # Sum squared error over a fixed 52-column interior to avoid padding effects.
     target=nominal.reshape(-1,4,64,3)[:,:,6:-6].flatten(1)
     x=compress(offer).reshape(-1,4,64,3)
@@ -24,7 +24,11 @@ def estimate(offer, nominal):
     for dx in range(-6,7):
         region=x.roll(dx,2)[:,:,6:-6].flatten(1)
         errors.append(torch.cdist(region,target).min(1).values)
-    return torch.stack(errors,1).argmin(1)-6
+    return torch.stack(errors,1)
+
+
+def estimate(offer, nominal):
+    return residuals(offer, nominal).argmin(1)-6
 
 
 def shift(images,dx):

@@ -1,0 +1,67 @@
+\section{What happens when the question changes?}
+\label{sec:second}
+A mechanic who only handles jams would approve the rounded model. An electrician might ask a different question. After the cables have moved, which wheel slot now feeds a named bay? We ask this after the agent has written its memory. We give the decoder the stored routing matrix and the requested bay, with no access to the original board or the exchange sequence.
+
+\subsection{A physical question the repair reward cannot settle}
+
+We tested every initial board, every ordered pair of distinct exchanges and all four destinations. This gives $24\times30\times4=2{,}880$ questions per trained model. First we read each rounded matrix literally. Then we allowed a decoder to reinterpret the entire matrix in whichever way gave it the most correct answers. For each observed matrix and requested bay we counted the true source slots and returned the most frequent one. This is an exact upper bound for this grid and this memory interface, even for a decoder fitted on the test set.
+
+\begin{table}[!ht]\centering\small
+\caption{A different question for the same memory. Number of correct source slots out of 2,880 after two exchanges. All five rounded models solved every matched inspection pair. The best decoder may use a different lookup table for each model.}
+\label{tab:physical}
+\begin{tabular}{lrrrrr}\toprule
+Training seed & 1 & 2 & 3 & 4 & 5\\\midrule
+Literal rounded board & 768 & 384 & 480 & 672 & 768\\
+Best decoder of rounded board & 864 & 864 & 960 & 864 & 768\\
+Best lookup on unrounded state & 2,880 & 2,880 & 2,880 & 2,880 & 2,880\\
+After physical calibration & 2,880 & 2,880 & 2,880 & 2,880 & 2,880\\\bottomrule
+\end{tabular}
+\end{table}
+
+The distinction between these rows matters. A random guess among four slots has expected accuracy 25\%. Even the best decoder of the rounded state reaches only 26.7--33.3\%. On this finite test, keeping two decimals of the original soft matrix suffices to distinguish all cases requiring different answers. That lookup result says nothing about whether a practical readout would learn to exploit the differences. The compression that extended the useful life of the repair policy also destroyed information about physical motion.
+
+\paragraph{Why the wrong motion can be indistinguishable.}
+For each candidate permutation of the bays, we enumerated the distribution of all four simultaneous door identities after wheel motion, for each of the 24 starting boards. The 24 candidate permutations form six groups of four. Within each group every starting board gives the same distribution. Even access to all four photographs would leave the ambiguity intact. This follows from the action of permutations on the three possible opposite pairings: the identity and the three double swaps preserve every pairing. Composing any update with any of these four permutations therefore preserves its effect on the pairings.
+
+\paragraph{One measurement per exchange.}
+On an identity board we observed which source arrived at bay 1 after each of the six exchange symbols. Within each group of four, the four alternatives send different sources there. We replaced the rounded move by the unique alternative consistent with that single observation. These six extra labels recovered every physical move, and therefore every two-step destination, without changing the frozen repair head. Deliberately shifting each calibration label by one slot instead gave 768/2,880 correct destinations per model. The original, correctly calibrated and incorrectly calibrated versions all earned 0.90 in the camera task. This calibration requires the correct group and a trusted physical measurement. It is specific to the symmetry of this simulator.
+
+\section{Can the agent read the route from images?}
+\label{sec:camera}
+We connected the five frozen planners to the simulator's $64\times48$ camera stream. The agents now have to read the initial board, follow two exchanges, locate the fault, choose one of two cameras and send a cart using the purchased photograph and the final view. This is a modular visual system. Its decision rule was trained previously on exact event tokens.
+
+\paragraph{What is still supplied.}
+The parser uses the sensor flag and the known order and two-frame duration of the cards. Small supervised networks read the exchange symbols, fault location and offered bays from RGB averaged in four horizontal bands. We reuse the visual filter's sign encoder and fixed sign boxes to match the selected photograph and final doors to the reference board. Price is fixed at 0.10. The simulator renders both possible purchases for replay. The planner receives only pre-purchase frames when it chooses. The sign reader then receives only the chosen photograph. We score the cart's predicted bay against the simulator's actual jammed door. An agent that skips inspection receives a blank image and defaults to the first identity.
+
+\paragraph{Three ways to read the first board.}
+The supervised reader learns the initial slot assignments directly. At the original camera angle all 120 board images (24 orders and five wall palettes) occur in its template set. This condition tests whether the components work together on new sequences. It cannot establish recognition of unfamiliar board designs.
+
+We next removed slot labels from the early board reader. We froze the token-trained planner and used its likelihood of the observed jammed identity given each offered photograph. The training examples have zero or one exchange. The reader receives only the early board image. Exchange, fault, offer and photographed identity are supplied as symbols during fitting. The first version gives the planner a soft slot vector for each bay. It solved all nominal pairs in three runs and none in two. We kept these failures.
+
+The second version assigns a probability to each of the 24 valid initial boards. For each offered photograph we sum the frozen planner's outcome probabilities over boards, weighted by the reader's probabilities. We minimize the negative log of that sum. At test time we pass only the most likely board to the planner. This more expensive method explicitly imposes the space of valid boards. Both versions use 2,000 Adam updates at 0.002 with batches of 128. Neither receives an initial-board label. The other readers retain their supervision.
+
+\paragraph{Success on the original view.}
+For each of the 30 two-exchange sequences and 24 ordered fault and offer combinations we sampled one matched pair. Each pair shares its layout, timing, hidden wheel state, later images up to purchase and final reveal. We count a pair as complete only if the agent chooses the informative photograph and repairs the right door in \emph{both} histories. Both the supervised and the 24-board readers completed 720/720 pairs in each of five runs. Replacing the initial board by a constant gave zero complete pairs. The five seeds share the visual templates, sign encoder and evaluation histories.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{figures/board_collision.pdf}
+\caption{Two different camera images produce the same stored board. The bright bars count the slots connected to successive bays. The first slot is 2 in the upper image and 4 in the lower one. The reader preserves which bays are opposite in both cases. The example is the first such collision with the same palette in seed 1. Bars on the right show the percentage of 1,440 histories decoded correctly under each criterion.}
+\label{fig:boardcollision}
+\end{figure}
+
+The reader recovered the correct opposite pairing on all 1,440 histories in every run. Exact initial boards were correct on only 8.1--24.2\%. A change of names cannot explain this: the readers used just 4--10 distinct output boards for the 24 inputs. Even the best lookup from that chosen board to the entire true board, fitted directly to these histories, succeeds on only 18.4--43.8\%. This conclusion applies to the discrete board passed to the planner. The reader's internal activations could retain additional information.
+
+\subsection{A small camera movement can undo the result}
+The uncorrected supervised reader completed only 29--74 of 720 pairs under rotations of $+3^\circ$ or $-3^\circ$. The offer itself provides a landmark. Before purchasing a photograph we tested horizontal shifts from $-6$ to $+6$ pixels against all nominal offer templates. A second method adds the minimum squared error for each exchange image and the flash, using each event's own templates. Both methods compare the central 52 columns and apply a single shift to every frame. Neither receives the true camera angle.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{figures/visual_shift.pdf}
+\caption{New camera angles and fresh layouts with the 24-board reader. Each angle has 60 matched pairs. Lines connect means across five runs and shading spans the runs. The same histories and actions are available to all methods. Accuracy varies across angles, including some small rotations.}
+\label{fig:shift}
+\end{figure}
+
+\Needspace{6\baselineskip}
+For a separate development check we assigned 12 new angles between $-5.5^\circ$ and $+5.5^\circ$ to 720 pairs on fresh layouts. Without alignment, mean complete-pair success was 9.7\% and mean reward 0.240. The offer alone raised these to 78.4\% and 0.759. Combining four observations gave 89.5\% and 0.837, improving complete pairs in all five runs (638--655 out of 720). The procedure exploits a static camera offset and a small known set of displays. The short sequences, training templates and explicit alignment rule limit what we can infer about perception in other environments.
+
+\paragraph{Checking all hidden wheel positions.}
+The first sample cycled through the eight wheel states in a fixed order. We therefore froze each camera choice and replayed every possible hidden state for each history. Across five runs the nominal result remained 5,760/5,760 complete pair--wheel combinations per run. With four-event alignment at the new angles, the mean was 89.4\% (25,744/28,800). Between 619 and 634 of 720 pairs succeeded under \emph{every} wheel position in each run. These are repeated conditions on the same boards, not independent layouts. For seed 1 we also executed the original 2,880 nominal and mixed-angle decisions in the simulator. The final green latch agreed with the recorded repair score in every episode.

@@ -1,4 +1,4 @@
-> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/memory-action/README.md) and [the revised paper](paper/main.pdf). The material below records a previous stage.
+> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/second-question/README.md) and [the revised paper](paper/main.pdf). The material below records a previous stage.
 
 # Afterimage — research handoff for Claude
 
