@@ -140,6 +140,104 @@ def fig_parity_argument():
 
 FIGS = dict(parity_films=fig_parity_films, parity_argument=fig_parity_argument)
 
+
+
+def _active_agent(fold, seed=1):
+    """Retrain (deterministically) the predictive agent of the archived run for this fold and seed."""
+    import torch
+    from scripts.fourdoor_active_learners import train_agent
+    cache = ROOT / "runs" / "fourdoor" / "active" / f"agent-f{fold}-i{seed}.pt"
+    from scripts.fourdoor_active_learners import Agent
+    ag = Agent()
+    if cache.exists():
+        ag.load_state_dict(torch.load(cache, weights_only=True))
+        return ag
+    torch.set_num_threads(1)
+    ag = train_agent(seed, fold, True, 3000, 0)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(ag.state_dict(), cache)
+    return ag
+
+
+def fig_active():
+    """Two films that look identical at the offer; learned values; executed inspection and repair."""
+    import torch
+    from afterimage import fourdoor_active as fa
+    from scripts.fourdoor_active_learners import encode, routes_for
+    fold = 2
+    ag = _active_agent(fold)
+    seed = allocate("active/tune", 0)
+    lay = fd.Layout.from_seed(seed, timing=(0, 1))
+    now = (1, 3, 0, 2)
+    cases = [fa.ActiveCase((0, 2, 1, 3), (), 0, 0, (1, 2), now, 1), fa.ActiveCase((0, 1, 2, 3), (), 0, 0, (1, 2), now, 1)]
+    # A real failure: first held-out-family decisive case (fixed sampling rule) where the agent's
+    # planned query differs from the oracle's.
+    rng = np.random.default_rng([fold, 9001])
+    fail = None
+    for _ in range(400):
+        c = fa.sample_case(rng, swaps=0, kind="decisive", routes=routes_for(fold, True), cost_ticks=1)
+        with torch.inference_mode():
+            v = ag.plan(encode([c]), torch.tensor([c.offer]), torch.tensor([0.1]))[0]
+        ex = c.values()
+        if int(v.argmax()) != int(np.argmax([float(ex[0]), float(ex[1]), float(ex[fa.COMMIT])])):
+            fail = c
+            break
+    rows_ = cases + ([fail] if fail is not None else [])
+    labels = ["History 1", "History 2", "Held-out route\n(failure)"]
+    fig = plt.figure(figsize=(7.2, 1.25 * len(rows_) + 0.3))
+    gs = fig.add_gridspec(len(rows_), 8, width_ratios=[1, 1, 1, 1, 1.35, 1, 1, 1], wspace=0.08, hspace=0.25)
+    info = []
+    for r, c in enumerate(rows_):
+        with torch.inference_mode():
+            v = ag.plan(encode([c]), torch.tensor([c.offer]), torch.tensor([c.cost_ticks / 10]))[0].numpy()
+        ex = c.values()
+        exl = [float(ex[0]), float(ex[1]), float(ex[fa.COMMIT])]
+        act = int(np.argmax(v))
+        query = fa.COMMIT if act == 2 else act
+        # Repair chosen by the agent after its own observation.
+        at = c.at_fault
+        with torch.inference_mode():
+            if query == fa.COMMIT:
+                pj = ag.jam(encode([c]))
+            else:
+                pj = ag.jam(encode([c]), torch.tensor([c.offer[query]]), torch.tensor([at[c.offer[query]]]))
+        repair = c.now.index(int(pj.argmax()))
+        ep = fa.build(lay, c, query, repair)
+        tl = ep["timeline"]
+        panels = [("Board", 0), ("Route", tl.route), ("Bay 1\nflashes", tl.flash), ("Offer:\nbay 2 or 3", tl.offer),
+                  None, ("Bought\nphoto", tl.photo), ("Reveal", tl.reveal), ("Repair", tl.reveal + 2)]
+        for k, pnl in enumerate(panels):
+            ax = fig.add_subplot(gs[r, k])
+            if pnl is None:
+                xs = np.arange(3)
+                ax.bar(xs, v, color=[ACCENT, ACCENT, MUTED], width=0.6)
+                ax.scatter(xs, exl, marker="_", s=120, color=INK, zorder=3)
+                ax.set_ylim(0, 1.05)
+                ax.set_xticks(xs, ["bay 2", "bay 3", "none"], fontsize=6)
+                ax.tick_params(axis="y", labelsize=6)
+                if r == 0:
+                    ax.set_title("Learned value\n(bars) and optimum (ticks)", fontsize=7)
+                ax.spines[["top", "right"]].set_visible(False)
+                continue
+            title, t = pnl
+            show(ax, ep["inputs"][t], title if r == 0 else None)
+        ax0 = fig.axes[-8]
+        ax0.set_ylabel(labels[r], fontsize=7, rotation=0, ha="right", va="center", labelpad=4)
+        info.append(dict(case=c.id, route=c.route, values=[round(float(x), 3) for x in v], optimum=exl, query=str(query), repair=repair,
+                         success=bool(ep["success"]), role_of_offer=[fa.role(c.route, c.fault, b) for b in c.offer]))
+    out = OUT / "active_replay.pdf"
+    fig.savefig(out, bbox_inches="tight", dpi=300)
+    fig.savefig(out.with_suffix(".png"), bbox_inches="tight", dpi=200)
+    plt.close(fig)
+    manifest_update("active_replay", dict(layout_seed=seed, namespace="active/tune", agent=f"predictive, fold {fold}, init 1 (retrained deterministically)",
+                                          failure_rule="first held-out-family decisive case from rng([fold, 9001]) whose planned query differs from the oracle's",
+                                          rows=info))
+    return out
+
+
+FIGS["active_replay"] = fig_active
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(FIGS)
     OUT.mkdir(parents=True, exist_ok=True)

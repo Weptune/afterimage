@@ -47,3 +47,15 @@ AP2. Model-free Q network on the same logs: seen within 0.05 of the predictive a
 AP3. No-history control (route tokens removed): at most 0.65 + 0.02 on the decisive subset.
 AP4. Declining at high price: at price 0.8 the optimum is to commit (0.25 > 0.20); both learned agents
      commit on >= 80% of such seen episodes. Unseen price 0.9: commit; 0.5: inspect.
+
+## Addendum before a longer active run (14 December, after inspecting one retrained fold-2 agent only)
+
+A deterministic retrain of the fold-2, initialization-1 predictive agent (for the replay figure) shows
+that after 3,000 updates its jammed-door predictor ignores the route: it predicts the door opposite
+the photographed one for every offered bay (argmax right on all opposite-slot photographs, on about a
+quarter of neighbouring-slot ones), with mean top probability 0.59. The planned values for the two
+worked-example histories are therefore nearly equal. The archived five-seed run was not inspected
+before this note. One longer run tests whether this is a budget limit:
+
+AL1. Fold 2, initialization 1, 20,000 updates (6.7x): predictive agent on seen route families
+     >= 0.80 mean net reward on decisive price-0.1 cases; held-out family <= 0.70.
