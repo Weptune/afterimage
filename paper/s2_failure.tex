@@ -1,12 +1,74 @@
-\section{How a useful memory can fail}
-\label{sec:failure}
+\clearpage
+\section{Does a corrected mistake come back?}
+\label{sec:recurrence}
 
-Two earlier results from this project motivate the question and are summarised here; details are in Appendix~\ref{app:earlier}.
+Suppose the agent expects a wall, sees a clear passage and loses vision again. We can wait for this to happen naturally, or supply a history from another maze. The first test measures how often an error returns. The second asks whether changing the past can change behaviour.
 
-\paragraph{Scoring the visible fact rewards forgetting.}
-At a simulated maze junction a world model sees, after a blind interval, one frame showing that the passage ahead has changed. The side passage is out of view and the frame is pixel-identical whether it is open or blocked. On two locked held-out cohorts of 128 layouts and five trained seeds each, a Transformer that discounts each stored view separately answered both passage questions correctly on 74.1\% and 71.6\% of trials. A training-matched model that discounts all stored views together predicted the visible passage more accurately (97.7\% and 95.3\%, against 85.3\% and 82.7\%) and answered both correctly on only 47.8\% and 48.3\%. Measured on the newly visible fact alone, the model that discarded memory looked better. A fixed rule based on viewing direction later reached similar joint accuracy on development layouts, so that result is about what is retained, not about a learned detector of contradiction.
+\paragraph{Why wait for darkness again?}
+In a development pilot we edited a recurrent state towards a wall or an open passage while keeping the images fixed. One random edit of the same size moved the first readout just as far as the intended edit. We replaced that control with a fresh perpendicular edit per world and fitted the wall direction on separate data. After one direct view there was little consistent evidence of the planted error in the new observation code. But the update left the older recurrent memory untouched. A correct answer in the light could conceal a later problem.
 
-\paragraph{Stored is not used, and accuracy can hide a shortcut.}
-In a two-door latch task a pixel world model stored every fact the decision needed: fitted readers recovered the fault side (100\%), the recorder's door colour (95.7\%) and the current left door's colour (81.7\%) from its memory, and a hand rule applied to those readers reached 93.4\%. Its own imagined outcomes chose the left bay on all 768 development episodes. Two decision-only sequence models later reached 85.4\% on the same task. A rule keyed to whether a door sign is blue predicted every one of their 6{,}144 choices across six repaintings of the doors. Exchanging the green and blue channels, which leaves the physical event and the correct answer unchanged, flipped 256 of 768 decisions in each model; exchanging red and green flipped none.
+With unedited histories from other mazes we saw the distinction in Transformers. Earlier predictions had little positive influence immediately after a new view, then influenced the answer again in darkness. This effect was much weaker in our recurrent comparisons. We tested a gate that restricts access to older tokens in the first attention layer when sight returns. We compared it with an otherwise matched Transformer trained on the same return-to-darkness schedule, and an ordinary Transformer.
 
-These are the two failure modes the rest of the paper is designed to separate: a memory scored only on the current question can discard what the next observation needs, and a model that reaches high accuracy may be answering a different question than the one we posed. Every later test therefore uses matched episodes whose inputs are identical wherever the question says they should be, and asks for \emph{both} members of a pair to be right.
+\begin{table}[H]\centering\small
+\caption{First locked study. A and B are separate cohorts. Rates and percentage-point changes are means over five training seeds. Lower recurrence is better. Zero navigation change means exchanging histories left average success unchanged.}
+\label{tab:ab}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
+&\multicolumn{2}{c}{Error returns (\%)}&\multicolumn{2}{c}{Navigation change (points)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & A & B & A & B\\\midrule
+Ordinary Transformer &19.60&23.80&$-3.80$&$-6.40$\\
+Matched training, no gate &16.40&20.05&$-1.90$&$-5.30$\\
+First-layer gate &4.15&3.45&$-4.50$&$-3.10$\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{One endpoint passed.}
+For each of 400 worlds per cohort we counted a wrong prediction corrected by the real view that became wrong again within eight dark steps. We divided by \emph{all} 400 worlds. The gate met every registered recurrence criterion in both cohorts.
+
+\paragraph{The other did not.}
+On 200 pairs per cohort the agent actually moved for 20 dark actions, turning at predicted walls and going forward otherwise. It had to avoid collisions and make progress on open starts. On pairs where the donor's prediction conflicted with the target, ordinary navigation success fell 17.85 and 20.16 points. Across all pairs the drops were smaller, and the gate also lost ground (Table~\ref{tab:ab}). The combined verdict was \textbf{inconclusive}. The stationary and moving tests do not show that any individual returning error caused a collision.
+
+\clearpage
+\section{Which part of a memory should change?}
+\label{sec:junction}
+
+The first gate could suppress useful history even when the returning image was fog. A follow-up tied the strength of the reset to image quality. In a development corridor test, success stayed near 90\% with either history, but additive noise still caused trouble. More importantly, even a perfectly clear frame can be silent about something the agent needs. We returned to the junction in Figure~\ref{fig:camera}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.93\linewidth]{figures/pixel_isolation.pdf}
+\caption{Changing the side passage changes the earlier view. All 9,216 colour values in the returning frame stay identical. The maps explain the geometry and are hidden from the agent.}
+\label{fig:isolation}
+\end{figure}
+
+\paragraph{Two answers from one update.}
+In the main test, the earlier front view is wrong and the side view remains valid. After the real glimpse we copy the state. One copy waits in darkness and answers about the front. The other turns in darkness and answers about the side. A linear reader trained on separate worlds converts each state into a wall judgment. Executing the two answers is equivalent here to checking both answers, unlike the sequential navigation test in Section~\ref{sec:recurrence}.
+
+\paragraph{Two ways to use the glimpse.}
+The whole-frame gate lowers attention to all earlier views together. The selective gate scores each earlier view separately using its content and the movement since it was seen. Both learn from image prediction and a signal for image quality. We fixed the study on new cohorts C and D before evaluation. Each contained 128 layouts tested with the same five trained seeds.
+
+\begin{table}[H]\centering\small
+\caption{Second locked study. Each cell scores 640 trials on shared layouts. The apparent winner changes when we ask about the passage outside the image.}
+\label{tab:junction}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
+&\multicolumn{2}{c}{Front correct (\%)}&\multicolumn{2}{c}{Both correct (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Gate & C & D & C & D\\\midrule
+Whole frame &97.7&95.3&47.81&48.28\\
+Selective &85.3&82.7&74.06&71.56\\\bottomrule
+\end{tabular*}
+\end{table}
+
+All eight criteria passed in each cohort. The selective gate gained 26.25 and 23.28 points on both answers together. But a fixed rule discounting views facing roughly the same direction scored 68.6\% against the learned gate's 67.0\% on a separate development set. The training data rewarded exactly this rule (Appendix~\ref{app:earlier}).
+
+
+\paragraph{Why a heading rule worked.}
+Training replaced earlier views within $45^\circ$ of the returning heading on 35\% of clips. A fixed rule discounting those same headings was a strong control. In the subsequent development audit the average penalty on the earlier front view was 16.64 log units when contradicted and 16.02 when confirmed on the front query. Changing the action immediately after the same glimpse from waiting to turning towards the side changed the earliest side penalty from 3.25 to 0.28. This behaviour depends on the query and the training geometry. There is little evidence here for a general detector of contradictions.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.84\linewidth]{figures/gate_heatmap.pdf}
+\caption{Development audit. Larger penalties make an earlier view harder to retrieve. Facing direction explains much of the variation. The right panel compares the same episode under two queries and two gates.}
+\label{fig:gate}
+\end{figure}
+
+
+A compass can stand in for recognition if each passage stays put. So we let the doors move.

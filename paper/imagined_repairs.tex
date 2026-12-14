@@ -1,0 +1,8 @@
+\paragraph{What did a pixel predictor imagine?}
+In one fold-0 run we trained a model to predict the next image. We chose the action whose imagined outcome looked most like a successful repair. The model chose bay 2 in \WMBayTwo{} of \WMEpisodes{} episodes and was right on \WMCorrect. It solved no decisive pair, familiar or held out. After every action it predicted closed shutters and no cart (Figure~\ref{fig:wm}). The same scorer given true outcome images chose correctly every time. The predictor already fails to show what an action does, so this test cannot tell us which facts it remembered.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/wm_imagined.pdf}
+\caption{Imagined and actual outcomes for each of three repairs on development layout 30{,}000{,}000. Each row shows one history. The margin compares distances to unrepaired and repaired latch pixels. A negative margin favours an unrepaired latch, as it did for every action in every episode.}
+\label{fig:wm}
+\end{figure}

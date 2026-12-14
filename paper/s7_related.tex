@@ -1,6 +1,9 @@
 \section{Related work}
 \label{sec:related}
 
+\paragraph{Updating a partial map.}
+Occupancy grids and probabilistic robotics distinguish what a sensor can observe from what lies outside its field of view \cite{elfes1989,thrun2005}. This distinction explains the strength of a heading rule at the junction. When a door moves, a map indexed by direction alone can preserve the right observation at the wrong location. Our sequence of tasks changes what must be matched across time, from a bearing to an object to a relation between objects.
+
 \paragraph{Distributions over permutations.}
 Tracking several objects whose identities can be confused leads to beliefs over permutations. Kondor, Howard and Jebara \cite{kondor2007} and Huang, Guestrin and Guibas \cite{huang2009} keep low-frequency Fourier coefficients of such beliefs, of which first-order marginals (per-object, per-track odds) and second-order marginals (pairs) are the lowest bands. Our parity construction is a concrete case of what that truncation discards: the sign representation of the symmetric group. That the even permutations act $(n-2)$-transitively is classical \cite{dixon1996}. We claim no novelty for the mathematics. The contribution is a rendered, pixel-audited task in which this information loss decides a physical action, matched so that every later input is identical, and measurements of what learned models do with it.
 
