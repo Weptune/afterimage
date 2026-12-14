@@ -1,0 +1,38 @@
+\section{The same clue, different conclusions}
+\label{sec:carousel}
+
+The latch and door tests ask which remembered object a new observation refers to. The carousel asks something harder: whether a relationship observed earlier can change what a later clue \emph{means}, including in combinations never seen during training.
+
+\paragraph{The task.}
+Three doors, A, B and C, stand in three bays on a carousel (Figure~\ref{fig:carousel}). A reference board first shows the three signs and defines the names. The camera then sees the doors in one of two cyclic orders, $A\!\to\!B\!\to\!C$ ($s=+1$) or $A\!\to\!C\!\to\!B$ ($s=-1$), read left to right with wrap-around. The shutters close and the carousel turns by an unseen offset. A latch flashes at bay $f$: one door has jammed, but the shutters hide which. A photograph on the board then shows that bay $j$ held door $k$ at the moment of the fault. The doors are shuffled once more, the shutters open, and a repair cart must be sent to the jammed door's new bay. With identities $0,1,2$, the jammed door is
+\begin{equation}
+(k + s\,(f-j)) \bmod 3 .
+\label{eq:cyclic}
+\end{equation}
+Before the photograph each door has probability $1/3$ of being the jammed one, in either history. When $f\neq j$ (a \emph{decisive} case), the same photograph names different doors in the two histories. When $f=j$ (an \emph{easy} case), the photograph names the jammed door directly. Over orders, flash bays, photographed bays and photographed doors there are 54 elementary cases: 36 decisive and 18 easy.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.99\linewidth]{figures/carousel_opening.png}
+\caption{Two recorded episodes on development layout 7{,}300{,}000. The camera input differs only in the carousel view (frames 4--6, 413 pixels). The flash, the photograph, the final arrangement and every later frame are identical. Each door has probability 1/3 of being jammed before the photograph in both histories, yet the jammed door is B in the first and C in the second, so the correct repair bays differ (2 and 0). The answers in green are scorer-side truth, shown for the reader.}\label{fig:carousel}
+\end{figure}
+
+\paragraph{What any solver must keep.}
+Exact enumeration over the six possible arrangements gives the Bayes-optimal answer for every subset of the evidence. With order, flash and photograph the answer is always determined. Without the order, the best possible accuracy on decisive cases is 50\%. A memory that keeps only per-bay identity probabilities through the unseen turn holds exactly 1/3 everywhere in both histories, so it is also capped at 50\% on decisive cases. A solver must keep the \emph{joint} structure, which here is the cyclic order, not the odds for each door. The enumerator agrees with Equation~\ref{eq:cyclic} on all 54 cases.
+
+\paragraph{Matched evaluation.}
+Every learned model is scored on the same matched episodes (\path{afterimage/carousel_pairs.py}). In an \emph{opposite-order pair} the two branches share the layout, timing, the carousel's starting anchor, the flash bay, the photograph and the final arrangement. Their camera inputs differ only during the carousel view. A pixel audit checks this for every pair and stores a difference-mask hash. On decisive pairs the correct repair bay changes; on easy pairs it does not. Each development layout contributes 18 decisive and 9 easy pairs covering all 54 elementary cases once. The primary measure is whether \emph{both} repair choices of a decisive pair are correct. Any policy that ignores the earlier order scores zero on it. An earlier learned evaluation drew the final arrangement separately for each branch, so only 93 of its 432 ``pairs'' shared their late evidence. Those results are corrected in the supplement.
+
+\paragraph{Unfamiliar combinations.}
+We hold out structure, not appearance. Fold $i$ removes from training every case whose unordered pair of bays $\{f,j\}$ is $\{0,1\}$, $\{0,2\}$ or $\{1,2\}$: both directions, both orders and all three photographed doors. Each fold holds out 12 of the 54 elementary cases, and every decisive case is held out in exactly one fold. Both members of an opposite-order pair are held out together. Every held-out combination of order and displacement $(f-j)\bmod 3$ still occurs in training through the other bay pairs, so Equation~\ref{eq:cyclic} predicts every held-out case from trained ones. On 24 development layouts a fold has 144 held-out decisive pairs. All folds reuse the same task structure, so the three folds are not three independent tasks.
+
+\subsection{Ordinary learners fit what they saw and copy the photograph otherwise}
+
+[[CAR-GENERIC]]
+
+\subsection{A memory that keeps every compatible arrangement}
+
+[[CAR-STRUCT]]
+
+\subsection{What the structure buys, and what was supplied}
+
+[[CAR-ABLATE]]

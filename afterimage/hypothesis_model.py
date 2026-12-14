@@ -148,3 +148,31 @@ class Unstructured(nn.Module):
 
     def forward(self, ev, memory=None):
         return dict(repair_bay=F.log_softmax(self.head(self.perception(ev)["feats"]), -1))
+
+
+class Equivariant(nn.Module):
+    """Same perception; per-bay features processed by circular convolutions over the bay axis
+    (weights shared across bays), one repair logit per bay. No hypothesis space, no filter: the
+    only built-in structure is that relabeling the bays cyclically relabels the answer.
+
+    Per-bay channels: identity similarities of the bay's sign in the carousel view (3) and after
+    the reveal (3), the bay's latch score (1), the bay's photo-mark score (1), and the photographed
+    sign's identity similarities (3, broadcast to every bay)."""
+
+    def __init__(self, width=64):
+        super().__init__()
+        self.perception = Perception()
+        self.c1 = nn.Conv1d(11, width, 3, padding=1, padding_mode="circular")
+        self.c2 = nn.Conv1d(2 * width, width, 3, padding=1, padding_mode="circular")
+        self.c3 = nn.Conv1d(2 * width, width, 3, padding=1, padding_mode="circular")
+        self.out = nn.Conv1d(width, 1, 1)
+
+    def forward(self, ev, memory=None):
+        p = self.perception(ev)
+        b = p["view"].shape[0]
+        x = torch.cat((F.softmax(p["view"], -1), F.softmax(p["now"], -1), p["flash"].unsqueeze(-1), p["mark"].unsqueeze(-1),
+                       F.softmax(p["photo"], -1).unsqueeze(1).expand(b, 3, 3)), -1).transpose(1, 2)        # (B, 11, 3)
+        h = x
+        for conv in (self.c1, self.c2, self.c3):
+            h = F.relu(conv(h if conv is self.c1 else torch.cat((h, h.mean(-1, keepdim=True).expand_as(h)), 1)))
+        return dict(repair_bay=F.log_softmax(self.out(h)[:, 0], -1))

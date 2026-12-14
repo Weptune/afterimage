@@ -105,3 +105,15 @@ Pool `matched-s1` (data stream 1, door colours drawn per layout). A door can be 
 **Prediction:** at most 10% of decisive pairs both right, on seen and on held-out pairs. The latch world model never imagined a door state that depended on remembered evidence, and nothing here gives a stronger signal.
 
 **Outcome that would matter:** at least 50% on seen pairs. That would make a pixel world model a serious contender on this task and would call for the full fold comparison.
+
+## H. Outcome of F, and an image-level equivariant comparator (registered before training)
+
+**Section F outcome:** the bay-equivariant symbolic learner reached 100% on seen and on held-out decisive pairs in all 5 seeds × 3 folds, as predicted. With perfect perception, built-in cyclic symmetry is enough to extend the relationship to unseen combinations. This is a serious competing explanation for the structured model's success: the structured model may succeed because its hypothesis space builds in the same symmetry, not because it keeps several hypotheses.
+
+**Test:** `--model equivariant` uses the same learned perception as the structured and unstructured models, with per-bay features passed through circular convolutions over the bay axis. It has no hypothesis space and no filter, is trained on the repair decision only with the same budget, and runs with seeds 1–3 on all three folds (fixed identities).
+
+**Predictions:**
+- If equivariance alone suffices, held-out ≈ seen.
+- I am uncertain whether this architecture can learn perception from the decision label, as the unstructured MLP could not. If it cannot, it fails on seen and held-out alike, and the comparison with the structured model then concerns learning perception rather than generalizing.
+
+I do not commit to a direction.
