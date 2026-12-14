@@ -57,3 +57,17 @@ P8. Learned 24 x 24 transition: >= 90% of held-out pairs; at least 0.9 of each r
 P9. Unstructured MLP head on the same perception: <= 10% of held-out pairs.
 
 Failure conditions are the stated bounds. All outcomes are kept, including runs that fail to fit.
+
+## Addendum, written after the seed-1 runs of P5-P9 for folds 0-1 and before any run below
+
+Observed so far (development, not yet summarised): filter and learned-transition models answer every
+held-out pair in folds 0 and 1; the MLP and bay-set heads stay near chance even on seen pairs
+(decision-only training). P8's bound on same-parity mass is missed (0.77 in fold 0) although
+its accuracy bound is met. To separate perception learning from combination, the comparators are
+rerun with privileged perception labels (identities per bay in the early view and the reveal, each
+photograph's identity and bay, the flash bay), one initialization per fold, same budget.
+
+P10. MLP head + perception labels: <= 20% of seen and of held-out pairs (the three-door analogue
+     reached 0-7%).
+P11. Bay-set head + perception labels: low confidence. I predict >= 50% of seen pairs, and, if so,
+     held-out within 20 points of seen.

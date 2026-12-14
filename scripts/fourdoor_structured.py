@@ -123,11 +123,17 @@ class Pool:
         self.keep = np.array([i for i, e in enumerate(self.eps)
                               if fold is None or not parity_held(fold, e["fault"], *e["photo_bays"])])
         self.y = np.array([e["repair"] for e in self.eps])
+        self.labels = dict(view=np.array([e["early"] for e in self.eps]), now=np.array([e["now"] for e in self.eps]),
+                           photo_ids=np.array([e["photo_ids"] for e in self.eps]),
+                           photo_bays=np.array([e["photo_bays"] for e in self.eps]), flash=np.array([e["fault"] for e in self.eps]))
 
-    def batch(self, rng, n):
+    def batch(self, rng, n, labels=False):
         idx = np.sort(rng.choice(self.keep, n, replace=False))
         x = torch.from_numpy(np.asarray(self.frames[idx]))
-        return {k: x[:, i] for i, k in enumerate(EVENTS)}, torch.from_numpy(self.y[idx])
+        ev = {k: x[:, i] for i, k in enumerate(EVENTS)}
+        if labels:
+            return ev, torch.from_numpy(self.y[idx]), {k: torch.from_numpy(v[idx]) for k, v in self.labels.items()}
+        return ev, torch.from_numpy(self.y[idx])
 
 
 def build_model(kind, law):
@@ -192,9 +198,18 @@ def train(a):
     rng = np.random.default_rng([a.order_seed, 2027])
     hist, began = [], time.perf_counter()
     for step in range(1, a.updates + 1):
-        ev, y = pool.batch(rng, a.batch)
+        if a.perception_labels:
+            ev, y, lab = pool.batch(rng, a.batch, labels=True)
+        else:
+            ev, y = pool.batch(rng, a.batch)
         out = model(ev)
         loss = F.nll_loss(out["repair_bay"], y)
+        if a.perception_labels:
+            pp = model.perception(ev)
+            loss = loss + F.cross_entropy(pp["view"].flatten(0, 1), lab["view"].flatten()) \
+                + F.cross_entropy(pp["now"].flatten(0, 1), lab["now"].flatten()) + F.cross_entropy(pp["flash"], lab["flash"]) \
+                + sum(F.cross_entropy(pp["photos"][i], lab["photo_ids"][:, i]) + F.cross_entropy(pp["marks"][i], lab["photo_bays"][:, i])
+                      for i in range(2))
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -219,7 +234,7 @@ def train(a):
                pool_frames_sha256=pool.sha, dev_manifest=json.loads((a.dev / "manifest.json").read_text()),
                parameters=sum(p.numel() for p in model.parameters()), wall_seconds=wall,
                checkpoint_sha256=sha256(a.out / "final.pt"), rows_sha256=sha256(a.out / "rows.csv.gz"),
-               supplied="event frame times; crop boxes from renderer geometry",
+               supplied="event frame times; crop boxes from renderer geometry" + ("; perception labels (privileged)" if a.perception_labels else ""),
                hard_coded="24 arrangements, movement law (unless learned), Bayesian combination" if a.model in ("filter", "learned") else "none beyond perception")
     (a.out / "manifest.json").write_text(json.dumps(man, indent=1, default=str))
     for k, v in s.items():
@@ -249,6 +264,8 @@ def main():
     q.add_argument("--updates", type=int, default=3000)
     q.add_argument("--batch", type=int, default=16)
     q.add_argument("--lr", type=float, default=1e-3)
+    q.add_argument("--perception-labels", action="store_true",
+                   help="also supervise perception with identities per bay, photo identities and bays, flash bay (privileged)")
     q.add_argument("--predictions-commit", default="")
     q.add_argument("--out", type=Path, required=True)
     a = p.parse_args()

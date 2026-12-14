@@ -1,127 +1,41 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=.88in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,enumitem,microtype}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,graphicx,xcolor,enumitem,microtype}
 \usepackage{float,needspace}
 \usepackage[hidelinks]{hyperref}
-\definecolor{accent}{HTML}{12675E}
-\definecolor{slateink}{HTML}{334155}
+\usepackage{url}
+\definecolor{accent}{HTML}{0072B2}
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{2.5pt}
 \setlength{\parindent}{1em}
 \raggedbottom
-\input{dev33_tables}
-\title{\textbf{Afterimage}\\What a Partial Glimpse Should Not Erase:\\A Pixel-Isolated Test of Memory Updates in a Small World Model}
-\author{Weptune}
-\date{\small Revised preprint, December 2026 \quad
-  Earlier version: \href{https://doi.org/10.5281/zenodo.25075704}{10.5281/zenodo.25075704}}
+\newtheorem{proposition}{Proposition}
+\input{numbers}
+
+\title{\textbf{Afterimage}\\[2pt]What Must a World Model Remember\\Before It Knows the Question?}
+\author{Abhinav Krishna}
+\date{Development draft, December 2026}
+
 \begin{document}
-\maketitle\vspace{-1.3em}
-\input{abstract}
-\begin{figure}[!ht]\centering
-\includegraphics[width=.98\linewidth]{figures/camera_sequence.pdf}
-\caption{Three simulator frames from one recorded episode (development replay~0). Facing south, the agent sees an open side passage; after turning ninety degrees left to face east, it sees a front wall; after two dark steps, one new frame shows the front passage open while the side passage is outside the field of view. The selective model studied here fails this episode (Section~\ref{sec:results}).}\label{fig:camera}
-\end{figure}
+\maketitle
+\input{abstract_cycle}
 
-\input{introduction}
-\input{related}
+\input{s1_intro}
+\input{s2_failure}
+\input{s3_carousel}
+\input{s4_parity}
+\input{s5_decisions}
+\input{s6_mechanism}
+\input{s7_related}
+\input{s8_conclusion}
 
-\section{Task and measurement}
-\label{sec:task}
+\begin{thebibliography}{40}
+\small
+\input{references_items}
+\input{references_additions}
+\input{references_cycle}
+\end{thebibliography}
 
-The test only works if the returning frame carries no information about the side passage: no shadow, corner seam or floor pixel a network could exploit. Figure~\ref{fig:isolation} checks this on the junction from Figure~\ref{fig:camera}. Two simulated worlds differ only at the side gate. Their earlier side views show opposite gate states, yet after the turn both render the same $64\times 48$ front image: none of its 9,216 RGB values differ. We verified byte-for-byte equality on every layout of both held-out cohorts, and checked that toggling the front gate always changes the front image.
-
-\begin{figure}[!ht]\centering
-\includegraphics[width=.98\linewidth]{figures/pixel_isolation.pdf}
-\caption{Why the side answer must come from memory. Two simulated worlds built on the junction from Figure~\ref{fig:camera} have opposite side passages (left) but produce the same front glimpse (right; 0 of 9,216 pixel values differ). The small maps are for the reader; the dashed square marks the side gate outside the forward viewing cone.}\label{fig:isolation}
-\end{figure}
-
-Each set of 128 layouts balances the four compass headings, left and right turns, all four open/wall combinations, and which of the two passages is shown at the end. In every primary trial the earlier history comes from a paired maze with the opposite front gate and the same side gate. Three reference controllers fix the scale:
-\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
-\item \emph{Read the new frame, guess the side:} reads the front correctly and guesses ``open'' for the side, and gets both right on \textbf{50\%} of trials. We call this the \emph{read-front floor}.
-\item \emph{Repeat the earlier history:} ignores the new frame, keeps the side right and the front wrong, and scores \textbf{0\%}.
-\item \emph{Oracle:} combines the new frame with the true earlier side view and scores \textbf{100\%}.
-\end{itemize}
-The 50\% reference is the best joint score available from the new frame alone on these balanced layouts. The primary arm always reverses the front gate. A controller told that rule could also get both answers right by reversing its earlier front answer and keeping its side answer. The blank-frame control tests how the trained model performs when visual evidence is removed.
-
-\paragraph{Reading a wall judgment out of an image predictor.}
-The models predict camera frames, not labels. To ask whether a passage is blocked, we fit a linear \emph{wall readout} on the model's internal state in 150 separate probe worlds where the true wall status is known, and count a probability of 0.5 or more as ``wall''. Fitting on separate worlds keeps the readout from memorizing test layouts. It also limits what a readout change shows: a side answer that flips after the glimpse means the wall judgment reachable by this readout changed, not that a stored view was erased.
-
-\paragraph{Two dark answers and their executed version.}
-Right after the glimpse we copy the model's state twice. One copy waits four steps in darkness and gives the front answer; the other turns ninety degrees in darkness (six steps) and gives the side answer. The simulator then executes both decisions: enter a passage judged open (eleven forward steps) or wait if it is judged blocked. Because both answers are read before either leg runs, completing both legs equals getting both answers right, and a collision occurs exactly when a blocked passage was judged open. The executed version therefore checks that the answers refer to physical passages; it is not separate evidence. A genuinely sequential single-corridor navigation test, where each step changes the next state, is reported in Section~\ref{sec:discussion}.
-
-\section{Models}
-\label{sec:models}
-
-The junction models share a three-layer convolutional encoder, a two-layer causal Transformer over a 16-token context, a posterior head, a prior head, and a decoder (Appendix~\ref{app:impl}). Each token holds the latent for one step, the action taken at that step, and a scalar $f_t\in[0,1]$ that marks how much the step was observed ($f_t=0$ in darkness). Models with a confidence head set $f_t$ at the first frame after darkness from a learned confidence score, and scale the posterior's carried-over memory by $1-f_t$ at that frame. In the two primary models, the head reads a stop-gradient copy of the encoder output and is trained both by the prediction loss and by a self-supervised target (weight 0.1) that compares the frame's reconstruction error with that of a blank gray frame; a clean corridor frame scores near 1 and blank fog near 0.
-
-When a confident frame arrives at token $k$, the gated models lower the attention logit of each earlier token $j$ by $\alpha f_k s_{kj}$ nats ($\alpha=32$), where $s_{kj}\in[0,1]$ says how strongly frame $k$ supersedes token $j$. The two primary comparators differ in $s_{kj}$:
-\begin{itemize}[leftmargin=1.4em,itemsep=2.5pt,topsep=3pt]
-\item \textbf{Whole-frame gate} ($855{,}540$ parameters): $s_{kj}=1$ for every earlier token. A clean frame lowers every earlier logit by about 30 nats, which makes their attention weights negligible.
-\item \textbf{Selective gate} ($860{,}037$ parameters): $s_{kj}$ is computed by a small network from three inputs: a learned comparison of the two token embeddings, the change in heading and position between the two steps integrated from the agent's own action commands, and $f_j$. Each token embedding includes a learned position embedding and a one-hot encoding of the action taken at that step. The glimpse token therefore carries the action taken right after the glimpse, so the gate can treat the same glimpse differently depending on where the agent goes next (Section~\ref{sec:mechanism}).
-\item \textbf{Two ablations of the selective gate} zero either the movement input or the content comparison.
-\end{itemize}
-The locked evaluation covered these four model families and three pixel-threshold settings: the earlier checkpoint, that checkpoint with recalibrated thresholds, and a version retrained on the current curriculum (Appendix~\ref{app:impl}). After that evaluation we trained three further matched baselines on development data only:
-\begin{itemize}[leftmargin=1.4em,itemsep=2.5pt,topsep=3pt]
-\item \textbf{Ungated Transformer} ($854{,}739$): no confidence head and no attention penalty; tokens still carry the observed/dark flag.
-\item \textbf{Task-trained whole-frame gate} ($855{,}540$): $s_{kj}=1$, but the confidence head sees the encoder output with gradients and has no self-supervised target, so the prediction loss alone decides how strongly a frame resets memory.
-\item \textbf{Fixed heading cone} ($855{,}540$): $s_{kj}=\mathbf{1}[\cos\Delta\theta_{kj}>0.7]$ from action odometry, with no learned selector. It discounts every stored token that faced within $\pm45^\circ$ of the glimpse and leaves the rest alone, a hand-written inverse sensor model.
-\end{itemize}
-
-\paragraph{Training.}
-Each newly trained junction model received 3,000 Adam updates on the same five seed datasets and batch stream (seeds 1729 to 1733), with the same augmentation probabilities and no simulator wall labels. Half of the training windows come from ordinary exploration. The other half are scripted clips that turn ninety degrees, wait, and either stay or turn back, so remembering an earlier view lowers later prediction error. Every training clip uses the same timing: seven visible steps, three dark steps, one returning frame at token 10 (counting from zero), and five dark steps. On 35\% of clips the frames that faced within $\pm45^\circ$ of the returning view are replaced with frames from another clip, so only those earlier views can acquire a mismatch. Among clips without this replacement, 35\% receive a returning frame degraded by fog, noise or static (22.75\% of all clips in expectation). This mismatch rule is itself a heading cone, so the training data give every gate a direct incentive to discount same-heading views; we return to this in Section~\ref{sec:mechanism}.
-
-\section{Results on the locked cohorts}
-\label{sec:results}
-
-All models, hyperparameters and the attention logit cap were fixed on development mazes. Before any test episode ran, checkpoints, evaluation code, scoring rules and world ranges were recorded in a hashed manifest; two disjoint held-out cohorts, C and D, were then evaluated once. Each cohort has 128 layouts, and each of the five trained versions of a model runs on all 128, giving 640 trials per model and cohort. Because the same layouts recur across seeds and models, we compare models on each layout, average over seeds, and resample the 128 layouts 2,000 times for a 95\% interval. These intervals cover new layouts for these five checkpoints, not new training runs.
-
-\begin{figure}[!ht]\centering
-\includegraphics[width=.98\linewidth]{figures/answers.pdf}
-\caption{Scores on held-out Cohorts~C and~D (128 layouts $\times$ 5 trained runs = 640 trials each). The whole-frame gate reads the new front frame more accurately but answers the unseen side at chance, so its joint score falls near the 50\% read-front reference. Dots are individual training seeds.}\label{fig:answers}
-\end{figure}
-
-\paragraph{Front only.}
-On the newly visible passage alone (left group in each panel of Figure~\ref{fig:answers}), the whole-frame gate is ahead: 97.7\% on C and 95.3\% on D, against 85.3\% and 82.7\% for the selective gate. The earlier pixel-threshold gates score higher still (99.7\% and 99.8\%; Table~\ref{tab:primary}).
-
-\paragraph{Both passages.}
-On the side passage (middle group) the whole-frame gate falls to 49.1\% and 50.3\%. Reversing the earlier side view leaves aggregate accuracy unchanged at 49.1\% and 50.3\%. Its joint accuracy (right group) is 47.8\% (306 of 640) and 48.3\% (309 of 640), near the read-front reference. The selective gate gives up about 12 points on the front to keep 85.9\% and 86.4\% on the side, and gets both right on 74.1\% (474 of 640) and 71.6\% (458 of 640). The paired gain is $+26.25$ points on C (95\% interval 17.19 to 34.69) and $+23.28$ on D (14.69 to 31.56); all five training runs favored the selective gate in both cohorts, and swapping which passage was shown at the end barely changed its score (73.1\% vs.\ 75.0\% on C, 71.9\% vs.\ 71.2\% on D). All eight preregistered criteria passed in both cohorts (Table~\ref{tab:scorecard}).
-
-The selective gate exceeds the 50\% read-front floor by 24.06 points on C and 21.56 on D. An evaluation scoring only the visible passage would have ranked the two models in the opposite order from an evaluation requiring both answers.
-
-\paragraph{Did the selective gate start ahead?}
-Before the glimpse, the selective model already answered the side correctly more often (517 of 640 trials on C and 542 on D, against 372 and 388). A post hoc check, added after the locked verdict, restricts to trials where both models were right before the glimpse (Figure~\ref{fig:loss}). On those 323 trials in C the selective gate lost the side answer 4 times (1.2\%) and the whole-frame gate 162 times (50.2\%); on 341 trials in D, 6 (1.8\%) against 171 (50.1\%).
-
-\begin{figure}[!ht]\centering
-\includegraphics[width=.98\linewidth]{figures/memory_loss.pdf}
-\caption{Post hoc check on trials where both models answered the side correctly before the glimpse. The whole-frame update lost half of those answers; the selective update lost fewer than 2\%.}\label{fig:loss}
-\end{figure}
-
-The same pooled counts contain an effect in the other direction that a glimpse with no side information should not produce: the selective gate turned 41 of its 123 wrong pre-glimpse side answers on C into right ones (23 of 98 on D). In C, 27 of those 41 gains came from layouts where the corrected front state matched the side's true state. The side readout leans slightly toward whatever the model currently believes about the front (by 0.03 to 0.06 in probability for the selective gate and 0.14 to 0.27 for the whole-frame gate), so correcting the front also moves some side answers. The readout is therefore not a perfectly separate measure of side memory.
-
-\paragraph{Ablations.}
-Removing the movement input lowered joint accuracy to 63.3\% on C and 62.7\% on D, mostly by hurting the front correction (74.7\% and 72.0\%); removing the content comparison lowered it to 54.5\% on both by eroding side retention (63.4\% and 66.2\%). Training was unstable across seeds: one content-free run reached 76.6\% and 71.9\%, while one movement-free run collapsed to 36.7\% in both cohorts, below the floor (Table~\ref{tab:per_seed}).
-
-\paragraph{Two recorded episodes.}
-Figure~\ref{fig:route} shows two development replays of the selective model (seed~1729), chosen by rules fixed before the held-out evaluation. In the success (replay~10), the earlier maze had an open north side passage and an open east front; the current maze has a wall across the front. The front wall probability jumps to 1.00 at the glimpse and stays above 0.5 for four dark steps, so the front copy waits, while the copy that turns north ends at 0.16 and enters. In the failure (replay~0, the episode of Figure~\ref{fig:camera}), both passages are open but the earlier front view showed a wall. The model reads the open front correctly at the glimpse (0.10), but on the first dark step the probability returns to 0.67 and stays there, so it waits; it had also already judged the side blocked before the glimpse (0.74), and waits there too. The stale front view returns as soon as vision is gone.
-
-\begin{figure}[!ht]\centering
-\includegraphics[width=.99\linewidth]{figures/recorded_routes.pdf}
-\caption{Two development replays of the selective model: camera glimpse, reader map, front wall probability in darkness (dashed line at 0.5), and executed movement. Both answers come from copies of the post-glimpse state taken before the simulator executes the actions.}\label{fig:route}
-\end{figure}
-
-\input{mechanism}
-\input{door_identity}
-\input{painted_route}
-\input{door_sequences}
-\input{discussion}
-\input{conclusion}
-
-\section*{Evidence and reproduction}
-The locked confirmatory revision (\href{https://github.com/Weptune/afterimage/tree/dbc46db}{\texttt{dbc46db}}) archives the preregistered protocol, manifest lock, scoring code and summaries for both held-out cohorts. The archive \path{afterimage-cd-rows.zip} holds every raw Cohort~C and~D row and a script (\path{reproduce_results.py}) that rebuilds the cohort tables and the \texttt{CONFIRMED} verdict with PyTorch disabled. The development-world results in Section~\ref{sec:mechanism} were produced after the locked evaluation by \path{scripts/dev31_mechanistic_audit.py}, \path{scripts/dev32_train_baselines.py}, \path{scripts/dev33_eval_baselines_and_angles.py} and \path{scripts/dev34_gate_profiles.py}; they are not preregistered and use development worlds only.
-
-The stable-sign development test in Section~\ref{sec:identity} can be rebuilt with \path{scripts/door_identity_pilot.py}, using NumPy, Pillow and Matplotlib. The repository includes the scoring command, exact counts and pixel checks in \path{docs/evidence/door-identity-pilot/}. For the repainted signs, \path{docs/evidence/painted-route-development/} contains the individual predictions and instructions for rebuilding the transfer table and executed replay.
-
-\input{references}
 \clearpage\appendix\small
-\input{supplement}
+\input{appendix_cycle}
 \end{document}
