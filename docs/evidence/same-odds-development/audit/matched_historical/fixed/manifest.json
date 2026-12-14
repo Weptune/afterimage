@@ -1,0 +1,53 @@
+{
+ "code_commit": "ddd0781681c53e6e2d1be93c08460fea1b1b0e3c",
+ "identity": "fixed",
+ "layouts": [
+  7300000,
+  7300001,
+  7300002,
+  7300003,
+  7300004,
+  7300005,
+  7300006,
+  7300007,
+  7300008,
+  7300009,
+  7300010,
+  7300011,
+  7300012,
+  7300013,
+  7300014,
+  7300015,
+  7300016,
+  7300017,
+  7300018,
+  7300019,
+  7300020,
+  7300021,
+  7300022,
+  7300023
+ ],
+ "checkpoints": {
+  "runs/carousel/supervised/fixed-aux-s1729/step-006000.pt": {
+   "sha256": "70ccbff7c3d974ecc3aa0b2ba021dd47e3cbb2e46d3021a1fd9125dcf93a1e8f",
+   "heads": [
+    "flash_bay",
+    "jammed",
+    "order",
+    "photo_bay",
+    "photo_door",
+    "repair_bay"
+   ]
+  },
+  "runs/carousel/supervised/fixed-plain-s1729/step-006000.pt": {
+   "sha256": "52b124b2874ab107649a4d2fa00c60e1136f40221629e83d388b5514481e202a",
+   "heads": [
+    "jammed",
+    "repair_bay"
+   ]
+  }
+ },
+ "rows": 5472,
+ "rows_sha256": "e76a7719decd297d6d5cdf8c4fbf6b8b545216dc679e65ee20156dd1a051734e",
+ "audit_sha256": "480964a1123099803ab532da204492cb63d01af008dc9ac89bbb17a3735ca274"
+}

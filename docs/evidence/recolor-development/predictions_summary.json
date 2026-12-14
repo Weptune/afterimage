@@ -1,0 +1,69 @@
+{
+ "predictions_sha256": "a4287d0896175cbdf1fe6d99f15d7382918b7c053bc9c52a3e5f4b407ddb231d",
+ "accuracy": {
+  "perm_012": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8541666666666666,
+   "red_membership": 0.8333333333333334,
+   "green_membership": 0.8125,
+   "n": 768
+  },
+  "perm_021": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8125,
+   "red_membership": 0.8333333333333334,
+   "green_membership": 0.8541666666666666,
+   "n": 768
+  },
+  "perm_102": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8541666666666666,
+   "red_membership": 0.8125,
+   "green_membership": 0.8333333333333334,
+   "n": 768
+  },
+  "perm_120": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8333333333333334,
+   "red_membership": 0.8125,
+   "green_membership": 0.8541666666666666,
+   "n": 768
+  },
+  "perm_201": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8125,
+   "red_membership": 0.8541666666666666,
+   "green_membership": 0.8333333333333334,
+   "n": 768
+  },
+  "perm_210": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8333333333333334,
+   "red_membership": 0.8541666666666666,
+   "green_membership": 0.8125,
+   "n": 768
+  },
+  "nuisance_0": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8541666666666666,
+   "red_membership": 0.8333333333333334,
+   "green_membership": 0.8125,
+   "n": 768
+  },
+  "nuisance_1": {
+   "identity_matcher": 1.0,
+   "no_swap": 0.5,
+   "blue_membership": 0.8541666666666666,
+   "red_membership": 0.8333333333333334,
+   "green_membership": 0.8125,
+   "n": 768
+  }
+ }
+}

@@ -54,6 +54,10 @@ def validate(rows):
                 raise RowError(f"fold {i} flag mismatch in {key}")
         for name, choice, correct, truth in (("p_repair", "repair_choice", "repair_correct", "repair_bay"),
                                              ("p_jammed", "jammed_choice", "identity_correct", "jammed")):
+            if name == "p_jammed" and r[name] == "":
+                if r[choice] != "" or r[correct] != "":
+                    raise RowError(f"identity answer without probabilities in {key}")
+                continue                                       # model has no identity head
             p = np.asarray(json.loads(r[name]), dtype=float)
             if p.shape != (3,) or np.any(p < 0) or np.any(p > 1) or abs(p.sum() - 1) > 1e-6:
                 raise RowError(f"invalid probabilities {name} in {key}")
@@ -91,8 +95,8 @@ def bootstrap(values_by_layout, reps=2000, seed=0):
 
 
 def endpoint(items):
-    """items: list of (layout, value). Returns mean, n, layouts, interval."""
-    if not items:
+    """items: list of (layout, value); value None marks a missing answer. Returns mean, n, layouts, interval."""
+    if not items or any(v is None for _, v in items):
         return None
     by = defaultdict(list)
     for lay, v in items:
@@ -116,10 +120,10 @@ def score(path):
             eps = [r for r in rows if r["checkpoint"] == ck and sel(r)]
             res[name] = dict(
                 opposite_decisive_both_repair=endpoint([(m["a"]["layout"], int(m["a"]["repair_correct"] == "1" and m["b"]["repair_correct"] == "1")) for m in opp]),
-                opposite_decisive_both_identity=endpoint([(m["a"]["layout"], int(m["a"]["identity_correct"] == "1" and m["b"]["identity_correct"] == "1")) for m in opp]),
+                opposite_decisive_both_identity=endpoint([(m["a"]["layout"], None if m["a"]["identity_correct"] == "" else int(m["a"]["identity_correct"] == "1" and m["b"]["identity_correct"] == "1")) for m in opp]),
                 repair_opposite_decisive=endpoint([(r["layout"], int(r["repair_correct"])) for r in eps if r["family"] == "opposite" and r["decisive"] == "1"]),
                 repair_opposite_easy=endpoint([(r["layout"], int(r["repair_correct"])) for r in eps if r["family"] == "opposite" and r["decisive"] == "0"]),
-                identity_opposite_decisive=endpoint([(r["layout"], int(r["identity_correct"])) for r in eps if r["family"] == "opposite" and r["decisive"] == "1"]),
+                identity_opposite_decisive=endpoint([(r["layout"], None if r["identity_correct"] == "" else int(r["identity_correct"])) for r in eps if r["family"] == "opposite" and r["decisive"] == "1"]),
                 photos_both_repair=endpoint([(m["a"]["layout"], int(m["a"]["repair_correct"] == "1" and m["b"]["repair_correct"] == "1"))
                                              for (c, _), m in pairs.items() if c == ck and m["a"]["family"] == "photos" and sel(m["a"]) and sel(m["b"])]),
                 nuisance_consistent=endpoint([(m["a"]["layout"], int(m["a"]["repair_choice"] == m["b"]["repair_choice"]))

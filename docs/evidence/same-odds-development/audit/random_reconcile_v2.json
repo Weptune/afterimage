@@ -1,0 +1,74 @@
+{
+ "seed1729_first_construction": {
+  "fault/ridge": 1.0,
+  "fault/mlp": 1.0,
+  "fault/latent_scale": 0.5476791569484161,
+  "recorder/ridge": 0.9739583333333334,
+  "recorder/mlp": 0.8125,
+  "recorder/latent_scale": 0.563911528606829,
+  "left_colour/ridge": 0.9596354166666666,
+  "left_colour/mlp": 0.8971354365348816,
+  "left_colour/latent_scale": 0.573619841005558,
+  "state_sha256_16": "0863e07d60890a53"
+ },
+ "review_random_second_construction": {
+  "fault/ridge": 0.90625,
+  "fault/mlp": 0.734375,
+  "fault/latent_scale": 0.5167521128482814,
+  "recorder/ridge": 0.9088541666666666,
+  "recorder/mlp": 0.6328125,
+  "recorder/latent_scale": 0.5674051326892747,
+  "left_colour/ridge": 0.8932291666666666,
+  "left_colour/mlp": 0.8658854365348816,
+  "left_colour/latent_scale": 0.519951992176771,
+  "state_sha256_16": "9034806e228c9790"
+ },
+ "access_random_0": {
+  "fault/ridge": 0.9583333333333334,
+  "fault/mlp": 0.6979166865348816,
+  "fault/latent_scale": 0.5136573849216108,
+  "recorder/ridge": 0.609375,
+  "recorder/mlp": 0.3671875,
+  "recorder/latent_scale": 0.5951044767276341,
+  "left_colour/ridge": 0.73046875,
+  "left_colour/mlp": 0.5130208134651184,
+  "left_colour/latent_scale": 0.547769624647809,
+  "state_sha256_16": "c89f96dd071477c2"
+ },
+ "access_random_1": {
+  "fault/ridge": 0.796875,
+  "fault/mlp": 0.5625,
+  "fault/latent_scale": 0.5658427341931721,
+  "recorder/ridge": 0.7864583333333334,
+  "recorder/mlp": 0.5104166865348816,
+  "recorder/latent_scale": 0.566611659752849,
+  "left_colour/ridge": 0.5169270833333334,
+  "left_colour/mlp": 0.4114583432674408,
+  "left_colour/latent_scale": 0.5927708095857688,
+  "state_sha256_16": "cf8ced5a338ca0d3"
+ },
+ "access_random_2": {
+  "fault/ridge": 0.9583333333333334,
+  "fault/mlp": 0.7291666865348816,
+  "fault/latent_scale": 0.5282550672005786,
+  "recorder/ridge": 0.8515625,
+  "recorder/mlp": 0.5520833134651184,
+  "recorder/latent_scale": 0.5525453726563585,
+  "left_colour/ridge": 0.7578125,
+  "left_colour/mlp": 0.6510416865348816,
+  "left_colour/latent_scale": 0.5723436352191378,
+  "state_sha256_16": "178993de00c61652"
+ },
+ "trained": {
+  "fault/ridge": 1.0,
+  "fault/mlp": 1.0,
+  "fault/latent_scale": 0.6038790695514767,
+  "recorder/ridge": 1.0,
+  "recorder/mlp": 1.0,
+  "recorder/latent_scale": 0.609477468767525,
+  "left_colour/ridge": 1.0,
+  "left_colour/mlp": 0.9375,
+  "left_colour/latent_scale": 0.6033340860110733,
+  "state_sha256_16": "f7251a3ee94b41b5"
+ }
+}
