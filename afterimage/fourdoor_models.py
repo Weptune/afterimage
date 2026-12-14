@@ -164,6 +164,13 @@ def solve(p, memory="joint", T=None, n_photos=2):
         prior = ipf(prior, 2)
     elif memory == "marginal":
         prior = ipf(prior, 1)
+    elif memory.startswith("top"):
+        # Keep the k most probable arrangements after the unseen motion (ties: lowest index), renormalized.
+        k = int(memory[3:])
+        idx = torch.argsort(-prior, dim=-1, stable=True)[:, :k]
+        keep = torch.zeros_like(prior).scatter(1, idx, 1.0)
+        prior = prior * keep
+        prior = prior / prior.sum(-1, keepdim=True).clamp_min(1e-12)
     like = torch.ones_like(prior)
     for i in range(n_photos):
         pj = F.softmax(p["marks"][i], -1)
