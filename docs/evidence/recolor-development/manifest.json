@@ -1,0 +1,10 @@
+{
+ "code_commit": "edbed2d7d329f94ca3277d519c75ea131d011391",
+ "predictions_commit": "70b568d8d1d6fd28801ee6f73846c5cc4a26f3da",
+ "predictions_sha256": "a4287d0896175cbdf1fe6d99f15d7382918b7c053bc9c52a3e5f4b407ddb231d",
+ "checkpoints": {
+  "runs/latch/curriculum/mixed-cmp0-s1729/step-006000.pt": "93e619d6c45f176e3c00265f438ba80acd65e6dfc017209d14d6aa69b7cbd853",
+  "runs/latch/curriculum/mixed-cmp8-s1729/step-006000.pt": "c868572d19655d90a98c4734e107ab90e4e15748a4e7ea4ef47615be91d77273"
+ },
+ "model_rows_sha256": "b3e319e65f05cb454e63b25ac6f9095f0b135716f518e44e037f34ee9ddde93b"
+}

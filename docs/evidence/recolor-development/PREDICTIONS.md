@@ -42,3 +42,15 @@ The models start at 656/768 with both colour-membership answers identical to blu
 - **Ambiguous:** anything in between, reported as such with the per-transform agreement.
 
 Also reported, without a decision rule: changes in confidence (mean absolute change in the probability of the right bay), and whether the identity permutation reproduces the original choices exactly (it must; otherwise the evaluation is broken).
+
+## Registered next: other initializations (before training)
+
+`scripts/latch_curriculum.py --schedule mixed --data-stream 0 --seed S` for S = 2, 3, 4, 5 (data stream fixed, initialization varied), plus S = 2 on data stream 1 (data varied). Each run gets 6,000 updates of 8 and no comparison prior. The same 6,144 recoloured episodes are scored after training.
+
+Predictions:
+
+1. At least 3 of the 5 models end with a one-channel shortcut: one of the blue, red or green membership rules agrees with at least 95% of choices on every transform, and accuracy is 80–90%.
+2. Among the models with a one-channel shortcut, at least two different channels occur. The task is symmetric in colour channels, so nothing favours blue.
+3. No model learns a general comparison (at least 95% accuracy on every transform).
+
+The first two predictions fail if every shortcut model uses blue. That would point to something in the renderer or the encoder that favours blue, which would then need investigating.
