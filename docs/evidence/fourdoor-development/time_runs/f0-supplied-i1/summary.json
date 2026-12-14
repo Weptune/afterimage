@@ -1,0 +1,50 @@
+{
+ "supplied:joint opposite held": {
+  "pairs_ok": 32,
+  "pairs": 32,
+  "episodes_ok": 64,
+  "episodes": 64
+ },
+ "supplied:joint opposite seen": {
+  "pairs_ok": 160,
+  "pairs": 160,
+  "episodes_ok": 320,
+  "episodes": 320
+ },
+ "supplied:joint opposite_minimal held": {
+  "pairs_ok": 32,
+  "pairs": 32,
+  "episodes_ok": 64,
+  "episodes": 64
+ },
+ "supplied:joint opposite_minimal seen": {
+  "pairs_ok": 160,
+  "pairs": 160,
+  "episodes_ok": 320,
+  "episodes": 320
+ },
+ "supplied:pairs opposite held": {
+  "pairs_ok": 0,
+  "pairs": 32,
+  "episodes_ok": 32,
+  "episodes": 64
+ },
+ "supplied:pairs opposite seen": {
+  "pairs_ok": 0,
+  "pairs": 160,
+  "episodes_ok": 160,
+  "episodes": 320
+ },
+ "supplied:pairs opposite_minimal held": {
+  "pairs_ok": 0,
+  "pairs": 32,
+  "episodes_ok": 32,
+  "episodes": 64
+ },
+ "supplied:pairs opposite_minimal seen": {
+  "pairs_ok": 0,
+  "pairs": 160,
+  "episodes_ok": 160,
+  "episodes": 320
+ }
+}

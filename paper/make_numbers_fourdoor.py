@@ -89,3 +89,15 @@ define("InterventionTable", "\n".join(body), "docs/evidence/fourdoor-development
 g = iv["orth_noise"]
 define("OrthChanged", f"{100 * (g[3] - g[1]) / g[3]:.0f}\\%", "docs/evidence/fourdoor-development/interventions/rows.csv")
 define("InterventionRuns", str(len(iv_runs)), "docs/evidence/fourdoor-development/interventions/rows.csv")
+
+# Assistance ladder, learned event times.
+for key, d in (("Supplied", "f0-supplied-i1"), ("Learned", "f0-learned-i1")):
+    s_ = json.loads((FD / "time_runs" / d / "summary.json").read_text())
+    pre = "supplied" if key == "Supplied" else "learned"
+    held = [s_[f"{pre}:joint {k} held"] for k in ("opposite", "opposite_minimal")]
+    seen = [s_[f"{pre}:joint {k} seen"] for k in ("opposite", "opposite_minimal")]
+    define(f"Time{key}Held", frac(sum(x["pairs_ok"] for x in held), sum(x["pairs"] for x in held)), f"docs/evidence/fourdoor-development/time_runs/{d}")
+    define(f"Time{key}Seen", frac(sum(x["pairs_ok"] for x in seen), sum(x["pairs"] for x in seen)), f"docs/evidence/fourdoor-development/time_runs/{d}")
+    if key == "Learned":
+        w = s_["weight_on_true_event_frame"]
+        define("TimeLearnedWeight", f"{min(w.values()):.2f}--{max(w.values()):.2f}", f"docs/evidence/fourdoor-development/time_runs/{d}")
