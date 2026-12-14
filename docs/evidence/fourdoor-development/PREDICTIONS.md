@@ -1,6 +1,6 @@
 # Four-door predictions (written before any four-door learner was trained)
 
-Date: 14 December 2026, 10:50 IST. Status: development. Commit hash of this file is recorded in
+Date: 14 December 2026, about 10:40 IST (the commit time is authoritative; an earlier version of this line said 10:50 IST, a guess made before checking the clock). Status: development. Commit hash of this file is recorded in
 each run manifest as `predictions_commit`. Wiring runs of at most 200 updates were executed only to
 check that scripts run; their outputs were not inspected.
 
