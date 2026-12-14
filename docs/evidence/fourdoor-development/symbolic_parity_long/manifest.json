@@ -1,0 +1,21 @@
+{
+ "task": "parity",
+ "models": [
+  "mlp",
+  "gru"
+ ],
+ "folds": [
+  0
+ ],
+ "seeds": [
+  1,
+  2
+ ],
+ "updates": 30000,
+ "batch": 128,
+ "lr": 0.001,
+ "data_seed": 0,
+ "predictions_commit": "8bf1043845a91e60a319547cd0badfe760f1c01e",
+ "out": "runs/fourdoor/symbolic/parity-long",
+ "wall_seconds": 1866.4610157319994
+}

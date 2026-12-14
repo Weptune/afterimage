@@ -127,3 +127,17 @@ for m, key in (("gru", "GRU"), ("mlp", "MLP"), ("scalar", "Scalar"), ("sign", "B
 g = npl[("gru", "all", "all")]; define("NoisyExactAll", f"{100 * g[3] / g[1]:.1f}\\%", src)
 g = npl[("gru", "conflict", "all")]; define("NoisyExactConflict", f"{100 * g[3] / g[1]:.1f}\\%", src)
 define("NoisyEpisodes", n(npl[("gru", "all", "all")][1] // 5), src)
+
+# Noisy parity, numeric reliability (privileged parity tokens): held-out reliabilities.
+nn_ = defaultdict(lambda: [0, 0, 0])
+for r in rows(FD / "noisy_parity_numeric" / "rows.csv.gz"):
+    if r["subset"] != "conflict":
+        continue
+    g = nn_[(r["model"], r["test"])]
+    g[0] += int(r["correct"]); g[1] += int(r["n"]); g[2] += int(r["chose_cue2"])
+src = "docs/evidence/fourdoor-development/noisy_parity_numeric"
+for test, key in (("r1=0.55", "FiftyFive"), ("r1=0.7", "Seventy"), ("r1=0.8", "Eighty"), ("r1=0.95", "NinetyFive")):
+    g = nn_[("gru", test)]
+    define(f"NumGRURev{key}", f"{100 * g[2] / g[1]:.0f}\\%", src)
+g = nn_[("mlp", "in_dist")]
+define("NumMLPConflict", f"{100 * g[0] / g[1]:.0f}\\%", src)
