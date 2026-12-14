@@ -1,4 +1,4 @@
-> [Active checks and evidence limits](evidence/active-recheck/README.md) covers pages 34–38. Keep the learned choices separate from the designed monitor and reliable reference. An observationally identical healthy world triggers the very same checks.
+> [Active checks and evidence limits](evidence/active-recheck/README.md) covers pages 34–39. The width study applies to the four-count verifier alone. Keep the learned choices separate from the designed monitor and reliable reference. An observationally identical healthy world triggers the very same checks.
 
 > The exact six and nine diagnostic budgets, two-error failure and camera stress results are indexed in [the calibration evidence](evidence/active-calibration/README.md).
 

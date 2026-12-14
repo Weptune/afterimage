@@ -1,8 +1,10 @@
 # Afterimage | 14 December 2026
 
-The [45-page manuscript](paper/main.pdf) now follows the sensor experiments through a repaired camera and a healthy world that exactly imitates a fault. See [pages 34–38 and the archived experiments](docs/evidence/active-recheck/README.md). All 91 targeted tests passed. The reconstruction covers 25 trained policy scores and the paired stream decisions. We verified 40 bookmarks, 88 internal links and the 45 files in the TeX archive. Development only.
+The [46-page manuscript](paper/main.pdf) now follows the sensor experiments through a repaired camera and a healthy world that exactly imitates a fault. See [pages 34–39 and the archived experiments](docs/evidence/active-recheck/README.md). All 94 targeted tests passed. The original reconstruction covers 25 trained policy scores and the paired stream decisions. A separate check covers all 30 width runs and seven direct measurement budgets. We verified 41 bookmarks, 89 internal links and the 45 files in the TeX archive. Development only.
 
 The one-check planner takes exact wiring recovery from 44.84% to 90.52% under clipping. A frequency monitor misses swaps, so an occasional trusted comparison is necessary under our uniform population. A designed check of the correction gets 95.71% in the first 32 episodes after an unexpected repair. A separate network trained on sparse comparisons improves from 50.78% with random fields at the same purchase events to 61.00%. The most common available label ties it. Identical histories under a healthy device cost 88.01 unnecessary checks per 100 histories.
+
+The width study on page 39 changes the decision to spend a check. Across 705 to 530,433 parameters every run scored 62.24% when required to make one check. The known-direction expected ceiling is 64.34%. Scaling the raw visual models and their data remains open.
 
 The next open question is how to choose evidence when the reference can also fail. Preserve the matched healthy controls. Distinguish two agreeing but dependent devices from independent evidence. Specify when the true cause is identifiable before training. Continue in the single manuscript.
 

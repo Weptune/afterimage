@@ -129,3 +129,39 @@ Learned choice with shuffled past & 73.24 & 7.51 & 49.40\\\bottomrule
 \end{table}
 
 The network used a simple regularity. A frequency rule matched its score. With healthy cameras and uniform wirings it checked only 9.31\% of histories. With healthy cameras in the matched worlds of Figure~\ref{fig:twins}, it checked 88.01\% and found zero errors. The history can suggest where to investigate. It cannot by itself establish that the camera is at fault.
+
+\clearpage
+\subsection{Is the network too small, or is one check too little?}
+\label{sec:scalecheck}
+
+A network with only 705 parameters recovered 61\% of the wirings on faulty histories. That number invites two questions. Could a larger network choose a better field? How often could even a perfect choice recover the entire wiring?
+
+\paragraph{Give the agent the fault direction.}
+Suppose the instrument sometimes displays a two in place of a one. Among eight equally likely combinations of four true labels and a fair coin, three display a two. Two of these are genuine twos. A displayed two therefore has a one-in-three chance of being wrong. Even knowing the fault direction, the agent has no clue which particular twos are false. The other labels are always correct.
+
+If the final six fields contain $m$ twos, the best use of $k$ direct checks is to verify as many of those twos as possible. The unchecked twos are independently genuine with probability $2/3$ each. The six true sources are independent because we draw uniformly from the 4,096 wirings and their six-answer codes form a bijection. Thus the best expected exact recovery, ignoring the price, is
+\[
+ A_k=\sum_{m=0}^{6}\binom{6}{m}(3/8)^m(5/8)^{6-m}
+                       (2/3)^{\max(m-k,0)} .
+\]
+Enumerating all $8^6=262{,}144$ outcomes gives the same result. The ceiling is 44.88\% with no check, \textbf{64.34\% with one}, 82.80\% with two and 94.40\% with three. It applies to checking individual fields under this fault model. A new compound question as in Figure~\ref{fig:recheck} is a different experiment.
+
+\paragraph{Increase width while holding experience fixed.}
+We repeated the sparse comparison experiment with three network sizes and two Adam learning rates. Within each seed all six runs saw the same 1,200 batches of 256 examples from the same 65,536 histories. We held the input features, loss, threshold and two hidden layers fixed. Wider networks received more computation per update.
+
+\begin{table}[H]\centering\small
+\caption{Mean of five initializations per row on the same 16,384 faulty histories and their healthy uniform controls. Exact uses the learned purchase threshold. Forced requires one check on every history. The last two columns give purchase rates. All scores are percentages.}
+\label{tab:scalecheck}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrr}\toprule
+Parameters & Learning rate & Exact & Forced & Faulty & Healthy\\\midrule
+705 & .003 & 61.00 & 62.24 & 88.01 & 9.31\\
+34,305 & .003 & 61.02 & 62.24 & 88.25 & 9.06\\
+530,433 & .003 & 61.13 & 62.24 & 88.99 & 10.35\\\midrule
+705 & .0003 & 60.51 & 62.24 & 84.06 & 20.82\\
+34,305 & .0003 & 60.99 & 62.24 & 87.75 & 9.71\\
+530,433 & .0003 & 61.02 & 62.24 & 88.24 & 9.50\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Width changed when the agent spent a check. At the lower learning rate the widest model more than halved unnecessary checks on healthy devices. At the original rate it checked slightly more often. With a check required, all 30 runs reached the same accuracy. This comparison leaves open what a larger model could learn from raw images, a different training budget or a richer choice of actions.

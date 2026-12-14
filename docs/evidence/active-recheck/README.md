@@ -1,6 +1,6 @@
 # When should an agent check its sensor?
 
-[Paper, pages 34–38](../../../paper/main.pdf) · [Successive development plans](../../ACTIVE_RECHECK_PLAN.md) · [Earlier sealed cabinet and physical sensor](../active-calibration/README.md)
+[Paper, pages 34–39](../../../paper/main.pdf) · [Successive development plans](../../ACTIVE_RECHECK_PLAN.md) · [Earlier sealed cabinet and physical sensor](../active-calibration/README.md)
 
 All results here are exploratory. A wiring is a choice of four compatible moves for each of six buttons. The earlier inspection models stay frozen. The same 4,096 possible wirings, 30 ordered button pairs and centred source reader are used throughout. A score of one requires the entire wiring, and each extra observation costs 0.10. The first six readings are supplied. The reference instrument is reliable by construction. These are several different controllers and experiments.
 
@@ -99,6 +99,31 @@ Exchanging two labels preserves the distribution exactly under uniform independe
 | Shuffle earlier 15 episodes across histories | 73.24% | 7.51% | 49.40% | .421 |
 
 The gain over random on the same purchases ranges from 10.05 to 10.41 points across five initializations on shared histories. The simple frequency comparison matches the learned choice. Across all six fields the mean predicted error rate is 11.19% against 12.50% actual on faulty histories and 1.31% against zero on healthy uniform histories. Mean Brier score on the equal mixture is 0.04588. Healthy uniform checks occur in 9.31% of histories. The healthy matched worlds receive exactly the same scores and purchases as their faulty counterparts, wasting 88.01 checks per 100 histories. In Figure 19 the first correcting example for seed 1 is history index 3. The second field shows 2. It should be 1 in the faulty world and 2 in its healthy counterpart.
+
+## 7. Model width and the value of additional evidence
+
+See page 39 and [the plan](../../ACTIVE_RECHECK_PLAN.md). Reproduce the new scores without retraining using the first command. The second command retrains all 30 models and overwrites the scale results using sparse-train.npz and sparse.npz. We used PyTorch 2.6.0+cu124 on an RTX 3050 Laptop GPU. Small numerical differences are possible across devices.
+
+```sh
+python -m scripts.check_recheck_scale
+python -m scripts.recheck_scale
+python -m unittest tests.test_recheck_scale
+```
+
+[Configuration](scale-config.json) · [Per-field predictions](scale-scores.npz) · [Per-run and paired results](scale.json). The archive stores predictions rather than additional weight files. Rows in each score array are the 16,384 faulty histories in sparse.npz followed by the paired healthy uniform histories. Each column corresponds to one final field. The timing and price rules are unchanged. All runs used the same features and sparse comparisons. Within each seed the same 1,200 minibatches were generated after consuming the original small model initialization. This matches data and updates. It does not equalize computation or tune the optimizer separately for each width.
+
+| Hidden widths | Adam rate | Exact on faulty | Forced check | Checks on faulty | Checks on healthy | Mixed Brier |
+|---|---:|---:|---:|---:|---:|---:|
+| 32, 16 | .003 | 61.00% | 62.24% | 88.01% | 9.31% | .04588 |
+| 256, 128 | .003 | 61.02% | 62.24% | 88.25% | 9.06% | .04589 |
+| 1024, 512 | .003 | 61.13% | 62.24% | 88.99% | 10.35% | .04600 |
+| 32, 16 | .0003 | 60.51% | 62.24% | 84.06% | 20.82% | .04761 |
+| 256, 128 | .0003 | 60.99% | 62.24% | 87.75% | 9.71% | .04594 |
+| 1024, 512 | .0003 | 61.02% | 62.24% | 88.24% | 9.50% | .04589 |
+
+At .003, largest minus smallest exact recovery averaged +0.135 percentage points. The individual seed differences ranged from −0.250 to +0.513 points. At .0003 the mean difference was +0.513 points. Paired 95% percentile intervals over histories are [+0.092, +0.183] and [+0.367, +0.662] points respectively. The 5,000 draws resample paired histories after averaging over the five trained seeds. These intervals condition on those seeds and do not estimate variation across new training runs. Purchasing changed with width and step size. This does not establish equivalence for other architectures, training budgets, raw images or memory tasks.
+
+A stronger agent told which label is substituted can do no better on average than 64.339% with one direct check. Out of each eight equally likely label and coin combinations, three display the excess label. Two of those are genuine. If m of the six fields show that label, after k reliable direct checks the maximum probability of recovering the whole table is (2/3) raised to max(m−k, 0). Each field is independent, and m follows a binomial with six trials and probability 3/8. The scorer checks the formula against all 262,144 elementary outcomes. The upper bound is an expectation under this population and does not cover more powerful compound tests.
 
 ## Limits
 
