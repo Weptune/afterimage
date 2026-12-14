@@ -1,0 +1,790 @@
+{
+ "predictions_commit": "edbed2d7d329f94ca3277d519c75ea131d011391",
+ "updates": 3000,
+ "summary": {
+  "copy_photo": {
+   "fold0": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "cyclic": {
+   "fold0": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "exact": {
+   "fold0": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "0": {
+     "held_pairs_both": [
+      1.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 1.0,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "gru": {
+   "fold0": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.04513888888888889,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.5798611111111112,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "marginal": {
+   "fold0": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.5,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.5,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.5,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "mlp": {
+   "fold0": {
+    "1": {
+     "held_pairs_both": [
+      0.006944444444444444,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.059027777777777776,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.03125,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.020833333333333332,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.06944444444444445,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.027777777777777776,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.010416666666666666,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.017361111111111112,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.006944444444444444,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.10069444444444445,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.03125,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.0798611111111111,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "1": {
+     "held_pairs_both": [
+      0.006944444444444444,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.08680555555555555,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.017361111111111112,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.041666666666666664,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.09027777777777778,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.013888888888888888,
+      144
+     ],
+     "seen_pairs_both": [
+      1.0,
+      288
+     ],
+     "held_episodes": 0.052083333333333336,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "opposite": {
+   "fold0": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "0": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   }
+  },
+  "transformer": {
+   "fold0": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.027777777777777776,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.78125,
+      288
+     ],
+     "held_episodes": 0.027777777777777776,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.010416666666666666,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.06944444444444445,
+      288
+     ],
+     "held_episodes": 0.024305555555555556,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.003472222222222222,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold1": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.2326388888888889,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.003472222222222222,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0625,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0798611111111111,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.03819444444444445,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    }
+   },
+   "fold2": {
+    "1": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.006944444444444444,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "2": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "3": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.003472222222222222,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "4": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.0,
+      288
+     ],
+     "held_episodes": 0.0,
+     "easy_episodes": 1.0
+    },
+    "5": {
+     "held_pairs_both": [
+      0.0,
+      144
+     ],
+     "seen_pairs_both": [
+      0.06597222222222222,
+      288
+     ],
+     "held_episodes": 0.003472222222222222,
+     "easy_episodes": 1.0
+    }
+   }
+  }
+ }
+}

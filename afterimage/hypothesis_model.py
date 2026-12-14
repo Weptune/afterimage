@@ -89,16 +89,22 @@ def perm_logprob(table):
     return lp - torch.logsumexp(lp, -1, keepdim=True)
 
 
-def solve(p, memory="joint"):
-    """Exact combination. Returns log P(repair bay) (B, 3) and log P(jammed identity) (B, 3)."""
+def solve(p, memory="joint", transition=None):
+    """Exact combination. Returns log P(repair bay) (B, 3) and log P(jammed identity) (B, 3).
+
+    transition: optional (6, 6) row-stochastic matrix for the unseen turn (learned variant);
+    default is the hard-coded uniform cyclic rotation."""
     lp_before = perm_logprob(p["view"])                                                              # (B, 6)
-    prior = torch.einsum("ba,atc->bc", lp_before.exp(), ROT) / 3.0                                   # P(at_fault arr.)
+    if transition is None:
+        prior = torch.einsum("ba,atc->bc", lp_before.exp(), ROT) / 3.0                               # P(at_fault arr.)
+    else:
+        prior = lp_before.exp() @ transition
     if memory == "marginal":
         marg = torch.einsum("bc,cn->bn", prior, F.one_hot(PERMS, 3).float().flatten(1)).view(-1, 3, 3)
         prior = perm_logprob(torch.log(marg + 1e-9)).exp()
     elif memory == "commit":
         hard = F.one_hot(lp_before.argmax(-1), 6).float()
-        prior = torch.einsum("ba,atc->bc", hard, ROT) / 3.0
+        prior = torch.einsum("ba,atc->bc", hard, ROT) / 3.0 if transition is None else hard @ transition
     p_j = F.softmax(p["mark"], -1)                                                                   # photo bay
     q_k = F.softmax(p["photo"], -1)                                                                  # photo identity
     like = sum(p_j[:, j:j + 1] * q_k[:, PERMS[:, j]] for j in range(3))                              # (B, 6)
@@ -114,13 +120,20 @@ def solve(p, memory="joint"):
 
 
 class Structured(nn.Module):
-    def __init__(self, memory="joint"):
+    """transition="rotation": hard-coded unseen turn. transition="learned": a free 6 x 6
+    row-stochastic matrix over arrangements, initialized uniform and learned from the decision."""
+
+    def __init__(self, memory="joint", transition="rotation"):
         super().__init__()
         self.memory = memory
         self.perception = Perception()
+        self.transition_logits = nn.Parameter(torch.zeros(6, 6)) if transition == "learned" else None
+
+    def transition(self):
+        return None if self.transition_logits is None else F.softmax(self.transition_logits, -1)
 
     def forward(self, ev, memory=None):
-        rep, jam = solve(self.perception(ev), memory or self.memory)
+        rep, jam = solve(self.perception(ev), memory or self.memory, self.transition())
         return dict(repair_bay=rep, jammed=jam)
 
 
