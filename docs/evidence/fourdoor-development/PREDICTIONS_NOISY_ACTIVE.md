@@ -100,3 +100,12 @@ NQ1. GRU, MLP and one-number bottleneck: within 2 points of 33/40 overall and of
 NQ2. One-bit bottleneck: within 2 points of 1/2 on conflicts and 3/4 overall.
 NQ3. Numeric reliability, held-out values 0.55, 0.70, 0.80, 0.95: GRU reverses on most conflicts at 0.55
      and 0.70 and holds at 0.80 and 0.95.
+
+## Correction to the theory used in NP2/NQ2 (written after the parity-token lamp run)
+
+N2 is correct for a memory that keeps only cue 1's vote. It is not a bound on every one-bit memory:
+the bottleneck learner may store any function of (vote, reliability). Exhaustive search over all 16
+one-bit codes (`best_one_bit_memory`, tested) gives at most 63/80 overall and 3/5 on conflicts, with an
+asymmetric code ("cue 1 voted confidently for one particular class"). The four-valued (vote,
+reliability) memory, equivalently the log odds, is lossless (33/40, 7/10). NQ2 was stated against the
+vote-only bound; it is kept as written and scored as failed if the learned bit beats 1/2 + 0.02.

@@ -75,3 +75,10 @@ class Noisy(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OneBit(unittest.TestCase):
+    def test_best_one_bit_memory(self):
+        from afterimage.fourdoor_noisy import best_one_bit_memory
+        acc, conflict, _ = best_one_bit_memory()
+        self.assertEqual((acc, conflict), (F(63, 80), F(3, 5)))
