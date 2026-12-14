@@ -47,12 +47,12 @@ DONORS = {
 
 
 def load(path):
+    """Rebuild a latch SequenceClassifier from its state dict (heads, comparisons, recall inferred)."""
     snap = torch.load(path, map_location="cpu", weights_only=True)
-    heads = {"safe_bay": 2, "lamp": 2, "fault": 2}
-    for k in ("recorder", "final_left"):
-        if f"heads.{k}.weight" in snap["model"]:
-            heads[k] = 3
-    model = SequenceClassifier(heads, context=24)
+    state = snap["model"]
+    heads = {k.split(".")[1]: v.shape[0] for k, v in state.items() if k.startswith("heads.") and k.endswith(".weight")}
+    compare = state["cmp_q.weight"].shape[0] // 32 if "cmp_q.weight" in state else 0
+    model = SequenceClassifier(heads, context=24, compare=compare)
     if any(k.startswith("recall.") for k in snap["model"]):
         model.enable_recall(24)
     model.load_state_dict(snap["model"])
