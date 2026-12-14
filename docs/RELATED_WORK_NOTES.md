@@ -50,3 +50,34 @@ None of these papers concern memory or world models. The new element would be sh
 - **Can:** in a controlled visual task, a world model's memory gives readers access to each needed fact. Neither readers nor an end-to-end RGB Transformer trained on the decision label learn to combine them. Adding a supervised component that leaves only one fact to discover fixes it in every seed tried. Input interventions on the fixed models follow the task logic exactly.
 - **Cannot yet:** that this is the general reason world models fail to use delayed evidence (one task family, one world-model seed); that the fix transfers to world models trained only on prediction; or that any non-privileged objective solves it. One recall objective failed.
 - **Do not claim** priority for the observation that parities are hard for gradient descent, or that probes overstate use. Both are established.
+
+## Additions, 14 December 2026 (continuation)
+
+### Learned perception inside an exact filter: closest methodological precedent for the structured carousel model
+
+- **Jonschkowski, Rastogi and Brock, "Differentiable Particle Filters: End-to-End Learning with Algorithmic Priors", RSS 2018 (arXiv 1805.11122).** They train measurement and motion models through a particle filter and report large error reductions from combining end-to-end learning with an algorithmic prior.
+- **Jonschkowski and Brock 2016 (differentiable histogram filter).** A discrete version of the same idea.
+- **Kloss, Martius and Bohg, "How to train your differentiable filter", Autonomous Robots 2021 (arXiv 2012.14313).** Compares differentiable filters with unstructured LSTMs.
+
+Relation to Afterimage: our structured model is a discrete differentiable filter over the six door arrangements, with a learned matching measurement model. We claim no novelty for training perception through an exact filter. What is new would be:
+- the controlled same-odds design, in which per-object probabilities cannot separate the histories;
+- held-out structural combinations;
+- a matched comparison in which the same learned perception feeds either the filter or a generic head;
+- measurements showing that the filter turns the decision label into a usable training signal for perception, while the generic head does not.
+
+### Systematic and compositional generalization
+
+- **Bahdanau et al., "Systematic Generalization: What Is Required and Can It Be Learned?", ICLR 2019.** Generic attention models generalize poorly to held-out combinations; tree-structured module networks generalize almost perfectly.
+- **CLEVR-HOPE (Rahim, Sharma, Saphra et al., EMNLP 2024).** The systematicity gap shrinks with more diverse training combinations, not with more data.
+- **Behavioural versus representational systematicity (arXiv 2506.04461, 2025).** Argues that claims need to be backed by mechanistic analysis.
+- **Dimitriadis and Samothrakis (IEEE TCDS).** Near-perfect out-of-distribution accuracy can come from task-specific biases rather than reusable compositional features.
+  - Relation to Afterimage: our structured model's held-out success comes from a supplied hypothesis space and rotation, so it must be described in exactly that way. The learned-transition variant tests how much of the structure has to be supplied.
+
+### Shell games and object permanence
+
+- **TCOW (Van Hoorick et al., CVPR 2023).** Tracking through containment and occlusion.
+- **MET-Bench (arXiv 2502.10886).** Multimodal entity tracking with a shell game, for vision-language models.
+- **arXiv 2603.08436 (2026).** Many real shell-game clips can be solved by re-identifying an object from a single frame instead of tracking it.
+- **WROP, "Training Object Permanence in World Models" (arXiv 2609.28654, September 2026).** Video world models on 150 generated tasks, including a rotating carousel of three cups (180-degree turn).
+  - It does not test held-out task compositions, does not combine an earlier relational observation with later evidence that is identical across histories, and compares no structured hypothesis model.
+  - It is the closest recent world-model benchmark and must be cited. Our carousel differs in three ways: equal marginal odds across histories, identical late evidence with different correct answers, and structural holdouts.
