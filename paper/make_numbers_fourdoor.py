@@ -69,3 +69,23 @@ for cond, key in (("base", "Base"), ("palette", "Palette"), ("cover30", "Cover")
 stage = json.loads((FD / "shift" / "perception_by_stage.json").read_text())
 define("ShiftYawPhotoBay", f"{100 * stage['yaw3']['photo_bay']:.0f}\\%", "docs/evidence/fourdoor-development/shift/perception_by_stage.json")
 define("ShiftYawPhotoId", f"{100 * stage['yaw3']['photo_id']:.0f}\\%", "docs/evidence/fourdoor-development/shift/perception_by_stage.json")
+
+# Interventions on the filters' belief before the first photograph.
+iv = defaultdict(lambda: [0, 0, 0, 0])
+iv_runs = set()
+for r in rows(FD / "interventions" / "rows.csv"):
+    g = iv[r["edit"]]
+    g[0] += int(r["to_donor"]); g[1] += int(r["unchanged"]); g[2] += int(r["correct"]); g[3] += int(r["recipients"])
+    iv_runs.add(r["run"])
+labels = dict(identity="none (identity patch)", same_parity_donor="$q$ from a same-parity donor", swap_parity="$q$ from the opposite-parity donor",
+              flip_q="$q \\to 1-q$", orth_noise="random, same size, $q$ unchanged", swap_full="whole belief from the donor",
+              pairs_only="project onto pairwise tables")
+body = ["\\begin{tabular}{lrrr}\\toprule", "Edit & Recipients & Moved to the other answer & Unchanged\\\\\\midrule"]
+for k in ("identity", "same_parity_donor", "swap_parity", "flip_q", "orth_noise", "swap_full", "pairs_only"):
+    g = iv[k]
+    body.append(f"{labels[k]} & {n(g[3])} & {n(g[0])} & {n(g[1])}\\\\")
+body.append("\\bottomrule\\end{tabular}")
+define("InterventionTable", "\n".join(body), "docs/evidence/fourdoor-development/interventions/rows.csv")
+g = iv["orth_noise"]
+define("OrthChanged", f"{100 * (g[3] - g[1]) / g[3]:.0f}\\%", "docs/evidence/fourdoor-development/interventions/rows.csv")
+define("InterventionRuns", str(len(iv_runs)), "docs/evidence/fourdoor-development/interventions/rows.csv")
