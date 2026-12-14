@@ -1,0 +1,25 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the results establish.}
+Three findings hold across tasks.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Scoring only the newly visible fact rewards forgetting.} At the junction, the model that discarded memory scored higher on the visible passage and at chance on the hidden one. That finding is locked and replicated in two cohorts.
+\item \textbf{Storing evidence is not using it.} The latch world model held every fact the decision required, yet its own predictions ignored them. Learners trained on the decision alone could not combine facts from different moments unless intermediate facts were supplied as targets or the architecture made each fact matter on its own.
+\item \textbf{Fitting familiar cases says little about extending a relationship to new ones.} Generic learners fitted every familiar carousel combination and failed every held-out one, by copying the photographed door. A model that keeps the possible door arrangements and combines evidence exactly, with perception learned from the repair decision alone, answered the held-out pairs correctly in every seed and fold.
+\end{itemize}
+
+\paragraph{What the structure buys.}
+The comparison isolates two contributions. When perception is given, symmetry is enough: a bay-equivariant learner extends the relationship as well as the filter does. When perception must be learned from the decision, the filter is the only architecture we found that learns at all. It passes the decision's gradient to each matching score separately, the same thing that supervising intermediate facts did for the latch learners. The rotation through the unseen turn could be learned. The space of arrangements and the exact combination were supplied. So were the timing of events and the image regions, and any claim about the filter is bounded by those supplied pieces.
+
+\paragraph{Shortcuts.}
+The colour shortcut shows how a model can reach high accuracy without matching identities. Under the latch task's factor distribution, comparing one colour channel is worth 83\% in expectation, and the models found it. A repaint that leaves the event unchanged reverses their decisions. Held-out appearance alone would not have revealed this, because the shortcut works on most new layouts. It shows up only when the paint is changed while the correct answer is held fixed.
+
+\paragraph{Limitations.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Scope.} Everything after the junction study is development evidence in one renderer with small, clean images. No confirmatory cohort has been opened for the latch or carousel results. The reserved range is untouched and awaits a preregistration.
+\item \textbf{Task size.} The three-door carousel has a small hypothesis space: the relevant joint structure is one bit of orientation. The filter's advantage may shrink or grow with more objects, partial views and noisy motion.
+\item \textbf{The world model.} Our pixel world model is small and was trained with a generic reconstruction loss. Larger video models might learn these relationships from data at scale; we have not tested them.
+\item \textbf{Folds.} The three folds reuse one task structure, so they are three views of one generalization problem, not three tasks.
+\item \textbf{Predictions.} Development predictions were committed before each run, but they were written by the same person who designed the experiments.
+\end{itemize}
