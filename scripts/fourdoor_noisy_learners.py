@@ -80,7 +80,7 @@ class Net(nn.Module):
         self.cell = nn.GRUCell(width, width)
         self.head = nn.Sequential(nn.Linear(width + 4 + 16 + 16, width), nn.SiLU(), nn.Linear(width, 4))
         if kind == "mlp":
-            self.flat = nn.Sequential(nn.Linear(d1 + 16 + 52, 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, 4))
+            self.flat = nn.Sequential(nn.Linear(d1 + 16 + 36, 256), nn.SiLU(), nn.Linear(256, 256), nn.SiLU(), nn.Linear(256, 4))
 
     def forward(self, cue1, cue2, later):
         if self.kind == "mlp":
