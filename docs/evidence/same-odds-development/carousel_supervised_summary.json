@@ -130,5 +130,137 @@
    0.0,
    432
   ]
+ },
+ "fixed-aux-s1729": {
+  "tracker_correct/all": [
+   1.0,
+   1296
+  ],
+  "tracker_correct/decisive": [
+   1.0,
+   864
+  ],
+  "tracker_correct/easy": [
+   1.0,
+   432
+  ],
+  "tracker_correct/held_out_triples": [
+   1.0,
+   144
+  ],
+  "tracker_correct/seen_triples_decisive": [
+   1.0,
+   720
+  ],
+  "model_correct/all": [
+   0.8888888888888888,
+   1296
+  ],
+  "model_correct/decisive": [
+   0.8333333333333334,
+   864
+  ],
+  "model_correct/easy": [
+   1.0,
+   432
+  ],
+  "model_correct/held_out_triples": [
+   0.0,
+   144
+  ],
+  "model_correct/seen_triples_decisive": [
+   1.0,
+   720
+  ],
+  "model_identity_correct/all": [
+   0.8888888888888888,
+   1296
+  ],
+  "model_identity_correct/decisive": [
+   0.8333333333333334,
+   864
+  ],
+  "model_identity_correct/easy": [
+   1.0,
+   432
+  ],
+  "model_identity_correct/held_out_triples": [
+   0.0,
+   144
+  ],
+  "model_identity_correct/seen_triples_decisive": [
+   1.0,
+   720
+  ],
+  "opposite_order_identity_both_correct": [
+   0.6666666666666666,
+   432
+  ]
+ },
+ "fixed-plain-s1729": {
+  "tracker_correct/all": [
+   1.0,
+   1296
+  ],
+  "tracker_correct/decisive": [
+   1.0,
+   864
+  ],
+  "tracker_correct/easy": [
+   1.0,
+   432
+  ],
+  "tracker_correct/held_out_triples": [
+   1.0,
+   144
+  ],
+  "tracker_correct/seen_triples_decisive": [
+   1.0,
+   720
+  ],
+  "model_correct/all": [
+   0.3194444444444444,
+   1296
+  ],
+  "model_correct/decisive": [
+   0.3298611111111111,
+   864
+  ],
+  "model_correct/easy": [
+   0.2986111111111111,
+   432
+  ],
+  "model_correct/held_out_triples": [
+   0.3194444444444444,
+   144
+  ],
+  "model_correct/seen_triples_decisive": [
+   0.33194444444444443,
+   720
+  ],
+  "model_identity_correct/all": [
+   0.3333333333333333,
+   1296
+  ],
+  "model_identity_correct/decisive": [
+   0.3333333333333333,
+   864
+  ],
+  "model_identity_correct/easy": [
+   0.3333333333333333,
+   432
+  ],
+  "model_identity_correct/held_out_triples": [
+   0.3333333333333333,
+   144
+  ],
+  "model_identity_correct/seen_triples_decisive": [
+   0.3333333333333333,
+   720
+  ],
+  "opposite_order_identity_both_correct": [
+   0.0,
+   432
+  ]
  }
 }

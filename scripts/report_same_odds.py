@@ -188,6 +188,25 @@ def main():
                 lines.append(f"| {k} | " + " | ".join(f"{pct(s[k][0])} (n={s[k][1]})" if k in s else "" for s in summ.values()) + " |")
             (args.out / "carousel_supervised_summary.json").write_text(json.dumps(summ, indent=1))
             parts += ["## Carousel learners (development layouts)", "\n".join(lines)]
+    cur = args.runs / "latch/curriculum"
+    if cur.exists():
+        summ, rows_out = {}, []
+        for d in sorted(p for p in cur.iterdir() if (p / "eval.json").exists()):
+            e = json.loads((d / "eval.json").read_text())
+            meta = json.loads((d / "training.json").read_text())["meta"]
+            summ[d.name] = dict(summary=e["summary"], meta=meta)
+            rows_out += [dict(run=d.name, **{k: r[k] for k in ("id", "layout", "fault_bay", "left_at_fault", "swap", "lamp",
+                                                                 "safe_bay", "p_right", "chosen_bay", "correct")}) for r in e["rows"]]
+        (args.out / "latch_curriculum_summary.json").write_text(json.dumps(summ, indent=1))
+        with open(args.out / "latch_curriculum_rows.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows_out[0]))
+            w.writeheader()
+            w.writerows(rows_out)
+        lines = ["| Run | Safe choice | Groups | Wall time |", "|---|---:|---:|---:|"]
+        for name, v in summ.items():
+            x = v["summary"]
+            lines.append(f"| {name} | {pct(x['safe_choice'])} | {x['all_four'][0]}/{x['all_four'][1]} | {v['meta']['wall_seconds'] / 60:.0f} min |")
+        parts += ["## Decision-label curricula", "\n".join(lines)]
     (args.out / "tables.md").write_text("\n\n".join(parts) + "\n")
     print((args.out / "tables.md").read_text())
 

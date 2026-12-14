@@ -454,3 +454,23 @@ To distinguish visual information from action cues, we added a fresh development
 - the multi-hypothesis model.
 
 [Evidence](docs/evidence/same-odds-development/README.md)
+
+## 14 December 2026 (continued) — fixed-identity carousel and decision-label curricula
+
+**Carousel, fixed identities** (`--identity fixed`: A red, B green, C blue, nothing else changed; seed 1729; 6,000 updates of batch 16; about 100 min CPU each). Development: 24 layouts, 1,296 episodes.
+- Label-only learner: 31.9%, at chance.
+- With component heads: every component is right by update 1,100. Repair bay 100% on seen triples, but 0/144 on the two held-out (order, flash bay, photo bay) triples. On the held-out cases it gives the opposite-order answer 41 times out of 48 and the photographed door 7 times (`scripts/carousel_heldout_analysis.py`).
+- So it learned a lookup table, not the cyclic rule. The first run with per-layout colours failed earlier, at identity matching.
+
+**Decision-label curricula** (`scripts/latch_curriculum.py`, safe-bay head only, 8 episodes per update; predictions in `PREDICTIONS.md` written before each run):
+- full schedule: 50.0%;
+- staged schedule: 50.0%;
+- easy_compare episodes only: 49.7%;
+- full schedule with a learned-comparison prior: 50.0%;
+- mixed 0.4 / 0.3 / 0.3, with or without the comparison prior: 85.4%. The two runs make identical choices, and on swap episodes they are right only when one door is blue-dominant (34/34 such layouts right, 14/14 red–green layouts wrong). That is a colour-keyed shortcut.
+
+The leap count predicted 4 of the 6 outcomes. It missed the two mixed runs, which I predicted would fail (no prior) and succeed (with the prior); both reached the same partial shortcut. A curriculum also lost the first skill it had learned (staged).
+
+**Decision.** For the paper: storage is not the bottleneck, and neither is scoring. Learning to compose facts from different times is, when the only signal is the composite. Learners that do compose (given component signals) learn a table that does not extend to held-out combinations. The next experiments are a learner with an explicit hypothesis structure, compared on held-out combinations against the exact enumerator, and more seeds for the carousel and curriculum results.
+
+[Evidence](docs/evidence/same-odds-development/README.md)

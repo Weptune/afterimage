@@ -20,7 +20,12 @@ from .model import _CausalBlock, observation_tensor
 
 
 class SequenceClassifier(nn.Module):
-    def __init__(self, heads, *, latent=48, hidden=128, channels=24, layers=2, nhead=4, context=32, shape=(48, 64)):
+    def __init__(self, heads, *, latent=48, hidden=128, channels=24, layers=2, nhead=4, context=32, shape=(48, 64),
+                 compare=0):
+        """compare=K adds K learned comparisons between the final state and every earlier visible
+        state (cosine similarity of learned projections). Their maximum and mean over time are
+        passed to the heads as extra features, so "is something I see now the same as something
+        I saw before" is available to the heads as a single number."""
         super().__init__()
         h, w = shape
         features = channels * 2
@@ -32,7 +37,11 @@ class SequenceClassifier(nn.Module):
         nn.init.normal_(self.pos, std=0.02)
         self.blocks = nn.ModuleList([_CausalBlock(hidden, nhead, hidden) for _ in range(layers)])
         self.norm = nn.LayerNorm(hidden)
-        self.heads = nn.ModuleDict({name: nn.Linear(hidden, n) for name, n in heads.items()})
+        self.compare = compare
+        if compare:
+            self.cmp_q = nn.Linear(hidden, compare * 32)
+            self.cmp_k = nn.Linear(hidden, compare * 32)
+        self.heads = nn.ModuleDict({name: nn.Linear(hidden + 2 * compare, n) for name, n in heads.items()})
         self.recall = None
 
     def enable_recall(self, context, shape=(24, 32), width=256):
@@ -61,13 +70,26 @@ class SequenceClassifier(nn.Module):
         flag = vis.float().view(1, -1, 1).expand(b, -1, 1)
         return torch.cat((codes, act, flag), -1)
 
+    def comparisons(self, seq, visible, stop):
+        """Max and mean cosine similarity between the final state and each earlier visible state."""
+        b, t, _ = seq.shape
+        q = F.normalize(self.cmp_q(seq[:, -1]).view(b, self.compare, 32), dim=-1)
+        k = F.normalize(self.cmp_k(seq[:, :-1]).view(b, t - 1, self.compare, 32), dim=-1)
+        sim = torch.einsum("bkd,btkd->btk", q, k)
+        mask = torch.as_tensor(visible[:stop], dtype=torch.bool).view(1, -1, 1)
+        big = sim.masked_fill(~mask, -2.0).amax(1)
+        mean = (sim * mask).sum(1) / mask.sum().clamp(min=1)
+        return torch.cat((big, mean), -1)
+
     def forward(self, frames, actions, visible, stop, return_state=False):
         tok = self.tokens(frames, actions, visible, stop)
         h = self.token_in(tok) + self.pos[:, :tok.shape[1]]
         for blk in self.blocks:
             h = blk(h)
-        h = self.norm(h)[:, -1]
-        out = {name: head(h) for name, head in self.heads.items()}
+        seq = self.norm(h)
+        h = seq[:, -1]
+        feats = torch.cat((h, self.comparisons(seq, visible, stop)), -1) if self.compare else h
+        out = {name: head(feats) for name, head in self.heads.items()}
         if return_state:
             out["_state"] = h
         return out

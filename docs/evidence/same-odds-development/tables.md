@@ -162,21 +162,32 @@ Reader sanity check, XOR of two bits among 30 noise dimensions: test 100.0
 
 ## Carousel learners (development layouts)
 
-| Measure | classifier-aux-s1729 | classifier-plain-s1729 |
-|---|---:|---:|
-| model_correct/all | 36.0 (n=1296) | 31.9 (n=1296) |
-| model_correct/decisive | 36.0 (n=864) | 33.0 (n=864) |
-| model_correct/easy | 36.1 (n=432) | 29.9 (n=432) |
-| model_correct/held_out_triples | 35.4 (n=144) | 31.9 (n=144) |
-| model_correct/seen_triples_decisive | 36.1 (n=720) | 33.2 (n=720) |
-| model_identity_correct/all | 33.3 (n=1296) | 33.3 (n=1296) |
-| model_identity_correct/decisive | 33.3 (n=864) | 33.3 (n=864) |
-| model_identity_correct/easy | 33.3 (n=432) | 33.3 (n=432) |
-| model_identity_correct/held_out_triples | 33.3 (n=144) | 33.3 (n=144) |
-| model_identity_correct/seen_triples_decisive | 33.3 (n=720) | 33.3 (n=720) |
-| opposite_order_identity_both_correct | 0.0 (n=432) | 0.0 (n=432) |
-| tracker_correct/all | 100.0 (n=1296) | 100.0 (n=1296) |
-| tracker_correct/decisive | 100.0 (n=864) | 100.0 (n=864) |
-| tracker_correct/easy | 100.0 (n=432) | 100.0 (n=432) |
-| tracker_correct/held_out_triples | 100.0 (n=144) | 100.0 (n=144) |
-| tracker_correct/seen_triples_decisive | 100.0 (n=720) | 100.0 (n=720) |
+| Measure | classifier-aux-s1729 | classifier-plain-s1729 | fixed-aux-s1729 | fixed-plain-s1729 |
+|---|---:|---:|---:|---:|
+| model_correct/all | 36.0 (n=1296) | 31.9 (n=1296) | 88.9 (n=1296) | 31.9 (n=1296) |
+| model_correct/decisive | 36.0 (n=864) | 33.0 (n=864) | 83.3 (n=864) | 33.0 (n=864) |
+| model_correct/easy | 36.1 (n=432) | 29.9 (n=432) | 100.0 (n=432) | 29.9 (n=432) |
+| model_correct/held_out_triples | 35.4 (n=144) | 31.9 (n=144) | 0.0 (n=144) | 31.9 (n=144) |
+| model_correct/seen_triples_decisive | 36.1 (n=720) | 33.2 (n=720) | 100.0 (n=720) | 33.2 (n=720) |
+| model_identity_correct/all | 33.3 (n=1296) | 33.3 (n=1296) | 88.9 (n=1296) | 33.3 (n=1296) |
+| model_identity_correct/decisive | 33.3 (n=864) | 33.3 (n=864) | 83.3 (n=864) | 33.3 (n=864) |
+| model_identity_correct/easy | 33.3 (n=432) | 33.3 (n=432) | 100.0 (n=432) | 33.3 (n=432) |
+| model_identity_correct/held_out_triples | 33.3 (n=144) | 33.3 (n=144) | 0.0 (n=144) | 33.3 (n=144) |
+| model_identity_correct/seen_triples_decisive | 33.3 (n=720) | 33.3 (n=720) | 100.0 (n=720) | 33.3 (n=720) |
+| opposite_order_identity_both_correct | 0.0 (n=432) | 0.0 (n=432) | 66.7 (n=432) | 0.0 (n=432) |
+| tracker_correct/all | 100.0 (n=1296) | 100.0 (n=1296) | 100.0 (n=1296) | 100.0 (n=1296) |
+| tracker_correct/decisive | 100.0 (n=864) | 100.0 (n=864) | 100.0 (n=864) | 100.0 (n=864) |
+| tracker_correct/easy | 100.0 (n=432) | 100.0 (n=432) | 100.0 (n=432) | 100.0 (n=432) |
+| tracker_correct/held_out_triples | 100.0 (n=144) | 100.0 (n=144) | 100.0 (n=144) | 100.0 (n=144) |
+| tracker_correct/seen_triples_decisive | 100.0 (n=720) | 100.0 (n=720) | 100.0 (n=720) | 100.0 (n=720) |
+
+## Decision-label curricula
+
+| Run | Safe choice | Groups | Wall time |
+|---|---:|---:|---:|
+| easy_compare-s1729 | 49.7 | 0/192 | 10 min |
+| full-cmp8-s1729 | 50.0 | 0/192 | 53 min |
+| full-s1729 | 50.0 | 0/192 | 40 min |
+| mixed-cmp0-s1729 | 85.4 | 136/192 | 53 min |
+| mixed-cmp8-s1729 | 85.4 | 136/192 | 53 min |
+| staged-s1729 | 50.0 | 0/192 | 40 min |

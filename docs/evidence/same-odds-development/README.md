@@ -4,7 +4,7 @@ Development only. Nothing here touches the reserved latch range (7,900,000+) or 
 
 ## In one paragraph
 
-The latch world model stores the facts it needs. Readers recover the fault side, the recorder colour and the current left colour from its history. Yet nothing trained on the safe-bay label alone learns to combine them. This is true of readers on the frozen model (3,000 and 30,000 updates) and of a supervised RGB sequence Transformer trained end to end (three seeds). None of them fits even the training data. The label is a three-way XOR of facts seen at different times, so it is uncorrelated with every single fact and every pair, and gives gradient descent no first-order signal about which moments matter. The same Transformer reaches 100% in three of three seeds when one extra head also predicts the recorder colour, or the current left colour. Input interventions on those models behave exactly as the logic requires. The information is not in one place: it is copied forward into later stored states and into the decision position's own first-layer state, in different proportions for different seeds. The three-door carousel ("same odds, same photograph, different answer") is built and verified: an exact enumerator, every partial-evidence ceiling, 192 + 192 rendered pairs, and a recorded paired replay. First learned baselines on it are still at chance.
+The latch world model stores the facts it needs. Readers recover the fault side, the recorder colour and the current left colour from its history. Yet nothing trained on the safe-bay label alone learns to combine them. This is true of readers on the frozen model (3,000 and 30,000 updates) and of a supervised RGB sequence Transformer trained end to end (three seeds). None of them fits even the training data. The label is a three-way XOR of facts seen at different times, so it is uncorrelated with every single fact and every pair, and gives gradient descent no first-order signal about which moments matter. The same Transformer reaches 100% in three of three seeds when one extra head also predicts the recorder colour, or the current left colour. Input interventions on those models behave exactly as the logic requires. The information is not in one place: it is copied forward into later stored states and into the decision position's own first-layer state, in different proportions for different seeds. The three-door carousel ("same odds, same photograph, different answer") is built and verified: an exact enumerator, every partial-evidence ceiling, 192 + 192 rendered pairs, and a recorded paired replay. It reproduces the latch pattern on a second task. With door identities made visually fixed, a label-only learner stays at chance, while one with component heads learns every seen combination. That learner then fails all 144 episodes of the held-out combinations, answering as if the order were reversed: it learned a table, not the cyclic rule. Curricula that use only the decision label did not produce a general comparison. A mixture of easy and full episodes reached 85% with a colour-keyed shortcut.
 
 ## 1. Reproduction of the independent findings
 
@@ -210,11 +210,46 @@ Both learners are at chance, including on easy cases, where the answer is just t
 
 The model learned where things happened but not which door is which. In this version, each door's colour is drawn per layout, so a door can only be recognized by matching its stripes and colour to the reference board. This is the identity-correspondence problem that also stopped the earlier door-sequence models. The carousel learner fails at perception before memory is tested.
 
-Next, now running: `--identity fixed` gives A, B and C fixed dominant colours (red, green, blue) and changes nothing else. Door identity becomes a first-order visual feature, which isolates the memory and composition question. The matched-identity version stays as the harder test.
+**Fixed identities.** `--identity fixed` gives A, B and C fixed dominant colours (red, green, blue) and changes nothing else, so door identity becomes a first-order visual feature. Both runs used 6,000 updates and seed 1729.
+
+| Learner, fixed identities | Repair bay, all | Decisive | Easy | Seen triples, decisive | Held-out triples | Opposite-order pairs both right |
+|---|---:|---:|---:|---:|---:|---:|
+| classifier, labels only | 31.9 | 33.0 | 29.9 | 33.2 | 31.9 | 0/432 |
+| classifier + component heads | 88.9 | 83.3 | 100.0 | 100.0 | **0.0** | 288/432 |
+
+- **The latch result repeats on a second task.** With labels only, the learner is at chance. With order, flash, photo-bay and photographed-door heads, all four components reach 100% by update 1,100. The repair bay follows: 96% training accuracy by update 1,700 and 100% by 2,300.
+- **It learned a table, not the rule.** On the two (order, flash bay, photo bay) triples never shown in training, the learner is wrong in all 144 development episodes. That is not chance. `scripts/carousel_heldout_analysis.py` on 48 held-out episodes shows:
+  - 41 answers are the door the cyclic rule gives for the opposite order;
+  - 7 are the photographed door.
+- **Why.** The rule (k + s(f − j)) mod 3 depends only on the order and the bay offset, and both held-out triples share an offset and an order with seen triples. A learner that had found the rule would generalize. This one looked up the nearest seen entry instead.
+
+## 9. Can the decision label alone be made learnable?
+
+`python -m scripts.latch_curriculum --schedule S [--compare K] --seed 1729 --out ...`. The safe-bay head is the only output; there are no component, lamp or fault labels. Each update renders 8 cases of one training layout. Three kinds of episodes:
+- **easy_fault:** no swap, so the safe bay is just the bay opposite the fault.
+- **easy_compare:** fault always on the left, so the safe bay depends only on whether the recorder's door is the one now on the left.
+- **full:** all 16 cases.
+
+`--compare 8` adds eight learned similarities between the final state and each earlier state as extra head features (an architectural prior, no labels). Predictions were written before each run (`PREDICTIONS.md`). 768 development episodes each:
+
+| Schedule | Development safe choice | No-swap cases | Swap cases | Prediction |
+|---|---:|---:|---:|---|
+| full, 6,000 updates | 50.0 | 50.0 | 50.0 | fail: right |
+| staged (1,500 easy_fault, 1,500 easy_compare, 3,000 full) | 50.0 | 50.0 | 50.0 | fail: right. Keeping easy_fault was predicted but did not happen. |
+| easy_compare only, 3,000 updates | 49.7 | | | none made |
+| mixed 0.4 / 0.3 / 0.3, 6,000 updates | 85.4 | 100.0 | 70.8 | fail: **wrong** |
+| mixed, with comparisons | 85.4 | 100.0 | 70.8 | succeed: **wrong** |
+| full, with comparisons | 50.0 | 49.5 | 50.3 | fail: right |
+
+**The mixed runs found a colour-keyed shortcut.** The two mixed runs end with different weights but make the same choice on every development episode. On swap episodes they are right for every episode of a layout or wrong for all of them:
+- right in all 34 layouts that include a blue-dominant door;
+- wrong in all 14 layouts whose doors are red and green.
+
+So the mixed curriculum taught a colour-specific rule for "the doors swapped", not a general comparison, and the comparison prior added nothing. A same/different comparison of two colours seen at different times was not learned from the label in any configuration tried. This matches the parity picture for the comparison itself: neither door's colour alone carries any signal about the label.
 
 ## Caveats
 
-- One world-model checkpoint (seed 1729). The component-supervised result has three seeds; the ablations and the recall objective have one.
+- One world-model checkpoint (seed 1729). The component-supervised result has three seeds. The ablations, the recall objective, the curriculum runs and the carousel learners have one each.
 - The component labels are privileged. They show what signal is missing; they are not a proposed method.
 - Readers and probes measure accessible information under a stated recipe. Section 3 shows how much the recipe matters.
 - State-level interventions produce off-distribution states (section 6). Input interventions are the clean causal test.

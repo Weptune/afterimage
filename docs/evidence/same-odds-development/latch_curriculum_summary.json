@@ -1,0 +1,264 @@
+{
+ "easy_compare-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.4973958333333333,
+   "chose_left": 0.2604166666666667,
+   "lamp": 0.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 64,
+    "both_correct": 31
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 2,
+    "both_correct": 0
+   },
+   "dev_easy_fault": [
+    0.5,
+    384
+   ],
+   "dev_easy_compare": [
+    0.4973958333333333,
+    384
+   ],
+   "dev_full": [
+    0.4973958333333333,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "easy_compare",
+   "compare": 0,
+   "updates": 3000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 377002,
+   "wall_seconds": 572.4809371190004
+  }
+ },
+ "full-cmp8-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.2942708333333333,
+   "lamp": 0.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 2,
+    "both_correct": 1
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 4,
+    "both_correct": 2
+   },
+   "dev_easy_fault": [
+    0.4947916666666667,
+    384
+   ],
+   "dev_easy_compare": [
+    0.5026041666666666,
+    384
+   ],
+   "dev_full": [
+    0.5,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "full",
+   "compare": 8,
+   "updates": 6000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 443082,
+   "wall_seconds": 3189.8255107679997
+  }
+ },
+ "full-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.0,
+   "lamp": 0.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "dev_easy_fault": [
+    0.5,
+    384
+   ],
+   "dev_easy_compare": [
+    0.5,
+    384
+   ],
+   "dev_full": [
+    0.5,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "full",
+   "updates": 6000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 377002,
+   "wall_seconds": 2408.4498354940006
+  }
+ },
+ "mixed-cmp0-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.8541666666666666,
+   "chose_left": 0.5,
+   "lamp": 0.0,
+   "all_four": [
+    136,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 272,
+    "both_correct": 272
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 328
+   },
+   "dev_easy_fault": [
+    1.0,
+    384
+   ],
+   "dev_easy_compare": [
+    0.8541666666666666,
+    384
+   ],
+   "dev_full": [
+    0.8541666666666666,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "mixed",
+   "compare": 0,
+   "updates": 6000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 377002,
+   "wall_seconds": 3162.2299847169998
+  }
+ },
+ "mixed-cmp8-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.8541666666666666,
+   "chose_left": 0.5,
+   "lamp": 0.0,
+   "all_four": [
+    136,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 272,
+    "both_correct": 272
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 384,
+    "both_correct": 328
+   },
+   "dev_easy_fault": [
+    1.0,
+    384
+   ],
+   "dev_easy_compare": [
+    0.8541666666666666,
+    384
+   ],
+   "dev_full": [
+    0.8541666666666666,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "mixed",
+   "compare": 8,
+   "updates": 6000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 443082,
+   "wall_seconds": 3189.0709735130004
+  }
+ },
+ "staged-s1729": {
+  "summary": {
+   "episodes": 768,
+   "safe_choice": 0.5,
+   "chose_left": 0.0,
+   "lamp": 0.0,
+   "all_four": [
+    0,
+    192
+   ],
+   "fixed_early": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "fixed_late": {
+    "pairs": 384,
+    "reversed": 0,
+    "both_correct": 0
+   },
+   "dev_easy_fault": [
+    0.5,
+    384
+   ],
+   "dev_easy_compare": [
+    0.5,
+    384
+   ],
+   "dev_full": [
+    0.5,
+    768
+   ]
+  },
+  "meta": {
+   "schedule": "staged",
+   "updates": 6000,
+   "stage_updates": 1500,
+   "seed": 1729,
+   "batch": 8,
+   "parameters": 377002,
+   "wall_seconds": 2415.885279186001
+  }
+ }
+}
