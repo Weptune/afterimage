@@ -91,3 +91,28 @@ class RecheckTests(unittest.TestCase):
             np.testing.assert_array_equal(prefix[key], restored[key][:, :20])
             np.testing.assert_array_equal(prefix[key], persistent[key][:, :20])
         self.assertFalse((persistent["phase"] == 5).any())
+
+    def test_checkpoint_on_indistinguishable_histories(self):
+        from scripts import recheck_sparse as sparse
+        net = sparse.model()
+        net.load_state_dict(torch.load(ar.OUT/"sparse-1.pt", weights_only=True, map_location="cpu"))
+        with np.load(ar.OUT/"sparse.npz") as f:
+            history = self.y[f["twins"], :6]
+            q, score = sparse.choose(net, sparse.counts(history), history[:, -1])
+            np.testing.assert_array_equal(q, f["1_fault_learned_query"])
+            np.testing.assert_array_equal(q, f["1_twin_learned_query"])
+            np.testing.assert_allclose(score, f["1_fault_score"], atol=1e-6)
+            self.assertNotEqual(f["1_fault_receipt"][3], f["1_twin_receipt"][3])
+            remap = np.array([3, 2, 0, 1])[history]
+            q2, s2 = sparse.choose(net, sparse.counts(remap), remap[:, -1])
+            np.testing.assert_array_equal(q, q2)
+            np.testing.assert_allclose(score, s2, atol=1e-6)
+
+    def test_held_directions_do_not_enter_training(self):
+        from scripts import recheck_sparse as sparse
+        for training in (True, False):
+            ids, x, _ = sparse.generate(self.y, np.random.default_rng(133), 256, training)
+            truth = self.y[ids, :6]
+            changed = x != truth
+            self.assertTrue(changed.any())
+            self.assertTrue((((truth[changed]+1)%4 == x[changed]) == (not training)).all())

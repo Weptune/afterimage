@@ -98,3 +98,34 @@ Disputed field whenever present & 100 & 96.21 & .326 & .780\\\bottomrule
 Targeting a disagreement gained 12.32 percentage points over a random field (95\% interval 11.02--13.63, 5,000 paired bootstrap samples of streams). In the 710 streams where the agent had already diagnosed the swap, it retired all 710 corrections and reached 95.36\%. When the swap persisted it retired none. In that condition continued checks cost reward without improving accuracy.
 
 This result depends on a reliable second instrument and a narrow set of possible changes. The agent can decide where new evidence would distinguish its current explanation from a rival. We supplied those explanations and the rule for abandoning one.
+
+\clearpage
+\subsection{Can experience teach the agent when to check?}
+\label{sec:twins}
+
+We remove the formula for detecting a shift. Can a network learn to anticipate a disagreement? Can it tell a faulty camera from a healthy one pointed at an unusual world?
+
+\paragraph{One comparison per history.}
+We train on 65,536 histories of 16 episodes each. Half have a healthy display. The rest have a persistent one-way error at rate one half. We check one random field in the last episode of each history. The network learns to predict whether the reference disagrees. It sees the frequency of the proposed number among all 96 readings and the three remaining counts in sorted order. This representation makes the names interchangeable.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.93\linewidth]{figures/sensor_twins.pdf}
+\caption{Two causes for the same 96 pictures. We show the final six and the paid check. In the second world we choose wirings that reproduce the entire faulty history on a healthy display. The same check now confirms the reading.}
+\label{fig:twins}
+\end{figure}
+
+At evaluation we hold out four of the twelve directions of substitution. We use 16,384 histories per condition. The network buys the field with the highest predicted disagreement if it exceeds 0.10. It replaces only that field. This prices discovering a discrepancy. A correct whole table may require more than one change.
+
+\begin{table}[H]\centering\small
+\caption{Five runs on faulty histories. Random and most frequent choices match the network's purchase episodes. The last row shuffles the first 15 episodes together across histories.}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+Policy & Checks (\%) & Disagreements found (\%) & Exact (\%)\\\midrule
+Accept the display & 0 & 0 & 44.76\\
+Random field & 88.01 & 11.54 & 50.78\\
+Most frequent available number & 88.01 & 26.70 & 61.00\\
+Learned choice & 88.01 & 26.70 & 61.00\\
+Learned choice with shuffled past & 73.24 & 7.51 & 49.40\\\bottomrule
+\end{tabular*}
+\end{table}
+
+The network used a simple regularity. A frequency rule matched its score. With healthy cameras and uniform wirings it checked only 9.31\% of histories. With healthy cameras in the matched worlds of Figure~\ref{fig:twins}, it checked 88.01\% and found zero errors. The history can suggest where to investigate. It cannot by itself establish that the camera is at fault.
