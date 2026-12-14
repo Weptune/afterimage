@@ -277,6 +277,85 @@ def fig_noisy():
 FIGS["noisy_pair"] = fig_noisy
 
 
+def _pair_rates_three():
+    led = json.loads((ROOT / "docs/evidence/ledger/expected_runs.json").read_text())
+    out = defaultdict(list)
+    names = {("structured-rotation", "structured:joint"): "Filter, rotation supplied",
+             ("structured-learned", "structured:joint"): "Filter, rotation learned",
+             ("structured-rotation", "structured:marginal"): "Same weights, per-door odds",
+             ("unstructured", "unstructured:none"): "MLP head",
+             ("equivariant", "equivariant:none"): "Circular head",
+             ("equivariant-plabels", "equivariant:none"): "Circular head + labels*",
+             ("unstructured-plabels", "unstructured:none"): "MLP head + labels*",
+             ("rgb-decision", "*"): "RGB Transformer",
+             ("rgb-components", "*"): "RGB Transformer + comp. labels*"}
+    for r in led:
+        k = (r["group"], r["label"])
+        if k in names and r.get("held_n"):
+            out[names[k]].append((r["seen_ok"] / r["seen_n"], r["held_ok"] / r["held_n"]))
+    return [(k, out.get(k, [])) for k in names.values()]
+
+
+def _pair_rates_four():
+    from collections import defaultdict as dd
+    src = ROOT / "docs/evidence/fourdoor-development/parity_runs"
+    names = [("filter", "joint", "Filter, law supplied"), ("learned", "joint", "Filter, law learned"),
+             ("filter", "pairs", "Same weights, pairwise tables"), ("unstructured", "none", "MLP head"),
+             ("bayset", "none", "Bay-set head"), ("unstructured-plabels", "none", "MLP head + labels*"),
+             ("bayset-plabels", "none", "Bay-set head + labels*")]
+    res = []
+    for model, ro, label in names:
+        pts = []
+        for d in sorted(src.glob(f"f?-{model}-i*")):
+            by = dd(dict)
+            with gzip.open(d / "rows.csv.gz", "rt") as fh:
+                for r in csv.DictReader(fh):
+                    if r["readout"] != f"{model.split('-')[0] if 'plabels' not in model else model.split('-')[0]}:{ro}" or not r["kind"].startswith("opposite"):
+                        continue
+                    by[(r["pair"], r["kind"])][r["which"]] = (int(r["correct"]), int(r["held"]))
+            c = [[0, 0], [0, 0]]
+            for m in by.values():
+                c[m["a"][1]][0] += m["a"][0] and m["b"][0]
+                c[m["a"][1]][1] += 1
+            if c[0][1] and c[1][1]:
+                pts.append((c[0][0] / c[0][1], c[1][0] / c[1][1]))
+        res.append((label, pts))
+    return res
+
+
+def fig_generalization():
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw=dict(wspace=1.15))
+    for ax, (title, data) in zip(axes, (("Three doors (carousel)", _pair_rates_three()), ("Four doors (parity)", _pair_rates_four()))):
+        for i, (label, pts) in enumerate(data):
+            y = len(data) - 1 - i
+            if not pts:
+                ax.text(0.02, y, "not run", fontsize=6, color=MUTED, va="center")
+                continue
+            jitter = np.linspace(-0.07, 0.07, len(pts)) if len(pts) > 1 else [0]
+            for (s_, h_), j in zip(pts, jitter):
+                ax.plot([s_], [y + 0.18 + j], marker="o", ms=3.0, mfc="none", mec=MUTED, mew=0.8, ls="none")
+                ax.plot([h_], [y - 0.18 + j], marker="o", ms=3.0, color=ACCENT, ls="none")
+            ax.text(1.03, y, f"n={len(pts)}", fontsize=6, color=MUTED, va="center", transform=ax.get_yaxis_transform())
+        ax.set_yticks(range(len(data)), [d[0] for d in data][::-1], fontsize=6.5)
+        ax.set_xlim(-0.03, 1.03)
+        ax.set_xlabel("decisive matched pairs with both repairs right", fontsize=7)
+        ax.set_title(title, fontsize=8)
+        ax.tick_params(axis="x", labelsize=6.5)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="x", color="#eeeeee", lw=0.6)
+    axes[0].plot([], [], marker="o", mfc="none", mec=MUTED, ls="none", label="seen combinations")
+    axes[0].plot([], [], marker="o", color=ACCENT, ls="none", label="held-out combinations")
+    axes[0].legend(fontsize=6.5, frameon=False, loc="upper left", bbox_to_anchor=(-0.95, -0.17), ncol=2)
+    out = OUT / "generalization.pdf"
+    fig.savefig(out, bbox_inches="tight", dpi=300)
+    fig.savefig(out.with_suffix(".png"), bbox_inches="tight", dpi=200)
+    plt.close(fig)
+    return out
+
+
+FIGS["generalization"] = fig_generalization
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(FIGS)
     OUT.mkdir(parents=True, exist_ok=True)

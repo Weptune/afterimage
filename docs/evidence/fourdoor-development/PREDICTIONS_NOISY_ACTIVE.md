@@ -59,3 +59,25 @@ before this note. One longer run tests whether this is a budget limit:
 
 AL1. Fold 2, initialization 1, 20,000 updates (6.7x): predictive agent on seen route families
      >= 0.80 mean net reward on decisive price-0.1 cases; held-out family <= 0.70.
+
+## Outcome of the first active run, and a corrected design (written before the corrected runs)
+
+The v1 run (3 folds x 5 initializations, archived as `active_v1`) is a design failure, kept as such.
+With and without the route, both agents scored the same on seen route families (predictive 0.656
+versus 0.657 mean net reward on decisive price-0.1 cases) and chose the neighbouring bay on every
+held-out-family case (net -0.10, query value 0.40). Cause: holding out one opposite-bay pairing makes
+the offered pair informative in training. For a flashing bay f, each pairing puts f's opposite in a
+different bay; once one pairing is excluded, an offer that contains the held-out pairing's opposite
+bay can only be decisive one way, so (f, offer) predicts the informative button without the route.
+The agents learned that cue. AP1-AP3 are therefore not tested by v1; AP3 (no history <= 0.67) failed.
+
+Corrected design (`--offers balanced`): decisive training and seen-test offers are always the two bays
+that are opposite f under the two seen pairings, so the informative button is a coin flip given f and
+the offer (checked: 50/50 for every (f, offer)). Held-out-family offers contain that family's opposite
+bay and are never seen in training.
+
+AV1. No-history agent on seen families: within 0.03 of the best fixed query (0.65).
+AV2. Predictive agent with the route, 3,000 updates: seen <= 0.70 (the v1 retrained agent's jammed-door
+     predictor ignored the route; I expect the same without the shortcut) -- i.e. no better than no
+     history. Low confidence.
+AV3. 20,000 updates (fold 2, initialization 1): seen >= 0.80; held-out family <= 0.70.

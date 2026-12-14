@@ -89,16 +89,23 @@ class Agent(nn.Module):
         return torch.stack(vs + [v_commit], 1)
 
 
+BALANCED = None          # set by --offers balanced: the two seen pairings of the fold
+OFFERS = "any"
+
+
 def batch(rng, n, routes, prices):
     cases = []
     for _ in range(n):
         kind = "decisive" if rng.random() < 0.8 else "tie"
         cases.append(sample_case(rng, swaps=int(rng.integers(3)), kind=kind, routes=routes,
-                                 cost_ticks=int(prices[rng.integers(len(prices))])))
+                                 cost_ticks=int(prices[rng.integers(len(prices))]), balanced=BALANCED))
     return cases
 
 
 def train_agent(seed, fold, history, updates, rng_seed):
+    global BALANCED
+    if OFFERS == "balanced":
+        BALANCED = tuple(p for i, p in enumerate(PAIRINGS) if i != fold)
     torch.manual_seed(seed)
     ag = Agent()
     opt = torch.optim.Adam(list(ag.O.parameters()) + list(ag.J.parameters()), lr=1e-3)
@@ -192,9 +199,13 @@ def main():
     p.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3, 4, 5])
     p.add_argument("--updates", type=int, default=3000)
     p.add_argument("--test-cases", type=int, default=600)
+    p.add_argument("--offers", choices=("any", "balanced"), default="any",
+                   help="balanced: decisive training and seen-test offers are the two seen-family opposite bays")
     p.add_argument("--predictions-commit", default="")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
+    global OFFERS
+    OFFERS = a.offers
     torch.set_num_threads(1)
     a.out.mkdir(parents=True, exist_ok=True)
     rows, began = [], time.perf_counter()
@@ -203,13 +214,14 @@ def main():
         for split, held in (("seen", False), ("held", True)):
             r = np.random.default_rng([fold, 9000 + held])
             routes = routes_for(fold, held)
-            tests[f"{split}_decisive_p1"] = [sample_case(r, swaps=int(r.integers(3)), kind="decisive", routes=routes, cost_ticks=1)
-                                             for _ in range(a.test_cases)]
+            bal = tuple(p for i, p in enumerate(PAIRINGS) if i != fold) if (a.offers == "balanced" and not held) else None
+            tests[f"{split}_decisive_p1"] = [sample_case(r, swaps=int(r.integers(3)), kind="decisive", routes=routes, cost_ticks=1,
+                                                         balanced=bal) for _ in range(a.test_cases)]
             tests[f"{split}_tie_p1"] = [sample_case(r, swaps=int(r.integers(3)), kind="tie", routes=routes, cost_ticks=1)
                                         for _ in range(a.test_cases // 3)]
             for price in TRAIN_PRICES[1:] + TEST_PRICES:
                 tests[f"{split}_decisive_p{price}"] = [sample_case(r, swaps=int(r.integers(3)), kind="decisive", routes=routes,
-                                                                   cost_ticks=price) for _ in range(a.test_cases // 3)]
+                                                                   cost_ticks=price, balanced=bal) for _ in range(a.test_cases // 3)]
         for seed in a.seeds:
             for history in (True, False):
                 ag = train_agent(seed, fold, history, a.updates, 0)

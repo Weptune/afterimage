@@ -139,9 +139,18 @@ class ActiveCase:
                 f"-c{self.cost_ticks}-n{''.join(map(str, self.now))}")
 
 
-def sample_case(rng, *, swaps=0, kind="decisive", routes=ROUTES, cost_ticks=1):
+def opposite_bay(pairing_, f):
+    return next(b for pair in pairing_ for b in pair if f in pair and b != f)
+
+
+def sample_case(rng, *, swaps=0, kind="decisive", routes=ROUTES, cost_ticks=1, balanced=None):
     """Uniform route (among ``routes`` after the swaps), wheel, fault, reveal; offer drawn so that the
-    case is ``kind`` ('decisive': one opposite and one neighbour bay; 'tie': two neighbours)."""
+    case is ``kind`` ('decisive': one opposite and one neighbour bay; 'tie': two neighbours).
+
+    balanced: optional pair of pairings. Decisive offers are then always {the bay opposite f under the
+    first pairing, the bay opposite f under the second}; with routes drawn from those two pairings,
+    which offered bay is informative is then a coin flip given the flashing bay and the offer, so the
+    offer itself carries no answer."""
     while True:
         route0 = ROUTES[rng.integers(len(ROUTES))]
         sw = tuple(tuple(int(v) for v in sorted(rng.permutation(N)[:2])) for _ in range(swaps))
@@ -152,7 +161,10 @@ def sample_case(rng, *, swaps=0, kind="decisive", routes=ROUTES, cost_ticks=1):
         others = [b for b in range(N) if b != f]
         opp = [b for b in others if role(route, f, b) == "opposite"]
         nb = [b for b in others if role(route, f, b) == "neighbour"]
-        if kind == "decisive":
+        if kind == "decisive" and balanced is not None:
+            pair = [opposite_bay(balanced[0], f), opposite_bay(balanced[1], f)]
+            assert opp[0] in pair
+        elif kind == "decisive":
             pair = [opp[0], nb[int(rng.integers(2))]]
         else:
             pair = list(nb)
