@@ -96,3 +96,12 @@ S2. Grey strip over the left 30% of every sign: >= 90% (hue and two stripes rema
 S3. Camera turned 3 degrees (supplied boxes shift by about 3 pixels): >= 70%.
 S4. Camera turned 6 degrees: < 50% (boxes now straddle neighbouring signs). This would show the
     dependence on supplied boxes, not a memory failure.
+
+## Long-budget perfect-perception learners (before running; the 3,000-update symbolic run is still in progress and unread)
+
+Because every generic learner trained so far on parity-based tasks stayed at chance (image heads,
+noisy-task learners), a ten-times budget is run for the symbolic MLP and GRU, fold 0, initializations 1-2,
+30,000 updates.
+
+L1. Low confidence. I predict the MLP fits seen pairs (>= 90%) at 30,000 updates, with a delayed,
+    abrupt drop in loss (as for sparse parities), and stays <= 25% on held-out pairs. The GRU: same.
