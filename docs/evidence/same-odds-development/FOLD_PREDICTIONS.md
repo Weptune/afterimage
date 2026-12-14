@@ -117,3 +117,16 @@ Pool `matched-s1` (data stream 1, door colours drawn per layout). A door can be 
 - I am uncertain whether this architecture can learn perception from the decision label, as the unstructured MLP could not. If it cannot, it fails on seen and held-out alike, and the comparison with the structured model then concerns learning perception rather than generalizing.
 
 I do not commit to a direction.
+
+## I. Separating perception learning from generalization (registered before training)
+
+Pilot outcome for section H: the image-level equivariant head with learned perception stayed at chance during training (32% at 3,000 updates) and scored 1% of pairs, like the unstructured head.
+
+Two follow-ups, each run with seed 1 on all three folds (fixed identities):
+
+1. **`--perception-labels` (privileged).** The perception module is supervised directly: door identity in each bay in the carousel view and after the reveal, the photographed door, the flash bay and the photo bay. The head is trained on the repair bay. This is run for the unstructured (MLP) and equivariant heads.
+   - **Prediction:** both reach ≥ 90% on seen pairs. The equivariant head reaches ≥ 80% on held-out pairs; the MLP head stays below 20%. This would match the perfect-perception symbolic results.
+2. **4× budget (12,000 updates), decision only.** Unstructured and equivariant heads, fold 0, seed 1.
+   - **Prediction:** both still below 10% of pairs. The failure is the training signal, not the number of updates.
+
+If outcome 1 holds, the structured filter's advantage in the RGB setting is that it learns perception from the decision alone. Given the same learned perception, the equivariant head generalizes as well.

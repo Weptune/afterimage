@@ -55,7 +55,7 @@ class Pool:
             keep = np.array([i for i, e in enumerate(eps)
                              if not held_out(fold, e["order"], e["fault_bay"], e["clue_bay"])])
             labels = {k: np.array([lab(e, k) for e in eps]) for k in SIZES}
-            self.groups.append(dict(meta=index["meta"], frames=frames, keep=keep, labels=labels,
+            self.groups.append(dict(meta=index["meta"], frames=frames, keep=keep, labels=labels, episodes=eps,
                                     sha=index["frames_sha256"], identity=index["identity"], stream=index["stream"]))
 
     def batch(self, rng, size):
