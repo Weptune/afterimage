@@ -101,3 +101,29 @@ for key, d in (("Supplied", "f0-supplied-i1"), ("Learned", "f0-learned-i1")):
     if key == "Learned":
         w = s_["weight_on_true_event_frame"]
         define("TimeLearnedWeight", f"{min(w.values()):.2f}--{max(w.values()):.2f}", f"docs/evidence/fourdoor-development/time_runs/{d}")
+
+# Noisy parity learners.
+def noisy(name):
+    agg = defaultdict(lambda: [0, 0, 0, 0])
+    for r in rows(FD / name / "rows.csv.gz"):
+        if r["test"] != "in_dist":
+            continue
+        for k in ((r["model"], r["subset"], r["r1"]), (r["model"], r["subset"], "all")):
+            g = agg[k]
+            g[0] += int(r["correct"]); g[1] += int(r["n"]); g[2] += int(r["chose_cue2"]); g[3] += int(r["exact_correct"])
+    return agg
+
+
+na = noisy("noisy_lamp")
+accs = [na[(m, "all", "all")][0] / na[(m, "all", "all")][1] for m in ("gru", "mlp", "sign", "scalar")]
+define("NoisyArrRange", f"{100 * min(accs):.1f}--{100 * max(accs):.1f}\\%", "docs/evidence/fourdoor-development/noisy_lamp")
+npl = noisy("noisy_parity_lamp")
+src = "docs/evidence/fourdoor-development/noisy_parity_lamp"
+for m, key in (("gru", "GRU"), ("mlp", "MLP"), ("scalar", "Scalar"), ("sign", "Bit")):
+    g = npl[(m, "all", "all")]; define(f"Noisy{key}All", f"{100 * g[0] / g[1]:.1f}\\%", src)
+    g = npl[(m, "conflict", "all")]; define(f"Noisy{key}Conflict", f"{100 * g[0] / g[1]:.1f}\\%", src)
+    g = npl[(m, "conflict", "0.6")]; define(f"Noisy{key}Reverse", f"{100 * g[2] / g[1]:.1f}\\%", src)
+    g = npl[(m, "conflict", "0.9")]; define(f"Noisy{key}Hold", f"{100 * (1 - g[2] / g[1]):.1f}\\%", src)
+g = npl[("gru", "all", "all")]; define("NoisyExactAll", f"{100 * g[3] / g[1]:.1f}\\%", src)
+g = npl[("gru", "conflict", "all")]; define("NoisyExactConflict", f"{100 * g[3] / g[1]:.1f}\\%", src)
+define("NoisyEpisodes", n(npl[("gru", "all", "all")][1] // 5), src)

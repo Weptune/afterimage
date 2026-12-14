@@ -32,5 +32,29 @@ The argument extends unchanged. With $n$ doors and uniform even movement, every 
 \paragraph{Matched evaluation.}
 Development layouts come from a protected range (\path{fourdoor/dev}). For each layout, each flashing bay and each ordered pair of photographed bays (24 combinations), we render three matched pairs: two random early arrangements of opposite parity, an opposite-parity pair that differs by one exchange (the smallest visual difference), and a same-parity pair whose answer must not change. The four timings are spread over layouts. An audit asserts that both members' camera inputs are identical from the closing of the shutters to the decision, so only the early view differs. A pair is scored as correct when both repairs are right. Six folds each hold out two combinations of flashing bay and unordered photographed pair, with both photo orders, while every flashing bay and every photographed pair still occurs in training.
 
-\paragraph{Results.}
-\ParityResults
+\paragraph{The filter.}
+The four-door filter keeps a probability for each of the 24 arrangements, propagates it through the even-permutation law and combines the flash, both photographs and the reveal exactly. Its perception, a shared sign encoder compared against the four reference signs plus latch and bay-mark scorers, is learned from the repair decision alone, with event times and crop boxes supplied as in the three-door case. Over \ParFilterRuns{} it answered \ParFilterHeld{} held-out and \ParFilterSeen{} seen decisive pairs, and every same-parity control pair (\ParFilterSame). The smallest-difference pairs, whose early views differ by a single exchange of two doors, are included in these counts and were answered as reliably as the others.
+
+\paragraph{Compressing the same trained model.}
+With the same weights, we replaced the belief just before the first photograph by a compressed version and let the rest of the model run unchanged (Table~\ref{tab:parity-memory}). Keeping one number, the probability of the even class, reproduced every choice of the full memory. Keeping the single-door and pairwise tables (the maximum-entropy belief with those tables, fitted by iterative proportional scaling) gave exactly zero decisive pairs and half of the episodes: the trained perception is intact, and the compressed memory gives the same answer to both members of every pair, as the theory requires. Committing to the single most likely early arrangement loses nothing here, because the early view is clean; uncertainty enters only through the shuffle, and Section~\ref{sec:noisy} tests a case where it does not.
+
+\begin{table}[!ht]\centering\small
+\caption{One trained four-door filter, several memories at the moment before the first photograph. Decisive matched pairs with both repairs right, over the runs listed in the text (all held-out and seen pairs).}
+\label{tab:parity-memory}
+\begin{tabular}{lll}\toprule
+Memory kept & Held-out pairs & Seen pairs\\\midrule
+Full belief over 24 arrangements & \ParFilterHeld & \ParFilterSeen\\
+One number (probability of the even class) & \ParFilterParityHeld & \ParFilterParitySeen\\
+Most likely early arrangement & \ParFilterCommitHeld & \ParFilterCommitSeen\\
+Single-door and pairwise tables & \ParFilterPairsHeld & \ParFilterPairsSeen\\
+Single-door tables & \ParFilterMargHeld & \ParFilterMargSeen\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A learned movement law.}
+Replacing the supplied law by a free $24\times24$ transition matrix learned from the decision gave \ParLearnedHeld{} held-out pairs over \ParLearnedRuns. The learned matrices put only \LearnedLawMass{} of each row's mass on arrangements of the same parity (\LearnedLawRuns{} runs; we had predicted at least 0.9). That is enough, because only which class is more probable matters after two photographs, and training stops improving once the decisions are right. The pairwise readout of these models scores \ParLearnedPairsHeld{}, again the near-tie chance level of about one pair in four seen in the three-door case.
+
+\paragraph{Generic heads on the same perception.}
+A multilayer perceptron head and a bay-set Transformer head (one token per bay, no position code) shared the filter's perception, inputs, data and budget. Trained on the decision, neither learned anything: the MLP head answered \ParUnstrHeld{} held-out and \ParUnstrSeen{} seen pairs, the bay-set head \ParBaysetHeld{} and \ParBaysetSeen. Their training accuracy stayed at one in four. This is a failure to learn, not a failure to extend, and Section~\ref{sec:parity-generic} separates perception from combination.
+
+\SymbolicParity
