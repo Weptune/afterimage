@@ -1,0 +1,25 @@
+{
+ "code_commit": "59332ce822d44407706d808bec05797dab7f27ec",
+ "predictions_commit": "e6ea5c782750beac7852fa45db97d6a539bd3559",
+ "config": {
+  "pool": "runs/carousel/pools/fixed-s0",
+  "fold": "0",
+  "model": "structured",
+  "memory": "joint",
+  "transition": "learned",
+  "init_seed": 1,
+  "order_seed": 0,
+  "updates": 3000,
+  "batch": 16,
+  "lr": 0.001,
+  "dev_layouts": 24,
+  "predictions_commit": "e6ea5c782750beac7852fa45db97d6a539bd3559",
+  "out": "runs/carousel/structured/f0-learned-i1"
+ },
+ "wall_seconds": 111.50643885199997,
+ "parameters": 14951,
+ "checkpoint_sha256": "b5c4c4ff45631f134749dbf66fd120e55bbb7f31d2fcf256ac553f238c326289",
+ "rows_sha256": "de301f7f9ffeaf14ddbea416ce8f874ec8d66cb7e0e78e568bd88b5e11d3fab5",
+ "supplied": "event timing; fixed crop boxes from renderer geometry",
+ "hard_coded": "hypothesis space, exact Bayesian combination; transition learned"
+}

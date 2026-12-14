@@ -1,0 +1,25 @@
+{
+ "code_commit": "f43257513f10e606703634ab926c1c7ad676dd91",
+ "predictions_commit": "68ca0f01e6f155e7f25a51064efafe57f0605c9f",
+ "config": {
+  "pool": "runs/carousel/pools/fixed-s0",
+  "fold": "2",
+  "model": "unstructured",
+  "memory": "joint",
+  "transition": "rotation",
+  "init_seed": 3,
+  "order_seed": 0,
+  "updates": 3000,
+  "batch": 16,
+  "lr": 0.001,
+  "dev_layouts": 24,
+  "predictions_commit": "68ca0f01e6f155e7f25a51064efafe57f0605c9f",
+  "out": "runs/carousel/structured/f2-unstructured-i3"
+ },
+ "wall_seconds": 129.94814200900055,
+ "parameters": 165190,
+ "checkpoint_sha256": "7ae145ce46251ba3d8f76fea04c6abb8ec9a587156401423c6c59e95f11612ec",
+ "rows_sha256": "c014d364c3cf33ed478a6477e7452651dceb2497c32adc34c508a7bfaedcca28",
+ "supplied": "event timing; fixed crop boxes from renderer geometry",
+ "hard_coded": "none"
+}

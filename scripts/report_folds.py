@@ -65,9 +65,11 @@ def collect(args):
                     continue
                 cells[fam].append((int(r["order"]), int(r["fault_bay"]), int(r["clue_bay"]), r[f"held_fold{fold}"] == "1",
                                    int(r["repair_correct"])))
-    sym = Path("runs/carousel/symbolic/v1/rows.csv")
-    if sym.exists():
-        rows = run_rows(sym)
+    rows = []
+    for sym in (Path("runs/carousel/symbolic/v1/rows.csv"), Path("runs/carousel/symbolic/circular/rows.csv")):
+        if sym.exists():
+            rows += [r for r in run_rows(sym) if not (sym.parent.name == "circular" and r["model"] != "circular")]
+    if rows:
         groups = defaultdict(lambda: defaultdict(dict))
         for r in rows:
             groups[(r["model"], int(r["fold"]), int(r["seed"]))][r["pair"]][r["which"]] = r

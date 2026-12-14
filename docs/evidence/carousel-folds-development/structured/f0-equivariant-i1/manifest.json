@@ -1,0 +1,25 @@
+{
+ "code_commit": "f43257513f10e606703634ab926c1c7ad676dd91",
+ "predictions_commit": "f43257513f10e606703634ab926c1c7ad676dd91",
+ "config": {
+  "pool": "runs/carousel/pools/fixed-s0",
+  "fold": "0",
+  "model": "equivariant",
+  "memory": "joint",
+  "transition": "rotation",
+  "init_seed": 1,
+  "order_seed": 0,
+  "updates": 3000,
+  "batch": 16,
+  "lr": 0.001,
+  "dev_layouts": 24,
+  "predictions_commit": "f43257513f10e606703634ab926c1c7ad676dd91",
+  "out": "runs/carousel/structured/f0-equivariant-i1"
+ },
+ "wall_seconds": 193.99800514399976,
+ "parameters": 66436,
+ "checkpoint_sha256": "f54d58afbb71c9672f4d42c3a4855bbc8d0db1fea28506687bd0aea18cab7230",
+ "rows_sha256": "1c094b124e390273458439d7bf568ce52f3648aecc88f8869b1bc9ee00bb9b30",
+ "supplied": "event timing; fixed crop boxes from renderer geometry",
+ "hard_coded": "none"
+}
