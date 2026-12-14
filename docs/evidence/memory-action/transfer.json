@@ -1,0 +1,1172 @@
+[
+ {
+  "operators": [
+   {
+    "exchange": [
+     0,
+     1
+    ],
+    "decoded": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "physical": true,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     2
+    ],
+    "decoded": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     3
+    ],
+    "decoded": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     2
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     3
+    ],
+    "decoded": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     2,
+     3
+    ],
+    "decoded": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "physical": false,
+    "equivalent": true
+   }
+  ],
+  "results": {
+   "soft-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "hard-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "soft-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6090,
+    "informative": 12232,
+    "commits": 0,
+    "correct_actions": 12232,
+    "net": 0.8954427083333335,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.8977213541666669,
+    "oracle": 0.9000000000000002
+   },
+   "hard-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1794,
+    "informative": 6152,
+    "commits": 0,
+    "correct_actions": 6152,
+    "net": 0.4006510416666667,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6503255208333335,
+    "oracle": 0.9000000000000002
+   },
+   "hard-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1348,
+    "informative": 6141,
+    "commits": 0,
+    "correct_actions": 6141,
+    "net": 0.3997558593750001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6498779296875001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   }
+  }
+ },
+ {
+  "operators": [
+   {
+    "exchange": [
+     0,
+     1
+    ],
+    "decoded": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     2
+    ],
+    "decoded": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     3
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": true,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     2
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     3
+    ],
+    "decoded": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     2,
+     3
+    ],
+    "decoded": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   }
+  ],
+  "results": {
+   "soft-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "hard-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "soft-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 2233,
+    "informative": 7137,
+    "commits": 0,
+    "correct_actions": 7137,
+    "net": 0.48081054687500013,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6904052734375,
+    "oracle": 0.9000000000000002
+   },
+   "hard-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1472,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1344,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   }
+  }
+ },
+ {
+  "operators": [
+   {
+    "exchange": [
+     0,
+     1
+    ],
+    "decoded": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "physical": true,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     2
+    ],
+    "decoded": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     3
+    ],
+    "decoded": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     2
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     3
+    ],
+    "decoded": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     2,
+     3
+    ],
+    "decoded": [
+     1,
+     0,
+     2,
+     3
+    ],
+    "physical": false,
+    "equivalent": true
+   }
+  ],
+  "results": {
+   "soft-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "hard-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "soft-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1408,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1856,
+    "informative": 6142,
+    "commits": 0,
+    "correct_actions": 6142,
+    "net": 0.3998372395833334,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6499186197916668,
+    "oracle": 0.9000000000000002
+   },
+   "hard-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   }
+  }
+ },
+ {
+  "operators": [
+   {
+    "exchange": [
+     0,
+     1
+    ],
+    "decoded": [
+     2,
+     3,
+     1,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     2
+    ],
+    "decoded": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     3
+    ],
+    "decoded": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     2
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     3
+    ],
+    "decoded": [
+     1,
+     2,
+     3,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     2,
+     3
+    ],
+    "decoded": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "physical": true,
+    "equivalent": true
+   }
+  ],
+  "results": {
+   "soft-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "hard-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "soft-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1600,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1472,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1536,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   }
+  }
+ },
+ {
+  "operators": [
+   {
+    "exchange": [
+     0,
+     1
+    ],
+    "decoded": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     2
+    ],
+    "decoded": [
+     0,
+     3,
+     2,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     0,
+     3
+    ],
+    "decoded": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     2
+    ],
+    "decoded": [
+     3,
+     1,
+     2,
+     0
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     1,
+     3
+    ],
+    "decoded": [
+     3,
+     0,
+     1,
+     2
+    ],
+    "physical": false,
+    "equivalent": true
+   },
+   {
+    "exchange": [
+     2,
+     3
+    ],
+    "decoded": [
+     3,
+     2,
+     0,
+     1
+    ],
+    "physical": false,
+    "equivalent": true
+   }
+  ],
+  "results": {
+   "soft-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-0": {
+    "contexts": 384,
+    "pairs": 192,
+    "both": 192,
+    "informative": 384,
+    "commits": 0,
+    "correct_actions": 384,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "hard-2": {
+    "contexts": 11520,
+    "pairs": 5760,
+    "both": 5760,
+    "informative": 11520,
+    "commits": 0,
+    "correct_actions": 11520,
+    "net": 0.9000000000000004,
+    "oracle_query": 0.9000000000000004,
+    "oracle_repair": 0.9000000000000004,
+    "oracle": 0.9000000000000004
+   },
+   "soft-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "hard-4": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 3686,
+    "informative": 9499,
+    "commits": 0,
+    "correct_actions": 9499,
+    "net": 0.6730305989583334,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.7865152994791668,
+    "oracle": 0.9000000000000002
+   },
+   "hard-8": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1536,
+    "informative": 6144,
+    "commits": 0,
+    "correct_actions": 6144,
+    "net": 0.4000000000000001,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6500000000000001,
+    "oracle": 0.9000000000000002
+   },
+   "hard-16": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   },
+   "soft-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 1595,
+    "informative": 6136,
+    "commits": 0,
+    "correct_actions": 6136,
+    "net": 0.3993489583333334,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.6496744791666668,
+    "oracle": 0.9000000000000002
+   },
+   "hard-32": {
+    "contexts": 12288,
+    "pairs": 6144,
+    "both": 6144,
+    "informative": 12288,
+    "commits": 0,
+    "correct_actions": 12288,
+    "net": 0.9000000000000002,
+    "oracle_query": 0.9000000000000002,
+    "oracle_repair": 0.9000000000000002,
+    "oracle": 0.9000000000000002
+   }
+  }
+ }
+]

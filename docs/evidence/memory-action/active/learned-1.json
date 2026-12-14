@@ -1,0 +1,108 @@
+{
+ "model": "learned",
+ "seed": 1,
+ "updates": 2000,
+ "batch": 128,
+ "sha256": "da442491d631089569258d741bad3defb2aeca4a9bcadb13cf15fea0baec9240",
+ "seen": {
+  "0.1": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 1344,
+   "informative": 2688,
+   "commits": 0,
+   "correct_actions": 2688,
+   "net": 0.9000000000000002,
+   "oracle_query": 0.9000000000000002,
+   "oracle_repair": 0.9000000000000002,
+   "oracle": 0.9000000000000002
+  },
+  "0.5": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 1344,
+   "informative": 2688,
+   "commits": 0,
+   "correct_actions": 2688,
+   "net": 0.5,
+   "oracle_query": 0.5,
+   "oracle_repair": 0.5,
+   "oracle": 0.5
+  },
+  "0.8": {
+   "contexts": 2688,
+   "pairs": 1344,
+   "both": 0,
+   "informative": 0,
+   "commits": 2688,
+   "correct_actions": 2688,
+   "net": 0.25,
+   "oracle_query": 0.25,
+   "oracle_repair": 0.25,
+   "oracle": 0.25
+  }
+ },
+ "held": {
+  "0.1": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.9000000000000004,
+   "oracle_query": 0.9000000000000004,
+   "oracle_repair": 0.9000000000000004,
+   "oracle": 0.9000000000000004
+  },
+  "0.5": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 5760,
+   "informative": 11520,
+   "commits": 0,
+   "correct_actions": 11520,
+   "net": 0.5,
+   "oracle_query": 0.5,
+   "oracle_repair": 0.5,
+   "oracle": 0.5
+  },
+  "0.8": {
+   "contexts": 11520,
+   "pairs": 5760,
+   "both": 0,
+   "informative": 0,
+   "commits": 11520,
+   "correct_actions": 11520,
+   "net": 0.25,
+   "oracle_query": 0.25,
+   "oracle_repair": 0.25,
+   "oracle": 0.25
+  }
+ },
+ "rows_recovered": 4,
+ "skip": {
+  "contexts": 11520,
+  "pairs": 5760,
+  "both": 1152,
+  "informative": 4608,
+  "commits": 0,
+  "correct_actions": 4608,
+  "net": 0.20000000000000007,
+  "oracle_query": 0.10000000000000003,
+  "oracle_repair": 0.6000000000000002,
+  "oracle": 0.9000000000000004
+ },
+ "reverse": {
+  "contexts": 11520,
+  "pairs": 5760,
+  "both": 1152,
+  "informative": 4596,
+  "commits": 0,
+  "correct_actions": 4596,
+  "net": 0.20052083333333343,
+  "oracle_query": 0.10000000000000003,
+  "oracle_repair": 0.5994791666666668,
+  "oracle": 0.9000000000000004
+ }
+}

@@ -1,3 +1,5 @@
+> **Latest development update, 14 December 2026.** See [STATUS.md](STATUS.md), [evidence and reproduction](docs/evidence/memory-action/README.md) and [the revised paper](paper/main.pdf). The material below records a previous stage.
+
 # Afterimage — research handoff for Claude
 
 **Start here on main, 14 December 2026.** Read the [current assignment](CLAUDE_AFTERIMAGE_RESEARCH_PROMPT.md), the [independent review](artifacts/latch-v1/INDEPENDENT_REVIEW.md), and the [latch pilot evidence](docs/evidence/latch-development/README.md). The earlier handoff below explains the paper and the experiments that led here. The first latch pilot is complete. Its native policy always chose left, while supervised readers with known timestamps and a hand-written rule recovered the right choice on all 768 development episodes.

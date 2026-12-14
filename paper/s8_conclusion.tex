@@ -2,16 +2,16 @@
 \label{sec:limits}
 
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
-\item \textbf{Development evidence.} Every learned result after Section~\ref{sec:failure} comes from development layouts in one renderer with small, clean frames. A draft protocol for a locked test exists (\path{docs/PROTOCOL_DRAFT_fourdoor.md}); no confirmatory cohort has been opened.
-\item \textbf{Designed structure.} The models that succeed are told which frames hold the events and where to look, and contain the space of arrangements and exact combination. A learned transition matrix removes the movement law from that list, not the hypothesis space. Without supplied event times the filter did not learn at all, and a 3-degree camera turn broke its supplied crop boxes.
+\item \textbf{Development evidence.} The new experiments use development data from one small visual simulator or its symbolic rules. A draft protocol for a locked test exists (\path{docs/PROTOCOL_DRAFT_fourdoor.md}); no confirmatory cohort has been opened.
+\item \textbf{Designed structure.} The successful visual filters are told which frames hold the events and where to look, and contain the space of arrangements and exact combination. A learned transition matrix removes the movement law from that list, not the hypothesis space. Without supplied event times the filter did not learn at all, and a 3-degree camera turn broke its supplied crop boxes.
 \item \textbf{The comparators.} Generic heads failed even on seen combinations when trained from the decision alone, so for them we measure a failure to learn, not a failure to extend. Perfect-perception and perception-label versions separate the two only partly.
 \item \textbf{Scripted observation.} Photographs, flashes and reveals arrive on a fixed schedule; in the active task the offer is scripted and the agents' inputs are exact tokens. Visual active agents were not trained.
 \item \textbf{The world model.} The only pixel world model we trained failed at action-conditioned imagination after the reveal. We have no positive result for a model that predicts pixels and plans with them.
-\item \textbf{Small worlds and narrow transfer.} Three and four doors, two to eight hidden motions, held-out combinations of familiar bays. The orbit principle applies to any number of doors, but we trained nothing beyond four.
+\item \textbf{Small worlds and narrow transfer.} Three and four doors, up to 24 hidden permutations, held-out combinations of familiar bays. The orbit principle applies to any number of doors, but we trained nothing beyond four.
 \item \textbf{Replication.} Central comparisons were run over several folds and initializations where compute allowed; the counts in each statement say how many. Folds reuse one task structure and are not independent tasks; intervals over layouts are conditional on the trained initializations.
 \end{itemize}
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-What must a world model remember before it knows the question? In worlds where things move unseen by a known kind of motion, the answer is exact: its belief over the orbits of that motion. For a carousel that is one bit of order; for even shuffles of four doors it is parity, which no single-door or pairwise statistic carries; under noisy evidence it is a graded number; for a wheel that can turn and flip it is which bays face each other, and that relation also decides which photograph is worth buying. \ConclusionFindings
+What must a world model remember before it knows the question? For a uniform hidden move from a known group, the probabilities of the orbits preserve the entire distribution over arrangements. A clean view of the carousel leaves one bit of order. Even shuffles of four doors preserve parity, invisible in every pairwise table. On the wheel, remembering which bays face each other lets the agent choose a photograph. The smallest useful memory depends on the questions that may follow. When two motions have identical consequences for those questions, a model can act correctly while representing the motion differently. Asking which cable actually moved would expose a difference that the repair reward cannot detect.

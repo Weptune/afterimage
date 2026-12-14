@@ -137,7 +137,9 @@ def build_noisy(layout, cue1, lamp1, cue2, world, fault, photo_bays, now, repair
 
 def best_one_bit_memory(rows=None):
     """Best accuracy of any memory that keeps one bit about cue 1 (any function of its vote and
-    reliability), with the optimal decision from that bit and cue 2. Returns (overall, conflict, code).
+    reliability), with the overall-optimal decision from that bit and cue 2. Returns (overall, conflict, code).
+    Conflict accuracy here is conditional at that optimum, not an upper bound on conflict-only
+    accuracy. See scripts.future_memory.frontier for the full one-bit tradeoff.
     A memory of the vote alone is one such bit; the best bit records "cue 1 voted confidently for one
     particular class", which is asymmetric."""
     from itertools import product as _p

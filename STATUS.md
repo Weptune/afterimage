@@ -1,3 +1,15 @@
+# Afterimage | 14 December 2026 | codex/memory-action
+
+The latest completed development cycle starts from b268959. Read docs/evidence/memory-action/README.md and docs/MEMORY_ACTION_PLAN.md. The 22-page paper/main.pdf includes the new experiments and the earlier negative controls. All 67 targeted tests passed. No local training jobs are outstanding. No sealed cohorts were used. No merge or publication.
+
+- 20 matched inspection models trained, all five learned routing runs reached the optimal 0.90 on unseen two-exchange histories. Only 4 of 30 decoded moves matched physical motion, all 30 preserved opposite pairs. Post-hoc rounding preserved 0.90 through tested sequences of 32 exchanges.
+- Exact and fitted finite memories verified the three versus four message boundary under different future evidence. The gradient learner was less reliable than exhaustive fitting.
+- Second image initialization on fold 0 replicated the supplied visual filter (192/192 decisive pairs) on the original byte-matched frame pools. Remaining folds and seeds are incomplete.
+- The new scorer verifies raw archived outputs without weights. All new fitted planner and filter checkpoints are local. Large images are regenerable. Historical cloud-only checkpoints and pending symbolic sweeps should not be assumed available.
+- Next test the four-way indistinguishability of moves under an additional observation that can distinguish physically different routes. Implement a visually grounded active policy, evaluate the camera shift and compare stronger baselines. Keep these tasks exploratory.
+
+## Historical status at the previous handoff, superseded
+
 # Live status (updated 14 December 2026, 11:45 IST)
 
 Branch `claude/next-cycle` in the cloud workspace. Last sync to the owner's PC: `5a37a4f` (start of cycle).

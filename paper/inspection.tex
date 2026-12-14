@@ -1,0 +1,47 @@
+\paragraph{Why the first test was inconclusive.}
+Holding out an entire opposite pairing created a shortcut. Within a held-out fold the flashing bay alone fixes its opposite. Even after balancing training offers, all 48 held-out combinations of fold, flash and ordered offer in the low-price decisive set had just one correct inspection each. At price 0.10, the predictive agent with history selected it 89.5\% of the time, compared with 85.8\% without history. Granting perfect repair gave values of 0.843 and 0.829. Using their own repairs gave $-0.062$ and $-0.029$. Neither the high query score nor its small difference establishes that either policy used the route successfully.
+
+\subsection{Making the question depend on memory}
+\label{sec:matched}
+We changed the split. For every flash and ordered offer we built two histories with the same exchange instructions. Switching just two connections on the earlier board reverses which photograph is useful (Figure~\ref{fig:active}). Each late context occurs equally often with either answer. All three opposite pairings occur on both sides of the split. We train with zero or one cable exchange and test every ordered sequence of two distinct exchanges. The 30 sequences each have 24 ordered flash and offer combinations, with eight pairs of histories per combination. The 5,760 pairs per model constitute an exhaustive grid with shared factors.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{figures/inspection_matched.pdf}
+\caption{The first held-out pair, replayed in the simulator with the learned update model (seed 1). The initial routing differs. Both histories then exchange bays 1 and 2, followed by 1 and 3, omitted for space. The flash and offer are pixel-identical. The model values different cameras, buys them and repairs the correct door in both cases. The model receives event tokens. Images show the corresponding world.}
+\label{fig:active}
+\end{figure}
+
+\paragraph{Learning from repair outcomes.}
+For each training history we sampled one of eight wheel states and logged what each offered camera would show and which door would be successful. No query labels were supplied. Each network predicts the jammed identity given a camera and a hypothetical photograph. To score an inspection we average the largest predicted repair probability over the four equally likely signs and subtract the price. We supply the uniform photo prior and the immediate commitment value of 0.25. We score the chosen action using its own predicted repair over all eight wheel states. The final visible arrangement simply maps that identity to a bay. The aggregate scores are expected rewards, with a rendered replay for illustration.
+
+The history-blind model sees the fault, candidate bay and hypothetical sign. A recurrent model also encodes the initial board with a linear layer and processes exchanges with a 48-unit GRU. A supplied-routing model uses the physical rule to recover the wheel slots of the fault and candidate bays. The fourth model starts with the visible bay-to-slot matrix $R$ and updates it as $R\leftarrow M_s R$. Each exchange token $s$ indexes a learned $4\times4$ matrix with a softmax over each row. We supply the matrix format and the lookup of the two relevant rows. Which rows to move and how to interpret them are learned jointly from repair outcomes. All heads have two hidden layers of width 64. Each run uses the same sampled histories and wheels, with 2,000 Adam updates at learning rate 0.003, batch 128, and five initializations.
+
+\begin{table}[!ht]\centering\small
+\caption{Unseen two-exchange histories at price 0.10. A pair counts only if both inspections are informative. Ranges span all five seeds. Net reward includes the agent's own repair and the inspection cost.}
+\label{tab:active}
+\begin{tabular}{lrr}\toprule
+Agent & Complete pairs out of 5,760 & Net reward\\\midrule
+No history & 0 & 0.400\\
+Recurrent & 0--56 & 0.400--0.401\\
+Supplied routing & 5,760 & 0.900\\
+Learned updates & 5,760 & 0.900\\\bottomrule
+\end{tabular}
+\end{table}
+
+At price 0.50 both routing models still inspected and earned 0.50. The other models declined for 0.25. At 0.80 all models declined, as they should. These price responses come from planning with an explicit cost.
+
+Omitting both learned updates at evaluation reduced reward to 0.200 in each run. Reversing their order gave 0.200--0.204. The same trained head can act correctly when given the right relation, but the updates must be applied in order. These comparisons test reuse of a structured representation across longer sequences. They do not test learning to read the board from pixels.
+
+\subsection{Correct decisions with a different model of motion}
+\label{sec:transfer}
+What did the successful model learn? In an exploratory analysis we replaced each row of every learned matrix with a one at its largest entry and zeros elsewhere. All 30 matrices became permutations. Only four reproduced the physical cable exchange. Yet for every matrix and every one of the 24 possible incoming routes, the predicted and true moves produced the same opposite pairs.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=\linewidth]{figures/transfer.pdf}
+\caption{Left, seed 1, exchange of bays 1 and 3. Letters here name wheel slots. Swapping two slots and shifting all slots produce different orders, yet bays 1 and 3 remain opposite, as do 2 and 4. Right, original soft updates (individual thin lines and thick mean) and rounded updates (dashed). At 4, 8, 16 and 32 exchanges we sampled 32 sequences per length with replacement, reusing each across all 384 decisive contexts and five seeds. The horizontal grid line at 0.40 marks the history-blind reference.}
+\label{fig:transfer}
+\end{figure}
+
+The agreement extends to arbitrary compositions of the rounded moves in this task. If two routes have the same opposite pairs, applying the same physical exchange to both simply relabels those pairs in the same way. Each rounded update has that effect on every incoming route. Induction therefore preserves the true pairing. We separately verified the repair policy on every unmodified route for the decisive offers at price 0.10. This argument depends on the wheel symmetry and the readout of the current route. It provides no guarantee about predicting the exact slot at a named bay.
+
+Rounding also made a practical difference. At 16 exchanges the original model fell to a mean reward near 0.40. With rounded updates the same repair networks retained 0.90 through 32 exchanges. This post-hoc intervention uses no new training. Its success here depends on deterministic exchanges and a task that cannot distinguish several physical movements.

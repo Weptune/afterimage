@@ -1,0 +1,33 @@
+{
+  "layout": 130100001,
+  "source": "docs/evidence/memory-action/active/learned-1.npz",
+  "selection": "First matched held pair, wheel 0, fixed reveal",
+  "rows": [
+    {
+      "id": "active-r2103-s0102-w0-f0-o12-c1-n1302",
+      "values": [
+        0.8967700004577637,
+        0.4802224338054657,
+        0.25
+      ],
+      "query": 0,
+      "bay": 2,
+      "photo": "C",
+      "repair": 3,
+      "success": true
+    },
+    {
+      "id": "active-r1203-s0102-w0-f0-o12-c1-n1302",
+      "values": [
+        0.4692285358905792,
+        0.897497296333313,
+        0.25
+      ],
+      "query": 1,
+      "bay": 3,
+      "photo": "C",
+      "repair": 3,
+      "success": true
+    }
+  ]
+}

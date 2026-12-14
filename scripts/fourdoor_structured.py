@@ -158,7 +158,7 @@ def evaluate(model, kind, dev, fold):
     rows = []
     for mem in MEMORIES.get(kind, ("none",)):
         for s in range(0, len(eps), 256):
-            x = torch.from_numpy(np.asarray(frames[s:s + 256]))
+            x = torch.from_numpy(np.array(frames[s:s + 256], copy=True))
             ev = {k: x[:, i] for i, k in enumerate(EVENTS)}
             with torch.inference_mode():
                 out = model(ev, None if mem == "none" else mem)
