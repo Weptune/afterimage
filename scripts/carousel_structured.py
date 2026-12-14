@@ -96,6 +96,8 @@ def main():
     p.add_argument("--model", choices=("structured", "unstructured"), required=True)
     p.add_argument("--memory", choices=("joint", "marginal", "commit"), default="joint",
                    help="memory used in training (structured only); evaluation reports all three")
+    p.add_argument("--transition", choices=("rotation", "learned"), default="rotation",
+                   help="structured only: hard-coded cyclic rotation, or a learned 6 x 6 transition")
     p.add_argument("--init-seed", type=int, required=True)
     p.add_argument("--order-seed", type=int, default=0)
     p.add_argument("--updates", type=int, default=3000)
@@ -110,7 +112,7 @@ def main():
     torch.set_num_threads(1)
     pool = EventPool(a.pool, fold)
     torch.manual_seed(a.init_seed)
-    model = Structured(a.memory) if a.model == "structured" else Unstructured()
+    model = Structured(a.memory, a.transition) if a.model == "structured" else Unstructured()
     opt = torch.optim.Adam(model.parameters(), lr=a.lr)
     rng = np.random.default_rng([a.order_seed, 2026])
     history, began = [], time.perf_counter()
@@ -142,9 +144,12 @@ def main():
                     parameters=sum(x.numel() for x in model.parameters()), checkpoint_sha256=sha256(a.out / "final.pt"),
                     rows_sha256=sha256(a.out / "rows.csv"),
                     supplied="event timing; fixed crop boxes from renderer geometry",
-                    hard_coded="hypothesis space, cyclic rotation, exact Bayesian combination" if a.model == "structured" else "none")
+                    hard_coded=("hypothesis space, exact Bayesian combination" + (", cyclic rotation" if a.transition == "rotation" else "; transition learned"))
+                    if a.model == "structured" else "none")
     (a.out / "manifest.json").write_text(json.dumps(manifest, indent=1, default=str))
     (a.out / "history.json").write_text(json.dumps(history))
+    if getattr(model, "transition_logits", None) is not None:
+        (a.out / "learned_transition.json").write_text(json.dumps(model.transition().detach().tolist()))
     key = f"fold{fold}_held" if isinstance(fold, int) else "all"
     print(json.dumps({ck: {k: r[k]["opposite_decisive_both_repair"] for k in ("all", key)} for ck, r in summary.items()}, indent=1))
 

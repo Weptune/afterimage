@@ -62,3 +62,17 @@ Pilot first: fold 0, initialization seed 1, both models. Then seeds 1–5 on all
 **Most informative outcome:** the structured model is at least 80% on held-out pairs while the unstructured model is below 20%, with the same perception and the same supervision. That would isolate the hypothesis structure as what lets the relationship extend to an unseen combination.
 
 **Outcome that would weaken it:** the structured model fails to learn perception from the decision label (seen pairs below 50%). The comparison would then need component or matching supervision, which would be disclosed.
+
+## D. Learned transition (registered after the fold-0 structured pilot, before any learned-transition training)
+
+The fold-0 pilot (seed 1) came in after section C was registered. Structured, joint memory: 144/144 held-out pairs. Marginal memory: 0/144. Unstructured: 0/432 pairs, including seen ones.
+
+The next variant replaces the hard-coded rotation for the unseen turn with a free 6 × 6 transition over arrangements, initialized uniform and learned from the repair decision along with perception. Everything else matches section C.
+
+| Model | Seen decisive pairs | Held-out decisive pairs |
+|---|---|---|
+| structured, learned transition | ≥ 90% | ≥ 80% in every fold; I am not confident of this |
+
+The learned transition is inspected afterwards: its mass on the three cyclic rotations of each row, against the other three arrangements.
+
+**Outcome that would matter:** high seen accuracy with low held-out accuracy. That would mean the transition can fit the training combinations without becoming a rotation, so the supplied rotation, not the hypothesis space alone, does the generalizing.
