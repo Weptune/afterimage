@@ -72,3 +72,15 @@ class SplitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewNamespaces(unittest.TestCase):
+    def test_fourdoor_namespaces_are_disjoint_and_reserved_is_sealed(self):
+        from afterimage.splits import NAMESPACES, AllocationError, allocate
+        spans = sorted((ns.start, ns.stop, ns.name) for ns in NAMESPACES.values())
+        for (a0, a1, an), (b0, b1, bn) in zip(spans, spans[1:]):
+            self.assertLessEqual(a1, b0, (an, bn))
+        with self.assertRaises(AllocationError):
+            allocate("reserved/fourdoor_confirmatory", 0)
+        self.assertEqual(allocate("fourdoor/train", 5, stream=2), 102_000_005)
+        self.assertEqual(allocate("active/dev", 0), 130_000_000)
