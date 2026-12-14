@@ -76,3 +76,14 @@ The next variant replaces the hard-coded rotation for the unseen turn with a fre
 The learned transition is inspected afterwards: its mass on the three cyclic rotations of each row, against the other three arrangements.
 
 **Outcome that would matter:** high seen accuracy with low held-out accuracy. That would mean the transition can fit the training combinations without becoming a rotation, so the supplied rotation, not the hypothesis space alone, does the generalizing.
+
+## E. Per-layout door colours (registered before training on the matched-identity pool)
+
+Pool `matched-s1` (data stream 1, door colours drawn per layout). A door can be recognized only by comparing it with the reference board. Same models and budgets as sections C and D. Initialization seeds 1–3 on all three folds, structured (rotation) and unstructured.
+
+| Model | Seen decisive pairs | Held-out decisive pairs |
+|---|---|---|
+| structured, rotation | ≥ 80%, uncertain. The crop matcher must compare a 5 × 19 bay sign with an 8 × 7 reference slot, so learning to match from the decision alone may fail. | within 5 points of seen |
+| unstructured | < 10% | < 10% |
+
+**Outcome that would matter:** a structured model that falls below 50% on seen pairs here while succeeding with fixed colours. Learning to match from the decision label would then be the limit, not keeping the hypotheses.
