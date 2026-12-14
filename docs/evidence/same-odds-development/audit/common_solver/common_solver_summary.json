@@ -1,0 +1,65 @@
+{
+ "checkpoint": "runs/carousel/supervised/fixed-aux-s1729/step-006000.pt",
+ "summary": {
+  "all_decisive": {
+   "n": 864,
+   "order_ok": 0.9942129629629629,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 0.8333333333333334,
+   "composed_ok": 0.9942129629629629,
+   "all_components_ok": 0.9942129629629629
+  },
+  "fold0_held": {
+   "n": 288,
+   "order_ok": 1.0,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 1.0,
+   "composed_ok": 1.0,
+   "all_components_ok": 1.0
+  },
+  "fold1_held": {
+   "n": 288,
+   "order_ok": 1.0,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 0.75,
+   "composed_ok": 1.0,
+   "all_components_ok": 1.0
+  },
+  "fold2_held": {
+   "n": 288,
+   "order_ok": 0.9826388888888888,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 0.75,
+   "composed_ok": 0.9826388888888888,
+   "all_components_ok": 0.9826388888888888
+  },
+  "legacy_held": {
+   "n": 144,
+   "order_ok": 0.9652777777777778,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 0.0,
+   "composed_ok": 0.9652777777777778,
+   "all_components_ok": 0.9652777777777778
+  },
+  "legacy_seen_decisive": {
+   "n": 720,
+   "order_ok": 1.0,
+   "flash_ok": 1.0,
+   "photo_bay_ok": 1.0,
+   "photo_door_ok": 1.0,
+   "native_ok": 1.0,
+   "composed_ok": 1.0,
+   "all_components_ok": 1.0
+  }
+ }
+}
