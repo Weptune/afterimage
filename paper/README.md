@@ -15,8 +15,9 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 34–35 | A blank display leaves several possible wirings. One chosen measurement can resolve two ambiguities. Networks learn to choose among the tests. |
 | 36–37 | Some faults look perfectly normal. A monitor, occasional trusted comparisons and checks of an earlier correction handle different failures. |
 | 38 | A network learns when to check. Identical pictures from a healthy and a faulty device expose the limit of its prediction. |
-| 39–41 | Related work, limitations, conclusions and references |
-| 42–45 | Protocols, controls, supplied information, predictions and an evidence index |
+| 39 | A 30-run width study separates the decision to check from the accuracy possible with one direct measurement. |
+| 40–42 | Related work, limitations, conclusions and references |
+| 43–46 | Protocols, controls, supplied information, predictions and an evidence index |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
