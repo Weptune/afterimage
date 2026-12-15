@@ -1,4 +1,14 @@
-# Continuing afterimage
+# Afterimage | Current Antigravity entry point
+
+**Start with [ANTIGRAVITY_START_HERE.md](ANTIGRAVITY_START_HERE.md).** Read all twelve sections in order, in chunks if needed. Use the [evidence map](docs/AFTERIMAGE_EVIDENCE_MAP.md), [current status](STATUS.md) and [single manuscript](paper/main.pdf). The 15 December 2026 research checkpoint is `a7c07c1` on the local `codex/integrated-paper` branch. Stay on its current descendant. Check for a more recent `docs/ANTIGRAVITY_RESUME.md` before starting duplicate jobs.
+
+The first locked study, A/B, was inconclusive overall. The second, C/D, passed its registered criteria. Both are complete. Preserve the locks and every protected range. Pages 56–60 and Appendix K are the latest development results at this handoff. Continue in `paper/main.tex` and rebuild `paper/main.pdf`.
+
+## Historical record only
+
+All sections below this point reflect an early maze study. Their branch, proposed jobs, pending verdicts and instructions are obsolete. Do not run the old commands as an onboarding checklist.
+
+### Continuing afterimage (archived)
 
 Start on the branch `codex/dream-study-handoff`, based on the five-seed development study at `205c793`. Read [the paper draft](docs/paper_draft.md), [protocol](docs/dream_contamination_protocol.md), [preregistration draft](docs/preregistration_draft.md) and [plan](PROJECT_PLAN.md). Commit new work in milestones and write the command, runtime, files, failure cases and interpretation to the research log. Keep previous evidence and run directories intact.
 
