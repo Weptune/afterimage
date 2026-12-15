@@ -1,0 +1,16 @@
+{
+  "n_train_boards": 6144,
+  "n_cal_boards": 2048,
+  "n_test_boards": 2048,
+  "train_cal_board_overlap": 0,
+  "train_test_board_overlap": 0,
+  "cal_test_board_overlap": 0,
+  "n_train_cal_sign_patches": 84,
+  "n_test_sign_patches": 42,
+  "sign_patch_overlap": 0,
+  "literal_stale_exact_eq_rate": 0.0,
+  "live_unchanged_l1_mean": 15.54794692993164,
+  "stale_replayed_l1_mean": 15.5575590133667,
+  "live_unchanged_l1_std": 11.748071670532227,
+  "stale_replayed_l1_std": 11.754182815551758
+}

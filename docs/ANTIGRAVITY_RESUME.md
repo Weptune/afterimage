@@ -2,52 +2,51 @@
 
 - **Last updated:** 15 December 2026
 - **Branch:** `codex/integrated-paper` (local; no push or external submission authorized)
-- **Latest research base:** Milestones 0, 1, 2, 3, 5, 4, 1B/2B, and 3B completed, independently verified without PyTorch, integrated into the single **82-page** canonical manuscript (`paper/main.pdf`), and committed locally on top of `0d5734c` / `a7c07c1`.
+- **Latest research base:**
+  - `a50a0ee`: Code-verified corrections to M4 (256×96 streams/fit from 384 generated, simulator response bits vs illustrative RGB, 80–100% / mean 92% comp, 88.9% exact Bayes decoder accuracy), M3B (800 steps, 3-seed detector separated from 1-seed eval-channel informed planner), and M5 (`0.7049` vs passive HMM `0.7756` / defer-only `0.70`).
+  - `947a58e`: Prospective internal plan `docs/DELAYED_QUESTION_LADDER_PLAN.md` committed before running new outcomes.
+  - **Current commit (next):** Full 4-rung Delayed-Question Ladder under noisy uncropped `36×36` RGB & unfamiliar opaque controls (`Rungs 0–4`), archived checkpoints & frozen calibration-split channels, matched RGB traces, PyTorch-free verifier + 42 tests, Figures 40–41, and canonical **85-page** `paper/main.pdf`.
 - **Protected data status:** ALL historical locked cohorts (`A`, `B`, `C`, `D`) and all reserved namespaces in `afterimage/splits.py` (including four-door `190,000,000–190,999,999`) remain completely untouched. Untracked `CLAUDE_AFTERIMAGE_NEXT_CYCLE.md` and `Claude outputs/` remain untouched.
 
-## 1. Completed Milestones & Exact Results
+## 1. Latest Completed Study: Delayed-Question Ladder (Rungs 0–4)
 
-| Milestone | Scripts & Evidence | Headline Measured Result & Honest Caveat |
+Archive: `docs/evidence/delayed-question-ladder/` (`split_audit.json`, `vision_calibration.json`, `vision_eval.json`, `ladder_results.json`, `matched_visual_traces.npz`, `models/fullboard_{pu,sup}_s*.pt`).
+
+| Rung / Condition | Measured Result & Paired 95% CI | Key Caveat / Failure Boundary |
 |---|---|---|
-| **M0: Reference enumerator & plans** | `docs/ADAPTIVE_DIAGNOSIS_PLAN.md`, `docs/COMPOSITIONAL_DIAGNOSIS_PLAN.md`, `scripts/adaptive_diagnosis_ref.py`, `tests/test_adaptive_diagnosis.py` | Independent enumerator matches all `sequence-0/1.npz` numbers to `1e-12`, passes analytical, unidentifiable, Bellman dominance, and 80k Monte Carlo checks. Prospective plans committed before measuring outcomes (`065029e`, `e3d80e4`). |
-| **M1: Exact adaptive boundary** | `scripts/adaptive_diagnosis_m1.py`, `docs/evidence/adaptive-diagnosis/m1_boundary.json`, `m1_fits.npz` | 5/5 fresh draws (`18101–18105`) pick `K=4`, start with flash, and beat informed fixed (`0.09054`) at `0.08596–0.08671` (zero EM init variance). Ties a 2-line human rule (`0.08487` with exact Bayes) and beats randomized fixed frontier at fee `0.397` (`0.1058` -> `0.0860–0.0878`). **Caveat:** frozen fits reverse for `p_work >= 0.6` (`-0.0134` at `0.9`) and low push/light rates. |
-| **M2: Delayed questions & memory edits** | `scripts/adaptive_diagnosis_m2.py`, `docs/evidence/adaptive-diagnosis/m2_delayed_question.json` | 6 unmerged states `(hardware x target)` with frozen-state forks to Q1 (forecast), Q2 (repair/defer 0.70), Q3 (counterfactual restoration). Three specialists pick 3 different first checks (`Excl`, `Cand1`, `Flash`). At `B=2`, delayed adaptive opt hits `82.6%` normalized gain vs `66.9%` fixed; frozen unlabelled HMM hits `0.700` (pure defer) on Q2 due to 1/3 training prior. Byte-identical `36x36` board (`0/3,888` diff) flips Push vs Flash in `7/7` learned models (`7/7` swap reversal, `7/7` equal-L1 `0.80` orthogonal-edit invariance, `0/7` history-blind). |
-| **M3: Cropped raw-RGB ladder (0 labels)** | `scripts/adaptive_diagnosis_m3_vision.py`, `docs/evidence/adaptive-diagnosis/m3_raw_vision.json`, `m3_visual_samples.npz` | 6 nuisance rungs on 42 disjoint test sign patterns (`4,000` pairs/rung). Exact pixel equality collapses to `49.7–50.6%` on noisy stale frames. Zero-label `CNN-PU` (22,321 params, acted vs wait pairs, 96th wait quantile threshold, 3 seeds) reaches `97.0–99.9%` on rungs 1–5 and `80.8%` on unseen `4x4` occluder (aligned-L1 collapses to `53.9%`). End-to-end strictly unlabelled `CNN-PU -> HMM` beats informed fixed on `noise_stale` (`0.0980` vs `0.1052`, `+0.0073`) and loses on `combined_ood` (`0.2051` vs `0.1945`). |
-| **M5: Closed-loop recovery** | `scripts/adaptive_diagnosis_m5_recovery.py`, `docs/evidence/adaptive-diagnosis/m5_recovery.json`, `m5_recovery_traces.npz` | 256 streams × 192 boards (`seed 18501`), fixed + randomized onset/duration outages + 5 stress regimes. Lamp-free excluded probing cuts post-restart deferral `32.7% -> 11.9%` (fixed, latency `13 -> 2`b) and `27.5% -> 11.1%` (random, latency `13 -> 4`b, `0%` censored), boosting net reward on fixed (`+0.0025`), random (`+0.0038`) and healthy-changing (`+0.0041`). `flash-retest` leads on `stale_camera` (`0.7620`). **Caveats:** probing loses on `weak_motor` (`-0.0135`), 2-line rule collapses on changing/cycling/weak (`0.66–0.70`), display echo still defeats all motion policies (`0.34–0.40`). |
-| **M4: Zero-exposure diagnostic composition** | `scripts/adaptive_diagnosis_m4_compose.py`, `docs/evidence/adaptive-diagnosis/m4_compose.json`, `m4_compose_artifacts.npz` | 2-bay room, 5 primitives, simulator-supplied binary push/light response bits + supplied deterministic `(view, sw)` & 6-channel post-action factorization (illustrative `12x12` RGB tiles return commanded bay's base tile without motion/LED in stale mode). Single-step setup IG = `0.000` nats (`0/432` px diff), trapping greedy 1-step InfoGain at `0%` comp, `50.0%` exact Bayes acc (`0.0559` / `0.0568` MSE). Across 5 draws (`18601–18605`; **256×96 streams/fit** from 384 generated, 0/0 route holdout), exact 4-step lookahead composes at `80–100%` (mean `92%`) and beats informed fixed (`0.02361`, `88.8%` Bayes acc) on **5/5 draws** (`0.02126–0.02178`, mean `0.02145`, exact Bayes decoder `88.9%` acc; informed adaptive `0.02118`). **Caveats:** unfactored 20-cell fails MSE (`0.03219`); `shared_power` stays at `50.0%`. Flipping step-3 response bit reverses step 4 in `5/5` draws. |
-| **M1B / M2B: Prior vs. objective mismatch** | `scripts/adaptive_diagnosis_m6_prior_adapt.py`, `docs/evidence/adaptive-diagnosis/m6_prior_adapt.json` | Fixed-emission EM on `M=64` unlabelled prefix boards rescues M2 `B=2` Q2 (`0.7000 -> 0.7571`, `+9.6 pp` norm. gain; `B=3` Q2 `0.776 -> 0.791`). On Q1, adapted prior + Shannon `InfoGain` *hurts* at `p_work=0.5–0.8` (objective mismatch vs 9-action Brier MSE); switching to 1-step `BrierGain` closes 88–99% of working-heavy gap and matches fixed at `p_work=0.90` (`0.1387` vs `0.1388`). **Caveat:** mismatched prefix (`0.90 -> 0.20`) harms MSE by `+0.0792`. |
-| **M3B: Uncropped 36×36 vision & 1-seed channel analysis** | `scripts/adaptive_diagnosis_m3b_fullboard.py`, `docs/evidence/adaptive-diagnosis/m3b_fullboard.json` | Drops `12x12` crop: 46,705-param zero-label `FullBoardChangeCNN` (800 steps, batch 128, 3 CUDA seeds, `q96`, 2,400 pairs/rung; weights not archived) reaches `100.0%` (`clean`), `96.9%` (`illum`), **`100.0%`** (`noise_stale`; untouched-tile noise reference is an unablated hypothesis), `96.9%` (`jitter`), `96.6%` (`distractor`), `76.3%` (`combined_ood`, `88.6%` sup.; exact `36x36` eq `47.8–51.0%`). Separately, for detector seed 0, an informed planner using hard (`q90`) vs 4-bin channels estimated from labelled evaluation pairs under true physical rates reduces `combined_ood` adaptive risk `0.19826 -> 0.16597` (fixed `0.19849 -> 0.16696`, adaptive gain `+0.00023 -> +0.00099`). |
+| **Vision (3-way disjoint split)** | 6,144 train / 2,048 cal / 2,048 test (42 disjoint sign patches; 0 overlap). Literal stale frames (`0.0%` exact eq, $L_1$ `15.55` vs `15.56`). Shortcut audit: wait FP `0.040` vs acted0 FP `0.038–0.047`. 3-seed PU acc: `clean 99.3%`, `noise_stale 99.5%`, `jitter_illum 95.8%`, `combined_ood 82.1%` (sup `86.4%`, L1 `70.1%`). | All 6 checkpoints saved; frozen `pooled_id` cal channel used on held-out `combined_ood` (`28%` OOD FP vs `4%` cal). |
+| **Rung 0 (Clean exact)** | Reproduces `m2_delayed_question.json` to `1.11e-16`. 4-role exact clean: `86.3% vs 73.1%` (`B=2`), `95.8% vs 89.1%` (`B=3`). | Exact discrete reference bound. |
+| **Rung 1 (Noisy 36×36 RGB, known map, N=512)** | Frozen `PU-soft4` adaptive beats fixed on `noise_stale` (`85.7% vs 74.6%`, `+11.1 pp [+2.2,+19.7]`) and `jitter_illum` (`90.3% vs 67.7%`, `+22.6 pp`; beats hard `71.2%` by `+19.1 pp`). | On unseen `combined_ood`, frozen `soft4` beats hard (`40.3% vs 11.6%`) yet **loses to fixed** (`40.3% vs 53.4%`, `-13.1 pp [-19.2,-6.9]`); seed-0 test-labelled oracle channel recovers `61.9% vs 56.0%`, isolating calibration shift. |
+| **Rung 2 (Clean binary, opaque perms, N=512)** | 8 balanced held-out perms out of 24 (uniform 24-perm prior, equal-price `0.05`). `sandbox_cal_c8` (`B=2`): adaptive `70.4% vs 61.4%` cal-fixed (`+9.0 pp [+1.0,+17.3]`) & `50.7%` replay. | 8 clicks cost `0.40` (net Q2 `0.261`; `-1.068` under standard `0.24` push fees, which also leak `Flash` and lift `zero_cal` `30.5% -> 55.7%`). `faulty_room_cal_c4` leaves stale map unidentifiable (`H=3.178`, `100%` defer, `99.0%` Q3). `wrong_map` (`-67.4%`) & `remap_after_cal` (`-29.8%`) drive `17.8–25.0%` wrong repairs. |
+| **Rung 3 (Combined noisy RGB + opaque perms, 3 seeds × 256 layouts)** | `noise_stale` `sandbox_cal_c8`: `PU-soft4` hits **`78.6%`** (`B=2`, `map_acc=50.7%`) vs `64.1%` fixed (`+14.5 pp [+5.0,+23.5]`), `62.4%` replay (`+16.2 pp [+8.0,+24.1]`), `70.6%` hand rule, `25.0%` blind; and **`90.6%`** (`B=3`, `1.0%` wrong) vs `78.7%` fixed (`+11.9 pp [+5.0,+19.4]`). | On `combined_ood` (`B=2`), frozen `soft4` rescues hard collapse (`4.6% -> 40.2%`, wrong `12.4% -> 1.3%`), while adaptive vs fixed is inconclusive (`+1.8 pp [-3.9,+7.4]`). Calibration must be amortized across sessions to beat deferral net of fees. |
+| **Rung 4 (Literal stale-frame 2-bay audit)** | Distinct Bay A/B tiles (`204/432` px) make `face_B` leak staleness immediately (`0.5623` nats IG); matched base bays restore `0.000` nats IG (`0/4,096` action-inferred context errors). | Clarifies exact visual condition for literal frozen-camera 0-IG composition. |
 
-## 2. Canonical Manuscript Status
+## 2. Earlier Completed Studies (Pages 61–67, Corrected at `a50a0ee`)
 
-- **Single paper:** `paper/main.pdf` (**82 pages**, **73 source files** in `paper/afterimage-tex.zip`, **55 checked stages**, **74 bookmarks**, **130 internal links**, **0 blank pages**, **0 Overfull/undefined/missing-char errors**).
-- **New pages added across both cycles:** Pages 61–67 (`paper/adaptive_diagnosis.tex`), Pages 68–71 (Related Work with 6 verified primary citations + Limitations + Conclusion + References), Page 82 (`paper/adaptive_methods.tex`, Appendix L).
-- **New figures:**
-  - `paper/make_adaptive_diagnosis.py` → `paper/figures/{adaptive_boundary,delayed_question,raw_vision_ladder,recovery_closed_loop}.{pdf,png}` (Figs. 34–37)
-  - `paper/make_compositional_diagnosis.py` → `paper/figures/{compositional_diagnosis,prior_and_fullboard}.{pdf,png}` (Figs. 38–39)
-- **Tectonic location on this machine:** `C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\dependencies\native\tectonic\tectonic.exe`.
+- **M1 (`m1_boundary.json`):** 5/5 fresh draws (`0.08596–0.08671` vs `0.09054` fixed; beats equal-fee randomized hull `0.1058`; ties 2-line rule `0.08487`; reverses `p_work >= 0.6`).
+- **M2 (`m2_delayed_question.json`):** 6-state three-way conflict (`Excl / Cand1 / Flash`), 7/7 byte-identical memory flips.
+- **M3 / M3B (`m3_raw_vision.json`, `m3b_fullboard.json`):** Cropped `12×12` & uncropped `36×36` (800 steps, 3 seeds, `q96`) zero-label vision + separate 1-seed eval-channel informed planner bound (`0.19826 -> 0.16597`).
+- **M4 (`m4_compose.json`):** 256×96 streams/fit (from 384 generated), simulator response bits + supplied `(view, sw)` & 6-channel factorization, 80–100% (mean 92%) comp, `0.02145` vs `0.02361` fixed (`0.02118` opt), `88.9%` exact Bayes decoder acc.
+- **M5 (`m5_recovery.json`):** Active probing cuts post-restart deferral `32.7% -> 11.9%` (fixed) and `27.5% -> 11.1%` (random, 0% censored); two-line rule drops to `0.7049` on changing lamps (well below passive HMM `0.7756`, slightly above `0.70` defer-only).
+- **M1B / M2B (`m6_prior_adapt.json`):** Unlabelled `M=64` prior EM rescues `B=2` Q2 (`0.700 -> 0.757`) and exposes `InfoGain` vs `BrierGain` objective mismatch (`BrierGain` matches fixed through `p_work = 0.90`: `0.1387 vs 0.1388`; mismatched prefix `0.90 -> 0.20` harms by `+0.0792`).
 
-## 3. Exact Verification Commands (CPU-only, ~9 seconds)
+## 3. Canonical Manuscript & Verification Commands
 
+- **Single paper:** `paper/main.pdf` (**85 pages**, **77 source files** in `paper/afterimage-tex.zip`, **57 checked stages**, **77 bookmarks**, **136 internal links**, **0 blank pages**, **0 Overfull/undefined/missing-char errors**).
+- **Tectonic path:** `C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\dependencies\native\tectonic\tectonic.exe`.
+
+Verify everything without PyTorch (~9s):
 ```powershell
 $env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"; $env:MKL_NUM_THREADS="1"
 .\.venv-cpu\Scripts\python.exe -m scripts.check_unnamed
 .\.venv-cpu\Scripts\python.exe -m scripts.check_physical_audit
 .\.venv-cpu\Scripts\python.exe -m scripts.check_adaptive_diagnosis
-.\.venv-cpu\Scripts\python.exe -m unittest tests.test_adaptive_diagnosis tests.test_unnamed tests.test_physical_audit tests.test_splits
+.\.venv-cpu\Scripts\python.exe -m scripts.check_delayed_question_ladder
+.\.venv-cpu\Scripts\python.exe -m unittest tests.test_delayed_question_ladder tests.test_adaptive_diagnosis tests.test_unnamed tests.test_physical_audit tests.test_splits
 ```
 
-To rebuild `paper/main.pdf` cleanly:
-```powershell
-$env:PATH = "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\dependencies\native\tectonic;" + $env:PATH
-.\.venv-cpu\Scripts\python.exe paper/build.py
-```
+## 4. Next Open Frontiers
 
-## 4. Highest-Value Unexecuted Next Frontiers (Where to Continue)
-
-1. **Pixel-level end-to-end Milestone 4 + unknown per-session action remapping:**
-   - Connect M3B's uncropped `FullBoardChangeCNN` directly into M4's 2-bay compositional planner (replacing exact binary emissions with raw noisy `12x12` or full-room RGB pairs) AND test unknown per-session permutations of the 5 primitive commands (`face_A / face_B / toggle_sw / push / wait`) discovered strictly from unlabelled visual transitions.
-2. **Continuous online regime tracking for M1B (eliminating the `0.90 -> 0.20` mismatched-prefix failure):**
-   - Replace static fixed-prefix `M`-board prior adaptation with a discounted / Changepoint-HMM online prior tracker across non-stationary streams where equipment reliability shifts mid-session, testing whether it preserves the `BrierGain` win while cutting the `+0.0792` mismatched-prefix penalty.
-3. **Prospective confirmatory protocol draft (before any locked run):**
-   - Draft a narrow, preregistered confirmatory protocol (for explicit owner sign-off before opening any new locked seed range) covering the strongest defensible claims from M4 + M1B/2B + M3B with matched baselines, negative controls, and explicit failure rules.
+1. **Online OOD-channel adaptation & multi-session amortization:** Test whether updating the 4-bin emission channel online from unlabelled wait pairs in the deployment room eliminates Rung 1's `-13.1 pp` `combined_ood` calibration-shift reversal, and evaluate multi-session amortization (`K = 1, 2, 4, 8` rooms sharing one hidden mapping) to identify the exact break-even session count where net Q2 beats deferral.
+2. **Continuous online regime tracking for M1B:** Replace static fixed-prefix prior EM with a discounted changepoint filter to cure the `+0.0792` mismatched-prefix failure.
+3. **Prospective confirmatory protocol draft:** Draft one narrow, preregistered protocol for explicit owner approval before evaluating any new locked layout cohort.
