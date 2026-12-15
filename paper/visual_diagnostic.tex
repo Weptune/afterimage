@@ -1,0 +1,75 @@
+\clearpage
+\section{Can the agent design its own check from an image?}
+\label{sec:design}
+
+We had told the agent which doors were impossible targets and offered a button to test one. We had also supplied a strategy for reversing the answers. Now we remove those hints. The agent sees a small colour image. It can pay to light any lamp it has not tried, or stop and repair a door.
+
+\paragraph{Two reasons for a bad reading.}
+The top left tile shows a recorded sign. Two of the eight doors bear that sign. One needs repair. Ordinarily its lamp shows green and every other lamp shows red. A hidden switch can reverse all the lamps. We toss a fair coin for this switch at the start of each board. No previous board predicts the switch.
+
+There is a second fault. The six doors whose signs differ from the record have three frame colours, two doors per colour. With probability 40\%, both doors of one randomly chosen colour report the opposite of what the switch dictates. The two possible repair doors have independently drawn colours and are exempt from this local fault. Two agreeing lamps can therefore be two copies of one mistake.
+
+\paragraph{What can the agent learn by predicting?}
+We train on boards with a random subset of lamps lit. From the image, a network predicts which door needs repair and the likely readings at the unlit doors. It sees examples of outcomes. We give it no fault labels, colour groups, candidate lists or examples of good questions. A search procedure we supply asks how much each possible reading would improve the final repair. It allows four inspections at 0.03 each. It can stop early.
+
+\begin{table}[H]\centering\small
+\caption{From images to inspections. Each learned row averages three initializations on the same 256 held-out layouts. We enumerate the hidden cases within each layout and weight them by their probability. Net reward subtracts all inspection costs from accuracy on a scale of zero to one.}
+\label{tab:design}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+Inspection procedure & Correct (\%) & Checks & Net\\\midrule
+Inspect both matching doors only & 50.00 & 2.00 & .440\\
+Four random doors, first network family & 80.98 & 4.00 & .690\\
+First network, budget of two & 86.67 & 2.00 & .807\\
+First network, budget of four & 90.50 & 2.90 & .818\\
+Compare doors in pairs & 87.88 & 3.04 & .788\\
+Also retain coarse image colours & 86.98 & 3.01 & .780\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{A useful test emerges.}
+The first networks begin with a door that cannot need repair on 88.28\% of boards. Every run buys at least one such reading. With two inspections they reach 86.67\%, the success rate of combining a matching door and a single control. The control is wrong with probability $0.4/3$. With four inspections they sometimes correct that error. Giving the networks more ways to compare doors actually lowers their reward. Why?
+
+\clearpage
+\subsection{The network already predicts which tests are redundant}
+\label{sec:dependence}
+
+One network that retained coarse colours checked two impossible doors of the same colour on every board. We asked the frozen network to imagine the first lamp turning red, then green. How much did that change its prediction for each other lamp?
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/diagnostic_map.pdf}
+\caption{The first held-out board and the first colour-preserving model. Each entry is the change in predicted probability of green at the column door when the row lamp changes from red to green. The diagonal is omitted. The agent sees a $36\times36$ image without numbers. Doors 3 and 6 match the record and give opposite answers. Doors 1 and 5 share a fault and give the same answer.}
+\label{fig:diagnosticmap}
+\end{figure}
+
+For the six impossible doors, that change averaged over 0.999 within a colour and about 0.48 across colours. The networks could predict which checks would repeat the same answer. Yet their repair estimates could become more confident after a predictable reply. We had trained the two predictions separately within each network. Nothing required them to agree about the value of new evidence.
+
+\paragraph{Make the forecasts agree.}
+We kept the networks frozen and changed how we used their predictions. We put doors in a common order across boards using the network's initial repair probabilities. For ties we put doors with strongly linked forecasts near each other. This procedure uses no colour names. We designed the ordering rule. The network supplies the relationships.
+
+Using 8,192 more training boards, we counted how often each combination of eight lamps and a repair occurred in that order. A new reading rules out rows of this table. The surviving rows give both the repair probabilities and the predicted answers to further questions. If all surviving rows already agree on a reading, buying it can no longer increase confidence.
+
+\paragraph{What did the ordering contribute?}
+Ordering by initial repair probability alone, with position breaking ties, gave 92.06\% correct. Adding the forecast relationships gave 100\%. On 256 fresh layouts the corresponding results were 92.12\% and 100\%. Shuffling the paint on the six impossible doors while leaving their actual faults in place reduced the latter procedure to 91.88\% on the original layouts. The same ordering rule helps only when visual similarity predicts which readings fail together.
+
+\clearpage
+\subsection{When a disagreement changes the next experiment}
+\label{sec:challenge}
+
+Watch the same board twice. The agent checks door 3, a possible repair, and door 2, an impossible one. It next checks door 1. We change only the local fault affecting the orange controls. The first two answers stay fixed.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/diagnostic_trace.pdf}
+\caption{Two continuations of A. In B both controls are red, so the agent stops. In C they disagree. The agent spends its remaining check on door 4, whose purple frame differs from both. D shows the result. These are the recorded choices from Figure~\ref{fig:diagnosticmap}'s board, rendered with only the purchased lamps lit.}
+\label{fig:diagnostictrace}
+\end{figure}
+
+\paragraph{Does it do this consistently?}
+For each layout we took both possible targets and both positions of the main switch. Starting from no local fault, we reversed the group of the second control. In all 1,024 paired histories per model on the fresh layouts, agreement led to stopping and disagreement led to testing the third group. The agent repaired correctly in both branches. All three initializations gave this result. They share the same layouts.
+
+\paragraph{Could it just follow a checklist?}
+We replayed each inspection sequence on the same initial board under independently drawn faults and targets. We let the agent interpret its new answers but held the questions fixed. It still spent 3.27 checks on average. Correct repairs fell from 100\% to 90.22\%. A different fixed strategy can inspect one matching door and all three groups every time. It reaches 100\% too, at a net reward of 0.880 versus 0.902 for the adaptive procedure. Here the value of adapting is the cost of a question it can safely skip.
+
+\paragraph{A failure that looks exactly like success.}
+We then allowed two or three groups to reverse. The same procedure scored \textbf{zero} on every such case. Exchange the target doors, reverse the main switch and exchange the faulty and healthy groups. On matching doors the first two changes cancel. On every other door the last two cancel. Even opening all eight lamps would give the same image. In panel D the true repair can now be door 6.
+
+The fitted table assigned probability one to the wrong repair. The agent can recognize a contradiction within its experience and ask a useful question. It cannot discover a new failure that leaves every answer unchanged. The perfect score depends on the assumed family of faults. Appendix~\ref{app:design} details what we supplied.

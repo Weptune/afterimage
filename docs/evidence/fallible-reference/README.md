@@ -1,6 +1,6 @@
 # Can an agent learn when its reference sensor deserves another test?
 
-[Paper, pp. 45–48 and 57](../../../paper/main.pdf) · [Sequence of planned tests and follow-ups](../../FALLIBLE_REFERENCE_PLAN.md) · [Scores, bootstrap intervals and timing rules](summary.json)
+[Paper, pp. 45–48 and 60](../../../paper/main.pdf) · [Sequence of planned tests and follow-ups](../../FALLIBLE_REFERENCE_PLAN.md) · [Scores, bootstrap intervals and timing rules](summary.json)
 
 Development experiments only. No reserved cohorts. Correct repairs pay one unit. Every inspection costs 0.03 or 0.10, including checks of a door already ruled out. All repeated tests allow at most four paid questions per episode. The primary simulations draw a fresh target uniformly every episode. They withhold the physical answer, device mode and repair result from the evaluated agent. The privileged comparison knows the device mode. Each condition uses 256 streams of 96 episodes, with matched random draws across policies. Repeated episodes within a stream share a controller memory.
 

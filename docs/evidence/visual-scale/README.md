@@ -1,6 +1,6 @@
 # Does scaling change what the agent learns?
 
-[Manuscript, pages 40–44 and 56](../../../paper/main.pdf) · [Plan and sequence of follow-ups](../../VISUAL_SCALE_PLAN.md) · [Every seed and control](summary.json) · [Input hashes and environment](manifest.json)
+[Manuscript, pages 40–44 and 59](../../../paper/main.pdf) · [Plan and sequence of follow-ups](../../VISUAL_SCALE_PLAN.md) · [Every seed and control](summary.json) · [Input hashes and environment](manifest.json)
 
 All results are development results. We reused the latch simulator, generated new layouts and ran a separate larger sign experiment. The earlier world model, cohorts and locked verdicts are unchanged. Each follow-up in the plan explains which prior observation motivated it. The same held-out layouts and glyphs were used during development, so nothing here is a final blind result.
 

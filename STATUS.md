@@ -1,14 +1,22 @@
 # Afterimage | 15 December 2026
 
-The single [57-page paper](paper/main.pdf) now includes [fallible inspection and timing](docs/evidence/fallible-reference/README.md) on pages 45–48 and 57. The [plan](docs/FALLIBLE_REFERENCE_PLAN.md) records the sequence of development experiments. The source archive builds in a clean directory with 52 files. Verified 95 internal links and 52 bookmarks. All 112 targeted tests passed.
+The [61-page paper](paper/main.pdf) now follows the project through a visual test of correlated failures. See pages 49–51 and 61, the [experiment plan](docs/VISUAL_DIAGNOSTIC_PLAN.md) and the [archive and commands](docs/evidence/visual-diagnostic/README.md). Development only. All 124 targeted tests passed. The source archive compiled from 55 files. Verified 98 internal links and 56 bookmarks.
+
+Nine predictors trained on randomly inspected images. The first family reached 90.50% correct. The colour-preserving variant could anticipate which lamp would repeat another but often bought both. We used the frozen networks’ forecasts to place doors in a common order and estimated a joint outcome table with 8,192 additional training boards. On 256 fresh layouts each of three fits solved 4,096 of 4,096 cases with at most one faulty colour group. It also failed every one of 4,096 cases with two or three faulty groups. Swapping the target, switch and faulty groups gives identical pixels under every inspection. Timing mattered, with 90.22% after independent schedule replay at the same average spend.
+
+The current action set, registration of the tiles, hypothetical lamp renderings, ordering heuristic and finite search are supplied. A useful next question is whether an agent can seek a genuinely independent observation, such as a physical intervention with a different failure process, or defer when no such observation exists. Keep the identical-image control and measure the cost of unnecessary interventions. Protect reserved cohorts.
+
+## Earlier fallible reference results, 15 December 2026
+
+The previous 57-page build introduced [fallible inspection and timing](docs/evidence/fallible-reference/README.md) on pages 45–48 and 60. The [plan](docs/FALLIBLE_REFERENCE_PLAN.md) records the sequence of development experiments. The source archive builds in a clean directory with 52 files. Verified 95 internal links and 52 bookmarks. All 112 targeted tests passed.
 
 In 32 bays the frozen visual policy can almost reach the single-query limit even with 16 plausible targets, but loses badly when the instrument reverses answers. With two candidates the correct door and the polarity of the instrument are jointly ambiguous. A separate controller learns when to spend one of four checks on a known non-target. At 0.03 per check it solves 94.65% on both 90% and 10% truthful instruments. Timing matters on changing devices. Exchanging the schedules across paired streams reduces net reward from 0.706 to 0.686 with two targets. A random sensor still wastes money. A device stuck on no passes every control.
 
-Next test whether the policy can learn the choice of a useful control directly from images. Include asymmetric errors where negative controls are reassuring but positive examples are unreliable. Preserve the current task as a supplied-information comparison. Keep all reserved cohorts closed.
+The next study above removes the supplied candidate set. Asymmetric errors remain a separate question.
 
 ## Earlier visual scaling results, 15 December 2026
 
-The [visual scale and inspection results](docs/evidence/visual-scale/README.md) now appear on pages 40–44 and 56. The archive scorer reconstructs 81 latch runs and 12 active systems. All 102 targeted tests passed. The source archive compiled independently with 49 source files. Verified 91 internal links and 47 bookmarks. All new work uses development data.
+The [visual scale and inspection results](docs/evidence/visual-scale/README.md) now appear on pages 40–44 and 59. The archive scorer reconstructs 81 latch runs and 12 active systems. All 102 targeted tests passed. The source archive compiled independently with 49 source files. Verified 91 internal links and 47 bookmarks. All new work uses development data.
 
 At 600 updates, the 112K recurrent network scored 49.90% on a focused prediction that the larger models solved. With six times the updates it reached 100%. The 30.6M model only received the three selected frames. On full pictures ordinary image loss left decisions at chance. Using paired fault interventions alongside image loss on temporal summaries restored 100% without event timestamps. Input normalization is consequential.
 

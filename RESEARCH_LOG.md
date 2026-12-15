@@ -564,3 +564,11 @@ We then fitted a separate finite-memory policy using supplied simulator probabil
 The scheduled comparisons changed interpretation as well as timing. An additional paired schedule exchange held diagnostic volume fixed. For two targets the learned schedule gained 0.01955 net reward [0.01371, 0.02515] with the same choice table. Majority interpretation retained a 0.01762 benefit. The gain shrank to 0.00401 at 16 targets. Expensive checks at 8 and 16 targets were never purchased. All studies used development simulations. No locked cohorts were run.
 
 Reconstructed the archive with NumPy, ran 112 targeted tests and rebuilt paper/main.pdf and its standalone TeX archive. The 57-page paper integrates the new tests in Section 17 and Appendix H.
+
+## 15 December 2026 — Can an agent test its own test from an image?
+
+[Stages and plan changes](docs/VISUAL_DIAGNOSTIC_PLAN.md) and [archive, controls and commands](docs/evidence/visual-diagnostic/README.md). We supplied a fixed 36 × 36 board, legal inspections, aligned tiles, lamp templates and a search. The neural predictors received training targets for the repair and unlit lamps. They received no candidate set or fault labels. Across three seeds the first family averaged 90.50%. Adding pairwise comparisons and coarse RGB differences yielded 87.88% and 86.98%. The last model could accurately predict redundant checks while still buying them.
+
+A follow-up used the frozen visual forecasts to order doors before fitting a single empirical distribution to 8,192 additional full outcomes. On fresh layouts, initial repair probability and position reached 92.12%. Adding dependence information reached 100%. Across 1,024 matched branches per fit, disagreement caused a third-colour inspection every time and agreement caused none. Independent schedule replay scored 90.22%. The fixed strategy using all three controls can solve all cases at a higher cost. Repainting controls reduced performance. All 4,096 fresh majority-fault cases failed per fit. Their entire paid pixel histories match those of opposite targets within the assumed fault family.
+
+Updated paper/main.pdf and source archive. Verified with both NumPy scorers, an independent count-based recursion, all nine weight files on a subset, all frozen ordering predictions and 124 targeted tests. Development only.
