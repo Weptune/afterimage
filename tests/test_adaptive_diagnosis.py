@@ -142,11 +142,16 @@ class TestAdaptiveDiagnosisRef(unittest.TestCase):
         self.assertLess(abs(mc["mean_fee"] - exact["mean_fee"]), 3.5 * mc["se_fee"])
 
     def test_archived_milestones_reproduce_without_pytorch(self):
-        from scripts.check_adaptive_diagnosis import verify_m1, verify_m2, verify_m3, verify_m5
+        from scripts.check_adaptive_diagnosis import (
+            verify_m1, verify_m2, verify_m3, verify_m3b, verify_m4, verify_m5, verify_m6
+        )
         verify_m1()
         verify_m2()
         verify_m3()
+        verify_m3b()
+        verify_m4()
         verify_m5()
+        verify_m6()
 
 
 if __name__ == "__main__":

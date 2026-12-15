@@ -29,8 +29,10 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 62–63 | Choosing experiments before knowing the question (forecast, repair or counterfactual restoration) and byte-identical memory interventions. |
 | 64 | Removing the privileged pixel-change bit across six visual nuisance rungs with a zero-label PU CNN and end-to-end unlabelled HMM refits. |
 | 65 | Closed-loop recovery under randomized outages and the trade-offs on weak motors, stale cameras, changing lamps and display echo. |
-| 66–69 | Related work, limitations, conclusions and references |
-| 70–80 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests (Appendices A–L). |
+| 66 | Zero-exposure composition of a held-out 2-bay LED test from mundane primitives where greedy 1-step InfoGain stalls at zero. |
+| 67 | Separating prior mismatch from InfoGain-vs.-BrierGain objective mismatch, uncropped 36×36 zero-label vision and 4-bin soft confidence. |
+| 68–71 | Related work, limitations, conclusions and references |
+| 72–82 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests (Appendices A–L). |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
@@ -44,7 +46,7 @@ See [physical intervention and motor failure](../docs/evidence/physical-audit/RE
 
 See [unlabelled states and adaptive experiments](../docs/evidence/unnamed-states/README.md) for Figures 30–33, Table 28, the exact three-check comparison and Appendix K.
 
-See [adaptive boundaries, delayed questions, raw vision and recovery](../docs/evidence/adaptive-diagnosis/README.md) for Figures 34–37, Table 29, exact mixture/frontier maps, six-state delayed questions, zero-label raw-RGB detection, randomized-outage recovery and Appendix L. The reproduction index is Table 31 on page 73.
+See [adaptive boundaries, composition, full-board vision and recovery](../docs/evidence/adaptive-diagnosis/README.md) for Figures 34–39, Table 29, exact mixture/frontier maps, six-state delayed questions, zero-label cropped and uncropped $36\times 36$ detection, randomized-outage recovery, zero-exposure multi-step composition, prior-vs.-objective mismatch and Appendix L. The reproduction index is Table 31 on page 75.
 
 ## Build and verify
 

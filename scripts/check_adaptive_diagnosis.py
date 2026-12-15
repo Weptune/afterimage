@@ -151,12 +151,89 @@ def verify_m5():
         assert d["scenarios"][sc]["learned_retest_lampfree"]["recovery_censored_pct"] == 0.0
 
 
+def verify_m4():
+    from scripts.adaptive_diagnosis_m4_compose import (
+        TRUE_EMIT,
+        make_bellman_planner,
+        make_greedy_1step_ig_planner,
+        evaluate_room_policy,
+        next_context,
+        A_PUSH,
+        A_FACE_B,
+    )
+    d = json.loads((OUT / "m4_compose.json").read_text(encoding="utf-8"))
+    art = np.load(OUT / "m4_compose_artifacts.npz")
+    prior4 = np.full(4, 0.25)
+
+    # Verify zero single-step IG for setup primitives and exact 50% shared-power ceiling
+    for k in ("face_A", "face_B", "toggle_sw", "wait"):
+        assert abs(d["pixel_and_ig_audit"]["step1_ig_nats"][k]) < 1e-15
+        assert d["pixel_and_ig_audit"]["single_step_max_pixel_diff"][k] == 0
+    np.testing.assert_allclose(d["exact_baselines"]["shared_power_control"]["bayes_mode_acc"], 0.50, atol=1e-12)
+    assert d["exact_baselines"]["greedy_1step_ig"]["led_composition_rate"] == 0.0
+
+    # Independently verify all 5 learned zero-exposure seeds from saved arrays
+    inf_fix = d["exact_baselines"]["best_fixed_openloop"]["forecast_mse"]
+    for i, row in enumerate(d["learned_5seeds"]):
+        assert row["hold1_exposure"] == 0 and row["hold2_exposure"] == 0
+        init, trans, emit = art[f"s{i}_init"], art[f"s{i}_trans"], art[f"s{i}_emit"]
+        pol_la, pred_la, _ = make_bellman_planner(init, trans, emit, horizon=4, apply_trans=False)
+        ev_la = evaluate_room_policy(pol_la, pred_la, prior4, horizon=4)
+        np.testing.assert_allclose(ev_la["forecast_mse"], row["lookahead_mse"], atol=1e-12)
+        np.testing.assert_allclose(ev_la["bayes_mode_acc"], row["lookahead_mode_acc"], atol=1e-12)
+        assert ev_la["forecast_mse"] < inf_fix
+
+        pol_g, pred_g = make_greedy_1step_ig_planner(init, trans, emit, apply_trans=False)
+        ev_g = evaluate_room_policy(pol_g, pred_g, prior4, horizon=4)
+        np.testing.assert_allclose(ev_g["forecast_mse"], row["greedy_1step_mse"], atol=1e-12)
+        assert ev_g["led_composition_rate"] == 0.0
+
+        # Verify step-3 counterfactual branching (LED=1 -> push Bay B, LED=0 -> face_B)
+        a1 = pol_la((), 0, 0)
+        v1, s1 = next_context(0, 0, a1)
+        h1 = ((0, a1, 0),)
+        a2 = pol_la(h1, v1, s1)
+        v2, s2 = next_context(v1, s1, a2)
+        h2 = h1 + ((2 * v1 + s1, a2, 0),)
+        a3 = pol_la(h2, v2, s2)
+        v3, s3 = next_context(v2, s2, a3)
+        a4_on = pol_la(h2 + ((2 * v2 + s2, a3, 1),), v3, s3)
+        a4_off = pol_la(h2 + ((2 * v2 + s2, a3, 0),), v3, s3)
+        assert a4_on == A_PUSH and a4_off == A_FACE_B
+
+
+def verify_m6():
+    d = json.loads((OUT / "m6_prior_adapt.json").read_text(encoding="utf-8"))
+    # Verify M2B B=2 Q2 rescue from 0.700 -> >0.75
+    b2 = d["light1_m2b"]["budget_2"]
+    np.testing.assert_allclose(b2["frozen"]["q2_rew"], 0.700, atol=1e-12)
+    assert b2["by_M"]["64"]["q2_rew"] > 0.75
+    # Verify M1B objective vs prior split at pw=0.5 and pw=0.9
+    by_pw = {row["p_work"]: row for row in d["light1_m1b"]["slice_rows"]}
+    assert by_pw[0.5]["by_M"]["64"]["brier_gain_mean_risk"] < by_pw[0.5]["by_M"]["64"]["mean_risk"]
+    assert by_pw[0.9]["by_M"]["64"]["brier_gain_mean_risk"] < by_pw[0.9]["frozen_risk"]
+    assert d["light1_m1b"]["mismatch_controls"]["prefix_0.90_on_test_0.20"]["harm_vs_frozen"] > 0.05
+
+
+def verify_m3b():
+    p = OUT / "m3b_fullboard.json"
+    if not p.exists():
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    assert d["rungs"]["noise_stale"]["exact_pixel_eq_acc"] < 0.55
+    assert d["rungs"]["noise_stale"]["fullboard_cnn_pu_mean"] > 0.90
+    assert d["rungs"]["jitter"]["fullboard_cnn_pu_mean"] > 0.90
+
+
 def main():
     verify_m1()
     verify_m2()
     verify_m3()
     verify_m5()
-    print("Verified Milestones 1, 2, 3, and 5 from archived outputs without PyTorch.")
+    verify_m4()
+    verify_m6()
+    verify_m3b()
+    print("Verified Milestones 1, 2, 3, 3B, 4, 5, and 1B/2B from archived outputs without PyTorch.")
 
 
 if __name__ == "__main__":

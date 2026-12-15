@@ -1,0 +1,675 @@
+{
+  "elapsed_sec": 13.71,
+  "light1_m1b": {
+    "slice_rows": [
+      {
+        "p_work": 0.0,
+        "informed_fixed": 0.0026451554666777786,
+        "informed_adaptive": 0.0026451554666777786,
+        "frozen_risk": 0.0040895378470908236,
+        "frozen_gap_vs_inf_fixed": -0.001444382380413045,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.0032654888448079844,
+            "p10_risk": 0.0030701762108026995,
+            "p90_risk": 0.0034790761486187052,
+            "brier_gain_mean_risk": 0.004669173178617833,
+            "brier_gain_gap_vs_inf_fixed": -0.002024017711940054,
+            "mean_fee": 0.299750625,
+            "flash_first_frac": 0.95,
+            "gap_inf_fix_minus_adapted": -0.0006203333781302058,
+            "gain_over_frozen": 0.0008240490022828392
+          },
+          "16": {
+            "mean_risk": 0.003201784185966887,
+            "p10_risk": 0.0030650032943328794,
+            "p90_risk": 0.0034473671347642026,
+            "brier_gain_mean_risk": 0.004265962715509809,
+            "brier_gain_gap_vs_inf_fixed": -0.0016208072488320307,
+            "mean_fee": 0.2944875,
+            "flash_first_frac": 1.0,
+            "gap_inf_fix_minus_adapted": -0.0005566287192891083,
+            "gain_over_frozen": 0.0008877536611239367
+          },
+          "32": {
+            "mean_risk": 0.003749802128199112,
+            "p10_risk": 0.0035519766224404556,
+            "p90_risk": 0.0038877949398970313,
+            "brier_gain_mean_risk": 0.003385988671357039,
+            "brier_gain_gap_vs_inf_fixed": -0.0007408332046792603,
+            "mean_fee": 0.199725,
+            "flash_first_frac": 1.0,
+            "gap_inf_fix_minus_adapted": -0.0011046466615213333,
+            "gain_over_frozen": 0.00033973571889171165
+          },
+          "64": {
+            "mean_risk": 0.003630374165809601,
+            "p10_risk": 0.003558119878582522,
+            "p90_risk": 0.0037441422329358453,
+            "brier_gain_mean_risk": 0.003274823823183641,
+            "brier_gain_gap_vs_inf_fixed": -0.0006296683565058625,
+            "mean_fee": 0.19473750000000004,
+            "flash_first_frac": 1.0,
+            "gap_inf_fix_minus_adapted": -0.0009852186991318223,
+            "gain_over_frozen": 0.0004591636812812227
+          }
+        }
+      },
+      {
+        "p_work": 0.1,
+        "informed_fixed": 0.022903145079127513,
+        "informed_adaptive": 0.018579159529276974,
+        "frozen_risk": 0.0204964615094283,
+        "frozen_gap_vs_inf_fixed": 0.0024066835696992146,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.021401476268679782,
+            "p10_risk": 0.01982157415266446,
+            "p90_risk": 0.02054564629605749,
+            "brier_gain_mean_risk": 0.02149175787118386,
+            "brier_gain_gap_vs_inf_fixed": 0.001411387207943652,
+            "mean_fee": 0.33180056250000006,
+            "flash_first_frac": 0.85,
+            "gap_inf_fix_minus_adapted": 0.001501668810447731,
+            "gain_over_frozen": -0.0009050147592514837
+          },
+          "16": {
+            "mean_risk": 0.020288149827847917,
+            "p10_risk": 0.019829596158253106,
+            "p90_risk": 0.020279252924649577,
+            "brier_gain_mean_risk": 0.023016215772742522,
+            "brier_gain_gap_vs_inf_fixed": -0.00011307069361500902,
+            "mean_fee": 0.33180056250000006,
+            "flash_first_frac": 0.85,
+            "gap_inf_fix_minus_adapted": 0.0026149952512795963,
+            "gain_over_frozen": 0.00020831168158038163
+          },
+          "32": {
+            "mean_risk": 0.021240524410246618,
+            "p10_risk": 0.019835385983097347,
+            "p90_risk": 0.026740311411678694,
+            "brier_gain_mean_risk": 0.02120842895640202,
+            "brier_gain_gap_vs_inf_fixed": 0.0016947161227254919,
+            "mean_fee": 0.30321562500000004,
+            "flash_first_frac": 1.0,
+            "gap_inf_fix_minus_adapted": 0.0016626206688808952,
+            "gain_over_frozen": -0.0007440629008183194
+          },
+          "64": {
+            "mean_risk": 0.02049163834046429,
+            "p10_risk": 0.01983623385486125,
+            "p90_risk": 0.02044739403730141,
+            "brier_gain_mean_risk": 0.022094486684794877,
+            "brier_gain_gap_vs_inf_fixed": 0.0008086583943326363,
+            "mean_fee": 0.31774696875,
+            "flash_first_frac": 0.975,
+            "gap_inf_fix_minus_adapted": 0.0024115067386632216,
+            "gain_over_frozen": 4.823168964007002e-06
+          }
+        }
+      },
+      {
+        "p_work": 0.2,
+        "informed_fixed": 0.04074178860676315,
+        "informed_adaptive": 0.03431399091389852,
+        "frozen_risk": 0.03690338517176577,
+        "frozen_gap_vs_inf_fixed": 0.0038384034349973756,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.03740365213346421,
+            "p10_risk": 0.03655352347175108,
+            "p90_risk": 0.03774791840429535,
+            "brier_gain_mean_risk": 0.03824215512172489,
+            "brier_gain_gap_vs_inf_fixed": 0.0024996334850382607,
+            "mean_fee": 0.35631412500000004,
+            "flash_first_frac": 0.825,
+            "gap_inf_fix_minus_adapted": 0.00333813647329894,
+            "gain_over_frozen": -0.0005002669616984354
+          },
+          "16": {
+            "mean_risk": 0.037378272369012054,
+            "p10_risk": 0.03634375024389487,
+            "p90_risk": 0.037686894487633786,
+            "brier_gain_mean_risk": 0.041008393243788535,
+            "brier_gain_gap_vs_inf_fixed": -0.00026660463702538745,
+            "mean_fee": 0.36229387500000004,
+            "flash_first_frac": 0.775,
+            "gap_inf_fix_minus_adapted": 0.0033635162377510935,
+            "gain_over_frozen": -0.00047488719724628203
+          },
+          "32": {
+            "mean_risk": 0.03923532810414113,
+            "p10_risk": 0.036547053564524125,
+            "p90_risk": 0.045872579848515456,
+            "brier_gain_mean_risk": 0.03798653355217264,
+            "brier_gain_gap_vs_inf_fixed": 0.002755255054590511,
+            "mean_fee": 0.35112975,
+            "flash_first_frac": 0.85,
+            "gap_inf_fix_minus_adapted": 0.0015064605026220146,
+            "gain_over_frozen": -0.002331942932375361
+          },
+          "64": {
+            "mean_risk": 0.03758463175168852,
+            "p10_risk": 0.03657790452693932,
+            "p90_risk": 0.038027326189540196,
+            "brier_gain_mean_risk": 0.03762596286307744,
+            "brier_gain_gap_vs_inf_fixed": 0.003115825743685706,
+            "mean_fee": 0.34136475000000005,
+            "flash_first_frac": 0.95,
+            "gap_inf_fix_minus_adapted": 0.0031571568550746304,
+            "gain_over_frozen": -0.0006812465799227452
+          }
+        }
+      },
+      {
+        "p_work": 0.3,
+        "informed_fixed": 0.058527876421135605,
+        "informed_adaptive": 0.049513175566434746,
+        "frozen_risk": 0.053310308834103246,
+        "frozen_gap_vs_inf_fixed": 0.0052175675870323596,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.05943195402039085,
+            "p10_risk": 0.0519114952523013,
+            "p90_risk": 0.06599203132604532,
+            "brier_gain_mean_risk": 0.057139299718144,
+            "brier_gain_gap_vs_inf_fixed": 0.001388576702991605,
+            "mean_fee": 0.39928800000000003,
+            "flash_first_frac": 0.7,
+            "gap_inf_fix_minus_adapted": -0.0009040775992552458,
+            "gain_over_frozen": -0.006121645186287605
+          },
+          "16": {
+            "mean_risk": 0.057342055440592454,
+            "p10_risk": 0.0531580264714264,
+            "p90_risk": 0.06691781831286686,
+            "brier_gain_mean_risk": 0.05515261582077311,
+            "brier_gain_gap_vs_inf_fixed": 0.003375260600362494,
+            "mean_fee": 0.39593325000000007,
+            "flash_first_frac": 0.7,
+            "gap_inf_fix_minus_adapted": 0.0011858209805431508,
+            "gain_over_frozen": -0.004031746606489209
+          },
+          "32": {
+            "mean_risk": 0.05815941057582519,
+            "p10_risk": 0.05332609724521265,
+            "p90_risk": 0.0658536637392189,
+            "brier_gain_mean_risk": 0.05595922956253848,
+            "brier_gain_gap_vs_inf_fixed": 0.0025686468585971248,
+            "mean_fee": 0.383257125,
+            "flash_first_frac": 0.8,
+            "gap_inf_fix_minus_adapted": 0.00036846584531041726,
+            "gain_over_frozen": -0.004849101741721942
+          },
+          "64": {
+            "mean_risk": 0.05588466101233743,
+            "p10_risk": 0.05319327948559657,
+            "p90_risk": 0.06471147328109039,
+            "brier_gain_mean_risk": 0.05422108177177215,
+            "brier_gain_gap_vs_inf_fixed": 0.004306794649363455,
+            "mean_fee": 0.37704506250000003,
+            "flash_first_frac": 0.85,
+            "gap_inf_fix_minus_adapted": 0.0026432154087981732,
+            "gain_over_frozen": -0.0025743521782341863
+          }
+        }
+      },
+      {
+        "p_work": 0.4,
+        "informed_fixed": 0.07623844695097132,
+        "informed_adaptive": 0.06421884581137016,
+        "frozen_risk": 0.06971723249644071,
+        "frozen_gap_vs_inf_fixed": 0.006521214454530605,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.07896422052231275,
+            "p10_risk": 0.06797535385433173,
+            "p90_risk": 0.08958803749199916,
+            "brier_gain_mean_risk": 0.07323879862629054,
+            "brier_gain_gap_vs_inf_fixed": 0.002999648324680776,
+            "mean_fee": 0.4292195625,
+            "flash_first_frac": 0.625,
+            "gap_inf_fix_minus_adapted": -0.0027257735713414333,
+            "gain_over_frozen": -0.009246988025872038
+          },
+          "16": {
+            "mean_risk": 0.07653287308476384,
+            "p10_risk": 0.06743031696224558,
+            "p90_risk": 0.08835576908173724,
+            "brier_gain_mean_risk": 0.07348561694169427,
+            "brier_gain_gap_vs_inf_fixed": 0.002752830009277049,
+            "mean_fee": 0.4438801875,
+            "flash_first_frac": 0.575,
+            "gap_inf_fix_minus_adapted": -0.00029442613379251914,
+            "gain_over_frozen": -0.006815640588323124
+          },
+          "32": {
+            "mean_risk": 0.07548335487166127,
+            "p10_risk": 0.06804076390492811,
+            "p90_risk": 0.08903414045002486,
+            "brier_gain_mean_risk": 0.07143688624787559,
+            "brier_gain_gap_vs_inf_fixed": 0.004801560703095731,
+            "mean_fee": 0.426296625,
+            "flash_first_frac": 0.65,
+            "gap_inf_fix_minus_adapted": 0.0007550920793100435,
+            "gain_over_frozen": -0.0057661223752205615
+          },
+          "64": {
+            "mean_risk": 0.07788144580496574,
+            "p10_risk": 0.06949590925756056,
+            "p90_risk": 0.08915306077585995,
+            "brier_gain_mean_risk": 0.07216897019270822,
+            "brier_gain_gap_vs_inf_fixed": 0.004069476758263094,
+            "mean_fee": 0.4256731875,
+            "flash_first_frac": 0.675,
+            "gap_inf_fix_minus_adapted": -0.0016429988539944235,
+            "gain_over_frozen": -0.008164213308525028
+          }
+        }
+      },
+      {
+        "p_work": 0.5,
+        "informed_fixed": 0.09053683810763888,
+        "informed_adaptive": 0.07881037999919509,
+        "frozen_risk": 0.08612415615877818,
+        "frozen_gap_vs_inf_fixed": 0.0044126819488607,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.09311108032721466,
+            "p10_risk": 0.08381483061698089,
+            "p90_risk": 0.10543596721881418,
+            "brier_gain_mean_risk": 0.08780850325511422,
+            "brier_gain_gap_vs_inf_fixed": 0.002728334852524661,
+            "mean_fee": 0.485784375,
+            "flash_first_frac": 0.4,
+            "gap_inf_fix_minus_adapted": -0.0025742422195757786,
+            "gain_over_frozen": -0.0069869241684364786
+          },
+          "16": {
+            "mean_risk": 0.09488648729708474,
+            "p10_risk": 0.08351652046208631,
+            "p90_risk": 0.10690771130752967,
+            "brier_gain_mean_risk": 0.08906622857086936,
+            "brier_gain_gap_vs_inf_fixed": 0.0014706095367695154,
+            "mean_fee": 0.49515890625000003,
+            "flash_first_frac": 0.425,
+            "gap_inf_fix_minus_adapted": -0.004349649189445859,
+            "gain_over_frozen": -0.008762331138306559
+          },
+          "32": {
+            "mean_risk": 0.09842263279961556,
+            "p10_risk": 0.08399207707673832,
+            "p90_risk": 0.11473493219160517,
+            "brier_gain_mean_risk": 0.08971307050460442,
+            "brier_gain_gap_vs_inf_fixed": 0.0008237676030344587,
+            "mean_fee": 0.47139609374999997,
+            "flash_first_frac": 0.575,
+            "gap_inf_fix_minus_adapted": -0.007885794691976686,
+            "gain_over_frozen": -0.012298476640837386
+          },
+          "64": {
+            "mean_risk": 0.09516711309776761,
+            "p10_risk": 0.08457718945635595,
+            "p90_risk": 0.10486573784794952,
+            "brier_gain_mean_risk": 0.08729929460323042,
+            "brier_gain_gap_vs_inf_fixed": 0.003237543504408455,
+            "mean_fee": 0.46461046874999995,
+            "flash_first_frac": 0.575,
+            "gap_inf_fix_minus_adapted": -0.004630274990128733,
+            "gain_over_frozen": -0.009042956938989433
+          }
+        }
+      },
+      {
+        "p_work": 0.6,
+        "informed_fixed": 0.10302059202059202,
+        "informed_adaptive": 0.09321741166241167,
+        "frozen_risk": 0.10253107982111567,
+        "frozen_gap_vs_inf_fixed": 0.0004895121994763496,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.11429548301749545,
+            "p10_risk": 0.09984160909560937,
+            "p90_risk": 0.13191238350239992,
+            "brier_gain_mean_risk": 0.10183577635830372,
+            "brier_gain_gap_vs_inf_fixed": 0.0011848156622882994,
+            "mean_fee": 0.5176755,
+            "flash_first_frac": 0.425,
+            "gap_inf_fix_minus_adapted": -0.01127489099690343,
+            "gain_over_frozen": -0.01176440319637978
+          },
+          "16": {
+            "mean_risk": 0.11401617404122415,
+            "p10_risk": 0.10198160105054807,
+            "p90_risk": 0.12482876232670714,
+            "brier_gain_mean_risk": 0.10148893322177469,
+            "brier_gain_gap_vs_inf_fixed": 0.001531658798817337,
+            "mean_fee": 0.5412060000000001,
+            "flash_first_frac": 0.3,
+            "gap_inf_fix_minus_adapted": -0.010995582020632125,
+            "gain_over_frozen": -0.011485094220108474
+          },
+          "32": {
+            "mean_risk": 0.11675032248590282,
+            "p10_risk": 0.10199192925005837,
+            "p90_risk": 0.12793496933963489,
+            "brier_gain_mean_risk": 0.10270275636037854,
+            "brier_gain_gap_vs_inf_fixed": 0.00031783566021348353,
+            "mean_fee": 0.53394,
+            "flash_first_frac": 0.25,
+            "gap_inf_fix_minus_adapted": -0.0137297304653108,
+            "gain_over_frozen": -0.014219242664787149
+          },
+          "64": {
+            "mean_risk": 0.11595807212699652,
+            "p10_risk": 0.09858603102297704,
+            "p90_risk": 0.12623351248553535,
+            "brier_gain_mean_risk": 0.10508409329292764,
+            "brier_gain_gap_vs_inf_fixed": -0.0020635012723356216,
+            "mean_fee": 0.511722,
+            "flash_first_frac": 0.45,
+            "gap_inf_fix_minus_adapted": -0.012937480106404498,
+            "gain_over_frozen": -0.013426992305880847
+          }
+        }
+      },
+      {
+        "p_work": 0.7,
+        "informed_fixed": 0.11541812219416386,
+        "informed_adaptive": 0.10565147098417385,
+        "frozen_risk": 0.11893800348345313,
+        "frozen_gap_vs_inf_fixed": -0.0035198812892892617,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.13134032113199323,
+            "p10_risk": 0.11910529096798268,
+            "p90_risk": 0.1496743030558365,
+            "brier_gain_mean_risk": 0.11633678654684347,
+            "brier_gain_gap_vs_inf_fixed": -0.0009186643526796073,
+            "mean_fee": 0.59886084375,
+            "flash_first_frac": 0.225,
+            "gap_inf_fix_minus_adapted": -0.015922198937829368,
+            "gain_over_frozen": -0.012402317648540107
+          },
+          "16": {
+            "mean_risk": 0.1318555786022106,
+            "p10_risk": 0.11919947421988533,
+            "p90_risk": 0.14487507215821172,
+            "brier_gain_mean_risk": 0.11643085986770722,
+            "brier_gain_gap_vs_inf_fixed": -0.0010127376735433596,
+            "mean_fee": 0.6057882187500001,
+            "flash_first_frac": 0.125,
+            "gap_inf_fix_minus_adapted": -0.016437456408046724,
+            "gain_over_frozen": -0.012917575118757463
+          },
+          "32": {
+            "mean_risk": 0.13144182576044783,
+            "p10_risk": 0.11857409635161657,
+            "p90_risk": 0.1436634146772079,
+            "brier_gain_mean_risk": 0.11729243866809184,
+            "brier_gain_gap_vs_inf_fixed": -0.001874316473927981,
+            "mean_fee": 0.5902022812500001,
+            "flash_first_frac": 0.175,
+            "gap_inf_fix_minus_adapted": -0.016023703566283964,
+            "gain_over_frozen": -0.012503822276994703
+          },
+          "64": {
+            "mean_risk": 0.13070945623938812,
+            "p10_risk": 0.11897443279944661,
+            "p90_risk": 0.13798355975355928,
+            "brier_gain_mean_risk": 0.11611400294987688,
+            "brier_gain_gap_vs_inf_fixed": -0.0006958807557130159,
+            "mean_fee": 0.5823850312500001,
+            "flash_first_frac": 0.175,
+            "gap_inf_fix_minus_adapted": -0.015291334045224259,
+            "gain_over_frozen": -0.011771452755934997
+          }
+        }
+      },
+      {
+        "p_work": 0.8,
+        "informed_fixed": 0.12761425385239253,
+        "informed_adaptive": 0.11674665043397599,
+        "frozen_risk": 0.1353449271457906,
+        "frozen_gap_vs_inf_fixed": -0.007730673293398077,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.14492233067181348,
+            "p10_risk": 0.13350203739260977,
+            "p90_risk": 0.15491079230369006,
+            "brier_gain_mean_risk": 0.12791989285115307,
+            "brier_gain_gap_vs_inf_fixed": -0.00030563899876054346,
+            "mean_fee": 0.6068533125,
+            "flash_first_frac": 0.175,
+            "gap_inf_fix_minus_adapted": -0.017308076819420953,
+            "gain_over_frozen": -0.009577403526022876
+          },
+          "16": {
+            "mean_risk": 0.14451638859407617,
+            "p10_risk": 0.1325392109043908,
+            "p90_risk": 0.15690429495657415,
+            "brier_gain_mean_risk": 0.12902005754157567,
+            "brier_gain_gap_vs_inf_fixed": -0.0014058036891831382,
+            "mean_fee": 0.63520725,
+            "flash_first_frac": 0.1,
+            "gap_inf_fix_minus_adapted": -0.016902134741683644,
+            "gain_over_frozen": -0.009171461448285567
+          },
+          "32": {
+            "mean_risk": 0.14582407617513451,
+            "p10_risk": 0.13227983624491813,
+            "p90_risk": 0.16338151938209258,
+            "brier_gain_mean_risk": 0.12903484111831595,
+            "brier_gain_gap_vs_inf_fixed": -0.001420587265923423,
+            "mean_fee": 0.6507406875000001,
+            "flash_first_frac": 0.025,
+            "gap_inf_fix_minus_adapted": -0.018209822322741986,
+            "gain_over_frozen": -0.01047914902934391
+          },
+          "64": {
+            "mean_risk": 0.141912899020226,
+            "p10_risk": 0.13278853553532866,
+            "p90_risk": 0.1492926242986452,
+            "brier_gain_mean_risk": 0.1309682634481144,
+            "brier_gain_gap_vs_inf_fixed": -0.0033540095957218796,
+            "mean_fee": 0.63559575,
+            "flash_first_frac": 0.1,
+            "gap_inf_fix_minus_adapted": -0.014298645167833468,
+            "gain_over_frozen": -0.006567971874435391
+          }
+        }
+      },
+      {
+        "p_work": 0.9,
+        "informed_fixed": 0.13881973039215686,
+        "informed_adaptive": 0.12774958524684268,
+        "frozen_risk": 0.15175185080812809,
+        "frozen_gap_vs_inf_fixed": -0.012932120415971221,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.15251837516807148,
+            "p10_risk": 0.14362574247724139,
+            "p90_risk": 0.16003346886445038,
+            "brier_gain_mean_risk": 0.1391838628578175,
+            "brier_gain_gap_vs_inf_fixed": -0.00036413246566063817,
+            "mean_fee": 0.6781975312499999,
+            "flash_first_frac": 0.025,
+            "gap_inf_fix_minus_adapted": -0.01369864477591462,
+            "gain_over_frozen": -0.0007665243599433991
+          },
+          "16": {
+            "mean_risk": 0.15434860846118284,
+            "p10_risk": 0.14348573441877746,
+            "p90_risk": 0.17214004633387175,
+            "brier_gain_mean_risk": 0.14335547638892615,
+            "brier_gain_gap_vs_inf_fixed": -0.004535745996769286,
+            "mean_fee": 0.6511764375,
+            "flash_first_frac": 0.15,
+            "gap_inf_fix_minus_adapted": -0.015528878069025975,
+            "gain_over_frozen": -0.0025967576530547543
+          },
+          "32": {
+            "mean_risk": 0.1508252430628068,
+            "p10_risk": 0.14338433432881242,
+            "p90_risk": 0.16098584257525209,
+            "brier_gain_mean_risk": 0.14104537216335145,
+            "brier_gain_gap_vs_inf_fixed": -0.002225641771194581,
+            "mean_fee": 0.6755633437499999,
+            "flash_first_frac": 0.075,
+            "gap_inf_fix_minus_adapted": -0.012005512670649948,
+            "gain_over_frozen": 0.0009266077453212729
+          },
+          "64": {
+            "mean_risk": 0.148529269943181,
+            "p10_risk": 0.14330188747630684,
+            "p90_risk": 0.1522261421373088,
+            "brier_gain_mean_risk": 0.1386973123301847,
+            "brier_gain_gap_vs_inf_fixed": 0.00012241806197216265,
+            "mean_fee": 0.698755875,
+            "flash_first_frac": 0.0,
+            "gap_inf_fix_minus_adapted": -0.009709539551024132,
+            "gain_over_frozen": 0.003222580864947089
+          }
+        }
+      },
+      {
+        "p_work": 1.0,
+        "informed_fixed": 0.13028659611992943,
+        "informed_adaptive": 0.13028659611992943,
+        "frozen_risk": 0.16815877447046554,
+        "frozen_gap_vs_inf_fixed": -0.037872178350536106,
+        "by_M": {
+          "8": {
+            "mean_risk": 0.16416775520236843,
+            "p10_risk": 0.1541901442011904,
+            "p90_risk": 0.175675713480408,
+            "brier_gain_mean_risk": 0.15121023141025916,
+            "brier_gain_gap_vs_inf_fixed": -0.02092363529032973,
+            "mean_fee": 0.689799375,
+            "flash_first_frac": 0.025,
+            "gap_inf_fix_minus_adapted": -0.033881159082438994,
+            "gain_over_frozen": 0.003991019268097112
+          },
+          "16": {
+            "mean_risk": 0.15751171591666666,
+            "p10_risk": 0.1510160849485162,
+            "p90_risk": 0.1682237202826378,
+            "brier_gain_mean_risk": 0.1505518228817097,
+            "brier_gain_gap_vs_inf_fixed": -0.020265226761780275,
+            "mean_fee": 0.704985,
+            "flash_first_frac": 0.0,
+            "gap_inf_fix_minus_adapted": -0.027225119796737224,
+            "gain_over_frozen": 0.010647058553798883
+          },
+          "32": {
+            "mean_risk": 0.15178532978365195,
+            "p10_risk": 0.1439394465458114,
+            "p90_risk": 0.15858537046735902,
+            "brier_gain_mean_risk": 0.14822697877365806,
+            "brier_gain_gap_vs_inf_fixed": -0.01794038265372863,
+            "mean_fee": 0.71622,
+            "flash_first_frac": 0.0,
+            "gap_inf_fix_minus_adapted": -0.021498733663722513,
+            "gain_over_frozen": 0.016373444686813593
+          },
+          "64": {
+            "mean_risk": 0.14927576287076535,
+            "p10_risk": 0.14277855908633286,
+            "p90_risk": 0.15578070848910092,
+            "brier_gain_mean_risk": 0.14703303692423927,
+            "brier_gain_gap_vs_inf_fixed": -0.016746440804309842,
+            "mean_fee": 0.7118625,
+            "flash_first_frac": 0.0,
+            "gap_inf_fix_minus_adapted": -0.018989166750835923,
+            "gain_over_frozen": 0.018883011599700184
+          }
+        }
+      }
+    ],
+    "mismatch_controls": {
+      "prefix_0.90_on_test_0.20": {
+        "informed_fixed": 0.04074178860676315,
+        "frozen_risk": 0.03690338517176577,
+        "mismatched_adapted_M64": 0.11612910968979943,
+        "harm_vs_frozen": 0.07922572451803367
+      },
+      "prefix_0.20_on_test_0.90": {
+        "informed_fixed": 0.13881973039215686,
+        "frozen_risk": 0.15175185080812809,
+        "mismatched_adapted_M64": 0.15677758742324074,
+        "harm_vs_frozen": 0.005025736615112658
+      }
+    }
+  },
+  "light1_m2b": {
+    "budget_2": {
+      "frozen": {
+        "q1_mse": 0.12186237761089008,
+        "q2_rew": 0.7,
+        "q3_acc": 0.998125,
+        "norm_mean": 0.5953487479158931
+      },
+      "by_M": {
+        "16": {
+          "q1_mse": 0.12463948509051423,
+          "q2_rew": 0.7488187500000001,
+          "q2_rew_p90": 0.7799999999999999,
+          "q3_acc": 0.960609375,
+          "norm_mean": 0.6740841819861835,
+          "q2_gain_over_frozen": 0.04881875000000013
+        },
+        "32": {
+          "q1_mse": 0.1278554164782301,
+          "q2_rew": 0.7493187499999999,
+          "q2_rew_p90": 0.7799999999999999,
+          "q3_acc": 0.9549375,
+          "norm_mean": 0.6550599341473423,
+          "q2_gain_over_frozen": 0.04931874999999997
+        },
+        "64": {
+          "q1_mse": 0.13054204776792688,
+          "q2_rew": 0.7570874999999999,
+          "q2_rew_p90": 0.7799999999999999,
+          "q3_acc": 0.97315625,
+          "norm_mean": 0.6912024138318361,
+          "q2_gain_over_frozen": 0.05708749999999996
+        }
+      }
+    },
+    "budget_3": {
+      "frozen": {
+        "q1_mse": 0.08612415615877818,
+        "q2_rew": 0.7759999999999999,
+        "q3_acc": 0.99990625,
+        "norm_mean": 0.8323516631612798
+      },
+      "by_M": {
+        "16": {
+          "q1_mse": 0.09805009567371765,
+          "q2_rew": 0.785636875,
+          "q2_rew_p90": 0.8216000000000001,
+          "q3_acc": 0.9965992187499999,
+          "norm_mean": 0.8201036936899968,
+          "q2_gain_over_frozen": 0.0096368750000001
+        },
+        "32": {
+          "q1_mse": 0.09555284855591148,
+          "q2_rew": 0.7910618750000001,
+          "q2_rew_p90": 0.8216000000000001,
+          "q3_acc": 0.99643203125,
+          "norm_mean": 0.8367818768880498,
+          "q2_gain_over_frozen": 0.015061875000000224
+        },
+        "64": {
+          "q1_mse": 0.09794589432833367,
+          "q2_rew": 0.7845500000000001,
+          "q2_rew_p90": 0.81685,
+          "q3_acc": 0.9987000000000001,
+          "norm_mean": 0.8202720550736743,
+          "q2_gain_over_frozen": 0.008550000000000169
+        }
+      }
+    }
+  },
+  "light0_pw90_M64_mean": 0.15338979442512063
+}

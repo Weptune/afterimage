@@ -1,0 +1,167 @@
+{
+  "elapsed_sec": 131.34,
+  "device": "cuda",
+  "cnn_params": 46705,
+  "rungs": {
+    "clean": {
+      "exact_pixel_eq_acc": 1.0,
+      "fullboard_cnn_sup_mean": 1.0,
+      "fullboard_cnn_sup_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fullboard_cnn_pu_mean": 1.0,
+      "fullboard_cnn_pu_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pu_tp_push": 1.0,
+      "pu_fp_push": 0.0,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.0
+    },
+    "illum": {
+      "exact_pixel_eq_acc": 0.505,
+      "fullboard_cnn_sup_mean": 1.0,
+      "fullboard_cnn_sup_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fullboard_cnn_pu_mean": 0.9686111111111112,
+      "fullboard_cnn_pu_seeds": [
+        0.9850000000000001,
+        0.9545833333333333,
+        0.96625
+      ],
+      "pu_tp_push": 1.0,
+      "pu_fp_push": 0.061431623931623935,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.06228956228956229
+    },
+    "noise_stale": {
+      "exact_pixel_eq_acc": 0.5104166666666666,
+      "fullboard_cnn_sup_mean": 1.0,
+      "fullboard_cnn_sup_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fullboard_cnn_pu_mean": 1.0,
+      "fullboard_cnn_pu_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pu_tp_push": 1.0,
+      "pu_fp_push": 0.0,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.0
+    },
+    "jitter": {
+      "exact_pixel_eq_acc": 0.47833333333333333,
+      "fullboard_cnn_sup_mean": 1.0,
+      "fullboard_cnn_sup_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fullboard_cnn_pu_mean": 0.9686111111111112,
+      "fullboard_cnn_pu_seeds": [
+        0.9508333333333333,
+        0.9962500000000001,
+        0.95875
+      ],
+      "pu_tp_push": 1.0,
+      "pu_fp_push": 0.05837173579109064,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.06211869107043816
+    },
+    "distractor": {
+      "exact_pixel_eq_acc": 0.5037499999999999,
+      "fullboard_cnn_sup_mean": 1.0,
+      "fullboard_cnn_sup_seeds": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fullboard_cnn_pu_mean": 0.9658333333333333,
+      "fullboard_cnn_pu_seeds": [
+        0.9579166666666666,
+        0.9608333333333333,
+        0.97875
+      ],
+      "pu_tp_push": 1.0,
+      "pu_fp_push": 0.07833603457590492,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.05865272938443669
+    },
+    "combined_ood": {
+      "exact_pixel_eq_acc": 0.5037499999999999,
+      "fullboard_cnn_sup_mean": 0.8863888888888889,
+      "fullboard_cnn_sup_seeds": [
+        0.8966666666666667,
+        0.8841666666666667,
+        0.8783333333333334
+      ],
+      "fullboard_cnn_pu_mean": 0.7631944444444444,
+      "fullboard_cnn_pu_seeds": [
+        0.6695833333333333,
+        0.8125,
+        0.8075
+      ],
+      "pu_tp_push": 0.8641975308641975,
+      "pu_fp_push": 0.40264026402640263,
+      "pu_tp_flash": 1.0,
+      "pu_fp_flash": 0.4165242165242165
+    }
+  },
+  "soft_4bin_comparison": {
+    "noise_stale": {
+      "hard_binary": {
+        "informed_fixed_phys_mse": 0.09122167510633647,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive_phys_mse": 0.07938234599741793,
+        "adaptive_gain_over_fixed": 0.011839329108918537
+      },
+      "soft_4bin": {
+        "informed_fixed_phys_mse": 0.09132659082092984,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive_phys_mse": 0.07951440861510733,
+        "adaptive_gain_over_fixed": 0.011812182205822502
+      }
+    },
+    "combined_ood": {
+      "hard_binary": {
+        "informed_fixed_phys_mse": 0.19849096772793703,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_phys_mse": 0.198256858745512,
+        "adaptive_gain_over_fixed": 0.00023410898242504086
+      },
+      "soft_4bin": {
+        "informed_fixed_phys_mse": 0.16696253022699448,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_phys_mse": 0.16597306848599283,
+        "adaptive_gain_over_fixed": 0.000989461741001646
+      }
+    }
+  }
+}
