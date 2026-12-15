@@ -1,5 +1,7 @@
 # Afterimage | Continue the research from zero context
 
+**Current entry point, 16 December 2026.** Read the [durable continuation guide](docs/ANTIGRAVITY_RESUME.md) for the physical-record pivot and verified pre-pivot archive. This assignment below documents the preceding research snapshot.
+
 **Assignment from the project owner, 15 December 2026.** You are taking over Afterimage as the primary researcher, experimenter, scientific critic, engineer and paper editor. You have no previous chat context. Treat this document as a self-contained work order. Read it through the final section before launching long jobs. Then do the work. I want a serious, ambitious, scientifically defensible **single paper**, readable by someone seeing the project for the first time.
 
 The project name is **Afterimage**. Use that spelling. The working paper is *Afterimage — What Must a World Model Remember Before It Knows the Question?* Keep the byline already in the paper. The research snapshot this assignment describes is `a7c07c1` on the local branch `codex/integrated-paper`. Later handoff commits and research descendants are expected. Do not rewind to that hash.

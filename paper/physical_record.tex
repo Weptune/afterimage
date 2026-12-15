@@ -1,0 +1,21 @@
+\clearpage
+\section{Can the cart leave evidence for its own return?}
+\label{sec:physicalrecord}
+
+So far the cart paid to read evidence and then had to remember what it saw. Give it one more option. It can leave a physical record before it goes away. When it returns after a memory reset, it may be asked what it saw earlier or whether its camera is still showing an old image. Can one move help answer both questions?
+
+\paragraph{One marker and two clues.}
+The cart sees two independent yes-or-no clues and a marker on a track. It can move the marker once for 0.04. On return, a separate reliable readout supplies the starting slot and either one of the original clues. The cart must recover the missing clue or say whether the camera image is live. It chooses the move before it knows which clue will return or which question it will be asked. In 30\% of visits the camera shows the picture from before the move.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figures/physical_record.pdf}
+\caption{The rendered tray and the exact answers for equally weighted questions. The two- and three-position policies each maximize expected payoff after move fees. The last row keeps the three-position policy fixed and changes when the camera captured the replay.}
+\end{figure}
+
+\paragraph{Why a third position matters.}
+If a moved marker always needs to differ from its starting slot, two positions leave only one choice. That can prove the image was taken after the move but cannot encode a clue. With three positions there are two destinations. The cart uses one if the clues agree and the other if they differ. A live image and either clue now determine the other clue. An image showing the starting slot signals a replay of the opening scene. The best two-position writer recovered the missing clue 85\% of the time and got the camera question right 70\%. Three positions kept the 85\% recall and raised the camera answer to 100\%, increasing payoff from 0.755 to 0.885 after move costs.
+
+\paragraph{What the record can certify.}
+Hide the starting slot and the best three-position rule gets 80\% on the camera question. Now replay the image \emph{after} the move. It is identical to the live image. With the original rule frozen, every such replay is taken for live. Recall actually rises to 100\% because even the replay preserves the clue. The marker can establish that a frame was captured after a specific event. It cannot establish that the camera is live at the time of reading.
+
+A search using feedback from simulated trials recovers the best three-position payoff on five independent samples. The model receives marker positions directly. Appendix~\ref{app:physicalrecord} gives the experiment and controls.

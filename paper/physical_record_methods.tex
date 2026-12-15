@@ -1,0 +1,18 @@
+\clearpage
+\section{One physical record for two questions}
+\label{app:physicalrecord}
+
+\paragraph{World and timing.}
+Sample two independent fair bits \(a,b\) and a uniform initial marker position \(r\). The writer chooses a new position \(m\) using \((a,b,r)\) and pays \(0.04\) if \(m\ne r\). The reader receives a uniformly selected clue, its identity, the opening position \(r\) when the independent reference is available, and the position returned by the camera. It receives no trace of the writer's state. The live camera returns \(m\) and the primary stale camera returns \(r\), with probabilities .70 and .30. Readout errors replace the returned position by one of the other positions. The failed-write control keeps \(r\) on 20\% of attempted moves, charging the write fee as before. Archive replay selects an unrelated position uniformly. Replay after the move and the live camera share the same observation law.
+
+\paragraph{Search.}
+With \(n\) positions a deterministic writer is a choice among \(n\) destinations at each of \(4n\) inputs. We optimize over all \(n^{4n}\) writers, factoring the search by opening position when the reader receives \(r\). For a fixed writer sum the joint probability of each available reader observation and correct answer. The more probable answer at each observation maximizes accuracy separately for each question. Weight the two accuracies and subtract the expected fee. The primary setting weights both equally. Nine recall weights between zero and one give the trade-off curve. An independent direct implementation enumerates the 256 two-position writers.
+
+\paragraph{Bound.}
+A replay of the opening position carries no information about the missing clue, conditional on the available clue and opening reference. Recall is at most \(0.70+0.30/2=0.85\). For perfect camera accuracy, every valid live position must differ from \(r\). If it equalled \(r\), the same observation could have arisen under replay. With two positions this leaves a single destination, so the move cannot carry the missing bit if freshness must be perfect. With three positions, the destination \((r+1+(a\oplus b))\bmod 3\) simultaneously attains recall .85 and perfect camera accuracy. When both camera modes return the post-write position, the camera label has no effect on the observation distribution. The best camera answer then uses the .70 prior.
+
+\paragraph{Fitting from feedback.}
+At each entry state and possible move, draw 32 or 128 trials independently. Record the observed position and correct delayed answers. Use empirical counts to select a writer and its Bayes readout. Freeze both and evaluate under the exact held-out probabilities. Five independently sampled training tables at each size recover the main optimum. This experiment supplies symbolic positions, the question definitions and training feedback. It uses exhaustive finite policy selection. It leaves open whether a model can discover a useful write through spatial vision and exploration.
+
+\paragraph{Transfer.}
+Freeze the optimal three-position writer and reader from the primary law. Under 10\% read errors it falsely calls 10\% of replayed frames live. Unrelated archive replay raises that to two thirds. A write failure causes 20\% false stale calls on live views. The replay taken after writing yields 100\% false live calls on stale views. The figure uses identical raster arrays for the matched live and after-write replay images. See \path{docs/PHYSICAL_RECORD_PLAN.md} and \path{docs/evidence/physical-record/} for the controls and exact receipts.

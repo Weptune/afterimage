@@ -1,5 +1,13 @@
 # Afterimage | 16 December 2026
 
+## Current work — Leaving a record before a reset
+
+The [90-page manuscript](paper/main.pdf) adds the [physical-record pilot](docs/evidence/physical-record/README.md) on page 73 with Figure 45 and Appendix O on page 90. After a memory reset, the reader retrieves a missing clue and checks for stale images. Three positions support 85% recall and perfect detection of the opening-frame replay, versus 85% recall and 70% camera accuracy at the best two-position payoff. Later replay after the move fools the frozen rule every time. The proof and pilot use supplied marker positions and an independent starting reference. The build checks 61 stages and 85 sources.
+
+The [preservation record](docs/PRESERVATION_2026_12_16.md) documents the verified local snapshot of both workspaces, seven Git branches, 6,922 run files and 19 handoff attachments.
+
+## Earlier work on 16 December 2026 — Calibrating evidence and pricing the next check
+
 The [88-page manuscript](paper/main.pdf) now covers online detector calibration, neural button representations and optional stopping on pages 70–72 and 88. See the [results and reproduction guide](docs/evidence/epwm-self-cal/README.md), [neural development history](docs/evidence/epwm-self-cal/DEV_HISTORY.md) and [exact stopping plan](docs/EPWM_REPAIR_STOPPING_PLAN.md). The build checks 60 stages and 82 source files. Verified 140 internal links and 81 bookmarks. The 47 targeted tests passed. A fresh replay of validation from the final checkpoints matched the stored aggregate scores.
 
 Active plus idle calibration improves the occluded adaptive condition from 39.1% to 52.0% in the supplied working fixture and fails when the corruption is action-only. The separate map tracker cuts wrong repairs after a remap from 27.2% to 12.1%. The final structured neural model reaches 64.3% on noisy stale-frame development episodes against 35.0% and 36.5% for flat baselines. Earlier evaluation-pool contact is disclosed. The added camera calibration context has an inconclusive neural effect. The saved neural model uses a frozen scalar detector and still fails under silent remapping.

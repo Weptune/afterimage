@@ -1,5 +1,9 @@
 # Research log
 
+## 2026-12-16 — Evidence the cart leaves for itself
+
+Verified a [local pre-pivot archive](docs/PRESERVATION_2026_12_16.md) of both workspaces from `1c3d7a5`, with the pilot plan committed at `f1335aa` before measurement. Ran the [physical-record pilot](docs/evidence/physical-record/README.md) and independently checked the two-position result. Three positions allow a one-move code for the unreturned clue and expose replay of the opening image. Frozen transfer shows where that evidence expires. An image replayed after the move is identical to a live frame and the rule accepts every such replay. Integrated the exact results, rendered frames, controlled failures and methods into the single paper.
+
 ## 2026-12-16 — Evidence about instruments and the price of checking
 
 Archived Antigravity's finished online-calibration and neural sweeps, 12 checkpoints, the checkpoint-matched validation and evaluation receipts, and [development history](docs/evidence/epwm-self-cal/DEV_HISTORY.md). Verified stored results and reported the separate camera calibration, remap tracking and neural dynamics comparisons in the single manuscript. Neither the calibration-context ablation nor neural silent-remap recovery supports a positive claim.
