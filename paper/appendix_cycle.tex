@@ -92,7 +92,8 @@ Physical diagnostic and sensor & \path{active-calibration/}\\
 Choosing checks and detecting changes & \path{active-recheck/}\\
 Visual scale and larger arrays & \path{visual-scale/}\\
 Fallible reference and controls & \path{fallible-reference/}\\
-Designing checks from images & \path{visual-diagnostic/}\\\bottomrule
+Designing checks from images & \path{visual-diagnostic/}\\
+Motion and motor failure & \path{physical-audit/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -108,9 +109,10 @@ python -m scripts.check_visual_scale
 python -m scripts.check_fallible
 python -m scripts.check_visual_diagnostic
 python -m scripts.check_diagnostic_joint
+python -m scripts.check_physical_audit
 \end{verbatim}
 \paragraph{Source material.}
-For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. For figures, see the corresponding \path{make_*.py} scripts in \path{paper/}.
+For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. See \path{HANDOFF.md}, \path{jobs/} and \path{paper/make_*.py}.
 
 \clearpage
 \section{Visual scaling and inspection protocols}
@@ -198,3 +200,24 @@ Each set of 256 layouts supplies 4,096 cases under the training law, crossing tw
 
 \paragraph{Development sequence.}
 We added pairwise comparisons, then coarse colours, then the common outcome table after observing failures. The table uses additional data and a designed way of ordering the doors. We do not claim that a network independently invented the search procedure. The plans and changes are recorded in \path{docs/VISUAL_DIAGNOSTIC_PLAN.md}.
+
+\clearpage
+\section{Separating lamp errors from failed pushes}
+\label{app:physical}
+
+\paragraph{Constructing histories with identical light.}
+We sample with replacement from 2,048 new development layouts. For each board we generate a lamp case under the original law and pair it with its opposite from Section~\ref{sec:challenge}. Which member is real depends on the hidden state of the stream. Both yield identical answers to every lamp query. The target changes between the two. The three frozen visual fits gave identical orders, queries and recommendations, so we evaluate one downstream system.
+
+\paragraph{Acting and measuring.}
+A board permits one push. The door's striped panel shifts five pixels behind the frame if the motor succeeds and the door is free. A binary comparison of registered images records any change. This is a discrete simulator with a clean camera. The agent can defer, push the first visually ranked candidate without using lamps, or run the previous lamp procedure. In the last case it can then push any door. The door ranks put the lamp recommendation first and the remaining visual candidate second. In the basic model a push without lamps informs only that repair. The later planners can also use it to assess motor health. The agent can still defer after observing the result. We charge actual purchases even on deferred boards.
+
+\paragraph{Fitting the basic planner.}
+Using the earlier 8,192 training boards we simulate 512 sequences of 192 boards, with a uniform random physical choice at each step. Training outcomes tell us whether each recommendation was right. We estimate a symmetric change probability $h=0.01557$ and the frequency of motion for each rank given each state, adding one count to each outcome. The expected lamp cost is 0.09788. At test time, a probability $p$ that the recommendation is right becomes $p'$ by Bayes' rule using the observed motion. The next board starts at $h+(1-2h)p'$. Without a comparison we retain $p$ before this transition.
+
+Given current evidence the best immediate payoff is $\max(p',1-p',0.70)$. For each choice we average this payoff plus the remaining value over possible observations, subtracting the cost. We use linear interpolation over 2,001 probability values, the nearest grid action at execution and a planning horizon capped by the remaining session length.
+
+\paragraph{Fault assumptions supplied in the follow-ups.}
+The session planner starts with 0.40 on each persistent lamp state, 0.10 on a dead motor and 0.10 on independent lamp reliability. The last two are permanent session types. The restart planner splits the dead state equally between the two lamp states. It allows an independent chance of $1/64$ of a breakdown and $1/32$ of recovery per board. Both use approximate planning for up to 64 boards. In the cycling test, the motor starts broken with probability $1/9$ and then follows the given hazards. We retain the best contingent return vectors at 608 and 1,119 sampled beliefs respectively. Restricting actions requires replanning. Approximation can therefore let a restricted planner outperform the larger one.
+
+\paragraph{Comparison units.}
+Each evaluation uses 256 streams of 192 boards. We bootstrap 5,000 samples of streams with all boards intact. For schedule exchange we resample 128 whole pairs. The motor models followed observed failures. We use fresh streams for the final comparison and reuse the layout pool. These are exploratory experiments. The successive plans are in \path{docs/PHYSICAL_AUDIT_PLAN.md}.

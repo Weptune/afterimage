@@ -1,6 +1,6 @@
 # Can an agent design a test from pictures?
 
-[Manuscript pages 49–51 and 61](../../../paper/main.pdf) · [Sequence of development decisions](../../VISUAL_DIAGNOSTIC_PLAN.md) · [Visual predictions](summary.json) · [Joint outcome results](joint-summary.json)
+[Manuscript pages 49–51 and 65](../../../paper/main.pdf) · [Sequence of development decisions](../../VISUAL_DIAGNOSTIC_PLAN.md) · [Visual predictions](summary.json) · [Joint outcome results](joint-summary.json)
 
 ## What changed
 

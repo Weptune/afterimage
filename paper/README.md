@@ -21,16 +21,20 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 45–46 | Vary the number of plausible targets. Two candidates can hide a reversed sensor. A known non-target supplies a paid control. |
 | 47–48 | When should the agent check again? Exchange test schedules, reverse the sensor without warning and try a device stuck on no. |
 | 49–51 | A board image, a learned test of whether two readings are redundant and a failure that looks identical to success. |
-| 52–54 | Related work, limitations, conclusions and references |
-| 55–61 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests. |
+| 52–53 | A physical push distinguishes some identical lamp histories. Test the cost of checking and the value of planning ahead. |
+| 54–55 | After four still images the agent tests its motor. A later outage exposes the risk of assuming it will always work. |
+| 56–58 | Related work, limitations, conclusions and references |
+| 59–66 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests. |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
 See [visual scaling and inspection](../docs/evidence/visual-scale/README.md) for Figures 20–22, the 81 visual fits and the 12 inspection systems.
 
-See [fallible reference and timing](../docs/evidence/fallible-reference/README.md) for Figures 23–24, Tables 23–25 and 30, the paid observations and matched schedule exchanges.
+See [fallible reference and timing](../docs/evidence/fallible-reference/README.md) for Figures 23–24, Tables 23–25 and 31, the paid observations and matched schedule exchanges.
 
 See [designing a check from a board image](../docs/evidence/visual-diagnostic/README.md) for Figures 25–26, Table 26 and the paired cases behind the last section.
+
+See [physical intervention and motor failure](../docs/evidence/physical-audit/README.md) for Figures 27–29, Table 27, the fifth-push counterfactual and the outage comparison.
 
 ## Build and verify
 

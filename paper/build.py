@@ -16,7 +16,8 @@ STAGES = (
     "camera", "calibration", "sensor", "recheck", "monitor", "restore", "twins", "scalecheck",
     "visualscale", "movie", "timingtest", "bay", "pool",
     "fallible", "excluded", "polarity", "stuck",
-    "design", "dependence", "challenge", "limits", "conclusion",
+    "design", "dependence", "challenge",
+    "push", "pushcost", "fifth", "outage", "limits", "conclusion",
 )
 
 
