@@ -1,0 +1,17 @@
+# Can a physical experiment expose an invisible failure?
+
+15 December 2026. Development only. Keep the earlier studies and one paper. Freeze the visual networks, learned ordering and lamp planner. Do not use reserved cohorts.
+
+## New question and information boundary
+
+On a stream of independently drawn boards there are two hidden ways for the same set of lamps to arise. Use the original law or its exact opposite twin by exchanging the true repair, switch and all group faults. Both images and every possible lamp reading agree. The regime persists with a chance 1/64 of switching after each board, starting equally likely. No previous repair outcome or regime label is available at deployment.
+
+Permit a paid physical intervention. The cart can try sliding one door and observe its new image. A jammed door never moves. Any free door can stick with probability .20. A successful movement slides the panel aside. The camera can see only the selected tile. The actuator resets after the experiment. Model these discrete dynamics directly in the simulator. It is not a rigid-body simulation. Make the displacement measurable from pixels, with no success bit handed to the decision maker.
+
+Use the previous frozen agent's choice and alternative as a common coordinate system. Fit a two-state transition model of whether the recommendation was right and a likelihood of visual change by action and state, using repaired targets on training sequences only. Choose among the eight physical doors, relying on the current evidence, or deferring for 0.70. A correct repair pays one and an incorrect repair zero. Physical test prices .03, .12, .24 (main) and .40. Lamp reads still cost .03 each. At the start of a board allow skipping the whole lamp procedure to defer or do one push on a visual candidate instead. Use a finite-horizon belief planner fitted to data. Compare short and long horizons (1, 8, 64), fixed schedules, always following lamps, always deferring and physical-only. Include deactivation of the physical channel with no false evidence. This is a designed planning algorithm. Report every cost, coverage and false repair including deferrals in the denominator.
+
+## Matched checks
+
+Use a new pool of at least 256 held-out visual boards, all three earlier visual fits and 256 independent streams of 192 episodes with shared target, switch, local fault and slip draws across policies. Include healthy only, inverted only, abrupt reversal after episode 64 with restoration after 128, the training switching law, and independent fair switches per episode. Compare identical schedules with the timing decoupled by swapping schedules across adjacent streams. Report a paired interval using complete pairs. Inspect whether paid motion changes later repairs without feedback and whether a short-sighted agent investigates at all.
+
+Stress a weaker actuator, one that never moves, and a shared failure where the apparent motion follows the lamp recommendation instead of the physical state. These are deliberate out-of-family violations. Withhold physical access at first and then restore it on paired opposite histories. Include a limited-lookahead versus longer-horizon comparison and a no-access deferral control. Report strength and limitations together. Record images and paid action histories. Test observational equality before the intervention, no target leakage, charges, and the planner against an independent small-instance calculation.
