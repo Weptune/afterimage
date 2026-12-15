@@ -15,15 +15,15 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent{\large\bfseries A guide to the experiments}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.86\linewidth]{figures/camera_sequence.pdf}
+\includegraphics[width=.76\linewidth]{figures/camera_sequence.pdf}
 \caption{A junction replay. The side passage disappears from view. Only the front passage is visible when the camera returns. A good prediction of that frame tells us little about the side passage.}
 \label{fig:camera}
 \end{figure}
 
 \noindent Follow the page numbers to see how each result led to the next test.
 
-\begin{center}\small
-\renewcommand{\arraystretch}{.96}
+\begin{center}\footnotesize
+\renewcommand{\arraystretch}{.86}
 \begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Question & Test\\\midrule
@@ -47,6 +47,10 @@ Page & Question & Test\\\midrule
 \pageref{sec:push} & What if every lamp lies? & Push a door, then test the motor itself.\\
 \pageref{sec:unseen} & Can it discover a failure? & Hide the fault list. Let it try light and motion.\\
 \pageref{sec:adaptseq} & Why adapt the experiment? & Compare with every fixed plan of three tests.\\
+\pageref{sec:adaptbound} & Where does adapting reverse? & Map 51 mixtures, five fresh draws and a two-line rule.\\
+\pageref{sec:delayedq} & Test before knowing the question? & Reveal forecast, repair or restoration only after testing.\\
+\pageref{sec:rawvision} & Can it drop the change bit? & Detect motion and flashes from noisy raw RGB tiles.\\
+\pageref{sec:recovery} & How fast does it recover? & Probe during randomized outages and measure trade-offs.\\
 \bottomrule
 \end{tabularx}
 \end{center}

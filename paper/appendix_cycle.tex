@@ -94,7 +94,8 @@ Visual scale and larger arrays & \path{visual-scale/}\\
 Fallible reference and controls & \path{fallible-reference/}\\
 Designing checks from images & \path{visual-diagnostic/}\\
 Motion and motor failure & \path{physical-audit/}\\
-Unlabelled states and adaptive tests & \path{unnamed-states/}\\\bottomrule
+Unlabelled states and adaptive tests & \path{unnamed-states/}\\
+Adaptive boundaries, delayed questions, vision \& recovery & \path{adaptive-diagnosis/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -112,6 +113,7 @@ python -m scripts.check_visual_diagnostic
 python -m scripts.check_diagnostic_joint
 python -m scripts.check_physical_audit
 python -m scripts.check_unnamed
+python -m scripts.check_adaptive_diagnosis
 \end{verbatim}
 \paragraph{Source material.}
 For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. See \path{HANDOFF.md}, \path{jobs/} and \path{paper/make_*.py}.

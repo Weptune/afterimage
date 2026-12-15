@@ -1,0 +1,3105 @@
+{
+  "elapsed_sec": 54.04,
+  "seed_replication": [
+    {
+      "label": "frozen-light-0",
+      "data_seed": 17701,
+      "init_seed_base": 17100,
+      "selected_k": 6,
+      "val_nll_by_k": [
+        0.5511305180672127,
+        0.33575258277026476,
+        0.2747102048195882,
+        0.26941992397584996,
+        0.2643416233376586,
+        0.2642977380302815
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          3
+        ],
+        [
+          8,
+          3,
+          5
+        ],
+        [
+          8,
+          3,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08781004213241825,
+      "balanced_best_fixed": 0.09586443840757955,
+      "balanced_replay": 0.12095190879576734,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.0027267959752206306,
+      "balanced_gap_vs_fit_fixed": 0.008054396275161302,
+      "balanced_gap_vs_replay": 0.03314186666334909,
+      "balanced_dist_to_inf_adp": 0.00899966213322316,
+      "working_heavy_adaptive": 0.15460554447376937,
+      "working_heavy_gap_vs_inf_fixed": -0.015785814081612504
+    },
+    {
+      "label": "frozen-light-1",
+      "data_seed": 17702,
+      "init_seed_base": 17100,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5669684112730498,
+        0.34640506677375515,
+        0.2880863341241101,
+        0.2766522085361858,
+        0.2766178451529636,
+        0.2766979081842785
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          2,
+          2
+        ],
+        [
+          8,
+          2,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08612415615877818,
+      "balanced_best_fixed": 0.09281629424468213,
+      "balanced_replay": 0.11587878887283956,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.0044126819488607,
+      "balanced_gap_vs_fit_fixed": 0.006692138085903951,
+      "balanced_gap_vs_replay": 0.029754632714061383,
+      "balanced_dist_to_inf_adp": 0.007313776159583091,
+      "working_heavy_adaptive": 0.15175185080812809,
+      "working_heavy_gap_vs_inf_fixed": -0.012932120415971221
+    },
+    {
+      "label": "fresh-0",
+      "data_seed": 18101,
+      "init_seed_base": 18200,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5955668280345732,
+        0.36231970062243524,
+        0.30793768148139655,
+        0.29265508819548924,
+        0.2928176155682387,
+        0.2928465331678782
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          2,
+          3
+        ],
+        [
+          8,
+          2,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08631330268959535,
+      "balanced_best_fixed": 0.09303286821121098,
+      "balanced_replay": 0.11981041086091389,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.004223535418043531,
+      "balanced_gap_vs_fit_fixed": 0.006719565521615636,
+      "balanced_gap_vs_replay": 0.03349710817131854,
+      "balanced_dist_to_inf_adp": 0.00750292269040026,
+      "working_heavy_adaptive": 0.15238968324643695,
+      "working_heavy_gap_vs_inf_fixed": -0.013569952854280087
+    },
+    {
+      "label": "fresh-0-init1",
+      "data_seed": 18101,
+      "init_seed_base": 18300,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5955668280345732,
+        0.3623197008317367,
+        0.3079376818895385,
+        0.29265514461188485,
+        0.29289830462242245,
+        0.29291996606193094
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          2,
+          3
+        ],
+        [
+          8,
+          2,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08631330869171638,
+      "balanced_best_fixed": 0.09303288710783461,
+      "balanced_replay": 0.11981041771081014,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.0042235294159224945,
+      "balanced_gap_vs_fit_fixed": 0.006719578416118227,
+      "balanced_gap_vs_replay": 0.03349710901909375,
+      "balanced_dist_to_inf_adp": 0.007502928692521296,
+      "working_heavy_adaptive": 0.15238969441961953,
+      "working_heavy_gap_vs_inf_fixed": -0.013569964027462661
+    },
+    {
+      "label": "fresh-0-init2",
+      "data_seed": 18101,
+      "init_seed_base": 18400,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5955668280345732,
+        0.36231970083221493,
+        0.3079376815021014,
+        0.29265501590233967,
+        0.2928131640564876,
+        0.29278330645183265
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          2,
+          3
+        ],
+        [
+          8,
+          2,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08631329517733342,
+      "balanced_best_fixed": 0.09303284391535777,
+      "balanced_replay": 0.11981040227923334,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.0042235429303054545,
+      "balanced_gap_vs_fit_fixed": 0.006719548738024342,
+      "balanced_gap_vs_replay": 0.03349710710189992,
+      "balanced_dist_to_inf_adp": 0.007502915178138336,
+      "working_heavy_adaptive": 0.15238966929285297,
+      "working_heavy_gap_vs_inf_fixed": -0.013569938900696105
+    },
+    {
+      "label": "ctrl-working-only",
+      "data_seed": 18101,
+      "init_seed_base": 18200,
+      "selected_k": 2,
+      "val_nll_by_k": [
+        0.4602158245351632,
+        0.4154308459828455,
+        0.41573644324578407,
+        0.4156117306485784,
+        0.4158520383237653,
+        0.4160847314643292
+      ],
+      "first_action": 1,
+      "tree_branches": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.3336603595439025,
+      "balanced_best_fixed": 0.32346662710153296,
+      "balanced_replay": 0.3326186939694321,
+      "balanced_fee": 0.7200000000000001,
+      "balanced_gap_vs_inf_fixed": -0.24312352143626362,
+      "balanced_gap_vs_fit_fixed": -0.01019373244236954,
+      "balanced_gap_vs_replay": -0.001041665574470385,
+      "balanced_dist_to_inf_adp": 0.2548499795447074,
+      "working_heavy_adaptive": 0.17110249372749878,
+      "working_heavy_gap_vs_inf_fixed": -0.03228276333534191
+    },
+    {
+      "label": "ctrl-within-shuffle",
+      "data_seed": 18101,
+      "init_seed_base": 18200,
+      "selected_k": 5,
+      "val_nll_by_k": [
+        0.5955668280345732,
+        0.5584889064752716,
+        0.5489109075090348,
+        0.5457772245390597,
+        0.5432234948986487,
+        0.5427875405588839
+      ],
+      "first_action": 7,
+      "tree_branches": [
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          7,
+          7,
+          2
+        ],
+        [
+          7,
+          2,
+          2
+        ],
+        [
+          7,
+          2,
+          2
+        ]
+      ],
+      "balanced_adaptive": 0.16538341088545444,
+      "balanced_best_fixed": 0.1655068678303533,
+      "balanced_replay": 0.16571583479316893,
+      "balanced_fee": 0.72,
+      "balanced_gap_vs_inf_fixed": -0.07484657277781556,
+      "balanced_gap_vs_fit_fixed": 0.00012345694489884762,
+      "balanced_gap_vs_replay": 0.00033242390771448527,
+      "balanced_dist_to_inf_adp": 0.08657303088625935,
+      "working_heavy_adaptive": 0.2587853084310738,
+      "working_heavy_gap_vs_inf_fixed": -0.11996557803891691
+    },
+    {
+      "label": "ctrl-pooled-shuffle",
+      "data_seed": 18101,
+      "init_seed_base": 18200,
+      "selected_k": 1,
+      "val_nll_by_k": [
+        0.5955668280345732,
+        0.5956496854759085,
+        0.5957654367544147,
+        0.5957396710375096,
+        0.595586097190631,
+        0.5956616620290762
+      ],
+      "first_action": 0,
+      "tree_branches": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.2351838240447285,
+      "balanced_best_fixed": 0.23518382404472857,
+      "balanced_replay": 0.23518382404472857,
+      "balanced_fee": 0.7199999999999999,
+      "balanced_gap_vs_inf_fixed": -0.14464698593708963,
+      "balanced_gap_vs_fit_fixed": 5.551115123125783e-17,
+      "balanced_gap_vs_replay": 5.551115123125783e-17,
+      "balanced_dist_to_inf_adp": 0.15637344404553344,
+      "working_heavy_adaptive": 0.36265559792182067,
+      "working_heavy_gap_vs_inf_fixed": -0.2238358675296638
+    },
+    {
+      "label": "fresh-1",
+      "data_seed": 18102,
+      "init_seed_base": 18200,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5770923757686723,
+        0.3499081930309294,
+        0.2909813437661407,
+        0.2774319113660312,
+        0.2774798168620549,
+        0.27745587933978916
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          6
+        ],
+        [
+          8,
+          6,
+          6
+        ],
+        [
+          8,
+          6,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.08595913161208435,
+      "balanced_best_fixed": 0.0924951175114424,
+      "balanced_replay": 0.1178992420380976,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.004577706495554529,
+      "balanced_gap_vs_fit_fixed": 0.006535985899358054,
+      "balanced_gap_vs_replay": 0.031940110426013246,
+      "balanced_dist_to_inf_adp": 0.007148751612889262,
+      "working_heavy_adaptive": 0.15177923412352604,
+      "working_heavy_gap_vs_inf_fixed": -0.01295950373136917
+    },
+    {
+      "label": "fresh-1-init1",
+      "data_seed": 18102,
+      "init_seed_base": 18300,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5770923757686723,
+        0.34990819303120424,
+        0.29098135803324,
+        0.2774319209381244,
+        0.2775611331164233,
+        0.277625946672459
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          6
+        ],
+        [
+          8,
+          6,
+          6
+        ],
+        [
+          8,
+          6,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.0859591359317811,
+      "balanced_best_fixed": 0.09249511770941778,
+      "balanced_replay": 0.11789923937408006,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.004577702175857776,
+      "balanced_gap_vs_fit_fixed": 0.0065359817776366735,
+      "balanced_gap_vs_replay": 0.03194010344229896,
+      "balanced_dist_to_inf_adp": 0.007148755932586015,
+      "working_heavy_adaptive": 0.151779242997995,
+      "working_heavy_gap_vs_inf_fixed": -0.012959512605838136
+    },
+    {
+      "label": "fresh-1-init2",
+      "data_seed": 18102,
+      "init_seed_base": 18400,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5770923757686723,
+        0.349908193031209,
+        0.29098134470396575,
+        0.27743192938496075,
+        0.27741854265741817,
+        0.27749269562602286
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          6
+        ],
+        [
+          8,
+          6,
+          6
+        ],
+        [
+          8,
+          6,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.08595913210579965,
+      "balanced_best_fixed": 0.09249512729190333,
+      "balanced_replay": 0.11789924413148001,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.004577706001839224,
+      "balanced_gap_vs_fit_fixed": 0.006535995186103677,
+      "balanced_gap_vs_replay": 0.03194011202568035,
+      "balanced_dist_to_inf_adp": 0.007148752106604567,
+      "working_heavy_adaptive": 0.15177923449708572,
+      "working_heavy_gap_vs_inf_fixed": -0.012959504104928854
+    },
+    {
+      "label": "fresh-2",
+      "data_seed": 18103,
+      "init_seed_base": 18200,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5725628907305251,
+        0.34590392019658517,
+        0.28961010103255586,
+        0.2756661121787406,
+        0.2757781041770898,
+        0.2758305532215607
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          3
+        ],
+        [
+          8,
+          3,
+          4
+        ],
+        [
+          8,
+          3,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.08671166887803025,
+      "balanced_best_fixed": 0.09360473006025773,
+      "balanced_replay": 0.11952866024832895,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.003825169229608627,
+      "balanced_gap_vs_fit_fixed": 0.006893061182227475,
+      "balanced_gap_vs_replay": 0.0328169913702987,
+      "balanced_dist_to_inf_adp": 0.007901288878835164,
+      "working_heavy_adaptive": 0.15309982675339143,
+      "working_heavy_gap_vs_inf_fixed": -0.014280096361234562
+    },
+    {
+      "label": "fresh-3",
+      "data_seed": 18104,
+      "init_seed_base": 18200,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5690811009243826,
+        0.34026863427073534,
+        0.2791989576479116,
+        0.26659067131622305,
+        0.2665718230144796,
+        0.26660613876679873
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          3
+        ],
+        [
+          8,
+          3,
+          3
+        ],
+        [
+          8,
+          3,
+          0
+        ]
+      ],
+      "balanced_adaptive": 0.08617766793573134,
+      "balanced_best_fixed": 0.09296667942443211,
+      "balanced_replay": 0.11724358999206452,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.004359170171907539,
+      "balanced_gap_vs_fit_fixed": 0.006789011488700772,
+      "balanced_gap_vs_replay": 0.031065922056333184,
+      "balanced_dist_to_inf_adp": 0.0073672879365362515,
+      "working_heavy_adaptive": 0.1518865438231411,
+      "working_heavy_gap_vs_inf_fixed": -0.013066813430984231
+    },
+    {
+      "label": "fresh-4",
+      "data_seed": 18105,
+      "init_seed_base": 18200,
+      "selected_k": 4,
+      "val_nll_by_k": [
+        0.5644838514317072,
+        0.34358195242572775,
+        0.2849122893412219,
+        0.2737999712279573,
+        0.2738710442113286,
+        0.27389196798570126
+      ],
+      "first_action": 8,
+      "tree_branches": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          8,
+          8,
+          2
+        ],
+        [
+          8,
+          2,
+          7
+        ],
+        [
+          8,
+          2,
+          1
+        ]
+      ],
+      "balanced_adaptive": 0.08606404494170722,
+      "balanced_best_fixed": 0.09283568309358123,
+      "balanced_replay": 0.11813328469369193,
+      "balanced_fee": 0.39673125,
+      "balanced_gap_vs_inf_fixed": 0.00447279316593166,
+      "balanced_gap_vs_fit_fixed": 0.00677163815187401,
+      "balanced_gap_vs_replay": 0.03206923975198471,
+      "balanced_dist_to_inf_adp": 0.007253664942512131,
+      "working_heavy_adaptive": 0.1518810574100697,
+      "working_heavy_gap_vs_inf_fixed": -0.013061327017912822
+    }
+  ],
+  "mixture_and_rates": {
+    "grid": [
+      {
+        "p_work": 0.0,
+        "f_stalled": 0.0,
+        "prior": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "irred_risk": 0.0,
+        "informed_fixed": 0.0,
+        "informed_fixed_seq": [
+          0,
+          0,
+          0
+        ],
+        "informed_adaptive": 0.0,
+        "light0_adaptive": 0.00029258874694000815,
+        "light0_fee": 0.09,
+        "light0_best_fixed": 0.00027085928999670864,
+        "light0_replay": 0.00029258874694000815,
+        "light1_adaptive": 0.00020116361374936326,
+        "light1_fee": 0.09,
+        "light1_best_fixed": 0.00020116361374936323,
+        "light1_replay": 0.00020116361374936326,
+        "hand_bayes": 0.0,
+        "hand_fit0": 0.00029258874694000815,
+        "fresh5_mean": 0.00024538036039726977,
+        "fresh5_min": 0.00022308894008527842,
+        "fresh5_max": 0.0002779466893007914,
+        "gap_inf_fix_minus_light0": -0.00029258874694000815,
+        "gap_inf_fix_minus_light1": -0.00020116361374936326,
+        "gap_inf_fix_minus_fresh5": -0.00024538036039726977,
+        "gap_fit_fix_minus_light0": -2.1729456943299504e-05,
+        "gap_replay_minus_light0": 0.0,
+        "oracle_adaptive_gain": 0.0
+      },
+      {
+        "p_work": 0.0,
+        "f_stalled": 0.25,
+        "prior": [
+          0.0,
+          0.0,
+          0.25,
+          0.75
+        ],
+        "irred_risk": 0.0013194444444444456,
+        "informed_fixed": 0.0013225779944354183,
+        "informed_fixed_seq": [
+          8,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.0013225779944354183,
+        "light0_adaptive": 0.0023041264763346853,
+        "light0_fee": 0.19224375,
+        "light0_best_fixed": 0.0035576679425604316,
+        "light0_replay": 0.018594423674825035,
+        "light1_adaptive": 0.0021453507304200936,
+        "light1_fee": 0.19224375,
+        "light1_best_fixed": 0.0035330506797764468,
+        "light1_replay": 0.026993108208261646,
+        "hand_bayes": 0.0013225779944354183,
+        "hand_fit0": 0.0023071230747152187,
+        "fresh5_mean": 0.002018955623486393,
+        "fresh5_min": 0.001953546206433768,
+        "fresh5_max": 0.0021432129810190644,
+        "gap_inf_fix_minus_light0": -0.000981548481899267,
+        "gap_inf_fix_minus_light1": -0.0008227727359846754,
+        "gap_inf_fix_minus_fresh5": -0.0006963776290509747,
+        "gap_fit_fix_minus_light0": 0.0012535414662257463,
+        "gap_replay_minus_light0": 0.01629029719849035,
+        "oracle_adaptive_gain": 0.0
+      },
+      {
+        "p_work": 0.0,
+        "f_stalled": 0.5,
+        "prior": [
+          0.0,
+          0.0,
+          0.5,
+          0.5
+        ],
+        "irred_risk": 0.002638888888888891,
+        "informed_fixed": 0.0026451554666777786,
+        "informed_fixed_seq": [
+          8,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.0026451554666777786,
+        "light0_adaptive": 0.004315664205729363,
+        "light0_fee": 0.2944875,
+        "light0_best_fixed": 0.005997973436976053,
+        "light0_replay": 0.026521121778546947,
+        "light1_adaptive": 0.0040895378470908236,
+        "light1_fee": 0.2944875,
+        "light1_best_fixed": 0.006095786218541309,
+        "light1_replay": 0.037880876095611804,
+        "hand_bayes": 0.0026451554666777786,
+        "hand_fit0": 0.0043216574024904295,
+        "fresh5_mean": 0.003792530886575516,
+        "fresh5_min": 0.0036840034727822577,
+        "fresh5_max": 0.004041573076469131,
+        "gap_inf_fix_minus_light0": -0.001670508739051584,
+        "gap_inf_fix_minus_light1": -0.001444382380413045,
+        "gap_inf_fix_minus_fresh5": -0.0011473754198977372,
+        "gap_fit_fix_minus_light0": 0.00168230923124669,
+        "gap_replay_minus_light0": 0.022205457572817583,
+        "oracle_adaptive_gain": 0.0
+      },
+      {
+        "p_work": 0.0,
+        "f_stalled": 0.75,
+        "prior": [
+          0.0,
+          0.0,
+          0.75,
+          0.25
+        ],
+        "irred_risk": 0.003958333333333337,
+        "informed_fixed": 0.003967730850930905,
+        "informed_fixed_seq": [
+          8,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.003967730850930905,
+        "light0_adaptive": 0.00632720193512404,
+        "light0_fee": 0.39673125,
+        "light0_best_fixed": 0.008413529165434497,
+        "light0_replay": 0.02407268305810575,
+        "light1_adaptive": 0.006033724963761555,
+        "light1_fee": 0.39673125,
+        "light1_best_fixed": 0.008629567587361515,
+        "light1_replay": 0.03286446727579986,
+        "hand_bayes": 0.003967730850930905,
+        "hand_fit0": 0.006336191730265639,
+        "fresh5_mean": 0.00556610614966464,
+        "fresh5_min": 0.005414460739130747,
+        "fresh5_max": 0.005939933171919198,
+        "gap_inf_fix_minus_light0": -0.0023594710841931352,
+        "gap_inf_fix_minus_light1": -0.00206599411283065,
+        "gap_inf_fix_minus_fresh5": -0.0015983752987337356,
+        "gap_fit_fix_minus_light0": 0.002086327230310457,
+        "gap_replay_minus_light0": 0.01774548112298171,
+        "oracle_adaptive_gain": 0.0
+      },
+      {
+        "p_work": 0.0,
+        "f_stalled": 1.0,
+        "prior": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "irred_risk": 0.005277777777777782,
+        "informed_fixed": 0.005277777777777782,
+        "informed_fixed_seq": [
+          0,
+          0,
+          0
+        ],
+        "informed_adaptive": 0.005277777777777782,
+        "light0_adaptive": 0.008338739664518717,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.010739812334718001,
+        "light0_replay": 0.011249107513501432,
+        "light1_adaptive": 0.007977912080432284,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.01109041656418568,
+        "light1_replay": 0.011943881748825786,
+        "hand_bayes": 0.005277777777777782,
+        "hand_fit0": 0.00835072605804085,
+        "fresh5_mean": 0.007339681412753762,
+        "fresh5_min": 0.007144918005479237,
+        "fresh5_max": 0.007838293267369265,
+        "gap_inf_fix_minus_light0": -0.003060961886740935,
+        "gap_inf_fix_minus_light1": -0.002700134302654502,
+        "gap_inf_fix_minus_fresh5": -0.00206190363497598,
+        "gap_fit_fix_minus_light0": 0.002401072670199284,
+        "gap_replay_minus_light0": 0.0029103678489827145,
+        "oracle_adaptive_gain": 0.0
+      },
+      {
+        "p_work": 0.1,
+        "f_stalled": 0.0,
+        "prior": [
+          0.05,
+          0.05,
+          0.0,
+          0.9
+        ],
+        "irred_risk": 0.012972222222222222,
+        "informed_fixed": 0.01424413832262524,
+        "informed_fixed_seq": [
+          0,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.013304267619581572,
+        "light0_adaptive": 0.01739377187815672,
+        "light0_fee": 0.1308975,
+        "light0_best_fixed": 0.019879652560907707,
+        "light0_replay": 0.03079484313331912,
+        "light1_adaptive": 0.016996924699420983,
+        "light1_fee": 0.1308975,
+        "light1_best_fixed": 0.01925794052388948,
+        "light1_replay": 0.026220166434759877,
+        "hand_bayes": 0.014733327448641403,
+        "hand_fit0": 0.017397883005200045,
+        "fresh5_mean": 0.017090621877985934,
+        "fresh5_min": 0.017024206021215398,
+        "fresh5_max": 0.01719249389872744,
+        "gap_inf_fix_minus_light0": -0.003149633555531479,
+        "gap_inf_fix_minus_light1": -0.0027527863767957423,
+        "gap_inf_fix_minus_fresh5": -0.0028464835553606935,
+        "gap_fit_fix_minus_light0": 0.002485880682750987,
+        "gap_replay_minus_light0": 0.013401071255162399,
+        "oracle_adaptive_gain": 0.0009398707030436691
+      },
+      {
+        "p_work": 0.1,
+        "f_stalled": 0.25,
+        "prior": [
+          0.05,
+          0.05,
+          0.225,
+          0.675
+        ],
+        "irred_risk": 0.014159722222222221,
+        "informed_fixed": 0.020662488360769,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.017303140107454575,
+        "light0_adaptive": 0.019204155834611932,
+        "light0_fee": 0.22291687500000001,
+        "light0_best_fixed": 0.022362787591739097,
+        "light0_replay": 0.04311990021576678,
+        "light1_adaptive": 0.01874669310442464,
+        "light1_fee": 0.22291687500000001,
+        "light1_best_fixed": 0.02183192606392073,
+        "light1_replay": 0.04646538816284887,
+        "hand_bayes": 0.018128677004902304,
+        "hand_fit0": 0.019210963900197737,
+        "fresh5_mean": 0.018686839614766144,
+        "fresh5_min": 0.018581617560929038,
+        "fresh5_max": 0.01876026796241651,
+        "gap_inf_fix_minus_light0": 0.001458332526157069,
+        "gap_inf_fix_minus_light1": 0.0019157952563443603,
+        "gap_inf_fix_minus_fresh5": 0.0019756487460028567,
+        "gap_fit_fix_minus_light0": 0.003158631757127165,
+        "gap_replay_minus_light0": 0.02391574438115485,
+        "oracle_adaptive_gain": 0.0033593482533144266
+      },
+      {
+        "p_work": 0.1,
+        "f_stalled": 0.5,
+        "prior": [
+          0.05,
+          0.05,
+          0.45,
+          0.45
+        ],
+        "irred_risk": 0.015347222222222222,
+        "informed_fixed": 0.022903145079127513,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.018579159529276974,
+        "light0_adaptive": 0.02101453979106714,
+        "light0_fee": 0.31493625000000003,
+        "light0_best_fixed": 0.024445007698343513,
+        "light0_replay": 0.04704109647064231,
+        "light1_adaptive": 0.0204964615094283,
+        "light1_fee": 0.31493625000000003,
+        "light1_best_fixed": 0.024047858706535384,
+        "light1_replay": 0.05382822675813657,
+        "hand_bayes": 0.019365179834451695,
+        "hand_fit0": 0.021024044795195426,
+        "fresh5_mean": 0.020283057351546358,
+        "fresh5_min": 0.02013902910064268,
+        "fresh5_max": 0.020468792048321572,
+        "gap_inf_fix_minus_light0": 0.0018886052880603722,
+        "gap_inf_fix_minus_light1": 0.0024066835696992146,
+        "gap_inf_fix_minus_fresh5": 0.002620087727581155,
+        "gap_fit_fix_minus_light0": 0.0034304679072763716,
+        "gap_replay_minus_light0": 0.026026556679575166,
+        "oracle_adaptive_gain": 0.004323985549850539
+      },
+      {
+        "p_work": 0.1,
+        "f_stalled": 0.75,
+        "prior": [
+          0.05,
+          0.05,
+          0.675,
+          0.225
+        ],
+        "irred_risk": 0.016534722222222225,
+        "informed_fixed": 0.024886835975876428,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.0198332122747922,
+        "light0_adaptive": 0.02282492374752235,
+        "light0_fee": 0.40695562500000004,
+        "light0_best_fixed": 0.02651838161685925,
+        "light0_replay": 0.042558431897945705,
+        "light1_adaptive": 0.022246229914431957,
+        "light1_fee": 0.40695562500000004,
+        "light1_best_fixed": 0.026262622785677134,
+        "light1_replay": 0.048308682220622935,
+        "hand_bayes": 0.020572468907290774,
+        "hand_fit0": 0.022837125690193114,
+        "fresh5_mean": 0.021879275088326565,
+        "fresh5_min": 0.021696440640356317,
+        "fresh5_max": 0.022177316134226632,
+        "gap_inf_fix_minus_light0": 0.0020619122283540778,
+        "gap_inf_fix_minus_light1": 0.0026406060614444712,
+        "gap_inf_fix_minus_fresh5": 0.003007560887549863,
+        "gap_fit_fix_minus_light0": 0.0036934578693368983,
+        "gap_replay_minus_light0": 0.019733508150423355,
+        "oracle_adaptive_gain": 0.005053623701084229
+      },
+      {
+        "p_work": 0.1,
+        "f_stalled": 1.0,
+        "prior": [
+          0.05,
+          0.05,
+          0.9,
+          0.0
+        ],
+        "irred_risk": 0.017722222222222226,
+        "informed_fixed": 0.02005161544523247,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.01864232687120787,
+        "light0_adaptive": 0.02463530770397756,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.02858804513833427,
+        "light0_replay": 0.029671906497676984,
+        "light1_adaptive": 0.023995998319435614,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.028477386864818884,
+        "light1_replay": 0.029906754550307994,
+        "hand_bayes": 0.02175853408005928,
+        "hand_fit0": 0.024650206585190803,
+        "fresh5_mean": 0.02347549282510678,
+        "fresh5_min": 0.02325385218006996,
+        "fresh5_max": 0.023885840220131693,
+        "gap_inf_fix_minus_light0": -0.004583692258745088,
+        "gap_inf_fix_minus_light1": -0.003944382874203144,
+        "gap_inf_fix_minus_fresh5": -0.003423877379874308,
+        "gap_fit_fix_minus_light0": 0.003952737434356712,
+        "gap_replay_minus_light0": 0.005036598793699425,
+        "oracle_adaptive_gain": 0.0014092885740246003
+      },
+      {
+        "p_work": 0.2,
+        "f_stalled": 0.0,
+        "prior": [
+          0.1,
+          0.1,
+          0.0,
+          0.8
+        ],
+        "irred_risk": 0.025944444444444444,
+        "informed_fixed": 0.028488240520915763,
+        "informed_fixed_seq": [
+          0,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.02660853499503354,
+        "light0_adaptive": 0.03449495500937343,
+        "light0_fee": 0.17179500000000003,
+        "light0_best_fixed": 0.03886114478578226,
+        "light0_replay": 0.058844760788456366,
+        "light1_adaptive": 0.033792685785092605,
+        "light1_fee": 0.17179500000000003,
+        "light1_best_fixed": 0.037786706333309716,
+        "light1_replay": 0.050664467222164236,
+        "hand_bayes": 0.0294666546531532,
+        "hand_fit0": 0.03450317726346008,
+        "fresh5_mean": 0.0339358633955746,
+        "fresh5_min": 0.03382532310234552,
+        "fresh5_max": 0.03413742415689458,
+        "gap_inf_fix_minus_light0": -0.00600671448845767,
+        "gap_inf_fix_minus_light1": -0.0053044452641768415,
+        "gap_inf_fix_minus_fresh5": -0.005447622874658834,
+        "gap_fit_fix_minus_light0": 0.004366189776408826,
+        "gap_replay_minus_light0": 0.024349805779082932,
+        "oracle_adaptive_gain": 0.001879705525882222
+      },
+      {
+        "p_work": 0.2,
+        "f_stalled": 0.25,
+        "prior": [
+          0.1,
+          0.1,
+          0.2,
+          0.6000000000000001
+        ],
+        "irred_risk": 0.027,
+        "informed_fixed": 0.03869877675840979,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.03268897618860921,
+        "light0_adaptive": 0.036104185192889174,
+        "light0_fee": 0.25359,
+        "light0_best_fixed": 0.04080366859931216,
+        "light0_replay": 0.06611450543716639,
+        "light1_adaptive": 0.035348035478429185,
+        "light1_fee": 0.25359,
+        "light1_best_fixed": 0.03988787403050918,
+        "light1_replay": 0.06522241684093485,
+        "hand_bayes": 0.03474412410076938,
+        "hand_fit0": 0.03611480472568025,
+        "fresh5_mean": 0.0353547236060459,
+        "fresh5_min": 0.03520968891542431,
+        "fresh5_max": 0.035528987314201975,
+        "gap_inf_fix_minus_light0": 0.0025945915655206167,
+        "gap_inf_fix_minus_light1": 0.0033507412799806055,
+        "gap_inf_fix_minus_fresh5": 0.003344053152363892,
+        "gap_fit_fix_minus_light0": 0.004699483406422983,
+        "gap_replay_minus_light0": 0.030010320244277217,
+        "oracle_adaptive_gain": 0.006009800569800577
+      },
+      {
+        "p_work": 0.2,
+        "f_stalled": 0.5,
+        "prior": [
+          0.1,
+          0.1,
+          0.4,
+          0.4
+        ],
+        "irred_risk": 0.028055555555555552,
+        "informed_fixed": 0.04074178860676315,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.03431399091389852,
+        "light0_adaptive": 0.03771341537640492,
+        "light0_fee": 0.33538500000000004,
+        "light0_best_fixed": 0.04264610807752328,
+        "light0_replay": 0.06674416251841202,
+        "light1_adaptive": 0.03690338517176577,
+        "light1_fee": 0.33538500000000004,
+        "light1_best_fixed": 0.04191582796073773,
+        "light1_replay": 0.06960169336712171,
+        "hand_bayes": 0.03597154088396502,
+        "hand_fit0": 0.03772643218790042,
+        "fresh5_mean": 0.03677358381651719,
+        "fresh5_min": 0.0365940547285031,
+        "fresh5_max": 0.03692055047150936,
+        "gap_inf_fix_minus_light0": 0.0030283732303582264,
+        "gap_inf_fix_minus_light1": 0.0038384034349973756,
+        "gap_inf_fix_minus_fresh5": 0.003968204790245955,
+        "gap_fit_fix_minus_light0": 0.00493269270111836,
+        "gap_replay_minus_light0": 0.029030747142007096,
+        "oracle_adaptive_gain": 0.006427797692864626
+      },
+      {
+        "p_work": 0.2,
+        "f_stalled": 0.75,
+        "prior": [
+          0.1,
+          0.1,
+          0.6000000000000001,
+          0.2
+        ],
+        "irred_risk": 0.029111111111111112,
+        "informed_fixed": 0.04251967592592593,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.035466310541310546,
+        "light0_adaptive": 0.03932264555992066,
+        "light0_fee": 0.4171800000000001,
+        "light0_best_fixed": 0.044488547555734406,
+        "light0_replay": 0.06073373203219326,
+        "light1_adaptive": 0.03845873486510236,
+        "light1_fee": 0.4171800000000001,
+        "light1_best_fixed": 0.043895677983992756,
+        "light1_replay": 0.06380229680072484,
+        "hand_bayes": 0.03709550280415348,
+        "hand_fit0": 0.03933805965012059,
+        "fresh5_mean": 0.03819244402698849,
+        "fresh5_min": 0.03797842054158189,
+        "fresh5_max": 0.03841469909653407,
+        "gap_inf_fix_minus_light0": 0.0031970303660052712,
+        "gap_inf_fix_minus_light1": 0.004060941060823574,
+        "gap_inf_fix_minus_fresh5": 0.004327231898937446,
+        "gap_fit_fix_minus_light0": 0.0051659019958137445,
+        "gap_replay_minus_light0": 0.0214110864722726,
+        "oracle_adaptive_gain": 0.007053365384615387
+      },
+      {
+        "p_work": 0.2,
+        "f_stalled": 1.0,
+        "prior": [
+          0.1,
+          0.1,
+          0.8,
+          0.0
+        ],
+        "irred_risk": 0.030166666666666665,
+        "informed_fixed": 0.034817870554451076,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.03200605660473924,
+        "light0_adaptive": 0.0409318757434364,
+        "light0_fee": 0.49897500000000006,
+        "light0_best_fixed": 0.046330987033945524,
+        "light0_replay": 0.0480832139785101,
+        "light1_adaptive": 0.04001408455843894,
+        "light1_fee": 0.49897500000000006,
+        "light1_best_fixed": 0.04586435716545209,
+        "light1_replay": 0.04782422714174419,
+        "hand_bayes": 0.0381742136308869,
+        "hand_fit0": 0.04094968711234076,
+        "fresh5_mean": 0.03961130423745979,
+        "fresh5_min": 0.03936278635466068,
+        "fresh5_max": 0.03993338717289412,
+        "gap_inf_fix_minus_light0": -0.006114005188985326,
+        "gap_inf_fix_minus_light1": -0.005196214003987863,
+        "gap_inf_fix_minus_fresh5": -0.004793433683008712,
+        "gap_fit_fix_minus_light0": 0.005399111290509122,
+        "gap_replay_minus_light0": 0.007151338235073697,
+        "oracle_adaptive_gain": 0.0028118139497118333
+      },
+      {
+        "p_work": 0.3,
+        "f_stalled": 0.0,
+        "prior": [
+          0.15,
+          0.15,
+          0.0,
+          0.7
+        ],
+        "irred_risk": 0.038916666666666655,
+        "informed_fixed": 0.042730298719772394,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.0399128020217476,
+        "light0_adaptive": 0.05159613814059015,
+        "light0_fee": 0.2126925,
+        "light0_best_fixed": 0.05754458978834273,
+        "light0_replay": 0.0844423417123517,
+        "light1_adaptive": 0.05058844687076422,
+        "light1_fee": 0.2126925,
+        "light1_best_fixed": 0.05605752657196185,
+        "light1_replay": 0.0735340659759624,
+        "hand_bayes": 0.044199981508927094,
+        "hand_fit0": 0.05160847152172012,
+        "fresh5_mean": 0.05078110491316325,
+        "fresh5_min": 0.05062644018347563,
+        "fresh5_max": 0.05108235441506172,
+        "gap_inf_fix_minus_light0": -0.008865839420817756,
+        "gap_inf_fix_minus_light1": -0.007858148150991826,
+        "gap_inf_fix_minus_fresh5": -0.008050806193390853,
+        "gap_fit_fix_minus_light0": 0.005948451647752581,
+        "gap_replay_minus_light0": 0.032846203571761545,
+        "oracle_adaptive_gain": 0.0028174966980247934
+      },
+      {
+        "p_work": 0.3,
+        "f_stalled": 0.25,
+        "prior": [
+          0.15000000000000002,
+          0.15000000000000002,
+          0.17500000000000002,
+          0.525
+        ],
+        "irred_risk": 0.03984027777777778,
+        "informed_fixed": 0.05663635191211095,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.0476216510574101,
+        "light0_adaptive": 0.053004214551166426,
+        "light0_fee": 0.284263125,
+        "light0_best_fixed": 0.059168837564993776,
+        "light0_replay": 0.08757823933902388,
+        "light1_adaptive": 0.05194937785243374,
+        "light1_fee": 0.284263125,
+        "light1_best_fixed": 0.057918222326027294,
+        "light1_replay": 0.08326419424251959,
+        "hand_bayes": 0.05115930595217648,
+        "hand_fit0": 0.05301864555116277,
+        "fresh5_mean": 0.052022607597325646,
+        "fresh5_min": 0.05183776026991958,
+        "fresh5_max": 0.0522999721777057,
+        "gap_inf_fix_minus_light0": 0.003632137360944525,
+        "gap_inf_fix_minus_light1": 0.004686974059677211,
+        "gap_inf_fix_minus_fresh5": 0.004613744314785305,
+        "gap_fit_fix_minus_light0": 0.00616462301382735,
+        "gap_replay_minus_light0": 0.034574024787857455,
+        "oracle_adaptive_gain": 0.009014700854700852
+      },
+      {
+        "p_work": 0.3,
+        "f_stalled": 0.5,
+        "prior": [
+          0.15000000000000002,
+          0.15000000000000002,
+          0.35000000000000003,
+          0.35000000000000003
+        ],
+        "irred_risk": 0.04076388888888889,
+        "informed_fixed": 0.058527876421135605,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.049513175566434746,
+        "light0_adaptive": 0.0544122909617427,
+        "light0_fee": 0.35583375000000006,
+        "light0_best_fixed": 0.06079308534164481,
+        "light0_replay": 0.08563031992185612,
+        "light1_adaptive": 0.053310308834103246,
+        "light1_fee": 0.35583375000000006,
+        "light1_best_fixed": 0.05970251902450584,
+        "light1_replay": 0.08520127592256728,
+        "hand_bayes": 0.05244813374526193,
+        "hand_fit0": 0.054428819580605414,
+        "fresh5_mean": 0.05326411028148803,
+        "fresh5_min": 0.05304908035636352,
+        "fresh5_max": 0.05351758994034967,
+        "gap_inf_fix_minus_light0": 0.004115585459392904,
+        "gap_inf_fix_minus_light1": 0.0052175675870323596,
+        "gap_inf_fix_minus_fresh5": 0.005263766139647574,
+        "gap_fit_fix_minus_light0": 0.006380794379902112,
+        "gap_replay_minus_light0": 0.031218028960113414,
+        "oracle_adaptive_gain": 0.00901470085470086
+      },
+      {
+        "p_work": 0.3,
+        "f_stalled": 0.75,
+        "prior": [
+          0.15,
+          0.15,
+          0.5249999999999999,
+          0.175
+        ],
+        "irred_risk": 0.0416875,
+        "informed_fixed": 0.06011656717956666,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.051025763857667675,
+        "light0_adaptive": 0.05582036737231897,
+        "light0_fee": 0.42740437499999995,
+        "light0_best_fixed": 0.06241733311829583,
+        "light0_replay": 0.07859858346084837,
+        "light1_adaptive": 0.05467123981577275,
+        "light1_fee": 0.42740437499999995,
+        "light1_best_fixed": 0.06148280285903551,
+        "light1_replay": 0.07934531101610552,
+        "hand_bayes": 0.05352076774657204,
+        "hand_fit0": 0.05583899361004806,
+        "fresh5_mean": 0.05450561296565041,
+        "fresh5_min": 0.05426040044280746,
+        "fresh5_max": 0.05473520770299362,
+        "gap_inf_fix_minus_light0": 0.004296199807247693,
+        "gap_inf_fix_minus_light1": 0.0054453273637939115,
+        "gap_inf_fix_minus_fresh5": 0.005610954213916254,
+        "gap_fit_fix_minus_light0": 0.00659696574597686,
+        "gap_replay_minus_light0": 0.022778216088529403,
+        "oracle_adaptive_gain": 0.009090803321898988
+      },
+      {
+        "p_work": 0.3,
+        "f_stalled": 1.0,
+        "prior": [
+          0.15,
+          0.15,
+          0.7,
+          0.0
+        ],
+        "irred_risk": 0.042611111111111113,
+        "informed_fixed": 0.04957340372046255,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.04536861982360844,
+        "light0_adaptive": 0.05722844378289524,
+        "light0_fee": 0.49897499999999995,
+        "light0_best_fixed": 0.06403364560294494,
+        "light0_replay": 0.06648302995600074,
+        "light1_adaptive": 0.05603217079744227,
+        "light1_fee": 0.49897499999999995,
+        "light1_best_fixed": 0.06324152159066812,
+        "light1_replay": 0.06569629952313435,
+        "hand_bayes": 0.05450985767790262,
+        "hand_fit0": 0.05724916763949071,
+        "fresh5_mean": 0.055747115649812794,
+        "fresh5_min": 0.055471720529251395,
+        "fresh5_max": 0.055980934125656544,
+        "gap_inf_fix_minus_light0": -0.007655040062432686,
+        "gap_inf_fix_minus_light1": -0.006458767076979718,
+        "gap_inf_fix_minus_fresh5": -0.006173711929350241,
+        "gap_fit_fix_minus_light0": 0.0068052018200497055,
+        "gap_replay_minus_light0": 0.009254586173105497,
+        "oracle_adaptive_gain": 0.004204783896854115
+      },
+      {
+        "p_work": 0.4,
+        "f_stalled": 0.0,
+        "prior": [
+          0.2,
+          0.2,
+          0.0,
+          0.6
+        ],
+        "irred_risk": 0.05188888888888889,
+        "informed_fixed": 0.056968432671081676,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.05321706852539116,
+        "light0_adaptive": 0.06869732127180686,
+        "light0_fee": 0.25359000000000004,
+        "light0_best_fixed": 0.07613872365654643,
+        "light0_replay": 0.10758758590500521,
+        "light1_adaptive": 0.06738420795643585,
+        "light1_fee": 0.25359000000000004,
+        "light1_best_fixed": 0.07431197628365915,
+        "light1_replay": 0.09482896269615444,
+        "hand_bayes": 0.05893330784163048,
+        "hand_fit0": 0.06871376577998016,
+        "fresh5_mean": 0.06762634643075191,
+        "fresh5_min": 0.06742755726460575,
+        "fresh5_max": 0.06802728467322887,
+        "gap_inf_fix_minus_light0": -0.011728888600725185,
+        "gap_inf_fix_minus_light1": -0.010415775285354173,
+        "gap_inf_fix_minus_fresh5": -0.010657913759670234,
+        "gap_fit_fix_minus_light0": 0.007441402384739573,
+        "gap_replay_minus_light0": 0.03889026463319835,
+        "oracle_adaptive_gain": 0.0037513641456905153
+      },
+      {
+        "p_work": 0.4,
+        "f_stalled": 0.25,
+        "prior": [
+          0.2,
+          0.2,
+          0.15,
+          0.44999999999999996
+        ],
+        "irred_risk": 0.05268055555555555,
+        "informed_fixed": 0.07375228747448236,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.0624181354785567,
+        "light0_adaptive": 0.06990424390944366,
+        "light0_fee": 0.31493625000000003,
+        "light0_best_fixed": 0.07753093603653304,
+        "light0_replay": 0.10751110192133922,
+        "light1_adaptive": 0.06855072022643828,
+        "light1_fee": 0.31493625000000003,
+        "light1_best_fixed": 0.07590685835857237,
+        "light1_replay": 0.10059072036760301,
+        "hand_bayes": 0.06734071263921668,
+        "hand_fit0": 0.06992248637664529,
+        "fresh5_mean": 0.06869049158860539,
+        "fresh5_min": 0.06846583162441484,
+        "fresh5_max": 0.06907095704120941,
+        "gap_inf_fix_minus_light0": 0.003848043565038692,
+        "gap_inf_fix_minus_light1": 0.0052015672480440756,
+        "gap_inf_fix_minus_fresh5": 0.005061795885876963,
+        "gap_fit_fix_minus_light0": 0.007626692127089371,
+        "gap_replay_minus_light0": 0.03760685801189556,
+        "oracle_adaptive_gain": 0.011334151995925655
+      },
+      {
+        "p_work": 0.4,
+        "f_stalled": 0.5,
+        "prior": [
+          0.2,
+          0.2,
+          0.3,
+          0.3
+        ],
+        "irred_risk": 0.05347222222222222,
+        "informed_fixed": 0.07623844695097132,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.06421884581137016,
+        "light0_adaptive": 0.07111116654708047,
+        "light0_fee": 0.3762825,
+        "light0_best_fixed": 0.07892314841651965,
+        "light0_replay": 0.10369956868097455,
+        "light1_adaptive": 0.06971723249644071,
+        "light1_fee": 0.3762825,
+        "light1_best_fixed": 0.07748255392189712,
+        "light1_replay": 0.10062697442447324,
+        "hand_bayes": 0.06876529686298019,
+        "hand_fit0": 0.0711312069733104,
+        "fresh5_mean": 0.06975463674645886,
+        "fresh5_min": 0.06950410598422394,
+        "fresh5_max": 0.07011462940918996,
+        "gap_inf_fix_minus_light0": 0.005127280403890849,
+        "gap_inf_fix_minus_light1": 0.006521214454530605,
+        "gap_inf_fix_minus_fresh5": 0.006483810204512455,
+        "gap_fit_fix_minus_light0": 0.007811981869439183,
+        "gap_replay_minus_light0": 0.03258840213389408,
+        "oracle_adaptive_gain": 0.012019601139601155
+      },
+      {
+        "p_work": 0.4,
+        "f_stalled": 0.75,
+        "prior": [
+          0.2,
+          0.2,
+          0.44999999999999996,
+          0.15
+        ],
+        "irred_risk": 0.05426388888888888,
+        "informed_fixed": 0.0748618675269758,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.06564146613673488,
+        "light0_adaptive": 0.07231808918471729,
+        "light0_fee": 0.43762874999999996,
+        "light0_best_fixed": 0.08031536079650624,
+        "light0_replay": 0.0961529861839111,
+        "light1_adaptive": 0.07088374476644316,
+        "light1_fee": 0.43762874999999996,
+        "light1_best_fixed": 0.07900851149435115,
+        "light1_replay": 0.09493772486676505,
+        "hand_bayes": 0.06982227626950449,
+        "hand_fit0": 0.07233992756997554,
+        "fresh5_mean": 0.07081878190431234,
+        "fresh5_min": 0.07054238034403303,
+        "fresh5_max": 0.0711583017771705,
+        "gap_inf_fix_minus_light0": 0.0025437783422585097,
+        "gap_inf_fix_minus_light1": 0.0039781227605326375,
+        "gap_inf_fix_minus_fresh5": 0.00404308562266345,
+        "gap_fit_fix_minus_light0": 0.007997271611788953,
+        "gap_replay_minus_light0": 0.02383489699919382,
+        "oracle_adaptive_gain": 0.009220401390240912
+      },
+      {
+        "p_work": 0.4,
+        "f_stalled": 1.0,
+        "prior": [
+          0.2,
+          0.2,
+          0.6,
+          0.0
+        ],
+        "irred_risk": 0.055055555555555545,
+        "informed_fixed": 0.06431306503353747,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.05872944100599272,
+        "light0_adaptive": 0.07352501182235409,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.08138756709585183,
+        "light0_replay": 0.08487135443014895,
+        "light1_adaptive": 0.07205025703644559,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.08053446906680516,
+        "light1_replay": 0.08352297169447853,
+        "hand_bayes": 0.07074227915004386,
+        "hand_fit0": 0.07354864816664067,
+        "fresh5_mean": 0.07188292706216581,
+        "fresh5_min": 0.07158065470384213,
+        "fresh5_max": 0.07220197414515105,
+        "gap_inf_fix_minus_light0": -0.009211946788816622,
+        "gap_inf_fix_minus_light1": -0.007737192002908122,
+        "gap_inf_fix_minus_fresh5": -0.007569862028628346,
+        "gap_fit_fix_minus_light0": 0.007862555273497746,
+        "gap_replay_minus_light0": 0.011346342607794865,
+        "oracle_adaptive_gain": 0.005583624027544747
+      },
+      {
+        "p_work": 0.5,
+        "f_stalled": 0.0,
+        "prior": [
+          0.25,
+          0.25,
+          0.0,
+          0.5
+        ],
+        "irred_risk": 0.0648611111111111,
+        "informed_fixed": 0.07120132013201319,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.06652133419220033,
+        "light0_adaptive": 0.08579850440302357,
+        "light0_fee": 0.2944875,
+        "light0_best_fixed": 0.09473201622455496,
+        "light0_replay": 0.1282804933664168,
+        "light1_adaptive": 0.08417996904210746,
+        "light1_fee": 0.2944875,
+        "light1_best_fixed": 0.09197791972752309,
+        "light1_replay": 0.1145491573827403,
+        "hand_bayes": 0.07366663333749948,
+        "hand_fit0": 0.08581906003824019,
+        "fresh5_mean": 0.08447158794834057,
+        "fresh5_min": 0.08422867434573586,
+        "fresh5_max": 0.084972214931396,
+        "gap_inf_fix_minus_light0": -0.01459718427101038,
+        "gap_inf_fix_minus_light1": -0.012978648910094273,
+        "gap_inf_fix_minus_fresh5": -0.013270267816327383,
+        "gap_fit_fix_minus_light0": 0.00893351182153139,
+        "gap_replay_minus_light0": 0.04248198896339324,
+        "oracle_adaptive_gain": 0.004679985939812864
+      },
+      {
+        "p_work": 0.5,
+        "f_stalled": 0.25,
+        "prior": [
+          0.25,
+          0.25,
+          0.125,
+          0.375
+        ],
+        "irred_risk": 0.06552083333333333,
+        "informed_fixed": 0.08711066351996527,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.07701922879508465,
+        "light0_adaptive": 0.08680427326772092,
+        "light0_fee": 0.345609375,
+        "light0_best_fixed": 0.0958930345080723,
+        "light0_replay": 0.12591309318411248,
+        "light1_adaptive": 0.08515206260044282,
+        "light1_fee": 0.345609375,
+        "light1_best_fixed": 0.09241163371392264,
+        "light1_replay": 0.11720199521618518,
+        "hand_bayes": 0.08322833243863537,
+        "hand_fit0": 0.0868263272021278,
+        "fresh5_mean": 0.08535837557988515,
+        "fresh5_min": 0.08509390297891012,
+        "fresh5_max": 0.08584194190471313,
+        "gap_inf_fix_minus_light0": 0.000306390252244354,
+        "gap_inf_fix_minus_light1": 0.001958600919522449,
+        "gap_inf_fix_minus_fresh5": 0.0017522879400801161,
+        "gap_fit_fix_minus_light0": 0.009088761240351378,
+        "gap_replay_minus_light0": 0.03910881991639156,
+        "oracle_adaptive_gain": 0.010091434724880624
+      },
+      {
+        "p_work": 0.5,
+        "f_stalled": 0.5,
+        "prior": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "irred_risk": 0.06618055555555556,
+        "informed_fixed": 0.09053683810763888,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.07881037999919509,
+        "light0_adaptive": 0.08781004213241825,
+        "light0_fee": 0.39673125,
+        "light0_best_fixed": 0.09586443840757955,
+        "light0_replay": 0.12095190879576734,
+        "light1_adaptive": 0.08612415615877818,
+        "light1_fee": 0.39673125,
+        "light1_best_fixed": 0.09281629424468213,
+        "light1_replay": 0.11587878887283956,
+        "hand_bayes": 0.08487210928691276,
+        "hand_fit0": 0.0878335943660154,
+        "fresh5_mean": 0.0862451632114297,
+        "fresh5_min": 0.08595913161208435,
+        "fresh5_max": 0.08671166887803025,
+        "gap_inf_fix_minus_light0": 0.0027267959752206306,
+        "gap_inf_fix_minus_light1": 0.0044126819488607,
+        "gap_inf_fix_minus_fresh5": 0.004291674896209172,
+        "gap_fit_fix_minus_light0": 0.008054396275161302,
+        "gap_replay_minus_light0": 0.03314186666334909,
+        "oracle_adaptive_gain": 0.01172645810844379
+      },
+      {
+        "p_work": 0.5,
+        "f_stalled": 0.75,
+        "prior": [
+          0.25,
+          0.25,
+          0.375,
+          0.125
+        ],
+        "irred_risk": 0.06684027777777778,
+        "informed_fixed": 0.08784254286024304,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.08010040019548939,
+        "light0_adaptive": 0.08881581099711558,
+        "light0_fee": 0.447853125,
+        "light0_best_fixed": 0.09534734626542402,
+        "light0_replay": 0.11339694020138143,
+        "light1_adaptive": 0.08709624971711355,
+        "light1_fee": 0.447853125,
+        "light1_best_fixed": 0.0932209547754416,
+        "light1_replay": 0.11057953835270337,
+        "hand_bayes": 0.08595660506984557,
+        "hand_fit0": 0.088840861529903,
+        "fresh5_mean": 0.08713195084297427,
+        "fresh5_min": 0.08682436024525861,
+        "fresh5_max": 0.08758139585134736,
+        "gap_inf_fix_minus_light0": -0.0009732681368725404,
+        "gap_inf_fix_minus_light1": 0.0007462931431294895,
+        "gap_inf_fix_minus_fresh5": 0.0007105920172687658,
+        "gap_fit_fix_minus_light0": 0.006531535268308436,
+        "gap_replay_minus_light0": 0.024581129204265847,
+        "oracle_adaptive_gain": 0.007742142664753648
+      },
+      {
+        "p_work": 0.5,
+        "f_stalled": 1.0,
+        "prior": [
+          0.25,
+          0.25,
+          0.5,
+          0.0
+        ],
+        "irred_risk": 0.0675,
+        "informed_fixed": 0.07902777777777777,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.07208749152082485,
+        "light0_adaptive": 0.08982157986181293,
+        "light0_fee": 0.49897500000000006,
+        "light0_best_fixed": 0.0948302541232685,
+        "light0_replay": 0.10324818740095472,
+        "light1_adaptive": 0.08806834327544892,
+        "light1_fee": 0.49897500000000006,
+        "light1_best_fixed": 0.09362561530620107,
+        "light1_replay": 0.10130424365577667,
+        "hand_bayes": 0.08683333333333332,
+        "hand_fit0": 0.08984812869379061,
+        "fresh5_mean": 0.08801873847451883,
+        "fresh5_min": 0.08768958887843284,
+        "fresh5_max": 0.08845112282466448,
+        "gap_inf_fix_minus_light0": -0.010793802084035159,
+        "gap_inf_fix_minus_light1": -0.009040565497671155,
+        "gap_inf_fix_minus_fresh5": -0.00899096069674106,
+        "gap_fit_fix_minus_light0": 0.00500867426145557,
+        "gap_replay_minus_light0": 0.013426607539141794,
+        "oracle_adaptive_gain": 0.006940286256952921
+      },
+      {
+        "p_work": 0.6,
+        "f_stalled": 0.0,
+        "prior": [
+          0.3,
+          0.3,
+          0.0,
+          0.4
+        ],
+        "irred_risk": 0.07783333333333331,
+        "informed_fixed": 0.08542512315270934,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.0798255983947454,
+        "light0_adaptive": 0.10289968753424028,
+        "light0_fee": 0.335385,
+        "light0_best_fixed": 0.10992763600558283,
+        "light0_replay": 0.14652106409658658,
+        "light1_adaptive": 0.10097573012777908,
+        "light1_fee": 0.335385,
+        "light1_best_fixed": 0.10507052700989344,
+        "light1_replay": 0.13269465003572004,
+        "hand_bayes": 0.08839995736910439,
+        "hand_fit0": 0.10292435429650024,
+        "fresh5_mean": 0.10131682946592924,
+        "fresh5_min": 0.10102979142686598,
+        "fresh5_max": 0.10191714518956316,
+        "gap_inf_fix_minus_light0": -0.017474564381530944,
+        "gap_inf_fix_minus_light1": -0.015550606975069742,
+        "gap_inf_fix_minus_fresh5": -0.0158917063132199,
+        "gap_fit_fix_minus_light0": 0.007027948471342554,
+        "gap_replay_minus_light0": 0.0436213765623463,
+        "oracle_adaptive_gain": 0.005599524757963936
+      },
+      {
+        "p_work": 0.6,
+        "f_stalled": 0.25,
+        "prior": [
+          0.3,
+          0.3,
+          0.1,
+          0.30000000000000004
+        ],
+        "irred_risk": 0.0783611111111111,
+        "informed_fixed": 0.10042143929643929,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.09132559385420723,
+        "light0_adaptive": 0.10370430262599815,
+        "light0_fee": 0.37628249999999996,
+        "light0_best_fixed": 0.10951396229185842,
+        "light0_replay": 0.14278421312734363,
+        "light1_adaptive": 0.10175340497444738,
+        "light1_fee": 0.37628249999999996,
+        "light1_best_fixed": 0.10539425543450104,
+        "light1_replay": 0.13309801878826613,
+        "hand_bayes": 0.09871958103206568,
+        "hand_fit0": 0.10373016802761031,
+        "fresh5_mean": 0.10202625957116487,
+        "fresh5_min": 0.10172197433340538,
+        "fresh5_max": 0.10261292676821684,
+        "gap_inf_fix_minus_light0": -0.0032828633295588633,
+        "gap_inf_fix_minus_light1": -0.0013319656780080846,
+        "gap_inf_fix_minus_fresh5": -0.0016048202747255824,
+        "gap_fit_fix_minus_light0": 0.0058096596658602645,
+        "gap_replay_minus_light0": 0.039079910501345475,
+        "oracle_adaptive_gain": 0.009095845442232062
+      },
+      {
+        "p_work": 0.6,
+        "f_stalled": 0.5,
+        "prior": [
+          0.3,
+          0.3,
+          0.2,
+          0.2
+        ],
+        "irred_risk": 0.07888888888888888,
+        "informed_fixed": 0.10302059202059202,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.09321741166241167,
+        "light0_adaptive": 0.10450891771775603,
+        "light0_fee": 0.41718,
+        "light0_best_fixed": 0.109100288578134,
+        "light0_replay": 0.1373873402662345,
+        "light1_adaptive": 0.10253107982111567,
+        "light1_fee": 0.41718,
+        "light1_best_fixed": 0.1057179838591086,
+        "light1_replay": 0.13095671926766628,
+        "hand_bayes": 0.10067886691574846,
+        "hand_fit0": 0.10453598175872039,
+        "fresh5_mean": 0.10273568967640052,
+        "fresh5_min": 0.10241415723994476,
+        "fresh5_max": 0.10330870834687053,
+        "gap_inf_fix_minus_light0": -0.0014883256971640058,
+        "gap_inf_fix_minus_light1": 0.0004895121994763496,
+        "gap_inf_fix_minus_fresh5": 0.0002849023441914983,
+        "gap_fit_fix_minus_light0": 0.004591370860377975,
+        "gap_replay_minus_light0": 0.032878422548478475,
+        "oracle_adaptive_gain": 0.009803180358180355
+      },
+      {
+        "p_work": 0.6,
+        "f_stalled": 0.75,
+        "prior": [
+          0.3,
+          0.3,
+          0.30000000000000004,
+          0.1
+        ],
+        "irred_risk": 0.07941666666666666,
+        "informed_fixed": 0.10078008365508365,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.09246351660416878,
+        "light0_adaptive": 0.10531353280951389,
+        "light0_fee": 0.4580775,
+        "light0_best_fixed": 0.10868661486440956,
+        "light0_replay": 0.1303304455132593,
+        "light1_adaptive": 0.10330875466778397,
+        "light1_fee": 0.4580775,
+        "light1_best_fixed": 0.1060417122837162,
+        "light1_replay": 0.12627075147392053,
+        "hand_bayes": 0.10184650538866877,
+        "hand_fit0": 0.10534179548983048,
+        "fresh5_mean": 0.1034451197816362,
+        "fresh5_min": 0.10310634014648418,
+        "fresh5_max": 0.10400448992552423,
+        "gap_inf_fix_minus_light0": -0.004533449154430241,
+        "gap_inf_fix_minus_light1": -0.002528671012700323,
+        "gap_inf_fix_minus_fresh5": -0.0026650361265525557,
+        "gap_fit_fix_minus_light0": 0.003373082054895671,
+        "gap_replay_minus_light0": 0.025016912703745425,
+        "oracle_adaptive_gain": 0.008316567050914866
+      },
+      {
+        "p_work": 0.6,
+        "f_stalled": 1.0,
+        "prior": [
+          0.3,
+          0.3,
+          0.4,
+          0.0
+        ],
+        "irred_risk": 0.07994444444444444,
+        "informed_fixed": 0.0936999141999142,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.08544073443464746,
+        "light0_adaptive": 0.10611814790127178,
+        "light0_fee": 0.49897499999999995,
+        "light0_best_fixed": 0.10827294115068514,
+        "light0_replay": 0.12161352886841803,
+        "light1_adaptive": 0.10408642951445224,
+        "light1_fee": 0.49897499999999995,
+        "light1_best_fixed": 0.10636544070832377,
+        "light1_replay": 0.11904011540702883,
+        "hand_bayes": 0.10271502725366877,
+        "hand_fit0": 0.10614760922094058,
+        "fresh5_mean": 0.10415454988687183,
+        "fresh5_min": 0.10379852305302356,
+        "fresh5_max": 0.10470027150417793,
+        "gap_inf_fix_minus_light0": -0.01241823370135757,
+        "gap_inf_fix_minus_light1": -0.010386515314538033,
+        "gap_inf_fix_minus_fresh5": -0.01045463568695762,
+        "gap_fit_fix_minus_light0": 0.002154793249413367,
+        "gap_replay_minus_light0": 0.015495380967146255,
+        "oracle_adaptive_gain": 0.008259179765266744
+      },
+      {
+        "p_work": 0.7,
+        "f_stalled": 0.0,
+        "prior": [
+          0.35,
+          0.35,
+          0.0,
+          0.30000000000000004
+        ],
+        "irred_risk": 0.09080555555555554,
+        "informed_fixed": 0.09963105320304017,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.0931298596693723,
+        "light0_adaptive": 0.120000870665457,
+        "light0_fee": 0.37628249999999996,
+        "light0_best_fixed": 0.12295664931927505,
+        "light0_replay": 0.16230929809551445,
+        "light1_adaptive": 0.11777149121345068,
+        "light1_fee": 0.37628249999999996,
+        "light1_best_fixed": 0.11813408083662372,
+        "light1_replay": 0.14926544065509356,
+        "hand_bayes": 0.10313327847279109,
+        "hand_fit0": 0.12002964855476025,
+        "fresh5_mean": 0.1181620709835179,
+        "fresh5_min": 0.1178309085079961,
+        "fresh5_max": 0.1188620754477303,
+        "gap_inf_fix_minus_light0": -0.02036981746241684,
+        "gap_inf_fix_minus_light1": -0.018140438010410515,
+        "gap_inf_fix_minus_fresh5": -0.018531017780477735,
+        "gap_fit_fix_minus_light0": 0.0029557786538180475,
+        "gap_replay_minus_light0": 0.042308427430057444,
+        "oracle_adaptive_gain": 0.006501193533667862
+      },
+      {
+        "p_work": 0.7,
+        "f_stalled": 0.25,
+        "prior": [
+          0.35,
+          0.35,
+          0.07500000000000001,
+          0.22500000000000003
+        ],
+        "irred_risk": 0.09120138888888887,
+        "informed_fixed": 0.11364062061588104,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.10354769971454034,
+        "light0_adaptive": 0.12060433198427539,
+        "light0_fee": 0.406955625,
+        "light0_best_fixed": 0.12264639403398174,
+        "light0_replay": 0.1581244617510326,
+        "light1_adaptive": 0.11835474734845192,
+        "light1_fee": 0.406955625,
+        "light1_best_fixed": 0.11837687715507941,
+        "light1_replay": 0.14827879108384578,
+        "hand_bayes": 0.11362941082162985,
+        "hand_fit0": 0.12063400885309283,
+        "fresh5_mean": 0.11869414356244463,
+        "fresh5_min": 0.11835004568790064,
+        "fresh5_max": 0.11938391163172056,
+        "gap_inf_fix_minus_light0": -0.006963711368394354,
+        "gap_inf_fix_minus_light1": -0.004714126732570878,
+        "gap_inf_fix_minus_fresh5": -0.005053522946563596,
+        "gap_fit_fix_minus_light0": 0.0020420620497063474,
+        "gap_replay_minus_light0": 0.0375201297667572,
+        "oracle_adaptive_gain": 0.010092920901340702
+      },
+      {
+        "p_work": 0.7,
+        "f_stalled": 0.5,
+        "prior": [
+          0.35,
+          0.35,
+          0.15000000000000002,
+          0.15000000000000002
+        ],
+        "irred_risk": 0.0915972222222222,
+        "informed_fixed": 0.11541812219416386,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.10565147098417385,
+        "light0_adaptive": 0.12120779330309381,
+        "light0_fee": 0.43762874999999996,
+        "light0_best_fixed": 0.12233613874868843,
+        "light0_replay": 0.15300586309237604,
+        "light1_adaptive": 0.11893800348345313,
+        "light1_fee": 0.43762874999999996,
+        "light1_best_fixed": 0.11861967347353511,
+        "light1_replay": 0.14586076560895345,
+        "hand_bayes": 0.11601335017132278,
+        "hand_fit0": 0.12123836915142538,
+        "fresh5_mean": 0.11922621614137137,
+        "fresh5_min": 0.11886918286780519,
+        "fresh5_max": 0.11990574781571084,
+        "gap_inf_fix_minus_light0": -0.005789671108929945,
+        "gap_inf_fix_minus_light1": -0.0035198812892892617,
+        "gap_inf_fix_minus_fresh5": -0.0038080939472075054,
+        "gap_fit_fix_minus_light0": 0.0011283454455946196,
+        "gap_replay_minus_light0": 0.031798069789282235,
+        "oracle_adaptive_gain": 0.009766651209990013
+      },
+      {
+        "p_work": 0.7,
+        "f_stalled": 0.75,
+        "prior": [
+          0.35,
+          0.35,
+          0.22500000000000003,
+          0.07500000000000001
+        ],
+        "irred_risk": 0.09199305555555555,
+        "informed_fixed": 0.11363462314113355,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.10406373374595396,
+        "light0_adaptive": 0.1218112546219122,
+        "light0_fee": 0.468301875,
+        "light0_best_fixed": 0.12202588346339512,
+        "light0_replay": 0.14695350211954483,
+        "light1_adaptive": 0.11952125961845433,
+        "light1_fee": 0.468301875,
+        "light1_best_fixed": 0.11886246979199079,
+        "light1_replay": 0.1420113642304165,
+        "hand_bayes": 0.117339648967745,
+        "hand_fit0": 0.12184272944975796,
+        "fresh5_mean": 0.1197582887202981,
+        "fresh5_min": 0.11938832004770973,
+        "fresh5_max": 0.1204275839997011,
+        "gap_inf_fix_minus_light0": -0.008176631480778643,
+        "gap_inf_fix_minus_light1": -0.005886636477320781,
+        "gap_inf_fix_minus_fresh5": -0.00612366557916455,
+        "gap_fit_fix_minus_light0": 0.0002146288414829195,
+        "gap_replay_minus_light0": 0.025142247497632636,
+        "oracle_adaptive_gain": 0.009570889395179596
+      },
+      {
+        "p_work": 0.7,
+        "f_stalled": 1.0,
+        "prior": [
+          0.35,
+          0.35,
+          0.30000000000000004,
+          0.0
+        ],
+        "irred_risk": 0.09238888888888888,
+        "informed_fixed": 0.10829012345679012,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.09878448799988065,
+        "light0_adaptive": 0.12241471594073061,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.12169626958490276,
+        "light0_replay": 0.1399673788325389,
+        "light1_adaptive": 0.12010451575345557,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.11910526611044647,
+        "light1_replay": 0.13673058694823492,
+        "hand_bayes": 0.11825136010511618,
+        "hand_fit0": 0.12244708974809052,
+        "fresh5_mean": 0.12029036129922484,
+        "fresh5_min": 0.11990745722761428,
+        "fresh5_max": 0.12094942018369138,
+        "gap_inf_fix_minus_light0": -0.01412459248394049,
+        "gap_inf_fix_minus_light1": -0.011814392296665449,
+        "gap_inf_fix_minus_fresh5": -0.012000237842434716,
+        "gap_fit_fix_minus_light0": -0.0007184463558278509,
+        "gap_replay_minus_light0": 0.01755266289180829,
+        "oracle_adaptive_gain": 0.009505635456909467
+      },
+      {
+        "p_work": 0.8,
+        "f_stalled": 0.0,
+        "prior": [
+          0.4,
+          0.4,
+          0.0,
+          0.19999999999999996
+        ],
+        "irred_risk": 0.10377777777777777,
+        "informed_fixed": 0.11379358974358975,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.10643411362694721,
+        "light0_adaptive": 0.13710205379667373,
+        "light0_fee": 0.41718000000000005,
+        "light0_best_fixed": 0.1359856626329673,
+        "light0_replay": 0.17564519536320045,
+        "light1_adaptive": 0.1345672522991223,
+        "light1_fee": 0.41718000000000005,
+        "light1_best_fixed": 0.13119763466335402,
+        "light1_replay": 0.164261529240861,
+        "hand_bayes": 0.11786659225942585,
+        "hand_fit0": 0.1371349428130203,
+        "fresh5_mean": 0.13500731250110656,
+        "fresh5_min": 0.13463202558912624,
+        "fresh5_max": 0.13580700570589746,
+        "gap_inf_fix_minus_light0": -0.023308464053083983,
+        "gap_inf_fix_minus_light1": -0.020773662555532563,
+        "gap_inf_fix_minus_fresh5": -0.021213722757516817,
+        "gap_fit_fix_minus_light0": -0.0011163911637064317,
+        "gap_replay_minus_light0": 0.03854314156652672,
+        "oracle_adaptive_gain": 0.007359476116642533
+      },
+      {
+        "p_work": 0.8,
+        "f_stalled": 0.25,
+        "prior": [
+          0.4,
+          0.4,
+          0.04999999999999999,
+          0.14999999999999997
+        ],
+        "irred_risk": 0.10404166666666666,
+        "informed_fixed": 0.12664585867802108,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.11542362610150399,
+        "light0_adaptive": 0.13750436134255264,
+        "light0_fee": 0.43762875,
+        "light0_best_fixed": 0.13577882577610512,
+        "light0_replay": 0.1719338390551795,
+        "light1_adaptive": 0.13495608972245646,
+        "light1_fee": 0.43762875,
+        "light1_best_fixed": 0.1313594988756578,
+        "light1_replay": 0.16274431210292423,
+        "hand_bayes": 0.12758718158809979,
+        "hand_fit0": 0.13753784967857535,
+        "fresh5_mean": 0.13536202755372437,
+        "fresh5_min": 0.13497811704239593,
+        "fresh5_max": 0.1361548964952243,
+        "gap_inf_fix_minus_light0": -0.01085850266453156,
+        "gap_inf_fix_minus_light1": -0.008310231044435373,
+        "gap_inf_fix_minus_fresh5": -0.008716168875703284,
+        "gap_fit_fix_minus_light0": -0.001725535566447528,
+        "gap_replay_minus_light0": 0.03442947771262686,
+        "oracle_adaptive_gain": 0.011222232576517097
+      },
+      {
+        "p_work": 0.8,
+        "f_stalled": 0.5,
+        "prior": [
+          0.4,
+          0.4,
+          0.09999999999999998,
+          0.09999999999999998
+        ],
+        "irred_risk": 0.10430555555555554,
+        "informed_fixed": 0.12761425385239253,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.11674665043397599,
+        "light0_adaptive": 0.1379066688884316,
+        "light0_fee": 0.4580775,
+        "light0_best_fixed": 0.13557198891924288,
+        "light0_replay": 0.16780747727419199,
+        "light1_adaptive": 0.1353449271457906,
+        "light1_fee": 0.4580775,
+        "light1_best_fixed": 0.13152136308796158,
+        "light1_replay": 0.16059092789670099,
+        "hand_bayes": 0.13048940197608777,
+        "hand_fit0": 0.1379407565441304,
+        "fresh5_mean": 0.13571674260634223,
+        "fresh5_min": 0.13532420849566562,
+        "fresh5_max": 0.13650278728455115,
+        "gap_inf_fix_minus_light0": -0.01029241503603906,
+        "gap_inf_fix_minus_light1": -0.007730673293398077,
+        "gap_inf_fix_minus_fresh5": -0.0081024887539497,
+        "gap_fit_fix_minus_light0": -0.0023346799691887077,
+        "gap_replay_minus_light0": 0.029900808385760397,
+        "oracle_adaptive_gain": 0.010867603418416541
+      },
+      {
+        "p_work": 0.8,
+        "f_stalled": 0.75,
+        "prior": [
+          0.4,
+          0.4,
+          0.14999999999999997,
+          0.04999999999999999
+        ],
+        "irred_risk": 0.10456944444444442,
+        "informed_fixed": 0.12629529095701542,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.11564046503345919,
+        "light0_adaptive": 0.13830897643431053,
+        "light0_fee": 0.47852625000000004,
+        "light0_best_fixed": 0.13535219701113477,
+        "light0_replay": 0.16326611002023791,
+        "light1_adaptive": 0.13573376456912475,
+        "light1_fee": 0.47852625000000004,
+        "light1_best_fixed": 0.13168322730026538,
+        "light1_replay": 0.1578013766221913,
+        "hand_bayes": 0.13207945079935918,
+        "hand_fit0": 0.13834366340968543,
+        "fresh5_mean": 0.13607145765896003,
+        "fresh5_min": 0.1356702999489353,
+        "fresh5_max": 0.136850678073878,
+        "gap_inf_fix_minus_light0": -0.012013685477295116,
+        "gap_inf_fix_minus_light1": -0.009438473612109338,
+        "gap_inf_fix_minus_fresh5": -0.009776166701944616,
+        "gap_fit_fix_minus_light0": -0.002956779423175765,
+        "gap_replay_minus_light0": 0.024957133585927382,
+        "oracle_adaptive_gain": 0.010654825923556224
+      },
+      {
+        "p_work": 0.8,
+        "f_stalled": 1.0,
+        "prior": [
+          0.4,
+          0.4,
+          0.19999999999999996,
+          0.0
+        ],
+        "irred_risk": 0.10483333333333332,
+        "informed_fixed": 0.12268896999188968,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive": 0.1121050698999536,
+        "light0_adaptive": 0.13871128398018945,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.13509725059686914,
+        "light0_replay": 0.15830973729331735,
+        "light1_adaptive": 0.1361226019924589,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.13184509151256918,
+        "light1_replay": 0.15437565827939506,
+        "hand_bayes": 0.13311582971477226,
+        "hand_fit0": 0.13874657027524048,
+        "fresh5_mean": 0.13642617271157786,
+        "fresh5_min": 0.13601639140220503,
+        "fresh5_max": 0.13719856886320483,
+        "gap_inf_fix_minus_light0": -0.01602231398829977,
+        "gap_inf_fix_minus_light1": -0.013433632000569226,
+        "gap_inf_fix_minus_fresh5": -0.013737202719688188,
+        "gap_fit_fix_minus_light0": -0.0036140333833203087,
+        "gap_replay_minus_light0": 0.0195984533131279,
+        "oracle_adaptive_gain": 0.010583900091936077
+      },
+      {
+        "p_work": 0.9,
+        "f_stalled": 0.0,
+        "prior": [
+          0.45,
+          0.45,
+          0.0,
+          0.09999999999999998
+        ],
+        "irred_risk": 0.11674999999999999,
+        "informed_fixed": 0.12779449541284402,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.11973833834372227,
+        "light0_adaptive": 0.15420323692789042,
+        "light0_fee": 0.4580775,
+        "light0_best_fixed": 0.14900812443736672,
+        "light0_replay": 0.1865287558996446,
+        "light1_adaptive": 0.15136301338479394,
+        "light1_fee": 0.4580775,
+        "light1_best_fixed": 0.1442611884900843,
+        "light1_replay": 0.1776829157930222,
+        "hand_bayes": 0.13259987680526072,
+        "hand_fit0": 0.15424023707128034,
+        "fresh5_mean": 0.15185255401869524,
+        "fresh5_min": 0.15143314267025634,
+        "fresh5_max": 0.15275193596406458,
+        "gap_inf_fix_minus_light0": -0.026408741515046408,
+        "gap_inf_fix_minus_light1": -0.02356851797194992,
+        "gap_inf_fix_minus_fresh5": -0.024058058605851224,
+        "gap_fit_fix_minus_light0": -0.005195112490523707,
+        "gap_replay_minus_light0": 0.032325518971754175,
+        "oracle_adaptive_gain": 0.008056157069121744
+      },
+      {
+        "p_work": 0.9,
+        "f_stalled": 0.25,
+        "prior": [
+          0.45,
+          0.45,
+          0.024999999999999994,
+          0.07499999999999998
+        ],
+        "irred_risk": 0.11688194444444441,
+        "informed_fixed": 0.13754605436743517,
+        "informed_fixed_seq": [
+          0,
+          1,
+          8
+        ],
+        "informed_adaptive": 0.12720137577337667,
+        "light0_adaptive": 0.1544043907008299,
+        "light0_fee": 0.46830187500000003,
+        "light0_best_fixed": 0.14888065123023392,
+        "light0_replay": 0.18421234503978423,
+        "light1_adaptive": 0.15155743209646103,
+        "light1_fee": 0.46830187500000003,
+        "light1_best_fixed": 0.1443421205962362,
+        "light1_replay": 0.17649458184550135,
+        "hand_bayes": 0.13971945244851539,
+        "hand_fit0": 0.15444169050405787,
+        "fresh5_mean": 0.15202991154500411,
+        "fresh5_min": 0.1516061883968912,
+        "fresh5_max": 0.152925881358728,
+        "gap_inf_fix_minus_light0": -0.01685833633339473,
+        "gap_inf_fix_minus_light1": -0.014011377729025859,
+        "gap_inf_fix_minus_fresh5": -0.014483857177568948,
+        "gap_fit_fix_minus_light0": -0.005523739470595979,
+        "gap_replay_minus_light0": 0.029807954338954334,
+        "oracle_adaptive_gain": 0.010344678594058493
+      },
+      {
+        "p_work": 0.9,
+        "f_stalled": 0.5,
+        "prior": [
+          0.45,
+          0.45,
+          0.04999999999999999,
+          0.04999999999999999
+        ],
+        "irred_risk": 0.11701388888888886,
+        "informed_fixed": 0.13881973039215686,
+        "informed_fixed_seq": [
+          0,
+          1,
+          2
+        ],
+        "informed_adaptive": 0.12774958524684268,
+        "light0_adaptive": 0.15460554447376937,
+        "light0_fee": 0.47852625,
+        "light0_best_fixed": 0.14875317802310112,
+        "light0_replay": 0.18179218281168222,
+        "light1_adaptive": 0.15175185080812809,
+        "light1_fee": 0.47852625,
+        "light1_best_fixed": 0.1444230527023881,
+        "light1_replay": 0.17514720613090895,
+        "hand_bayes": 0.1429661467136268,
+        "hand_fit0": 0.1546431439368354,
+        "fresh5_mean": 0.15220726907131304,
+        "fresh5_min": 0.15177923412352604,
+        "fresh5_max": 0.15309982675339143,
+        "gap_inf_fix_minus_light0": -0.015785814081612504,
+        "gap_inf_fix_minus_light1": -0.012932120415971221,
+        "gap_inf_fix_minus_fresh5": -0.01338753867915618,
+        "gap_fit_fix_minus_light0": -0.0058523664506682505,
+        "gap_replay_minus_light0": 0.02718663833791285,
+        "oracle_adaptive_gain": 0.01107014514531418
+      },
+      {
+        "p_work": 0.9,
+        "f_stalled": 0.75,
+        "prior": [
+          0.45,
+          0.45,
+          0.07499999999999998,
+          0.024999999999999994
+        ],
+        "irred_risk": 0.11714583333333331,
+        "informed_fixed": 0.13782723651960785,
+        "informed_fixed_seq": [
+          0,
+          1,
+          2
+        ],
+        "informed_adaptive": 0.12712851093092228,
+        "light0_adaptive": 0.15480669824670884,
+        "light0_fee": 0.488750625,
+        "light0_best_fixed": 0.1486257048159683,
+        "light0_replay": 0.1792682692153386,
+        "light1_adaptive": 0.15194626951979515,
+        "light1_fee": 0.488750625,
+        "light1_best_fixed": 0.14450398480854,
+        "light1_replay": 0.17364078864924487,
+        "hand_bayes": 0.1449158632215775,
+        "hand_fit0": 0.1548445973696129,
+        "fresh5_mean": 0.15238462659762195,
+        "fresh5_min": 0.15195227985016088,
+        "fresh5_max": 0.15327377214805485,
+        "gap_inf_fix_minus_light0": -0.016979461727100992,
+        "gap_inf_fix_minus_light1": -0.014119033000187298,
+        "gap_inf_fix_minus_fresh5": -0.014557390078014099,
+        "gap_fit_fix_minus_light0": -0.00618099343074055,
+        "gap_replay_minus_light0": 0.024461570968629748,
+        "oracle_adaptive_gain": 0.010698725588685565
+      },
+      {
+        "p_work": 0.9,
+        "f_stalled": 1.0,
+        "prior": [
+          0.45,
+          0.45,
+          0.09999999999999998,
+          0.0
+        ],
+        "irred_risk": 0.11727777777777776,
+        "informed_fixed": 0.13591307189542484,
+        "informed_fixed_seq": [
+          0,
+          1,
+          2
+        ],
+        "informed_adaptive": 0.12533815282561547,
+        "light0_adaptive": 0.1550078520196483,
+        "light0_fee": 0.498975,
+        "light0_best_fixed": 0.14849823160883546,
+        "light0_replay": 0.1766406042507533,
+        "light1_adaptive": 0.15214068823146223,
+        "light1_fee": 0.498975,
+        "light1_best_fixed": 0.14458491691469189,
+        "light1_replay": 0.1719753294005092,
+        "hand_bayes": 0.1462034024276377,
+        "hand_fit0": 0.15504605080239042,
+        "fresh5_mean": 0.15256198412393088,
+        "fresh5_min": 0.15212532557679573,
+        "fresh5_max": 0.15344771754271827,
+        "gap_inf_fix_minus_light0": -0.01909478012422347,
+        "gap_inf_fix_minus_light1": -0.016227616336037393,
+        "gap_inf_fix_minus_fresh5": -0.016648912228506035,
+        "gap_fit_fix_minus_light0": -0.00650962041081285,
+        "gap_replay_minus_light0": 0.021632752231105,
+        "oracle_adaptive_gain": 0.010574919069809369
+      },
+      {
+        "p_work": 1.0,
+        "f_stalled": 0.5,
+        "prior": [
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ],
+        "irred_risk": 0.1297222222222222,
+        "informed_fixed": 0.13028659611992943,
+        "informed_fixed_seq": [
+          0,
+          0,
+          0
+        ],
+        "informed_adaptive": 0.13028659611992943,
+        "light0_adaptive": 0.17130442005910712,
+        "light0_fee": 0.49897500000000006,
+        "light0_best_fixed": 0.16189921262080184,
+        "light0_replay": 0.19495997970484685,
+        "light1_adaptive": 0.16815877447046554,
+        "light1_fee": 0.49897500000000006,
+        "light1_best_fixed": 0.1573247423168146,
+        "light1_replay": 0.18952960031157723,
+        "hand_bayes": 0.14726296296296296,
+        "hand_fit0": 0.1713455313295404,
+        "fresh5_mean": 0.1686977955362839,
+        "fresh5_min": 0.16823425975138645,
+        "fresh5_max": 0.1696968662222317,
+        "gap_inf_fix_minus_light0": -0.04101782393917769,
+        "gap_inf_fix_minus_light1": -0.037872178350536106,
+        "gap_inf_fix_minus_fresh5": -0.03841119941635446,
+        "gap_fit_fix_minus_light0": -0.00940520743830528,
+        "gap_replay_minus_light0": 0.023655559645739732,
+        "oracle_adaptive_gain": 0.0
+      }
+    ],
+    "named": {
+      "asymmetric_jam_80_20": {
+        "informed_fixed": 0.08767281803203161,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.07763419557931014,
+        "light0_adaptive": 0.08705099782380149,
+        "light0_best_fixed": 0.09156084202461805,
+        "light1_adaptive": 0.08497647388793847,
+        "light1_best_fixed": 0.09060386294667419,
+        "gap_inf_fix_minus_light0": 0.0006218202082301227,
+        "gap_inf_fix_minus_light1": 0.0026963441440931435
+      },
+      "working_heavy_90": {
+        "informed_fixed": 0.13881973039215686,
+        "informed_fixed_seq": [
+          0,
+          1,
+          2
+        ],
+        "informed_adaptive": 0.12774958524684268,
+        "light0_adaptive": 0.15460554447376937,
+        "light0_best_fixed": 0.14875317802310112,
+        "light1_adaptive": 0.15175185080812809,
+        "light1_best_fixed": 0.1444230527023881,
+        "gap_inf_fix_minus_light0": -0.015785814081612504,
+        "gap_inf_fix_minus_light1": -0.012932120415971221
+      },
+      "failure_heavy_10": {
+        "informed_fixed": 0.022903145079127513,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive": 0.018579159529276974,
+        "light0_adaptive": 0.02101453979106714,
+        "light0_best_fixed": 0.024445007698343513,
+        "light1_adaptive": 0.0204964615094283,
+        "light1_best_fixed": 0.024047858706535384,
+        "gap_inf_fix_minus_light0": 0.0018886052880603722,
+        "gap_inf_fix_minus_light1": 0.0024066835696992146
+      },
+      "stalled_vs_stale": {
+        "informed_fixed": 0.0026451554666777786,
+        "informed_fixed_seq": [
+          8,
+          8,
+          8
+        ],
+        "informed_adaptive": 0.0026451554666777786,
+        "light0_adaptive": 0.004315664205729363,
+        "light0_best_fixed": 0.005997973436976053,
+        "light1_adaptive": 0.0040895378470908236,
+        "light1_best_fixed": 0.006095786218541309,
+        "gap_inf_fix_minus_light0": -0.001670508739051584,
+        "gap_inf_fix_minus_light1": -0.001444382380413045
+      },
+      "shared_power_loss": {
+        "informed_fixed": 0.0,
+        "informed_fixed_seq": [
+          0,
+          0,
+          0
+        ],
+        "informed_adaptive": 0.0,
+        "light0_adaptive": 0.00029258874694000815,
+        "light0_best_fixed": 0.00027085928999670864,
+        "light1_adaptive": 0.00020116361374936326,
+        "light1_best_fixed": 0.00020116361374936323,
+        "gap_inf_fix_minus_light0": -0.00029258874694000815,
+        "gap_inf_fix_minus_light1": -0.00020116361374936326
+      }
+    },
+    "rate_sweeps": [
+      {
+        "p_push": 0.5,
+        "p_light": 0.95,
+        "noise_eps": 0.0,
+        "irred": 0.10118055555555558,
+        "informed_fixed": 0.12527024117140398,
+        "informed_adaptive": 0.12164498687119958,
+        "light0_adaptive": 0.14168214565431891,
+        "light1_adaptive": 0.14554185497329825,
+        "gap_inf_fix_minus_light0": -0.016411904482914935,
+        "gap_inf_fix_minus_light1": -0.020271613801894267
+      },
+      {
+        "p_push": 0.65,
+        "p_light": 0.95,
+        "noise_eps": 0.0,
+        "irred": 0.09243055555555554,
+        "informed_fixed": 0.1208207583872269,
+        "informed_adaptive": 0.11357175908207232,
+        "light0_adaptive": 0.12104630856763177,
+        "light1_adaptive": 0.12262197883447645,
+        "gap_inf_fix_minus_light0": -0.00022555018040486263,
+        "gap_inf_fix_minus_light1": -0.001801220447249549
+      },
+      {
+        "p_push": 0.8,
+        "p_light": 0.95,
+        "noise_eps": 0.0,
+        "irred": 0.06618055555555556,
+        "informed_fixed": 0.09053683810763888,
+        "informed_adaptive": 0.07881037999919509,
+        "light0_adaptive": 0.08781004213241825,
+        "light1_adaptive": 0.08612415615877818,
+        "gap_inf_fix_minus_light0": 0.0027267959752206306,
+        "gap_inf_fix_minus_light1": 0.0044126819488607
+      },
+      {
+        "p_push": 0.95,
+        "p_light": 0.95,
+        "noise_eps": 0.0,
+        "irred": 0.02243055555555558,
+        "informed_fixed": 0.03473303170519455,
+        "informed_adaptive": 0.024735784264928343,
+        "light0_adaptive": 0.050785053354228615,
+        "light1_adaptive": 0.045226681527147254,
+        "gap_inf_fix_minus_light0": -0.016052021649034062,
+        "gap_inf_fix_minus_light1": -0.010493649821952701
+      },
+      {
+        "p_push": 0.8,
+        "p_light": 0.7,
+        "noise_eps": 0.0,
+        "irred": 0.07972222222222221,
+        "informed_fixed": 0.0982150607638889,
+        "informed_adaptive": 0.09116928164428165,
+        "light0_adaptive": 0.12155946266464851,
+        "light1_adaptive": 0.12169826041925388,
+        "gap_inf_fix_minus_light0": -0.023344401900759607,
+        "gap_inf_fix_minus_light1": -0.02348319965536498
+      },
+      {
+        "p_push": 0.8,
+        "p_light": 0.85,
+        "noise_eps": 0.0,
+        "irred": 0.07284722222222222,
+        "informed_fixed": 0.09464491102430554,
+        "informed_adaptive": 0.08704654289386551,
+        "light0_adaptive": 0.09944306593665367,
+        "light1_adaptive": 0.09832683113465938,
+        "gap_inf_fix_minus_light0": -0.0047981549123481265,
+        "gap_inf_fix_minus_light1": -0.0036819201103538424
+      },
+      {
+        "p_push": 0.8,
+        "p_light": 0.95,
+        "noise_eps": 0.02,
+        "irred": 0.076525,
+        "informed_fixed": 0.10965960901837962,
+        "informed_adaptive": 0.09892326942426344,
+        "light0_adaptive": 0.10334523013949384,
+        "light1_adaptive": 0.10180664270828638,
+        "gap_inf_fix_minus_light0": 0.006314378878885779,
+        "gap_inf_fix_minus_light1": 0.007852966310093246
+      },
+      {
+        "p_push": 0.8,
+        "p_light": 0.95,
+        "noise_eps": 0.05,
+        "irred": 0.09124999999999998,
+        "informed_fixed": 0.12843413551361196,
+        "informed_adaptive": 0.12064074823521773,
+        "light0_adaptive": 0.12537379040717864,
+        "light1_adaptive": 0.1241418307957629,
+        "gap_inf_fix_minus_light0": 0.0030603451064333265,
+        "gap_inf_fix_minus_light1": 0.004292304717849069
+      }
+    ]
+  },
+  "price_and_budget": {
+    "hard_caps": {
+      "cap_0.30": {
+        "cap": 0.3,
+        "informed_fixed_risk": 0.11709454409566517,
+        "informed_fixed_fee": 0.30000000000000004,
+        "informed_fixed_seq": [
+          2,
+          8,
+          8
+        ],
+        "informed_adaptive_risk": 0.11709454409566517,
+        "informed_adaptive_fee": 0.266025,
+        "light-0_risk": 0.12300255754818942,
+        "light-0_fee": 0.24710625000000003,
+        "light-1_risk": 0.12014246931954425,
+        "light-1_fee": 0.24710625000000003
+      },
+      "cap_0.51": {
+        "cap": 0.51,
+        "informed_fixed_risk": 0.09383488142369653,
+        "informed_fixed_fee": 0.51,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_risk": 0.08435339994221502,
+        "informed_adaptive_fee": 0.49559999999999993,
+        "light-0_risk": 0.08781004213241825,
+        "light-0_fee": 0.39673125,
+        "light-1_risk": 0.08612415615877818,
+        "light-1_fee": 0.39673125
+      },
+      "cap_0.72": {
+        "cap": 0.72,
+        "informed_fixed_risk": 0.09053683810763888,
+        "informed_fixed_fee": 0.7199999999999999,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive_risk": 0.07881037999919509,
+        "informed_adaptive_fee": 0.5724,
+        "light-0_risk": 0.08781004213241825,
+        "light-0_fee": 0.39673125,
+        "light-1_risk": 0.08612415615877818,
+        "light-1_fee": 0.39673125
+      }
+    },
+    "priced_utility": [
+      {
+        "fee_weight": 0.0,
+        "informed_fixed_obj": 0.09053683810763888,
+        "informed_fixed_risk": 0.09053683810763888,
+        "informed_fixed_fee": 0.7199999999999999,
+        "informed_fixed_seq": [
+          0,
+          2,
+          2
+        ],
+        "informed_adaptive_obj": 0.0788103799991951,
+        "informed_adaptive_risk": 0.07881037999919509,
+        "informed_adaptive_fee": 0.5724,
+        "light0_obj": 0.08781004213241825,
+        "light0_risk": 0.08781004213241825,
+        "light0_fee": 0.39673125,
+        "light1_obj": 0.08612415615877818,
+        "light1_risk": 0.08612415615877818,
+        "light1_fee": 0.39673125
+      },
+      {
+        "fee_weight": 0.02,
+        "informed_fixed_obj": 0.10403488142369653,
+        "informed_fixed_risk": 0.09383488142369653,
+        "informed_fixed_fee": 0.51,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_obj": 0.09025837999919509,
+        "informed_adaptive_risk": 0.07881037999919509,
+        "informed_adaptive_fee": 0.5724,
+        "light0_obj": 0.09574466713241825,
+        "light0_risk": 0.08781004213241825,
+        "light0_fee": 0.39673125,
+        "light1_obj": 0.09405878115877818,
+        "light1_risk": 0.08612415615877818,
+        "light1_fee": 0.39673125
+      },
+      {
+        "fee_weight": 0.05,
+        "informed_fixed_obj": 0.11933488142369653,
+        "informed_fixed_risk": 0.09383488142369653,
+        "informed_fixed_fee": 0.51,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_obj": 0.10470867178691276,
+        "informed_adaptive_risk": 0.08487210928691276,
+        "informed_adaptive_fee": 0.39673125,
+        "light0_obj": 0.10764660463241825,
+        "light0_risk": 0.08781004213241825,
+        "light0_fee": 0.39673125,
+        "light1_obj": 0.10596071865877818,
+        "light1_risk": 0.08612415615877818,
+        "light1_fee": 0.39673125
+      },
+      {
+        "fee_weight": 0.1,
+        "informed_fixed_obj": 0.14483488142369655,
+        "informed_fixed_risk": 0.09383488142369653,
+        "informed_fixed_fee": 0.51,
+        "informed_fixed_seq": [
+          2,
+          2,
+          8
+        ],
+        "informed_adaptive_obj": 0.12421730611317525,
+        "informed_adaptive_risk": 0.0944198061131753,
+        "informed_adaptive_fee": 0.297975,
+        "light0_obj": 0.12748316713241825,
+        "light0_risk": 0.08781004213241825,
+        "light0_fee": 0.39673125,
+        "light1_obj": 0.1257972811587782,
+        "light1_risk": 0.08612415615877818,
+        "light1_fee": 0.39673125
+      }
+    ],
+    "randomized_fixed_frontier": {
+      "light0_fee": 0.39673125,
+      "light0_risk": 0.08781004213241825,
+      "informed_fixed_hull_at_light0_fee": 0.10582083951045582,
+      "light1_fee": 0.39673125,
+      "light1_risk": 0.08612415615877818,
+      "informed_fixed_hull_at_light1_fee": 0.10582083951045582
+    }
+  },
+  "baselines_and_ablations": {
+    "balanced_4cond": {
+      "irred_risk": 0.06618055555555556,
+      "informed_adaptive": {
+        "risk": 0.07881037999919509,
+        "fee": 0.6108
+      },
+      "informed_fixed": {
+        "risk": 0.09053683810763888,
+        "fee": 0.7199999999999999,
+        "seq": [
+          0,
+          2,
+          2
+        ]
+      },
+      "light0_adaptive": {
+        "risk": 0.08781004213241825,
+        "fee": 0.39673125
+      },
+      "light1_adaptive": {
+        "risk": 0.08612415615877818,
+        "fee": 0.39673125
+      },
+      "light0_stationary_inference": {
+        "risk": 0.08865254136904194,
+        "fee": 0.44962500000000005
+      },
+      "light1_stationary_inference": {
+        "risk": 0.08523966224635923,
+        "fee": 0.39673125
+      },
+      "light0_tree_with_bayes_pred": {
+        "risk": 0.08487210928691276,
+        "fee": 0.39673125
+      },
+      "light1_tree_with_bayes_pred": {
+        "risk": 0.08487210928691276,
+        "fee": 0.39673125
+      },
+      "hand_rule_with_bayes_pred": {
+        "risk": 0.08487210928691276,
+        "fee": 0.39673125
+      },
+      "hand_rule_with_light0_pred": {
+        "risk": 0.0878335943660154,
+        "fee": 0.39673125
+      },
+      "hand_rule_with_light1_pred": {
+        "risk": 0.08618045471868796,
+        "fee": 0.39673125
+      },
+      "empirical_lookup_0": {
+        "risk": 0.11868858135649488,
+        "fee": 0.6108
+      },
+      "empirical_lookup_1": {
+        "risk": 0.13207412895899517,
+        "fee": 0.72
+      },
+      "light0_best_fixed": {
+        "total_risk": 0.09586443840757955,
+        "sequence": [
+          1,
+          6,
+          0
+        ],
+        "mean_fee": 0.72
+      },
+      "light1_best_fixed": {
+        "total_risk": 0.09281629424468213,
+        "sequence": [
+          0,
+          4,
+          4
+        ],
+        "mean_fee": 0.72
+      },
+      "light0_replay": {
+        "risk": 0.12095190879576734,
+        "fee": 0.39673125
+      },
+      "uniform_random_triple_fit0": {
+        "risk": 0.10281298785079618,
+        "fee": 0.65
+      },
+      "always_flash_fit0": {
+        "risk": 0.18126810968731666,
+        "fee": 0.09
+      },
+      "always_flash_bayes": {
+        "risk": 0.16102401992771231,
+        "fee": 0.09
+      },
+      "best_single_rank_bayes": {
+        "risk": 0.09842675264550263,
+        "rank": 2
+      },
+      "best_single_rank_fit0": {
+        "risk": 0.1041281651186221,
+        "rank": 6
+      },
+      "repeat_last_bit": {
+        "risk": 0.2776829861111111,
+        "fee": 0.39673125
+      },
+      "ablation_posterior_reset": {
+        "risk": 0.23869235377862125
+      },
+      "ablation_broken_correspondence": {
+        "risk": 0.15344696812601466
+      },
+      "ablation_frequency_only": {
+        "risk": 0.2386923537786212
+      },
+      "permutation_invariance_max_abs_diff": 0.0
+    },
+    "working_heavy_90": {
+      "irred_risk": 0.11701388888888886,
+      "informed_adaptive": {
+        "risk": 0.12774958524684268,
+        "fee": 0.72
+      },
+      "informed_fixed": {
+        "risk": 0.13881973039215686,
+        "fee": 0.72,
+        "seq": [
+          0,
+          1,
+          2
+        ]
+      },
+      "light0_adaptive": {
+        "risk": 0.15460554447376937,
+        "fee": 0.47852625
+      },
+      "light1_adaptive": {
+        "risk": 0.15175185080812809,
+        "fee": 0.47852625
+      },
+      "light0_stationary_inference": {
+        "risk": 0.15662593325734217,
+        "fee": 0.48952500000000004
+      },
+      "light1_stationary_inference": {
+        "risk": 0.15060198386529527,
+        "fee": 0.47852625
+      },
+      "light0_tree_with_bayes_pred": {
+        "risk": 0.1429661467136268,
+        "fee": 0.47852625
+      },
+      "light1_tree_with_bayes_pred": {
+        "risk": 0.1429661467136268,
+        "fee": 0.47852625
+      },
+      "hand_rule_with_bayes_pred": {
+        "risk": 0.1429661467136268,
+        "fee": 0.47852625
+      },
+      "hand_rule_with_light0_pred": {
+        "risk": 0.1546431439368354,
+        "fee": 0.47852625
+      },
+      "hand_rule_with_light1_pred": {
+        "risk": 0.15176242581806648,
+        "fee": 0.47852625
+      },
+      "empirical_lookup_0": {
+        "risk": 0.20664776730915155,
+        "fee": 0.69144
+      },
+      "empirical_lookup_1": {
+        "risk": 0.21201422837484862,
+        "fee": 0.7200000000000001
+      },
+      "light0_best_fixed": {
+        "total_risk": 0.14875317802310112,
+        "sequence": [
+          0,
+          7,
+          1
+        ],
+        "mean_fee": 0.72
+      },
+      "light1_best_fixed": {
+        "total_risk": 0.1444230527023881,
+        "sequence": [
+          0,
+          4,
+          4
+        ],
+        "mean_fee": 0.72
+      },
+      "light0_replay": {
+        "risk": 0.18179218281168222,
+        "fee": 0.47852625
+      },
+      "uniform_random_triple_fit0": {
+        "risk": 0.16656450390335778,
+        "fee": 0.65
+      },
+      "always_flash_fit0": {
+        "risk": 0.2889688504970538,
+        "fee": 0.09
+      },
+      "always_flash_bayes": {
+        "risk": 0.17096965193775895,
+        "fee": 0.09
+      },
+      "best_single_rank_bayes": {
+        "risk": 0.15479368781094527,
+        "rank": 2
+      },
+      "best_single_rank_fit0": {
+        "risk": 0.16478683916789338,
+        "rank": 6
+      },
+      "repeat_last_bit": {
+        "risk": 0.4568577083333333,
+        "fee": 0.47852625
+      },
+      "ablation_posterior_reset": {
+        "risk": 0.3727681403230914
+      },
+      "ablation_broken_correspondence": {
+        "risk": 0.21498444535413697
+      },
+      "ablation_frequency_only": {
+        "risk": 0.3727681403230915
+      },
+      "permutation_invariance_max_abs_diff": 2.7755575615628914e-17
+    }
+  }
+}
