@@ -15,7 +15,8 @@ STAGES = (
     "noisy", "capacity", "active", "matched", "transfer", "second",
     "camera", "calibration", "sensor", "recheck", "monitor", "restore", "twins", "scalecheck",
     "visualscale", "movie", "timingtest", "bay", "pool",
-    "fallible", "excluded", "polarity", "stuck", "limits", "conclusion",
+    "fallible", "excluded", "polarity", "stuck",
+    "design", "dependence", "challenge", "limits", "conclusion",
 )
 
 

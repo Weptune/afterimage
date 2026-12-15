@@ -91,7 +91,8 @@ Matched inspection and transfer & \path{memory-action/}, \path{second-question/}
 Physical diagnostic and sensor & \path{active-calibration/}\\
 Choosing checks and detecting changes & \path{active-recheck/}\\
 Visual scale and larger arrays & \path{visual-scale/}\\
-Fallible reference and controls & \path{fallible-reference/}\\\bottomrule
+Fallible reference and controls & \path{fallible-reference/}\\
+Designing checks from images & \path{visual-diagnostic/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -105,9 +106,11 @@ python -m scripts.check_recheck
 python -m scripts.check_recheck_scale
 python -m scripts.check_visual_scale
 python -m scripts.check_fallible
+python -m scripts.check_visual_diagnostic
+python -m scripts.check_diagnostic_joint
 \end{verbatim}
 \paragraph{Source material.}
-The carousel and parity tables use \path{paper/numbers.tex}. Some early training files remain outside the repository. The experiment directories above contain claim indexes and commands. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. The figure scripts in \path{paper/} include \path{make_cycle_figures.py}, \path{make_matched.py}, \path{make_transfer.py}, \path{make_second_question.py}, \path{make_recheck.py} \path{make_visual_scale.py} and \path{make_fallible.py}.
+For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. Historical commands are in \path{HANDOFF.md} and \path{jobs/}. For figures, see the corresponding \path{make_*.py} scripts in \path{paper/}.
 
 \clearpage
 \section{Visual scaling and inspection protocols}
@@ -173,3 +176,25 @@ We add two modes, retain the same switch probability and start with equal probab
 
 \paragraph{Uncertainty.}
 Each condition has 256 independent streams of 96 episodes. Matched policies share targets and errors by query position. For the timing test we pair adjacent streams, exchange their control schedules and replay the original devices and targets. We resample 128 intact pairs 5,000 times and take the 2.5th and 97.5th percentiles. This measures variation across streams for a fixed controller, excluding variation from refitting.
+
+\clearpage
+\section{How the image-based agent chooses experiments}
+\label{app:design}
+
+\paragraph{Images and supervision.}
+We rendered a fixed grid of nine $12\times12$ RGB tiles. The first holds the record. Seven distinct patterns are drawn per board, with one repeated to make two possible repairs. The 84 training and 42 evaluation patterns are disjoint. Door order is random. Each training image exposes a uniformly random number of lamps from zero to four, at uniformly chosen positions. We supervise the repair index by cross-entropy and every unlit lamp by mean binary cross-entropy. No subsequent repair feedback reaches the agent during evaluation.
+
+\paragraph{Architectures.}
+We supply the tile boundaries, correspondence to actions and alignment with the recorded sign. We average pixels in four-row strips within each column. A shared two-layer network compares each column to the record, sums the resulting features across columns and produces a 64-dimensional vector per door. The first model combines individual features with sums across doors. The second passes messages between pairs using projected embeddings and absolute differences. The third adds differences in mean RGB across six horizontal bands of each tile. All three train for 4,000 AdamW updates with batches of 192, using the same boards within initialization. The learning rate drops from 0.002 to 0.0004 after 3,200 updates. We ran three initializations per architecture.
+
+\paragraph{Search.}
+For each possible next inspection, the two hypothetical images differ only in that lamp. We use the known red and green templates. The network assigns the probability of green. The value of stopping is the largest predicted repair probability. Working backwards from the budget, we compare stopping with the probability-weighted value after each possible inspection minus 0.03. The $1,697$ possible images with up to four lamps lit include some physically impossible histories. Only purchased replies determine the path. No simulator fault probabilities are supplied to the planner.
+
+\paragraph{Learning a common order.}
+For the frozen colour-preserving models let $D_{ij}$ denote the change in the forecast for lamp $j$ when we change $i$ from red to green. We sort doors first by descending predicted repair probability on the blank board. We break ties by descending $|D_{ij}|$ from previously ordered doors, most recent first, then by position. We round both keys to the nearest half before comparison. Removing the dependence key gives the position control. We count full outcomes in this order on 8,192 additional training boards. The resulting table contains 16 distinct outcomes with the dependence key and 64 without. At test time the same search uses observed lamp states to condition the table. An unseen history defaults to the original repair frequencies and equal lamp odds.
+
+\paragraph{Matched comparisons.}
+Each set of 256 layouts supplies 4,096 cases under the training law, crossing two targets, two switch positions and four local faults (none or one of three). We separately enumerate 4,096 cases with two or three failed groups. The schedule control averages over every independent pairing of histories and recipient cases within layout, preserving the distribution of spending. On fresh layouts the dependence key adds 7.88 percentage points over position alone (95\% interval 7.56--8.22, 5,000 paired resamples of layouts, averaging initializations first). The interval describes variation in layouts for fixed fits.
+
+\paragraph{Development sequence.}
+We added pairwise comparisons, then coarse colours, then the common outcome table after observing failures. The table uses additional data and a designed way of ordering the doors. We do not claim that a network independently invented the search procedure. The plans and changes are recorded in \path{docs/VISUAL_DIAGNOSTIC_PLAN.md}.
