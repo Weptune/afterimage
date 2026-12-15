@@ -19,7 +19,7 @@ STAGES = (
     "design", "dependence", "challenge",
     "push", "pushcost", "fifth", "outage",
     "unseen", "unnamed", "usestate", "relight", "adaptseq",
-    "adaptbound", "delayedq", "rawvision", "recovery", "limits", "conclusion",
+    "adaptbound", "delayedq", "rawvision", "recovery", "compose", "priorfull", "limits", "conclusion",
 )
 
 
