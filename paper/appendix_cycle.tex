@@ -97,7 +97,8 @@ Motion and motor failure & \path{physical-audit/}\\
 Unlabelled states and adaptive tests & \path{unnamed-states/}\\
 Adaptive boundaries, delayed questions, vision \& recovery & \path{adaptive-diagnosis/}\\
 Noisy images and unfamiliar buttons & \path{delayed-question-ladder/}\\
-Calibration, learned button models and repair costs & \path{epwm-self-cal/}\\\bottomrule
+Calibration, learned button models and repair costs & \path{epwm-self-cal/}\\
+Physical record and camera replay & \path{physical-record/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
@@ -107,8 +108,8 @@ See each evidence directory for the data and commands. The latest checks run fro
 python -m scripts.check_delayed_question_ladder
 python -m scripts.check_epwm
 python -m scripts.epwm_repair_stopping
+python -m scripts.physical_record
 \end{verbatim}
-For the early puzzles see \path{paper/numbers.tex} and \path{tests/reference/check_puzzles_companion.py}. Earlier training files can be outside the repository.
 
 
 \clearpage

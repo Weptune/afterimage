@@ -2,7 +2,13 @@
 
 ## Current status on 16 December 2026
 
-The latest completed results are integrated into the [88-page paper](../paper/main.pdf), pages 70–72 and Appendix N on page 88. Start with the [evidence README](evidence/epwm-self-cal/README.md), then the [development history](evidence/epwm-self-cal/DEV_HISTORY.md). All 12 final neural checkpoints are present. The version history discloses prior contact with the evaluation pool. This remains development evidence. Earlier sections below describe the previous 85-page checkpoint.
+Before launching a job, read the [preservation record](PRESERVATION_2026_12_16.md), [physical-record pilot](evidence/physical-record/README.md) and [plan](PHYSICAL_RECORD_PLAN.md). The one current paper is [main.pdf](../paper/main.pdf), now 90 pages. Page 73 and Appendix O on page 90 ask whether one paid physical edit can preserve a missing clue through total memory reset and establish a lower bound on a camera image's capture time.
+
+The finite pilot finds a two-position trade-off and a three-position solution under replay of the opening image. A replay just after the move is byte-identical to a live image, so the same policy falsely accepts every such frame. The working ingredients include a supplied opening reference, a symbolic marker readout and known candidate actions. For a follow-up, compare a task-only write, a camera-only challenge and a joint write on a budget-matched, noisy RGB version with unfamiliar marker layouts. Keep held-out test worlds and replay timing distinct from training and quantify unsafe acceptance and missed clues separately. Test a fresh challenge if a post-write replay is possible.
+
+### Earlier on 16 December 2026
+
+The detector and repair results occupy pages 70–72 and Appendix N on page 89 of the current paper. Start with the [evidence README](evidence/epwm-self-cal/README.md), then the [development history](evidence/epwm-self-cal/DEV_HISTORY.md). All 12 final neural checkpoints are present. The version history discloses prior contact with the evaluation pool. This remains development evidence. Earlier sections below describe the previous 85-page checkpoint.
 
 Reproduce with `python -m scripts.check_epwm`, `python -m scripts.epwm_repair_stopping` and the focused unittest suite. The new exact assay gives .729 cleanly above the .700 deferral baseline in a repair-only, known-map setting with optional checks. The actual multi-room calibration used mandatory checks and earned .644. In an unanchored scalar system, exchanging both named candidates leaves every response distribution unchanged. A learned controller needs an anchor, such as spatially resolved observations, to recover candidate identity.
 
