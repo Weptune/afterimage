@@ -32,8 +32,9 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 66 | Zero-exposure response-bit composition of a held-out 2-bay check from mundane primitives where greedy 1-step InfoGain stalls at zero. |
 | 67 | Separating prior mismatch from InfoGain-vs.-BrierGain objective mismatch, uncropped 36×36 zero-label vision and 1-seed eval-channel analysis. |
 | 68–69 | Four-rung delayed-question ladder combining noisy uncropped 36×36 RGB (frozen cal-split soft 4-bin channels) and anonymously permuted equal-price buttons, with actual RGB traces and four failure boundaries. |
-| 70–73 | Related work, limitations, conclusions and references |
-| 74–85 | Protocols, supervision, the evidence index, visual results and methods for the adaptive and delayed-question ladder studies (Appendices A–M). |
+| 70–72 | Detector recalibration, cross-room map tracking, neural button learning and the exact cost of another repair check. |
+| 73–76 | Related work, limitations, conclusions and references |
+| 77–88 | Protocols, supervision, the evidence index, visual results and methods for the adaptive and delayed-question ladder studies (Appendices A–N). |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
@@ -47,7 +48,7 @@ See [physical intervention and motor failure](../docs/evidence/physical-audit/RE
 
 See [unlabelled states and adaptive experiments](../docs/evidence/unnamed-states/README.md) for Figures 30–33, Table 28, the exact three-check comparison and Appendix K.
 
-See [adaptive boundaries, composition, full-board vision and recovery](../docs/evidence/adaptive-diagnosis/README.md) for Figures 34–39, Table 29 and Appendix L. See [delayed-question ladder with noisy RGB and unfamiliar controls](../docs/evidence/delayed-question-ladder/README.md) for Figures 40–41, Table 30, archived 36×36 checkpoints, calibration tables, matched RGB traces and Appendix M. The reproduction index is Table 32 on page 77.
+See [adaptive boundaries, composition, full-board vision and recovery](../docs/evidence/adaptive-diagnosis/README.md) for Figures 34–39, Table 29 and Appendix L. See [delayed-question ladder with noisy RGB and unfamiliar controls](../docs/evidence/delayed-question-ladder/README.md) for Figures 40–41, Table 30, archived 36×36 checkpoints, calibration tables, matched RGB traces and Appendix M. See [camera and button calibration](../docs/evidence/epwm-self-cal/README.md) for Figures 42–44 and Appendix N. The reproduction index is Table 32 on page 80.
 
 ## Build and verify
 

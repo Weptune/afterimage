@@ -1,6 +1,6 @@
 # Delayed-question diagnostics under noisy RGB and unfamiliar controls
 
-[Paper, pages 68–69 and 85](../../../paper/main.pdf) · [Prospective plan](../../DELAYED_QUESTION_LADDER_PLAN.md) · [Preceding study](../adaptive-diagnosis/README.md)
+[Paper, pages 68–69 and 87](../../../paper/main.pdf) · [Prospective plan](../../DELAYED_QUESTION_LADDER_PLAN.md) · [Preceding study](../adaptive-diagnosis/README.md)
 
 Development experiments, 15 December 2026. Strictly partitions development boards into 6,144 visual-training boards (`joint-training.npz[:6144]`), 2,048 visual-calibration boards (`joint-training.npz[6144:]`), and 2,048 held-out evaluation boards (`physical-audit/boards.npz`, 42 completely disjoint sign patches). `split_audit.json` verifies 0 board overlap across all three splits and 0/42 sign-patch overlap. All historical locked cohorts (`A–D`) and reserved namespaces in `afterimage/splits.py` remain untouched.
 

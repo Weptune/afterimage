@@ -1,0 +1,53 @@
+\clearpage
+\section{When should the cart recalibrate?}
+\label{sec:epwmcal}
+
+An occluder can make a still door look as though it moved. A silent button swap creates a different problem. The camera may be right about what it sees, while the cart is wrong about what it asked the motor to do. We tested these failures separately.
+
+\paragraph{Wait, then do something.}
+An idle comparison tells us how often the detector reports a change when nothing moved. To find out how it behaves on actual changes, we also use a working test room. Trying each button equally often across two known fixture states gives an average physical change rate of 0.6375 whatever the button order. We use that rate and the idle comparisons to estimate the distribution of detector scores after a real change. The individual outcomes need no labels. The fixture and its average rate are supplied.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/epwm_online_and_remap.pdf}
+\caption{Left, vision calibration under six image conditions. Each comparison uses 512 paired episodes and three frozen detectors. Right, mean reward as the map is reused and delayed-question skill around a silent remap, over 256 sessions of 16 rooms. The skill scores on the left exclude the extra calibration actions.}
+\end{figure}
+
+\paragraph{When calibration helps.}
+With the unseen occluder, eight idle comparisons alone moved the adaptive score from 39.1\% to 40.8\%. Thirty-two idle and thirty-two active comparisons raised it to 52.0\%, a gain of 12.9 points (paired 95\% interval 6.3 to 20.2). It also beat the fixed schedule using the updated detector by 13.6 points. The update lost 3.8 points under jitter and illumination, and 44.4 points when the artifact appeared only on acted frames. Under the latter condition a wait fails to predict what an unchanged image looks like after a button press.
+
+\paragraph{When the button order changes.}
+A policy that carried its estimated map forward took 27.2\% wrong repair decisions after a remap. Allowing a small chance of a change before each room reduced this to 12.1\% and lifted net repair reward from 0.451 to 0.530, still below immediate deferral at 0.700. One paid recalibration raised delayed-question skill further, while net reward slipped to 0.527. On stable maps, sharing the original eight-click fee across 16 rooms yielded 0.644 per room. These policies always paid for two room checks.
+
+\clearpage
+\subsection{Learning what a button does}
+\label{sec:epwmlearn}
+
+Could a model learn from examples when the same button does different things in different rooms? We kept the detector which reads both images and gives one change score. Every neural model received the same button presses and detector scores, including two sets of four calibration clicks. The flat models stored the whole history in one recurrent state or a Transformer. The structured model stored a vector for each button, shared the update rule across buttons, and used a separate within-room state. Swapping button labels swaps its forecasts by construction. Both families searched ahead over two actions using their own predictions.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/epwm_neural_vs_bayes.pdf}
+\caption{Delayed-question skill on 256 paired development episodes per condition and three fits per architecture. The 144-state reference uses a supplied law and estimated detector channels. The structured model and its no-context variant differ in both calibration inputs and score-noise augmentation.}
+\end{figure}
+
+\paragraph{What transferred.}
+On noisy stale-frame episodes the structured model with calibration context scored 64.3\%, against 36.5\% for the flat GRU and 35.0\% for the flat Transformer. The latter gap was 29.3 points (paired 95\% interval 19.3 to 39.1). Its own fixed schedule scored 46.8\% and replaying another episode's actions scored 53.6\%. The 144-state references scored 67.6\% and 68.5\%. Under the unseen occluder, the full and no-context models scored 34.6\% and 36.4\%. Every interval for the added context spans zero. The full model dropped to $-26.6$\% when the controller silently remapped after calibration.
+
+\paragraph{What this comparison establishes.}
+The neural planner learned from simulated interactions and detector outputs. Repair and camera readouts were fitted with labels. Two earlier designs were evaluated on the same board pool before the final design was chosen. The final readout was selected on a separate validation split, where noisy stale-frame skill was 71.6\%. We treat the later 64.3\% result as development evidence. The history is archived. The model updates button vectors inside a room. The cross-room tracker on the previous page is a separate experiment.
+
+\clearpage
+\subsection{When is one more check worth its price?}
+\label{sec:epwmstop}
+
+The cart on the previous pages had to buy two checks even if it already knew enough to repair, or if all its tests were uninformative. Here we tell the cart in advance that it will be asked to repair, give it the correct button map, and let it stop. This makes it possible to ask how much the decision to stop is worth before training an agent to make it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/epwm_repair_stopping.pdf}
+\caption{Exact expected rewards under the existing four-button simulator and the three frozen noisy detector channels, averaged across channels. Left, the cart can buy up to two checks. Right, the hypothetical fee of 0.40 buys a perfect map once and the map remains correct. This graph uses an informed planner under the estimated channels.}
+\end{figure}
+
+\paragraph{A cheap first check and a conditional second.}
+With clean binary outcomes and a fee of 0.05, push one candidate. If it moves, repair the other. If it stays still, push the other candidate. If both stay still, defer. This uses 1.8 checks on average and earns 0.730 net. Buying both checks up front earns 0.720. Under the estimated noisy detector channels optional stopping earns 0.729, with roughly 40\% correct repairs and fewer than 0.1\% wrong. The two-check planner stops immediately when a check costs about 0.0663 or more. At 0.05, a perfect map costing 0.40 clears the deferral baseline after 14 rooms. The previous eight-click procedure supplies an imperfect map and did not reach that benchmark.
+
+\paragraph{Why more rooms may still leave the repair unknown.}
+Without an anchored button map, take any possible room history and exchange the two candidate labels everywhere, including the hidden target in every room. The four scalar response laws stay equal at every action. Thus every adaptive policy sees the same distribution of histories in both cases. When the candidate labels are equally likely, the repair odds stay even regardless of how many rooms the cart visits. The carried belief can still improve forecasts and camera diagnosis. A fixture with a known target, a picture that shows which door moved, or labelled feedback can supply the missing distinction. Appendix~\ref{app:epwm} gives the assumptions.

@@ -1,5 +1,16 @@
 # Afterimage — Durable Continuation Guide (`ANTIGRAVITY_RESUME.md`)
 
+## Current status on 16 December 2026
+
+The latest completed results are integrated into the [88-page paper](../paper/main.pdf), pages 70–72 and Appendix N on page 88. Start with the [evidence README](evidence/epwm-self-cal/README.md), then the [development history](evidence/epwm-self-cal/DEV_HISTORY.md). All 12 final neural checkpoints are present. The version history discloses prior contact with the evaluation pool. This remains development evidence. Earlier sections below describe the previous 85-page checkpoint.
+
+Reproduce with `python -m scripts.check_epwm`, `python -m scripts.epwm_repair_stopping` and the focused unittest suite. The new exact assay gives .729 cleanly above the .700 deferral baseline in a repair-only, known-map setting with optional checks. The actual multi-room calibration used mandatory checks and earned .644. In an unanchored scalar system, exchanging both named candidates leaves every response distribution unchanged. A learned controller needs an anchor, such as spatially resolved observations, to recover candidate identity.
+
+The highest-value next pilot is a matched RGB test that crosses an actual room edit with a button remap and a camera-only change. Compare selective reset and carry of room and instrument states against a parameter- and planner-matched flat model. Pay for waits and active anchors and include an option to stop. Add spatial observation tokens before claiming that the neural model can track which door moved. Freeze the pilot design before sampling fresh development layouts. Start by checking the scalar symmetry and the exact stopping reference under the new observation model.
+
+
+## Historical resume point, 15 December 2026
+
 - **Last updated:** 15 December 2026
 - **Branch:** `codex/integrated-paper` (local; no push or external submission authorized)
 - **Latest research base:**

@@ -95,28 +95,21 @@ Fallible reference and controls & \path{fallible-reference/}\\
 Designing checks from images & \path{visual-diagnostic/}\\
 Motion and motor failure & \path{physical-audit/}\\
 Unlabelled states and adaptive tests & \path{unnamed-states/}\\
-Adaptive boundaries, delayed questions, vision \& recovery & \path{adaptive-diagnosis/}\\\bottomrule
+Adaptive boundaries, delayed questions, vision \& recovery & \path{adaptive-diagnosis/}\\
+Noisy images and unfamiliar buttons & \path{delayed-question-ladder/}\\
+Calibration, learned button models and repair costs & \path{epwm-self-cal/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Checking the latest experiments without training.}
-Run these commands from the project root.
+\paragraph{Reproduction.}
+See each evidence directory for the data and commands. The latest checks run from the project root:
 \begin{verbatim}
-python -m scripts.check_memory_action
-python -m scripts.check_second_question
-python -m scripts.check_calibration
-python -m scripts.check_recheck
-python -m scripts.check_recheck_scale
-python -m scripts.check_visual_scale
-python -m scripts.check_fallible
-python -m scripts.check_visual_diagnostic
-python -m scripts.check_diagnostic_joint
-python -m scripts.check_physical_audit
-python -m scripts.check_unnamed
-python -m scripts.check_adaptive_diagnosis
+python -m scripts.check_delayed_question_ladder
+python -m scripts.check_epwm
+python -m scripts.epwm_repair_stopping
 \end{verbatim}
-\paragraph{Source material.}
-For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. See \path{HANDOFF.md}, \path{jobs/} and \path{paper/make_*.py}.
+For the early puzzles see \path{paper/numbers.tex} and \path{tests/reference/check_puzzles_companion.py}. Earlier training files can be outside the repository.
+
 
 \clearpage
 \section{Visual scaling and inspection protocols}

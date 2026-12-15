@@ -1,4 +1,12 @@
-# Afterimage | 15 December 2026 (Paper corrections + Delayed-question ladder under noisy RGB & unfamiliar controls)
+# Afterimage | 16 December 2026
+
+The [88-page manuscript](paper/main.pdf) now covers online detector calibration, neural button representations and optional stopping on pages 70–72 and 88. See the [results and reproduction guide](docs/evidence/epwm-self-cal/README.md), [neural development history](docs/evidence/epwm-self-cal/DEV_HISTORY.md) and [exact stopping plan](docs/EPWM_REPAIR_STOPPING_PLAN.md). The build checks 60 stages and 82 source files. Verified 140 internal links and 81 bookmarks. The 47 targeted tests passed. A fresh replay of validation from the final checkpoints matched the stored aggregate scores.
+
+Active plus idle calibration improves the occluded adaptive condition from 39.1% to 52.0% in the supplied working fixture and fails when the corruption is action-only. The separate map tracker cuts wrong repairs after a remap from 27.2% to 12.1%. The final structured neural model reaches 64.3% on noisy stale-frame development episodes against 35.0% and 36.5% for flat baselines. Earlier evaluation-pool contact is disclosed. The added camera calibration context has an inconclusive neural effect. The saved neural model uses a frozen scalar detector and still fails under silent remapping.
+
+Given the true map, a known repair question and two optional checks at 0.05 each, exact net reward is 0.729 under the frozen noisy detector channels. At roughly 0.0663 per check the planner defers immediately. A hypothetical perfect map for 0.40 clears the deferral baseline after 14 rooms under those conditions. The actual eight-click calibration scored 0.644 across 16 rooms with mandatory checks. Under a symmetric pair of named targets, scalar histories without a map anchor leave repair ambiguous, even across rooms.
+
+## Previous delayed-question results
 
 The [85-page paper](paper/main.pdf) corrects the M4/M3B/M5 descriptions against code and adds a two-page, four-rung delayed-question ladder under noisy uncropped $36\times 36$ RGB and anonymously permuted buttons (pp. 68–69, Figures 40–41, Table 30), with Appendix M on page 85. See the [prospective plan](docs/DELAYED_QUESTION_LADDER_PLAN.md), [results and reproduction guide](docs/evidence/delayed-question-ladder/README.md), [durable continuation guide](docs/ANTIGRAVITY_RESUME.md) and [standalone source](paper/afterimage-tex.zip). The build checks 57 stages and 77 source files. Verified 136 internal links, 77 bookmarks and zero blank pages. All 42 targeted tests in `test_delayed_question_ladder`, `test_adaptive_diagnosis`, `test_unnamed`, `test_physical_audit` and `test_splits` passed without PyTorch.
 

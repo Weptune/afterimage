@@ -1,5 +1,12 @@
 # Research log
 
+## 2026-12-16 — Evidence about instruments and the price of checking
+
+Archived Antigravity's finished online-calibration and neural sweeps, 12 checkpoints, the checkpoint-matched validation and evaluation receipts, and [development history](docs/evidence/epwm-self-cal/DEV_HISTORY.md). Verified stored results and reported the separate camera calibration, remap tracking and neural dynamics comparisons in the single manuscript. Neither the calibration-context ablation nor neural silent-remap recovery supports a positive claim.
+
+Before computing the new outcomes, wrote [the repair stopping plan](docs/EPWM_REPAIR_STOPPING_PLAN.md) at `38facf7`. Compared exact repair policies under the supplied stable map using the clean binary law and each archived noisy detector channel. The optional two-check policy earns about .729 at .05, while the best fixed length and sequence yield .719. Buying a perfect map for .40 requires 14 rooms in this limited case. An exact label-swap invariance explains why carrying evidence from unanchored scalar responses can improve prediction without making repair possible. Added the reference calculation, independent recursion, price figure and manuscript appendix. All new work is development.
+
+
 ## 2026-12-15 (cont. 4) — Delayed-question ladder under noisy uncropped 36×36 RGB and unfamiliar opaque controls (Rungs 0–4)
 
 Followed prospective internal plan [docs/DELAYED_QUESTION_LADDER_PLAN.md](docs/DELAYED_QUESTION_LADDER_PLAN.md) (committed at `947a58e` before running outcomes). Archive: [docs/evidence/delayed-question-ladder/README.md](docs/evidence/delayed-question-ladder/README.md).
