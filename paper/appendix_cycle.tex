@@ -72,7 +72,7 @@ The sequence of visual scale tests is recorded in \path{docs/VISUAL_SCALE_PLAN.m
 \section{Reproduction}
 \label{app:repro}
 
-For the maze results, start with Tables~\ref{tab:ab} and~\ref{tab:junction}. For the relational tasks, a useful first check is to compare the two histories in Figure~\ref{fig:films}, then reproduce the count in Table~\ref{tab:parity-memory}. For the transfer result, compare the rounded and unrounded rows of Table~\ref{tab:physical}. The two rows refer to different information available to a decoder.
+Start with Tables~\ref{tab:ab} and~\ref{tab:junction} for the mazes. Compare the two histories in Figure~\ref{fig:films} and reproduce the count in Table~\ref{tab:parity-memory}. Table~\ref{tab:physical} compares rounded and unrounded memories.
 
 \begin{table}[H]\centering\small
 \caption{Where to check the evidence. All directories are relative to \protect\path{docs/evidence/}. Earlier rows measure individual predictions or trials. Later pair results require both histories to succeed.}
@@ -93,12 +93,13 @@ Choosing checks and detecting changes & \path{active-recheck/}\\
 Visual scale and larger arrays & \path{visual-scale/}\\
 Fallible reference and controls & \path{fallible-reference/}\\
 Designing checks from images & \path{visual-diagnostic/}\\
-Motion and motor failure & \path{physical-audit/}\\\bottomrule
+Motion and motor failure & \path{physical-audit/}\\
+Unlabelled states and adaptive tests & \path{unnamed-states/}\\\bottomrule
 \end{tabularx}
 \end{table}
 
 \paragraph{Checking the latest experiments without training.}
-From the project root run the following commands. Each checks archived results without evaluating new worlds.
+Run these commands from the project root.
 \begin{verbatim}
 python -m scripts.check_memory_action
 python -m scripts.check_second_question
@@ -110,6 +111,7 @@ python -m scripts.check_fallible
 python -m scripts.check_visual_diagnostic
 python -m scripts.check_diagnostic_joint
 python -m scripts.check_physical_audit
+python -m scripts.check_unnamed
 \end{verbatim}
 \paragraph{Source material.}
 For carousel and parity see \path{paper/numbers.tex}. Some early training files remain outside the repository. The independent enumerator is \path{tests/reference/check_puzzles_companion.py}. See \path{HANDOFF.md}, \path{jobs/} and \path{paper/make_*.py}.

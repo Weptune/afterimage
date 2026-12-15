@@ -1,0 +1,20 @@
+\clearpage
+\section{Detecting change and choosing three experiments}
+\label{app:unnamed}
+
+\paragraph{First encounter.}
+We reuse the 2,048 layouts in Appendix~\ref{app:physical}. Each evaluation draws 256 streams of 192 boards with replacement. On audits 1 through 39 let $p$ be the working prediction and $x$ indicate a changed image. For a shift $s$ in log odds the likelihood ratio is $\exp(sx)/(1-p+p\exp s)$. We multiply these ratios from each possible start through the current audit. We average over starts (future starts contribute one) and $s\in\{-4,-2,-1,1,2,4\}$. The first value reaching 20 raises an alarm. We measure false alarms empirically because the working law is estimated.
+
+In the repair experiment the periodic audit replaces the planned action. It maximizes the smaller of the two working rates and uses their mean for $p$. After an alarm, compare the old rate against the observed rate since the most likely change, adding one count to each outcome. Average the reverse likelihood ratio over unknown return times. Restart at equal lamp odds when this ratio reaches 20. Buying extra audits while change evidence exceeded one reduced outage reward to 0.719.
+
+\paragraph{Unlabelled streams.}
+The lamp interpretation switches with probability $1/64$. Independently the motor starts working with probability $2/3$, stops with probability $1/64$ and restarts with probability $1/32$ per step. Use the original 8,192 training layouts and uniform pushes. Fit an action-conditioned hidden Markov model to 256 streams and validate on 128. Each has 192 boards. Initialize transitions at $0.9I+0.1\mathbf{1}\mathbf{1}^\top/K$ and motion probabilities uniformly in $[0.15,0.85]$. Run 36 expectation-maximization updates, adding 0.5 to initial and outcome counts and 0.1 to transition counts. Keep the best training likelihood of three starts for $K>1$. Select the smallest model within one standard error of the best validation loss using paired stream differences. For $K=1$ through 5 the first losses were 0.6621, 0.4413, 0.3986, 0.3988 and 0.3991.
+
+\paragraph{Repair transfer.}
+Project each movement vector onto the line segment from wrong to right in the earlier calibration. Use the fractional distance along it as the probability of a correct recommendation. Given the state, factor repair and movement probabilities for lamp-guided pushes. Without lamps average over the two possible assignments of the first candidate. Use the same 64-step planning procedure on the initial distribution, all corners and 768 sampled probability vectors. Intervals use 5,000 paired resamples of streams conditional on the fits.
+
+\paragraph{Light and motion.}
+In two new training samples we replace a quarter of random pushes in expectation with flashes. Equipment starts uniformly in working, stalled or stale and switches to a uniformly chosen other condition with probability $1/32$. Search up to six states. For state probabilities $b$, action change rates $r$ and binary entropy $H$, choose the action maximizing $H(b^\top r)-b^\top H(r)$. Update after each image. We added the three-check test after finding that a flash also won before any pushes.
+
+\paragraph{Exact comparison.}
+On working equipment, each push of a free door succeeds independently with probability 0.8. A jammed door, stalled motor or stale frame precludes visible movement. A flash is visible independently with probability 0.95 unless the camera is stale. For each path multiply its three conditional response probabilities. Weight its forecast error by this product. For forecast $q$ and actual rate $r$ the expected squared error is $(q-r)^2+r(1-r)$. The informed predictor uses the exact posterior mean rate. For the adaptive optimum minimize expected remaining error recursively over all nine actions at each branch. See \path{docs/UNNAMED_STATES_PLAN.md}.

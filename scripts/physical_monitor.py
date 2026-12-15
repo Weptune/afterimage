@@ -54,7 +54,12 @@ def points(dynamic=False):
 
 def policies(fit,depth=64,dynamic=False,restricted=False):
     mass,trans,expense = model(fit,dynamic)
-    b = points(dynamic)
+    return plan_vectors(mass,trans,expense,points(dynamic),depth,restricted)
+
+
+def plan_vectors(mass,trans,expense,b,depth=64,restricted=False):
+    """Point-based search shared by supplied and learned state models."""
+    expense = expense.copy()
     if restricted:
         expense[5:] = 1000.
     chance = mass.sum(-1)

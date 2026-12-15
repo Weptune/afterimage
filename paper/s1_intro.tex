@@ -15,7 +15,7 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent{\large\bfseries A guide to the experiments}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.94\linewidth]{figures/camera_sequence.pdf}
+\includegraphics[width=.86\linewidth]{figures/camera_sequence.pdf}
 \caption{A junction replay. The side passage disappears from view. Only the front passage is visible when the camera returns. A good prediction of that frame tells us little about the side passage.}
 \label{fig:camera}
 \end{figure}
@@ -23,7 +23,7 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent Follow the page numbers to see how each result led to the next test.
 
 \begin{center}\small
-\renewcommand{\arraystretch}{1.01}
+\renewcommand{\arraystretch}{.96}
 \begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Question & Test\\\midrule
@@ -45,6 +45,8 @@ Page & Question & Test\\\midrule
 \pageref{sec:fallible} & Can it trust the test? & Inspect a door already ruled out.\\
 \pageref{sec:design} & Can it design a check? & Choose which lamps to light from an image.\\
 \pageref{sec:push} & What if every lamp lies? & Push a door, then test the motor itself.\\
+\pageref{sec:unseen} & Can it discover a failure? & Hide the fault list. Let it try light and motion.\\
+\pageref{sec:adaptseq} & Why adapt the experiment? & Compare with every fixed plan of three tests.\\
 \bottomrule
 \end{tabularx}
 \end{center}
