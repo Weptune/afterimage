@@ -1,0 +1,96 @@
+\clearpage
+\section{When does adapting the experiment actually pay?}
+\label{sec:adaptbound}
+
+The three-check comparison on the previous page was small and exploratory: two fits beat the best fixed sequence on one balanced four-condition mixture. Four skeptical tests follow immediately. Was that margin seed luck? Does a simple human rule match it? What happens when equipment is mostly healthy? And how much came from spending less money versus gathering better information?
+
+\paragraph{Five fresh draws and a two-line rule.}
+Using a second, independent exact enumerator (Appendix~\ref{app:adaptive}), we replicated the unlabelled nine-action training across five fresh experience draws (seeds 18101--18105), crossing two draws with three initialization batches. Every fresh draw selected four latent states, began with a flash, and beat the informed fixed optimum (0.09054) on the balanced test, scoring 0.08596--0.08671 (mean 0.08625; zero initialization variance on crossed draws). Working-only, within-stream-shuffled and pooled-shuffled training controls all failed (0.3337, 0.1654, 0.2352), as did resetting posteriors (0.2387), breaking action correspondence (0.1534) and marginal frequencies (0.2387); consistent command relabelling left risk unchanged to machine precision. Yet the learned tree matches a two-line human rule---flash first, repeat if dark, otherwise push an excluded door and test candidate~1 if it moves---which scores 0.08487 under exact Bayesian inference, identically matching the learned tree under exact inference. What unlabelled state learning supplied was latent compression: a direct empirical short-history lookup fitted to the same logs scored only 0.1187 (fit~1) and 0.1321 (fit~2).
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=.90\linewidth]{figures/adaptive_boundary.pdf}
+\caption{Exact boundaries of the adaptive gain. Left: signed MSE gain of five fresh unlabelled HMM fits over the informed fixed optimum across 51 mixtures (blue positive, red negative; gold box marks the balanced test). Right: cost--risk frontier on the balanced test against the randomized fixed-schedule lower convex hull.}
+\label{fig:adaptbound}\vspace{-4pt}
+\end{figure}
+
+\paragraph{Where the winner reverses and how price separates from information.}
+Across 51 mixtures (Figure~\ref{fig:adaptbound}), frozen fits beat the informed fixed optimum for $p_{\text{work}}\in[0.1,0.5]$ when both failures occur (up to +0.0065 at $p_{\text{work}}=0.4$), tie fixed/adaptive optima at $p_{\text{work}}=0$ (0.00265), and \emph{reverse} once $p_{\text{work}}\ge 0.6$ (losing by 0.0134 at $p_{\text{work}}=0.9$ because the uniform-trained model still flashes first). Lowering push reliability to 0.50 or flash reliability to 0.70 likewise flips the winner back to fixed plans, while mild false-change noise ($\epsilon=0.02$) widens the adaptive gain to +0.0063. At the learned tree's average fee of 0.397, any randomized mixture of fixed schedules with exact Bayesian inference reaches at best 0.1058 MSE (0.019 worse than the learned fits), and under a hard 0.51 cap the informed fixed optimum is 0.0938 against 0.0861--0.0878 for the learned fits.
+
+\clearpage
+\subsection{Choosing an experiment before knowing the question}
+\label{sec:delayedq}
+
+Returning directly to this paper's title question, we now ask whether an agent can choose its experiments before learning which answer it will have to give.
+
+\paragraph{Three delayed questions on six unmerged physical states.}
+We unmerge hardware (working, stalled, stale) from jammed target (candidate~1 or~2) into six persistent states. The cart runs $B\in\{2,3\}$ checks from the nine commands. Only after the budget ends do we freeze its internal state, fork identical copies and reveal one of three questions, with no further observations allowed: \textbf{Q1 (Forecast)}, next-change squared error across all nine commands; \textbf{Q2 (Repair or defer)}, repair candidate~1, repair candidate~2, or defer for 0.70; and \textbf{Q3 (Post-restoration counterfactual)}, if motor power were restored right now (leaving a stale camera unchanged), would pushing an excluded door visibly move?
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/delayed_question.pdf}
+\caption{Left: exact normalized gain on each delayed question at budget $B=2$. Each single-question optimum starts with a different first action and leaves another question weak; the learned InfoGain HMM gets 0\% gain on Q2 (deferring 100\%). Right: byte-identical current board pixels ($0/3{,}888$ differ) and identical immediate repair (defer), yet earlier prefixes flip the next diagnostic action in all seven learned models.}
+\label{fig:delayedq}
+\end{figure}
+
+\paragraph{An exact three-way conflict.}
+Table~\ref{tab:delayedq} and Figure~\ref{fig:delayedq} expose a sharp conflict. At $B=2$, Q1-opt starts with an excluded push (0.0964 MSE, but 75.0\% live-camera accuracy on Q3---the zero-check baseline); Q2-opt pushes candidate~1 directly (0.8200 reward, again 75.0\% on Q3); and Q3-opt flashes first (99.8\% camera accuracy, dropping Q2 to 0.7570). The exact adaptive optimum for an unknown uniform mixture hedges by pushing an excluded door first, then branching to candidate~1 if it moves or to a flash if it stays still---reaching 82.6\% mean normalized gain against 66.9\% for the best fixed pair.
+
+\begin{table}[H]\centering\small
+\caption{Exact scores on the six-state delayed-question benchmark for budgets $B=2$ and $B=3$. Native readouts for the unlabelled HMM use working-only anchors for Q2 and scaled flash rates for Q3; Bayes-decoded rows apply exact inference to the same learned action tree.}
+\label{tab:delayedq}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{$B=2$ checks} & & \multicolumn{4}{c}{$B=3$ checks}\\
+\cmidrule{2-5}\cmidrule{7-10}
+Policy & $a_1$ & Q1 MSE & Q2 rew & Q3 acc & & $a_1$ & Q1 MSE & Q2 rew & Q3 acc\\\midrule
+Q1-opt (forecast) & Excl & \textbf{0.0964} & 0.780 & 75.0\% & & Excl & \textbf{0.0788} & 0.828 & 98.7\%\\
+Q2-opt (repair) & Cand1 & 0.1229 & \textbf{0.820} & 75.0\% & & Cand1 & 0.0899 & \textbf{0.836} & 75.0\%\\
+Q3-opt (restoration) & Flash & 0.1390 & 0.757 & \textbf{99.8\%} & & Flash & 0.1308 & 0.788 & \textbf{100.0\%}\\
+Delayed fixed opt & Cand1 & 0.1229 & 0.820 & 75.0\% & & Cand1 & 0.1050 & 0.820 & 98.3\%\\
+Delayed adaptive opt & Excl & 0.1097 & 0.780 & 98.3\% & & Excl & 0.0788 & 0.828 & 98.7\%\\
+Exact Bayes InfoGain & Flash & 0.1390 & 0.757 & 99.8\% & & Flash & 0.1046 & 0.817 & 100.0\%\\
+Learned fit~1 (native) & Flash & 0.1246 & 0.700 & 99.8\% & & Flash & 0.0878 & 0.776 & 100.0\%\\
+Learned fit~1 (Bayes dec.) & Flash & 0.1197 & 0.700 & 99.8\% & & Flash & 0.0849 & 0.776 & 100.0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The unlabelled HMM fits reveal a subtle failure of training-prior mismatch. Because training weighted working, stalled and stale equally (1/3 each), after a visible flash the fitted belief still placed half its remaining mass on a stalled motor, so mutual information picked an excluded push before testing candidate~1. At $B=2$ that left zero checks for candidate identity, reducing Q2 to 0.700 (pure deferral) even under an exact Bayesian decoder. At $B=3$ native readouts captured 98.5--99.3\% of the Bayes-decoded tree value (0.826--0.832 vs.\ 0.839 mean normalized gain), proving the Q2 shortfall (0.776 vs.\ 0.817 for exact-prior InfoGain) came from which experiment the tree chose rather than readout loss.
+
+\paragraph{Same current pixels, opposite next experiment.}
+Finally, on matched histories sharing an identical rendered board (0 of 3,888 RGB values differ) and identical immediate repair (defer), an earlier prefix of (flash visible, push still) led all seven learned models (fits 1--2 plus five fresh draws) to choose a push next, whereas (flash dark, push still) led all seven to choose a flash (Figure~\ref{fig:delayedq}, right). Resetting memory collapsed separation to 0/7; swapping belief states reversed the choice in 7/7 models; and an equal-$L_1$-norm (0.80) orthogonal edit swapping only the two working-candidate masses preserved the push choice in 7/7 models.
+
+\clearpage
+\subsection{Removing the privileged pixel-change bit}
+\label{sec:rawvision}
+
+Every test since page~52 compared aligned RGB frames for exact pixel equality. Any independent sensor noise or brightness shift on a stale after-frame makes the two images differ almost everywhere, breaking exact equality completely.
+
+\paragraph{A six-rung nuisance ladder without change labels.}
+We replaced the binary comparator with raw $12\times 12\times 3$ simulator door tiles trained on the 84 training sign patterns and evaluated on the 42 disjoint test sign patterns (4,000 held-out push and flash pairs per rung): clean tiles, global illumination shift ($\pm 24$ RGB units), independent Gaussian sensor noise ($\sigma=14$) applied to \emph{all} frames including stale after-frames, random 1-pixel alignment jitter with noise ($\sigma=10$), a flashing $2\times 2$ corner distractor with illumination and noise, and a held-out combined out-of-distribution rung adding an unseen $4\times 4$ occluder patch. We compared exact pixel equality, a raw $L_1$ threshold, a strong hand baseline subtracting mean brightness and minimizing $L_1$ over all nine 1-pixel shifts, a 22,321-parameter supervised pair CNN (three seeds), and an identical CNN (\textbf{CNN-PU}, three seeds) trained with \emph{zero change labels} by contrasting unlabelled acted pairs against null-action wait pairs (two noisy captures of the same unchanged tile) and setting its threshold solely from the 96th percentile of wait pairs.
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=.90\linewidth]{figures/raw_vision_ladder.pdf}
+\caption{Removing the privileged pixel-change bit. Top: actual $12\times 12$ simulator door tiles (slid vs.\ stale twin with independent nuisances). Bottom: held-out change-detection accuracy across 42 disjoint sign patterns and end-to-end strictly unlabelled HMM refits.}
+\label{fig:rawvision}\vspace{-4pt}
+\end{figure}
+
+\paragraph{What survived and what broke.}
+Exact pixel equality collapsed from 100\% on clean tiles to 49.7--50.6\% on every noisy rung; raw $L_1$ dropped to 54.8\% under 1-pixel jitter; and aligned $L_1$ held 99.3--100\% through five nuisances before collapsing to 53.9\% on the unseen occluder (Figure~\ref{fig:rawvision}). The zero-label CNN-PU achieved 99.9\% (clean), 97.2\% (illumination), 98.3\% (noise+stale), 99.1\% (jitter), 97.0\% (distractor) and 80.8\% on the unseen occluder (matching supervised CNN's 79.6\%). Propagating held-out confusion rates into the exact tree kept the frozen HMM ahead of informed fixed plans on the first five rungs. Refitting a fresh unlabelled HMM end-to-end on zero-label CNN-PU outputs under noisy stale frames selected four states, chose flash first and reached 0.0980 MSE vs.\ 0.1052 informed fixed (+0.0073 gain, zero labels anywhere). On the unseen $4\times 4$ occluder, however, the remaining 19\% visual error shrank the oracle adaptive gap to 0.00023 and the refitted HMM lost to fixed (0.2051 vs.\ 0.1945).
+
+\clearpage
+\subsection{Closing the loop on randomized outages and recovery}
+\label{sec:recovery}
+
+On page~58, the learned three-state planner avoided wrong repairs during the fixed outage (boards 65--128) but skipped 35.14\% of repairs after restart because passive deferral stopped gathering observations and waited for Markov drift.
+
+\paragraph{Randomized onset, randomized duration, and active recovery probes.}
+To prevent board timing from leaking onset or recovery, we simulated 256 fresh streams of 192 boards under seven regimes with shared potential outcomes: the fixed outage (65--128), a \textbf{randomized outage} (onset uniformly in boards 25--85, duration 24--72, lamp flip inside the outage), healthy changing lamps, random cycling outages, a 40\% weak motor, a stale camera, and the display echo. On top of the frozen unlabelled three-state HMM (\texttt{fit-intact}), after five consecutive passive deferrals we tested probing visually excluded slot~2 (within the 11-action menu with lamps, or lamp-free at 0.24), plus a two-stage \textbf{flash-retest} using the nine-action HMM (spend 0.03 to flash first, pushing at 0.24 only if the flash is visible), alongside a cheap two-line human heuristic.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.96\linewidth]{figures/recovery_closed_loop.pdf}
+\caption{Closed-loop recovery across 256 streams $\times$ 192 boards. Left: post-restart deferral and median recovery latency (boards to three consecutive repair attempts) on fixed and randomized outages. Right: net reward across six regimes, exposing where probing helps and where it fails.}
+\label{fig:recovery}
+\end{figure}
+
+\paragraph{Faster recovery, real trade-offs.}
+Lamp-free probing cut post-restart deferral from 32.7\% to 11.9\% on fixed outages (median latency 13 to 2~boards; censored streams never resuming dropped from 3.5\% to 0.0\%) and from 27.5\% to 11.1\% on randomized outages (latency 13 to 4~boards; censored 2.7\% to 0.0\%), with wrong repairs at 0.1\% (Figure~\ref{fig:recovery}). Paired 5,000-resample stream net-reward gains over page~58 were +0.0025 [0.0007, 0.0044] on fixed outages (0.7609 vs.\ 0.7584), +0.0038 [0.0016, 0.0060] on randomized outages (0.7749 vs.\ 0.7712), and +0.0041 [0.0018, 0.0064] on healthy changing lamps (0.7797 vs.\ 0.7756, deferral 17.7\% to 9.7\%). Three trade-offs bound this gain: gating the push behind a 0.03 flash (\textbf{flash-retest}) cut stale-camera pushes from 21.9\% to 14.4\% and led learned policies there (0.7620, +0.0037 [0.0011, 0.0063]); on the 40\% weak motor, frequent probes lost to passive deferral (0.7110 vs.\ 0.7245, $-$0.0135 [$-$0.0179, $-$0.0093]); and the two-line rule beat every HMM on single outages (0.7840 random) yet collapsed below deferral on changing lamps (0.7049, 14.2\% wrong), cycling (0.6819) and weak motors (0.6638). Under the display echo, every motion-based policy still failed (0.34--0.40 net, 40--50\% wrong).
