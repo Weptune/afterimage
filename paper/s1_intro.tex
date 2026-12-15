@@ -15,7 +15,7 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent{\large\bfseries A guide to the experiments}
 
 \begin{figure}[H]\centering
-\includegraphics[width=.72\linewidth]{figures/camera_sequence.pdf}
+\includegraphics[width=.68\linewidth]{figures/camera_sequence.pdf}
 \caption{A junction replay. The side passage disappears from view. Only the front passage is visible when the camera returns. A good prediction of that frame tells us little about the side passage.}
 \label{fig:camera}
 \end{figure}
@@ -23,7 +23,7 @@ A small memory may suffice even when training fails to produce it. Conversely, a
 \noindent Follow the page numbers to see how each result led to the next test.
 
 \begin{center}\footnotesize
-\renewcommand{\arraystretch}{.80}
+\renewcommand{\arraystretch}{.78}
 \begin{tabularx}{.99\linewidth}{@{}r>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 Page & Question & Test\\\midrule
@@ -53,6 +53,7 @@ Page & Question & Test\\\midrule
 \pageref{sec:recovery} & How fast does it recover? & Probe during randomized outages and measure trade-offs.\\
 \pageref{sec:compose} & Compose a test from primitives? & Plan across zero-IG steps without a dedicated flash command.\\
 \pageref{sec:priorfull} & Fix prior mismatch and drop crops? & Separate InfoGain vs.\ BrierGain and run uncropped $36\times 36$ vision.\\
+\pageref{sec:dqladder} & Noisy RGB + unfamiliar buttons? & Hide button IDs and add stale noise before revealing the question.\\
 \bottomrule
 \end{tabularx}
 \end{center}

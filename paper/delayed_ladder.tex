@@ -1,0 +1,56 @@
+\clearpage
+\section{Delayed questions under noisy RGB and unfamiliar controls}
+\label{sec:dqladder}
+
+Can a cart choose useful evidence \emph{before} knowing the question when its camera delivers noisy uncropped $36\times 36$ frames (with literal replayed stale images), its four buttons are anonymously permuted, and every vision threshold and channel is frozen strictly on a disjoint calibration split?
+
+\paragraph{A four-rung ladder with zero test leakage.}
+Keeping the six-state delayed-question task---hardware $\{\text{working},\text{stalled},\text{stale}\}\times y\in\{0,1\}$---we freeze and fork state after $B\in\{2,3\}$ checks to score Q1 (physical-change Brier MSE), Q2 (repair 0/1 or defer 0.70, net of \emph{all} calibration and check fees) and Q3 (post-restoration MSE and live-camera accuracy; Appendix~\ref{app:dqladder}). \textbf{Rung~0} reproduces page~\pageref{sec:delayedq} to $1.1\times 10^{-16}$ (4-role clean bound: 86.3\% vs.\ 73.1\% fixed at $B=2$). \textbf{Rung~1} uses uncropped $36\times 36\times 3$ RGB with literal stale frames (pre-action replay + matched sensor noise; 0\% pixel eq, $L_1$ $15.55$ vs.\ $15.56$), three zero-label \texttt{FullBoardChangeCNN-PU} seeds trained on 6,144 boards, frozen on 2,048 disjoint calibration boards (hard $q_{96}$, soft 4-bin $[q_{90},q_{96},0.90]$; wait vs.\ acted-unchanged FP $0.040$ vs.\ $0.043$), and tested on 42 disjoint sign patches ($N=512$). \textbf{Rung~2} conceals clean buttons behind 8 balanced held-out permutations of $\{\text{Cand0},\text{Cand1},\text{Excl},\text{Flash}\}$ (uniform 24-perm prior; equal-price 0.05 buttons, 0 price leakage). \textbf{Rung~3} combines both (3 seeds $\times$ 256 layouts).
+
+\begin{figure}[H]\centering\vspace{-6pt}
+\includegraphics[width=.82\linewidth]{figures/dq_ladder_results.pdf}
+\caption{Delayed-question ladder ($B=2$, equal-price 0.05 buttons, frozen calibration channels). Left: Rung~1 (known map) vs.\ Rung~3 (opaque $C=8$) across visual shifts; frozen soft4 cushions hard-threshold collapse under unseen $4\times 4$ occlusion. Right: Rung~3 \texttt{noise\_stale} across mapping regimes with net Q2 after all fees.}
+\label{fig:dqladder}\vspace{-6pt}
+\end{figure}
+
+\begin{table}[H]\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{.88}
+\caption{Delayed-question ladder ($B=2$, equal-price 0.05 buttons; Rung~1/2 $N=512$, Rung~3 3 seeds $\times$ 256 layouts; frozen cal channels, \texttt{pooled\_id} on \texttt{combined\_ood}; 95\% CIs resampled over layouts).}
+\label{tab:dqladder}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Rung / condition & Policy & Q1 MSE & Q2 raw (net) & Wr / Def & Q3 acc & Norm & $\Delta$ vs.\ fix [95\% CI]\\\midrule
+R0 Clean exact & Adaptive & .0887 & .780 (.680) & 4.0/60\% & 98.2\% & 86.3\% & +13.2 pp (exact)\\
+R1 \texttt{noise\_stale} & PU soft4 & .0885 & .780 (.680) & 4.6/58\% & 98.7\% & 85.7\% & +11.1 [+2.2, +19.7]\\
+R1 \texttt{jitter\_illum} & PU soft4 & .0873 & .790 (.690) & 3.6/57\% & 98.5\% & 90.3\% & +22.6 [+14.1, +30.7]\\
+R1 \texttt{combined\_ood} & PU soft4 & .1624 & .692 (.592) & 4.4/89\% & 95.3\% & 40.3\% & $-$13.1 [$-$19.2, $-$6.9]\\
+R2 Opaque $C=8$ & Adaptive & .1149 & .761 (.261) & 7.8/54\% & 96.9\% & 70.4\% & +9.0 [+1.0, +17.3]\\
+R3 \texttt{noise\_stale} $C=8$ & PU soft4 & .1035 & .774 (.274) & 4.9/59\% & 96.6\% & 78.6\% & +14.5 [+5.0, +23.5]\\
+R3 \texttt{noise\_stale} $C=8$ & Replay & .1230 & .757 (.257) & 5.2/64\% & 88.2\% & 62.4\% & $-$16.2 [$-$24.1, $-$8.0] (vs.\ adp)\\
+R3 \texttt{combined\_ood} $C=8$ & PU soft4 & .1506 & .703 (.203) & 1.3/95\% & 94.7\% & 40.2\% & +1.8 [$-$3.9, +7.4]\\
+R3 \texttt{combined\_ood} $C=8$ & PU hard & .1916 & .676 (.176) & 12.4/67\% & 86.3\% & 4.6\% & $-$4.8 (collapsed)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{What the cart sees, what it tests, and where it breaks}
+\label{sec:dqtrace}
+
+On Rung~3 \texttt{noise\_stale} (8-click sandbox cal, equal-price opaque buttons), zero-label \texttt{PU-soft4} adaptive reaches \textbf{78.6\%} at $B=2$ (Table~\ref{tab:dqladder}), beating calibration-conditioned fixed (64.1\%, +14.5~pp [+5.0, +23.5]), independent replay (62.4\%, +16.2~pp [+8.0, +24.1]), a hand rule (70.6\%) and history-blind (25.0\%) while the mapping stays uncertain half the time (50.7\% MAP). At $B=3$, \texttt{PU-soft4} reaches \textbf{90.6\%} (1.0\% wrong, 98.2\% Q3) vs.\ 78.7\% fixed (+11.9~pp [+5.0, +19.4]), 66.0\% replay (+24.6~pp) and 78.3\% hand rule; on Rung~1 \texttt{jitter\_illum}, frozen \texttt{soft4} beats hard by +19.1~pp (90.3\% vs.\ 71.2\%).
+
+\begin{figure}[H]\centering\vspace{-5pt}
+\includegraphics[width=.82\linewidth]{figures/dq_ladder_frames.pdf}
+\caption{Actual $36\times 36$ held-out frames from Rung~3 (seed~19101, board~0). Top: under held-out $(u_0,u_1,u_2,u_3)=(\text{Flash},\text{Cand0},\text{Cand1},\text{Excl})$ with matched $\sigma=14$ noise, a visible flash ($p=1.00$, bin~3) routes step~2 to $u_1$ (Q2/Q3 correct), whereas dark ($p=0.35$, bin~0) flips step~2 to $u_3$ (Q2 defer). Bottom: under the unseen $4\times 4$ occluder on a literal stale frame, $p=0.409$ trips hard $q_{96}=0.363$ but lands in uncertain bin~2 ($<0.90$) under frozen \texttt{soft4}.}
+\label{fig:dqframes}\vspace{-5pt}
+\end{figure}
+
+\paragraph{Four verified failure boundaries.}
+The ladder locates exactly where performance breaks (Figures~\ref{fig:dqladder}--\ref{fig:dqframes}):
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\item \textbf{Calibration price and price leakage.} Eight equal-price clicks cost 0.40, dropping Rung~2 net Q2 from 0.761 to 0.261 (and $-1.068$ at 0.24 push fees), so calibration pays only when amortized across sessions. Standard 0.03/0.24 pricing leaks \texttt{Flash}, lifting zero-cal skill from 30.5\% to 55.7\% and justifying equal-price anonymous buttons.
+\item \textbf{Unidentifiable faulty-room calibration.} Four clicks inside the same potentially faulty room (\texttt{faulty\_room\_cal\_c4}) yield 99.0--99.3\% Q3 accuracy yet keep \texttt{Cand0}/\texttt{Cand1} symmetric (100\% Q2 defer, 0.0\% wrong); under a stale camera every button emits zero, preserving near-maximum mapping entropy ($H=3.178$ vs.\ $\log 24 = 3.178$~nats).
+\item \textbf{Occlusion calibration shift.} On held-out \texttt{combined\_ood}, frozen \texttt{soft4} lifts Rung~3 over hard thresholding (4.6\% to 40.2\%, wrong repairs 12.4\% to 1.3\%), yet on Rung~1 frozen adaptive (40.3\%) loses to fixed (53.4\%, $-13.1$~pp) because 28\% OOD false positives misdirect step-1 branching (a test-labelled oracle channel on seed~0 recovers 61.9\% vs.\ 56.0\%, isolating calibration shift).
+\item \textbf{Wrong maps, remaps and literal frozen cameras.} Frozen derangements ($-67.4\%$ Rung~2, $-68.9\%$ Rung~3) and silent post-cal remaps ($-29.8\%$, $-28.4\%$) drive wrong repairs to 17.8--25.0\%. Finally, on the two-bay room (Rung~4), a \textbf{literal frozen opening frame} with distinct Bay~A/B tiles (204/432 px) makes turning (\texttt{face\_B}) an immediate 0.5623-nat stale-camera leak; matching base bay appearances restores the 0.000-nat trap (0/4,096 action-inferred context errors).
+\end{enumerate}
