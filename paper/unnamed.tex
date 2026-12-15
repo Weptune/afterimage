@@ -1,0 +1,129 @@
+\clearpage
+\section{What if nobody told the cart its motor could break?}
+\label{sec:unseen}
+
+The planner on the previous page had a list of possible failures. Take the list away. A cart that has only used working equipment faces two questions. Can it notice that an experiment has stopped behaving as expected? Can it work out what went wrong?
+
+\paragraph{What would surprise the cart?}
+A jammed door should stay still. So should a free door when the motor is dead. A cart that keeps pushing the door it thinks is jammed can spend a great deal on experiments without ever seeing a surprising result.
+
+We gave four carts the same schedule and budget. Every fifth board, starting with the first, each read the lamps and pushed one door. One tried the most likely jam. Another tried the door most likely to move. The others picked a door at random or alternated between the two possible jams. We supplied the same rule for raising an alarm when the pattern of motion changed. It used predictions from working equipment alone. We stopped the motor on board 65.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/unnamed_alarms.pdf}
+\caption{Each line counts the fraction of 256 streams that have raised an alarm. The cart testing a likely jam stays at zero through board 192. The cart expecting movement chooses the same excluded rank every time. We supplied the choice rules.}
+\end{figure}
+
+\paragraph{The first warning.}
+Testing for movement raised an alarm in all 256 streams by board 91, with a median of board 86. By board 96, random testing caught 236 outages and alternating caught 50. On healthy streams the movement test gave four false alarms in 256 sessions. When we halved the motor's success rate instead of stopping it, the test caught 44 changes by board 96 and 227 by the end.
+
+\paragraph{Acting on the warning.}
+On fresh streams we added the periodic movement check to the basic repair planner. We instructed it to pause repairs after an alarm and retest until movement appeared reliable again. With the same outage and lamp reversal as on the previous page, all 8,192 decisions on boards 97--128 changed from wrong repairs to deferrals. Net reward rose from 0.662 to 0.737 across the whole session. But the cart skipped 43.59\% of repairs after the motor restarted. With healthy equipment and stable lamps, the extra checks cut reward from 0.853 to 0.802.
+
+\clearpage
+\subsection{Learning a pattern nobody named}
+\label{sec:unnamed}
+
+An alarm says the old prediction is unreliable. It gives the cart no new prediction to use. We next let the cart experience repeated equipment changes during training. We hid every explanation of those changes.
+
+\paragraph{What the learner saw.}
+On each board we pushed a randomly chosen door. We saved two things for the learner. Which door did we push, ranked relative to the lamp recommendation? Did the image change? A sequence might begin with the first choice staying still and the sixth door moving. It contained no motor reading, correct repair or indication of when anything broke.
+
+We asked a statistical model to predict the next result from this history. It could group similar stretches of experience into one to five hidden states. Each state has its own probability of movement for each door. We chose how many states to keep by testing predictions on separate streams.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/unnamed_states.pdf}
+\caption{The first fit. In A the lamp recommendation barely moves. In C the other possible jam barely moves. In B even doors known to be free stay still. Letters are arbitrary. The model learned all 24 probabilities and how often the states change.}
+\end{figure}
+
+\paragraph{Does the middle row track a real event?}
+Three independent training samples each selected three states. For the first fit we marked a board when the probability of the least mobile state reached one half, using observations only through the current push. Only then did we compare with the simulator's motor record. On 256 fresh streams the mark caught 93.65\% of disabled boards and appeared on 1.71\% of working boards. Overall agreement was 96.75\%. This measures detection during random testing, before the cart chooses its own actions.
+
+\paragraph{Where does the evidence come from?}
+With a working motor throughout training, the same procedure kept two states. Shuffling each stream separately kept five. Some streams still contained more silent pushes than others. On fresh ordered data the shuffled fit predicted worse, with a loss of 0.567 against 0.407 for the original fit, in natural log units per push. Mixing pairs across streams as well as across time left just one state.
+
+\paragraph{What was supplied?}
+The rank comes from the earlier trained visual system. We compare aligned images for any changed pixel and assume that a few persistent states can explain the sequence. The learner has found a pattern of silence. A camera showing an old frame could produce exactly that pattern.
+
+\clearpage
+\subsection{Would the cart use the new state?}
+\label{sec:usestate}
+
+The new model predicts movement. How does that help choose a repair? We used the earlier calibration on working equipment, where the cart knew after training trials whether the lamp recommendation had been right. That gave us two familiar patterns of motion.
+
+We compared each new row in the figure with those two patterns. Row A closely resembled a correct lamp recommendation. Row C resembled an incorrect one. Row B lay almost equally close to both. The repair planner could now represent a situation in which silence gave little reason to prefer either door. We supplied this translation and the planner. Neither received feedback about correct repairs during the test.
+
+\begin{table}[H]\centering
+\caption{Fresh streams with the motor off on boards 65--128 and the lamp interpretation reversed from board 97. Percentages cover all 192 boards in all 256 streams. A deferral earns 0.70 before costs. Net reward subtracts every lamp and push fee.}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Correct & Wrong & Deferred & Pushed & Net\\\midrule
+Working equipment only & 82.00 & 18.00 & 0.00 & 20.86 & 0.672\\
+Mixed, forced to two states & 0.00 & 0.00 & 100.00 & 0.00 & 0.700\\
+Mixed, three states & 50.93 & 0.00 & 49.07 & 14.70 & 0.761\\
+Supplied restart model & 67.65 & 0.23 & 32.12 & 21.25 & 0.780\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Avoiding mistakes can hide missed opportunities.}
+On boards 97--128 the first model made every repair incorrectly. All three independent fits with three states deferred throughout. The first three-state fit gained 0.089 in full-session reward over training on working equipment alone (paired 95\% interval 0.087--0.092). But it still skipped 35.14\% of repairs after the restart. The model given a description of breakdown and recovery skipped only 13.89\%. Forcing two states on mixed experience was even more conservative. The cart never acted.
+
+\paragraph{Does it pay to prepare for trouble?}
+When the motor stopped and restarted at random and the lamp interpretation also changed, the learned model improved reward from 0.702 to 0.727. It made wrong repairs on 2.14\% of boards and deferred on 53.93\%. With the same changing lamps and a healthy motor it reduced reward from 0.805 to 0.778. A cautious policy has a price even when the equipment works.
+
+\paragraph{A different failure, exactly the same decisions.}
+We ran the motor normally but replaced each after-image during the outage with the image just before the push. Every recorded action, visible result and repair matched the stopped-motor run. More pushes cannot separate these two possibilities. What else could change the picture?
+
+\clearpage
+\subsection{A way to test the camera}
+\label{sec:relight}
+
+We added one command. Flash a lamp that is currently dark and look through the same camera. The light has its own power and comes on 95\% of the time. If the motor has stopped, the cart can still see the flash. If the camera keeps replaying the picture from before each command, the cart sees nothing change.
+
+\paragraph{What the cart had to learn.}
+We collected fresh streams with random pushes and flashes. The learner received a ninth action number and the same changed-or-still observation. Nobody told it which action used light or which failures were possible. The two fits kept six and four states. Both learned that one command could change the picture even when all eight others usually failed. Paired training with pushes alone kept three states in both runs.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/unnamed_light.pdf}
+\caption{A simulated board and two possible images after the same command. The first fit predicts the chance of seeing another flash on a fresh board. The camera failure affects only the view after a diagnostic command. The ordinary lamp readings remain available.}
+\end{figure}
+
+\paragraph{Which check would it choose?}
+After four still images from pushing four excluded ranks, we let the model choose the command expected to tell it most about its hidden state. Both fits chose the flash. We then asked whether a separate flash on the next board would be visible. Across 256 matched pairs, one with a stalled motor and one with a stale camera, both predicted the next image change correctly in 482 of 512 cases. Using another push instead gave 241 or 271 correct predictions. Including ordinary lamp readings, the fifth check cost 0.137 for a flash and 0.347 for a push.
+
+\paragraph{What does success mean here?}
+Simply repeating whether the first flash was visible matched both models' accuracy. A working motor that slipped four times gave the same flash results as a stopped motor. A power failure that disabled both motor and light looked just like a stale camera. The prediction concerns what the cart will see.
+
+There is a further catch. Both fits would have chosen the flash even before the first push. To learn whether the cart adapts its experiments to their results, we must let it choose a sequence from the beginning.
+
+\clearpage
+\subsection{Is the next experiment worth choosing on the spot?}
+\label{sec:adaptseq}
+
+Give the cart three checks. Afterward ask how likely each of the nine commands is to change the next picture. With working equipment, either the first or the second candidate is jammed. The other two possibilities are a stalled motor and a stale camera. All four situations are equally likely and last for the whole test. We calculated the result for every possible sequence of answers.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figures/unnamed_tree.pdf}
+\caption{The first fitted model chooses each check by how much it expects to learn. Follow the lower path. A visible flash leads to a motor test. Once the cart sees movement, it tests the door the lamps recommend. The second fit makes the same distinctions using rank 3 for both excluded-door tests.}
+\end{figure}
+
+\paragraph{Could a fixed sequence do as well?}
+We scored the squared difference between predicted probability and actual change, averaged over all nine possible next commands. Lower scores are better. We tried every one of the $9^3=729$ fixed sequences, including repeated commands. We also averaged over sequences chosen on independent streams and replayed on the current stream. This preserves the distribution of spending while breaking the connection between a result and the next question.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+How the checks are chosen & Error, fit 1 & Error, fit 2 & Mean fees\\\midrule
+Replay another stream's choices & 0.1210 & 0.1159 & 0.397\\
+Best fixed sequence for that fit & 0.0959 & 0.0928 & 0.720\\
+Choose after each answer & 0.0878 & 0.0861 & 0.397\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{How close is that to the best possible prediction?}
+Even a predictor given the exact rules and starting odds achieves only 0.0905 with its best fixed sequence. Given the freedom to adapt as well, it reaches 0.0788. Both learned models fall between those limits. The fees exclude ordinary lamp readings common to every sequence. A flash costs 0.03 and a push costs 0.24. The score measures forecasts, with no credit for saving money.
+
+This is a small, exploratory calculation. We supplied the commands and the rule for choosing informative ones. The learned predictions let the cart assemble a conditional experiment that beats any fixed sequence here. Appendix~\ref{app:unnamed} gives the calculation.

@@ -23,18 +23,22 @@ Open [main.pdf](main.pdf). This is the one current paper. The earlier exports in
 | 49–51 | A board image, a learned test of whether two readings are redundant and a failure that looks identical to success. |
 | 52–53 | A physical push distinguishes some identical lamp histories. Test the cost of checking and the value of planning ahead. |
 | 54–55 | After four still images the agent tests its motor. A later outage exposes the risk of assuming it will always work. |
-| 56–58 | Related work, limitations, conclusions and references |
-| 59–66 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests. |
+| 56–58 | Detecting a first outage, learning hidden states from movement and using those states to postpone repairs. |
+| 59–60 | A light tests the camera. An adaptive three-check experiment beats every fixed sequence for the balanced prediction task. |
+| 61–63 | Related work, limitations, conclusions and references |
+| 64–72 | Protocols, supervision, the evidence index, visual results and methods for the final diagnostic tests. |
 
 See the [evidence and regeneration guide](../docs/evidence/active-recheck/README.md) for Figures 17–19, including the underlying pictures, worlds and learned policies.
 
 See [visual scaling and inspection](../docs/evidence/visual-scale/README.md) for Figures 20–22, the 81 visual fits and the 12 inspection systems.
 
-See [fallible reference and timing](../docs/evidence/fallible-reference/README.md) for Figures 23–24, Tables 23–25 and 31, the paid observations and matched schedule exchanges.
+See [fallible reference and timing](../docs/evidence/fallible-reference/README.md) for Figures 23–24, Tables 23–25 and 32, the paid observations and matched schedule exchanges.
 
-See [designing a check from a board image](../docs/evidence/visual-diagnostic/README.md) for Figures 25–26, Table 26 and the paired cases behind the last section.
+See [designing a check from a board image](../docs/evidence/visual-diagnostic/README.md) for Figures 25–26, Table 26 and the paired cases behind the lamp study.
 
 See [physical intervention and motor failure](../docs/evidence/physical-audit/README.md) for Figures 27–29, Table 27, the fifth-push counterfactual and the outage comparison.
+
+See [unlabelled states and adaptive experiments](../docs/evidence/unnamed-states/README.md) for Figures 30–33, Table 28, the exact three-check comparison and Appendix K. The reproduction index is Table 30 on page 67.
 
 ## Build and verify
 

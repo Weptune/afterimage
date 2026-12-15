@@ -1,12 +1,20 @@
 # Afterimage | 15 December 2026
 
-The [66-page paper](paper/main.pdf) now includes a physical test of the lamp interpretation and a test of the motor itself on pages 52–55 and 66. See the [plan and subsequent decisions](docs/PHYSICAL_AUDIT_PLAN.md) and [evidence with reproduction commands](docs/evidence/physical-audit/README.md). The standalone source archive compiled from 59 files. Verified 102 internal links and 61 bookmarks. All 136 targeted tests passed.
+The [72-page paper](paper/main.pdf) adds five pages on discovering equipment failures and choosing experiments (56–60), with methods on page 72. See the [development plan](docs/UNNAMED_STATES_PLAN.md), [results and reproduction guide](docs/evidence/unnamed-states/README.md) and [standalone source](paper/afterimage-tex.zip). The build checks 49 stages and 65 source files. Verified 106 links and 67 bookmarks. All 145 targeted tests passed.
+
+A first failure can be flagged by deliberately testing something expected to move. Learning from repeated failures without equipment labels produced three persistent states on three independent samples. One state marked stalled boards with 93.65% sensitivity and a 1.71% false positive rate. The repair planner avoided costly errors on the fixed outage but skipped 35.14% of repairs after restart. The display could still hide a working motor.
+
+Both fits with a ninth command learned when to try a flash, an excluded door or a candidate. On a balanced four-condition forecast task they achieved .08781 and .08612 mean squared error against the informed fixed optimum .09054 and adaptive optimum .07881. The learner sees ranked actions and registered image differences. The action menu, information rule and rank are supplied. No reserved cohorts were used.
+
+Next, test whether the learned tree generalizes to unseen equipment mixtures, ordinary video noise and new layouts. Separate forecast gain from repair value and retain the exact fixed and adaptive comparisons. The first light result alone is matched by copying the last flash.
+
+## Previous physical checks, 15 December 2026
+
+The previous 66-page draft added a physical test of the lamp interpretation and a test of the motor itself. See the [plan and subsequent decisions](docs/PHYSICAL_AUDIT_PLAN.md) and [evidence with reproduction commands](docs/evidence/physical-audit/README.md). The standalone source archive compiled from 59 files. Verified 102 internal links and 61 bookmarks. All 136 targeted tests passed.
 
 All three frozen visual systems made identical choices on 2,048 new layouts. We count them once. The basic planner pays for a physical push on 20.03% of boards and solves 95.15% on streams with occasional reversals. With a dead motor it mistakes stillness for confirmation. Given a model of possible permanent breakdown, all ten refits test an excluded door on the fifth silent push. Forbidding the action costs only one or two extra pushes in this case and helps in some others.
 
 Allowing for a breakdown and restart avoids almost all false repairs in a fixed outage by increasing deferral. A display that echoes the original lamp error remains indistinguishable from a healthy result. The movement detector, action menu and fault alternatives are supplied. These experiments use a small simulated world and new development streams. All reserved cohorts remain closed.
-
-A useful next question is how much of the response to mechanical failures survives when the model must infer which faults are possible from unlabelled changes of image. Keep direct cost controls, missed repairs, false alarms and the echo comparison.
 
 ## Earlier image-based results, 15 December 2026
 

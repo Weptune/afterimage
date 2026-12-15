@@ -1,6 +1,6 @@
 # When every lamp can lie, try moving a door
 
-[Manuscript pages 52–55 and 66](../../../paper/main.pdf) · [Plans and changes](../../PHYSICAL_AUDIT_PLAN.md) · [Reconstructed metrics](summary.json) · [Earlier lamp experiment](../visual-diagnostic/README.md)
+[Manuscript pages 52–55 and 71](../../../paper/main.pdf) · [Plans and changes](../../PHYSICAL_AUDIT_PLAN.md) · [Reconstructed metrics](summary.json) · [Earlier lamp experiment](../visual-diagnostic/README.md)
 
 Development simulations. The three frozen visual fits give identical orders, lamp decisions and recommendations on all 2,048 new layouts. They count as one downstream policy. We pair each lamp world with its indistinguishable opposite. Neither the true repair nor the current regime is supplied during evaluation. If a comparison is bought, the simulator returns the panel image after a push. A movement detector compares registered pixels. The intervention is a discrete slide and reset with no lighting or camera noise.
 

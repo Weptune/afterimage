@@ -1,5 +1,11 @@
 # Research log
 
+## 2026-12-15 — Learning when a test fails
+
+Followed the [staged exploratory plan](docs/UNNAMED_STATES_PLAN.md) on the previous physical layouts. [Evidence, controls and scripts](docs/evidence/unnamed-states/README.md) cover first alarms, recovery, state selection, repair transfer and the flash experiment. The first failure detector was designed. The three new mixed-experience models learned an extra low-movement state. A dead motor and frozen diagnostic camera yielded identical transcripts even on closed-loop policies.
+
+Added an independent lamp action. Two fits selected six and four states and both chose to flash after four silent pushes. Since the initial prior also chose the flash, we added a freely chosen three-check sequence, compared every fixed triple and independently replayed the schedules. On the four-condition balanced law both models beat even the informed fixed optimum but fell short of optimal adaptive testing. The gain does not imply that physical causes are identifiable. The two-failure comparison alone has identical informed fixed and adaptive optima. No changes to any locked study. Updated the single manuscript and source archive.
+
 ## 2026-12-10/11 (POST-LOCK DEVELOPMENT AUDIT: MATCHED BASELINES, VIEWING ANGLES, TIMING, GATE PROFILES; NO COHORT C/D INFERENCE)
 
 ### 26. Reviewer-driven dev31 to dev34 audit and paper revision (development worlds only)

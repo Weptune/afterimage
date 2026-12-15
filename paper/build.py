@@ -17,7 +17,8 @@ STAGES = (
     "visualscale", "movie", "timingtest", "bay", "pool",
     "fallible", "excluded", "polarity", "stuck",
     "design", "dependence", "challenge",
-    "push", "pushcost", "fifth", "outage", "limits", "conclusion",
+    "push", "pushcost", "fifth", "outage",
+    "unseen", "unnamed", "usestate", "relight", "adaptseq", "limits", "conclusion",
 )
 
 
