@@ -2,13 +2,13 @@
 
 Removes the supplied 12x12 door-tile crop from Milestone 3:
   1. Feeds the ENTIRE uncropped 36x36x3 simulator board (before, after, after-before)
-     to a small 34K-parameter FullBoardCNN-PU trained with ZERO tile coordinates and
-     ZERO change labels (contrasting unlabelled acted 36x36 pairs against null-action
-     wait 36x36 pairs under identical nuisances on the 84 training sign patterns; evaluated
-     on the 42 disjoint test sign patterns across all 6 nuisance rungs).
-  2. Tests whether replacing the hard binary threshold on `combined_ood` (unseen 4x4
-     occluder) with a 4-bin soft confidence emission channel recovers downstream adaptive
-     diagnostic gains (exact 4^3 = 64-branch enumeration vs informed fixed/adaptive optima).
+     to a small 46,705-parameter FullBoardChangeCNN trained for 800 steps with ZERO tile
+     coordinates and ZERO change labels (contrasting unlabelled acted 36x36 pairs against
+     null-action wait 36x36 pairs under identical nuisances on the 84 training sign patterns;
+     evaluated on 2,400 pairs/rung from the 42 disjoint test sign patterns across all 6 rungs).
+  2. Separately evaluates an informed planner on detector seed 0 comparing hard (q90) vs
+     4-bin ([q70, q90, max(q98, 0.50)]) observation channels estimated from labelled
+     evaluation pairs under true physical rates (exact 4^3 = 64-branch enumeration).
 """
 from __future__ import annotations
 

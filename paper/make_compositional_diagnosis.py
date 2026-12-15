@@ -44,14 +44,14 @@ def fig_compositional_diagnosis():
 
     fig = plt.figure(figsize=(10.6, 4.45))
 
-    # --- Panel A (Left): Real 12x12 simulator frames showing the held-out composition & branching ---
-    fig.text(0.022, 0.940, "A  Held-out 2-bay composition (0 training exposure) & step-4 branch",
-             weight="bold", fontsize=9.8, color=NAVY)
+    # --- Panel A (Left): Illustrative 12x12 simulator frames + response-bit branching ---
+    fig.text(0.022, 0.940, "A  Illustrative 2-bay tiles & response-bit step-4 branch",
+             weight="bold", fontsize=9.6, color=NAVY)
 
     # Step 1: Bay A silent push; Step 2: Face Bay B
     steps_info = [
-        (0.025, 0.515, art["push_A_still"], "1. Push Bay A", "Still (0)\nIG(turn)=0", GREY),
-        (0.155, 0.515, art["tile_B_off"],   "2. Face Bay B", "LED off\n(same in all 4)", BLUE),
+        (0.025, 0.515, art["push_A_still"], "1. Push Bay A", "bit=0 (still)\nIG(turn)=0", GREY),
+        (0.155, 0.515, art["tile_B_off"],   "2. Face Bay B", "bit=0 (off)\n(same in all 4)", BLUE),
     ]
     for x0, y0, img, title, sub, col in steps_info:
         ax = fig.add_axes([x0, y0, 0.092, 0.220])
@@ -66,16 +66,16 @@ def fig_compositional_diagnosis():
     fig.text(0.268, 0.680, "↗", ha="center", va="center", fontsize=13, color=TEAL)
     fig.text(0.268, 0.555, "↘", ha="center", va="center", fontsize=13, color=RUST)
 
-    # Step 3 counterfactual branches after Toggle Switch: LED=1 vs LED=0
+    # Step 3 counterfactual branches after Toggle Switch: bit=1 (LED) vs bit=0 (dark)
     for y0, img, title, branch_txt, col in [
-        (0.665, art["toggle_B_on"],    "3. Toggle: LED ON",  "→ 4. Push Bay B (5/5)", TEAL),
-        (0.360, art["toggle_B_stale"], "3. Toggle: LED OFF", "→ 4. Check Bay B (5/5)", RUST),
+        (0.665, art["toggle_B_on"],    "3. Toggle: bit=1 (LED)",  "→ 4. Push Bay B (5/5)", TEAL),
+        (0.360, art["toggle_B_stale"], "3. Toggle: bit=0 (dark)", "→ 4. Check Bay B (5/5)", RUST),
     ]:
         ax = fig.add_axes([0.292, y0, 0.086, 0.195])
         ax.imshow(img, interpolation="nearest")
         ax.set_axis_off()
         ax.add_patch(Rectangle((-0.5, -0.5), 12, 12, lw=1.6, ec=col, fc="none"))
-        fig.text(0.335, y0 + 0.207, title, ha="center", va="bottom", fontsize=7.4, weight="bold", color=col)
+        fig.text(0.335, y0 + 0.207, title, ha="center", va="bottom", fontsize=7.2, weight="bold", color=col)
         fig.text(0.335, y0 - 0.014, branch_txt, ha="center", va="top", fontsize=7.1, weight="bold", color=NAVY)
 
     # Bottom-left audit box
@@ -84,24 +84,25 @@ def fig_compositional_diagnosis():
     box.axis("off")
     box.add_patch(FancyBboxPatch((0.01, 0.03), 0.98, 0.94, boxstyle="round,pad=0.02,rounding_size=0.06",
                                  facecolor=LIGHT_BG, edgecolor=GRID_COL, lw=1.0))
-    box.text(0.05, 0.86, "Verified structural controls:", fontsize=7.9, weight="bold", color=NAVY, va="top")
-    box.text(0.05, 0.62,
-             "• Single-step setup IG = 0.000 nats (0/432 px differ)\n"
-             "• Training exposure to held-out compositions: 0 / 0\n"
-             "• Shared power-loss control: exact 50.0% ceiling",
-             fontsize=7.0, color=GREY, va="top", linespacing=1.40)
+    box.text(0.05, 0.87, "Supplied inputs & structural controls:", fontsize=7.8, weight="bold", color=NAVY, va="top")
+    box.text(0.05, 0.63,
+             "• Policy input: binary response bit + supplied (view, sw)\n"
+             "• Step-1 setup IG = 0.000 nats (0/432 px); 0/0 holdout\n"
+             "• Shared-power control: exact 50.0% Bayes ceiling",
+             fontsize=6.9, color=GREY, va="top", linespacing=1.38)
 
-    # --- Panel B (Right): Horizontal bar chart of Forecast MSE (lower is better) + Mode Accuracy ---
+    # --- Panel B (Right): Horizontal bar chart of Forecast MSE (lower is better) + Exact Bayes Mode Acc ---
     ax2 = fig.add_axes([0.585, 0.140, 0.395, 0.720])
     ex = d["exact_baselines"]
     ls = d["learned_summary"]
+    unf_acc = float(np.mean([r["lookahead_mode_acc"] for r in d["unfactored_5seeds"]]))
     rows = [
-        ("Greedy 1-step IG\n(learned, 5s)",       ls["greedy_1step_mse_mean"], ls["greedy_1step_acc_mean"], RUST),
-        ("Greedy 1-step IG\n(exact model)",       ex["greedy_1step_ig"]["forecast_mse"], ex["greedy_1step_ig"]["bayes_mode_acc"], "#C86D44"),
-        ("Unfactored 20-cell\nlookahead (5s)",    ls["unfactored_mse_mean"], 0.889, "#B86B00"),
-        ("Best fixed open-loop\n(exact H=4)",     ex["best_fixed_openloop"]["forecast_mse"], ex["best_fixed_openloop"]["bayes_mode_acc"], BLUE),
-        ("Factored lookahead\n(learned, 5s, 0-exp)", ls["lookahead_mse_mean"], ls["lookahead_acc_mean"], TEAL),
-        ("Bellman adaptive\n(exact optimum)",     ex["informed_adaptive_opt"]["forecast_mse"], ex["informed_adaptive_opt"]["bayes_mode_acc"], NAVY),
+        ("Greedy 1-step IG\n(learned, 5 draws)",     ls["greedy_1step_mse_mean"], ls["greedy_1step_acc_mean"], RUST),
+        ("Greedy 1-step IG\n(exact model)",          ex["greedy_1step_ig"]["forecast_mse"], ex["greedy_1step_ig"]["bayes_mode_acc"], "#C86D44"),
+        ("Unfactored 20-cell\nlookahead (5 draws)",  ls["unfactored_mse_mean"], unf_acc, "#B86B00"),
+        ("Best fixed open-loop\n(exact H=4)",        ex["best_fixed_openloop"]["forecast_mse"], ex["best_fixed_openloop"]["bayes_mode_acc"], BLUE),
+        ("Factored lookahead\n(learned, 5 draws)",   ls["lookahead_mse_mean"], ls["lookahead_acc_mean"], TEAL),
+        ("Bellman adaptive\n(informed optimum)",     ex["informed_adaptive_opt"]["forecast_mse"], ex["informed_adaptive_opt"]["bayes_mode_acc"], NAVY),
     ]
     ys = np.arange(len(rows))[::-1]
     mses = [r[1] for r in rows]
@@ -119,8 +120,8 @@ def fig_compositional_diagnosis():
 
     ax2.axvline(ex["best_fixed_openloop"]["forecast_mse"], ls="--", lw=1.0, color=BLUE, alpha=0.55)
     ax2.set_yticks(ys)
-    ax2.set_yticklabels([r[0] for r in rows], fontsize=7.6)
-    ax2.set(xlim=(0, 0.084), xlabel="Forecast MSE (lower is better); parentheses: 4-mode acc.")
+    ax2.set_yticklabels([r[0] for r in rows], fontsize=7.5)
+    ax2.set(xlim=(0, 0.084), xlabel="Forecast MSE (lower is better); (·): exact Bayes 4-mode acc.")
     ax2.set_title("B  Multi-step lookahead breaks the 1-step IG trap",
                   loc="left", weight="bold", fontsize=9.8, pad=10)
     ax2.spines[["top", "right"]].set_visible(False)
@@ -191,14 +192,14 @@ def fig_prior_and_fullboard():
                facecolor="white", edgecolor=GRID_COL, fontsize=6.9, framealpha=0.96)
     ax2.tick_params(labelsize=8.0)
 
-    # Crisp annotation box for 4-bin soft vs hard binary on combined_ood
+    # Crisp annotation box for 1-seed eval-channel informed planner on combined_ood
     oo = m3b["soft_4bin_comparison"]["combined_ood"]
-    ax2.text(2.65, 62.0,
-             f"Combined OOD phys. MSE:\n"
-             f"Hard binary: {oo['hard_binary']['informed_adaptive_phys_mse']:.4f}\n"
-             f"Soft 4-bin:   {oo['soft_4bin']['informed_adaptive_phys_mse']:.4f} (−16%)",
-             fontsize=6.9, color=NAVY, va="center", ha="center",
-             bbox=dict(boxstyle="round,pad=0.35", fc=LIGHT_BG, ec=TEAL, lw=0.9))
+    ax2.text(2.68, 62.5,
+             f"Comb. OOD (1-seed eval-ch.\ninformed planner, phys. MSE):\n"
+             f"Hard (q90): {oo['hard_binary']['informed_adaptive_phys_mse']:.4f} (fix {oo['hard_binary']['informed_fixed_phys_mse']:.4f})\n"
+             f"Soft 4-bin:  {oo['soft_4bin']['informed_adaptive_phys_mse']:.4f} (fix {oo['soft_4bin']['informed_fixed_phys_mse']:.4f})",
+             fontsize=6.5, color=NAVY, va="center", ha="center",
+             bbox=dict(boxstyle="round,pad=0.32", fc=LIGHT_BG, ec=TEAL, lw=0.9))
 
     save(fig, "prior_and_fullboard")
 
