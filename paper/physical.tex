@@ -1,0 +1,97 @@
+\clearpage
+\section{When every lamp can lie, try moving a door}
+\label{sec:push}
+
+In the last experiment every available question had the same answer in two worlds that needed opposite repairs. Repeating a question could never help. What new action would make those worlds look different?
+
+\paragraph{A push with an uncertain outcome.}
+The cart can now try to slide one door. The jammed door cannot move. A free door slides in four attempts out of five. The agent compares the picture before and after the push. Motion rules out a jam. Stillness leaves two possibilities. The cart might have found the jam or the push might have failed. We simulate a five-pixel slide and reset the panel afterwards.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/physical_twins.pdf}
+\caption{The first stream on board 65, when the motor first becomes available. The agent makes the same three lamp checks and tries the same door in both worlds. The yellow outline marks the requested door. The two possible repairs are doors 1 and 4, numbered as in Figure~\ref{fig:diagnosticmap}. Both choices succeed in this pair. A free door that sticks would make these pictures identical again.}
+\label{fig:physicaltwins}
+\end{figure}
+
+\paragraph{Why one board can teach the agent about the next.}
+Each board draws a layout and a target. What persists is whether the previous section's lamp procedure is giving the right answer or its opposite. On the first board the two explanations are equally likely. Between boards there is a $1/64$ chance of switching. The agent receives no warning and never sees whether a repair succeeded.
+
+We froze the visual systems. All three produced identical lamp decisions on 2,048 new layouts. We counted them as one policy. On training sequences we tried random doors and used the repair outcomes to estimate how often the lamp recommendation changed from correct to wrong or back. We also estimated how often each push changed the image under each explanation.
+
+\paragraph{What to do without the motor.}
+A correct repair pays 1, a wrong repair 0 and deferring to someone else 0.70. A lamp costs 0.03. A push costs 0.24 unless stated otherwise. When we disabled the motor for 64 boards, the planner deferred on every one. Both histories remained identical. Once pushing was allowed it could acquire evidence worth using again on later boards.
+
+\clearpage
+\subsection{Which doors are worth pushing?}
+\label{sec:pushcost}
+
+The planner tracks the probability that the lamp recommendation is right. When that probability is close to one, it generally follows the lamps. As uncertainty grows it can push the door it believes is jammed. If that door slides, the planner has strong evidence that it should change its mind. It can use the new interpretation on subsequent boards without paying for another push each time.
+
+\begin{table}[H]\centering\small
+\caption{Hidden changes of lamp reliability across 256 streams of 192 boards. The first four numeric columns are percentages of \emph{all} boards. Net reward deducts both lamp and motor costs. The fixed schedules push the lamp recommendation. The exchanged schedules preserve which ranked door to push as well as when.}
+\label{tab:push}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrr}\toprule
+Procedure & Correct & Wrong & Deferred & Pushed & Net\\\midrule
+Follow lamps & 53.83 & 46.17 & 0 & 0 & .440\\
+Push without lamps & 89.90 & 10.10 & 0 & 100 & .659\\
+Lamps and push every time & 96.61 & 1.18 & 2.21 & 100 & .644\\
+Every fourth board & 90.35 & 5.66 & 3.99 & 25 & .774\\
+Every eighth board & 82.18 & 7.22 & 10.60 & 12.50 & .768\\
+Exchanged schedules & 85.29 & 5.66 & 9.05 & 20.03 & .770\\\midrule
+Plan for this board & 0 & 0 & 100 & 0 & .700\\
+Plan for eight boards & 94.34 & 5.66 & 0 & 16.87 & .805\\
+Plan for 64 boards & 95.15 & 4.85 & 0 & 20.03 & .806\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Why the short plan never starts.}
+At the outset, trying one matching door without the lamps succeeds about 90\% of the time. After paying 0.24 this leaves about 0.66, less than the 0.70 earned by deferring. The agent that values only this board defers, learns nothing and faces the same decision again. Looking eight boards ahead largely removes this problem. We cannot resolve a net advantage for 64 over eight boards (difference 0.0005, paired 95\% interval $-0.0041$ to $0.0052$).
+
+\paragraph{Is timing useful at the same price?}
+We exchanged entire action schedules between pairs of independent streams. Each recipient interpreted its own readings. On average, using the original schedules earned an extra 0.035 per board (paired 95\% interval 0.031--0.040). Reducing the price of a push from 0.24 to 0.03 raised its use from 20\% to 51\%. At 0.40 the agent still pushed on 16\% of boards.
+
+\paragraph{A sudden reversal.}
+In a separate test, we reversed the lamp interpretation on board 65 and restored it on 129. On board 65 every stream made the wrong repair. By board 72, 91.8\% made the right one. The agent had to encounter contradictory evidence before it could respond. The next experiment asks what happens when that evidence cannot arrive.
+
+\clearpage
+\subsection{The fifth push tests the motor}
+\label{sec:fifth}
+
+We silently disconnected the motor. The planner still expected a working one. Each time it pushed a door it suspected was jammed, the still image supported that suspicion. It repaired only 46.17\% correctly and earned 0.314 per board. The test meant to challenge the lamps could itself reinforce an error.
+
+We gave a second planner two more explanations. The motor might be broken for the whole session, or lamp reliability might be drawn afresh on each board. We supplied these possibilities and their starting probabilities. The planner had to decide which door, if any, would distinguish them. It could try all eight doors. We gave it no rule about what to do after four failures.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/physical_fifth.pdf}
+\caption{One stream, five different boards. Yellow marks each push. The first four try doors that could be jammed. On board 5 the agent tries a door whose sign differs from the record. If the motor works, this panel should usually move. The still image raises the estimated probability of a broken motor from 68.3\% to 91.6\%.}
+\label{fig:fifth}
+\end{figure}
+
+\paragraph{Change only the fifth result.}
+We held the first four failed pushes fixed and let the motor work normally after board 5 in both branches. If the excluded door stayed still on board 5, the planner deferred on all 187 remaining boards. If the door slid, it resumed repairs and solved 99.87\% of those boards. These branches use the same later motor draws and a stable correct lamp interpretation. One movement rules out a permanently dead motor under this model. A fifth failure can cause the agent to miss a real recovery indefinitely.
+
+\paragraph{How much does this unusual test buy?}
+Across ten new calibration fits, all ten planners chose an excluded door on push five after four still images. Forbidding those six doors delayed the first decision to stop testing until after six pushes in nine fits and seven in one. On fresh sessions with a motor dead from the start, permitting the excluded doors raised mean net reward only from 0.688 to 0.690. The gain from saving one test is small over 192 boards.
+
+There is a larger weakness. If the motor works once, this planner rules out a permanent failure. What if the motor breaks \emph{after} it has proved it works?
+
+\clearpage
+\subsection{A test that was trustworthy yesterday}
+\label{sec:outage}
+
+We stopped the motor on board 65, reversed the lamp interpretation on board 97 and restarted the motor on board 129. None of these events was announced. We compared the previous planner with one that allows the motor to stop and restart independently of the lamps.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/physical_outage.pdf}
+\caption{Each vertical slice shows the decisions of 256 fresh streams. The middle interval, boards 97--128, is the dangerous one. The lamp interpretation has reversed and the motor still cannot move. The restart model defers throughout this interval. The cost is visible on either side, where it also skips repairs the other model gets right.}
+\label{fig:outage}
+\end{figure}
+
+\paragraph{Recognizing when to abstain.}
+On boards 97--128 the session model made wrong repairs on 99.22\% of boards and deferred on the rest. The restart model deferred on all of them. After the restart it repaired 84.61\% correctly, deferred on 14.99\% and erred on 0.40\%. Across the full session this raised net reward from 0.677 to 0.782 (gain 0.105, paired 95\% interval 0.103--0.108).
+
+\paragraph{The trade-off.}
+With a working motor and occasional changes of lamp reliability, allowing for restarts reduced net reward from 0.807 to 0.792. When motor and lamp failures both changed at random, the restart model cut the wrong-repair rate from 9.53\% to 4.39\% but deferred on 26.68\% of boards. Forbidding pushes on excluded doors actually improved its net reward from 0.746 to 0.753 here. The value of the fifth push depends on the circumstances.
+
+\paragraph{When the camera repeats the error.}
+Finally we made the display show the movement expected if the lamps were correct, using the same motor draws. Every action and displayed outcome matched the healthy session, even when the true repair differed. Across these streams the restart model made the right repair on only 50.08\% of boards. A second picture helps only if it can contradict the first. Appendix~\ref{app:physical} gives the assumptions and checks.
