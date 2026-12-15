@@ -1,5 +1,12 @@
 # Research log
 
+## 2026-12-15 (cont. 3) — Paper & ledger audit corrections against M4, M3B, and M5 code
+
+Audited `scripts/adaptive_diagnosis_m4_compose.py`, `scripts/adaptive_diagnosis_m3b_fullboard.py`, `m4_compose.json`, `m3b_fullboard.json`, and `m5_recovery.json` against pages 65–67, Appendix L, Figures 38–39, and `CLAIMS_LEDGER.md`:
+- **M4 corrections (p. 66, Fig. 38, Appendix L):** Corrected training description from `800×24` to **256 training streams × 96 steps per fit** (drawn from 384 generated streams; last 128 unused); explicitly distinguished simulator-supplied binary response bits + deterministic `(view, sw)` + 6-channel post-action factorization from the illustrative `12x12` RGB renderer (which returns each commanded bay's base tile without motion/LED in stale mode rather than freezing the opening frame); added 80–100% (mean 92%) learned composition probability; labelled `88.9%` (and comparator accuracies) as exact Bayes decoder mode accuracy on histories gathered by each policy; clarified step-3 response-bit intervention.
+- **M3B corrections (p. 67, Fig. 39, Appendix L):** Corrected training steps from `900` to **800** (`46,705` params, 2,400 pairs/rung, `q96` threshold for 3-seed detector accuracy; weights not archived); separated the 3-seed RGB detector metrics from the **one-seed (`seed 0`), evaluation-labelled channel, informed planner** analysis (`0.19826 → 0.16597` adaptive, `0.19849 → 0.16696` fixed, gain `+0.00023 → +0.00099`, `q90` vs `[q70, q90, max(q98, 0.50)]`); demoted "untouched tiles as noise reference" to an unablated hypothesis.
+- **M5 correction (p. 65):** Clarified that the two-line rule's `0.7049` on changing lamps dropped well below the passive HMM (`0.7756`), while remaining slightly above the `0.70` defer-only payoff (dropping below `0.70` on cycling `0.6819` and weak motors `0.6638`).
+
 ## 2026-12-15 (cont. 2) — Compositional diagnosis from primitives, prior vs. objective mismatch, and uncropped 36×36 zero-label vision
 
 Followed prospective plan [docs/COMPOSITIONAL_DIAGNOSIS_PLAN.md](docs/COMPOSITIONAL_DIAGNOSIS_PLAN.md) (committed at `e3d80e4` before running outcomes). Archive: [docs/evidence/adaptive-diagnosis/README.md](docs/evidence/adaptive-diagnosis/README.md).
