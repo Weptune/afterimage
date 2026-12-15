@@ -1,0 +1,5192 @@
+{
+  "baseline": 0.7,
+  "channels": {
+    "clean_binary": {
+      "1": {
+        "limit": 0.05999999998999783,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.76,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.76,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.76,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.755,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.755,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.755,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.75,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.75,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.75,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.745,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.745,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.745,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.74,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.74,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.74,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.735,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.735,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.735,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.73,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.73,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.73,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.725,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.725,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.725,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.72,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.72,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.72,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.715,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.715,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.715,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.71,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.71,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.71,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.705,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.705,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.705,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.7,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6950000000000001,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.69,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.685,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.68,
+              "correct": 0.2,
+              "wrong": 0.0,
+              "deferred": 0.8,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 40
+      },
+      "2": {
+        "limit": 0.06666666666109222,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.8200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.811,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.81,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.81,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.802,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.8,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.793,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.79,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.79,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.784,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.78,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.78,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.775,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.77,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.77,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.766,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.76,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.76,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.757,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.75,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.75,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.748,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7400000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7400000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7390000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7300000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7300000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7300000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7210000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7100000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7100000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7120000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7000000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7000000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7030000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.6900000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.68,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.67,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.66,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      },
+      "3": {
+        "limit": 0.06829268292068491,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8360000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 2.6
+            },
+            "forced": {
+              "net": 0.8360000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.8320000000000001,
+              "correct": 0.44,
+              "wrong": 0.0,
+              "deferred": 0.56,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8230000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 2.6
+            },
+            "forced": {
+              "net": 0.8210000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.8170000000000001,
+              "correct": 0.44,
+              "wrong": 0.0,
+              "deferred": 0.56,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.81,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 2.6
+            },
+            "forced": {
+              "net": 0.806,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.802,
+              "correct": 0.44,
+              "wrong": 0.0,
+              "deferred": 0.56,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.797,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 2.6
+            },
+            "forced": {
+              "net": 0.791,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.79,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.784,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.776,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.78,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.775,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7610000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.77,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.766,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7460000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.76,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.757,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7310000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.75,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.748,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7160000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7400000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7390000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.7010000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7300000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7300000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 1.8
+            },
+            "forced": {
+              "net": 0.686,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7200000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7218,
+              "correct": 0.392,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.6,
+              "expected_checks": 1.6400000000000001
+            },
+            "forced": {
+              "net": 0.671,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7100000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7136,
+              "correct": 0.392,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.6,
+              "expected_checks": 1.6400000000000001
+            },
+            "forced": {
+              "net": 0.6560000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7000000000000001,
+              "correct": 0.4,
+              "wrong": 0.0,
+              "deferred": 0.6,
+              "expected_checks": 2.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7054,
+              "correct": 0.392,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.6,
+              "expected_checks": 1.6400000000000001
+            },
+            "forced": {
+              "net": 0.641,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6260000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6110000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.5960000000000001,
+              "correct": 0.47200000000000003,
+              "wrong": 0.008000000000000007,
+              "deferred": 0.52,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      }
+    },
+    "noise_stale_19101": {
+      "1": {
+        "limit": 0.05963517748909908,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.699635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6946351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.689635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6846351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6796351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 42
+      },
+      "2": {
+        "limit": 0.06630984920388983,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8194033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "forced": {
+              "net": 0.8194033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8194017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8103384224275608,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.8094033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8094017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8013391951227216,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7994033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7994017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7923399678178823,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7894033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7833407405130429,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7794033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7743415132082037,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7694033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7653422859033644,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7594033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7563430585985251,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7494033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7473438312936859,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7394033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7383446039888466,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7294033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7293453766840072,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7194033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.720346149379168,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.7094033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7113469220743287,
+              "correct": 0.3993277332512398,
+              "wrong": 0.0006581003471028072,
+              "deferred": 0.6000141664016575,
+              "expected_checks": 1.799845460967856
+            },
+            "forced": {
+              "net": 0.6994033547833282,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7023553631217001,
+              "correct": 0.39899392176127446,
+              "wrong": 0.0006574240572828627,
+              "deferred": 0.6003486541814428,
+              "expected_checks": 1.7981941010243732
+            },
+            "forced": {
+              "net": 0.6894033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6794033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6694033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6594033547833281,
+              "correct": 0.39916347062391944,
+              "wrong": 0.0004938377197823819,
+              "deferred": 0.6003426916562983,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      },
+      "3": {
+        "limit": 0.06781375334543327,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8353179355073234,
+              "correct": 0.4718849353019167,
+              "wrong": 0.008925064404645112,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 2.8005031932135873
+            },
+            "forced": {
+              "net": 0.8353179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8314290017137606,
+              "correct": 0.439901362880969,
+              "wrong": 0.0007734387864713102,
+              "deferred": 0.5593251983325594,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8221899878541351,
+              "correct": 0.471754913657636,
+              "wrong": 0.00905672010339439,
+              "deferred": 0.5191883662389696,
+              "expected_checks": 2.599356434155927
+            },
+            "forced": {
+              "net": 0.8203179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8164290017137605,
+              "correct": 0.439901362880969,
+              "wrong": 0.0007734387864713102,
+              "deferred": 0.5593251983325594,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8091932056833554,
+              "correct": 0.471754913657636,
+              "wrong": 0.00905672010339439,
+              "deferred": 0.5191883662389696,
+              "expected_checks": 2.599356434155927
+            },
+            "forced": {
+              "net": 0.8053179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8014290017137605,
+              "correct": 0.439901362880969,
+              "wrong": 0.0007734387864713102,
+              "deferred": 0.5593251983325594,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7961964235125758,
+              "correct": 0.471754913657636,
+              "wrong": 0.00905672010339439,
+              "deferred": 0.5191883662389696,
+              "expected_checks": 2.599356434155927
+            },
+            "forced": {
+              "net": 0.7903179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7834858241751725,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7753179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7744734153794818,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7603179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.765461006583791,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7453179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7564485977881003,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7303179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7474361889924095,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7153179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7384237801967188,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.7003179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7294113714010281,
+              "correct": 0.3999889938079443,
+              "wrong": 0.0006589125492113586,
+              "deferred": 0.5993520936428446,
+              "expected_checks": 1.8024817591381488
+            },
+            "forced": {
+              "net": 0.6853179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.721044223915771,
+              "correct": 0.39149116959326874,
+              "wrong": 0.008662888232037213,
+              "deferred": 0.599845942174694,
+              "expected_checks": 1.6425291854506092
+            },
+            "forced": {
+              "net": 0.6703179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.39915818438859485,
+              "wrong": 0.0004938431664118044,
+              "deferred": 0.6003479724449935,
+              "expected_checks": 2.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.712831577988518,
+              "correct": 0.39149116959326874,
+              "wrong": 0.008662888232037213,
+              "deferred": 0.599845942174694,
+              "expected_checks": 1.6425291854506092
+            },
+            "forced": {
+              "net": 0.6553179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7046189434571325,
+              "correct": 0.3914906117267018,
+              "wrong": 0.008662887110760159,
+              "deferred": 0.599846501162538,
+              "expected_checks": 1.642526447436091
+            },
+            "forced": {
+              "net": 0.6403179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6253179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6103179355073232,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.5953179355073233,
+              "correct": 0.47188493530191666,
+              "wrong": 0.008925064404645121,
+              "deferred": 0.5191900002934381,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      }
+    },
+    "noise_stale_19102": {
+      "1": {
+        "limit": 0.05963517748909908,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.7596351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7596351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7596351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.7546351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7546351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7546351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.7496351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7496351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7496351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7446351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7446351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7446351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7396351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7396351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7396351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7346351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7346351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7346351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7296351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7296351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7296351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7246351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7246351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7246351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7196351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7196351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7196351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7146351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7146351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7146351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7096351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7096351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7096351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7046351774991167,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.7046351774991167,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7046351774991167,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6996351774991167,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6946351774991169,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6896351774991167,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6846351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6796351774991168,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678558,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 42
+      },
+      "2": {
+        "limit": 0.06630667495642228,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8194025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "forced": {
+              "net": 0.8194025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8103376275859416,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.8094025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8013384002811024,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7994025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7994017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7923391729762631,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.789402559941709,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7833399456714237,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.779402559941709,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7743407183665845,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.769402559941709,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7653414910617452,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7594025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7563422637569059,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7494025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7473430364520667,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7394025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7383438091472274,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7294025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.729344581842388,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7194025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7203453545375489,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7094025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7113461272327095,
+              "correct": 0.3993250901335775,
+              "wrong": 0.0006581030704175091,
+              "deferred": 0.600016806796005,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.6994025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7023507341039756,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0006577649255075368,
+              "deferred": 0.6001840506858976,
+              "expected_checks": 1.7990197809961144
+            },
+            "forced": {
+              "net": 0.6894025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6794025599417091,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.669402559941709,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.659402559941709,
+              "correct": 0.39916082750625703,
+              "wrong": 0.0004938404430970745,
+              "deferred": 0.6003453320506458,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      },
+      "3": {
+        "limit": 0.06781332880973423,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8352940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.008959095513650659,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 2.8003385897180415
+            },
+            "forced": {
+              "net": 0.8352940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.8314288906031797,
+              "correct": 0.43990163304976393,
+              "wrong": 0.0007737133024992287,
+              "deferred": 0.5593246536477368,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8221654525815029,
+              "correct": 0.47175436700038054,
+              "wrong": 0.009090341611974544,
+              "deferred": 0.5191552913876448,
+              "expected_checks": 2.599523678045819
+            },
+            "forced": {
+              "net": 0.8202940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.8164288906031797,
+              "correct": 0.43990163304976393,
+              "wrong": 0.0007737133024992287,
+              "deferred": 0.5593246536477368,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8091678341912737,
+              "correct": 0.47175436700038054,
+              "wrong": 0.009090341611974544,
+              "deferred": 0.5191552913876448,
+              "expected_checks": 2.599523678045819
+            },
+            "forced": {
+              "net": 0.8052940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.8014288906031797,
+              "correct": 0.43990163304976393,
+              "wrong": 0.0007737133024992287,
+              "deferred": 0.5593246536477368,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7961702158010446,
+              "correct": 0.47175436700038054,
+              "wrong": 0.009090341611974544,
+              "deferred": 0.5191552913876448,
+              "expected_checks": 2.599523678045819
+            },
+            "forced": {
+              "net": 0.7902940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7834630445622169,
+              "correct": 0.40556073320223984,
+              "wrong": 0.0006932726301826722,
+              "deferred": 0.5937459941675775,
+              "expected_checks": 1.8859942278663562
+            },
+            "forced": {
+              "net": 0.7752940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7744066920721592,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.7602940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7654008706132119,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.7452940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7563950491542647,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.7302940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7473892276953173,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.7152940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7383834062363701,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.7002940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7293775847774229,
+              "correct": 0.3996558532876994,
+              "wrong": 0.0006585094563062582,
+              "deferred": 0.5996856372559943,
+              "expected_checks": 1.8011642917894517
+            },
+            "forced": {
+              "net": 0.6852940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7210257952457645,
+              "correct": 0.3911573691725698,
+              "wrong": 0.008663286871376684,
+              "deferred": 0.6001793439560533,
+              "expected_checks": 1.6410384490189558
+            },
+            "forced": {
+              "net": 0.6702940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664117857,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7128206030006697,
+              "correct": 0.3911573691725698,
+              "wrong": 0.008663286871376684,
+              "deferred": 0.6001793439560533,
+              "expected_checks": 1.6410384490189558
+            },
+            "forced": {
+              "net": 0.6552940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7046154136045418,
+              "correct": 0.3911572297059281,
+              "wrong": 0.008663286591057421,
+              "deferred": 0.6001794837030143,
+              "expected_checks": 1.6410377645153265
+            },
+            "forced": {
+              "net": 0.6402940719618855,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6252940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6102940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.5952940719618856,
+              "correct": 0.4718847960714701,
+              "wrong": 0.00895909551365066,
+              "deferred": 0.5191561084148791,
+              "expected_checks": 3.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      }
+    },
+    "noise_stale_19103": {
+      "1": {
+        "limit": 0.05963517748909908,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.759635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.754635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.749635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.744635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.739635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.734635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.729635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.724635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.719635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.714635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.709635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "forced": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.704635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.699635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6946351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.689635177499117,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6846351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6796351774991171,
+              "correct": 0.1997433548216178,
+              "wrong": 0.0004111842105263275,
+              "deferred": 0.7998454609678559,
+              "expected_checks": 1.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 42
+      },
+      "2": {
+        "limit": 0.06630350362132731,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "forced": {
+              "net": 0.8194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8103368327443228,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.8094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.8094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8013376054394835,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7994017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7994017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7923383781346443,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7833391508298049,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7743399235249656,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7653406962201263,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7563414689152871,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7494017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7473422416104478,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7394017651000903,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7383430143056086,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7294017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7293437870007693,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.7203445596959299,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7113453323910907,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.6994017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.7023461050862514,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.6894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      },
+      "3": {
+        "limit": 0.06781297124763341,
+        "grid": [
+          {
+            "fee": 0.0,
+            "stop": {
+              "net": 0.8352702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.00899312661362584,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 2.840738217783242
+            },
+            "forced": {
+              "net": 0.8352702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8314287794925985,
+              "correct": 0.43990190321855893,
+              "wrong": 0.0007739878185271671,
+              "deferred": 0.5593241089629137,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.005,
+            "stop": {
+              "net": 0.8221409199445385,
+              "correct": 0.47175382910761376,
+              "wrong": 0.009123963111524322,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 2.599690921935712
+            },
+            "forced": {
+              "net": 0.8202702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8164287794925985,
+              "correct": 0.43990190321855893,
+              "wrong": 0.0007739878185271671,
+              "deferred": 0.5593241089629137,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.01,
+            "stop": {
+              "net": 0.8091424653348599,
+              "correct": 0.47175382910761376,
+              "wrong": 0.009123963111524322,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 2.599690921935712
+            },
+            "forced": {
+              "net": 0.8052702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.8014287794925985,
+              "correct": 0.43990190321855893,
+              "wrong": 0.0007739878185271671,
+              "deferred": 0.5593241089629137,
+              "expected_checks": 3.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.015,
+            "stop": {
+              "net": 0.7961440107251814,
+              "correct": 0.47175382910761376,
+              "wrong": 0.009123963111524322,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 2.599690921935712
+            },
+            "forced": {
+              "net": 0.7902702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7894017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.02,
+            "stop": {
+              "net": 0.7834435896827535,
+              "correct": 0.40945279956812064,
+              "wrong": 0.000717358734599666,
+              "deferred": 0.5898298416972798,
+              "expected_checks": 1.9445049536731487
+            },
+            "forced": {
+              "net": 0.7752702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7794017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.025,
+            "stop": {
+              "net": 0.7743399235249656,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7602702110521156,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7694017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.03,
+            "stop": {
+              "net": 0.7653406962201263,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7452702110521155,
+              "correct": 0.4718846656055122,
+              "wrong": 0.008993126613625852,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7594017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.035,
+            "stop": {
+              "net": 0.7563414689152871,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7302702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7494017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.04,
+            "stop": {
+              "net": 0.7473422416104478,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7152702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7394017651000903,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.045,
+            "stop": {
+              "net": 0.7383430143056086,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.7002702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7294017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.05,
+            "stop": {
+              "net": 0.7293437870007693,
+              "correct": 0.39932244701591524,
+              "wrong": 0.0006581057937322422,
+              "deferred": 0.6000194471903526,
+              "expected_checks": 1.7998454609678558
+            },
+            "forced": {
+              "net": 0.6852702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7194017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "first candidate"
+          },
+          {
+            "fee": 0.055,
+            "stop": {
+              "net": 0.721007477710532,
+              "correct": 0.3908232986530986,
+              "wrong": 0.008663410990136986,
+              "deferred": 0.6005132903567644,
+              "expected_checks": 1.6395477125873028
+            },
+            "forced": {
+              "net": 0.6702702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7094017651000902,
+              "correct": 0.3991581843885948,
+              "wrong": 0.0004938431664118295,
+              "deferred": 0.6003479724449934,
+              "expected_checks": 2.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.06,
+            "stop": {
+              "net": 0.7128097391475955,
+              "correct": 0.3908232986530986,
+              "wrong": 0.008663410990136986,
+              "deferred": 0.6005132903567644,
+              "expected_checks": 1.6395477125873028
+            },
+            "forced": {
+              "net": 0.6552702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.065,
+            "stop": {
+              "net": 0.704612000584659,
+              "correct": 0.3908232986530986,
+              "wrong": 0.008663410990136986,
+              "deferred": 0.6005132903567644,
+              "expected_checks": 1.6395477125873028
+            },
+            "forced": {
+              "net": 0.6402702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": "excluded door"
+          },
+          {
+            "fee": 0.07,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6252702110521154,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.075,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.6102702110521154,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          },
+          {
+            "fee": 0.08,
+            "stop": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "forced": {
+              "net": 0.5952702110521155,
+              "correct": 0.47188466560551223,
+              "wrong": 0.008993126613625842,
+              "deferred": 0.5191222077808619,
+              "expected_checks": 3.0000000000000004
+            },
+            "fixed": {
+              "net": 0.7,
+              "correct": 0.0,
+              "wrong": 0.0,
+              "deferred": 1.0,
+              "expected_checks": 0.0
+            },
+            "first_check": null
+          }
+        ],
+        "rooms_to_beat_deferral_given_perfect_map": 14
+      }
+    }
+  },
+  "symmetry": {
+    "histories": 128,
+    "rooms": 16,
+    "checks_per_room": 3,
+    "max_target_error": 2.220446049250313e-16,
+    "max_mapping_error": 0.0
+  }
+}
