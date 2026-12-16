@@ -1,0 +1,31 @@
+{
+  "created_utc": "2026-12-16T18:22:20Z",
+  "l2_val": 0.6,
+  "train_inspectors": [
+    "indep_resnet18_front",
+    "indep_resnet18_allangle",
+    "robust_resnet18_all",
+    "mono_profile_resnet18",
+    "mono_profile_shufflenet",
+    "lowdr_shadow_resnet18",
+    "lowres_color_mobilenet"
+  ],
+  "heldout_test_inspectors": [
+    "indep_mobilenet_front",
+    "indep_shufflenet_front",
+    "mono_profile_mobilenet",
+    "lowdr_shadow_mobilenet",
+    "rgb_profile_shufflenet"
+  ],
+  "fresh_test_split": "seeds 97000..97079 (n=80 untouched opposite-hemisphere scenes) x 5 WHOLE UNSEEN INSPECTORS",
+  "code_sha256": {
+    "mujoco_afterimage/env_meta_mj.py": "e18a2d17065d4d6ddcf45e288d402834aa584f0a7a0d4e54a208b5cdbed5c4a5",
+    "mujoco_afterimage/inspector_zoo.py": "91c9ee07a943c32381aa462495b842e22747bc2ad653bb52bdcff19820c28d86",
+    "mujoco_afterimage/factor_ttt.py": "e03f24750bae6f430ac9daf4521bcdfc27cc00fc7dbbc69a90c5edc23a70f075"
+  },
+  "checkpoint_sha256": {
+    "se3_factor_surr_s9101.pt": "ba982b5330afa926ee18be02318e0fc788639d3f66c67e44f7f33aee27d96069",
+    "se3_factor_surr_s9102.pt": "6e9c6321b97e81bad316545ff8cf7f98541aa52c2186dd6f5d3b982f2a604002",
+    "se3_factor_surr_s9103.pt": "791b7ff1ad49e97576bd5375a6435a71d810e4bf22afc1179e3c2a875ac6b12a"
+  }
+}

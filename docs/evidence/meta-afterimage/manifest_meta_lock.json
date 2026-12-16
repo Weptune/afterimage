@@ -1,0 +1,53 @@
+{
+  "created_utc": "2026-12-16T18:08:50Z",
+  "train_inspectors": [
+    "indep_resnet18_front",
+    "indep_resnet18_allangle",
+    "robust_resnet18_all",
+    "mono_profile_resnet18",
+    "mono_profile_shufflenet",
+    "lowdr_shadow_resnet18",
+    "lowres_color_mobilenet"
+  ],
+  "heldout_test_inspectors": [
+    "indep_mobilenet_front",
+    "indep_shufflenet_front",
+    "mono_profile_mobilenet",
+    "lowdr_shadow_mobilenet",
+    "rgb_profile_shufflenet"
+  ],
+  "probe_cost_usd": 0.4,
+  "code_sha256": {
+    "mujoco_afterimage/env_meta_mj.py": "e18a2d17065d4d6ddcf45e288d402834aa584f0a7a0d4e54a208b5cdbed5c4a5",
+    "mujoco_afterimage/inspector_zoo.py": "91c9ee07a943c32381aa462495b842e22747bc2ad653bb52bdcff19820c28d86",
+    "mujoco_afterimage/opportunity_audit.py": "cbff5d548cb2404ead6643b63e077a60aa631931e7103bd31bab8e137f92e928",
+    "mujoco_afterimage/meta_afterimage.py": "abe62eb24af005e323c00ff1b49dc7b054129188ad7e19dec0368381b18f3dc6"
+  },
+  "checkpoint_sha256": {
+    "meta_field_s9101.pt": "a4b5d1bbfd8c8a7b2b820c51bf5dc2a49076235a3e4fade8e2355f8ee1fc1a44",
+    "meta_field_s9102.pt": "31be912ad1fbf160ba017fc9b0e149e3b806882ae8e6b98d49bc5abd596bf752",
+    "meta_field_s9103.pt": "698208c59d7357d5f68f43b473cbe5dddfa2eee278ce2de08aadb382b1cd212d",
+    "single_field_indep_resnet18_front.pt": "efc05dcea525c6d6b508d05191011daff1edbe98a50c475bfc2e2088f1fc9bba",
+    "single_field_indep_resnet18_allangle.pt": "1484da0224ed31961b6f7388b5c1ff9b0c940aea6de0403a57993ae22198fd1a",
+    "single_field_robust_resnet18_all.pt": "8253e5f21d77df130593e5632e6e4557ed25f04b0d6a8725034e85a139d2ea2a",
+    "single_field_mono_profile_resnet18.pt": "22c52f616851c1d16297d031716c8c5204aa5b5e7fc701ce4793e2228778d17d",
+    "single_field_mono_profile_shufflenet.pt": "09177c4a836a0f7a21d98d1f613bf1935bbc9dafdd28f5440d2367ab8d2f2d23",
+    "single_field_lowdr_shadow_resnet18.pt": "bde6f5194a4d46277e42178d3eaf4aed97aa0d0197ba9a9edf9901bbaafcc723",
+    "single_field_lowres_color_mobilenet.pt": "56539621d99a72dccdc3ccc9e4c4128719a6fa4b8492bbb041f4ad43ed225813"
+  },
+  "heldout_split_spec": "80 unseen opposite-hemisphere scenes [180,360) (seeds 92000..92079) x 5 WHOLE HELD-OUT UNSEEN INSPECTORS",
+  "val_k16_summary": {
+    "universal_k0": 2.5045,
+    "oracle_known": 1.6733,
+    "calib_rays_fixed": 2.8129,
+    "calib_rays_active": 2.4807,
+    "calib_rich_phys_fixed": 1.9523,
+    "calib_rich_phys_active": 2.1033,
+    "nn_select_fixed": 1.6989,
+    "nn_select_active": 1.6989,
+    "bayes_mix_fixed": 1.7025,
+    "bayes_mix_active": 1.6989,
+    "meta_afterimage_fixed": 1.774,
+    "meta_afterimage_active": 1.724
+  }
+}
