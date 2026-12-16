@@ -807,15 +807,9 @@ def main():
     tr_t = {k: torch.from_numpy(train_data[k]).to(device) for k in keys}
     with torch.no_grad():
         phi_tr_surr = [sm.basis(*(tr_t[k] for k in keys)).cpu().numpy() for sm in surr_models]
-    # Exact physics 12-dim vectors on train rollouts
-    tr_phys = np.zeros((len(train_data["frag_yaw"]), 12), dtype=np.float32)
-    tr_vis = np.stack([train_data["vis_pad0"], train_data["vis_pad1"]], axis=1).astype(np.float32)
-    for i in range(len(tr_phys)):
-        ce = train_data["cam_eye"][i]; fx, fy = train_data["frag_xy"][i]
-        cd = math.atan2(ce[1] - fy, ce[0] - fx)
-        ang = abs(wrap_angle(float(train_data["frag_yaw"][i]) - cd))
-        tr_phys[i] = extract_rich_phys_vec(ang, float(train_data["vis_pad0"][i]), float(train_data["vis_pad1"][i]),
-                                           float(train_data["vis_latch1"][i]), float(train_data["in_shadow"][i]), float(train_data["bg_red"][i]))
+    # Exact physics 12-dim vectors & vis_pad ratios strictly from original 7 train inspectors
+    tr_phys = train_data["phys_feat"].astype(np.float32)
+    tr_vis = (train_data["vis_bins"].astype(np.float32) / 9.0)
 
     # 2. Train/load the 17 BRAND-NEW held-out unseen inspectors (ONLY AFTER code freeze!)
     print("\n[Step 1] Training / loading 17 fresh held-out inspectors across 3 new architectures...", flush=True)
