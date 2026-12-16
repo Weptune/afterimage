@@ -1,0 +1,4636 @@
+{
+ "design": "Common feasible placement bank, common recovery mapping, standard costs, fresh opposite-hemisphere scenes.",
+ "source_sha256": "39b58fe5debaaa47c7410f23854964d1a2149186e878dae53a919b6474e4793f",
+ "ray_calibration": [
+  [
+   [
+    0.9069943289224953,
+    0.0003780718336483932,
+    0.09262759924385633
+   ],
+   [
+    0.92,
+    0.04,
+    0.04
+   ],
+   [
+    0.9649122807017544,
+    0.017543859649122806,
+    0.017543859649122806
+   ],
+   [
+    0.9903381642512077,
+    0.004830917874396135,
+    0.004830917874396135
+   ],
+   [
+    0.9607843137254902,
+    0.0196078431372549,
+    0.0196078431372549
+   ],
+   [
+    0.7777777777777778,
+    0.1111111111111111,
+    0.1111111111111111
+   ],
+   [
+    0.994750656167979,
+    0.0026246719160104987,
+    0.0026246719160104987
+   ],
+   [
+    0.7777777777777778,
+    0.1111111111111111,
+    0.1111111111111111
+   ],
+   [
+    0.7142857142857143,
+    0.14285714285714285,
+    0.14285714285714285
+   ],
+   [
+    0.9986101459346769,
+    0.0006949270326615705,
+    0.0006949270326615705
+   ]
+  ],
+  [
+   [
+    0.7658578118348234,
+    0.0464027245636441,
+    0.18773946360153257
+   ],
+   [
+    0.058823529411764705,
+    0.29411764705882354,
+    0.6470588235294118
+   ],
+   [
+    0.06666666666666667,
+    0.8222222222222222,
+    0.1111111111111111
+   ],
+   [
+    0.004484304932735426,
+    0.820627802690583,
+    0.17488789237668162
+   ],
+   [
+    0.07692307692307693,
+    0.8461538461538461,
+    0.07692307692307693
+   ],
+   [
+    0.030303030303030304,
+    0.7575757575757576,
+    0.21212121212121213
+   ],
+   [
+    0.0053475935828877,
+    0.9358288770053476,
+    0.058823529411764705
+   ],
+   [
+    0.06666666666666667,
+    0.8666666666666667,
+    0.06666666666666667
+   ],
+   [
+    0.0022172949002217295,
+    0.9866962305986696,
+    0.011086474501108648
+   ],
+   [
+    0.0006680026720106881,
+    0.9706078824315297,
+    0.028724114896459586
+   ]
+  ]
+ ],
+ "rows": {
+  "field_8101": [
+   {
+    "scene_id": 185000,
+    "choice": 7,
+    "total_cost": 0.38000000000000006,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18000000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185001,
+    "choice": 58,
+    "total_cost": 0.9375344282641943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.7375344282641942,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185002,
+    "choice": 37,
+    "total_cost": 0.5162966248090572,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3162966248090572,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185003,
+    "choice": 37,
+    "total_cost": 0.33928881683602763,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13928881683602762,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185004,
+    "choice": 11,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185005,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185006,
+    "choice": 1,
+    "total_cost": 0.245,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04499999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185007,
+    "choice": 35,
+    "total_cost": 0.4158332183180995,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.21583321831809948,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185008,
+    "choice": 34,
+    "total_cost": 0.422145335844514,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.222145335844514,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185009,
+    "choice": 56,
+    "total_cost": 0.6311899831675929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4311899831675928,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185010,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185011,
+    "choice": 18,
+    "total_cost": 0.283893594519357,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08389359451935695,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185012,
+    "choice": 3,
+    "total_cost": 0.5357535843373116,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3357535843373115,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185013,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185014,
+    "choice": 11,
+    "total_cost": 0.5782286830082324,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3782286830082323,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185015,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185016,
+    "choice": 52,
+    "total_cost": 0.3834951061125352,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1834951061125352,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185017,
+    "choice": 51,
+    "total_cost": 0.3978923990828886,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19789239908288858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185018,
+    "choice": 54,
+    "total_cost": 0.5617986067147067,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3617986067147066,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185019,
+    "choice": 39,
+    "total_cost": 0.692376427706956,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4923764277069559,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185020,
+    "choice": 35,
+    "total_cost": 0.301584007813758,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10158400781375798,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185021,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185022,
+    "choice": 26,
+    "total_cost": 0.49819831520988583,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2981983152098858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185023,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185024,
+    "choice": 7,
+    "total_cost": 0.38,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185025,
+    "choice": 9,
+    "total_cost": 0.4699999999999999,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2699999999999999,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185026,
+    "choice": 58,
+    "total_cost": 0.4607264998631169,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2607264998631169,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185027,
+    "choice": 43,
+    "total_cost": 0.4947134122381012,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2947134122381012,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185028,
+    "choice": 43,
+    "total_cost": 0.8311514998002631,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6311514998002631,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185029,
+    "choice": 43,
+    "total_cost": 0.5253848173097391,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32538481730973906,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185030,
+    "choice": 20,
+    "total_cost": 0.6674924603953658,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4674924603953657,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185031,
+    "choice": 7,
+    "total_cost": 0.37999999999999995,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.17999999999999997,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185032,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185033,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185034,
+    "choice": 58,
+    "total_cost": 0.555989156116738,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.35598915611673804,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185035,
+    "choice": 43,
+    "total_cost": 0.5062549720085489,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30625497200854884,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185036,
+    "choice": 2,
+    "total_cost": 0.5037530036857756,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30375300368577557,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185037,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185038,
+    "choice": 51,
+    "total_cost": 0.5728747039790076,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3728747039790075,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185039,
+    "choice": 3,
+    "total_cost": 0.485251920195154,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.285251920195154,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185040,
+    "choice": 51,
+    "total_cost": 0.5242632744483056,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3242632744483055,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185041,
+    "choice": 1,
+    "total_cost": 0.24500000000000005,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04500000000000001,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185042,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185043,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185044,
+    "choice": 34,
+    "total_cost": 4.9814694485206275,
+    "defect_rate": 0.25,
+    "rework_rate": 0.0,
+    "motion_cost": 0.281469448520628,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185045,
+    "choice": 52,
+    "total_cost": 0.39138713484889603,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19138713484889602,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185046,
+    "choice": 37,
+    "total_cost": 0.4612327765168389,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2612327765168389,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185047,
+    "choice": 41,
+    "total_cost": 0.40160433200168777,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20160433200168776,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185048,
+    "choice": 41,
+    "total_cost": 0.8169622798261079,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6169622798261079,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185049,
+    "choice": 37,
+    "total_cost": 0.3260441265661781,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.12604412656617808,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185050,
+    "choice": 22,
+    "total_cost": 0.3971631276198128,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19716312761981283,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185051,
+    "choice": 61,
+    "total_cost": 0.507074584881851,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3070745848818509,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185052,
+    "choice": 54,
+    "total_cost": 0.6180254267367111,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.41802542673671106,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185053,
+    "choice": 3,
+    "total_cost": 0.5116783766156108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3116783766156107,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185054,
+    "choice": 26,
+    "total_cost": 0.5302577169381261,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.33025771693812606,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185055,
+    "choice": 60,
+    "total_cost": 0.6625106092685689,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4625106092685688,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185056,
+    "choice": 2,
+    "total_cost": 0.4023489527924972,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20234895279249723,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185057,
+    "choice": 51,
+    "total_cost": 0.3447865661800929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14478656618009292,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185058,
+    "choice": 51,
+    "total_cost": 0.23548813828214055,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.035488138282140536,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185059,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185060,
+    "choice": 1,
+    "total_cost": 0.245,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04499999999999998,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185061,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185062,
+    "choice": 37,
+    "total_cost": 0.6416062289691562,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.44160622896915613,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185063,
+    "choice": 3,
+    "total_cost": 0.5256174294761987,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3256174294761987,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185064,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185065,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185066,
+    "choice": 43,
+    "total_cost": 0.6201137079386465,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.42011370793864644,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185067,
+    "choice": 54,
+    "total_cost": 0.5191283392092425,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.31912833920924244,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185068,
+    "choice": 43,
+    "total_cost": 0.6923684129625508,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.49236841296255074,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185069,
+    "choice": 41,
+    "total_cost": 0.5282099643302143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3282099643302142,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185070,
+    "choice": 61,
+    "total_cost": 0.5135323880691174,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3135323880691173,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185071,
+    "choice": 35,
+    "total_cost": 0.5458534675417265,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3458534675417264,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185072,
+    "choice": 17,
+    "total_cost": 0.23284805805976355,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.03284805805976351,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185073,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185074,
+    "choice": 26,
+    "total_cost": 0.49067094251666776,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.29067094251666775,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185075,
+    "choice": 56,
+    "total_cost": 0.6431965296055349,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4431965296055348,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185076,
+    "choice": 54,
+    "total_cost": 0.5198685043966016,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3198685043966016,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185077,
+    "choice": 2,
+    "total_cost": 0.3629500840382342,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16295008403823416,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185078,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185079,
+    "choice": 61,
+    "total_cost": 0.5718941709494068,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37189417094940674,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185080,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185081,
+    "choice": 60,
+    "total_cost": 0.680550417900138,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.48055041790013797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185082,
+    "choice": 11,
+    "total_cost": 0.57435274929201,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37435274929200985,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185083,
+    "choice": 39,
+    "total_cost": 0.4677464595199668,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2677464595199668,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185084,
+    "choice": 35,
+    "total_cost": 0.5547735705667793,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.35477357056677933,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185085,
+    "choice": 34,
+    "total_cost": 0.5270166609760454,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32701666097604537,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185086,
+    "choice": 3,
+    "total_cost": 0.2900000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09000000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185087,
+    "choice": 35,
+    "total_cost": 0.5523308193326384,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3523308193326383,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185088,
+    "choice": 56,
+    "total_cost": 0.709885104362395,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.509885104362395,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185089,
+    "choice": 7,
+    "total_cost": 0.38000000000000006,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18000000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185090,
+    "choice": 54,
+    "total_cost": 0.5147732138613121,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3147732138613121,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185091,
+    "choice": 26,
+    "total_cost": 1.0212504001282943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.8212504001282943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185092,
+    "choice": 2,
+    "total_cost": 0.38877435623454143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18877435623454145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185093,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185094,
+    "choice": 22,
+    "total_cost": 0.3854048304772123,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1854048304772123,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185095,
+    "choice": 9,
+    "total_cost": 0.47,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.26999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185096,
+    "choice": 41,
+    "total_cost": 0.6003125997456797,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4003125997456797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185097,
+    "choice": 35,
+    "total_cost": 0.6824426869546106,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.48244268695461057,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185098,
+    "choice": 41,
+    "total_cost": 0.7199586279791219,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5199586279791218,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185099,
+    "choice": 2,
+    "total_cost": 0.382561735046468,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.182561735046468,
+    "clamp_used": 0.0
+   }
+  ],
+  "field_8102": [
+   {
+    "scene_id": 185000,
+    "choice": 7,
+    "total_cost": 0.38000000000000006,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18000000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185001,
+    "choice": 56,
+    "total_cost": 0.8475344282641943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6475344282641943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185002,
+    "choice": 35,
+    "total_cost": 0.47129662480905726,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27129662480905725,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185003,
+    "choice": 35,
+    "total_cost": 0.29428881683602764,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09428881683602763,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185004,
+    "choice": 11,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185005,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185006,
+    "choice": 1,
+    "total_cost": 0.245,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04499999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185007,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13500000000000004,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185008,
+    "choice": 34,
+    "total_cost": 0.422145335844514,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.222145335844514,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185009,
+    "choice": 58,
+    "total_cost": 0.6731735198038079,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.47317351980380784,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185010,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185011,
+    "choice": 18,
+    "total_cost": 0.283893594519357,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08389359451935695,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185012,
+    "choice": 3,
+    "total_cost": 0.5357535843373116,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3357535843373115,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185013,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185014,
+    "choice": 11,
+    "total_cost": 0.5782286830082324,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3782286830082323,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185015,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185016,
+    "choice": 54,
+    "total_cost": 0.42875673358175403,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.22875673358175402,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185017,
+    "choice": 51,
+    "total_cost": 0.3978923990828886,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19789239908288858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185018,
+    "choice": 54,
+    "total_cost": 0.5617986067147067,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3617986067147066,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185019,
+    "choice": 39,
+    "total_cost": 0.692376427706956,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4923764277069559,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185020,
+    "choice": 34,
+    "total_cost": 0.25658400781375795,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.056584007813757935,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185021,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185022,
+    "choice": 26,
+    "total_cost": 0.49819831520988583,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2981983152098858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185023,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185024,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.135,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185025,
+    "choice": 56,
+    "total_cost": 0.41509481875942644,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.21509481875942643,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185026,
+    "choice": 60,
+    "total_cost": 0.550726499863117,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3507264998631169,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185027,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185028,
+    "choice": 41,
+    "total_cost": 0.7411514998002632,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5411514998002631,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185029,
+    "choice": 43,
+    "total_cost": 0.5253848173097391,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32538481730973906,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185030,
+    "choice": 58,
+    "total_cost": 0.6715487911257422,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4715487911257421,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185031,
+    "choice": 5,
+    "total_cost": 0.33499999999999996,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13499999999999995,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185032,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185033,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185034,
+    "choice": 10,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185035,
+    "choice": 43,
+    "total_cost": 0.5062549720085489,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30625497200854884,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185036,
+    "choice": 2,
+    "total_cost": 0.5037530036857756,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30375300368577557,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185037,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185038,
+    "choice": 51,
+    "total_cost": 0.5728747039790076,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3728747039790075,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185039,
+    "choice": 3,
+    "total_cost": 0.485251920195154,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.285251920195154,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185040,
+    "choice": 18,
+    "total_cost": 0.48331960517868205,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.28331960517868204,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185041,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185042,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185043,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185044,
+    "choice": 35,
+    "total_cost": 0.5714694485206282,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37146944852062813,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185045,
+    "choice": 52,
+    "total_cost": 0.39138713484889603,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19138713484889602,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185046,
+    "choice": 35,
+    "total_cost": 0.3712327765168388,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1712327765168388,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185047,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185048,
+    "choice": 39,
+    "total_cost": 0.771962279826108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5719622798261079,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185049,
+    "choice": 35,
+    "total_cost": 0.28104412656617805,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08104412656617804,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185050,
+    "choice": 20,
+    "total_cost": 0.35216312761981283,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.15216312761981282,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185051,
+    "choice": 59,
+    "total_cost": 0.4081887491400638,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2081887491400638,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185052,
+    "choice": 56,
+    "total_cost": 0.753025426736711,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.553025426736711,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185053,
+    "choice": 3,
+    "total_cost": 0.5116783766156108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3116783766156107,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185054,
+    "choice": 60,
+    "total_cost": 0.6162013862077497,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4162013862077496,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185055,
+    "choice": 9,
+    "total_cost": 0.48232178890537064,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.28232178890537063,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185056,
+    "choice": 2,
+    "total_cost": 0.4023489527924972,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20234895279249723,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185057,
+    "choice": 51,
+    "total_cost": 0.3447865661800929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14478656618009292,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185058,
+    "choice": 51,
+    "total_cost": 0.23548813828214055,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.035488138282140536,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185059,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185060,
+    "choice": 34,
+    "total_cost": 0.20955681398696174,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.009556813986961737,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185061,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185062,
+    "choice": 37,
+    "total_cost": 0.6416062289691562,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.44160622896915613,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185063,
+    "choice": 3,
+    "total_cost": 0.5256174294761987,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3256174294761987,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185064,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185065,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185066,
+    "choice": 41,
+    "total_cost": 0.5301137079386464,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.33011370793864636,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185067,
+    "choice": 54,
+    "total_cost": 0.5191283392092425,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.31912833920924244,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185068,
+    "choice": 41,
+    "total_cost": 0.5992018256935985,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3992018256935984,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185069,
+    "choice": 39,
+    "total_cost": 0.48320996433021407,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.28320996433021406,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185070,
+    "choice": 61,
+    "total_cost": 0.5135323880691174,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3135323880691173,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185071,
+    "choice": 41,
+    "total_cost": 0.8158534675417265,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6158534675417264,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185072,
+    "choice": 14,
+    "total_cost": 0.20248339653292835,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0024833965329283396,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185073,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185074,
+    "choice": 39,
+    "total_cost": 0.4416146117862913,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2416146117862913,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185075,
+    "choice": 56,
+    "total_cost": 0.6431965296055349,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4431965296055348,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185076,
+    "choice": 54,
+    "total_cost": 0.5198685043966016,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3198685043966016,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185077,
+    "choice": 2,
+    "total_cost": 0.3629500840382342,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16295008403823416,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185078,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185079,
+    "choice": 43,
+    "total_cost": 0.5681133656190107,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3681133656190106,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185080,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185081,
+    "choice": 62,
+    "total_cost": 0.8605504179001381,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.660550417900138,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185082,
+    "choice": 11,
+    "total_cost": 0.57435274929201,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37435274929200985,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185083,
+    "choice": 37,
+    "total_cost": 0.42274645951996687,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.22274645951996683,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185084,
+    "choice": 35,
+    "total_cost": 0.5547735705667793,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.35477357056677933,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185085,
+    "choice": 34,
+    "total_cost": 0.5270166609760454,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32701666097604537,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185086,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13499999999999998,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185087,
+    "choice": 35,
+    "total_cost": 0.5523308193326384,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3523308193326383,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185088,
+    "choice": 54,
+    "total_cost": 0.664885104362395,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.46488510436239494,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185089,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.135,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185090,
+    "choice": 52,
+    "total_cost": 0.46977321386131204,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.26977321386131203,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185091,
+    "choice": 26,
+    "total_cost": 1.0212504001282943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.8212504001282943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185092,
+    "choice": 2,
+    "total_cost": 0.38877435623454143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18877435623454145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185093,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185094,
+    "choice": 20,
+    "total_cost": 0.3404048304772124,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14040483047721236,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185095,
+    "choice": 9,
+    "total_cost": 0.47,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.26999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185096,
+    "choice": 41,
+    "total_cost": 0.6003125997456797,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4003125997456797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185097,
+    "choice": 35,
+    "total_cost": 0.6824426869546106,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.48244268695461057,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185098,
+    "choice": 37,
+    "total_cost": 0.539958627979122,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3399586279791219,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185099,
+    "choice": 2,
+    "total_cost": 0.382561735046468,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.182561735046468,
+    "clamp_used": 0.0
+   }
+  ],
+  "field_8103": [
+   {
+    "scene_id": 185000,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185001,
+    "choice": 54,
+    "total_cost": 0.7575344282641944,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5575344282641943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185002,
+    "choice": 39,
+    "total_cost": 0.5612966248090573,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3612966248090572,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185003,
+    "choice": 7,
+    "total_cost": 0.38000000000000006,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18000000000000008,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185004,
+    "choice": 12,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185005,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185006,
+    "choice": 3,
+    "total_cost": 0.29,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08999999999999998,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185007,
+    "choice": 37,
+    "total_cost": 0.4608332183180994,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2608332183180994,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185008,
+    "choice": 37,
+    "total_cost": 0.512145335844514,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.312145335844514,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185009,
+    "choice": 26,
+    "total_cost": 0.7097377696863253,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5097377696863252,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185010,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185011,
+    "choice": 3,
+    "total_cost": 0.29000000000000004,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09000000000000002,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185012,
+    "choice": 3,
+    "total_cost": 0.5357535843373116,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3357535843373115,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185013,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185014,
+    "choice": 11,
+    "total_cost": 0.5782286830082324,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3782286830082323,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185015,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185016,
+    "choice": 52,
+    "total_cost": 0.3834951061125352,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1834951061125352,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185017,
+    "choice": 51,
+    "total_cost": 0.3978923990828886,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19789239908288858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185018,
+    "choice": 24,
+    "total_cost": 0.5658549374450831,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.365854937445083,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185019,
+    "choice": 43,
+    "total_cost": 0.827376427706956,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6273764277069559,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185020,
+    "choice": 37,
+    "total_cost": 0.3465840078137579,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14658400781375794,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185021,
+    "choice": 11,
+    "total_cost": 5.15,
+    "defect_rate": 0.25,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185022,
+    "choice": 26,
+    "total_cost": 0.49819831520988583,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2981983152098858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185023,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185024,
+    "choice": 9,
+    "total_cost": 0.47,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.26999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185025,
+    "choice": 58,
+    "total_cost": 0.4600948187594264,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2600948187594264,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185026,
+    "choice": 9,
+    "total_cost": 0.4699999999999999,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2699999999999999,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185027,
+    "choice": 11,
+    "total_cost": 0.6499999999999999,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4499999999999999,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185028,
+    "choice": 43,
+    "total_cost": 0.8311514998002631,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6311514998002631,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185029,
+    "choice": 11,
+    "total_cost": 0.598650200593789,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3986502005937889,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185030,
+    "choice": 24,
+    "total_cost": 0.7574924603953658,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5574924603953657,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185031,
+    "choice": 5,
+    "total_cost": 0.33499999999999996,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13499999999999995,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185032,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185033,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185034,
+    "choice": 26,
+    "total_cost": 0.5600454868471145,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3600454868471145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185035,
+    "choice": 11,
+    "total_cost": 0.669024336500311,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.469024336500311,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185036,
+    "choice": 2,
+    "total_cost": 0.5037530036857756,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30375300368577557,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185037,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185038,
+    "choice": 51,
+    "total_cost": 0.5728747039790076,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3728747039790075,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185039,
+    "choice": 3,
+    "total_cost": 0.485251920195154,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.285251920195154,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185040,
+    "choice": 20,
+    "total_cost": 0.5283196051786822,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3283196051786821,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185041,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13500000000000004,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185042,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185043,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185044,
+    "choice": 41,
+    "total_cost": 0.8414694485206281,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.641469448520628,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185045,
+    "choice": 52,
+    "total_cost": 0.39138713484889603,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19138713484889602,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185046,
+    "choice": 39,
+    "total_cost": 0.5512327765168389,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3512327765168388,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185047,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185048,
+    "choice": 43,
+    "total_cost": 0.906962279826108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.7069622798261079,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185049,
+    "choice": 7,
+    "total_cost": 0.38,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185050,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185051,
+    "choice": 10,
+    "total_cost": 0.4788858357417872,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2788858357417872,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185052,
+    "choice": 54,
+    "total_cost": 0.6180254267367111,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.41802542673671106,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185053,
+    "choice": 3,
+    "total_cost": 0.5116783766156108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3116783766156107,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185054,
+    "choice": 11,
+    "total_cost": 0.65,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.44999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185055,
+    "choice": 60,
+    "total_cost": 0.6625106092685689,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4625106092685688,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185056,
+    "choice": 2,
+    "total_cost": 0.4023489527924972,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20234895279249723,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185057,
+    "choice": 51,
+    "total_cost": 0.3447865661800929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14478656618009292,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185058,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185059,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185060,
+    "choice": 3,
+    "total_cost": 0.29,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185061,
+    "choice": 1,
+    "total_cost": 0.24500000000000005,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04500000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185062,
+    "choice": 39,
+    "total_cost": 0.6866062289691561,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.48660622896915606,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185063,
+    "choice": 3,
+    "total_cost": 0.5256174294761987,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3256174294761987,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185064,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185065,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185066,
+    "choice": 43,
+    "total_cost": 0.6201137079386465,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.42011370793864644,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185067,
+    "choice": 52,
+    "total_cost": 0.4291283392092425,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.22912833920924247,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185068,
+    "choice": 45,
+    "total_cost": 0.8824130158290601,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.68241301582906,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185069,
+    "choice": 43,
+    "total_cost": 0.6182099643302141,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4182099643302141,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185070,
+    "choice": 61,
+    "total_cost": 0.5135323880691174,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3135323880691173,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185071,
+    "choice": 39,
+    "total_cost": 0.7258534675417264,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5258534675417263,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185072,
+    "choice": 31,
+    "total_cost": 0.318791727329387,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.11879172732938698,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185073,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185074,
+    "choice": 26,
+    "total_cost": 0.49067094251666776,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.29067094251666775,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185075,
+    "choice": 56,
+    "total_cost": 0.6431965296055349,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4431965296055348,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185076,
+    "choice": 54,
+    "total_cost": 0.5198685043966016,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3198685043966016,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185077,
+    "choice": 2,
+    "total_cost": 0.3629500840382342,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16295008403823416,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185078,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185079,
+    "choice": 61,
+    "total_cost": 0.5718941709494068,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37189417094940674,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185080,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185081,
+    "choice": 62,
+    "total_cost": 0.8605504179001381,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.660550417900138,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185082,
+    "choice": 29,
+    "total_cost": 0.6942533716890088,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.49425337168900874,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185083,
+    "choice": 41,
+    "total_cost": 0.5127464595199669,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3127464595199668,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185084,
+    "choice": 37,
+    "total_cost": 0.5997735705667794,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3997735705667793,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185085,
+    "choice": 34,
+    "total_cost": 0.5270166609760454,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32701666097604537,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185086,
+    "choice": 3,
+    "total_cost": 0.2900000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09000000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185087,
+    "choice": 37,
+    "total_cost": 0.5973308193326383,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3973308193326383,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185088,
+    "choice": 54,
+    "total_cost": 0.664885104362395,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.46488510436239494,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185089,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185090,
+    "choice": 22,
+    "total_cost": 0.47382954459168847,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27382954459168846,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185091,
+    "choice": 26,
+    "total_cost": 1.0212504001282943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.8212504001282943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185092,
+    "choice": 2,
+    "total_cost": 0.38877435623454143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18877435623454145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185093,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185094,
+    "choice": 22,
+    "total_cost": 0.3854048304772123,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1854048304772123,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185095,
+    "choice": 11,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185096,
+    "choice": 43,
+    "total_cost": 0.6903125997456798,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4903125997456797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185097,
+    "choice": 24,
+    "total_cost": 0.7566136437757661,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.556613643775766,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185098,
+    "choice": 41,
+    "total_cost": 0.7199586279791219,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5199586279791218,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185099,
+    "choice": 2,
+    "total_cost": 0.382561735046468,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.182561735046468,
+    "clamp_used": 0.0
+   }
+  ],
+  "calibrated_rays": [
+   {
+    "scene_id": 185000,
+    "choice": 5,
+    "total_cost": 0.335,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.135,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185001,
+    "choice": 52,
+    "total_cost": 0.6675344282641944,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.46753442826419433,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185002,
+    "choice": 34,
+    "total_cost": 0.4262966248090572,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.22629662480905724,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185003,
+    "choice": 3,
+    "total_cost": 0.29,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08999999999999997,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185004,
+    "choice": 43,
+    "total_cost": 0.5827347154519626,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3827347154519626,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185005,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185006,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185007,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185008,
+    "choice": 34,
+    "total_cost": 0.422145335844514,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.222145335844514,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185009,
+    "choice": 52,
+    "total_cost": 0.5411899831675928,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3411899831675928,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185010,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185011,
+    "choice": 17,
+    "total_cost": 0.238893594519357,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.038893594519356985,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185012,
+    "choice": 3,
+    "total_cost": 0.5357535843373116,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3357535843373115,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185013,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185014,
+    "choice": 60,
+    "total_cost": 0.539554692036791,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.33955469203679095,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185015,
+    "choice": 3,
+    "total_cost": 0.3335327305469277,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1335327305469277,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185016,
+    "choice": 18,
+    "total_cost": 0.2975514368429117,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09755143684291169,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185017,
+    "choice": 51,
+    "total_cost": 0.3978923990828886,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19789239908288858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185018,
+    "choice": 52,
+    "total_cost": 0.5167986067147067,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3167986067147066,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185019,
+    "choice": 35,
+    "total_cost": 0.6023764277069559,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.40237642770695586,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185020,
+    "choice": 1,
+    "total_cost": 0.24500000000000005,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04500000000000004,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185021,
+    "choice": 54,
+    "total_cost": 0.4553776642656662,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2553776642656662,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185022,
+    "choice": 52,
+    "total_cost": 0.36021977840439995,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16021977840439994,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185023,
+    "choice": 2,
+    "total_cost": 0.32871437467129755,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.12871437467129757,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185024,
+    "choice": 35,
+    "total_cost": 0.29969457327970594,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.09969457327970593,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185025,
+    "choice": 38,
+    "total_cost": 0.38179251977982054,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18179251977982053,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185026,
+    "choice": 56,
+    "total_cost": 0.415726499863117,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.21572649986311698,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185027,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185028,
+    "choice": 41,
+    "total_cost": 0.7411514998002632,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5411514998002631,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185029,
+    "choice": 39,
+    "total_cost": 0.40813709721946473,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20813709721946472,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185030,
+    "choice": 18,
+    "total_cost": 0.6224924603953658,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4224924603953657,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185031,
+    "choice": 56,
+    "total_cost": 0.47625440722917206,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27625440722917205,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185032,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185033,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185034,
+    "choice": 10,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185035,
+    "choice": 43,
+    "total_cost": 0.5062549720085489,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30625497200854884,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185036,
+    "choice": 2,
+    "total_cost": 0.5037530036857756,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30375300368577557,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185037,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185038,
+    "choice": 51,
+    "total_cost": 0.5728747039790076,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3728747039790075,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185039,
+    "choice": 3,
+    "total_cost": 0.485251920195154,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.285251920195154,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185040,
+    "choice": 51,
+    "total_cost": 0.5242632744483056,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3242632744483055,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185041,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185042,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185043,
+    "choice": 2,
+    "total_cost": 0.3057105752476775,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10571057524767749,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185044,
+    "choice": 39,
+    "total_cost": 0.751469448520628,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.551469448520628,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185045,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185046,
+    "choice": 34,
+    "total_cost": 0.28123277651683887,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08123277651683884,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185047,
+    "choice": 7,
+    "total_cost": 0.38,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185048,
+    "choice": 35,
+    "total_cost": 0.681962279826108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4819622798261079,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185049,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185050,
+    "choice": 18,
+    "total_cost": 0.3071631276198129,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10716312761981289,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185051,
+    "choice": 37,
+    "total_cost": 0.4336985893991832,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.23369858939918323,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185052,
+    "choice": 52,
+    "total_cost": 0.4830254267367109,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2830254267367109,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185053,
+    "choice": 3,
+    "total_cost": 0.5116783766156108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3116783766156107,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185054,
+    "choice": 54,
+    "total_cost": 0.43620138620774956,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.23620138620774955,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185055,
+    "choice": 56,
+    "total_cost": 0.5076453534975722,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30764535349757216,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185056,
+    "choice": 2,
+    "total_cost": 0.4023489527924972,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20234895279249723,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185057,
+    "choice": 51,
+    "total_cost": 0.3447865661800929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14478656618009292,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185058,
+    "choice": 54,
+    "total_cost": 0.41548813828214054,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2154881382821405,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185059,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185060,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185061,
+    "choice": 1,
+    "total_cost": 0.24500000000000005,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.04500000000000005,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185062,
+    "choice": 37,
+    "total_cost": 0.6416062289691562,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.44160622896915613,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185063,
+    "choice": 3,
+    "total_cost": 0.5256174294761987,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3256174294761987,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185064,
+    "choice": 3,
+    "total_cost": 0.3291205279371063,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.12912052793710627,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185065,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185066,
+    "choice": 41,
+    "total_cost": 0.5301137079386464,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.33011370793864636,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185067,
+    "choice": 51,
+    "total_cost": 0.3391283392092425,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13912833920924247,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185068,
+    "choice": 37,
+    "total_cost": 3.509201825693599,
+    "defect_rate": 0.0,
+    "rework_rate": 0.75,
+    "motion_cost": 0.30920182569359844,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185069,
+    "choice": 35,
+    "total_cost": 0.3932099643302142,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19320996433021417,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185070,
+    "choice": 10,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185071,
+    "choice": 34,
+    "total_cost": 0.4558534675417264,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2558534675417264,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185072,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185073,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185074,
+    "choice": 37,
+    "total_cost": 0.39661461178629126,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19661461178629128,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185075,
+    "choice": 52,
+    "total_cost": 0.553196529605535,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3531965296055349,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185076,
+    "choice": 51,
+    "total_cost": 0.43200843779434367,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.23200843779434363,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185077,
+    "choice": 2,
+    "total_cost": 0.3629500840382342,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16295008403823416,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185078,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185079,
+    "choice": 41,
+    "total_cost": 0.4781133656190105,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2781133656190105,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185080,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185081,
+    "choice": 60,
+    "total_cost": 0.680550417900138,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.48055041790013797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185082,
+    "choice": 43,
+    "total_cost": 0.4735122506819295,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27351225068192947,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185083,
+    "choice": 34,
+    "total_cost": 0.3327464595199669,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13274645951996686,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185084,
+    "choice": 17,
+    "total_cost": 0.4238299012971558,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2238299012971558,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185085,
+    "choice": 34,
+    "total_cost": 0.5270166609760454,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32701666097604537,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185086,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185087,
+    "choice": 34,
+    "total_cost": 0.5073308193326383,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30733081933263834,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185088,
+    "choice": 51,
+    "total_cost": 0.574885104362395,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37488510436239497,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185089,
+    "choice": 37,
+    "total_cost": 0.33005327928022365,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.13005327928022364,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185090,
+    "choice": 18,
+    "total_cost": 0.38382954459168855,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18382954459168854,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185091,
+    "choice": 56,
+    "total_cost": 0.8984258854963966,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6984258854963965,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185092,
+    "choice": 2,
+    "total_cost": 0.38877435623454143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18877435623454145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185093,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185094,
+    "choice": 17,
+    "total_cost": 0.25040483047721235,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.05040483047721235,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185095,
+    "choice": 41,
+    "total_cost": 0.41097211873805745,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2109721187380574,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185096,
+    "choice": 37,
+    "total_cost": 0.5103125997456797,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.31031259974567965,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185097,
+    "choice": 18,
+    "total_cost": 0.6216136437757662,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.42161364377576616,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185098,
+    "choice": 34,
+    "total_cost": 0.359958627979122,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.15995862797912194,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185099,
+    "choice": 2,
+    "total_cost": 0.382561735046468,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.182561735046468,
+    "clamp_used": 0.0
+   }
+  ],
+  "linear_rays": [
+   {
+    "scene_id": 185000,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185001,
+    "choice": 56,
+    "total_cost": 0.8475344282641943,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6475344282641943,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185002,
+    "choice": 37,
+    "total_cost": 0.5162966248090572,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3162966248090572,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185003,
+    "choice": 41,
+    "total_cost": 0.42928881683602776,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.22928881683602773,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185004,
+    "choice": 63,
+    "total_cost": 0.7091526230872846,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5091526230872845,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185005,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185006,
+    "choice": 41,
+    "total_cost": 0.46949231887438325,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.26949231887438324,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185007,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185008,
+    "choice": 37,
+    "total_cost": 0.512145335844514,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.312145335844514,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185009,
+    "choice": 58,
+    "total_cost": 0.6731735198038079,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.47317351980380784,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185010,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185011,
+    "choice": 52,
+    "total_cost": 0.36983726378898046,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16983726378898042,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185012,
+    "choice": 3,
+    "total_cost": 0.5357535843373116,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3357535843373115,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185013,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185014,
+    "choice": 62,
+    "total_cost": 0.6477833750450235,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4477833750450234,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185015,
+    "choice": 3,
+    "total_cost": 0.3335327305469277,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1335327305469277,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185016,
+    "choice": 52,
+    "total_cost": 0.3834951061125352,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1834951061125352,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185017,
+    "choice": 51,
+    "total_cost": 0.3978923990828886,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.19789239908288858,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185018,
+    "choice": 58,
+    "total_cost": 0.6517986067147066,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45179860671470656,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185019,
+    "choice": 39,
+    "total_cost": 0.692376427706956,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4923764277069559,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185020,
+    "choice": 37,
+    "total_cost": 0.3465840078137579,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14658400781375794,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185021,
+    "choice": 60,
+    "total_cost": 0.6353776642656663,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4353776642656662,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185022,
+    "choice": 58,
+    "total_cost": 0.49538778715668574,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.29538778715668573,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185023,
+    "choice": 2,
+    "total_cost": 0.32871437467129755,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.12871437467129757,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185024,
+    "choice": 41,
+    "total_cost": 0.4346945732797059,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.23469457327970591,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185025,
+    "choice": 44,
+    "total_cost": 0.5617925197798207,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.36179251977982063,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185026,
+    "choice": 60,
+    "total_cost": 0.550726499863117,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3507264998631169,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185027,
+    "choice": 63,
+    "total_cost": 0.7971739263011459,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5971739263011459,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185028,
+    "choice": 63,
+    "total_cost": 1.01696116166049,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.8169611616604902,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185029,
+    "choice": 43,
+    "total_cost": 0.5253848173097391,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32538481730973906,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185030,
+    "choice": 35,
+    "total_cost": 0.681563870335011,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4815638703350109,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185031,
+    "choice": 60,
+    "total_cost": 0.6112544072291721,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.41125440722917206,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185032,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185033,
+    "choice": 3,
+    "total_cost": 0.2858676026641416,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08586760266414155,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185034,
+    "choice": 60,
+    "total_cost": 0.6459891561167381,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.44598915611673806,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185035,
+    "choice": 11,
+    "total_cost": 0.669024336500311,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.469024336500311,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185036,
+    "choice": 3,
+    "total_cost": 0.6243596577749775,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4243596577749775,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185037,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185038,
+    "choice": 54,
+    "total_cost": 0.6628747039790076,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.46287470397900754,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185039,
+    "choice": 3,
+    "total_cost": 0.485251920195154,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.285251920195154,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185040,
+    "choice": 54,
+    "total_cost": 0.6142632744483055,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.41426327444830546,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185041,
+    "choice": 34,
+    "total_cost": 0.2830061436367205,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08300614363672046,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185042,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185043,
+    "choice": 2,
+    "total_cost": 0.3057105752476775,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10571057524767749,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185044,
+    "choice": 43,
+    "total_cost": 1.021469448520628,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.821469448520628,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185045,
+    "choice": 51,
+    "total_cost": 0.301387134848896,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10138713484889599,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185046,
+    "choice": 39,
+    "total_cost": 0.5512327765168389,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3512327765168388,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185047,
+    "choice": 11,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185048,
+    "choice": 41,
+    "total_cost": 0.8169622798261079,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6169622798261079,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185049,
+    "choice": 39,
+    "total_cost": 0.3710441265661781,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.17104412656617807,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185050,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185051,
+    "choice": 12,
+    "total_cost": 0.6785492690133006,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4785492690133006,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185052,
+    "choice": 58,
+    "total_cost": 0.8880254267367109,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6880254267367109,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185053,
+    "choice": 3,
+    "total_cost": 0.5116783766156108,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3116783766156107,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185054,
+    "choice": 60,
+    "total_cost": 0.6162013862077497,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4162013862077496,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185055,
+    "choice": 60,
+    "total_cost": 0.6625106092685689,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4625106092685688,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185056,
+    "choice": 2,
+    "total_cost": 0.4023489527924972,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.20234895279249723,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185057,
+    "choice": 51,
+    "total_cost": 0.3447865661800929,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.14478656618009292,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185058,
+    "choice": 9,
+    "total_cost": 0.7724208724064928,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5724208724064928,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185059,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185060,
+    "choice": 3,
+    "total_cost": 0.29,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.08999999999999996,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185061,
+    "choice": 56,
+    "total_cost": 0.41892196794539693,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.21892196794539692,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185062,
+    "choice": 43,
+    "total_cost": 0.8216062289691562,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6216062289691562,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185063,
+    "choice": 3,
+    "total_cost": 0.5256174294761987,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3256174294761987,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185064,
+    "choice": 3,
+    "total_cost": 0.3291205279371063,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.12912052793710627,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185065,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185066,
+    "choice": 45,
+    "total_cost": 0.8001137079386464,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.6001137079386464,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185067,
+    "choice": 56,
+    "total_cost": 0.6091283392092426,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4091283392092425,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185068,
+    "choice": 43,
+    "total_cost": 0.6923684129625508,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.49236841296255074,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185069,
+    "choice": 41,
+    "total_cost": 0.5282099643302143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3282099643302142,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185070,
+    "choice": 12,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185071,
+    "choice": 34,
+    "total_cost": 0.4558534675417264,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2558534675417264,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185072,
+    "choice": 31,
+    "total_cost": 0.318791727329387,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.11879172732938698,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185073,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185074,
+    "choice": 43,
+    "total_cost": 0.5766146117862914,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.37661461178629124,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185075,
+    "choice": 56,
+    "total_cost": 0.6431965296055349,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4431965296055348,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185076,
+    "choice": 52,
+    "total_cost": 0.47700843779434365,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27700843779434364,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185077,
+    "choice": 2,
+    "total_cost": 0.3629500840382342,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.16295008403823416,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185078,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185079,
+    "choice": 12,
+    "total_cost": 0.6500000000000001,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.45,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185080,
+    "choice": 34,
+    "total_cost": 0.2646033027340138,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.06460330273401374,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185081,
+    "choice": 62,
+    "total_cost": 0.8605504179001381,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.660550417900138,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185082,
+    "choice": 63,
+    "total_cost": 0.7801970409586323,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5801970409586322,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185083,
+    "choice": 39,
+    "total_cost": 0.4677464595199668,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.2677464595199668,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185084,
+    "choice": 34,
+    "total_cost": 0.5097735705667794,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30977357056677934,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185085,
+    "choice": 34,
+    "total_cost": 0.5270166609760454,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.32701666097604537,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185086,
+    "choice": 51,
+    "total_cost": 0.3010413743736246,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.10104137437362462,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185087,
+    "choice": 34,
+    "total_cost": 0.5073308193326383,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.30733081933263834,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185088,
+    "choice": 56,
+    "total_cost": 0.709885104362395,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.509885104362395,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185089,
+    "choice": 9,
+    "total_cost": 0.47000000000000003,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.27,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185090,
+    "choice": 54,
+    "total_cost": 0.5147732138613121,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.3147732138613121,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185091,
+    "choice": 60,
+    "total_cost": 1.1071940693979176,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.9071940693979177,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185092,
+    "choice": 2,
+    "total_cost": 0.38877435623454143,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.18877435623454145,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185093,
+    "choice": 0,
+    "total_cost": 0.2,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.0,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185094,
+    "choice": 52,
+    "total_cost": 0.3813484997468357,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.1813484997468357,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185095,
+    "choice": 28,
+    "total_cost": 0.7049715505315662,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5049715505315662,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185096,
+    "choice": 43,
+    "total_cost": 0.6903125997456798,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.4903125997456797,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185097,
+    "choice": 37,
+    "total_cost": 0.7274426869546106,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5274426869546105,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185098,
+    "choice": 41,
+    "total_cost": 0.7199586279791219,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.5199586279791218,
+    "clamp_used": 0.0
+   },
+   {
+    "scene_id": 185099,
+    "choice": 2,
+    "total_cost": 0.382561735046468,
+    "defect_rate": 0.0,
+    "rework_rate": 0.0,
+    "motion_cost": 0.182561735046468,
+    "clamp_used": 0.0
+   }
+  ]
+ },
+ "baseline_minus_field": {
+  "linear_rays": {
+   "mean_diff": 0.0291,
+   "ci95_lo": -0.0173,
+   "ci95_hi": 0.0637,
+   "n_scenes": 100
+  },
+  "calibrated_rays": {
+   "mean_diff": -0.0576,
+   "ci95_lo": -0.1196,
+   "ci95_hi": 0.012,
+   "n_scenes": 100
+  }
+ }
+}

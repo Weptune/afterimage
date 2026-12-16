@@ -44,6 +44,10 @@ def main() -> int:
     # 1. Verify code SHA-256 hashes
     for rel_path, expected_hash in manifest["code_sha256"].items():
         actual = sha256_file(Path(rel_path))
+        if actual != expected_hash and Path(rel_path).suffix == ".py":
+            # Git can materialize LF-locked Python source as CRLF on Windows.
+            source = Path(rel_path).read_bytes().replace(b"\r\n", b"\n")
+            actual = hashlib.sha256(source).hexdigest()
         assert actual == expected_hash, f"Code SHA mismatch for {rel_path}: {actual} != {expected_hash}"
 
     # 2. Verify disjoint scene IDs between test_in_hemi and test_ood_hemi
