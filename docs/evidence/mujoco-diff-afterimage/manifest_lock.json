@@ -1,0 +1,209 @@
+{
+  "created_utc": "2026-12-16T17:08:27Z",
+  "simulator": "MuJoCo 3.17.0 (224x224 OpenGL PBR)",
+  "frozen_vision_backbone": "torchvision.models.resnet18(IMAGENET1K_V1)",
+  "seeds": [
+    8101,
+    8102,
+    8103
+  ],
+  "code_sha256": {
+    "mujoco_afterimage/env_mj.py": "d72316acf3a864843294a0399fe1a40a7c96e8cee773980b3f84546aa35c90a7",
+    "mujoco_afterimage/train_inspector.py": "d1c2cdb073de8cf09eb7f0210f08a5e698da36c56e0078a7e1e8fd729dd8bea1",
+    "mujoco_afterimage/diff_afterimage.py": "ef900ff7124c909d1de39c011cdb141fdfab4284222fa73935f0e068beff316e",
+    "mujoco_afterimage/run_diff_afterimage.py": "1797356a2380963c31ee295cadc31e7f8afc0d453b91db96ae27ecf7063cc967"
+  },
+  "checkpoint_sha256": {
+    "frozen_resnet18_inspector.pt": "c5c3dc40b4cfe8862de05d63b444e9ff0b9bed11d704d3911b0899954f653ba5",
+    "se3_field_s8101.pt": "dd8b5239b0c9b9ad28631bfbe8e1864b7fdb3084119d530a6ee2ee4b60f38766",
+    "se3_field_s8102.pt": "c3cde5e7999b805f919b8da388cbb79cd4ea87bf2a066ac071970f2e6e633ad8",
+    "se3_field_s8103.pt": "91ac8046eb0995c1a5ea8b31763e5804f75d7ecf674bee2c71d63ee2bfe38b81",
+    "worldframe_field_s8101.pt": "b057e6328c0fb0ba3b25050961bd32cc5d77f55405a935ae6e7a8fff1dc97b52",
+    "worldframe_field_s8102.pt": "f22145eb333af5dffd291f913be0e90f21f7e192d29b23fcf42aab54e4e23b71",
+    "worldframe_field_s8103.pt": "33e1f589fc66f0a9846c022b68d1016231c21d8cfca6deffc9fe6c029f40a27f",
+    "direct_policy_s8101.pt": "e6d4f4ba4c6c505febf3df8610d63e6a00336b8fc951b03cff1d4c66d168b86a",
+    "direct_policy_s8102.pt": "b84479c6450e8726119e178bf5be55b775f57de2cd188579ea2ea81369d0de45",
+    "direct_policy_s8103.pt": "485fbf82bf67e9117c4e9fa41e4895a1ce533d32c5dc220bb4c0a817e81d51e1"
+  },
+  "disjoint_splits": {
+    "train_rollouts": "seeds 15000..17399, az [0,180), el [20,38], M in {1,2}",
+    "val_in": "seeds 35000..35059, az [0,180), el [20,38], M in {1,2}",
+    "test_in_hemi": "seeds 70000..70099 (n=100), az [0,180), el [20,38], M in {1,2}",
+    "test_ood_hemi": "seeds 80000..80099 (n=100), az [180,360), el [16,45], M in {1,2,3}",
+    "smudge_stream": "seeds 85000..85059 (n=60), az [180,360), el [16,45], M in {1,2,3}, smudge t>=15"
+  },
+  "validation_summary": {
+    "nominal": {
+      "mean_cost": 3.675,
+      "defect_pct": 16.25,
+      "rework_pct": 13.75,
+      "clamp_pct": 0.0,
+      "mean_vis": 0.111,
+      "block_disp_cm": 0.0,
+      "nonblock_disp_cm": 0.0,
+      "mean_latency_ms": 0.0,
+      "per_seed_mean_cost": [],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "orient_only": {
+      "mean_cost": 2.8192,
+      "defect_pct": 10.0,
+      "rework_pct": 16.25,
+      "clamp_pct": 0.0,
+      "mean_vis": 0.251,
+      "block_disp_cm": 0.0,
+      "nonblock_disp_cm": 0.0,
+      "mean_latency_ms": 0.01,
+      "per_seed_mean_cost": [],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "world_frame": {
+      "mean_cost": 0.6846,
+      "defect_pct": 0.56,
+      "rework_pct": 0.83,
+      "clamp_pct": 0.0,
+      "mean_vis": 0.8,
+      "block_disp_cm": 5.76,
+      "nonblock_disp_cm": 0.25,
+      "mean_latency_ms": 20.2,
+      "per_seed_mean_cost": [
+        0.6829,
+        0.7116,
+        0.6593
+      ],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "direct_policy": {
+      "mean_cost": 2.6305,
+      "defect_pct": 10.14,
+      "rework_pct": 9.17,
+      "clamp_pct": 0.0,
+      "mean_vis": 0.358,
+      "block_disp_cm": 1.48,
+      "nonblock_disp_cm": 1.1,
+      "mean_latency_ms": 5.38,
+      "per_seed_mean_cost": [
+        1.8956,
+        2.9604,
+        3.0356
+      ],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "diff_afterimage": {
+      "mean_cost": 0.4774,
+      "defect_pct": 0.0,
+      "rework_pct": 0.42,
+      "clamp_pct": 0.0,
+      "mean_vis": 0.697,
+      "block_disp_cm": 4.09,
+      "nonblock_disp_cm": 0.2,
+      "mean_latency_ms": 23.07,
+      "per_seed_mean_cost": [
+        0.5129,
+        0.4341,
+        0.4853
+      ],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "ray_oracle": {
+      "mean_cost": 0.6745,
+      "defect_pct": 0.0,
+      "rework_pct": 0.0,
+      "clamp_pct": 1.7,
+      "mean_vis": 0.977,
+      "block_disp_cm": 7.66,
+      "nonblock_disp_cm": 0.29,
+      "mean_latency_ms": 22.89,
+      "per_seed_mean_cost": [],
+      "m3_clutter_cost": null,
+      "m3_clutter_n": 0
+    },
+    "_paired_cost_savings_ci95": {
+      "nominal_minus_diff_afterimage": {
+        "mean_diff": 3.1976,
+        "ci95_lo": 2.7138,
+        "ci95_hi": 3.6897,
+        "n_scenes": 60
+      },
+      "orient_only_minus_diff_afterimage": {
+        "mean_diff": 2.3418,
+        "ci95_lo": 1.8368,
+        "ci95_hi": 2.8999,
+        "n_scenes": 60
+      },
+      "world_frame_minus_diff_afterimage": {
+        "mean_diff": 0.2072,
+        "ci95_lo": 0.0734,
+        "ci95_hi": 0.3938,
+        "n_scenes": 60
+      },
+      "direct_policy_minus_diff_afterimage": {
+        "mean_diff": 2.1531,
+        "ci95_lo": 1.7295,
+        "ci95_hi": 2.6015,
+        "n_scenes": 60
+      },
+      "ray_oracle_minus_diff_afterimage": {
+        "mean_diff": 0.1971,
+        "ci95_lo": 0.1566,
+        "ci95_hi": 0.2445,
+        "n_scenes": 60
+      }
+    }
+  },
+  "training_log": {
+    "se3": [
+      {
+        "seed": 8101,
+        "val_nll": 0.2923,
+        "n_params": 26855
+      },
+      {
+        "seed": 8102,
+        "val_nll": 0.2807,
+        "n_params": 26855
+      },
+      {
+        "seed": 8103,
+        "val_nll": 0.2782,
+        "n_params": 26855
+      }
+    ],
+    "world_frame": [
+      {
+        "seed": 8101,
+        "val_nll": 0.3909,
+        "n_params": 26855
+      },
+      {
+        "seed": 8102,
+        "val_nll": 0.3845,
+        "n_params": 26855
+      },
+      {
+        "seed": 8103,
+        "val_nll": 0.3759,
+        "n_params": 26855
+      }
+    ],
+    "direct_policy": [
+      {
+        "seed": 8101,
+        "n_params": 13941
+      },
+      {
+        "seed": 8102,
+        "n_params": 13941
+      },
+      {
+        "seed": 8103,
+        "n_params": 13941
+      }
+    ]
+  }
+}
