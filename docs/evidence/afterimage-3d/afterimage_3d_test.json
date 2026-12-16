@@ -1,0 +1,2523 @@
+{
+  "split": "test",
+  "n_trays": 72,
+  "n_seeds": 3,
+  "trials": 6,
+  "sha256": {
+    "cond_neural3d_s7101.pt": "e9b5daca9a51d4a50b72976d004d4b43222a8426839524d216021808971e7002",
+    "cond_neural3d_s7102.pt": "34c8c3dd3b81e43eabf5ecd4364cdbe01922ec4f16340743fcd727b82b4beff0",
+    "cond_neural3d_s7103.pt": "3d4b43818fb0b9de7aac0453e4089b502ba2106f6988e00a9c211038b6a6d80f",
+    "indep_slot3d_s7101.pt": "e0106cacd2166381dea913e75cac408ac9279cb6164e38a9bc3875b287f44535",
+    "indep_slot3d_s7102.pt": "15539aeb08eeca105428f6e859d20886348703ff32531d3f22aa0a09dc4bf63c",
+    "indep_slot3d_s7103.pt": "95db97710c1572476387ce0c7ffb5e89e3030e9b791108d456406d718fa1a145",
+    "ins3d_s7101.pt": "eb22df37b61b0481a3e65e53cd4ab911a8b67c7ba18c128c15f86fcc0da53d98",
+    "ins3d_s7102.pt": "924b834bc3c9767eaa528cfbf828696afa15e42a86740d435b5d4c551b8d1bdc",
+    "ins3d_s7103.pt": "d3bc7bdf324ac6676deede27802e8a05fd2685f8cdba2cbd35c8ff160c21a83c",
+    "slot_attn3d_s7101.pt": "9eab038b0a2aa65644ad7d43dc14661b6bd36eeb6bf1949117dcef97667fe94f",
+    "slot_attn3d_s7102.pt": "fd1298bb2ee74d540a9be778af5eb085f98822beab09d189eb574c68c35cc27e",
+    "slot_attn3d_s7103.pt": "03bcc35b4e803c0ce4a43936c2dd5af2d25a6e93c2785a3e5cbc1a6b65875eca"
+  },
+  "runner_sha256": "5a9c88917d9f41960bc90f3c01abb92b1d117365bea281a8a385b2ea7066842e",
+  "env_sha256": "e225a254b63eb31cfd2f116c617b7f7a78899857ffa2ad58990337a5aed5c0c6",
+  "audit": {
+    "n_trays": 72,
+    "obs_readable_acc": 0.996,
+    "slot_attn_l1": 0.0614,
+    "indep_slot_l1": 0.2106,
+    "physics_proof": {
+      "n_checks": 128,
+      "n_occl": 24,
+      "n_vis": 104,
+      "max_occl_pixel_l1": 0.0,
+      "min_vis_pixel_l1": 0.7769
+    }
+  },
+  "viewpoint_reversal": {
+    "Afterimage-3D": 1.0,
+    "Indep-Slot-3D": 0.0069,
+    "Cond-Neural-3D": 0.3889,
+    "Static-BackToFront": 0.0,
+    "Shortest-Path-3D": 0.0,
+    "Oracle-3D": 1.0
+  },
+  "regimes": {
+    "default_cam_on": {
+      "policies": {
+        "Afterimage-3D": {
+          "ret": 8.3392,
+          "opt_match": 0.9954,
+          "defect": 0.0039,
+          "unstacks": 0.0,
+          "locks": 0.0,
+          "defers": 0.6667
+        },
+        "Indep-Slot-3D": {
+          "ret": 7.8149,
+          "opt_match": 0.5231,
+          "defect": 0.0054,
+          "unstacks": 0.0023,
+          "locks": 0.6296,
+          "defers": 0.0324
+        },
+        "Cond-Neural-3D": {
+          "ret": 8.1134,
+          "opt_match": 0.6481,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.162,
+          "defers": 0.6898
+        },
+        "Static-BackToFront": {
+          "ret": 6.9622,
+          "opt_match": 0.3333,
+          "defect": 0.0,
+          "unstacks": 0.331,
+          "locks": 0.0,
+          "defers": 1.0
+        },
+        "Shortest-Path-3D": {
+          "ret": 6.6669,
+          "opt_match": 0.4954,
+          "defect": 0.0046,
+          "unstacks": 0.6458,
+          "locks": 0.0,
+          "defers": 0.0
+        },
+        "Oracle-3D": {
+          "ret": 8.376,
+          "opt_match": 1.0,
+          "defect": 0.0008,
+          "unstacks": 0.0,
+          "locks": 0.0,
+          "defers": 0.6713
+        }
+      },
+      "paired_cis": {
+        "afterimage_minus_Indep-Slot-3D": {
+          "ret": {
+            "mean": 0.5243441358024697,
+            "ci95": [
+              0.381006944444445,
+              0.691133294753087
+            ]
+          },
+          "opt_match": {
+            "mean": 0.4722222222222222,
+            "ci95": [
+              0.3564814814814815,
+              0.5833333333333334
+            ]
+          }
+        },
+        "afterimage_minus_Cond-Neural-3D": {
+          "ret": {
+            "mean": 0.2257716049382722,
+            "ci95": [
+              0.11494212962963014,
+              0.3361979166666675
+            ]
+          },
+          "opt_match": {
+            "mean": 0.3472222222222222,
+            "ci95": [
+              0.24537037037037043,
+              0.4490740740740741
+            ]
+          }
+        },
+        "afterimage_minus_Static-BackToFront": {
+          "ret": {
+            "mean": 1.3769675925925922,
+            "ci95": [
+              1.0419560185185182,
+              1.7415104166666657
+            ]
+          },
+          "opt_match": {
+            "mean": 0.6620370370370371,
+            "ci95": [
+              0.5555555555555556,
+              0.7685185185185185
+            ]
+          }
+        },
+        "afterimage_minus_Shortest-Path-3D": {
+          "ret": {
+            "mean": 1.6723379629629633,
+            "ci95": [
+              1.2214834104938275,
+              2.149941165123457
+            ]
+          },
+          "opt_match": {
+            "mean": 0.5,
+            "ci95": [
+              0.3888888888888889,
+              0.6114583333333314
+            ]
+          }
+        },
+        "afterimage_minus_Oracle-3D": {
+          "ret": {
+            "mean": -0.036805555555555564,
+            "ci95": [
+              -0.11057098765432098,
+              0.007870370370370342
+            ]
+          },
+          "opt_match": {
+            "mean": -0.00462962962962963,
+            "ci95": [
+              -0.013888888888888888,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "high_stakes_ood": {
+      "policies": {
+        "Afterimage-3D": {
+          "ret": 8.2637,
+          "opt_match": 0.9907,
+          "defect": 0.0015,
+          "unstacks": 0.0,
+          "locks": 0.0,
+          "defers": 0.6713
+        },
+        "Indep-Slot-3D": {
+          "ret": 7.733,
+          "opt_match": 0.5231,
+          "defect": 0.0031,
+          "unstacks": 0.0,
+          "locks": 0.6389,
+          "defers": 0.0278
+        },
+        "Cond-Neural-3D": {
+          "ret": 8.0526,
+          "opt_match": 0.6713,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.1296,
+          "defers": 0.7315
+        },
+        "Static-BackToFront": {
+          "ret": 5.9412,
+          "opt_match": 0.3333,
+          "defect": 0.0015,
+          "unstacks": 0.3326,
+          "locks": 0.0,
+          "defers": 1.0
+        },
+        "Shortest-Path-3D": {
+          "ret": 4.7028,
+          "opt_match": 0.4954,
+          "defect": 0.0054,
+          "unstacks": 0.6535,
+          "locks": 0.0,
+          "defers": 0.0
+        },
+        "Oracle-3D": {
+          "ret": 8.3208,
+          "opt_match": 1.0,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.0,
+          "defers": 0.6713
+        }
+      },
+      "paired_cis": {
+        "afterimage_minus_Indep-Slot-3D": {
+          "ret": {
+            "mean": 0.5306327160493832,
+            "ci95": [
+              0.3814699074074079,
+              0.7189274691358027
+            ]
+          },
+          "opt_match": {
+            "mean": 0.46759259259259267,
+            "ci95": [
+              0.35185185185185186,
+              0.5787037037037037
+            ]
+          }
+        },
+        "afterimage_minus_Cond-Neural-3D": {
+          "ret": {
+            "mean": 0.21103395061728444,
+            "ci95": [
+              0.051230709876543754,
+              0.34607253086419804
+            ]
+          },
+          "opt_match": {
+            "mean": 0.3194444444444444,
+            "ci95": [
+              0.21759259259259262,
+              0.42129629629629634
+            ]
+          }
+        },
+        "afterimage_minus_Static-BackToFront": {
+          "ret": {
+            "mean": 2.3224537037037036,
+            "ci95": [
+              1.6625347222222222,
+              3.106485339506173
+            ]
+          },
+          "opt_match": {
+            "mean": 0.6574074074074073,
+            "ci95": [
+              0.5509259259259259,
+              0.7638888888888888
+            ]
+          }
+        },
+        "afterimage_minus_Shortest-Path-3D": {
+          "ret": {
+            "mean": 3.56087962962963,
+            "ci95": [
+              2.6003684413580253,
+              4.540617283950619
+            ]
+          },
+          "opt_match": {
+            "mean": 0.49537037037037035,
+            "ci95": [
+              0.375,
+              0.6111111111111112
+            ]
+          }
+        },
+        "afterimage_minus_Oracle-3D": {
+          "ret": {
+            "mean": -0.05709876543209881,
+            "ci95": [
+              -0.1777006172839507,
+              0.007870370370370368
+            ]
+          },
+          "opt_match": {
+            "mean": -0.00925925925925926,
+            "ci95": [
+              -0.023148148148148154,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "cheap_clamp_ood": {
+      "policies": {
+        "Afterimage-3D": {
+          "ret": 8.639,
+          "opt_match": 0.9861,
+          "defect": 0.0039,
+          "unstacks": 0.0,
+          "locks": 0.6713,
+          "defers": 0.0
+        },
+        "Indep-Slot-3D": {
+          "ret": 8.6238,
+          "opt_match": 0.9769,
+          "defect": 0.0046,
+          "unstacks": 0.0,
+          "locks": 0.6713,
+          "defers": 0.0
+        },
+        "Cond-Neural-3D": {
+          "ret": 8.266,
+          "opt_match": 0.6157,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.1713,
+          "defers": 0.6806
+        },
+        "Static-BackToFront": {
+          "ret": 6.8208,
+          "opt_match": 0.125,
+          "defect": 0.0015,
+          "unstacks": 0.331,
+          "locks": 0.0,
+          "defers": 1.0
+        },
+        "Shortest-Path-3D": {
+          "ret": 6.3863,
+          "opt_match": 0.4815,
+          "defect": 0.0085,
+          "unstacks": 0.6474,
+          "locks": 0.0,
+          "defers": 0.0
+        },
+        "Oracle-3D": {
+          "ret": 8.7052,
+          "opt_match": 1.0,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.6852,
+          "defers": 0.0
+        }
+      },
+      "paired_cis": {
+        "afterimage_minus_Indep-Slot-3D": {
+          "ret": {
+            "mean": 0.01512345679012344,
+            "ci95": [
+              0.0,
+              0.04537037037037032
+            ]
+          },
+          "opt_match": {
+            "mean": 0.00925925925925926,
+            "ci95": [
+              0.0,
+              0.023148148148148154
+            ]
+          }
+        },
+        "afterimage_minus_Cond-Neural-3D": {
+          "ret": {
+            "mean": 0.372916666666667,
+            "ci95": [
+              0.2079263117283953,
+              0.5372183641975311
+            ]
+          },
+          "opt_match": {
+            "mean": 0.37037037037037046,
+            "ci95": [
+              0.26851851851851855,
+              0.47685185185185186
+            ]
+          }
+        },
+        "afterimage_minus_Static-BackToFront": {
+          "ret": {
+            "mean": 1.8181327160493825,
+            "ci95": [
+              1.4108024691358025,
+              2.2774884259259256
+            ]
+          },
+          "opt_match": {
+            "mean": 0.8611111111111112,
+            "ci95": [
+              0.7777777777777778,
+              0.9305555555555556
+            ]
+          }
+        },
+        "afterimage_minus_Shortest-Path-3D": {
+          "ret": {
+            "mean": 2.252700617283951,
+            "ci95": [
+              1.6247318672839512,
+              2.9106577932098774
+            ]
+          },
+          "opt_match": {
+            "mean": 0.5046296296296297,
+            "ci95": [
+              0.3888888888888889,
+              0.625
+            ]
+          }
+        },
+        "afterimage_minus_Oracle-3D": {
+          "ret": {
+            "mean": -0.06628086419753085,
+            "ci95": [
+              -0.1839506172839506,
+              0.0
+            ]
+          },
+          "opt_match": {
+            "mean": -0.013888888888888888,
+            "ci95": [
+              -0.03703703703703704,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "cam_off_blackout": {
+      "policies": {
+        "Afterimage-3D": {
+          "ret": 6.4333,
+          "opt_match": 1.0,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.6667,
+          "defers": 0.0
+        },
+        "Indep-Slot-3D": {
+          "ret": 6.4333,
+          "opt_match": 1.0,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.6667,
+          "defers": 0.0
+        },
+        "Cond-Neural-3D": {
+          "ret": 6.1123,
+          "opt_match": 0.6296,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.1343,
+          "defers": 0.7222
+        },
+        "Static-BackToFront": {
+          "ret": 5.1667,
+          "opt_match": 0.125,
+          "defect": 0.0,
+          "unstacks": 0.3333,
+          "locks": 0.0,
+          "defers": 1.0
+        },
+        "Shortest-Path-3D": {
+          "ret": 5.2333,
+          "opt_match": 0.5,
+          "defect": 0.0,
+          "unstacks": 0.6667,
+          "locks": 0.0,
+          "defers": 0.0
+        },
+        "Oracle-3D": {
+          "ret": 6.4333,
+          "opt_match": 1.0,
+          "defect": 0.0,
+          "unstacks": 0.0,
+          "locks": 0.6667,
+          "defers": 0.0
+        }
+      },
+      "paired_cis": {
+        "afterimage_minus_Indep-Slot-3D": {
+          "ret": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "opt_match": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "afterimage_minus_Cond-Neural-3D": {
+          "ret": {
+            "mean": 0.32106481481481525,
+            "ci95": [
+              0.22100694444444477,
+              0.4293981481481486
+            ]
+          },
+          "opt_match": {
+            "mean": 0.3703703703703704,
+            "ci95": [
+              0.26851851851851855,
+              0.4768518518518518
+            ]
+          }
+        },
+        "afterimage_minus_Static-BackToFront": {
+          "ret": {
+            "mean": 1.2666666666666668,
+            "ci95": [
+              1.0367708333333339,
+              1.5111805555555555
+            ]
+          },
+          "opt_match": {
+            "mean": 0.875,
+            "ci95": [
+              0.7916666666666666,
+              0.9444444444444444
+            ]
+          }
+        },
+        "afterimage_minus_Shortest-Path-3D": {
+          "ret": {
+            "mean": 1.2000000000000002,
+            "ci95": [
+              0.8999999999999999,
+              1.5250000000000001
+            ]
+          },
+          "opt_match": {
+            "mean": 0.5,
+            "ci95": [
+              0.3888888888888889,
+              0.6114583333333314
+            ]
+          }
+        },
+        "afterimage_minus_Oracle-3D": {
+          "ret": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "opt_match": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "online": {
+    "summary": {
+      "clean": {
+        "policies": {
+          "ActiveCal-3D": {
+            "ret": 8.0472,
+            "ret_ep0_4": 7.9044,
+            "defect": 0.0056,
+            "locks": 0.0444,
+            "locks_ep0_4": 0.0889,
+            "unstacks": 0.0
+          },
+          "Static-Afterimage-3D": {
+            "ret": 8.2383,
+            "ret_ep0_4": 8.0556,
+            "defect": 0.0056,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.0
+          },
+          "Shortest-Path-3D": {
+            "ret": 6.4533,
+            "ret_ep0_4": 5.08,
+            "defect": 0.0167,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.6667
+          },
+          "Cond-Neural-3D": {
+            "ret": 8.0175,
+            "ret_ep0_4": 7.6356,
+            "defect": 0.0056,
+            "locks": 0.1889,
+            "locks_ep0_4": 0.0889,
+            "unstacks": 0.0
+          }
+        },
+        "paired_cis": {
+          "active_minus_Static-Afterimage-3D": {
+            "mean": -0.1911111111111111,
+            "ci95": [
+              -0.2911527777777778,
+              -0.0916527777777778
+            ]
+          },
+          "active_minus_Shortest-Path-3D": {
+            "mean": 1.5938888888888891,
+            "ci95": [
+              1.075152777777778,
+              2.1664305555555554
+            ]
+          },
+          "active_minus_Cond-Neural-3D": {
+            "mean": 0.029722222222222382,
+            "ci95": [
+              -0.113097222222222,
+              0.17251388888888897
+            ]
+          }
+        }
+      },
+      "lens_smudge_3d": {
+        "policies": {
+          "ActiveCal-3D": {
+            "ret": 6.1228,
+            "ret_ep0_4": 5.78,
+            "defect": 0.0056,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.0
+          },
+          "Static-Afterimage-3D": {
+            "ret": 5.7117,
+            "ret_ep0_4": 5.78,
+            "defect": 0.0333,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.0
+          },
+          "Shortest-Path-3D": {
+            "ret": 4.7522,
+            "ret_ep0_4": 4.0678,
+            "defect": 0.0278,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.6889
+          },
+          "Cond-Neural-3D": {
+            "ret": 5.7419,
+            "ret_ep0_4": 5.4667,
+            "defect": 0.0278,
+            "locks": 0.1889,
+            "locks_ep0_4": 0.0889,
+            "unstacks": 0.0
+          }
+        },
+        "paired_cis": {
+          "active_minus_Static-Afterimage-3D": {
+            "mean": 0.4111111111111111,
+            "ci95": [
+              0.05555555555555555,
+              0.8491111111111099
+            ]
+          },
+          "active_minus_Shortest-Path-3D": {
+            "mean": 1.3705555555555557,
+            "ci95": [
+              0.9294305555555555,
+              1.8766944444444442
+            ]
+          },
+          "active_minus_Cond-Neural-3D": {
+            "mean": 0.38083333333333347,
+            "ci95": [
+              0.06804861111111121,
+              0.7686388888888889
+            ]
+          }
+        }
+      },
+      "unfamiliar_purple_pcb": {
+        "policies": {
+          "ActiveCal-3D": {
+            "ret": 6.765,
+            "ret_ep0_4": 6.2422,
+            "defect": 0.0,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.0
+          },
+          "Static-Afterimage-3D": {
+            "ret": 6.7383,
+            "ret_ep0_4": 6.2067,
+            "defect": 0.0,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.0
+          },
+          "Shortest-Path-3D": {
+            "ret": 5.5353,
+            "ret_ep0_4": 4.2978,
+            "defect": 0.0111,
+            "locks": 0.0,
+            "locks_ep0_4": 0.0,
+            "unstacks": 0.6611
+          },
+          "Cond-Neural-3D": {
+            "ret": 6.6953,
+            "ret_ep0_4": 5.9644,
+            "defect": 0.0,
+            "locks": 0.1889,
+            "locks_ep0_4": 0.0889,
+            "unstacks": 0.0
+          }
+        },
+        "paired_cis": {
+          "active_minus_Static-Afterimage-3D": {
+            "mean": 0.02666666666666669,
+            "ci95": [
+              -0.03555555555555556,
+              0.08888888888888895
+            ]
+          },
+          "active_minus_Shortest-Path-3D": {
+            "mean": 1.2297222222222224,
+            "ci95": [
+              0.8255000000000001,
+              1.6616736111111112
+            ]
+          },
+          "active_minus_Cond-Neural-3D": {
+            "mean": 0.06972222222222228,
+            "ci95": [
+              -0.02277777777777768,
+              0.16500694444444444
+            ]
+          }
+        }
+      }
+    },
+    "curves": {
+      "clean": {
+        "ActiveCal-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 8.1167,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 7.5833,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 7.6556,
+            "locks": 0.2222,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 8.7556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 8.5778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 7.3722,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 8.1167,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 6.3444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 7.7611,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 7.55,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.7556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 17,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 6.5889,
+            "locks": 0.2222,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Static-Afterimage-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 8.4389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 7.7278,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 7.9444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 7.3722,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 8.4389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 6.3444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 8.0833,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 7.55,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.5778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 17,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 6.8778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 8.7556,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Shortest-Path-3D": [
+          {
+            "ep": -4,
+            "ret": 5.6944,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 5.5167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 2.5389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 6.3111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.3389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 5.1611,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 3.9556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 10,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 5.6944,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.3389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.7556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 17,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 1.4167,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 19,
+            "ret": 8.7556,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Cond-Neural-3D": [
+          {
+            "ep": -4,
+            "ret": 7.7667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 7.5889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 6.8778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 7.5444,
+            "locks": 0.4444,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 8.9333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 7.1833,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 7.3167,
+            "locks": 1.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 6.4111,
+            "locks": 0.2222,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 9.4667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 7.3667,
+            "locks": 0.8889,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 6.9833,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.7556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 17,
+            "ret": 9.1111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 6.9111,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 8.7556,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ]
+      },
+      "lens_smudge_3d": {
+        "ActiveCal-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 3.4556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 12,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Static-Afterimage-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 4.9778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 6,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 3.4556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 12,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 5.1556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 18,
+            "ret": 3.4556,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 19,
+            "ret": 3.3333,
+            "locks": 0.0,
+            "defect": 0.2222
+          }
+        ],
+        "Shortest-Path-3D": [
+          {
+            "ep": -4,
+            "ret": 5.6944,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 5.5167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 4.8889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 0.5389,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 12,
+            "ret": 4.9778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 13,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 4.9778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 18,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 3.3333,
+            "locks": 0.0,
+            "defect": 0.2222
+          }
+        ],
+        "Cond-Neural-3D": [
+          {
+            "ep": -4,
+            "ret": 7.7667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 5.2333,
+            "locks": 0.4444,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 4.9778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 6,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 6.1167,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 6.25,
+            "locks": 1.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 3.5222,
+            "locks": 0.2222,
+            "defect": 0.1111
+          },
+          {
+            "ep": 12,
+            "ret": 4.9778,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 13,
+            "ret": 6.8,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 6.1222,
+            "locks": 0.8889,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.7389,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 5.3111,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 3.3333,
+            "locks": 0.0,
+            "defect": 0.2222
+          }
+        ]
+      },
+      "unfamiliar_purple_pcb": {
+        "ActiveCal-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.2778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 6.3056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 6.1278,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 6.3444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 6.4833,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 6.1278,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 7.8667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 6.6611,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 8.2222,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 5.6333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Static-Afterimage-3D": [
+          {
+            "ep": -4,
+            "ret": 8.6167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.9056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.2778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 6.4833,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 6.1667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 7.3333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 7.3333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 6.3056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 6.1278,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 5.2778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 6.6611,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 5.95,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 8.0444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 5.4556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Shortest-Path-3D": [
+          {
+            "ep": -4,
+            "ret": 5.6944,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 5.5167,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 2.5389,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 5.2444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 4.45,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 6.9778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 7.8667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 4.8889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 2.8889,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 10,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 2.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 4.8056,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 4.9833,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 7.3333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 8.0444,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 1.4167,
+            "locks": 0.0,
+            "defect": 0.1111
+          },
+          {
+            "ep": 19,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ],
+        "Cond-Neural-3D": [
+          {
+            "ep": -4,
+            "ret": 7.7667,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -3,
+            "ret": 7.0556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -2,
+            "ret": 9.2889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": -1,
+            "ret": 8.4,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 0,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 1,
+            "ret": 5.2778,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 2,
+            "ret": 5.8111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 3,
+            "ret": 5.1,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 4,
+            "ret": 6.4778,
+            "locks": 0.4444,
+            "defect": 0.0
+          },
+          {
+            "ep": 5,
+            "ret": 7.1556,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 6,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 7,
+            "ret": 7.3333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 8,
+            "ret": 6.2944,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 9,
+            "ret": 6.25,
+            "locks": 1.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 10,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 11,
+            "ret": 5.3444,
+            "locks": 0.2222,
+            "defect": 0.0
+          },
+          {
+            "ep": 12,
+            "ret": 7.5111,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 13,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 14,
+            "ret": 6.4778,
+            "locks": 0.8889,
+            "defect": 0.0
+          },
+          {
+            "ep": 15,
+            "ret": 6.2722,
+            "locks": 0.5556,
+            "defect": 0.0
+          },
+          {
+            "ep": 16,
+            "ret": 7.3333,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 17,
+            "ret": 8.2222,
+            "locks": 0.0,
+            "defect": 0.0
+          },
+          {
+            "ep": 18,
+            "ret": 5.4889,
+            "locks": 0.1111,
+            "defect": 0.0
+          },
+          {
+            "ep": 19,
+            "ret": 7.6889,
+            "locks": 0.0,
+            "defect": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_sec": 257.6
+}
