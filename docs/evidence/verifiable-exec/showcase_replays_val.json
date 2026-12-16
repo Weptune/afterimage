@@ -1,0 +1,1553 @@
+{
+  "flat_opaque": {
+    "kit_id": 20001,
+    "archetype": "flat_opaque",
+    "ep_seed": 88101,
+    "log_mode": "none",
+    "sockets": [
+      1,
+      0,
+      1
+    ],
+    "recover_only": {
+      "ret": 1.3000000000000007,
+      "outcome": "clean",
+      "teardowns": 1.0,
+      "cost": 12.7,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.0,
+            0.000664717043125736,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.0
+        },
+        {
+          "step": 2,
+          "action": "seat_fast(0)",
+          "q_jam": [
+            0.006846781504204344,
+            0.000664717043125736,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.4
+        },
+        {
+          "step": 3,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.006846781504204344,
+            0.000664717043125736,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 3.2
+        },
+        {
+          "step": 4,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.006846781504204344,
+            0.000664717043125736,
+            0.9831038579575062
+          ],
+          "bay_status": [
+            1,
+            1,
+            2
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 4.6
+        },
+        {
+          "step": 4,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.4068630635738373,
+            0.06207500770688057,
+            0.9831038579575062
+          ],
+          "bay_status": [
+            2,
+            2,
+            2
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": true,
+          "cost": 4.6
+        },
+        {
+          "step": 5,
+          "action": "reseat(2)",
+          "q_jam": [
+            0.4068630635738373,
+            0.06207500770688057,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            2,
+            2,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 5.699999999999999
+        },
+        {
+          "step": 6,
+          "action": "reopen_cover(0)",
+          "q_jam": [
+            0.9926910394754308,
+            0.9290996419057499,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            2,
+            2,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 8.899999999999999
+        },
+        {
+          "step": 7,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.9290996419057499,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            1,
+            2,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 9.999999999999998
+        },
+        {
+          "step": 8,
+          "action": "reseat(1)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.00038777377643127274,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 11.499999999999998
+        },
+        {
+          "step": 9,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.00038777377643127274,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 12.7
+        },
+        {
+          "step": 10,
+          "action": "finish",
+          "q_jam": [
+            0.00041540057725113563,
+            0.00038777377643127274,
+            0.0004112262312604574
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 12.7
+        }
+      ]
+    },
+    "vawm": {
+      "ret": 7.2,
+      "outcome": "clean",
+      "teardowns": 0.0,
+      "cost": 6.8,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.0,
+            0.000664717043125736,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.0
+        },
+        {
+          "step": 2,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.0,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            0,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.4
+        },
+        {
+          "step": 3,
+          "action": "seat_fast(0)",
+          "q_jam": [
+            0.9926910394754308,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            2,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 3.8
+        },
+        {
+          "step": 4,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 4.9
+        },
+        {
+          "step": 4,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.9926910394754308,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            2,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": true,
+          "cost": 4.9
+        },
+        {
+          "step": 5,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 6.0
+        },
+        {
+          "step": 6,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041540057725113563,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 6.8
+        },
+        {
+          "step": 7,
+          "action": "finish",
+          "q_jam": [
+            0.00041540057725113563,
+            0.000664717043125736,
+            0.002944711949381038
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 6.8
+        }
+      ]
+    }
+  },
+  "stacked_notched": {
+    "kit_id": 20005,
+    "archetype": "stacked_notched",
+    "ep_seed": 88501,
+    "log_mode": "none",
+    "sockets": [
+      1,
+      1,
+      0
+    ],
+    "recover_only": {
+      "ret": 2.3999999999999986,
+      "outcome": "clean",
+      "teardowns": 1.0,
+      "cost": 11.600000000000001,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_fast(0)",
+          "q_jam": [
+            0.9895700379945026,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.0
+        },
+        {
+          "step": 2,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041404130269631856,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.1
+        },
+        {
+          "step": 3,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041404130269631856,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            0,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.9000000000000004
+        },
+        {
+          "step": 3,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.3239497244358063,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            0,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": true,
+          "cost": 2.9000000000000004
+        },
+        {
+          "step": 4,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.3239497244358063,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 4.300000000000001
+        },
+        {
+          "step": 5,
+          "action": "close_cover(1)",
+          "q_jam": [
+            0.3239497244358063,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 5.1000000000000005
+        },
+        {
+          "step": 6,
+          "action": "reopen_cover(0)",
+          "q_jam": [
+            0.9895700379945026,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            true
+          ],
+          "interrupted": false,
+          "cost": 8.3
+        },
+        {
+          "step": 7,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041404130269631856,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            true
+          ],
+          "interrupted": false,
+          "cost": 9.4
+        },
+        {
+          "step": 8,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041404130269631856,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 10.200000000000001
+        },
+        {
+          "step": 9,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.00041404130269631856,
+            0.004981996577405043,
+            0.0009299224575715726
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 11.600000000000001
+        },
+        {
+          "step": 10,
+          "action": "finish",
+          "q_jam": [
+            0.00041404130269631856,
+            0.004981996577405043,
+            0.0009299224575715726
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 11.600000000000001
+        }
+      ]
+    },
+    "vawm": {
+      "ret": 4.300000000000001,
+      "outcome": "clean",
+      "teardowns": 0.0,
+      "cost": 9.7,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_witness(0)",
+          "q_jam": [
+            0.9896219059285661,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.45
+        },
+        {
+          "step": 2,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.9896219059285661,
+            0.004981996577405043,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.8499999999999996
+        },
+        {
+          "step": 3,
+          "action": "tug_test(1)",
+          "q_jam": [
+            0.9896219059285661,
+            2.5159875211148964e-05,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 3.6999999999999997
+        },
+        {
+          "step": 3,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.9896219059285661,
+            0.9899640459355854,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            2,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": true,
+          "cost": 3.6999999999999997
+        },
+        {
+          "step": 4,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.0002070748159155385,
+            0.9899640459355854,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            2,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 5.199999999999999
+        },
+        {
+          "step": 5,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.0002070748159155385,
+            0.9899640459355854,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            2,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 5.999999999999999
+        },
+        {
+          "step": 6,
+          "action": "reseat(1)",
+          "q_jam": [
+            0.0002070748159155385,
+            0.00041421288376741777,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 7.499999999999999
+        },
+        {
+          "step": 7,
+          "action": "close_cover(1)",
+          "q_jam": [
+            0.0002070748159155385,
+            0.00041421288376741777,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 8.299999999999999
+        },
+        {
+          "step": 8,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.0002070748159155385,
+            0.00041421288376741777,
+            0.0009299224575715726
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 9.7
+        },
+        {
+          "step": 9,
+          "action": "finish",
+          "q_jam": [
+            0.0002070748159155385,
+            0.00041421288376741777,
+            0.0009299224575715726
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            true
+          ],
+          "interrupted": false,
+          "cost": 9.7
+        }
+      ]
+    }
+  },
+  "stacked_opaque": {
+    "kit_id": 20006,
+    "archetype": "stacked_opaque",
+    "ep_seed": 88600,
+    "log_mode": "actions",
+    "sockets": [
+      1,
+      1,
+      1
+    ],
+    "recover_only": {
+      "ret": 3.1999999999999993,
+      "outcome": "clean",
+      "teardowns": 1.0,
+      "cost": 10.8,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_fast(0)",
+          "q_jam": [
+            0.9905880245804328,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.0
+        },
+        {
+          "step": 2,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.1
+        },
+        {
+          "step": 3,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            0,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.9000000000000004
+        },
+        {
+          "step": 3,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.34706825017929077,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            0,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": true,
+          "cost": 2.9000000000000004
+        },
+        {
+          "step": 4,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.34706825017929077,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 4.300000000000001
+        },
+        {
+          "step": 5,
+          "action": "reopen_cover(0)",
+          "q_jam": [
+            0.005313859712636695,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 7.5
+        },
+        {
+          "step": 6,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.005313859712636695,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 8.3
+        },
+        {
+          "step": 7,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.005313859712636695,
+            0.004196641347579398,
+            0.9926366427092344
+          ],
+          "bay_status": [
+            1,
+            1,
+            2
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 9.700000000000001
+        },
+        {
+          "step": 8,
+          "action": "reseat(2)",
+          "q_jam": [
+            0.005313859712636695,
+            0.004196641347579398,
+            0.0004153768830982751
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 10.8
+        },
+        {
+          "step": 9,
+          "action": "finish",
+          "q_jam": [
+            0.005313859712636695,
+            0.004196641347579398,
+            0.0004153768830982751
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 10.8
+        }
+      ]
+    },
+    "vawm": {
+      "ret": 6.100000000000001,
+      "outcome": "clean",
+      "teardowns": 0.0,
+      "cost": 7.899999999999999,
+      "steps": [
+        {
+          "step": 0,
+          "action": "OPEN",
+          "q_jam": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            0,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 0.0
+        },
+        {
+          "step": 1,
+          "action": "seat_fast(1)",
+          "q_jam": [
+            0.0,
+            0.9880989874069971,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            2,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 1.0
+        },
+        {
+          "step": 2,
+          "action": "reseat(1)",
+          "q_jam": [
+            0.0,
+            0.0004134007444502434,
+            0.0
+          ],
+          "bay_status": [
+            0,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 2.1
+        },
+        {
+          "step": 3,
+          "action": "seat_fast(0)",
+          "q_jam": [
+            0.005313859712636695,
+            0.0004134007444502434,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 3.5
+        },
+        {
+          "step": 3,
+          "action": "POWER_CUT_WIPE",
+          "q_jam": [
+            0.9905880245804328,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            2,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": true,
+          "cost": 3.5
+        },
+        {
+          "step": 4,
+          "action": "reseat(0)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            false,
+            false
+          ],
+          "interrupted": false,
+          "cost": 4.6
+        },
+        {
+          "step": 5,
+          "action": "close_cover(0)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.004196641347579398,
+            0.0
+          ],
+          "bay_status": [
+            1,
+            1,
+            0
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 5.3999999999999995
+        },
+        {
+          "step": 6,
+          "action": "seat_fast(2)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.004196641347579398,
+            0.9926366427092344
+          ],
+          "bay_status": [
+            1,
+            1,
+            2
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 6.799999999999999
+        },
+        {
+          "step": 7,
+          "action": "reseat(2)",
+          "q_jam": [
+            0.00041448462300155384,
+            0.004196641347579398,
+            0.0004153768830982751
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 7.899999999999999
+        },
+        {
+          "step": 8,
+          "action": "finish",
+          "q_jam": [
+            0.00041448462300155384,
+            0.004196641347579398,
+            0.0004153768830982751
+          ],
+          "bay_status": [
+            1,
+            1,
+            1
+          ],
+          "cover_closed": [
+            true,
+            false
+          ],
+          "interrupted": false,
+          "cost": 7.899999999999999
+        }
+      ]
+    }
+  },
+  "honest_failure_dim_ood": {
+    "kit_id": 20001,
+    "archetype": "flat_opaque",
+    "ep_seed": 89100,
+    "cam_mode": "dim_ood",
+    "ret": -9.7,
+    "outcome": "defect",
+    "steps": [
+      {
+        "step": 0,
+        "action": "OPEN",
+        "q_jam": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bay_status": [
+          0,
+          0,
+          0
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": false,
+        "cost": 0.0
+      },
+      {
+        "step": 1,
+        "action": "seat_fast(1)",
+        "q_jam": [
+          0.0,
+          0.0022721246363183608,
+          0.0
+        ],
+        "bay_status": [
+          0,
+          1,
+          0
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": false,
+        "cost": 1.0
+      },
+      {
+        "step": 2,
+        "action": "seat_fast(2)",
+        "q_jam": [
+          0.0,
+          0.0022721246363183608,
+          0.965938047938321
+        ],
+        "bay_status": [
+          0,
+          1,
+          2
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": false,
+        "cost": 2.4
+      },
+      {
+        "step": 3,
+        "action": "reseat(2)",
+        "q_jam": [
+          0.0,
+          0.0022721246363183608,
+          0.8883641377311351
+        ],
+        "bay_status": [
+          0,
+          1,
+          1
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": false,
+        "cost": 3.5
+      },
+      {
+        "step": 3,
+        "action": "POWER_CUT_WIPE",
+        "q_jam": [
+          0.0,
+          0.0022721246363183608,
+          0.001437364056209032
+        ],
+        "bay_status": [
+          0,
+          1,
+          2
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": true,
+        "cost": 3.5
+      },
+      {
+        "step": 4,
+        "action": "seat_fast(0)",
+        "q_jam": [
+          0.009950248756218916,
+          0.0022721246363183608,
+          0.001437364056209032
+        ],
+        "bay_status": [
+          1,
+          1,
+          2
+        ],
+        "cover_closed": [
+          false,
+          false
+        ],
+        "interrupted": false,
+        "cost": 4.9
+      },
+      {
+        "step": 5,
+        "action": "close_cover(0)",
+        "q_jam": [
+          0.009950248756218916,
+          0.0022721246363183608,
+          0.001437364056209032
+        ],
+        "bay_status": [
+          1,
+          1,
+          2
+        ],
+        "cover_closed": [
+          true,
+          false
+        ],
+        "interrupted": false,
+        "cost": 5.7
+      },
+      {
+        "step": 6,
+        "action": "finish",
+        "q_jam": [
+          0.009950248756218916,
+          0.0022721246363183608,
+          0.001437364056209032
+        ],
+        "bay_status": [
+          1,
+          1,
+          2
+        ],
+        "cover_closed": [
+          true,
+          false
+        ],
+        "interrupted": false,
+        "cost": 5.7
+      }
+    ]
+  }
+}

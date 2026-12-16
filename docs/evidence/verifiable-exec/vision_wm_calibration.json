@@ -1,0 +1,74 @@
+{
+  "seeds": {
+    "3101": {
+      "val_occ_acc": 1.0,
+      "val_notch_acc": 1.0,
+      "val_stacked_acc": 1.0,
+      "val_risk_mae": 0.05738254478389475,
+      "val_brass_mean_pjam": 0.3322589221452154,
+      "val_steel_mean_pjam": 0.053687506538754294,
+      "vis_cal": {
+        "tpr_live_torque": 0.95,
+        "fpr_live_torque": 0.02,
+        "tpr_fast": 0.99,
+        "fpr_fast": 0.005,
+        "tpr_witness": 0.995,
+        "fpr_witness": 0.005,
+        "tpr_notch": 0.9571428571428572,
+        "fpr_notch": 0.005,
+        "tpr_popped": 0.995,
+        "fpr_popped": 0.005
+      }
+    },
+    "3102": {
+      "val_occ_acc": 1.0,
+      "val_notch_acc": 1.0,
+      "val_stacked_acc": 1.0,
+      "val_risk_mae": 0.052429521448900535,
+      "val_brass_mean_pjam": 0.3434649988619694,
+      "val_steel_mean_pjam": 0.04979987465831416,
+      "vis_cal": {
+        "tpr_live_torque": 0.95,
+        "fpr_live_torque": 0.02,
+        "tpr_fast": 0.99,
+        "fpr_fast": 0.005,
+        "tpr_witness": 0.995,
+        "fpr_witness": 0.005,
+        "tpr_notch": 0.995,
+        "fpr_notch": 0.005,
+        "tpr_popped": 0.995,
+        "fpr_popped": 0.005
+      }
+    },
+    "3103": {
+      "val_occ_acc": 1.0,
+      "val_notch_acc": 1.0,
+      "val_stacked_acc": 1.0,
+      "val_risk_mae": 0.06043585620394636,
+      "val_brass_mean_pjam": 0.3252267636247535,
+      "val_steel_mean_pjam": 0.04402841470272386,
+      "vis_cal": {
+        "tpr_live_torque": 0.95,
+        "fpr_live_torque": 0.02,
+        "tpr_fast": 0.99,
+        "fpr_fast": 0.005,
+        "tpr_witness": 0.995,
+        "fpr_witness": 0.005,
+        "tpr_notch": 0.995,
+        "fpr_notch": 0.005,
+        "tpr_popped": 0.995,
+        "fpr_popped": 0.005
+      }
+    }
+  },
+  "ckpt_hashes": {
+    "bench_vision_s3101.pt": "9f4a2aef7eb6a4b0",
+    "bench_vision_s3102.pt": "6da2bb5a5dbff8a6",
+    "bench_vision_s3103.pt": "be5dc3e1c398b02c"
+  },
+  "n_params": 225593,
+  "n_train_frames": 16000,
+  "n_train_kits": 160,
+  "n_val_kits": 40,
+  "elapsed_sec": 191.89
+}

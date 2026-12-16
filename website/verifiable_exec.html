@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afterimage-VE — Verifiable Execution Under Interruption</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f2438;
+    --muted: #5a6e82;
+    --line: #e2e8f0;
+    --teal: #006d63;
+    --rust: #a63f16;
+    --amber: #b86b00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 720px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 20px 0 24px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .stat .v { font-size: 21px; font-weight: 700; margin-top: 3px; }
+  .stat .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .v.teal { color: var(--teal); }
+  .v.rust { color: var(--rust); }
+
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+  }
+  .tabs, .controls { display: flex; gap: 8px; align-items: center; }
+  button {
+    background: var(--card); border: 1px solid var(--line); color: var(--ink);
+    padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  button:hover { border-color: #94a3b8; }
+  button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.play { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel.rust { border-top: 3px solid var(--rust); }
+  .panel.teal { border-top: 3px solid var(--teal); }
+  .phead { display: flex; justify-content: space-between; align-items: baseline; }
+  .ptitle { font-weight: 700; font-size: 15px; }
+  .phead.rust .ptitle { color: var(--rust); }
+  .phead.teal .ptitle { color: var(--teal); }
+  .pbadge { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .stage {
+    background: #1a232d; border-radius: 8px; overflow: hidden;
+    aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .stage img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+  .banner {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    text-align: center; display: none;
+  }
+  .banner.cut { display: block; background: rgba(166, 63, 22, 0.92); color: #fff; }
+  .banner.td  { display: block; background: rgba(184, 107, 0, 0.92); color: #fff; }
+  .banner.ok  { display: block; background: rgba(0, 109, 99, 0.92); color: #fff; }
+  .stepinfo {
+    display: flex; justify-content: space-between; font-size: 13px;
+    padding: 8px 10px; background: #f1f5f9; border-radius: 7px;
+  }
+  .timeline { display: flex; gap: 4px; flex-wrap: wrap; }
+  .chip {
+    font-size: 11px; padding: 3px 7px; border-radius: 5px;
+    background: #f1f5f9; color: var(--muted); border: 1px solid transparent;
+  }
+  .chip.cur { background: var(--ink); color: #fff; }
+  .chip.cut { border-color: var(--rust); color: var(--rust); font-weight: 700; }
+  .chip.td  { border-color: var(--amber); color: var(--amber); font-weight: 700; }
+
+  .legend {
+    margin-top: 18px; font-size: 12px; color: var(--muted);
+    display: flex; gap: 18px; flex-wrap: wrap;
+  }
+  @media (max-width: 720px) {
+    .grid, .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Verifiable Execution Under Interruption</h1>
+    <p class="sub">
+      Same unseen tabletop kit, same learned 96×96 RGB visual world model, same mid-task power cut.
+      <strong>Recover-Only</strong> rushes to close opaque covers and pays for blind teardown after memory wipes.
+      <strong>VAWM</strong> anticipates interruption and leaves risky brass bays inspectable before burial.
+    </p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs"></div>
+    <div class="controls">
+      <button id="prevBtn">← Prev</button>
+      <button id="playBtn" class="play">Play</button>
+      <button id="nextBtn">Next →</button>
+      <span id="stepLbl" style="font-size:13px;color:var(--muted);min-width:66px;text-align:right;"></span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel rust">
+      <div class="phead rust">
+        <span class="ptitle">Recover-Only WM</span>
+        <span class="pbadge" id="recBadge"></span>
+      </div>
+      <div class="stage">
+        <img id="recImg" alt="Recover-Only replay frame">
+        <div class="banner" id="recBanner"></div>
+      </div>
+      <div class="stepinfo"><strong id="recAct"></strong><span id="recCost"></span></div>
+      <div class="timeline" id="recLine"></div>
+    </div>
+
+    <div class="panel teal">
+      <div class="phead teal">
+        <span class="ptitle">VAWM (Ours)</span>
+        <span class="pbadge" id="vawBadge"></span>
+      </div>
+      <div class="stage">
+        <img id="vawImg" alt="VAWM replay frame">
+        <div class="banner" id="vawBanner"></div>
+      </div>
+      <div class="stepinfo"><strong id="vawAct"></strong><span id="vawCost"></span></div>
+      <div class="timeline" id="vawLine"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><strong>Brass socket</strong> = high silent-jam risk (34%)</span>
+    <span><strong>Steel socket</strong> = low risk (4%)</span>
+    <span><strong>Closed opaque cover</strong> = 0 pixel diff between seated &amp; jammed</span>
+    <span>Use ← / → keys to step</span>
+  </div>
+</div>
+
+<script>
+const ARCH_LABELS = {
+  flat_opaque: "Flat Opaque",
+  stacked_notched: "Stacked Notched",
+  stacked_opaque: "Stacked Opaque",
+};
+let DATA = null, curArch = null, curStep = 0, timer = null;
+
+function fmtAct(s) {
+  return s.replace("seat_fast", "Seat fast").replace("seat_witness", "Seat witness")
+          .replace("close_cover", "Close cover").replace("reopen_cover", "Teardown cover")
+          .replace("tug_test", "Tug test").replace("POWER_CUT_WIPE", "⚡ Power cut (memory wiped)")
+          .replace("OPEN", "Start");
+}
+
+function renderStats(sum) {
+  const p = sum.actions_p100;
+  const el = document.getElementById("stats");
+  el.innerHTML = `
+    <div class="stat"><div class="k">VAWM (Ours)</div><div class="v teal">${p.vawm.ret >= 0 ? "+" : ""}${p.vawm.ret.toFixed(2)}</div><div class="d">${(p.vawm.teardowns*100).toFixed(0)} teardowns / 100 kits</div></div>
+    <div class="stat"><div class="k">Recover-Only WM</div><div class="v rust">${p.recover_only.ret >= 0 ? "+" : ""}${p.recover_only.ret.toFixed(2)}</div><div class="d">${(p.recover_only.teardowns*100).toFixed(0)} teardowns / 100 kits</div></div>
+    <div class="stat"><div class="k">Paired Gain (60 kits)</div><div class="v teal">+${p.ci_vs_rec.mean.toFixed(2)}</div><div class="d">95% CI [${p.ci_vs_rec.ci95[0].toFixed(2)}, ${p.ci_vs_rec.ci95[1].toFixed(2)}]</div></div>
+    <div class="stat"><div class="k">Nominal-Blind Defects</div><div class="v rust">${(p.nominal_blind.defect*100).toFixed(1)}%</div><div class="d">VAWM: ${(p.vawm.defect*100).toFixed(1)}%</div></div>
+  `;
+}
+
+function updatePanel(prefix, run, idx) {
+  const i = Math.min(idx, run.steps.length - 1);
+  const st = run.steps[i];
+  document.getElementById(prefix + "Img").src = run.frames[i];
+  document.getElementById(prefix + "Act").textContent = `Step ${st.step}: ${fmtAct(st.action)}`;
+  document.getElementById(prefix + "Cost").textContent = `Cost ${st.cost.toFixed(2)}`;
+  const ban = document.getElementById(prefix + "Banner");
+  ban.className = "banner";
+  if (st.interrupted) { ban.className = "banner cut"; ban.textContent = "⚡ POWER CUT — MEMORY WIPED"; }
+  else if (st.action.includes("reopen_cover")) { ban.className = "banner td"; ban.textContent = "BLIND TEARDOWN REQUIRED (−4.60)"; }
+  else if (st.action === "finish") { ban.className = "banner ok"; ban.textContent = `FINISHED (${run.outcome.toUpperCase()})`; }
+
+  const line = document.getElementById(prefix + "Line");
+  line.innerHTML = run.steps.map((s, k) => {
+    const cls = ["chip", k === i ? "cur" : "", s.interrupted ? "cut" : "", s.action.includes("reopen") ? "td" : ""].join(" ");
+    return `<span class="${cls}">${s.interrupted ? "⚡" : s.action.replace("seat_","").replace("_cover","C")}</span>`;
+  }).join("");
+}
+
+function draw() {
+  const ex = DATA.replays[curArch];
+  const maxLen = Math.max(ex.recover_only.steps.length, ex.vawm.steps.length);
+  curStep = Math.max(0, Math.min(curStep, maxLen - 1));
+  document.getElementById("recBadge").textContent = `Return ${ex.recover_only.ret >= 0 ? "+" : ""}${ex.recover_only.ret.toFixed(2)} · ${ex.recover_only.teardowns} td`;
+  document.getElementById("vawBadge").textContent = `Return ${ex.vawm.ret >= 0 ? "+" : ""}${ex.vawm.ret.toFixed(2)} · ${ex.vawm.teardowns} td`;
+  document.getElementById("stepLbl").textContent = `${curStep + 1} / ${maxLen}`;
+  updatePanel("rec", ex.recover_only, curStep);
+  updatePanel("vaw", ex.vawm, curStep);
+}
+
+function selectArch(arch) {
+  stopPlay();
+  curArch = arch; curStep = 0;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.arch === arch));
+  draw();
+}
+
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.getElementById("playBtn").textContent = "Play";
+}
+
+fetch("data/verifiable_exec_demo.json").then(r => r.json()).then(d => {
+  DATA = d;
+  renderStats(d.summary);
+  const tabs = document.getElementById("tabs");
+  const keys = Object.keys(d.replays);
+  tabs.innerHTML = keys.map(k => `<button data-arch="${k}">${ARCH_LABELS[k] || k}</button>`).join("");
+  tabs.querySelectorAll("button").forEach(b => b.onclick = () => selectArch(b.dataset.arch));
+  selectArch(keys.includes("stacked_notched") ? "stacked_notched" : keys[0]);
+});
+
+document.getElementById("prevBtn").onclick = () => { stopPlay(); curStep--; draw(); };
+document.getElementById("nextBtn").onclick = () => { stopPlay(); curStep++; draw(); };
+document.getElementById("playBtn").onclick = () => {
+  if (timer) { stopPlay(); return; }
+  document.getElementById("playBtn").textContent = "Pause";
+  timer = setInterval(() => {
+    const ex = DATA.replays[curArch];
+    const maxLen = Math.max(ex.recover_only.steps.length, ex.vawm.steps.length);
+    if (curStep >= maxLen - 1) { curStep = 0; } else { curStep++; }
+    draw();
+  }, 1100);
+};
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { stopPlay(); curStep--; draw(); }
+  if (e.key === "ArrowRight") { stopPlay(); curStep++; draw(); }
+});
+</script>
+</body>
+</html>
