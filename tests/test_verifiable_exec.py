@@ -80,6 +80,24 @@ class TestVerifiableExec(unittest.TestCase):
         self.assertFalse(np.array_equal(a, b))
         self.assertGreater(float(np.abs(a.astype(float) - b.astype(float)).mean()), 8.0)
 
+    def test_ood_camera_shifts_and_local_stain(self):
+        """Verify bright_blur_ood brightens globally while local_stain_ood darkens Bay 0 locally."""
+        kit = generate_kit(30003)
+        raw = render_state_rgb(kit, AssemblyState(), size=96)
+        rng = np.random.default_rng(123)
+        dim_im = corrupt_camera_rgb(raw, "dim_ood", rng)
+        br_im = corrupt_camera_rgb(raw, "bright_blur_ood", rng)
+        st_im = corrupt_camera_rgb(raw, "local_stain_ood", rng)
+        self.assertEqual(dim_im.shape, (96, 96, 3))
+        self.assertEqual(br_im.shape, (96, 96, 3))
+        self.assertEqual(st_im.shape, (96, 96, 3))
+        # Overexposure raises global mean substantially above dim_ood
+        self.assertGreater(float(br_im.mean()) - float(dim_im.mean()), 45.0)
+        # Local stain selectively darkens the Bay-0 patch (rows 30..48, cols 9..31) relative to clean right bay
+        bay0_mean = float(st_im[30:48, 9:31].mean())
+        bay1_mean = float(st_im[30:48, 65:87].mean())
+        self.assertLess(bay0_mean, bay1_mean - 25.0)
+
 
 if __name__ == "__main__":
     unittest.main()

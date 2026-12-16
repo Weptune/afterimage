@@ -255,9 +255,11 @@ def corrupt_camera_rgb(rgb_u8: np.ndarray, mode: str, rng: np.random.Generator) 
     """Apply realistic camera noise / illumination shift to `(..., 96, 96, 3)` uint8 frames.
 
     Modes:
-      - `clean`     : exact noiseless render
-      - `noisy_dim` : standard deployment camera (sigma=12 noise + +-18 brightness + 0.90 contrast)
-      - `dim_ood`   : prospectively held-out unseen camera shift (-34 darkening + 1-px shift + sigma=13)
+      - `clean`           : exact noiseless render
+      - `noisy_dim`       : standard deployment camera (sigma=12 noise + +-18 brightness + 0.90 contrast)
+      - `dim_ood`         : unseen shift #1 (-34 darkening + 1-px shift + sigma=13)
+      - `bright_blur_ood` : unseen shift #2 (+40 overexposure + 3x3 box blur + 1-px shift + sigma=12)
+      - `local_stain_ood` : honest negative control (normal exposure + 18x22 dark grease smear over Bay 0)
     """
     if mode == "clean":
         return rgb_u8.copy()
@@ -272,7 +274,6 @@ def corrupt_camera_rgb(rgb_u8: np.ndarray, mode: str, rng: np.random.Generator) 
         x = (x - 128.0) * 0.90 + 128.0 + bright
         x += rng.normal(0.0, 12.0, size=x.shape).astype(np.float32)
     elif mode == "dim_ood":
-        # Unseen held-out shift: 1-px camera jitter + severe darkening -34 + sigma=13 noise
         out = np.empty_like(x)
         dy = rng.integers(-1, 2, size=n)
         dx = rng.integers(-1, 2, size=n)
@@ -280,6 +281,24 @@ def corrupt_camera_rgb(rgb_u8: np.ndarray, mode: str, rng: np.random.Generator) 
             out[i] = np.roll(np.roll(x[i], int(dy[i]), axis=0), int(dx[i]), axis=1)
         x = (out - 128.0) * 0.82 + 128.0 - 34.0
         x += rng.normal(0.0, 13.0, size=x.shape).astype(np.float32)
+    elif mode == "bright_blur_ood":
+        out = np.empty_like(x)
+        dy = rng.integers(-1, 2, size=n)
+        dx = rng.integers(-1, 2, size=n)
+        for i in range(n):
+            out[i] = np.roll(np.roll(x[i], int(dy[i]), axis=0), int(dx[i]), axis=1)
+        pad = np.pad(out, ((0, 0), (1, 1), (1, 1), (0, 0)), mode="edge")
+        blur = np.zeros_like(out)
+        for ry in range(3):
+            for rx in range(3):
+                blur += pad[:, ry:ry + 96, rx:rx + 96, :]
+        x = (blur / 9.0 - 128.0) * 0.85 + 128.0 + 40.0
+        x += rng.normal(0.0, 12.0, size=x.shape).astype(np.float32)
+    elif mode == "local_stain_ood":
+        bright = rng.uniform(-18.0, 18.0, size=(n, 1, 1, 1)).astype(np.float32)
+        x = (x - 128.0) * 0.90 + 128.0 + bright
+        x += rng.normal(0.0, 12.0, size=x.shape).astype(np.float32)
+        x[:, 38:56, 14:36, :] = 28.0 + rng.normal(0.0, 8.0, size=(n, 18, 22, 3)).astype(np.float32)
     else:
         raise ValueError(f"Unknown camera mode: {mode}")
 

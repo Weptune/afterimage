@@ -1,4 +1,4 @@
-"""Generate the 4 publication figures for the standalone Afterimage-VE paper (`paper_ve/main.pdf`).
+"""Generate the 5 publication figures for the standalone Afterimage-VE paper (`paper_ve/main.pdf`).
 
 Runs strictly on CPU with NumPy + Matplotlib from archived `docs/evidence/verifiable-exec/`.
 Clean, minimalistic, publication-grade typography and colorblind-accessible palette.
@@ -15,6 +15,7 @@ EV = Path("docs/evidence/verifiable-exec")
 DEST = Path("paper_ve/figures")
 
 NAVY, TEAL, BLUE, RUST, AMBER, GREY = "#122D44", "#006D63", "#1763A0", "#A63F16", "#B86B00", "#5A6E82"
+INDIGO = "#4A3E99"
 LIGHT = "#E6EDF4"
 
 plt.rcParams.update({
@@ -342,6 +343,100 @@ def fig4_mechanism_and_limits():
     save(fig, "fig4_mechanism_and_limits")
 
 
+def fig5_selfcal_and_neural():
+    """Figure 5: Upgrade 1 (Test-Time Photometric Self-Calibration) & Upgrade 2 (End-to-End Neural-VAWM)."""
+    d = json.loads((EV / "upgrades_test.json").read_text(encoding="utf-8"))
+    cs = d["conditions"]
+
+    fig = plt.figure(figsize=(10.4, 4.30))
+
+    # --- Panel A: Test-Time Photometric Self-Calibration across 4 camera regimes (p_int = 1.0) ---
+    ax = fig.add_axes([0.072, 0.200, 0.420, 0.665])
+    a_conds = [
+        ("In-dist\nnoisy RGB",     "actions_p100_noisy"),
+        ("Unseen dim\n(−34 + 1px)", "actions_p100_dim_ood"),
+        ("Bright+blur\n(+40 + 3×3)", "actions_p100_bright"),
+        ("Local stain\n(neg. ctrl)", "actions_p100_stain_neg"),
+    ]
+    xs = np.arange(len(a_conds))
+    bw = 0.24
+    ax.axhline(0.0, lw=0.9, color=GREY, alpha=0.7)
+    for j, (pk, col, lbl) in enumerate([
+        ("vawm_uncal",          RUST, "VAWM (Uncalibrated)"),
+        ("covers_last_selfcal", BLUE, "Covers-Last (SelfCal)"),
+        ("vawm_selfcal",        TEAL, "VAWM-SelfCal (ours)"),
+    ]):
+        vals = [cs[k]["policies"][pk]["ret"] for _, k in a_conds]
+        ax.bar(xs + (j - 1) * bw, vals, width=bw, color=col, alpha=0.92, label=lbl)
+        for xi, v in zip(xs, vals):
+            off = 0.22 if v >= 0 else -0.25
+            va = "bottom" if v >= 0 else "top"
+            ax.text(xi + (j - 1) * bw, v + off, f"{v:+.1f}", ha="center", va=va,
+                    fontsize=6.1, color=NAVY, weight="bold" if pk == "vawm_selfcal" else "normal")
+
+    # Crisp rescue callout badges for unseen dim & bright+blur
+    ax.text(1.0 + bw, 7.15, "+1.90", ha="center", va="center", fontsize=6.8, weight="bold", color=TEAL,
+            bbox=dict(boxstyle="round,pad=0.20", fc="#E8F6F4", ec=TEAL, lw=0.85))
+    ax.text(2.0 + bw, 5.75, "+7.28", ha="center", va="center", fontsize=6.8, weight="bold", color=TEAL,
+            bbox=dict(boxstyle="round,pad=0.20", fc="#E8F6F4", ec=TEAL, lw=0.85))
+
+    ax.set_xticks(xs)
+    ax.set_xticklabels([lbl for lbl, _ in a_conds], fontsize=7.0)
+    ax.set(ylim=(-4.4, 8.6), ylabel="Mean net episode return")
+    ax.set_title("A  Zero-label test-time self-calibration ($p_{\\mathrm{int}}=1.0$)",
+                 loc="left", fontsize=8.9, weight="bold", pad=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", alpha=0.22, color=GREY)
+    ax.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.3, framealpha=0.96)
+    ax.tick_params(labelsize=7.6)
+
+    # --- Panel B: End-to-End Continuous Neural-VAWM (0 symbolic planner) vs Symbolic DAG ---
+    ax2 = fig.add_axes([0.562, 0.200, 0.415, 0.665])
+    b_conds = [
+        ("No crash\n($p=0$)",   "actions_p000_noisy"),
+        ("50% crash\n(log)",    "actions_p050_noisy"),
+        ("100% crash\n(log)",   "actions_p100_noisy"),
+        ("Zero-log\n($p=1$)",   "zerolog_p100_noisy"),
+        ("Unseen dim\n($p=1$)", "actions_p100_dim_ood"),
+    ]
+    bx = np.arange(len(b_conds))
+    bw2 = 0.19
+    for j, (pk, col, lbl) in enumerate([
+        ("recover_only_selfcal", AMBER,  "Recover-Only (DAG)"),
+        ("neural_nominal",       RUST,   "Neural-Nominal"),
+        ("neural_vawm",          INDIGO, "Neural-VAWM (0 symbolic)"),
+        ("vawm_selfcal",         TEAL,   "VAWM-SelfCal (DAG)"),
+    ]):
+        vals = [cs[k]["policies"][pk]["ret"] for _, k in b_conds]
+        ax2.bar(bx + (j - 1.5) * bw2, vals, width=bw2, color=col, alpha=0.92, label=lbl)
+        if pk == "neural_vawm":
+            for xi, v in zip(bx, vals):
+                ax2.text(xi + (j - 1.5) * bw2, v + 0.18, f"{v:+.1f}", ha="center", va="bottom",
+                         fontsize=6.2, color=INDIGO, weight="bold")
+
+    ax2.set_xticks(bx)
+    ax2.set_xticklabels([lbl for lbl, _ in b_conds], fontsize=6.9)
+    ax2.set(ylim=(0.0, 9.8), ylabel="Mean net episode return")
+    ax2.set_title("B  End-to-end continuous Neural-VAWM vs. symbolic DAG",
+                  loc="left", fontsize=8.9, weight="bold", pad=9)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.grid(axis="y", alpha=0.22, color=GREY)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.0, ncol=2, framealpha=0.96)
+    ax2.tick_params(labelsize=7.6)
+
+    c_p100 = cs["actions_p100_noisy"]["paired_cis"]["neural_vawm_minus_neural_nom"]
+    c_z100 = cs["zerolog_p100_noisy"]["paired_cis"]["neural_vawm_minus_neural_nom"]
+    c_dim = cs["actions_p100_dim_ood"]["paired_cis"]["neural_vawm_minus_neural_nom"]
+    fig.text(0.072, 0.028,
+             f"Held-out 60 unseen kits (3 seeds × 5 trials): Neural-VAWM vs. Neural-Nominal gains: "
+             f"p=1.0 log {c_p100['mean']:+.2f} [{c_p100['ci95'][0]:+.2f}, {c_p100['ci95'][1]:+.2f}]; "
+             f"zero-log {c_z100['mean']:+.2f} [{c_z100['ci95'][0]:+.2f}, {c_z100['ci95'][1]:+.2f}]; "
+             f"unseen dim {c_dim['mean']:+.2f} [{c_dim['ci95'][0]:+.2f}, {c_dim['ci95'][1]:+.2f}].",
+             fontsize=6.6, color=GREY)
+
+    save(fig, "fig5_selfcal_and_neural")
+
+
 def main():
     fig1_hero_replay()
     print("Generated fig1_verifiable_replay.{pdf,png}")
@@ -351,6 +446,8 @@ def main():
     print("Generated fig3_interruption_sweep.{pdf,png}")
     fig4_mechanism_and_limits()
     print("Generated fig4_mechanism_and_limits.{pdf,png}")
+    fig5_selfcal_and_neural()
+    print("Generated fig5_selfcal_and_neural.{pdf,png}")
 
 
 if __name__ == "__main__":

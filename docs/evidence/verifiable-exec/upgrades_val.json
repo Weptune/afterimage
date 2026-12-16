@@ -1,0 +1,666 @@
+{
+  "split": "val",
+  "n_kits": 40,
+  "n_trials": 5,
+  "n_seeds": 3,
+  "neural_params": 812784,
+  "neural_ckpt_hashes": {
+    "neural_vawm_s4101.pt": "bea139cf8bcc0e36",
+    "neural_vawm_s4102.pt": "60152d81b3c4c468",
+    "neural_vawm_s4103.pt": "a30ca02109873038"
+  },
+  "conditions": {
+    "actions_p000_noisy": {
+      "p_int": 0.0,
+      "log_mode": "actions",
+      "cam_mode": "noisy_dim",
+      "policies": {
+        "vawm_uncal": {
+          "ret": 7.592166666666668,
+          "clean": 0.96,
+          "defect": 0.04,
+          "teardowns": 0.0,
+          "flat_c0_early": 1.0
+        },
+        "vawm_selfcal": {
+          "ret": 7.593999999999999,
+          "clean": 0.96,
+          "defect": 0.04,
+          "teardowns": 0.0,
+          "flat_c0_early": 1.0
+        },
+        "covers_last_selfcal": {
+          "ret": 6.9295,
+          "clean": 0.955,
+          "defect": 0.045,
+          "teardowns": 0.0,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 7.593999999999999,
+          "clean": 0.96,
+          "defect": 0.04,
+          "teardowns": 0.0,
+          "flat_c0_early": 1.0
+        },
+        "neural_nominal": {
+          "ret": 8.260833333333334,
+          "clean": 1.0,
+          "defect": 0.0,
+          "teardowns": 0.0,
+          "flat_c0_early": 0.5230769230769231
+        },
+        "neural_vawm": {
+          "ret": 8.260833333333334,
+          "clean": 1.0,
+          "defect": 0.0,
+          "teardowns": 0.0,
+          "flat_c0_early": 0.5230769230769231
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 0.001833333333333309,
+          "ci95": [
+            0.0,
+            0.005499999999999927
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": 0.6644999999999999,
+          "ci95": [
+            0.3379874999999998,
+            1.0055125000000003
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": 0.6668333333333333,
+          "ci95": [
+            0.2373270833333335,
+            1.129431249999999
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": 0.6668333333333333,
+          "ci95": [
+            0.27122499999999977,
+            1.1458979166666665
+          ]
+        }
+      }
+    },
+    "actions_p050_noisy": {
+      "p_int": 0.5,
+      "log_mode": "actions",
+      "cam_mode": "noisy_dim",
+      "policies": {
+        "vawm_uncal": {
+          "ret": 6.909833333333332,
+          "clean": 0.965,
+          "defect": 0.035,
+          "teardowns": 0.04833333333333333,
+          "flat_c0_early": 0.47692307692307695
+        },
+        "vawm_selfcal": {
+          "ret": 7.060166666666667,
+          "clean": 0.97,
+          "defect": 0.03,
+          "teardowns": 0.025,
+          "flat_c0_early": 0.47692307692307695
+        },
+        "covers_last_selfcal": {
+          "ret": 6.460833333333333,
+          "clean": 0.975,
+          "defect": 0.025,
+          "teardowns": 0.06,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 6.6321666666666665,
+          "clean": 0.965,
+          "defect": 0.035,
+          "teardowns": 0.20333333333333334,
+          "flat_c0_early": 0.9384615384615385
+        },
+        "neural_nominal": {
+          "ret": 6.91375,
+          "clean": 0.9616666666666667,
+          "defect": 0.03333333333333333,
+          "teardowns": 0.075,
+          "flat_c0_early": 0.517948717948718
+        },
+        "neural_vawm": {
+          "ret": 7.426333333333334,
+          "clean": 0.9816666666666667,
+          "defect": 0.018333333333333333,
+          "teardowns": 0.013333333333333334,
+          "flat_c0_early": 0.46153846153846156
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 0.1503333333333333,
+          "ci95": [
+            0.03816458333333331,
+            0.3085874999999998
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": 0.5993333333333334,
+          "ci95": [
+            -0.12259999999999965,
+            1.2606145833333327
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 0.4280000000000001,
+          "ci95": [
+            -0.0320583333333329,
+            0.9729791666666664
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 0.5125833333333332,
+          "ci95": [
+            0.2528229166666664,
+            0.7907270833333327
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": 0.7941666666666667,
+          "ci95": [
+            0.21457500000000015,
+            1.4162937499999997
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": 0.3661666666666666,
+          "ci95": [
+            -0.14063750000000008,
+            0.9188666666666664
+          ]
+        }
+      }
+    },
+    "actions_p100_noisy": {
+      "p_int": 1.0,
+      "log_mode": "actions",
+      "cam_mode": "noisy_dim",
+      "policies": {
+        "vawm_uncal": {
+          "ret": 6.165583333333333,
+          "clean": 0.9366666666666666,
+          "defect": 0.06333333333333334,
+          "teardowns": 0.08333333333333333,
+          "flat_c0_early": 0.49230769230769234
+        },
+        "vawm_selfcal": {
+          "ret": 6.231000000000001,
+          "clean": 0.9266666666666666,
+          "defect": 0.07333333333333333,
+          "teardowns": 0.02,
+          "flat_c0_early": 0.49230769230769234
+        },
+        "covers_last_selfcal": {
+          "ret": 5.6,
+          "clean": 0.98,
+          "defect": 0.02,
+          "teardowns": 0.17,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 5.0538333333333325,
+          "clean": 0.945,
+          "defect": 0.05333333333333334,
+          "teardowns": 0.43666666666666665,
+          "flat_c0_early": 0.8615384615384616
+        },
+        "neural_nominal": {
+          "ret": 5.404916666666666,
+          "clean": 0.9183333333333333,
+          "defect": 0.07333333333333333,
+          "teardowns": 0.13333333333333333,
+          "flat_c0_early": 0.441025641025641
+        },
+        "neural_vawm": {
+          "ret": 6.104416666666666,
+          "clean": 0.9283333333333333,
+          "defect": 0.07,
+          "teardowns": 0.023333333333333334,
+          "flat_c0_early": 0.4307692307692308
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 0.06541666666666668,
+          "ci95": [
+            -0.07708541666666666,
+            0.21875416666666658
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": 0.6310000000000004,
+          "ci95": [
+            -0.1790833333333327,
+            1.3741937499999992
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 1.1771666666666671,
+          "ci95": [
+            0.39132291666666696,
+            1.9265062499999992
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 0.6995000000000001,
+          "ci95": [
+            0.2776645833333333,
+            1.1238624999999998
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": 1.0505833333333334,
+          "ci95": [
+            0.2843187500000001,
+            1.8224062499999996
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": -0.12658333333333366,
+          "ci95": [
+            -1.1375541666666669,
+            0.9060499999999997
+          ]
+        }
+      }
+    },
+    "zerolog_p100_noisy": {
+      "p_int": 1.0,
+      "log_mode": "none",
+      "cam_mode": "noisy_dim",
+      "policies": {
+        "vawm_uncal": {
+          "ret": 5.786666666666667,
+          "clean": 0.8883333333333333,
+          "defect": 0.09666666666666666,
+          "teardowns": 0.05,
+          "flat_c0_early": 0.46153846153846156
+        },
+        "vawm_selfcal": {
+          "ret": 6.293083333333334,
+          "clean": 0.91,
+          "defect": 0.075,
+          "teardowns": 0.01,
+          "flat_c0_early": 0.46153846153846156
+        },
+        "covers_last_selfcal": {
+          "ret": 5.6845,
+          "clean": 0.985,
+          "defect": 0.015,
+          "teardowns": 0.18,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 5.3165,
+          "clean": 0.96,
+          "defect": 0.04,
+          "teardowns": 0.44333333333333336,
+          "flat_c0_early": 0.9846153846153847
+        },
+        "neural_nominal": {
+          "ret": 4.814416666666667,
+          "clean": 0.8933333333333333,
+          "defect": 0.10333333333333333,
+          "teardowns": 0.165,
+          "flat_c0_early": 0.5435897435897435
+        },
+        "neural_vawm": {
+          "ret": 6.018916666666668,
+          "clean": 0.9233333333333333,
+          "defect": 0.075,
+          "teardowns": 0.04,
+          "flat_c0_early": 0.48717948717948717
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 0.5064166666666667,
+          "ci95": [
+            -0.0008374999999999747,
+            1.3998291666666662
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": 0.6085833333333336,
+          "ci95": [
+            -0.34914791666666606,
+            1.4864416666666664
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 0.9765833333333337,
+          "ci95": [
+            0.11710208333333415,
+            1.8280166666666664
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 1.2045,
+          "ci95": [
+            0.70255,
+            1.7144229166666665
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": 0.7024166666666669,
+          "ci95": [
+            0.15823333333333361,
+            1.2446958333333327
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": -0.2741666666666668,
+          "ci95": [
+            -1.2142875000000002,
+            0.7026208333333331
+          ]
+        }
+      }
+    },
+    "actions_p100_dim_ood": {
+      "p_int": 1.0,
+      "log_mode": "actions",
+      "cam_mode": "dim_ood",
+      "policies": {
+        "vawm_uncal": {
+          "ret": 3.1708333333333334,
+          "clean": 0.7466666666666667,
+          "defect": 0.06,
+          "teardowns": 0.09833333333333333,
+          "flat_c0_early": 0.15384615384615385
+        },
+        "vawm_selfcal": {
+          "ret": 5.2019166666666665,
+          "clean": 0.8583333333333333,
+          "defect": 0.07333333333333333,
+          "teardowns": 0.045,
+          "flat_c0_early": 0.3435897435897436
+        },
+        "covers_last_selfcal": {
+          "ret": 5.269166666666667,
+          "clean": 0.975,
+          "defect": 0.025,
+          "teardowns": 0.195,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 4.3029166666666665,
+          "clean": 0.8933333333333333,
+          "defect": 0.035,
+          "teardowns": 0.4716666666666667,
+          "flat_c0_early": 0.8307692307692308
+        },
+        "neural_nominal": {
+          "ret": 5.171333333333334,
+          "clean": 0.915,
+          "defect": 0.08,
+          "teardowns": 0.125,
+          "flat_c0_early": 0.37948717948717947
+        },
+        "neural_vawm": {
+          "ret": 5.70475,
+          "clean": 0.9266666666666666,
+          "defect": 0.07,
+          "teardowns": 0.03833333333333333,
+          "flat_c0_early": 0.31794871794871793
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 2.0310833333333336,
+          "ci95": [
+            1.0083104166666665,
+            3.0916916666666663
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": -0.06724999999999925,
+          "ci95": [
+            -1.2624958333333325,
+            1.1272895833333336
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 0.8990000000000002,
+          "ci95": [
+            -0.08038958333333308,
+            1.7781750000000007
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 0.5334166666666665,
+          "ci95": [
+            -0.017560416666666585,
+            1.0201479166666658
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": 1.4018333333333335,
+          "ci95": [
+            0.3655750000000002,
+            2.491183333333333
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": 0.5028333333333331,
+          "ci95": [
+            -0.6557187500000001,
+            1.6798187499999995
+          ]
+        }
+      }
+    },
+    "actions_p100_bright": {
+      "p_int": 1.0,
+      "log_mode": "actions",
+      "cam_mode": "bright_blur_ood",
+      "policies": {
+        "vawm_uncal": {
+          "ret": -2.876083333333333,
+          "clean": 0.43833333333333335,
+          "defect": 0.21666666666666667,
+          "teardowns": 0.06666666666666667,
+          "flat_c0_early": 0.358974358974359
+        },
+        "vawm_selfcal": {
+          "ret": 4.5328333333333335,
+          "clean": 0.8216666666666667,
+          "defect": 0.11,
+          "teardowns": 0.03,
+          "flat_c0_early": 0.41025641025641024
+        },
+        "covers_last_selfcal": {
+          "ret": 3.813166666666667,
+          "clean": 0.8783333333333333,
+          "defect": 0.115,
+          "teardowns": 0.14833333333333334,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": 3.769333333333333,
+          "clean": 0.8416666666666667,
+          "defect": 0.09333333333333334,
+          "teardowns": 0.37666666666666665,
+          "flat_c0_early": 0.7897435897435897
+        },
+        "neural_nominal": {
+          "ret": 2.3986666666666667,
+          "clean": 0.79,
+          "defect": 0.19333333333333333,
+          "teardowns": 0.13166666666666665,
+          "flat_c0_early": 0.4512820512820513
+        },
+        "neural_vawm": {
+          "ret": 3.0770833333333334,
+          "clean": 0.8033333333333333,
+          "defect": 0.17666666666666667,
+          "teardowns": 0.03833333333333333,
+          "flat_c0_early": 0.4358974358974359
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": 7.408916666666667,
+          "ci95": [
+            5.936127083333333,
+            8.829110416666666
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": 0.7196666666666669,
+          "ci95": [
+            -0.3451187500000001,
+            1.7179583333333333
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": 0.7635000000000005,
+          "ci95": [
+            -0.09059166666666599,
+            1.6157604166666673
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": 0.6784166666666667,
+          "ci95": [
+            0.14715833333333328,
+            1.2522499999999994
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": -0.6922499999999998,
+          "ci95": [
+            -1.7798916666666662,
+            0.4133708333333331
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": -1.4557500000000003,
+          "ci95": [
+            -2.5156895833333337,
+            -0.38570000000000065
+          ]
+        }
+      }
+    },
+    "actions_p100_stain_neg": {
+      "p_int": 1.0,
+      "log_mode": "actions",
+      "cam_mode": "local_stain_ood",
+      "policies": {
+        "vawm_uncal": {
+          "ret": -1.3721666666666663,
+          "clean": 0.6066666666666667,
+          "defect": 0.235,
+          "teardowns": 0.16833333333333333,
+          "flat_c0_early": 0.6666666666666666
+        },
+        "vawm_selfcal": {
+          "ret": -2.19725,
+          "clean": 0.5833333333333334,
+          "defect": 0.20166666666666666,
+          "teardowns": 0.23166666666666666,
+          "flat_c0_early": 0.6615384615384615
+        },
+        "covers_last_selfcal": {
+          "ret": -0.38066666666666665,
+          "clean": 0.655,
+          "defect": 0.18333333333333332,
+          "teardowns": 0.023333333333333334,
+          "flat_c0_early": 0.0
+        },
+        "recover_only_selfcal": {
+          "ret": -0.3511666666666668,
+          "clean": 0.6783333333333333,
+          "defect": 0.19333333333333333,
+          "teardowns": 0.435,
+          "flat_c0_early": 0.841025641025641
+        },
+        "neural_nominal": {
+          "ret": -7.9055833333333325,
+          "clean": 0.27666666666666667,
+          "defect": 0.06166666666666667,
+          "teardowns": 0.16666666666666666,
+          "flat_c0_early": 0.4
+        },
+        "neural_vawm": {
+          "ret": -8.05525,
+          "clean": 0.27,
+          "defect": 0.07,
+          "teardowns": 0.04833333333333333,
+          "flat_c0_early": 0.4307692307692308
+        }
+      },
+      "paired_cis": {
+        "selfcal_minus_uncal": {
+          "mean": -0.8250833333333333,
+          "ci95": [
+            -1.8415270833333333,
+            0.25153958333333215
+          ]
+        },
+        "selfcal_minus_covers_last": {
+          "mean": -1.8165833333333332,
+          "ci95": [
+            -3.3036729166666663,
+            -0.46006875000000036
+          ]
+        },
+        "selfcal_minus_recover_only": {
+          "mean": -1.8460833333333326,
+          "ci95": [
+            -3.3843145833333326,
+            -0.3123291666666668
+          ]
+        },
+        "neural_vawm_minus_neural_nom": {
+          "mean": -0.1496666666666669,
+          "ci95": [
+            -0.5577375000000006,
+            0.24065624999999927
+          ]
+        },
+        "neural_vawm_minus_recover_only": {
+          "mean": -7.704083333333332,
+          "ci95": [
+            -9.819433333333333,
+            -5.586689583333332
+          ]
+        },
+        "neural_vawm_minus_vawm_selfcal": {
+          "mean": -5.858,
+          "ci95": [
+            -7.461285416666665,
+            -4.181847916666666
+          ]
+        }
+      }
+    }
+  },
+  "elapsed_sec": 1835.45
+}

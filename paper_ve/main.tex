@@ -1,5 +1,5 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.80in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,xcolor,enumitem,microtype,float}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
@@ -27,7 +27,7 @@
 \maketitle\vspace{-8pt}
 
 \begin{abstract}\vspace{-4pt}
-Standard world models predict whether an action finishes a task; they rarely ask whether it \emph{destroys the evidence} a resuming agent will need if something silently goes wrong. We study multi-step physical assembly interrupted mid-task by a power cut or shift handoff that wipes internal memory. Once a fast policy closes an opaque cover over a tight-tolerance part, seated and silently jammed assemblies yield byte-identical camera images; no post-interruption recovery policy---not even an exact symbolic recovery oracle---can avoid either shipping silent defects or tearing the assembly apart. Across 160 training, 40 validation, and 60 unseen test kits spanning three procedural topologies, we train a 3-seed visual world model (\texttt{BenchVisionNet}) strictly from uncropped $96\times 96$ noisy RGB frames and binary seat outcomes. Counterfactual verifiability-aware planning (\textbf{VAWM}) cuts teardowns $8\times$ ($0.49 \to 0.06$/kit) and lifts held-out return at $p_{\mathrm{int}}=1.0$ from $+5.47$ (\texttt{Recover-Only}) to $\mathbf{+6.74}$ ($+1.27$, 95\% kit CI $[+0.66, +1.84]$), matching an exact symbolic ceiling ($+6.77$) and beating an omniscient post-hoc recovery oracle ($+5.09$, $+1.64$ $[+0.97, +2.35]$). The same gain holds under zero-log pure-visual handoff ($+6.73$ vs.\ $+5.49$) while tying nominal execution at $p_{\mathrm{int}}=0$ ($+7.87$). Planning discovers \emph{selective occlusion deferral} rather than fixed checklists, and we report honest failures under severe unseen darkening ($-34$ RGB) and frozen-camera wake-ups.
+Standard world models predict whether an action finishes a task; they rarely ask whether it \emph{destroys the evidence} a resuming agent will need if something silently goes wrong. We study multi-step physical assembly interrupted mid-task by a power cut or shift handoff that wipes internal memory. Once a fast policy closes an opaque cover over a tight-tolerance part, seated and silently jammed assemblies yield byte-identical camera images; no post-interruption recovery policy---not even an exact symbolic recovery oracle---can avoid either shipping silent defects or tearing the assembly apart. Across 160 training, 40 validation, and 60 unseen test kits spanning three procedural topologies, we train a 3-seed visual world model (\texttt{BenchVisionNet}) strictly from uncropped $96\times 96$ noisy RGB frames and binary seat outcomes. Counterfactual verifiability-aware planning (\textbf{VAWM}) cuts teardowns $8\times$ ($0.49 \to 0.06$/kit) and lifts held-out return at $p_{\mathrm{int}}=1.0$ from $+5.47$ (\texttt{Recover-Only}) to $\mathbf{+6.74}$ ($+1.27$, 95\% kit CI $[+0.66, +1.84]$), matching an exact symbolic ceiling ($+6.77$) and beating an omniscient post-hoc recovery oracle ($+5.09$, $+1.64$ $[+0.97, +2.35]$). We then close two major limitations directly from pixels: (i)~zero-label test-time photometric self-calibration (\textbf{VAWM-SelfCal}) rescues unseen darkening ($+3.81 \to +5.71$, $+1.90$ $[+1.28, +2.56]$) and overexposure+blur ($-3.01 \to +4.27$, $+7.28$ $[+5.96, +8.52]$) with zero retraining while failing honestly on a localized Bay-0 grease smear; and (ii)~a fully continuous 128-dim neural latent world model (\textbf{Neural-VAWM}) removes the symbolic planner completely, lifting \texttt{Neural-Nominal} by $+1.28$ $[+0.81, +1.77]$ under crash+log ($+4.65 \to +5.93$), $+1.11$ $[+0.80, +1.42]$ under zero-log handoff ($+5.20 \to +6.31$), and achieving $+5.83$ under unseen darkening.
 \end{abstract}
 
 \begin{figure}[H]\centering\vspace{-6pt}
@@ -48,11 +48,12 @@ Can an agent choose \emph{how} to execute a task so that its work remains easy t
 
 The obstacle is not just partial observability; it is \textbf{irreversible evidence destruction}. During uninterrupted execution, a robot has private internal feedback (live wrist-torque clicks and working memory) that makes fast assembly plus immediate cover closure optimal. The moment an interruption, reboot, or shift handoff wipes private memory, only \emph{externalized physical evidence} survives: an uncovered bay, a witness tab visible through an inspection window, or a logged mechanical test.
 
-This paper makes three concrete contributions:
+This paper makes four concrete contributions:
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
 \item \textbf{A counterfactual occlusion-and-interruption benchmark (\texttt{Afterimage-VE}).} A fast, deterministic 2.5D tabletop assembly simulator rendering uncropped $96\times 96$ noisy RGB frames across three procedural kit topologies (flat opaque, stacked notched, stacked opaque) with strict zero-leakage splits (160 train, 40 validation, 60 held-out test kits) and verified byte-for-byte pixel equality beneath closed opaque covers.
 \item \textbf{Verifiability-aware planning (VAWM).} Our 3-seed visual model (\texttt{BenchVisionNet}) trains strictly from RGB pixels and binary seat outcomes (no socket failure rates or occlusion tables supplied), paired with counterfactual belief-space planning that scores each candidate action over both nominal progress and post-interruption visual distinguishability.
-\item \textbf{Empirical separation of pre-interruption planning from post-hoc recovery.} On 60 unseen test kits, learned RGB \texttt{VAWM} beats learned \texttt{Recover-Only} ($+1.27$ $[+0.66, +1.84]$), fixed heuristics (\texttt{Always-Verify} and \texttt{Covers-Last}), and even an \emph{exact symbolic post-hoc recovery oracle} ($+1.64$ $[+0.97, +2.35]$), while exposing clear limits under severe unseen lighting shifts and frozen cameras.
+\item \textbf{Empirical separation of pre-interruption planning from post-hoc recovery.} On 60 unseen test kits, learned RGB \texttt{VAWM} beats learned \texttt{Recover-Only} ($+1.27$ $[+0.66, +1.84]$), fixed heuristics (\texttt{Always-Verify} and \texttt{Covers-Last}), and even an \emph{exact symbolic post-hoc recovery oracle} ($+1.64$ $[+0.97, +2.35]$).
+\item \textbf{Zero-label test-time self-calibration (\texttt{VAWM-SelfCal}) and end-to-end continuous neural imagination (\texttt{Neural-VAWM}).} We cure unseen global camera shifts without OOD labels or retraining, verify an honest localized-stain negative control, and replace the entire symbolic DAG planner with a two-stage 128-dim continuous neural latent world model that independently discovers selective occlusion deferral directly from RGB embeddings.
 \end{enumerate}
 
 \section{Why Post-Hoc Recovery Cannot Undo Buried Evidence}
@@ -141,32 +142,75 @@ pure visual) & Covers-Last WM & $+5.65$ & 98.9\% & 1.1\% & 0.21 & $-1.08\;[-1.64
 \item \textbf{An unexpected emergent mechanism: Selective Occlusion Deferral.} Before running the experiment, we expected \texttt{VAWM} to rely primarily on paid witness tabs and tug tests. Instead, counterfactual planning discovered a cheaper strategy: \emph{reordering non-occluding stations first} so mid-task interruptions hit before irreversible burial, while closing low-risk steel bays early to save travel. On flat kits, \texttt{Recover-Only} closes Cover~0 early 83\% of the time and \texttt{Covers-Last} 0\%, whereas \texttt{VAWM} closes Cover~0 early 19\% of the time (selective steel closure, matching \texttt{Oracle VAWM}'s 23\%) and reserves witness tabs (5\% brass vs.\ 0\% steel) and tug tests (9\% brass vs.\ 2\% steel) for genuinely high-risk cases.
 \end{enumerate}
 
+\section{Test-Time Self-Calibration and End-to-End Neural Imagination}
+\label{sec:upgrades}
+
+Our initial study left two substantive gaps: (1)~uncalibrated vision degraded under severe unseen darkening (\texttt{dim\_ood}), where \texttt{VAWM} lost to \texttt{Covers-Last}; and (2)~although perception was learned end-to-end from pixels, planning still relied on a six-state quantized belief DAG. We address both directly, keeping all design choices frozen on the 40 validation kits before a single paired evaluation across all 60 unseen test kits ($\times 5$ trials $\times 3$ seeds $= 900$ episodes/condition).
+
+\paragraph{Upgrade 1: Zero-label test-time photometric self-calibration (\texttt{VAWM-SelfCal}).}
+Without retraining \texttt{BenchVisionNet} or touching any OOD labels, we align each incoming test frame's per-channel mean and standard deviation to unlabelled training-kit reference statistics ($\mu_{\mathrm{ref}}=[71.22, 76.10, 80.99]$, $\sigma_{\mathrm{ref}}=[39.87, 34.92, 30.21]$) and average predictions across a 5-shift $(0, \pm 1\,\mathrm{px})$ test-time ensemble. We test this across in-distribution \texttt{noisy\_dim}, unseen darkening (\texttt{dim\_ood}: $-34$ RGB + 1-px shift), a second unseen shift (\texttt{bright\_blur\_ood}: $+40$ overexposure + $3\times 3$ box blur + 1-px shift), and a \emph{negative control} (\texttt{local\_stain\_ood}: an $18\times 22$ dark grease smear over Bay~0 that global photometric alignment cannot physically undo).
+
+\paragraph{Upgrade 2: End-to-end continuous neural counterfactual imagination (\texttt{Neural-VAWM}).}
+We remove \emph{all} symbolic planning above the frozen RGB encoder---no symbolic world-model specification, no visual confusion matrix, no Bayesian jam filter, no 6-state DAG, and no oracle imitation. Our 812K-parameter two-stage \texttt{NeuralVAWM} operates purely on 161-dim visual vectors $v_t$ extracted directly from frozen \texttt{BenchVisionNet}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\item \textbf{Stage 1 (Post-interruption recovery, trained and frozen first).} A memory-wipe encoder $\mathrm{WakeEnc}(v_0, v_{\mathrm{wake}}, \text{log}, \text{has\_log}, \text{step})$ maps the wake-up view into $\mathbb{R}^{128}$ with \emph{zero live GRU state passed across the power cut}, paired with a post-wipe GRU and Double-Q recovery critics $Q_{\mathrm{post}}$ trained strictly via self-play on the 160 training kits.
+\item \textbf{Stage 2 (Live counterfactual Bellman backups).} With Stage~1 frozen, a live GRU, forward dynamics $T_{\mathrm{live}}(z, a)$, and counterfactual wake-up imagination network $T_{\mathrm{wake}}(z, a, \text{has\_log}) \to z_{\mathrm{wake}}$ train dedicated nominal critics $Q_{\mathrm{nom}}$ ($p_{\mathrm{plan}}=0$) and verifiability-aware critics $Q_{\mathrm{vawm}}$ backed by stationary Stage-1 wake-up values $V_{\mathrm{post}}^\star(z_{\mathrm{wake}})$. Both \texttt{Neural-Nominal} and \texttt{Neural-VAWM} share the \emph{exact same} frozen Stage-1 recovery module; at test time \texttt{Neural-VAWM} receives only a binary \emph{interruption-risk active} switch ($p_{\mathrm{plan}}=0.5$ whenever $p_{\mathrm{int}}>0$, without knowing the exact numerical $p_{\mathrm{int}}$).
+\end{enumerate}
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=0.95\linewidth]{figures/fig5_selfcal_and_neural.pdf}
+\caption{\textbf{Held-out test results for Upgrades 1 and 2 on 60 unseen kits (3 seeds $\times$ 5 trials = 900 episodes/condition).} \textbf{A:} Zero-label \texttt{VAWM-SelfCal} leaves in-distribution return intact, rescues unseen darkening ($+1.90$) and overexposure+blur ($+7.28$) to beat \texttt{Covers-Last}, and fails honestly on the localized Bay-0 grease stain. \textbf{B:} Fully continuous \texttt{Neural-VAWM} (zero symbolic planner) beats \texttt{Neural-Nominal} and \texttt{Recover-Only} across every interrupted condition and matches or exceeds the symbolic \texttt{VAWM-SelfCal} DAG on 4 of 5 regimes.}
+\label{fig:upgrades}\vspace{-4pt}
+\end{figure}
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\caption{\textbf{Held-out test comparison of \texttt{VAWM-SelfCal} and end-to-end \texttt{Neural-VAWM} on 60 unseen kits} (900 episodes/condition; paired kit-clustered 95\% CIs). \texttt{Neural-VAWM} uses zero symbolic states, zero Bayesian update rules, zero DAG/DP, and only a binary interruption-risk flag.}
+\label{tab:upgrades}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Condition & \texttt{VAWM-Uncal} & \texttt{VAWM-SelfCal} & \texttt{CovLast-SC} & \texttt{Neural-Nom} & \texttt{Neural-VAWM} & $\Delta_{\text{NV}-\text{NN}}$ [95\% CI]\\\midrule
+No crash ($p=0.0$) & $+8.16$ & $+8.16$ & $+7.41$ & $\mathbf{+8.37}$ & $\mathbf{+8.37}$ & $0.00\;[0.00, 0.00]$\\
+50\% crash (log) & $+6.85$ & $+6.85$ & $+6.66$ & $+6.86$ & $\mathbf{+7.30}$ & $+0.44\;[+0.19, +0.71]$\\
+100\% crash (log) & $\mathbf{+6.27}$ & $+6.22$ & $+5.68$ & $+4.65$ & $+5.93$ & $+1.28\;[+0.81, +1.77]$\\
+Zero-log ($p=1.0$) & $+6.42$ & $\mathbf{+6.45}$ & $+5.48$ & $+5.20$ & $+6.31$ & $+1.11\;[+0.80, +1.42]$\\
+Unseen dim ($-34$) & $+3.81$ & $+5.71$ & $+5.50$ & $+4.88$ & $\mathbf{+5.83}$ & $+0.94\;[+0.59, +1.33]$\\
+Bright+blur ($+40$) & $-3.01$ & $\mathbf{+4.27}$ & $+3.72$ & $+2.28$ & $+2.93$ & $+0.65\;[+0.20, +1.12]$\\
+Local stain (neg.) & $-1.58$ & $-2.44$ & $\mathbf{-0.89}$ & $-8.52$ & $-8.36$ & $+0.17\;[-0.17, +0.53]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:upgrades} and Figure~\ref{fig:upgrades} confirm both hypotheses cleanly on unseen test kits:
+(1)~\texttt{VAWM-SelfCal} lifts \texttt{dim\_ood} by $+1.90$ $[+1.28, +2.56]$ ($+3.81 \to +5.71$) and \texttt{bright\_blur\_ood} by $+7.28$ $[+5.96, +8.52]$ ($-3.01 \to +4.27$), beating \texttt{Covers-Last} on both shifts with zero in-distribution loss (\texttt{noisy\_dim}: $-0.06$ $[-0.30, +0.16]$) while failing honestly on \texttt{local\_stain\_ood} ($-2.44$).
+(2)~Purely continuous \texttt{Neural-VAWM} cuts teardowns $4.5\times$ ($0.20 \to 0.04$ under log; $0.23 \to 0.05$ under zero-log), lifts \texttt{Neural-Nominal} significantly across every single interrupted condition ($+0.44$ at $p=0.5$, $+1.28$ at $p=1.0$, $+1.11$ under zero-log, $+0.94$ under \texttt{dim\_ood}, $+0.65$ under \texttt{bright\_blur}), hits $100.0\%$ clean / $0.0\%$ defects at $p=0$ ($+8.37$), beats \texttt{Recover-Only} on zero-log ($+1.06$ $[+0.41, +1.63]$) and \texttt{dim\_ood} ($+1.57$ $[+0.67, +2.53]$), and is statistically indistinguishable from the symbolic \texttt{VAWM-SelfCal} DAG on $p=1.0$ log ($-0.29$ $[-1.02, +0.45]$), zero-log ($-0.14$ $[-0.84, +0.57]$), and \texttt{dim\_ood} ($+0.12$ $[-0.74, +1.07]$).
+
+\newpage
 \section{Honest Failure Boundaries and Limitations}
 \label{sec:limits}
 
-A useful benchmark must show where a method breaks, not only where it wins (Figure~\ref{fig:limits}):
+A useful benchmark must show where a method breaks, not only where it wins (Figures~\ref{fig:upgrades} and \ref{fig:limits}):
 
 \begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=\linewidth]{figures/fig4_mechanism_and_limits.pdf}
-\caption{\textbf{Mechanism and honest stress boundaries (60 unseen test kits, $p_{\mathrm{int}}=1.0$).} \textbf{A:} \texttt{Nominal-Blind} avoids teardowns by shipping 20.2\% defects; \texttt{Recover-Only} avoids defects via 49 teardowns/100 kits; \texttt{VAWM} achieves both low defects (4.2\%) and low teardowns (6/100 kits). \textbf{B:} Under unseen severe darkening (\texttt{dim\_ood}: $-34$ RGB + 1-px shift), \texttt{VAWM} still beats \texttt{Recover-Only} ($+2.54$ vs.\ $+1.23$, $+1.31$ $[+0.66, +2.01]$) but loses to the risk-agnostic \texttt{Covers-Last} heuristic ($+4.26$) because uncalibrated vision misreads dark sockets. Under literal frozen-frame wake-up, safe escalation holds defects to 2.2\% while incurring a return penalty ($-1.19$).}
+\includegraphics[width=0.95\linewidth]{figures/fig4_mechanism_and_limits.pdf}
+\caption{\textbf{Mechanism and uncalibrated stress boundaries (60 unseen test kits, $p_{\mathrm{int}}=1.0$).} \textbf{A:} \texttt{Nominal-Blind} avoids teardowns by shipping 20.2\% defects; \texttt{Recover-Only} avoids defects via 49 teardowns/100 kits; \texttt{VAWM} achieves both low defects (4.2\%) and low teardowns (6/100 kits). \textbf{B:} Before self-calibration, \texttt{VAWM} lost to \texttt{Covers-Last} under unseen darkening ($+2.54$ vs.\ $+4.26$, cured in Section~\ref{sec:upgrades}); under literal frozen-frame wake-up, safe escalation holds defects to 2.2\% at a return cost ($-1.19$).}
 \label{fig:limits}\vspace{-4pt}
 \end{figure}
 
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{Severe unseen visual shift (\texttt{dim\_ood}).} When test frames suffer $-34$ darkening and 1-px camera jitter never seen in training, \texttt{VAWM} still beats \texttt{Recover-Only} by $+1.31$ $[+0.66, +2.01]$ ($+2.54$ vs.\ $+1.23$), yet \textbf{loses to \texttt{Covers-Last}} ($+4.26$). Because \texttt{BenchVisionNet} is frozen without online test-time calibration, severe darkening degrades its brass-vs.-steel risk estimates and wake-up defect calls, whereas \texttt{Covers-Last} requires no risk estimation. Pairing \texttt{VAWM} with online visual self-calibration is an immediate next step.
+\item \textbf{Localized spatial occlusion (\texttt{local\_stain\_ood}) and heavy blur under continuous neural planning.} Global photometric self-calibration cannot undo a localized $18\times 22$ grease smear over Bay~0, where \texttt{VAWM-SelfCal} drops to $-2.44$ and continuous \texttt{Neural-VAWM} drops sharply to $-8.36$ due to OOD embedding drift. Similarly, under heavy $3\times 3$ blur (\texttt{bright\_blur\_ood}), \texttt{Neural-VAWM} still beats \texttt{Neural-Nominal} ($+2.93$ vs.\ $+2.28$) yet trails the calibrated DAG planner ($+4.27$, $-1.34$ $[-2.39, -0.21]$) because calibrated discrete channel probabilities degrade more gracefully than raw 161-dim continuous embeddings.
 \item \textbf{Literal stale-camera wake-up.} When the wake-up camera replays the frozen opening frame with matched fresh noise, \texttt{VAWM} detects the visual-vs.-log contradiction and safely escalates, holding defects to 2.2\%---yet scores $-1.19$ vs.\ $+0.10$ for \texttt{Recover-Only}, because extra pre-crash verifiability spend cannot pay off if a frozen camera forces escalation anyway.
-\item \textbf{Scope boundaries.} Our workbench is a fast 2.5D tabletop simulator with three bays and discrete actions, not a 6-DoF continuous robot arm. While our vision encoder is learned end-to-end from uncropped $96\times 96$ RGB, the belief planner operates on a six-state quantized DAG derived from the learned world model's predictions rather than a fully continuous latent transition network.
+\item \textbf{Physical scope.} Our workbench is a fast 2.5D tabletop simulator with three bays and 18 discrete actions, not a 6-DoF continuous robot arm with deformable contacts. Extending counterfactual wake-up imagination to 3D physics manipulation with continuous grasps is the clearest next step.
 \end{itemize}
 
 \section{Related Work and Conclusion}
 \label{sec:related}
 
-Recent benchmarks expose that high nominal success rates conceal severe recovery failures after execution disruptions \cite{liberorecover2026}. Separate lines of work mitigate corrupted visual observations at inference time \cite{wiser2025,worldtriage2026}, offload internal memory into physical environmental artifacts \cite{artifacts2026}, or evaluate whether video world models track occluded state \cite{shin2026}. \texttt{Afterimage-VE} connects these threads around a distinct principle: \textbf{pre-interruption execution design}. Rather than treating interruptions solely as a post-hoc recovery problem, we show that a visual world model equipped with counterfactual wake-up rollouts learns to defer irreversible occlusion and keep high-risk physical states inspectable---breaking the exact mathematical ceiling of post-hoc recovery on unseen tabletop kits, without hard-coded inspection checklists.
+Recent benchmarks expose that high nominal success rates conceal severe recovery failures after execution disruptions \cite{liberorecover2026}. Separate lines of work mitigate corrupted visual observations at inference time \cite{wiser2025,worldtriage2026}, offload internal memory into physical environmental artifacts \cite{artifacts2026}, or evaluate whether video world models track occluded state \cite{shin2026}. \texttt{Afterimage-VE} connects these threads around a distinct principle: \textbf{pre-interruption execution design}. Across both a calibrated belief-space planner (\texttt{VAWM-SelfCal}) and a fully continuous neural latent world model with zero symbolic planning (\texttt{Neural-VAWM}), counterfactual wake-up imagination teaches an agent to defer irreversible burial and keep high-risk work inspectable---breaking the mathematical ceiling of post-hoc recovery directly from noisy pixels, without hard-coded checklists.
 
-\paragraph{Reproducibility.} All code (\path{verifiable_exec/}), 3 saved CNN checkpoints with SHA-256 hashes, validation/test JSONs, interactive web replay (\path{website/verifiable_exec.html}), and a PyTorch-free independent verifier (\texttt{python -m scripts.check\_verifiable\_exec}) are archived under \path{docs/evidence/verifiable-exec/}.
+\paragraph{Reproducibility.} Code (\path{verifiable_exec/}), all six SHA-256-verified checkpoints, validation and test JSON summaries, interactive web replay (\path{website/verifiable_exec.html}), and a PyTorch-free verifier (\path{scripts/check_verifiable_exec.py}) live under \path{docs/evidence/verifiable-exec/}.
 
 \begin{thebibliography}{10}
-\setlength{\itemsep}{1pt}\small
+\raggedright\setlength{\itemsep}{1pt}\small
 \bibitem{hafner2025} D.~Hafner, J.~Pasukonis, J.~Ba, and T.~Lillicrap. Mastering diverse control tasks through world models. \emph{Nature}, 640:647--653, 2025.
 \bibitem{assran2025} M.~Assran et al. V-JEPA 2: Self-supervised video models enable understanding, prediction and planning. \emph{arXiv:2506.09985}, 2025.
 \bibitem{liberorecover2026} LIBERO-RECOVER: Evaluating robotic manipulation policies under failure and interruption recovery. \emph{arXiv:2609.05178}, 2026.
