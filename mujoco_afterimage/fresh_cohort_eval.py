@@ -423,7 +423,9 @@ def rich_phys_predict_risk_batch(
                          sc.obstacles[k].hx, sc.obstacles[k].hy, sc.obstacles[k].hz, sc.obstacles[k].has_red_band)
             for k in range(M)
         ]
+        bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=0, cast_shadows=True)
         d0 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=0)
+        bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=1, cast_shadows=True)
         d1 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=1)
         dy = abs(wrap_angle(float(yaws[i]) - sc.frag_yaw))
         mv = float(np.linalg.norm(obs_xys[i] - init_xy, axis=1).sum())
@@ -455,12 +457,12 @@ def optimize_exact_ray_cont_cem(
     rng: np.random.Generator,
     c_defect: float = C_DEFECT,
     rays_only_bins: np.ndarray | None = None,
-    n_init_rand: int = 96,
+    n_init_rand: int = 64,
     n_iters: int = 3,
-    n_pop: int = 96,
-    n_elite: int = 16,
+    n_pop: int = 64,
+    n_elite: int = 12,
 ) -> dict:
-    """Matched continuous Cross-Entropy Method (416 exact mj_ray evals/scene) over (frag_yaw, obs_xy) + clamp."""
+    """Matched continuous Cross-Entropy Method (287 exact mj_ray evals/scene) over (frag_yaw, obs_xy) + clamp."""
     bank = [c for c in build_meta_candidate_bank(sc) if not c["use_clamp"]]
     M = len(sc.obstacles)
     dims = np.array([[o.hx, o.hy, o.hz] for o in sc.obstacles], dtype=np.float64)
@@ -764,7 +766,9 @@ def build_fresh_probe_pool_32(bench: MetaMuJoCoBench, fresh_zoo: dict[str, nn.Mo
         el = math.asin(max(-0.99, min(0.99, dz / max(1e-6, rad))))
         from mujoco_afterimage.env_meta_mj import CameraSpec
         cam = CameraSpec(azimuth=az, elevation=el, radius=rad, lookat=(0.0, 0.0, 0.055))
+        bench.set_scene(cam, sc_fxy, fyaw, obs_l, lpos, status=0, cast_shadows=True)
         d0 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=0)
+        bench.set_scene(cam, sc_fxy, fyaw, obs_l, lpos, status=1, cast_shadows=True)
         d1 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=1)
         cam_dir = math.atan2(float(ceye[1]) - sc_fxy[1], float(ceye[0]) - sc_fxy[0])
         phys_vecs.append(extract_rich_phys_vec(d0, d1))
@@ -865,7 +869,9 @@ def main():
                 continue
             obs_l = [MetaObstacle(float(c["obs_xy"][k, 0]), float(c["obs_xy"][k, 1]),
                                   sc.obstacles[k].hx, sc.obstacles[k].hy, sc.obstacles[k].hz, sc.obstacles[k].has_red_band) for k in range(M)]
+            bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=0, cast_shadows=True)
             d0 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=0)
+            bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=1, cast_shadows=True)
             d1 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=1)
             p_mat[j] = extract_rich_phys_vec(d0, d1)
             oxy[j, :M] = c["obs_xy"]
