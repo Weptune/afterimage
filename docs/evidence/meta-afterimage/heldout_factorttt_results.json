@@ -1,0 +1,1537 @@
+{
+  "elapsed_sec": 254.8,
+  "surrogate_factor_mae_opp_hemi": 0.0578,
+  "heldout_test_inspectors": [
+    "indep_mobilenet_front",
+    "indep_shufflenet_front",
+    "mono_profile_mobilenet",
+    "lowdr_shadow_mobilenet",
+    "rgb_profile_shufflenet"
+  ],
+  "n_test_scenes": 80,
+  "probe_cost_usd": 0.4,
+  "by_probe_budget": {
+    "K=0": {
+      "universal_k0": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 2.5884,
+        "amortized_cost_N25": 2.5884,
+        "amortized_cost_N50": 2.5884,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "oracle_known": {
+        "mean_cost": 1.9113,
+        "amortized_cost_N10": 1.9113,
+        "amortized_cost_N25": 1.9113,
+        "amortized_cost_N50": 1.9113,
+        "defect_pct": 2.38,
+        "rework_pct": 12.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.4551,
+            "defect_pct": 1.88,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.7286,
+            "defect_pct": 0.94,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 1.6476,
+            "defect_pct": 3.12,
+            "rework_pct": 12.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.438,
+            "defect_pct": 3.75,
+            "rework_pct": 10.31
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.2872,
+            "defect_pct": 2.19,
+            "rework_pct": 11.25
+          }
+        }
+      },
+      "calib_rays_dopt": {
+        "mean_cost": 2.7236,
+        "amortized_cost_N10": 2.7236,
+        "amortized_cost_N25": 2.7236,
+        "amortized_cost_N50": 2.7236,
+        "defect_pct": 2.5,
+        "rework_pct": 16.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.9748,
+            "defect_pct": 2.81,
+            "rework_pct": 21.56
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.4311,
+            "defect_pct": 0.0,
+            "rework_pct": 20.62
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.6561,
+            "defect_pct": 0.62,
+            "rework_pct": 23.44
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.0686,
+            "defect_pct": 5.0,
+            "rework_pct": 14.06
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.4873,
+            "defect_pct": 4.06,
+            "rework_pct": 3.75
+          }
+        }
+      },
+      "nn_select_js": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 2.5884,
+        "amortized_cost_N25": 2.5884,
+        "amortized_cost_N50": 2.5884,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "bayes_mix_js": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 2.5884,
+        "amortized_cost_N25": 2.5884,
+        "amortized_cost_N50": 2.5884,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "calib_rich_phys_fixed": {
+        "mean_cost": 2.6201,
+        "amortized_cost_N10": 2.6201,
+        "amortized_cost_N25": 2.6201,
+        "amortized_cost_N50": 2.6201,
+        "defect_pct": 1.12,
+        "rework_pct": 12.94,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8189,
+            "defect_pct": 1.56,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.2751,
+            "defect_pct": 0.0,
+            "rework_pct": 9.38
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7626,
+            "defect_pct": 0.0,
+            "rework_pct": 21.56
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9689,
+            "defect_pct": 3.44,
+            "rework_pct": 11.25
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.2751,
+            "defect_pct": 0.62,
+            "rework_pct": 6.56
+          }
+        }
+      },
+      "calib_rich_phys_dopt": {
+        "mean_cost": 2.6201,
+        "amortized_cost_N10": 2.6201,
+        "amortized_cost_N25": 2.6201,
+        "amortized_cost_N50": 2.6201,
+        "defect_pct": 1.12,
+        "rework_pct": 12.94,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8189,
+            "defect_pct": 1.56,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.2751,
+            "defect_pct": 0.0,
+            "rework_pct": 9.38
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7626,
+            "defect_pct": 0.0,
+            "rework_pct": 21.56
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9689,
+            "defect_pct": 3.44,
+            "rework_pct": 11.25
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.2751,
+            "defect_pct": 0.62,
+            "rework_pct": 6.56
+          }
+        }
+      },
+      "factor_ttt_fixed": {
+        "mean_cost": 2.6185,
+        "amortized_cost_N10": 2.6185,
+        "amortized_cost_N25": 2.6185,
+        "amortized_cost_N50": 2.6185,
+        "defect_pct": 1.27,
+        "rework_pct": 10.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6935,
+            "defect_pct": 0.94,
+            "rework_pct": 14.06
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.2373,
+            "defect_pct": 0.0,
+            "rework_pct": 6.88
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.781,
+            "defect_pct": 0.31,
+            "rework_pct": 19.06
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9685,
+            "defect_pct": 3.65,
+            "rework_pct": 8.75
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.4123,
+            "defect_pct": 1.46,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "factor_ttt_dopt": {
+        "mean_cost": 2.6185,
+        "amortized_cost_N10": 2.6185,
+        "amortized_cost_N25": 2.6185,
+        "amortized_cost_N50": 2.6185,
+        "defect_pct": 1.27,
+        "rework_pct": 10.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6935,
+            "defect_pct": 0.94,
+            "rework_pct": 14.06
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.2373,
+            "defect_pct": 0.0,
+            "rework_pct": 6.88
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.781,
+            "defect_pct": 0.31,
+            "rework_pct": 19.06
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9685,
+            "defect_pct": 3.65,
+            "rework_pct": 8.75
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.4123,
+            "defect_pct": 1.46,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "_paired_ci95_vs_factor_ttt_dopt": {
+        "universal_k0_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0301,
+          "ci95_lo": -0.1573,
+          "ci95_hi": 0.0867,
+          "n_units": 80
+        },
+        "calib_rays_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": 0.1051,
+          "ci95_lo": -0.027,
+          "ci95_hi": 0.2425,
+          "n_units": 80
+        },
+        "nn_select_js_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0301,
+          "ci95_lo": -0.1573,
+          "ci95_hi": 0.0867,
+          "n_units": 80
+        },
+        "bayes_mix_js_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0301,
+          "ci95_lo": -0.1573,
+          "ci95_hi": 0.0867,
+          "n_units": 80
+        },
+        "calib_rich_phys_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": 0.0016,
+          "ci95_lo": -0.0807,
+          "ci95_hi": 0.0805,
+          "n_units": 80
+        },
+        "factor_ttt_fixed_minus_factor_ttt_dopt": {
+          "mean_diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0,
+          "n_units": 80
+        },
+        "oracle_known_minus_factor_ttt_dopt": {
+          "mean_diff": -0.7072,
+          "ci95_lo": -0.9207,
+          "ci95_hi": -0.4903,
+          "n_units": 80
+        }
+      }
+    },
+    "K=4": {
+      "universal_k0": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 2.7484,
+        "amortized_cost_N25": 2.6524,
+        "amortized_cost_N50": 2.6204,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "oracle_known": {
+        "mean_cost": 1.9113,
+        "amortized_cost_N10": 2.0713,
+        "amortized_cost_N25": 1.9753,
+        "amortized_cost_N50": 1.9433,
+        "defect_pct": 2.38,
+        "rework_pct": 12.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.4551,
+            "defect_pct": 1.88,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.7286,
+            "defect_pct": 0.94,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 1.6476,
+            "defect_pct": 3.12,
+            "rework_pct": 12.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.438,
+            "defect_pct": 3.75,
+            "rework_pct": 10.31
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.2872,
+            "defect_pct": 2.19,
+            "rework_pct": 11.25
+          }
+        }
+      },
+      "calib_rays_dopt": {
+        "mean_cost": 3.0769,
+        "amortized_cost_N10": 3.2369,
+        "amortized_cost_N25": 3.1409,
+        "amortized_cost_N50": 3.1089,
+        "defect_pct": 4.88,
+        "rework_pct": 26.81,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.2097,
+            "defect_pct": 3.44,
+            "rework_pct": 37.5
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.9159,
+            "defect_pct": 0.0,
+            "rework_pct": 20.62
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 3.5059,
+            "defect_pct": 3.12,
+            "rework_pct": 44.06
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.9784,
+            "defect_pct": 11.25,
+            "rework_pct": 21.56
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.7746,
+            "defect_pct": 6.56,
+            "rework_pct": 10.31
+          }
+        }
+      },
+      "nn_select_js": {
+        "mean_cost": 2.8202,
+        "amortized_cost_N10": 2.9802,
+        "amortized_cost_N25": 2.8842,
+        "amortized_cost_N50": 2.8522,
+        "defect_pct": 5.12,
+        "rework_pct": 23.06,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 4.1616,
+            "defect_pct": 9.69,
+            "rework_pct": 36.56
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.0,
+            "rework_pct": 26.25
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0054,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3304,
+            "defect_pct": 13.75,
+            "rework_pct": 22.5
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4991,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "bayes_mix_js": {
+        "mean_cost": 2.7211,
+        "amortized_cost_N10": 2.8811,
+        "amortized_cost_N25": 2.7851,
+        "amortized_cost_N50": 2.7531,
+        "defect_pct": 5.19,
+        "rework_pct": 19.31,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 4.1669,
+            "defect_pct": 9.69,
+            "rework_pct": 36.56
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.562,
+            "defect_pct": 0.0,
+            "rework_pct": 7.5
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0106,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3615,
+            "defect_pct": 14.06,
+            "rework_pct": 22.5
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.5044,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "calib_rich_phys_fixed": {
+        "mean_cost": 2.7066,
+        "amortized_cost_N10": 2.8666,
+        "amortized_cost_N25": 2.7706,
+        "amortized_cost_N50": 2.7386,
+        "defect_pct": 2.69,
+        "rework_pct": 8.06,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6,
+            "defect_pct": 0.0,
+            "rework_pct": 0.0
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.4441,
+            "defect_pct": 0.0,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7028,
+            "defect_pct": 0.31,
+            "rework_pct": 10.31
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.1863,
+            "defect_pct": 13.12,
+            "rework_pct": 19.69
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.6,
+            "defect_pct": 0.0,
+            "rework_pct": 0.0
+          }
+        }
+      },
+      "calib_rich_phys_dopt": {
+        "mean_cost": 2.2789,
+        "amortized_cost_N10": 2.4389,
+        "amortized_cost_N25": 2.3429,
+        "amortized_cost_N50": 2.3109,
+        "defect_pct": 1.88,
+        "rework_pct": 11.81,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.078,
+            "defect_pct": 2.5,
+            "rework_pct": 25.31
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1686,
+            "defect_pct": 0.0,
+            "rework_pct": 3.75
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 1.8784,
+            "defect_pct": 1.88,
+            "rework_pct": 15.0
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.7287,
+            "defect_pct": 3.12,
+            "rework_pct": 8.44
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.5409,
+            "defect_pct": 1.88,
+            "rework_pct": 6.56
+          }
+        }
+      },
+      "factor_ttt_fixed": {
+        "mean_cost": 2.655,
+        "amortized_cost_N10": 2.815,
+        "amortized_cost_N25": 2.719,
+        "amortized_cost_N50": 2.687,
+        "defect_pct": 2.38,
+        "rework_pct": 6.56,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6,
+            "defect_pct": 0.0,
+            "rework_pct": 0.0
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.4213,
+            "defect_pct": 0.0,
+            "rework_pct": 9.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.6683,
+            "defect_pct": 0.0,
+            "rework_pct": 5.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.9854,
+            "defect_pct": 11.88,
+            "rework_pct": 18.12
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.6,
+            "defect_pct": 0.0,
+            "rework_pct": 0.0
+          }
+        }
+      },
+      "factor_ttt_dopt": {
+        "mean_cost": 2.371,
+        "amortized_cost_N10": 2.531,
+        "amortized_cost_N25": 2.435,
+        "amortized_cost_N50": 2.403,
+        "defect_pct": 2.21,
+        "rework_pct": 12.19,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8761,
+            "defect_pct": 1.56,
+            "rework_pct": 20.0
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.2655,
+            "defect_pct": 0.0,
+            "rework_pct": 3.44
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.1995,
+            "defect_pct": 3.12,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.8455,
+            "defect_pct": 3.33,
+            "rework_pct": 9.06
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.6683,
+            "defect_pct": 3.02,
+            "rework_pct": 7.81
+          }
+        }
+      },
+      "_paired_ci95_vs_factor_ttt_dopt": {
+        "universal_k0_minus_factor_ttt_dopt": {
+          "mean_diff": 0.2175,
+          "ci95_lo": 0.0592,
+          "ci95_hi": 0.3683,
+          "n_units": 80
+        },
+        "calib_rays_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": 0.7059,
+          "ci95_lo": 0.4756,
+          "ci95_hi": 0.9327,
+          "n_units": 80
+        },
+        "nn_select_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.4492,
+          "ci95_lo": 0.284,
+          "ci95_hi": 0.6172,
+          "n_units": 80
+        },
+        "bayes_mix_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.3501,
+          "ci95_lo": 0.1821,
+          "ci95_hi": 0.5226,
+          "n_units": 80
+        },
+        "calib_rich_phys_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0921,
+          "ci95_lo": -0.2016,
+          "ci95_hi": 0.0238,
+          "n_units": 80
+        },
+        "factor_ttt_fixed_minus_factor_ttt_dopt": {
+          "mean_diff": 0.284,
+          "ci95_lo": 0.1236,
+          "ci95_hi": 0.4491,
+          "n_units": 80
+        },
+        "oracle_known_minus_factor_ttt_dopt": {
+          "mean_diff": -0.4597,
+          "ci95_lo": -0.653,
+          "ci95_hi": -0.2585,
+          "n_units": 80
+        }
+      }
+    },
+    "K=8": {
+      "universal_k0": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 2.9084,
+        "amortized_cost_N25": 2.7164,
+        "amortized_cost_N50": 2.6524,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "oracle_known": {
+        "mean_cost": 1.9113,
+        "amortized_cost_N10": 2.2313,
+        "amortized_cost_N25": 2.0393,
+        "amortized_cost_N50": 1.9753,
+        "defect_pct": 2.38,
+        "rework_pct": 12.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.4551,
+            "defect_pct": 1.88,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.7286,
+            "defect_pct": 0.94,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 1.6476,
+            "defect_pct": 3.12,
+            "rework_pct": 12.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.438,
+            "defect_pct": 3.75,
+            "rework_pct": 10.31
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.2872,
+            "defect_pct": 2.19,
+            "rework_pct": 11.25
+          }
+        }
+      },
+      "calib_rays_dopt": {
+        "mean_cost": 2.9281,
+        "amortized_cost_N10": 3.2481,
+        "amortized_cost_N25": 3.0561,
+        "amortized_cost_N50": 2.9921,
+        "defect_pct": 4.19,
+        "rework_pct": 24.94,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.3468,
+            "defect_pct": 3.44,
+            "rework_pct": 41.25
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.8052,
+            "defect_pct": 0.0,
+            "rework_pct": 18.75
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 3.0354,
+            "defect_pct": 1.25,
+            "rework_pct": 36.56
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.1114,
+            "defect_pct": 12.19,
+            "rework_pct": 21.56
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.3416,
+            "defect_pct": 4.06,
+            "rework_pct": 6.56
+          }
+        }
+      },
+      "nn_select_js": {
+        "mean_cost": 2.5923,
+        "amortized_cost_N10": 2.9123,
+        "amortized_cost_N25": 2.7203,
+        "amortized_cost_N50": 2.6563,
+        "defect_pct": 3.81,
+        "rework_pct": 18.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.0219,
+            "defect_pct": 3.12,
+            "rework_pct": 11.25
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.0,
+            "rework_pct": 26.25
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0054,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3304,
+            "defect_pct": 13.75,
+            "rework_pct": 22.5
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4991,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "bayes_mix_js": {
+        "mean_cost": 2.5764,
+        "amortized_cost_N10": 2.8964,
+        "amortized_cost_N25": 2.7044,
+        "amortized_cost_N50": 2.6404,
+        "defect_pct": 3.69,
+        "rework_pct": 18.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.9703,
+            "defect_pct": 2.81,
+            "rework_pct": 11.25
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.0,
+            "rework_pct": 26.25
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0054,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3027,
+            "defect_pct": 13.44,
+            "rework_pct": 22.5
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4991,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "calib_rich_phys_fixed": {
+        "mean_cost": 2.4553,
+        "amortized_cost_N10": 2.7753,
+        "amortized_cost_N25": 2.5833,
+        "amortized_cost_N50": 2.5193,
+        "defect_pct": 2.94,
+        "rework_pct": 14.06,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.0767,
+            "defect_pct": 3.75,
+            "rework_pct": 13.12
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.7092,
+            "defect_pct": 0.0,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7296,
+            "defect_pct": 0.62,
+            "rework_pct": 27.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.372,
+            "defect_pct": 8.44,
+            "rework_pct": 13.12
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.3891,
+            "defect_pct": 1.88,
+            "rework_pct": 6.56
+          }
+        }
+      },
+      "calib_rich_phys_dopt": {
+        "mean_cost": 2.3459,
+        "amortized_cost_N10": 2.6659,
+        "amortized_cost_N25": 2.4739,
+        "amortized_cost_N50": 2.4099,
+        "defect_pct": 2.75,
+        "rework_pct": 10.5,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.9072,
+            "defect_pct": 1.25,
+            "rework_pct": 14.06
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.5395,
+            "defect_pct": 0.0,
+            "rework_pct": 4.69
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.2587,
+            "defect_pct": 0.62,
+            "rework_pct": 9.38
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.5509,
+            "defect_pct": 9.38,
+            "rework_pct": 15.94
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4735,
+            "defect_pct": 2.5,
+            "rework_pct": 8.44
+          }
+        }
+      },
+      "factor_ttt_fixed": {
+        "mean_cost": 2.5167,
+        "amortized_cost_N10": 2.8367,
+        "amortized_cost_N25": 2.6447,
+        "amortized_cost_N50": 2.5807,
+        "defect_pct": 2.48,
+        "rework_pct": 9.5,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6295,
+            "defect_pct": 0.1,
+            "rework_pct": 2.5
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.6749,
+            "defect_pct": 0.0,
+            "rework_pct": 4.69
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.9577,
+            "defect_pct": 1.56,
+            "rework_pct": 23.75
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.34,
+            "defect_pct": 8.12,
+            "rework_pct": 11.88
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.9814,
+            "defect_pct": 2.6,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "factor_ttt_dopt": {
+        "mean_cost": 2.3844,
+        "amortized_cost_N10": 2.7044,
+        "amortized_cost_N25": 2.5124,
+        "amortized_cost_N50": 2.4484,
+        "defect_pct": 2.21,
+        "rework_pct": 12.56,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 3.2781,
+            "defect_pct": 3.65,
+            "rework_pct": 33.75
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.5172,
+            "defect_pct": 0.0,
+            "rework_pct": 5.0
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.3727,
+            "defect_pct": 4.17,
+            "rework_pct": 19.38
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.5373,
+            "defect_pct": 1.56,
+            "rework_pct": 0.94
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.2165,
+            "defect_pct": 1.67,
+            "rework_pct": 3.75
+          }
+        }
+      },
+      "_paired_ci95_vs_factor_ttt_dopt": {
+        "universal_k0_minus_factor_ttt_dopt": {
+          "mean_diff": 0.2041,
+          "ci95_lo": 0.0664,
+          "ci95_hi": 0.3464,
+          "n_units": 80
+        },
+        "calib_rays_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": 0.5437,
+          "ci95_lo": 0.3878,
+          "ci95_hi": 0.703,
+          "n_units": 80
+        },
+        "nn_select_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.2079,
+          "ci95_lo": 0.0628,
+          "ci95_hi": 0.3476,
+          "n_units": 80
+        },
+        "bayes_mix_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.1921,
+          "ci95_lo": 0.0405,
+          "ci95_hi": 0.3382,
+          "n_units": 80
+        },
+        "calib_rich_phys_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0384,
+          "ci95_lo": -0.1686,
+          "ci95_hi": 0.0995,
+          "n_units": 80
+        },
+        "factor_ttt_fixed_minus_factor_ttt_dopt": {
+          "mean_diff": 0.1323,
+          "ci95_lo": 0.0128,
+          "ci95_hi": 0.2554,
+          "n_units": 80
+        },
+        "oracle_known_minus_factor_ttt_dopt": {
+          "mean_diff": -0.4731,
+          "ci95_lo": -0.64,
+          "ci95_hi": -0.306,
+          "n_units": 80
+        }
+      }
+    },
+    "K=16": {
+      "universal_k0": {
+        "mean_cost": 2.5884,
+        "amortized_cost_N10": 3.2284,
+        "amortized_cost_N25": 2.8444,
+        "amortized_cost_N50": 2.7164,
+        "defect_pct": 1.31,
+        "rework_pct": 13.69,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8547,
+            "defect_pct": 1.88,
+            "rework_pct": 17.81
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.3672,
+            "defect_pct": 0.0,
+            "rework_pct": 14.06
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.7047,
+            "defect_pct": 0.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.9109,
+            "defect_pct": 4.06,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.62,
+            "rework_pct": 4.69
+          }
+        }
+      },
+      "oracle_known": {
+        "mean_cost": 1.9113,
+        "amortized_cost_N10": 2.5513,
+        "amortized_cost_N25": 2.1673,
+        "amortized_cost_N50": 2.0393,
+        "defect_pct": 2.38,
+        "rework_pct": 12.0,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.4551,
+            "defect_pct": 1.88,
+            "rework_pct": 15.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.7286,
+            "defect_pct": 0.94,
+            "rework_pct": 10.31
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 1.6476,
+            "defect_pct": 3.12,
+            "rework_pct": 12.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.438,
+            "defect_pct": 3.75,
+            "rework_pct": 10.31
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.2872,
+            "defect_pct": 2.19,
+            "rework_pct": 11.25
+          }
+        }
+      },
+      "calib_rays_dopt": {
+        "mean_cost": 2.9337,
+        "amortized_cost_N10": 3.5737,
+        "amortized_cost_N25": 3.1897,
+        "amortized_cost_N50": 3.0617,
+        "defect_pct": 5.31,
+        "rework_pct": 22.12,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.8904,
+            "defect_pct": 2.5,
+            "rework_pct": 19.69
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.0136,
+            "defect_pct": 0.0,
+            "rework_pct": 24.38
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 3.4923,
+            "defect_pct": 9.69,
+            "rework_pct": 35.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.0012,
+            "defect_pct": 10.94,
+            "rework_pct": 21.56
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 2.2708,
+            "defect_pct": 3.44,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "nn_select_js": {
+        "mean_cost": 2.8202,
+        "amortized_cost_N10": 3.4602,
+        "amortized_cost_N25": 3.0762,
+        "amortized_cost_N50": 2.9482,
+        "defect_pct": 5.12,
+        "rework_pct": 23.06,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 4.1616,
+            "defect_pct": 9.69,
+            "rework_pct": 36.56
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.0,
+            "rework_pct": 26.25
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0054,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3304,
+            "defect_pct": 13.75,
+            "rework_pct": 22.5
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4991,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "bayes_mix_js": {
+        "mean_cost": 2.8262,
+        "amortized_cost_N10": 3.4662,
+        "amortized_cost_N25": 3.0822,
+        "amortized_cost_N50": 2.9542,
+        "defect_pct": 5.19,
+        "rework_pct": 22.88,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 4.1669,
+            "defect_pct": 9.69,
+            "rework_pct": 36.56
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 2.1047,
+            "defect_pct": 0.0,
+            "rework_pct": 26.25
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.0054,
+            "defect_pct": 1.25,
+            "rework_pct": 20.62
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 4.3552,
+            "defect_pct": 14.06,
+            "rework_pct": 21.56
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4991,
+            "defect_pct": 0.94,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "calib_rich_phys_fixed": {
+        "mean_cost": 2.2548,
+        "amortized_cost_N10": 2.8948,
+        "amortized_cost_N25": 2.5108,
+        "amortized_cost_N50": 2.3828,
+        "defect_pct": 2.56,
+        "rework_pct": 9.94,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.5731,
+            "defect_pct": 0.0,
+            "rework_pct": 0.0
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.6843,
+            "defect_pct": 0.0,
+            "rework_pct": 7.5
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.9917,
+            "defect_pct": 7.5,
+            "rework_pct": 24.38
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.5617,
+            "defect_pct": 2.81,
+            "rework_pct": 9.38
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4631,
+            "defect_pct": 2.5,
+            "rework_pct": 8.44
+          }
+        }
+      },
+      "calib_rich_phys_dopt": {
+        "mean_cost": 2.1436,
+        "amortized_cost_N10": 2.7836,
+        "amortized_cost_N25": 2.3996,
+        "amortized_cost_N50": 2.2716,
+        "defect_pct": 2.56,
+        "rework_pct": 9.38,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.524,
+            "defect_pct": 0.0,
+            "rework_pct": 0.94
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.5182,
+            "defect_pct": 0.0,
+            "rework_pct": 7.5
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.2136,
+            "defect_pct": 5.0,
+            "rework_pct": 22.5
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 3.0339,
+            "defect_pct": 6.25,
+            "rework_pct": 10.31
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.4282,
+            "defect_pct": 1.56,
+            "rework_pct": 5.62
+          }
+        }
+      },
+      "factor_ttt_fixed": {
+        "mean_cost": 2.2817,
+        "amortized_cost_N10": 2.9217,
+        "amortized_cost_N25": 2.5377,
+        "amortized_cost_N50": 2.4097,
+        "defect_pct": 2.81,
+        "rework_pct": 8.31,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.5946,
+            "defect_pct": 0.1,
+            "rework_pct": 0.31
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.5755,
+            "defect_pct": 0.0,
+            "rework_pct": 4.38
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 3.0699,
+            "defect_pct": 8.54,
+            "rework_pct": 22.19
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.5632,
+            "defect_pct": 2.08,
+            "rework_pct": 6.88
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.6054,
+            "defect_pct": 3.33,
+            "rework_pct": 7.81
+          }
+        }
+      },
+      "factor_ttt_dopt": {
+        "mean_cost": 2.2217,
+        "amortized_cost_N10": 2.8617,
+        "amortized_cost_N25": 2.4777,
+        "amortized_cost_N50": 2.3497,
+        "defect_pct": 2.29,
+        "rework_pct": 11.5,
+        "per_inspector": {
+          "indep_mobilenet_front": {
+            "mean_cost": 2.6145,
+            "defect_pct": 0.94,
+            "rework_pct": 10.0
+          },
+          "indep_shufflenet_front": {
+            "mean_cost": 1.8149,
+            "defect_pct": 0.0,
+            "rework_pct": 16.88
+          },
+          "mono_profile_mobilenet": {
+            "mean_cost": 2.4279,
+            "defect_pct": 4.9,
+            "rework_pct": 21.25
+          },
+          "lowdr_shadow_mobilenet": {
+            "mean_cost": 2.3985,
+            "defect_pct": 0.62,
+            "rework_pct": 0.0
+          },
+          "rgb_profile_shufflenet": {
+            "mean_cost": 1.8528,
+            "defect_pct": 5.0,
+            "rework_pct": 9.38
+          }
+        }
+      },
+      "_paired_ci95_vs_factor_ttt_dopt": {
+        "universal_k0_minus_factor_ttt_dopt": {
+          "mean_diff": 0.3667,
+          "ci95_lo": 0.1971,
+          "ci95_hi": 0.528,
+          "n_units": 80
+        },
+        "calib_rays_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": 0.7119,
+          "ci95_lo": 0.5597,
+          "ci95_hi": 0.8663,
+          "n_units": 80
+        },
+        "nn_select_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.5985,
+          "ci95_lo": 0.4311,
+          "ci95_hi": 0.7669,
+          "n_units": 80
+        },
+        "bayes_mix_js_minus_factor_ttt_dopt": {
+          "mean_diff": 0.6045,
+          "ci95_lo": 0.4365,
+          "ci95_hi": 0.7707,
+          "n_units": 80
+        },
+        "calib_rich_phys_dopt_minus_factor_ttt_dopt": {
+          "mean_diff": -0.0782,
+          "ci95_lo": -0.2043,
+          "ci95_hi": 0.0461,
+          "n_units": 80
+        },
+        "factor_ttt_fixed_minus_factor_ttt_dopt": {
+          "mean_diff": 0.06,
+          "ci95_lo": -0.0636,
+          "ci95_hi": 0.1811,
+          "n_units": 80
+        },
+        "oracle_known_minus_factor_ttt_dopt": {
+          "mean_diff": -0.3104,
+          "ci95_lo": -0.4951,
+          "ci95_hi": -0.1206,
+          "n_units": 80
+        }
+      }
+    }
+  },
+  "cont_mpc_k16": {
+    "mean_cost": 1.948,
+    "amortized_cost_N25": 2.204,
+    "defect_pct": 2.08,
+    "rework_pct": 14.38,
+    "mean_latency_ms": 31.46,
+    "per_inspector": {
+      "indep_mobilenet_front": {
+        "mean_cost": 2.9415,
+        "defect_pct": 2.71,
+        "rework_pct": 23.44
+      },
+      "indep_shufflenet_front": {
+        "mean_cost": 1.5632,
+        "defect_pct": 0.0,
+        "rework_pct": 16.88
+      },
+      "mono_profile_mobilenet": {
+        "mean_cost": 2.3065,
+        "defect_pct": 4.48,
+        "rework_pct": 21.88
+      },
+      "lowdr_shadow_mobilenet": {
+        "mean_cost": 1.9576,
+        "defect_pct": 1.98,
+        "rework_pct": 4.06
+      },
+      "rgb_profile_shufflenet": {
+        "mean_cost": 0.9714,
+        "defect_pct": 1.25,
+        "rework_pct": 5.62
+      }
+    },
+    "paired_ci95_vs_bank": {
+      "universal_k0_minus_factorttt_mpc": {
+        "mean_diff": 0.6404,
+        "ci95_lo": 0.4842,
+        "ci95_hi": 0.7952,
+        "n_units": 80
+      },
+      "calib_rays_dopt_minus_factorttt_mpc": {
+        "mean_diff": 0.9856,
+        "ci95_lo": 0.8092,
+        "ci95_hi": 1.1615,
+        "n_units": 80
+      },
+      "nn_select_js_minus_factorttt_mpc": {
+        "mean_diff": 0.8722,
+        "ci95_lo": 0.6728,
+        "ci95_hi": 1.0777,
+        "n_units": 80
+      },
+      "bayes_mix_js_minus_factorttt_mpc": {
+        "mean_diff": 0.8782,
+        "ci95_lo": 0.6816,
+        "ci95_hi": 1.0835,
+        "n_units": 80
+      },
+      "calib_rich_phys_dopt_minus_factorttt_mpc": {
+        "mean_diff": 0.1956,
+        "ci95_lo": 0.027,
+        "ci95_hi": 0.3744,
+        "n_units": 80
+      },
+      "factor_ttt_dopt_minus_factorttt_mpc": {
+        "mean_diff": 0.2737,
+        "ci95_lo": 0.1062,
+        "ci95_hi": 0.4434,
+        "n_units": 80
+      },
+      "oracle_known_minus_factorttt_mpc": {
+        "mean_diff": -0.0367,
+        "ci95_lo": -0.2326,
+        "ci95_hi": 0.1657,
+        "n_units": 80
+      }
+    }
+  }
+}
