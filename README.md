@@ -1,8 +1,25 @@
-# Afterimage
+# Afterimage: World Models That Preserve Evidence Across Resets
 
-**New Antigravity session?** Read the [continuation prompt](ANTIGRAVITY_START_HERE.md) and [evidence map](docs/AFTERIMAGE_EVIDENCE_MAP.md) before starting a job. They cover the integrated paper, completed studies and next research questions.
+**[Read the flagship paper (`paper_ve/main.pdf`)](paper_ve/main.pdf)** · [Continuous MuJoCo Interactive Showcase](website/afterimage_mujoco.html) · [Raw-Pixel 3D Interactive Showcase](website/afterimage_showcase.html) · [Drop-In Python SDK](afterimage_sdk/__init__.py) · [Quickstart Example](examples/quickstart_afterimage.py)
 
-**[Read the complete paper](paper/main.pdf)** · [Editable source](paper/main.tex) · [Standalone TeX archive](paper/afterimage-tex.zip) · [Build and reading guide](paper/README.md)
+**Afterimage** is a drop-in planning and self-calibration mechanism built around one principle: learn what a frozen visual inspector will still be able to distinguish after a memory-wiping reset, completely separately from what mistakes or actions cost.
+
+### Flagship Breakthrough: Continuous `Diff-Afterimage` (MuJoCo 3.17 + Pretrained ImageNet-1K ResNet-18)
+
+- **Mechanism ([`mujoco_afterimage/`](mujoco_afterimage/)):** Wraps a frozen ImageNet-1K pretrained `ResNet-18` inspecting raw `224×224` MuJoCo 3.17 OpenGL frames. Learns an `SE(3)`-equivariant, permutation-invariant Set-Attention + LogSumExp neural identifiability field strictly from frozen `ResNet-18` rollouts on front-hemisphere views (`[0°, 180°)`, `M ∈ {1, 2}` obstacles) with **zero raytracing, zero occlusion masks, and zero task costs** in training. At runtime, multi-start Adam gradient MPC differentiates directly through the learned field (`12.7 ms/scene`) to rotate fragile modules toward the camera and slide only blocking obstacles out of the 3D sightline.
+- **Locked Held-Out Proof ([`docs/evidence/mujoco-diff-afterimage/`](docs/evidence/mujoco-diff-afterimage/heldout_results.json), verified PyTorch-free by [`scripts/check_mujoco_afterimage.py`](scripts/check_mujoco_afterimage.py)):**
+  - **Unseen Opposite Hemisphere (`[180°, 360°)`) + Unseen Elevations + Unseen `M = 3` Clutter (`n = 100`, 3 seeds):** **`$0.448` (`0.00%` defects)** vs. **`$2.826`** without `SE(3)` equivariance (`WorldFrame-Field`), **`$2.083`** for an `SE(3)` cost-conditioned actor (`Direct-Policy`), **`$3.170`** for nominal placement, and **`$0.641`** for a privileged discrete MuJoCo raycasting oracle (`RayOracle-MPC`). Unseen `M = 3` clutter: **`$0.469`** vs. `$2.978` `WorldFrame`.
+  - **Emergent Continuous Selectivity:** Slides blocking towers **`3.72 cm`** (scaling zero-shot from `2.44 cm` at `$3` low stakes to `4.40 cm` at `$60` high stakes) while leaving non-blocking clutter at **`0.25 cm`** (`14.9×` selectivity ratio), switching **`100.0%`** zero-shot to mechanical clamping under camera blackout.
+  - **Zero-Label `ActiveCal` Lens-Smudge Recovery:** Catches a mid-shift MuJoCo lens grease smear in **`3.0` unlabeled episodes** (`0.0%` clean false locks), cutting post-smudge defects **`9.3×` (`5.19% → 0.56%`)**.
+- **Raw-Pixel 3D Showcase (`Afterimage-3D`) & Controlled Ablations:** `100.0%` paired `360°` build-order reversal from raw pixels alone (`144/144` test pairs), matched-physics causal reversal, `2×2` coupled-shroud double dissociation (`100.0%` unseen coupled), zero-label `ActiveCal` detection of silently overconfident unfamiliar hardware, and `16/16` preregistered criteria on locked 3D mazes.
+
+---
+
+### Full Integrated Archive & Historical Paper
+
+**New Antigravity session?** Read the [continuation prompt](ANTIGRAVITY_START_HERE.md) and [evidence map](docs/AFTERIMAGE_EVIDENCE_MAP.md) before starting a job. They cover the full historical integrated manuscript ([`paper/main.pdf`](paper/main.pdf)), earlier completed studies, and research archive.
+
+**[Read the historical integrated manuscript](paper/main.pdf)** · [Editable source](paper/main.tex) · [Standalone TeX archive](paper/afterimage-tex.zip) · [Build and reading guide](paper/README.md)
 
 The latest [physical-record pilot](docs/evidence/physical-record/README.md) asks if one physical move can carry a clue across a memory reset and expose an old camera image. The [preservation record](docs/PRESERVATION_2026_12_16.md) covers the verified local snapshot of earlier work.
 
