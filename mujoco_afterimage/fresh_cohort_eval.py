@@ -435,9 +435,7 @@ def rich_phys_predict_risk_batch(
             p1 = float(rays_only_bins[1, b1])
             post = C_CHECK + (1.0 - PI_JAM) * (1.0 - p0) * C_REWORK + PI_JAM * p1 * c_defect
         else:
-            ang_rel = abs(wrap_angle(float(yaws[i]) - cam_dir))
-            phi = extract_rich_phys_vec(ang_rel, d0["vis_pad"], d1["vis_pad"], d1["vis_latch"],
-                                        max(d0["in_shadow"], d1["in_shadow"]), max(d0["bg_red_overlap"], d1["bg_red_overlap"]))
+            phi = extract_rich_phys_vec(d0, d1)
             post = 0.0
             for hd, mw in zip(heads, mix_weights):
                 z0 = float(np.dot(phi, hd["w0"]))
@@ -769,8 +767,7 @@ def build_fresh_probe_pool_32(bench: MetaMuJoCoBench, fresh_zoo: dict[str, nn.Mo
         d0 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=0)
         d1 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=1)
         cam_dir = math.atan2(float(ceye[1]) - sc_fxy[1], float(ceye[0]) - sc_fxy[0])
-        phys_vecs.append(extract_rich_phys_vec(abs(wrap_angle(fyaw - cam_dir)), d0["vis_pad"], d1["vis_pad"], d1["vis_latch"],
-                                               max(d0["in_shadow"], d1["in_shadow"]), max(d0["bg_red_overlap"], d1["bg_red_overlap"])))
+        phys_vecs.append(extract_rich_phys_vec(d0, d1))
         vis_pads.append([d0["vis_pad"], d1["vis_pad"]])
         meta = {"frag_xy": sc_fxy, "frag_yaw": fyaw, "cam_eye": ceye.tolist(), "light_pos": list(lpos)}
         for st in (0, 1):
@@ -870,9 +867,7 @@ def main():
                                   sc.obstacles[k].hx, sc.obstacles[k].hy, sc.obstacles[k].hz, sc.obstacles[k].has_red_band) for k in range(M)]
             d0 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=0)
             d1 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(c["frag_yaw"]), obs_l, sc.light_pos, status=1)
-            p_mat[j] = extract_rich_phys_vec(abs(wrap_angle(float(c["frag_yaw"]) - cam_dir)),
-                                             d0["vis_pad"], d1["vis_pad"], d1["vis_latch"],
-                                             max(d0["in_shadow"], d1["in_shadow"]), max(d0["bg_red_overlap"], d1["bg_red_overlap"]))
+            p_mat[j] = extract_rich_phys_vec(d0, d1)
             oxy[j, :M] = c["obs_xy"]
             for k, ob in enumerate(sc.obstacles):
                 odim[j, k] = [ob.hx, ob.hy, ob.hz]; omsk[j, k] = 1.0; ored[j, k] = 1.0 if ob.has_red_band else 0.0
