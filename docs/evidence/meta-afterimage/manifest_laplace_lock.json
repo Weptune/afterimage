@@ -1,0 +1,25 @@
+{
+  "created_utc": "2026-12-16T19:00:30Z",
+  "beta_selected_on_val": 0.0,
+  "heldout_test_inspectors": [
+    "indep_mobilenet_front",
+    "indep_shufflenet_front",
+    "mono_profile_mobilenet",
+    "lowdr_shadow_mobilenet",
+    "rgb_profile_shufflenet"
+  ],
+  "fresh_splits": {
+    "laplace_99k": "seeds 99000..99079 (n=80 unseen opposite-hemisphere scenes) x 5 unseen inspectors",
+    "handoff_99200": "seeds 99200..99259 (n=60 unseen opposite-hemisphere scenes) x 2 50/50 pairs",
+    "lifelong_99400": "seeds 99400..99474 (T=75 sequential opposite-hemisphere episodes, silent swaps t=25,50)"
+  },
+  "code_sha256": {
+    "mujoco_afterimage/factor_ttt.py": "f004696fb93286bcc2fb70024e7e2b2b854a24235c3e3cff0d5803000a73f0b4",
+    "mujoco_afterimage/laplace_and_lifelong.py": "aaa586e4e106e07d9e4b9293f5d455417a801816853ec5fba87fb27ab8ec3311"
+  },
+  "checkpoint_sha256": {
+    "se3_factor_surr_s9101.pt": "ba982b5330afa926ee18be02318e0fc788639d3f66c67e44f7f33aee27d96069",
+    "se3_factor_surr_s9102.pt": "6e9c6321b97e81bad316545ff8cf7f98541aa52c2186dd6f5d3b982f2a604002",
+    "se3_factor_surr_s9103.pt": "791b7ff1ad49e97576bd5375a6435a71d810e4bf22afc1179e3c2a875ac6b12a"
+  }
+}

@@ -220,9 +220,196 @@ def wrap_inspector(prob_fn: Callable[[np.ndarray], np.ndarray], tau_readable: fl
     return _observe
 
 
+class DOptimalProber:
+    """Pure-NumPy Bayesian D-Optimal Active Probe Selector over any continuous feature pool `(P, d)`.
+
+    Greedily selects `K` probes maximizing `log det(reg * I + sum phi_j phi_j^T)` so all orthogonal
+    perceptual axes (occlusion, angle, silhouette, cast shadow, background distractors) are covered
+    without assuming an unseen black-box inspector lies inside the training-inspector simplex.
+    """
+
+    def __init__(self, reg: float = 0.5):
+        self.reg = float(reg)
+
+    def select(self, feature_pool: np.ndarray, k: int) -> list[int]:
+        phi = np.asarray(feature_pool, dtype=np.float64)
+        if k <= 0 or len(phi) == 0:
+            return []
+        k = min(int(k), len(phi))
+        P, d = phi.shape
+        cov = np.eye(d, dtype=np.float64) * self.reg
+        chosen: list[int] = []
+        avail = set(range(P))
+        for _ in range(k):
+            cov_inv = np.linalg.inv(cov)
+            best_j, best_gain = -1, -1e18
+            for j in sorted(avail):
+                v = phi[j]
+                g = float(v @ cov_inv @ v)
+                if g > best_gain:
+                    best_gain, best_j = g, j
+            chosen.append(best_j)
+            avail.remove(best_j)
+            v = phi[best_j]
+            cov += np.outer(v, v)
+        return chosen
+
+
+class LaplaceMAPAdapter:
+    """Pure-NumPy (< 1 ms) Test-Time MAP Logistic Adapter with Exact Closed-Form Laplace Uncertainty.
+
+    Fits binary MAP logistic weights `w_s` for `P(report == SEATED | truth=s, phi)` and exact Laplace
+    covariance `Sigma_s = (l2 * I + X^T diag(p(1-p)) X)^{-1}` from `K` calibration probe pairs.
+    Provides pessimistic expected risk scoring for both single inspectors and uncertain multi-recipient
+    mixtures (`mix_weights`).
+    """
+
+    def __init__(self, l2_prior: float = 0.6, beta_pessimism: float = 0.7):
+        self.l2_prior = float(l2_prior)
+        self.beta = float(beta_pessimism)
+
+    @staticmethod
+    def _sigmoid(x: np.ndarray) -> np.ndarray:
+        return 1.0 / (1.0 + np.exp(-np.clip(x, -25.0, 25.0)))
+
+    def _fit_one(self, X: np.ndarray, y: np.ndarray, w_prior: np.ndarray, max_iter: int = 25) -> tuple[np.ndarray, np.ndarray]:
+        d = X.shape[1]
+        w = np.asarray(w_prior, dtype=np.float64).copy()
+        if len(X) == 0:
+            return w, np.eye(d, dtype=np.float64) / max(1e-3, self.l2_prior)
+        I_d = np.eye(d, dtype=np.float64)
+        for _ in range(max_iter):
+            p = self._sigmoid(X @ w)
+            grad = X.T @ (p - y) + self.l2_prior * (w - w_prior)
+            wt = np.clip(p * (1.0 - p), 1e-4, 0.25)
+            H = (X.T * wt) @ X + self.l2_prior * I_d
+            step = np.linalg.solve(H, grad)
+            w -= step
+            if float(np.linalg.norm(step)) < 1e-6:
+                break
+        p = self._sigmoid(X @ w)
+        wt = np.clip(p * (1.0 - p), 1e-4, 0.25)
+        H = (X.T * wt) @ X + self.l2_prior * I_d
+        return w, np.linalg.inv(H)
+
+    def fit(
+        self,
+        probe_features: np.ndarray,
+        probe_reports: np.ndarray,
+        w0_prior: np.ndarray | None = None,
+        w1_prior: np.ndarray | None = None,
+    ) -> dict[str, np.ndarray]:
+        """Fit adapted Laplace head dict `{w0, w1, S0, S1}` from `K` calibration probe pairs `(r0, r1)`."""
+        X = np.asarray(probe_features, dtype=np.float64)
+        r = np.asarray(probe_reports, dtype=np.int64)
+        d = X.shape[1] if X.ndim == 2 and X.shape[1] > 0 else len(w0_prior)
+        wp0 = np.zeros(d, dtype=np.float64) if w0_prior is None else np.asarray(w0_prior, dtype=np.float64)
+        wp1 = np.zeros(d, dtype=np.float64) if w1_prior is None else np.asarray(w1_prior, dtype=np.float64)
+        y0 = (r[:, 0] == REP_SEATED).astype(np.float64) if len(r) else np.zeros(0)
+        y1 = (r[:, 1] == REP_SEATED).astype(np.float64) if len(r) else np.zeros(0)
+        w0, S0 = self._fit_one(X, y0, wp0)
+        w1, S1 = self._fit_one(X, y1, wp1)
+        return {"w0": w0, "w1": w1, "S0": S0, "S1": S1}
+
+    def pessimistic_post_risk(
+        self,
+        features: np.ndarray,
+        heads: Sequence[dict[str, np.ndarray]],
+        mix_weights: Sequence[float] | None = None,
+        pi_jam: float = 0.25,
+        c_defect: float = 18.0,
+        c_rework: float = 4.0,
+        c_check: float = 0.20,
+    ) -> np.ndarray:
+        """Vectorized pessimistic expected post-reset cost for `N` candidate feature vectors `(N, d)`."""
+        Phi = np.atleast_2d(np.asarray(features, dtype=np.float64))
+        w_mix = [1.0 / len(heads)] * len(heads) if mix_weights is None else list(mix_weights)
+        risk = np.zeros((Phi.shape[0],), dtype=np.float64)
+        for hd, mw in zip(heads, w_mix):
+            z0 = Phi @ hd["w0"]
+            z1 = Phi @ hd["w1"]
+            if self.beta > 0.0:
+                s0 = np.sqrt(np.clip(((Phi @ hd["S0"]) * Phi).sum(axis=-1), 1e-8, None))
+                s1 = np.sqrt(np.clip(((Phi @ hd["S1"]) * Phi).sum(axis=-1), 1e-8, None))
+                p0 = self._sigmoid(z0 - self.beta * s0)
+                p1 = self._sigmoid(z1 + self.beta * s1)
+            else:
+                p0 = self._sigmoid(z0)
+                p1 = self._sigmoid(z1)
+            risk += float(mw) * (c_check + (1.0 - pi_jam) * (1.0 - p0) * c_rework + pi_jam * p1 * c_defect)
+        return risk
+
+
+class LifelongSwapMonitor:
+    """Zero-label 4-state Multinomial Bayesian changepoint detector for unannounced mid-shift inspector swaps.
+
+    Monitors ONLY unlabeled operational 3-class reports `y_t in {REP_SEATED, REP_JAMMED, REP_UNREAD}`
+    against the current adapted head's expected marginal `P_expected(SEATED)`. Tracks three distinct,
+    persistent shift hypotheses as separate HMM branches (never averaged per step):
+      - `H1_unread`: sudden illegibility / shadow / occluder spike (`[0.25, 0.20, 0.55]`)
+      - `H1_rework`: false-JAMMED rework storm (`[0.25, 0.68, 0.07]`)
+      - `H1_blind`:  silent rubber-stamp SEATED hallucination (`[0.96, 0.02, 0.02]`)
+    Triggers `reprobe_recommended=True` whenever `1 - P(H0_matched) >= trigger_threshold`.
+    """
+
+    def __init__(self, hazard_per_branch: float = 0.01, trigger_threshold: float = 0.80, cooldown_steps: int = 5):
+        self.hazard = float(hazard_per_branch)
+        self.threshold = float(trigger_threshold)
+        self.cooldown_steps = int(cooldown_steps)
+        # Posterior over [H0_matched, H1_unread, H1_rework, H1_blind]
+        self.post = np.array([0.994, 0.002, 0.002, 0.002], dtype=np.float64)
+        self._cooldown = 0
+        self._h1_dists = np.array([
+            [0.25, 0.20, 0.55],  # H1_unread
+            [0.25, 0.68, 0.07],  # H1_rework
+            [0.96, 0.02, 0.02],  # H1_blind
+        ], dtype=np.float64)
+
+    def prob_shifted(self) -> float:
+        return float(1.0 - self.post[0])
+
+    def dominant_mode(self) -> str:
+        modes = ("matched", "unread_spike", "rework_storm", "blind_seated")
+        return modes[int(np.argmax(self.post))]
+
+    def reset(self):
+        self.post = np.array([0.994, 0.002, 0.002, 0.002], dtype=np.float64)
+        self._cooldown = self.cooldown_steps
+
+    def update(self, report: int, expected_p_seated: float, expected_p_unread: float = 0.03) -> tuple[float, bool]:
+        if self._cooldown > 0:
+            self._cooldown -= 1
+            return self.prob_shifted(), False
+        y = int(report)
+        if y not in (REP_SEATED, REP_JAMMED, REP_UNREAD):
+            return self.prob_shifted(), False
+        p_s = float(np.clip(expected_p_seated, 0.05, 0.93))
+        p_u = float(np.clip(expected_p_unread, 0.02, max(0.03, 0.5 * (1.0 - p_s))))
+        p_j = float(max(0.02, 1.0 - p_s - p_u))
+        h0 = np.array([p_s, p_j, p_u], dtype=np.float64)
+        h0 /= h0.sum()
+
+        # Exact 1-step forward prediction (one-way changepoint into any persistent shift branch)
+        p0 = float(self.post[0])
+        h = self.hazard
+        prior = np.array([
+            p0 * max(1e-4, 1.0 - 3.0 * h),
+            float(self.post[1]) + p0 * h,
+            float(self.post[2]) + p0 * h,
+            float(self.post[3]) + p0 * h,
+        ], dtype=np.float64)
+
+        lik = np.array([h0[y], self._h1_dists[0, y], self._h1_dists[1, y], self._h1_dists[2, y]], dtype=np.float64)
+        unnorm = prior * np.clip(lik, 1e-6, 1.0)
+        self.post = unnorm / float(unnorm.sum())
+        p_new = self.prob_shifted()
+        return p_new, bool(p_new >= self.threshold)
+
+
 __all__ = [
     "REP_SEATED", "REP_JAMMED", "REP_UNREAD",
     "ACT_EARLY", "ACT_DEFER", "ACT_LOCK",
     "RuntimeEconomics", "BOCPDErasureMonitor", "ActiveCalMonitor",
     "AfterimagePlanner", "wrap_inspector",
+    "DOptimalProber", "LaplaceMAPAdapter", "LifelongSwapMonitor",
 ]

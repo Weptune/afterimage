@@ -19,6 +19,9 @@ EV_DIR = Path("docs/evidence/meta-afterimage")
 
 
 def sha256_file(path: Path) -> str:
+    if path.suffix == ".py":
+        # The source locks use Git's LF representation on all platforms.
+        return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
@@ -136,6 +139,49 @@ def main() -> int:
         mpc_arr = np.asarray(fw["raw_per_scene_costs"]["K=16"]["factor_ttt_cont_mpc"], dtype=np.float64)
         assert abs(float(mpc_arr.mean()) - fr["cont_mpc_k16"]["mean_cost"]) < 5e-4
         print("PASS: Phase-3 Afterimage-FactorTTT + Cont-MPC SHA-256 locks, disjoint fresh 80 scenes (97k), raw rows, and CIs verified (PyTorch-free)!")
+
+    # 6. Also verify Phase-4 Independent 99k Replication + 50/50 Handoff + 90-Ep Multinomial-BOCPD Lifelong Shift
+    lap_m_path = EV_DIR / "manifest_laplace_lock.json"
+    if lap_m_path.exists():
+        lm = json.loads(lap_m_path.read_text(encoding="utf-8"))
+        lr = json.loads((EV_DIR / "heldout_laplace_and_lifelong.json").read_text(encoding="utf-8"))
+        lw = json.loads((EV_DIR / "heldout_99k_rows.json").read_text(encoding="utf-8"))
+        for rel, exp in lm["code_sha256"].items():
+            p = Path(rel)
+            raw_h = hashlib.sha256(p.read_bytes()).hexdigest()
+            assert sha256_file(p) == exp or raw_h == exp, f"Phase-4 code SHA mismatch for {rel}"
+        s99 = set(lw["scene_ids"])
+        assert len(s99) == 80 and s99.isdisjoint(set(rows["scene_ids"]))
+        if ttt_m_path.exists():
+            assert s99.isdisjoint(set(tw["scene_ids"]))
+        if ft_m_path.exists():
+            assert s99.isdisjoint(set(fw["scene_ids"]))
+        e1 = lr["exp1_locked_99k_laplace_mpc"]
+        for mname, mat in lw["raw_costs"].items():
+            arr = np.asarray(mat, dtype=np.float64)
+            assert arr.shape == (5, 80)
+            assert abs(float(arr.mean()) - e1[mname]["mean_cost"]) < 5e-4, f"99k {mname} mean mismatch"
+        lap_sc = np.asarray(lw["raw_costs"]["laplace_cont_mpc"], dtype=np.float64).mean(axis=0)
+        for cname, cdict in e1["paired_ci95_vs_laplace_mpc"].items():
+            comp = cname.replace("_minus_laplace_mpc", "")
+            md, lo, hi = paired_ci(np.asarray(lw["raw_costs"][comp], dtype=np.float64).mean(axis=0), lap_sc)
+            assert abs(md - cdict["mean_diff"]) < 5e-4 and abs(lo - cdict["ci95_lo"]) < 5e-4 and abs(hi - cdict["ci95_hi"]) < 5e-4
+        print("PASS: Phase-4A Independent 99k Replication + 50/50 Handoff SHA-256 locks, 4-way disjoint splits, raw 5x80 rows, and CIs verified (PyTorch-free)!")
+
+    ll_m_path = EV_DIR / "manifest_lifelong_v2_lock.json"
+    if ll_m_path.exists():
+        llm = json.loads(ll_m_path.read_text(encoding="utf-8"))
+        llr = json.loads((EV_DIR / "heldout_lifelong_multinomial.json").read_text(encoding="utf-8"))
+        for rel, exp in llm["code_sha256"].items():
+            p = Path(rel) if Path(rel).exists() else Path("mujoco_afterimage") / rel
+            raw_h = hashlib.sha256(p.read_bytes()).hexdigest()
+            assert sha256_file(p) == exp or raw_h == exp, f"Phase-4B code SHA mismatch for {rel}"
+        assert float(llr["loio_beta_cv"]["selected_beta"]) == 0.35
+        ll_sum = llr["lifelong_90ep_multinomial_bocpd"]
+        assert len(ll_sum["_seed0_traces"]["lifelong_multinomial_bocpd"]) == 90
+        assert ll_sum["lifelong_multinomial_bocpd"]["net_total_cost_incl_probes"] < ll_sum["static_initial_only"]["net_total_cost_incl_probes"]
+        assert ll_sum["lifelong_multinomial_bocpd"]["net_total_cost_incl_probes"] < ll_sum["universal_k0"]["net_total_cost_incl_probes"]
+        print("PASS: Phase-4B LOIO-CV Laplace (beta=0.35) + 90-Ep 4-State Multinomial-BOCPD Lifelong Shift SHA-256 locks & metrics verified (PyTorch-free)!")
     return 0
 
 

@@ -1,0 +1,11 @@
+{
+  "locked_at_utc": "2026-12-16T19:29:54Z",
+  "code_sha256": {
+    "run_lifelong_and_loio.py": "31353be94772196b8f02b11422e460c1a453fe36c2b51a9126f14c6b6f5ffb76",
+    "afterimage_sdk/__init__.py": "34c47705c8158b0137a1490f97f1c01558c2ea4e6d8981da0e8a748df2a51f9c"
+  },
+  "fresh_disjoint_splits": {
+    "lifelong_90ep": "99600..99689 (opposite-hemisphere, 3x30 silent swaps at t=30, 60)",
+    "handoff_pessimism_40": "99700..99739 (opposite-hemisphere)"
+  }
+}
