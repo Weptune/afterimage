@@ -1,0 +1,12 @@
+{
+  "completed_utc": "2026-12-16T22:30:59Z",
+  "code_sha256_lf": {
+    "selective_personalization/pricing.py": "1837d741d8664cd9581f41bb2ca24302d4ecbf037680d0fded8b77c0de8970da",
+    "selective_personalization/splits.py": "75804030c38e3786b933b40ee4be10de74cbcf97e062fe26af8298d1b9d7dbe9",
+    "selective_personalization/phase0_audit.py": "45a8a00d8ee8d1c6ca41a255fb9634cbfc8e2b8ed5a4c911857f96ebcc5b2bd3"
+  },
+  "output_sha256": {
+    "phase0_summary.json": "c29ad6f077a273c1c6e6762aecb23604d95fb1a6823f58081ceb75461d1056c9",
+    "seed_range_audit.json": "918097b56f29a684b53544fc03c5431cd753b40295994d63d90531f7bef8412c"
+  }
+}
