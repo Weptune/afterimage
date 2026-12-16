@@ -425,7 +425,7 @@ def rich_phys_predict_risk_batch(
         ]
         d0 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=0)
         d1 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(yaws[i]), obs_l, sc.light_pos, status=1)
-        dy = abs(wrap_angle(float(yaws[i]) - sc.frag_yaw_init))
+        dy = abs(wrap_angle(float(yaws[i]) - sc.frag_yaw))
         mv = float(np.linalg.norm(obs_xys[i] - init_xy, axis=1).sum())
         mc = C_ROT * dy + C_MOVE * mv
         if rays_only_bins is not None:
@@ -518,8 +518,8 @@ def optimize_exact_ray_cont_cem(
             best_xy = xys[bi].copy()
 
     if C_LOCK < best_cost:
-        return {"use_clamp": True, "frag_yaw": sc.frag_yaw_init, "obs_xy": init_xy, "motion_cost": 0.0, "pred_cost": C_LOCK}
-    mc = C_ROT * abs(wrap_angle(best_yaw - sc.frag_yaw_init)) + C_MOVE * float(np.linalg.norm(best_xy - init_xy, axis=1).sum())
+        return {"use_clamp": True, "frag_yaw": sc.frag_yaw, "obs_xy": init_xy, "motion_cost": 0.0, "pred_cost": C_LOCK}
+    mc = C_ROT * abs(wrap_angle(best_yaw - sc.frag_yaw)) + C_MOVE * float(np.linalg.norm(best_xy - init_xy, axis=1).sum())
     return {"use_clamp": False, "frag_yaw": best_yaw, "obs_xy": best_xy, "motion_cost": mc, "pred_cost": best_cost}
 
 
@@ -556,7 +556,7 @@ def optimize_surrogate_cont_adam_batch(
 
     for b, sc in enumerate(scenes):
         frag_xy[b] = [sc.frag_x, sc.frag_y]
-        frag_yaw0[b] = sc.frag_yaw_init
+        frag_yaw0[b] = sc.frag_yaw
         cam_eye[b] = sc.cam.eye_pos()
         light_pos[b] = sc.light_pos
         eye = sc.cam.eye_pos()
@@ -638,7 +638,7 @@ def optimize_surrogate_cont_adam_batch(
         dims = np.array([[o.hx, o.hy, o.hz] for o in sc.obstacles], dtype=np.float64)
         init_xy = np.array([[o.x, o.y] for o in sc.obstacles], dtype=np.float64)
         best_c = C_LOCK
-        best_act = {"use_clamp": True, "frag_yaw": sc.frag_yaw_init, "obs_xy": init_xy, "motion_cost": 0.0, "pred_cost": C_LOCK}
+        best_act = {"use_clamp": True, "frag_yaw": sc.frag_yaw, "obs_xy": init_xy, "motion_cost": 0.0, "pred_cost": C_LOCK}
         for s_i in range(S):
             xy_p = project_feasible_meta((sc.frag_x, sc.frag_y), oxy_final[b, s_i, :M], dims)
             y_v = wrap_angle(float(yaw_final[b, s_i]))
@@ -666,7 +666,7 @@ def optimize_surrogate_cont_adam_batch(
                         p0 = 1.0 / (1.0 + math.exp(-max(-25.0, min(25.0, z0))))
                         p1 = 1.0 / (1.0 + math.exp(-max(-25.0, min(25.0, z1))))
                     post += mw * (C_CHECK + (1.0 - PI_JAM) * (1.0 - p0) * C_REWORK + PI_JAM * p1 * c_defect)
-            mc = C_ROT * abs(wrap_angle(y_v - sc.frag_yaw_init)) + C_MOVE * float(np.linalg.norm(xy_p - init_xy, axis=1).sum())
+            mc = C_ROT * abs(wrap_angle(y_v - sc.frag_yaw)) + C_MOVE * float(np.linalg.norm(xy_p - init_xy, axis=1).sum())
             if mc + post < best_c:
                 best_c = mc + post
                 best_act = {"use_clamp": False, "frag_yaw": y_v, "obs_xy": xy_p, "motion_cost": mc, "pred_cost": best_c}
@@ -759,16 +759,16 @@ def build_fresh_probe_pool_32(bench: MetaMuJoCoBench, fresh_zoo: dict[str, nn.Mo
                          float(pp_orig["obs_dims"][p, k, 2]), bool(pp_orig["obs_red"][p, k] > 0.5))
             for k in range(M)
         ]
-        # Reconstruct camera azimuth/elevation/dist from cam_eye
-        dx, dy, dz = float(ceye[0] - sc_fxy[0]), float(ceye[1] - sc_fxy[1]), float(ceye[2] - 0.04)
-        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-        az = math.degrees(math.atan2(dy, dx))
-        el = math.degrees(math.asin(max(-0.99, min(0.99, dz / max(1e-6, dist)))))
-        from mujoco_afterimage.env_mj import CameraPose
-        cam = CameraPose(azimuth_deg=az, elevation_deg=el, dist=dist, lookat=(sc_fxy[0], sc_fxy[1], 0.04))
+        # Reconstruct exact CameraSpec(azimuth, elevation, radius, lookat=(0,0,0.055)) from cam_eye
+        dx, dy, dz = float(ceye[0]), float(ceye[1]), float(ceye[2] - 0.055)
+        rad = math.sqrt(dx * dx + dy * dy + dz * dz)
+        az = math.atan2(dy, dx)
+        el = math.asin(max(-0.99, min(0.99, dz / max(1e-6, rad))))
+        from mujoco_afterimage.env_meta_mj import CameraSpec
+        cam = CameraSpec(azimuth=az, elevation=el, radius=rad, lookat=(0.0, 0.0, 0.055))
         d0 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=0)
         d1 = bench.physics_diagnostics(cam, sc_fxy, fyaw, obs_l, lpos, status=1)
-        cam_dir = math.atan2(dy, dx)
+        cam_dir = math.atan2(float(ceye[1]) - sc_fxy[1], float(ceye[0]) - sc_fxy[0])
         phys_vecs.append(extract_rich_phys_vec(abs(wrap_angle(fyaw - cam_dir)), d0["vis_pad"], d1["vis_pad"], d1["vis_latch"],
                                                max(d0["in_shadow"], d1["in_shadow"]), max(d0["bg_red_overlap"], d1["bg_red_overlap"])))
         vis_pads.append([d0["vis_pad"], d1["vis_pad"]])
