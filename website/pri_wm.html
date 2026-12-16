@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Assembly replays</title>
+<style>
+:root{color-scheme:light;--ink:#142b32;--muted:#52686c;--line:#bdcdca;--paper:#f5f6ef;--green:#126856;--amber:#9d5228}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Source Sans 3",Segoe UI,Arial,sans-serif}
+main{width:min(1220px,94%);margin:32px auto}header{border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1,h2,h3,p{margin:0}h1{font:clamp(2rem,5vw,3.8rem)/1.1 Georgia,serif;letter-spacing:-.04em}header small{color:var(--green);font-weight:700}
+nav,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 0}button,select,input{font:inherit}button,select,.pick{border:1px solid var(--line);background:white;color:var(--ink);padding:6px 12px;border-radius:4px;cursor:pointer}button[aria-pressed=true],#play{background:var(--ink);color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ca692a}
+#desc{max-width:74ch;color:var(--muted)}.controls{border-bottom:1px solid var(--line);margin-bottom:16px}.controls input{flex:1;min-width:100px;accent-color:var(--green)}
+#runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:16px}
+article{border-top:3px solid var(--green);padding:12px;background:white}article h2{font-size:1.15rem}.meta,.caption,.note{color:var(--muted);font-size:.84rem}
+.frame{width:100%;max-width:320px;aspect-ratio:1;image-rendering:pixelated;display:block;margin:10px auto;background:#35424c}
+.action{font-size:1.03rem;font-weight:650;min-height:1.8em}.caption{margin-bottom:8px}summary{cursor:pointer;color:var(--green);font-weight:650;padding:.5em 0}ol{padding-left:24px;font-size:.85rem}li.current{color:var(--green);font-weight:750}.bars{display:flex;height:10px;background:#eee;margin:2px 0 7px}.bars i:nth-child(1){background:#197361}.bars i:nth-child(2){background:#ad5536}.bars i:nth-child(3){background:#aeb5b7}.legend{font-size:.75rem}.smallframe{width:96px;image-rendering:pixelated}footer{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}.hidden{display:none}
+</style></head><body><main><header><small>Afterimage / Replay archive</small><h1>What survives the restart?</h1></header>
+<nav id="cases" aria-label="Replay cases"></nav><p id="desc" aria-live="polite">Loading recorded simulations…</p>
+<div id="fallback" class="hidden"><label class="pick">Open replay JSON <input type="file" id="file" accept=".json"></label></div>
+<div class="controls"><button id="play" disabled>Play</button><label for="step">Action</label><input id="step" type="range" min="0" value="0" max="0" disabled><output id="clock"></output></div>
+<section id="runs" aria-label="Compared runs"></section><footer class="note">Large frames show simulator state. Expand “Camera readings” for the noisy images the observer actually received. Runs stop at their own final action.</footer></main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+let data, selected=0, timer=null;
+function node(tag,txt,cls){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el}
+function png(bytes,cls,alt){const img=node('img',undefined,cls);img.src='data:image/png;base64,'+bytes;img.alt=alt;return img}
+function stop(){if(timer)clearInterval(timer);timer=null;get('play').textContent='Play'}
+function details(parent,title){const d=node('details');d.append(node('summary',title));parent.append(d);return d}
+function choose(i){
+ stop();selected=i;const c=data.cases[i];get('desc').textContent=c.description;
+ [...get('cases').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ get('step').value=0;get('step').max=Math.max(...c.runs.map(r=>r.frames.length))-1;
+ const wrap=get('runs');wrap.replaceChildren();
+ c.runs.forEach(r=>{
+ const a=node('article');a.append(node('h2',r.name),node('div','Kit '+r.kit+' · Return '+r.score.toFixed(2),'meta'));
+ a.append(png(r.frames[0],'frame','Simulator view'),node('div','','action'),node('p','Physical state after this action','caption'));
+ const dl=details(a,'Forecast before work');
+ dl.append(node('p','Report probabilities for seated / jammed / unreadable, in that order.','legend'));
+ r.channel.forEach((bay,b)=>bay.forEach((pose,p)=>pose.forEach((truth,y)=>{
+ const arr=truth.map(x=>Math.round(x*100));dl.append(node('span',r.labels[b]+' '+(p?'closed':'open')+', truly '+(y?'jammed':'seated')+' · '+arr.join(' / ')+'%','legend'));
+ const bar=node('div',undefined,'bars');truth.forEach(v=>{const seg=node('i');seg.style.width=(100*v)+'%';bar.append(seg)});dl.append(bar);
+ })));
+ const camera=details(a,'Camera readings');
+ if(!r.readings.length)camera.append(node('p','No wake-up image was available.','caption'));
+ r.readings.forEach(shot=>{camera.append(png(shot.frame,'smallframe','Recorded camera frame'),node('p','Bay 0 report · '+['seated','jammed','unreadable'][shot.report],'caption'))});
+ const log=details(a,'Action timeline'),ol=node('ol');r.actions.forEach(action=>ol.append(node('li',action)));log.append(ol);wrap.append(a);
+ });paint()
+}
+function paint(){const n=Number(get('step').value);get('clock').textContent=n+' / '+get('step').max;
+ data.cases[selected].runs.forEach((r,i)=>{const t=Math.min(n,r.frames.length-1),a=get('runs').children[i];
+ a.querySelector('.frame').src='data:image/png;base64,'+r.frames[t];a.querySelector('.action').textContent=r.actions[t];
+ a.querySelectorAll('li').forEach((el,j)=>el.classList.toggle('current',t===j))})}
+function init(d){if(!Array.isArray(d.cases)||!d.cases.length)throw Error('Missing cases');data=d;get('cases').replaceChildren();d.cases.forEach((c,i)=>{const b=node('button',c.name);b.onclick=()=>choose(i);get('cases').append(b)});get('fallback').classList.add('hidden');get('step').disabled=get('play').disabled=false;choose(0)}
+get('step').oninput=()=>{stop();paint()};get('play').onclick=()=>{if(timer)return stop();if(get('step').value===get('step').max)get('step').value=0;paint();get('play').textContent='Pause';timer=setInterval(()=>{get('step').stepUp();paint();if(get('step').value===get('step').max)stop()},650)};
+get('file').onchange=async e=>{try{init(JSON.parse(await e.target.files[0].text()))}catch(err){get('desc').textContent=err.message}};
+fetch('../docs/evidence/pri-wm/pri_showcase_replays.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(init).catch(()=>{get('desc').textContent='Select pri_showcase_replays.json from docs/evidence/pri-wm to view the recorded simulations.';get('fallback').classList.remove('hidden')});
+</script></body></html>

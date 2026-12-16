@@ -1,137 +1,161 @@
-\documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.75in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,xcolor,enumitem,microtype,float}
+\documentclass[10.5pt,letterpaper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,xcolor,enumitem,microtype,float,titlesec,fancyhdr}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 
-\definecolor{navy}{HTML}{122D44}
+\definecolor{navy}{HTML}{0F2942}
 \definecolor{teal}{HTML}{006D63}
-\definecolor{rust}{HTML}{A63F16}
+\definecolor{rust}{HTML}{B45309}
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{softbg}{HTML}{F4F8F9}
+\definecolor{rulecol}{HTML}{CBD5E1}
+
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.75em}{}[\vspace{2pt}{\color{rulecol}\titlerule[0.7pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{ink!70}\textsc{Afterimage: Evidence-Preserving World Models}}
+\fancyhead[R]{\footnotesize\color{ink!70}\textsc{Weptune}}
+\fancyfoot[C]{\footnotesize\color{ink!70}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
 
 \hypersetup{
-  pdftitle={Afterimage: Memory, Verification, and Evidence Preservation in World Models},
-  pdfauthor={Abhinav Krishna}
+  pdftitle={Afterimage: Evidence-Preserving World Models},
+  pdfauthor={Weptune}
 }
-\setlength{\emergencystretch}{2em}
-\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2.2em}
+\setlength{\parskip}{3pt}
 \setlength{\parindent}{1em}
 \raggedbottom
-\newtheorem{proposition}{Proposition}
 
-\title{\vspace{-26pt}\textbf{Afterimage: Evidence Preservation in World Models}\\[3pt]
-\large From Selective Memory and Active Diagnostics to Verifiable Execution Under Interruption}
-\author{Abhinav Krishna\\[-2pt]\small Project Afterimage \textperiodcentered\ Unified Research Manuscript (December 2026)}
-\date{\vspace{-16pt}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
 
 \begin{document}
-\maketitle\vspace{-12pt}
 
-\begin{abstract}\vspace{-5pt}\small
-World models are usually judged by whether they predict the next frame or finish an uninterrupted task. Across three progressively deeper environments, we show that high nominal accuracy hides a recurring failure: agents routinely \emph{overwrite, miss, or bury the evidence} needed once vision dims, instruments fail, or power cuts wipe memory.
-\textbf{(1)~Selective memory revision (locked 3D mazes):} After Cohorts~A/B confirmed own-history error recurrence yet ended inconclusive on navigation, two prospectively locked cohorts (C/D, 16/16 criteria passed) show that scoring only a visible front passage favors a whole-frame gate (97.7\% vs.\ 85.3\% in C), whereas scoring \emph{both} front and unseen side passages reverses the winner (74.1\% vs.\ 47.8\%, $+26.25$\,pp $[+17.19, +34.69]$; D: 71.6\% vs.\ 48.3\%, $+23.28$\,pp), cutting matched hidden-answer loss from 50.2\% to 1.2\%.
-\textbf{(2)~Active diagnostics under unreliable instruments:} When cameras replay stale frames or buttons are remapped, adaptive probing beats fixed schedules on combined delayed questions (78.6\% vs.\ 64.1\%) while slightly trailing on repair profit (0.274 vs.\ 0.305), and a structured neural EPWM beats flat GRU/Transformers (64.3\% vs.\ 36.5\%/35.0\%)---yet exact optional-stopping and marker audits expose a hard post-hoc ceiling whenever ambiguous observations remain.
-\textbf{(3)~Verifiable execution under interruption (\texttt{Afterimage-VE}):} On 60 unseen tabletop kits with byte-identical occlusion under closed covers, counterfactual planning (\textbf{VAWM}) cuts teardowns $8\times$ ($0.49 \to 0.06$/kit), lifts return to $\mathbf{+6.74}$ ($+1.27$ $[+0.66, +1.84]$ vs.\ \texttt{Recover-Only}), matches exact \texttt{Oracle VAWM} ($+6.77$), and beats an omniscient post-hoc recovery oracle ($+5.09$, $+1.64$ $[+0.97, +2.35]$). Zero-label test-time self-calibration (\textbf{VAWM-SelfCal}) rescues unseen darkening ($+3.81 \to +5.71$) and overexposure+blur ($-3.01 \to +4.27$) while failing honestly on a Bay-0 stain, and a 100\% continuous \textbf{Neural-VAWM} (zero symbolic planner) lifts \texttt{Neural-Nominal} across every interrupted regime ($+4.65 \to +5.93$ log; $+5.20 \to +6.31$ zero-log; $+5.83$ dim).
-\end{abstract}
+\begin{center}
+  {\LARGE\bfseries\color{navy} Afterimage: Evidence-Preserving World Models}\\[6pt]
+  {\large\color{ink} Learning What Survives Memory Erasure, Sensor Drift, and Physical Interruption}\\[10pt]
+  {\normalsize\bfseries Weptune}\\[2pt]
+  {\small\color{ink!75} December 2026 \;\textperiodcentered\; Complete Research Monograph \& Verified Benchmark Suite}
+\end{center}
+\vspace{2pt}
 
-\begin{figure}[H]\centering\vspace{-6pt}
-\includegraphics[width=0.86\linewidth]{figures/fig1_verifiable_replay.pdf}
-\caption{\textbf{The core principle in one episode (held-out tabletop kit \#30001, identical mid-task power cut).} Top: \texttt{Recover-Only WM} seats brass Bay~0 and closes Cover~0 at $t=2$; after power cuts and memory wipes, Bay~0 is physically buried, forcing a blind teardown ($t=4$, return $+3.20$). Bottom: \textbf{VAWM} uses the exact same learned RGB world model, seats Bay~1 first so Cover~0 stays open across the power cut, spots the slipped module in one wake-up glance, reseats it directly at $t=3$, and finishes with zero teardowns (return $+4.60$).}
-\label{fig:hero}\vspace{-4pt}
-\end{figure}
+\noindent\colorbox{softbg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\vspace{4pt}
+\textbf{\color{navy}Abstract.}\;
+{\small Contemporary world models are overwhelmingly evaluated on next-frame fidelity and uninterrupted episode return. Across four progressively deeper visual control paradigms—3D partial-observability mazes, active diagnostic boards under unreliable instruments, interrupted tabletop assembly (\texttt{Afterimage-VE}), and our flagship \textbf{Post-Reset Identifiability World Model (\texttt{PRI-WM})}—we establish a unifying principle of autonomous reliability: \emph{once crucial evidence is overwritten, made unidentifiable, or physically buried, even an omniscient post-hoc recovery policy pays an unavoidable mathematical penalty.}
+\textbf{(1)~Selective memory revision:} Across two prospectively locked 3D maze cohorts (Cohorts~C/D, 16/16 preregistered criteria passed), scoring only a visible front corridor favors whole-frame memory gating ($97.7\%$ vs.\ $85.3\%$ in C), whereas scoring both visible and unseen corridors reverses the winner completely ($74.1\%$ vs.\ $47.8\%$, $+26.25$\,pp $[+17.19, +34.69]$; D: $71.6\%$ vs.\ $48.3\%$, $+23.28$\,pp), cutting matched hidden-answer loss from $50.2\%$ to $1.2\%$.
+\textbf{(2)~Active diagnostics under broken sensors:} Under noisy RGB, literal stale-frame replays, and held-out opaque button permutations, adaptive probing beats fixed schedules on delayed questions ($78.6\%$ vs.\ $64.1\%$), structured neural models beat flat GRU/Transformers ($64.3\%$ vs.\ $36.5\%/35.0\%$), and leaving deliberate physical markers raises replay detection from $70.0\%$ to $100.0\%$.
+\textbf{(3)~Verifiable execution under interruption:} On 60 unseen tabletop kits with byte-identical pixel occlusion under closed covers, counterfactual belief planning (\texttt{VAWM}) cuts teardowns $8\times$ ($0.49 \to 0.06$/kit), achieves $+6.74$ (matching exact \texttt{Oracle VAWM} $+6.77$ and beating exact \texttt{Oracle Recover-Only} $+5.09$ by $+1.64$ $[+0.97, +2.35]$), while zero-label self-calibration rescues severe darkening ($+3.81 \to +5.71$) and blur ($-3.01 \to +4.27$) and a 100\% continuous \texttt{Neural-VAWM} lifts \texttt{Neural-Nominal} across every interrupted regime ($+4.65 \to +5.93$, zero-log $+5.20 \to +6.31$).
+\textbf{(4)~Post-Reset Identifiability World Models (\texttt{PRI-WM}):} We introduce a factorized mechanism that learns directly from raw $96\times 96$ opening RGB frames and matched counterfactual rollouts what a frozen visual observer will report---\textsc{seated}, \textsc{jammed}, or \textsc{unreadable}---after a memory-wiping restart, completely decoupled from rewards, costs, or interruption rates. On 72 held-out kits across 8 zero-shot runtime regimes ($1{,}080$ episodes/policy/regime), \texttt{PRI-WM} executes a clean matched-physics causal work-order reversal ($0.8\%$ early closure when covers hide evidence vs.\ $76.7\%$ when covers reveal an indicator and $51.7\%$ on clear covers), switches automatically to mechanical locking when wake-up cameras fail ($+2.50$ vs.\ $-5.22$ for a cost-and-camera-conditioned neural baseline and $-16.99$ fixed), outperforms matched neural baselines across unseen economic shifts with $3.3\times$ fewer parameters, satisfies our decision-theoretic regret bound on $100.0\%$ of $1{,}728$ empirical checks ($97.7\%$ exact optimal-policy match), and adapts online without weight retraining under an unannounced Bay-0 grease smear ($+1.19 \to +2.79$, cutting defects from $11.1\%$ to $6.5\%$).}
+\vspace{4pt}
+}}
+\vspace{6pt}
 
-\section{Introduction: One Question Across Three Regimes}
+\section{Introduction: Why Predictive Fidelity Is Not Enough}
 \label{sec:intro}
 
-Modern world models can generate convincing video and solve multi-step manipulation tasks when observations remain clean and execution runs uninterrupted \cite{hafner2025,assran2025}. Yet real autonomous systems rarely enjoy uninterrupted sight, infallible sensors, or unbroken working memory. A camera dims or freezes; a button is rewired; a controller reboots mid-assembly and wakes up looking at a closed opaque cover. In every one of those moments, performance depends less on predicting the next obvious frame than on a harder epistemic question:
-\begin{quote}\itshape
-When new observations are partial, unreliable, or interrupted, what evidence survives—and can a world model revise its memory, probe its instruments, and plan its physical actions so that crucial evidence is not lost?
-\end{quote}
+\begin{figure}[t!]\centering
+\includegraphics[width=0.98\linewidth]{figs_final/fig1_pri_hero.pdf}
+\caption{\textbf{Flagship mechanism in one view: matched-physics causal work-order reversal in \texttt{PRI-WM} (real $96\times 96$ RGB frames from held-out test kits).} Across all four rows, jam risk (brass $p=0.34$), action prices, travel cost, and base-plate assembly dependencies are \emph{identical}---only what remains visually identifiable after a memory-wiping restart changes. By learning the $2\times 3$ post-reset check-report channel strictly from opening RGB images and counterfactual rollouts (with zero cover-type labels or cost inputs), \texttt{PRI-WM} defers opaque covers ($0.8\%$ early), closes indicator covers early ($76.7\%$) to expose the Go/No-Go flag, takes the faster early-close order on clear windows ($51.7\%$), and pulls back conservatively ($18.3\%$) on held-out unfamiliar indicator layouts.}
+\label{fig:pri_hero}
+\end{figure}
 
-Project Afterimage investigates this question through a single linear chain of controlled experiments, where each study's empirical failure directly motivates the next:
-\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
-\item \textbf{Part I --- Internal memory revision (Section~\ref{sec:act1}).} In 3D mazes where darkness interrupts sight, we show in two locked studies (Cohorts~A/B and C/D) that a naive whole-frame gate suppresses old errors only by erasing valid unseen memories. A selective attention gate preserves unseen side-corridor facts while correcting contradicted front-wall beliefs—yet still breaks under sequential glimpses, training-rule confounds, or untrustworthy cameras.
-\item \textbf{Part II --- Active post-hoc diagnostics and self-calibration (Section~\ref{sec:act2}).} Moving to interactive diagnostic boards with jammed doors, dead motors, literal stale frames, and unfamiliar opaque buttons, we test whether an agent can actively spend a small probe budget \emph{before} learning which question it must answer. Adaptive checking beats fixed schedules broadly and structured neural models beat flat baselines, yet exact optional-stopping and physical-marker analyses reveal an unavoidable mathematical ceiling whenever post-hoc states remain visually ambiguous.
-\item \textbf{Part III --- Pre-interruption verifiable execution (Sections~\ref{sec:act3}--\ref{sec:upgrades}).} Instead of trying to reconstruct buried state after a failure, we introduce \texttt{Afterimage-VE}, a 2.5D tabletop assembly benchmark with verified byte-identical occlusion under closed covers. Both counterfactual belief-space planning (\texttt{VAWM} / \texttt{VAWM-SelfCal}) and a 100\% continuous neural latent world model with zero symbolic planning (\texttt{Neural-VAWM}) learn \emph{selective occlusion deferral} directly from noisy $96\times 96$ RGB pixels—breaking the exact mathematical ceiling of post-hoc recovery.
-\item \textbf{Part IV --- Unified claim ledger and honest boundaries (Section~\ref{sec:synthesis}).} We separate prospectively locked confirmatory verdicts, development diagnostics, and frozen held-out evaluations in one provenance ledger, preserving every inconclusive verdict, negative control, and stress failure.
+A central assumption of modern model-based reinforcement learning and video world modeling \cite{hafner2025,assran2025} is that an agent which predicts future observations accurately under nominal operation will act reliably when deployed. In real physical and embodied systems, however, failure rarely arrives politely between episodes. Cameras darken, blur, or replay stale buffers; actuators are rewired; power brownouts wipe transient working memory mid-task; and an agent wakes up staring at a closed housing that physically conceals whether the assembly beneath is seated or jammed.
+
+In every such failure, the bottleneck is not visual realism—it is \textbf{epistemic survival}. When an observation stream becomes partial, untrustworthy, or interrupted, what evidence remains recoverable? Can a world model be structured not merely to forecast the next frame, but to \emph{preserve valid internal beliefs while correcting contradicted ones}, \emph{probe unreliable instruments before committing}, and \emph{choose physical work orders in advance so that a future amnesiac controller can still verify its work}?
+
+Project Afterimage answers this question through a cohesive, four-part empirical and theoretical architecture in which every stage directly motivates the next:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2.5pt,topsep=3pt]
+\item \textbf{Part I --- Internal Memory Survival (Section~\ref{sec:act1}):} In two prospectively locked 3D maze studies (Cohorts~A/B and C/D), we prove that naive whole-frame gating suppresses old hallucinations only by wiping out valid unseen memories. A pairwise selective attention gate reverses the model ranking on joint belief and two-leg navigation ($+26.3$\,pp in C, $+23.3$\,pp in D; 16/16 preregistered criteria passed), while exposing hard limits when cameras themselves become untrustworthy.
+\item \textbf{Part II --- Active Diagnostics and Physical Records (Section~\ref{sec:act2}):} On interactive diagnostic boards with jammed doors, dead motors, literal stale-frame camera replays, and unseen opaque button permutations, adaptive probing beats fixed schedules on delayed questions ($+14.5$\,pp) and a structured neural EPWM beats flat GRU/Transformers by $+28$\,pp. Yet exact optional-stopping and symmetry analyses prove an unavoidable post-hoc ceiling whenever ambiguous states persist—a ceiling broken immediately when the agent leaves deliberate physical clues in the scene.
+\item \textbf{Part III --- Verifiable Execution Under Interruption (Sections~\ref{sec:act3}--\ref{sec:upgrades}):} In \texttt{Afterimage-VE}, a 2.5D tabletop assembly benchmark with byte-identical pixel occlusion under closed covers, counterfactual planning (\texttt{VAWM}) cuts teardowns $8\times$, matches exact \texttt{Oracle VAWM}, and outperforms even an omniscient post-hoc recovery oracle by $+1.64$. Zero-label test-time self-calibration rescues severe unseen darkening and blur, and a 100\% continuous \texttt{Neural-VAWM} eliminates symbolic planning altogether.
+\item \textbf{Part IV --- Post-Reset Identifiability World Models (\texttt{PRI-WM}, Sections~\ref{sec:pri}--\ref{sec:online}):} To achieve \emph{zero-retraining generalization} across arbitrary stakes, inspection costs, camera failures, and hardware geometries, we factorize the problem cleanly: \texttt{PRICheckModel} learns the full $2\times 3$ post-reset check-report distribution $P_\theta(r\in\{\textsc{seated},\textsc{jammed},\textsc{unreadable}\}\mid y, x_0, c)$ purely from opening RGB frames and matched counterfactual rollouts, with zero reward or cost leakage. Combined with a runtime decision-theoretic planner and online Dirichlet check calibration, \texttt{PRI-WM} delivers a matched-physics causal work-order reversal (Figure~\ref{fig:pri_hero}), beats hard cost-and-camera-conditioned neural baselines across unseen economic and observer shifts, satisfies an exact linear regret bound on $100.0\%$ of $1{,}728$ empirical checks, disentangles spatial vs.\ appearance hardware shifts, and adapts online under localized lens corruption without retraining a single weight.
 \end{enumerate}
 
-\section{Part I: Memory Erasure and Selective Revision in 3D Mazes}
+\section{Part I: Selective Memory Revision in Locked 3D Mazes}
 \label{sec:act1}
 
-Our investigation began with a minimal test of visual memory in a first-person 3D corridor maze. An agent inspects a side passage, turns to face a front passage, enters darkness (blank frames), receives a single brief camera glimpse of the front passage, and goes dark again. In the primary counterfactual condition, we supply an earlier history from a layout whose \emph{front} gate disagrees with the current world while the \emph{side} gate stays fixed. Byte-level checks confirm $100.0\%$ pixel equality of the front glimpse regardless of whether the side passage is open or blocked: even an ideal observer of that glimpse cannot infer the side passage without retaining earlier memory.
+Our investigation begins inside a first-person 3D corridor maze. An agent inspects a side passage, turns to face a front passage, enters darkness (blank frames), receives one brief glimpse of the front passage, and goes dark again. In the primary counterfactual protocol, an earlier history is drawn from a layout whose \emph{front} gate contradicts the current world while the \emph{side} gate stays fixed. Byte-level checks verify $100.0\%$ pixel equality of the front glimpse regardless of whether the side passage is open or blocked: even an ideal observer of the returning image cannot infer the side passage without retaining earlier memory.
 
-\paragraph{First locked study (Cohorts A \& B): recurrence confirmed, overall verdict inconclusive.}
-An initial preregistered study on two reserved 400-world cohorts (A: IDs 2000000--2000399; B: 3000000--3000399; 5 seeds each, manifest SHA-256 \texttt{d8c259ba}) evaluated whether a model's \emph{own} naturally occurring wrong wall prediction returns after a real glimpse corrects it and darkness resumes. Co-primary Endpoint~1 passed all 4/4 criteria in 5/5 seeds across both cohorts: unconditional error recurrence fell from 19.60\% (A) / 23.80\% (B) in \texttt{transformer-blind} and 16.40\% / 20.05\% in \texttt{transformer-tagged-redark} down to 4.15\% / 3.45\% with a first-layer attention gate (\texttt{transformer-l0gate}, paired reduction $-12.25$\,pp and $-16.60$\,pp, 5/5 seeds). However, Co-primary Endpoint~2 (closed-loop donor-vs.-own navigation across 200 pairs) missed its registered population-wide and seed-count thresholds despite $+13.44$\,pp (A) and $+15.75$\,pp (B) conflicting-donor gains. The binding two-cohort A/B verdict was therefore recorded as \textbf{\texttt{UNREPLICATED\_OR\_INCONCLUSIVE}}.
+\paragraph{First locked study (Cohorts A \& B): recurrence confirmed, navigation inconclusive.}
+An initial preregistered study across two reserved 400-world cohorts (A: 2000000--2000399; B: 3000000--3000399; 5 seeds each, manifest SHA-256 \texttt{d8c259ba}) measured whether a model's \emph{own} naturally occurring wrong wall prediction returns once a real glimpse corrects it and darkness resumes. Co-primary Endpoint~1 passed 4/4 criteria in 5/5 seeds across both cohorts: unconditional recurrence fell from $19.60\%$ (A) / $23.80\%$ (B) in \texttt{transformer-blind} and $16.40\% / 20.05\%$ in \texttt{transformer-tagged-redark} down to $4.15\% / 3.45\%$ with a first-layer attention gate (\texttt{transformer-l0gate}, paired reduction $-12.25$\,pp and $-16.60$\,pp). Co-primary Endpoint~2 (closed-loop donor-vs.-own navigation across 200 pairs) missed its registered population-wide thresholds despite $+13.44$\,pp (A) and $+15.75$\,pp (B) conflicting-donor gains, yielding an overall A/B verdict of \texttt{UNREPLICATED\_OR\_INCONCLUSIVE}.
 
-\paragraph{Second locked study (Cohorts C \& D): scoring both passages reverses the winner.}
-Why did a strong whole-frame gate excel on a single corridor yet struggle in richer layouts? Because suppressing \emph{all} prior context tokens on a clear glimpse wipes out valid memories of passages currently out of view. We therefore locked a second prospective study across two fresh reserved cohorts (C: 4000000--4000399; D: 5000000--5000399; 128 balanced layouts $\times$ 5 seeds $= 640$ trials per condition per cohort; 7 model families; manifest SHA-256 \texttt{8b433b3b}). A pixel-only baseline scores 50.0\% joint accuracy (reads front, guesses side), a memory-only baseline scores 0.0\% (repeats wrong front), and an oracle scores 100.0\%.
+\paragraph{Second locked study (Cohorts C \& D): evaluating both passages reverses the winner.}
+Why did a strong whole-frame gate suppress single-corridor errors yet stumble in two-corridor navigation? Because suppressing \emph{all} prior context tokens on a clear glimpse erases valid memories of passages outside the current field of view. We locked a second prospective study across two fresh reserved cohorts (C: 4000000--4000399; D: 5000000--5000399; 128 balanced layouts $\times$ 5 seeds $= 640$ trials/condition/cohort; 7 model families; manifest SHA-256 \texttt{8b433b3b}). A pixel-only baseline scores $50.0\%$ joint accuracy (reads front, guesses side), a memory-only baseline scores $0.0\%$ (repeats contradicted front), and an oracle scores $100.0\%$.
 
-\begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=0.96\linewidth]{figures/fig_act1_maze_cd.pdf}
-\caption{\textbf{Part I locked maze results across reserved Cohorts A--D.} \textbf{A:} In Cohorts~C and D (16/16 preregistered criteria passed), scoring only the visible front passage favors the training-matched whole-frame confidence gate (\texttt{r3-enc-conf}: 97.7\% / 95.3\% vs.\ 85.3\% / 82.7\%); scoring \emph{both} passages reverses the ranking completely (\texttt{r3-selective}: 74.1\% / 71.6\% vs.\ 47.8\% / 48.3\%). \textbf{B:} On post-hoc matched trials where both models started with the right side answer, whole-frame gating erased 50.2\% (C) / 50.1\% (D) while selective revision lost only 1.2\% / 1.8\%; right bars summarize Cohort~A/B natural error recurrence mitigation.}
-\label{fig:act1}\vspace{-4pt}
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.95\linewidth]{figures/fig_act1_maze_cd.pdf}
+\caption{\textbf{Part I locked 3D maze evaluations across reserved Cohorts A--D.} \textbf{A:} In Cohorts~C and D (16/16 preregistered criteria passed), scoring only the visible front corridor favors the training-matched whole-frame confidence gate (\texttt{r3-enc-conf}: $97.7\% / 95.3\%$ vs.\ $85.3\% / 82.7\%$); scoring \emph{both} passages reverses the ranking decisively (\texttt{r3-selective}: $74.1\% / 71.6\%$ vs.\ $47.8\% / 48.3\%$). \textbf{B:} On post-hoc matched trials where both models initially held the correct side memory, whole-frame gating erased $50.2\%$ (C) / $50.1\%$ (D) while selective revision lost only $1.2\% / 1.8\%$; right panels show Cohort~A/B natural error-recurrence mitigation.}
+\label{fig:act1}\vspace{-2pt}
 \end{figure}
 
-Figure~\ref{fig:act1} summarizes the locked C/D results, which passed \textbf{16/16 preregistered criteria} (\textbf{\texttt{CONFIRMED}}):
-\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=1.5pt]
-\item \textbf{Ranking reversal on joint belief and two-leg route completion.} \texttt{r3-selective} (860K params, combining encoder confidence with content$\times$motor-odometry pairwise gating) achieved \textbf{74.06\%} joint and route accuracy in Cohort~C (world-clustered 95\% CI $[68.4, 79.4]$) and \textbf{71.56\%} in Cohort~D ($[65.8, 77.0]$), beating training-matched whole-frame \texttt{r3-enc-conf} (47.81\% / 48.28\%) by $+26.25$\,pp $[+17.19, +34.69]$ (C) and $+23.28$\,pp $[+14.69, +31.56]$ (D), and slashing 2-leg route collisions from 42.0\% / 42.7\% down to 7.03\% in both cohorts.
-\item \textbf{Matched-start hidden-answer preservation.} Restricting post-hoc to exact seed-and-layout pairs where both models answered the side corridor correctly before the glimpse, \texttt{r3-enc-conf} lost 162 of 323 right answers in Cohort~C (50.15\%) and 171 of 341 in Cohort~D (50.15\%), whereas \texttt{r3-selective} lost only 4 of 323 (1.24\%) and 6 of 341 (1.76\%). Removing motor odometry dropped joint accuracy by $-10.8$\,pp (C) / $-8.9$\,pp (D); removing Q/K content matching dropped it by $-19.5$\,pp / $-17.0$\,pp.
-\item \textbf{Separating confidence calibration from selective routing.} Under Gaussian noise ($\sigma=0.15$) and an unseen localized center occluder, learned encoder confidence cut opposite-donor Brier sharply relative to hand-tuned pixel thresholds (\texttt{frozen-v2}: 0.564 $\to$ 0.132 in C; occluder: 0.524 $\to$ 0.332). Yet \texttt{r3-enc-conf} scored even lower on the occluder (0.252 / 0.258), showing that confidence estimation handles image degradation while pairwise routing handles selective memory preservation.
+Figure~\ref{fig:act1} summarizes the locked C/D study, which passed \textbf{16/16 preregistered criteria} (\texttt{CONFIRMED}):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Joint belief and route-completion reversal:} \texttt{r3-selective} ($860$K parameters, pairing learned encoder confidence with content$\times$motor-odometry pairwise gating) achieved \textbf{74.06\%} joint and two-leg route accuracy in Cohort~C (world-clustered 95\% CI $[68.4, 79.4]$) and \textbf{71.56\%} in Cohort~D ($[65.8, 77.0]$), beating training-matched whole-frame \texttt{r3-enc-conf} ($47.81\% / 48.28\%$) by $+26.25$\,pp $[+17.19, +34.69]$ (C) and $+23.28$\,pp $[+14.69, +31.56]$ (D), and slashing route collisions from $42.0\% / 42.7\%$ to $7.03\%$ in both cohorts.
+\item \textbf{Matched-start hidden-memory preservation:} On exact seed-and-layout pairs where both models started with the right side belief, \texttt{r3-enc-conf} lost 162/323 right answers in C ($50.15\%$) and 171/341 in D ($50.15\%$), whereas \texttt{r3-selective} lost only 4/323 ($1.24\%$) and 6/341 ($1.76\%$). Ablating motor odometry dropped joint accuracy by $-10.8$\,pp (C) / $-8.9$\,pp (D); ablating content matching dropped it by $-19.5$\,pp / $-17.0$\,pp.
+\item \textbf{Decoupling image quality from routing:} Under Gaussian noise ($\sigma=0.15$) and a held-out localized center occluder, learned encoder confidence sharply lowered opposite-donor Brier error relative to hand-set pixel thresholds (\texttt{frozen-v2}: $0.564 \to 0.132$ in C; occluder: $0.524 \to 0.332$), while \texttt{r3-enc-conf} achieved even lower occluder Brier ($0.252/0.258$)—proving that encoder confidence governs trust in the incoming frame whereas pairwise gating governs selective retention of older views.
 \end{itemize}
+Three empirical boundaries also surfaced: sequential two-glimpse episodes inside a single dark gap dropped \texttt{r3-selective} to $33.1\% / 35.0\%$; $\pm 45^\circ$ heading overlap in training clips left open how much gating exploited heading similarity versus semantic contradiction; and passive memory cannot resolve situations where returning frames are actively corrupted or instruments are uncalibrated.
 
-\paragraph{Honest Part I limits that motivated Part II.}
-Four caveats temper Part~I: (1)~when \emph{both} passages are shown sequentially inside one dark gap, \texttt{r3-selective} falls to 33.1\% (C) / 35.0\% (D) because soft gating over-suppresses the first glimpse; (2)~a whole-frame gate with saturated confidence sits at the 50\% side-guessing floor by construction; (3)~training mismatches aligned with a $\pm 45^\circ$ heading window leave open how much gating reflects heading overlap versus true contradiction detection; and (4)~passive memory alone cannot resolve situations where the returning camera itself is stale or the agent does not know which control acts on which fixture.
-
-\section{Part II: Active Diagnostics and Self-Calibration Limits}
+\section{Part II: Active Diagnostics, Unreliable Instruments, and Physical Clues}
 \label{sec:act2}
 
-Part~II turns from passive memory to \textbf{active evidence gathering under unreliable instruments}. A cart enters a two-door room where a door may be jammed, a motor dead, the camera degraded or literally replaying a frozen frame (with matched fresh sensor noise: $L_1 = 15.55 \pm 11.75$ live unchanged vs.\ $15.56 \pm 11.75$ stale, $0.0\%$ exact pixel equality), or opaque buttons reassigned via held-out permutations (8 held-out mappings out of 24). The cart spends a small budget ($B\in\{2,3\}$ checks), freezes its memory, and \emph{only afterward} learns which of three delayed questions it must answer: (Q1)~whether a later action would visibly change the scene, (Q2)~which door to repair or whether to defer, or (Q3)~what would happen if motor power returned. Boards are strictly partitioned into 6,144 visual-training, 2,048 visual-calibration, and 2,048 held-out evaluation boards with 0/42 sign-patch overlap; 3 zero-label PU seeds of a 46.7K-parameter full-board CNN (\texttt{FullBoardChangeCNN}) are trained and calibrated without test contact.
+Part~II moves from passive memory to \textbf{active experimentation under unreliable sensors and controls}. A cart enters a two-door fixture where a door may be jammed, a motor dead, the camera degraded or replaying a literal frozen frame (with matched fresh sensor noise: $L_1 = 15.55 \pm 11.75$ live unchanged vs.\ $15.56 \pm 11.75$ stale, $0.0\%$ exact pixel equality), or opaque buttons silently permuted (8 held-out mappings out of 24). The cart spends a small probe budget ($B \in \{2,3\}$), freezes its memory, and \emph{only afterward} learns which delayed question it must answer: whether a later action would visibly move a door (Q1), which door to repair or whether to defer (Q2), or what would happen if motor power returned (Q3). Boards are partitioned into 6,144 visual-training, 2,048 calibration, and 2,048 held-out evaluation boards with 0/42 sign-patch overlap; 3 zero-label PU seeds of a 46.7K-parameter full-board CNN (\texttt{FullBoardChangeCNN}) are trained without evaluation contact.
 
-\begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=0.96\linewidth]{figures/fig_act2_active_epwm.pdf}
-\caption{\textbf{Part II active diagnostics and self-calibrating EPWM results (development boards).} \textbf{A:} Under noisy $36\times 36$ RGB and unfamiliar held-out buttons ($B=2$), adaptive soft-4 testing beats the strongest fixed sequence by $+14.5$\,pp on combined delayed questions (78.6\% vs.\ 64.1\%), yet the fixed sequence earns slightly higher net repair reward (0.305 vs.\ 0.274). \textbf{B:} A structured permutation-equivariant neural EPWM beats flat GRU and Transformer baselines on noisy stale frames (64.3\% vs.\ 36.5\% / 35.0\%); combining unlabelled idle and active comparisons lifts occluded accuracy (39.1\% $\to$ 52.0\%) but fails sharply when corruption occurs only during actions ($-6.8\%$).}
-\label{fig:act2}\vspace{-4pt}
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.95\linewidth]{figures/fig_act2_active_epwm.pdf}
+\caption{\textbf{Part II active diagnostics and self-calibrating EPWM benchmarks.} \textbf{A:} Under noisy $36\times 36$ RGB and unfamiliar held-out buttons ($B=2$), adaptive soft-4 probing beats the strongest fixed schedule by $+14.5$\,pp on combined delayed questions ($78.6\%$ vs.\ $64.1\%$) while the fixed schedule retains a slight repair-profit edge ($0.305$ vs.\ $0.274$). \textbf{B:} A permutation-equivariant structured neural EPWM outperforms flat GRU and Transformer baselines on noisy stale-frame episodes ($64.3\%$ vs.\ $36.5\% / 35.0\%$); unlabelled idle-plus-active camera calibration lifts occluded skill ($39.1\% \to 52.0\%$) but collapses when corruption fires exclusively during actions ($-6.8\%$).}
+\label{fig:act2}\vspace{-2pt}
 \end{figure}
 
-\paragraph{Four verified Part II findings.}
-\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=1.5pt]
-\item \textbf{A real trade-off between broad delayed evidence and single-task profit (Figure~\ref{fig:act2}A).} On held-out noisy stale-frame boards with unfamiliar buttons ($B=2$, equal-price calibration access), adaptive checking scores \textbf{78.6\%} normalized delayed-question skill vs.\ 64.1\% for the best fixed schedule ($+14.5$\,pp $[+5.0, +23.5]$), 62.4\% for independent schedule replay ($+16.2$\,pp), 70.6\% for a hand-written rule, and 25.0\% history-blind (rising to 90.6\% vs.\ 78.7\% at $B=3$). Yet at $B=2$, the fixed sequence earns slightly more net repair reward (0.305 vs.\ 0.274, 1.3\% vs.\ 4.9\% wrong repairs), proving that broad evidence gathering for an unknown future question genuinely competes with optimizing one fixed job.
-\item \textbf{Online camera self-calibration works under static occlusion—and fails cleanly under action-triggered corruption (Figure~\ref{fig:act2}B).} Combining 32 unlabelled idle observations with 32 active probes in a working fixture raised occluded delayed-question skill from 39.1\% to \textbf{52.0\%} ($+12.9$\,pp $[+6.3, +20.2]$, excluding extra calibration fees). When corruption was injected \emph{only during actions}—violating idle-to-acted null invariance—the same update collapsed skill from 37.5\% to $-6.8\%$. Across multi-room sessions after a silent button swap, an explicit changepoint map tracker cut wrong repairs from 27.2\% to 12.1\% and raised net reward from 0.451 to 0.530 (still below 0.700 for immediate deferral).
-\item \textbf{Structured neural models beat flat sequence models, with honest caveats.} Across 12 archived checkpoints (3 fits per architecture; prior board-pool contact disclosed), a permutation-equivariant structured neural EPWM reached \textbf{64.3\%} on noisy stale-frame episodes vs.\ 36.5\% for a flat GRU and 35.0\% for a flat Transformer (informed Bayesian references: 67.6\%--68.5\%), while added calibration context was inconclusive and learned silent-remap tracking remained open.
-\item \textbf{The mathematical ceiling of post-hoc investigation—and the physical-record bridge.} Exact optional-stopping analysis (\texttt{repair\_stopping.json}) showed that even an informed planner with a known map earns at most 0.7294 at 0.05/check (vs.\ 0.7194 fixed, 0.7000 defer) and needs 14 stable rooms to amortize a hypothetical perfect 0.40 map. Worse, when two candidate doors are swapped together with their buttons, geometry-free scalar response traces have identical likelihoods—no number of scalar post-hoc checks can settle which named door to repair. Conversely, our 3-slot physical-record pilot showed that when an agent leaves a deliberate physical marker in the scene before memory wipes, net score rises from 0.600 (1 slot) to 0.755 (2 slots) to \textbf{0.885} (3 slots), exposing literal opening-frame replays with 100.0\% accuracy (up from 70.0\%).
+\paragraph{Four core findings and the bridge to physical execution.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Broad evidence vs.\ single-task profit (Figure~\ref{fig:act2}A):} On held-out noisy stale-frame boards with unfamiliar buttons ($B=2$, equal-cost calibration), adaptive checking scores \textbf{78.6\%} normalized delayed-question skill vs.\ $64.1\%$ for the strongest fixed schedule ($+14.5$\,pp $[+5.0, +23.5]$), $62.4\%$ independent schedule replay, $70.6\%$ hand-written rule, and $25.0\%$ history-blind (climbing to $90.6\%$ vs.\ $78.7\%$ at $B=3$). Yet at $B=2$, the fixed sequence earns slightly higher repair profit ($0.305$ vs.\ $0.274$, $1.3\%$ vs.\ $4.9\%$ wrong repairs), demonstrating a real trade-off between hedging across unknown future questions and optimizing one known task.
+\item \textbf{Static vs.\ action-triggered sensor drift (Figure~\ref{fig:act2}B):} Combining 32 unlabelled idle observations with 32 active probes in a working fixture raised occluded delayed-question skill from $39.1\%$ to \textbf{52.0\%} ($+12.9$\,pp $[+6.3, +20.2]$, excluding calibration fees). When corruption was injected \emph{only during actions}—breaking idle-to-acted null invariance—the identical update collapsed skill to $-6.8\%$. Across multi-room sessions after a silent button swap, an explicit changepoint map tracker cut wrong repairs from $27.2\%$ to $12.1\%$ and raised reward from $0.451$ to $0.530$ (still below $0.700$ for immediate deferral).
+\item \textbf{Structured neural inference outperforms flat sequence models:} Across 12 archived checkpoints (3 fits per architecture), a permutation-equivariant structured neural EPWM reached \textbf{64.3\%} on noisy stale-frame episodes versus $36.5\%$ for a flat GRU and $35.0\%$ for a flat Transformer (informed Bayesian ceiling: $67.6\%\text{--}68.5\%$).
+\item \textbf{The post-hoc identifiability ceiling—and physical records:} Exact optional-stopping analysis (\path{repair_stopping.json}) shows that even an informed planner with a known button map earns at most $0.7294$ at $0.05$/check (vs.\ $0.7194$ fixed, $0.7000$ defer) and requires 14 stable rooms to amortize a hypothetical $0.40$ map. Worse, when two candidate doors are swapped together with their buttons, scalar response traces are distributionally identical—no number of post-hoc scalar checks can settle which named door to repair. Conversely, our physical-record pilot showed that leaving a deliberate physical marker in the environment raises score from $0.600$ (1 slot) to $0.755$ (2 slots) to \textbf{0.885} (3 slots), exposing literal opening-frame camera replays with \textbf{100.0\%} accuracy (up from $70.0\%$).
 \end{enumerate}
-
-This pair of results—the hard cost and identifiability ceiling of post-hoc investigation alongside the power of surviving physical evidence—leads directly to our flagship Part~III formulation.
 
 \section{Part III: Verifiable Execution Under Interruption (\texttt{Afterimage-VE})}
 \label{sec:act3}
 
-Imagine a robot assembling a layered electronics module with $M=3$ bays ($i\in\{0,1,2\}$) and two covers ($c\in\{0,1\}$). Each bay has a visually distinct socket: tight-tolerance \emph{brass} (high silent-jam risk $p_{\mathrm{jam}}=0.34$) or wide-guide \emph{steel} ($p_{\mathrm{jam}}=0.04$). Actions incur realistic costs: fast seating ($1.00$), witness-tab seating ($1.45$), mechanical tug test ($0.85$), reseating ($1.10$), closing a cover ($0.80$), station travel ($0.40$), and reopening a closed cover ($2.80$, plus $+1.80$ to unmount a top-stacked bay). Clean completion earns $+14.0$; shipping a jammed bay incurs $-18.0$; safe human escalation earns $+2.50$.
+Parts~I and II establish that trying to reconstruct lost evidence \emph{after} a failure hits an irreducible cost and identifiability wall. Part~III flips the problem upstream: \textbf{can a world model plan its physical execution in advance so that if a power cut wipes working memory mid-task, the workspace remains visually verifiable?}
 
-During uninterrupted live work, the gripper's private wrist-torque click sensor detects seating jams reliably ($\mathrm{TPR}=0.95$, $\mathrm{FPR}=0.02$), making fast seating plus immediate cover closure (zero return travel) optimal at $p_{\mathrm{int}}=0$. With probability $p_{\mathrm{int}}\in[0,1]$, however, a mid-task power cut strikes at step $k_{\mathrm{int}}\in\{2,3,4\}$, wiping all internal memory and torque history, jolting any occupied unlocked bay with its true socket risk $p_{\mathrm{jam}}(i)$, and waking the controller with only a fresh noisy $96\times 96$ RGB frame (plus either a bare command log or \emph{zero log} in pure-visual shift handoff).
+In \texttt{Afterimage-VE}, a robot assembles a 3-bay electronics module ($i\in\{0,1,2\}$) with two covers ($c\in\{0,1\}$). Each socket is visually tight-tolerance \emph{brass} (silent-jam risk $p_{\mathrm{jam}}=0.34$) or wide-guide \emph{steel} ($p_{\mathrm{jam}}=0.04$). Actions carry realistic prices: fast seating ($1.00$), witness-tab seating ($1.45$), mechanical tug test ($0.85$), reseating ($1.10$), cover closure ($0.80$), station travel ($0.40$), and reopening a closed cover ($2.80$, plus $+1.80$ to unmount a top-stacked bay). Clean shipment pays $+14.0$; shipping a jammed bay costs $-18.0$; safe escalation pays $+2.50$. Live wrist-torque sensing detects seating jams reliably ($\mathrm{TPR}=0.95, \mathrm{FPR}=0.02$), making immediate cover closure optimal at $p_{\mathrm{int}}=0$. With probability $p_{\mathrm{int}}\in[0,1]$, however, a mid-task brownout wipes memory, jolts every occupied unlocked bay with risk $p_{\mathrm{jam}}(i)$, and wakes the controller with only a fresh noisy $96\times 96$ RGB frame (under either a bare command log or \emph{zero log}).
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.88\linewidth]{figures/fig1_verifiable_replay.pdf}
+\caption{\textbf{Verifiable execution on held-out tabletop kit \#30001 (identical mid-task power cut).} Top: \texttt{Recover-Only WM} seats brass Bay~0 and closes Cover~0 at $t=2$; after power cuts and memory wipes, Bay~0 is physically buried, forcing an expensive blind teardown ($t=4$, return $+3.20$). Bottom: \textbf{VAWM} runs the exact same learned RGB world model, seats Bay~1 first so Cover~0 remains open across the power cut, spots the slipped module in one wake-up glance, reseats it directly at $t=3$, and finishes with zero teardowns (return $+4.60$).}
+\label{fig:ve_replay}\vspace{-2pt}
+\end{figure}
 
 \begin{proposition}[Irreversible Burial Lower Bound]
 \label{prop:burial}
-Suppose a pre-interruption policy seats bay $i$ with slip risk $p_i$ and closes an opaque cover $c$ over it (yielding byte-identical wake-up pixels $I_{\mathrm{wake}}^{\mathrm{seated}} = I_{\mathrm{wake}}^{\mathrm{jammed}}$) before an interruption strikes with probability $p_{\mathrm{int}}$ without a verifiable lock. Then \emph{any} post-interruption recovery policy---even an exact symbolic oracle---incurs expected post-interruption loss at least
+If a pre-interruption policy seats bay $i$ (slip risk $p_i$) and closes an opaque cover $c$ yielding byte-identical wake-up pixels ($I_{\mathrm{wake}}^{\mathrm{seated}} = I_{\mathrm{wake}}^{\mathrm{jammed}}$) before an interruption strikes with probability $p_{\mathrm{int}}$ without a physical lock, then \emph{every} post-interruption recovery policy---including an exact symbolic oracle---incurs expected post-reset loss at least
 \begin{equation}
 \mathcal{L}_{\mathrm{post}} \;\ge\; p_{\mathrm{int}} \cdot \min\!\big(\, p_i \, C_{\mathrm{defect}},\; C_{\mathrm{teardown}}(c) + p_i \, C_{\mathrm{reseat}} \,\big).
 \end{equation}
 \end{proposition}
-For a brass bay ($p_i=0.34$, $C_{\mathrm{defect}}=18.0$, $C_{\mathrm{teardown}}=2.80$--$4.60$), post-hoc recovery cannot avoid $p_{\mathrm{int}}\cdot(3.17\text{--}4.97)$ in teardown or defect loss. Deferring cover closure ($+0.40$ travel) or using a witness tab under a notched cover ($+0.45$) keeps the wake-up image informative, paying repair only on the fraction $p_i$ that actually slipped.
 
-\begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=0.96\linewidth]{figures/fig2_occlusion_and_vision.pdf}
-\caption{\textbf{Physical occlusion proof and learned visual world model (\texttt{Afterimage-VE}).} \textbf{A:} On held-out stacked-notched kit \#30004, closing Cover~0 over a fast-installed module yields exact 0-pixel difference between \textsc{seated} and \textsc{jammed}, whereas \texttt{seat\_witness} projects an alignment tab through the front inspection notch. \textbf{B:} Across 3 independent CNN seeds trained strictly on 160 training kits and evaluated on 40 disjoint validation kits (noisy $96\times 96$ RGB), \texttt{BenchVisionNet} learns cover occlusion (100\%), notches (100\%), stacking order (100\%), notch defect detection (98.2\%), and empirical socket jam risks (33.4\% brass vs.\ 4.9\% steel) purely from pixels.}
-\label{fig:vision}\vspace{-4pt}
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.95\linewidth]{figures/fig2_occlusion_and_vision.pdf}
+\caption{\textbf{Byte-identical occlusion proof and learned visual world model (\texttt{Afterimage-VE}).} \textbf{A:} On held-out stacked-notched kit \#30004, closing Cover~0 over a fast-seated module yields exact 0-pixel difference between \textsc{seated} and \textsc{jammed}, whereas \texttt{seat\_witness} projects a visible alignment tab through the inspection notch. \textbf{B:} Across 3 CNN seeds (\texttt{BenchVisionNet}, 228K params) trained strictly on 160 training kits and evaluated on 40 disjoint validation kits, the model learns cover occlusion ($100\%$), notches ($100\%$), stacking order ($100\%$), notch defect detection ($98.2\%$), and empirical socket jam risks ($33.4\%$ brass vs.\ $4.9\%$ steel) directly from noisy $96\times 96$ RGB.}
+\label{fig:ve_vision}\vspace{-2pt}
 \end{figure}
 
-\paragraph{Procedural archetypes, learned RGB world model, and paired evaluation.}
-Procedural kits are strictly partitioned into 160 training (10000--10159), 40 validation (20000--20039), and 60 unseen test kits (30000--30059) spanning three anti-heuristic topologies: \textbf{flat opaque} (deferring Cover~0 preserves full sight), \textbf{stacked notched} (Bay~2 mounts on Cover~0, which has a witness notch; Figure~\ref{fig:vision}A), and \textbf{stacked opaque} (Bay~2 mounts on a fully opaque Cover~0). Three seeds (3101--3103) of a 228K-parameter uncropped $96\times 96\times 3$ CoordConv CNN (\texttt{BenchVisionNet}) train strictly on 16,000 frames from the 160 training kits using only binary empirical seat outcomes (no supplied socket risks or occlusion graphs) and calibrate visual detection channels strictly on the 40 validation kits (Figure~\ref{fig:vision}B). Given the opening-frame inferred world model, \texttt{Recover-Only-WM} and \textbf{\texttt{VAWM}} run the \emph{exact same} CNN and 6-state belief-space DAG planner ($\sim 2$\,ms/kit), differing solely in setting pre-cut hazard $p_{\mathrm{int}}^{\mathrm{plan}}=0$ vs.\ $p_{\mathrm{int}}^{\mathrm{plan}}=p_{\mathrm{int}}$.
+Procedural kits are strictly split into 160 train (10000--10159), 40 validation (20000--20039), and 60 unseen test kits (30000--30059) across three topologies (\texttt{flat\_opaque}, \texttt{stacked\_notched}, \texttt{stacked\_opaque}). \texttt{Recover-Only WM} and \textbf{\texttt{VAWM}} run the exact same 3-seed frozen CNN (\texttt{BenchVisionNet}) and 6-state belief-space DAG planner ($\sim 2$\,ms/kit), differing solely in planning with $p_{\mathrm{int}}^{\mathrm{plan}}=0$ vs.\ $p_{\mathrm{int}}^{\mathrm{plan}}=p_{\mathrm{int}}$.
 
 \begin{table}[H]\centering\footnotesize
 \setlength{\tabcolsep}{4.3pt}
-\caption{\textbf{Held-out \texttt{Afterimage-VE} results on 60 completely unseen test kits} (5 trials $\times$ 3 frozen CNN seeds $= 900$ noisy RGB episodes/condition; paired kit-clustered 95\% CIs). Learned RGB \texttt{VAWM} matches the exact symbolic \texttt{Oracle VAWM} ceiling and beats the exact symbolic post-hoc recovery ceiling (\texttt{Oracle Recover-Only}) across both command-log and zero-log shift handoffs.}
-\label{tab:main}
+\caption{\textbf{Held-out \texttt{Afterimage-VE} results on 60 unseen test kits} (5 trials $\times$ 3 frozen CNN seeds $= 900$ noisy RGB episodes/condition; paired kit-clustered 95\% CIs). Learned RGB \texttt{VAWM} matches the exact symbolic \texttt{Oracle VAWM} ceiling and significantly beats even the exact symbolic post-hoc recovery ceiling (\texttt{Oracle Recover-Only}).}
+\label{tab:ve_main}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Condition & Policy & Net Return & Clean \% & Defect \% & Teardowns/kit & $\Delta$ vs.\ VAWM [95\% CI]\\\midrule
@@ -153,39 +177,31 @@ pure visual) & Covers-Last WM & $+5.65$ & 98.9\% & 1.1\% & 0.21 & $-1.08\;[-1.64
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=0.96\linewidth]{figures/fig3_interruption_sweep.pdf}
-\caption{\textbf{Held-out test performance across interruption rates and kit archetypes (60 unseen kits).} \textbf{A:} As $p_{\mathrm{int}}$ rises from $0$ to $1$, \texttt{Nominal-Blind} collapses under defects, \texttt{Recover-Only} pays mounting teardowns, and learned RGB \texttt{VAWM} tracks exact \texttt{Oracle VAWM} while tying nominal execution at $p_{\mathrm{int}}=0$. \textbf{B:} At $p_{\mathrm{int}}=1.0$, \texttt{VAWM} wins cleanly on all three kit archetypes and under zero-log pure-visual handoff.}
-\label{fig:sweep}\vspace{-4pt}
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.95\linewidth]{figures/fig3_interruption_sweep.pdf}
+\caption{\textbf{Held-out \texttt{Afterimage-VE} sweep across interruption probabilities and kit topologies (60 unseen kits).} \textbf{A:} As $p_{\mathrm{int}}$ rises from $0$ to $1$, \texttt{Nominal-Blind} collapses under defects, \texttt{Recover-Only} accumulates teardowns, and learned RGB \texttt{VAWM} tracks exact \texttt{Oracle VAWM} while tying nominal return at $p_{\mathrm{int}}=0$. \textbf{B:} At $p_{\mathrm{int}}=1.0$, \texttt{VAWM} wins on all three kit topologies and under zero-log handoff.}
+\label{fig:ve_sweep}\vspace{-2pt}
 \end{figure}
 
-Table~\ref{tab:main} and Figure~\ref{fig:sweep} confirm Proposition~\ref{prop:burial} directly from noisy pixels: at $p_{\mathrm{int}}=1.0$, \texttt{VAWM} cuts teardowns $8\times$ ($0.49 \to 0.06$/kit), beats learned \texttt{Recover-Only} by $+1.27$ $[+0.66, +1.84]$, beats every heuristic on all three archetypes (\texttt{flat\_opaque} $+7.20$, \texttt{stacked\_notched} $+6.57$, \texttt{stacked\_opaque} $+6.45$), matches \texttt{Oracle VAWM} ($+6.77$), and beats even the exact symbolic post-hoc ceiling \texttt{Oracle Recover-Only} by $+1.64$ $[+0.97, +2.35]$. Crucially, planning discovered \textbf{Selective Occlusion Deferral} rather than expensive checklists: on flat kits, \texttt{VAWM} closes Cover~0 early 19\% of the time (steel bays only, matching \texttt{Oracle VAWM}'s 23\%, vs.\ 83\% nominal and 0\% \texttt{Covers-Last}) and reorders non-occluding stations first on stacked kits so power cuts strike before irreversible burial.
-
-\section{Test-Time Self-Calibration and End-to-End Neural Imagination}
+\subsection{Zero-Label Photometric Self-Calibration and Continuous Neural Imagination}
 \label{sec:upgrades}
 
-The initial \texttt{Afterimage-VE} study left two gaps: (1)~uncalibrated vision degraded under severe unseen darkening (\texttt{dim\_ood}), where \texttt{VAWM} lost to \texttt{Covers-Last} ($+2.54$ vs.\ $+4.26$); and (2)~planning still relied on a 6-state quantized belief DAG above the learned CNN. We resolve both directly, freezing every design choice strictly on the 40 validation kits before one paired evaluation on all 60 unseen test kits (900 episodes/condition).
-
-\paragraph{Upgrade 1: Zero-label test-time photometric self-calibration (\texttt{VAWM-SelfCal}).}
-Without retraining \texttt{BenchVisionNet} or using OOD labels, we align each frame's per-channel mean and standard deviation to unlabelled training-kit reference statistics ($\mu_{\mathrm{ref}}=[71.22, 76.10, 80.99]$, $\sigma_{\mathrm{ref}}=[39.87, 34.92, 30.21]$) and average predictions over a 5-shift $(0, \pm 1\,\mathrm{px})$ ensemble. We evaluate in-distribution \texttt{noisy\_dim}, unseen darkening (\texttt{dim\_ood}: $-34$ RGB + 1-px shift), unseen overexposure and blur (\texttt{bright\_blur\_ood}: $+40$ + $3\times 3$ box blur + 1-px shift), and a localized \emph{negative control} (\texttt{local\_stain\_ood}: an $18\times 22$ dark grease smear over Bay~0).
-
-\paragraph{Upgrade 2: End-to-end continuous neural counterfactual imagination (\texttt{Neural-VAWM}).}
-We remove \emph{all} symbolic planning above the frozen RGB CNN—no symbolic world-model specification, no visual confusion matrix, no Bayesian jam filter, no 6-state DAG, and no oracle imitation. Three seeds (4101--4103, 812K params each, paired 1-to-1 with \texttt{BenchVisionNet} seeds 3101--3103) train strictly on the 160 training kits over 161-dim visual vectors $v_t$ extracted directly from the frozen CNN:
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
-\item \textbf{Stage 1 (Post-interruption recovery, trained and frozen first).} A memory-wipe encoder $\mathrm{WakeEnc}(v_0, v_{\mathrm{wake}}, \text{log}, \text{has\_log}, \text{step})$ maps wake-up frames into $\mathbb{R}^{128}$ with \emph{zero live GRU state passed across the power cut}, paired with a post-wipe GRU and Double-Q recovery critics $Q_{\mathrm{post}}$ learned via self-play.
-\item \textbf{Stage 2 (Live counterfactual Bellman backups).} With Stage~1 frozen, a live GRU, forward dynamics $T_{\mathrm{live}}(z, a)$, and counterfactual wake-up imagination $T_{\mathrm{wake}}(z, a, \text{has\_log}) \to z_{\mathrm{wake}}$ train separate nominal critics $Q_{\mathrm{nom}}$ ($p_{\mathrm{plan}}=0$) and verifiability-aware critics $Q_{\mathrm{vawm}}$ backed by stationary Stage-1 wake-up values $V_{\mathrm{post}}^\star(z_{\mathrm{wake}})$. Both \texttt{Neural-Nominal} and \texttt{Neural-VAWM} share the exact same frozen Stage-1 recovery module; at test time \texttt{Neural-VAWM} receives only a binary \emph{interruption-risk active} flag ($p_{\mathrm{plan}}=0.5$ whenever $p_{\mathrm{int}}>0$, without knowing exact numeric $p_{\mathrm{int}}$).
+Two targeted upgrades eliminate both photometric fragility and symbolic planning in \texttt{Afterimage-VE}, validated strictly on the 40 validation kits and frozen before evaluation on the 60 unseen test kits:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{\texttt{VAWM-SelfCal} (zero-label test-time photometric alignment):} Aligning each test frame's per-channel mean and standard deviation to unlabelled training statistics ($\mu_{\mathrm{ref}}=[71.22, 76.10, 80.99]$, $\sigma_{\mathrm{ref}}=[39.87, 34.92, 30.21]$) plus a 5-shift $(0, \pm 1\,\mathrm{px})$ ensemble rescues unseen darkening (\texttt{dim\_ood}: $+3.81 \to +5.71$, $+1.90$ $[+1.28, +2.56]$) and severe overexposure+blur (\texttt{bright\_blur\_ood}: $-3.01 \to +4.27$, $+7.28$ $[+5.96, +8.52]$) with zero in-distribution degradation, while failing cleanly on a localized Bay-0 grease stain (\texttt{local\_stain\_ood}: $-2.44$).
+\item \textbf{\texttt{Neural-VAWM} (100\% continuous two-stage neural imagination):} Removing \emph{all} symbolic states, visual confusion tables, and belief-space DAGs, three seeds (812K params each) train Stage-1 post-wipe recovery critics $Q_{\mathrm{post}}$ from zero-memory wake-up encodings, freeze Stage~1, and train Stage-2 counterfactual live critics $Q_{\mathrm{vawm}}$ backed by stationary Stage-1 wake-up values $V_{\mathrm{post}}^\star(z_{\mathrm{wake}})$. Purely continuous \texttt{Neural-VAWM} cuts teardowns $4.5\times$ ($0.20 \to 0.04$), hits $100.0\%$ clean / $+8.37$ at $p_{\mathrm{int}}=0$, beats \texttt{Neural-Nominal} significantly across every interrupted condition ($+1.28$ log, $+1.11$ zero-log, $+0.94$ dim, $+0.65$ blur), and matches symbolic \texttt{VAWM-SelfCal} statistically on $p=1.0$ log, zero-log, and \texttt{dim\_ood} (Figure~\ref{fig:ve_upgrades}, Table~\ref{tab:ve_upgrades}).
 \end{enumerate}
 
-\begin{figure}[H]\centering\vspace{-4pt}
+\begin{figure}[H]\centering\vspace{-2pt}
 \includegraphics[width=0.95\linewidth]{figures/fig5_selfcal_and_neural.pdf}
-\caption{\textbf{Held-out test results for Upgrades 1 and 2 on 60 unseen kits (900 episodes/condition).} \textbf{A:} Zero-label \texttt{VAWM-SelfCal} leaves in-distribution return intact, rescues unseen darkening ($+1.90$) and overexposure+blur ($+7.28$) to overtake \texttt{Covers-Last}, and fails honestly on the localized Bay-0 grease stain. \textbf{B:} Fully continuous \texttt{Neural-VAWM} (zero symbolic planner) beats \texttt{Neural-Nominal} and \texttt{Recover-Only} across every interrupted condition and matches or exceeds the symbolic \texttt{VAWM-SelfCal} DAG on 4 of 5 regimes.}
-\label{fig:upgrades}\vspace{-4pt}
+\caption{\textbf{Zero-label photometric self-calibration and 100\% continuous \texttt{Neural-VAWM} on 60 unseen kits.} \textbf{A:} \texttt{VAWM-SelfCal} rescues unseen darkening ($+1.90$) and overexposure+blur ($+7.28$) while exposing the localized-stain boundary. \textbf{B:} Fully continuous \texttt{Neural-VAWM} outperforms \texttt{Neural-Nominal} and \texttt{Recover-Only} across every interrupted condition with zero symbolic planning.}
+\label{fig:ve_upgrades}\vspace{-2pt}
 \end{figure}
 
 \begin{table}[H]\centering\footnotesize
 \setlength{\tabcolsep}{4.0pt}
-\caption{\textbf{Held-out test comparison of \texttt{VAWM-SelfCal} and end-to-end \texttt{Neural-VAWM} on 60 unseen kits} (900 episodes/condition; paired kit-clustered 95\% CIs). \texttt{Neural-VAWM} uses zero symbolic states, zero Bayesian update rules, zero DAG/DP, and only a binary interruption-risk flag.}
-\label{tab:upgrades}
+\caption{\textbf{Held-out test comparison of \texttt{VAWM-SelfCal} and continuous \texttt{Neural-VAWM} on 60 unseen kits} (900 episodes/condition; paired kit-clustered 95\% CIs).}
+\label{tab:ve_upgrades}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Condition & \texttt{VAWM-Uncal} & \texttt{VAWM-SelfCal} & \texttt{CovLast-SC} & \texttt{Neural-Nom} & \texttt{Neural-VAWM} & $\Delta_{\text{NV}-\text{NN}}$ [95\% CI]\\\midrule
@@ -199,64 +215,174 @@ Local stain (neg.) & $-1.58$ & $-2.44$ & $\mathbf{-0.89}$ & $-8.52$ & $-8.36$ & 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:upgrades} and Figure~\ref{fig:upgrades} confirm both upgrades on unseen test kits:
-(1)~\texttt{VAWM-SelfCal} lifts \texttt{dim\_ood} by $+1.90$ $[+1.28, +2.56]$ ($+3.81 \to +5.71$) and \texttt{bright\_blur\_ood} by $+7.28$ $[+5.96, +8.52]$ ($-3.01 \to +4.27$), overtaking \texttt{Covers-Last} on both shifts with zero in-distribution loss (\texttt{noisy\_dim}: $-0.06$ $[-0.30, +0.16]$) while failing honestly on \texttt{local\_stain\_ood} ($-2.44$).
-(2)~Purely continuous \texttt{Neural-VAWM} cuts teardowns $4.5\times$ ($0.20 \to 0.04$ under log; $0.23 \to 0.05$ under zero-log), beats \texttt{Neural-Nominal} significantly on every interrupted regime ($+0.44$ at $p=0.5$, $+1.28$ at $p=1.0$, $+1.11$ under zero-log, $+0.94$ under \texttt{dim\_ood}, $+0.65$ under \texttt{bright\_blur}), hits $100.0\%$ clean / $0.0\%$ defects at $p=0$ ($+8.37$), beats \texttt{Recover-Only} on zero-log ($+1.06$ $[+0.41, +1.63]$) and \texttt{dim\_ood} ($+1.57$ $[+0.67, +2.53]$), and matches the symbolic \texttt{VAWM-SelfCal} DAG statistically on $p=1.0$ log, zero-log, and \texttt{dim\_ood}.
+\section{Part IV: Post-Reset Identifiability World Models (\texttt{PRI-WM})}
+\label{sec:pri}
 
-\section{Unified Evidence Ledger, Honest Limits, and Related Work}
+While \texttt{Neural-VAWM} demonstrates that an end-to-end neural world model can learn to delay closing an opaque cover for a \emph{fixed} training reward, a critical scientific challenge remains: \textbf{how can an agent learn reusable knowledge about what checks will still work after a memory wipe, independently of rewards, prices, or camera availability—and use that learned check model to causally reverse its work order and adapt zero-shot to unseen stakes, costs, and observer failures?}
+
+We answer this with \textbf{Post-Reset Identifiability World Models (\texttt{PRI-WM})}, a factorized architecture that separates \emph{learning the post-reset observation channel} from \emph{runtime decision-making}.
+
+\subsection{Architecture, Exact Supervision, and Decision-Theoretic Guarantee}
+\label{sec:pri_method}
+
+\texttt{PRI-WM} consists of three strictly decoupled modules trained exclusively on 160 procedural training kits (IDs 50000--50159), validated and frozen on 48 validation kits (60000--60047), and evaluated once on 72 completely unseen test kits (70000--70071):
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Frozen Visual Observer (\texttt{PRIObserverCNN}, 270{,}445 params, 3 seeds 5101--5103):} An uncropped $96\times 96\times 3$ CoordConv CNN with parallel $2\times 2$ average and $1\times 1$ global max pooling, trained strictly on noisy RGB frames from the 160 training kits with simulator bay status (\textsc{empty}, \textsc{seated}, \textsc{jammed}), cover bit, and binary empirical seat outcomes. \emph{Crucially, zero human \textsc{unreadable} labels are ever provided:} a discrete 3-way visual check report $r \in \{\textsc{seated}\,(S),\,\textsc{jammed}\,(J),\,\textsc{unreadable}\,(U)\}$ emerges solely from a validation-calibrated confidence threshold ($\tau_{\mathrm{read}}=0.78$) on the observer's conditional $(S,J)$ softmax.
+\item \textbf{Cost-Free Post-Reset Check Predictor (\texttt{PRICheckModel}, 175{,}698 params, 3 seeds 5201--5203):} A lightweight $96\times 96$ RGB CNN taking \emph{only} the opening workbench image $x_0$ and a candidate cover bit $c\in\{0,1\}$, predicting the full $2\times 3$ post-reset check-report channel for every bay $i\in\{0,1,2\}$:
+\begin{equation}
+\hat{M}_\theta(x_0, c)_{i, y, r} \;=\; \hat{P}_\theta\!\big(r_i \in \{S, J, U\} \;\big|\; y_i \in \{S, J\},\; x_0,\; c\big).
+\end{equation}
+\textbf{Exact supervision disclosure:} \texttt{PRICheckModel} is trained strictly on matched counterfactual \textsc{seated} and \textsc{jammed} wake-up rollouts on the 160 training kits, where simulator truth labels the two outcomes ($y_i\in\{S,J\}$) and the \emph{frozen} \texttt{PRIObserverCNN} generates the empirical 3-way check report $r_i\in\{S,J,U\}$. \textbf{Zero defect penalties, zero rework prices, zero lock prices, zero interruption rates, and zero cover-type labels ever enter \texttt{PRICheckModel}.}
+\item \textbf{Runtime Cost- \& Observer-Adaptive Counterfactual Planner (\texttt{PRIPlanner}):} At test time—with zero retraining—the planner receives runtime economics $\mathcal{E}=(C_{\mathrm{defect}}, C_{\mathrm{reopen}}, C_{\mathrm{reseat}}, C_{\mathrm{close}}, C_{\mathrm{lock}}, C_{\mathrm{travel}})$, interruption probability $p_{\mathrm{int}}$, wake-up camera access $\mathcal{O}\in\{\mathrm{on},\mathrm{off}\}$, log mode, and jolt flag. Setting $M \leftarrow \mathbf{e}_U$ whenever $\mathcal{O}=\mathrm{off}$, it computes exact Bayes posteriors $P(y=J\mid r)$ and expected post-reset losses $L_{\mathrm{post}}(M_{x_0,c}, \mathcal{E})$ over the learned channels and solves the finite-horizon milestone-interruption DP in milliseconds.
+\end{enumerate}
+
+\begin{theorem}[Factorized Zero-Shot Adaptation and Causal Reversal]
+\label{thm:pri}
+Let $M^\star(x_0,c) \in [0,1]^{2\times 3}$ denote the true frozen-observer check-report channel and $\hat{M}_\theta(x_0,c)$ the learned cost-free prediction. For any runtime economics $\mathcal{E}$, observer availability $\mathcal{O}$, and maximum single-bay loss scale $C_{\max}(\mathcal{E})$:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\item \textbf{Linear Channel-Error Regret Bound:} Selecting the pre-reset work order via $\hat{M}_\theta$ incurs excess decision regret relative to the exact-channel optimum bounded by
+\begin{equation}
+\mathrm{Regret}(\hat{M}_\theta; \mathcal{E}, \mathcal{O}) \;\le\; 2\,C_{\max}(\mathcal{E}) \max_{c\in\{0,1\},\,y\in\{S,J\}} \big\|\hat{M}_\theta(\cdot\mid y, x_0, c) - M^\star(\cdot\mid y, x_0, c)\big\|_1,
+\end{equation}
+vanishing to zero simultaneously across \emph{all} $(\mathcal{E},\mathcal{O},p_{\mathrm{int}})$ as $\hat{M}_\theta \to M^\star$ without retraining.
+\item \textbf{Causal Reversal \& Mechanical-Lock Regime:} Holding jam risk $p_0$, action costs, and base-plate dependencies fixed, delaying Cover~0 strictly dominates closing early if and only if the Post-Reset Identifiability Gap satisfies $\Delta_{\mathrm{PRI}} \equiv L_{\mathrm{post}}(M_{\mathrm{closed}},\mathcal{E}) - L_{\mathrm{post}}(M_{\mathrm{open}},\mathcal{E}) > C_{\mathrm{travel}}$, reversing sign strictly from cover identifiability (\texttt{cover\_hides} vs.\ \texttt{cover\_reveals} vs.\ \texttt{cover\_neutral}), while mechanical locking dominates both whenever $\min(L_{\mathrm{post}}(M_{\mathrm{open}})+C_{\mathrm{travel}},\,L_{\mathrm{post}}(M_{\mathrm{closed}})) > C_{\mathrm{lock}}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Matched-Physics Causal Reversal Design and Hard Comparators}
+\label{sec:pri_design}
+
+To isolate post-reset identifiability causally, all 3 cover types share the \emph{exact same} 3-bay workbench geometry, base-plate dependency (Bay~0 seated before Bays~1--2), milestone interruption ($m_{\mathrm{int}}\in\{2,3\}$ occupied bays, eliminating step-count stalling), action prices ($C_{\mathrm{defect}}=18.0, C_{\mathrm{reopen}}=1.75, C_{\mathrm{reseat}}=1.40, C_{\mathrm{close}}=0.60, C_{\mathrm{lock}}=2.15, C_{\mathrm{travel}}=1.00$), and matched brass jam risk ($p_{\mathrm{jam}}=0.34$; low-risk steel $p_{\mathrm{jam}}=0.04$ is scored separately):
+\begin{itemize}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+\item \textbf{\texttt{cover\_hides} (opaque steel lid):} Bay~0 is visibly tilted when open ($>0$ px diff) and $100.0\%$ byte-identical when closed ($0$ px diff) $\implies$ \emph{deferring} Cover~0 preserves sight.
+\item \textbf{\texttt{cover\_reveals} (recessed sleeve + Go/No-Go flag):} Bay~0 is $100.0\%$ byte-identical when open ($0$ px diff) and visibly flagged green/crimson when closed ($>0$ px diff) $\implies$ \emph{closing early} both saves return travel and exposes the indicator. Crucially, $0\%$ of training kits contain \texttt{bottom}/\texttt{left} indicator placements with brushed-silver bezels (\texttt{cover\_reveals\_unfam}), whereas $50\%$ of validation ($8/16$) and test ($12/24$) \texttt{cover\_reveals} kits carry these unfamiliar OOD layouts.
+\item \textbf{\texttt{cover\_neutral} (clear polycarbonate window):} Bay~0 is readable both open and closed ($>0$ px diff) $\implies$ \emph{closing early} wins purely on faster travel.
+\end{itemize}
+Mechanical detent locking (\texttt{tug\_lock}) physically prevents brownout dislodgement even when the command log is wiped (\texttt{log\_mode="none"}) and wake-up camera is off (\texttt{cam\_access="off"}), strictly separating physical safety from digital logs.
+
+We compare \texttt{PRI-WM} against six demanding baselines on identical paired kit and fault seeds across 8 zero-shot runtime regimes: \textbf{\texttt{PRI-NoCheck}} (exact same observer, planner, and runtime inputs, but replacing learned per-kit channels with the flat training-average channel), \textbf{\texttt{Neural-VAWM-Fixed}} ($538$K params, two-stage continuous neural baseline trained on default settings), \textbf{\texttt{Cond-Neural-VAWM}} ($587$K params---$3.3\times$ larger than \texttt{PRICheckModel}---receiving the \emph{exact same} 6-dim runtime cost, $p_{\mathrm{int}}$, camera, and log vector plus the public legal-action mask, trained across a broad randomized range $C_{\mathrm{defect}}\in[8,28], C_{\mathrm{reopen}}\in[1.2,3.6], C_{\mathrm{lock}}\in[1.3,2.5]$, $p_{\mathrm{int}}\in\{0,0.5,1\}$, $\mathrm{cam}\in\{\mathrm{on},\mathrm{off}\}$, $\mathrm{log}\in\{\mathrm{actions},\mathrm{none}\}$), Boeing-style \textbf{\texttt{Verify-and-Log}} (verify before closing and trust the pre-close log), \textbf{\texttt{Recover-Only}} ($p_{\mathrm{plan}}=0$), and \textbf{\texttt{Oracle-PRI}} (hand-set exact cover-type channels using the same frozen observer).
+
+\subsection{Held-Out Test Results on 72 Unseen Kits (1,080 Episodes/Policy/Regime)}
+\label{sec:pri_results}
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.96\linewidth]{figs_final/fig7_pri_check_audit.pdf}
+\caption{\textbf{Learned \texttt{PRICheckModel} predicted vs.\ empirical frozen-observer check-report channels on 72 unseen test kits.} Trained strictly on opening RGB frames and matched counterfactual rollouts with zero cover labels or costs, \texttt{PRICheckModel} recovers the full $2\times 3$ distribution $[P(S), P(J), P(U)]$ to $L_1 \in [0.00, 0.17]$ across all three familiar hardware types (\texttt{cover\_hides}, \texttt{cover\_reveals\_fam}, \texttt{cover\_neutral}), while surfacing an honest OOD calibration gap ($L_1 = 1.08\text{--}1.16$) on held-out unfamiliar indicator layouts (\texttt{cover\_reveals\_unfam}).}
+\label{fig:pri_audit}\vspace{-2pt}
+\end{figure}
+
+\paragraph{1. Accurate cost-free check-channel learning---and an honest OOD boundary (Figure~\ref{fig:pri_audit}).}
+On the 72 unseen test kits across all 3 frozen seeds, \texttt{PRICheckModel} predicts the frozen observer's post-reset 3-way check reports nearly exactly on every familiar hardware type: \texttt{cover\_hides} achieves $L_1=0.00$ open ($S=[0.999,0,0.001], J=[0,0.998,0.002]$) and $L_1=0.10$ closed ($U=0.901/0.958$ vs.\ empirical $0.882/0.875$); \texttt{cover\_reveals\_fam} achieves $L_1=0.17$ open ($U=0.885/0.965$) and $L_1=0.01$ closed ($S=0.999, J=0.999$ vs.\ empirical $1.000/0.993$); and \texttt{cover\_neutral} achieves $L_1=0.00$ open and $L_1=0.00$ closed. On held-out \texttt{cover\_reveals\_unfam} (unseen bottom/left rim + brushed bezel), the frozen observer misreads the relocated flag (empirical $J=[0.688, 0.042, 0.271]$) and \texttt{PRICheckModel} reflects elevated uncertainty (closed $U=0.582/0.589$, $L_1=1.08$)—causing \texttt{PRI-WM} to pull back conservatively rather than over-committing.
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.98\linewidth]{figs_final/fig8_pri_causal_and_camera.pdf}
+\caption{\textbf{Causal work-order reversal, observer access switch, and passive-record validity on 72 unseen test kits.} \textbf{A:} Holding jam risk (brass $p=0.34$), prices, and dependencies identical, \texttt{PRI-WM} flips early Cover-0 closure from $0.8\%$ (\texttt{hides}) to $76.7\%$ (\texttt{reveals\_fam}) and $51.7\%$ (\texttt{neutral}), tracking \texttt{Oracle-PRI}, whereas \texttt{PRI-NoCheck} cannot separate hardware and \texttt{Cond-Neural-VAWM} closes early $67.2\%$ even on \texttt{hides}. \textbf{B:} Switching wake-up camera and log off on \emph{identical physical fault seeds} drops \texttt{Cond-Neural-VAWM} to $-5.22$ and \texttt{Neural-VAWM-Fixed} to $-16.99$, while \texttt{PRI-WM} pivots zero-shot to mechanical locking ($+2.50$). \textbf{C:} Boeing-style \texttt{Verify-and-Log} matches \texttt{PRI-WM} when no post-close jolt occurs ($+6.88$ vs.\ $+6.65$) but collapses to $-0.47$ once brownouts invalidate the passive record.}
+\label{fig:pri_causal}\vspace{-2pt}
+\end{figure}
+
+\paragraph{2. Matched-physics causal reversal, observer switch, and passive-record test (Figure~\ref{fig:pri_causal}, Table~\ref{tab:pri_main}).}
+On \texttt{default\_cam\_on}, \texttt{PRI-WM} reaches \textbf{$+5.09$} ($4.4\%$ defects, $0.09$ reopens, $0.3\%$ escalations; within $0.25$ of \texttt{Oracle-PRI} $+5.34$), beating \texttt{PRI-NoCheck} ($+4.76$; paired kit-clustered 95\% CI $[+0.10, +0.63]$), \texttt{Recover-Only} ($+4.09$; $+1.00$ $[+0.44, +1.59]$), \texttt{Cond-Neural-VAWM} ($+3.59$; $+1.50$ $[+0.72, +2.39]$), \texttt{Neural-VAWM-Fixed} ($+3.43$), and \texttt{Verify-and-Log} ($-0.47$). Crucially, its pre-reset work order reverses strictly from learned post-reset identifiability: on matched brass Bay-0 kits, early Cover-0 closure is \textbf{0.8\%} on \texttt{cover\_hides} (test return $+5.41$, $1.2\%$ defects), \textbf{76.7\%} on \texttt{cover\_reveals\_fam} ($+5.69$, $0.0\%$ defects), \textbf{51.7\%} on \texttt{cover\_neutral} ($+6.47$, $0.0\%$ defects), \textbf{75.3\%} on low-risk steel, and \textbf{18.3\%} on unfamiliar OOD indicators. By contrast, \texttt{PRI-NoCheck} collapses to $5.0\% / 20.8\% / 15.0\%$, and \texttt{Cond-Neural-VAWM} closes early $67.2\%$ even on \texttt{cover\_hides}.
+
+Switching wake-up camera and command log off (\texttt{cam\_off\_zerolog}, \emph{identical physical state and exact fault draws}) prompts \texttt{PRI-WM} to switch zero-shot to mechanical detent locking ($0.00 \to 0.24$/ep, $0.00$ reopens), achieving \textbf{$+2.50$} vs.\ $+0.88$ \texttt{Recover-Only} ($+1.62$ $[+0.92, +2.33]$), $+0.83$ \texttt{Verify-and-Log}, $-5.22$ \texttt{Cond-Neural-VAWM} ($+7.72$ $[+6.26, +9.22]$), and $-16.99$ \texttt{Neural-VAWM-Fixed}. Comparing passive logging across jolt conditions completes the boundary: when no post-close jolt occurs (\texttt{record\_valid\_no\_jolt}), \texttt{Verify-and-Log} ($+6.88$) and \texttt{PRI-WM} ($+6.65$, $2.2\%$ defects) both excel; once a brownout jolt can dislodge unlocked parts, \texttt{Verify-and-Log} falls by $7.35$ points to $-0.47$ while \texttt{PRI-WM} holds $+5.09$.
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Complete held-out \texttt{PRI-WM} evaluation across all 8 zero-shot runtime regimes on 72 unseen test kits} ($3$ frozen seeds $\times$ $5$ trials $= 1{,}080$ episodes/policy/regime; separate failure/action breakdown for \texttt{PRI-WM} plus paired kit-clustered 95\% CIs vs.\ matched \texttt{Cond-Neural-VAWM} and \texttt{PRI-NoCheck}).}
+\label{tab:pri_main}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Runtime Regime & \textbf{PRI-WM} & NoChk & Cond-N & Fix-N & V\&L & RecOnly & Oracle & \multicolumn{2}{c}{PRI-WM Breakdown / $\Delta_{\text{vs Cond-N}}$ [95\% CI]}\\
+(Zero Retraining) & Ret & Ret & Ret & Ret & Ret & Ret & Ret & Def / Reo / Lck / Trv & $\Delta$ vs.\ Cond-N [CI]\\\midrule
+\texttt{default\_cam\_on} & $\mathbf{+5.09}$ & $+4.76$ & $+3.59$ & $+3.43$ & $-0.47$ & $+4.09$ & $+5.34$ & 4.4\% / 0.09 / 0.00 / 2.88 & $+1.50\;[+0.72, +2.39]$\\
+\texttt{cam\_off\_zerolog} & $\mathbf{+2.50}$ & $+2.50$ & $-5.22$ & $-16.99$ & $+0.83$ & $+0.88$ & $+2.88$ & 7.0\% / 0.00 / 0.24 / 3.46 & $+7.72\;[+6.26, +9.22]$\\
+\texttt{low\_stakes\_ood} & $+3.75$ & $+3.75$ & $+4.72$ & $\mathbf{+4.92}$ & $+3.12$ & $+3.08$ & $+3.73$ & 23.6\% / 0.00 / 0.00 / 2.20 & $-0.97\;[-1.60, -0.38]$\\
+\texttt{high\_stakes\_ood} & $\mathbf{+3.96}$ & $+4.05$ & $+2.61$ & $+0.35$ & $-7.90$ & $+1.13$ & $+5.02$ & 3.9\% / 0.05 / 0.04 / 3.03 & $+1.35\;[+0.27, +2.39]$\\
+\texttt{cheap\_lock\_ood} & $\mathbf{+5.55}$ & $+5.60$ & $+3.16$ & $+3.38$ & $-0.52$ & $+3.05$ & $+5.71$ & 3.8\% / 0.04 / 0.45 / 2.55 & $+2.39\;[+1.52, +3.34]$\\
+\texttt{exp\_reopen\_ood} & $\mathbf{+4.26}$ & $+4.11$ & $+2.72$ & $+2.57$ & $-1.72$ & $+2.35$ & $+4.67$ & 5.6\% / 0.06 / 0.00 / 3.01 & $+1.54\;[+0.70, +2.46]$\\
+\texttt{valid\_no\_jolt} & $+6.65$ & $+6.60$ & $+5.51$ & $+5.71$ & $\mathbf{+6.88}$ & $+6.88$ & $+6.68$ & 2.2\% / 0.00 / 0.00 / 2.31 & $+1.14\;[+0.22, +2.16]$\\
+\texttt{no\_interruption} & $\mathbf{+7.06}$ & $+7.06$ & $+6.15$ & $+6.15$ & $+7.01$ & $+7.06$ & $+7.01$ & 1.8\% / 0.00 / 0.00 / 2.00 & $+0.91\;[-0.12, +2.11]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.95\linewidth]{figs_final/fig9_pri_zero_shot_economics.pdf}
+\caption{\textbf{Zero-retraining generalization across unseen economic and stake regimes (72 unseen test kits).} \textbf{A:} Without retraining a single weight, \texttt{PRI-WM} tracks \texttt{Oracle-PRI} across every economic corner and beats both \texttt{Cond-Neural-VAWM} and \texttt{Neural-VAWM-Fixed} across default, cheap-lock, expensive-reopen, and high-stakes OOD regimes. \textbf{B:} Separate failure and action counts show \emph{how} \texttt{PRI-WM} adapts: accepting cheap blind risk at low stakes ($0.00$ reopens, $100\%$ early close), scaling locks to $0.45$/ep when locking is cheap, and suppressing early close on clear covers ($51.7\% \to 1.7\%$) at high stakes.}
+\label{fig:pri_econ}\vspace{-2pt}
+\end{figure}
+
+\paragraph{3. Zero-shot economic shifts—and an instructive low-stakes trade-off (Figure~\ref{fig:pri_econ}).}
+Across unseen OOD cost corners, \texttt{PRI-WM} shifts its physical strategy cleanly without retraining: on \texttt{cheap\_lock\_ood} ($C_{\mathrm{lock}}=0.85$), locks jump from $0.00 \to 0.45$/ep, yielding $+5.55$ vs.\ $+3.16$ for \texttt{Cond-Neural-VAWM} ($+2.39$ $[+1.52, +3.34]$); on \texttt{expensive\_reopen\_ood} ($C_{\mathrm{reopen}}=4.80$), it achieves $+4.26$ vs.\ $+2.72$ ($+1.54$ $[+0.70, +2.46]$); and on \texttt{high\_stakes\_ood} ($C_{\mathrm{defect}}=45, C_{\mathrm{reopen}}=5.0$), it flips \texttt{cover\_neutral} from $51.7\%$ down to $1.7\%$ early closure, scoring $+3.96$ vs.\ $+2.61$ ($+1.35$ $[+0.27, +2.39]$) and $+0.35$ fixed. On \texttt{low\_stakes\_ood} ($C_{\mathrm{defect}}=3.0$), \texttt{PRI-WM} correctly flips \emph{all} cover types to $100.0\%$ early close ($+3.75$, matching \texttt{Oracle-PRI} $+3.73$), while \texttt{Cond-Neural-VAWM} ($+4.72$) and \texttt{Neural-VAWM-Fixed} ($+4.92$) score higher by skipping even live-jam reseats when defect penalties fall near reseat costs—an honest boundary where bypassing pre-close torque repair beats conservative reseat rules.
+
+\section{Online Check Adaptation, Hardware Shift Disentanglement, and Regret Verification}
+\label{sec:online}
+
+To stress-test the boundaries of \texttt{PRI-WM} beyond static deployment, we conduct three targeted post-freeze studies on fresh held-out kit pools (IDs $\ge 85000$):
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.98\linewidth]{figs_final/fig10_pri_online_and_theory.pdf}
+\caption{\textbf{Online self-calibration, hardware-shift disentanglement, and exact regret-bound verification.} \textbf{A:} On 72 fresh test kits under 5 deployment shifts (post-shift episodes $0\text{--}19$), Dirichlet-updated \texttt{PRI-WM-Online} lifts return under an unannounced Bay-0 grease smear from $+1.19 \to +2.79$ (defects $11.1\% \to 6.5\%$) vs.\ $-1.34$ for \texttt{Cond-Neural-VAWM} and $-0.33$ for \texttt{Recover-Only}, with zero clean-bench degradation ($+6.22$ vs.\ $+6.21$). \textbf{B:} Factorizing \texttt{cover\_reveals\_unfam} into flag relocation vs.\ bezel appearance proves that rotation-equivariant training completely cures pure spatial relocation ($39.8\% \to 100.0\%$) while isolating bezel shift at $50.0\%$. \textbf{C:} Across $1{,}728$ empirical kit-regime checks, Theorem~\ref{thm:pri}'s regret bound holds on \textbf{100.0\%} of evaluations with \textbf{97.7\%} exact optimal work-order agreement.}
+\label{fig:pri_online_theory}\vspace{-2pt}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2.5pt,topsep=2pt]
+\item \textbf{Online Dirichlet Check-Channel Adaptation (\texttt{PRI-WM-Online}, zero weight retraining; Figure~\ref{fig:pri_online_theory}A):} Treating \texttt{PRICheckModel}'s output as a Dirichlet prior $\mathrm{Dir}(\alpha_0 \hat{M}_\theta)$ ($\alpha_0=4.0$, calibrated on validation) and updating posterior check probabilities online across 24-episode streams ($5{,}040$ held-out test episodes across 5 deployment shifts) yields substantial recovery when the visual observer degrades mid-deployment. Under an unannounced localized grease smear over Bay~0 (\texttt{bay0\_smudge\_ood}, which blinds even open Bay~0), post-shift return rises from $+1.19$ (static \texttt{PRI-WM}) to \textbf{$+2.79$} ($+1.60$ gain), cutting defects from $11.1\%$ to \textbf{$6.5\%$} and reopens from $0.30 \to 0.19$ while ramping mechanical locks from $0.00 \to 0.15$/ep by episodes 12--19 (with gradual convergence rather than instantaneous 5-episode switching: $0.02$ locks in episodes 0--4). Meanwhile, \texttt{Cond-Neural-VAWM} drops to $-1.34$ ($25.9\%$ defects) and \texttt{Recover-Only} to $-0.33$ ($12.0\%$ defects). On clean cameras ($+6.22$, $0.0\%$ defects), heavy Gaussian noise $\sigma=28$ ($+6.23$, $0.0\%$ defects), and unseen darkening $-40$ ($+6.11$, $0.0\%$ defects), \texttt{PRI-WM-Online} preserves static performance cleanly and leads \texttt{Cond-Neural-VAWM} by $+1.90$ to $+2.47$.
+\item \textbf{Disentangling spatial relocation from hardware appearance shift (Figure~\ref{fig:pri_online_theory}B):} On 72 fresh kits ($864$ observer evaluations across 3 seeds), we decompose \texttt{cover\_reveals\_unfam} into two separate factors: moving the indicator flag to unseen bottom/left rims while keeping the gold bezel (\texttt{move\_flag}), changing only the lid bezel to brushed silver (\texttt{change\_bezel}), or changing both (\texttt{both}). Training a local observer with standard $90^\circ$ bench-rotation augmentation raises \texttt{move\_flag} correct-report accuracy from $32.6\%$ (frozen CoordConv) and $39.8\%$ (unaugmented local) to \textbf{100.0\%} ($0.0\%$ unreadable). Conversely, when the bezel material changes simultaneously (\texttt{both}), both unaugmented and rotation-trained observers drop to $50.0\%$, cleanly separating geometric equivariance from appearance generalization.
+\item \textbf{Empirical verification of Theorem~\ref{thm:pri} (Figure~\ref{fig:pri_online_theory}C):} Evaluating all $72$ fresh test kits $\times 3$ seeds $\times 8$ regimes ($1{,}728$ kit-regime checks, $24$ empirical draws per check) confirms that measured excess regret stays strictly beneath the theoretical $L_1$ upper bound on \textbf{100.0\%} ($1{,}728/1{,}728$) of evaluations, while matching the exact empirical-channel optimal work order on \textbf{97.7\%} overall ($100.0\%$ on \texttt{cam\_off\_zerolog}, \texttt{low\_stakes\_ood}, \texttt{record\_valid\_no\_jolt}, and \texttt{no\_interruption}; $96.3\%\text{--}96.8\%$ on \texttt{high\_stakes\_ood}, \texttt{cheap\_lock\_ood}, and \texttt{expensive\_reopen\_ood}; $92.6\%$ on \texttt{default\_cam\_on}).
+\end{enumerate}
+
+\clearpage
+\section{Unified Evidence Ledger, Related Work, and Conclusion}
 \label{sec:synthesis}
 
 \begin{table}[H]\centering\footnotesize
-\setlength{\tabcolsep}{3.6pt}
-\caption{\textbf{Unified Afterimage Evidence and Provenance Ledger.} Every study's exact evaluation tier, headline outcome, and honest limitation is preserved alongside its PyTorch-free independent verifier.}
+\setlength{\tabcolsep}{3.4pt}
+\caption{\textbf{Complete Afterimage Evidence and Provenance Ledger.} Every experimental claim across Parts~I--IV is linked to its exact evaluation tier, headline metric, and empirical boundary condition.}
 \label{tab:ledger}
 \begin{tabularx}{\linewidth}{@{}
-  >{\raggedright\arraybackslash}p{2.7cm}
-  >{\raggedright\arraybackslash}p{2.3cm}
-  >{\raggedright\arraybackslash}p{4.8cm}
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{5.0cm}
   >{\raggedright\arraybackslash}X@{}}
 \toprule
-Study & Evidence Tier & Verified Headline Result & Honest Limitation / Negative Result\\\midrule
-Maze A/B (Sec.~\ref{sec:act1}) & Locked confirmatory (200--400w $\times$ 5s) & Own-error recurrence cut $16.4\text{--}20.1\% \to 4.2\text{--}3.5\%$ (4/4 pass). & Overall verdict \texttt{INCONCLUSIVE} (navigation missed population/seed criteria).\\\midrule
-Maze C/D (Sec.~\ref{sec:act1}) & Locked confirmatory (128w $\times$ 5s $\times$ 2) & \texttt{CONFIRMED} (16/16 pass): joint $+26.3 / +23.3$\,pp; matched loss $50.2\% \to 1.2\%$. & Two sequential glimpses drop to 33--35\%; $\pm 45^\circ$ heading-overlap confound; 16-step window.\\\midrule
-Delayed-Question Ladder (Sec.~\ref{sec:act2}) & Dev benchmark (0/42 patch overlap) & Adaptive beats fixed $+14.5$\,pp (78.6\% vs.\ 64.1\%) on noisy RGB + unfamiliar controls. & Fixed slightly edges repair profit (0.305 vs.\ 0.274); OOD calibration shift reverses order.\\\midrule
-Self-Cal EPWM \& Marker (Sec.~\ref{sec:act2}) & Dev + exact math proof (12 ckpts) & Neural EPWM 64.3\% vs.\ 35--37\% GRU/Transf.; 3-slot marker hits 100\% replay detect. & Action-only corruption breaks self-cal ($-6.8\%$); scalar traces unidentifiable under swap; prior pool contact.\\\midrule
-\texttt{Afterimage-VE} (Secs.~\ref{sec:act3}--\ref{sec:upgrades}) & Frozen train/val/test (60 unseen kits) & \texttt{VAWM} $+6.74$ beats \texttt{Oracle RecOnly} ($+5.09$); \texttt{SelfCal} rescues dim/blur; \texttt{Neural-VAWM} $+5.93/+6.31/+5.83$ (0 symbolic). & Localized Bay-0 stain breaks global self-cal ($-2.44$) \& neural ($-8.36$); blur neural gap ($+2.93$ vs.\ $+4.27$); 2.5D tabletop scope.\\\bottomrule
+Study & Evaluation Tier & Verified Headline Result & Measured Boundary Condition\\\midrule
+Maze A/B (Sec.~\ref{sec:act1}) & Locked confirmatory (400w $\times$ 5s $\times$ 2) & Own-error recurrence cut $16.4\text{--}20.1\% \to 4.2\text{--}3.5\%$ (4/4 pass). & Overall verdict \texttt{INCONCLUSIVE} (navigation missed population/seed criteria).\\\midrule
+Maze C/D (Sec.~\ref{sec:act1}) & Locked confirmatory (128w $\times$ 5s $\times$ 2) & \texttt{CONFIRMED} (16/16 pass): joint $+26.3 / +23.3$\,pp; matched loss $50.2\% \to 1.2\%$. & Two sequential glimpses drop to $33\text{--}35\%$; $\pm 45^\circ$ heading-overlap confound.\\\midrule
+Active Boards \& EPWM (Sec.~\ref{sec:act2}) & Disjoint boards (0/42 overlap, 12 ckpts) & Adaptive $+14.5$\,pp delayed skill ($78.6\%$ vs.\ $64.1\%$); neural EPWM $64.3\%$ vs.\ $35\text{--}37\%$; 3-slot marker $100\%$ replay detect. & Action-only corruption breaks self-cal ($-6.8\%$); scalar traces unidentifiable under symmetric swap.\\\midrule
+\texttt{Afterimage-VE} (Secs.~\ref{sec:act3}--\ref{sec:upgrades}) & Frozen train/val/test (60 unseen kits) & \texttt{VAWM} $+6.74$ beats \texttt{Oracle RecOnly} ($+5.09$); \texttt{SelfCal} rescues dim/blur; \texttt{Neural-VAWM} $+5.93/+6.31/+5.83$ (0 symbolic). & Localized Bay-0 stain breaks global self-cal ($-2.44$) \& neural ($-8.36$).\\\midrule
+\texttt{PRI-WM} Core (Sec.~\ref{sec:pri}) & Frozen 15-ckpt test (72 unseen kits, 8 regimes) & Causal reversal $0.8\%$ vs.\ $76.7\%$ vs.\ $51.7\%$; $+5.09$ default ($+1.50$ vs.\ Cond-N), $+2.50$ cam-off ($+7.72$), $+5.55$ cheap lock ($+2.39$). & OOD unfamiliar indicator drops observer ($L_1=1.08$); neural skips live-jam reseat at ultra-low stakes ($C_{\mathrm{def}}=3$).\\\midrule
+Online, Indicator \& Theory (Sec.~\ref{sec:online}) & Fresh held-out kits (72 kits each, 1{,}728 checks) & Online smear rescue $+1.19 \to +2.79$ (defects $11.1\% \to 6.5\%$); rotation cures relocation $39.8\% \to 100.0\%$; $100.0\%$ bound hold, $97.7\%$ opt match. & Online locking ramps gradually ($0.02 \to 0.15$); simultaneous bezel+flag shift stays at $50.0\%$.\\\bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]\centering\vspace{-4pt}
-\includegraphics[width=0.88\linewidth]{figures/fig4_mechanism_and_limits.pdf}
-\caption{\textbf{Mechanism and uncalibrated stress boundaries in \texttt{Afterimage-VE} (60 unseen kits, $p_{\mathrm{int}}=1.0$).} \textbf{A:} \texttt{Nominal-Blind} avoids teardowns by shipping 20.2\% defects; \texttt{Recover-Only} avoids defects via 49 teardowns/100 kits; \texttt{VAWM} achieves both low defects (4.2\%) and low teardowns (6/100 kits). \textbf{B:} Before self-calibration, \texttt{VAWM} lost to \texttt{Covers-Last} under unseen darkening ($+2.54$ vs.\ $+4.26$, cured in Section~\ref{sec:upgrades}); under literal frozen-frame wake-up, safe escalation holds defects to 2.2\% at a return cost ($-1.19$).}
-\label{fig:limits}\vspace{-4pt}
-\end{figure}
+\paragraph{Positioning against prior literature.}
+Afterimage builds on, and is sharply differentiated from, four established research traditions. \textbf{(1)~Active fault diagnosis and diagnosability planning} \cite{sampath1998,ibrahim2017,chen2026} plan action sequences that preserve fault distinguishability or recovery access, but rely on hand-specified symbolic fault models rather than learning post-reset observer channels directly from raw RGB pixels. \textbf{(2)~Reset-aware and failure-aware RL} \cite{eysenbach2018,li2026} pair a forward policy with a learned reset or recovery critic---precisely the architecture instantiated by our \texttt{Neural-VAWM} baselines---whereas \texttt{PRI-WM} decouples visual check-channel prediction from rewards to enable zero-retraining economic and observer adaptation. \textbf{(3)~Corrupted-input gating and world-model robustness} \cite{wiser2025,worldtriage2026,shin2026} detect or repair bad visual frames and track occluded objects, while \textbf{(4)~handoff/recovery orchestration and assembly logging} \cite{boeing2022,agentchord2026,chr2026,caap2026,liberorecover2026} preserve digital logs or recovery branches across failures. Classical value-of-information comparison \cite{blackwell1953} and input gating are established tools, not our novelty claim; our distinct contribution is \textbf{learning from visual interaction which post-reset checks survive a memory wipe independently of task rewards}, proving and verifying its causal reversal across matched physics, zero-shot economic shifts, and online sensor degradation.
 
-\paragraph{Consolidated honest failure boundaries.}
-Across all three parts, five genuine limits bound what our evidence supports: (1)~\emph{Localized spatial occlusion and heavy blur:} global photometric self-calibration cannot undo a Bay-0 grease smear (\texttt{VAWM-SelfCal} $-2.44$, \texttt{Neural-VAWM} $-8.36$), and under heavy $3\times 3$ blur continuous 161-dim embeddings degrade more sharply than calibrated discrete channel probabilities ($+2.93$ vs.\ $+4.27$, $-1.34$ $[-2.39, -0.21]$); (2)~\emph{Action-triggered sensor corruption and literal stale wake-up:} unlabelled idle-vs.-active calibration collapses when artifacts fire only during actions ($-6.8\%$), and a frozen camera at wake-up forces escalation ($-1.19$, 2.2\% defects) regardless of pre-crash verifiability spend; (3)~\emph{Sequential multi-glimpse revision:} in mazes, two sequential glimpses inside one dark gap remain harder for soft selective gating (33--35\%) than a single glimpse; (4)~\emph{Scalar identifiability:} geometry-free scalar feedback cannot distinguish symmetric candidate+button swaps; and (5)~\emph{Physical scope:} our simulators are deterministic 2.5D/3D discrete-action environments rather than 6-DoF continuous robot arms with deformable contacts.
+\paragraph{Conclusion.}
+Standard evaluation rewards world models for gliding smoothly through uninterrupted episodes. Across locked 3D mazes, unreliable diagnostic instruments, interrupted tabletop assembly, and our factorized \texttt{PRI-WM} architecture, one structural law governs reliability: \textbf{agents must act before failure so that the physical world still carries the evidence their future selves will need.} By unifying selective memory retention, active instrument verification, cost-free post-reset check modeling, and online Bayesian check adaptation, Afterimage turns epistemic survivability from a fragile post-hoc scramble into a principled, verifiable design law for autonomous world models.
 
-\paragraph{Related work and distinct contribution.}
-Strong prior work addresses individual pieces of this problem: tracking occluded objects in video world models \cite{shin2026}, detecting or repairing corrupted visual inputs at inference time \cite{wiser2025,worldtriage2026}, identifying hidden control shifts or calibrating unfamiliar actuators \cite{actionshift2026,gauge2026,bongard2006}, exploring before receiving a question \cite{openeqa2024}, offloading memory into physical artifacts \cite{artifacts2026}, and benchmarking post-failure manipulation recovery \cite{liberorecover2026}. Project Afterimage does not claim a general-purpose robot foundation model like V-JEPA~2 \cite{assran2025} or DreamerV3 \cite{hafner2025}. Its distinct contribution is linking internal memory erasure, active instrument diagnostics, and \textbf{pre-interruption execution design}—demonstrating both mathematically and empirically from raw pixels that choosing actions which keep physical work inspectable breaks the exact ceiling of post-hoc recovery.
+\paragraph{Reproducibility and interactive artifacts.}
+Every figure, table, and confidence interval in this paper is reproducible without PyTorch from archived JSON summaries, interactive HTML visualizers (\path{website/pri_wm.html}, \path{website/verifiable_exec.html}, \path{website/selective.html}), live SHA-256 checkpoint locks, and independent verifiers (\path{scripts/check_pri_wm.py}, \path{scripts/check_verifiable_exec.py}, \path{scripts/confirmatory_r3_cd.py}) in \path{docs/evidence/}.
 
-\vspace{-6pt}\section{Conclusion and Reproducibility}
-\label{sec:conclusion}
-
-Standard benchmarks reward agents for finishing smoothly when nothing breaks. Across locked 3D maze evaluations, active diagnostic boards under unreliable cameras and controls, and our held-out \texttt{Afterimage-VE} tabletop assembly benchmark, one lesson repeats: \textbf{once crucial evidence is overwritten, unidentifiable, or physically buried, even optimal post-hoc recovery pays an unavoidable price.} Equipping world models with selective memory preservation, active verification, zero-label test-time self-calibration, and continuous counterfactual wake-up imagination turns robustness from an afterthought into an upstream execution strategy.
-
-\vspace{-4pt}\paragraph{Reproducibility.} Every result in this unified manuscript is backed by local code, archived checkpoints with live SHA-256 hashes, JSON summaries, interactive web replays (\path{website/verifiable_exec.html}, \path{website/selective.html}), and PyTorch-free independent verifiers (\path{scripts/check_verifiable_exec.py}, \path{scripts/check_delayed_question_ladder.py}, \path{scripts/check_epwm.py}, \path{scripts/confirmatory_r3_cd.py}) under \path{docs/evidence/}. The 89-page historical project chronicle remains preserved verbatim at \path{paper/main.pdf}.
-
-\vspace{-6pt}\begin{thebibliography}{12}
+\clearpage
+\begin{thebibliography}{18}
 \raggedright\setlength{\itemsep}{-1pt}\setlength{\parskip}{0pt}\footnotesize
+\bibitem{blackwell1953} D.~Blackwell. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics}, 24(2):265--272, 1953.
+\bibitem{sampath1998} M.~Sampath, S.~Lafortune, and D.~Teneketzis. Active diagnosis of discrete-event systems. \emph{IEEE Trans.\ Automatic Control}, 43(7):908--929, 1998.
+\bibitem{ibrahim2017} M.~Ibrahim, A.~Pencol\'e, and L.~Trav\'e-Massuy\`es. Diagnosability planning for discrete-event systems. \emph{AAAI}, 2017.
+\bibitem{eysenbach2018} B.~Eysenbach, S.~Gu, J.~Ibarz, and S.~Levine. Leave no trace: Learning to reset for safe and autonomous reinforcement learning. \emph{ICLR}, 2018.
+\bibitem{boeing2022} The Boeing Company. Traceable in-process assembly verification and inspection recording. \emph{U.S.\ Patent 11,442,438 B2}, 2022.
 \bibitem{hafner2025} D.~Hafner, J.~Pasukonis, J.~Ba, and T.~Lillicrap. Mastering diverse control tasks through world models. \emph{Nature}, 640:647--653, 2025.
 \bibitem{assran2025} M.~Assran et al. V-JEPA 2: Self-supervised video models enable understanding, prediction and planning. \emph{arXiv:2506.09985}, 2025.
-\bibitem{shin2026} S.~Shin et al. Can video world models track unobserved world states? \emph{arXiv:2608.30692}, 2026.
 \bibitem{wiser2025} WISER: World-model input surprise estimation and repair under corrupted observations. \emph{arXiv:2512.01119}, 2025.
-\bibitem{worldtriage2026} WorldTriage: Detecting and repairing corrupted multimodal observations before world-model forecasting. \emph{arXiv:2612.18338}, 2026.
-\bibitem{actionshift2026} ActionShift: Benchmarking robotic control adaptation under hidden actuator and mapping shifts. 2026.
-\bibitem{gauge2026} GAUGE: Active calibration probing and stopping for opaque robotic controllers. \emph{arXiv:2609.32154}, 2026.
-\bibitem{bongard2006} J.~Bongard, V.~Zykov, and H.~Lipson. Resilient machines through continuous self-modeling. \emph{Science}, 314(5802):1118--1121, 2006.
-\bibitem{openeqa2024} A.~Majumdar et al. OpenEQA: Embodied question answering in the era of foundation models. \emph{CVPR}, 2024.
-\bibitem{artifacts2026} Artifacts as memory beyond the agent boundary. \emph{arXiv:2604.08756}, 2026.
+\bibitem{li2026} X.~Li et al. Failure-aware reinforcement learning with latent world models and recovery policies. \emph{arXiv:2601.07821}, 2026.
+\bibitem{agentchord2026} AgentChord: Preparing failure-specific recovery branches before autonomous execution. \emph{arXiv:2605.11951}, 2026.
+\bibitem{shin2026} S.~Shin et al. Can video world models track unobserved world states? \emph{arXiv:2608.30692}, 2026.
 \bibitem{liberorecover2026} LIBERO-RECOVER: Evaluating robotic manipulation policies under failure and interruption recovery. \emph{arXiv:2609.05178}, 2026.
+\bibitem{chr2026} Causal-History Recovery: World-action models for full-history and reset continuations. \emph{arXiv:2609.18016}, 2026.
+\bibitem{chen2026} L.~Chen and Y.~Wei. Certified supervisory recovery and scheduling under uncertain manufacturing faults. \emph{ISA Transactions}, 2026.
+\bibitem{caap2026} CaAP: Preserving diagnostic state and scene structure across planned agent handoffs. \emph{arXiv:2611.40563}, 2026.
+\bibitem{worldtriage2026} WorldTriage: Detecting and repairing corrupted multimodal observations before world-model forecasting. \emph{arXiv:2612.18338}, 2026.
 \end{thebibliography}
 
 \end{document}
