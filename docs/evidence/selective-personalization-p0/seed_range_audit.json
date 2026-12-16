@@ -1,0 +1,143 @@
+{
+  "earliest_fresh_train_inspector": {
+    "name": "nat_efficientnet_b0_s2",
+    "start": 300862,
+    "reserved_end": 302361
+  },
+  "latest_fresh_train_inspector": {
+    "name": "nat_efficientnet_b0_s3",
+    "start": 349722,
+    "reserved_end": 351221
+  },
+  "all_17_fresh_train_starts": [
+    {
+      "name": "nat_efficientnet_b0_s2",
+      "start": 300862,
+      "reserved_end": 302361
+    },
+    {
+      "name": "nat_convnext_tiny_s2",
+      "start": 301547,
+      "reserved_end": 303046
+    },
+    {
+      "name": "ctrl_profile_effnet_s2",
+      "start": 303615,
+      "reserved_end": 305114
+    },
+    {
+      "name": "nat_resnet34_s3",
+      "start": 305157,
+      "reserved_end": 306656
+    },
+    {
+      "name": "ctrl_profile_effnet_s1",
+      "start": 305558,
+      "reserved_end": 307057
+    },
+    {
+      "name": "nat_efficientnet_b0_s1",
+      "start": 313329,
+      "reserved_end": 314828
+    },
+    {
+      "name": "oob_glare_resnet34_s2",
+      "start": 314438,
+      "reserved_end": 315937
+    },
+    {
+      "name": "nat_convnext_tiny_s3",
+      "start": 318955,
+      "reserved_end": 320454
+    },
+    {
+      "name": "nat_resnet34_s1",
+      "start": 319576,
+      "reserved_end": 321075
+    },
+    {
+      "name": "oob_defocus_effnet_s2",
+      "start": 319607,
+      "reserved_end": 321106
+    },
+    {
+      "name": "nat_convnext_tiny_s1",
+      "start": 322574,
+      "reserved_end": 324073
+    },
+    {
+      "name": "ctrl_ldr_convnext_s2",
+      "start": 325351,
+      "reserved_end": 326850
+    },
+    {
+      "name": "ctrl_ldr_convnext_s1",
+      "start": 337623,
+      "reserved_end": 339122
+    },
+    {
+      "name": "nat_resnet34_s2",
+      "start": 337977,
+      "reserved_end": 339476
+    },
+    {
+      "name": "oob_defocus_effnet_s1",
+      "start": 345063,
+      "reserved_end": 346562
+    },
+    {
+      "name": "oob_glare_resnet34_s1",
+      "start": 347423,
+      "reserved_end": 348922
+    },
+    {
+      "name": "nat_efficientnet_b0_s3",
+      "start": 349722,
+      "reserved_end": 351221
+    }
+  ],
+  "claude_300000_300199_overlaps": [],
+  "claude_320000_339999_overlaps": [
+    "nat_convnext_tiny_s3",
+    "nat_resnet34_s1",
+    "oob_defocus_effnet_s2",
+    "nat_convnext_tiny_s1",
+    "ctrl_ldr_convnext_s2",
+    "ctrl_ldr_convnext_s1",
+    "nat_resnet34_s2"
+  ],
+  "proposed_new_ranges": [
+    {
+      "label": "sp_phase1_dev_eval_200",
+      "lo": 600000,
+      "hi": 600199,
+      "source": "Phase 1A/1B development evaluation (200 disjoint scenes)"
+    },
+    {
+      "label": "sp_phase1_probe_pool_64",
+      "lo": 610000,
+      "hi": 610063,
+      "source": "Phase 1B fresh calibration probe pool (64 configs)"
+    },
+    {
+      "label": "sp_phase1_tuning_100",
+      "lo": 620000,
+      "hi": 620099,
+      "source": "Phase 1B portfolio/hyperparameter tuning (100 scenes)"
+    },
+    {
+      "label": "sp_sealed_test_insp_train",
+      "lo": 650000,
+      "hi": 699999,
+      "source": "Future sealed test inspector training (post-freeze only)"
+    },
+    {
+      "label": "sp_sealed_test_eval_500",
+      "lo": 700000,
+      "hi": 700499,
+      "source": "Future sealed test evaluation (up to 500 scenes, sized by power analysis)"
+    }
+  ],
+  "proposed_collisions": [],
+  "zero_collisions": true
+}
