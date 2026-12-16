@@ -1,0 +1,179 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.80in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,xcolor,enumitem,microtype,float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\definecolor{navy}{HTML}{122D44}
+\definecolor{teal}{HTML}{006D63}
+\definecolor{rust}{HTML}{A63F16}
+
+\hypersetup{
+  pdftitle={Verifiable Execution Under Interruption: Planning Actions That Leave Work Inspectable},
+  pdfauthor={Abhinav Krishna}
+}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{1em}
+\raggedbottom
+\newtheorem{proposition}{Proposition}
+
+\title{\vspace{-22pt}\textbf{Verifiable Execution Under Interruption}\\[3pt]
+\large Teaching World Models Not to Bury the Evidence}
+\author{Abhinav Krishna\\[-2pt]\small Project Afterimage \textperiodcentered\ Standalone Development Paper (December 2026)}
+\date{\vspace{-16pt}}
+
+\begin{document}
+\maketitle\vspace{-8pt}
+
+\begin{abstract}\vspace{-4pt}
+Standard world models predict whether an action finishes a task; they rarely ask whether it \emph{destroys the evidence} a resuming agent will need if something silently goes wrong. We study multi-step physical assembly interrupted mid-task by a power cut or shift handoff that wipes internal memory. Once a fast policy closes an opaque cover over a tight-tolerance part, seated and silently jammed assemblies yield byte-identical camera images; no post-interruption recovery policy---not even an exact symbolic recovery oracle---can avoid either shipping silent defects or tearing the assembly apart. Across 160 training, 40 validation, and 60 unseen test kits spanning three procedural topologies, we train a 3-seed visual world model (\texttt{BenchVisionNet}) strictly from uncropped $96\times 96$ noisy RGB frames and binary seat outcomes. Counterfactual verifiability-aware planning (\textbf{VAWM}) cuts teardowns $8\times$ ($0.49 \to 0.06$/kit) and lifts held-out return at $p_{\mathrm{int}}=1.0$ from $+5.47$ (\texttt{Recover-Only}) to $\mathbf{+6.74}$ ($+1.27$, 95\% kit CI $[+0.66, +1.84]$), matching an exact symbolic ceiling ($+6.77$) and beating an omniscient post-hoc recovery oracle ($+5.09$, $+1.64$ $[+0.97, +2.35]$). The same gain holds under zero-log pure-visual handoff ($+6.73$ vs.\ $+5.49$) while tying nominal execution at $p_{\mathrm{int}}=0$ ($+7.87$). Planning discovers \emph{selective occlusion deferral} rather than fixed checklists, and we report honest failures under severe unseen darkening ($-34$ RGB) and frozen-camera wake-ups.
+\end{abstract}
+
+\begin{figure}[H]\centering\vspace{-6pt}
+\includegraphics[width=0.95\linewidth]{figures/fig1_verifiable_replay.pdf}
+\caption{\textbf{Same unseen test kit (\#30001, stacked notched) and identical mid-task power cut.} Top: \texttt{Recover-Only WM} seats brass Bay~0 and closes Cover~0 at $t=2$; after power cuts and memory wipes, Bay~0 is buried, forcing a blind teardown ($t=4$, return $+3.20$). Bottom: \textbf{VAWM} uses the same learned RGB world model, seats Bay~1 first, leaves Cover~0 open through the power cut, spots the slipped brass module in one wake-up glance, reseats it directly at $t=3$, and finishes with zero teardowns (return $+4.60$).}
+\label{fig:hero}\vspace{-4pt}
+\end{figure}
+
+\section{Introduction}
+\label{sec:intro}
+
+Imagine a robot assembling a layered electronics module. It seats an internal connector, snaps an opaque aluminum shroud on top, and begins mounting the upper board---then power drops and its controller reboots. When it wakes up, the camera shows a clean closed shroud. Inside, a tight-tolerance connector may have seated cleanly or slipped out of alignment during the brownout. Because the shroud is opaque, both states produce the exact same camera image. The resuming robot is trapped: shipping blindly risks a catastrophic hidden defect, while ripping the shroud back off wastes time and destroys completed upper-layer work.
+
+Most robotics and world-model research splits this problem into two halves: predicting actions that \emph{complete} a task quickly \cite{hafner2025,assran2025}, or \emph{recovering} after a failure has already occurred \cite{liberorecover2026}. Neither asks a simpler upstream question:
+\begin{quote}\itshape
+Can an agent choose \emph{how} to execute a task so that its work remains easy to verify and resume if an interruption strikes?
+\end{quote}
+
+The obstacle is not just partial observability; it is \textbf{irreversible evidence destruction}. During uninterrupted execution, a robot has private internal feedback (live wrist-torque clicks and working memory) that makes fast assembly plus immediate cover closure optimal. The moment an interruption, reboot, or shift handoff wipes private memory, only \emph{externalized physical evidence} survives: an uncovered bay, a witness tab visible through an inspection window, or a logged mechanical test.
+
+This paper makes three concrete contributions:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{A counterfactual occlusion-and-interruption benchmark (\texttt{Afterimage-VE}).} A fast, deterministic 2.5D tabletop assembly simulator rendering uncropped $96\times 96$ noisy RGB frames across three procedural kit topologies (flat opaque, stacked notched, stacked opaque) with strict zero-leakage splits (160 train, 40 validation, 60 held-out test kits) and verified byte-for-byte pixel equality beneath closed opaque covers.
+\item \textbf{Verifiability-aware planning (VAWM).} Our 3-seed visual model (\texttt{BenchVisionNet}) trains strictly from RGB pixels and binary seat outcomes (no socket failure rates or occlusion tables supplied), paired with counterfactual belief-space planning that scores each candidate action over both nominal progress and post-interruption visual distinguishability.
+\item \textbf{Empirical separation of pre-interruption planning from post-hoc recovery.} On 60 unseen test kits, learned RGB \texttt{VAWM} beats learned \texttt{Recover-Only} ($+1.27$ $[+0.66, +1.84]$), fixed heuristics (\texttt{Always-Verify} and \texttt{Covers-Last}), and even an \emph{exact symbolic post-hoc recovery oracle} ($+1.64$ $[+0.97, +2.35]$), while exposing clear limits under severe unseen lighting shifts and frozen cameras.
+\end{enumerate}
+
+\section{Why Post-Hoc Recovery Cannot Undo Buried Evidence}
+\label{sec:problem}
+
+Consider an assembly task with $M=3$ bays ($i\in\{0,1,2\}$) and two covers ($c\in\{0,1\}$). Each bay has a visually distinct socket material: tight-tolerance \emph{brass} (high silent-jam risk $p_{\mathrm{jam}}=0.34$) or wide-guide \emph{steel} ($p_{\mathrm{jam}}=0.04$). Actions incur realistic economic costs: fast seating ($1.00$), witness-tab seating ($1.45$), non-destructive mechanical tug test ($0.85$), reseating ($1.10$), closing a cover ($0.80$), station travel when switching bays ($0.40$), and reopening a closed cover ($2.80$, plus $+1.80$ to unmount a top-stacked bay). Clean completion earns $+14.0$; shipping a jammed bay incurs $-18.0$ per defect; safe human escalation earns $+2.50$.
+
+\paragraph{Private live feedback vs.\ surviving external evidence.}
+During live uninterrupted work, the gripper's private wrist-torque click sensor detects seating jams reliably ($\mathrm{TPR}=0.95$, $\mathrm{FPR}=0.02$), so a nominal planner that seats fast and closes each cover immediately (zero return travel) achieves near-optimal performance whenever $p_{\mathrm{int}}=0$. With probability $p_{\mathrm{int}}\in[0,1]$, however, a mid-task power cut strikes at step $k_{\mathrm{int}}\in\{2,3,4\}$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\item All private working memory and wrist-torque history are wiped clean.
+\item Any occupied bay not mechanically locked via a logged \texttt{tug\_test} can physically slip out of alignment during the brownout jolt with its socket's true physical risk $p_{\mathrm{jam}}(i)$.
+\item The resuming agent wakes up with only a fresh noisy $96\times 96$ RGB camera snapshot (and either a bare command log in \emph{crash-recovery} mode, or \emph{zero log} in pure-visual shift handoff).
+\end{itemize}
+
+\begin{proposition}[Irreversible Burial Lower Bound]
+\label{prop:burial}
+Suppose a pre-interruption policy seats a bay $i$ with physical slip risk $p_i$ and closes an opaque cover $c$ over it (producing byte-identical wake-up pixels $I_{\mathrm{wake}}^{\mathrm{seated}} = I_{\mathrm{wake}}^{\mathrm{jammed}}$) before an interruption strikes with probability $p_{\mathrm{int}}$ without a verifiable lock. Then \emph{any} post-interruption recovery policy---even one knowing the exact physical model---incurs expected post-interruption loss at least
+\begin{equation}
+\mathcal{L}_{\mathrm{post}} \;\ge\; p_{\mathrm{int}} \cdot \min\!\big(\, p_i \, C_{\mathrm{defect}},\; C_{\mathrm{teardown}}(c) + p_i \, C_{\mathrm{reseat}} \,\big).
+\end{equation}
+\end{proposition}
+For a brass bay ($p_i=0.34$, $C_{\mathrm{defect}}=18.0$, $C_{\mathrm{teardown}}=2.80$--$4.60$), the post-hoc ceiling is bounded below by $p_{\mathrm{int}}\cdot(3.17\text{--}4.97)$ in unavoidable teardown or defect loss. By contrast, a pre-interruption policy that either \emph{defers closing cover $c$} (paying only $0.40$ travel) or \emph{installs a witness tab under a notched cover} ($+0.45$) keeps the wake-up observation informative, paying teardown only on the fraction $p_i$ of bays that actually slipped.
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=\linewidth]{figures/fig2_occlusion_and_vision.pdf}
+\caption{\textbf{Physical occlusion proof and learned visual world model.} \textbf{A:} On held-out stacked-notched kit \#30004, closing Cover~0 over a fast-installed module yields exact 0-pixel difference between \textsc{seated} and \textsc{jammed}, whereas \texttt{seat\_witness} projects an alignment tab through the front inspection notch (green flush vs.\ crimson misaligned). \textbf{B:} Across 3 independent CNN seeds trained strictly on 160 training kits and evaluated on 40 disjoint validation kits (noisy $96\times 96$ RGB), \texttt{BenchVisionNet} learns cover occlusion (100\%), notches (100\%), stacking order (100\%), notch defect detection (98.2\%), and empirical socket jam risks (33.4\% brass vs.\ 4.9\% steel) purely from pixels.}
+\label{fig:vision}\vspace{-4pt}
+\end{figure}
+
+\section{Benchmarks, Visual World Model, and Counterfactual Planner}
+\label{sec:method}
+
+\paragraph{Three anti-heuristic kit archetypes.}
+Procedural kits are strictly partitioned into 160 training kits (IDs 10000--10159), 40 validation kits (20000--20039), and 60 held-out test kits (30000--30059), balancing three physical topologies:
+(1)~\textbf{Flat opaque:} Cover~0 hides Bay~0 (or Bays 0--1) with no window; delaying closure costs $+0.40$ return travel but preserves full visual access.
+(2)~\textbf{Stacked notched:} Bay~2 mounts \emph{on top of} Cover~0 (so Cover~0 must close before Bay~2 can be seated); Cover~0 has a front inspection notch that reveals \texttt{seat\_witness} after closure while hiding \texttt{seat\_fast} completely (Figure~\ref{fig:vision}A).
+(3)~\textbf{Stacked opaque:} Bay~2 mounts on top of fully opaque Cover~0 with no notch; neither delaying all covers nor a witness tab survives closing Cover~0 early.
+
+\paragraph{Learned visual world model (\texttt{BenchVisionNet}).}
+Three independent seeds (3101--3103) of a 228K-parameter uncropped $96\times 96\times 3$ CoordConv network train for 18 epochs on 16,000 rendered frames drawn strictly from the 160 training kits under clean and noisy/dim RGB ($\sigma=12$ Gaussian noise, $\pm 18$ brightness jitter, $0.90$ contrast). No bay coordinates, socket risk scalars, or cover-occlusion graphs are supplied: from the opening frame $I_0$, the network predicts per-bay jam probability $\hat{p}_{\mathrm{jam}}(i)$ (supervised only by binary empirical seat outcomes), cover-occlusion affordances, notch visibility, and stacked dependency; from any live or wake-up frame $I_t$, it predicts per-bay observable status (\textsc{empty}, \textsc{seated}, \textsc{jammed}, \textsc{popped}, \textsc{occluded}). Each seed's empirical visual detection channel ($\mathrm{TPR}/\mathrm{FPR}$ across fast, witness, notch, and popped states) is calibrated strictly on the 40 validation kits before touching test kits (Figure~\ref{fig:vision}B).
+
+\paragraph{Verifiability-Aware World-Model Planning (VAWM) and comparators.}
+Given the opening-frame inferred world model $\widehat{\mathcal{M}}(I_0)$ and live belief over each bay's status, we solve the exact finite belief-space DAG over six canonical per-bay epistemic states ($\sim 2\text{ ms/kit}$). Crucially, \textbf{\texttt{Nominal-WM}} / \textbf{\texttt{Recover-Only-WM}} and \textbf{\texttt{VAWM}} use the \emph{exact same} learned CNN and \emph{exact same} planner; the sole difference is whether pre-interruption planning sets interruption hazard $p_{\mathrm{int}}^{\mathrm{plan}}=0$ (\texttt{Recover-Only}) or $p_{\mathrm{int}}^{\mathrm{plan}}=p_{\mathrm{int}}$ (\texttt{VAWM}), rolling out counterfactual memory-wipe wake-up branches at each candidate action. We compare seven paired policies on every held-out kit: (1)~\texttt{Nominal-Blind} (ignores buried occlusion on wake-up), (2)~\texttt{Recover-Only-WM} (nominal pre-crash + optimal learned post-crash recovery), (3)~\texttt{Always-Verify} (fixed \texttt{seat\_witness} + \texttt{tug\_test} checklist), (4)~\texttt{Covers-Last} (heuristic delaying covers whenever any bay is seatable), (5)~\textbf{\texttt{VAWM}} (ours), (6)~\texttt{Oracle Recover-Only} (exact symbolic post-hoc recovery ceiling), and (7)~\texttt{Oracle VAWM} (exact symbolic upper bound). All architecture and calibration decisions were frozen on the 40 validation kits; the 60 held-out test kits were evaluated once.
+
+\section{Held-Out Test Results}
+\label{sec:results}
+
+Table~\ref{tab:main} and Figure~\ref{fig:sweep} summarize the single frozen evaluation on all 60 unseen test kits ($\times 5$ trials $\times 3$ CNN seeds $= 900$ noisy RGB episodes per condition; 95\% CIs resample the 60 independent kits).
+
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{Held-out test results on 60 completely unseen kits} (5 trials $\times$ 3 frozen CNN seeds = 900 RGB episodes/condition; paired kit-clustered 95\% CIs). \texttt{VAWM} uses only uncropped $96\times 96$ noisy RGB pixels, matches the exact symbolic \texttt{Oracle VAWM} ceiling, and beats the exact symbolic post-hoc recovery ceiling (\texttt{Oracle RecOnly}) across both command-log and zero-log shift handoffs.}
+\label{tab:main}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Condition & Policy & Net Return & Clean \% & Defect \% & Teardowns/kit & $\Delta$ vs.\ VAWM [95\% CI]\\\midrule
+No interruption & Recover-Only WM & $+7.87$ & 97.3\% & 2.7\% & 0.00 & $0.00\;[0.00, 0.00]$\\
+($p_{\mathrm{int}}=0.0$) & \textbf{VAWM (ours)} & $\mathbf{+7.87}$ & 97.3\% & 2.7\% & 0.00 & ---\\\midrule
+Crash + log & Nominal-Blind WM & $+4.13$ & 79.8\% & 20.2\% & 0.00 & $-2.61\;[-3.67, -1.58]$\\
+($p_{\mathrm{int}}=1.0$, & Recover-Only WM & $+5.47$ & 97.3\% & 2.7\% & 0.49 & $-1.27\;[-1.84, -0.66]$\\
+noisy RGB) & Always-Verify WM & $+1.94$ & 98.0\% & 2.0\% & 0.00 & $-4.80\;[-5.28, -4.27]$\\
+ & Covers-Last WM & $+5.54$ & 97.0\% & 3.0\% & 0.19 & $-1.20\;[-1.78, -0.64]$\\
+ & \textbf{VAWM (ours, RGB)} & $\mathbf{+6.74}$ & 95.8\% & 4.2\% & \textbf{0.06} & ---\\
+ & Oracle Recover-Only & $+5.09$ & 94.7\% & 5.3\% & 0.45 & $-1.64\;[-2.35, -0.97]$\\
+ & Oracle VAWM (ceiling) & $+6.77$ & 94.0\% & 6.0\% & 0.00 & $+0.03\;[-0.55, +0.55]$\\\midrule
+Zero-log handoff & Nominal-Blind WM & $+4.28$ & 81.3\% & 18.7\% & 0.00 & $-2.45\;[-3.58, -1.41]$\\
+($p_{\mathrm{int}}=1.0$, & Recover-Only WM & $+5.49$ & 96.7\% & 3.1\% & 0.43 & $-1.24\;[-1.86, -0.66]$\\
+pure visual) & Covers-Last WM & $+5.65$ & 98.9\% & 1.1\% & 0.21 & $-1.08\;[-1.64, -0.46]$\\
+ & \textbf{VAWM (ours, RGB)} & $\mathbf{+6.73}$ & 95.6\% & 4.1\% & \textbf{0.04} & ---\\
+ & Oracle Recover-Only & $+5.38$ & 95.7\% & 4.3\% & 0.41 & $-1.35\;[-2.01, -0.68]$\\
+ & Oracle VAWM (ceiling) & $+6.72$ & 95.0\% & 4.7\% & 0.00 & $-0.01\;[-0.40, +0.43]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=\linewidth]{figures/fig3_interruption_sweep.pdf}
+\caption{\textbf{Held-out test performance across interruption rates and kit archetypes.} \textbf{A:} As $p_{\mathrm{int}}$ increases from $0$ to $1$, \texttt{Nominal-Blind} collapses under shipped defects, \texttt{Recover-Only} pays mounting teardown costs, and learned RGB \texttt{VAWM} tracks the exact symbolic \texttt{Oracle VAWM} ceiling while tying nominal execution at $p_{\mathrm{int}}=0$. \textbf{B:} At $p_{\mathrm{int}}=1.0$, \texttt{VAWM} wins cleanly on every single kit archetype (\texttt{flat\_opaque}, \texttt{stacked\_notched}, \texttt{stacked\_opaque}) and under zero-log pure-visual handoff.}
+\label{fig:sweep}\vspace{-4pt}
+\end{figure}
+
+\paragraph{Key empirical findings.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Pre-interruption planning breaks the post-hoc recovery ceiling.} At $p_{\mathrm{int}}=1.0$, blind continuation (\texttt{Nominal-Blind}) ships 20.2\% real physical defects ($+4.13$). Optimal post-hoc recovery (\texttt{Recover-Only-WM}) cuts defects to 2.7\% only by performing 0.49 teardowns per kit ($+5.47$). \textbf{VAWM} cuts teardowns $8\times$ to 0.06/kit ($+6.74$, $+1.27$ $[+0.66, +1.84]$), matching \texttt{Oracle VAWM} ($+6.77$) and surpassing even the exact symbolic \texttt{Oracle Recover-Only} ceiling ($+5.09$) by $+1.64$ $[+0.97, +2.35]$---confirming Proposition~\ref{prop:burial} directly from noisy pixels.
+\item \textbf{Consistent wins across every kit archetype and zero-log handoff.} Under command-log crash recovery ($p_{\mathrm{int}}=1.0$), \texttt{VAWM} beats every baseline on \texttt{flat\_opaque} ($+7.20$ vs.\ $+6.62$ \texttt{Covers-Last}, $+5.84$ \texttt{Recover-Only}), \texttt{stacked\_notched} ($+6.57$ vs.\ $+5.74$, $+5.24$), and \texttt{stacked\_opaque} ($+6.45$ vs.\ $+4.84$, $+4.75$). Under zero-log shift handoff, \texttt{VAWM} scores $+6.73$ ($0.04$ teardowns) vs.\ $+5.49$ \texttt{Recover-Only} ($+1.24$ $[+0.66, +1.86]$) and $+5.65$ \texttt{Covers-Last}.
+\item \textbf{An unexpected emergent mechanism: Selective Occlusion Deferral.} Before running the experiment, we expected \texttt{VAWM} to rely primarily on paid witness tabs and tug tests. Instead, counterfactual planning discovered a cheaper strategy: \emph{reordering non-occluding stations first} so mid-task interruptions hit before irreversible burial, while closing low-risk steel bays early to save travel. On flat kits, \texttt{Recover-Only} closes Cover~0 early 83\% of the time and \texttt{Covers-Last} 0\%, whereas \texttt{VAWM} closes Cover~0 early 19\% of the time (selective steel closure, matching \texttt{Oracle VAWM}'s 23\%) and reserves witness tabs (5\% brass vs.\ 0\% steel) and tug tests (9\% brass vs.\ 2\% steel) for genuinely high-risk cases.
+\end{enumerate}
+
+\section{Honest Failure Boundaries and Limitations}
+\label{sec:limits}
+
+A useful benchmark must show where a method breaks, not only where it wins (Figure~\ref{fig:limits}):
+
+\begin{figure}[H]\centering\vspace{-4pt}
+\includegraphics[width=\linewidth]{figures/fig4_mechanism_and_limits.pdf}
+\caption{\textbf{Mechanism and honest stress boundaries (60 unseen test kits, $p_{\mathrm{int}}=1.0$).} \textbf{A:} \texttt{Nominal-Blind} avoids teardowns by shipping 20.2\% defects; \texttt{Recover-Only} avoids defects via 49 teardowns/100 kits; \texttt{VAWM} achieves both low defects (4.2\%) and low teardowns (6/100 kits). \textbf{B:} Under unseen severe darkening (\texttt{dim\_ood}: $-34$ RGB + 1-px shift), \texttt{VAWM} still beats \texttt{Recover-Only} ($+2.54$ vs.\ $+1.23$, $+1.31$ $[+0.66, +2.01]$) but loses to the risk-agnostic \texttt{Covers-Last} heuristic ($+4.26$) because uncalibrated vision misreads dark sockets. Under literal frozen-frame wake-up, safe escalation holds defects to 2.2\% while incurring a return penalty ($-1.19$).}
+\label{fig:limits}\vspace{-4pt}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{Severe unseen visual shift (\texttt{dim\_ood}).} When test frames suffer $-34$ darkening and 1-px camera jitter never seen in training, \texttt{VAWM} still beats \texttt{Recover-Only} by $+1.31$ $[+0.66, +2.01]$ ($+2.54$ vs.\ $+1.23$), yet \textbf{loses to \texttt{Covers-Last}} ($+4.26$). Because \texttt{BenchVisionNet} is frozen without online test-time calibration, severe darkening degrades its brass-vs.-steel risk estimates and wake-up defect calls, whereas \texttt{Covers-Last} requires no risk estimation. Pairing \texttt{VAWM} with online visual self-calibration is an immediate next step.
+\item \textbf{Literal stale-camera wake-up.} When the wake-up camera replays the frozen opening frame with matched fresh noise, \texttt{VAWM} detects the visual-vs.-log contradiction and safely escalates, holding defects to 2.2\%---yet scores $-1.19$ vs.\ $+0.10$ for \texttt{Recover-Only}, because extra pre-crash verifiability spend cannot pay off if a frozen camera forces escalation anyway.
+\item \textbf{Scope boundaries.} Our workbench is a fast 2.5D tabletop simulator with three bays and discrete actions, not a 6-DoF continuous robot arm. While our vision encoder is learned end-to-end from uncropped $96\times 96$ RGB, the belief planner operates on a six-state quantized DAG derived from the learned world model's predictions rather than a fully continuous latent transition network.
+\end{itemize}
+
+\section{Related Work and Conclusion}
+\label{sec:related}
+
+Recent benchmarks expose that high nominal success rates conceal severe recovery failures after execution disruptions \cite{liberorecover2026}. Separate lines of work mitigate corrupted visual observations at inference time \cite{wiser2025,worldtriage2026}, offload internal memory into physical environmental artifacts \cite{artifacts2026}, or evaluate whether video world models track occluded state \cite{shin2026}. \texttt{Afterimage-VE} connects these threads around a distinct principle: \textbf{pre-interruption execution design}. Rather than treating interruptions solely as a post-hoc recovery problem, we show that a visual world model equipped with counterfactual wake-up rollouts learns to defer irreversible occlusion and keep high-risk physical states inspectable---breaking the exact mathematical ceiling of post-hoc recovery on unseen tabletop kits, without hard-coded inspection checklists.
+
+\paragraph{Reproducibility.} All code (\path{verifiable_exec/}), 3 saved CNN checkpoints with SHA-256 hashes, validation/test JSONs, interactive web replay (\path{website/verifiable_exec.html}), and a PyTorch-free independent verifier (\texttt{python -m scripts.check\_verifiable\_exec}) are archived under \path{docs/evidence/verifiable-exec/}.
+
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}\small
+\bibitem{hafner2025} D.~Hafner, J.~Pasukonis, J.~Ba, and T.~Lillicrap. Mastering diverse control tasks through world models. \emph{Nature}, 640:647--653, 2025.
+\bibitem{assran2025} M.~Assran et al. V-JEPA 2: Self-supervised video models enable understanding, prediction and planning. \emph{arXiv:2506.09985}, 2025.
+\bibitem{liberorecover2026} LIBERO-RECOVER: Evaluating robotic manipulation policies under failure and interruption recovery. \emph{arXiv:2609.05178}, 2026.
+\bibitem{artifacts2026} Artifacts as memory beyond the agent boundary. \emph{arXiv:2604.08756}, 2026.
+\bibitem{shin2026} S.~Shin et al. Can video world models track unobserved world states? \emph{arXiv:2608.30692}, 2026.
+\bibitem{wiser2025} WISER: World-model input surprise estimation and repair under corrupted observations. \emph{arXiv:2512.01119}, 2025.
+\bibitem{worldtriage2026} WorldTriage: Detecting and repairing corrupted multimodal observations before world-model forecasting. \emph{arXiv:2612.18338}, 2026.
+\end{thebibliography}
+
+\end{document}

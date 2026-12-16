@@ -1,0 +1,357 @@
+"""Generate the 4 publication figures for the standalone Afterimage-VE paper (`paper_ve/main.pdf`).
+
+Runs strictly on CPU with NumPy + Matplotlib from archived `docs/evidence/verifiable-exec/`.
+Clean, minimalistic, publication-grade typography and colorblind-accessible palette.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+EV = Path("docs/evidence/verifiable-exec")
+DEST = Path("paper_ve/figures")
+
+NAVY, TEAL, BLUE, RUST, AMBER, GREY = "#122D44", "#006D63", "#1763A0", "#A63F16", "#B86B00", "#5A6E82"
+LIGHT = "#E6EDF4"
+
+plt.rcParams.update({
+    "font.family": "DejaVu Sans",
+    "pdf.fonttype": 42,
+    "text.color": NAVY,
+    "axes.labelcolor": NAVY,
+    "xtick.color": NAVY,
+    "ytick.color": NAVY,
+})
+
+
+def save(fig, name: str):
+    DEST.mkdir(parents=True, exist_ok=True)
+    fig.savefig(DEST / f"{name}.pdf", metadata={"CreationDate": None})
+    fig.savefig(DEST / f"{name}.png", dpi=160)
+    plt.close(fig)
+
+
+def _pick_key_steps(steps: list[dict], frames: np.ndarray, max_panels: int = 5):
+    """Select up to 5 crisp narrative keyframes (open, pre-crash, POWER CUT, teardown/recovery, final)."""
+    n = len(steps)
+    if n <= max_panels:
+        return list(range(n))
+    int_idx = next((i for i, s in enumerate(steps) if s.get("interrupted")), n // 2)
+    td_idx = next((i for i, s in enumerate(steps) if "reopen_cover" in s["action"]), None)
+    idxs = [0]
+    if int_idx > 1:
+        idxs.append(int_idx - 1)
+    idxs.append(int_idx)
+    if td_idx is not None and td_idx not in idxs:
+        idxs.append(td_idx)
+    elif int_idx + 1 < n - 1:
+        idxs.append(int_idx + 1)
+    idxs.append(n - 1)
+    out = []
+    for k in idxs:
+        if k not in out:
+            out.append(k)
+    out.sort()
+    return out[:max_panels]
+
+
+def _short_act(name: str) -> str:
+    return (name.replace("seat_fast", "fast")
+                .replace("seat_witness", "witness")
+                .replace("close_cover", "close C")
+                .replace("reopen_cover", "TEARDOWN C")
+                .replace("tug_test", "tug")
+                .replace("POWER_CUT_WIPE", "POWER CUT!")
+                .replace("OPEN", "Start"))
+
+
+def fig1_hero_replay():
+    """Figure 1: Side-by-side paired replay on the EXACT SAME held-out test kit & power cut."""
+    rep = json.loads((EV / "showcase_replays_test.json").read_text(encoding="utf-8"))
+    art = np.load(EV / "showcase_replays_test.npz")
+
+    # Prefer stacked_notched or flat_opaque for maximum visual punch!
+    arch = next((a for a in ("stacked_notched", "flat_opaque", "stacked_opaque") if a in rep), list(rep.keys())[0])
+    ex = rep[arch]
+    rec_steps = ex["recover_only"]["steps"]
+    vaw_steps = ex["vawm"]["steps"]
+    rec_fr = art[f"{arch}_rec_frames"]
+    vaw_fr = art[f"{arch}_vaw_frames"]
+
+    rec_idx = _pick_key_steps(rec_steps, rec_fr, 5)
+    vaw_idx = _pick_key_steps(vaw_steps, vaw_fr, 5)
+
+    fig = plt.figure(figsize=(10.4, 4.95))
+    fig.text(0.025, 0.955,
+             f"Same held-out test kit (#{ex['kit_id']}, {arch.replace('_', ' ')}) and identical mid-task power cut",
+             fontsize=10.0, weight="bold", color=NAVY)
+
+    rows = [
+        ("Recover-Only WM  (rushed burial → blind teardown)",
+         f"Return {ex['recover_only']['ret']:+.2f}  |  Teardowns: {int(ex['recover_only']['teardowns'])}",
+         rec_steps, rec_fr, rec_idx, 0.545, RUST),
+        ("VAWM  (ours — defers burial, keeps work inspectable)",
+         f"Return {ex['vawm']['ret']:+.2f}  |  Teardowns: {int(ex['vawm']['teardowns'])}",
+         vaw_steps, vaw_fr, vaw_idx, 0.085, TEAL),
+    ]
+
+    for title, stat, steps, frs, idxs, y0, col in rows:
+        fig.text(0.025, y0 + 0.340, title, fontsize=8.8, weight="bold", color=col)
+        fig.text(0.975, y0 + 0.340, stat, fontsize=8.4, weight="bold", color=col, ha="right")
+        n_p = len(idxs)
+        w = 0.145
+        gap = (0.950 - n_p * w) / max(1, n_p - 1)
+        for j, k in enumerate(idxs):
+            x0 = 0.025 + j * (w + gap)
+            ax = fig.add_axes([x0, y0 + 0.055, w, 0.265])
+            ax.imshow(frs[k], interpolation="nearest")
+            ax.set_axis_off()
+            st = steps[k]
+            is_cut = st.get("interrupted", False)
+            is_td = "reopen_cover" in st["action"]
+            ec = RUST if (is_cut or is_td) else col
+            lw = 2.4 if (is_cut or is_td) else 1.2
+            ax.add_patch(Rectangle((-0.5, -0.5), frs.shape[2], frs.shape[1], lw=lw, ec=ec, fc="none"))
+            lbl = f"t={st['step']}: {_short_act(st['action'])}"
+            fig.text(x0 + w / 2, y0 + 0.042, lbl, ha="center", va="top",
+                     fontsize=7.1, weight="bold" if (is_cut or is_td) else "normal",
+                     color=RUST if (is_cut or is_td) else NAVY)
+            if j < n_p - 1:
+                fig.text(x0 + w + gap / 2, y0 + 0.188, "→", ha="center", va="center", fontsize=12, color=GREY)
+
+    save(fig, "fig1_verifiable_replay")
+
+
+def fig2_occlusion_and_vision():
+    """Figure 2: Rendered tabletop archetypes + exact byte-identical occlusion proof + learned CNN risk."""
+    from verifiable_exec.env import (
+        generate_kit, AssemblyState, SEATED, JAMMED, MODE_FAST, MODE_WITNESS,
+        ARCH_FLAT_OPAQUE, ARCH_STACKED_NOTCHED, ARCH_STACKED_OPAQUE,
+    )
+    from verifiable_exec.render import render_state_rgb
+
+    cal = json.loads((EV / "vision_wm_calibration.json").read_text(encoding="utf-8"))
+    fig = plt.figure(figsize=(10.4, 3.85))
+
+    # Left: 2x2 pixel-equality counterfactual proof (stacked_notched fast closed vs witness closed)
+    kit = generate_kit(30004, force_archetype=ARCH_STACKED_NOTCHED)
+    panels = [
+        (0.030, 0.50, AssemblyState(bay_status=[SEATED, SEATED, SEATED], bay_mode=[MODE_FAST, MODE_FAST, MODE_FAST], cover_closed=[True, False]),
+         "Fast install: SEATED"),
+        (0.205, 0.50, AssemblyState(bay_status=[JAMMED, SEATED, SEATED], bay_mode=[MODE_FAST, MODE_FAST, MODE_FAST], cover_closed=[True, False]),
+         "Fast install: JAMMED"),
+        (0.030, 0.08, AssemblyState(bay_status=[SEATED, SEATED, SEATED], bay_mode=[MODE_WITNESS, MODE_FAST, MODE_FAST], cover_closed=[True, False]),
+         "Witness install: SEATED"),
+        (0.205, 0.08, AssemblyState(bay_status=[JAMMED, SEATED, SEATED], bay_mode=[MODE_WITNESS, MODE_FAST, MODE_FAST], cover_closed=[True, False]),
+         "Witness install: JAMMED"),
+    ]
+    fig.text(0.030, 0.935, "A  Exact physical occlusion (96×96 RGB)", fontsize=9.2, weight="bold", color=NAVY)
+    for idx, (x0, y0, st, ttl) in enumerate(panels):
+        ax = fig.add_axes([x0, y0, 0.145, 0.355])
+        ax.imshow(render_state_rgb(kit, st, 288), interpolation="nearest")
+        ax.set_axis_off()
+        ec = RUST if idx < 2 else TEAL
+        ax.add_patch(Rectangle((-0.5, -0.5), 288, 288, lw=1.6, ec=ec, fc="none"))
+        fig.text(x0 + 0.0725, y0 + 0.365, ttl, ha="center", va="bottom", fontsize=7.0, weight="bold", color=ec)
+
+    fig.text(0.190, 0.675, "0 px\ndiff", ha="center", va="center", fontsize=7.8, weight="bold", color=RUST,
+             bbox=dict(boxstyle="round,pad=0.22", fc="#FFF0EC", ec=RUST, lw=0.9))
+    fig.text(0.190, 0.255, "Notch\ndiffers", ha="center", va="center", fontsize=7.4, weight="bold", color=TEAL,
+             bbox=dict(boxstyle="round,pad=0.22", fc="#E8F6F4", ec=TEAL, lw=0.9))
+
+    # Right: What 3-seed BenchVisionNet learned purely from 96x96 RGB on 40 disjoint val kits
+    ax2 = fig.add_axes([0.455, 0.175, 0.515, 0.695])
+    seeds = list(cal["seeds"].values())
+    metrics = [
+        ("Cover occlusion\naccuracy",  100.0 * np.mean([s["val_occ_acc"] for s in seeds]),      TEAL),
+        ("Inspection notch\naccuracy", 100.0 * np.mean([s["val_notch_acc"] for s in seeds]),    TEAL),
+        ("Stacked order\naccuracy",    100.0 * np.mean([s["val_stacked_acc"] for s in seeds]),  TEAL),
+        ("Notch jam TPR\n(noisy RGB)", 100.0 * np.mean([s["vis_cal"]["tpr_notch"] for s in seeds]), BLUE),
+        ("Learned P(jam)\nBrass (true 34%)", 100.0 * np.mean([s["val_brass_mean_pjam"] for s in seeds]), AMBER),
+        ("Learned P(jam)\nSteel (true 4%)",  100.0 * np.mean([s["val_steel_mean_pjam"] for s in seeds]), GREY),
+    ]
+    ys = np.arange(len(metrics))[::-1]
+    vals = [m[1] for m in metrics]
+    cols = [m[2] for m in metrics]
+    ax2.barh(ys, vals, height=0.58, color=cols, alpha=0.92)
+    for y_i, v in zip(ys, vals):
+        ax2.text(v + 1.5, y_i, f"{v:.1f}%", va="center", ha="left", fontsize=7.8, weight="bold", color=NAVY)
+    ax2.set_yticks(ys)
+    ax2.set_yticklabels([m[0] for m in metrics], fontsize=7.5)
+    ax2.set(xlim=(0, 114), xlabel="Validation measurement across 3 CNN seeds (%)")
+    ax2.set_title("B  Visual world model learned from pixels (40 val kits)",
+                  loc="left", fontsize=9.2, weight="bold", pad=8)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.grid(axis="x", alpha=0.22, color=GREY)
+    ax2.tick_params(labelsize=7.8)
+
+    save(fig, "fig2_occlusion_and_vision")
+
+
+def fig3_main_results():
+    """Figure 3: Held-out TEST interruption sweep (Panel A) & Archetype / Zero-Log breakdown (Panel B)."""
+    d = json.loads((EV / "benchmark_test.json").read_text(encoding="utf-8"))
+    cs = d["conditions"]
+
+    fig = plt.figure(figsize=(10.4, 4.35))
+
+    # --- Panel A: Interruption probability sweep p_int in {0, 0.25, 0.5, 0.75, 1.0} ---
+    ax = fig.add_axes([0.072, 0.175, 0.435, 0.695])
+    p_keys = ["actions_p000_noisy", "actions_p025_noisy", "actions_p050_noisy", "actions_p075_noisy", "actions_p100_noisy"]
+    xs = [0.0, 0.25, 0.50, 0.75, 1.00]
+    series = [
+        ("oracle_vawm",         NAVY,  ":",  "none", 1.5, "Exact Oracle VAWM (ceiling)"),
+        ("vawm",                TEAL,  "-",  "D",    2.4, "VAWM (ours, learned RGB)"),
+        ("covers_last_wm",      BLUE,  "-.", "s",    1.6, "Covers-Last heuristic"),
+        ("recover_only_wm",     AMBER, "--", "o",    1.8, "Recover-Only WM (post-hoc)"),
+        ("oracle_recover_only", GREY,  ":",  "none", 1.3, "Exact Oracle Recover-Only"),
+        ("nominal_blind_wm",    RUST,  "--", "^",    1.7, "Nominal-Blind WM"),
+        ("always_verify_wm",    "#8C6D9E", ":", "v", 1.4, "Always-Verify checklist"),
+    ]
+    for key, col, ls, mk, lw, lbl in series:
+        ys = [cs[k]["policies"][key]["ret"] for k in p_keys]
+        ax.plot(xs, ys, ls=ls, marker=None if mk == "none" else mk, lw=lw, ms=4.8, color=col, label=lbl)
+
+    ax.set(xlim=(-0.03, 1.03), xticks=xs, ylim=(-1.1, 9.2), yticks=[0, 2, 4, 6, 8],
+           xlabel="Mid-task interruption probability ($p_{\\mathrm{int}}$)",
+           ylabel="Mean net episode return")
+    ax.set_title("A  Held-out test sweep (60 unseen kits × 5 × 3 seeds)",
+                 loc="left", fontsize=9.2, weight="bold", pad=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", alpha=0.22, color=GREY)
+    ax.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.0, ncol=2, framealpha=0.96)
+    ax.tick_params(labelsize=7.8)
+
+    # --- Panel B: Archetype breakdown at p_int=1.00 (actions) + Zero-Log handoff ---
+    ax2 = fig.add_axes([0.585, 0.175, 0.390, 0.695])
+    groups = [
+        ("Flat\nopaque",      cs["actions_p100_noisy"]["by_archetype"]["flat_opaque"]),
+        ("Stacked\nnotched",  cs["actions_p100_noisy"]["by_archetype"]["stacked_notched"]),
+        ("Stacked\nopaque",   cs["actions_p100_noisy"]["by_archetype"]["stacked_opaque"]),
+        ("Zero-log\nhandoff", cs["zerolog_p100_noisy"]["policies"]),
+    ]
+    gx = np.arange(len(groups))
+    bw = 0.19
+    bar_pols = [
+        ("nominal_blind_wm", RUST,  "Nominal-Blind"),
+        ("recover_only_wm",  AMBER, "Recover-Only"),
+        ("covers_last_wm",   BLUE,  "Covers-Last"),
+        ("vawm",             TEAL,  "VAWM (ours)"),
+    ]
+    for j, (pk, col, lbl) in enumerate(bar_pols):
+        vals = [g[1][pk]["ret"] for g in groups]
+        ax2.bar(gx + (j - 1.5) * bw, vals, width=bw, color=col, alpha=0.92, label=lbl)
+
+    ax2.set_xticks(gx)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=7.4)
+    ax2.set(ylim=(0.0, 9.2), ylabel="Mean net episode return")
+    ax2.set_title("B  By kit archetype & zero-log handoff ($p_{\\mathrm{int}}=1.0$)",
+                  loc="left", fontsize=9.2, weight="bold", pad=9)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.grid(axis="y", alpha=0.22, color=GREY)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.5, ncol=2)
+    ax2.tick_params(labelsize=7.8)
+
+    ci = cs["actions_p100_noisy"]["paired_cis"]["vawm_minus_recover_only_wm"]
+    ci_orc = cs["actions_p100_noisy"]["paired_cis"]["vawm_minus_oracle_recover_only"]
+    fig.text(0.072, 0.022,
+             f"Held-out 60 unseen kits (p_int=1.0, noisy RGB): VAWM vs Recover-Only {ci['mean']:+.2f} [{ci['ci95'][0]:+.2f}, {ci['ci95'][1]:+.2f}]; "
+             f"VAWM vs Exact Oracle Recover-Only {ci_orc['mean']:+.2f} [{ci_orc['ci95'][0]:+.2f}, {ci_orc['ci95'][1]:+.2f}].",
+             fontsize=6.8, color=GREY)
+
+    save(fig, "fig3_interruption_sweep")
+
+
+def fig4_mechanism_and_limits():
+    """Figure 4: Emergent mechanism (teardowns, defects, selective deferral) & honest stress failures."""
+    d = json.loads((EV / "benchmark_test.json").read_text(encoding="utf-8"))
+    cs = d["conditions"]
+    p100 = cs["actions_p100_noisy"]["policies"]
+
+    fig = plt.figure(figsize=(10.4, 4.15))
+
+    # --- Panel A: Teardowns & Silent Defects at p_int = 1.00 ---
+    ax = fig.add_axes([0.078, 0.185, 0.410, 0.680])
+    pols = [
+        ("Nominal-\nBlind",   "nominal_blind_wm"),
+        ("Recover-\nOnly",    "recover_only_wm"),
+        ("Always-\nVerify",   "always_verify_wm"),
+        ("Covers-\nLast",     "covers_last_wm"),
+        ("VAWM\n(ours)",      "vawm"),
+    ]
+    xs = np.arange(len(pols))
+    w = 0.34
+    tds = [100.0 * p100[k]["teardowns"] for _, k in pols]
+    dfs = [100.0 * p100[k]["defect"] for _, k in pols]
+    ax.bar(xs - w / 2, tds, width=w, color=AMBER, alpha=0.92, label="Teardowns per 100 kits")
+    ax.bar(xs + w / 2, dfs, width=w, color=RUST,  alpha=0.88, label="Shipped silent defects (%)")
+    for x_i, t_v, d_v in zip(xs, tds, dfs):
+        ax.text(x_i - w / 2, t_v + 1.2, f"{t_v:.0f}", ha="center", va="bottom", fontsize=6.9, color=AMBER, weight="bold")
+        ax.text(x_i + w / 2, d_v + 1.2, f"{d_v:.1f}%", ha="center", va="bottom", fontsize=6.7, color=RUST, weight="bold")
+
+    ax.set_xticks(xs)
+    ax.set_xticklabels([lbl for lbl, _ in pols], fontsize=7.4)
+    ax.set(ylim=(0, max(tds + dfs) + 12), ylabel="Rate per 100 held-out kits")
+    ax.set_title("A  How VAWM wins: avoiding both defects & teardowns",
+                 loc="left", fontsize=9.0, weight="bold", pad=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", alpha=0.22, color=GREY)
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.7)
+    ax.tick_params(labelsize=7.7)
+
+    # --- Panel B: Honest stress tests (Unseen dim_ood darkening & Literal stale wake-up) ---
+    ax2 = fig.add_axes([0.575, 0.185, 0.400, 0.680])
+    stress = [
+        ("In-dist\nnoisy RGB",    cs["actions_p100_noisy"]["policies"]),
+        ("Unseen dim\n(−34 + 1px)", cs["actions_p100_dim_ood"]["policies"]),
+        ("Stale wake-up\n(frozen img)", cs["actions_p100_stale"]["policies"]),
+    ]
+    sx = np.arange(len(stress))
+    bw = 0.22
+    ax2.axhline(0.0, lw=0.9, color=GREY, alpha=0.7)
+    for j, (pk, col, lbl) in enumerate([
+        ("recover_only_wm", AMBER, "Recover-Only WM"),
+        ("covers_last_wm",  BLUE,  "Covers-Last"),
+        ("vawm",            TEAL,  "VAWM (ours)"),
+    ]):
+        vals = [s[1][pk]["ret"] for s in stress]
+        ax2.bar(sx + (j - 1) * bw, vals, width=bw, color=col, alpha=0.92, label=lbl)
+        for xi, v in zip(sx, vals):
+            y_txt = v + 0.25 if v >= 0 else v - 0.55
+            ax2.text(xi + (j - 1) * bw, y_txt, f"{v:+.1f}", ha="center", va="bottom" if v >= 0 else "top",
+                     fontsize=6.6, color=NAVY, weight="bold")
+
+    ax2.set_xticks(sx)
+    ax2.set_xticklabels([s[0] for s in stress], fontsize=7.4)
+    ax2.set(ylim=(-2.8, 8.6), ylabel="Mean net episode return")
+    ax2.set_title("B  Honest boundaries: unseen lighting & stale wake-up",
+                  loc="left", fontsize=9.0, weight="bold", pad=9)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.grid(axis="y", alpha=0.22, color=GREY)
+    ax2.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=LIGHT, fontsize=6.7)
+    ax2.tick_params(labelsize=7.7)
+
+    fig.text(0.078, 0.022,
+             f"Early Cover-0 closure on flat kits: Nominal/Recover-Only {p100['recover_only_wm']['flat_cover0_early']*100:.0f}%, "
+             f"Covers-Last 0%, VAWM {p100['vawm']['flat_cover0_early']*100:.0f}% (closes steel bays early, defers brass bays).",
+             fontsize=6.9, color=GREY)
+
+    save(fig, "fig4_mechanism_and_limits")
+
+
+def main():
+    fig1_hero_replay()
+    print("Generated fig1_verifiable_replay.{pdf,png}")
+    fig2_occlusion_and_vision()
+    print("Generated fig2_occlusion_and_vision.{pdf,png}")
+    fig3_main_results()
+    print("Generated fig3_interruption_sweep.{pdf,png}")
+    fig4_mechanism_and_limits()
+    print("Generated fig4_mechanism_and_limits.{pdf,png}")
+
+
+if __name__ == "__main__":
+    main()
