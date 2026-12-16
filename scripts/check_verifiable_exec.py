@@ -4,9 +4,10 @@ Verifies without importing PyTorch:
   1. Disjointness of train (160) / val (40) / test (60) kit splits.
   2. Exact byte-for-byte pixel equality under closed opaque covers (and closed notched covers
      with `seat_fast`) across all 3 archetypes.
-  3. Live SHA-256 verification of all 3 saved `BenchVisionNet` checkpoints.
+  3. Live SHA-256 verification of all 3 saved `BenchVisionNet` checkpoints AND all 3 saved
+     `NeuralVAWM` checkpoints.
   4. Completeness & structural consistency of `vision_wm_calibration.json`, `benchmark_val.json`,
-     `benchmark_test.json`, and `showcase_replays_test.json`.
+     `benchmark_test.json`, `upgrades_val.json`, `upgrades_test.json`, and `showcase_replays_test.json`.
 """
 from __future__ import annotations
 
@@ -81,7 +82,27 @@ def verify_all(require_test: bool = True) -> dict:
         with np.load(OUT / "showcase_replays_test.npz") as f:
             assert len(f.files) >= 4
 
-    return dict(cal=cal, val=val_doc, test=test_doc)
+    # 5. Upgrades (VAWM-SelfCal & End-to-End Neural-VAWM) verification
+    up_val = json.loads((OUT / "upgrades_val.json").read_text(encoding="utf-8"))
+    assert up_val["split"] == "val" and up_val["n_kits"] == 40 and up_val["n_seeds"] == 3
+    up_test = None
+    if require_test:
+        up_test = json.loads((OUT / "upgrades_test.json").read_text(encoding="utf-8"))
+        assert up_test["split"] == "test" and up_test["n_kits"] == 60 and up_test["n_seeds"] == 3
+        expected_up = (
+            "actions_p000_noisy", "actions_p050_noisy", "actions_p100_noisy",
+            "zerolog_p100_noisy", "actions_p100_dim_ood", "actions_p100_bright",
+            "actions_p100_stain_neg",
+        )
+        assert set(up_test["conditions"].keys()) == set(expected_up)
+        assert len(up_test["neural_ckpt_hashes"]) == 3
+        for fname, exp_h in up_test["neural_ckpt_hashes"].items():
+            fp = MODELS_DIR / fname
+            assert fp.exists(), f"Missing Neural-VAWM checkpoint {fp}"
+            assert sha256_short(fp) == exp_h, f"Hash mismatch for {fname}"
+            assert up_val["neural_ckpt_hashes"][fname] == exp_h, f"Val/Test hash mismatch for {fname}"
+
+    return dict(cal=cal, val=val_doc, test=test_doc, up_val=up_val, up_test=up_test)
 
 
 def main():
@@ -91,9 +112,14 @@ def main():
     z100 = t["zerolog_p100_noisy"]
     ci1 = p100["paired_cis"]["vawm_minus_recover_only_wm"]
     ci2 = z100["paired_cis"]["vawm_minus_recover_only_wm"]
+    ut = res["up_test"]["conditions"]
+    dim_c = ut["actions_p100_dim_ood"]
+    br_c = ut["actions_p100_bright"]
+    nv_p = ut["actions_p100_noisy"]
+    nv_z = ut["zerolog_p100_noisy"]
     print(
         "AFTERIMAGE-VE VERIFICATION PASSED (0 PyTorch imports):\n"
-        f"  3 BenchVisionNet checkpoints verified (SHA-256 exact); 160/40/60 disjoint kits.\n"
+        f"  3 BenchVisionNet + 3 NeuralVAWM checkpoints verified (SHA-256 exact); 160/40/60 disjoint kits.\n"
         f"  TEST actions_p100_noisy: VAWM={p100['policies']['vawm']['ret']:+.2f} "
         f"(td={p100['policies']['vawm']['teardowns']:.2f}, def={p100['policies']['vawm']['defect']*100:.1f}%) "
         f"vs RecOnly={p100['policies']['recover_only_wm']['ret']:+.2f} "
@@ -101,7 +127,17 @@ def main():
         f"delta={ci1['mean']:+.2f} [{ci1['ci95'][0]:+.2f}, {ci1['ci95'][1]:+.2f}]\n"
         f"  TEST zerolog_p100_noisy: VAWM={z100['policies']['vawm']['ret']:+.2f} "
         f"vs RecOnly={z100['policies']['recover_only_wm']['ret']:+.2f}, "
-        f"delta={ci2['mean']:+.2f} [{ci2['ci95'][0]:+.2f}, {ci2['ci95'][1]:+.2f}]"
+        f"delta={ci2['mean']:+.2f} [{ci2['ci95'][0]:+.2f}, {ci2['ci95'][1]:+.2f}]\n"
+        f"  TEST SelfCal OOD rescues: dim_ood {dim_c['policies']['vawm_uncal']['ret']:+.2f}->{dim_c['policies']['vawm_selfcal']['ret']:+.2f} "
+        f"({dim_c['paired_cis']['selfcal_minus_uncal']['mean']:+.2f}), "
+        f"bright_blur {br_c['policies']['vawm_uncal']['ret']:+.2f}->{br_c['policies']['vawm_selfcal']['ret']:+.2f} "
+        f"({br_c['paired_cis']['selfcal_minus_uncal']['mean']:+.2f}); "
+        f"stain neg={ut['actions_p100_stain_neg']['policies']['vawm_selfcal']['ret']:+.2f}\n"
+        f"  TEST End-to-End Neural-VAWM: p100 {nv_p['policies']['neural_nominal']['ret']:+.2f}->{nv_p['policies']['neural_vawm']['ret']:+.2f} "
+        f"({nv_p['paired_cis']['neural_vawm_minus_neural_nom']['mean']:+.2f}), "
+        f"zerolog {nv_z['policies']['neural_nominal']['ret']:+.2f}->{nv_z['policies']['neural_vawm']['ret']:+.2f} "
+        f"({nv_z['paired_cis']['neural_vawm_minus_neural_nom']['mean']:+.2f}), "
+        f"dim_ood {dim_c['policies']['neural_nominal']['ret']:+.2f}->{dim_c['policies']['neural_vawm']['ret']:+.2f}"
     )
 
 

@@ -110,12 +110,18 @@ class BenchVisionNet(nn.Module):
         self.notch_head = nn.Linear(128, 6)         # (B, 2, 3) -> P(witness visible under cover c)
         self.stack_head = nn.Linear(128, 1)         # (B, 1) -> P(bay 2 stacked on cover 0)
 
-    def forward(self, rgb_01: torch.Tensor) -> dict[str, torch.Tensor]:
+    def extract_embedding(self, rgb_01: torch.Tensor) -> torch.Tensor:
+        """Return the 128-dim visual representation before task heads (used by Neural-VAWM)."""
         B = rgb_01.shape[0]
         cg = self.coord_grid.expand(B, -1, -1, -1)
         h = self.conv(torch.cat([rgb_01, cg], dim=1))
-        feat = self.fc(self.pool(h).flatten(1))
+        return self.fc(self.pool(h).flatten(1))
+
+    def forward(self, rgb_01: torch.Tensor) -> dict[str, torch.Tensor]:
+        B = rgb_01.shape[0]
+        feat = self.extract_embedding(rgb_01)
         return dict(
+            feat=feat,
             bay_vis=self.bay_vis_head(feat).view(B, 3, 5),
             cover=self.cover_head(feat),
             risk=self.risk_head(feat),
@@ -258,14 +264,50 @@ def train_bench_vision(train_ds: dict, seed: int, device: torch.device,
     return model
 
 
+# Unlabelled training-kit RGB reference statistics (strictly from the 160 training kits' noisy_dim opening frames)
+TRAIN_REF_MEAN = np.array([71.22, 76.10, 80.99], dtype=np.float32)
+TRAIN_REF_STD = np.array([39.87, 34.92, 30.21], dtype=np.float32)
+
+
+def self_cal_photometric_norm(rgb_u8: np.ndarray) -> np.ndarray:
+    """Zero-label test-time photometric self-calibration: align channel mean & std to unlabelled
+    training workbench reference statistics (ZERO OOD training, ZERO test labels!)."""
+    x = rgb_u8.astype(np.float32)
+    m = x.mean(axis=(0, 1))
+    s = np.maximum(x.std(axis=(0, 1)), 8.0)
+    y = (x - m) * (TRAIN_REF_STD / s) + TRAIN_REF_MEAN
+    return np.clip(np.rint(y), 0, 255).astype(np.uint8)
+
+
 @torch.no_grad()
-def predict_frame_numpy(model: BenchVisionNet, rgb_u8: np.ndarray, device: torch.device) -> dict:
-    """Run `BenchVisionNet` on one `(96,96,3)` or batch `(N,96,96,3)` uint8 frame(s)."""
+def predict_frame_numpy(model: BenchVisionNet, rgb_u8: np.ndarray, device: torch.device,
+                        use_self_cal: bool = False) -> dict:
+    """Run `BenchVisionNet` on one `(96,96,3)` or batch `(N,96,96,3)` uint8 frame(s).
+    When `use_self_cal=True`, applies zero-label photometric self-normalization + 5-shift
+    (0, +-1 px) test-time ensembling with ZERO retraining or OOD labels."""
     single = (rgb_u8.ndim == 3)
+    if use_self_cal and single:
+        base = self_cal_photometric_norm(rgb_u8)
+        shifts = [base] + [np.roll(np.roll(base, dy, axis=0), dx, axis=1)
+                           for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))]
+        arr = np.stack(shifts, axis=0)
+        x = torch.from_numpy(arr).permute(0, 3, 1, 2).float().to(device) / 255.0
+        out = model(x)
+        return dict(
+            feat=out["feat"].mean(dim=0).cpu().numpy(),
+            bay_probs=F.softmax(out["bay_vis"], dim=-1).mean(dim=0).cpu().numpy(),
+            cover_probs=torch.sigmoid(out["cover"]).mean(dim=0).cpu().numpy(),
+            risk_probs=torch.sigmoid(out["risk"]).mean(dim=0).cpu().numpy(),
+            occ_probs=torch.sigmoid(out["occ"]).mean(dim=0).cpu().numpy(),
+            notch_probs=torch.sigmoid(out["notch"]).mean(dim=0).cpu().numpy(),
+            stacked_prob=float(torch.sigmoid(out["stacked"]).mean(dim=0).item()),
+        )
+
     arr = rgb_u8[None] if single else rgb_u8
     x = torch.from_numpy(arr).permute(0, 3, 1, 2).float().to(device) / 255.0
     out = model(x)
     res = dict(
+        feat=out["feat"].cpu().numpy(),
         bay_probs=F.softmax(out["bay_vis"], dim=-1).cpu().numpy(),
         cover_probs=torch.sigmoid(out["cover"]).cpu().numpy(),
         risk_probs=torch.sigmoid(out["risk"]).cpu().numpy(),
@@ -280,9 +322,10 @@ def predict_frame_numpy(model: BenchVisionNet, rgb_u8: np.ndarray, device: torch
 
 @torch.no_grad()
 def infer_wm_spec_from_opening_rgb(model: BenchVisionNet, rgb0_u8: np.ndarray,
-                                   vis_cal: VisualChannelCal, device: torch.device) -> WorldModelSpec:
+                                   vis_cal: VisualChannelCal, device: torch.device,
+                                   use_self_cal: bool = False) -> WorldModelSpec:
     """Infer the kit's ENTIRE `WorldModelSpec` strictly from the single opening 96x96x3 RGB frame!"""
-    pred = predict_frame_numpy(model, rgb0_u8, device)
+    pred = predict_frame_numpy(model, rgb0_u8, device, use_self_cal=use_self_cal)
     p_jam = tuple(float(np.clip(pred["risk_probs"][i], 0.02, 0.50)) for i in range(3))
     c0_bays = tuple(i for i in range(3) if pred["occ_probs"][0, i] >= 0.50)
     if not c0_bays:
@@ -303,9 +346,10 @@ def infer_wm_spec_from_opening_rgb(model: BenchVisionNet, rgb0_u8: np.ndarray,
 
 
 @torch.no_grad()
-def infer_obs_flags_from_rgb(model: BenchVisionNet, rgb_u8: np.ndarray, device: torch.device):
+def infer_obs_flags_from_rgb(model: BenchVisionNet, rgb_u8: np.ndarray, device: torch.device,
+                             use_self_cal: bool = False):
     """Extract per-bay `(jam_flags, popped_flags, cover_closed_pred)` strictly from one 96x96x3 RGB frame."""
-    pred = predict_frame_numpy(model, rgb_u8, device)
+    pred = predict_frame_numpy(model, rgb_u8, device, use_self_cal=use_self_cal)
     bp = pred["bay_probs"]  # (3, 5): EMPTY, SEATED, JAMMED, POPPED, OCCLUDED
     jam_flags = []
     pop_flags = []
