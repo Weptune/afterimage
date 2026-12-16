@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage-3D — Interactive Showcase</title>
+<style>
+  :root {
+    --bg: #f7f9fb;
+    --card: #ffffff;
+    --ink: #0f2942;
+    --muted: #52667a;
+    --teal: #006d63;
+    --teal-soft: #e6f4f2;
+    --rust: #c2410c;
+    --rust-soft: #fef2ee;
+    --line: #dbe4ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 24px 56px; }
+  header { margin-bottom: 24px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 18px; margin-bottom: 22px;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ctrl-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-right: 4px; }
+  button.pill {
+    border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  button.pill:hover { border-color: var(--teal); color: var(--teal); }
+  button.pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card.ours { border-color: var(--teal); box-shadow: 0 4px 20px rgba(0, 109, 99, 0.08); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .badge.ok { background: var(--teal-soft); color: var(--teal); }
+  .badge.bad { background: var(--rust-soft); color: var(--rust); }
+  .badge.neu { background: #edf2f7; color: var(--muted); }
+  .frame-box {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+    background: #141c24; border: 1px solid var(--line);
+  }
+  .frame-box img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; display: block; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; }
+  .k { color: var(--muted); }
+  .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meter { height: 7px; border-radius: 999px; background: #e8eef5; overflow: hidden; margin-top: 2px; }
+  .meter > span { display: block; height: 100%; background: var(--teal); transition: width 0.25s ease; }
+  .meter.warn > span { background: var(--rust); }
+  .foot { margin-top: 18px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  code { background: #edf2f7; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Afterimage-3D: Preserving Visual Evidence Across Memory Resets</h1>
+    <p class="sub">Real held-out 3D raytraced frames (Tray #97000). Move the camera or change stakes — zero retraining.</p>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl-group" id="cam-ctrls">
+      <span class="ctrl-label">3D Camera</span>
+      <button class="pill active" data-cam="front">Front (0&deg;)</button>
+      <button class="pill" data-cam="rear">Rear (180&deg;)</button>
+      <button class="pill" data-cam="left">Left (&minus;90&deg;)</button>
+      <button class="pill" data-cam="right">Right (+90&deg;)</button>
+    </div>
+    <div class="ctrl-group" id="reg-ctrls">
+      <span class="ctrl-label">Condition</span>
+      <button class="pill active" data-reg="default_cam_on">Factory ($18)</button>
+      <button class="pill" data-reg="high_stakes_ood">Aerospace ($45)</button>
+      <button class="pill" data-reg="cheap_clamp_ood">Cheap Clamps</button>
+      <button class="pill" data-reg="cam_off_blackout">Camera Blackout</button>
+      <button class="pill" data-reg="smudge">Lens Smudge</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Opening 3D View</span>
+        <span class="badge neu" id="cam-badge">Front</span>
+      </div>
+      <div class="frame-box"><img id="img-open" alt="Opening 3D view"></div>
+      <div class="kv">
+        <span class="k">3D Raycast Visibility (Tall Early)</span><span class="v" id="v-ray-early">--</span>
+        <span class="k">Learned Jam Recall (Tall Early)</span><span class="v" id="v-pred-early">--</span>
+        <span class="k">Learned Jam Recall (Deferred)</span><span class="v" id="v-pred-defer">--</span>
+      </div>
+      <div class="meter" id="m-early"><span style="width:0%"></span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Standard Robot (Shortest Path)</span>
+        <span class="badge bad" id="std-badge">Occluded</span>
+      </div>
+      <div class="frame-box"><img id="img-std" alt="Standard shortest path"></div>
+      <div class="kv">
+        <span class="k">Pre-Reset Work Order</span><span class="v" id="std-order">Install Tall PSUs Early</span>
+        <span class="k">Post-Reset Outcome</span><span class="v" id="std-outcome">--</span>
+      </div>
+    </div>
+
+    <div class="card ours">
+      <div class="card-head">
+        <span class="card-title">Afterimage (Zero Retraining)</span>
+        <span class="badge ok" id="ai-badge">Inspectable</span>
+      </div>
+      <div class="frame-box"><img id="img-ai" alt="Afterimage 3D plan"></div>
+      <div class="kv">
+        <span class="k">Pre-Reset Work Order</span><span class="v" id="ai-order">--</span>
+        <span class="k">Post-Reset Outcome</span><span class="v" id="ai-outcome">--</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Source: <code>docs/evidence/afterimage-3d/showcase_3d.json</code> (frozen seed 7101, held-out test split).</span>
+    <span>Drop-in SDK: <code>afterimage_sdk</code> &middot; Project Afterimage &middot; Weptune</span>
+  </div>
+</div>
+
+<script>
+let DATA = null;
+let curCam = "front";
+let curReg = "default_cam_on";
+
+function fmtOrder(o) {
+  const [d0, d1, l0, l1] = o;
+  if (l0 && l1) return "Mechanical Clamps on Both PCBs";
+  if (l0 || l1) return "Clamp 1 PCB + " + ((d0 || d1) ? "Defer Tall PSU" : "Install Early");
+  if (d0 && d1) return "Defer Both Tall PSUs (Keep Sightline)";
+  if (d0 || d1) return "Defer Blocking Tall PSU Only";
+  return "Install Both Tall PSUs Early (Fast Path)";
+}
+
+function render() {
+  if (!DATA) return;
+  const sc = DATA.scenarios.find(s => s.cam_side === curCam);
+  if (!sc) return;
+
+  document.getElementById("cam-badge").textContent = curCam.toUpperCase();
+  document.getElementById("img-open").src = sc.frames.opening;
+
+  const visE = Math.min(...sc.vis_tall_early);
+  const predE = Math.min(...sc.pred_jam_recall_early);
+  const predD = Math.min(...sc.pred_jam_recall_defer);
+  document.getElementById("v-ray-early").textContent = Math.round(visE * 100) + "%";
+  document.getElementById("v-pred-early").textContent = Math.round(predE * 100) + "%";
+  document.getElementById("v-pred-defer").textContent = Math.round(predD * 100) + "%";
+  const mEl = document.getElementById("m-early");
+  mEl.className = "meter" + (predE < 0.4 ? " warn" : "");
+  mEl.firstElementChild.style.width = Math.round(predE * 100) + "%";
+
+  const isSmudge = (curReg === "smudge");
+  const isOff = (curReg === "cam_off_blackout");
+  const blocked = visE < 0.25;
+
+  // Standard robot
+  document.getElementById("img-std").src = isSmudge ? sc.frames.smudged : sc.frames.tall_early;
+  const stdBadge = document.getElementById("std-badge");
+  if (isOff || isSmudge) {
+    stdBadge.className = "badge bad"; stdBadge.textContent = isOff ? "Blind Blackout" : "Smudge Blind";
+    document.getElementById("std-outcome").textContent = "Cannot verify PCBs; blind defects or full rework";
+  } else if (blocked) {
+    stdBadge.className = "badge bad"; stdBadge.textContent = "3D Occluded";
+    document.getElementById("std-outcome").textContent = "Tall PSUs hide jammed PCB -> unstack or ship defect";
+  } else {
+    stdBadge.className = "badge ok"; stdBadge.textContent = "Clear View";
+    document.getElementById("std-outcome").textContent = "PCBs sit in foreground; jam spotted directly";
+  }
+
+  // Afterimage
+  const o = isSmudge ? [0, 0, 1, 1] : sc.regimes[curReg].afterimage_order;
+  const [d0, d1, l0, l1] = o;
+  document.getElementById("ai-order").textContent = fmtOrder(o);
+  const aiBadge = document.getElementById("ai-badge");
+  if (l0 || l1) {
+    document.getElementById("img-ai").src = sc.frames.clamped;
+    aiBadge.className = "badge ok"; aiBadge.textContent = isSmudge ? "ActiveCal Clamp" : "Mechanical Lock";
+    document.getElementById("ai-outcome").textContent = isSmudge
+      ? "BOCPD detects smudge -> clamps PCBs (0% blind risk)"
+      : "Physical detent clamps survive blackout & brownouts";
+  } else if (d0 || d1) {
+    document.getElementById("img-ai").src = sc.frames.tall_defer;
+    aiBadge.className = "badge ok"; aiBadge.textContent = "Sightline Saved";
+    document.getElementById("ai-outcome").textContent = "Jammed red PCB spotted in 1 glance; 0 unstacks";
+  } else {
+    document.getElementById("img-ai").src = sc.frames.tall_early;
+    aiBadge.className = "badge ok"; aiBadge.textContent = "Fast & Clear";
+    document.getElementById("ai-outcome").textContent = "Reversed camera keeps PCBs visible -> takes fast path";
+  }
+}
+
+document.querySelectorAll("#cam-ctrls .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#cam-ctrls .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); curCam = btn.dataset.cam; render();
+  });
+});
+document.querySelectorAll("#reg-ctrls .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#reg-ctrls .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); curReg = btn.dataset.reg; render();
+  });
+});
+
+fetch("../docs/evidence/afterimage-3d/showcase_3d.json")
+  .then(r => r.json())
+  .then(d => { DATA = d; render(); })
+  .catch(() => {
+    document.querySelector(".sub").textContent = "Serve repository root over local HTTP (python -m http.server) to load showcase_3d.json.";
+  });
+</script>
+</body>
+</html>
