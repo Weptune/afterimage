@@ -431,10 +431,74 @@ def make_fig14_active_cal():
     _save(fig, "fig14_pri_active_cal")
 
 
+def make_fig_phys_record_clean():
+    p = Path("docs/evidence/physical-record/results.json")
+    if not p.exists():
+        return
+    data = json.loads(p.read_text(encoding="utf-8"))
+    s = data["scenarios"]
+    start, clue_a, clue_b = 0, 0, 1
+    marker = s["three_positions"]["frontier"][4]["code"][4 * start + 2 * clue_a + clue_b]
+
+    def _render_track(track_size: int, position: int) -> np.ndarray:
+        rgb = np.full((30, 88, 3), (221, 230, 235), dtype=np.uint8)
+        rgb[3:27, 4:84] = (23, 40, 56)
+        centers = np.linspace(20, 68, track_size).astype(int)
+        for c in centers:
+            rgb[8:22, c - 8:c + 9] = (62, 89, 108)
+            rgb[9:21, c - 7:c + 8] = (12, 30, 45)
+        x = centers[position]
+        rgb[9:21, x - 7:x + 8] = (238, 175, 67)
+        rgb[10:12, x - 6:x + 7] = (255, 220, 135)
+        return rgb
+
+    before, live, early_replay, late_replay = (_render_track(3, x) for x in (start, marker, start, marker))
+    assert not np.array_equal(before, live)
+    np.testing.assert_array_equal(before, early_replay)
+    np.testing.assert_array_equal(live, late_replay)
+
+    fig = plt.figure(figsize=(10.0, 4.0))
+    fig.text(0.018, 0.935, "Physical Marker Test: Catching Replayed Camera Feeds",
+             fontsize=12.5, fontweight="bold", color=C_NAVY)
+    labels = ("1. Before the move", "2. Live image", "3. Early replay", "4. Later replay")
+    subtitles = ("Marker starts in slot 1.", "Camera shows moved marker.",
+                 "Frozen image still shows slot 1.", "Matches live image.")
+    for i, (label, subtitle, frame) in enumerate(zip(labels, subtitles, (before, live, early_replay, late_replay))):
+        x = 0.018 + i * 0.247
+        ax = fig.add_axes([x, 0.525, 0.220, 0.260])
+        ax.imshow(frame, interpolation="nearest")
+        ax.set_axis_off()
+        fig.text(x, 0.808, label, fontsize=9.2, fontweight="bold", color=C_NAVY)
+        fig.text(x, 0.498, subtitle, fontsize=8.1, color="#52667A")
+
+    ax = fig.add_axes([0.214, 0.125, 0.690, 0.302])
+    values = [
+        ("Two positions", s["two_positions"]["frontier"][4]),
+        ("Three positions", s["three_positions"]["frontier"][4]),
+        ("Same rule, later replay", data["frozen_transfer"]["after_write_replay"]),
+    ]
+    y = np.arange(len(values))[::-1]
+    for i, (_, row) in enumerate(values):
+        for m, k, c in ((0.14, "recall", "#1763A0"), (-0.14, "live_status", C_TEAL)):
+            v = 100.0 * row[k]
+            ax.barh(y[i] + m, v, height=0.24, color=c, label=k if i == 0 else None)
+            ax.text(v + 1.0, y[i] + m, f"{v:.0f}%", va="center", color=C_NAVY, fontsize=8.0)
+    ax.set(yticks=y, yticklabels=[v[0] for v in values], xlim=(0, 111),
+           xticks=(0, 25, 50, 75, 100), xlabel="Correct answers (%)")
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color="#DBE5EE", zorder=0)
+    ax.set_axisbelow(True)
+    ax.legend(["Missing clue", "Camera freshness"], loc="upper right", bbox_to_anchor=(1.00, 1.27),
+              frameon=False, fontsize=8.0, ncol=2)
+    _save(fig, "fig_phys_record_clean")
+
+
 def main():
     make_fig12_slot_compositional()
     make_fig13_coupled_shroud()
     make_fig14_active_cal()
+    make_fig_phys_record_clean()
 
 
 if __name__ == "__main__":
