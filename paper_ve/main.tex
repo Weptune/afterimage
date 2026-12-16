@@ -1,5 +1,5 @@
-\documentclass[10.5pt,letterpaper]{article}
-\usepackage[margin=0.72in]{geometry}
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.72in,headheight=19pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,graphicx,xcolor,enumitem,microtype,float,titlesec,fancyhdr}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
@@ -333,6 +333,23 @@ What happens if the camera degrades \emph{mid-deployment}, or new hardware arriv
 \item \textbf{Empirical verification of Theorem~\ref{thm:pri} (Figure~\ref{fig:pri_online_theory}C):} Across all 72 fresh kits $\times 3$ seeds $\times 8$ regimes ($1{,}728$ empirical checks, $24$ draws/check), measured excess regret stays beneath the linear $L_1$ upper bound on \textbf{100.0\%} ($1{,}728/1{,}728$) of evaluations, while matching the exact empirical-channel optimal work order on \textbf{97.7\%} overall ($100.0\%$ on 4 regimes, $96.3\%\text{--}96.8\%$ on 3 OOD cost regimes, and $92.6\%$ on \texttt{default\_cam\_on}).
 \end{enumerate}
 
+\subsection{Sample Efficiency, Broad-Price Baselines, Factorial Control, and Two-Cover Scaling}
+\label{sec:pri_scale}
+
+Four targeted stress tests eliminate remaining alternative explanations and probe how \texttt{PRI-WM} scales beyond a single cover (Figure~\ref{fig:pri_scale}):
+
+\begin{figure}[H]\centering\vspace{-2pt}
+\includegraphics[width=0.98\linewidth]{figs_final/fig11_pri_scale_and_efficiency.pdf}
+\caption{\textbf{Sample efficiency, broad-price and heuristic comparisons, camera-vs.-log factorial, and two-cover scaling.} \textbf{A:} Even with $K=1$ single counterfactual pair per training kit ($10$\,s training, $176$K params), \texttt{PRI-WM} reaches $+4.76$ on 72 unseen test kits, saturating at $K=8$ ($+5.10$, $46$\,s) and beating both \texttt{Cond-Neural-VAWM} ($+3.59$, $200$\,s) and a full-range \texttt{InRange-Neural} baseline trained across all OOD test costs ($+3.26$, $206$\,s). \textbf{B:} Averaged across all 8 runtime regimes, \texttt{PRI-WM} ($+4.85$) beats every fixed heuristic (\texttt{Always-Lock} $+4.65$, \texttt{Always-Defer} $+4.11$, \texttt{Always-Early} $+3.55$) and both neural baselines; the inset confirms identical returns across log vs.\ zero-log in a clean $2\times 2$ camera-vs.-log factorial. \textbf{C:} On 36 unseen opposing two-cover test kits (\texttt{hides}+\texttt{reveals}), \texttt{PRI-WM-2C} crushes \texttt{Recover-Only} and \texttt{Verify-and-Log} and jumps zero-shot to $+7.10$ under cheap locking (matching \texttt{Oracle-2C} while \texttt{Cond-2C} stalls at $+5.78$).}
+\label{fig:pri_scale}\vspace{-2pt}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{$20\times$ faster training and structural advantage even over an in-range neural comparator (Figure~\ref{fig:pri_scale}A--B):} Training a matched 3-seed \texttt{InRange-Neural} baseline ($587$K params, $206$\,s/seed) directly across the \emph{entire} OOD test price range still yields only $+3.26$ on \texttt{default\_cam\_on} and $+2.64$ averaged across all 8 regimes—well below \texttt{PRI-WM} ($+5.09$ default, $+4.85$ across all 8 regimes, beating \texttt{Always-Lock} $+4.65$, \texttt{Always-Defer} $+4.11$, and \texttt{Always-Early} $+3.55$). With just $K=1$ counterfactual pair per kit ($10$\,s training), \texttt{PRICheckModel} already scores $+4.76$, peaking at $K=8$ ($+5.10$, $46$\,s).
+\item \textbf{Clean $2\times 2$ camera-vs.-log factorial (2{,}592 paired rows, Figure~\ref{fig:pri_scale}B inset):} Because \texttt{cam\_off\_zerolog} disables both wake-up camera and command log together, we run an exact $2\times 2$ factorial over $\mathrm{camera}\in\{\mathrm{on},\mathrm{off}\}\times\mathrm{log}\in\{\mathrm{actions},\mathrm{none}\}$. With camera on, return is identically $+5.45$ ($0.00$ locks) under both \texttt{actions} and \texttt{none}; with camera off, return is identically $+2.87$ ($0.21$ locks) under both \texttt{actions} and \texttt{none}---confirming the locking switch is driven strictly by visual observation access.
+\item \textbf{Two-cover compositional scaling (72 unseen 4-bay kits, Figure~\ref{fig:pri_scale}C):} On a 4-bay workbench with two independent covers (\texttt{Cover~A} and \texttt{Cover~B}) where opposing \texttt{(hides, reveals)} and \texttt{(reveals, hides)} pairs are held completely out of training ($0\%$ train, 36 unseen opposing test kits), \texttt{PRI-WM-2C} achieves $+5.78$ ($0.0\%$ defects, $0.00$ reopens) vs.\ $+1.98$ for \texttt{Recover-Only-2C} ($1.80$ reopens) and $-4.76$ for \texttt{Verify-and-Log-2C} ($75.3\%$ defects), and jumps zero-shot on \texttt{cheap\_lock\_ood} to \textbf{$+7.10$} ($2.00$ locks, matching \texttt{Oracle-2C} $+7.10$ while \texttt{Cond-Neural-2C} stays fixed at $+5.78$). At the same time, an honest compositional limit appears: on \texttt{default\_cam\_on}, \texttt{Oracle-2C} executes simultaneous opposing cover orders $100\%$ of the time ($+6.31$), whereas learned \texttt{PRI-WM-2C} safely defers both covers ($0.0\%$ defects, $+5.78$) rather than risking a misread indicator cover.
+\end{itemize}
+
 \clearpage
 \section{Evidence Ledger, Related Work, and Conclusion}
 \label{sec:synthesis}
@@ -352,7 +369,8 @@ Selective Attention Gate (Sec.~\ref{sec:act1}) & Locked Mazes C/D (128w $\times$
 Active Probing, EPWM \& Markers (Sec.~\ref{sec:act2}) & Disjoint boards (0/42 patch overlap) & Adaptive $+14.5$\,pp delayed skill ($78.6\%$ vs.\ $64.1\%$); structured neural $64.3\%$ vs.\ $35\text{--}37\%$; 3-slot marker $100\%$ replay detect. & Action-only corruption breaks self-cal ($-6.8\%$); scalar logs unidentifiable under symmetric swap.\\\midrule
 \texttt{VAWM}, \texttt{SelfCal} \& \texttt{Neural-VAWM} (Sec.~\ref{sec:act3}) & Frozen 60 unseen tabletop kits & \texttt{VAWM} $+6.74$ ($8\times$ fewer teardowns) beats \texttt{Oracle RecOnly} ($+5.09$); \texttt{SelfCal} rescues dim/blur; \texttt{Neural-VAWM} $+5.93/+6.31$. & Global brightness alignment cannot undo a localized Bay-0 grease smear ($-2.44$).\\\midrule
 \texttt{PRI-WM} Core (Sec.~\ref{sec:pri}) & Frozen 15-ckpt test (72 unseen kits, 8 regimes) & Matched-physics reversal $0.8\%$ vs.\ $76.7\%$ vs.\ $51.7\%$; $+5.09$ default ($+1.50$ vs.\ Cond-N), $+2.50$ cam-off ($+7.72$), $+5.55$ cheap lock ($+2.39$). & Unfamiliar indicator degrades frozen observer ($L_1=1.08$); neural skips live-jam reseat at ultra-low stakes ($C_{\mathrm{def}}=3$).\\\midrule
-Online Check Cal., Rotation \& Theory (Sec.~\ref{sec:online}) & Fresh held-out kits (72 kits each, 1{,}728 checks) & Online smear rescue $+1.19 \to +2.79$ (defects $11.1\% \to 6.5\%$); rotation cures relocation $39.8\% \to 100.0\%$; $100\%$ bound hold, $97.7\%$ opt match. & Online locking ramps gradually ($0.02 \to 0.15$); simultaneous bezel+flag shift stays at $50.0\%$.\\\bottomrule
+Online Check Cal., Rotation \& Theory (Sec.~\ref{sec:online}) & Fresh held-out kits (72 kits each, 1{,}728 checks) & Online smear rescue $+1.19 \to +2.79$ (defects $11.1\% \to 6.5\%$); rotation cures relocation $39.8\% \to 100.0\%$; $100\%$ bound hold, $97.7\%$ opt match. & Online locking ramps gradually ($0.02 \to 0.15$); simultaneous bezel+flag shift stays at $50.0\%$.\\\midrule
+Sample Eff., Factorial \& Two-Cover (Sec.~\ref{sec:pri_scale}) & 72 unseen 1-cover \& 72 unseen 2-cover kits & $K=1$ ($10$\,s) hits $+4.76$; 8-regime mean $+4.85$ beats \texttt{InRange-N} ($+2.64$) \& all heuristics; clean $2\times 2$ cam factorial; 2-cover $+7.10$ cheap-lock. & Learned 2-cover conservatively defers both covers on opposing pairs ($0\%$ defects, $+5.78$ vs.\ oracle $+6.31$).\\\bottomrule
 \end{tabularx}
 \end{table}
 

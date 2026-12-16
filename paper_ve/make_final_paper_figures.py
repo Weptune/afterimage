@@ -402,6 +402,87 @@ def make_fig10_online_indicator_theory():
     _save(fig, "fig10_pri_online_and_theory")
 
 
+def make_fig11_scale_and_efficiency(td: dict):
+    """3-Panel scaling & stress figure: (A) Sample/compute efficiency K=1..16 vs InRange Neural,
+    (B) 8-regime mean return vs Pareto heuristics + 2x2 camera/log factorial,
+    (C) 2-Cover compositional unseen opposing pairs (default + cheap-lock zero-shot)."""
+    ss = _load("study_summary")
+    ex = ss["extra"]
+    tc = ss["two_cover"]["unseen"]
+    c = td["conditions"]
+
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(10.6, 3.85), gridspec_kw={"width_ratios": [1.18, 1.25, 1.15]})
+
+    # Panel A: Sample & compute efficiency curve (K=1..16 on default_cam_on, 72 test kits)
+    ks = [1, 2, 4, 8, 16]
+    k_rets = [ex["default_cam_on"][f"k{k}"]["ret"]["mean"] for k in ks]
+    k_lo   = [ex["default_cam_on"][f"k{k}"]["ret"]["ci95"][0] for k in ks]
+    k_hi   = [ex["default_cam_on"][f"k{k}"]["ret"]["ci95"][1] for k in ks]
+    k_secs = [10, 11, 19, 46, 91]
+    xk = np.arange(len(ks))
+    ax1.fill_between(xk, k_lo, k_hi, color=C_PRI, alpha=0.16)
+    ax1.plot(xk, k_rets, "o-", color=C_PRI, lw=2.2, ms=5.8, label="PRI-WM (176K, 10–91s)")
+    ax1.axhline(c["default_cam_on"]["policies"]["neural_cond"]["ret"], color=C_NCOND, ls="--", lw=1.4, label="Cond-N (587K, 200s)")
+    ax1.axhline(ex["default_cam_on"]["inrange"]["ret"]["mean"], color=C_REC, ls=":", lw=1.6, label="InRange-N (587K, 206s)")
+    ax1.set_xticks(xk)
+    ax1.set_xticklabels([f"K={k}\n({s}s)" for k, s in zip(ks, k_secs)], fontsize=7.2)
+    ax1.set_ylabel("Held-Out Test Return (72 Kits)", fontsize=8.2, fontweight="bold")
+    ax1.set_ylim(2.45, 5.85)
+    ax1.set_title("A. Sample & Compute Efficiency\n(Counterfactual Pairs / Kit)", fontsize=8.7)
+    ax1.grid(True, alpha=0.45)
+    ax1.spines["top"].set_visible(False); ax1.spines["right"].set_visible(False)
+    ax1.legend(frameon=False, fontsize=6.8, loc="lower right")
+
+    # Panel B: 8-Regime Mean Return across ALL 8 regimes vs Pareto Heuristics & InRange Neural
+    all_regs = list(c.keys())
+    means_b = [
+        ("PRI-WM", float(np.mean([c[r]["policies"]["pri_wm"]["ret"] for r in all_regs])), C_PRI),
+        ("Always\nLock", float(np.mean([ex[r]["always_lock"]["ret"]["mean"] for r in all_regs])), C_VLOG),
+        ("Always\nDefer", float(np.mean([ex[r]["always_defer"]["ret"]["mean"] for r in all_regs])), C_NOCHK),
+        ("Always\nEarly", float(np.mean([ex[r]["always_early"]["ret"]["mean"] for r in all_regs])), "#94A3B8"),
+        ("Cond-N", float(np.mean([c[r]["policies"]["neural_cond"]["ret"] for r in all_regs])), C_NCOND),
+        ("InRange\nNeural", float(np.mean([ex[r]["inrange"]["ret"]["mean"] for r in all_regs])), C_REC),
+    ]
+    xb = np.arange(len(means_b))
+    bars = ax2.bar(xb, [m[1] for m in means_b], 0.62, color=[m[2] for m in means_b], alpha=0.93)
+    for b, (_, val, _) in zip(bars, means_b):
+        ax2.text(b.get_x() + b.get_width()/2, val + 0.12, f"{val:+.2f}", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0F172A")
+    ax2.set_xticks(xb); ax2.set_xticklabels([m[0] for m in means_b], fontsize=7.2)
+    ax2.set_ylabel("Mean Return Across All 8 Regimes", fontsize=8.2, fontweight="bold")
+    ax2.set_ylim(0, 5.95)
+    ax2.set_title("B. 8-Regime Average vs. Heuristics\n& Full-Range Neural Baseline", fontsize=8.7)
+    ax2.grid(axis="y", alpha=0.5)
+    ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
+    ax2.text(0.97, 0.94, "2x2 Factorial (2,592 rows):\nCam ON: +5.45 (log & 0-log)\nCam OFF: +2.87 (log & 0-log)",
+             transform=ax2.transAxes, ha="right", va="top", fontsize=6.6, color="#065F46",
+             bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#059669", lw=0.65))
+
+    # Panel C: Two-Cover Compositional Workbench (36 unseen opposing-order test kits)
+    pol_c = [
+        ("PRI-WM-2C", "PRI-2C"),
+        ("Cond-Neural-VAWM-2C", "Cond-2C"),
+        ("Recover-Only-2C", "Rec-2C"),
+        ("Verify-and-Log-2C", "V&L-2C"),
+        ("Oracle-PRI-2C", "Orc-2C"),
+    ]
+    xc = np.arange(len(pol_c))
+    w3 = 0.36
+    v_def = [tc["default_cam_on"][p[0]]["measures"]["ret"]["mean"] for p in pol_c]
+    v_clk = [tc["cheap_lock_ood"][p[0]]["measures"]["ret"]["mean"] for p in pol_c]
+    ax3.bar(xc - w3/2, v_def, w3, color=C_PRI, label="Default Cam-On")
+    ax3.bar(xc + w3/2, v_clk, w3, color="#0284C7", label="Cheap Lock OOD")
+    ax3.axhline(0, color="#475569", lw=0.8)
+    ax3.set_xticks(xc); ax3.set_xticklabels([p[1] for p in pol_c], fontsize=7.3, rotation=14)
+    ax3.set_ylabel("Mean Return (36 Unseen Opposing Kits)", fontsize=8.0, fontweight="bold")
+    ax3.set_title("C. Two-Cover Compositional Test\n(Unseen Hides+Reveals Pairs)", fontsize=8.7)
+    ax3.grid(axis="y", alpha=0.5)
+    ax3.spines["top"].set_visible(False); ax3.spines["right"].set_visible(False)
+    ax3.legend(frameon=False, fontsize=7.0, loc="lower left")
+
+    fig.tight_layout()
+    _save(fig, "fig11_pri_scale_and_efficiency")
+
+
 def main():
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     td = _load("pri_wm_test")
@@ -410,7 +491,8 @@ def main():
     make_fig8_causal_and_camera(td)
     make_fig9_economics(td)
     make_fig10_online_indicator_theory()
-    print(f"Generated 5 publication figures (PNG + vector PDF) in {FIG_DIR}")
+    make_fig11_scale_and_efficiency(td)
+    print(f"Generated 6 publication figures (PNG + vector PDF) in {FIG_DIR}")
 
 
 if __name__ == "__main__":
