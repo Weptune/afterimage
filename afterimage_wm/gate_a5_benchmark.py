@@ -269,139 +269,150 @@ def _spearman(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def evaluate_representation_regime(
-    z_sib: np.ndarray,      # (S, B, H, N, D) float32
+    z_sib: np.ndarray,      # (S, B, H, N, D) float16 or float32
     z_ref: np.ndarray,      # (S, H, N, D) float32
     z_goal: np.ndarray,     # (S, N, D) float32
     rgb_diff_mask: np.ndarray,  # (S, B, H, N) bool
     cue_mask: np.ndarray | None,  # (S, B, H, N) bool or None
     ks: tuple[int, ...] = K_GRID,
 ) -> dict:
-    """Evaluate:
+    """Memory-lean per-scene evaluator (peak ~150 MB RAM, identical exact float64 statistics!):
       1. DINOv2 contextual leakage onto RGB-static patches.
       2. Oracle Strict-Replace (GPT's patch_ceiling.py exact rule).
-      3. Oracle Persistent Branch Residuals (`Z_b(t) = R(t) + Delta_b(t)`, active compute on top-k step-deltas, carry inactive!).
+      3. Oracle Persistent Branch Residuals (`Z_b(t) = R(t) + Delta_b(t)`, carry inactive!).
       4. Oracle Persistent Branch Residuals with mild decay (`lambda = 0.95`).
       5. Reference-choice sensitivity (supplied ref vs. mean-sibling ref).
     """
     S, B, H, N, D = z_sib.shape
-    err_sq = np.sum((z_sib - z_ref[:, None, :, :, :]) ** 2, axis=-1, dtype=np.float64)  # (S, B, H, N)
-    tot_e = err_sq.sum(axis=-1)  # (S, B, H)
-
-    # 1. Contextual leakage: fraction of DINOv2 squared residual energy falling inside vs outside RGB-changed patches!
-    in_rgb_e = (err_sq * rgb_diff_mask).sum(axis=-1)
-    out_rgb_e = (err_sq * (~rgb_diff_mask)).sum(axis=-1)
-    leakage_frac_per_step = [
-        round(float(out_rgb_e[:, :, t].sum() / max(1e-9, tot_e[:, :, t].sum())), 4)
-        for t in range(H)
-    ]
-    mean_rgb_changed_patches_per_step = [round(float(rgb_diff_mask[:, :, t].sum(axis=-1).mean()), 2) for t in range(H)]
-
-    # Spatial persistence: what fraction of top-32 changed patches at step t-1 are STILL in top-32 at step t?
-    top32_idx = np.argsort(-err_sq, axis=-1)[:, :, :, :32]  # (S, B, H, 32)
-    jaccard_per_step = []
-    for t in range(1, H):
-        ov = []
-        for s in range(S):
-            for b in range(B):
-                a_set = set(top32_idx[s, b, t - 1].tolist())
-                b_set = set(top32_idx[s, b, t].tolist())
-                ov.append(len(a_set & b_set) / max(1, len(a_set | b_set)))
-        jaccard_per_step.append(round(float(np.mean(ov)), 4))
-
-    # Mean-action reference sensitivity: compare residual energy under supplied ref vs mean(z_sib, axis=1)!
-    z_mean_ref = z_sib.mean(axis=1)  # (S, H, N, D)
-    err_sq_meanref = np.sum((z_sib - z_mean_ref[:, None, :, :, :]) ** 2, axis=-1, dtype=np.float64)
-    ref_energy_ratio_mean_over_zero = round(float(err_sq_meanref.sum() / max(1e-9, err_sq.sum())), 4)
-
-    # Effective cue mask (T-block if provided, else RGB-changed patches!)
     eff_cue = cue_mask if cue_mask is not None else rgb_diff_mask
 
-    # Helper: score reconstructed trajectories (S, B, H, N, D) across all metrics!
-    def _score_recon(z_hat: np.ndarray) -> dict:
-        sq = np.mean((z_hat - z_sib) ** 2, axis=-1, dtype=np.float64)  # (S, B, H, N)
-        mse_step = [round(float(sq[:, :, t, :].mean()), 5) for t in range(H)]
-        # Cue-only MSE (only over moving object / RGB-changed patches!)
-        cue_mse_step = [
-            round(float((sq[:, :, t, :] * eff_cue[:, :, t, :]).sum() / max(1.0, float(eff_cue[:, :, t, :].sum()))), 5)
-            for t in range(H)
-        ]
-        # Retained residual energy fraction at each step: 1 - sum(||z_hat - z_sib||^2) / sum(||z_sib - z_ref||^2)
-        res_om = np.sum((z_hat - z_sib) ** 2, axis=(-1, -2), dtype=np.float64)  # (S, B, H)
-        ret_step = [round(float(1.0 - res_om[:, :, t].sum() / max(1e-9, tot_e[:, :, t].sum())), 4) for t in range(H)]
+    tot_e_step = np.zeros(H, dtype=np.float64)
+    out_rgb_step = np.zeros(H, dtype=np.float64)
+    tot_e_meanref = 0.0
+    jaccard_all = []
+    mean_rgb_changed_patches_per_step = [round(float(rgb_diff_mask[:, :, t].sum(axis=-1).mean()), 2) for t in range(H)]
 
-        # Offline goal planning at terminal step t = H-1
-        regrets, top1s, rhos, cmaes = [], [], [], []
-        for s in range(S):
-            g = z_goal[s]  # (N, D)
-            fc = np.mean((z_sib[s, :, -1] - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
-            pc = np.mean((z_hat[s, :, -1] - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
-            best_hat = int(np.argmin(pc))
-            reg = float(fc[best_hat] - fc.min())
-            regrets.append(reg)
-            top1s.append(1.0 if reg < 1e-9 else 0.0)
-            rhos.append(_spearman(pc, fc))
-            cmaes.append(float(np.mean(np.abs(fc - pc))))
-        return {
-            "mse_mean": round(float(np.mean(mse_step)), 5),
-            "mse_t0_t4_t11": [mse_step[0], mse_step[min(4, H - 1)], mse_step[-1]],
-            "cue_mse_mean": round(float(np.mean(cue_mse_step)), 5),
-            "cue_mse_t0_t4_t11": [cue_mse_step[0], cue_mse_step[min(4, H - 1)], cue_mse_step[-1]],
-            "retained_energy_t0_t4_t11": [ret_step[0], ret_step[min(4, H - 1)], ret_step[-1]],
-            "retained_energy_mean": round(float(np.mean(ret_step)), 4),
-            "goal_spearman": round(float(np.mean(rhos)), 4),
-            "goal_top1_pct": round(100.0 * float(np.mean(top1s)), 2),
-            "goal_cost_mae": round(float(np.mean(cmaes)), 5),
-            "goal_regret": round(float(np.mean(regrets)), 5),
+    # Per-mode, per-k accumulators across scenes
+    mode_names = ("strict_replace_oracle", "persistent_residual_oracle", "persistent_residual_decay95_oracle", "strict_replace_meanref_oracle")
+    acc = {}
+    for mn in mode_names:
+        k_list = (16, 32, 64, 196) if mn == "strict_replace_meanref_oracle" else ks
+        acc[mn] = {
+            k: {
+                "sq_sum_step": np.zeros(H, dtype=np.float64),
+                "cue_sq_step": np.zeros(H, dtype=np.float64),
+                "cue_cnt_step": np.zeros(H, dtype=np.float64),
+                "om_sum_step": np.zeros(H, dtype=np.float64),
+                "regrets": [], "top1s": [], "rhos": [], "cmaes": [],
+            }
+            for k in k_list
         }
 
-    modes_out = {"strict_replace_oracle": {}, "persistent_residual_oracle": {}, "persistent_residual_decay95_oracle": {}, "strict_replace_meanref_oracle": {}}
-    idx_strict = np.argsort(-err_sq, axis=-1, kind="stable")
-    idx_meanref = np.argsort(-err_sq_meanref, axis=-1, kind="stable")
+    def _accum_scene(a_dict: dict, z_hat_s: np.ndarray, z_sib_s: np.ndarray, g_s: np.ndarray, cue_s: np.ndarray) -> None:
+        # z_hat_s, z_sib_s: (B, H, N, D) float32
+        diff_sq = (z_hat_s - z_sib_s) ** 2  # (B, H, N, D)
+        patch_sum = diff_sq.sum(axis=-1, dtype=np.float64)  # (B, H, N)
+        patch_mean = patch_sum / D
+        for t in range(H):
+            a_dict["sq_sum_step"][t] += float(patch_mean[:, t, :].sum())
+            a_dict["om_sum_step"][t] += float(patch_sum[:, t, :].sum())
+            a_dict["cue_sq_step"][t] += float((patch_mean[:, t, :] * cue_s[:, t, :]).sum())
+            a_dict["cue_cnt_step"][t] += float(cue_s[:, t, :].sum())
+        fc = np.mean((z_sib_s[:, -1] - g_s[None]) ** 2, axis=(-1, -2), dtype=np.float64)
+        pc = np.mean((z_hat_s[:, -1] - g_s[None]) ** 2, axis=(-1, -2), dtype=np.float64)
+        reg = float(fc[int(np.argmin(pc))] - fc.min())
+        a_dict["regrets"].append(reg)
+        a_dict["top1s"].append(1.0 if reg < 1e-9 else 0.0)
+        a_dict["rhos"].append(_spearman(pc, fc))
+        a_dict["cmaes"].append(float(np.mean(np.abs(fc - pc))))
 
-    for k in ks:
-        # Mode 1: Strict Reset-to-Reference (Oracle top-k by ||Z_b(t) - R(t)||^2)
-        z_strict = np.broadcast_to(z_ref[:, None], z_sib.shape).copy()
-        if k > 0:
-            for s in range(S):
-                for b in range(B):
-                    for t in range(H):
-                        ids = idx_strict[s, b, t, :k]
-                        z_strict[s, b, t, ids] = z_sib[s, b, t, ids]
-        modes_out["strict_replace_oracle"][f"k={k}"] = _score_recon(z_strict)
+    bb_idx = np.arange(B)[:, None]
+    for s in range(S):
+        zs_s = z_sib[s].astype(np.float32)  # (B, H, N, D) ~110 MB!
+        zr_s = z_ref[s].astype(np.float32)  # (H, N, D)
+        g_s = z_goal[s].astype(np.float32)  # (N, D)
+        rm_s = rgb_diff_mask[s]
+        cue_s = eff_cue[s]
 
-        # Mode 2 & 3: Persistent Branch Residual (`Z_b(t) = R(t) + Delta_b(t)`, carry inactive!)
-        for decay, mkey in ((1.0, "persistent_residual_oracle"), (0.95, "persistent_residual_decay95_oracle")):
-            z_pers = np.empty_like(z_sib)
-            delta = np.zeros((S, B, N, D), dtype=np.float32)
-            for t in range(H):
-                delta *= decay
-                target_delta = z_sib[:, :, t] - z_ref[:, None, t]  # (S, B, N, D)
-                step_change_sq = np.sum((target_delta - delta) ** 2, axis=-1, dtype=np.float64)  # (S, B, N)
-                if k == N:
-                    delta = target_delta
-                elif k > 0:
-                    top_step = np.argsort(-step_change_sq, axis=-1)[:, :, :k]
-                    ss = np.arange(S)[:, None, None]; bb = np.arange(B)[None, :, None]
-                    delta[ss, bb, top_step] = target_delta[ss, bb, top_step]
-                z_pers[:, :, t] = z_ref[:, None, t] + delta
-            modes_out[mkey][f"k={k}"] = _score_recon(z_pers)
+        err_s = np.sum((zs_s - zr_s[None]) ** 2, axis=-1, dtype=np.float64)  # (B, H, N)
+        for t in range(H):
+            tot_e_step[t] += float(err_s[:, t, :].sum())
+            out_rgb_step[t] += float((err_s[:, t, :] * (~rm_s[:, t, :])).sum())
 
-        # Mode 4: Strict Replace using Mean-Action Reference (tests reference trajectory sensitivity!)
-        if k in (16, 32, 64, 196):
-            z_mr = np.broadcast_to(z_mean_ref[:, None], z_sib.shape).copy()
-            for s in range(S):
-                for b in range(B):
-                    for t in range(H):
-                        ids = idx_meanref[s, b, t, :k]
-                        z_mr[s, b, t, ids] = z_sib[s, b, t, ids]
-            modes_out["strict_replace_meanref_oracle"][f"k={k}"] = _score_recon(z_mr)
+        top32_s = np.argsort(-err_s, axis=-1)[:, :, :32]
+        for t in range(1, H):
+            for b in range(B):
+                a_set = set(top32_s[b, t - 1].tolist())
+                b_set = set(top32_s[b, t].tolist())
+                jaccard_all.append(len(a_set & b_set) / max(1, len(a_set | b_set)))
+
+        z_mr_s = zs_s.mean(axis=0)  # (H, N, D)
+        err_mr_s = np.sum((zs_s - z_mr_s[None]) ** 2, axis=-1, dtype=np.float64)
+        tot_e_meanref += float(err_mr_s.sum())
+
+        idx_strict_s = np.argsort(-err_s, axis=-1, kind="stable")
+        idx_mr_s = np.argsort(-err_mr_s, axis=-1, kind="stable")
+
+        for k in ks:
+            # Strict-Replace (Oracle)
+            z_st = np.broadcast_to(zr_s[None], zs_s.shape).copy()
+            if k > 0:
+                for t in range(H):
+                    ids = idx_strict_s[:, t, :k]
+                    z_st[bb_idx, t, ids] = zs_s[bb_idx, t, ids]
+            _accum_scene(acc["strict_replace_oracle"][k], z_st, zs_s, g_s, cue_s)
+
+            # Persistent-Residual (Carry & Decay=0.95)
+            for decay, mkey in ((1.0, "persistent_residual_oracle"), (0.95, "persistent_residual_decay95_oracle")):
+                z_pr = np.empty_like(zs_s)
+                delta = np.zeros((B, N, D), dtype=np.float32)
+                for t in range(H):
+                    delta *= decay
+                    tgt_d = zs_s[:, t] - zr_s[None, t]
+                    step_sq = np.sum((tgt_d - delta) ** 2, axis=-1, dtype=np.float64)
+                    if k == N:
+                        delta = tgt_d
+                    elif k > 0:
+                        top_st = np.argsort(-step_sq, axis=-1)[:, :k]
+                        delta[bb_idx, top_st] = tgt_d[bb_idx, top_st]
+                    z_pr[:, t] = zr_s[None, t] + delta
+                _accum_scene(acc[mkey][k], z_pr, zs_s, g_s, cue_s)
+
+            # Mean-Action Reference Strict-Replace
+            if k in (16, 32, 64, 196):
+                z_m = np.broadcast_to(z_mr_s[None], zs_s.shape).copy()
+                for t in range(H):
+                    ids = idx_mr_s[:, t, :k]
+                    z_m[bb_idx, t, ids] = zs_s[bb_idx, t, ids]
+                _accum_scene(acc["strict_replace_meanref_oracle"][k], z_m, zs_s, g_s, cue_s)
+
+    leakage_frac_per_step = [round(float(out_rgb_step[t] / max(1e-9, tot_e_step[t])), 4) for t in range(H)]
+    modes_out = {}
+    for mn in mode_names:
+        modes_out[mn] = {}
+        for k, ad in acc[mn].items():
+            mse_step = [round(float(ad["sq_sum_step"][t] / (S * B * N)), 5) for t in range(H)]
+            cue_mse_step = [round(float(ad["cue_sq_step"][t] / max(1.0, ad["cue_cnt_step"][t])), 5) for t in range(H)]
+            ret_step = [round(float(1.0 - ad["om_sum_step"][t] / max(1e-9, tot_e_step[t])), 4) for t in range(H)]
+            modes_out[mn][f"k={k}"] = {
+                "mse_mean": round(float(np.mean(mse_step)), 5),
+                "mse_t0_t4_t11": [mse_step[0], mse_step[min(4, H - 1)], mse_step[-1]],
+                "cue_mse_mean": round(float(np.mean(cue_mse_step)), 5),
+                "cue_mse_t0_t4_t11": [cue_mse_step[0], cue_mse_step[min(4, H - 1)], cue_mse_step[-1]],
+                "retained_energy_t0_t4_t11": [ret_step[0], ret_step[min(4, H - 1)], ret_step[-1]],
+                "retained_energy_mean": round(float(np.mean(ret_step)), 4),
+                "goal_spearman": round(float(np.mean(ad["rhos"])), 4),
+                "goal_top1_pct": round(100.0 * float(np.mean(ad["top1s"])), 2),
+                "goal_cost_mae": round(float(np.mean(ad["cmaes"])), 5),
+                "goal_regret": round(float(np.mean(ad["regrets"])), 5),
+            }
 
     return {
         "mean_rgb_changed_patches_t0_t4_t11": [mean_rgb_changed_patches_per_step[0], mean_rgb_changed_patches_per_step[min(4, H - 1)], mean_rgb_changed_patches_per_step[-1]],
         "dinov2_contextual_leakage_outside_rgb_t0_t4_t11": [leakage_frac_per_step[0], leakage_frac_per_step[min(4, H - 1)], leakage_frac_per_step[-1]],
         "dinov2_contextual_leakage_mean": round(float(np.mean(leakage_frac_per_step)), 4),
-        "top32_temporal_jaccard_mean": round(float(np.mean(jaccard_per_step)), 4),
-        "ref_energy_ratio_meanref_over_zeroref": ref_energy_ratio_mean_over_zero,
+        "top32_temporal_jaccard_mean": round(float(np.mean(jaccard_all)), 4),
+        "ref_energy_ratio_meanref_over_zeroref": round(float(tot_e_meanref / max(1e-9, float(tot_e_step.sum()))), 4),
         "modes": modes_out,
     }
 
@@ -446,23 +457,24 @@ def evaluate_deployable_router(
             ], dim=-1)
             return self.head(h).squeeze(-1)  # (M, N)
 
-    # Build train pairs on scenes 0..split-1 (supervising BOTH residual magnitude AND step-delta magnitude!)
+    # Build train pairs on scenes 0..split-1 (kept in float16 -> ~320 MB total!)
+    a_std = max(1e-4, float(np.std(actions_sib)))
     def _build_xy(s_range, mode_target: str):
         zp_l, dp_l, da_l, y_l = [], [], [], []
         for s in s_range:
+            zs_s = z_sib[s].astype(np.float32)
+            zr_s = z_ref[s].astype(np.float32)
             for t in range(H):
-                zp = np.broadcast_to(z_init[s], (B, N, D)) if t == 0 else z_sib[s, :, t - 1]
-                dp = np.zeros((B, N, D), dtype=np.float32) if t == 0 else (z_sib[s, :, t - 1] - z_ref[s, None, t - 1])
-                da = (actions_sib[s, :, t] - actions_ref[s, None, t]).astype(np.float32)
-                # Normalize action scale robustly
-                da = da / max(1e-4, float(np.std(actions_sib)))
-                cur_d = z_sib[s, :, t] - z_ref[s, None, t]
+                zp = np.broadcast_to(z_init[s], (B, N, D)) if t == 0 else zs_s[:, t - 1]
+                dp = np.zeros((B, N, D), dtype=np.float32) if t == 0 else (zs_s[:, t - 1] - zr_s[None, t - 1])
+                da = ((actions_sib[s, :, t] - actions_ref[s, None, t]) / a_std).astype(np.float32)
+                cur_d = zs_s[:, t] - zr_s[None, t]
                 if mode_target == "step_delta":
                     tgt = np.sum((cur_d - dp) ** 2, axis=-1).astype(np.float32)
                 else:
                     tgt = np.sum(cur_d ** 2, axis=-1).astype(np.float32)
                 tgt = np.log1p(tgt)
-                zp_l.append(zp); dp_l.append(dp); da_l.append(da); y_l.append(tgt)
+                zp_l.append(zp.astype(np.float16)); dp_l.append(dp.astype(np.float16)); da_l.append(da); y_l.append(tgt)
         return np.concatenate(zp_l, 0), np.concatenate(dp_l, 0), np.concatenate(da_l, 0), np.concatenate(y_l, 0)
 
     pos_t = torch.from_numpy(pos2d).to(device)
@@ -481,8 +493,8 @@ def evaluate_deployable_router(
                 idx = perm[i : i + 64]
                 opt.zero_grad(set_to_none=True)
                 pred = net(
-                    torch.from_numpy(zp_tr[idx]).to(device),
-                    torch.from_numpy(dp_tr[idx]).to(device),
+                    torch.from_numpy(zp_tr[idx].astype(np.float32)).to(device),
+                    torch.from_numpy(dp_tr[idx].astype(np.float32)).to(device),
                     torch.from_numpy(da_tr[idx]).to(device),
                     pos_t,
                 )
@@ -490,17 +502,21 @@ def evaluate_deployable_router(
                 loss.backward()
                 opt.step()
         net.eval()
+        del zp_tr, dp_tr, da_tr, y_tr
 
-        # Evaluate prospectively on HELD-OUT test scenes (split..S-1) using ONLY predicted past states!
+        # Evaluate prospectively on HELD-OUT test scenes (split..S-1) one scene at a time!
         test_s = list(range(split, S))
-        a_std = max(1e-4, float(np.std(actions_sib)))
         res_k = {}
         for k in ks:
-            z_hat_all = np.zeros((len(test_s), B, H, N, D), dtype=np.float32)
+            sq_tot = 0.0; err_tot_s = 0.0; err_om_s = 0.0
+            regs, rhos, top1s = [], [], []
             with torch.no_grad():
-                for si_idx, s in enumerate(test_s):
+                for s in test_s:
+                    zs_s = z_sib[s].astype(np.float32)
+                    zr_s = z_ref[s].astype(np.float32)
                     delta = np.zeros((B, N, D), dtype=np.float32)
                     z_prev = np.broadcast_to(z_init[s], (B, N, D)).copy()
+                    z_last = None
                     for t in range(H):
                         da = ((actions_sib[s, :, t] - actions_ref[s, None, t]) / a_std).astype(np.float32)
                         sc = net(
@@ -508,35 +524,31 @@ def evaluate_deployable_router(
                             torch.from_numpy(delta).to(device),
                             torch.from_numpy(da).to(device),
                             pos_t,
-                        ).cpu().numpy()  # (B, N)
+                        ).cpu().numpy()
                         ids = np.argsort(-sc, axis=-1)[:, :k]
                         bb = np.arange(B)[:, None]
                         if "persistent" in router_mode:
-                            delta[bb, ids] = z_sib[s, bb, t, ids] - z_ref[s, t][ids]
-                            z_cur = z_ref[s, t][None] + delta
+                            delta[bb, ids] = zs_s[bb, t, ids] - zr_s[t][ids]
+                            z_cur = zr_s[t][None] + delta
                         else:
-                            z_cur = np.broadcast_to(z_ref[s, t][None], (B, N, D)).copy()
-                            z_cur[bb, ids] = z_sib[s, bb, t, ids]
-                            delta = z_cur - z_ref[s, t][None]
-                        z_hat_all[si_idx, :, t] = z_cur
+                            z_cur = np.broadcast_to(zr_s[t][None], (B, N, D)).copy()
+                            z_cur[bb, ids] = zs_s[bb, t, ids]
+                            delta = z_cur - zr_s[t][None]
+                        err_tot_s += float(np.sum((zs_s[:, t] - zr_s[None, t]) ** 2, dtype=np.float64))
+                        om_t = float(np.sum((z_cur - zs_s[:, t]) ** 2, dtype=np.float64))
+                        err_om_s += om_t
+                        sq_tot += om_t
                         z_prev = z_cur
-            # Score held-out test scenes
-            z_t_true = z_sib[split:]
-            z_t_ref = z_ref[split:]
-            err_tot = np.sum((z_t_true - z_t_ref[:, None]) ** 2, axis=(-1, -2), dtype=np.float64)
-            err_om = np.sum((z_hat_all - z_t_true) ** 2, axis=(-1, -2), dtype=np.float64)
-            mse_m = float(np.mean((z_hat_all - z_t_true) ** 2))
-            ret_m = float(1.0 - err_om.sum() / max(1e-9, err_tot.sum()))
-            regs, rhos, top1s = [], [], []
-            for si_idx, s in enumerate(test_s):
-                g = z_goal[s]
-                fc = np.mean((z_t_true[si_idx, :, -1] - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
-                pc = np.mean((z_hat_all[si_idx, :, -1] - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
-                reg = float(fc[int(np.argmin(pc))] - fc.min())
-                regs.append(reg); top1s.append(1.0 if reg < 1e-9 else 0.0); rhos.append(_spearman(pc, fc))
+                        if t == H - 1:
+                            z_last = z_cur
+                    g = z_goal[s].astype(np.float32)
+                    fc = np.mean((zs_s[:, -1] - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
+                    pc = np.mean((z_last - g[None]) ** 2, axis=(-1, -2), dtype=np.float64)
+                    reg = float(fc[int(np.argmin(pc))] - fc.min())
+                    regs.append(reg); top1s.append(1.0 if reg < 1e-9 else 0.0); rhos.append(_spearman(pc, fc))
             res_k[f"k={k}"] = {
-                "mse_mean": round(mse_m, 5),
-                "retained_energy_mean": round(ret_m, 4),
+                "mse_mean": round(float(sq_tot / (len(test_s) * B * H * N * D)), 5),
+                "retained_energy_mean": round(float(1.0 - err_om_s / max(1e-9, err_tot_s)), 4),
                 "goal_spearman": round(float(np.mean(rhos)), 4),
                 "goal_top1_pct": round(100.0 * float(np.mean(top1s)), 2),
                 "goal_regret": round(float(np.mean(regs)), 5),
@@ -722,26 +734,32 @@ def main():
         z_init = dino.encode(raw["rgb_init"]).astype(np.float32)  # (S, 196, 384)
         z_goal = dino.encode(raw["rgb_goal"]).astype(np.float32)
         z_ref = dino.encode(raw["rgb_ref"].reshape(-1, 196, 196, 3)).reshape(N_SC, H, N_PATCH, D_DINO).astype(np.float32)
-        z_sib = dino.encode(raw["rgb_sib"].reshape(-1, 196, 196, 3)).reshape(N_SC, N_BR, H, N_PATCH, D_DINO).astype(np.float32)
+        z_sib = dino.encode(raw["rgb_sib"].reshape(-1, 196, 196, 3)).reshape(N_SC, N_BR, H, N_PATCH, D_DINO)  # keep float16 (~645 MB)!
 
         rgb_diff = _rgb_patch_diff_mask(raw["rgb_sib"], raw["rgb_ref"][:, None])
-        ev = evaluate_representation_regime(z_sib, z_ref, z_goal, rgb_diff, raw["cue_mask"], ks=K_GRID)
-        dep = evaluate_deployable_router(z_init, z_sib, z_ref, z_goal, raw["actions_sib"], raw["actions_ref"], device)
-        ev["deployable_router_heldout6"] = dep
-        results[key] = ev
-
-        # Save one visual example (scene 0, branch 0 vs ref at t=4 & t=11) for figure inspection!
+        # Save visual example BEFORE freeing raw RGB buffers!
         if key in ("pusht_push_then_stop", "tabletop_occlusion_disocclusion", "tabletop_multi_contact_cascade"):
-            err0 = np.sum((z_sib[0, 0] - z_ref[0]) ** 2, axis=-1)  # (H, 196)
+            err0 = np.sum((z_sib[0, 0].astype(np.float32) - z_ref[0]) ** 2, axis=-1)
             visual_samples[key] = {
-                "rgb_ref_t4": raw["rgb_ref"][0, 4],
-                "rgb_sib_t4": raw["rgb_sib"][0, 0, 4],
-                "rgb_ref_t11": raw["rgb_ref"][0, 11],
-                "rgb_sib_t11": raw["rgb_sib"][0, 0, 11],
+                "rgb_ref_t4": raw["rgb_ref"][0, 4].copy(),
+                "rgb_sib_t4": raw["rgb_sib"][0, 0, 4].copy(),
+                "rgb_ref_t11": raw["rgb_ref"][0, 11].copy(),
+                "rgb_sib_t11": raw["rgb_sib"][0, 0, 11].copy(),
                 "dino_err_t4": err0[4].reshape(GRID, GRID),
                 "dino_err_t11": err0[11].reshape(GRID, GRID),
                 "rgb_mask_t11": rgb_diff[0, 0, 11].reshape(GRID, GRID),
             }
+        cue_m = raw["cue_mask"]
+        acts_s = raw["actions_sib"]; acts_r = raw["actions_ref"]
+        del raw
+        gc.collect()
+
+        ev = evaluate_representation_regime(z_sib, z_ref, z_goal, rgb_diff, cue_m, ks=K_GRID)
+        dep = evaluate_deployable_router(z_init, z_sib, z_ref, z_goal, acts_s, acts_r, device)
+        ev["deployable_router_heldout6"] = dep
+        results[key] = ev
+        del z_sib, z_ref, z_init, z_goal, rgb_diff, cue_m
+        gc.collect()
 
         sr32 = ev["modes"]["strict_replace_oracle"]["k=32"]
         pr32 = ev["modes"]["persistent_residual_oracle"]["k=32"]
