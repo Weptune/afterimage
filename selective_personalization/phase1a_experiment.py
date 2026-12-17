@@ -629,7 +629,8 @@ def run_privileged_5policy_ladder(sel_c: np.ndarray, ev_c: np.ndarray, ev_mj: np
     p = sel_c.argmin(2)
 
     out = {}
-    for name, k in (("U_universal", u), ("V_frozen_U_veto", v), ("G_reselect_shared_veto", g), ("B2_two_menu_veto", m2), ("B3_three_menu_veto", m3), ("P_full_personalized", p)):
+    for name, k_raw in (("U_universal", u), ("V_frozen_U_veto", v), ("G_reselect_shared_veto", g), ("B2_two_menu_veto", m2), ("B3_three_menu_veto", m3), ("P_full_personalized", p)):
+        k = np.broadcast_to(k_raw, (n_i, n_s))
         sel_val = float(sel_c[ii, jj, k].mean())
         ev_val = float(ev_c[ii, jj, k].mean())
         insp_mask = (k != B)
@@ -804,6 +805,23 @@ def main():
     if device.type == "cuda":
         torch.cuda.empty_cache()
 
+    # Persist Stage 2 cache immediately so 30 min of stateless GPU queries are safely on disk before Parts 1-3!
+    twoview_motion = np.array([
+        lib_motion[j, 1] + motion_cost_np(libs[j][1]["frag_yaw"], libs[j][2]["frag_yaw"], libs[j][1]["obs_xy"], libs[j][2]["obs_xy"])
+        for j in range(N_SCENES)
+    ], dtype=np.float64)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        OUT_DIR / "phase1a_privileged_cache.npz",
+        rep_sel_struct=rep_sel_struct,
+        rep_eval_all=rep_eval_all,
+        rep_conv_128=rep_conv_128,
+        lib_motion=lib_motion,
+        lib_phys=lib_phys,
+        twoview_motion=twoview_motion,
+    )
+    print(f"  [Checkpoint] Saved {OUT_DIR / 'phase1a_privileged_cache.npz'} immediately after Stage 2!", flush=True)
+
     # Helper: convert (..., 2, R) reports + motion (N_scenes, B) -> expected cost (..., B+1) & missed_jam (..., B+1)
     def _reps_to_cost_mat(reps_arr: np.ndarray, mot: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         p_fr = (reps_arr[..., 0, :] != 0).mean(axis=-1)
@@ -830,10 +848,7 @@ def main():
     # Priced Two-View Baseline (View 1 = idx 1 Clean-Front, View 2 = idx 2 Profile +85)
     # Rule A (standard): ship iff NEITHER view reports JAMMED and AT LEAST ONE reports SEATED
     # Rule B (strict):   ship iff BOTH views report SEATED
-    twoview_motion = np.array([
-        lib_motion[j, 1] + motion_cost_np(libs[j][1]["frag_yaw"], libs[j][2]["frag_yaw"], libs[j][1]["obs_xy"], libs[j][2]["obs_xy"])
-        for j in range(N_SCENES)
-    ], dtype=np.float64)
+    # (twoview_motion already computed and saved in Stage 2 checkpoint above)
 
     def _eval_twoview(idxs: list[int], strict_both: bool = False) -> dict:
         r_v1 = rep_eval_all[idxs, :, 1]  # (n_i, N_s, 2, R)
@@ -1261,15 +1276,7 @@ def main():
         "deploy_records": deploy_rows,
     }
     (OUT_DIR / "phase1a_deploy_rows.json").write_text(json.dumps(raw_pkg), encoding="utf-8")
-    np.savez_compressed(
-        OUT_DIR / "phase1a_privileged_cache.npz",
-        rep_sel_struct=rep_sel_struct,
-        rep_eval_all=rep_eval_all,
-        rep_conv_128=rep_conv_128,
-        lib_motion=lib_motion,
-        lib_phys=lib_phys,
-        twoview_motion=twoview_motion,
-    )
+    # phase1a_privileged_cache.npz was already saved right after Stage 2 (identical deterministic arrays).
 
     code_files = (
         "selective_personalization/pricing.py",
