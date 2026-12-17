@@ -1,0 +1,130 @@
+{
+  "splits": {
+    "train": {
+      "t2": {
+        "n_pairs": 96,
+        "attempts": 99,
+        "rejected": 3,
+        "acceptance_rate": 0.9697,
+        "max_t0_rgb_diff": 0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 0.00142,
+        "max_delay_ang_speed": 0.0488,
+        "n_ref_eps": 96
+      },
+      "t1": {
+        "n_pairs": 56,
+        "attempts": 56,
+        "rejected": 0,
+        "acceptance_rate": 1.0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 4e-05,
+        "max_delay_ang_speed": 0.00164
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\train.pt",
+        "total_frames": 7996,
+        "size_mb": 1148.11
+      }
+    },
+    "val": {
+      "t2": {
+        "n_pairs": 18,
+        "attempts": 20,
+        "rejected": 2,
+        "acceptance_rate": 0.9,
+        "max_t0_rgb_diff": 0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 0.00129,
+        "max_delay_ang_speed": 0.04751,
+        "n_ref_eps": 0
+      },
+      "t1": {
+        "n_pairs": 12,
+        "attempts": 12,
+        "rejected": 0,
+        "acceptance_rate": 1.0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 3e-05,
+        "max_delay_ang_speed": 0.00139
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\val.pt",
+        "total_frames": 1200,
+        "size_mb": 172.3
+      }
+    },
+    "test_t2_in_delay": {
+      "t2": {
+        "n_pairs": 36,
+        "attempts": 39,
+        "rejected": 3,
+        "acceptance_rate": 0.9231,
+        "max_t0_rgb_diff": 0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 0.00204,
+        "max_delay_ang_speed": 0.04742,
+        "n_ref_eps": 0
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\test_t2_in_delay.pt",
+        "total_frames": 1440,
+        "size_mb": 206.76
+      }
+    },
+    "test_t2_long12": {
+      "t2": {
+        "n_pairs": 24,
+        "attempts": 24,
+        "rejected": 0,
+        "acceptance_rate": 1.0,
+        "max_t0_rgb_diff": 0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 0.0015,
+        "max_delay_ang_speed": 0.04988,
+        "n_ref_eps": 0
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\test_t2_long12.pt",
+        "total_frames": 1248,
+        "size_mb": 179.19
+      }
+    },
+    "test_t2_heldout_action": {
+      "t2": {
+        "n_pairs": 24,
+        "attempts": 26,
+        "rejected": 2,
+        "acceptance_rate": 0.9231,
+        "max_t0_rgb_diff": 0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 0.00132,
+        "max_delay_ang_speed": 0.04117,
+        "n_ref_eps": 0
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\test_t2_heldout_action.pt",
+        "total_frames": 960,
+        "size_mb": 137.84
+      }
+    },
+    "test_t1_matched_action": {
+      "t1": {
+        "n_pairs": 32,
+        "attempts": 32,
+        "rejected": 0,
+        "acceptance_rate": 1.0,
+        "max_delay_rgb_diff": 0,
+        "max_delay_lin_speed": 3e-05,
+        "max_delay_ang_speed": 0.00152
+      },
+      "cache": {
+        "file": "runs\\gate-b1\\data\\test_t1_matched_action.pt",
+        "total_frames": 1376,
+        "size_mb": 197.57
+      }
+    }
+  },
+  "created_utc": "2026-12-17T06:37:32Z",
+  "elapsed_sec": 112.67
+}
