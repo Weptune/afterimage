@@ -1,0 +1,13 @@
+{
+  "completed_utc": "2026-12-17T05:16:03Z",
+  "code_sha256_lf": {
+    "selective_personalization/pricing.py": "94b91fedb635f9f0b9ae0f632d8e8d065dbf2ae9f800a339d11602e17ee6156f",
+    "selective_personalization/splits.py": "2f388be6df4089bef277dcfc1f4d1ca1970dbb11e8fbbac225b0d64d9958d24b",
+    "selective_personalization/phase1a5_experiment.py": "ed2b78c253e009ea778f127b41a0b38ca7f867de75ec2ee7c993a2d7d2c41756"
+  },
+  "output_sha256": {
+    "phase1a5_summary.json": "e0609d5bcc7aca85ffe059c795946c51d119c367181aa16a9efe024221a585db",
+    "phase1a5_meta.json": "2a00fbb3625cfd7a2f8fe2ee7ba8d46a84b48f3ba59cf32453be1dbc2e567a20",
+    "phase1a5_cache.npz": "fbefdeb5025ef4ab6c967b666609a80ae92dd0c130bc68542f404d097579308f"
+  }
+}
