@@ -116,6 +116,22 @@ def resize_104_to_160_batch(noisy_104: np.ndarray) -> np.ndarray:
     return out
 
 
+_IMAGENET_MEAN_CACHE: dict[torch.device, torch.Tensor] = {}
+_IMAGENET_STD_CACHE: dict[torch.device, torch.Tensor] = {}
+_GRAY_W_CACHE: dict[torch.device, torch.Tensor] = {}
+_LDR_LUT_CACHE: dict[torch.device, torch.Tensor] = {}
+
+
+def _get_gpu_preproc_consts(device: torch.device):
+    if device not in _IMAGENET_MEAN_CACHE:
+        _IMAGENET_MEAN_CACHE[device] = torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32, device=device).view(1, 3, 1, 1)
+        _IMAGENET_STD_CACHE[device] = torch.tensor([0.229, 0.224, 0.225], dtype=torch.float32, device=device).view(1, 3, 1, 1)
+        _GRAY_W_CACHE[device] = torch.tensor([0.299, 0.587, 0.114], dtype=torch.float32, device=device).view(1, 1, 1, 3)
+        lut_np = np.clip(np.power(np.clip((np.arange(256, dtype=np.float32) - 56.0) / (255.0 - 56.0), 0.0, 1.0), 1.45) * 255.0, 0, 255).astype(np.uint8)
+        _LDR_LUT_CACHE[device] = torch.from_numpy(lut_np).to(device)
+    return _IMAGENET_MEAN_CACHE[device], _IMAGENET_STD_CACHE[device], _GRAY_W_CACHE[device], _LDR_LUT_CACHE[device]
+
+
 @torch.no_grad()
 def infer_crops_reps(
     net: nn.Module,
@@ -124,12 +140,21 @@ def infer_crops_reps(
     device: torch.device,
     batch_size: int = 128,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Run frozen inspector on (N, 160, 160, 3) uint8 crops with exact modality transform (rgb/grayscale/ldr_clip)."""
-    opt_imgs = apply_fresh_sensor_optics(crops_u8, spec.sensor_mode, None)
+    """Run frozen inspector on (N, 160, 160, 3) uint8 crops with exact GPU chunked optics & ImageNet normalization."""
     net.eval()
+    mean, std, w_g, lut = _get_gpu_preproc_consts(device)
+    mode = spec.sensor_mode
     probs_all = []
-    for i in range(0, len(opt_imgs), batch_size):
-        xb = preprocess_u8(opt_imgs[i : i + batch_size]).to(device, non_blocking=True)
+    for i in range(0, len(crops_u8), batch_size):
+        xu = torch.from_numpy(crops_u8[i : i + batch_size]).to(device, non_blocking=True)
+        if mode == "grayscale":
+            g = (xu.float() * w_g).sum(dim=-1, keepdim=True).clamp(0, 255).to(torch.uint8)
+            xu = g.expand(-1, -1, -1, 3)
+        elif mode == "ldr_clip":
+            xu = lut[xu.long()]
+        elif mode != "rgb":
+            raise ValueError(f"Unsupported dev sensor_mode: {mode}")
+        xb = xu.permute(0, 3, 1, 2).float().div_(255.0).sub_(mean).div_(std)
         with torch.amp.autocast("cuda", enabled=(device.type == "cuda")):
             p = torch.softmax(net(xb).float(), dim=-1)
         probs_all.append(p.cpu().numpy())
@@ -669,10 +694,11 @@ def main():
     libs = [build_nested_feasible_library(sc, n_struct=N_STRUCT, n_rand=N_RAND) for sc in scenes]
     print(f"[Stage 1] Rendering clean base frames + exact ray physics for {N_SCENES} scenes x {B_TOT} strictly feasible actions...", flush=True)
 
-    # Store exact clean 104x104 native ROI crops via crop_connector_roi(..., crop_px=104, out_px=104)
+    # Store exact clean 104x104 native ROI crops for the 24 structured actions via crop_connector_roi(..., out_px=104)
     # so stateless sensor noise N(0, 2.0) is applied at native sensor resolution BEFORE bilinear resize to 160x160,
-    # matching eval_actions_stateless_multi_r pixel-for-pixel!
-    clean_104 = np.zeros((N_SCENES, B_TOT, 2, 104, 104, 3), dtype=np.uint8)
+    # matching eval_actions_stateless_multi_r pixel-for-pixel! (Random actions 24..47 are scored lazily on demand
+    # when selected by B=32/48 nested search, guaranteeing bit-for-bit exactness without redundant GPU renders!)
+    clean_104 = np.zeros((N_SCENES, N_STRUCT, 2, 104, 104, 3), dtype=np.uint8)
     lib_phys = np.zeros((N_SCENES, B_TOT, 12), dtype=np.float32)
     lib_motion = np.zeros((N_SCENES, B_TOT), dtype=np.float64)
     lib_surr = [np.zeros((N_SCENES, B_TOT, 12), dtype=np.float32) for _ in range(len(surr_models))]
@@ -694,10 +720,12 @@ def main():
             obs_l = [MetaObstacle(float(act["obs_xy"][k, 0]), float(act["obs_xy"][k, 1]), sc.obstacles[k].hx, sc.obstacles[k].hy, sc.obstacles[k].hz, sc.obstacles[k].has_red_band) for k in range(M)]
             bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(act["frag_yaw"]), obs_l, sc.light_pos, status=0, cast_shadows=True)
             d0 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(act["frag_yaw"]), obs_l, sc.light_pos, status=0)
-            clean_104[j, a_i, 0] = crop_connector_roi(bench.render(rng=None), sc.cam, (sc.frag_x, sc.frag_y), crop_px=104, out_px=104)
+            if a_i < N_STRUCT:
+                clean_104[j, a_i, 0] = crop_connector_roi(bench.render(rng=None), sc.cam, (sc.frag_x, sc.frag_y), crop_px=104, out_px=104)
             bench.set_scene(sc.cam, (sc.frag_x, sc.frag_y), float(act["frag_yaw"]), obs_l, sc.light_pos, status=1, cast_shadows=True)
             d1 = bench.physics_diagnostics(sc.cam, (sc.frag_x, sc.frag_y), float(act["frag_yaw"]), obs_l, sc.light_pos, status=1)
-            clean_104[j, a_i, 1] = crop_connector_roi(bench.render(rng=None), sc.cam, (sc.frag_x, sc.frag_y), crop_px=104, out_px=104)
+            if a_i < N_STRUCT:
+                clean_104[j, a_i, 1] = crop_connector_roi(bench.render(rng=None), sc.cam, (sc.frag_x, sc.frag_y), crop_px=104, out_px=104)
             lib_phys[j, a_i] = extract_rich_phys_vec(d0, d1)
 
         with torch.no_grad():
@@ -717,23 +745,21 @@ def main():
             out[idx_c] = np.asarray(Image.fromarray(noisy).resize((160, 160), Image.BILINEAR), dtype=np.uint8)
         return out
 
-    # Query all 13 dev inspectors over the cached library (1 network on GPU at a time,
+    # Query all 13 dev inspectors over the structured 24-action library (1 network on GPU at a time,
     # outer loop over rep so each noisy 160x160 stack is constructed ONCE instead of 13x!):
     #   - On structured 24 actions: R_sel = 16 independent "select" draws + R_eval = 16 independent "eval" draws
-    #   - On random 24 actions: R_eval = 16 independent "eval" draws
     #   - On convergence subset (first 15 scenes x 24 structured x 5 representative family-s1 inspectors): R_confirm = 128!
     R_SEL_MAX = 16
     R_EVAL = 16
     N_CONV_SC = 15
     R_CONV_MAX = 128
     rep_sel_struct = np.zeros((len(DEV_SPECS), N_SCENES, N_STRUCT, 2, R_SEL_MAX), dtype=np.int8)
-    rep_eval_all = np.zeros((len(DEV_SPECS), N_SCENES, B_TOT, 2, R_EVAL), dtype=np.int8)
+    rep_eval_all = np.zeros((len(DEV_SPECS), N_SCENES, N_STRUCT, 2, R_EVAL), dtype=np.int8)
     conv_specs = [0, 3, 6, 9, 11]  # s1 of each of the 5 families
     rep_conv_128 = np.zeros((len(conv_specs), N_CONV_SC, N_STRUCT, 2, R_CONV_MAX), dtype=np.int8)
 
     print(f"[Stage 2] Querying 13 dev inspectors across stateless noise streams (R_sel=16, R_eval=16, R_conv=128)...", flush=True)
-    flat_struct = clean_104[:, :N_STRUCT].reshape(-1, 104, 104, 3)
-    flat_rand = clean_104[:, N_STRUCT:].reshape(-1, 104, 104, 3)
+    flat_struct = clean_104.reshape(-1, 104, 104, 3)
     sids_24 = [scenes[j].scene_id for j in range(N_SCENES) for _ in range(N_STRUCT) for _ in range(2)]
     sts_24 = [st for _ in range(N_SCENES) for _ in range(N_STRUCT) for st in (0, 1)]
 
@@ -753,18 +779,15 @@ def main():
 
     for rep in range(R_EVAL):
         c160_s = _noisy_crops_160(flat_struct, sids_24, sts_24, "eval", rep)
-        c160_r = _noisy_crops_160(flat_rand, sids_24, sts_24, "eval", rep)
         for si, sp in enumerate(DEV_SPECS):
             net = cpu_nets[si].to(device)
             _, r_s = infer_crops_reps(net, sp, c160_s, device, batch_size=128)
-            rep_eval_all[si, :, :N_STRUCT, :, rep] = r_s.reshape(N_SCENES, N_STRUCT, 2)
-            _, r_r = infer_crops_reps(net, sp, c160_r, device, batch_size=128)
-            rep_eval_all[si, :, N_STRUCT:, :, rep] = r_r.reshape(N_SCENES, N_RAND, 2)
+            rep_eval_all[si, :, :, :, rep] = r_s.reshape(N_SCENES, N_STRUCT, 2)
             net.to("cpu")
         if (rep + 1) % 4 == 0:
             print(f"  [eval]   rep {rep+1}/{R_EVAL} done (elapsed={time.time()-t_q0:.1f}s)", flush=True)
 
-    flat_c = clean_104[:N_CONV_SC, :N_STRUCT].reshape(-1, 104, 104, 3)
+    flat_c = clean_104[:N_CONV_SC].reshape(-1, 104, 104, 3)
     sids_c = [scenes[j].scene_id for j in range(N_CONV_SC) for _ in range(N_STRUCT) for _ in range(2)]
     sts_c = [st for _ in range(N_CONV_SC) for _ in range(N_STRUCT) for st in (0, 1)]
     for rep in range(R_CONV_MAX):
@@ -791,8 +814,7 @@ def main():
         fr_full = np.concatenate([p_fr, np.zeros((*p_fr.shape[:2], 1))], axis=-1)
         return c_full, mj_full, fr_full
 
-    ev_c_24, ev_mj_24, ev_fr_24 = _reps_to_cost_mat(rep_eval_all[:, :, :N_STRUCT], lib_motion[:, :N_STRUCT])
-    ev_c_48, ev_mj_48, ev_fr_48 = _reps_to_cost_mat(rep_eval_all, lib_motion)
+    ev_c_24, ev_mj_24, ev_fr_24 = _reps_to_cost_mat(rep_eval_all, lib_motion[:, :N_STRUCT])
 
     # ── PART 1A: R_sel in {1, 2, 4, 8, 16} Privileged 5-Policy Ladder + Clean-Front + Priced Two-View ──
     print("\n[Part 1] Computing Privileged 5-Policy Ladder, R-Convergence (16/64/128), and Error Correlations...", flush=True)
@@ -974,34 +996,41 @@ def main():
         net = load_one_inspector(sp, device)
         hd_p = phys_heads_16[sp.name]
 
-        # Score cached bank/nested methods instantly from exact R_eval=16 cache!
+        # Score cached bank/nested methods instantly from exact R_eval=16 cache (or exact stateless render for idx >= 24)!
         def _score_cached_acts(acts_l: list[dict], B_lim: int) -> list[dict]:
-            # Match each chosen action to its index in libs[j][:B_lim] (or clamp)
-            out = []
+            out: list[dict | None] = [None] * len(scenes)
+            uncached_j, uncached_sc, uncached_acts = [], [], []
             for j, (sc, act) in enumerate(zip(scenes, acts_l)):
                 if act["use_clamp"]:
-                    out.append({
+                    out[j] = {
                         "scene_id": sc.scene_id, "use_clamp": True, "frag_yaw": round(float(sc.frag_yaw), 5),
                         "obs_xy": np.round([[o.x, o.y] for o in sc.obstacles], 5).tolist(), "feasible": True,
                         "pred_cost": C_LOCK, "total_cost": C_LOCK, "motion_cost": 0.0, "check_cost": 0.0,
                         "escalation_cost": C_LOCK, "expected_rework_cost": 0.0, "expected_defect_cost": 0.0,
                         "expected_shipped_defect": 0.0, "cond_missed_jam": 0.0, "false_rework": 0.0, "escalated": 1, "inspected": 0,
-                    })
+                    }
                 else:
                     idx_m = next(k for k in range(B_lim) if libs[j][k]["tag"] == act["tag"])
-                    mj = float(ev_mj_48[si, j, idx_m]); fr = float(ev_fr_48[si, j, idx_m])
-                    tot = float(ev_c_48[si, j, idx_m]); mc = float(lib_motion[j, idx_m])
-                    out.append({
-                        "scene_id": sc.scene_id, "use_clamp": False, "frag_yaw": round(float(act["frag_yaw"]), 5),
-                        "obs_xy": np.round(np.asarray(act["obs_xy"], dtype=np.float64), 5).tolist(), "feasible": True,
-                        "pred_cost": round(float(act["pred_cost"]), 4), "total_cost": round(tot, 4),
-                        "motion_cost": round(mc, 4), "check_cost": C_CHECK, "escalation_cost": 0.0,
-                        "expected_rework_cost": round((1.0 - PI_JAM) * fr * C_REWORK, 4),
-                        "expected_defect_cost": round(PI_JAM * mj * C_DEFECT, 4),
-                        "expected_shipped_defect": round(PI_JAM * mj, 5),
-                        "cond_missed_jam": round(mj, 5), "false_rework": round(fr, 5), "escalated": 0, "inspected": 1,
-                    })
-            return out
+                    if idx_m < N_STRUCT:
+                        mj = float(ev_mj_24[si, j, idx_m]); fr = float(ev_fr_24[si, j, idx_m])
+                        tot = float(ev_c_24[si, j, idx_m]); mc = float(lib_motion[j, idx_m])
+                        out[j] = {
+                            "scene_id": sc.scene_id, "use_clamp": False, "frag_yaw": round(float(act["frag_yaw"]), 5),
+                            "obs_xy": np.round(np.asarray(act["obs_xy"], dtype=np.float64), 5).tolist(), "feasible": True,
+                            "pred_cost": round(float(act["pred_cost"]), 4), "total_cost": round(tot, 4),
+                            "motion_cost": round(mc, 4), "check_cost": C_CHECK, "escalation_cost": 0.0,
+                            "expected_rework_cost": round((1.0 - PI_JAM) * fr * C_REWORK, 4),
+                            "expected_defect_cost": round(PI_JAM * mj * C_DEFECT, 4),
+                            "expected_shipped_defect": round(PI_JAM * mj, 5),
+                            "cond_missed_jam": round(mj, 5), "false_rework": round(fr, 5), "escalated": 0, "inspected": 1,
+                        }
+                    else:
+                        uncached_j.append(j); uncached_sc.append(sc); uncached_acts.append(act)
+            if uncached_j:
+                u_rows = eval_actions_stateless_multi_r(bench, net, sp, uncached_sc, uncached_acts, device, R_eval=R_EVAL)
+                for j_u, r_u in zip(uncached_j, u_rows):
+                    out[j_u] = r_u
+            return [r for r in out if r is not None]
 
         # Nested budgets B in {4, 8, 16, 24, 32, 48} on frozen K=16 Rich-Physics (point & Laplace)
         for b_sz in (4, 8, 16, 24, 32, 48):
@@ -1018,7 +1047,7 @@ def main():
                 deploy_rows["rich_laplace_24bank"].append(r_lp)
 
         deploy_rows["always_escalate"].append(_score_cached_acts([{"use_clamp": True, "pred_cost": C_LOCK} for _ in scenes], 1))
-        deploy_rows["clean_front_heuristic"].append(_score_cached_acts([{**libs[j][1], "pred_cost": float(ev_c_48[si, j, 1])} for j in range(N_SCENES)], 2))
+        deploy_rows["clean_front_heuristic"].append(_score_cached_acts([{**libs[j][1], "pred_cost": float(ev_c_24[si, j, 1])} for j in range(N_SCENES)], 2))
         deploy_rows["universal_24bank"].append(_score_cached_acts(acts_univ_24, N_STRUCT))
         deploy_rows["universal_cem"].append(eval_actions_stateless_multi_r(bench, net, sp, scenes, acts_univ_cem, device, R_eval=R_EVAL))
 
