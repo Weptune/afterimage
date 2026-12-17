@@ -5,6 +5,7 @@ realized episode scorer MUST call functions in this module so pricing can never 
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Any
 
@@ -20,7 +21,37 @@ C_ROT: float = 0.45
 C_PROBE: float = 2.0 * C_CHECK  # $0.40 per paired seated+jammed calibration probe
 
 TABLE_HALF_BOUND: float = 0.36
-FRAG_CLEAR_RADIUS: float = 0.082  # physical minimum clearance matching project_feasible_meta
+FRAG_HALF_EXTENT: float = 0.088   # exact axis-aligned half-extent in env_meta_mj._non_overlap
+CLEARANCE_MARGIN: float = 0.026   # exact axis-aligned clearance margin in env_meta_mj.project_feasible_meta
+SENSOR_NOISE_STD: float = 2.0     # exact Gaussian pixel noise std in env_meta_mj.MetaMuJoCoBench.render
+
+
+def stateless_noise_seed(stream: str, scene_id: int, status: int, rep_idx: int) -> int:
+    """Stateless deterministic 64-bit seed keyed strictly by (stream, scene_id, status, rep_idx).
+
+    Guarantees common evaluation noise across competing methods on identical (scene, truth, rep)
+    and independent noise streams across ('select', 'eval', 'confirm').
+    """
+    payload = f"{stream}|{int(scene_id)}|{int(status)}|{int(rep_idx)}".encode("utf-8")
+    return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big")
+
+
+def stateless_noise_rng(stream: str, scene_id: int, status: int, rep_idx: int) -> np.random.Generator:
+    return np.random.default_rng(stateless_noise_seed(stream, scene_id, status, rep_idx))
+
+
+def add_stateless_sensor_noise(
+    clean_u8: np.ndarray,
+    stream: str,
+    scene_id: int,
+    status: int,
+    rep_idx: int,
+    std: float = SENSOR_NOISE_STD,
+) -> np.ndarray:
+    """Apply exact env_meta_mj Gaussian sensor noise N(0, 2.0) using a stateless keyed RNG."""
+    rng = stateless_noise_rng(stream, scene_id, status, rep_idx)
+    noise = rng.normal(0.0, std, size=clean_u8.shape)
+    return np.clip(clean_u8.astype(np.float32) + noise, 0.0, 255.0).astype(np.uint8)
 
 
 def wrap_angle_np(a: float | np.ndarray) -> float | np.ndarray:
@@ -133,38 +164,50 @@ def verify_action_feasibility(
     obs_dims: np.ndarray,
     use_clamp: bool = False,
     table_half: float = TABLE_HALF_BOUND,
-    tol: float = 1e-3,
+    margin: float = CLEARANCE_MARGIN,
+    tol: float = 1e-4,
 ) -> dict[str, Any]:
-    """Verify tabletop bounds and non-overlap clearance matching `project_feasible_meta`."""
+    """Exact axis-aligned clearance & tabletop-bound check matching `env_meta_mj._non_overlap` (margin=0.026 m)."""
     if use_clamp or len(obs_xy) == 0:
-        return {"feasible": True, "max_bound_viol": 0.0, "max_frag_overlap": 0.0, "max_pair_overlap": 0.0}
+        return {"feasible": True, "zero_margin_ok": True, "max_bound_viol": 0.0, "max_frag_overlap": 0.0, "max_pair_overlap": 0.0}
     xy = np.asarray(obs_xy, dtype=np.float64)
     dims = np.asarray(obs_dims, dtype=np.float64)
-    fxy = np.asarray(frag_xy, dtype=np.float64)
+    fx, fy = float(frag_xy[0]), float(frag_xy[1])
 
     max_bv = 0.0
     max_fo = 0.0
     max_po = 0.0
+    max_fo_zero = 0.0
+    max_po_zero = 0.0
     M = len(xy)
     for k in range(M):
-        lim_x = table_half - dims[k, 0]
-        lim_y = table_half - dims[k, 1]
-        max_bv = max(max_bv, abs(xy[k, 0]) - lim_x, abs(xy[k, 1]) - lim_y)
-        r_obs = float(math.hypot(dims[k, 0], dims[k, 1]))
-        min_df = 0.068 + r_obs * 0.72
-        df = float(np.linalg.norm(xy[k] - fxy))
-        max_fo = max(max_fo, min_df - df)
+        hx, hy = float(dims[k, 0]), float(dims[k, 1])
+        max_bv = max(max_bv, abs(xy[k, 0]) + hx - table_half, abs(xy[k, 1]) + hy - table_half)
+        rx_m, ry_m = hx + FRAG_HALF_EXTENT + margin, hy + FRAG_HALF_EXTENT + margin
+        dx, dy = abs(xy[k, 0] - fx), abs(xy[k, 1] - fy)
+        if dx < rx_m and dy < ry_m:
+            max_fo = max(max_fo, min(rx_m - dx, ry_m - dy))
+        rx_0, ry_0 = hx + FRAG_HALF_EXTENT, hy + FRAG_HALF_EXTENT
+        if dx < rx_0 and dy < ry_0:
+            max_fo_zero = max(max_fo_zero, min(rx_0 - dx, ry_0 - dy))
     for i in range(M):
         for j in range(i + 1, M):
-            ri = float(math.hypot(dims[i, 0], dims[i, 1]))
-            rj = float(math.hypot(dims[j, 0], dims[j, 1]))
-            min_dp = (ri + rj) * 0.78
-            dp = float(np.linalg.norm(xy[i] - xy[j]))
-            max_po = max(max_po, min_dp - dp)
-    ok = (max_bv <= tol) and (max_fo <= 0.015) and (max_po <= 0.015)
+            rx_m = float(dims[i, 0] + dims[j, 0]) + margin
+            ry_m = float(dims[i, 1] + dims[j, 1]) + margin
+            dx, dy = abs(xy[i, 0] - xy[j, 0]), abs(xy[i, 1] - xy[j, 1])
+            if dx < rx_m and dy < ry_m:
+                max_po = max(max_po, min(rx_m - dx, ry_m - dy))
+            rx_0 = float(dims[i, 0] + dims[j, 0])
+            ry_0 = float(dims[i, 1] + dims[j, 1])
+            if dx < rx_0 and dy < ry_0:
+                max_po_zero = max(max_po_zero, min(rx_0 - dx, ry_0 - dy))
+
+    ok_margin = (max_bv <= tol) and (max_fo <= tol) and (max_po <= tol)
+    ok_zero = (max_bv <= tol) and (max_fo_zero <= tol) and (max_po_zero <= tol)
     return {
-        "feasible": bool(ok),
-        "max_bound_viol": round(float(max_bv), 5),
-        "max_frag_overlap": round(float(max_fo), 5),
-        "max_pair_overlap": round(float(max_po), 5),
+        "feasible": bool(ok_margin),
+        "zero_margin_ok": bool(ok_zero),
+        "max_bound_viol": round(float(max_bv), 6),
+        "max_frag_overlap": round(float(max_fo), 6),
+        "max_pair_overlap": round(float(max_po), 6),
     }
