@@ -69,7 +69,7 @@ def _ladder(sel_c: np.ndarray, ev_c: np.ndarray, ev_mj: np.ndarray) -> dict[str,
     p = sel_c.argmin(2)
 
     out = {}
-    for name, k in (
+    for name, k_raw in (
         ("U_universal", u),
         ("V_frozen_U_veto", v),
         ("G_reselect_shared_veto", g),
@@ -77,6 +77,7 @@ def _ladder(sel_c: np.ndarray, ev_c: np.ndarray, ev_mj: np.ndarray) -> dict[str,
         ("B3_three_menu_veto", m3),
         ("P_full_personalized", p),
     ):
+        k = np.broadcast_to(k_raw, (n_i, n_s))
         insp = (k != B)
         out[name] = {
             "select_cost": float(sel_c[ii, jj, k].mean()),
