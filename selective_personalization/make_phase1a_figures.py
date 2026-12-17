@@ -55,19 +55,21 @@ def make_fig1(summary: dict) -> None:
             ax.plot(r_vals, ys, fmt, color=col, lw=2.0, ms=6, label=plab)
         cf_c = pd["clean_front_heuristic"]["mean_total_cost"]
         tv_c = pd["two_view_or_readable"]["mean_total_cost"]
-        ax.axhline(cf_c, color="#78909c", ls=":", lw=1.4, label=f"Clean-Front (${cf_c:.2f})")
-        ax.axhline(tv_c, color="#8d6e63", ls="-.", lw=1.4, label=f"Priced Two-View (${tv_c:.2f})")
-        ax.axhline(3.0, color="#37474f", ls="--", lw=1.0, alpha=0.65, label="Always-Escalate ($3.00)")
+        ax.axhline(2.6, color="#37474f", ls="--", lw=1.2, alpha=0.75, label="Always-Escalate ($2.60)")
         ax.set_xscale("log", base=2)
         ax.set_xticks(r_vals)
         ax.set_xticklabels([str(r) for r in r_vals])
+        ax.set_ylim(1.68, 2.72)
+        ax.text(
+            0.98, 0.96,
+            f"Off-chart fixed heuristics:\nClean-Front: ${cf_c:.2f}\nPriced Two-View: ${tv_c:.2f}",
+            transform=ax.transAxes, ha="right", va="top", fontsize=7.6,
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#f5f7fa", edgecolor="#b0bec5", alpha=0.95),
+        )
         ax.set_xlabel("Selection repetitions $R_{\\mathrm{sel}}$ (evaluated on independent $R_{\\mathrm{eval}}=16$)")
         ax.set_ylabel("Realized expected cost ($ / scene)")
         ax.set_title(title, pad=8)
-        if ckey == "natural_9":
-            ax.legend(fontsize=7.6, frameon=True, framealpha=0.92, loc="best")
-        else:
-            ax.legend(fontsize=7.6, frameon=True, framealpha=0.92, loc="best")
+        ax.legend(fontsize=7.6, frameon=True, framealpha=0.93, loc="lower left")
 
     # Panel C: 9x9 Natural Error Correlation Heatmap
     ax = axes[2]
@@ -100,8 +102,8 @@ def make_fig1(summary: dict) -> None:
     cv = summary["convergence_audit_R16_R64_R128"]
     fig.suptitle(
         f"Phase 1A Opportunity Diagnostics (60 Fresh Opposite-Hemisphere Scenes)  |  "
-        f"R=16 vs R=128 Convergence MAE: ${cv['mae_R16_vs_R128_per_action_usd']:.3f}/action "
-        f"(R=64 vs R=128: ${cv['mae_R64_vs_R128_per_action_usd']:.3f})",
+        f"R=16 vs R=128 MAE: USD {cv['mae_R16_vs_R128_per_action_usd']:.3f}/action "
+        f"(R=64 vs R=128: USD {cv['mae_R64_vs_R128_per_action_usd']:.3f})",
         fontsize=11,
         fontweight="bold",
         y=1.01,
@@ -114,20 +116,26 @@ def make_fig1(summary: dict) -> None:
 def make_fig2(summary: dict) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.8))
 
-    # Panels A & B: Deployable Cost vs Shipped Defect Pareto (Natural-9 & Cross-Modality-4)
+    # Panels A & B: Zoomed Deployable Cost vs Shipped Defect Pareto (Natural-9 & Cross-Modality-4)
     pts_spec = [
-        ("always_escalate", "Always-Escalate", "#37474f", "X", 75),
-        ("clean_front_heuristic", "Clean-Front", "#78909c", "v", 65),
-        ("two_view_or_readable", "Two-View", "#8d6e63", "P", 70),
-        ("universal_24bank", "Univ-24", "#5c6bc0", "o", 60),
+        ("always_escalate", "Always-Escalate", "#37474f", "X", 78),
+        ("universal_24bank", "Univ-24 (K=0)", "#5c6bc0", "o", 62),
         ("universal_cem", "Univ-CEM (K=0)", "#1e88e5", "D", 78),
-        ("rich_24bank", "Rich-24", "#43a047", "s", 62),
-        ("rich_cem", "Rich-CEM", "#2e7d32", "*", 125),
+        ("rich_24bank", "Rich-24", "#43a047", "s", 64),
+        ("rich_cem", "Rich-CEM", "#1b5e20", "*", 135),
         ("rich_laplace_cem", "Rich-Lap-CEM", "#00897b", "H", 88),
-        ("surrogate_cem_3seed_pooled", "Surr-CEM (3s)", "#fb8c00", "^", 72),
+        ("surrogate_cem_3seed_pooled", "Surr-CEM (3s)", "#fb8c00", "^", 74),
         ("surrogate_laplace_cem_3seed_pooled", "Surr-Lap-CEM (3s)", "#e65100", "p", 82),
-        ("surrogate_adam_s0", "Surr-Adam (s0)", "#d81b60", "<", 65),
+        ("surrogate_adam_s0", "Surr-Adam (s0)", "#d81b60", "<", 68),
     ]
+    offsets_by_cohort = {
+        "natural_9": [
+            (7, 4), (7, 2), (7, 5), (7, 13), (8, -4), (7, -9), (7, -12), (7, 4), (7, -11),
+        ],
+        "controlled_cross_modality_4": [
+            (7, -12), (7, 5), (-72, 9), (7, -11), (7, 5), (7, 6), (-18, 9), (7, 4), (-78, -11),
+        ],
+    }
     for ax, (ckey, title) in zip(axes[:2], [
         ("natural_9", "A. Deployable Pareto: Natural-9 (N=100 Amortized)"),
         ("controlled_cross_modality_4", "B. Deployable Pareto: Cross-Modality-4 (N=100 Amortized)"),
@@ -140,17 +148,28 @@ def make_fig2(summary: dict) -> None:
             y = d.get("amortized_N100", d["mean_total_cost"])
             xs.append(x); ys.append(y)
             ax.scatter(x, y, c=col, marker=mrk, s=sz, edgecolors="black", linewidths=0.5, zorder=4, label=mlab)
-        # Smart label placement with tiny vertical offsets to avoid overlap
-        offsets = [(5, 4), (5, -10), (5, 4), (5, 4), (5, -11), (5, 5), (5, -11), (5, 5), (5, 4), (5, -10), (5, 5)]
-        for (mk, mlab, col, _, _), (dx, dy) in zip(pts_spec, offsets):
+        for (mk, mlab, col, _, _), (dx, dy) in zip(pts_spec, offsets_by_cohort[ckey]):
             d = ds[mk]
             x = d["expected_shipped_defect_pct"]
             y = d.get("amortized_N100", d["mean_total_cost"])
-            ax.annotate(mlab, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=7.2, color=col, fontweight="bold")
-        ax.set_xlabel("Expected shipped defect rate $P(\\mathrm{jam} \\land \\mathrm{ship})$ (%) $\\downarrow$")
-        ax.set_ylabel("Amortized total cost at N=100 ($ / scene) $\\downarrow$")
+            ax.annotate(mlab, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=7.5, color=col, fontweight="bold")
+        cf = ds["clean_front_heuristic"]; tv = ds["two_view_or_readable"]
+        ax.text(
+            0.98, 0.04 if ckey == "natural_9" else 0.04,
+            f"Off-chart fixed heuristics:\nClean-Front: ${cf['mean_total_cost']:.2f} ({cf['expected_shipped_defect_pct']:.2f}% def)\n"
+            f"Two-View: ${tv['mean_total_cost']:.2f} ({tv['expected_shipped_defect_pct']:.2f}% def)",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=7.3,
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#f5f7fa", edgecolor="#b0bec5", alpha=0.95),
+        )
+        ax.set_xlabel("Expected shipped defect rate P(jam & ship) (%)  (lower is better)")
+        ax.set_ylabel("Amortized total cost at N=100 ($ / scene)  (lower is better)")
         ax.set_title(title, pad=8)
-        ax.set_xlim(left=-0.2, right=max(xs) * 1.32 + 0.4)
+        if ckey == "natural_9":
+            ax.set_xlim(-0.02, 0.26)
+            ax.set_ylim(2.33, 2.66)
+        else:
+            ax.set_xlim(-0.10, 1.78)
+            ax.set_ylim(2.54, 2.78)
 
     # Panel C: Nested Search-Budget & Proposal-Type Isolation (Pooled 13)
     ax = axes[2]
@@ -187,10 +206,10 @@ def make_fig3(summary: dict) -> None:
     x_pos = np.arange(len(ks))
 
     panels = [
-        ("channel_brier", "A. Channel Probability Brier Error $\\downarrow$", "Mean Brier error"),
-        ("spearman_rank", "B. Intervention Cost Ranking (Spearman $\\rho$) $\\uparrow$", "Mean Spearman $\\rho$"),
-        ("within_10c_intervention_pct", "C. Near-Optimal Intervention ID (within $0.10) $\\uparrow$", "Scenes within $0.10 of best (%)"),
-        ("regret_with_escalation_usd", "D. Downstream Decision Regret (with Escalation) $\\downarrow$", "Mean regret ($ / scene)"),
+        ("channel_brier", "A. Channel Probability Brier Error (lower is better)", "Mean Brier error"),
+        ("spearman_rank", "B. Intervention Cost Ranking (Spearman rho, higher is better)", "Mean Spearman rho"),
+        ("within_10c_intervention_pct", "C. Near-Optimal Intervention ID (within USD 0.10, higher is better)", "Scenes within USD 0.10 of best (%)"),
+        ("regret_with_escalation_usd", "D. Downstream Decision Regret with Escalation (lower is better)", "Mean regret ($ / scene)"),
     ]
     series = [
         ("natural_9", "rich_phys_dopt", "Natural-9: Rich-Phys D-Opt", "#1e88e5", "-o"),
