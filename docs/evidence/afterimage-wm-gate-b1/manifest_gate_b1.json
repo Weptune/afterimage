@@ -1,0 +1,16 @@
+{
+  "created_utc": "2026-12-17T08:48:04Z",
+  "gate": "Gate B1 (Hidden-Collision Counterfactual Memory Feasibility)",
+  "files": {
+    "afterimage_wm/env_hidden_collision.py": "e32154743c6c913e95de72453405e76a4898d1a3cd413b405ff0252d8d5dd357",
+    "afterimage_wm/build_gate_b1_dataset.py": "9e4ed638ac121bd0b6a9c154ea12fbeec318910037c17929ab1a2eb8bcd7b037",
+    "afterimage_wm/models_gate_b1.py": "833dfd3396384d6d48ceae7fd36f9297f3543651f2c5e45094c27beea0dfa122",
+    "afterimage_wm/train_gate_b1.py": "87fbd3c71d09f47e12500ec44b1c9db843b17d641902175ba9f6c4b9ca9172d2",
+    "afterimage_wm/eval_gate_b1.py": "d504918673fcd24b8ab5e2f5986d5d06cd0a3bb682fb67c8b07d56d856a4400d",
+    "afterimage_wm/make_gate_b1_figures.py": "6fec9f25c2a0a70cda2679b57fa0b199faedb8e0bd2f844a8e6dc2046b993299",
+    "scripts/check_gate_b1.py": "050f1f58bf74f45456dada423aa808ee003cb0f8d5b1cd1b71aba7b349ca1de7",
+    "docs/evidence/afterimage-wm-gate-b1/dataset_integrity.json": "f1b3436d7f049c46f688f267dd23372109affcf408048e992990bbce9ff15e05",
+    "docs/evidence/afterimage-wm-gate-b1/gate_b1_full_summary.json": "46f3ab15dd360373b7967f07ebb816b0aff820efacd1691ea0f114ca2dd221c2",
+    "docs/evidence/afterimage-wm-gate-b1/gate_b1_full_raw_predictions.json": "f143855340d1792d0974eabe09fed76adc2cffad233f472d3b66780f975a74b1"
+  }
+}
