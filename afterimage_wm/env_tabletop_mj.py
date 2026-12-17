@@ -43,11 +43,11 @@ TABLETOP_XML = """
     <geom name="wall_e" type="box" size="0.015 0.45 0.04" pos="0.44 0 0.02" material="wall_mat"/>
     <geom name="wall_w" type="box" size="0.015 0.45 0.04" pos="-0.44 0 0.02" material="wall_mat"/>
 
-    <!-- Opaque occluder bridge/arch (blocks can slide cleanly underneath!) -->
+    <!-- Opaque occluder bridge/arch (tunnel opens along X-axis so blocks pushed +X slide cleanly underneath!) -->
     <body name="arch" pos="0.14 0.06 0.0">
-      <geom name="arch_leg_l" type="box" size="0.018 0.095 0.048" pos="-0.088 0 0.048" material="arch_mat"/>
-      <geom name="arch_leg_r" type="box" size="0.018 0.095 0.048" pos="0.088 0 0.048" material="arch_mat"/>
-      <geom name="arch_roof" type="box" size="0.108 0.095 0.012" pos="0 0 0.098" material="arch_mat"/>
+      <geom name="arch_leg_s" type="box" size="0.095 0.018 0.048" pos="0 -0.088 0.048" material="arch_mat"/>
+      <geom name="arch_leg_n" type="box" size="0.095 0.018 0.048" pos="0 0.088 0.048" material="arch_mat"/>
+      <geom name="arch_roof" type="box" size="0.098 0.108 0.012" pos="0 0 0.098" material="arch_mat"/>
     </body>
 
     <!-- Controlled pusher puck (2D planar slide joints) -->

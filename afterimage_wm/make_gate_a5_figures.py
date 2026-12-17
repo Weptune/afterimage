@@ -31,9 +31,9 @@ def _style():
 
 def make_fig1_visual_leakage(s: dict, vis: np.lib.npyio.NpzFile) -> None:
     keys = [
-        ("pusht_push_then_stop", "PushT: Push-Then-Stop (t=11, stopped since t=5)"),
-        ("tabletop_multi_contact_cascade", "3D TabletopMJ: Multi-Contact Cascade (t=11)"),
-        ("tabletop_occlusion_disocclusion", "3D TabletopMJ: Occlusion / Disocclusion (t=11)"),
+        ("pusht_push_then_stop", "PushT: Push-Then-Stop\n(t=11, stopped since t=5)"),
+        ("tabletop_multi_contact_cascade", "3D TabletopMJ:\nMulti-Contact Cascade (t=11)"),
+        ("tabletop_occlusion_disocclusion", "3D TabletopMJ:\nUnder-Bridge Emergence (t=11)"),
     ]
     fig, axes = plt.subplots(3, 4, figsize=(13.5, 9.6))
     for r, (k, row_title) in enumerate(keys):

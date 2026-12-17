@@ -1,0 +1,13 @@
+{
+  "completed_utc": "2026-12-17T06:08:45Z",
+  "code_sha256_lf": {
+    "afterimage_wm/env_pusht.py": "72acb3c232a948867a89940896f13d9ff60574cd11523f941a7d6252936f7ce9",
+    "afterimage_wm/env_tabletop_mj.py": "60a86f8734f299b224b7bac182f780fc83604eae7805442980df9e22a8ec02d5",
+    "afterimage_wm/gate_a5_benchmark.py": "5e8fd3a2ee30767594dc56ab3b3940e4cfc777b945ac4ae52b6e1846f8f9e637",
+    "afterimage_wm/repair_occlusion_a5.py": "35b6cd7f35da0d6f540aca30384826e12a79d0ac405cb1b04c20dd23a81cc520"
+  },
+  "output_sha256": {
+    "gate_a5_summary.json": "fdd26d3c67f2a22ebe587b3b0326785273452651308f8673cfd9d7bd88a1560c",
+    "gate_a5_visual_samples.npz": "02a73c885a307113c90a900cfbe37e88220b64a0b5b182b163bf8411d1ecc7fd"
+  }
+}
