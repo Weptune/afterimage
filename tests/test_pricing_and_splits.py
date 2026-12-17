@@ -104,17 +104,38 @@ class TestPricingAndSplits(unittest.TestCase):
         self.assertAlmostEqual(fr["cond_missed_jam"], 0.0, places=6)
         self.assertAlmostEqual(fr["false_rework"], 1.0, places=6)
 
-    def test_feasibility_check_and_seed_audit(self):
-        dims = np.array([[0.055, 0.055, 0.12], [0.055, 0.055, 0.12]])
-        ok_xy = np.array([[0.22, 0.22], [-0.22, -0.22]])
-        bad_xy = np.array([[0.35, 0.35], [0.01, 0.01]])
-        self.assertTrue(verify_action_feasibility((0.0, 0.0), ok_xy, dims)["feasible"])
-        self.assertFalse(verify_action_feasibility((0.0, 0.0), bad_xy, dims)["feasible"])
+    def test_stateless_noise_rng_and_exact_axis_aligned_feasibility(self):
+        from mujoco_afterimage.env_meta_mj import MetaObstacle, _non_overlap
+        from selective_personalization.pricing import add_stateless_sensor_noise, stateless_noise_seed
 
+        # 1. Stateless RNG: identical (stream, scene, status, rep) -> bit-for-bit identical output; distinct streams differ
+        img = np.full((32, 32, 3), 120, dtype=np.uint8)
+        a1 = add_stateless_sensor_noise(img, "eval", 600005, 1, 3)
+        a2 = add_stateless_sensor_noise(img, "eval", 600005, 1, 3)
+        b1 = add_stateless_sensor_noise(img, "select", 600005, 1, 3)
+        c1 = add_stateless_sensor_noise(img, "confirm", 600005, 1, 3)
+        self.assertTrue(np.array_equal(a1, a2))
+        self.assertFalse(np.array_equal(a1, b1))
+        self.assertNotEqual(stateless_noise_seed("eval", 600005, 1, 3), stateless_noise_seed("confirm", 600005, 1, 3))
+
+        # 2. Exact equivalence between verify_action_feasibility and env_meta_mj._non_overlap (margin=0.026)
+        rng = np.random.default_rng(42)
+        for _ in range(120):
+            fx, fy = float(rng.uniform(-0.1, 0.1)), float(rng.uniform(-0.1, 0.1))
+            M = int(rng.integers(1, 4))
+            dims = rng.uniform(0.04, 0.07, size=(M, 3))
+            xy = rng.uniform(-0.34, 0.34, size=(M, 2))
+            obs_l = [MetaObstacle(float(xy[k, 0]), float(xy[k, 1]), float(dims[k, 0]), float(dims[k, 1]), float(dims[k, 2])) for k in range(M)]
+            ref_ok = _non_overlap(fx, fy, obs_l, margin=0.026)
+            got_ok = verify_action_feasibility((fx, fy), xy, dims, margin=0.026, tol=1e-9)["feasible"]
+            self.assertEqual(got_ok, ref_ok)
+
+        # 3. Exact rejection-sampled seed bounds including defocus distance filter!
         audit = audit_all_seed_ranges()
         self.assertEqual(audit["earliest_fresh_train_inspector"]["start"], 300862)
-        self.assertEqual(audit["claude_300000_300199_overlaps"], [])
-        self.assertTrue(len(audit["claude_320000_339999_overlaps"]) > 0)
+        by_nm = {r["name"]: r for r in audit["all_17_fresh_train_ranges"]}
+        self.assertGreaterEqual(by_nm["oob_defocus_effnet_s1"]["min_end_after_dist_filter"], 355560)
+        self.assertGreaterEqual(by_nm["oob_defocus_effnet_s2"]["min_end_after_dist_filter"], 330548)
         self.assertTrue(audit["zero_collisions"], f"Seed collisions: {audit['proposed_collisions']}")
 
     def test_bank_deduplication_preserves_clamp_and_unique_poses(self):

@@ -1,0 +1,7 @@
+# Phase 0 Historical Evidence — Documented Methodological Limitations
+
+Preserved intact as historical evidence from commit `8d63193` (STOP 0). Three limitations identified during independent review were repaired before Phase 1A:
+
+1. **Sequential evaluation RNG:** `phase0_audit.py` consumed a sequential `np.random.default_rng(1050099)` across methods, causing noise-stream shifts when earlier methods changed their clamping counts (e.g., 101 realized-cost flips between identical `Rich-32` and `Rich-32-dedup` actions). Repaired in Phase 1A via stateless keyed RNGs (`stateless_noise_rng(stream, scene_id, status, rep_idx)`).
+2. **Defocus rejection-sampling seed upper bound:** `splits.py` originally reserved `+1500` IDs per fresh inspector, underestimating the two `dof_defocus` inspectors (`dist <= 0.80 m` rejection sampling reaches at least `355560` and `330548`). Repaired in `selective_personalization/splits.py` by running the exact distance-filter rejection sampler and expanding the historical reserved block to `300862..370000`.
+3. **Feasibility proxy & memory metric:** `pricing.verify_action_feasibility` originally used an approximate radial tolerance instead of `env_meta_mj._non_overlap`'s exact axis-aligned `0.026 m` margin (repaired in `pricing.py`). Also note `580.7 MiB` in `phase0_summary.json` measures PyTorch CUDA allocator peak (`torch.cuda.max_memory_allocated`), not full system-level `nvidia-smi` VRAM.
