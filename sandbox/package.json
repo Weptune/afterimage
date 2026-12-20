@@ -13,6 +13,8 @@
     "benchmark:scenario-field": "node scenario-v2.bench.mjs",
     "benchmark:incomplete": "node incomplete-physics.mjs",
     "check:incomplete": "node incomplete-physics.mjs --verify-only",
+    "diagnose:v2": "node diagnose-v2.mjs",
+    "check:diagnosis": "node diagnose-v2.mjs --verify-only",
     "test:scenario-v2": "npm run build && node scenario.test.mjs && node mujoco.test.mjs --scenarios --v2",
     "benchmark:diverse": "node pilot/diverse/run.mjs",
     "check:diverse": "node pilot/diverse/check.mjs",

@@ -8,6 +8,8 @@ In the local sandbox, import an actuated MJCF or [open the sweep arm](http://127
 
 The [incomplete-physics experiment](../docs/evidence/afterimage-incomplete-physics/README.md) gives frozen V2 and two conventional estimators one shared motor demonstration per hidden model. Run `npm run benchmark:incomplete` for the experiment or `npm run check:incomplete` for independent replay of the saved evidence.
 
+The [frozen V2 diagnostic](../docs/evidence/afterimage-v2-diagnostic/README.md) traces the context encoder, varies motor pulse duration and swaps mass estimates in native search. Run `npm run diagnose:v2` to reproduce it on CUDA or `npm run check:diagnosis` to replay the saved interventions on CPU.
+
 The prompt panel offers **Native physics**, **Fast physics** and experimental **V2 + physics**. See [how to choose a method](SCENARIOS.md#choose-a-search-method) and the [RTX 3050 transfer comparison](../docs/evidence/afterimage-scenario-v2/README.md). All accepted plans must pass full native replay.
 
 Start the local server with `npm start` and use **Import → Try the sweep arm**, or select an MJCF file and its assets. The [native guide](MUJOCO.md) covers articulated models, controls, keyframes, branching, replay checks and [verified examples](../docs/evidence/afterimage-native-mujoco/README.md). The standalone HTML keeps the offline primitive converter.

@@ -1,5 +1,7 @@
 # Can one demonstration improve planning with missing physical information?
 
+The [follow-up diagnostic](../afterimage-v2-diagnostic/README.md) tests where mass correction fails and how much it matters to the planner.
+
 **Frozen V2 calibrated faster than the two demonstration-based conventional estimators, but both solved more goals.** With native search V2 reached 78/180, compared with 102 for the quick estimator and 106 for the more thorough one. The same pattern held with fast screening. Retain conventional estimation as the benchmark for future work.
 
 [Fixed prompts, source hashes and settings](protocol.json) · [Native summary](native-summary.json) · [Native actions and observations](native-runs.json) · [Screened summary](coarse-summary.json) · [Screened actions and observations](coarse-runs.json)
@@ -53,5 +55,5 @@ This tests a transfer limitation of the current adapter and frozen checkpoint. T
 
 ## Reproduce
 
-Use the project Python environment with Gymnasium 1.4.0, MuJoCo 3.17.0, NumPy, CUDA PyTorch and the existing verified checkpoint at `runs/gen2-live/v2-5m.pt`. From `sandbox`, run `npm run benchmark:incomplete` for the two serial comparisons. Run `npm run check:incomplete` to verify the stored evidence without GPU inference. The benchmark is an offline experiment. It does not change the default planner in the interactive sandbox.
+Use the project Python environment with Gymnasium 1.4.0, MuJoCo 3.17.0, NumPy, CUDA PyTorch and the [bundled V2 checkpoint](../../../artifacts/gen2-live/v2-5m.pt). From `sandbox`, run `npm run benchmark:incomplete` for the two serial comparisons. Run `npm run check:incomplete` to verify the stored evidence without GPU inference. The benchmark is an offline experiment. It does not change the default planner in the interactive sandbox.
 
