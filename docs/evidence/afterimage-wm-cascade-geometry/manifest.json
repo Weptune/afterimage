@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "seed": 242182043,
+  "files": {
+    "transfer3/public.npz": "75ba6c475fa3f69652c04154cc811fe86177ed34fded58dfc988c8e6daeb1412",
+    "transfer3/geometry.npz": "b563c74a29e692e2722813f35855bb47336b0512793be40db9cb859c6382b8ad",
+    "transfer3/uncovered.npz": "a696a09e3b1950e82606593ac74fa4c97d13461fd201e3458ccce717d44a6637",
+    "transfer3/truth.npz": "b11380e03f19cc81958c5a410bdae2774bfac6588c24d1513833d5b1962102b8"
+  },
+  "groups": {
+    "transfer3": {
+      "families": 512,
+      "depth": 3,
+      "stream": 0
+    }
+  },
+  "source": {
+    "cascade": "4a6d3a6d90fb53ccedd8ad8fa404e706c37864fecb176fff67ae95b39c0d1d77",
+    "build_cascade": "cd66741b04dfb4a75dec5e70ae55bc40c7a755f1bd821c0c9456a9d6fe6ca50b"
+  }
+}

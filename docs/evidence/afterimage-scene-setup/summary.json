@@ -1,0 +1,186 @@
+{
+  "repeated": {
+    "reuse": {
+      "processes": 3,
+      "queries_per_process": 87,
+      "solved_per_process": 60,
+      "solves_per_s": 4.274701382661464,
+      "including_load_per_s": 4.113868572668439,
+      "individual_rates_including_load": [
+        4.2480523882743855,
+        4.111044716972372,
+        3.990559320920005
+      ],
+      "mean_model_load_ms": 548.7438999698497,
+      "mean_setup_ms": 1206.5518999976728,
+      "mean_search_ms": 12829.516266860688,
+      "mean_first_query_including_load_ms": 1840.438666656458,
+      "mean_session_switch_ms": 12.298690476676537,
+      "mean_total_switch_ms": 23.86331428507609,
+      "mean_rank_ms": 86.31384751127882,
+      "peak_bytes": 157754880
+    },
+    "analytic": {
+      "processes": 3,
+      "queries_per_process": 87,
+      "solved_per_process": 39,
+      "solves_per_s": 3.4066724099582193,
+      "including_load_per_s": 3.4066724099582193,
+      "individual_rates_including_load": [
+        3.5825817192184375,
+        3.3922677814814612,
+        3.260426136356106
+      ],
+      "mean_model_load_ms": 0.0,
+      "mean_setup_ms": 350.2463333425112,
+      "mean_search_ms": 11097.875266491124,
+      "mean_first_query_including_load_ms": 446.1446666585592,
+      "mean_session_switch_ms": 0.0029666670819833165,
+      "mean_total_switch_ms": 10.01403333308796,
+      "mean_rank_ms": 19.20207011619841,
+      "peak_bytes": 0
+    },
+    "prefix": {
+      "processes": 1,
+      "queries_per_process": 87,
+      "solved_per_process": 60,
+      "solves_per_s": 2.9530901192006906,
+      "including_load_per_s": 2.8283703306627435,
+      "individual_rates_including_load": [
+        2.8283703306627435
+      ],
+      "mean_model_load_ms": 895.9291000501253,
+      "mean_setup_ms": 7857.8888000920415,
+      "mean_search_ms": 12459.81149963336,
+      "mean_first_query_including_load_ms": 2894.3432001397014,
+      "mean_session_switch_ms": 857.9031142871827,
+      "mean_total_switch_ms": 870.4929142924292,
+      "mean_rank_ms": 84.10571954325484,
+      "peak_bytes": 124998656
+    }
+  },
+  "one_pass": {
+    "reuse": {
+      "processes": 3,
+      "queries_per_process": 29,
+      "solved_per_process": 20,
+      "solves_per_s": 3.6051288437358013,
+      "including_load_per_s": 3.280626873114663,
+      "individual_rates_including_load": [
+        3.397671585814157,
+        3.372778824903443,
+        3.0897694350794933
+      ],
+      "mean_model_load_ms": 548.7438999698497,
+      "mean_setup_ms": 1206.5518999976728,
+      "mean_search_ms": 4341.100033372641,
+      "mean_first_query_including_load_ms": 1840.438666656458,
+      "mean_session_switch_ms": 12.298690476676537,
+      "mean_total_switch_ms": 23.86331428507609,
+      "mean_rank_ms": 86.63813908043821,
+      "peak_bytes": 157754880
+    },
+    "analytic": {
+      "processes": 3,
+      "queries_per_process": 29,
+      "solved_per_process": 13,
+      "solves_per_s": 3.17737050022594,
+      "including_load_per_s": 3.17737050022594,
+      "individual_rates_including_load": [
+        3.3355583219834117,
+        3.173497449172797,
+        3.0370460514057482
+      ],
+      "mean_model_load_ms": 0.0,
+      "mean_setup_ms": 350.2463333425112,
+      "mean_search_ms": 3741.1871331278235,
+      "mean_first_query_including_load_ms": 446.1446666585592,
+      "mean_session_switch_ms": 0.0029666670819833165,
+      "mean_total_switch_ms": 10.01403333308796,
+      "mean_rank_ms": 19.323856321157557,
+      "peak_bytes": 0
+    },
+    "prefix": {
+      "processes": 1,
+      "queries_per_process": 29,
+      "solved_per_process": 20,
+      "solves_per_s": 1.661342686363645,
+      "including_load_per_s": 1.5462660666483485,
+      "individual_rates_including_load": [
+        1.5462660666483485
+      ],
+      "mean_model_load_ms": 895.9291000501253,
+      "mean_setup_ms": 7857.8888000920415,
+      "mean_search_ms": 4180.566699884366,
+      "mean_first_query_including_load_ms": 2894.3432001397014,
+      "mean_session_switch_ms": 857.9031142871827,
+      "mean_total_switch_ms": 870.4929142924292,
+      "mean_rank_ms": 84.49915862152481,
+      "peak_bytes": 124998656
+    }
+  },
+  "change_every_request": {
+    "reuse": {
+      "processes": 3,
+      "queries_per_process": 29,
+      "solved_per_process": 20,
+      "solves_per_s": 3.263000393136878,
+      "including_load_per_s": 2.9840249775180676,
+      "individual_rates_including_load": [
+        2.892375670293046,
+        3.0435324357011377,
+        3.020679146532945
+      ],
+      "mean_model_load_ms": 573.0286666657776,
+      "mean_setup_ms": 1765.3461999919575,
+      "mean_search_ms": 4363.981900018795,
+      "mean_first_query_including_load_ms": 1828.8258999818936,
+      "mean_session_switch_ms": 12.124333335253011,
+      "mean_total_switch_ms": 26.98729285718097,
+      "mean_rank_ms": 86.62783563131703,
+      "peak_bytes": 157754880
+    },
+    "analytic": {
+      "processes": 3,
+      "queries_per_process": 29,
+      "solved_per_process": 13,
+      "solves_per_s": 2.9278493903864753,
+      "including_load_per_s": 2.9278493903864753,
+      "individual_rates_including_load": [
+        2.9947672891160417,
+        2.8746344709879983,
+        2.91666964885045
+      ],
+      "mean_model_load_ms": 0.0,
+      "mean_setup_ms": 634.4311999661537,
+      "mean_search_ms": 3805.687899972933,
+      "mean_first_query_including_load_ms": 446.9969666873415,
+      "mean_session_switch_ms": 0.0026190460803696795,
+      "mean_total_switch_ms": 12.78031428436017,
+      "mean_rank_ms": 20.20069999886329,
+      "peak_bytes": 0
+    }
+  },
+  "old_switch_profile": {
+    "solver": 9.692671442670482,
+    "public_inputs": 1.8123571311921947,
+    "group_actions": 26.25669999646821,
+    "encode": 11.333171427915138,
+    "lookup": 0.17607143048995308,
+    "attention": 0.014142848418227263,
+    "warmups": 563.2574571479511,
+    "capture_entry": 40.79878572208275,
+    "capture_body": 148.1973000003823,
+    "instantiate": 29.212514296107525,
+    "session": 820.7764571333038,
+    "other": 1.5303142634885651
+  },
+  "new_switch_profile": {
+    "solver": 10.812928575822818,
+    "public_inputs": 1.9666285703091748,
+    "encode": 10.578042852492738,
+    "install": 0.3026857157237828,
+    "session": 11.290299988883946,
+    "other": 0.4095714206674269
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "plan": {
+    "source": "gen2-residual-v1",
+    "models": [
+      "analytic",
+      "residual3181",
+      "counterfactual3181",
+      "residual6287",
+      "counterfactual6287",
+      "residual9011",
+      "counterfactual9011"
+    ],
+    "primary": "Both environment family and law unseen. Compare analytic against analytic plus a single learned system, averaged across three initializations separately by training objective. Score strict paired goals. Also report all cells and pooled seven-system ceiling.",
+    "oracle": "Top action succeeds if any model in pool is correct, independently per observed setting. Also report the stricter same-model-for-both ceiling. No mixing actions within a forecast.",
+    "gate": "One choice per clip based on lowest replay mean 3D position error across all frames and moving objects. Ties favor analytic, then fixed model order. Never consult a goal, truth or paired clip at selection.",
+    "secondary": "Fixed 20% improvement required to switch from analytic, actor-only mean, final third mean. Compare to expected uniform random selection. Evaluate whether error margins predict the correct system on decisions with just one correct. Also evaluate future endpoint error.",
+    "bootstrap": "5000 resamples of whole layouts with seeds averaged inside draw. No training or threshold fitting."
+  },
+  "weights": {
+    "residual3181": "8cbb7f93f056a3bf3e6ad79330c7b6015671cc6e906d56028a04e2f90d383fb3",
+    "counterfactual3181": "08f9d394c7e129463952eb11825ce66aef8a595a61ede426559d98465d774407",
+    "residual6287": "c366e70bf54416da4f62756c7a4ec4588dd5e189c67bcc796f76afb818b6a65f",
+    "counterfactual6287": "c413c1c33919a49fc35f5d9ebd5e8f8b8ba2ffe9c948d1388c7cf083c1c6e88c",
+    "residual9011": "d6f24e7e990b87bc8ee678db8e2177111b87e9dea3a803bff9a8ca6c893aba12",
+    "counterfactual9011": "0ff823b786420ec1729cb3b1b51cc1beeccf08b4f4302a17f9bdced3e3c07193"
+  },
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "replays": 5600,
+  "exact": 280,
+  "hash": "e2ec8d7a885411bb7203830e60870f9df4d89aee2d0d738796001882b4c9552b",
+  "source": "e82f9f9b64c37509ffaf8f77105ee77d0f1c3572c29b7f546bb13720f54ea053",
+  "gpuMiB": 83.9287109375
+}

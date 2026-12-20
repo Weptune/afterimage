@@ -1,0 +1,16 @@
+{
+  "code": "556136eadd4811a2169077d09c334a30f68123c975a107302665a1c10e2eabc7",
+  "lock": "1bd889a1e7855ad24ebe3fd3238d26027de057fc5d16e7f7f7b5ec4a10a4381b",
+  "device": "cuda",
+  "seeds": [
+    451,
+    452,
+    453,
+    454,
+    455
+  ],
+  "networks": 20,
+  "tensors": 600,
+  "forecasts": "4e08d3fcb6ede5ad19e5a0e732d0d2a3e244ad1096fa26a5dbaf572ba9ac9269",
+  "rows": 4608
+}

@@ -1,0 +1,11 @@
+{
+  "choices": {
+    "program": 133,
+    "friction": 28,
+    "bounce": 33,
+    "velocity": 28,
+    "nominal": 2
+  },
+  "warmMedianMs": 63.30889998935163,
+  "requests": 224
+}

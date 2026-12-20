@@ -1,0 +1,28 @@
+{
+  "ids": [
+    8,
+    3,
+    1,
+    4,
+    7,
+    12,
+    9,
+    0
+  ],
+  "datasets": {
+    "b15": "9bb7272940923c9ec5a899517cd7ff37c1d7769a28c6a14f9d8193e5fd0bd27f",
+    "val": "e848c11712a26a3f89c3a7b3c140c810f04c787362dd6aa929bb7bf1118c7212",
+    "train": "a674749d29282c01e009d519609f60e053a6ecd2427bb44d7ba4b92bf71ab9f5"
+  },
+  "files": {
+    "pilot.npz": "afc13a444369d52705d30696faebf42cb9c5d4059a63f1b006d83f9b8308040e",
+    "step580.npz": "e0c58da274154ea375dd4438e9290b78f5944c152b5269f584d2823566038af9",
+    "step1160.npz": "2d4e0b95b22ae7fcb5de5af067855f4c3846f13437d88d546d7dd3f076019e21"
+  },
+  "weights": {
+    "frozen_visual_probe.pt": "57340cde19a56e9ed75dd010c0b0e44571cb284151cc84ac639724add92ee73a",
+    "pilot": "514164d54595168e3db22467270fdffe675119ddc314a8f4a962bedf5c61ea3f",
+    "step580": "8a643d6ec99f27478528d95be32cdb0cc2a26fc59c01d76a0a1ae84b997b17f9",
+    "step1160": "84d663ede9d05bf31075e2b07cf07df4ac169912fdea79e6af0ffe8378974ab6"
+  }
+}

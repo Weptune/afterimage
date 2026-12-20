@@ -1,0 +1,46 @@
+{
+  "seed": 3181,
+  "widths": [
+    128,
+    384,
+    768,
+    1792
+  ],
+  "banks": [
+    [
+      24,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      3
+    ]
+  ],
+  "passes": [
+    1,
+    5
+  ],
+  "layouts": 240,
+  "valid": 120,
+  "updates": 1200,
+  "clips": 20,
+  "lr": 0.00015,
+  "precision": "BF16 autocast for training, FP32 parameters, validation and deployment",
+  "optimizer": "Fused AdamW, wd .01, global clip 1, OneCycleLR 10% warmup, final weights only, V2 residual physics losses with observed actor torque, frozen draft.",
+  "selection": "Fixed peak LR between previously tested rates to reduce risk of large-model saturation. Single paired seed, shortened screening budget. No test-based checkpoint selection.",
+  "evaluation": "Existing 10-layout pilot only. All 60 cases with six withheld laws. Compare learned residual with internal selector, training-free analytic selector, and lower demonstration ADE of both (ties analytic). No final test.",
+  "primary": "Paired strict planning solves on five unfamiliar layouts and held-out laws using replay selection. Secondary: residual alone, pooled held-out laws, stable endpoint error and paired displacement error. Average rotations equally, average other factors equally, pair by layout.",
+  "weights": "In memory only. Retain digests, deployment programs and measurements instead of 5.35 GB of checkpoints."
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1f68bc8a20f0158117603abd41b6a4fa0058aaeb8e125d85590708d43f36ace9",
+  "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "parameters": 5240848,
+  "n": 975,
+  "peak_MiB": 29.9,
+  "median_ms": 10.2,
+  "p95_ms": 13.1
+}

@@ -1,0 +1,460 @@
+{
+  "hash": "44d80a01bc2c1f29424959b087e06cd924cbde4f9bc0db29db2b6608f4e789dc",
+  "browser": "145.0.7632.6",
+  "engine": {
+    "relay": {
+      "n": 128,
+      "geometry": {
+        "solved": 103,
+        "first": 21,
+        "initialRound": 28,
+        "calls": 9.742,
+        "meanMs": 33.559,
+        "medianMs": 34.725,
+        "p90Ms": 49.3
+      },
+      "hybrid": {
+        "solved": 108,
+        "first": 25,
+        "initialRound": 52,
+        "calls": 8.359,
+        "meanMs": 29.562,
+        "medianMs": 32.4,
+        "p90Ms": 49.65
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 14,
+        "bOnly": 9,
+        "both": 94,
+        "pSign": 0.4049,
+        "meanDeltaMs": -3.997,
+        "intervalMs": [
+          -6.991,
+          -1.15
+        ],
+        "commonSolvedDeltaMs": -1.606,
+        "faster": 58
+      }
+    },
+    "bank": {
+      "n": 128,
+      "geometry": {
+        "solved": 40,
+        "first": 5,
+        "initialRound": 16,
+        "calls": 13.297,
+        "meanMs": 51.2,
+        "medianMs": 55.6,
+        "p90Ms": 69.55
+      },
+      "hybrid": {
+        "solved": 51,
+        "first": 9,
+        "initialRound": 21,
+        "calls": 12.531,
+        "meanMs": 47.813,
+        "medianMs": 53.525,
+        "p90Ms": 67.75
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 12,
+        "bOnly": 1,
+        "both": 39,
+        "pSign": 0.003418,
+        "meanDeltaMs": -3.387,
+        "intervalMs": [
+          -5.028,
+          -1.827
+        ],
+        "commonSolvedDeltaMs": -2.271,
+        "faster": 78
+      }
+    },
+    "window": {
+      "n": 128,
+      "geometry": {
+        "solved": 116,
+        "first": 7,
+        "initialRound": 114,
+        "calls": 6.008,
+        "meanMs": 17.574,
+        "medianMs": 15.275,
+        "p90Ms": 29.7
+      },
+      "hybrid": {
+        "solved": 79,
+        "first": 0,
+        "initialRound": 78,
+        "calls": 9.664,
+        "meanMs": 26.475,
+        "medianMs": 21.15,
+        "p90Ms": 43.95
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 0,
+        "bOnly": 37,
+        "both": 79,
+        "pSign": 1.455e-11,
+        "meanDeltaMs": 8.901,
+        "intervalMs": [
+          7.356,
+          10.517
+        ],
+        "commonSolvedDeltaMs": 4.244,
+        "faster": 7
+      }
+    },
+    "all": {
+      "n": 384,
+      "geometry": {
+        "solved": 259,
+        "first": 33,
+        "initialRound": 158,
+        "calls": 9.682,
+        "meanMs": 34.111,
+        "medianMs": 32.775,
+        "p90Ms": 62.3
+      },
+      "hybrid": {
+        "solved": 238,
+        "first": 34,
+        "initialRound": 151,
+        "calls": 10.185,
+        "meanMs": 34.616,
+        "medianMs": 35.3,
+        "p90Ms": 60.75
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 26,
+        "bOnly": 47,
+        "both": 212,
+        "pSign": 0.01862,
+        "meanDeltaMs": 0.506,
+        "intervalMs": [
+          -0.858,
+          1.777
+        ],
+        "commonSolvedDeltaMs": 0.452,
+        "faster": 143
+      }
+    }
+  },
+  "freshEditor": {
+    "relay": {
+      "n": 32,
+      "geometry": {
+        "solved": 27,
+        "first": 6,
+        "initialRound": 6,
+        "calls": 9.719,
+        "meanMs": 170.519,
+        "medianMs": 167.7,
+        "p90Ms": 218.6
+      },
+      "hybrid": {
+        "solved": 27,
+        "first": 4,
+        "initialRound": 10,
+        "calls": 9.031,
+        "meanMs": 169.528,
+        "medianMs": 170.85,
+        "p90Ms": 217.7
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 2,
+        "bOnly": 2,
+        "both": 25,
+        "pSign": 1,
+        "meanDeltaMs": -0.991,
+        "intervalMs": [
+          -17.222,
+          14.569
+        ],
+        "commonSolvedDeltaMs": 6.276,
+        "faster": 15
+      }
+    },
+    "bank": {
+      "n": 32,
+      "geometry": {
+        "solved": 6,
+        "first": 2,
+        "initialRound": 2,
+        "calls": 14.5,
+        "meanMs": 237.938,
+        "medianMs": 237.75,
+        "p90Ms": 304.2
+      },
+      "hybrid": {
+        "solved": 10,
+        "first": 0,
+        "initialRound": 2,
+        "calls": 13.969,
+        "meanMs": 241.569,
+        "medianMs": 245.5,
+        "p90Ms": 286.5
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 5,
+        "bOnly": 1,
+        "both": 5,
+        "pSign": 0.2188,
+        "meanDeltaMs": 3.631,
+        "intervalMs": [
+          -15.578,
+          22
+        ],
+        "commonSolvedDeltaMs": 37.22,
+        "faster": 13
+      }
+    },
+    "window": {
+      "n": 32,
+      "geometry": {
+        "solved": 30,
+        "first": 1,
+        "initialRound": 30,
+        "calls": 5.781,
+        "meanMs": 142.256,
+        "medianMs": 139.3,
+        "p90Ms": 173.3
+      },
+      "hybrid": {
+        "solved": 22,
+        "first": 0,
+        "initialRound": 21,
+        "calls": 9.469,
+        "meanMs": 174.278,
+        "medianMs": 173.1,
+        "p90Ms": 233.9
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 0,
+        "bOnly": 8,
+        "both": 22,
+        "pSign": 0.007813,
+        "meanDeltaMs": 32.022,
+        "intervalMs": [
+          17.609,
+          46.666
+        ],
+        "commonSolvedDeltaMs": 20.973,
+        "faster": 8
+      }
+    },
+    "all": {
+      "n": 96,
+      "geometry": {
+        "solved": 63,
+        "first": 9,
+        "initialRound": 38,
+        "calls": 10,
+        "meanMs": 183.571,
+        "medianMs": 171.35,
+        "p90Ms": 260.7
+      },
+      "hybrid": {
+        "solved": 59,
+        "first": 4,
+        "initialRound": 33,
+        "calls": 10.823,
+        "meanMs": 195.125,
+        "medianMs": 200.75,
+        "p90Ms": 265
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 7,
+        "bOnly": 11,
+        "both": 52,
+        "pSign": 0.4807,
+        "meanDeltaMs": 11.554,
+        "intervalMs": [
+          1.18,
+          21.589
+        ],
+        "commonSolvedDeltaMs": 15.469,
+        "faster": 36
+      }
+    }
+  },
+  "warmEditor": {
+    "relay": {
+      "n": 32,
+      "geometry": {
+        "solved": 27,
+        "first": 6,
+        "initialRound": 6,
+        "calls": 9.719,
+        "meanMs": 83.381,
+        "medianMs": 87.95,
+        "p90Ms": 119.4
+      },
+      "hybrid": {
+        "solved": 27,
+        "first": 4,
+        "initialRound": 10,
+        "calls": 9.031,
+        "meanMs": 80.231,
+        "medianMs": 82.5,
+        "p90Ms": 119.4
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 2,
+        "bOnly": 2,
+        "both": 25,
+        "pSign": 1,
+        "meanDeltaMs": -3.15,
+        "intervalMs": [
+          -20.541,
+          12.791
+        ],
+        "commonSolvedDeltaMs": 0.5,
+        "faster": 14
+      }
+    },
+    "bank": {
+      "n": 32,
+      "geometry": {
+        "solved": 6,
+        "first": 2,
+        "initialRound": 2,
+        "calls": 14.5,
+        "meanMs": 159.572,
+        "medianMs": 159.65,
+        "p90Ms": 206.1
+      },
+      "hybrid": {
+        "solved": 10,
+        "first": 0,
+        "initialRound": 2,
+        "calls": 13.969,
+        "meanMs": 135.509,
+        "medianMs": 141.05,
+        "p90Ms": 188.3
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 5,
+        "bOnly": 1,
+        "both": 5,
+        "pSign": 0.2188,
+        "meanDeltaMs": -24.062,
+        "intervalMs": [
+          -40.1,
+          -8.944
+        ],
+        "commonSolvedDeltaMs": -17.62,
+        "faster": 24
+      }
+    },
+    "window": {
+      "n": 32,
+      "geometry": {
+        "solved": 30,
+        "first": 1,
+        "initialRound": 30,
+        "calls": 5.781,
+        "meanMs": 50.55,
+        "medianMs": 45.25,
+        "p90Ms": 62.6
+      },
+      "hybrid": {
+        "solved": 22,
+        "first": 0,
+        "initialRound": 21,
+        "calls": 9.469,
+        "meanMs": 83.275,
+        "medianMs": 66.05,
+        "p90Ms": 120.2
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 0,
+        "bOnly": 8,
+        "both": 22,
+        "pSign": 0.007813,
+        "meanDeltaMs": 32.725,
+        "intervalMs": [
+          20.641,
+          45.994
+        ],
+        "commonSolvedDeltaMs": 16.141,
+        "faster": 5
+      }
+    },
+    "all": {
+      "n": 96,
+      "geometry": {
+        "solved": 63,
+        "first": 9,
+        "initialRound": 38,
+        "calls": 10,
+        "meanMs": 97.834,
+        "medianMs": 87.95,
+        "p90Ms": 176.8
+      },
+      "hybrid": {
+        "solved": 59,
+        "first": 4,
+        "initialRound": 33,
+        "calls": 10.823,
+        "meanMs": 99.672,
+        "medianMs": 100,
+        "p90Ms": 168.4
+      },
+      "diff": {
+        "a": "hybrid",
+        "b": "geometry",
+        "aOnly": 7,
+        "bOnly": 11,
+        "both": 52,
+        "pSign": 0.4807,
+        "meanDeltaMs": 1.838,
+        "intervalMs": [
+          -8.053,
+          11.563
+        ],
+        "commonSolvedDeltaMs": 5.375,
+        "faster": 43
+      }
+    }
+  },
+  "coverage": {
+    "relay": {
+      "available": 128,
+      "top16": 86
+    },
+    "bank": {
+      "available": 115,
+      "top16": 22
+    },
+    "window": {
+      "available": 125,
+      "top16": 123
+    },
+    "all": {
+      "available": 368,
+      "top16": 231
+    }
+  }
+}

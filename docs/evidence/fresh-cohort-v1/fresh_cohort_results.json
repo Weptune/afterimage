@@ -1,0 +1,994 @@
+{
+  "elapsed_sec": 2261.8,
+  "n_scenes": 60,
+  "scene_ids": [
+    105000,
+    105001,
+    105002,
+    105003,
+    105004,
+    105005,
+    105006,
+    105007,
+    105008,
+    105009,
+    105010,
+    105011,
+    105012,
+    105013,
+    105014,
+    105015,
+    105016,
+    105017,
+    105018,
+    105019,
+    105020,
+    105021,
+    105022,
+    105023,
+    105024,
+    105025,
+    105026,
+    105027,
+    105028,
+    105029,
+    105030,
+    105031,
+    105032,
+    105033,
+    105034,
+    105035,
+    105036,
+    105037,
+    105038,
+    105039,
+    105040,
+    105041,
+    105042,
+    105043,
+    105044,
+    105045,
+    105046,
+    105047,
+    105048,
+    105049,
+    105050,
+    105051,
+    105052,
+    105053,
+    105054,
+    105055,
+    105056,
+    105057,
+    105058,
+    105059
+  ],
+  "probe_budget_K": 16,
+  "probe_cost_usd": 0.4,
+  "latency_ms_per_scene": {
+    "rich_phys_cont_cem": 411.82,
+    "surrogate_cont_adam": 65.43,
+    "surrogate_laplace_adam": 70.95
+  },
+  "speedup_surr_adam_over_rich_cem": 6.29,
+  "by_group": {
+    "natural_9": {
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.6
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.5099,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.5099
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 2.8963,
+        "defect_pct": 0.23,
+        "amortized_N25": 3.1523
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.5447,
+        "defect_pct": 0.88,
+        "amortized_N25": 2.8007
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.6315,
+        "defect_pct": 0.08,
+        "amortized_N25": 2.8875
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.5469,
+        "defect_pct": 0.56,
+        "amortized_N25": 2.8029
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.6689,
+        "defect_pct": 0.31,
+        "amortized_N25": 2.9249
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6133,
+        "defect_pct": 0.17,
+        "amortized_N25": 2.8693
+      },
+      "_paired_ci95_scene_clustered": {
+        "rich_cem_minus_surr_adam": {
+          "mean_diff": -0.122,
+          "ci95_lo": -0.2342,
+          "ci95_hi": -0.0039,
+          "n_units": 60
+        },
+        "rich_32bank_minus_surr_adam": {
+          "mean_diff": -0.1242,
+          "ci95_lo": -0.2387,
+          "ci95_hi": -0.0146,
+          "n_units": 60
+        },
+        "surr_32bank_minus_surr_adam": {
+          "mean_diff": -0.0375,
+          "ci95_lo": -0.1445,
+          "ci95_hi": 0.0658,
+          "n_units": 60
+        },
+        "rays_cem_minus_surr_adam": {
+          "mean_diff": 0.2274,
+          "ci95_lo": 0.0964,
+          "ci95_hi": 0.351,
+          "n_units": 60
+        },
+        "universal_minus_surr_adam": {
+          "mean_diff": -0.159,
+          "ci95_lo": -0.2612,
+          "ci95_hi": -0.0619,
+          "n_units": 60
+        },
+        "clamp_minus_surr_adam": {
+          "mean_diff": -0.0689,
+          "ci95_lo": -0.1723,
+          "ci95_hi": 0.0398,
+          "n_units": 60
+        },
+        "rich_32bank_minus_rich_cem": {
+          "mean_diff": -0.0022,
+          "ci95_lo": -0.113,
+          "ci95_hi": 0.0997,
+          "n_units": 60
+        }
+      },
+      "_inspector_level_stats": {
+        "n_networks": 9,
+        "surr_adam_beats_rays_cem_count": 5,
+        "surr_adam_beats_universal_count": 5,
+        "surr_adam_beats_rich_cem_count": 2,
+        "mean_diff_rich_cem_minus_surr_adam_across_nets": -0.122,
+        "std_diff_rich_cem_minus_surr_adam_across_nets": 0.1831
+      }
+    },
+    "controlled_in_basis_4": {
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.6
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.6891,
+        "defect_pct": 1.25,
+        "amortized_N25": 2.6891
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.4905,
+        "defect_pct": 3.65,
+        "amortized_N25": 3.7465
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.5977,
+        "defect_pct": 0.94,
+        "amortized_N25": 2.8537
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.7299,
+        "defect_pct": 2.64,
+        "amortized_N25": 2.9859
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.8186,
+        "defect_pct": 1.77,
+        "amortized_N25": 3.0746
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.8334,
+        "defect_pct": 2.05,
+        "amortized_N25": 3.0894
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6114,
+        "defect_pct": 0.42,
+        "amortized_N25": 2.8674
+      },
+      "_paired_ci95_scene_clustered": {
+        "rich_cem_minus_surr_adam": {
+          "mean_diff": -0.0148,
+          "ci95_lo": -0.2436,
+          "ci95_hi": 0.207,
+          "n_units": 60
+        },
+        "rich_32bank_minus_surr_adam": {
+          "mean_diff": -0.2357,
+          "ci95_lo": -0.4083,
+          "ci95_hi": -0.0613,
+          "n_units": 60
+        },
+        "surr_32bank_minus_surr_adam": {
+          "mean_diff": -0.1034,
+          "ci95_lo": -0.259,
+          "ci95_hi": 0.0542,
+          "n_units": 60
+        },
+        "rays_cem_minus_surr_adam": {
+          "mean_diff": 0.6571,
+          "ci95_lo": 0.4522,
+          "ci95_hi": 0.8614,
+          "n_units": 60
+        },
+        "universal_minus_surr_adam": {
+          "mean_diff": -0.1443,
+          "ci95_lo": -0.378,
+          "ci95_hi": 0.0762,
+          "n_units": 60
+        },
+        "clamp_minus_surr_adam": {
+          "mean_diff": -0.2334,
+          "ci95_lo": -0.3611,
+          "ci95_hi": -0.1027,
+          "n_units": 60
+        },
+        "rich_32bank_minus_rich_cem": {
+          "mean_diff": -0.2209,
+          "ci95_lo": -0.4627,
+          "ci95_hi": 0.0323,
+          "n_units": 60
+        }
+      },
+      "_inspector_level_stats": {
+        "n_networks": 4,
+        "surr_adam_beats_rays_cem_count": 4,
+        "surr_adam_beats_universal_count": 0,
+        "surr_adam_beats_rich_cem_count": 2,
+        "mean_diff_rich_cem_minus_surr_adam_across_nets": -0.0148,
+        "std_diff_rich_cem_minus_surr_adam_across_nets": 0.3077
+      }
+    },
+    "in_basis_all_13": {
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.6
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.565,
+        "defect_pct": 0.38,
+        "amortized_N25": 2.565
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.0791,
+        "defect_pct": 1.28,
+        "amortized_N25": 3.3351
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.561,
+        "defect_pct": 0.9,
+        "amortized_N25": 2.817
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.6618,
+        "defect_pct": 0.87,
+        "amortized_N25": 2.9178
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.6305,
+        "defect_pct": 0.93,
+        "amortized_N25": 2.8865
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.7195,
+        "defect_pct": 0.84,
+        "amortized_N25": 2.9755
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6127,
+        "defect_pct": 0.25,
+        "amortized_N25": 2.8687
+      },
+      "_paired_ci95_scene_clustered": {
+        "rich_cem_minus_surr_adam": {
+          "mean_diff": -0.089,
+          "ci95_lo": -0.2072,
+          "ci95_hi": 0.0253,
+          "n_units": 60
+        },
+        "rich_32bank_minus_surr_adam": {
+          "mean_diff": -0.1585,
+          "ci95_lo": -0.2579,
+          "ci95_hi": -0.0616,
+          "n_units": 60
+        },
+        "surr_32bank_minus_surr_adam": {
+          "mean_diff": -0.0578,
+          "ci95_lo": -0.143,
+          "ci95_hi": 0.0236,
+          "n_units": 60
+        },
+        "rays_cem_minus_surr_adam": {
+          "mean_diff": 0.3596,
+          "ci95_lo": 0.2328,
+          "ci95_hi": 0.4846,
+          "n_units": 60
+        },
+        "universal_minus_surr_adam": {
+          "mean_diff": -0.1545,
+          "ci95_lo": -0.2758,
+          "ci95_hi": -0.0421,
+          "n_units": 60
+        },
+        "clamp_minus_surr_adam": {
+          "mean_diff": -0.1195,
+          "ci95_lo": -0.2051,
+          "ci95_hi": -0.0261,
+          "n_units": 60
+        },
+        "rich_32bank_minus_rich_cem": {
+          "mean_diff": -0.0695,
+          "ci95_lo": -0.1886,
+          "ci95_hi": 0.055,
+          "n_units": 60
+        }
+      },
+      "_inspector_level_stats": {
+        "n_networks": 13,
+        "surr_adam_beats_rays_cem_count": 9,
+        "surr_adam_beats_universal_count": 5,
+        "surr_adam_beats_rich_cem_count": 4,
+        "mean_diff_rich_cem_minus_surr_adam_across_nets": -0.089,
+        "std_diff_rich_cem_minus_surr_adam_across_nets": 0.2341
+      }
+    },
+    "out_of_basis_4": {
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.6
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.5703,
+        "defect_pct": 1.56,
+        "amortized_N25": 2.5703
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 2.4134,
+        "defect_pct": 4.27,
+        "amortized_N25": 2.6694
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.606,
+        "defect_pct": 5.31,
+        "amortized_N25": 2.862
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.0924,
+        "defect_pct": 1.39,
+        "amortized_N25": 2.3484
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.5998,
+        "defect_pct": 4.06,
+        "amortized_N25": 2.8558
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.2131,
+        "defect_pct": 1.35,
+        "amortized_N25": 2.4691
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.1203,
+        "defect_pct": 0.35,
+        "amortized_N25": 2.3763
+      },
+      "_paired_ci95_scene_clustered": {
+        "rich_cem_minus_surr_adam": {
+          "mean_diff": 0.3867,
+          "ci95_lo": 0.2171,
+          "ci95_hi": 0.5506,
+          "n_units": 60
+        },
+        "rich_32bank_minus_surr_adam": {
+          "mean_diff": 0.3929,
+          "ci95_lo": 0.1527,
+          "ci95_hi": 0.6248,
+          "n_units": 60
+        },
+        "surr_32bank_minus_surr_adam": {
+          "mean_diff": -0.1206,
+          "ci95_lo": -0.2322,
+          "ci95_hi": -0.0134,
+          "n_units": 60
+        },
+        "rays_cem_minus_surr_adam": {
+          "mean_diff": 0.2004,
+          "ci95_lo": -0.0237,
+          "ci95_hi": 0.4136,
+          "n_units": 60
+        },
+        "universal_minus_surr_adam": {
+          "mean_diff": 0.3573,
+          "ci95_lo": 0.2096,
+          "ci95_hi": 0.5051,
+          "n_units": 60
+        },
+        "clamp_minus_surr_adam": {
+          "mean_diff": 0.3869,
+          "ci95_lo": 0.3027,
+          "ci95_hi": 0.4674,
+          "n_units": 60
+        },
+        "rich_32bank_minus_rich_cem": {
+          "mean_diff": 0.0062,
+          "ci95_lo": -0.2852,
+          "ci95_hi": 0.3028,
+          "n_units": 60
+        }
+      },
+      "_inspector_level_stats": {
+        "n_networks": 4,
+        "surr_adam_beats_rays_cem_count": 2,
+        "surr_adam_beats_universal_count": 3,
+        "surr_adam_beats_rich_cem_count": 2,
+        "mean_diff_rich_cem_minus_surr_adam_across_nets": 0.3867,
+        "std_diff_rich_cem_minus_surr_adam_across_nets": 0.5664
+      }
+    },
+    "all_17": {
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "amortized_N25": 2.6
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.5663,
+        "defect_pct": 0.66,
+        "amortized_N25": 2.5663
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 2.9225,
+        "defect_pct": 1.99,
+        "amortized_N25": 3.1785
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.5716,
+        "defect_pct": 1.94,
+        "amortized_N25": 2.8276
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.5278,
+        "defect_pct": 0.99,
+        "amortized_N25": 2.7838
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.6233,
+        "defect_pct": 1.67,
+        "amortized_N25": 2.8793
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.6003,
+        "defect_pct": 0.96,
+        "amortized_N25": 2.8563
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.4969,
+        "defect_pct": 0.27,
+        "amortized_N25": 2.7529
+      },
+      "_paired_ci95_scene_clustered": {
+        "rich_cem_minus_surr_adam": {
+          "mean_diff": 0.0229,
+          "ci95_lo": -0.0711,
+          "ci95_hi": 0.1149,
+          "n_units": 60
+        },
+        "rich_32bank_minus_surr_adam": {
+          "mean_diff": -0.0288,
+          "ci95_lo": -0.1308,
+          "ci95_hi": 0.0754,
+          "n_units": 60
+        },
+        "surr_32bank_minus_surr_adam": {
+          "mean_diff": -0.0726,
+          "ci95_lo": -0.1471,
+          "ci95_hi": -0.0033,
+          "n_units": 60
+        },
+        "rays_cem_minus_surr_adam": {
+          "mean_diff": 0.3221,
+          "ci95_lo": 0.2011,
+          "ci95_hi": 0.4407,
+          "n_units": 60
+        },
+        "universal_minus_surr_adam": {
+          "mean_diff": -0.0341,
+          "ci95_lo": -0.1322,
+          "ci95_hi": 0.0611,
+          "n_units": 60
+        },
+        "clamp_minus_surr_adam": {
+          "mean_diff": -0.0003,
+          "ci95_lo": -0.0743,
+          "ci95_hi": 0.0784,
+          "n_units": 60
+        },
+        "rich_32bank_minus_rich_cem": {
+          "mean_diff": -0.0517,
+          "ci95_lo": -0.1727,
+          "ci95_hi": 0.0693,
+          "n_units": 60
+        }
+      },
+      "_inspector_level_stats": {
+        "n_networks": 17,
+        "surr_adam_beats_rays_cem_count": 11,
+        "surr_adam_beats_universal_count": 8,
+        "surr_adam_beats_rich_cem_count": 6,
+        "mean_diff_rich_cem_minus_surr_adam_across_nets": 0.0229,
+        "std_diff_rich_cem_minus_surr_adam_across_nets": 0.3976
+      }
+    }
+  },
+  "by_family": [
+    {
+      "family": "nat_efficientnet_b0",
+      "group": "natural",
+      "arch": "efficientnet_b0",
+      "n_seeds": 3,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.5766,
+        "seed_std": 0.0816,
+        "defect_pct": 0.0
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.1156,
+        "seed_std": 0.1299,
+        "defect_pct": 0.42
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.8381,
+        "seed_std": 0.1702,
+        "defect_pct": 1.53
+      },
+      "surrogate_32bank": {
+        "mean_cost": 3.0129,
+        "seed_std": 0.2501,
+        "defect_pct": 0.0
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 3.0277,
+        "seed_std": 0.0956,
+        "defect_pct": 1.39
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 3.1649,
+        "seed_std": 0.1318,
+        "defect_pct": 0.74
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.9702,
+        "seed_std": 0.1615,
+        "defect_pct": 0.42
+      }
+    },
+    {
+      "family": "nat_convnext_tiny",
+      "group": "natural",
+      "arch": "convnext_tiny",
+      "n_seeds": 3,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.5432,
+        "seed_std": 0.1247,
+        "defect_pct": 0.0
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.0696,
+        "seed_std": 0.0475,
+        "defect_pct": 0.0
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.4717,
+        "seed_std": 0.1547,
+        "defect_pct": 0.0
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.4488,
+        "seed_std": 0.203,
+        "defect_pct": 0.0
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.5419,
+        "seed_std": 0.067,
+        "defect_pct": 0.0
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.5313,
+        "seed_std": 0.0536,
+        "defect_pct": 0.0
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.5262,
+        "seed_std": 0.1076,
+        "defect_pct": 0.0
+      }
+    },
+    {
+      "family": "nat_resnet34",
+      "group": "natural",
+      "arch": "resnet34",
+      "n_seeds": 3,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.4099,
+        "seed_std": 0.1312,
+        "defect_pct": 0.0
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 2.5037,
+        "seed_std": 0.3365,
+        "defect_pct": 0.28
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.3242,
+        "seed_std": 0.2842,
+        "defect_pct": 1.11
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.4327,
+        "seed_std": 0.2685,
+        "defect_pct": 0.23
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.0711,
+        "seed_std": 0.06,
+        "defect_pct": 0.28
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.3105,
+        "seed_std": 0.1282,
+        "defect_pct": 0.19
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.3435,
+        "seed_std": 0.1672,
+        "defect_pct": 0.09
+      }
+    },
+    {
+      "family": "ctrl_profile_effnet",
+      "group": "controlled_in_basis",
+      "arch": "efficientnet_b0",
+      "n_seeds": 2,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.7516,
+        "seed_std": 0.075,
+        "defect_pct": 1.67
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.6826,
+        "seed_std": 0.1288,
+        "defect_pct": 6.25
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.8684,
+        "seed_std": 0.1425,
+        "defect_pct": 1.67
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.9548,
+        "seed_std": 0.2025,
+        "defect_pct": 5.28
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 3.0084,
+        "seed_std": 0.2917,
+        "defect_pct": 2.29
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.9887,
+        "seed_std": 0.1323,
+        "defect_pct": 3.33
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6117,
+        "seed_std": 0.004,
+        "defect_pct": 0.28
+      }
+    },
+    {
+      "family": "ctrl_ldr_convnext",
+      "group": "controlled_in_basis",
+      "arch": "convnext_tiny",
+      "n_seeds": 2,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.6266,
+        "seed_std": 0.0,
+        "defect_pct": 0.83
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.2984,
+        "seed_std": 0.0676,
+        "defect_pct": 1.04
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 2.327,
+        "seed_std": 0.016,
+        "defect_pct": 0.21
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.505,
+        "seed_std": 0.0153,
+        "defect_pct": 0.0
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 2.6288,
+        "seed_std": 0.0599,
+        "defect_pct": 1.25
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.6781,
+        "seed_std": 0.0251,
+        "defect_pct": 0.76
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6111,
+        "seed_std": 0.0005,
+        "defect_pct": 0.56
+      }
+    },
+    {
+      "family": "oob_glare_resnet34",
+      "group": "controlled_out_of_basis",
+      "arch": "resnet34",
+      "n_seeds": 2,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 2.0516,
+        "seed_std": 0.025,
+        "defect_pct": 0.0
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 1.1395,
+        "seed_std": 0.0302,
+        "defect_pct": 0.0
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 1.0466,
+        "seed_std": 0.0117,
+        "defect_pct": 0.0
+      },
+      "surrogate_32bank": {
+        "mean_cost": 1.2101,
+        "seed_std": 0.0558,
+        "defect_pct": 0.0
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 1.4013,
+        "seed_std": 0.0664,
+        "defect_pct": 0.62
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 1.52,
+        "seed_std": 0.137,
+        "defect_pct": 0.83
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 1.5983,
+        "seed_std": 0.1728,
+        "defect_pct": 0.35
+      }
+    },
+    {
+      "family": "oob_defocus_effnet",
+      "group": "controlled_out_of_basis",
+      "arch": "efficientnet_b0",
+      "n_seeds": 2,
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "seed_std": 0.0,
+        "defect_pct": 0.0
+      },
+      "universal_k0_32bank": {
+        "mean_cost": 3.0891,
+        "seed_std": 0.0625,
+        "defect_pct": 3.12
+      },
+      "calib_rays_cont_cem": {
+        "mean_cost": 3.6874,
+        "seed_std": 0.1244,
+        "defect_pct": 8.54
+      },
+      "rich_phys_32bank": {
+        "mean_cost": 4.1654,
+        "seed_std": 0.1484,
+        "defect_pct": 10.62
+      },
+      "surrogate_32bank": {
+        "mean_cost": 2.9747,
+        "seed_std": 0.3152,
+        "defect_pct": 2.78
+      },
+      "rich_phys_cont_cem": {
+        "mean_cost": 3.7983,
+        "seed_std": 0.5831,
+        "defect_pct": 7.5
+      },
+      "surrogate_cont_adam": {
+        "mean_cost": 2.9061,
+        "seed_std": 0.2286,
+        "defect_pct": 1.88
+      },
+      "surrogate_laplace_adam": {
+        "mean_cost": 2.6423,
+        "seed_std": 0.0423,
+        "defect_pct": 0.35
+      }
+    }
+  ],
+  "price_sensitivity_in_basis_13": {
+    "c_defect_8": {
+      "always_clamp": 2.6,
+      "rich_phys_cont_cem": 2.5225,
+      "surrogate_cont_adam": 2.5737,
+      "surrogate_laplace_adam": 2.499
+    },
+    "c_defect_18": {
+      "always_clamp": 2.6,
+      "rich_phys_cont_cem": 2.5585,
+      "surrogate_cont_adam": 2.5588,
+      "surrogate_laplace_adam": 2.4843
+    },
+    "c_defect_40": {
+      "always_clamp": 2.6,
+      "rich_phys_cont_cem": 2.7043,
+      "surrogate_cont_adam": 2.6705,
+      "surrogate_laplace_adam": 2.5582
+    }
+  },
+  "same_split_50_50_handoff": {
+    "effnet_front_vs_profile": {
+      "inspectors": [
+        "nat_efficientnet_b0_s1",
+        "ctrl_profile_effnet_s1"
+      ],
+      "rich_phys_50_50_cem": {
+        "mean_cost": 2.7036,
+        "defect_pct": 1.88,
+        "clamp_pct": 50.0
+      },
+      "surrogate_50_50_beta0": {
+        "mean_cost": 2.5923,
+        "defect_pct": 0.0,
+        "clamp_pct": 95.0
+      },
+      "surrogate_50_50_beta035": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0,
+        "clamp_pct": 100.0
+      },
+      "only_a_mpc": {
+        "mean_cost": 2.8013,
+        "defect_pct": 0.94
+      },
+      "only_b_mpc": {
+        "mean_cost": 2.8019,
+        "defect_pct": 2.5
+      },
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0
+      },
+      "ci95_only_a_minus_surr0": {
+        "mean_diff": 0.209,
+        "ci95_lo": -0.0032,
+        "ci95_hi": 0.4359,
+        "n_units": 40
+      },
+      "ci95_only_b_minus_surr0": {
+        "mean_diff": 0.2096,
+        "ci95_lo": -0.0959,
+        "ci95_hi": 0.5532,
+        "n_units": 40
+      },
+      "ci95_rp50_minus_surr0": {
+        "mean_diff": 0.1113,
+        "ci95_lo": -0.1968,
+        "ci95_hi": 0.4169,
+        "n_units": 40
+      }
+    },
+    "convnext_front_vs_ldr": {
+      "inspectors": [
+        "nat_convnext_tiny_s1",
+        "ctrl_ldr_convnext_s1"
+      ],
+      "rich_phys_50_50_cem": {
+        "mean_cost": 2.4707,
+        "defect_pct": 0.31,
+        "clamp_pct": 20.0
+      },
+      "surrogate_50_50_beta0": {
+        "mean_cost": 2.4793,
+        "defect_pct": 0.31,
+        "clamp_pct": 62.5
+      },
+      "surrogate_50_50_beta035": {
+        "mean_cost": 2.3776,
+        "defect_pct": 0.0,
+        "clamp_pct": 80.0
+      },
+      "only_a_mpc": {
+        "mean_cost": 2.6404,
+        "defect_pct": 0.0
+      },
+      "only_b_mpc": {
+        "mean_cost": 2.3818,
+        "defect_pct": 0.0
+      },
+      "always_clamp": {
+        "mean_cost": 2.6,
+        "defect_pct": 0.0
+      },
+      "ci95_only_a_minus_surr0": {
+        "mean_diff": 0.161,
+        "ci95_lo": -0.1544,
+        "ci95_hi": 0.4795,
+        "n_units": 40
+      },
+      "ci95_only_b_minus_surr0": {
+        "mean_diff": -0.0975,
+        "ci95_lo": -0.2972,
+        "ci95_hi": 0.0813,
+        "n_units": 40
+      },
+      "ci95_rp50_minus_surr0": {
+        "mean_diff": -0.0086,
+        "ci95_lo": -0.3531,
+        "ci95_hi": 0.3347,
+        "n_units": 40
+      }
+    }
+  }
+}

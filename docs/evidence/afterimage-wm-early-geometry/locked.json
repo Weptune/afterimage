@@ -1,0 +1,54 @@
+{
+  "code": "90070ef7c516b01eee55958a34a20f6d0094d82a62d767a4211d9898f53cf15f",
+  "targets": "a9f37c7fa18bca32d3b6c22c457dd293189ef64af8e183125e15799e9358de30",
+  "seeds": [
+    11,
+    23,
+    37,
+    53,
+    71
+  ],
+  "steps": 600,
+  "features": "fac8b7a294fc3b5c558e57b3b5085d40f6e16e8a56e965b1d73dfb2d8fcae75a",
+  "weights": {
+    "hybrid_11.pt": "285ea7ff0500082ec3998670dc5d84413482e0af76a2a6925c320bf8a5ad005c",
+    "geometry_11.pt": "5bc68c6485334a6e8e29f4b3789ef48b230e2b97ab2004b0b8a69f82b81b5ac2",
+    "direct_11.pt": "ed88122adf3d0ef743348d69ce36b42124dbce75a820be4371d915b7bb394f47",
+    "hybrid_23.pt": "315bf6a7464e12b1518656a75a2d3b896efc0cf06b8e374f23d3b4d60c466e89",
+    "geometry_23.pt": "72e843104b5b0981beb787e115c8328e39de9ebf76175ffb64bac55a23185401",
+    "direct_23.pt": "b44ed5f98ad27c12ecb127c12f1f202c1963c1aed2bb4c3a7e8019d182358837",
+    "hybrid_37.pt": "0c66e6c3f6af29f94d74247848e6a6190949ec33c13c8a2e1d3ef13ecd55bea3",
+    "geometry_37.pt": "303a2e6925c1442172393dbe1d57f3c6eb8dd917639e4f0563c01210a37a4d82",
+    "direct_37.pt": "d44e3264abaa7e865ca3c4d4ff8bbc41c7d316548ecf246f68e7268f6bfb9099",
+    "hybrid_53.pt": "16cbd6626c779f09a54bb64c144a2d0c4dacad07fd99a9b79d4e3824a757dd2b",
+    "geometry_53.pt": "fe2a20f2134ea7188e1f16cf99d90ec4937fb23154235a62abb5c8f790bdf2b8",
+    "direct_53.pt": "76bd7718293038e0c19c1c0e16edeef90519a45cd87f0b9a437666270c3bcda5",
+    "hybrid_71.pt": "874538c2e10bc8886a42fe9f9758b8ef5c1a996eab27937d8640eca6ee3764cb",
+    "geometry_71.pt": "cfd901894dbf84e5645671fcd3eaf80cd8dc825696d01c4b3bad8749bd322fc7",
+    "direct_71.pt": "a3468466566ab130f33417aa83136993f6bf914683758de81f6ae54273d0b16d"
+  },
+  "train_y": {
+    "hybrid_11": 2.6249544620513916,
+    "geometry_11": 2.7526636123657227,
+    "direct_11": 2.521704912185669,
+    "hybrid_23": 2.480198383331299,
+    "geometry_23": 2.558500051498413,
+    "direct_23": 2.4483931064605713,
+    "hybrid_37": 2.549802780151367,
+    "geometry_37": 2.5546820163726807,
+    "direct_37": 2.4851620197296143,
+    "hybrid_53": 2.538290023803711,
+    "geometry_53": 2.625032424926758,
+    "direct_53": 2.3465285301208496,
+    "hybrid_71": 2.7508914470672607,
+    "geometry_71": 2.849742889404297,
+    "direct_71": 2.416551113128662
+  },
+  "params": {
+    "hybrid": 1666,
+    "geometry": 1666,
+    "direct": 1314
+  },
+  "primary": "hybrid",
+  "decision": "nearest aim to mean predicted Y at final update"
+}

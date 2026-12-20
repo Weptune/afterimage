@@ -1,0 +1,30 @@
+{
+  "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+  "nominal": {},
+  "familiar": {
+    "wind": 2.4,
+    "drag": 1.2,
+    "mass": 1.55,
+    "gravity": 5.5,
+    "friction": 0.94,
+    "bounce": 0.91
+  },
+  "heldOut": {
+    "vortex": 1.1,
+    "buoyancy": 12,
+    "magnet": 7,
+    "governor": 2.25,
+    "bungee": 13,
+    "speedLift": 0.32
+  },
+  "experiment": "One 18-sample demonstration (12 Hz) per world x setup x condition. Predict four different interventions from reset, including a two-push plan. No hidden settings or query outcomes in conditioning.",
+  "primary": "Driven-body mean Euclidean position error in metres over all 18 samples, macro-average over worlds. Show nominal, familiar and held-out separately, plus every law. Paired resampling by world, seed 3181.",
+  "controls": [
+    "nominal Rapier",
+    "V2 with nominal demo",
+    "ballistic prior with actual demo",
+    "live V2 with actual demo",
+    "select lowest driven-body demonstration replay error among physics, prior, V2 (in that tie order)"
+  ],
+  "checks": "Compare 120 Hz truth to 240 Hz replay. Stable query if driven-body endpoint drifts at most 0.10 m. Record other-body errors, actual contacts and endpoint accuracy within 0.25 m. Do not filter main results."
+}

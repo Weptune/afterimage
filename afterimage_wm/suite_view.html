@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Transfer suite</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui;color:#e9eff5;background:#09131a}
+main{max-width:1190px;padding:34px 26px;margin:auto}header,.line,.tools,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header,.line{justify-content:space-between}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;line-height:1.1;margin:12px 0}
+label,footer,p{color:#a7bdca}p{margin:6px 0 17px}small{color:#69e2bf;font:600 12px/1.5 system-ui;letter-spacing:1.8px}
+button,select{border-radius:8px;border:1px solid #335264;padding:9px 13px;background:#152c39;color:inherit;font:inherit;cursor:pointer}
+button:hover,button:focus,select:focus{border-color:#7adac3}button.on,#best{background:#75e3bf;color:#07281f;font-weight:600}
+nav{margin:22px 0 14px}nav button{flex:1 1 auto}nav button.new:not(.on){color:#f4c376}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+article,aside{background:#10232e;border:1px solid #213b49;border-radius:14px;padding:18px}
+#stage{display:block;width:100%;aspect-ratio:1.75;background:#091b25;border-radius:9px;margin:14px 0}
+#timer{font-variant-numeric:tabular-nums;min-width:66px}
+input{accent-color:#75e3bf;flex:1;min-width:85px}#score{font:600 38px/1.4 system-ui;color:#75e3bf}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:14px 0}
+#choices button{padding:6px 2px;font-size:13px;min-height:37px;font-variant-numeric:tabular-nums;border:2px solid transparent}
+#choices .pick{border-color:#fff}#choices .winner{border-color:#f6bb69}
+#choices .winner.pick{outline:2px solid #fff}
+footer{font-size:13px;margin-top:14px}#rule{min-height:46px}aside .tools button{flex:1}#tag{color:#f4c376}
+@media(max-width:820px){.grid{grid-template-columns:1fr}main{padding:16px}article,aside{padding:12px}}
+</style>
+<main>
+<header><small>AFTERIMAGE &nbsp; / &nbsp; TRANSFER SUITE</small><small>RECORDED PHYSICS</small></header>
+<h1>One scene, five objectives</h1>
+<p>Change the goal to keep the same action and see how its score changes. Select another action to compare paths.</p>
+<div class="line"><div class="tools"><label for="world">Environment</label><select id="world"></select>
+<select id="query" aria-label="Goal parameters"><option value="0">Goal A</option><option value="1">Goal B</option></select></div><b id="tag"></b></div>
+<nav id="tasks"></nav>
+<div class="grid"><article>
+<div class="line"><b id="label"></b><span id="clock"></span></div>
+<svg id="stage" viewBox="0 0 840 480" role="img" aria-label="Recorded object motion"></svg>
+<div class="tools"><button id="play">Replay</button><input id="frame" type="range" min="0" max="20" aria-label="Sample"><span id="timer"></span></div>
+<footer>Orange marks the scored body. The white dot tracks its scoring point. Blue shows where the impulse is applied. Dashed circles indicate the goal or protected area.</footer>
+</article><aside>
+<small id="group"></small>
+<div class="line"><span id="score"></span><span id="ceiling"></span></div>
+<p id="rule"></p>
+<div id="choices"></div>
+<div class="tools"><button id="best">Best action</button><button id="reset">Place pick</button></div>
+<footer>Each tile shows a recorded utility. White marks your choice and amber marks the best available action.</footer>
+</aside></div>
+<footer>One illustrative probe layout per environment, chosen for a large difference between placement and clearance. Recorded every 50 ms. The cutaway reveals hidden objects and future paths. All results are simulator outputs. No trained model is shown.</footer>
+</main>
+<script>
+const data=/*DATA*/, e=id=>document.getElementById(id);
+const titles=['Hidden interception','Contact cascade','Timed relay','Bank shot','Block rotation','Projectile bounce','Peg field','Elastic tether','Pendulum','Magnetic field'];
+const tasks=['Place','Rendezvous','Handoff','Clearance','Depart'];
+let row,i=6,j=0,q=0,a=0,t=20,timer=null;
+const bodyColors=['#ff914e','#67dab3','#dbad61','#b299e6'];
+function draw(){
+ const s=row.scene,b=row.bodies,g=row.goals[q],path=row.paths[a],n=path[0].length;
+ const points=b.map(v=>v.slice(0,2)).concat(path.flat(),[g.slice(0,2),g.slice(2,4)]);
+ if(s[8])points.push(s.slice(6,8));
+ const axes=[0,1].map(k=>points.map(p=>p[k]));
+ const ranges=axes.map(ax=>[Math.min(...ax)-.21,Math.max(...ax)+.21]);
+ const z=Math.min(820/(ranges[0][1]-ranges[0][0]),460/(ranges[1][1]-ranges[1][0]));
+ const X=x=>420+z*(x-(ranges[0][0]+ranges[0][1])/2),Y=y=>240-z*(y-(ranges[1][0]+ranges[1][1])/2);
+ let art='<defs><pattern id="p" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#234455"/></pattern></defs><rect width="840" height="480" fill="url(#p)"/>';
+ const circle=(x,y,r,c,style='')=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'" fill="'+c+'" '+style+'/>';
+ const line=(p,r,c,w=2)=>'<line x1="'+X(p[0])+'" y1="'+Y(p[1])+'" x2="'+X(r[0])+'" y2="'+Y(r[1])+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+ const gate=(j===0||j===3)?g.slice(2,4):g.slice(0,2);
+ const radius=[.105,.08,.105,.22,.105][j];
+ const dash='stroke="'+(j===3?'#fb8683':'#79eace')+'" stroke-width="2" stroke-dasharray="6 5"';
+ art+=circle(...gate,radius*z,'none',dash)+circle(...gate,4,'#fff');
+ if(j===4)art+=circle(...gate,.27*z,'none',dash);
+ const pos=(u,k)=>u&&k<n?path[u-1][k]:[b[k][0],b[k][1],b[k][4]];
+ if(s[8])art+=line(s.slice(6,8),pos(t,0),'#a7b9c4',3)+circle(s[6],s[7],6,'#ecf6fd');
+ for(let k=0;k<n;k++)for(let u=1;u<=t;u++)art+=line(pos(u-1,k),pos(u,k),bodyColors[k],2);
+ b.forEach((v,k)=>{
+ let [x,y,r]=pos(t,k),w=v[6]*z,h=v[7]*z,c=k<n?bodyColors[k]:'#557181';
+ art+=h?'<rect x="'+(X(x)-w/2)+'" y="'+(Y(y)-h/2)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+c+'" transform="rotate('+(-r*180/Math.PI)+' '+X(x)+' '+Y(y)+')"/>':circle(x,y,w,c);
+ if(k===0)art+=circle(x+s[4]*Math.cos(r)-s[5]*Math.sin(r),y+s[4]*Math.sin(r)+s[5]*Math.cos(r),4,'#fff');
+ });
+ let p=pos(s[3],s[2]),cmd=row.actions[a];
+ art+=circle(p[0],p[1],8,'none','stroke="#60bafd" stroke-width="3"')+line(p,[p[0]+cmd[0]*.1,p[1]+cmd[1]*.1],'#60bafd',4);
+ e('stage').innerHTML=art;e('timer').textContent=(t*.05).toFixed(2)+' s';e('frame').value=t;
+}
+function update(){
+ const values=row.scores[j][q],win=row.picks[j][q];
+ e('tag').textContent=(row.source?'Source environment':'Held-out environment')+' · layout '+row.index;
+ e('tasks').innerHTML=tasks.map((name,k)=>'<button class="'+(j===k?'on':k>=2?'new':'')+'" data-t="'+k+'">'+name+'</button>').join('');
+ e('label').textContent='Action '+(a+1)+' · Δv ('+row.actions[a].map(v=>v.toFixed(2)).join(', ')+') m/s';
+ e('clock').textContent='Impulse at '+(row.scene[3]*50)+' ms';
+ e('group').textContent=j>=2?'HELD-OUT OBJECTIVE':'FAMILIAR OBJECTIVE';
+ e('score').textContent=values[a].toFixed(3);e('ceiling').textContent='Best '+values[win].toFixed(3);
+ e('rule').textContent=['Finish at the destination at 1 second.','Meet the waypoint at 0.60 seconds.','Visit the waypoint and finish at '+row.goals[q][4]+' m/s.','Stay away from the protected area while using little impulse.','Visit the waypoint, then finish 27 cm from it.'][j];
+ e('choices').innerHTML=values.map((v,k)=>'<button data-a="'+k+'" title="Action '+(k+1)+'" class="'+(k===win?'winner ':'')+(k===a?'pick':'')+'" style="background:rgba(26,164,134,'+(.08+.67*v)+')">'+v.toFixed(2)+'</button>').join('');
+ draw();
+}
+function pause(){clearInterval(timer);timer=null;e('play').textContent='Replay'}
+function load(k){pause();i=k;row=data[i];a=row.picks[j][q];t=20;update()}
+e('world').innerHTML=titles.map((s,k)=>'<option value="'+k+'">'+s+'</option>').join('');e('world').value=i;
+e('world').onchange=x=>load(+x.target.value);e('query').onchange=x=>{q=+x.target.value;update()};
+e('tasks').onclick=x=>{if(x.target.dataset.t!==undefined){j=+x.target.dataset.t;update()}};
+e('choices').onclick=x=>{if(x.target.dataset.a!==undefined){a=+x.target.dataset.a;update()}};
+e('reset').onclick=()=>{a=row.picks[0][q];update()};e('best').onclick=()=>{a=row.picks[j][q];update()};
+e('frame').oninput=x=>{pause();t=+x.target.value;draw()};
+e('play').onclick=()=>{if(timer){pause();return}t=0;draw();e('play').textContent='Pause';timer=setInterval(()=>{t++;draw();if(t===20)pause()},110)};
+load(i);
+</script></html>

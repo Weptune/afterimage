@@ -1,0 +1,204 @@
+{
+  "checkpoint": "e9ee4bf41ea4a6724a95c3d3f6be0b9634dfba0961231f2bc610462c04138801",
+  "imagined": {
+    "success": 0.34375,
+    "solved": 11,
+    "solvable": 28,
+    "solved_fraction": 0.39285714285714285,
+    "exit": {
+      "balanced": 0.5,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "predicted_fraction": 0.0,
+      "actual_fraction": 0.22443181818181818,
+      "brier": 0.15960559248924255
+    },
+    "contact": {
+      "balanced": 0.5367434908054368,
+      "recall": 0.13178294573643412,
+      "specificity": 0.9417040358744395,
+      "predicted_fraction": 0.08522727272727272,
+      "actual_fraction": 0.3664772727272727,
+      "brier": 0.22303687036037445
+    },
+    "max_exit": 0.384383887052536,
+    "min_exit": 0.0870276391506195,
+    "exit_correct": 273,
+    "contact_correct": 227,
+    "contact_geometry": {
+      "changes": 123,
+      "abs_shift": 0.012706506997346878,
+      "signed_gap": 0.005340878919857304,
+      "ordering": 0.6666666666666666
+    },
+    "exit_geometry": {
+      "changes": 79,
+      "abs_shift": 0.00891919806599617,
+      "signed_gap": 0.004146098147464704,
+      "ordering": 0.5949367088607594
+    },
+    "exit_push": {
+      "changes": 75,
+      "abs_shift": 0.00215154723264277,
+      "signed_gap": 0.00033278485139211016,
+      "ordering": 0.6133333333333333
+    },
+    "both_exit_labels": 0,
+    "disjoint": 13,
+    "both_solved": 0,
+    "changed": 6,
+    "replay": 0.25,
+    "tied": 0,
+    "picks": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        8,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        0,
+        0,
+        9,
+        9
+      ],
+      [
+        7,
+        3,
+        7,
+        7
+      ],
+      [
+        7,
+        5,
+        5,
+        5
+      ]
+    ]
+  },
+  "observed": {
+    "success": 0.34375,
+    "solved": 11,
+    "solvable": 28,
+    "solved_fraction": 0.39285714285714285,
+    "exit": {
+      "balanced": 0.5,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "predicted_fraction": 0.0,
+      "actual_fraction": 0.22443181818181818,
+      "brier": 0.16097678244113922
+    },
+    "contact": {
+      "balanced": 0.5387944519762228,
+      "recall": 0.16279069767441862,
+      "specificity": 0.9147982062780269,
+      "predicted_fraction": 0.11363636363636363,
+      "actual_fraction": 0.3664772727272727,
+      "brier": 0.22419637441635132
+    },
+    "max_exit": 0.40167292952537537,
+    "min_exit": 0.08652318269014359,
+    "exit_correct": 273,
+    "contact_correct": 225,
+    "contact_geometry": {
+      "changes": 123,
+      "abs_shift": 1.497625999036245e-05,
+      "signed_gap": 1.4364477095565175e-06,
+      "ordering": 0.5365853658536586
+    },
+    "exit_geometry": {
+      "changes": 79,
+      "abs_shift": 1.1186708434252068e-05,
+      "signed_gap": 2.430021008358726e-06,
+      "ordering": 0.5063291139240507
+    },
+    "exit_push": {
+      "changes": 75,
+      "abs_shift": 7.5511634349823e-06,
+      "signed_gap": 5.9405962626139325e-08,
+      "ordering": 0.5733333333333334
+    },
+    "both_exit_labels": 0,
+    "disjoint": 13,
+    "both_solved": 0,
+    "changed": 0,
+    "replay": 0.34375,
+    "tied": 0,
+    "picks": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        9,
+        9,
+        9,
+        9
+      ],
+      [
+        7,
+        7,
+        7,
+        7
+      ],
+      [
+        5,
+        5,
+        5,
+        5
+      ]
+    ]
+  },
+  "sha256": "638673abaf65b9ea529b546b216100c749ac03636b50a1f7b007b6c6780c9e21"
+}

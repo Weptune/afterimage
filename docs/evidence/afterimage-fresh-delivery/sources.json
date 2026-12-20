@@ -1,0 +1,62 @@
+[
+  {
+    "id": "apartment",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/apartment.glb",
+    "geometry_sha256": "680942ac820b46c67234227c77e3649be9bd6867e56dcf7919c13afec4e82dbb"
+  },
+  {
+    "id": "area-lights-room",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/area-lights-room.glb",
+    "geometry_sha256": "f6c9d3de3f6d3f1124c91cb1a31c5d7fe27a800a2cdb963589589e72c1b67b6b"
+  },
+  {
+    "id": "car-showroom",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/car-showroom.glb",
+    "geometry_sha256": "802dbce3c97341c127919808f3dbcab821eb9c69a9dbce80f02c16b7ad70fa56"
+  },
+  {
+    "id": "fps-map",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/fps-map.glb",
+    "geometry_sha256": "5fcf1a449dedef5af8939c2a8cd33c8cdbf1512242891b6d6a91265164fdbc1d"
+  },
+  {
+    "id": "terrain",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/terrain.glb",
+    "geometry_sha256": "2c3a353ad1802bda64d8940a9205faaed26d41d95411051ecd71cdb78b641e9f"
+  },
+  {
+    "id": "tropical-island",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/tropical-island.glb",
+    "excluded": "KHR_draco_mesh_compression"
+  },
+  {
+    "id": "vr-gallery",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/vr-gallery.glb",
+    "geometry_sha256": "2dc19f61a5e256ab00d60656332fb4924acf70f9c3fe79fc7157cf4fc72fb72d"
+  },
+  {
+    "id": "snowfield",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/Snow_Man_Scene/snowField.glb",
+    "geometry_sha256": "b4280538eb4c57a11f900926891fc609ef1ecdf443be8693031d39409c22ab8a"
+  },
+  {
+    "id": "underwater",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/UnderWaterScene/underwaterScene.glb",
+    "geometry_sha256": "892a139a20a2325bff6e84394867eb11aefffb62f990b2c73021902f59a2a81c"
+  },
+  {
+    "id": "church",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/RomanesqueChurch/romanesque-church.glb",
+    "excluded": "EXT_meshopt_compression (multiple buffers)"
+  },
+  {
+    "id": "village",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/village.glb",
+    "geometry_sha256": "7ebfbc60945c49c4ccd345be3fe99388b5139e683c6940579c90e6389eb66541"
+  },
+  {
+    "id": "virtual-city",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/VirtualCity/glTF-Binary/VirtualCity.glb",
+    "geometry_sha256": "2256e92141bcdd7f71694e0a71eb337f4b35eeff42345fc05ae6f61d60d89dee"
+  }
+]

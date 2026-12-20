@@ -1,0 +1,1703 @@
+{
+  "method": "analytic",
+  "mode": "group",
+  "model_ms": 0.0,
+  "setup": [
+    {
+      "world": "apartment",
+      "solver_ms": 281.6914999857545,
+      "public_ms": 0.0,
+      "session_ms": 0.003600027412176132,
+      "total_ms": 281.69510001316667
+    },
+    {
+      "world": "area-lights-room",
+      "solver_ms": 22.8048000135459,
+      "public_ms": 0.0,
+      "session_ms": 0.002800021320581436,
+      "total_ms": 22.807600034866482
+    },
+    {
+      "world": "car-showroom",
+      "solver_ms": 2.0992999779991806,
+      "public_ms": 0.0,
+      "session_ms": 0.00400003045797348,
+      "total_ms": 2.103300008457154
+    },
+    {
+      "world": "snowfield",
+      "solver_ms": 28.863499988801777,
+      "public_ms": 0.0,
+      "session_ms": 0.004500034265220165,
+      "total_ms": 28.868000023066998
+    },
+    {
+      "world": "terrain",
+      "solver_ms": 4.334199998993427,
+      "public_ms": 0.0,
+      "session_ms": 0.002600019797682762,
+      "total_ms": 4.336800018791109
+    },
+    {
+      "world": "village",
+      "solver_ms": 1.7512000049464405,
+      "public_ms": 0.0,
+      "session_ms": 0.004699977580457926,
+      "total_ms": 1.7558999825268984
+    },
+    {
+      "world": "virtual-city",
+      "solver_ms": 7.559299992863089,
+      "public_ms": 0.0,
+      "session_ms": 0.0030999653972685337,
+      "total_ms": 7.562399958260357
+    },
+    {
+      "world": "vr-gallery",
+      "solver_ms": 2.631200011819601,
+      "public_ms": 0.0,
+      "session_ms": 0.0020999577827751637,
+      "total_ms": 2.6332999696023762
+    }
+  ],
+  "rows": [
+    {
+      "idx": 0,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 23.780500009137427,
+      "ms16": 98.29839997204988,
+      "ms64": 169.4862999720499,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 144.96450000000004,
+      "success": null,
+      "tried": 64,
+      "order_sha": "b602f17136e15f3ecd7e27ff8ad0b4933a0491df2b4af25136d31526a9b6a883",
+      "world": "apartment"
+    },
+    {
+      "idx": 1,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 29.239400007614506,
+      "ms16": 48.98039997575364,
+      "ms64": 108.24809997575358,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 78.60559999999992,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c253e4665bcd5c6a04931101eb4b5741c30416f190231413e14af8e5dc3d9e7a",
+      "world": "apartment"
+    },
+    {
+      "idx": 0,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 19.752199947883923,
+      "ms16": 39.48149996387576,
+      "ms64": 98.73699996387586,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 78.59980000000007,
+      "success": null,
+      "tried": 64,
+      "order_sha": "b602f17136e15f3ecd7e27ff8ad0b4933a0491df2b4af25136d31526a9b6a883",
+      "world": "apartment"
+    },
+    {
+      "idx": 1,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 25.680799951691256,
+      "ms16": 50.727999961811975,
+      "ms64": 133.25849996181205,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 107.08320000000003,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c253e4665bcd5c6a04931101eb4b5741c30416f190231413e14af8e5dc3d9e7a",
+      "world": "apartment"
+    },
+    {
+      "idx": 0,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 23.82949995169122,
+      "ms16": 44.2004999904633,
+      "ms64": 101.75999999046326,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 77.47379999999998,
+      "success": null,
+      "tried": 64,
+      "order_sha": "b602f17136e15f3ecd7e27ff8ad0b4933a0491df2b4af25136d31526a9b6a883",
+      "world": "apartment"
+    },
+    {
+      "idx": 1,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 25.662500006853065,
+      "ms16": 45.092899983225834,
+      "ms64": 104.92379998322576,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 78.98219999999992,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c253e4665bcd5c6a04931101eb4b5741c30416f190231413e14af8e5dc3d9e7a",
+      "world": "apartment"
+    },
+    {
+      "idx": 2,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.877799947884,
+      "ms16": 60.443699953038276,
+      "ms64": 169.69019995303825,
+      "calls16": 16,
+      "calls64": 60,
+      "verification_ms": 149.38920000000007,
+      "success": {
+        "plan": 1653,
+        "errors": [
+          0.024673816885581352,
+          0.039490470479858986,
+          0.0442004312325968
+        ],
+        "rank": 58
+      },
+      "tried": 58,
+      "order_sha": "9fa2ecc8a96b27bb2f2f72bc1b27ccb9a12d593d01e9c6e5b6207bfc1fdc8131",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 3,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.336800007614556,
+      "ms16": 57.943300008780625,
+      "ms64": 185.2155000087805,
+      "calls16": 16,
+      "calls64": 63,
+      "verification_ms": 165.54859999999985,
+      "success": {
+        "plan": 1559,
+        "errors": [
+          0.06457336284055488,
+          0.05231637448507527,
+          0.041075494427487015
+        ],
+        "rank": 61
+      },
+      "tried": 61,
+      "order_sha": "6463149d5e491bd3f481646e961ccd88eb62ef71809fd6404f639521963aa0f9",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 4,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 20.7243000068529,
+      "ms16": 49.80320002859321,
+      "ms64": 63.18410002859309,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 42.109500000000025,
+      "success": {
+        "plan": 1652,
+        "errors": [
+          0.06536152195553312,
+          0.06624374800347556,
+          0.06793224694497527
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "1f1db048744894321ff42f4b213640b924528d1657afdaea8b12fd485970de43",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 2,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.240700006853103,
+      "ms16": 56.90260002049581,
+      "ms64": 167.0847000204958,
+      "calls16": 16,
+      "calls64": 60,
+      "verification_ms": 148.52949999999987,
+      "success": {
+        "plan": 1653,
+        "errors": [
+          0.02467281938416208,
+          0.039490470479858986,
+          0.0442004312325968
+        ],
+        "rank": 58
+      },
+      "tried": 58,
+      "order_sha": "9fa2ecc8a96b27bb2f2f72bc1b27ccb9a12d593d01e9c6e5b6207bfc1fdc8131",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 3,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.9564000060916,
+      "ms16": 60.33380002074978,
+      "ms64": 184.84250002074987,
+      "calls16": 16,
+      "calls64": 63,
+      "verification_ms": 165.37169999999992,
+      "success": {
+        "plan": 1559,
+        "errors": [
+          0.06457336284055488,
+          0.052316587045121765,
+          0.041074243656133436
+        ],
+        "rank": 61
+      },
+      "tried": 61,
+      "order_sha": "6463149d5e491bd3f481646e961ccd88eb62ef71809fd6404f639521963aa0f9",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 4,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.913700008376054,
+      "ms16": 47.498799968970616,
+      "ms64": 61.24989996897057,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 42.019199999999955,
+      "success": {
+        "plan": 1652,
+        "errors": [
+          0.06536152195553312,
+          0.06624243972008807,
+          0.06793273755865292
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "1f1db048744894321ff42f4b213640b924528d1657afdaea8b12fd485970de43",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 2,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.472900006853024,
+      "ms16": 59.15189997581979,
+      "ms64": 169.88429997581989,
+      "calls16": 16,
+      "calls64": 60,
+      "verification_ms": 150.12070000000017,
+      "success": {
+        "plan": 1653,
+        "errors": [
+          0.02467281938416208,
+          0.039514660847303394,
+          0.04420741781364909
+        ],
+        "rank": 58
+      },
+      "tried": 58,
+      "order_sha": "9fa2ecc8a96b27bb2f2f72bc1b27ccb9a12d593d01e9c6e5b6207bfc1fdc8131",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 3,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.18680000837594,
+      "ms16": 57.269300009062135,
+      "ms64": 174.08540000906214,
+      "calls16": 16,
+      "calls64": 63,
+      "verification_ms": 154.53009999999972,
+      "success": {
+        "plan": 1559,
+        "errors": [
+          0.06457336284055488,
+          0.052316587045121765,
+          0.041074243656133436
+        ],
+        "rank": 61
+      },
+      "tried": 61,
+      "order_sha": "6463149d5e491bd3f481646e961ccd88eb62ef71809fd6404f639521963aa0f9",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 4,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.060899961590167,
+      "ms16": 46.59679999309037,
+      "ms64": 60.60329999309033,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 42.15909999999985,
+      "success": {
+        "plan": 1652,
+        "errors": [
+          0.06536120590571884,
+          0.06624374800347556,
+          0.06793224694497527
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "1f1db048744894321ff42f4b213640b924528d1657afdaea8b12fd485970de43",
+      "world": "area-lights-room"
+    },
+    {
+      "idx": 5,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.266000006091872,
+      "ms16": 34.58989999489859,
+      "ms64": 34.58989999489859,
+      "calls16": 9,
+      "calls64": 9,
+      "verification_ms": 14.96810000000005,
+      "success": {
+        "plan": 1558,
+        "errors": [
+          0.042423657738527305,
+          0.051714695066855755,
+          0.056148179462804204
+        ],
+        "rank": 7
+      },
+      "tried": 7,
+      "order_sha": "5fa62327314ed39dff2ed0b51db4d35b4d8fe473cbbbb5d0ee2258327083dc62",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 6,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.433000006853035,
+      "ms16": 40.11889997742628,
+      "ms64": 58.36909997742623,
+      "calls16": 16,
+      "calls64": 28,
+      "verification_ms": 38.67360000000008,
+      "success": {
+        "plan": 2806,
+        "errors": [
+          0.0517976660309711,
+          0.0393924463744965,
+          0.04255748427618133
+        ],
+        "rank": 26
+      },
+      "tried": 26,
+      "order_sha": "d61de777f9759c10283cec54646fdd8156d8481db859767cf941c6b774e7a925",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 7,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.299000004568825,
+      "ms16": 37.58719999864843,
+      "ms64": 65.35879999864846,
+      "calls16": 16,
+      "calls64": 36,
+      "verification_ms": 46.78160000000025,
+      "success": {
+        "plan": 2699,
+        "errors": [
+          0.07178399735809832,
+          0.06174887467274765,
+          0.04044053808479243
+        ],
+        "rank": 34
+      },
+      "tried": 34,
+      "order_sha": "796311a5b34256912f39de6032a2a3bca6e713f906bd23954a91c51e4fb8c463",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 8,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.047000007614315,
+      "ms16": 37.38450000475632,
+      "ms64": 96.74720000475645,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 78.39139999999998,
+      "success": null,
+      "tried": 64,
+      "order_sha": "69d3e29d39436a8baefbf707f53d4e4a2ddd8219b1279625abae50583c0636f7",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 9,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.162400006853204,
+      "ms16": 36.36869996584801,
+      "ms64": 89.72459996584803,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 71.29869999999983,
+      "success": null,
+      "tried": 64,
+      "order_sha": "190f9c31928bc867b02dd9798a39296061d3a4fd0ca79a12495c5681f004e415",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 10,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.371700006091487,
+      "ms16": 37.0549000145711,
+      "ms64": 92.4906000145711,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.81569999999965,
+      "success": null,
+      "tried": 64,
+      "order_sha": "31b6e783201fefd28f28a7deae6bc9bf5bac255589008392f8fc0dbc11e81b1d",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 5,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 19.13850000761431,
+      "ms16": 34.135400026571006,
+      "ms64": 34.135400026571006,
+      "calls16": 9,
+      "calls64": 9,
+      "verification_ms": 14.678199999999833,
+      "success": {
+        "plan": 1558,
+        "errors": [
+          0.042423657738527305,
+          0.051714695066855755,
+          0.05615215011569114
+        ],
+        "rank": 7
+      },
+      "tried": 7,
+      "order_sha": "5fa62327314ed39dff2ed0b51db4d35b4d8fe473cbbbb5d0ee2258327083dc62",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 6,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.843700007614643,
+      "ms16": 38.400500007827304,
+      "ms64": 56.47730000782758,
+      "calls16": 16,
+      "calls64": 28,
+      "verification_ms": 37.32460000000037,
+      "success": {
+        "plan": 2806,
+        "errors": [
+          0.05179575812340421,
+          0.03938888092397814,
+          0.04255748427618133
+        ],
+        "rank": 26
+      },
+      "tried": 26,
+      "order_sha": "d61de777f9759c10283cec54646fdd8156d8481db859767cf941c6b774e7a925",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 7,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 19.045900006091415,
+      "ms16": 38.583900033415375,
+      "ms64": 66.73170003341511,
+      "calls16": 16,
+      "calls64": 36,
+      "verification_ms": 47.39370000000008,
+      "success": {
+        "plan": 2699,
+        "errors": [
+          0.07178309233902123,
+          0.06174887467274765,
+          0.04044053808479243
+        ],
+        "rank": 34
+      },
+      "tried": 34,
+      "order_sha": "796311a5b34256912f39de6032a2a3bca6e713f906bd23954a91c51e4fb8c463",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 8,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.905200006853192,
+      "ms16": 37.23240003256433,
+      "ms64": 95.81060003256425,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 77.5953999999997,
+      "success": null,
+      "tried": 64,
+      "order_sha": "69d3e29d39436a8baefbf707f53d4e4a2ddd8219b1279625abae50583c0636f7",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 9,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.236700007614218,
+      "ms16": 36.533099990790106,
+      "ms64": 90.30119999079034,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 71.77030000000013,
+      "success": null,
+      "tried": 64,
+      "order_sha": "190f9c31928bc867b02dd9798a39296061d3a4fd0ca79a12495c5681f004e415",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 10,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.381700006852952,
+      "ms16": 37.11719998306762,
+      "ms64": 92.23419998306781,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.57900000000018,
+      "success": null,
+      "tried": 64,
+      "order_sha": "31b6e783201fefd28f28a7deae6bc9bf5bac255589008392f8fc0dbc11e81b1d",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 5,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.74710000685309,
+      "ms16": 34.276099991984665,
+      "ms64": 34.276099991984665,
+      "calls16": 9,
+      "calls64": 9,
+      "verification_ms": 15.23239999999987,
+      "success": {
+        "plan": 1558,
+        "errors": [
+          0.04242398687886443,
+          0.051714695066855755,
+          0.05615215011569114
+        ],
+        "rank": 7
+      },
+      "tried": 7,
+      "order_sha": "5fa62327314ed39dff2ed0b51db4d35b4d8fe473cbbbb5d0ee2258327083dc62",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 6,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.892900007614116,
+      "ms16": 39.876200037460876,
+      "ms64": 59.500700037460774,
+      "calls16": 16,
+      "calls64": 28,
+      "verification_ms": 39.2820999999999,
+      "success": {
+        "plan": 2806,
+        "errors": [
+          0.05179575812340421,
+          0.03938888092397814,
+          0.042557375306933015
+        ],
+        "rank": 26
+      },
+      "tried": 26,
+      "order_sha": "d61de777f9759c10283cec54646fdd8156d8481db859767cf941c6b774e7a925",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 7,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.592600007614692,
+      "ms16": 40.083099971983756,
+      "ms64": 68.78759997198358,
+      "calls16": 16,
+      "calls64": 36,
+      "verification_ms": 48.898099999999886,
+      "success": {
+        "plan": 2699,
+        "errors": [
+          0.07178399735809832,
+          0.06174887467274765,
+          0.04044053808479243
+        ],
+        "rank": 34
+      },
+      "tried": 34,
+      "order_sha": "796311a5b34256912f39de6032a2a3bca6e713f906bd23954a91c51e4fb8c463",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 8,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.66090000609165,
+      "ms16": 40.33269997881143,
+      "ms64": 101.2462999788113,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 81.24929999999995,
+      "success": null,
+      "tried": 64,
+      "order_sha": "69d3e29d39436a8baefbf707f53d4e4a2ddd8219b1279625abae50583c0636f7",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 9,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.726800013705997,
+      "ms16": 37.59879998805218,
+      "ms64": 92.17369998805225,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.1860999999999,
+      "success": null,
+      "tried": 64,
+      "order_sha": "190f9c31928bc867b02dd9798a39296061d3a4fd0ca79a12495c5681f004e415",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 10,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.7539000068532,
+      "ms16": 36.92230001423468,
+      "ms64": 91.08400001423433,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 72.02219999999988,
+      "success": null,
+      "tried": 64,
+      "order_sha": "31b6e783201fefd28f28a7deae6bc9bf5bac255589008392f8fc0dbc11e81b1d",
+      "world": "car-showroom"
+    },
+    {
+      "idx": 11,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 21.33210000837562,
+      "ms16": 94.51340000307118,
+      "ms64": 319.10510000307113,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 297.3747000000003,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c3261e830a6f6562986194984643bd3f9ce360a3a81a14bc37075c8fb9d3e739",
+      "world": "snowfield"
+    },
+    {
+      "idx": 12,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.379000004568752,
+      "ms16": 98.20209998193286,
+      "ms64": 128.8732999819331,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 110.25770000000011,
+      "success": {
+        "plan": 2914,
+        "errors": [
+          0.034508511064276756,
+          0.04040851550672516,
+          0.033573199730271716
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "0c911727ede6fa2e0db9f818f7564e37efa1fa10c0cfa88cab6572285394b9b0",
+      "world": "snowfield"
+    },
+    {
+      "idx": 13,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.528300006091285,
+      "ms16": 145.0251999705897,
+      "ms64": 449.1307999705896,
+      "calls16": 16,
+      "calls64": 53,
+      "verification_ms": 430.31770000000006,
+      "success": {
+        "plan": 1422,
+        "errors": [
+          0.027415799061166896,
+          0.040345125414654494,
+          0.026723670450071443
+        ],
+        "rank": 51
+      },
+      "tried": 51,
+      "order_sha": "bb9a6b333b76467737f6d30c68f5fa6bcd9b1d674cfd464cfc724d7fabeba11a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 14,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.617100006853434,
+      "ms16": 86.59110000036344,
+      "ms64": 194.09710000036284,
+      "calls16": 16,
+      "calls64": 38,
+      "verification_ms": 174.16529999999966,
+      "success": {
+        "plan": 907,
+        "errors": [
+          0.07351593951847232,
+          0.05403885556754297,
+          0.030751591705615144
+        ],
+        "rank": 36
+      },
+      "tried": 36,
+      "order_sha": "c1b88dfb1f286aed4abdac0385ab35698eb761215475ab137707506f640a718f",
+      "world": "snowfield"
+    },
+    {
+      "idx": 15,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.589700007614738,
+      "ms16": 83.6220000043586,
+      "ms64": 187.8675000043586,
+      "calls16": 16,
+      "calls64": 39,
+      "verification_ms": 168.97980000000007,
+      "success": {
+        "plan": 2735,
+        "errors": [
+          0.051797009897833465,
+          0.05975232740469973,
+          0.05043578026914574
+        ],
+        "rank": 37
+      },
+      "tried": 37,
+      "order_sha": "617b4983c21b900dc4734fc169709c2faa69d700ee79d4804b7fee3008565397",
+      "world": "snowfield"
+    },
+    {
+      "idx": 16,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.15960000837549,
+      "ms16": 93.57310002586928,
+      "ms64": 319.43680002586916,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 299.9870000000001,
+      "success": null,
+      "tried": 64,
+      "order_sha": "1e6c3553824fe8c7bc69cb3212ba993d0c900f9ac57b5aa4ad4a65935c51111a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 11,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.941099947122893,
+      "ms16": 92.97269995735405,
+      "ms64": 328.79209995735437,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 310.33669999999984,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c3261e830a6f6562986194984643bd3f9ce360a3a81a14bc37075c8fb9d3e739",
+      "world": "snowfield"
+    },
+    {
+      "idx": 12,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.35190000761486,
+      "ms16": 92.34170000700396,
+      "ms64": 120.58250000700355,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 101.91510000000017,
+      "success": {
+        "plan": 2914,
+        "errors": [
+          0.034508511064276756,
+          0.04040851550672516,
+          0.033573199730271716
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "0c911727ede6fa2e0db9f818f7564e37efa1fa10c0cfa88cab6572285394b9b0",
+      "world": "snowfield"
+    },
+    {
+      "idx": 13,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.505100006853354,
+      "ms16": 137.79659996993269,
+      "ms64": 430.83019996993244,
+      "calls16": 16,
+      "calls64": 53,
+      "verification_ms": 412.04219999999987,
+      "success": {
+        "plan": 1422,
+        "errors": [
+          0.027415799061166896,
+          0.040345125414654494,
+          0.026723670450071443
+        ],
+        "rank": 51
+      },
+      "tried": 51,
+      "order_sha": "bb9a6b333b76467737f6d30c68f5fa6bcd9b1d674cfd464cfc724d7fabeba11a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 14,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.863800007614373,
+      "ms16": 86.68890001581985,
+      "ms64": 198.85390001581982,
+      "calls16": 16,
+      "calls64": 38,
+      "verification_ms": 179.67619999999988,
+      "success": {
+        "plan": 907,
+        "errors": [
+          0.07351593951847232,
+          0.05403885556754297,
+          0.030751591705615144
+        ],
+        "rank": 36
+      },
+      "tried": 36,
+      "order_sha": "c1b88dfb1f286aed4abdac0385ab35698eb761215475ab137707506f640a718f",
+      "world": "snowfield"
+    },
+    {
+      "idx": 15,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.545700006091465,
+      "ms16": 87.50270000867476,
+      "ms64": 190.7194000086747,
+      "calls16": 16,
+      "calls64": 39,
+      "verification_ms": 171.83119999999963,
+      "success": {
+        "plan": 2735,
+        "errors": [
+          0.051798446610555056,
+          0.05975232740469973,
+          0.05043578026914574
+        ],
+        "rank": 37
+      },
+      "tried": 37,
+      "order_sha": "617b4983c21b900dc4734fc169709c2faa69d700ee79d4804b7fee3008565397",
+      "world": "snowfield"
+    },
+    {
+      "idx": 16,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.314200006852843,
+      "ms16": 97.02439998606587,
+      "ms64": 331.1808999860659,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 312.6283999999996,
+      "success": null,
+      "tried": 64,
+      "order_sha": "1e6c3553824fe8c7bc69cb3212ba993d0c900f9ac57b5aa4ad4a65935c51111a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 11,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.03710000609135,
+      "ms16": 96.35720003118149,
+      "ms64": 337.7533000311814,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 318.4398000000001,
+      "success": null,
+      "tried": 64,
+      "order_sha": "c3261e830a6f6562986194984643bd3f9ce360a3a81a14bc37075c8fb9d3e739",
+      "world": "snowfield"
+    },
+    {
+      "idx": 12,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.715300006852885,
+      "ms16": 96.01109999829168,
+      "ms64": 125.57309999829158,
+      "calls16": 16,
+      "calls64": 20,
+      "verification_ms": 106.5577000000003,
+      "success": {
+        "plan": 2914,
+        "errors": [
+          0.034508511064276756,
+          0.04040461743832165,
+          0.03357479290926689
+        ],
+        "rank": 18
+      },
+      "tried": 18,
+      "order_sha": "0c911727ede6fa2e0db9f818f7564e37efa1fa10c0cfa88cab6572285394b9b0",
+      "world": "snowfield"
+    },
+    {
+      "idx": 13,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.823200007614105,
+      "ms16": 136.6825000171657,
+      "ms64": 416.83200001716614,
+      "calls16": 16,
+      "calls64": 53,
+      "verification_ms": 397.66350000000057,
+      "success": {
+        "plan": 1422,
+        "errors": [
+          0.027415799061166896,
+          0.040345125414654494,
+          0.026723670450071443
+        ],
+        "rank": 51
+      },
+      "tried": 51,
+      "order_sha": "bb9a6b333b76467737f6d30c68f5fa6bcd9b1d674cfd464cfc724d7fabeba11a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 14,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.49430000837583,
+      "ms16": 88.7878000117471,
+      "ms64": 202.30860001174733,
+      "calls16": 16,
+      "calls64": 38,
+      "verification_ms": 182.45490000000063,
+      "success": {
+        "plan": 907,
+        "errors": [
+          0.07351593951847232,
+          0.054016232163117336,
+          0.030761412418786827
+        ],
+        "rank": 36
+      },
+      "tried": 36,
+      "order_sha": "c1b88dfb1f286aed4abdac0385ab35698eb761215475ab137707506f640a718f",
+      "world": "snowfield"
+    },
+    {
+      "idx": 15,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.108200006091465,
+      "ms16": 83.96079998350706,
+      "ms64": 187.5436999835074,
+      "calls16": 16,
+      "calls64": 39,
+      "verification_ms": 169.1202000000003,
+      "success": {
+        "plan": 2735,
+        "errors": [
+          0.051797009897833465,
+          0.05975212431298342,
+          0.0504329522978174
+        ],
+        "rank": 37
+      },
+      "tried": 37,
+      "order_sha": "617b4983c21b900dc4734fc169709c2faa69d700ee79d4804b7fee3008565397",
+      "world": "snowfield"
+    },
+    {
+      "idx": 16,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.54680000685312,
+      "ms16": 94.78660004003359,
+      "ms64": 323.2914000400342,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 304.4343000000008,
+      "success": null,
+      "tried": 64,
+      "order_sha": "1e6c3553824fe8c7bc69cb3212ba993d0c900f9ac57b5aa4ad4a65935c51111a",
+      "world": "snowfield"
+    },
+    {
+      "idx": 17,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.046400005330725,
+      "ms16": 39.37260001090726,
+      "ms64": 100.79950001090765,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 81.44410000000062,
+      "success": null,
+      "tried": 64,
+      "order_sha": "270a649112cd2a5c8df10d92177130e145573f748dd4a422b7336388fb208cdd",
+      "world": "terrain"
+    },
+    {
+      "idx": 17,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.90890000685249,
+      "ms16": 39.33730001709773,
+      "ms64": 101.62590001709759,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 83.39069999999992,
+      "success": null,
+      "tried": 64,
+      "order_sha": "270a649112cd2a5c8df10d92177130e145573f748dd4a422b7336388fb208cdd",
+      "world": "terrain"
+    },
+    {
+      "idx": 17,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.537600006091452,
+      "ms16": 38.84089999021671,
+      "ms64": 99.69599999021739,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 80.85980000000018,
+      "success": null,
+      "tried": 64,
+      "order_sha": "270a649112cd2a5c8df10d92177130e145573f748dd4a422b7336388fb208cdd",
+      "world": "terrain"
+    },
+    {
+      "idx": 18,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.064200006092506,
+      "ms16": 35.698700004591956,
+      "ms64": 90.38710000459105,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 72.0013999999992,
+      "success": null,
+      "tried": 64,
+      "order_sha": "55d1a6445c71117c234884f8a52df9be86ffa2c8fd40a328134e6f5d7fe93380",
+      "world": "village"
+    },
+    {
+      "idx": 19,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.041700006851897,
+      "ms16": 39.55010000372931,
+      "ms64": 101.61650000372902,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 82.27020000000084,
+      "success": null,
+      "tried": 64,
+      "order_sha": "421784d192a53e670b458af16f7a9d9c14e5a33ade1078da16a7cd1baa01a64b",
+      "world": "village"
+    },
+    {
+      "idx": 20,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 19.450300007614715,
+      "ms16": 39.065299991632855,
+      "ms64": 98.80179999163374,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 79.07800000000134,
+      "success": null,
+      "tried": 64,
+      "order_sha": "bb7ae3481988b28c327174da109ea88b4637f04e39ddad55eca87a479787618b",
+      "world": "village"
+    },
+    {
+      "idx": 18,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.68020000685283,
+      "ms16": 35.285899958136724,
+      "ms64": 91.05369995813817,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.07049999999981,
+      "success": null,
+      "tried": 64,
+      "order_sha": "55d1a6445c71117c234884f8a52df9be86ffa2c8fd40a328134e6f5d7fe93380",
+      "world": "village"
+    },
+    {
+      "idx": 19,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 19.805400008375727,
+      "ms16": 41.117600049496104,
+      "ms64": 105.13890004949644,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 85.02649999999994,
+      "success": null,
+      "tried": 64,
+      "order_sha": "421784d192a53e670b458af16f7a9d9c14e5a33ade1078da16a7cd1baa01a64b",
+      "world": "village"
+    },
+    {
+      "idx": 20,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 22.391500009136507,
+      "ms16": 42.80649998552508,
+      "ms64": 109.30429998552427,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 86.59209999999985,
+      "success": null,
+      "tried": 64,
+      "order_sha": "bb7ae3481988b28c327174da109ea88b4637f04e39ddad55eca87a479787618b",
+      "world": "village"
+    },
+    {
+      "idx": 18,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 22.472799947883686,
+      "ms16": 41.15209995150144,
+      "ms64": 96.41149995150045,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.67639999999847,
+      "success": null,
+      "tried": 64,
+      "order_sha": "55d1a6445c71117c234884f8a52df9be86ffa2c8fd40a328134e6f5d7fe93380",
+      "world": "village"
+    },
+    {
+      "idx": 19,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.833600007614223,
+      "ms16": 39.36309997193894,
+      "ms64": 98.95209997193888,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 79.7507000000005,
+      "success": null,
+      "tried": 64,
+      "order_sha": "421784d192a53e670b458af16f7a9d9c14e5a33ade1078da16a7cd1baa01a64b",
+      "world": "village"
+    },
+    {
+      "idx": 20,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.224700007614956,
+      "ms16": 39.00920001470149,
+      "ms64": 101.40390001470223,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 82.86330000000089,
+      "success": null,
+      "tried": 64,
+      "order_sha": "bb7ae3481988b28c327174da109ea88b4637f04e39ddad55eca87a479787618b",
+      "world": "village"
+    },
+    {
+      "idx": 21,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.135700005328545,
+      "ms16": 36.61910000145508,
+      "ms64": 91.04410000145435,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 72.58379999999852,
+      "success": null,
+      "tried": 64,
+      "order_sha": "36ea9bb5a9c61d1c4525513545478676a176b21709ea8a44a337a26f772042b2",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 22,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.076000006853064,
+      "ms16": 35.94339999871954,
+      "ms64": 87.25979999871925,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 68.931700000001,
+      "success": null,
+      "tried": 64,
+      "order_sha": "13549e79db431d01a28e5b351ebcb5c69da9e51db7ce813c55a9dc7e68fe189b",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 21,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.45780000609193,
+      "ms16": 36.10290000128589,
+      "ms64": 91.75500000128523,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 74.002199999999,
+      "success": null,
+      "tried": 64,
+      "order_sha": "36ea9bb5a9c61d1c4525513545478676a176b21709ea8a44a337a26f772042b2",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 22,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 20.654500007614843,
+      "ms16": 42.531399969047925,
+      "ms64": 93.86059996904805,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 72.90949999999975,
+      "success": null,
+      "tried": 64,
+      "order_sha": "13549e79db431d01a28e5b351ebcb5c69da9e51db7ce813c55a9dc7e68fe189b",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 21,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 17.469500007615352,
+      "ms16": 35.8815999784656,
+      "ms64": 91.95839997846633,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 74.18549999999959,
+      "success": null,
+      "tried": 64,
+      "order_sha": "36ea9bb5a9c61d1c4525513545478676a176b21709ea8a44a337a26f772042b2",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 22,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.155200006092855,
+      "ms16": 35.93189999323113,
+      "ms64": 87.36609999323264,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 68.94650000000001,
+      "success": null,
+      "tried": 64,
+      "order_sha": "13549e79db431d01a28e5b351ebcb5c69da9e51db7ce813c55a9dc7e68fe189b",
+      "world": "virtual-city"
+    },
+    {
+      "idx": 23,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 17.47060000761485,
+      "ms16": 36.36469999316796,
+      "ms64": 93.21399999316782,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 75.4339,
+      "success": null,
+      "tried": 64,
+      "order_sha": "4fee4aa7923b2f8335a41ea3cfe2813dc027a14f289fe748c0b183e41568cf59",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 24,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 17.655000007614944,
+      "ms16": 36.61529998586593,
+      "ms64": 92.99899998586625,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 75.0648999999994,
+      "success": null,
+      "tried": 64,
+      "order_sha": "e26a8596691a9cccd01475f6228fb5a2a045321962732c98b11692bfc6383df6",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 25,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 17.42489994636162,
+      "ms16": 35.55629996065181,
+      "ms64": 91.56619996065274,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 73.84450000000106,
+      "success": null,
+      "tried": 64,
+      "order_sha": "8caffcb02874a9d30f6e249a7758360e22145721d467a8b517e1e733de2f4cdb",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 26,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.318900007614502,
+      "ms16": 38.07350000474253,
+      "ms64": 45.492000004742295,
+      "calls16": 16,
+      "calls64": 19,
+      "verification_ms": 26.85779999999977,
+      "success": {
+        "plan": 1762,
+        "errors": [
+          0.06331398579864514,
+          0.034732094407530625,
+          0.04061085721060198
+        ],
+        "rank": 17
+      },
+      "tried": 17,
+      "order_sha": "e754f9f09aa972b5cc414421ecb97c343f2c1effb8f51e29a884bc2e4d2ebbac",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 27,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.76779995016841,
+      "ms16": 30.713199987076223,
+      "ms64": 30.713199987076223,
+      "calls16": 7,
+      "calls64": 7,
+      "verification_ms": 11.643000000000029,
+      "success": {
+        "plan": 1412,
+        "errors": [
+          0.05463737499799202,
+          0.04662769671722072,
+          0.050545564179816906
+        ],
+        "rank": 5
+      },
+      "tried": 5,
+      "order_sha": "9e96f905da2fe2c4eeb28acf98143879aefbd638cf29f66562f1ca045e0925f9",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 28,
+      "method": "analytic",
+      "repeat": 0,
+      "rank_ms": 18.31520000609271,
+      "ms16": 36.65520000334618,
+      "ms64": 89.15620000334457,
+      "calls16": 16,
+      "calls64": 58,
+      "verification_ms": 70.54769999999917,
+      "success": {
+        "plan": 2695,
+        "errors": [
+          0.059492231669469,
+          0.06383433082591829,
+          0.04751635390021355
+        ],
+        "rank": 56
+      },
+      "tried": 56,
+      "order_sha": "0fa3ffca932440cdf0b21a37f3960aefa2d02343954d1cc7268f8abaa0e57963",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 23,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.020900006091324,
+      "ms16": 37.238999997645806,
+      "ms64": 92.45779999764636,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 74.14999999999964,
+      "success": null,
+      "tried": 64,
+      "order_sha": "4fee4aa7923b2f8335a41ea3cfe2813dc027a14f289fe748c0b183e41568cf59",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 24,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.272600006090215,
+      "ms16": 37.50410003537945,
+      "ms64": 95.29880003537983,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 76.76649999999972,
+      "success": null,
+      "tried": 64,
+      "order_sha": "e26a8596691a9cccd01475f6228fb5a2a045321962732c98b11692bfc6383df6",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 25,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 17.986100008374706,
+      "ms16": 37.074799976539,
+      "ms64": 94.24379997653887,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 75.96670000000086,
+      "success": null,
+      "tried": 64,
+      "order_sha": "8caffcb02874a9d30f6e249a7758360e22145721d467a8b517e1e733de2f4cdb",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 26,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.670900007615273,
+      "ms16": 38.52069996300634,
+      "ms64": 45.98339996300638,
+      "calls16": 16,
+      "calls64": 19,
+      "verification_ms": 26.756400000000212,
+      "success": {
+        "plan": 1762,
+        "errors": [
+          0.06331402927631223,
+          0.034732094407530625,
+          0.04061085721060198
+        ],
+        "rank": 17
+      },
+      "tried": 17,
+      "order_sha": "e754f9f09aa972b5cc414421ecb97c343f2c1effb8f51e29a884bc2e4d2ebbac",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 27,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 19.26790000685287,
+      "ms16": 31.769699999131262,
+      "ms64": 31.769699999131262,
+      "calls16": 7,
+      "calls64": 7,
+      "verification_ms": 12.222100000000864,
+      "success": {
+        "plan": 1412,
+        "errors": [
+          0.05463737499799202,
+          0.046627320055285054,
+          0.05055032205034789
+        ],
+        "rank": 5
+      },
+      "tried": 5,
+      "order_sha": "9e96f905da2fe2c4eeb28acf98143879aefbd638cf29f66562f1ca045e0925f9",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 28,
+      "method": "analytic",
+      "repeat": 1,
+      "rank_ms": 18.282600008376903,
+      "ms16": 36.84429998624728,
+      "ms64": 89.09279998624697,
+      "calls16": 16,
+      "calls64": 58,
+      "verification_ms": 70.4943000000003,
+      "success": {
+        "plan": 2695,
+        "errors": [
+          0.05949336677257759,
+          0.06383433082591829,
+          0.04751635390021355
+        ],
+        "rank": 56
+      },
+      "tried": 56,
+      "order_sha": "0fa3ffca932440cdf0b21a37f3960aefa2d02343954d1cc7268f8abaa0e57963",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 23,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 17.95260000533017,
+      "ms16": 37.3556999904049,
+      "ms64": 96.2942999904044,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 78.09909999999945,
+      "success": null,
+      "tried": 64,
+      "order_sha": "4fee4aa7923b2f8335a41ea3cfe2813dc027a14f289fe748c0b183e41568cf59",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 24,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.46070000609143,
+      "ms16": 38.297200014923874,
+      "ms64": 94.03480001492426,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 74.26490000000013,
+      "success": null,
+      "tried": 64,
+      "order_sha": "e26a8596691a9cccd01475f6228fb5a2a045321962732c98b11692bfc6383df6",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 25,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 17.9762000083756,
+      "ms16": 36.11729998902047,
+      "ms64": 91.06539998902008,
+      "calls16": 16,
+      "calls64": 64,
+      "verification_ms": 72.79509999999937,
+      "success": null,
+      "tried": 64,
+      "order_sha": "8caffcb02874a9d30f6e249a7758360e22145721d467a8b517e1e733de2f4cdb",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 26,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 17.785700006090337,
+      "ms16": 37.04710002808497,
+      "ms64": 44.70770002808422,
+      "calls16": 16,
+      "calls64": 19,
+      "verification_ms": 26.674300000000585,
+      "success": {
+        "plan": 1762,
+        "errors": [
+          0.06331402927631223,
+          0.03473242895129957,
+          0.0406106337133515
+        ],
+        "rank": 17
+      },
+      "tried": 17,
+      "order_sha": "e754f9f09aa972b5cc414421ecb97c343f2c1effb8f51e29a884bc2e4d2ebbac",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 27,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 19.088700007614534,
+      "ms16": 32.523199974093586,
+      "ms64": 32.523199974093586,
+      "calls16": 7,
+      "calls64": 7,
+      "verification_ms": 12.786599999999453,
+      "success": {
+        "plan": 1412,
+        "errors": [
+          0.0546409753526175,
+          0.04662769671722072,
+          0.050545564179816906
+        ],
+        "rank": 5
+      },
+      "tried": 5,
+      "order_sha": "9e96f905da2fe2c4eeb28acf98143879aefbd638cf29f66562f1ca045e0925f9",
+      "world": "vr-gallery"
+    },
+    {
+      "idx": 28,
+      "method": "analytic",
+      "repeat": 2,
+      "rank_ms": 18.145800006090212,
+      "ms16": 36.70329999432579,
+      "ms64": 90.85969999432564,
+      "calls16": 16,
+      "calls64": 58,
+      "verification_ms": 72.41930000000139,
+      "success": {
+        "plan": 2695,
+        "errors": [
+          0.059492231669469,
+          0.06383552987655368,
+          0.04753495823983173
+        ],
+        "rank": 56
+      },
+      "tried": 56,
+      "order_sha": "0fa3ffca932440cdf0b21a37f3960aefa2d02343954d1cc7268f8abaa0e57963",
+      "world": "vr-gallery"
+    }
+  ],
+  "peak_bytes": null,
+  "all": {
+    "queries": 87,
+    "solved": 39,
+    "scene_ms": 351.76240000873804,
+    "search_ms": 11144.97149962699,
+    "mean_rank_ms": 19.176342529943515,
+    "solves_per_s": 3.3922677814814612,
+    "with_model_per_s": 3.3922677814814612,
+    "first_query_ms": 451.18139998521656
+  },
+  "one_pass": {
+    "queries": 29,
+    "solved": 13,
+    "scene_ms": 351.76240000873804,
+    "search_ms": 3744.6643998264335,
+    "mean_rank_ms": 19.307255173192893,
+    "solves_per_s": 3.173497449172797,
+    "with_model_per_s": 3.173497449172797,
+    "first_query_ms": 451.18139998521656
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "3": {
+    "panels": [
+      {
+        "laws": [
+          "mass",
+          "restitution",
+          "viscous"
+        ],
+        "gap": 0.07277629294945026
+      },
+      {
+        "laws": [
+          "axis_gain",
+          "quadratic_drag",
+          "tangent_loss"
+        ],
+        "gap": 0.06287626225385332
+      },
+      {
+        "laws": [
+          "constant_wind",
+          "saturating_impulse",
+          "speed_bounce"
+        ],
+        "gap": 0.05836840347513691
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "center_spring",
+          "rotated_impulse"
+        ],
+        "gap": 0.06804031093876985
+      }
+    ],
+    "mean_gap": 0.06551531740430258
+  },
+  "6": {
+    "panels": [
+      {
+        "laws": [
+          "axis_gain",
+          "mass",
+          "quadratic_drag",
+          "restitution",
+          "tangent_loss",
+          "viscous"
+        ],
+        "gap": 0.06730404378750225
+      },
+      {
+        "laws": [
+          "axis_gain",
+          "constant_wind",
+          "quadratic_drag",
+          "saturating_impulse",
+          "speed_bounce",
+          "tangent_loss"
+        ],
+        "gap": 0.06098397754544825
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "center_spring",
+          "constant_wind",
+          "rotated_impulse",
+          "saturating_impulse",
+          "speed_bounce"
+        ],
+        "gap": 0.06322192219667523
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "center_spring",
+          "mass",
+          "restitution",
+          "rotated_impulse",
+          "viscous"
+        ],
+        "gap": 0.0705513260875846
+      }
+    ],
+    "mean_gap": 0.06551531740430258
+  },
+  "12": {
+    "panels": [
+      {
+        "laws": [
+          "axis_bounce",
+          "axis_gain",
+          "center_spring",
+          "constant_wind",
+          "mass",
+          "quadratic_drag",
+          "restitution",
+          "rotated_impulse",
+          "saturating_impulse",
+          "speed_bounce",
+          "tangent_loss",
+          "viscous"
+        ],
+        "gap": 0.06555514776186744
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "axis_gain",
+          "center_spring",
+          "constant_wind",
+          "mass",
+          "quadratic_drag",
+          "restitution",
+          "rotated_impulse",
+          "saturating_impulse",
+          "speed_bounce",
+          "tangent_loss",
+          "viscous"
+        ],
+        "gap": 0.06559849862480188
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "axis_gain",
+          "center_spring",
+          "constant_wind",
+          "mass",
+          "quadratic_drag",
+          "restitution",
+          "rotated_impulse",
+          "saturating_impulse",
+          "speed_bounce",
+          "tangent_loss",
+          "viscous"
+        ],
+        "gap": 0.06497081822231003
+      },
+      {
+        "laws": [
+          "axis_bounce",
+          "axis_gain",
+          "center_spring",
+          "constant_wind",
+          "mass",
+          "quadratic_drag",
+          "restitution",
+          "rotated_impulse",
+          "saturating_impulse",
+          "speed_bounce",
+          "tangent_loss",
+          "viscous"
+        ],
+        "gap": 0.065936805008231
+      }
+    ],
+    "mean_gap": 0.0655153174043026
+  }
+}

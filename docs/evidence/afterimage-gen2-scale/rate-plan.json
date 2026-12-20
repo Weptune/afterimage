@@ -1,0 +1,8 @@
+{
+  "condition": "Run only if 107.62M final validation physics loss exceeds 0.6. Fixed before seeing its planning scores.",
+  "width": 1792,
+  "seed": 3181,
+  "peakLR": 0.000028571428571428574,
+  "reason": "One diagnostic reducing peak LR inversely with width to check optimization sensitivity. No selection on test outcomes. Matched 12 epochs.",
+  "role": "Exploratory only. Report independently, including the original failed attempt."
+}

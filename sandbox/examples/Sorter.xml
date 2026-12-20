@@ -1,0 +1,63 @@
+<mujoco model="Sweep arm">
+  <compiler angle="radian"/>
+  <option timestep=".002" integrator="implicitfast" iterations="40"/>
+  <default>
+    <joint damping=".55" armature=".025"/>
+    <geom density="450" friction=".66 .005 .0001" rgba=".19 .26 .4 1"/>
+    <motor ctrllimited="true" ctrlrange="-18 18"/>
+  </default>
+  <worldbody>
+    <geom type="plane" size="3 3 .02" rgba=".84 .87 .93 1"/>
+    <geom type="box" size="1.35 1.12 .045" pos=".32 0 .045" rgba=".97 .97 .99 1"/>
+    <geom type="cylinder" pos="-.32 0 .15" size=".23 .06"/>
+    <geom type="cylinder" pos="-.32 0 .225" size=".185 .018" rgba=".16 .35 .93 1"/>
+    <body name="Turntable" pos="-.32 0 .25" euler="0 0 -.65" gravcomp="1">
+      <joint name="Yaw" type="hinge" axis="0 0 1" ref="-.65" range="-1.4 1.4"/>
+      <geom type="cylinder" pos="0 0 .09" size=".139 .09"/>
+      <body name="Upper arm" pos="0 0 .18" gravcomp="1">
+        <joint name="Shoulder" axis="0 1 0" range="-.45 .42"/>
+        <geom type="cylinder" size=".125 .145" euler="1.5707963 0 0"/>
+        <geom type="capsule" fromto="0 0 0 .46 0 .31" size=".085" rgba=".14 .33 .92 1"/>
+        <body name="Forearm" pos=".46 0 .31" gravcomp="1">
+          <joint name="Elbow" axis="0 1 0" range="-.6 .6"/>
+          <geom type="cylinder" size=".12 .115" euler="1.5707963 0 0"/>
+          <geom type="capsule" fromto="0 0 0 .56 0 -.125" size=".071" rgba=".14 .33 .92 1"/>
+          <body name="Tool" pos=".56 0 -.125" gravcomp="1">
+            <joint name="Extension" type="slide" axis="0 0 -1" range="0 .18"/>
+            <geom type="cylinder" size=".085 .08"/>
+            <geom type="cylinder" pos="0 0 -.19" size=".036 .19" rgba=".52 .62 .75 1"/>
+            <geom type="box" pos="0 0 -.415" size=".135 .032 .072" rgba=".09 .63 .58 1"/>
+            <site name="tip" pos="0 0 -.487"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="Orange parcel" pos=".70 0 .18">
+      <freejoint/>
+      <geom type="box" size=".089 .089 .089" mass=".28" rgba="1 .37 .09 1"/>
+    </body>
+    <body name="Gold parcel" pos=".63 .31 .18">
+      <freejoint/>
+      <geom type="box" size=".089 .089 .089" mass=".24" rgba="1 .68 .06 1"/>
+    </body>
+    <body name="Blue parcel" pos="1.15 .50 .18">
+      <freejoint/>
+      <geom type="box" size=".089 .089 .089" mass=".24" rgba=".18 .38 .85 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="Base" joint="Yaw"/>
+    <motor name="Lift" joint="Shoulder"/>
+    <motor name="Reach" joint="Elbow"/>
+    <position name="Tool slide" joint="Extension" kp="650" kv="35" ctrlrange="0 .18"/>
+  </actuator>
+  <sensor>
+    <jointpos joint="Yaw" name="Base angle"/>
+    <jointvel joint="Yaw" name="Base speed"/>
+    <framepos objtype="site" objname="tip" name="Tool XYZ"/>
+    <actuatorfrc actuator="Tool slide" name="Slide force"/>
+  </sensor>
+  <keyframe>
+    <key name="Ready" qpos="-.65 0 0 .01 .70 0 .18 1 0 0 0 .63 .31 .18 1 0 0 0 1.15 .50 .18 1 0 0 0" ctrl="0 0 0 .01"/>
+  </keyframe>
+</mujoco>

@@ -1,0 +1,90 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "weights": "3b3b96f5eeee8fc49b9c748085a0cb43ac98f3f210b7acfbdf28c2add88fe5c4",
+  "offset": 440423,
+  "publicHashes": {
+    "inputs.jsonl": "af680e3eb2f2a292681f13a538d7ef1e80464b555a69587c27adb71dbe87650f",
+    "worlds.json": "86b915af0da6e6d6d6b41f4e0c7355052932381e7d2590ab48511e916b22d72c"
+  },
+  "peakMiB": 14.89697265625,
+  "reservedMiB": 28.0,
+  "sceneMs": {
+    "baseline": {
+      "n": 30,
+      "mean": 5.140320000161107,
+      "p50": 5.293649999657646,
+      "p95": 6.6691650019492945,
+      "total": 154.2096000048332
+    },
+    "learned": {
+      "n": 30,
+      "mean": 5.086140000882248,
+      "p50": 5.027700011851266,
+      "p95": 7.001274992944673,
+      "total": 152.58420002646744
+    }
+  },
+  "requestMs": {
+    "estimator": {
+      "n": 600,
+      "mean": 104.97794749933139,
+      "p50": 82.41945001645945,
+      "p95": 305.53140498232096,
+      "total": 62986.76849959884
+    },
+    "learnedSelect": {
+      "n": 600,
+      "mean": 111.62005900017296,
+      "p50": 88.02535000722855,
+      "p95": 312.406955024926,
+      "total": 66972.03540010378
+    },
+    "analytic": {
+      "n": 600,
+      "mean": 56.7857418343192,
+      "p50": 43.70205002487637,
+      "p95": 177.6485950074857,
+      "total": 34071.44510059152
+    },
+    "learned": {
+      "n": 600,
+      "mean": 67.3579410011492,
+      "p50": 51.141200034180656,
+      "p95": 201.97649498586543,
+      "total": 40414.76460068952
+    }
+  },
+  "choices": {
+    "estimator": {
+      "nominal": 37,
+      "bounce": 68,
+      "program": 329,
+      "friction": 68,
+      "velocity": 98
+    },
+    "learnedSelect": {
+      "nominal": 40,
+      "bounce": 86,
+      "friction": 117,
+      "program": 329,
+      "velocity": 28
+    },
+    "analytic": {
+      "program": 600
+    },
+    "learned": {
+      "program": 600
+    }
+  },
+  "hashes": {
+    "estimator": "dc2dfe87d58dab8034eb962473d04172c80780428e911f6d602cf64fec719995",
+    "learnedSelect": "e7cf22c627eb4efa3a7732c0460fb8d872e0d8afa6a7fa3e89c3efa1b4be6429",
+    "analytic": "fff5ffb3538341e37b72529424cce01237c5ac3f39a1f1ed9e46fc87cf0045d7",
+    "learned": "d52463d05d8f17ef815162282f36f1a6438fbd7eaba4053da1c10e0929fbb253"
+  },
+  "code": {
+    "afterimage_wm\\gen2\\runtime.py": "8f4d85d2484858355a8624d0e0ab64313bfad57decef92be032d43ad102ed6ef",
+    "sandbox\\pilot\\gen2\\solver.mjs": "dd1f616030eccfa33447250e9c3e78c79c0256f0fe7a7f830c3612fd8e1deee6",
+    "afterimage_wm\\gen2_pilot\\evaluate.py": "aa089fa7290ea9788541a6fa0a3c83f3df347558a4925a16c4d4f96149f6c345"
+  }
+}

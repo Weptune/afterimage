@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Physics transfer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#1b2943;font:14px system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:26px}header,nav,footer,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+header{justify-content:space-between}b{font-weight:650}h1{font-size:26px;letter-spacing:-1px;margin:6px 0}p{line-height:1.55;margin:7px 0;color:#55647c}
+small,label{font-size:12px;color:#5a6880}strong{color:#3658c6;font-size:12px;letter-spacing:1.6px}
+article,aside{border-radius:15px;background:white;border:1px solid #dbe1ec;padding:20px}
+nav{margin:18px 0}label{display:grid;gap:5px;flex:1}select,button{font:inherit;font-size:14px;color:#1b2943;border:1px solid #cad4e4;background:white;padding:9px;border-radius:8px}
+button{cursor:pointer}button.active{color:white;background:#284bc0;border-color:#284bc0}button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(270px,1fr);gap:15px}
+svg{display:block;width:100%;margin:9px 0}input{flex:1;accent-color:#284bc0}
+.legend{font-size:13px}.legend button{margin-left:auto}.a{color:#2253d4}.b{color:#c35319}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+dl{margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:10px}dd{margin:0;font-weight:650}
+hr{border:0;border-top:1px solid #e3e8f1;margin:16px 0}
+section{margin-top:16px;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 12px;text-align:right;border-bottom:1px solid #e3e8f1}td:first-child,th:first-child{text-align:left}th{color:#62718b;font-size:12px}
+@media(max-width:790px){main{padding:14px}.grid{grid-template-columns:1fr}nav{gap:9px}label{flex:1 1 45%}}
+</style>
+<main>
+<header><div><strong>AFTERIMAGE &nbsp; / &nbsp; BENCHMARK 01</strong><h1>Same action, different physics</h1></div><small>Simulator reference · 1.5 seconds · 120 Hz</small></header>
+<p>Compare two hidden settings of one law. Only the demonstration changes between the two model inputs. Each line follows the driven object's center.</p>
+<nav><label>Environment<select id="family"></select></label><label>Hidden effect<select id="law"></select></label><label>Instance<select id="seed"></select></label><label>Projection<select id="view"><option value="2">Top · XZ</option><option value="1">Side · XY</option><option value="3">End · ZY</option></select></label></nav>
+<div class="grid"><article>
+<div class="legend"><b class="a">● Setting A</b><b class="b">● Setting B</b><span>◎ Shared goal</span><button id="clip">View demonstration</button></div>
+<svg id="chart" viewBox="0 0 710 345" role="img" aria-label="Projected simulator paths in meters"></svg>
+<footer><button id="play">Replay</button><input type="range" aria-label="Sample frame" id="time" min="0" max="18" value="18"><b id="clock"></b></footer>
+</article><aside>
+<b id="cell"></b><div id="choices"></div><small id="impulses"></small><hr>
+<dl id="metrics"></dl><p id="reliable"></p><hr><b>Target at 1.5 s</b><p id="wins"></p>
+</aside></div>
+<section><article><b>How much harder is transfer?</b><p>Mean endpoint error in meters and the fraction of certified pairs solved on both settings. The clip matcher tries a fixed list of familiar laws. Neither control uses a trained model.</p>
+<table><thead><tr><th>Test condition</th><th>Pairs</th><th>Nominal error</th><th>Matched error</th><th>Certified pairs</th><th>Matched both</th></tr></thead><tbody id="results"></tbody></table>
+<p>Targets are evaluated in 3D. Circles show their projection. Stability uses a 10 cm endpoint tolerance. The cable, membrane, fracture and ripple probes are separate numerical systems excluded from the table.</p></article></section>
+</main>
+<script>
+const {cases,actions,report}=/*DATA*/
+const $=id=>document.getElementById(id)
+const names={familiar:'Familiar families','new-world':'New environment','new-law':'New law',both:'Both new'}
+const title=s=>s[0].toUpperCase()+s.slice(1)
+const options=(id,rows,k)=>$(id).replaceChildren(...[...new Set(rows.map(c=>c[k]))].map(x=>new Option(k==='seed'?'Layout '+(x+1):title(x),x)))
+options('family',cases,'family')
+$('family').value='gate'
+let row,index=0,clip=false,timer
+function chooseFamily(){
+ const rows=cases.filter(r=>r.family===$('family').value)
+ options('law',rows,'law');options('seed',rows,'seed')
+ if(rows.some(r=>r.law==='magnet'))$('law').value='magnet'
+ choose()
+}
+function choose(){
+ row=cases.find(r=>r.family===$('family').value&&r.law===$('law').value&&r.seed===+$('seed').value)
+ $('view').value=['gravity','bounce','buoyancy','ripples','cable','fracture','membrane'].includes(row.law)?'1':'2'
+ $('cell').textContent=names[row.cell]||'Separate stress probe'
+ const goal=row.checks.goal
+ select(goal?goal.wins[0][0]:row.checks.query.findIndex(q=>q.informative))
+}
+const meters=n=>n.toFixed(2)+' m'
+function select(i,show=false){
+ clearInterval(timer);$('play').textContent='Replay';$('time').value=18
+ index=Math.max(0,i);clip=show
+ const q=row.checks.query[index],g=row.checks.goal
+ $('choices').replaceChildren(...actions.map((_,j)=>{
+  const b=document.createElement('button');b.textContent=j+1;b.className=j===index&&!clip?'active':'';b.onclick=()=>select(j);return b
+ }))
+ $('clip').textContent=clip?'Back to action':'View demonstration'
+ $('impulses').textContent=clip?'Calibration only · outside the action menu':actions[index].map(a=>a.frame/12+' s  ('+a.impulse.join(', ')+')').join('  →  ')
+ $('metrics').innerHTML='<dt>Peak demo separation</dt><dd>'+meters(row.checks.demoGap)+'</dd>'+(clip?'':'<dt>Final separation¹</dt><dd>'+meters(q.gap)+'</dd><dt>Max timestep shift</dt><dd>'+meters(q.spread)+'</dd>')
+ $('reliable').textContent=clip?'Only this clip is provided before prediction.':(q.informative?'Stable and sensitive to the hidden effect.':q.robust?'Stable, with limited evidence of the hidden effect.':'Sensitive to timestep. Interpret with caution.')+' ¹ Minimum across rates.'
+ $('wins').innerHTML=g?'Radius '+meters(g.radius)+' · verified at all three rates<br><b class="a">A wins with '+g.wins[0].map(i=>i+1).join(', ')+'</b><br><b class="b">B wins with '+g.wins[1].map(i=>i+1).join(', ')+'</b>':'No certified shared target. Forecasting still counts.'
+ draw()
+}
+function draw(){
+ const tick=+$('time').value,a=+$('view').value,h=a===3?2:0,v=a===2?2:1
+ const paths=row.paths.map((p,j)=>[row.start,...(clip?row.clips[j]:p[index])])
+ const goal=!clip&&row.checks.goal,pts=paths.flat()
+ if(goal)for(const k of [-1,1])pts.push(goal.center.map(x=>x+k*goal.radius))
+ const range=i=>[Math.min(...pts.map(p=>p[i])),Math.max(...pts.map(p=>p[i]))]
+ const [l,r]=range(h),[b,t]=range(v),s=Math.min(590/Math.max(.15,r-l),245/Math.max(.15,t-b))
+ const x=n=>365+(n-(l+r)/2)*s,y=n=>165-(n-(t+b)/2)*s
+ const pos=p=>'cx="'+x(p[h])+'" cy="'+y(p[v])+'"'
+ const step=[.01,.02,.05,.1,.2,.5,1,2,5,10,20].find(d=>d*s>=50)||50
+ let html='<g stroke="#e8edf6" fill="#687893" font-size="12" text-anchor="middle">'
+ for(let k=Math.floor((l+r)/2/step)-9;k<=(l+r)/2/step+9;k++){
+   const u=x(k*step)
+   if(u>45&&u<690)html+='<path d="M'+u+' 14V304"/><text stroke="none" x="'+u+'" y="322">'+Number((k*step).toFixed(2))+'</text>'
+ }
+ for(let k=Math.floor((b+t)/2/step)-6;k<=(b+t)/2/step+6;k++){
+   const u=y(k*step)
+   if(u>16&&u<303)html+='<path d="M47 '+u+'H690"/><text stroke="none" x="24" y="'+(u+4)+'">'+Number((k*step).toFixed(2))+'</text>'
+ }
+ html+='</g>'
+ if(goal)html+='<circle '+pos(goal.center)+' r="'+s*goal.radius+'" fill="#1bae8516" stroke="#189775" stroke-dasharray="5 3"/>'
+ paths.forEach((path,i)=>{
+  const color=i?'#e07430':'#2459e0'
+  const line=p=>'<polyline points="'+p.map(q=>x(q[h])+','+y(q[v])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="3.5" stroke-linejoin="round" '
+  html+=line(path)+'opacity=".15"/>'+line(path.slice(0,tick+1))+'/>'+path.slice(0,tick+1).map(p=>'<circle '+pos(p)+' r="2.8" fill="'+color+'"/>').join('')+'<circle '+pos(path[tick])+' r="7" fill="'+color+'" stroke="white" stroke-width="2"/>'
+ })
+ $('chart').innerHTML=html+'<circle '+pos(row.start)+' r="5" fill="#192b4b"/>'
+ $('clock').textContent=(tick/12).toFixed(2)+' s'
+}
+$('family').onchange=chooseFamily;$('law').onchange=$('seed').onchange=choose;$('view').onchange=$('time').oninput=draw
+$('clip').onclick=()=>select(index,!clip)
+$('play').onclick=()=>{
+ clearInterval(timer);$('time').value=0;draw()
+ timer=setInterval(()=>{$('time').stepUp();draw();if(+$('time').value===18)clearInterval(timer)},1000/12)
+}
+$('results').innerHTML=Object.entries(report.cells).map(([name,c])=>'<tr><td>'+names[name]+'</td><td>'+c.pairs+'</td><td>'+meters(c.scores.nominal.fde)+'</td><td>'+meters(c.scores.match.fde)+'</td><td>'+c.planning+'</td><td>'+(100*c.scores.match.both).toFixed(1)+'%</td></tr>').join('')
+chooseFamily()
+</script></html>

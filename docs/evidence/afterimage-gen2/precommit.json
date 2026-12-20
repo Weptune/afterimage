@@ -1,0 +1,22 @@
+{
+  "offset": 202612,
+  "count": 2,
+  "seed": 31415,
+  "code": {
+    "afterimage_wm/gen2/dev.py": "ff95f69a51845e260b8fae85b1b38f9adf229b8e8ad5b858e157ef1832aeff83",
+    "afterimage_wm/gen2/fresh.py": "341245f724d1747603021ae59ae43ae31e02da225595331c3577c06090d12271",
+    "afterimage_wm/gen2/model.py": "ad6f3ba6825f30bd5b6cb67b58b75a83f6165f4f911395057a81212e167c00ea",
+    "afterimage_wm/gen2/profile.py": "746d4b676f000081a8837bb57ca13e12d098f989d6bcd784dc8d931b8e17c49b",
+    "afterimage_wm/gen2/runtime.py": "232a73a4c04999da9fa66ef5c2e05fce154fe9f583f00a8e869d548967584a1d",
+    "afterimage_wm/gen2/scene.py": "02de28192dc6c9ffd7ebffbb91e813ed3e0e0b019c36f74cd12a6601e71586e2",
+    "afterimage_wm/gen2/__init__.py": "42335cdc77ed81afc1a59c75c7f4923dfa1720985183ad2c025423192f1d5ddd",
+    "sandbox/pilot/gen2/solver.mjs": "463e6d5f2cb107f25fd5c2e0afd79418f13303681c80e5f5f595714c64320d9c",
+    "sandbox/pilot/diverse/engine.mjs": "7574efb5c8aba192f893e805ac9803859e60f4e70b2944fa22b14bc71ad473bc",
+    "sandbox/pilot/diverse/protocol.mjs": "43bd6eb8cbc950748f5733d6f4cbfb0d279831372d36258319084ba8eb8038ce",
+    "sandbox/pilot/diverse/arenas.mjs": "631e063be80da22cf2efb628ebf0bf8db45cf49b32637aaf2dc9b88a0fc06faa",
+    "sandbox/pilot/diverse/metrics.mjs": "2aa5c911a5310f10e3c0b1a48477c5bd078976555bb2a93e70cdff15ccf2c9fa",
+    "sandbox/pilot/diverse/evaluate.mjs": "3ff00e03ccbf2eec04d73608eef4390c6a44d1cf15340e66f0ac6a08d8d9f843",
+    "sandbox/pilot/diverse/predict.mjs": "d6d06a7b999e66f4536ef7ce22506cfdd4e186e7f10edc8cb90a5eb20f74c738",
+    "sandbox/pilot/diverse/build.mjs": "f0a145f451f1eb25d185bf1662003b12024db9b52597dcbcd0d2dd13b24e7a8a"
+  }
+}

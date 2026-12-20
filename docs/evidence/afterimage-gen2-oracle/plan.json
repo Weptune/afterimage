@@ -1,0 +1,17 @@
+{
+  "source": "gen2-residual-v1",
+  "models": [
+    "analytic",
+    "residual3181",
+    "counterfactual3181",
+    "residual6287",
+    "counterfactual6287",
+    "residual9011",
+    "counterfactual9011"
+  ],
+  "primary": "Both environment family and law unseen. Compare analytic against analytic plus a single learned system, averaged across three initializations separately by training objective. Score strict paired goals. Also report all cells and pooled seven-system ceiling.",
+  "oracle": "Top action succeeds if any model in pool is correct, independently per observed setting. Also report the stricter same-model-for-both ceiling. No mixing actions within a forecast.",
+  "gate": "One choice per clip based on lowest replay mean 3D position error across all frames and moving objects. Ties favor analytic, then fixed model order. Never consult a goal, truth or paired clip at selection.",
+  "secondary": "Fixed 20% improvement required to switch from analytic, actor-only mean, final third mean. Compare to expected uniform random selection. Evaluate whether error margins predict the correct system on decisions with just one correct. Also evaluate future endpoint error.",
+  "bootstrap": "5000 resamples of whole layouts with seeds averaged inside draw. No training or threshold fitting."
+}

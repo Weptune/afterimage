@@ -1,0 +1,1801 @@
+{
+  "checks": {
+    "layouts": 1600,
+    "branches": 40000,
+    "decisions": 10240,
+    "exact_replays": 264,
+    "files": 66
+  },
+  "worlds": {
+    "intercept": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.8302769634937659,
+          "random": 0.34498817505325863,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.9491852871874227,
+          "random": 0.6910811444140461,
+          "flat": 3,
+          "median_near_best": 16.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.9318775783391904,
+          "random": 0.6276819614358002,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.17527286703913453,
+          "reuse_loses_005": 70
+        },
+        "clearance": {
+          "ceiling": 0.5685535474307748,
+          "random": 0.3746912805480129,
+          "flat": 0,
+          "median_near_best": 9.0,
+          "reuse_gap": 0.3301998320718414,
+          "reuse_loses_005": 108
+        },
+        "depart": {
+          "ceiling": 0.9656229807638791,
+          "random": 0.6020974973929731,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.17120638825567844,
+          "reuse_loses_005": 80
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.18421137253945363,
+      "contact_fraction": 0.4575,
+      "distinct_contact_sets": 2,
+      "rotation_radians": 0.03883873477447196
+    },
+    "cascade": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.9479363080091999,
+          "random": 0.3564469837492937,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.9519626515611423,
+          "random": 0.4436388787441449,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.8046027742837534,
+          "random": 0.589087871044528,
+          "flat": 1,
+          "median_near_best": 5.0,
+          "reuse_gap": 0.1331941748106714,
+          "reuse_loses_005": 87
+        },
+        "clearance": {
+          "ceiling": 0.6481861881579758,
+          "random": 0.2754069170898422,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.4939360397431128,
+          "reuse_loses_005": 124
+        },
+        "depart": {
+          "ceiling": 0.9721792120858488,
+          "random": 0.6130494967415882,
+          "flat": 0,
+          "median_near_best": 4.0,
+          "reuse_gap": 0.09150680554625681,
+          "reuse_loses_005": 58
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.1619391798765435,
+      "contact_fraction": 1.0,
+      "distinct_contact_sets": 3,
+      "rotation_radians": 0.10656247219456418
+    },
+    "redirect": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.9075599704043632,
+          "random": 0.2880636354370603,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.9536003118939019,
+          "random": 0.5655645019265276,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.8954652585627452,
+          "random": 0.5769321271649086,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.2034003626824331,
+          "reuse_loses_005": 92
+        },
+        "clearance": {
+          "ceiling": 0.6442773445482066,
+          "random": 0.41318912151829534,
+          "flat": 0,
+          "median_near_best": 6.0,
+          "reuse_gap": 0.4057426466457213,
+          "reuse_loses_005": 123
+        },
+        "depart": {
+          "ceiling": 0.9662008964155987,
+          "random": 0.6137484416257717,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.1718964970147458,
+          "reuse_loses_005": 71
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.19021562540157966,
+      "contact_fraction": 1.0,
+      "distinct_contact_sets": 6,
+      "rotation_radians": 0.059802105315466175
+    },
+    "bank": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.6083439762564593,
+          "random": 0.06110998034662316,
+          "flat": 6,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.6688960741824359,
+          "random": 0.07358565178435068,
+          "flat": 1,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.5893618528690809,
+          "random": 0.2142012247938429,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.08922286267338558,
+          "reuse_loses_005": 59
+        },
+        "clearance": {
+          "ceiling": 0.9046136104806433,
+          "random": 0.6296084389761204,
+          "flat": 0,
+          "median_near_best": 6.0,
+          "reuse_gap": 0.6189504131900028,
+          "reuse_loses_005": 127
+        },
+        "depart": {
+          "ceiling": 0.783361830678039,
+          "random": 0.20475852955113416,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.26108758585186403,
+          "reuse_loses_005": 106
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.2178021238055864,
+      "contact_fraction": 0.995625,
+      "distinct_contact_sets": 8,
+      "rotation_radians": 0.35401819705424714
+    },
+    "push": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.918917505750052,
+          "random": 0.26431670884946823,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.9314915355806854,
+          "random": 0.28342462585027994,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.7364202246804687,
+          "random": 0.511935817277529,
+          "flat": 0,
+          "median_near_best": 5.0,
+          "reuse_gap": 0.02208218847732615,
+          "reuse_loses_005": 21
+        },
+        "clearance": {
+          "ceiling": 0.7300619391978,
+          "random": 0.34814101123651364,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.6007234010561218,
+          "reuse_loses_005": 128
+        },
+        "depart": {
+          "ceiling": 0.9593302896969036,
+          "random": 0.603781972956171,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.21158917556851542,
+          "reuse_loses_005": 111
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.19272270548725423,
+      "contact_fraction": 0.940625,
+      "distinct_contact_sets": 2,
+      "rotation_radians": 1.445646480823613
+    },
+    "flight": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.8523920458096701,
+          "random": 0.17498931402255472,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.7356941845958425,
+          "random": 0.11671932841831499,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.6609041458910234,
+          "random": 0.2845788047505136,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.09264044591654999,
+          "reuse_loses_005": 66
+        },
+        "clearance": {
+          "ceiling": 0.8595916403930709,
+          "random": 0.39532919048245446,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.6929877149751926,
+          "reuse_loses_005": 128
+        },
+        "depart": {
+          "ceiling": 0.8672018016933524,
+          "random": 0.37093242249567693,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.1508489446472816,
+          "reuse_loses_005": 70
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.2176159591157194,
+      "contact_fraction": 0.8775,
+      "distinct_contact_sets": 2,
+      "rotation_radians": 0.7409772023238475
+    },
+    "pegs": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.5545810551198667,
+          "random": 0.04684187335865312,
+          "flat": 10,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.5898895281428003,
+          "random": 0.056876030674941805,
+          "flat": 13,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.6379311276948791,
+          "random": 0.2439699916740685,
+          "flat": 1,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.08195507178737296,
+          "reuse_loses_005": 52
+        },
+        "clearance": {
+          "ceiling": 0.8981741225724276,
+          "random": 0.6514214117757462,
+          "flat": 0,
+          "median_near_best": 6.0,
+          "reuse_gap": 0.5368296314217886,
+          "reuse_loses_005": 127
+        },
+        "depart": {
+          "ceiling": 0.8140216435448253,
+          "random": 0.22959815053278143,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.15405652694620012,
+          "reuse_loses_005": 69
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.19979550037477045,
+      "contact_fraction": 1.0,
+      "distinct_contact_sets": 77,
+      "rotation_radians": 0.4427593879299457
+    },
+    "tether": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.923480351943469,
+          "random": 0.28028562028105336,
+          "flat": 1,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.7737424762849957,
+          "random": 0.09411637359850294,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.7546685614343197,
+          "random": 0.2453845043095688,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.1265736463372371,
+          "reuse_loses_005": 64
+        },
+        "clearance": {
+          "ceiling": 0.8114303594260722,
+          "random": 0.38797096258072755,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.63134907889445,
+          "reuse_loses_005": 128
+        },
+        "depart": {
+          "ceiling": 0.8355044504784634,
+          "random": 0.33312769235471196,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.10310813207503303,
+          "reuse_loses_005": 59
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.20143277896240364,
+      "contact_fraction": 0.0,
+      "distinct_contact_sets": 1,
+      "rotation_radians": 0.0
+    },
+    "swing": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.959733379907864,
+          "random": 0.4523117021551938,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.8905356892562792,
+          "random": 0.15562351397372753,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.7818299938443476,
+          "random": 0.36936473127773967,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.11445216457868955,
+          "reuse_loses_005": 82
+        },
+        "clearance": {
+          "ceiling": 0.7052720698529958,
+          "random": 0.32872020640716165,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.5461786358501755,
+          "reuse_loses_005": 127
+        },
+        "depart": {
+          "ceiling": 0.8511799004758382,
+          "random": 0.43091714366841777,
+          "flat": 0,
+          "median_near_best": 3.0,
+          "reuse_gap": 0.06971374128436343,
+          "reuse_loses_005": 54
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.15843765779262753,
+      "contact_fraction": 0.0,
+      "distinct_contact_sets": 1,
+      "rotation_radians": 0.0
+    },
+    "field": {
+      "tasks": {
+        "place": {
+          "ceiling": 0.4607026174917672,
+          "random": 0.029914227480751076,
+          "flat": 7,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "rendezvous": {
+          "ceiling": 0.4337892553877917,
+          "random": 0.0225031229769343,
+          "flat": 1,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.0,
+          "reuse_loses_005": 0
+        },
+        "handoff": {
+          "ceiling": 0.6038100076233663,
+          "random": 0.16481458756415468,
+          "flat": 0,
+          "median_near_best": 2.0,
+          "reuse_gap": 0.0996589476472379,
+          "reuse_loses_005": 64
+        },
+        "clearance": {
+          "ceiling": 0.9794314623346836,
+          "random": 0.7707561509556403,
+          "flat": 0,
+          "median_near_best": 6.0,
+          "reuse_gap": 0.6951379459932078,
+          "reuse_loses_005": 128
+        },
+        "depart": {
+          "ceiling": 0.744106178917377,
+          "random": 0.14314131405310213,
+          "flat": 0,
+          "median_near_best": 1.0,
+          "reuse_gap": 0.10751847624307276,
+          "reuse_loses_005": 53
+        }
+      },
+      "decisions_per_task": 128,
+      "blind_goal_loss": 0.16923239256030148,
+      "contact_fraction": 0.0,
+      "distinct_contact_sets": 1,
+      "rotation_radians": 0.0
+    }
+  },
+  "independent": {
+    "split": "probe",
+    "seeds": [
+      0
+    ],
+    "cells": {
+      "seen_world/seen_goal": {
+        "utility": 0.3496905120331859,
+        "best": 0.8546880678937452,
+        "random": 0.3053274107163269,
+        "regret": 0.5049975558605592,
+        "normalized_regret": 0.9243050224328334
+      },
+      "seen_world/new_goal": {
+        "utility": 0.5286560566175452,
+        "best": 0.8048785064537975,
+        "random": 0.4582862292823153,
+        "regret": 0.2762224498362523,
+        "normalized_regret": 0.8494581637094627
+      },
+      "new_world/seen_goal": {
+        "utility": 0.2522422331221904,
+        "best": 0.6983067941918542,
+        "random": 0.14230905806246974,
+        "regret": 0.44606456106966386,
+        "normalized_regret": 0.823141207052259
+      },
+      "new_world/new_goal": {
+        "utility": 0.5170520066569313,
+        "best": 0.7847799898499663,
+        "random": 0.35826557059615166,
+        "regret": 0.2677279831930351,
+        "normalized_regret": 0.6191831902373229
+      }
+    },
+    "worlds": {
+      "intercept": {
+        "place": {
+          "utility": 0.4079459153688078,
+          "best": 0.8302769634937659,
+          "random": 0.34498817505325863,
+          "regret": 0.4223310481249581,
+          "normalized_regret": 0.8702674740995643,
+          "utility_mse": 0.17345359105197072,
+          "by_seed": [
+            0.4079459153688078
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.7615136874478231,
+          "best": 0.9491852871874227,
+          "random": 0.6910811444140461,
+          "regret": 0.18767159973959957,
+          "normalized_regret": 0.7271157979993411,
+          "utility_mse": 0.07515257782741346,
+          "by_seed": [
+            0.7615136874478231
+          ]
+        },
+        "handoff": {
+          "utility": 0.6093380479721145,
+          "best": 0.9318775783391904,
+          "random": 0.6276819614358002,
+          "regret": 0.32253953036707583,
+          "normalized_regret": 1.060303017020497,
+          "utility_mse": 0.06117948561089687,
+          "by_seed": [
+            0.6093380479721145
+          ]
+        },
+        "clearance": {
+          "utility": 0.43094183071693304,
+          "best": 0.5685535474307748,
+          "random": 0.3746912805480129,
+          "regret": 0.13761171671384176,
+          "normalized_regret": 0.7098427090871807,
+          "utility_mse": 0.03396726575894389,
+          "by_seed": [
+            0.43094183071693304
+          ]
+        },
+        "depart": {
+          "utility": 0.577468962075609,
+          "best": 0.9656229807638791,
+          "random": 0.6020974973929731,
+          "regret": 0.38815401868827004,
+          "normalized_regret": 1.0677491302370006,
+          "utility_mse": 0.028294752562248827,
+          "by_seed": [
+            0.577468962075609
+          ]
+        }
+      },
+      "cascade": {
+        "place": {
+          "utility": 0.24775002396116452,
+          "best": 0.9479363080091999,
+          "random": 0.3564469837492937,
+          "regret": 0.7001862840480354,
+          "normalized_regret": 1.1837682530012439,
+          "utility_mse": 0.2084948117082225,
+          "by_seed": [
+            0.24775002396116452
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.32017803787788,
+          "best": 0.9519626515611423,
+          "random": 0.4436388787441449,
+          "regret": 0.6317846136832623,
+          "normalized_regret": 1.2428783532630734,
+          "utility_mse": 0.21731683633766846,
+          "by_seed": [
+            0.32017803787788
+          ]
+        },
+        "handoff": {
+          "utility": 0.44204662429024955,
+          "best": 0.8046027742837534,
+          "random": 0.589087871044528,
+          "regret": 0.36255614999350383,
+          "normalized_regret": 1.6822787869619393,
+          "utility_mse": 0.19495461718598,
+          "by_seed": [
+            0.44204662429024955
+          ]
+        },
+        "clearance": {
+          "utility": 0.529700719929171,
+          "best": 0.6481861881579758,
+          "random": 0.2754069170898422,
+          "regret": 0.11848546822880479,
+          "normalized_regret": 0.31784349995992395,
+          "utility_mse": 0.2965778245155972,
+          "by_seed": [
+            0.529700719929171
+          ]
+        },
+        "depart": {
+          "utility": 0.44084172443922265,
+          "best": 0.9721792120858488,
+          "random": 0.6130494967415882,
+          "regret": 0.5313374876466261,
+          "normalized_regret": 1.47951412802833,
+          "utility_mse": 0.07296408446423347,
+          "by_seed": [
+            0.44084172443922265
+          ]
+        }
+      },
+      "redirect": {
+        "place": {
+          "utility": 0.1771052919994427,
+          "best": 0.9075599704043632,
+          "random": 0.2880636354370603,
+          "regret": 0.7304546784049205,
+          "normalized_regret": 1.1791105728550826,
+          "utility_mse": 0.2035679485878209,
+          "by_seed": [
+            0.1771052919994427
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.5018105015754933,
+          "best": 0.9536003118939019,
+          "random": 0.5655645019265276,
+          "regret": 0.4517898103184086,
+          "normalized_regret": 1.1642992701018875,
+          "utility_mse": 0.15440294049065106,
+          "by_seed": [
+            0.5018105015754933
+          ]
+        },
+        "handoff": {
+          "utility": 0.6326763139370769,
+          "best": 0.8954652585627452,
+          "random": 0.5769321271649086,
+          "regret": 0.26278894462566826,
+          "normalized_regret": 0.8249972097798963,
+          "utility_mse": 0.0782170721712817,
+          "by_seed": [
+            0.6326763139370769
+          ]
+        },
+        "clearance": {
+          "utility": 0.3629155890506626,
+          "best": 0.6442773445482066,
+          "random": 0.41318912151829534,
+          "regret": 0.281361755497544,
+          "normalized_regret": 1.217551252973742,
+          "utility_mse": 0.08620123179738537,
+          "by_seed": [
+            0.3629155890506626
+          ]
+        },
+        "depart": {
+          "utility": 0.753778630690879,
+          "best": 0.9662008964155987,
+          "random": 0.6137484416257717,
+          "regret": 0.21242226572471967,
+          "normalized_regret": 0.6026976485421004,
+          "utility_mse": 0.048656855369999974,
+          "by_seed": [
+            0.753778630690879
+          ]
+        }
+      },
+      "bank": {
+        "place": {
+          "utility": 0.034359182043444875,
+          "best": 0.6083439762564593,
+          "random": 0.06110998034662316,
+          "regret": 0.5739847942130144,
+          "normalized_regret": 1.0488836558092525,
+          "utility_mse": 0.041947646591589026,
+          "by_seed": [
+            0.034359182043444875
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.3077253787336285,
+          "best": 0.6688960741824359,
+          "random": 0.07358565178435068,
+          "regret": 0.3611706954488074,
+          "normalized_regret": 0.6066930493067899,
+          "utility_mse": 0.03548907133196811,
+          "by_seed": [
+            0.3077253787336285
+          ]
+        },
+        "handoff": {
+          "utility": 0.43024006433748474,
+          "best": 0.5893618528690809,
+          "random": 0.2142012247938429,
+          "regret": 0.1591217885315962,
+          "normalized_regret": 0.4241430913152339,
+          "utility_mse": 0.04609365994533642,
+          "by_seed": [
+            0.43024006433748474
+          ]
+        },
+        "clearance": {
+          "utility": 0.731136193668553,
+          "best": 0.9046136104806433,
+          "random": 0.6296084389761204,
+          "regret": 0.17347741681209028,
+          "normalized_regret": 0.6308151074505782,
+          "utility_mse": 0.1530803888633602,
+          "by_seed": [
+            0.731136193668553
+          ]
+        },
+        "depart": {
+          "utility": 0.32245263321785245,
+          "best": 0.783361830678039,
+          "random": 0.20475852955113416,
+          "regret": 0.46090919746018655,
+          "normalized_regret": 0.7965892979913979,
+          "utility_mse": 0.08879803837577051,
+          "by_seed": [
+            0.32245263321785245
+          ]
+        }
+      },
+      "push": {
+        "place": {
+          "utility": 0.21000612819255896,
+          "best": 0.918917505750052,
+          "random": 0.26431670884946823,
+          "regret": 0.7089113775574931,
+          "normalized_regret": 1.082967483257063,
+          "utility_mse": 0.15237183304117147,
+          "by_seed": [
+            0.21000612819255896
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.24097640646138851,
+          "best": 0.9314915355806854,
+          "random": 0.28342462585027994,
+          "regret": 0.6905151291192969,
+          "normalized_regret": 1.0654997481765422,
+          "utility_mse": 0.15979069697013518,
+          "by_seed": [
+            0.24097640646138851
+          ]
+        },
+        "handoff": {
+          "utility": 0.43968218833915207,
+          "best": 0.7364202246804687,
+          "random": 0.511935817277529,
+          "regret": 0.2967380363413167,
+          "normalized_regret": 1.3218648002071913,
+          "utility_mse": 0.1137606683148598,
+          "by_seed": [
+            0.43968218833915207
+          ]
+        },
+        "clearance": {
+          "utility": 0.5049109925274429,
+          "best": 0.7300619391978,
+          "random": 0.34814101123651364,
+          "regret": 0.22515094667035718,
+          "normalized_regret": 0.5895224120663524,
+          "utility_mse": 0.1334350614425653,
+          "by_seed": [
+            0.5049109925274429
+          ]
+        },
+        "depart": {
+          "utility": 0.457112250562529,
+          "best": 0.9593302896969036,
+          "random": 0.603781972956171,
+          "regret": 0.5022180391343746,
+          "normalized_regret": 1.4125169927343353,
+          "utility_mse": 0.06523325074269559,
+          "by_seed": [
+            0.457112250562529
+          ]
+        }
+      },
+      "flight": {
+        "place": {
+          "utility": 0.4859754464701636,
+          "best": 0.8523920458096701,
+          "random": 0.17498931402255472,
+          "regret": 0.3664165993395065,
+          "normalized_regret": 0.5409139676375836,
+          "utility_mse": 0.08745163546327595,
+          "by_seed": [
+            0.4859754464701636
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.5009401442664352,
+          "best": 0.7356941845958425,
+          "random": 0.11671932841831499,
+          "regret": 0.23475404032940728,
+          "normalized_regret": 0.3792626436865761,
+          "utility_mse": 0.050789345800650365,
+          "by_seed": [
+            0.5009401442664352
+          ]
+        },
+        "handoff": {
+          "utility": 0.5707068115080829,
+          "best": 0.6609041458910234,
+          "random": 0.2845788047505136,
+          "regret": 0.09019733438294053,
+          "normalized_regret": 0.23967914068604607,
+          "utility_mse": 0.09656496900040011,
+          "by_seed": [
+            0.5707068115080829
+          ]
+        },
+        "clearance": {
+          "utility": 0.7750014511138139,
+          "best": 0.8595916403930709,
+          "random": 0.39532919048245446,
+          "regret": 0.08459018927925699,
+          "normalized_regret": 0.1822033836584091,
+          "utility_mse": 0.16544744437994957,
+          "by_seed": [
+            0.7750014511138139
+          ]
+        },
+        "depart": {
+          "utility": 0.5048579907389827,
+          "best": 0.8672018016933524,
+          "random": 0.37093242249567693,
+          "regret": 0.3623438109543696,
+          "normalized_regret": 0.730135338070173,
+          "utility_mse": 0.13223750815322974,
+          "by_seed": [
+            0.5048579907389827
+          ]
+        }
+      },
+      "pegs": {
+        "place": {
+          "utility": 0.05338999665127263,
+          "best": 0.5545810551198667,
+          "random": 0.04684187335865312,
+          "regret": 0.501191058468594,
+          "normalized_regret": 0.9871033721094641,
+          "utility_mse": 0.027164144771795396,
+          "by_seed": [
+            0.05338999665127263
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.13548946129097034,
+          "best": 0.5898895281428003,
+          "random": 0.056876030674941805,
+          "regret": 0.45440006685182993,
+          "normalized_regret": 0.8525113698067862,
+          "utility_mse": 0.033880833616999985,
+          "by_seed": [
+            0.13548946129097034
+          ]
+        },
+        "handoff": {
+          "utility": 0.3869781613461407,
+          "best": 0.6379311276948791,
+          "random": 0.2439699916740685,
+          "regret": 0.2509529663487384,
+          "normalized_regret": 0.6369992961323019,
+          "utility_mse": 0.0729635030731966,
+          "by_seed": [
+            0.3869781613461407
+          ]
+        },
+        "clearance": {
+          "utility": 0.6578594063244995,
+          "best": 0.8981741225724276,
+          "random": 0.6514214117757462,
+          "regret": 0.2403147162479281,
+          "normalized_regret": 0.9739091233163472,
+          "utility_mse": 0.12638972596772025,
+          "by_seed": [
+            0.6578594063244995
+          ]
+        },
+        "depart": {
+          "utility": 0.3249335935727776,
+          "best": 0.8140216435448253,
+          "random": 0.22959815053278143,
+          "regret": 0.4890880499720477,
+          "normalized_regret": 0.8368726716500572,
+          "utility_mse": 0.11190183852235418,
+          "by_seed": [
+            0.3249335935727776
+          ]
+        }
+      },
+      "tether": {
+        "place": {
+          "utility": 0.4555229135325136,
+          "best": 0.923480351943469,
+          "random": 0.28028562028105336,
+          "regret": 0.4679574384109554,
+          "normalized_regret": 0.7275517279214369,
+          "utility_mse": 0.17962973936031482,
+          "by_seed": [
+            0.4555229135325136
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.17509785179186202,
+          "best": 0.7737424762849957,
+          "random": 0.09411637359850294,
+          "regret": 0.5986446244931337,
+          "normalized_regret": 0.8808440731260211,
+          "utility_mse": 0.057991305129243595,
+          "by_seed": [
+            0.17509785179186202
+          ]
+        },
+        "handoff": {
+          "utility": 0.4310056574092519,
+          "best": 0.7546685614343197,
+          "random": 0.2453845043095688,
+          "regret": 0.3236629040250678,
+          "normalized_regret": 0.6355253016408198,
+          "utility_mse": 0.062277095124981245,
+          "by_seed": [
+            0.4310056574092519
+          ]
+        },
+        "clearance": {
+          "utility": 0.6722265396317224,
+          "best": 0.8114303594260722,
+          "random": 0.38797096258072755,
+          "regret": 0.13920381979434981,
+          "normalized_regret": 0.32873002897415843,
+          "utility_mse": 0.2870204014769483,
+          "by_seed": [
+            0.6722265396317224
+          ]
+        },
+        "depart": {
+          "utility": 0.6336758995739491,
+          "best": 0.8355044504784634,
+          "random": 0.33312769235471196,
+          "regret": 0.20182855090451435,
+          "normalized_regret": 0.40174738906770346,
+          "utility_mse": 0.14972430054045877,
+          "by_seed": [
+            0.6336758995739491
+          ]
+        }
+      },
+      "swing": {
+        "place": {
+          "utility": 0.675899427604769,
+          "best": 0.959733379907864,
+          "random": 0.4523117021551938,
+          "regret": 0.28383395230309505,
+          "normalized_regret": 0.5593650503072174,
+          "utility_mse": 0.34726734091956724,
+          "by_seed": [
+            0.675899427604769
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.4769831096191155,
+          "best": 0.8905356892562792,
+          "random": 0.15562351397372753,
+          "regret": 0.41355257963716374,
+          "normalized_regret": 0.5627238104718637,
+          "utility_mse": 0.09990063864477056,
+          "by_seed": [
+            0.4769831096191155
+          ]
+        },
+        "handoff": {
+          "utility": 0.6160719443341234,
+          "best": 0.7818299938443476,
+          "random": 0.36936473127773967,
+          "regret": 0.16575804951022421,
+          "normalized_regret": 0.40187153817215426,
+          "utility_mse": 0.18353605509730608,
+          "by_seed": [
+            0.6160719443341234
+          ]
+        },
+        "clearance": {
+          "utility": 0.2719355433708872,
+          "best": 0.7052720698529958,
+          "random": 0.32872020640716165,
+          "regret": 0.43333652648210863,
+          "normalized_regret": 1.1508017050204897,
+          "utility_mse": 0.363003723453069,
+          "by_seed": [
+            0.2719355433708872
+          ]
+        },
+        "depart": {
+          "utility": 0.6927493762051171,
+          "best": 0.8511799004758382,
+          "random": 0.43091714366841777,
+          "regret": 0.15843052427072113,
+          "normalized_regret": 0.376979691168113,
+          "utility_mse": 0.23936064546768784,
+          "by_seed": [
+            0.6927493762051171
+          ]
+        }
+      },
+      "field": {
+        "place": {
+          "utility": 0.014882303982492403,
+          "best": 0.4607026174917672,
+          "random": 0.029914227480751076,
+          "regret": 0.4458203135092748,
+          "normalized_regret": 1.0348939847192127,
+          "utility_mse": 0.02173171354175098,
+          "by_seed": [
+            0.014882303982492403
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.030672800504527607,
+          "best": 0.4337892553877917,
+          "random": 0.0225031229769343,
+          "regret": 0.4031164548832641,
+          "normalized_regret": 0.9801362679560707,
+          "utility_mse": 0.01885505250149833,
+          "by_seed": [
+            0.030672800504527607
+          ]
+        },
+        "handoff": {
+          "utility": 0.44994896124543493,
+          "best": 0.6038100076233663,
+          "random": 0.16481458756415468,
+          "regret": 0.1538610463779314,
+          "normalized_regret": 0.35048439994471614,
+          "utility_mse": 0.020450672504519072,
+          "by_seed": [
+            0.44994896124543493
+          ]
+        },
+        "clearance": {
+          "utility": 0.9013652606627582,
+          "best": 0.9794314623346836,
+          "random": 0.7707561509556403,
+          "regret": 0.07806620167192535,
+          "normalized_regret": 0.3741036788493099,
+          "utility_mse": 0.09037837269822441,
+          "by_seed": [
+            0.9013652606627582
+          ]
+        },
+        "depart": {
+          "utility": 0.16587373620651286,
+          "best": 0.744106178917377,
+          "random": 0.14314131405310213,
+          "regret": 0.578232442710864,
+          "normalized_regret": 0.962173458911704,
+          "utility_mse": 0.07770913869527693,
+          "by_seed": [
+            0.16587373620651286
+          ]
+        }
+      }
+    },
+    "marker_error": {
+      "intercept": {
+        "mean_m": 0.04765437915921211,
+        "final_m": 0.17091351747512817
+      },
+      "cascade": {
+        "mean_m": 0.1799662709236145,
+        "final_m": 0.4769054651260376
+      },
+      "redirect": {
+        "mean_m": 0.08443733304738998,
+        "final_m": 0.2634223997592926
+      },
+      "bank": {
+        "mean_m": 0.4879903495311737,
+        "final_m": 1.2676023244857788
+      },
+      "push": {
+        "mean_m": 0.16314533352851868,
+        "final_m": 0.3096450865268707
+      },
+      "flight": {
+        "mean_m": 0.33854174613952637,
+        "final_m": 1.158047080039978
+      },
+      "pegs": {
+        "mean_m": 0.6171813011169434,
+        "final_m": 1.4626199007034302
+      },
+      "tether": {
+        "mean_m": 0.5332344174385071,
+        "final_m": 1.234692096710205
+      },
+      "swing": {
+        "mean_m": 0.7929797172546387,
+        "final_m": 2.006042718887329
+      },
+      "field": {
+        "mean_m": 0.4609229862689972,
+        "final_m": 1.1474872827529907
+      }
+    }
+  },
+  "known_physics": {
+    "split": "probe",
+    "seeds": [
+      0
+    ],
+    "cells": {
+      "seen_world/seen_goal": {
+        "utility": 0.8546880678937452,
+        "best": 0.8546880678937452,
+        "random": 0.3053274107163269,
+        "regret": 0.0,
+        "normalized_regret": 0.0
+      },
+      "seen_world/new_goal": {
+        "utility": 0.8048785064537975,
+        "best": 0.8048785064537975,
+        "random": 0.4582862292823153,
+        "regret": 0.0,
+        "normalized_regret": 0.0
+      },
+      "new_world/seen_goal": {
+        "utility": 0.37169112378724334,
+        "best": 0.6983067941918542,
+        "random": 0.14230905806246974,
+        "regret": 0.3266156704046108,
+        "normalized_regret": 0.5931893643127277
+      },
+      "new_world/new_goal": {
+        "utility": 0.5987483177043241,
+        "best": 0.7847799898499663,
+        "random": 0.35826557059615166,
+        "regret": 0.18603167214564223,
+        "normalized_regret": 0.41520143264576403
+      }
+    },
+    "worlds": {
+      "intercept": {
+        "place": {
+          "utility": 0.8302769634937659,
+          "best": 0.8302769634937659,
+          "random": 0.34498817505325863,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8302769634937659
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.9491852871874227,
+          "best": 0.9491852871874227,
+          "random": 0.6910811444140461,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9491852871874227
+          ]
+        },
+        "handoff": {
+          "utility": 0.9318775783391904,
+          "best": 0.9318775783391904,
+          "random": 0.6276819614358002,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9318775783391904
+          ]
+        },
+        "clearance": {
+          "utility": 0.5685535474307748,
+          "best": 0.5685535474307748,
+          "random": 0.3746912805480129,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.5685535474307748
+          ]
+        },
+        "depart": {
+          "utility": 0.9656229807638791,
+          "best": 0.9656229807638791,
+          "random": 0.6020974973929731,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9656229807638791
+          ]
+        }
+      },
+      "cascade": {
+        "place": {
+          "utility": 0.9479363080091999,
+          "best": 0.9479363080091999,
+          "random": 0.3564469837492937,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9479363080091999
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.9519626515611423,
+          "best": 0.9519626515611423,
+          "random": 0.4436388787441449,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9519626515611423
+          ]
+        },
+        "handoff": {
+          "utility": 0.8046027742837534,
+          "best": 0.8046027742837534,
+          "random": 0.589087871044528,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8046027742837534
+          ]
+        },
+        "clearance": {
+          "utility": 0.6481861881579758,
+          "best": 0.6481861881579758,
+          "random": 0.2754069170898422,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6481861881579758
+          ]
+        },
+        "depart": {
+          "utility": 0.9721792120858488,
+          "best": 0.9721792120858488,
+          "random": 0.6130494967415882,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9721792120858488
+          ]
+        }
+      },
+      "redirect": {
+        "place": {
+          "utility": 0.9075599704043632,
+          "best": 0.9075599704043632,
+          "random": 0.2880636354370603,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9075599704043632
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.9536003118939019,
+          "best": 0.9536003118939019,
+          "random": 0.5655645019265276,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9536003118939019
+          ]
+        },
+        "handoff": {
+          "utility": 0.8954652585627452,
+          "best": 0.8954652585627452,
+          "random": 0.5769321271649086,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8954652585627452
+          ]
+        },
+        "clearance": {
+          "utility": 0.6442773445482066,
+          "best": 0.6442773445482066,
+          "random": 0.41318912151829534,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6442773445482066
+          ]
+        },
+        "depart": {
+          "utility": 0.9662008964155987,
+          "best": 0.9662008964155987,
+          "random": 0.6137484416257717,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9662008964155987
+          ]
+        }
+      },
+      "bank": {
+        "place": {
+          "utility": 0.6083439762564593,
+          "best": 0.6083439762564593,
+          "random": 0.06110998034662316,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6083439762564593
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.6688960741824359,
+          "best": 0.6688960741824359,
+          "random": 0.07358565178435068,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6688960741824359
+          ]
+        },
+        "handoff": {
+          "utility": 0.5893618528690809,
+          "best": 0.5893618528690809,
+          "random": 0.2142012247938429,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.5893618528690809
+          ]
+        },
+        "clearance": {
+          "utility": 0.9046136104806433,
+          "best": 0.9046136104806433,
+          "random": 0.6296084389761204,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9046136104806433
+          ]
+        },
+        "depart": {
+          "utility": 0.783361830678039,
+          "best": 0.783361830678039,
+          "random": 0.20475852955113416,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.783361830678039
+          ]
+        }
+      },
+      "push": {
+        "place": {
+          "utility": 0.918917505750052,
+          "best": 0.918917505750052,
+          "random": 0.26431670884946823,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.918917505750052
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.9314915355806854,
+          "best": 0.9314915355806854,
+          "random": 0.28342462585027994,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9314915355806854
+          ]
+        },
+        "handoff": {
+          "utility": 0.7364202246804687,
+          "best": 0.7364202246804687,
+          "random": 0.511935817277529,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.7364202246804687
+          ]
+        },
+        "clearance": {
+          "utility": 0.7300619391978,
+          "best": 0.7300619391978,
+          "random": 0.34814101123651364,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.7300619391978
+          ]
+        },
+        "depart": {
+          "utility": 0.9593302896969036,
+          "best": 0.9593302896969036,
+          "random": 0.603781972956171,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.9593302896969036
+          ]
+        }
+      },
+      "flight": {
+        "place": {
+          "utility": 0.8523920458096701,
+          "best": 0.8523920458096701,
+          "random": 0.17498931402255472,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8523920458096701
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.7356941845958425,
+          "best": 0.7356941845958425,
+          "random": 0.11671932841831499,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.7356941845958425
+          ]
+        },
+        "handoff": {
+          "utility": 0.6609041458910234,
+          "best": 0.6609041458910234,
+          "random": 0.2845788047505136,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6609041458910234
+          ]
+        },
+        "clearance": {
+          "utility": 0.8595916403930709,
+          "best": 0.8595916403930709,
+          "random": 0.39532919048245446,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8595916403930709
+          ]
+        },
+        "depart": {
+          "utility": 0.8672018016933524,
+          "best": 0.8672018016933524,
+          "random": 0.37093242249567693,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8672018016933524
+          ]
+        }
+      },
+      "pegs": {
+        "place": {
+          "utility": 0.5545810551198667,
+          "best": 0.5545810551198667,
+          "random": 0.04684187335865312,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.5545810551198667
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.5898895281428003,
+          "best": 0.5898895281428003,
+          "random": 0.056876030674941805,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.5898895281428003
+          ]
+        },
+        "handoff": {
+          "utility": 0.6379311276948791,
+          "best": 0.6379311276948791,
+          "random": 0.2439699916740685,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.6379311276948791
+          ]
+        },
+        "clearance": {
+          "utility": 0.8981741225724276,
+          "best": 0.8981741225724276,
+          "random": 0.6514214117757462,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8981741225724276
+          ]
+        },
+        "depart": {
+          "utility": 0.8140216435448253,
+          "best": 0.8140216435448253,
+          "random": 0.22959815053278143,
+          "regret": 0.0,
+          "normalized_regret": 0.0,
+          "utility_mse": 0.0,
+          "by_seed": [
+            0.8140216435448253
+          ]
+        }
+      },
+      "tether": {
+        "place": {
+          "utility": 0.4555229135325136,
+          "best": 0.923480351943469,
+          "random": 0.28028562028105336,
+          "regret": 0.4679574384109554,
+          "normalized_regret": 0.7275517279214369,
+          "utility_mse": 0.17962973936031482,
+          "by_seed": [
+            0.4555229135325136
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.17509785179186202,
+          "best": 0.7737424762849957,
+          "random": 0.09411637359850294,
+          "regret": 0.5986446244931337,
+          "normalized_regret": 0.8808440731260211,
+          "utility_mse": 0.057991305129243595,
+          "by_seed": [
+            0.17509785179186202
+          ]
+        },
+        "handoff": {
+          "utility": 0.4310056574092519,
+          "best": 0.7546685614343197,
+          "random": 0.2453845043095688,
+          "regret": 0.3236629040250678,
+          "normalized_regret": 0.6355253016408198,
+          "utility_mse": 0.062277095124981245,
+          "by_seed": [
+            0.4310056574092519
+          ]
+        },
+        "clearance": {
+          "utility": 0.6722265396317224,
+          "best": 0.8114303594260722,
+          "random": 0.38797096258072755,
+          "regret": 0.13920381979434981,
+          "normalized_regret": 0.32873002897415843,
+          "utility_mse": 0.2870204014769483,
+          "by_seed": [
+            0.6722265396317224
+          ]
+        },
+        "depart": {
+          "utility": 0.6336758995739491,
+          "best": 0.8355044504784634,
+          "random": 0.33312769235471196,
+          "regret": 0.20182855090451435,
+          "normalized_regret": 0.40174738906770346,
+          "utility_mse": 0.14972430054045877,
+          "by_seed": [
+            0.6336758995739491
+          ]
+        }
+      },
+      "swing": {
+        "place": {
+          "utility": 0.675899427604769,
+          "best": 0.959733379907864,
+          "random": 0.4523117021551938,
+          "regret": 0.28383395230309505,
+          "normalized_regret": 0.5593650503072174,
+          "utility_mse": 0.34726734091956724,
+          "by_seed": [
+            0.675899427604769
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.4769831096191155,
+          "best": 0.8905356892562792,
+          "random": 0.15562351397372753,
+          "regret": 0.41355257963716374,
+          "normalized_regret": 0.5627238104718637,
+          "utility_mse": 0.09990063864477056,
+          "by_seed": [
+            0.4769831096191155
+          ]
+        },
+        "handoff": {
+          "utility": 0.6160719443341234,
+          "best": 0.7818299938443476,
+          "random": 0.36936473127773967,
+          "regret": 0.16575804951022421,
+          "normalized_regret": 0.40187153817215426,
+          "utility_mse": 0.18353605509730608,
+          "by_seed": [
+            0.6160719443341234
+          ]
+        },
+        "clearance": {
+          "utility": 0.2719355433708872,
+          "best": 0.7052720698529958,
+          "random": 0.32872020640716165,
+          "regret": 0.43333652648210863,
+          "normalized_regret": 1.1508017050204897,
+          "utility_mse": 0.363003723453069,
+          "by_seed": [
+            0.2719355433708872
+          ]
+        },
+        "depart": {
+          "utility": 0.6927493762051171,
+          "best": 0.8511799004758382,
+          "random": 0.43091714366841777,
+          "regret": 0.15843052427072113,
+          "normalized_regret": 0.376979691168113,
+          "utility_mse": 0.23936064546768784,
+          "by_seed": [
+            0.6927493762051171
+          ]
+        }
+      },
+      "field": {
+        "place": {
+          "utility": 0.014882303982492403,
+          "best": 0.4607026174917672,
+          "random": 0.029914227480751076,
+          "regret": 0.4458203135092748,
+          "normalized_regret": 1.0348939847192127,
+          "utility_mse": 0.02173171354175098,
+          "by_seed": [
+            0.014882303982492403
+          ]
+        },
+        "rendezvous": {
+          "utility": 0.030672800504527607,
+          "best": 0.4337892553877917,
+          "random": 0.0225031229769343,
+          "regret": 0.4031164548832641,
+          "normalized_regret": 0.9801362679560707,
+          "utility_mse": 0.01885505250149833,
+          "by_seed": [
+            0.030672800504527607
+          ]
+        },
+        "handoff": {
+          "utility": 0.44994896124543493,
+          "best": 0.6038100076233663,
+          "random": 0.16481458756415468,
+          "regret": 0.1538610463779314,
+          "normalized_regret": 0.35048439994471614,
+          "utility_mse": 0.020450672504519072,
+          "by_seed": [
+            0.44994896124543493
+          ]
+        },
+        "clearance": {
+          "utility": 0.9013652606627582,
+          "best": 0.9794314623346836,
+          "random": 0.7707561509556403,
+          "regret": 0.07806620167192535,
+          "normalized_regret": 0.3741036788493099,
+          "utility_mse": 0.09037837269822441,
+          "by_seed": [
+            0.9013652606627582
+          ]
+        },
+        "depart": {
+          "utility": 0.16587373620651286,
+          "best": 0.744106178917377,
+          "random": 0.14314131405310213,
+          "regret": 0.578232442710864,
+          "normalized_regret": 0.962173458911704,
+          "utility_mse": 0.07770913869527693,
+          "by_seed": [
+            0.16587373620651286
+          ]
+        }
+      }
+    },
+    "marker_error": {
+      "intercept": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "cascade": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "redirect": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "bank": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "push": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "flight": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "pegs": {
+        "mean_m": 0.0,
+        "final_m": 0.0
+      },
+      "tether": {
+        "mean_m": 0.5332344174385071,
+        "final_m": 1.234692096710205
+      },
+      "swing": {
+        "mean_m": 0.7929797172546387,
+        "final_m": 2.006042718887329
+      },
+      "field": {
+        "mean_m": 0.4609229862689972,
+        "final_m": 1.1474872827529907
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+"""Single-mechanism substitution study."""

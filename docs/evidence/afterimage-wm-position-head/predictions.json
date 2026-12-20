@@ -1,0 +1,10 @@
+{
+  "frozen": "637fcf0125f0a13cf276797050f488500a0f530e1703db73ee308fd06f71e6e5",
+  "code": "e6ffd9181828f733dcacd8e565b2a3e7eedd70cc8b0633662e1af0c157dcbafb",
+  "manifest": "a2807cfae669831c7a8f8ead4405f4e8a6f126c492bc8d09e5fdcb91e39ab531",
+  "file": "dbc2acb0b609a9a170ac1e84f10ebffa259810ab10a475cb6b3a50d3c4d38b56",
+  "weights": {
+    "frozen_visual_probe.pt": "57340cde19a56e9ed75dd010c0b0e44571cb284151cc84ac639724add92ee73a",
+    "dinov2_vits14_pretrain.pth": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
+  }
+}

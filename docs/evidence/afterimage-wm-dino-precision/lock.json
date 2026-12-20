@@ -1,0 +1,140 @@
+{
+  "code": "ef72b67e14778b2c572da7c9e485588a8655b1e6b2009beced95301638b72738",
+  "features": "ddaec6e375719be06538e5fcf777520614a92c9b82bf1c00d335891eb201321f",
+  "methods": {
+    "registered": {
+      "sha": "b4aa348c71cca162ae236f73add1576c68f09e0f8eb3d3d8b3a81af3cca1106b",
+      "dev": [
+        2.0966403681371233,
+        1.691542393001725
+      ],
+      "band": 0.15,
+      "ridge": 0.03,
+      "n": 128
+    },
+    "patch": {
+      "sha": "5f8f7bf408b8a38215106cb3736147da924386d36e7177b98b9b9d291b041936",
+      "dev": [
+        1.1867211285583261,
+        1.7406456037871827
+      ],
+      "band": 0.15,
+      "ridge": 1e-06,
+      "n": 128
+    },
+    "patch_aug": {
+      "sha": "f3ebcec0dd7ece48b7fa596bfb36af1884239e36e4b8fff46338fd35092249f5",
+      "dev": [
+        0.32568579912366236,
+        0.28809220995675433
+      ],
+      "band": 0.0,
+      "ridge": 0.0001,
+      "n": 1152
+    },
+    "block1": {
+      "sha": "f1946aa5dfdd576b75405c6de4a11addc114d1546e3d863784619857b32b3b60",
+      "dev": [
+        1.036891666016028,
+        1.339259761632173
+      ],
+      "band": 0.0,
+      "ridge": 1e-06,
+      "n": 128
+    },
+    "block1_aug": {
+      "sha": "ea5cd3987e5f7efaca270be5d882b000048c1b9ebca61c0d194911f63180b3be",
+      "dev": [
+        0.36107365354007737,
+        0.40980889952218624
+      ],
+      "band": 0.0,
+      "ridge": 0.003,
+      "n": 1152
+    },
+    "block3": {
+      "sha": "46dfb1af4fc1a51a0f9ad0c21ad372d0f40b023418178128a9e53996c93e4dfe",
+      "dev": [
+        0.9450685602842039,
+        1.0743246334363765
+      ],
+      "band": 0.5,
+      "ridge": 1e-06,
+      "n": 128
+    },
+    "block3_aug": {
+      "sha": "f66fd3fd00d48f6bdd0790489766cfed5313b2cc9e2e3467ab5038817ec1af88",
+      "dev": [
+        0.2512596953324584,
+        0.29464022601464557
+      ],
+      "band": 0.15,
+      "ridge": 0.0001,
+      "n": 1152
+    },
+    "block6": {
+      "sha": "5858a769a3b31d1d42a9582e82eea3ab483bc70229df01769756c64326339aa9",
+      "dev": [
+        1.4800431137643288,
+        1.3122704538263448
+      ],
+      "band": 0.15,
+      "ridge": 1e-06,
+      "n": 128
+    },
+    "block6_aug": {
+      "sha": "6e66c0793cd37b65b656f2fcbe886b22df4219193f6f8b216b6a53cb49b8fff7",
+      "dev": [
+        0.573728502151913,
+        0.5284448313123894
+      ],
+      "band": 0.5,
+      "ridge": 0.0001,
+      "n": 1152
+    },
+    "block9": {
+      "sha": "b81b3bb4feb9629716dc54bea5bce7861085c867b8147dadef8797f9220cb252",
+      "dev": [
+        2.225761657909998,
+        2.116978684073698
+      ],
+      "band": 0.15,
+      "ridge": 0.003,
+      "n": 128
+    },
+    "block9_aug": {
+      "sha": "0ee2c8f89c1ad7e0d3a953556a4545f4e9c3d67f7c1840a96b6c799fd49e0c0e",
+      "dev": [
+        0.9945363638421343,
+        0.9471036408715404
+      ],
+      "band": 0.15,
+      "ridge": 0.0001,
+      "n": 1152
+    },
+    "final": {
+      "sha": "3753ecea65d9cb28b9c5a50826bfda341246d552c1a31fb2b5687cf5b1668b74",
+      "dev": [
+        2.32524762027609,
+        2.0438402110977707
+      ],
+      "band": 0.0,
+      "ridge": 0.03,
+      "n": 128
+    },
+    "final_aug": {
+      "sha": "4491a3fe0df00fe39ac36519d006cc05e23cbac4b0070bc33ba9262874af127c",
+      "dev": [
+        1.5368052464484876,
+        1.3731499809676813
+      ],
+      "band": 0.15,
+      "ridge": 0.003,
+      "n": 1152
+    }
+  },
+  "labels": "start XY in mm, 2 unique images per layout",
+  "criterion": "minimum mean dev absolute XY error across both axes",
+  "best_layer": "block3_aug",
+  "best_final": "final_aug"
+}

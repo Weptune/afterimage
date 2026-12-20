@@ -1,0 +1,165 @@
+{
+  "checks": {
+    "states": 512,
+    "velocity_twins_with_changed_logits": {
+      "crossing": 32,
+      "movingGoal": 32,
+      "freeFlight": 32
+    },
+    "passed": [
+      "public input boundary",
+      "live motion sensitivity",
+      "swept crossing",
+      "permutation",
+      "horizontal translation",
+      "static lock",
+      "symmetric events",
+      "unit rotations",
+      "independent branches",
+      "floor-free gravity",
+      "action dependence"
+    ]
+  },
+  "weights": "random, no training",
+  "torch": "2.6.0+cu124",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "total_mib": 4095.5,
+  "free_mib": 3305.7000007629395,
+  "precision": "FP16 autocast + FP32 state",
+  "repeats": 20,
+  "profiles": [
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 5,
+      "branches": 128,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        66.886,
+        86.774
+      ],
+      "graph_ms_median_p95": [
+        4.584,
+        4.613
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 22.11,
+      "peak_reserved_mib": 56.0
+    },
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 8,
+      "branches": 128,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        41.721,
+        53.199
+      ],
+      "graph_ms_median_p95": [
+        5.405,
+        5.498
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 25.31,
+      "peak_reserved_mib": 78.0
+    },
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 16,
+      "branches": 128,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        40.309,
+        55.118
+      ],
+      "graph_ms_median_p95": [
+        11.173,
+        11.216
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 43.32,
+      "peak_reserved_mib": 106.0
+    },
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 32,
+      "branches": 128,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        39.02,
+        50.03
+      ],
+      "graph_ms_median_p95": [
+        32.959,
+        33.039
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 113.36,
+      "peak_reserved_mib": 266.0
+    },
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 64,
+      "branches": 32,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        39.05,
+        44.875
+      ],
+      "graph_ms_median_p95": [
+        28.507,
+        28.607
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 109.34,
+      "peak_reserved_mib": 260.0
+    },
+    {
+      "width": 96,
+      "depth": 2,
+      "params": 267672,
+      "bodies": 8,
+      "branches": 512,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        38.963,
+        41.971
+      ],
+      "graph_ms_median_p95": [
+        16.866,
+        16.934
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 47.35,
+      "peak_reserved_mib": 110.0
+    },
+    {
+      "width": 192,
+      "depth": 4,
+      "params": 1941144,
+      "bodies": 8,
+      "branches": 128,
+      "steps": 8,
+      "eager_ms_median_p95": [
+        54.014,
+        60.333
+      ],
+      "graph_ms_median_p95": [
+        13.498,
+        13.589
+      ],
+      "changed_command_matches_eager": true,
+      "peak_allocated_mib": 36.79,
+      "peak_reserved_mib": 86.0
+    }
+  ]
+}

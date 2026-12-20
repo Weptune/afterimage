@@ -1,0 +1,3268 @@
+{
+  "worlds": [
+    {
+      "id": "city",
+      "split": "test",
+      "sha": "816cb20fd5fb325c51cff86eeceb04b740b08698a2625639f65c2779cbe3751f",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 4.768744096510318e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "courtyard",
+      "split": "dev",
+      "sha": "a30e825e145218e1475dfe07c6496ac5caf2cb015f9e9b741ba595fd4df6ab29",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 0.00022834906202336263,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "hall",
+      "split": "test",
+      "sha": "2e2c8c930ae5f6fc828470c9b78fe2a8b13b8a868f47f7aa42f61f3f33ffc285",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 1.136109716721588e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "house",
+      "split": "dev",
+      "sha": "e7cb41b5d8bfefe91c52b1a4e89b47c66ef5f5fc235fc61500d92c9289c81394",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 1.5079651186407615e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "lounge",
+      "split": "dev",
+      "sha": "c1ed3d900985d022d6ea05a3edf59eb7517264d349384f1bb7b7b64425d5803b",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 1.9231159454466913e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "quarters",
+      "split": "test",
+      "sha": "187dacbcc5c3123dab99e3c524fe05b57b613925b844620130739d2e08f71daa",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 3.8522311763898195e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "ruins",
+      "split": "dev",
+      "sha": "8539f6673dfcf331a9d9c37da17cb0af931f0afef7eb01b338c862e63e034629",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 1.1156263635707877e-05,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "terraces",
+      "split": "dev",
+      "sha": "08cb27acc465bb6e720db5936ea491c08c0fbba89159850e17d9b798575aaacd",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 4.3378762135832995e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "town",
+      "split": "test",
+      "sha": "e721bb36691105d475867c302ed90c02001cc5834cff84b27c6e2fca45dd132b",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 9.876086751148384e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    },
+    {
+      "id": "valley",
+      "split": "dev",
+      "sha": "f980e9b2d8cd3067c4e4e4bd86e1571be80479616122e290f76ec22a0ed131aa",
+      "indices": [
+        0,
+        3,
+        4,
+        7
+      ],
+      "repeat": {
+        "maxMeters": 4.523674478771752e-06,
+        "over1cm": 0,
+        "changedHit": 0,
+        "changedTick": 0
+      }
+    }
+  ],
+  "analytic_motion": {
+    "dev": {
+      "1": {
+        "robust": 1,
+        "nominal": 1,
+        "bothGoals": 0,
+        "expandedOnly": 1,
+        "byWorld": {
+          "lounge": [
+            0,
+            4
+          ],
+          "ruins": [
+            0,
+            4
+          ],
+          "valley": [
+            0,
+            5
+          ],
+          "terraces": [
+            0,
+            2
+          ],
+          "house": [
+            1,
+            7
+          ],
+          "courtyard": [
+            0,
+            6
+          ]
+        }
+      },
+      "7": {
+        "robust": 2,
+        "nominal": 2,
+        "bothGoals": 0,
+        "expandedOnly": 2,
+        "byWorld": {
+          "lounge": [
+            1,
+            4
+          ],
+          "ruins": [
+            0,
+            4
+          ],
+          "valley": [
+            0,
+            5
+          ],
+          "terraces": [
+            0,
+            2
+          ],
+          "house": [
+            1,
+            7
+          ],
+          "courtyard": [
+            0,
+            6
+          ]
+        }
+      },
+      "16": {
+        "robust": 5,
+        "nominal": 5,
+        "bothGoals": 0,
+        "expandedOnly": 5,
+        "byWorld": {
+          "lounge": [
+            2,
+            4
+          ],
+          "ruins": [
+            0,
+            4
+          ],
+          "valley": [
+            1,
+            5
+          ],
+          "terraces": [
+            0,
+            2
+          ],
+          "house": [
+            2,
+            7
+          ],
+          "courtyard": [
+            0,
+            6
+          ]
+        }
+      },
+      "64": {
+        "robust": 14,
+        "nominal": 14,
+        "bothGoals": 5,
+        "expandedOnly": 14,
+        "byWorld": {
+          "lounge": [
+            3,
+            4
+          ],
+          "ruins": [
+            1,
+            4
+          ],
+          "valley": [
+            4,
+            5
+          ],
+          "terraces": [
+            0,
+            2
+          ],
+          "house": [
+            5,
+            7
+          ],
+          "courtyard": [
+            1,
+            6
+          ]
+        }
+      },
+      "cases": 28,
+      "pairs": 11,
+      "expandedOnly": 28
+    },
+    "test": {
+      "1": {
+        "robust": 0,
+        "nominal": 0,
+        "bothGoals": 0,
+        "expandedOnly": 0,
+        "byWorld": {
+          "town": [
+            0,
+            7
+          ],
+          "quarters": [
+            0,
+            7
+          ],
+          "hall": [
+            0,
+            1
+          ],
+          "city": [
+            0,
+            4
+          ]
+        }
+      },
+      "7": {
+        "robust": 3,
+        "nominal": 3,
+        "bothGoals": 0,
+        "expandedOnly": 3,
+        "byWorld": {
+          "town": [
+            2,
+            7
+          ],
+          "quarters": [
+            0,
+            7
+          ],
+          "hall": [
+            0,
+            1
+          ],
+          "city": [
+            1,
+            4
+          ]
+        }
+      },
+      "16": {
+        "robust": 5,
+        "nominal": 5,
+        "bothGoals": 0,
+        "expandedOnly": 5,
+        "byWorld": {
+          "town": [
+            2,
+            7
+          ],
+          "quarters": [
+            2,
+            7
+          ],
+          "hall": [
+            0,
+            1
+          ],
+          "city": [
+            1,
+            4
+          ]
+        }
+      },
+      "64": {
+        "robust": 10,
+        "nominal": 10,
+        "bothGoals": 3,
+        "expandedOnly": 10,
+        "byWorld": {
+          "town": [
+            4,
+            7
+          ],
+          "quarters": [
+            5,
+            7
+          ],
+          "hall": [
+            0,
+            1
+          ],
+          "city": [
+            1,
+            4
+          ]
+        }
+      },
+      "cases": 19,
+      "pairs": 8,
+      "expandedOnly": 19
+    }
+  },
+  "models": {
+    "96": {
+      "pair_cut": 0.748046875,
+      "static_cut": -0.76318359375,
+      "dev": {
+        "pair": {
+          "cases": 85272,
+          "positives": 2438,
+          "predicted": 2551,
+          "true_positive": 1365,
+          "accuracy": 0.9735083028426682,
+          "precision": 0.5350842806742454,
+          "recall": 0.5598851517637408,
+          "f1": 0.5472038484666266,
+          "average_precision": 0.5287983996933093,
+          "peak_bin_mae_ms_on_hits": 95.16509433962264
+        },
+        "static": {
+          "cases": 98304,
+          "positives": 34760,
+          "predicted": 59358,
+          "true_positive": 28847,
+          "accuracy": 0.6294759114583334,
+          "precision": 0.4859833552343408,
+          "recall": 0.8298906789413119,
+          "f1": 0.6129964512633078,
+          "average_precision": 0.5681678054528562
+        },
+        "ade": 0.33890795707702637,
+        "mean_position_m_by_step": [
+          0.06675580888986588,
+          0.09382183104753494,
+          0.14633189141750336,
+          0.21372957527637482,
+          0.31509092450141907,
+          0.44774845242500305,
+          0.6145647168159485,
+          0.8132221102714539
+        ],
+        "target_fde_m": 0.5310825109481812,
+        "target_on_hit_m": 0.895747721195221,
+        "target_on_miss_m": 0.5203495025634766,
+        "target_p90_m": 1.327943277359009,
+        "planning": {
+          "cases": 28,
+          "pairs": 11,
+          "median_rank": 335.5,
+          "1": {
+            "robust": 1,
+            "nominal": 1,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                1,
+                6
+              ],
+              "house": [
+                0,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "7": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                1,
+                6
+              ],
+              "house": [
+                1,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "16": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                1,
+                6
+              ],
+              "house": [
+                1,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "64": {
+            "robust": 9,
+            "nominal": 9,
+            "bothGoals": 1,
+            "byWorld": {
+              "courtyard": [
+                1,
+                6
+              ],
+              "house": [
+                3,
+                7
+              ],
+              "lounge": [
+                2,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                2,
+                5
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "courtyard": {
+            "pair": {
+              "cases": 14212,
+              "positives": 321,
+              "predicted": 261,
+              "true_positive": 102,
+              "accuracy": 0.9734027582324796,
+              "precision": 0.39080459770114945,
+              "recall": 0.3177570093457944,
+              "f1": 0.35051546391752575,
+              "average_precision": 0.27347401455038456,
+              "peak_bin_mae_ms_on_hits": 108.52803738317758
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6251,
+              "predicted": 10084,
+              "true_positive": 4964,
+              "accuracy": 0.60894775390625,
+              "precision": 0.4922649742165807,
+              "recall": 0.7941129419292913,
+              "f1": 0.607774716865626,
+              "average_precision": 0.5795575513772144
+            },
+            "ade": 0.4497024714946747,
+            "mean_position_m_by_step": [
+              0.06862101703882217,
+              0.11272510886192322,
+              0.18266358971595764,
+              0.28547462821006775,
+              0.4341076612472534,
+              0.6195367574691772,
+              0.8329872488975525,
+              1.0615028142929077
+            ],
+            "target_fde_m": 0.8006333112716675,
+            "target_on_hit_m": 1.1089808940887451,
+            "target_on_miss_m": 0.7935078144073486,
+            "target_p90_m": 1.8275612473487854
+          },
+          "house": {
+            "pair": {
+              "cases": 14212,
+              "positives": 379,
+              "predicted": 691,
+              "true_positive": 364,
+              "accuracy": 0.9759358288770054,
+              "precision": 0.5267727930535456,
+              "recall": 0.9604221635883905,
+              "f1": 0.680373831775701,
+              "average_precision": 0.838328642386565,
+              "peak_bin_mae_ms_on_hits": 52.14379947229551
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4902,
+              "predicted": 9556,
+              "true_positive": 4403,
+              "accuracy": 0.655029296875,
+              "precision": 0.460757639179573,
+              "recall": 0.8982048143614851,
+              "f1": 0.6090745607967907,
+              "average_precision": 0.5702755511470906
+            },
+            "ade": 0.16136467456817627,
+            "mean_position_m_by_step": [
+              0.054583750665187836,
+              0.07379821687936783,
+              0.08786576241254807,
+              0.09301884472370148,
+              0.12913067638874054,
+              0.18464021384716034,
+              0.2711747884750366,
+              0.396704763174057
+            ],
+            "target_fde_m": 0.23753415048122406,
+            "target_on_hit_m": 0.6639404892921448,
+            "target_on_miss_m": 0.2258513867855072,
+            "target_p90_m": 0.3604793757200241
+          },
+          "lounge": {
+            "pair": {
+              "cases": 14212,
+              "positives": 466,
+              "predicted": 326,
+              "true_positive": 266,
+              "accuracy": 0.9817056009006473,
+              "precision": 0.8159509202453987,
+              "recall": 0.5708154506437768,
+              "f1": 0.6717171717171717,
+              "average_precision": 0.7460927909566809,
+              "peak_bin_mae_ms_on_hits": 81.9206008583691
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5229,
+              "predicted": 10645,
+              "true_positive": 4368,
+              "accuracy": 0.5643310546875,
+              "precision": 0.41033348990136215,
+              "recall": 0.8353413654618473,
+              "f1": 0.5503338792994834,
+              "average_precision": 0.5126786170930732
+            },
+            "ade": 0.28653210401535034,
+            "mean_position_m_by_step": [
+              0.0729188472032547,
+              0.07088577002286911,
+              0.10862763971090317,
+              0.1645636260509491,
+              0.2542478144168854,
+              0.37118932604789734,
+              0.5337308049201965,
+              0.7160928249359131
+            ],
+            "target_fde_m": 0.3082120716571808,
+            "target_on_hit_m": 0.8424614667892456,
+            "target_on_miss_m": 0.290100634098053,
+            "target_p90_m": 0.4704422950744629
+          },
+          "ruins": {
+            "pair": {
+              "cases": 14212,
+              "positives": 434,
+              "predicted": 485,
+              "true_positive": 237,
+              "accuracy": 0.9686884323107233,
+              "precision": 0.488659793814433,
+              "recall": 0.5460829493087558,
+              "f1": 0.515778019586507,
+              "average_precision": 0.5236980359799587,
+              "peak_bin_mae_ms_on_hits": 110.33986175115207
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6177,
+              "predicted": 9411,
+              "true_positive": 5277,
+              "accuracy": 0.6927490234375,
+              "precision": 0.5607268090532356,
+              "recall": 0.8542982030111704,
+              "f1": 0.6770592763664357,
+              "average_precision": 0.6476343773927541
+            },
+            "ade": 0.3851704001426697,
+            "mean_position_m_by_step": [
+              0.06855009496212006,
+              0.07755447179079056,
+              0.14901697635650635,
+              0.24365931749343872,
+              0.3729250133037567,
+              0.5303372740745544,
+              0.7137335538864136,
+              0.9255873560905457
+            ],
+            "target_fde_m": 0.6122389435768127,
+            "target_on_hit_m": 0.875379741191864,
+            "target_on_miss_m": 0.6039500832557678,
+            "target_p90_m": 1.6375624895095826
+          },
+          "terraces": {
+            "pair": {
+              "cases": 14212,
+              "positives": 388,
+              "predicted": 448,
+              "true_positive": 227,
+              "accuracy": 0.9731213059386434,
+              "precision": 0.5066964285714286,
+              "recall": 0.5850515463917526,
+              "f1": 0.5430622009569378,
+              "average_precision": 0.540994691931062,
+              "peak_bin_mae_ms_on_hits": 87.95103092783505
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5939,
+              "predicted": 9690,
+              "true_positive": 4757,
+              "accuracy": 0.62677001953125,
+              "precision": 0.4909184726522188,
+              "recall": 0.8009765953864287,
+              "f1": 0.6087401625183952,
+              "average_precision": 0.5700276250289281
+            },
+            "ade": 0.4054289162158966,
+            "mean_position_m_by_step": [
+              0.07537443935871124,
+              0.09623485058546066,
+              0.15051835775375366,
+              0.23198311030864716,
+              0.3602689504623413,
+              0.5299257040023804,
+              0.7515785694122314,
+              1.047545313835144
+            ],
+            "target_fde_m": 0.6821200251579285,
+            "target_on_hit_m": 1.0760349035263062,
+            "target_on_miss_m": 0.6710639595985413,
+            "target_p90_m": 1.182863211631775
+          },
+          "valley": {
+            "pair": {
+              "cases": 14212,
+              "positives": 450,
+              "predicted": 340,
+              "true_positive": 169,
+              "accuracy": 0.96819589079651,
+              "precision": 0.4970588235294118,
+              "recall": 0.37555555555555553,
+              "f1": 0.4278481012658228,
+              "average_precision": 0.3707379114836632,
+              "peak_bin_mae_ms_on_hits": 127.16666666666666
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6262,
+              "predicted": 9972,
+              "true_positive": 5078,
+              "accuracy": 0.6290283203125,
+              "precision": 0.5092258323305254,
+              "recall": 0.8109230277866496,
+              "f1": 0.6256005913514845,
+              "average_precision": 0.5646433403151839
+            },
+            "ade": 0.3452492654323578,
+            "mean_position_m_by_step": [
+              0.06048289313912392,
+              0.13173511624336243,
+              0.19929882884025574,
+              0.26367974281311035,
+              0.33986547589302063,
+              0.450859397649765,
+              0.5841777324676514,
+              0.7318943738937378
+            ],
+            "target_fde_m": 0.5457566380500793,
+            "target_on_hit_m": 0.8582521677017212,
+            "target_on_miss_m": 0.535538375377655,
+            "target_p90_m": 1.2865198850631714
+          }
+        }
+      },
+      "test": {
+        "pair": {
+          "cases": 56848,
+          "positives": 1457,
+          "predicted": 1744,
+          "true_positive": 1020,
+          "accuracy": 0.9795771179285111,
+          "precision": 0.5848623853211009,
+          "recall": 0.7000686341798216,
+          "f1": 0.6373008434864105,
+          "average_precision": 0.6772927678724325,
+          "peak_bin_mae_ms_on_hits": 75.59196980096088
+        },
+        "static": {
+          "cases": 65536,
+          "positives": 23360,
+          "predicted": 38863,
+          "true_positive": 19162,
+          "accuracy": 0.6353302001953125,
+          "precision": 0.4930653835267478,
+          "recall": 0.8202910958904109,
+          "f1": 0.615913729649808,
+          "average_precision": 0.5836918621564544
+        },
+        "ade": 0.25065842270851135,
+        "mean_position_m_by_step": [
+          0.06659195572137833,
+          0.07502598315477371,
+          0.10709307342767715,
+          0.1514030396938324,
+          0.22984187304973602,
+          0.3296753764152527,
+          0.45119020342826843,
+          0.5944444537162781
+        ],
+        "target_fde_m": 0.36632633209228516,
+        "target_on_hit_m": 0.6952418088912964,
+        "target_on_miss_m": 0.35767459869384766,
+        "target_p90_m": 0.6371687173843388,
+        "planning": {
+          "cases": 19,
+          "pairs": 8,
+          "median_rank": 51.0,
+          "1": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "7": {
+            "robust": 1,
+            "nominal": 1,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                1,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "16": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                2,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "64": {
+            "robust": 10,
+            "nominal": 10,
+            "bothGoals": 3,
+            "byWorld": {
+              "city": [
+                3,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                4,
+                7
+              ],
+              "town": [
+                2,
+                7
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "city": {
+            "pair": {
+              "cases": 14212,
+              "positives": 366,
+              "predicted": 414,
+              "true_positive": 236,
+              "accuracy": 0.978328173374613,
+              "precision": 0.5700483091787439,
+              "recall": 0.644808743169399,
+              "f1": 0.6051282051282051,
+              "average_precision": 0.6474161159365658,
+              "peak_bin_mae_ms_on_hits": 56.557377049180324
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5727,
+              "predicted": 9938,
+              "true_positive": 4970,
+              "accuracy": 0.65057373046875,
+              "precision": 0.5001006238679815,
+              "recall": 0.8678191024969443,
+              "f1": 0.6345355888924353,
+              "average_precision": 0.58009217390367
+            },
+            "ade": 0.2869110703468323,
+            "mean_position_m_by_step": [
+              0.06954721361398697,
+              0.0865645483136177,
+              0.13073207437992096,
+              0.18319259583950043,
+              0.26871025562286377,
+              0.3798984885215759,
+              0.5127806663513184,
+              0.6638637781143188
+            ],
+            "target_fde_m": 0.5207118988037109,
+            "target_on_hit_m": 1.0726954936981201,
+            "target_on_miss_m": 0.5061209201812744,
+            "target_p90_m": 1.1445621728897095
+          },
+          "hall": {
+            "pair": {
+              "cases": 14212,
+              "positives": 413,
+              "predicted": 360,
+              "true_positive": 232,
+              "accuracy": 0.978257810301154,
+              "precision": 0.6444444444444445,
+              "recall": 0.5617433414043583,
+              "f1": 0.6002587322121604,
+              "average_precision": 0.6266749936001728,
+              "peak_bin_mae_ms_on_hits": 148.63801452784503
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 8028,
+              "predicted": 10503,
+              "true_positive": 5661,
+              "accuracy": 0.55999755859375,
+              "precision": 0.5389888603256212,
+              "recall": 0.7051569506726457,
+              "f1": 0.6109762020398252,
+              "average_precision": 0.6224409659274259
+            },
+            "ade": 0.3725448250770569,
+            "mean_position_m_by_step": [
+              0.06504250317811966,
+              0.08079448342323303,
+              0.13103030622005463,
+              0.21670186519622803,
+              0.3618731200695038,
+              0.5257588624954224,
+              0.7053975462913513,
+              0.8937596082687378
+            ],
+            "target_fde_m": 0.41130104660987854,
+            "target_on_hit_m": 0.4840547442436218,
+            "target_on_miss_m": 0.40912356972694397,
+            "target_p90_m": 0.6474592864513397
+          },
+          "quarters": {
+            "pair": {
+              "cases": 14212,
+              "positives": 348,
+              "predicted": 421,
+              "true_positive": 244,
+              "accuracy": 0.9802279763580073,
+              "precision": 0.5795724465558195,
+              "recall": 0.7011494252873564,
+              "f1": 0.6345903771131339,
+              "average_precision": 0.7059152010075167,
+              "peak_bin_mae_ms_on_hits": 43.21120689655173
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4453,
+              "predicted": 9401,
+              "true_positive": 4119,
+              "accuracy": 0.6572265625,
+              "precision": 0.4381448782044463,
+              "recall": 0.924994385807321,
+              "f1": 0.5946297098310958,
+              "average_precision": 0.56255106263181
+            },
+            "ade": 0.18847237527370453,
+            "mean_position_m_by_step": [
+              0.06893966346979141,
+              0.06429408490657806,
+              0.089266836643219,
+              0.10965141654014587,
+              0.15761005878448486,
+              0.22932784259319305,
+              0.3285968005657196,
+              0.460092157125473
+            ],
+            "target_fde_m": 0.28281548619270325,
+            "target_on_hit_m": 0.5211352705955505,
+            "target_on_miss_m": 0.2768334150314331,
+            "target_p90_m": 0.3991619765758514
+          },
+          "town": {
+            "pair": {
+              "cases": 14212,
+              "positives": 330,
+              "predicted": 549,
+              "true_positive": 308,
+              "accuracy": 0.9814945116802702,
+              "precision": 0.5610200364298725,
+              "recall": 0.9333333333333333,
+              "f1": 0.7007963594994312,
+              "average_precision": 0.7927549278305897,
+              "peak_bin_mae_ms_on_hits": 39.43181818181818
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5152,
+              "predicted": 9021,
+              "true_positive": 4412,
+              "accuracy": 0.67352294921875,
+              "precision": 0.48908103314488416,
+              "recall": 0.8563664596273292,
+              "f1": 0.6225922528751852,
+              "average_precision": 0.6158082397497002
+            },
+            "ade": 0.15470540523529053,
+            "mean_position_m_by_step": [
+              0.06284014880657196,
+              0.06845228374004364,
+              0.077344611287117,
+              0.09606659412384033,
+              0.131173774600029,
+              0.1837155520915985,
+              0.25798746943473816,
+              0.3600620925426483
+            ],
+            "target_fde_m": 0.2504768967628479,
+            "target_on_hit_m": 0.7245182991027832,
+            "target_on_miss_m": 0.23920807242393494,
+            "target_p90_m": 0.36789331436157224
+          }
+        }
+      }
+    },
+    "192": {
+      "pair_cut": 1.068359375,
+      "static_cut": -0.82275390625,
+      "dev": {
+        "pair": {
+          "cases": 85272,
+          "positives": 2438,
+          "predicted": 2587,
+          "true_positive": 1451,
+          "accuracy": 0.9751031991744066,
+          "precision": 0.5608813297255508,
+          "recall": 0.5951599671862182,
+          "f1": 0.5775124378109453,
+          "average_precision": 0.5717510252156525,
+          "peak_bin_mae_ms_on_hits": 88.38187038556194
+        },
+        "static": {
+          "cases": 98304,
+          "positives": 34760,
+          "predicted": 54572,
+          "true_positive": 28741,
+          "accuracy": 0.6760050455729166,
+          "precision": 0.5266620244814191,
+          "recall": 0.8268411967779057,
+          "f1": 0.6434648278332512,
+          "average_precision": 0.6512714766514571
+        },
+        "ade": 0.30831655859947205,
+        "mean_position_m_by_step": [
+          0.07560928165912628,
+          0.0774024948477745,
+          0.13083238899707794,
+          0.19583110511302948,
+          0.28616613149642944,
+          0.40755918622016907,
+          0.5582630038261414,
+          0.7348682880401611
+        ],
+        "target_fde_m": 0.4207940697669983,
+        "target_on_hit_m": 0.7718258500099182,
+        "target_on_miss_m": 0.4104624092578888,
+        "target_p90_m": 1.2316605091094972,
+        "planning": {
+          "cases": 28,
+          "pairs": 11,
+          "median_rank": 81.0,
+          "1": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                0,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "7": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                0,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "16": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                2,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                0,
+                5
+              ]
+            }
+          },
+          "64": {
+            "robust": 12,
+            "nominal": 12,
+            "bothGoals": 2,
+            "byWorld": {
+              "courtyard": [
+                3,
+                6
+              ],
+              "house": [
+                4,
+                7
+              ],
+              "lounge": [
+                2,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                2,
+                5
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "courtyard": {
+            "pair": {
+              "cases": 14212,
+              "positives": 321,
+              "predicted": 354,
+              "true_positive": 106,
+              "accuracy": 0.9674218969884605,
+              "precision": 0.2994350282485876,
+              "recall": 0.3302180685358255,
+              "f1": 0.31407407407407406,
+              "average_precision": 0.2484787898510964,
+              "peak_bin_mae_ms_on_hits": 124.41588785046729
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6251,
+              "predicted": 9340,
+              "true_positive": 5037,
+              "accuracy": 0.66326904296875,
+              "precision": 0.5392933618843683,
+              "recall": 0.8057910734282515,
+              "f1": 0.6461420050028863,
+              "average_precision": 0.6825380796337865
+            },
+            "ade": 0.41896575689315796,
+            "mean_position_m_by_step": [
+              0.07342314720153809,
+              0.09638360142707825,
+              0.17375227808952332,
+              0.2709824740886688,
+              0.4133387804031372,
+              0.5832003951072693,
+              0.7734025120735168,
+              0.9672423005104065
+            ],
+            "target_fde_m": 0.6787824630737305,
+            "target_on_hit_m": 0.9895727038383484,
+            "target_on_miss_m": 0.6716006398200989,
+            "target_p90_m": 1.4572728991508483
+          },
+          "house": {
+            "pair": {
+              "cases": 14212,
+              "positives": 379,
+              "predicted": 487,
+              "true_positive": 349,
+              "accuracy": 0.9881790036588798,
+              "precision": 0.7166324435318275,
+              "recall": 0.920844327176781,
+              "f1": 0.8060046189376443,
+              "average_precision": 0.8728755773399621,
+              "peak_bin_mae_ms_on_hits": 55.40897097625329
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4902,
+              "predicted": 9020,
+              "true_positive": 4701,
+              "accuracy": 0.72412109375,
+              "precision": 0.5211751662971175,
+              "recall": 0.9589963280293757,
+              "f1": 0.6753340037350956,
+              "average_precision": 0.704342915782987
+            },
+            "ade": 0.13652916252613068,
+            "mean_position_m_by_step": [
+              0.06693348288536072,
+              0.04082140326499939,
+              0.05697140097618103,
+              0.07915978133678436,
+              0.10984542220830917,
+              0.1570497751235962,
+              0.23414598405361176,
+              0.34730538725852966
+            ],
+            "target_fde_m": 0.16998451948165894,
+            "target_on_hit_m": 0.5736898183822632,
+            "target_on_miss_m": 0.1589237004518509,
+            "target_p90_m": 0.30045711994171137
+          },
+          "lounge": {
+            "pair": {
+              "cases": 14212,
+              "positives": 466,
+              "predicted": 466,
+              "true_positive": 339,
+              "accuracy": 0.9821277793414016,
+              "precision": 0.7274678111587983,
+              "recall": 0.7274678111587983,
+              "f1": 0.7274678111587983,
+              "average_precision": 0.7920909285271127,
+              "peak_bin_mae_ms_on_hits": 83.20815450643778
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5229,
+              "predicted": 9038,
+              "true_positive": 4091,
+              "accuracy": 0.62860107421875,
+              "precision": 0.4526443903518478,
+              "recall": 0.7823675655000957,
+              "f1": 0.5734912735683746,
+              "average_precision": 0.5422718369159202
+            },
+            "ade": 0.25744321942329407,
+            "mean_position_m_by_step": [
+              0.09145516902208328,
+              0.06536602973937988,
+              0.0951911062002182,
+              0.14950160682201385,
+              0.22311067581176758,
+              0.33219143748283386,
+              0.473273903131485,
+              0.629456102848053
+            ],
+            "target_fde_m": 0.19545917212963104,
+            "target_on_hit_m": 0.6566504240036011,
+            "target_on_miss_m": 0.17982441186904907,
+            "target_p90_m": 0.32820065319538116
+          },
+          "ruins": {
+            "pair": {
+              "cases": 14212,
+              "positives": 434,
+              "predicted": 438,
+              "true_positive": 225,
+              "accuracy": 0.9703067830002815,
+              "precision": 0.5136986301369864,
+              "recall": 0.5184331797235023,
+              "f1": 0.5160550458715596,
+              "average_precision": 0.5467521563061146,
+              "peak_bin_mae_ms_on_hits": 109.47580645161291
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6177,
+              "predicted": 9324,
+              "true_positive": 5479,
+              "accuracy": 0.72271728515625,
+              "precision": 0.5876233376233376,
+              "recall": 0.8870001618908856,
+              "f1": 0.7069221340558673,
+              "average_precision": 0.729970241316674
+            },
+            "ade": 0.3419345021247864,
+            "mean_position_m_by_step": [
+              0.07389488816261292,
+              0.06029047071933746,
+              0.14281049370765686,
+              0.22123019397258759,
+              0.32689139246940613,
+              0.4666016101837158,
+              0.6317859888076782,
+              0.8119721412658691
+            ],
+            "target_fde_m": 0.4725188910961151,
+            "target_on_hit_m": 0.7880089282989502,
+            "target_on_miss_m": 0.4625810980796814,
+            "target_p90_m": 1.48112291097641
+          },
+          "terraces": {
+            "pair": {
+              "cases": 14212,
+              "positives": 388,
+              "predicted": 427,
+              "true_positive": 215,
+              "accuracy": 0.9729102167182663,
+              "precision": 0.5035128805620609,
+              "recall": 0.5541237113402062,
+              "f1": 0.5276073619631901,
+              "average_precision": 0.5116810423931015,
+              "peak_bin_mae_ms_on_hits": 68.04123711340206
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5939,
+              "predicted": 8816,
+              "true_positive": 4663,
+              "accuracy": 0.66864013671875,
+              "precision": 0.5289246823956443,
+              "recall": 0.7851490149856878,
+              "f1": 0.6320569298542866,
+              "average_precision": 0.6613831017471425
+            },
+            "ade": 0.37212619185447693,
+            "mean_position_m_by_step": [
+              0.08320088684558868,
+              0.08451276272535324,
+              0.1311788707971573,
+              0.2124863713979721,
+              0.33030813932418823,
+              0.4825441837310791,
+              0.6869797110557556,
+              0.9657988548278809
+            ],
+            "target_fde_m": 0.5830100178718567,
+            "target_on_hit_m": 0.9742597341537476,
+            "target_on_miss_m": 0.5720288157463074,
+            "target_p90_m": 1.0806521654129029
+          },
+          "valley": {
+            "pair": {
+              "cases": 14212,
+              "positives": 450,
+              "predicted": 415,
+              "true_positive": 217,
+              "accuracy": 0.96967351533915,
+              "precision": 0.5228915662650603,
+              "recall": 0.4822222222222222,
+              "f1": 0.5017341040462427,
+              "average_precision": 0.46246216591850925,
+              "peak_bin_mae_ms_on_hits": 93.0
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6262,
+              "predicted": 9034,
+              "true_positive": 4770,
+              "accuracy": 0.648681640625,
+              "precision": 0.528005313261014,
+              "recall": 0.7617374640689876,
+              "f1": 0.6236924686192469,
+              "average_precision": 0.6320470474827777
+            },
+            "ade": 0.3229007124900818,
+            "mean_position_m_by_step": [
+              0.06475340574979782,
+              0.11703695356845856,
+              0.18509167432785034,
+              0.24162815511226654,
+              0.3135035037994385,
+              0.4237670302391052,
+              0.5499899387359619,
+              0.6874346137046814
+            ],
+            "target_fde_m": 0.4250093102455139,
+            "target_on_hit_m": 0.7124940752983093,
+            "target_on_miss_m": 0.4156089425086975,
+            "target_p90_m": 1.2616071939468383
+          }
+        }
+      },
+      "test": {
+        "pair": {
+          "cases": 56848,
+          "positives": 1457,
+          "predicted": 1825,
+          "true_positive": 1042,
+          "accuracy": 0.9789262594990149,
+          "precision": 0.570958904109589,
+          "recall": 0.7151681537405628,
+          "f1": 0.6349786715417428,
+          "average_precision": 0.6609956870116465,
+          "peak_bin_mae_ms_on_hits": 79.32395332875772
+        },
+        "static": {
+          "cases": 65536,
+          "positives": 23360,
+          "predicted": 35956,
+          "true_positive": 19049,
+          "accuracy": 0.676239013671875,
+          "precision": 0.5297864056068529,
+          "recall": 0.8154537671232877,
+          "f1": 0.6422887585137231,
+          "average_precision": 0.6521765223600728
+        },
+        "ade": 0.21455690264701843,
+        "mean_position_m_by_step": [
+          0.0740114226937294,
+          0.05651188641786575,
+          0.08331155776977539,
+          0.12674713134765625,
+          0.18997395038604736,
+          0.27897393703460693,
+          0.3902512788772583,
+          0.5166721940040588
+        ],
+        "target_fde_m": 0.25147905945777893,
+        "target_on_hit_m": 0.5566997528076172,
+        "target_on_miss_m": 0.24345055222511292,
+        "target_p90_m": 0.5031917691230775,
+        "planning": {
+          "cases": 19,
+          "pairs": 8,
+          "median_rank": 84.0,
+          "1": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "7": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                2,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "16": {
+            "robust": 5,
+            "nominal": 5,
+            "bothGoals": 1,
+            "byWorld": {
+              "city": [
+                1,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                3,
+                7
+              ],
+              "town": [
+                1,
+                7
+              ]
+            }
+          },
+          "64": {
+            "robust": 8,
+            "nominal": 8,
+            "bothGoals": 2,
+            "byWorld": {
+              "city": [
+                2,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                4,
+                7
+              ],
+              "town": [
+                2,
+                7
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "city": {
+            "pair": {
+              "cases": 14212,
+              "positives": 366,
+              "predicted": 487,
+              "true_positive": 265,
+              "accuracy": 0.9772727272727273,
+              "precision": 0.5441478439425051,
+              "recall": 0.7240437158469946,
+              "f1": 0.6213364595545134,
+              "average_precision": 0.741088734811486,
+              "peak_bin_mae_ms_on_hits": 65.3688524590164
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5727,
+              "predicted": 9020,
+              "true_positive": 4766,
+              "accuracy": 0.68170166015625,
+              "precision": 0.5283813747228382,
+              "recall": 0.8321983586519993,
+              "f1": 0.646368752966705,
+              "average_precision": 0.6214829175757737
+            },
+            "ade": 0.22625446319580078,
+            "mean_position_m_by_step": [
+              0.07425518333911896,
+              0.06302593648433685,
+              0.09918776899576187,
+              0.14343857765197754,
+              0.20589275658130646,
+              0.2955448627471924,
+              0.40436357259750366,
+              0.5243276953697205
+            ],
+            "target_fde_m": 0.31600838899612427,
+            "target_on_hit_m": 0.8391452431678772,
+            "target_on_miss_m": 0.3021799921989441,
+            "target_p90_m": 0.583501797914505
+          },
+          "hall": {
+            "pair": {
+              "cases": 14212,
+              "positives": 413,
+              "predicted": 371,
+              "true_positive": 231,
+              "accuracy": 0.9773430903461863,
+              "precision": 0.6226415094339622,
+              "recall": 0.559322033898305,
+              "f1": 0.5892857142857143,
+              "average_precision": 0.5484538695123479,
+              "peak_bin_mae_ms_on_hits": 139.37651331719127
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 8028,
+              "predicted": 9522,
+              "true_positive": 5349,
+              "accuracy": 0.581787109375,
+              "precision": 0.5617517328292375,
+              "recall": 0.6662929745889388,
+              "f1": 0.6095726495726496,
+              "average_precision": 0.6799955068889499
+            },
+            "ade": 0.33799636363983154,
+            "mean_position_m_by_step": [
+              0.07258506864309311,
+              0.05782976746559143,
+              0.10437022894620895,
+              0.19417619705200195,
+              0.3275979459285736,
+              0.4798997938632965,
+              0.6467170715332031,
+              0.8207935094833374
+            ],
+            "target_fde_m": 0.31223803758621216,
+            "target_on_hit_m": 0.3968327045440674,
+            "target_on_miss_m": 0.3097061216831207,
+            "target_p90_m": 0.5926126837730408
+          },
+          "quarters": {
+            "pair": {
+              "cases": 14212,
+              "positives": 348,
+              "predicted": 495,
+              "true_positive": 254,
+              "accuracy": 0.9764283703912187,
+              "precision": 0.5131313131313131,
+              "recall": 0.7298850574712644,
+              "f1": 0.6026097271648873,
+              "average_precision": 0.6394978127263754,
+              "peak_bin_mae_ms_on_hits": 50.53879310344827
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4453,
+              "predicted": 8984,
+              "true_positive": 4137,
+              "accuracy": 0.68487548828125,
+              "precision": 0.46048530721282277,
+              "recall": 0.9290366045362677,
+              "f1": 0.6157624469747711,
+              "average_precision": 0.6220984988285679
+            },
+            "ade": 0.1652655452489853,
+            "mean_position_m_by_step": [
+              0.07636912912130356,
+              0.062319956719875336,
+              0.06326550990343094,
+              0.08994235098361969,
+              0.12938997149467468,
+              0.19687719643115997,
+              0.29167330265045166,
+              0.41228732466697693
+            ],
+            "target_fde_m": 0.20318786799907684,
+            "target_on_hit_m": 0.4369761049747467,
+            "target_on_miss_m": 0.19731958210468292,
+            "target_p90_m": 0.36734939515590664
+          },
+          "town": {
+            "pair": {
+              "cases": 14212,
+              "positives": 330,
+              "predicted": 472,
+              "true_positive": 292,
+              "accuracy": 0.9846608499859274,
+              "precision": 0.6186440677966102,
+              "recall": 0.8848484848484849,
+              "f1": 0.7281795511221946,
+              "average_precision": 0.7316799167298963,
+              "peak_bin_mae_ms_on_hits": 50.0
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5152,
+              "predicted": 8430,
+              "true_positive": 4797,
+              "accuracy": 0.756591796875,
+              "precision": 0.5690391459074733,
+              "recall": 0.9310947204968945,
+              "f1": 0.7063760859961714,
+              "average_precision": 0.7471459546412502
+            },
+            "ade": 0.12871122360229492,
+            "mean_position_m_by_step": [
+              0.07283874601125717,
+              0.042872797697782516,
+              0.06642531603574753,
+              0.07943066209554672,
+              0.09701509028673172,
+              0.1435742825269699,
+              0.2182491272687912,
+              0.3092833459377289
+            ],
+            "target_fde_m": 0.1744818538427353,
+            "target_on_hit_m": 0.569771945476532,
+            "target_on_miss_m": 0.165085107088089,
+            "target_p90_m": 0.3227431148290634
+          }
+        }
+      }
+    },
+    "416": {
+      "pair_cut": 1.017578125,
+      "static_cut": -0.88623046875,
+      "dev": {
+        "pair": {
+          "cases": 85272,
+          "positives": 2438,
+          "predicted": 2265,
+          "true_positive": 1251,
+          "accuracy": 0.974188479219439,
+          "precision": 0.552317880794702,
+          "recall": 0.5131255127153405,
+          "f1": 0.532000850520944,
+          "average_precision": 0.4922877481047674,
+          "peak_bin_mae_ms_on_hits": 94.45754716981133
+        },
+        "static": {
+          "cases": 98304,
+          "positives": 34760,
+          "predicted": 58324,
+          "true_positive": 29276,
+          "accuracy": 0.6487223307291666,
+          "precision": 0.5019545984500378,
+          "recall": 0.8422324510932105,
+          "f1": 0.6290232478191741,
+          "average_precision": 0.6229526592608043
+        },
+        "ade": 0.34510496258735657,
+        "mean_position_m_by_step": [
+          0.07005917280912399,
+          0.09460606426000595,
+          0.15504609048366547,
+          0.2233806848526001,
+          0.3282604217529297,
+          0.4606243073940277,
+          0.6209901571273804,
+          0.8078721165657043
+        ],
+        "target_fde_m": 0.5240363478660583,
+        "target_on_hit_m": 0.8385812640190125,
+        "target_on_miss_m": 0.5147784948348999,
+        "target_p90_m": 1.3140808820724492,
+        "planning": {
+          "cases": 28,
+          "pairs": 11,
+          "median_rank": 37.5,
+          "1": {
+            "robust": 3,
+            "nominal": 3,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                1,
+                6
+              ],
+              "house": [
+                1,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                1,
+                5
+              ]
+            }
+          },
+          "7": {
+            "robust": 6,
+            "nominal": 6,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                2,
+                6
+              ],
+              "house": [
+                2,
+                7
+              ],
+              "lounge": [
+                1,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                1,
+                5
+              ]
+            }
+          },
+          "16": {
+            "robust": 11,
+            "nominal": 11,
+            "bothGoals": 2,
+            "byWorld": {
+              "courtyard": [
+                2,
+                6
+              ],
+              "house": [
+                3,
+                7
+              ],
+              "lounge": [
+                1,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                4,
+                5
+              ]
+            }
+          },
+          "64": {
+            "robust": 16,
+            "nominal": 16,
+            "bothGoals": 4,
+            "byWorld": {
+              "courtyard": [
+                4,
+                6
+              ],
+              "house": [
+                4,
+                7
+              ],
+              "lounge": [
+                2,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                1,
+                2
+              ],
+              "valley": [
+                4,
+                5
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "courtyard": {
+            "pair": {
+              "cases": 14212,
+              "positives": 321,
+              "predicted": 183,
+              "true_positive": 77,
+              "accuracy": 0.975372924289333,
+              "precision": 0.4207650273224044,
+              "recall": 0.2398753894080997,
+              "f1": 0.3055555555555556,
+              "average_precision": 0.254306648593168,
+              "peak_bin_mae_ms_on_hits": 170.5607476635514
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6251,
+              "predicted": 9798,
+              "true_positive": 4988,
+              "accuracy": 0.62933349609375,
+              "precision": 0.5090834864258011,
+              "recall": 0.7979523276275796,
+              "f1": 0.6215963611439965,
+              "average_precision": 0.7187197019531981
+            },
+            "ade": 0.43107423186302185,
+            "mean_position_m_by_step": [
+              0.0691414624452591,
+              0.10250034183263779,
+              0.18858875334262848,
+              0.28877758979797363,
+              0.4373920261859894,
+              0.6032919883728027,
+              0.7850952744483948,
+              0.973807156085968
+            ],
+            "target_fde_m": 0.7026849389076233,
+            "target_on_hit_m": 1.1012290716171265,
+            "target_on_miss_m": 0.6934752464294434,
+            "target_p90_m": 1.4161367654800414
+          },
+          "house": {
+            "pair": {
+              "cases": 14212,
+              "positives": 379,
+              "predicted": 521,
+              "true_positive": 333,
+              "accuracy": 0.9835350408105826,
+              "precision": 0.6391554702495201,
+              "recall": 0.8786279683377308,
+              "f1": 0.74,
+              "average_precision": 0.8209636732079014,
+              "peak_bin_mae_ms_on_hits": 43.83245382585752
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4902,
+              "predicted": 9488,
+              "true_positive": 4518,
+              "accuracy": 0.6732177734375,
+              "precision": 0.4761804384485666,
+              "recall": 0.9216646266829865,
+              "f1": 0.6279360667129952,
+              "average_precision": 0.6620535285344489
+            },
+            "ade": 0.15434427559375763,
+            "mean_position_m_by_step": [
+              0.05103972181677818,
+              0.060011737048625946,
+              0.07583773136138916,
+              0.07979846000671387,
+              0.12053274363279343,
+              0.18303664028644562,
+              0.27200162410736084,
+              0.3924960494041443
+            ],
+            "target_fde_m": 0.2102588415145874,
+            "target_on_hit_m": 0.5353943705558777,
+            "target_on_miss_m": 0.20135068893432617,
+            "target_p90_m": 0.3349645733833313
+          },
+          "lounge": {
+            "pair": {
+              "cases": 14212,
+              "positives": 466,
+              "predicted": 425,
+              "true_positive": 306,
+              "accuracy": 0.9803687025049254,
+              "precision": 0.72,
+              "recall": 0.6566523605150214,
+              "f1": 0.6868686868686869,
+              "average_precision": 0.6974314903159237,
+              "peak_bin_mae_ms_on_hits": 81.9206008583691
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5229,
+              "predicted": 10143,
+              "true_positive": 4153,
+              "accuracy": 0.5687255859375,
+              "precision": 0.40944493739524795,
+              "recall": 0.7942245171160833,
+              "f1": 0.5403330731199584,
+              "average_precision": 0.5733266521922908
+            },
+            "ade": 0.2646932601928711,
+            "mean_position_m_by_step": [
+              0.0790928304195404,
+              0.06164461001753807,
+              0.09435702860355377,
+              0.13855589926242828,
+              0.22641049325466156,
+              0.3473758399486542,
+              0.5001235008239746,
+              0.6699856519699097
+            ],
+            "target_fde_m": 0.25778165459632874,
+            "target_on_hit_m": 0.6970298886299133,
+            "target_on_miss_m": 0.2428908348083496,
+            "target_p90_m": 0.407018655538559
+          },
+          "ruins": {
+            "pair": {
+              "cases": 14212,
+              "positives": 434,
+              "predicted": 492,
+              "true_positive": 230,
+              "accuracy": 0.9672108077680833,
+              "precision": 0.46747967479674796,
+              "recall": 0.5299539170506913,
+              "f1": 0.49676025917926564,
+              "average_precision": 0.45021535163042903,
+              "peak_bin_mae_ms_on_hits": 89.60253456221199
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6177,
+              "predicted": 9899,
+              "true_positive": 5558,
+              "accuracy": 0.697265625,
+              "precision": 0.5614708556419841,
+              "recall": 0.8997895418487939,
+              "f1": 0.6914655386912167,
+              "average_precision": 0.7270697329899394
+            },
+            "ade": 0.3655998110771179,
+            "mean_position_m_by_step": [
+              0.067417211830616,
+              0.06295828521251678,
+              0.13912390172481537,
+              0.22983109951019287,
+              0.3541394770145416,
+              0.5065017938613892,
+              0.6855009198188782,
+              0.8793253302574158
+            ],
+            "target_fde_m": 0.5699852705001831,
+            "target_on_hit_m": 0.7676263451576233,
+            "target_on_miss_m": 0.5637596845626831,
+            "target_p90_m": 1.654423213005066
+          },
+          "terraces": {
+            "pair": {
+              "cases": 14212,
+              "positives": 388,
+              "predicted": 444,
+              "true_positive": 211,
+              "accuracy": 0.97115113988179,
+              "precision": 0.4752252252252252,
+              "recall": 0.5438144329896907,
+              "f1": 0.5072115384615384,
+              "average_precision": 0.4244434351709153,
+              "peak_bin_mae_ms_on_hits": 81.86211340206185
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5939,
+              "predicted": 9595,
+              "true_positive": 5121,
+              "accuracy": 0.677001953125,
+              "precision": 0.533715476810839,
+              "recall": 0.8622663748105742,
+              "f1": 0.6593279258400927,
+              "average_precision": 0.6435228358547941
+            },
+            "ade": 0.43074631690979004,
+            "mean_position_m_by_step": [
+              0.07438362389802933,
+              0.08966203778982162,
+              0.1598084568977356,
+              0.2508925497531891,
+              0.3891008794307709,
+              0.5709932446479797,
+              0.8029921650886536,
+              1.1081374883651733
+            ],
+            "target_fde_m": 0.7020711302757263,
+            "target_on_hit_m": 1.0108625888824463,
+            "target_on_miss_m": 0.6934043169021606,
+            "target_p90_m": 1.2623954176902772
+          },
+          "valley": {
+            "pair": {
+              "cases": 14212,
+              "positives": 450,
+              "predicted": 200,
+              "true_positive": 94,
+              "accuracy": 0.9674922600619195,
+              "precision": 0.47,
+              "recall": 0.2088888888888889,
+              "f1": 0.28923076923076924,
+              "average_precision": 0.32064404823373677,
+              "peak_bin_mae_ms_on_hits": 111.33333333333333
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6262,
+              "predicted": 9401,
+              "true_positive": 4938,
+              "accuracy": 0.64678955078125,
+              "precision": 0.525263269864908,
+              "recall": 0.7885659533695305,
+              "f1": 0.6305305497031221,
+              "average_precision": 0.5286464204811722
+            },
+            "ade": 0.4241718649864197,
+            "mean_position_m_by_step": [
+              0.07928687334060669,
+              0.19086164236068726,
+              0.2725588083267212,
+              0.35242965817451477,
+              0.44198912382125854,
+              0.5525396466255188,
+              0.6802273988723755,
+              0.8234829306602478
+            ],
+            "target_fde_m": 0.7014359831809998,
+            "target_on_hit_m": 0.9730480909347534,
+            "target_on_miss_m": 0.6925545930862427,
+            "target_p90_m": 1.3436651825904846
+          }
+        }
+      },
+      "test": {
+        "pair": {
+          "cases": 56848,
+          "positives": 1457,
+          "predicted": 1619,
+          "true_positive": 989,
+          "accuracy": 0.9806853363354912,
+          "precision": 0.6108709079678815,
+          "recall": 0.6787920384351407,
+          "f1": 0.6430429128738622,
+          "average_precision": 0.685367774777026,
+          "peak_bin_mae_ms_on_hits": 70.23850377487989
+        },
+        "static": {
+          "cases": 65536,
+          "positives": 23360,
+          "predicted": 38745,
+          "true_positive": 19509,
+          "accuracy": 0.6477203369140625,
+          "precision": 0.5035230352303524,
+          "recall": 0.8351455479452055,
+          "f1": 0.6282585943160776,
+          "average_precision": 0.6519453835075575
+        },
+        "ade": 0.2405681014060974,
+        "mean_position_m_by_step": [
+          0.0666261687874794,
+          0.059338320046663284,
+          0.08538459241390228,
+          0.13693183660507202,
+          0.21894055604934692,
+          0.3234160840511322,
+          0.44730105996131897,
+          0.5866082906723022
+        ],
+        "target_fde_m": 0.3358316123485565,
+        "target_on_hit_m": 0.6111990809440613,
+        "target_on_miss_m": 0.3285883665084839,
+        "target_p90_m": 0.6823240697383881,
+        "planning": {
+          "cases": 19,
+          "pairs": 8,
+          "median_rank": 19.0,
+          "1": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "7": {
+            "robust": 5,
+            "nominal": 5,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                1,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                2,
+                7
+              ],
+              "town": [
+                1,
+                7
+              ]
+            }
+          },
+          "16": {
+            "robust": 9,
+            "nominal": 9,
+            "bothGoals": 2,
+            "byWorld": {
+              "city": [
+                2,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                3,
+                7
+              ],
+              "town": [
+                3,
+                7
+              ]
+            }
+          },
+          "64": {
+            "robust": 13,
+            "nominal": 13,
+            "bothGoals": 4,
+            "byWorld": {
+              "city": [
+                3,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                4,
+                7
+              ],
+              "town": [
+                5,
+                7
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "city": {
+            "pair": {
+              "cases": 14212,
+              "positives": 366,
+              "predicted": 513,
+              "true_positive": 268,
+              "accuracy": 0.9758654658035463,
+              "precision": 0.5224171539961013,
+              "recall": 0.73224043715847,
+              "f1": 0.6097838452787259,
+              "average_precision": 0.7017175778083036,
+              "peak_bin_mae_ms_on_hits": 53.07377049180328
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5727,
+              "predicted": 9672,
+              "true_positive": 4890,
+              "accuracy": 0.65704345703125,
+              "precision": 0.5055831265508685,
+              "recall": 0.8538501833420639,
+              "f1": 0.6351061757256965,
+              "average_precision": 0.6437241578850679
+            },
+            "ade": 0.26928067207336426,
+            "mean_position_m_by_step": [
+              0.06984075903892517,
+              0.0672614648938179,
+              0.10375159978866577,
+              0.16718992590904236,
+              0.25446251034736633,
+              0.36292755603790283,
+              0.49231433868408203,
+              0.6364967226982117
+            ],
+            "target_fde_m": 0.44123566150665283,
+            "target_on_hit_m": 0.9107337594032288,
+            "target_on_miss_m": 0.4288251996040344,
+            "target_p90_m": 0.8929379701614379
+          },
+          "hall": {
+            "pair": {
+              "cases": 14212,
+              "positives": 413,
+              "predicted": 395,
+              "true_positive": 242,
+              "accuracy": 0.9772023641992682,
+              "precision": 0.6126582278481013,
+              "recall": 0.585956416464891,
+              "f1": 0.599009900990099,
+              "average_precision": 0.5834658034932239,
+              "peak_bin_mae_ms_on_hits": 137.37893462469734
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 8028,
+              "predicted": 10024,
+              "true_positive": 5716,
+              "accuracy": 0.595947265625,
+              "precision": 0.5702314445331205,
+              "recall": 0.7120079720976582,
+              "f1": 0.6332816308442278,
+              "average_precision": 0.6927419826685451
+            },
+            "ade": 0.3738248348236084,
+            "mean_position_m_by_step": [
+              0.06395117193460464,
+              0.0644911378622055,
+              0.11993973702192307,
+              0.2112719863653183,
+              0.3627508878707886,
+              0.538169264793396,
+              0.7231107950210571,
+              0.9069135785102844
+            ],
+            "target_fde_m": 0.43278443813323975,
+            "target_on_hit_m": 0.47932401299476624,
+            "target_on_miss_m": 0.43139153718948364,
+            "target_p90_m": 0.6993814051151276
+          },
+          "quarters": {
+            "pair": {
+              "cases": 14212,
+              "positives": 348,
+              "predicted": 292,
+              "true_positive": 215,
+              "accuracy": 0.9852237545735998,
+              "precision": 0.7363013698630136,
+              "recall": 0.617816091954023,
+              "f1": 0.671875,
+              "average_precision": 0.7454313478079961,
+              "peak_bin_mae_ms_on_hits": 41.918103448275865
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4453,
+              "predicted": 9801,
+              "true_positive": 4133,
+              "accuracy": 0.634521484375,
+              "precision": 0.42169166411590653,
+              "recall": 0.9281383337076129,
+              "f1": 0.5799073944156027,
+              "average_precision": 0.6309048277283857
+            },
+            "ade": 0.17467492818832397,
+            "mean_position_m_by_step": [
+              0.06999746710062027,
+              0.05950162932276726,
+              0.06392701715230942,
+              0.0897960215806961,
+              0.14104583859443665,
+              0.21619856357574463,
+              0.31489792466163635,
+              0.4420354962348938
+            ],
+            "target_fde_m": 0.24107392132282257,
+            "target_on_hit_m": 0.45976799726486206,
+            "target_on_miss_m": 0.23558449745178223,
+            "target_p90_m": 0.3978101700544357
+          },
+          "town": {
+            "pair": {
+              "cases": 14212,
+              "positives": 330,
+              "predicted": 419,
+              "true_positive": 264,
+              "accuracy": 0.9844497607655502,
+              "precision": 0.630071599045346,
+              "recall": 0.8,
+              "f1": 0.7049399198931909,
+              "average_precision": 0.7773264764207419,
+              "peak_bin_mae_ms_on_hits": 35.11363636363637
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5152,
+              "predicted": 9248,
+              "true_positive": 4770,
+              "accuracy": 0.703369140625,
+              "precision": 0.5157871972318339,
+              "recall": 0.9258540372670807,
+              "f1": 0.6625,
+              "average_precision": 0.7325414075443015
+            },
+            "ade": 0.14449191093444824,
+            "mean_position_m_by_step": [
+              0.06271860003471375,
+              0.046097610145807266,
+              0.05391869321465492,
+              0.07946863025426865,
+              0.11750350892543793,
+              0.17636869847774506,
+              0.2588789165019989,
+              0.3609809875488281
+            ],
+            "target_fde_m": 0.228232279419899,
+            "target_on_hit_m": 0.6037225127220154,
+            "target_on_miss_m": 0.21930620074272156,
+            "target_p90_m": 0.39969345331192013
+          }
+        }
+      }
+    },
+    "832": {
+      "pair_cut": 0.75390625,
+      "static_cut": -0.95849609375,
+      "dev": {
+        "pair": {
+          "cases": 85272,
+          "positives": 2438,
+          "predicted": 2541,
+          "true_positive": 1296,
+          "accuracy": 0.9720072239422085,
+          "precision": 0.5100354191263282,
+          "recall": 0.5315832649712879,
+          "f1": 0.5205864631452098,
+          "average_precision": 0.45462524532274656,
+          "peak_bin_mae_ms_on_hits": 107.36259228876128
+        },
+        "static": {
+          "cases": 98304,
+          "positives": 34760,
+          "predicted": 66693,
+          "true_positive": 30478,
+          "accuracy": 0.588043212890625,
+          "precision": 0.45698948915178506,
+          "recall": 0.8768124280782509,
+          "f1": 0.600829940957882,
+          "average_precision": 0.5557680703956737
+        },
+        "ade": 0.3565957546234131,
+        "mean_position_m_by_step": [
+          0.06915443390607834,
+          0.08127238601446152,
+          0.1444728672504425,
+          0.2262154370546341,
+          0.33865681290626526,
+          0.48064830899238586,
+          0.6539498567581177,
+          0.8583951592445374
+        ],
+        "target_fde_m": 0.5797179937362671,
+        "target_on_hit_m": 0.8702124953269958,
+        "target_on_miss_m": 0.5711680054664612,
+        "target_p90_m": 1.4219237685203554,
+        "planning": {
+          "cases": 28,
+          "pairs": 11,
+          "median_rank": 54.5,
+          "1": {
+            "robust": 2,
+            "nominal": 2,
+            "bothGoals": 0,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                1,
+                7
+              ],
+              "lounge": [
+                0,
+                4
+              ],
+              "ruins": [
+                0,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                1,
+                5
+              ]
+            }
+          },
+          "7": {
+            "robust": 6,
+            "nominal": 6,
+            "bothGoals": 1,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                2,
+                7
+              ],
+              "lounge": [
+                1,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                2,
+                5
+              ]
+            }
+          },
+          "16": {
+            "robust": 9,
+            "nominal": 9,
+            "bothGoals": 3,
+            "byWorld": {
+              "courtyard": [
+                0,
+                6
+              ],
+              "house": [
+                3,
+                7
+              ],
+              "lounge": [
+                1,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                4,
+                5
+              ]
+            }
+          },
+          "64": {
+            "robust": 15,
+            "nominal": 15,
+            "bothGoals": 4,
+            "byWorld": {
+              "courtyard": [
+                3,
+                6
+              ],
+              "house": [
+                5,
+                7
+              ],
+              "lounge": [
+                2,
+                4
+              ],
+              "ruins": [
+                1,
+                4
+              ],
+              "terraces": [
+                0,
+                2
+              ],
+              "valley": [
+                4,
+                5
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "courtyard": {
+            "pair": {
+              "cases": 14212,
+              "positives": 321,
+              "predicted": 273,
+              "true_positive": 83,
+              "accuracy": 0.9698846045595272,
+              "precision": 0.304029304029304,
+              "recall": 0.2585669781931464,
+              "f1": 0.27946127946127947,
+              "average_precision": 0.23342178954074289,
+              "peak_bin_mae_ms_on_hits": 104.4392523364486
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6251,
+              "predicted": 11655,
+              "true_positive": 5364,
+              "accuracy": 0.5618896484375,
+              "precision": 0.46023166023166023,
+              "recall": 0.8581027035674292,
+              "f1": 0.5991287836479392,
+              "average_precision": 0.5655123559284467
+            },
+            "ade": 0.45818179845809937,
+            "mean_position_m_by_step": [
+              0.07234437763690948,
+              0.11110997945070267,
+              0.18971660733222961,
+              0.3016018867492676,
+              0.4524320960044861,
+              0.6359987854957581,
+              0.8420057892799377,
+              1.0602450370788574
+            ],
+            "target_fde_m": 0.7901293635368347,
+            "target_on_hit_m": 1.1922101974487305,
+            "target_on_miss_m": 0.780837893486023,
+            "target_p90_m": 1.6644525170326232
+          },
+          "house": {
+            "pair": {
+              "cases": 14212,
+              "positives": 379,
+              "predicted": 506,
+              "true_positive": 317,
+              "accuracy": 0.9823388685617788,
+              "precision": 0.6264822134387352,
+              "recall": 0.8364116094986808,
+              "f1": 0.7163841807909604,
+              "average_precision": 0.7407227387322088,
+              "peak_bin_mae_ms_on_hits": 61.840369393139845
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4902,
+              "predicted": 10740,
+              "true_positive": 4709,
+              "accuracy": 0.6201171875,
+              "precision": 0.4384543761638734,
+              "recall": 0.9606283149734802,
+              "f1": 0.6020969185526147,
+              "average_precision": 0.6093582902292753
+            },
+            "ade": 0.20052678883075714,
+            "mean_position_m_by_step": [
+              0.05984434485435486,
+              0.05236022546887398,
+              0.08348052203655243,
+              0.10949663817882538,
+              0.16712860763072968,
+              0.2486332505941391,
+              0.3646393418312073,
+              0.5186310410499573
+            ],
+            "target_fde_m": 0.3744979798793793,
+            "target_on_hit_m": 0.6374353766441345,
+            "target_on_miss_m": 0.36729395389556885,
+            "target_p90_m": 0.6342266380786895
+          },
+          "lounge": {
+            "pair": {
+              "cases": 14212,
+              "positives": 466,
+              "predicted": 403,
+              "true_positive": 296,
+              "accuracy": 0.9805094286518435,
+              "precision": 0.7344913151364765,
+              "recall": 0.6351931330472103,
+              "f1": 0.6812428078250863,
+              "average_precision": 0.6969277252678456,
+              "peak_bin_mae_ms_on_hits": 112.4195278969957
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5229,
+              "predicted": 11113,
+              "true_positive": 4243,
+              "accuracy": 0.5205078125,
+              "precision": 0.3818050931341672,
+              "recall": 0.8114362210747753,
+              "f1": 0.5192754864765634,
+              "average_precision": 0.49328111290662063
+            },
+            "ade": 0.2914018929004669,
+            "mean_position_m_by_step": [
+              0.07810365408658981,
+              0.07316503673791885,
+              0.10781598091125488,
+              0.17366936802864075,
+              0.2638337016105652,
+              0.3819080889225006,
+              0.5379695296287537,
+              0.7147499322891235
+            ],
+            "target_fde_m": 0.3294484317302704,
+            "target_on_hit_m": 0.8419368863105774,
+            "target_on_miss_m": 0.3120746612548828,
+            "target_p90_m": 0.5604735851287842
+          },
+          "ruins": {
+            "pair": {
+              "cases": 14212,
+              "positives": 434,
+              "predicted": 477,
+              "true_positive": 200,
+              "accuracy": 0.9640444694624262,
+              "precision": 0.4192872117400419,
+              "recall": 0.4608294930875576,
+              "f1": 0.43907793633369924,
+              "average_precision": 0.3233987218170703,
+              "peak_bin_mae_ms_on_hits": 130.38594470046084
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6177,
+              "predicted": 11256,
+              "true_positive": 5569,
+              "accuracy": 0.61578369140625,
+              "precision": 0.4947583511016347,
+              "recall": 0.9015703415897685,
+              "f1": 0.6389032295072563,
+              "average_precision": 0.5946570005379449
+            },
+            "ade": 0.38554835319519043,
+            "mean_position_m_by_step": [
+              0.07117414474487305,
+              0.0686926543712616,
+              0.15239769220352173,
+              0.24892793595790863,
+              0.3753717541694641,
+              0.5316799879074097,
+              0.7135950922966003,
+              0.9225466847419739
+            ],
+            "target_fde_m": 0.6350242495536804,
+            "target_on_hit_m": 0.7789822816848755,
+            "target_on_miss_m": 0.6304896473884583,
+            "target_p90_m": 1.7642989039421082
+          },
+          "terraces": {
+            "pair": {
+              "cases": 14212,
+              "positives": 388,
+              "predicted": 406,
+              "true_positive": 201,
+              "accuracy": 0.9724176752040529,
+              "precision": 0.49507389162561577,
+              "recall": 0.5180412371134021,
+              "f1": 0.5062972292191436,
+              "average_precision": 0.37185508945490775,
+              "peak_bin_mae_ms_on_hits": 110.47036082474227
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5939,
+              "predicted": 10850,
+              "true_positive": 5092,
+              "accuracy": 0.59686279296875,
+              "precision": 0.4693087557603687,
+              "recall": 0.8573833978784308,
+              "f1": 0.6065876466734171,
+              "average_precision": 0.5281227224636214
+            },
+            "ade": 0.4642137289047241,
+            "mean_position_m_by_step": [
+              0.07130566239356995,
+              0.09016204625368118,
+              0.17490613460540771,
+              0.2777654826641083,
+              0.43060675263404846,
+              0.6227396130561829,
+              0.8655133843421936,
+              1.1807106733322144
+            ],
+            "target_fde_m": 0.8225479125976562,
+            "target_on_hit_m": 1.1116223335266113,
+            "target_on_miss_m": 0.8144344687461853,
+            "target_p90_m": 1.3815656185150147
+          },
+          "valley": {
+            "pair": {
+              "cases": 14212,
+              "positives": 450,
+              "predicted": 476,
+              "true_positive": 199,
+              "accuracy": 0.9628482972136223,
+              "precision": 0.4180672268907563,
+              "recall": 0.44222222222222224,
+              "f1": 0.4298056155507559,
+              "average_precision": 0.4117103963126174,
+              "peak_bin_mae_ms_on_hits": 117.66666666666667
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 6262,
+              "predicted": 11079,
+              "true_positive": 5501,
+              "accuracy": 0.61309814453125,
+              "precision": 0.4965249571260944,
+              "recall": 0.8784733312040881,
+              "f1": 0.6344501470503431,
+              "average_precision": 0.5677153240305655
+            },
+            "ade": 0.33970195055007935,
+            "mean_position_m_by_step": [
+              0.06215905025601387,
+              0.09214815497398376,
+              0.15851761400699615,
+              0.24583154916763306,
+              0.342569500207901,
+              0.4629291296005249,
+              0.5999764204025269,
+              0.7534833550453186
+            ],
+            "target_fde_m": 0.5266598463058472,
+            "target_on_hit_m": 0.7456894516944885,
+            "target_on_miss_m": 0.519497811794281,
+            "target_p90_m": 1.3369418263435364
+          }
+        }
+      },
+      "test": {
+        "pair": {
+          "cases": 56848,
+          "positives": 1457,
+          "predicted": 1617,
+          "true_positive": 793,
+          "accuracy": 0.9738249366732339,
+          "precision": 0.4904143475572047,
+          "recall": 0.5442690459849004,
+          "f1": 0.5159401431359791,
+          "average_precision": 0.5128484630890393,
+          "peak_bin_mae_ms_on_hits": 97.39190116678105
+        },
+        "static": {
+          "cases": 65536,
+          "positives": 23360,
+          "predicted": 43984,
+          "true_positive": 20227,
+          "accuracy": 0.589691162109375,
+          "precision": 0.4598717715532921,
+          "recall": 0.8658818493150685,
+          "f1": 0.6007068187217867,
+          "average_precision": 0.5871755888707509
+        },
+        "ade": 0.27932122349739075,
+        "mean_position_m_by_step": [
+          0.07133819162845612,
+          0.06621599942445755,
+          0.10714394599199295,
+          0.17122182250022888,
+          0.26200997829437256,
+          0.3776693046092987,
+          0.5131376385688782,
+          0.6658320426940918
+        ],
+        "target_fde_m": 0.43484100699424744,
+        "target_on_hit_m": 0.7138245701789856,
+        "target_on_miss_m": 0.4275026023387909,
+        "target_p90_m": 0.7792271733283996,
+        "planning": {
+          "cases": 19,
+          "pairs": 8,
+          "median_rank": 38.0,
+          "1": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "7": {
+            "robust": 0,
+            "nominal": 0,
+            "bothGoals": 0,
+            "byWorld": {
+              "city": [
+                0,
+                4
+              ],
+              "hall": [
+                0,
+                1
+              ],
+              "quarters": [
+                0,
+                7
+              ],
+              "town": [
+                0,
+                7
+              ]
+            }
+          },
+          "16": {
+            "robust": 6,
+            "nominal": 6,
+            "bothGoals": 2,
+            "byWorld": {
+              "city": [
+                2,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                2,
+                7
+              ],
+              "town": [
+                1,
+                7
+              ]
+            }
+          },
+          "64": {
+            "robust": 12,
+            "nominal": 12,
+            "bothGoals": 3,
+            "byWorld": {
+              "city": [
+                3,
+                4
+              ],
+              "hall": [
+                1,
+                1
+              ],
+              "quarters": [
+                4,
+                7
+              ],
+              "town": [
+                4,
+                7
+              ]
+            }
+          }
+        },
+        "by_world": {
+          "city": {
+            "pair": {
+              "cases": 14212,
+              "positives": 366,
+              "predicted": 484,
+              "true_positive": 229,
+              "accuracy": 0.9724176752040529,
+              "precision": 0.4731404958677686,
+              "recall": 0.6256830601092896,
+              "f1": 0.5388235294117647,
+              "average_precision": 0.5966408339173757,
+              "peak_bin_mae_ms_on_hits": 73.87295081967213
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5727,
+              "predicted": 10994,
+              "true_positive": 4978,
+              "accuracy": 0.58709716796875,
+              "precision": 0.452792432235765,
+              "recall": 0.8692159944124324,
+              "f1": 0.5954189342742658,
+              "average_precision": 0.5510435766607251
+            },
+            "ade": 0.32046395540237427,
+            "mean_position_m_by_step": [
+              0.07791321724653244,
+              0.0817335918545723,
+              0.13298040628433228,
+              0.21303801238536835,
+              0.3129138946533203,
+              0.43741151690483093,
+              0.5776966214179993,
+              0.7300239205360413
+            ],
+            "target_fde_m": 0.5339480638504028,
+            "target_on_hit_m": 1.0667004585266113,
+            "target_on_miss_m": 0.5198655128479004,
+            "target_p90_m": 0.9962816655635833
+          },
+          "hall": {
+            "pair": {
+              "cases": 14212,
+              "positives": 413,
+              "predicted": 295,
+              "true_positive": 176,
+              "accuracy": 0.9749507458485787,
+              "precision": 0.5966101694915255,
+              "recall": 0.4261501210653753,
+              "f1": 0.4971751412429379,
+              "average_precision": 0.4884287670520926,
+              "peak_bin_mae_ms_on_hits": 164.5278450363196
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 8028,
+              "predicted": 11180,
+              "true_positive": 6199,
+              "accuracy": 0.5843505859375,
+              "precision": 0.5544722719141324,
+              "recall": 0.7721723966118585,
+              "f1": 0.6454602249062891,
+              "average_precision": 0.6068485659848164
+            },
+            "ade": 0.38317346572875977,
+            "mean_position_m_by_step": [
+              0.07274770736694336,
+              0.06515493988990784,
+              0.13128703832626343,
+              0.2280057668685913,
+              0.37319251894950867,
+              0.5425504446029663,
+              0.7300190329551697,
+              0.9224321246147156
+            ],
+            "target_fde_m": 0.4582381844520569,
+            "target_on_hit_m": 0.5675678253173828,
+            "target_on_miss_m": 0.4549659788608551,
+            "target_p90_m": 0.7358258903026581
+          },
+          "quarters": {
+            "pair": {
+              "cases": 14212,
+              "positives": 348,
+              "predicted": 374,
+              "true_positive": 185,
+              "accuracy": 0.9752321981424149,
+              "precision": 0.4946524064171123,
+              "recall": 0.5316091954022989,
+              "f1": 0.5124653739612188,
+              "average_precision": 0.5398385998284576,
+              "peak_bin_mae_ms_on_hits": 50.10775862068966
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 4453,
+              "predicted": 11065,
+              "true_positive": 4245,
+              "accuracy": 0.571044921875,
+              "precision": 0.3836421147763217,
+              "recall": 0.9532899169099484,
+              "f1": 0.5471065859002449,
+              "average_precision": 0.6311424712686775
+            },
+            "ade": 0.22521063685417175,
+            "mean_position_m_by_step": [
+              0.06760544329881668,
+              0.06834950298070908,
+              0.08472904562950134,
+              0.13509277999401093,
+              0.20136459171772003,
+              0.2925201654434204,
+              0.4054090976715088,
+              0.5466151833534241
+            ],
+            "target_fde_m": 0.38768431544303894,
+            "target_on_hit_m": 0.5862318277359009,
+            "target_on_miss_m": 0.3827005624771118,
+            "target_p90_m": 0.6437565267086028
+          },
+          "town": {
+            "pair": {
+              "cases": 14212,
+              "positives": 330,
+              "predicted": 464,
+              "true_positive": 203,
+              "accuracy": 0.9726991274978891,
+              "precision": 0.4375,
+              "recall": 0.6151515151515151,
+              "f1": 0.5113350125944585,
+              "average_precision": 0.48735571884597717,
+              "peak_bin_mae_ms_on_hits": 89.31818181818181
+            },
+            "static": {
+              "cases": 16384,
+              "positives": 5152,
+              "predicted": 10745,
+              "true_positive": 4805,
+              "accuracy": 0.61627197265625,
+              "precision": 0.4471847370870172,
+              "recall": 0.9326475155279503,
+              "f1": 0.6045165754544882,
+              "average_precision": 0.6134757952089456
+            },
+            "ade": 0.18843673169612885,
+            "mean_position_m_by_step": [
+              0.06708797812461853,
+              0.049624744802713394,
+              0.07957828789949417,
+              0.1087508350610733,
+              0.16056817770004272,
+              0.23819711804389954,
+              0.3394244313240051,
+              0.4642624258995056
+            ],
+            "target_fde_m": 0.3594934642314911,
+            "target_on_hit_m": 0.6400478482246399,
+            "target_on_miss_m": 0.3528241813182831,
+            "target_p90_m": 0.6426638424396514
+          }
+        }
+      }
+    }
+  }
+}

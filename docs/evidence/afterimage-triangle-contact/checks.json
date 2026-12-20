@@ -1,0 +1,17 @@
+{
+  "frozen": true,
+  "replay_sizes": [
+    3,
+    4,
+    6,
+    8
+  ],
+  "lazy_proposals": true,
+  "thin_wall": true,
+  "edge": true,
+  "vertex": true,
+  "resting": true,
+  "friction": true,
+  "free_flight": true,
+  "material_parity": true
+}

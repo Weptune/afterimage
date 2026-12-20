@@ -1,0 +1,23 @@
+{
+  "checkpoint": "fa95018ee68eb1248990017c13cc995805d9b79babc6b624e8c7c32d7ca1c9df",
+  "starts_bitwise_equal": {
+    "apartment": 4,
+    "area-lights-room": 4,
+    "car-showroom": 4,
+    "fps-map": 4,
+    "snowfield": 4,
+    "terrain": 4,
+    "underwater": 4,
+    "village": 4,
+    "virtual-city": 4,
+    "vr-gallery": 4
+  },
+  "schedules": 3553,
+  "channels_per_schedule": 26,
+  "unchanged_graph": true,
+  "oversize_blocked": true,
+  "failed_install_blocks_predict": true,
+  "changed_origin_material_equal": true,
+  "restored_equal": true,
+  "changed_menu_rejected": true
+}

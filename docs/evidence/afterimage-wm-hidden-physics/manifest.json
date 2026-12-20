@@ -1,0 +1,185 @@
+{
+  "seed": 18122801,
+  "pairs": {
+    "train/familiar/mass": 256,
+    "train/familiar/drag": 256,
+    "train/familiar/bounce": 256,
+    "dev/familiar/mass": 64,
+    "dev/familiar/drag": 64,
+    "dev/familiar/bounce": 64,
+    "probe/familiar/mass": 128,
+    "probe/familiar/drag": 128,
+    "probe/familiar/bounce": 128,
+    "probe/extreme/mass": 128,
+    "probe/extreme/drag": 128,
+    "probe/extreme/bounce": 128,
+    "probe/composition/combined": 128,
+    "probe/new_law/dry": 128,
+    "probe/new_law/curl": 128
+  },
+  "files": {
+    "train/familiar/mass/inputs.npz": "f4b1d6bc59dddf7cbadcc688272627df96bbbc739b8378cb167a868e5b6ce279",
+    "train/familiar/mass/clips.npz": "c960d63d8175812ceaadecc5d6c0fbd7858af309b99482c7ae4dded9c27d671e",
+    "train/familiar/mass/goals.npz": "0ab01f979350c571e7cc0567cf1b44e0f4d09d83055561d8f0d2f3812d4bc764",
+    "train/familiar/mass/truth.npz": "985a66314a11c115aad1dcc2468e5904003c24859b5fa8fdfd97cdbede9e719e",
+    "train/familiar/drag/inputs.npz": "1125ee26dbd3e790f3877f2a1b01d32de8566904b12e30b55cc8d843d10956d0",
+    "train/familiar/drag/clips.npz": "1a1fa4a8718f3cb2991a7eef04bb0410a06e2c3780ae1b2be51c5fc8cdffad3b",
+    "train/familiar/drag/goals.npz": "02f832b507115e73dfce8a2c05087a6723be15e9b6ef0b1e0ca2d883210f9afb",
+    "train/familiar/drag/truth.npz": "c213eb7d767d7fb8e45f6a26bdf3a53062097bf0beb517453c5367ba482bec76",
+    "train/familiar/bounce/inputs.npz": "04726a4fdbdc05cdc6d905d4396dbd39ace7fbfbaee3adae6fea7ddadedf7bff",
+    "train/familiar/bounce/clips.npz": "1a0e537ac4b75ceca7a683aab24a41ca80d01cc08700769af004ff1112a6d949",
+    "train/familiar/bounce/goals.npz": "2781a4ea542c785952814746b57afbd84a6975661ea729eb703763c0d5c67c16",
+    "train/familiar/bounce/truth.npz": "4f80221bcb13d406d2556e92859bb17c2b20f44840510fa3593cd630a8ff052e",
+    "dev/familiar/mass/inputs.npz": "587a1a283dd8005b3890cebcf7f6c1774725bd77024201ddbe57e3d05dc993f1",
+    "dev/familiar/mass/clips.npz": "741fcb56d500faa1515bb7ff5e4c5b58631114aa2f7dcbd71827356a89efbc2b",
+    "dev/familiar/mass/goals.npz": "ab17f076ae276690e86ad4c34f4c98848190d7b3d9ac4ff9399da0107d4e3c02",
+    "dev/familiar/mass/truth.npz": "3f14abdc61ee36529b759abd8e8a061422e1310a6e4ac135e06d47b8e849e510",
+    "dev/familiar/drag/inputs.npz": "5c8a002b34f65ae61655aceed02dae9f6dbc6a747675a6f6049fb50f7d30f08b",
+    "dev/familiar/drag/clips.npz": "c9a906c76ce5c78c8eec24e194f94df0d7efdd0dba3273caa2f4fdf4d2181164",
+    "dev/familiar/drag/goals.npz": "8435cd1651edbe328364d195f6793420a0e7ab5a7592308a8c28fbbbdadcb018",
+    "dev/familiar/drag/truth.npz": "3325fdb858870579873c23d52a13a0da06b19b7a1f2efcfe53774ba5fb1136e0",
+    "dev/familiar/bounce/inputs.npz": "3ddc3f2843400c30499a813a0a1f634fc8057b60c18b9fca9e9259bd8031bb48",
+    "dev/familiar/bounce/clips.npz": "1f3d9682506b0ce76e24f60f936619d4bb807b8fbfefb086174a0fbdf0741f27",
+    "dev/familiar/bounce/goals.npz": "641b86ad4c7326ddc8769081f3d85daeefc3c50ad03416c46e402afe50fe7902",
+    "dev/familiar/bounce/truth.npz": "5adf6d05b597e5f7f93f7c3ad6954c9629682fb450d8de0867c85643f7a75791",
+    "probe/familiar/mass/inputs.npz": "b18a19c19db18fe75b0f987b678b21313123aa3fd336addde4a75aecb78d8dfb",
+    "probe/familiar/mass/clips.npz": "f56603c0b7e28c55cda1cf604284bffd9ea3a999f7d1b5d50c85ccb82ce712dd",
+    "probe/familiar/mass/goals.npz": "c241986ee3de747f75907bdeabfa6fa482919ecbf7294d367df4777f2e1bafd6",
+    "probe/familiar/mass/truth.npz": "30fa0caad19940a9b9c4c478101a104c8fa22f04cdfedb2352ee1301c63a679c",
+    "probe/familiar/drag/inputs.npz": "f747be66b3a34437e26f3b53f3cd096e95aa589ad885d9b0e71046316fde17f3",
+    "probe/familiar/drag/clips.npz": "9772d69da90332fea43443b7143e563dbff30e200b92e6cbecb8ecb1dcaf3153",
+    "probe/familiar/drag/goals.npz": "d079846f20bc5f4ce497f27c3c24110ca2409f5524d5cbdfdfdbcad33d5ec019",
+    "probe/familiar/drag/truth.npz": "a48418e93562ee03b5d1f187ece0b93ce7a8cf6001a7bcda24e9e9b5aefdd9fe",
+    "probe/familiar/bounce/inputs.npz": "1b78b99c893a884e353f008a40b0695a39a3c33c70ed5a6dacbb50ddeda99ae9",
+    "probe/familiar/bounce/clips.npz": "21a937e3cf9f07fd83a48fd0988d7c66fb380efccae12da30d5450ad009318e3",
+    "probe/familiar/bounce/goals.npz": "7e1308a7e2ab510c57e2435a06a7f312e77d38a81f566fe993b28f5712309fbc",
+    "probe/familiar/bounce/truth.npz": "661cf88235c7d4135ef1d39e619faccd654f52aae0856fa95c954b597f40fcb2",
+    "probe/extreme/mass/inputs.npz": "a27c1edb909942b85af0fa54aef9118bce48c637c34b04a81d94ad6f4c30f88d",
+    "probe/extreme/mass/clips.npz": "cb82d5723ae394b3d7c3a494a657d1ac2a30710b8145737f1175832548860af4",
+    "probe/extreme/mass/goals.npz": "41e0e4f369eaca8b574402c96965178e2cf21e5bb820ddf8b0be3fe57ce7b6d0",
+    "probe/extreme/mass/truth.npz": "c72b7aed9ae45e49566db03ac22518df285cd7074964a00cd46e446400fffbc6",
+    "probe/extreme/drag/inputs.npz": "cd7ccddac5d6c6724efa09a9f232eccc409db899ca1265f13bf60b7d6976f067",
+    "probe/extreme/drag/clips.npz": "8078d307999d32e66dcc535057ea1323f7766b50627ee3820e85ec5116ebb4e2",
+    "probe/extreme/drag/goals.npz": "72e609488b1f07363f4d8ed45959f8b9dda461116e3879fbebbaf4cb9847ae5b",
+    "probe/extreme/drag/truth.npz": "027d47682144c88c0e384b102a2e6f8d8d2fc10d4deea4f239bec456be104a5c",
+    "probe/extreme/bounce/inputs.npz": "710b59b646849dff490bb3c680fdfe9715daac1de3bff3c8bd7bb0bdef90ab0f",
+    "probe/extreme/bounce/clips.npz": "75edfb4e58c1797b0e0bfdcb5626f8e84f7b68ff68df56cb1b54d204bf2fd4e6",
+    "probe/extreme/bounce/goals.npz": "7e28a4618751ae7cee0ef80bdcbecafa2908dfaeb10ab28bb5e903e296dddbf3",
+    "probe/extreme/bounce/truth.npz": "eeb1c9c24b4506ebcfd6ecf992796c99c16f710bfba0885e4f1d6200a47afcfc",
+    "probe/composition/combined/inputs.npz": "87289467088a16ba59e3887165ae2d6a303f68d1ebb5e8c7ed3a5b2ab9c459fd",
+    "probe/composition/combined/clips.npz": "dfe5b2c53f3fa6c43d5ec1e8239b3934d4210eb8ff654fd524775ed4fdf9f4ec",
+    "probe/composition/combined/goals.npz": "075e79c5606cee16a4bd97f1fbad5feece733114c1dafab118a3f822b9a6739e",
+    "probe/composition/combined/truth.npz": "c7d168881a7298a8fa1f4cf66e4fb366738589e8506fa7f7b403af68b2a24aed",
+    "probe/new_law/dry/inputs.npz": "c3152e2b905bdb28602c771994f10812b15468f72d2bc4a8271bd43532505878",
+    "probe/new_law/dry/clips.npz": "fa62b93acee6bfbe0905757c3bed95533695d7f73f10192a20bfc595157d59ad",
+    "probe/new_law/dry/goals.npz": "df39be9ade7d86e9728ee446bfb7b993ca4c3cacb54e32673a0ebc420b18a0ca",
+    "probe/new_law/dry/truth.npz": "1c3d0bfd8e27fcc9184ff67b1b7d5ffd5a9098cebfaf50b4ebac5414c238d419",
+    "probe/new_law/curl/inputs.npz": "adbe396b033bd6a3eab96f5764f5461139a8e7db411eae061f4698871f34a696",
+    "probe/new_law/curl/clips.npz": "6dea32c840ffb2c798c4c8210b9eb1293ba21f33544a4b6fe70c3313a6239d1d",
+    "probe/new_law/curl/goals.npz": "2241117ffc5e58609c8de41a83b3baeb57bb788b91f15685abcd137d9c3a3e30",
+    "probe/new_law/curl/truth.npz": "127a223994b1b8c4830ce1dd912d3f25849ef5f5aa2b2947fa8da5ddf5ea5662"
+  },
+  "bands": {
+    "familiar": [
+      [
+        [
+          0.78,
+          0.92
+        ],
+        [
+          1.18,
+          1.4
+        ]
+      ],
+      [
+        [
+          0.12,
+          0.26
+        ],
+        [
+          0.92,
+          1.35
+        ]
+      ],
+      [
+        [
+          0.28,
+          0.46
+        ],
+        [
+          0.82,
+          0.94
+        ]
+      ]
+    ],
+    "extreme": [
+      [
+        [
+          0.58,
+          0.68
+        ],
+        [
+          1.6,
+          1.85
+        ]
+      ],
+      [
+        [
+          0.01,
+          0.06
+        ],
+        [
+          1.65,
+          2.05
+        ]
+      ],
+      [
+        [
+          0.05,
+          0.15
+        ],
+        [
+          0.96,
+          0.995
+        ]
+      ]
+    ],
+    "dry": [
+      [
+        0.35,
+        0.55
+      ],
+      [
+        1.85,
+        2.45
+      ]
+    ],
+    "curl": [
+      [
+        -3.7,
+        -2.0
+      ],
+      [
+        2.0,
+        3.7
+      ]
+    ]
+  },
+  "numpy": "1.26.4",
+  "checkpoint_lock": null,
+  "source": {
+    "hidden_physics": "435fd5f346cd75a1b5c2ac36ee092501ab07d37f72144743f835178654574036",
+    "build_hidden": "d72f504d8b7d947c63d2fdf662c7452bd9ed640ce0c4c67354a4d18743973138",
+    "score_hidden": "e28fdeae59b5f264bf858a8b50582a48bc00a3eee804a71eb7f6714ff1234be4",
+    "suite_tasks": "0420059e14d5fd6ba280ee305178c9e0412f407fdd64686b17431592abc2b9ac",
+    "score_demo": "3f02829785a32c66880e182f7d3ad3992f626b8f834a602435c7ecd1d61fb610"
+  },
+  "primary": "macro realized utility minus optimal common-action ceiling, separate extreme, composition and new_law scores",
+  "controls": [
+    "matched",
+    "swapped twins",
+    "identical predictions",
+    "replay",
+    "source ID"
+  ]
+}

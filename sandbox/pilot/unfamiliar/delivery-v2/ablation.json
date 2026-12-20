@@ -1,0 +1,26 @@
+{
+  "dev": {
+    "flat": {
+      "eligible": 28,
+      "retained": 19,
+      "lost": 9
+    },
+    "reverse": {
+      "eligible": 28,
+      "retained": 0,
+      "lost": 28
+    }
+  },
+  "test": {
+    "flat": {
+      "eligible": 19,
+      "retained": 13,
+      "lost": 6
+    },
+    "reverse": {
+      "eligible": 19,
+      "retained": 0,
+      "lost": 19
+    }
+  }
+}

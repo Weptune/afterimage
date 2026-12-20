@@ -1,0 +1,218 @@
+[
+  {
+    "rep": 0,
+    "name": "reference",
+    "gap_s": 0,
+    "before_mhz": 1920,
+    "after_mhz": 1695,
+    "wall_ms": 243.0748000042513,
+    "sort_ms": 0.4610000178217888
+  },
+  {
+    "rep": 0,
+    "name": "optimized",
+    "gap_s": 0,
+    "before_mhz": 1695,
+    "after_mhz": 1695,
+    "wall_ms": 90.74529999634251,
+    "sort_ms": 0.5448999581858516
+  },
+  {
+    "rep": 0,
+    "name": "reference",
+    "gap_s": 0.25,
+    "before_mhz": 1612,
+    "after_mhz": 1687,
+    "wall_ms": 239.65430003590882,
+    "sort_ms": 0.43070001993328333
+  },
+  {
+    "rep": 0,
+    "name": "optimized",
+    "gap_s": 0.25,
+    "before_mhz": 1687,
+    "after_mhz": 1762,
+    "wall_ms": 85.63519996823743,
+    "sort_ms": 0.4288000054657459
+  },
+  {
+    "rep": 0,
+    "name": "reference",
+    "gap_s": 1.0,
+    "before_mhz": 1905,
+    "after_mhz": 1905,
+    "wall_ms": 233.09249995509163,
+    "sort_ms": 0.43729995377361774
+  },
+  {
+    "rep": 0,
+    "name": "optimized",
+    "gap_s": 1.0,
+    "before_mhz": 1905,
+    "after_mhz": 1905,
+    "wall_ms": 85.31969995237887,
+    "sort_ms": 0.4227999597787857
+  },
+  {
+    "rep": 0,
+    "name": "reference",
+    "gap_s": 3.0,
+    "before_mhz": 1500,
+    "after_mhz": 1500,
+    "wall_ms": 260.7571000116877,
+    "sort_ms": 0.43860002188012004
+  },
+  {
+    "rep": 0,
+    "name": "optimized",
+    "gap_s": 3.0,
+    "before_mhz": 270,
+    "after_mhz": 270,
+    "wall_ms": 351.3799000065774,
+    "sort_ms": 0.43120002374053
+  },
+  {
+    "rep": 1,
+    "name": "optimized",
+    "gap_s": 0,
+    "before_mhz": 270,
+    "after_mhz": 270,
+    "wall_ms": 90.56209999835119,
+    "sort_ms": 0.4477000329643488
+  },
+  {
+    "rep": 1,
+    "name": "reference",
+    "gap_s": 0,
+    "before_mhz": 1785,
+    "after_mhz": 1785,
+    "wall_ms": 232.86910000024363,
+    "sort_ms": 0.4138000076636672
+  },
+  {
+    "rep": 1,
+    "name": "optimized",
+    "gap_s": 0.25,
+    "before_mhz": 1905,
+    "after_mhz": 1905,
+    "wall_ms": 84.68539995374158,
+    "sort_ms": 0.4419999895617366
+  },
+  {
+    "rep": 1,
+    "name": "reference",
+    "gap_s": 0.25,
+    "before_mhz": 1890,
+    "after_mhz": 1890,
+    "wall_ms": 232.78169997502118,
+    "sort_ms": 0.43239997467026114
+  },
+  {
+    "rep": 1,
+    "name": "optimized",
+    "gap_s": 1.0,
+    "before_mhz": 1905,
+    "after_mhz": 1905,
+    "wall_ms": 86.27029997296631,
+    "sort_ms": 0.43919996824115515
+  },
+  {
+    "rep": 1,
+    "name": "reference",
+    "gap_s": 1.0,
+    "before_mhz": 1905,
+    "after_mhz": 1777,
+    "wall_ms": 232.35569999087602,
+    "sort_ms": 0.4260999849066138
+  },
+  {
+    "rep": 1,
+    "name": "optimized",
+    "gap_s": 3.0,
+    "before_mhz": 397,
+    "after_mhz": 397,
+    "wall_ms": 254.7158999950625,
+    "sort_ms": 0.4416999872773886
+  },
+  {
+    "rep": 1,
+    "name": "reference",
+    "gap_s": 3.0,
+    "before_mhz": 390,
+    "after_mhz": 1500,
+    "wall_ms": 508.1612999783829,
+    "sort_ms": 0.4488999838940799
+  },
+  {
+    "rep": 2,
+    "name": "reference",
+    "gap_s": 0,
+    "before_mhz": 1500,
+    "after_mhz": 1792,
+    "wall_ms": 232.9617000068538,
+    "sort_ms": 0.47640001866966486
+  },
+  {
+    "rep": 2,
+    "name": "optimized",
+    "gap_s": 0,
+    "before_mhz": 1792,
+    "after_mhz": 1792,
+    "wall_ms": 85.55560000240803,
+    "sort_ms": 0.43080002069473267
+  },
+  {
+    "rep": 2,
+    "name": "reference",
+    "gap_s": 0.25,
+    "before_mhz": 1725,
+    "after_mhz": 1785,
+    "wall_ms": 232.87690000142902,
+    "sort_ms": 0.47779997112229466
+  },
+  {
+    "rep": 2,
+    "name": "optimized",
+    "gap_s": 0.25,
+    "before_mhz": 1785,
+    "after_mhz": 1785,
+    "wall_ms": 85.54170001298189,
+    "sort_ms": 0.4163000266999006
+  },
+  {
+    "rep": 2,
+    "name": "reference",
+    "gap_s": 1.0,
+    "before_mhz": 1912,
+    "after_mhz": 1912,
+    "wall_ms": 232.31280001346022,
+    "sort_ms": 0.42290001874789596
+  },
+  {
+    "rep": 2,
+    "name": "optimized",
+    "gap_s": 1.0,
+    "before_mhz": 1912,
+    "after_mhz": 1912,
+    "wall_ms": 85.36600001389161,
+    "sort_ms": 0.4295000107958913
+  },
+  {
+    "rep": 2,
+    "name": "reference",
+    "gap_s": 3.0,
+    "before_mhz": 382,
+    "after_mhz": 262,
+    "wall_ms": 495.7981000188738,
+    "sort_ms": 0.4708000342361629
+  },
+  {
+    "rep": 2,
+    "name": "optimized",
+    "gap_s": 3.0,
+    "before_mhz": 390,
+    "after_mhz": 247,
+    "wall_ms": 325.962700007949,
+    "sort_ms": 0.4372000112198293
+  }
+]

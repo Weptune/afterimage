@@ -1,0 +1,95 @@
+[
+  {
+    "id": "terraces",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/navigation/models/level_mesh/level_mesh.obj",
+    "sha256": {
+      "level_mesh.obj": "b79ff8b1a2c5880ec2094ee42cd4834db75af755f6f0d4dad7a6ed3318f9b174",
+      "geometry_file": "b79ff8b1a2c5880ec2094ee42cd4834db75af755f6f0d4dad7a6ed3318f9b174"
+    }
+  },
+  {
+    "id": "quarters",
+    "split": "test",
+    "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/occlusion_culling_mesh_lod/room.glb",
+    "sha256": {
+      "room.glb": "0ef4239e836919953f81978a84a5cc5839d6c4b9c19ff599537c2c80649b63ee",
+      "geometry_file": "b6ce9e4d500d11b9ccdad147efb2d667587728cf5e37aca15961d21a99d4cabe"
+    }
+  },
+  {
+    "id": "lounge",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/physical_light_camera_units/living_room.glb",
+    "sha256": {
+      "living_room.glb": "b6738302a0c653efc98b37c110e729beffbfdc45901b2fddc9ad8b1fa338f345",
+      "geometry_file": "a607d8d64cf3d06a522e719e65d8caf1497f6d4f9f311217844496a4db68e29f"
+    }
+  },
+  {
+    "id": "town",
+    "split": "test",
+    "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/truck_town/town/model/town_model.gltf",
+    "sha256": {
+      "town_model.gltf": "ef7ac60bfc849c882d6613f4d00e9226d2b3f521880c01955b2f84030bf98aac",
+      "town_model0.bin": "9a598321b8010fc06f20236ead2c998e59d8a61c2f09950c4cdc1b53b0908913",
+      "geometry_file": "0c1b85f74dbf63272f5d38e8468f6c89ecb8075a761f05c70f052e86e10e08ec"
+    }
+  },
+  {
+    "id": "courtyard",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/collision-world.glb",
+    "sha256": {
+      "collision-world.glb": "07524c7fd5829c6dc354d0b129f78943c47a8737d141496c6d611f5ee2d00864",
+      "geometry_file": "3ed2638a2a7fc32ea7e159c6ef498248f3e48fbf309f36a195bfc6f04d275114"
+    }
+  },
+  {
+    "id": "hall",
+    "split": "test",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/space_ship_hallway.glb",
+    "sha256": {
+      "space_ship_hallway.glb": "051c58dea01930b04d9d23d15f6a9a6a0628358d17954feb47dfa06e075f3bfe",
+      "geometry_file": "bb146832762897d8c0486725cdce81db421f1cbcf8233fb99c9f18b299c84c9f"
+    }
+  },
+  {
+    "id": "ruins",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/godrays_demo.glb",
+    "sha256": {
+      "godrays_demo.glb": "d257de1a31199c86e1ffec20f7d0de691a8fa3d05813e77f969a7bc68ed6653b",
+      "geometry_file": "cedbb11d4dfa636a90e0405db5395a6c5035bda089d21f64eca591bfbe791c14"
+    }
+  },
+  {
+    "id": "valley",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/mountain_landscape/scene.gltf",
+    "sha256": {
+      "scene.gltf": "2f4b6f91a421cf3bac7721696a795dea3cfdcdc7ec31371bcd82a84730436eda",
+      "scene.bin": "9c566dbd3f14471dad3ccbdb6eb087ba8f3e6c8b869d2457030e22c00caa267e",
+      "geometry_file": "2127282dc7c90ba807135cea3ccbb0d8d7c1214dd23c29e036547eb9949ffd59"
+    }
+  },
+  {
+    "id": "city",
+    "split": "test",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf",
+    "sha256": {
+      "scene.gltf": "04ffcbce9b948d390dbecbf5775a56290b21f8dd4232e133c1f520affc545f71",
+      "scene.bin": "ddc8da9a96cc168f4db2b8a5f328656c043f1b13d86ee0e8932c86eafeca2952",
+      "geometry_file": "d5873217cf95e8fdcfea1f2e8f88a060418e54d7e76a85cb90403c6a661c3939"
+    }
+  },
+  {
+    "id": "house",
+    "split": "dev",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/simple_house_scene/scene.gltf",
+    "sha256": {
+      "scene.gltf": "59e15ce2b15cc3c80ed4b54dbf59953053be1bd5db3af8733c0b994cc251119b",
+      "geometry_file": "703887af3711be831b86fe4c0cd5bbf07c12ec7874f67e83e7aaad5c3ec6ec31"
+    }
+  }
+]

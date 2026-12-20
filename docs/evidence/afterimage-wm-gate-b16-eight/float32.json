@@ -1,0 +1,204 @@
+{
+  "checkpoint": "84d663ede9d05bf31075e2b07cf07df4ac169912fdea79e6af0ffe8378974ab6",
+  "imagined": {
+    "success": 0.25,
+    "solved": 8,
+    "solvable": 28,
+    "solved_fraction": 0.2857142857142857,
+    "exit": {
+      "balanced": 0.5,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "predicted_fraction": 0.0,
+      "actual_fraction": 0.22443181818181818,
+      "brier": 0.1598164439201355
+    },
+    "contact": {
+      "balanced": 0.5355268189244621,
+      "recall": 0.14728682170542637,
+      "specificity": 0.9237668161434978,
+      "predicted_fraction": 0.10227272727272728,
+      "actual_fraction": 0.3664772727272727,
+      "brier": 0.2229478806257248
+    },
+    "max_exit": 0.40357300639152527,
+    "min_exit": 0.08532168716192245,
+    "exit_correct": 273,
+    "contact_correct": 225,
+    "contact_geometry": {
+      "changes": 123,
+      "abs_shift": 0.01251821219921112,
+      "signed_gap": 0.005561917293362501,
+      "ordering": 0.6910569105691057
+    },
+    "exit_geometry": {
+      "changes": 79,
+      "abs_shift": 0.010265997610986233,
+      "signed_gap": 0.0050539944933939585,
+      "ordering": 0.6962025316455697
+    },
+    "exit_push": {
+      "changes": 75,
+      "abs_shift": 0.0026490597520023584,
+      "signed_gap": 0.0005049070715904236,
+      "ordering": 0.44
+    },
+    "both_exit_labels": 0,
+    "disjoint": 13,
+    "both_solved": 0,
+    "changed": 1,
+    "replay": 0.25,
+    "tied": 0,
+    "picks": [
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        10,
+        10,
+        10,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        7,
+        7,
+        7,
+        7
+      ]
+    ]
+  },
+  "observed": {
+    "success": 0.28125,
+    "solved": 9,
+    "solvable": 28,
+    "solved_fraction": 0.32142857142857145,
+    "exit": {
+      "balanced": 0.5,
+      "recall": 0.0,
+      "specificity": 1.0,
+      "predicted_fraction": 0.0,
+      "actual_fraction": 0.22443181818181818,
+      "brier": 0.1615401804447174
+    },
+    "contact": {
+      "balanced": 0.5261410644140856,
+      "recall": 0.12403100775193798,
+      "specificity": 0.9282511210762332,
+      "predicted_fraction": 0.09090909090909091,
+      "actual_fraction": 0.3664772727272727,
+      "brier": 0.22436589002609253
+    },
+    "max_exit": 0.40694278478622437,
+    "min_exit": 0.0780554935336113,
+    "exit_correct": 273,
+    "contact_correct": 223,
+    "contact_geometry": {
+      "changes": 123,
+      "abs_shift": 1.2710605915344786e-05,
+      "signed_gap": 2.3007150587996817e-06,
+      "ordering": 0.5853658536585366
+    },
+    "exit_geometry": {
+      "changes": 79,
+      "abs_shift": 8.643604815006256e-06,
+      "signed_gap": 8.127734630922728e-07,
+      "ordering": 0.5443037974683544
+    },
+    "exit_push": {
+      "changes": 75,
+      "abs_shift": 6.53923916615895e-06,
+      "signed_gap": -2.9434760411580404e-07,
+      "ordering": 0.4533333333333333
+    },
+    "both_exit_labels": 0,
+    "disjoint": 13,
+    "both_solved": 0,
+    "changed": 0,
+    "replay": 0.28125,
+    "tied": 0,
+    "picks": [
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        8,
+        8,
+        8,
+        8
+      ],
+      [
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        7,
+        7,
+        7
+      ],
+      [
+        7,
+        7,
+        7,
+        7
+      ]
+    ]
+  },
+  "sha256": "2156c0a5cd5bd4ddefe6bccfff6dc99fe02cf3f4bbc87df7dfaecbee91577f8b"
+}

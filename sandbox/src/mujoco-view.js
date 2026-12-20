@@ -1,0 +1,87 @@
+import * as T from 'three'
+
+function shape(g,m){
+  const [a,b,c]=g.size
+  switch(g.kind){
+    case 'box':return new T.BoxGeometry(2*a,2*b,2*c)
+    case 'plane':return new T.PlaneGeometry(2*(a||30),2*(b||30))
+    case 'sphere':return new T.SphereGeometry(a,32,20)
+    case 'ellipsoid':return new T.SphereGeometry(1,32,20).scale(a,b,c)
+    case 'cylinder':return new T.CylinderGeometry(a,a,b*2,36).rotateX(Math.PI/2)
+    case 'capsule':return new T.CapsuleGeometry(a,2*b,10,28).rotateX(Math.PI/2)
+    case 'mesh':{
+      const {vertices,indices}=m.meshes[g.data]
+      const geo=new T.BufferGeometry()
+      geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+      geo.setIndex(indices)
+      geo.computeVertexNormals()
+      return geo
+    }
+    case 'hfield':{
+      const h=m.heights[g.data]
+      const geo=new T.PlaneGeometry(2*h.size[0],2*h.size[1],h.cols-1,h.rows-1)
+      for(let r=0;r<h.rows;r++)for(let k=0;k<h.cols;k++)
+        geo.attributes.position.setZ(r*h.cols+k,h.data[(h.rows-1-r)*h.cols+k]*h.size[2])
+      geo.computeVertexNormals()
+      return geo
+    }
+    default:throw Error('No native preview for '+g.kind)
+  }
+}
+
+export class NativeView{
+  constructor(app,model){
+    this.app=app
+    this.root=new T.Group()
+    this.root.rotation.x=-Math.PI/2
+    this.links=model.bodies.map(()=>new T.Group())
+    this.root.add(...this.links)
+    this.parts=[]
+    const cache=new Map()
+    for(const g of model.geoms){
+      const [r,green,blue,alpha]=g.rgba
+      if(!alpha)continue
+      const id=g.kind+':'+g.data+':'+g.size.join(',')
+      if(!cache.has(id))cache.set(id,shape(g,model))
+      const surface=new T.MeshStandardMaterial({color:new T.Color().setRGB(r,green,blue,T.SRGBColorSpace),
+        roughness:.63,metalness:.06,side:T.DoubleSide,transparent:alpha<1,opacity:alpha})
+      const mesh=new T.Mesh(cache.get(id),surface)
+      mesh.position.fromArray(g.position)
+      const [w,x,y,z]=g.quat
+      mesh.quaternion.set(x,y,z,w)
+      mesh.castShadow=g.kind!=='plane'
+      mesh.receiveShadow=true
+      this.links[g.body].add(mesh)
+      this.parts.push({mesh,g})
+    }
+  }
+  show(){
+    const a=this.app
+    this.saved=[a.group,a.grid,a.floor,a.zones,a.wire,a.box].map(n=>[n,n.visible])
+    for(const [n] of this.saved)n.visible=false
+    a.gizmo.detach()
+    a.scene.add(this.root)
+  }
+  pose(frame){
+    frame.poses.forEach(([x,y,z,w,i,j,k],n)=>{
+      this.links[n].position.set(x,y,z)
+      this.links[n].quaternion.set(i,j,k,w)
+    })
+    this.app.dirty=true
+  }
+  fit(body=-1,dir){
+    this.root.updateMatrixWorld(true)
+    const box=new T.Box3()
+    for(const {mesh,g} of this.parts)if(mesh.visible&&g.kind!=='plane'&&
+      (body>=0?g.body===body:g.body!==0))box.expandByObject(mesh)
+    if(box.isEmpty())for(const {mesh,g} of this.parts)if(g.kind!=='plane')box.expandByObject(mesh)
+    if(box.isEmpty())box.setFromCenterAndSize(new T.Vector3(),new T.Vector3(3,1,3))
+    this.app.fit(null,dir??new T.Vector3(-.34,.66,1).normalize(),undefined,box.expandByScalar(body>=0?0:.08*box.getSize(new T.Vector3()).length()))
+  }
+  free(){
+    this.root.removeFromParent()
+    for(const {mesh} of this.parts){mesh.geometry.dispose();mesh.material.dispose()}
+    for(const [node,visible] of this.saved)node.visible=visible
+    this.app.dirty=true
+  }
+}

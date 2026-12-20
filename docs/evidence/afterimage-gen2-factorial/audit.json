@@ -1,0 +1,124 @@
+{
+  "rows": 6600,
+  "sharedContextRows": 1320,
+  "identicalOverlappingPairs": 13200,
+  "distinctGeometry": 370,
+  "primaryCounts": {
+    "train/d24p0": {
+      "speedDragZ": 500,
+      "shear": 500,
+      "spinBrake": 500,
+      "belt": 500,
+      "updraft": 500,
+      "dryBrake": 500,
+      "tether": 500,
+      "crossSpring": 500,
+      "floorJet": 500,
+      "driveTorque": 500,
+      "gravity": 500,
+      "drag": 500,
+      "fin": 500,
+      "friction": 500,
+      "centrifugal": 500,
+      "alignment": 500,
+      "rail": 500,
+      "magnus": 500,
+      "softWall": 500,
+      "mass": 500,
+      "quadraticDrag": 500,
+      "wind": 500,
+      "fallBrake": 500,
+      "bounce": 500
+    },
+    "valid/d24p0": {
+      "wind": 50,
+      "friction": 50,
+      "floorJet": 50,
+      "spinBrake": 50,
+      "fin": 50,
+      "fallBrake": 50,
+      "centrifugal": 50,
+      "shear": 50,
+      "softWall": 50,
+      "drag": 50,
+      "alignment": 50,
+      "rail": 50,
+      "quadraticDrag": 50,
+      "tether": 50,
+      "bounce": 50,
+      "driveTorque": 50,
+      "gravity": 50,
+      "belt": 50,
+      "mass": 50,
+      "dryBrake": 50,
+      "magnus": 50,
+      "speedDragZ": 50,
+      "crossSpring": 50,
+      "updraft": 50
+    },
+    "train/d6p0": {
+      "drag": 2000,
+      "wind": 2000,
+      "bounce": 2000,
+      "friction": 2000,
+      "mass": 2000,
+      "gravity": 2000
+    },
+    "valid/d6p0": {
+      "wind": 200,
+      "friction": 200,
+      "mass": 200,
+      "bounce": 200,
+      "drag": 200,
+      "gravity": 200
+    },
+    "train/d6p1": {
+      "rail": 2000,
+      "driveTorque": 2000,
+      "magnus": 2000,
+      "belt": 2000,
+      "quadraticDrag": 2000,
+      "tether": 2000
+    },
+    "valid/d6p1": {
+      "driveTorque": 200,
+      "belt": 200,
+      "quadraticDrag": 200,
+      "magnus": 200,
+      "rail": 200,
+      "tether": 200
+    },
+    "train/d6p2": {
+      "fin": 2000,
+      "shear": 2000,
+      "spinBrake": 2000,
+      "dryBrake": 2000,
+      "updraft": 2000,
+      "softWall": 2000
+    },
+    "valid/d6p2": {
+      "shear": 200,
+      "dryBrake": 200,
+      "updraft": 200,
+      "spinBrake": 200,
+      "fin": 200,
+      "softWall": 200
+    },
+    "train/d6p3": {
+      "speedDragZ": 2000,
+      "centrifugal": 2000,
+      "alignment": 2000,
+      "fallBrake": 2000,
+      "floorJet": 2000,
+      "crossSpring": 2000
+    },
+    "valid/d6p3": {
+      "centrifugal": 200,
+      "fallBrake": 200,
+      "floorJet": 200,
+      "alignment": 200,
+      "speedDragZ": 200,
+      "crossSpring": 200
+    }
+  }
+}

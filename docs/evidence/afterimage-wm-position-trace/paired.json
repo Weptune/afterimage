@@ -1,0 +1,198 @@
+{
+  "dino to imagined_projection": {
+    "change": 0.22567827741077237,
+    "ci95": [
+      -0.12191,
+      0.62289
+    ]
+  },
+  "dino+push to imagined_projection+push": {
+    "change": 0.20646343716498283,
+    "ci95": [
+      -0.66031,
+      1.0927
+    ]
+  },
+  "dino to imagined_slots_initial": {
+    "change": 15.668157504558668,
+    "ci95": [
+      12.39567,
+      19.0846
+    ]
+  },
+  "dino+push to imagined_slots_initial+push": {
+    "change": 29.129253602437487,
+    "ci95": [
+      25.5887,
+      32.69
+    ]
+  },
+  "imagined_grid_strike to imagined_grid_retract": {
+    "change": 4.474009690798379,
+    "ci95": [
+      -0.5161,
+      9.42951
+    ]
+  },
+  "imagined_grid_strike+push to imagined_grid_retract+push": {
+    "change": 9.524942408580042,
+    "ci95": [
+      6.09757,
+      12.93915
+    ]
+  },
+  "imagined_grid_hidden to imagined_grid_cut": {
+    "change": -0.3092317526080755,
+    "ci95": [
+      -1.85807,
+      1.27694
+    ]
+  },
+  "imagined_grid_hidden+push to imagined_grid_cut+push": {
+    "change": 0.3068405833095534,
+    "ci95": [
+      -0.57567,
+      1.23516
+    ]
+  },
+  "imagined_grid_cut to imagined_delta": {
+    "change": -16.12724235306778,
+    "ci95": [
+      -20.32264,
+      -12.20793
+    ]
+  },
+  "imagined_grid_cut+push to imagined_delta+push": {
+    "change": -15.128635843311756,
+    "ci95": [
+      -18.98719,
+      -11.44807
+    ]
+  },
+  "dino to imagined_delta": {
+    "change": -13.672097801257555,
+    "ci95": [
+      -16.62829,
+      -10.68983
+    ]
+  },
+  "dino+push to imagined_delta+push": {
+    "change": -1.2131224598142967,
+    "ci95": [
+      -3.25742,
+      0.68959
+    ]
+  },
+  "imagined_grid_cut to terminal": {
+    "change": 0.49191605078047596,
+    "ci95": [
+      -2.79805,
+      3.63425
+    ]
+  },
+  "imagined_grid_cut+push to terminal+push": {
+    "change": -1.9712180593416535,
+    "ci95": [
+      -4.48248,
+      0.41297
+    ]
+  },
+  "terminal to conv_1": {
+    "change": 14.752657686334022,
+    "ci95": [
+      10.97325,
+      18.41912
+    ]
+  },
+  "terminal+push to conv_1+push": {
+    "change": 14.814887178660483,
+    "ci95": [
+      10.92756,
+      18.8784
+    ]
+  },
+  "conv_1 to conv_2": {
+    "change": -1.9123572449273754,
+    "ci95": [
+      -5.44165,
+      1.57564
+    ]
+  },
+  "conv_1+push to conv_2+push": {
+    "change": 6.514640775352639,
+    "ci95": [
+      2.53848,
+      10.44653
+    ]
+  },
+  "conv_2 to conv_3": {
+    "change": 0.13226176493882516,
+    "ci95": [
+      -0.02409,
+      0.31082
+    ]
+  },
+  "conv_2+push to conv_3+push": {
+    "change": 1.1722216968017025,
+    "ci95": [
+      0.12344,
+      2.38979
+    ]
+  },
+  "conv_3 to penultimate": {
+    "change": -0.050520556388527565,
+    "ci95": [
+      -0.40323,
+      0.30417
+    ]
+  },
+  "conv_3+push to penultimate+push": {
+    "change": -0.7695076370694425,
+    "ci95": [
+      -2.59846,
+      0.72066
+    ]
+  },
+  "penultimate to center_scores": {
+    "change": 0.03137635618592369,
+    "ci95": [
+      -0.08563,
+      0.15416
+    ]
+  },
+  "penultimate+push to center_scores+push": {
+    "change": 0.08905279077148576,
+    "ci95": [
+      -0.41701,
+      0.58758
+    ]
+  },
+  "terminal to center_scores": {
+    "change": 12.953418006142869,
+    "ci95": [
+      9.07216,
+      16.77563
+    ]
+  },
+  "terminal+push to center_scores+push": {
+    "change": 21.821294804516867,
+    "ci95": [
+      17.69376,
+      25.77385
+    ]
+  },
+  "imagined_delta to imagined_scores": {
+    "change": 29.544459005969625,
+    "ci95": [
+      26.45131,
+      32.61623
+    ]
+  },
+  "imagined_delta+push to imagined_scores+push": {
+    "change": 35.06066059013337,
+    "ci95": [
+      31.87457,
+      38.32489
+    ]
+  }
+}

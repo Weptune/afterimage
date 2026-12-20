@@ -1,0 +1,164 @@
+{
+  "name": "d6p3w1792r1",
+  "bank": "d6p3",
+  "width": 1792,
+  "passes": 1,
+  "seed": 3181,
+  "parameters": 107617936,
+  "trainable": 104186346,
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "hashes": {
+    "afterimage_wm\\gen2_factorial\\train.py": "223ce0ec606d813ac0feb8df73c4eb0aaf1a4c7c227b8e506b8a1cc6b7d8c08d",
+    "docs\\evidence\\afterimage-gen2-factorial\\plan.json": "54aa8179075e2cefb4b88967efed8b67532f2bdfdaeb725fd22a95fe6d5b58bc",
+    "docs\\evidence\\afterimage-gen2-factorial\\requests.json": "e99ce2cdafb60e1dbc54f6c4f00a980369647d6ee180ef1a9f96a9430c735761",
+    "afterimage_wm\\gen2\\model.py": "37a6824172c40f9caec550d929128108d6967dd7bf4a666d53378726f6f460c9",
+    "afterimage_wm\\gen2_data\\loader.py": "5039e5ef36fc1311b069292b006eadffd85a919c8d507f15f4e32c9b4f7f73db",
+    "afterimage_wm\\gen2\\scene.py": "86903100aef7653e1174516161921f5476840edf7126a48a3828c32ee6358bda",
+    "afterimage_wm\\gen2_scale\\train.py": "2ea65f5837690aa3ddd1ac43a515749abb788be593e8ddce5ca1a669011115a6",
+    "sandbox\\pilot\\gen2\\solver.mjs": "dd1f616030eccfa33447250e9c3e78c79c0256f0fe7a7f830c3612fd8e1deee6",
+    "sandbox\\test-output\\gen2-data-v1\\pilot\\shared\\manifest.json": "27a07f7d9e72aa427cc164d03a941b8c20c3032020e9682d3a1373e849cabc56",
+    "sandbox\\test-output\\gen2-data-v1\\train\\d6p3\\manifest.json": "c5fb20cfa51f8c7a7b180e2bb484463ec284658a123dd2f262d1c97a4eaf7614",
+    "sandbox\\test-output\\gen2-data-v1\\valid\\d6p3\\manifest.json": "99bb1ad70004c4edee140d4822dde4d87a5938f43357857039061f8563142aa8"
+  },
+  "order": "92384aa68bca9ef29b9e2f1fbbc9500a74106af512b3d3f4f301c2e982a70c3a",
+  "initial": [
+    6.920452960912371e-06,
+    0.0,
+    0.0,
+    1.852685809135437,
+    0.0001412420388078317
+  ],
+  "history": [
+    {
+      "step": 120,
+      "loss": [
+        0.00037565044476650655,
+        0.0,
+        0.0,
+        1.7262710332870483,
+        0.0031107813119888306
+      ],
+      "gradNorm": 16.907018661499023,
+      "seconds": 14.888801699969918
+    },
+    {
+      "step": 240,
+      "loss": [
+        0.002570591401308775,
+        0.0,
+        0.0,
+        1.6487951278686523,
+        0.006674295291304588
+      ],
+      "gradNorm": 14.186056137084961,
+      "seconds": 29.785578200011514
+    },
+    {
+      "step": 360,
+      "loss": [
+        0.0009714646730571985,
+        0.0,
+        0.0,
+        1.5644402503967285,
+        0.006913620512932539
+      ],
+      "gradNorm": 9.658283233642578,
+      "seconds": 44.72593989997404
+    },
+    {
+      "step": 480,
+      "loss": [
+        0.00012798787793144584,
+        0.0,
+        0.0,
+        1.4759761095046997,
+        0.0008268430246971548
+      ],
+      "gradNorm": 6.89948844909668,
+      "seconds": 60.087472999992315
+    },
+    {
+      "step": 600,
+      "loss": [
+        6.288897566264495e-05,
+        0.0,
+        0.0,
+        1.4454851150512695,
+        0.000631661678198725
+      ],
+      "gradNorm": 6.0611371994018555,
+      "seconds": 75.63148509996245
+    },
+    {
+      "step": 720,
+      "loss": [
+        2.205095370300114e-05,
+        0.0,
+        0.0,
+        1.341119408607483,
+        0.00025540863862261176
+      ],
+      "gradNorm": 5.7427215576171875,
+      "seconds": 90.55469829996582
+    },
+    {
+      "step": 840,
+      "loss": [
+        1.1464187991805375e-05,
+        0.0,
+        0.0,
+        1.2484596967697144,
+        0.00019561527005862445
+      ],
+      "gradNorm": 5.710687637329102,
+      "seconds": 105.43253499997081
+    },
+    {
+      "step": 960,
+      "loss": [
+        7.431588983308757e-06,
+        0.0,
+        0.0,
+        1.238481044769287,
+        0.00016769859939813614
+      ],
+      "gradNorm": 5.03676176071167,
+      "seconds": 119.94843629997922
+    },
+    {
+      "step": 1080,
+      "loss": [
+        6.868423952255398e-06,
+        0.0,
+        0.0,
+        1.146877646446228,
+        0.00015864700253587216
+      ],
+      "gradNorm": 4.614994049072266,
+      "seconds": 134.38678359996993
+    },
+    {
+      "step": 1200,
+      "loss": [
+        5.414122369984398e-06,
+        0.0,
+        0.0,
+        1.0795038938522339,
+        0.0001555275230202824
+      ],
+      "gradNorm": 4.762556552886963,
+      "seconds": 149.31006629997864
+    }
+  ],
+  "valid": [
+    5.428128588391701e-06,
+    0.0,
+    0.0,
+    1.1368135213851929,
+    0.00015316143981181085
+  ],
+  "peakMiB": 1694.56005859375,
+  "weights": "7b2e60fee3e966ef4497fe8ff43661c34bc7529c011a08c0d2944488e13643d9",
+  "programs": "73a5a07822432ffb4028646c715cf84fc42316d313a6d60eee2e927cded22096"
+}

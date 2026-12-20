@@ -1,0 +1,2570 @@
+{
+  "info": {
+    "hash": "44d80a01bc2c1f29424959b087e06cd924cbde4f9bc0db29db2b6608f4e789dc",
+    "count": 16,
+    "workers": 4,
+    "pairs": 256,
+    "layout": [
+      "relative target height",
+      "target height",
+      "target width",
+      "wall height",
+      "wall width"
+    ],
+    "candidates": [
+      "hit",
+      "barrier",
+      "pHit",
+      "pBarrier",
+      "clearance",
+      "barrierClearance",
+      "blocked",
+      "speed"
+    ]
+  },
+  "ranges": [
+    [
+      -2.2407952245252343,
+      2.0368198617290183
+    ],
+    [
+      0.4600154755986296,
+      2.4996973651926964
+    ],
+    [
+      0.4510492113768123,
+      3.390136895584874
+    ],
+    [
+      0.3629785759374499,
+      2.9902780940174125
+    ],
+    [
+      0.730746313277632,
+      3.1740723933791744
+    ]
+  ],
+  "train": {
+    "n": 7680,
+    "pass": 826,
+    "brierHit": 0.01142,
+    "brierWall": 0.02342,
+    "meanOnSuccess": 0.84932,
+    "successesPredictedBlocked": 44,
+    "successesPredictedMiss": 34,
+    "directClear": 747,
+    "speedOverwhelms": 4
+  },
+  "validation": {
+    "n": 1536,
+    "pass": 190,
+    "brierHit": 0.02039,
+    "brierWall": 0.05315,
+    "meanOnSuccess": 0.75566,
+    "successesPredictedBlocked": 24,
+    "successesPredictedMiss": 14,
+    "directClear": 178,
+    "speedOverwhelms": 8
+  },
+  "standard": {
+    "layouts": 96,
+    "methods": {
+      "geometry": {
+        "first": 57,
+        "raw7": 76,
+        "kept7": 92,
+        "solved": 95,
+        "totalWins": 706,
+        "firstRoundWins": 364,
+        "firstRoundBlocked": 239,
+        "firstRoundCleanMiss": 69
+      },
+      "learned": {
+        "first": 86,
+        "raw7": 94,
+        "kept7": 94,
+        "solved": 95,
+        "totalWins": 749,
+        "firstRoundWins": 375,
+        "firstRoundBlocked": 168,
+        "firstRoundCleanMiss": 129
+      },
+      "geoTarget": {
+        "first": 89,
+        "raw7": 93,
+        "kept7": 93,
+        "solved": 95,
+        "totalWins": 728,
+        "firstRoundWins": 370,
+        "firstRoundBlocked": 141,
+        "firstRoundCleanMiss": 161
+      },
+      "geoBarrier": {
+        "first": 61,
+        "raw7": 80,
+        "kept7": 86,
+        "solved": 95,
+        "totalWins": 691,
+        "firstRoundWins": 345,
+        "firstRoundBlocked": 247,
+        "firstRoundCleanMiss": 80
+      },
+      "noPenalty": {
+        "first": 87,
+        "raw7": 94,
+        "kept7": 95,
+        "solved": 96,
+        "totalWins": 755,
+        "firstRoundWins": 376,
+        "firstRoundBlocked": 203,
+        "firstRoundCleanMiss": 93
+      },
+      "noSpacing": {
+        "first": 86,
+        "raw7": 94,
+        "kept7": 94,
+        "solved": 96,
+        "totalWins": 968,
+        "firstRoundWins": 554,
+        "firstRoundBlocked": 92,
+        "firstRoundCleanMiss": 26
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 1,
+        "right": 30,
+        "p": 2.98e-8
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 1,
+        "right": 3,
+        "p": 0.625
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 1,
+        "p": 1
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      }
+    ],
+    "bankSolvable": 95,
+    "all": {
+      "n": 12192,
+      "pass": 1375,
+      "brierHit": 0.0328,
+      "brierWall": 0.06366,
+      "meanOnSuccess": 0.70839,
+      "successesPredictedBlocked": 281,
+      "successesPredictedMiss": 166,
+      "directClear": 1197,
+      "speedOverwhelms": 92
+    },
+    "first47": {
+      "n": 4512,
+      "pass": 489,
+      "brierHit": 0.03244,
+      "brierWall": 0.05611,
+      "meanOnSuccess": 0.70561,
+      "successesPredictedBlocked": 102,
+      "successesPredictedMiss": 64,
+      "directClear": 424,
+      "speedOverwhelms": 35
+    },
+    "later80": {
+      "n": 7680,
+      "pass": 886,
+      "brierHit": 0.033,
+      "brierWall": 0.0681,
+      "meanOnSuccess": 0.70993,
+      "successesPredictedBlocked": 179,
+      "successesPredictedMiss": 102,
+      "directClear": 773,
+      "speedOverwhelms": 57
+    },
+    "outsideTrainingRange": 6
+  },
+  "stress": {
+    "layouts": 96,
+    "methods": {
+      "geometry": {
+        "first": 64,
+        "raw7": 84,
+        "kept7": 89,
+        "solved": 90,
+        "totalWins": 382,
+        "firstRoundWins": 229,
+        "firstRoundBlocked": 186,
+        "firstRoundCleanMiss": 257
+      },
+      "learned": {
+        "first": 76,
+        "raw7": 86,
+        "kept7": 80,
+        "solved": 87,
+        "totalWins": 349,
+        "firstRoundWins": 209,
+        "firstRoundBlocked": 105,
+        "firstRoundCleanMiss": 358
+      },
+      "geoTarget": {
+        "first": 78,
+        "raw7": 87,
+        "kept7": 81,
+        "solved": 89,
+        "totalWins": 361,
+        "firstRoundWins": 215,
+        "firstRoundBlocked": 133,
+        "firstRoundCleanMiss": 324
+      },
+      "geoBarrier": {
+        "first": 72,
+        "raw7": 90,
+        "kept7": 84,
+        "solved": 90,
+        "totalWins": 369,
+        "firstRoundWins": 220,
+        "firstRoundBlocked": 108,
+        "firstRoundCleanMiss": 344
+      },
+      "noPenalty": {
+        "first": 77,
+        "raw7": 90,
+        "kept7": 82,
+        "solved": 91,
+        "totalWins": 367,
+        "firstRoundWins": 219,
+        "firstRoundBlocked": 267,
+        "firstRoundCleanMiss": 186
+      },
+      "noSpacing": {
+        "first": 76,
+        "raw7": 86,
+        "kept7": 86,
+        "solved": 90,
+        "totalWins": 646,
+        "firstRoundWins": 426,
+        "firstRoundBlocked": 109,
+        "firstRoundCleanMiss": 137
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 3,
+        "right": 15,
+        "p": 0.007538
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 9,
+        "right": 0,
+        "p": 0.003906
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 4,
+        "right": 1,
+        "p": 0.375
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 3,
+        "right": 1,
+        "p": 0.625
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 4,
+        "right": 1,
+        "p": 0.375
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 4,
+        "right": 0,
+        "p": 0.125
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 3,
+        "right": 0,
+        "p": 0.25
+      }
+    ],
+    "bankSolvable": 92,
+    "all": {
+      "n": 12192,
+      "pass": 679,
+      "brierHit": 0.01832,
+      "brierWall": 0.0373,
+      "meanOnSuccess": 0.73733,
+      "successesPredictedBlocked": 84,
+      "successesPredictedMiss": 125,
+      "directClear": 677,
+      "speedOverwhelms": 52
+    },
+    "first47": {
+      "n": 4512,
+      "pass": 235,
+      "brierHit": 0.01725,
+      "brierWall": 0.03326,
+      "meanOnSuccess": 0.74418,
+      "successesPredictedBlocked": 28,
+      "successesPredictedMiss": 43,
+      "directClear": 233,
+      "speedOverwhelms": 18
+    },
+    "later80": {
+      "n": 7680,
+      "pass": 444,
+      "brierHit": 0.01895,
+      "brierWall": 0.03967,
+      "meanOnSuccess": 0.7337,
+      "successesPredictedBlocked": 56,
+      "successesPredictedMiss": 82,
+      "directClear": 444,
+      "speedOverwhelms": 34
+    },
+    "outsideTrainingRange": 91
+  },
+  "base": {
+    "layouts": 256,
+    "methods": {
+      "geometry": {
+        "first": 165,
+        "raw7": 203,
+        "kept7": 243,
+        "solved": 250,
+        "totalWins": 1921,
+        "firstRoundWins": 973,
+        "firstRoundBlocked": 652,
+        "firstRoundCleanMiss": 167
+      },
+      "learned": {
+        "first": 233,
+        "raw7": 249,
+        "kept7": 245,
+        "solved": 253,
+        "totalWins": 2025,
+        "firstRoundWins": 1053,
+        "firstRoundBlocked": 429,
+        "firstRoundCleanMiss": 310
+      },
+      "geoTarget": {
+        "first": 240,
+        "raw7": 251,
+        "kept7": 245,
+        "solved": 252,
+        "totalWins": 1996,
+        "firstRoundWins": 1030,
+        "firstRoundBlocked": 340,
+        "firstRoundCleanMiss": 422
+      },
+      "geoBarrier": {
+        "first": 175,
+        "raw7": 205,
+        "kept7": 236,
+        "solved": 248,
+        "totalWins": 1878,
+        "firstRoundWins": 950,
+        "firstRoundBlocked": 667,
+        "firstRoundCleanMiss": 175
+      },
+      "noPenalty": {
+        "first": 234,
+        "raw7": 249,
+        "kept7": 246,
+        "solved": 253,
+        "totalWins": 2039,
+        "firstRoundWins": 1072,
+        "firstRoundBlocked": 521,
+        "firstRoundCleanMiss": 199
+      },
+      "noSpacing": {
+        "first": 233,
+        "raw7": 249,
+        "kept7": 249,
+        "solved": 253,
+        "totalWins": 2642,
+        "firstRoundWins": 1552,
+        "firstRoundBlocked": 168,
+        "firstRoundCleanMiss": 72
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 1,
+        "right": 69,
+        "p": 1.203e-19
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 4,
+        "right": 6,
+        "p": 0.7539
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 3,
+        "p": 0.25
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 1,
+        "p": 1
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 5,
+        "p": 0.0625
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 1,
+        "p": 1
+      }
+    ],
+    "bankSolvable": 251,
+    "all": {
+      "n": 32512,
+      "pass": 3955,
+      "brierHit": 0.03229,
+      "brierWall": 0.06745,
+      "meanOnSuccess": 0.70543,
+      "successesPredictedBlocked": 772,
+      "successesPredictedMiss": 579,
+      "directClear": 3526,
+      "speedOverwhelms": 334
+    },
+    "first47": {
+      "n": 12032,
+      "pass": 1424,
+      "brierHit": 0.03043,
+      "brierWall": 0.06164,
+      "meanOnSuccess": 0.69769,
+      "successesPredictedBlocked": 290,
+      "successesPredictedMiss": 212,
+      "directClear": 1265,
+      "speedOverwhelms": 123
+    },
+    "later80": {
+      "n": 20480,
+      "pass": 2531,
+      "brierHit": 0.03338,
+      "brierWall": 0.07086,
+      "meanOnSuccess": 0.70978,
+      "successesPredictedBlocked": 482,
+      "successesPredictedMiss": 367,
+      "directClear": 2261,
+      "speedOverwhelms": 211
+    },
+    "outsideTrainingRange": 14
+  },
+  "target": {
+    "layouts": 256,
+    "methods": {
+      "geometry": {
+        "first": 152,
+        "raw7": 178,
+        "kept7": 182,
+        "solved": 231,
+        "totalWins": 1242,
+        "firstRoundWins": 722,
+        "firstRoundBlocked": 251,
+        "firstRoundCleanMiss": 819
+      },
+      "learned": {
+        "first": 135,
+        "raw7": 171,
+        "kept7": 177,
+        "solved": 230,
+        "totalWins": 1149,
+        "firstRoundWins": 654,
+        "firstRoundBlocked": 220,
+        "firstRoundCleanMiss": 918
+      },
+      "geoTarget": {
+        "first": 175,
+        "raw7": 183,
+        "kept7": 181,
+        "solved": 234,
+        "totalWins": 1216,
+        "firstRoundWins": 687,
+        "firstRoundBlocked": 196,
+        "firstRoundCleanMiss": 909
+      },
+      "geoBarrier": {
+        "first": 120,
+        "raw7": 155,
+        "kept7": 171,
+        "solved": 229,
+        "totalWins": 1140,
+        "firstRoundWins": 645,
+        "firstRoundBlocked": 247,
+        "firstRoundCleanMiss": 900
+      },
+      "noPenalty": {
+        "first": 140,
+        "raw7": 172,
+        "kept7": 179,
+        "solved": 230,
+        "totalWins": 1183,
+        "firstRoundWins": 667,
+        "firstRoundBlocked": 292,
+        "firstRoundCleanMiss": 833
+      },
+      "noSpacing": {
+        "first": 135,
+        "raw7": 171,
+        "kept7": 171,
+        "solved": 236,
+        "totalWins": 1426,
+        "firstRoundWins": 864,
+        "firstRoundBlocked": 118,
+        "firstRoundCleanMiss": 810
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 33,
+        "right": 16,
+        "p": 0.02129
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 8,
+        "right": 3,
+        "p": 0.2266
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 4,
+        "right": 3,
+        "p": 1
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 6,
+        "right": 2,
+        "p": 0.2891
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 2,
+        "right": 3,
+        "p": 1
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 3,
+        "right": 3,
+        "p": 1
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 12,
+        "right": 6,
+        "p": 0.2379
+      }
+    ],
+    "bankSolvable": 189,
+    "all": {
+      "n": 32512,
+      "pass": 2296,
+      "brierHit": 0.05234,
+      "brierWall": 0.07185,
+      "meanOnSuccess": 0.70525,
+      "successesPredictedBlocked": 298,
+      "successesPredictedMiss": 333,
+      "directClear": 2204,
+      "speedOverwhelms": 106
+    },
+    "first47": {
+      "n": 12032,
+      "pass": 830,
+      "brierHit": 0.0518,
+      "brierWall": 0.06906,
+      "meanOnSuccess": 0.70374,
+      "successesPredictedBlocked": 108,
+      "successesPredictedMiss": 117,
+      "directClear": 800,
+      "speedOverwhelms": 43
+    },
+    "later80": {
+      "n": 20480,
+      "pass": 1466,
+      "brierHit": 0.05265,
+      "brierWall": 0.07349,
+      "meanOnSuccess": 0.7061,
+      "successesPredictedBlocked": 190,
+      "successesPredictedMiss": 216,
+      "directClear": 1404,
+      "speedOverwhelms": 63
+    },
+    "outsideTrainingRange": 206
+  },
+  "wall": {
+    "layouts": 256,
+    "methods": {
+      "geometry": {
+        "first": 172,
+        "raw7": 219,
+        "kept7": 221,
+        "solved": 227,
+        "totalWins": 1080,
+        "firstRoundWins": 561,
+        "firstRoundBlocked": 577,
+        "firstRoundCleanMiss": 654
+      },
+      "learned": {
+        "first": 211,
+        "raw7": 226,
+        "kept7": 214,
+        "solved": 227,
+        "totalWins": 1091,
+        "firstRoundWins": 548,
+        "firstRoundBlocked": 267,
+        "firstRoundCleanMiss": 977
+      },
+      "geoTarget": {
+        "first": 217,
+        "raw7": 227,
+        "kept7": 218,
+        "solved": 227,
+        "totalWins": 1074,
+        "firstRoundWins": 548,
+        "firstRoundBlocked": 402,
+        "firstRoundCleanMiss": 842
+      },
+      "geoBarrier": {
+        "first": 200,
+        "raw7": 222,
+        "kept7": 217,
+        "solved": 226,
+        "totalWins": 1075,
+        "firstRoundWins": 551,
+        "firstRoundBlocked": 304,
+        "firstRoundCleanMiss": 937
+      },
+      "noPenalty": {
+        "first": 212,
+        "raw7": 226,
+        "kept7": 215,
+        "solved": 227,
+        "totalWins": 1120,
+        "firstRoundWins": 562,
+        "firstRoundBlocked": 819,
+        "firstRoundCleanMiss": 411
+      },
+      "noSpacing": {
+        "first": 211,
+        "raw7": 226,
+        "kept7": 226,
+        "solved": 232,
+        "totalWins": 1985,
+        "firstRoundWins": 1182,
+        "firstRoundBlocked": 277,
+        "firstRoundCleanMiss": 333
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 4,
+        "right": 43,
+        "p": 2.781e-9
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 12,
+        "right": 5,
+        "p": 0.1435
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 4,
+        "right": 4,
+        "p": 1
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 1,
+        "p": 1
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 2,
+        "right": 3,
+        "p": 1
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 6,
+        "right": 1,
+        "p": 0.125
+      }
+    ],
+    "bankSolvable": 227,
+    "all": {
+      "n": 32512,
+      "pass": 1631,
+      "brierHit": 0.00804,
+      "brierWall": 0.03502,
+      "meanOnSuccess": 0.81666,
+      "successesPredictedBlocked": 184,
+      "successesPredictedMiss": 83,
+      "directClear": 1588,
+      "speedOverwhelms": 46
+    },
+    "first47": {
+      "n": 12032,
+      "pass": 588,
+      "brierHit": 0.00795,
+      "brierWall": 0.02879,
+      "meanOnSuccess": 0.8247,
+      "successesPredictedBlocked": 60,
+      "successesPredictedMiss": 28,
+      "directClear": 568,
+      "speedOverwhelms": 13
+    },
+    "later80": {
+      "n": 20480,
+      "pass": 1043,
+      "brierHit": 0.0081,
+      "brierWall": 0.03867,
+      "meanOnSuccess": 0.81213,
+      "successesPredictedBlocked": 124,
+      "successesPredictedMiss": 55,
+      "directClear": 1020,
+      "speedOverwhelms": 33
+    },
+    "outsideTrainingRange": 217
+  },
+  "both": {
+    "layouts": 256,
+    "methods": {
+      "geometry": {
+        "first": 126,
+        "raw7": 149,
+        "kept7": 144,
+        "solved": 188,
+        "totalWins": 606,
+        "firstRoundWins": 343,
+        "firstRoundBlocked": 298,
+        "firstRoundCleanMiss": 1151
+      },
+      "learned": {
+        "first": 128,
+        "raw7": 144,
+        "kept7": 140,
+        "solved": 181,
+        "totalWins": 563,
+        "firstRoundWins": 317,
+        "firstRoundBlocked": 116,
+        "firstRoundCleanMiss": 1359
+      },
+      "geoTarget": {
+        "first": 138,
+        "raw7": 147,
+        "kept7": 140,
+        "solved": 186,
+        "totalWins": 587,
+        "firstRoundWins": 324,
+        "firstRoundBlocked": 172,
+        "firstRoundCleanMiss": 1296
+      },
+      "geoBarrier": {
+        "first": 124,
+        "raw7": 144,
+        "kept7": 141,
+        "solved": 182,
+        "totalWins": 589,
+        "firstRoundWins": 337,
+        "firstRoundBlocked": 112,
+        "firstRoundCleanMiss": 1343
+      },
+      "noPenalty": {
+        "first": 129,
+        "raw7": 149,
+        "kept7": 143,
+        "solved": 189,
+        "totalWins": 615,
+        "firstRoundWins": 344,
+        "firstRoundBlocked": 573,
+        "firstRoundCleanMiss": 875
+      },
+      "noSpacing": {
+        "first": 128,
+        "raw7": 144,
+        "kept7": 144,
+        "solved": 201,
+        "totalWins": 1068,
+        "firstRoundWins": 653,
+        "firstRoundBlocked": 94,
+        "firstRoundCleanMiss": 1045
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 11,
+        "right": 13,
+        "p": 0.8388
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 7,
+        "right": 3,
+        "p": 0.3438
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 9,
+        "right": 2,
+        "p": 0.06543
+      },
+      {
+        "a": "geoTarget",
+        "b": "learned",
+        "at": 16,
+        "left": 7,
+        "right": 2,
+        "p": 0.1797
+      },
+      {
+        "a": "geoBarrier",
+        "b": "learned",
+        "at": 16,
+        "left": 3,
+        "right": 2,
+        "p": 1
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 10,
+        "right": 2,
+        "p": 0.03857
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 21,
+        "right": 1,
+        "p": 0.00001097
+      }
+    ],
+    "bankSolvable": 149,
+    "all": {
+      "n": 32512,
+      "pass": 957,
+      "brierHit": 0.02029,
+      "brierWall": 0.03275,
+      "meanOnSuccess": 0.69384,
+      "successesPredictedBlocked": 170,
+      "successesPredictedMiss": 184,
+      "directClear": 941,
+      "speedOverwhelms": 82
+    },
+    "first47": {
+      "n": 12032,
+      "pass": 336,
+      "brierHit": 0.01944,
+      "brierWall": 0.0297,
+      "meanOnSuccess": 0.71023,
+      "successesPredictedBlocked": 54,
+      "successesPredictedMiss": 59,
+      "directClear": 334,
+      "speedOverwhelms": 25
+    },
+    "later80": {
+      "n": 20480,
+      "pass": 621,
+      "brierHit": 0.02078,
+      "brierWall": 0.03455,
+      "meanOnSuccess": 0.68496,
+      "successesPredictedBlocked": 116,
+      "successesPredictedMiss": 125,
+      "directClear": 607,
+      "speedOverwhelms": 57
+    },
+    "outsideTrainingRange": 246
+  },
+  "check": {
+    "layouts": 512,
+    "methods": {
+      "geometry": {
+        "first": 306,
+        "kept7": 443,
+        "solved": 459,
+        "totalWins": 1932,
+        "medianMinGap": 1.07813,
+        "avgEndpointCells": 3.6582,
+        "medianBestSpeed": 9.39098
+      },
+      "learned": {
+        "first": 406,
+        "kept7": 435,
+        "solved": 454,
+        "totalWins": 1851,
+        "medianMinGap": 1.06337,
+        "avgEndpointCells": 3.5,
+        "medianBestSpeed": 9.50594
+      },
+      "noPenalty": {
+        "first": 409,
+        "kept7": 437,
+        "solved": 458,
+        "totalWins": 1935,
+        "medianMinGap": 1.07827,
+        "avgEndpointCells": 3.66211,
+        "medianBestSpeed": 9.45326
+      },
+      "noSpacing": {
+        "first": 406,
+        "kept7": 447,
+        "solved": 473,
+        "totalWins": 3516,
+        "medianMinGap": 0.26401,
+        "avgEndpointCells": 6.07617,
+        "medianBestSpeed": 9.39144
+      },
+      "neither": {
+        "first": 409,
+        "kept7": 448,
+        "solved": 477,
+        "totalWins": 3559,
+        "medianMinGap": 0.25017,
+        "avgEndpointCells": 6.15234,
+        "medianBestSpeed": 9.3699
+      },
+      "hitOnly": {
+        "first": 368,
+        "kept7": 433,
+        "solved": 458,
+        "totalWins": 1900,
+        "medianMinGap": 1.06312,
+        "avgEndpointCells": 3.58984,
+        "medianBestSpeed": 9.42351
+      },
+      "mixed": {
+        "first": 306,
+        "kept7": 450,
+        "solved": 476,
+        "totalWins": 3452,
+        "medianMinGap": 0.26401,
+        "avgEndpointCells": 6.01953,
+        "medianBestSpeed": 9.3408
+      },
+      "geometryRaw": {
+        "first": 306,
+        "kept7": 416,
+        "solved": 473,
+        "totalWins": 3289,
+        "medianMinGap": 0.30614,
+        "avgEndpointCells": 5.50977,
+        "medianBestSpeed": 9.33348
+      },
+      "geometryNoPenalty": {
+        "first": 336,
+        "kept7": 438,
+        "solved": 461,
+        "totalWins": 1846,
+        "medianMinGap": 1.1936,
+        "avgEndpointCells": 3.52539,
+        "medianBestSpeed": 9.50888
+      },
+      "geometryNeither": {
+        "first": 336,
+        "kept7": 458,
+        "solved": 474,
+        "totalWins": 3217,
+        "medianMinGap": 0.39097,
+        "avgEndpointCells": 5.7207,
+        "medianBestSpeed": 9.34501
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 6,
+        "right": 106,
+        "p": 9.757e-25
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 21,
+        "right": 13,
+        "p": 0.2295
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 11,
+        "right": 6,
+        "p": 0.3323
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 5,
+        "right": 1,
+        "p": 0.2188
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 19,
+        "right": 0,
+        "p": 0.000003815
+      },
+      {
+        "a": "neither",
+        "b": "learned",
+        "at": 16,
+        "left": 23,
+        "right": 0,
+        "p": 2.384e-7
+      },
+      {
+        "a": "hitOnly",
+        "b": "learned",
+        "at": 16,
+        "left": 7,
+        "right": 3,
+        "p": 0.3438
+      },
+      {
+        "a": "mixed",
+        "b": "learned",
+        "at": 16,
+        "left": 22,
+        "right": 0,
+        "p": 4.768e-7
+      },
+      {
+        "a": "geometryRaw",
+        "b": "learned",
+        "at": 16,
+        "left": 20,
+        "right": 1,
+        "p": 0.00002098
+      },
+      {
+        "a": "geometryNoPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 11,
+        "right": 4,
+        "p": 0.1185
+      },
+      {
+        "a": "geometryNeither",
+        "b": "learned",
+        "at": 16,
+        "left": 20,
+        "right": 0,
+        "p": 0.000001907
+      },
+      {
+        "a": "mixed",
+        "b": "geometry",
+        "at": 16,
+        "left": 17,
+        "right": 0,
+        "p": 0.00001526
+      },
+      {
+        "a": "geometryRaw",
+        "b": "geometry",
+        "at": 16,
+        "left": 15,
+        "right": 1,
+        "p": 0.0005188
+      },
+      {
+        "a": "geometryRaw",
+        "b": "noSpacing",
+        "at": 16,
+        "left": 2,
+        "right": 2,
+        "p": 1
+      },
+      {
+        "a": "geometryNeither",
+        "b": "neither",
+        "at": 16,
+        "left": 0,
+        "right": 3,
+        "p": 0.25
+      },
+      {
+        "a": "neither",
+        "b": "geometry",
+        "at": 16,
+        "left": 18,
+        "right": 0,
+        "p": 0.000007629
+      }
+    ]
+  },
+  "checkStandard": {
+    "layouts": 512,
+    "methods": {
+      "geometry": {
+        "first": 327,
+        "kept7": 501,
+        "solved": 508,
+        "totalWins": 3799,
+        "medianMinGap": 1.07007,
+        "avgEndpointCells": 6.74414,
+        "medianBestSpeed": 8.41503
+      },
+      "learned": {
+        "first": 469,
+        "kept7": 500,
+        "solved": 509,
+        "totalWins": 3999,
+        "medianMinGap": 1.08609,
+        "avgEndpointCells": 7.23242,
+        "medianBestSpeed": 8.5179
+      },
+      "noPenalty": {
+        "first": 467,
+        "kept7": 500,
+        "solved": 509,
+        "totalWins": 4022,
+        "medianMinGap": 1.1309,
+        "avgEndpointCells": 7.29492,
+        "medianBestSpeed": 8.53168
+      },
+      "noSpacing": {
+        "first": 469,
+        "kept7": 507,
+        "solved": 510,
+        "totalWins": 5282,
+        "medianMinGap": 0.27421,
+        "avgEndpointCells": 8.01367,
+        "medianBestSpeed": 8.64393
+      },
+      "neither": {
+        "first": 467,
+        "kept7": 508,
+        "solved": 510,
+        "totalWins": 5284,
+        "medianMinGap": 0.26877,
+        "avgEndpointCells": 8.06641,
+        "medianBestSpeed": 8.65506
+      },
+      "hitOnly": {
+        "first": 356,
+        "kept7": 484,
+        "solved": 507,
+        "totalWins": 3736,
+        "medianMinGap": 1.05746,
+        "avgEndpointCells": 6.66406,
+        "medianBestSpeed": 8.38778
+      },
+      "mixed": {
+        "first": 327,
+        "kept7": 502,
+        "solved": 509,
+        "totalWins": 4978,
+        "medianMinGap": 0.29711,
+        "avgEndpointCells": 7.74805,
+        "medianBestSpeed": 8.45771
+      },
+      "geometryRaw": {
+        "first": 327,
+        "kept7": 439,
+        "solved": 495,
+        "totalWins": 4410,
+        "medianMinGap": 0.35567,
+        "avgEndpointCells": 6.38086,
+        "medianBestSpeed": 8.19523
+      },
+      "geometryNoPenalty": {
+        "first": 249,
+        "kept7": 491,
+        "solved": 507,
+        "totalWins": 3551,
+        "medianMinGap": 1.2935,
+        "avgEndpointCells": 6.52148,
+        "medianBestSpeed": 8.46163
+      },
+      "geometryNeither": {
+        "first": 249,
+        "kept7": 496,
+        "solved": 510,
+        "totalWins": 4015,
+        "medianMinGap": 0.7021,
+        "avgEndpointCells": 7.00586,
+        "medianBestSpeed": 8.42918
+      }
+    },
+    "paired": [
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 1,
+        "left": 4,
+        "right": 146,
+        "p": 2.918e-38
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 7,
+        "left": 8,
+        "right": 7,
+        "p": 1
+      },
+      {
+        "a": "geometry",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 1,
+        "p": 1
+      },
+      {
+        "a": "noPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 1,
+        "p": 1
+      },
+      {
+        "a": "noSpacing",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "neither",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "hitOnly",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 3,
+        "p": 0.625
+      },
+      {
+        "a": "mixed",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "geometryRaw",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 15,
+        "p": 0.0005188
+      },
+      {
+        "a": "geometryNoPenalty",
+        "b": "learned",
+        "at": 16,
+        "left": 0,
+        "right": 2,
+        "p": 0.5
+      },
+      {
+        "a": "geometryNeither",
+        "b": "learned",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "mixed",
+        "b": "geometry",
+        "at": 16,
+        "left": 1,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "geometryRaw",
+        "b": "geometry",
+        "at": 16,
+        "left": 2,
+        "right": 15,
+        "p": 0.00235
+      },
+      {
+        "a": "geometryRaw",
+        "b": "noSpacing",
+        "at": 16,
+        "left": 0,
+        "right": 15,
+        "p": 0.00006104
+      },
+      {
+        "a": "geometryNeither",
+        "b": "neither",
+        "at": 16,
+        "left": 0,
+        "right": 0,
+        "p": 1
+      },
+      {
+        "a": "neither",
+        "b": "geometry",
+        "at": 16,
+        "left": 2,
+        "right": 0,
+        "p": 0.5
+      }
+    ]
+  },
+  "disagreements": [
+    {
+      "seed": 90014,
+      "first": {
+        "geometry": 0,
+        "learned": 13,
+        "geoTarget": 13,
+        "geoBarrier": 0,
+        "noPenalty": 13,
+        "noSpacing": 13
+      },
+      "firstValidRank": 0,
+      "inspect": [
+        {
+          "id": 42,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            2.9186996291067546e-10,
+            6.372563036727538e-9,
+            5,
+            2.88967559794208,
+            0,
+            0.234375
+          ],
+          "velocity": [
+            -0.0007303012382538285,
+            0,
+            0.23437386220545456
+          ],
+          "score": -0.0007031247081300389
+        },
+        {
+          "id": 56,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.520719359363059e-8,
+            2.1156749869512902e-8,
+            5,
+            2.692666033218415,
+            0,
+            1.772916915883257
+          ],
+          "velocity": [
+            -1.5305123280759378,
+            -0.6719999999999997,
+            0.5909165797577293
+          ],
+          "score": -0.005318735540456499
+        },
+        {
+          "id": 57,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.8850777464166799,
+            0.019811512534000215,
+            -0.5567189473100007,
+            0.2652536574313562,
+            0,
+            9.817697475230085
+          ],
+          "velocity": [
+            -0.012222789191307083,
+            9,
+            3.922631045429023
+          ],
+          "score": 0.8380899251242909
+        },
+        {
+          "id": 74,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            5.43343131223377e-8,
+            0.0008816067663482438,
+            4.642617135718105,
+            1.9735316737769812,
+            0,
+            1.640625
+          ],
+          "velocity": [
+            -0.0051121086677768,
+            0,
+            1.640617035438182
+          ],
+          "score": -0.004921820713588375
+        },
+        {
+          "id": 89,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.2487412522864418,
+            0.40128132240272696,
+            -0.5567189473100007,
+            -0.126097050367517,
+            1,
+            9.177137475183452
+          ],
+          "velocity": [
+            -0.013890799258184814,
+            8.021621779062757,
+            4.457941600983409
+          ],
+          "score": 0.12139462120727776
+        },
+        {
+          "id": 96,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.6024050800540057e-11,
+            4.4952468005547877e-10,
+            5,
+            3.015240252888211,
+            0,
+            1.052454365474461
+          ],
+          "velocity": [
+            0.35032190258838014,
+            0.992,
+            0.029508574569225024
+          ],
+          "score": -0.003157363080399332
+        },
+        {
+          "id": 99,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            9.55681242666726e-10,
+            1.2133549120788213e-8,
+            5,
+            2.847690481823123,
+            0,
+            1.321582051571802
+          ],
+          "velocity": [
+            -0.043004403814270516,
+            -1.2716049382716053,
+            0.3574221890881695
+          ],
+          "score": -0.003964745199034175
+        }
+      ]
+    },
+    {
+      "seed": 90026,
+      "first": {
+        "geometry": 1,
+        "learned": 0,
+        "geoTarget": 0,
+        "geoBarrier": 1,
+        "noPenalty": 2,
+        "noSpacing": 0
+      },
+      "firstValidRank": 54,
+      "inspect": [
+        {
+          "id": 17,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.0850098715814765,
+            0.9952354973126716,
+            -0.1985515877045691,
+            0.13084845010026808,
+            0,
+            9.92332423738226
+          ],
+          "velocity": [
+            4.752231642807149,
+            8.504855041721065,
+            -1.8857621940829372
+          ],
+          "score": -0.029364942950547392
+        },
+        {
+          "id": 32,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            8.551376704516333e-13,
+            0.00011617936536306883,
+            5,
+            1.916125632938945,
+            0,
+            1.8410529595858995
+          ],
+          "velocity": [
+            0.03287186569406571,
+            1.8239999999999998,
+            0.24782945838981957
+          ],
+          "score": -0.0055231588779026605
+        },
+        {
+          "id": 36,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            4.24178280246779e-13,
+            0.00007652894775285888,
+            5,
+            1.916125632938945,
+            0,
+            2.2645167254847114
+          ],
+          "velocity": [
+            -2.2438934925953062,
+            -0.25599999999999934,
+            0.16565625218638153
+          ],
+          "score": -0.006793550176029988
+        },
+        {
+          "id": 42,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            3.831153173969554e-11,
+            0.04237056786090239,
+            5,
+            1.8238787011505426,
+            0,
+            0.25
+          ],
+          "velocity": [
+            0.23237341562655817,
+            0,
+            -0.09220952071259698
+          ],
+          "score": -0.0007499999633117496
+        },
+        {
+          "id": 56,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            8.293006743171683e-10,
+            0.04814063002308135,
+            5,
+            1.7029031645216057,
+            0,
+            1.8745890216258068
+          ],
+          "velocity": [
+            1.1959768763186958,
+            -0.6719999999999997,
+            1.277552077729505
+          ],
+          "score": -0.005623766275499803
+        },
+        {
+          "id": 79,
+          "selected": true,
+          "values": [
+            0,
+            1,
+            2.1149778654966462e-9,
+            0.994901187212555,
+            5,
+            1.3854275734734804,
+            0,
+            1.7273074645152129
+          ],
+          "velocity": [
+            1.449057617774549,
+            -0.7901234567901234,
+            -0.5094389270261441
+          ],
+          "score": -0.005181922382761763
+        },
+        {
+          "id": 81,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.45381169810420313,
+            0.9768962821716488,
+            -0.1985515877045691,
+            0.3805488710120703,
+            0,
+            10.137208617946866
+          ],
+          "velocity": [
+            4.336165000568855,
+            9,
+            -1.720660237123503
+          ],
+          "score": -0.019926888433636193
+        },
+        {
+          "id": 89,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.36667921762327466,
+            0.9738687382795778,
+            -0.12835107558176312,
+            0.43184160598780824,
+            0,
+            10.044560689416546
+          ],
+          "velocity": [
+            4.14570839874575,
+            9,
+            -1.6450839844643703
+          ],
+          "score": -0.020551891465096186
+        },
+        {
+          "id": 96,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            7.54319621199681e-12,
+            0.0034755556521581794,
+            5,
+            1.903371074818169,
+            0,
+            1.0605135548402953
+          ],
+          "velocity": [
+            -0.1107978886567984,
+            0.992,
+            -0.35825804648213516
+          ],
+          "score": -0.0031815406570039066
+        },
+        {
+          "id": 99,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.066189467095328e-10,
+            0.07864933876764649,
+            5,
+            1.8064032098384355,
+            0,
+            1.3283204127908044
+          ],
+          "velocity": [
+            0.37098176499843905,
+            -1.2716049382716053,
+            -0.09913894309827476
+          ],
+          "score": -0.003984961140138976
+        }
+      ]
+    },
+    {
+      "seed": 90028,
+      "first": {
+        "geometry": 1,
+        "learned": 0,
+        "geoTarget": 3,
+        "geoBarrier": 1,
+        "noPenalty": 1,
+        "noSpacing": 0
+      },
+      "firstValidRank": 54,
+      "inspect": [
+        {
+          "id": 9,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.03128157065609968,
+            0.6340502356305022,
+            -0.17415106119002496,
+            0.3371983388395083,
+            0,
+            11.346781372161153
+          ],
+          "velocity": [
+            2.6205393257055385,
+            11,
+            0.9392662828261958
+          ],
+          "score": -0.022592860705775986
+        },
+        {
+          "id": 25,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.031124073456894795,
+            0.9443207196655657,
+            -0.2055236944369972,
+            0.02883705116410709,
+            0,
+            10.55990290787596
+          ],
+          "velocity": [
+            3.1289267891275983,
+            10.023155095179634,
+            1.1214849575546564
+          ],
+          "score": -0.02994674271247191
+        },
+        {
+          "id": 36,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            9.246324338362105e-12,
+            0.005792452397056167,
+            4.823149893861104,
+            1.195427455519104,
+            0,
+            2.007396463706161
+          ],
+          "velocity": [
+            -1.5560855681150572,
+            -0.39199999999999946,
+            -1.2060573233491183
+          ],
+          "score": -0.0060221893819257175
+        },
+        {
+          "id": 42,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            3.8462791109956456e-10,
+            0.5990557564871207,
+            4.820069565597838,
+            1.1216249326987395,
+            0,
+            0.21875
+          ],
+          "velocity": [
+            0.2059222963795531,
+            0,
+            0.07380765782607858
+          ],
+          "score": -0.0006562498457856532
+        },
+        {
+          "id": 56,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            2.7844197697229013e-9,
+            0.6682746633239471,
+            4.823149893861104,
+            1.0448809203137819,
+            0,
+            1.7781851879092907
+          ],
+          "velocity": [
+            0.029692976775606506,
+            -0.9039999999999999,
+            1.5309620797492678
+          ],
+          "score": -0.005334554640065286
+        },
+        {
+          "id": 57,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.0542627766735905,
+            0.7844688136967075,
+            -0.2055236944369972,
+            0.20331579096577856,
+            0,
+            11.037692863551637
+          ],
+          "velocity": [
+            2.8594121990437102,
+            10.611504978618001,
+            1.0248842445974624
+          ],
+          "score": -0.021417757962085324
+        },
+        {
+          "id": 74,
+          "selected": true,
+          "values": [
+            0,
+            1,
+            4.110032082828386e-9,
+            0.9973442255666586,
+            4.687021568534861,
+            0.6439319125591103,
+            0,
+            1.53125
+          ],
+          "velocity": [
+            1.4414560746568716,
+            0,
+            0.5166536047825501
+          ],
+          "score": -0.004593749989084682
+        },
+        {
+          "id": 79,
+          "selected": true,
+          "values": [
+            0,
+            1,
+            3.844538799629571e-9,
+            0.9860735777458272,
+            4.791313587965563,
+            0.8111789874250375,
+            0,
+            1.7051510445538776
+          ],
+          "velocity": [
+            1.2461966795738533,
+            -1.049382716049383,
+            0.5033188212446488
+          ],
+          "score": -0.005115453080120962
+        },
+        {
+          "id": 96,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            9.941970333871893e-11,
+            0.3756106727677876,
+            4.794146705046054,
+            1.182676553979093,
+            0,
+            1.190126890556213
+          ],
+          "velocity": [
+            0.13770972796560957,
+            1.1440000000000001,
+            -0.29782888786791284
+          ],
+          "score": -0.0035703806095920376
+        },
+        {
+          "id": 99,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.1098266791418497e-9,
+            0.6231798019002266,
+            4.823149893861104,
+            1.1192326866887294,
+            0,
+            1.676000869388173
+          ],
+          "velocity": [
+            0.3009561412605453,
+            -1.6419753086419755,
+            0.14940348402083106
+          ],
+          "score": -0.0050280021899594095
+        },
+        {
+          "id": 121,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.027915775503629683,
+            0.7130665445361026,
+            -0.2055236944369972,
+            0.2952064567764104,
+            0,
+            11.309626344656508
+          ],
+          "velocity": [
+            2.7364109714540286,
+            10.929672420006504,
+            0.9807975542402725
+          ],
+          "score": -0.02591890910675864
+        }
+      ]
+    },
+    {
+      "seed": 90076,
+      "first": {
+        "geometry": 6,
+        "learned": 0,
+        "geoTarget": 7,
+        "geoBarrier": 5,
+        "noPenalty": 0,
+        "noSpacing": 0
+      },
+      "firstValidRank": 72,
+      "inspect": [
+        {
+          "id": 30,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.004787556281271962,
+            0.9892846899851868,
+            -0.2785715307763291,
+            0.05369729869613943,
+            0,
+            12.402522013593366
+          ],
+          "velocity": [
+            4.14921254084885,
+            5.962962962962962,
+            -10.052346009308605
+          ],
+          "score": -0.0371562658910129
+        },
+        {
+          "id": 32,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.2104544913583612e-10,
+            2.8776665973933503e-7,
+            3.8862278855101375,
+            2.2215321989332635,
+            0,
+            1.49182983278925
+          ],
+          "velocity": [
+            0.15083123232986664,
+            1.4800000000000004,
+            0.11138307480875982
+          ],
+          "score": -0.004475489377322337
+        },
+        {
+          "id": 42,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            5.505401595266819e-10,
+            0.0001282487891782725,
+            3.893623133319744,
+            2.104452011086929,
+            0,
+            0.18750000000000003
+          ],
+          "velocity": [
+            0.07153814725601465,
+            0,
+            -0.1733163105053208
+          ],
+          "score": -0.0005624994495304467
+        },
+        {
+          "id": 46,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.006749786990118456,
+            0.9419151648436489,
+            -0.03983862686698719,
+            0.2713819515679273,
+            0,
+            11.144914527380914
+          ],
+          "velocity": [
+            3.505369215544718,
+            6.3086419753086425,
+            -8.492499214760718
+          ],
+          "score": -0.033042683317481225
+        },
+        {
+          "id": 49,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.9878042862417494,
+            0.9139307992547638,
+            -0.372854256015271,
+            0.800110595334772,
+            0,
+            7.352224312475689
+          ],
+          "velocity": [
+            1.5819015469287745,
+            6.0716388981365705,
+            -3.8324914778010784
+          ],
+          "score": 0.06296285247211879
+        },
+        {
+          "id": 54,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.10795889025791505,
+            0.9123042423191191,
+            -0.1690120550768351,
+            0.37768607009419775,
+            0,
+            9.036284407590943
+          ],
+          "velocity": [
+            2.646911448472542,
+            5.7901234567901225,
+            -6.412703488696869
+          ],
+          "score": -0.017641316543217895
+        },
+        {
+          "id": 56,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            2.775018552312788e-9,
+            0.0034692299895348108,
+            3.870771572044186,
+            1.937741374261147,
+            0,
+            1.384289077469009
+          ],
+          "velocity": [
+            1.3123420533947685,
+            -0.43999999999999995,
+            0.02036135780351261
+          ],
+          "score": -0.004152864467015652
+        },
+        {
+          "id": 65,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.868514731580713,
+            0.941013295145973,
+            -0.372854256015271,
+            0.4652934641659936,
+            0,
+            7.430907169987883
+          ],
+          "velocity": [
+            1.923381260939659,
+            5.4594198228439295,
+            -4.659798396066321
+          ],
+          "score": 0.02893810062316237
+        },
+        {
+          "id": 78,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.012388835953942766,
+            0.9898849349645812,
+            -0.372854256015271,
+            0.02606342394810146,
+            0,
+            11.743148437785434
+          ],
+          "velocity": [
+            3.9345980990808056,
+            5.617283950617283,
+            -9.532397077792643
+          ],
+          "score": -0.03510413143196904
+        },
+        {
+          "id": 79,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.9816095809626365e-8,
+            0.2311505552798459,
+            3.7340040596069675,
+            1.535382587110329,
+            0,
+            1.2684324168910572
+          ],
+          "velocity": [
+            0.4814369319705782,
+            -0.5308641975308643,
+            -1.046576552639489
+          ],
+          "score": -0.003805282015078912
+        },
+        {
+          "id": 89,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.8781440524354629,
+            0.6514401191502753,
+            -0.372854256015271,
+            0.9437976166192967,
+            0,
+            7.733355633636768
+          ],
+          "velocity": [
+            1.2541358095764346,
+            7,
+            -3.0384095720359356
+          ],
+          "score": 0.282885719384889
+        },
+        {
+          "id": 94,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.0030375119845730074,
+            0.96184943608598,
+            -0.033390864493544614,
+            0.21575703734458862,
+            0,
+            12.510296833778037
+          ],
+          "velocity": [
+            4.041905319964828,
+            6.65432098765432,
+            -9.792371543550624
+          ],
+          "score": -0.037415007706227056
+        },
+        {
+          "id": 102,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.016243057220019445,
+            0.9221785398961183,
+            -0.05290370799229882,
+            0.3145652304274589,
+            0,
+            10.35694144053895
+          ],
+          "velocity": [
+            3.183447552892652,
+            6.135802469135802,
+            -7.7125758174867745
+          ],
+          "score": -0.029806765892204042
+        }
+      ]
+    },
+    {
+      "seed": 90093,
+      "first": {
+        "geometry": 4,
+        "learned": 0,
+        "geoTarget": 1,
+        "geoBarrier": 14,
+        "noPenalty": 14,
+        "noSpacing": 3
+      },
+      "firstValidRank": 3,
+      "inspect": [
+        {
+          "id": 9,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.8775645856834978,
+            0.005804894302731512,
+            -0.23211716324090959,
+            1.0126131922392354,
+            0,
+            11.871389612792647
+          ],
+          "velocity": [
+            1.3092443568759393,
+            10.568720039695569,
+            -5.245753260995697
+          ],
+          "score": 0.8368562471814067
+        },
+        {
+          "id": 25,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.8971816195332186,
+            0.11576436713475319,
+            -0.23211716324090959,
+            0.5437721808785166,
+            0,
+            11.194075048596265
+          ],
+          "velocity": [
+            1.5314506911514372,
+            9.236376127048556,
+            -6.136068041821631
+          ],
+          "score": 0.7597377319972338
+        },
+        {
+          "id": 42,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            2.4027020614244266e-11,
+            3.6243097006935056e-11,
+            5,
+            5,
+            0,
+            0.296875
+          ],
+          "velocity": [
+            0.07188937627660619,
+            0,
+            -0.2880393778696943
+          ],
+          "score": -0.0008906249759729794
+        },
+        {
+          "id": 73,
+          "selected": false,
+          "values": [
+            1,
+            0,
+            0.7338716046878394,
+            0.0030986871439914886,
+            -0.07859722712904485,
+            0.9390471584901698,
+            0,
+            12.08808791158517
+          ],
+          "velocity": [
+            1.2137159662529509,
+            11,
+            -4.862999373994834
+          ],
+          "score": 0.6953333024462972
+        },
+        {
+          "id": 74,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            2.2914368961184792e-8,
+            0.000010180939598994639,
+            5,
+            4.780388619147262,
+            0,
+            2.078125
+          ],
+          "velocity": [
+            0.5032256339362433,
+            0,
+            -2.0162756450878603
+          ],
+          "score": -0.006234352085864329
+        },
+        {
+          "id": 96,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            3.159382879091846e-12,
+            4.337055238521955e-12,
+            5,
+            5,
+            0,
+            1.2276152583998987
+          ],
+          "velocity": [
+            -0.4215176278344568,
+            1.1440000000000001,
+            -0.14361793788055296
+          ],
+          "score": -0.0036828457720403133
+        },
+        {
+          "id": 99,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            1.3851078938967515e-10,
+            1.6470546027692953e-10,
+            5,
+            5,
+            0,
+            1.704118221893631
+          ],
+          "velocity": [
+            0.1611540300804446,
+            -1.6419753086419755,
+            -0.4265740013043823
+          ],
+          "score": -0.005112354527170104
+        },
+        {
+          "id": 105,
+          "selected": true,
+          "values": [
+            0,
+            0,
+            0.34221256404466077,
+            0.00891566526556125,
+            0.13140538254391565,
+            0.7030192789592468,
+            0,
+            12.013335225993492
+          ],
+          "velocity": [
+            1.1693847894286684,
+            11,
+            -4.685377515883748
+          ],
+          "score": 0.30312150569598867
+        },
+        {
+          "id": 121,
+          "selected": true,
+          "values": [
+            1,
+            1,
+            0.9457950039205433,
+            0.00820959850109052,
+            -0.23211716324090959,
+            0.9067790480989357,
+            0,
+            11.661447446349433
+          ],
+          "velocity": [
+            1.3606974403187853,
+            10.218342874421271,
+            -5.451910483550118
+          ],
+          "score": 0.9030460643349699
+        }
+      ]
+    }
+  ],
+  "blindSpot": {
+    "seed": 80000,
+    "actions": 127,
+    "changed": 24,
+    "example": {
+      "action": {
+        "id": 1,
+        "vel": [
+          11.148631427718376,
+          4.165755190953303,
+          -2.7669908014892868
+        ]
+      },
+      "before": [
+        [
+          1,
+          110
+        ]
+      ],
+      "after": [
+        [
+          3,
+          52
+        ],
+        [
+          2,
+          107
+        ]
+      ]
+    }
+  }
+}

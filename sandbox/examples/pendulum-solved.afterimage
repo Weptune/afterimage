@@ -1,0 +1,570 @@
+{
+  "afterimage": 2,
+  "scene": {
+    "name": "Pendulum relay · #216",
+    "gravity": 9.81,
+    "floor": true,
+    "items": [
+      {
+        "id": "e2f32b16-e8c6-4ca2-baeb-7006af9ab7d4",
+        "kind": "Box",
+        "name": "Striker",
+        "pos": [
+          -4,
+          0.39,
+          0
+        ],
+        "size": [
+          1,
+          0.78,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          3.4809937826639783,
+          3.3572860120037733,
+          0.3971536742130598
+        ],
+        "color": "#ff7739",
+        "dynamic": true,
+        "mass": 3,
+        "friction": 0.13,
+        "bounce": 0.12
+      },
+      {
+        "id": "a90ee001-d70e-4599-b34b-56705a340fcd",
+        "kind": "Box",
+        "name": "Paddle",
+        "pos": [
+          -1,
+          1.65,
+          0
+        ],
+        "size": [
+          0.32,
+          2.9,
+          1.05
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#3767e6",
+        "dynamic": true,
+        "mass": 2,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "e1cfaf62-1a32-455a-83ed-f8838d856e19",
+        "kind": "Box",
+        "name": "Axle",
+        "pos": [
+          -1,
+          3.1,
+          0
+        ],
+        "size": [
+          0.38,
+          0.38,
+          2.35
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#263858",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "1e12f22f-d4dc-45a9-b1c5-9265ee2e6182",
+        "kind": "Box",
+        "name": "Upright",
+        "pos": [
+          -1,
+          1.5,
+          -1
+        ],
+        "size": [
+          0.26,
+          3,
+          0.23
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#435578",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "f7d1a4c5-cd2b-4edb-84ef-c5be84baf049",
+        "kind": "Box",
+        "name": "Foot",
+        "pos": [
+          -1,
+          0.1,
+          -1
+        ],
+        "size": [
+          1.45,
+          0.2,
+          0.36
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#263858",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "4a525503-bdd5-4c9d-b1ca-86338d4d196a",
+        "kind": "Cylinder",
+        "name": "Hub",
+        "pos": [
+          -1,
+          3.1,
+          -1.2
+        ],
+        "size": [
+          0.26,
+          0.26,
+          0.26
+        ],
+        "rot": [
+          90,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#ffb84e",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "bfe4178c-31e5-45c7-aaae-844bc788801d",
+        "kind": "Box",
+        "name": "Upright",
+        "pos": [
+          -1,
+          1.5,
+          1
+        ],
+        "size": [
+          0.26,
+          3,
+          0.23
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#435578",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "15c08014-fed8-424a-967c-6c2c918fdc13",
+        "kind": "Box",
+        "name": "Foot",
+        "pos": [
+          -1,
+          0.1,
+          1
+        ],
+        "size": [
+          1.45,
+          0.2,
+          0.36
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#263858",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "6d5470d3-e9ea-4c81-b8fe-18feec04df60",
+        "kind": "Cylinder",
+        "name": "Hub",
+        "pos": [
+          -1,
+          3.1,
+          1.2
+        ],
+        "size": [
+          0.26,
+          0.26,
+          0.26
+        ],
+        "rot": [
+          90,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#ffb84e",
+        "dynamic": false,
+        "mass": 1,
+        "friction": 0.55,
+        "bounce": 0.12
+      },
+      {
+        "id": "cf9f050b-7ce8-4b25-842a-d7456bcd79e0",
+        "kind": "Domino",
+        "name": "Domino 1",
+        "pos": [
+          0.44,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#1267c2",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "4475e19e-8599-414c-8b88-9e4d98f28a68",
+        "kind": "Domino",
+        "name": "Domino 2",
+        "pos": [
+          1,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#147bc5",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "36e426ee-2502-4690-98d0-4c94ea0ab6a0",
+        "kind": "Domino",
+        "name": "Domino 3",
+        "pos": [
+          1.56,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#108dbe",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "373a8d2f-42e2-4f3b-a701-a52310797edf",
+        "kind": "Domino",
+        "name": "Domino 4",
+        "pos": [
+          2.12,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#0ea5b7",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "965e9dae-11e9-4329-be2d-e51c2e94c4ee",
+        "kind": "Domino",
+        "name": "Domino 5",
+        "pos": [
+          2.68,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#16b9ac",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "b5fb4540-2766-4fe6-8697-e08f4e0a9906",
+        "kind": "Domino",
+        "name": "Domino 6",
+        "pos": [
+          3.24,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#45c79b",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "a507c7ba-d4e9-4bff-badb-3c7e25eac4cf",
+        "kind": "Domino",
+        "name": "Domino 7",
+        "pos": [
+          3.8000000000000003,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#ffbc48",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      },
+      {
+        "id": "af209c7a-1d82-4b58-b23f-081d07ad3c70",
+        "kind": "Domino",
+        "name": "Domino 8",
+        "pos": [
+          4.36,
+          0.7,
+          0
+        ],
+        "size": [
+          0.16,
+          1.4,
+          0.84
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "color": "#ff893d",
+        "dynamic": true,
+        "mass": 0.44,
+        "friction": 0.72,
+        "bounce": 0.03
+      }
+    ],
+    "systems": {
+      "joints": [
+        {
+          "id": "445d9780-6edc-4798-b412-b95a618b499b",
+          "a": "a90ee001-d70e-4599-b34b-56705a340fcd",
+          "b": "e1cfaf62-1a32-455a-83ed-f8838d856e19",
+          "anchorA": [
+            0,
+            1.4499999999999997,
+            0
+          ],
+          "anchorB": [
+            0,
+            -4.440892098500626e-16,
+            0
+          ],
+          "type": "hinge",
+          "axis": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "id": "37bddafb-0ec2-4d10-ac34-f94c2ac1d01a",
+          "type": "acceleration",
+          "enabled": false,
+          "center": [
+            -3.5,
+            0.55,
+            0
+          ],
+          "size": [
+            2.35,
+            1.1,
+            1.25
+          ],
+          "acceleration": [
+            14,
+            0,
+            0
+          ]
+        }
+      ],
+      "agents": []
+    }
+  },
+  "sources": [],
+  "refs": []
+}

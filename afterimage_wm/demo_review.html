@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Three seconds of evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08141c;color:#edfafc;font:15px/1.5 system-ui}main{max-width:1140px;margin:auto;padding:4vw 3vw}
+h1{letter-spacing:-.045em;line-height:1.1;font-size:clamp(28px,4vw,45px);margin:10px 0}small{color:#76e7c6;letter-spacing:1.5px;font-weight:650}p,footer{color:#afc5d2}p{margin:8px 0 18px}footer{font-size:13px;margin:12px 0}
+nav,.line{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}button,select{color:inherit;background:#193341;border:1px solid #37596c;border-radius:8px;padding:9px;font:inherit;cursor:pointer}button:hover,select:focus{border-color:#6cdfbc}
+.grid,.cards{display:grid;gap:12px;margin-top:14px}.grid{grid-template-columns:2fr 3fr}.cards{grid-template-columns:repeat(4,1fr)}article,section{background:#102632;border:1px solid #213c4b;border-radius:12px;padding:14px}svg{width:100%;background:#061b25;border-radius:8px;margin-top:10px;display:block;height:290px}
+button{width:100%;margin-top:10px}button.active{border-color:currentColor}strong{font-size:24px;display:block;margin-top:6px}input{flex:1;min-width:90px;accent-color:#72dcbd}#time{min-width:54px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}svg{height:230px}}
+</style><main>
+<small>AFTERIMAGE &nbsp; / &nbsp; FROZEN CHECKPOINTS &nbsp; / &nbsp; SEED 451</small>
+<h1>What do three trials change?</h1>
+<p>Change the evidence to compare paths for the same launch. Select a method’s pick to see the simulator outcome for its preferred action.</p>
+<nav><select id="world" aria-label="Environment"></select><select id="case" aria-label="Test layout"><option value="0">Layout 0</option><option value="1">Layout 1</option></select>
+<select id="mode" aria-label="Evidence"><option value="zero">No trials</option><option value="one">One trial</option><option value="three" selected>Three trials</option><option value="mismatch">Three mismatched trials</option></select>
+<select id="task" aria-label="Objective"></select><select id="goal" aria-label="Goal"><option value="0">Goal A</option><option value="1">Goal B</option></select><select id="action" aria-label="Action"></select></nav>
+<div class="grid"><article><div class="line"><b>Observed motion</b><small id="count"></small></div><svg id="support" viewBox="0 0 400 300"></svg><footer id="caption"></footer></article>
+<article><div class="line"><b>Forecasts and actual path</b><span id="cmd"></span></div><svg id="paths" viewBox="0 0 600 300"></svg>
+<div class="line" style="margin-top:11px"><input type="range" id="tick" min="0" max="20" value="20" aria-label="Time"><span id="time"></span></div></article></div>
+<div id="cards" class="cards"></div>
+<footer>Cards show the current action’s mean position error over one second. Buttons show the actual utility of each method’s preferred action. The white path comes from simulation. The dashed circle marks the goal or protected area. The gray dots mark starting positions. Plots use separate scales.</footer>
+<footer>Each trial is a separate one-second launch at 20 Hz. The trials start away from the scored position. The networks have no native demonstration input. A fixed rule adds observed trajectory errors to their predictions. The third method combines observed displacements directly, without a network, and is available with three trials. The first two layouts in each world are shown.</footer>
+</main><script>
+const data=/*DATA*/,el=id=>document.getElementById(id);
+const colors=['#ffb467','#63e4c4','#bf9bff','#fff'],titles=['Direct','Rollout','Trials alone','Simulator'];
+let row,mode='three',task=0,goal=0,a=0,t=20;
+const options=names=>names.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
+function chart(id,width,seq,start,mark,styles,n){
+ const points=seq.flat().concat([start]);if(mark)points.push(mark);
+ let axes=[0,1].map(k=>points.map(p=>p[k]));
+ const windows=axes.map(v=>[Math.min(...v)-.12,Math.max(...v)+.12]);
+ let z=Math.min((width-15)/(windows[0][1]-windows[0][0]),284/(windows[1][1]-windows[1][0]));
+ const X=x=>width/2+z*(x-(windows[0][0]+windows[0][1])/2),Y=y=>150-z*(y-(windows[1][0]+windows[1][1])/2);
+ const dot=(p,r,col,attrs='')=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+r+'" fill="'+col+'" '+attrs+'/>';
+ let s=mark?dot(mark,z*[.105,.08,.105,.22,.105][task],'none','stroke="#a4cada" stroke-dasharray="5 5"'):'';
+ seq.forEach((ps,i)=>{const pts=[start,...ps.slice(0,n)];s+='<polyline stroke="'+styles[i]+'" stroke-width="'+(styles[i]==='#fff'?4:2.7)+'" fill="none" points="'+pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'"/>'+dot(pts[pts.length-1],4,styles[i])});
+ el(id).innerHTML=seq.length?s+dot(start,5,'#9eb2bf'):'<text x="200" y="150" text-anchor="middle" fill="#a4cada">No observations supplied</text>';
+}
+function render(){
+ const wrong=mode==='mismatch',key=wrong?'mismatch':'observed',count=mode==='zero'?0:mode==='one'?1:3;
+ const keys=['direct_'+mode,'rollout_'+mode,'memory_'+key],vis=count===3?[0,1,2]:[0,1], scores=row.reward[task][goal];
+ const mark=row.goals[goal].slice(...([0,3].includes(task)?[2,4]:[0,2]));
+ el('action').value=a;el('time').textContent=(t*.05).toFixed(2)+' s';el('count').textContent=count+' × 1 SEC';
+ el('cmd').textContent='Δv ('+row.menu[a].map(x=>x.toFixed(2)).join(', ')+') m/s';
+ el('caption').textContent=wrong?'Identical starting point and commands, with different physics or obstacles.':'Each colored curve is a separate recorded trajectory.';
+ chart('support',400,row.observations[key].slice(0,count),row.demo,null,['#8acdff','#fbd17b','#fc83b5'],20);
+ chart('paths',600,[row.actual[a],...vis.map(i=>row.paths[keys[i]][a])],row.start,mark,['#fff',...vis.map(i=>colors[i])],t);
+ el('cards').innerHTML=[0,1,2,3].map(i=>{
+ if(i===2&&count!==3)return '<section>Trials alone<p>Requires three launches</p></section>';
+ const pick=i===3?scores.indexOf(Math.max(...scores)):row.picks[keys[i]][task][goal];
+ const label=i===3?'Score '+scores[a].toFixed(3):(1000*row.paths[keys[i]][a].reduce((sum,p,r)=>sum+Math.hypot(p[0]-row.actual[a][r][0],p[1]-row.actual[a][r][1]),0)/20).toFixed(1)+' mm';
+ return '<section style="color:'+colors[i]+'"><b>'+titles[i]+'</b><strong>'+label+'</strong><button data-pick="'+pick+'" class="'+(a===pick?'active':'')+'">'+(i===3?'Best ':'Pick ')+(pick+1)+' · '+scores[pick].toFixed(3)+'</button></section>';
+ }).join('')
+}
+function load(){row=data[+el('world').value][+el('case').value];a=row.picks['rollout_'+mode][task][goal];render()}
+el('world').innerHTML=options(['Pegs','Tether','Pendulum','Magnetic field']);el('world').value=3;
+el('task').innerHTML=options(['Place','Rendezvous','Handoff','Clearance','Depart']);el('action').innerHTML=options(Array.from({length:25},(_,i)=>'Action '+(i+1)));
+el('world').onchange=el('case').onchange=load;
+el('mode').onchange=e=>{mode=e.target.value;render()};el('action').onchange=e=>{a=+e.target.value;render()};
+el('task').onchange=e=>{task=+e.target.value;render()};el('goal').onchange=e=>{goal=+e.target.value;render()};
+el('tick').oninput=e=>{t=+e.target.value;render()};
+el('cards').onclick=e=>{if(e.target.dataset.pick!==undefined){a=+e.target.dataset.pick;render()}};
+load();
+</script></html>

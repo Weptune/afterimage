@@ -1,0 +1,175 @@
+import { $,icon } from './ui.js'
+import { vocabulary,describe } from './language.js'
+import { compileScenario } from './scenario.js'
+import { automaticLimits,planner,bestFirst } from './planner.js'
+import { eligible,shortlist,forecast } from './learned.js'
+import { shotFrame } from './shot-features.js'
+import { extended } from './systems.js'
+
+const name=(items,i)=>items[i].name.replaceAll('_',' ')
+const input=$('goalText')
+
+export class GoalPanel{
+  constructor(world,assets,change){
+    this.world=world
+    this.first=false
+    for(const key of ['allMode','firstMode'])$(key).onclick=()=>{
+      if(this.first===(key==='firstMode'))return
+      this.first=key==='firstMode'
+      change()
+    }
+    this.lookup=vocabulary(world,assets)
+    input.value=''
+    $('strategy').value='guided'
+    $('showForecast').checked=true
+    $('customLimits').checked=false
+    $('addName').replaceChildren(new Option('Insert #',''),...world.items.map((o,i)=>new Option('#'+(i+1)+' · '+o.name,i+1)))
+    input.oninput=change
+    input.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+        e.preventDefault()
+        if(!$('runBatch').disabled)$('experiment').requestSubmit()
+      }
+    }
+    $('examples').onchange=e=>{
+      if(!e.target.value)return
+      input.value=e.target.value
+      e.target.value=''
+      change()
+      input.focus()
+    }
+    $('addName').onchange=e=>{
+      if(!e.target.value)return
+      const before=input.value.slice(0,input.selectionStart)
+      input.setRangeText((before&&!before.endsWith(' ')?' ':'')+'#'+e.target.value,input.selectionStart,input.selectionEnd,'end')
+      e.target.value=''
+      change()
+      input.focus()
+    }
+    $('resetGoal').onclick=()=>{input.value='';change();input.focus()}
+  }
+  examples(actor){
+    const items=this.world.items
+    const ids=items.map((_,i)=>i).filter(i=>i!==actor)
+    const ref=i=>{
+      try{if(this.lookup(name(items,i))===i)return name(items,i)}catch{}
+      return '#'+(i+1)
+    }
+    const target=ids.find(i=>/bumper|goal|target/i.test(items[i].name))??ids[0]
+    const avoid=ids.find(i=>i!==target&&/obstacle|wall|domino/i.test(items[i].name))
+    const dynamic=ids.find(i=>items[i].dynamic)
+    const examples=[]
+    if(target!=null){
+      examples.push('Hit '+ref(target)+(avoid!=null?' without touching '+ref(avoid):''))
+      if(avoid!=null)examples.push('Hit '+ref(avoid)+' then hit '+ref(target))
+      examples.push('Finish within 2 m of '+ref(target))
+    }
+    if(ids.some(i=>items[i].kind==='Domino'&&items[i].dynamic))examples.push('Knock over all the dominoes')
+    if(dynamic!=null)examples.push('Move '+ref(dynamic)+' by at least 20 cm')
+    examples.push('Travel at least 5 m and rise 1 m')
+    $('examples').replaceChildren(new Option('Try a goal',''),...examples.map(t=>new Option(t,t)))
+  }
+  update(){
+    const active=!!input.value.trim()
+    const custom=$('customLimits').checked
+    this.goal=null
+    this.limits=null
+    $('ranges').hidden=active&&!custom
+    for(const n of $('ranges').querySelectorAll('input'))n.disabled=$('ranges').hidden
+    $('limitToggle').hidden=!active
+    $('resetGoal').hidden=!active
+    $('interpretation').hidden=!active
+    $('interpretation').classList.remove('invalid')
+    $('runBatch').disabled=false
+    $('runBatch').innerHTML=icon('Waypoints')+(active?'Find actions':'Run search')
+    $('goalShow').value='best'
+    if(active){
+      try{
+        const {goal,lines}=compileScenario(input.value,{engine:'rapier',world:this.world,
+          actor:Number($('actor').value),lookup:this.lookup})
+        const seconds=Number($('horizon').value)
+        if(goal.rules.some(r=>r.deadline>seconds))throw Error('Increase the duration to cover the requested time.')
+        this.goal=goal
+        if(!custom){
+          const p=this.limits=automaticLimits(this.world,goal,seconds)
+          lines.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
+        }
+        $('interpretation').textContent=lines.join('\n')
+      }catch(e){
+        $('interpretation').classList.add('invalid')
+        $('interpretation').textContent=e.message
+        $('runBatch').disabled=true
+      }
+    }
+    $('goalResults').hidden=!this.goal
+    $('searchMode').hidden=!this.goal
+    $('firstMode').setAttribute('aria-pressed',String(this.first))
+    $('allMode').setAttribute('aria-pressed',String(!this.first))
+    $('budgetTitle').textContent=this.first&&this.goal?'Max futures':'Futures'
+    if(this.first&&this.goal)$('runBatch').innerHTML=icon('Waypoints')+'Find one launch'
+    const available=!extended(this.world)&&eligible(this.world,this.goal,Number($('horizon').value))
+    $('strategyLabel').hidden=!available
+    this.method=available?$('strategy').value:'guided'
+    $('forecastLabel').hidden=true
+    this.frame=null
+    $('filters').hidden=!!this.goal
+    $('direction').hidden=!this.goal
+    $('evidence').replaceChildren()
+    return this.goal?.actor
+  }
+  plan(params){
+    const p={...params,...this.limits}
+    if(this.method==='guided')return planner(this.world,this.goal,p)
+    if(['learned','hybrid','sceneHybrid'].includes(this.method))this.frame=shotFrame(this.world,this.goal)
+    const proposed=shortlist(this.world,this.goal,p,this.method,this.first)
+    return planner(this.world,this.goal,p,proposed)
+  }
+  prediction(row){
+    $('forecastLabel').hidden=!row||!this.frame
+    if(!row||!this.frame)return null
+    const {path}=forecast(this.frame.features(row.vel))
+    const points=[...this.world.items[this.goal.actor].pos]
+    let error=0
+    for(let i=0;i<8;i++){
+      const point=this.frame.global(path.slice(i*3,i*3+3))
+      points.push(...point)
+      const j=Math.round((i+1)*30/4)*3
+      error+=Math.hypot(...point.map((v,k)=>v-row.path[j+k]))/8
+    }
+    $('modelError').textContent='Mean position error '+error.toFixed(2)+' m'
+    return $('showForecast').checked?new Float32Array(points):null
+  }
+  results(rows){
+    const original=rows.find(r=>!r.id)
+    const attempts=rows.filter(r=>r.id)
+    const count=attempts.filter(r=>r.score.pass).length
+    const view=$('goalShow').value
+    $('goalStats').textContent=!rows.length?'Waiting for search':count?count+' of '+attempts.length+' launches succeeded':'No solution in '+attempts.length+' launches'
+    if(this.first&&rows.length)$('goalStats').textContent=count?'Solution on attempt '+attempts.length:'No match in '+attempts.length+' attempts'
+    $('referenceStatus').textContent=original?(original.score.pass?'Original already meets the goal':'Original misses the goal'):
+      'The original is checked separately.'
+    $('goalShow').options[0].text=attempts.length&&!count?'Closest attempts':this.first?'First solution':'Solutions · lowest speed first'
+    return attempts.filter(r=>view==='all'||(view==='miss'?!r.score.pass:!count||r.score.pass)).sort(bestFirst)
+  }
+  evidence(row,checked=false){
+    const box=$('evidence')
+    box.replaceChildren()
+    if(!row||!this.goal)return
+    const [x,y,z]=row.vel
+    const horizontal=Math.hypot(x,z)
+    $('direction').textContent=horizontal.toFixed(2)+' m/s horizontal · '+Math.round(Math.atan2(z,x)*180/Math.PI)+'° · '+y.toFixed(2)+' m/s vertical'
+    const title=document.createElement('strong')
+    title.textContent=(!row.id?'Original · ':'')+(row.score.pass?(checked?'Goal met · replay verified':'Goal met · checking replay'):'Goal unmet')
+    title.className=row.score.pass?'met':'miss'
+    box.append(title)
+    this.goal.rules.forEach((r,i)=>{
+      const t=row.score.tests[i]
+      const line=document.createElement('div')
+      const dot=document.createElement('b')
+      dot.className=t.pass?'met':'miss'
+      dot.textContent=t.pass?'✓':'×'
+      line.append(dot,describe(r,this.world.items)+' · '+t.detail)
+      box.append(line)
+    })
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "version": "v2-data-1",
+  "code": "32b536951442e97d169f677d13e7b9350fdbad4bf955a27a37b86fa416c19e3b",
+  "banks": {
+    "train/d12p0": {
+      "blocks": 2,
+      "layouts": 240,
+      "pairs": 2400,
+      "bytes": 11766187
+    },
+    "train/d24p0": {
+      "blocks": 10,
+      "layouts": 240,
+      "pairs": 12000,
+      "bytes": 59648531
+    },
+    "train/d6p0": {
+      "blocks": 10,
+      "layouts": 240,
+      "pairs": 12000,
+      "bytes": 56539444
+    },
+    "train/d6p1": {
+      "blocks": 10,
+      "layouts": 240,
+      "pairs": 12000,
+      "bytes": 60971871
+    },
+    "train/d6p2": {
+      "blocks": 10,
+      "layouts": 240,
+      "pairs": 12000,
+      "bytes": 59889968
+    },
+    "train/d6p3": {
+      "blocks": 10,
+      "layouts": 240,
+      "pairs": 12000,
+      "bytes": 60901179
+    },
+    "valid/d12p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5885787
+    },
+    "valid/d24p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5965334
+    },
+    "valid/d6p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5677509
+    },
+    "valid/d6p1": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 6097326
+    },
+    "valid/d6p2": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5985836
+    },
+    "valid/d6p3": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 6100123
+    },
+    "pilot/shared": {
+      "blocks": 1,
+      "layouts": 10,
+      "pairs": 420,
+      "bytes": 7043299
+    }
+  },
+  "distinctGeometry": 370,
+  "planned": 540,
+  "withFittingData": 132,
+  "availablePrefixes": [
+    "d6p0/240x1",
+    "d6p0/240x5",
+    "d6p1/240x1",
+    "d6p1/240x5",
+    "d6p2/240x1",
+    "d6p2/240x5",
+    "d6p3/240x1",
+    "d6p3/240x5",
+    "d12p0/240x1",
+    "d24p0/240x1",
+    "d24p0/240x5"
+  ]
+}

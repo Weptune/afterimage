@@ -1,0 +1,7 @@
+{
+  "runs": 40,
+  "pairedScores": 4860,
+  "referenceEndpoints": 960,
+  "maxAnalyticEndpointDifferenceM": 0.00013104141137938193,
+  "sha256": "df1d18218c70e52498566771182ebc564535f73b9131740dd545388c43e4904c"
+}

@@ -1,0 +1,23 @@
+{
+  "seed": 451,
+  "device": "cpu",
+  "threads": 2,
+  "warmup": 20,
+  "examples": 256,
+  "actions": 25,
+  "steps": 20,
+  "results": {
+    "direct": {
+      "median_ms": 1.3217499945312738,
+      "p95_ms": 2.4939999711932614
+    },
+    "rollout": {
+      "median_ms": 2.0508000161498785,
+      "p95_ms": 3.6605999775929376
+    },
+    "source_id": {
+      "median_ms": 0.41089998558163643,
+      "p95_ms": 0.6271000020205975
+    }
+  }
+}

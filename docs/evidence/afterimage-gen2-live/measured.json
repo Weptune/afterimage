@@ -1,0 +1,134 @@
+{
+  "calls": [
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 252,
+      "peakMiB": 29.4,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 5,
+      "triangles": 96,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 8.9,
+      "peakMiB": 29.4,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 3,
+      "triangles": 98,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 5.9,
+      "peakMiB": 29.4,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 5,
+      "triangles": 96,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 7,
+      "peakMiB": 29.4,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 5,
+      "triangles": 96,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 10.3,
+      "peakMiB": 30.2,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 13,
+      "triangles": 228,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 18.3,
+      "peakMiB": 29.6,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 4,
+      "triangles": 96,
+      "moving": 2
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 9.1,
+      "peakMiB": 29.4,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 5,
+      "triangles": 96,
+      "moving": 1
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "ms": 13.7,
+      "peakMiB": 31.3,
+      "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "parameters": 5240848,
+      "nodes": 19,
+      "triangles": 96,
+      "moving": 10
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Deep link · bank",
+      "effect": "drag",
+      "learned": 0.744,
+      "conventional": 6.908
+    },
+    {
+      "name": "Imported OBJ and ball",
+      "effect": "wind",
+      "learned": 0.28,
+      "conventional": 1.985
+    },
+    {
+      "name": "bank",
+      "effect": "none",
+      "learned": 0.612,
+      "conventional": 0
+    },
+    {
+      "name": "bank",
+      "effect": "drag",
+      "learned": 0.744,
+      "conventional": 6.908
+    },
+    {
+      "name": "Slide",
+      "effect": "none",
+      "learned": 0.25,
+      "conventional": 0
+    },
+    {
+      "name": "relay",
+      "effect": "none",
+      "learned": 5.169,
+      "conventional": 0
+    },
+    {
+      "name": "window",
+      "effect": "none",
+      "learned": 1.032,
+      "conventional": 0
+    },
+    {
+      "name": "pendulum-solved",
+      "effect": "none",
+      "learned": 0.276,
+      "conventional": 0
+    }
+  ]
+}

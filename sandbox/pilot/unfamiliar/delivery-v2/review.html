@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Delivery review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#16283c;font:15px/1.5 system-ui}
+main{margin:auto;max-width:1140px;padding:4vh 24px}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.04em;margin:8px 0}p{margin:4px 0;color:#53647b}
+small{font-size:11px;font-weight:700;letter-spacing:.14em;color:#3453a4}
+nav,.line,footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav{margin:22px 0 16px}
+button,select{background:white;color:#16283c;border:1px solid #d6dfea;border-radius:8px;padding:9px;font:inherit;cursor:pointer}
+button{background:#2446be;color:white;min-width:80px}label{display:flex;align-items:center;gap:7px;font-size:14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article{padding:18px;background:white;border:1px solid #dfe4ea;border-radius:14px;min-width:0}
+canvas{width:100%;aspect-ratio:1.65;margin:12px 0;border-radius:8px;display:block}
+.line{justify-content:space-between;gap:5px}.numbers{margin-top:10px;display:flex;gap:5px;flex-wrap:wrap}
+.numbers span{padding:5px 8px;background:#e6f6f1;color:#00664f;border-radius:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.numbers span.miss{background:#fff0ea;color:#9a3818}footer{margin:18px 0}
+input{flex:1;min-width:90px;accent-color:#2446be}output{font-variant-numeric:tabular-nums}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding:18px 12px}article{padding:12px}}
+</style>
+<main>
+<small>AFTERIMAGE &nbsp; / &nbsp; DELIVERY V2 &nbsp; / &nbsp; DEVELOPMENT</small>
+<h1>Same start, different destinations</h1>
+<p>Both balls start with identical positions and velocities across the two views. Only the green destination changes.</p>
+<nav>
+<label>World <select id="scene"></select></label>
+<label>Intervention <select id="mode"><option>Both pushes</option><option>Remove first</option><option>Remove second</option><option>Reverse order</option><option>No action</option></select></label>
+<label>Replay <select id="rate"><option>120 Hz</option><option>240 Hz</option><option>480 Hz</option></select></label>
+</nav>
+<section></section>
+<footer><button id="play">Replay</button><input aria-label="Replay time" id="slider" type="range" min="0" max="144" value="144"><output></output></footer>
+<p><b style="color:#3555dd">● Controlled ball</b> &nbsp; <b style="color:#ca5808">● Moving ball</b> &nbsp; <b style="color:#00795e">◎ Goal</b> &nbsp; · &nbsp; Top view, 0.5 m grid. Scene geometry omitted.</p>
+<p>Numbers show final 3D distance to the goal center at 1.2 s. Green means within 14 cm. These are recorded simulator runs from a known solution for each goal.</p>
+</main>
+<script>
+const examples=/*DATA*/
+const el=id=>document.getElementById(id),scene=el('scene'),mode=el('mode'),rate=el('rate'),slider=el('slider'),play=el('play')
+for(const e of examples)scene.add(new Option(e.id[0].toUpperCase()+e.id.slice(1)+' · '+(e.index+1)))
+scene.selectedIndex=examples.findIndex(e=>e.id==='house'&&e.index===0)
+const cards=['A','B'].map(name=>{
+ const card=document.createElement('article')
+ card.innerHTML='<div class="line"><strong>Destination '+name+'</strong><span></span></div><canvas width="990" height="600"></canvas><p></p><div class="numbers"></div>'
+ document.querySelector('section').append(card)
+ return card
+})
+let bounds,frame
+function reset(){
+ stop()
+ const goals=examples[scene.selectedIndex].goals
+ const points=goals.flatMap(g=>[...g.variants.flatMap(v=>v[rate.selectedIndex].frames.flat()),[g.center[0],g.center[2]]])
+ const x=points.map(p=>p[0]),z=points.map(p=>p[1])
+ const minX=Math.min(...x)-.35,maxX=Math.max(...x)+.35,minZ=Math.min(...z)-.35,maxZ=Math.max(...z)+.35
+ bounds={x:(minX+maxX)/2,z:(minZ+maxZ)/2,scale:Math.min(990/(maxX-minX),600/(maxZ-minZ))}
+ goals.forEach((g,i)=>{
+   const runs=g.variants[mode.selectedIndex],card=cards[i]
+   const [a,b]=g.plan,commands=[[a,b],[b],[a],[{...a,impulse:b.impulse},{...b,impulse:a.impulse}],[]][mode.selectedIndex]
+   card.querySelector('p').textContent=commands.map(c=>(c.tick/120).toFixed(2)+' s · '+Math.hypot(...c.impulse).toFixed(1)+' N·s').join('   →   ')||'Passive motion'
+   card.querySelector('.numbers').innerHTML=runs.map((r,j)=>'<span class="'+(r.error>g.radius?'miss':'')+'">'+[120,240,480][j]+' Hz · '+(r.error*100).toFixed(1)+' cm</span>').join('')
+   const t=runs[rate.selectedIndex].hit
+   card.querySelector('span').textContent=t?'Contact at '+(t/120).toFixed(3)+' s':'No contact'
+ })
+ draw()
+}
+function draw(){
+ const t=+slider.value
+ document.querySelector('output').textContent=(t/120).toFixed(3)+' / 1.200 s'
+ const {x,z,scale:s}=bounds,X=v=>495+(v-x)*s,Y=v=>300+(v-z)*s
+ examples[scene.selectedIndex].goals.forEach((g,i)=>{
+   const ctx=cards[i].querySelector('canvas').getContext('2d')
+   const f=g.variants[mode.selectedIndex][rate.selectedIndex].frames
+   ctx.fillStyle='#f4f7fc';ctx.fillRect(0,0,990,600)
+   ctx.lineWidth=1;ctx.strokeStyle='#dce4f1'
+   ctx.beginPath()
+   for(let u=X(0)%(s/2);u<990;u+=s/2){ctx.moveTo(u,0);ctx.lineTo(u,600)}
+   for(let v=Y(0)%(s/2);v<600;v+=s/2){ctx.moveTo(0,v);ctx.lineTo(990,v)}
+   ctx.stroke()
+   function circle(p,r,color,fill){
+     ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),r*s,0,Math.PI*2)
+     ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=4;ctx.stroke()
+   }
+   for(const [j,color] of ['#3555dd','#df6c1e'].entries()){
+     ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath()
+     f.slice(0,t+1).forEach(p=>ctx.lineTo(X(p[j][0]),Y(p[j][1])));ctx.stroke()
+     circle(f[0][j],.045,color,'white')
+     circle(f[t][j],.17,color,color+'aa')
+   }
+   circle([g.center[0],g.center[2]],g.radius,'#00795e','#00b78125')
+ })
+}
+function stop(){cancelAnimationFrame(frame);frame=null;play.textContent=+slider.value===144?'Replay':'Play'}
+play.onclick=()=>{
+ if(frame){stop();return}
+ if(+slider.value===144)slider.value=0
+ const start=performance.now()-slider.value/120*1000
+ play.textContent='Pause'
+ function advance(now){slider.value=Math.round((now-start)*.12);draw();if(+slider.value<144)frame=requestAnimationFrame(advance);else stop()}
+ frame=requestAnimationFrame(advance)
+}
+slider.oninput=()=>{stop();draw()}
+scene.onchange=mode.onchange=rate.onchange=reset
+reset()
+</script>
+</html>

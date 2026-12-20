@@ -1,0 +1,26 @@
+{
+  "original": {
+    "sceneHybrid": {
+      "relay": 128,
+      "bank": 128,
+      "window": 128
+    },
+    "scene": {
+      "relay": 128,
+      "bank": 128,
+      "window": 128
+    }
+  },
+  "stress": {
+    "sceneHybrid": {
+      "relay": 64,
+      "bank": 62,
+      "window": 58
+    },
+    "scene": {
+      "relay": 64,
+      "bank": 62,
+      "window": 60
+    }
+  }
+}

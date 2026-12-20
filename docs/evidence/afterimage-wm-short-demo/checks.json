@@ -1,0 +1,44 @@
+{
+  "replayed": 288,
+  "without_field": {
+    "direct_zero": 0.3707554693076675,
+    "direct_one": 0.35649940285410686,
+    "direct_three": 0.4106615826588081,
+    "direct_mismatch": 0.3776280355184227,
+    "rollout_zero": 0.36713208569680605,
+    "rollout_one": 0.35900919961103206,
+    "rollout_three": 0.41967675061208604,
+    "rollout_mismatch": 0.3775549661412324,
+    "memory_observed": 0.43557877040749177,
+    "memory_mismatch": 0.38473271321899016,
+    "independent": 0.4524319122715051,
+    "rollout_three_minus_memory_observed": {
+      "mean": -0.015902019795405772,
+      "ci": [
+        -0.02295509123343941,
+        -0.008917925468052437
+      ]
+    },
+    "rollout_three_minus_direct_three": {
+      "mean": 0.009015167953277935,
+      "ci": [
+        0.0049975357914414115,
+        0.012922420326763771
+      ]
+    },
+    "rollout_three_minus_rollout_zero": {
+      "mean": 0.052544664915279995,
+      "ci": [
+        0.045369208411997854,
+        0.059555536083123646
+      ]
+    },
+    "direct_three_minus_direct_zero": {
+      "mean": 0.03990611335114059,
+      "ci": [
+        0.033582761997399825,
+        0.04608998270754201
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "width": 832,
+  "params": 19746408,
+  "seed": 473,
+  "epochs": 6,
+  "lr": 0.0003,
+  "precision": "bf16 autocast, FP32 parameters and states",
+  "data": "bd1f41c1e0ef150c9e5dbc4645dec80203c3a8a8f1cc14917157168c08777d0e",
+  "order": "7cc5eae56d8cd2783690e72017c8ca817d232c3df2f7a5a9f3314499ac966acb",
+  "history": [
+    {
+      "loss": 2.637005,
+      "position": 0.343765,
+      "velocity": 0.749127,
+      "spin": 0.247071,
+      "timing": 0.773837,
+      "any": 0.737963,
+      "support": 0.75444,
+      "grad_norm": 166.91539,
+      "elapsed_s": 30.26
+    },
+    {
+      "loss": 1.955739,
+      "position": 0.236898,
+      "velocity": 0.509428,
+      "spin": 0.214597,
+      "timing": 0.578365,
+      "any": 0.613416,
+      "support": 0.727357,
+      "grad_norm": 174.837112,
+      "elapsed_s": 59.69
+    },
+    {
+      "loss": 1.905296,
+      "position": 0.294099,
+      "velocity": 0.468195,
+      "spin": 0.209052,
+      "timing": 0.431832,
+      "any": 0.494627,
+      "support": 0.730611,
+      "grad_norm": 610.277344,
+      "elapsed_s": 89.39
+    },
+    {
+      "loss": 1.660186,
+      "position": 0.227494,
+      "velocity": 0.424251,
+      "spin": 0.217854,
+      "timing": 0.408654,
+      "any": 0.493853,
+      "support": 0.707655,
+      "grad_norm": 131.348984,
+      "elapsed_s": 118.96
+    },
+    {
+      "loss": 1.112153,
+      "position": 0.122192,
+      "velocity": 0.312862,
+      "spin": 0.20806,
+      "timing": 0.281318,
+      "any": 0.38386,
+      "support": 0.68391,
+      "grad_norm": 108.5354,
+      "elapsed_s": 147.56
+    },
+    {
+      "loss": 0.994052,
+      "position": 0.105957,
+      "velocity": 0.286042,
+      "spin": 0.207601,
+      "timing": 0.248378,
+      "any": 0.3365,
+      "support": 0.673787,
+      "grad_norm": 99.89019,
+      "elapsed_s": 175.98
+    }
+  ],
+  "updates": 1152,
+  "peak_mib": 410.73,
+  "checkpoint_sha256": "e8a82e9fceececc9385e84cace3ec741822c9c4f56b1c6f91ee7e7a1918097f3"
+}

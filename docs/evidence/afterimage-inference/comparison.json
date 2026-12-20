@@ -1,0 +1,102 @@
+{
+  "original": {
+    "rank": {
+      "mean": 294.88257126382223,
+      "median": 230.12619995279238,
+      "p90": 517.2054799855687,
+      "below136": 0
+    },
+    "repeats": [
+      {
+        "mean": 339.501820687317,
+        "median": 230.61069997493178,
+        "p90": 519.3059600191191,
+        "below136": 0
+      },
+      {
+        "mean": 315.5065655150322,
+        "median": 230.04649998620152,
+        "p90": 529.1443599853665,
+        "below136": 0
+      },
+      {
+        "mean": 229.63932758911739,
+        "median": 229.78689998853952,
+        "p90": 230.31607999000698,
+        "below136": 0
+      }
+    ],
+    "neural": {
+      "solved_per_pass": 20.0,
+      "seconds_per_pass": 10.208409466625502,
+      "verified_per_second": 1.9591690620743891,
+      "median_ms": 286.6418000194244,
+      "p90_ms": 582.0388799766079,
+      "checks_per_pass": 719.0,
+      "simulations_per_pass": 761.0,
+      "mean_rank_ms": 294.88257126382223,
+      "mean_verification_ms": 56.2897574712653
+    },
+    "analytic": {
+      "solved_per_pass": 13.0,
+      "seconds_per_pass": 3.6399544665473513,
+      "verified_per_second": 3.5714732476670354,
+      "median_ms": 97.18590002739802,
+      "p90_ms": 242.7427999675281,
+      "checks_per_pass": 1448.0,
+      "simulations_per_pass": 1474.0,
+      "mean_rank_ms": 19.29350689216314,
+      "mean_verification_ms": 105.87044827586178
+    }
+  },
+  "optimized": {
+    "rank": {
+      "mean": 189.53483448438774,
+      "median": 125.1415999722667,
+      "p90": 394.6581000112929,
+      "below136": 61
+    },
+    "repeats": [
+      {
+        "mean": 240.15681379964445,
+        "median": 125.63729996327311,
+        "p90": 441.5014000260271,
+        "below136": 17
+      },
+      {
+        "mean": 203.72318620351945,
+        "median": 126.20440003229305,
+        "p90": 347.15254000620916,
+        "below136": 15
+      },
+      {
+        "mean": 124.7245034499993,
+        "median": 124.46159997489303,
+        "p90": 125.71059999754652,
+        "below136": 29
+      }
+    ],
+    "neural": {
+      "solved_per_pass": 20.0,
+      "seconds_per_pass": 7.665192700049374,
+      "verified_per_second": 2.609197287352107,
+      "median_ms": 205.08630003314465,
+      "p90_ms": 475.6760799908079,
+      "checks_per_pass": 719.0,
+      "simulations_per_pass": 761.0,
+      "mean_rank_ms": 189.53483448438774,
+      "mean_verification_ms": 73.81679999999992
+    },
+    "analytic": {
+      "solved_per_pass": 13.0,
+      "seconds_per_pass": 4.5713562332869815,
+      "verified_per_second": 2.843795000122425,
+      "median_ms": 122.11980001302436,
+      "p90_ms": 317.73888003081163,
+      "checks_per_pass": 1448.0,
+      "simulations_per_pass": 1474.0,
+      "mean_rank_ms": 24.893719540931517,
+      "mean_verification_ms": 132.3916218390805
+    }
+  }
+}

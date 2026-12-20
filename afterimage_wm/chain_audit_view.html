@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Collision audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e131b;color:#f0f4fa;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:28px 18px}header,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-bottom:1px solid #334152;padding-bottom:18px}
+label,.tag{letter-spacing:.13em;text-transform:uppercase;color:#93b1c6;font-weight:600;font-size:11px}
+button,select{font:inherit;background:#1c2634;color:white;border:1px solid #485d74;border-radius:6px;padding:8px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#8ebaff}section{background:#161f2b;border:1px solid #2a384b;border-radius:12px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin:14px 0}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.03em}h2{font-size:17px;font-weight:600;margin-bottom:7px}
+small,p,a{color:#aec1d2;font-size:13px}b{font-weight:600}.net{color:#c0a7ff}.gpu{color:#53daca}.ref{color:#ffce76}.bad{color:#ffa89e}
+svg{width:100%;display:block}svg text{font:12px system-ui;fill:#adc0d1}.stats{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}.stats b{font-size:25px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px;text-align:right;white-space:nowrap;border-bottom:1px solid #2e3a4b}th{color:#a6b9cc;font-weight:500;font-size:12px}
+td:first-child,th:first-child{text-align:left}.frame{overflow-x:auto}p{margin-top:9px}
+input{accent-color:#c0a7ff;flex:1;min-width:90px}output{font-size:13px;min-width:58px}#intro{margin-top:18px}.bar{height:5px;background:#263446;margin:5px 0 13px}.bar div{height:100%;background:currentColor}
+@media(max-width:830px){.grid{grid-template-columns:1fr}main{padding:14px 10px}section{padding:12px}select{width:100%}}
+</style></head>
+<body><main>
+<header><div><div class="tag">Afterimage &nbsp; / &nbsp; Frozen 5M &nbsp; / &nbsp; 120 Hz reference</div><h1>Collision audit</h1></div>
+<div class="flex"><select id="pick" aria-label="Layout"></select><button id="prev" aria-label="Previous layout">←</button><button id="next" aria-label="Next layout">→</button></div></header>
+<div class="flex" id="intro"><div id="detail"></div><div><b class="net">● World model</b> &nbsp; <b class="gpu">● GPU planar</b> &nbsp; <b class="ref">● Rapier</b></div></div>
+<div class="grid">
+<section><h2>Target error over time</h2><div id="stats" class="stats"></div>
+<svg id="errors" viewBox="0 0 520 224" role="img" aria-label="3D error from Rapier in centimeters by elapsed time"></svg>
+<div class="flex"><label for="step">Inspect</label><input id="step" type="range" value="8" min="1" max="8"><output id="time"></output></div>
+<p>Gold marks show the reference impacts. The dashed line marks 14 cm of prediction error. Goal success is scored separately.</p></section>
+<section><div class="flex"><h2>Target path</h2><select id="plane" aria-label="Path projection"><option value="0,2">Top · XZ</option><option value="0,1">Side · XY</option><option value="2,1">Side · ZY</option></select></div>
+<svg id="paths" viewBox="0 0 420 260" role="img" aria-label="Projected positions at 150 millisecond intervals"></svg>
+<p id="current"></p><p>The hollow circle marks the start. Filled circles show the selected time. Lines connect discrete predictions.</p></section></div>
+<section><h2>Which impacts arrived on time?</h2><div class="frame"><table><thead><tr><th>Pair</th><th>Rapier</th><th class="net">Model Δt</th><th class="gpu">GPU Δt</th><th class="net">Model angle</th><th class="gpu">GPU angle</th><th>Confidence</th><th>Full bounce Δt</th></tr></thead>
+<tbody id="links"></tbody></table></div><p>Nearest positive impulse on each reference pair. Positive offsets mean late. Red offsets exceed ±75 ms. Angles compare 3D contact normals. Full bounce restores nominal material restitution.</p></section>
+<div class="grid"><section><h2>Final error after interventions</h2><div class="frame"><table><thead><tr><th>Change</th><th>Error</th><th>Δ vs model</th></tr></thead><tbody id="controls"></tbody></table></div>
+<p id="reset"></p></section>
+<section><h2>Geometry sensitivity</h2><div id="geo"></div><p id="desc"></p>
+<p>The grid tests change only the sample origin. Each half cell is 6.25 cm. The physical triangles stay fixed. Bar lengths show displacement magnitudes.</p></section></div>
+<p>These are selected successful actions across eight previously evaluated assets. <a href="../afterimage-multibody/replay.html">Open 3D replays</a> · <a href="README.md">Methods and findings</a></p>
+</main><script>
+const rows=/*ROWS*/;
+const el=id=>document.getElementById(id),pick=el('pick'),step=el('step'),plane=el('plane')
+const colors={network:'#c0a7ff',planar:'#53daca',reference:'#ffce76'},cm=x=>(100*x).toFixed(1)+' cm',ms=x=>Math.round(x*1000/120)+' ms'
+const line=(x,y,a,b,c,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" '+d+'/>'
+const txt=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>'
+const dot=(x,y,c,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#101722" stroke-width="1.5"/>'
+const path=(pts,c)=>'<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round"/>'
+rows.forEach((q,i)=>pick.add(new Option((i+1)+' / '+rows.length+'   ·   '+q.key,i)))
+pick.value=String(Math.max(0,rows.findIndex(q=>q.key===location.hash.slice(1))))
+function draw(){
+ const q=rows[+pick.value],s=+step.value,e=q.errors,g=q.geometry
+ el('detail').textContent=q.group.toUpperCase()+'   /   '+q.links.length+' impacts   /   '+q.path.join(' → ')
+ el('stats').innerHTML='<div><small>Final model error</small><b class="net">'+cm(e.network)+'</b></div><div><small>Final GPU error</small><b class="gpu">'+cm(e.planar)+'</b></div>'
+ el('time').textContent=s*150+' ms'
+ const curves=q.target_curve,top=Math.ceil(Math.max(.16,...curves.network,...curves.planar)*5)*.2
+ const x=i=>44+56*i,y=v=>192-v/top*164
+ let svg=''
+ for(let i=0;i<=4;i++){let h=top*i/4;svg+=line(44,y(h),492,y(h),'#334358')+txt(36,y(h)+4,Math.round(h*100),'end')}
+ for(let i=0;i<=8;i+=2)svg+=txt(x(i),213,i*150+' ms')
+ svg+=line(44,y(.14),492,y(.14),'#a4b1c5','stroke-dasharray="4 4"')+line(x(s),18,x(s),192,'#8493a3')
+ for(const t of q.ticks)svg+=line(x(t/18),19,x(t/18),192,'#ffce7666')+dot(x(t/18),18,colors.reference,3)
+ for(const k of ['network','planar']){
+  const pts=[0,...curves[k]].map((h,i)=>[x(i),y(h)])
+  svg+=path(pts,colors[k])+pts.map((p,i)=>dot(...p,colors[k],i===s?5:2.8)).join('')
+ }
+ el('errors').innerHTML=svg
+ const [a,b]=plane.value.split(',').map(Number),points=[q.start,...Object.values(q.trajectories).flat()]
+ function bounds(i){const v=points.map(p=>p[i]),l=Math.min(...v),h=Math.max(...v);return [(l+h)/2,h-l]}
+ const [cx,w]=bounds(a),[cy,h]=bounds(b),k=Math.min(360/Math.max(w,.2),200/Math.max(h,.2))
+ const project=p=>[210+(p[a]-cx)*k,123-(p[b]-cy)*k]
+ const scale=[.01,.02,.05,.1,.2,.5,1,2,5].filter(t=>t*k<=95).pop()||.01
+ svg=line(14,239,14+scale*k,239,'#a4b1c5','stroke-width="2"')+txt(21+scale*k,243,Math.round(scale*100)+' cm','start')
+ for(const name of ['reference','planar','network']){
+  const pts=[q.start,...q.trajectories[name]].map(project)
+  svg+=path(pts,colors[name])+pts.slice(1).map((p,i)=>dot(...p,colors[name],i===s-1?5:2.4)).join('')
+ }
+ const [u,v]=project(q.start)
+ el('paths').innerHTML=svg+'<circle cx="'+u+'" cy="'+v+'" r="6" fill="none" stroke="white"/>'
+ el('current').textContent='At '+s*150+' ms the model is '+cm(curves.network[s-1])+' from Rapier and the GPU estimate is '+cm(curves.planar[s-1])+' away.'
+ const time=l=>'<td class="'+(l.hit?'':'bad')+'">'+(l.offset_ticks===null?'Absent':(l.offset_ticks*1000/120).toFixed(1)+' ms')+'</td>'
+ const ang=l=>'<td>'+(l.hit?l.normal_deg.toFixed(1)+'°':'—')+'</td>'
+ el('links').innerHTML=q.links.map(l=>'<tr><td>'+l.source+' → '+l.receiver+'</td><td>'+ms(l.tick)+'</td>'+time(l.network)+time(l.planar)+ang(l.network)+ang(l.planar)+'<td>'+(l.network.hit?l.network.confidence.toFixed(3):'—')+'</td>'+time(l.unity)+'</tr>').join('')
+ const tests={pre_xz:'Reset horizontal state¹',pre_y:'Reset vertical state¹',pre_position_velocity:'Reset both¹',post_target_velocity:'Reset target velocity²',post_target_all:'Reset target state²',fixed_y:'Hold height fixed',mean_pool:'Rescale pair messages',unity_confidence:'Full bounce',rounds24:'24 collision rounds'}
+ el('controls').innerHTML=Object.entries(tests).map(([k,t])=>'<tr><td>'+t+'</td><td>'+cm(e[k])+'</td><td class="'+(e[k]<e.network?'gpu':'')+'">'+cm(e[k]-e.network)+'</td></tr>').join('')
+ el('reset').textContent='¹ All bodies at '+Math.floor((q.ticks[0]-1)/18)*150+' ms. ² Target at '+Math.ceil(q.ticks.at(-1)/18)*150+' ms. Resets use Rapier state and require future information.'
+ const bars=[['Actual mesh vs flat',g.real,'ref'],['Predicted mesh vs flat',g.predicted,'net'],['Half cell vertically',g.y_phase,'net'],['Half cell horizontally',g.xz_phase,'net'],['One whole cell on all axes',g.cell_phase,'net']]
+ const max=Math.max(...bars.map(b=>b[1]),.001)
+ el('geo').innerHTML=bars.map(([t,h,c])=>'<div class="flex"><span>'+t+'</span><b class="'+c+'">'+cm(h)+'</b></div><div class="bar"><div class="'+c+'" style="width:'+100*h/max+'%"></div></div>').join('')
+ el('desc').textContent='Mesh effect vector error is '+cm(g.vector_error)+(g.real>.01&&g.predicted>.01?' with a '+g.angle.toFixed(1)+'° direction error.':'.')
+}
+pick.onchange=()=>{location.hash=rows[+pick.value].key;draw()}
+window.onhashchange=()=>{const i=rows.findIndex(q=>q.key===location.hash.slice(1));if(i>=0){pick.selectedIndex=i;draw()}}
+for(const [button,d] of [['prev',-1],['next',1]])el(button).onclick=()=>{pick.selectedIndex=(pick.selectedIndex+d+rows.length)%rows.length;pick.onchange()}
+step.oninput=plane.onchange=draw
+draw()
+</script></body></html>

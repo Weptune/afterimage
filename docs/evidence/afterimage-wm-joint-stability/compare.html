@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Same shot, four models</title>
+<style>
+body{background:#0b1621;color:#eff6fc;font:16px/1.5 system-ui;margin:0 auto;padding:3vw 4vw;max-width:1080px}
+header,nav,h2,article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #314656;padding-bottom:14px}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.035em;margin:22px 0 0}
+p,label,small{color:#b7cad9}b{color:#6ee6cb}mark{background:none;color:#ffc474}
+select{background:#182f40;border:1px solid #456075;color:white;display:block;font:16px system-ui;padding:9px;border-radius:6px;margin-top:4px}
+nav{justify-content:flex-start;margin:18px 0}label{font-size:14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+article{background:#142736;border-radius:10px;padding:14px 18px;display:block}
+h2{font-size:17px;margin:0 0 10px}h2 span{font-size:14px;color:#c2d4e0}
+.line{margin:10px 0;display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(25,1fr);gap:3px}
+button{height:23px;border:0;cursor:pointer;padding:0;border-radius:2px}
+button.selected{outline:2px solid #ffc474;outline-offset:1px}
+button:focus,button:hover{outline:2px solid white}
+output{color:#dceffd;font-size:15px;display:block;min-height:26px}
+@media(max-width:780px){section{grid-template-columns:1fr}h2{font-size:16px}}
+</style><main>
+<header><b>AFTERIMAGE &nbsp; / &nbsp; 08</b><small>Joint training &nbsp; · &nbsp; Recorded predictions</small></header>
+<h1>Which shots stay reliable?</h1>
+<p>Each model chooses from the same 25 aims. A decision counts as robust when it succeeds at −5, 0 and +5 mm from the chosen aim.</p>
+<nav><label>First push<select id="mode"></select></label>
+<label>Evaluation menu<select id="menu"><option value="novel">New aims</option><option value="grid">Standard grid</option><option value="fresh">Previous random aims</option></select></label>
+<label>Update<select id="time"></select></label></nav>
+<small>Lower to higher aim in mm &nbsp; · &nbsp; <b>■ Brightest green means 3 exits</b> &nbsp; · &nbsp; <mark>□ Selected aim</mark></small>
+<section id="panels"></section>
+<output id="info" aria-live="polite"></output>
+<p>Both imagined fits use the same seed and starting weights. Observed mode includes the executed push. These are simulator replays on one training layout. The previous random menu was tested only at update 100.</p>
+</main><script>
+const data={"menus": {"grid": {"aims": [-120, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120], "hits": [[2, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3]], "picks": {"control_imagined_1": {"50": [1, 18, 5, 22], "80": [7, 15, 11, 18], "85": [7, 11, 10, 21], "90": [11, 13, 11, 11], "95": [13, 12, 13, 16], "100": [9, 13, 11, 20]}, "control_imagined_2": {"50": [0, 11, 11, 22], "80": [11, 12, 11, 21], "85": [12, 11, 11, 21], "90": [6, 6, 3, 24], "95": [4, 5, 5, 6], "100": [3, 13, 13, 23]}, "control_observed_1": {"50": [11, 11, 11, 11], "80": [12, 12, 12, 12], "85": [11, 12, 11, 12], "90": [11, 15, 11, 15], "95": [11, 12, 11, 12], "100": [11, 12, 11, 12]}, "lower_imagined_1": {"50": [4, 11, 12, 21], "80": [5, 23, 13, 23], "85": [5, 21, 13, 23], "90": [5, 21, 13, 21], "95": [5, 21, 13, 21], "100": [5, 21, 14, 21]}, "select_imagined_1": {"50": [10, 13, 13, 21], "80": [7, 10, 12, 21], "85": [7, 14, 13, 8], "90": [6, 14, 14, 21], "95": [5, 13, 12, 21], "100": [6, 12, 12, 21]}, "dynamics_imagined_1": {"50": [10, 12, 13, 12], "80": [11, 11, 11, 5], "85": [11, 15, 6, 23], "90": [11, 14, 11, 23], "95": [6, 13, 13, 12], "100": [13, 12, 8, 12]}, "lower_imagined_2": {"50": [4, 23, 12, 23], "80": [3, 13, 13, 21], "85": [6, 21, 13, 21], "90": [6, 21, 10, 21], "95": [6, 13, 14, 21], "100": [6, 13, 14, 21]}, "select_imagined_2": {"50": [6, 18, 12, 14], "80": [9, 10, 10, 21], "85": [9, 10, 12, 20], "90": [9, 11, 12, 20], "95": [8, 10, 15, 21], "100": [7, 10, 12, 20]}, "dynamics_imagined_2": {"50": [4, 13, 10, 20], "80": [9, 13, 13, 23], "85": [3, 13, 9, 22], "90": [6, 13, 13, 20], "95": [6, 10, 7, 19], "100": [4, 13, 6, 19]}, "lower_observed_1": {"50": [11, 11, 11, 11], "80": [11, 11, 11, 11], "85": [10, 11, 10, 11], "90": [9, 10, 9, 10], "95": [9, 11, 9, 11], "100": [9, 11, 9, 11]}, "select_observed_1": {"50": [14, 14, 14, 14], "80": [12, 12, 12, 12], "85": [12, 12, 12, 12], "90": [14, 14, 14, 14], "95": [13, 13, 13, 13], "100": [14, 14, 14, 14]}, "dynamics_observed_1": {"50": [12, 22, 12, 22], "80": [5, 23, 5, 23], "85": [5, 23, 5, 23], "90": [5, 23, 5, 23], "95": [4, 23, 4, 23], "100": [4, 23, 4, 23]}}}, "novel": {"aims": [-117.5, -112.2, -100.96, -93.08, -79.57, -70.92, -63.5, -51.09, -38.0, -30.33, -23.25, -6.37, -2.44, 6.1, 23.18, 26.5, 38.23, 50.8, 61.28, 72.89, 78.15, 87.24, 100.65, 109.64, 117.38], "hits": [[3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3]], "picks": {"control_imagined_1": {"80": [7, 13, 11, 18], "85": [7, 11, 10, 21], "90": [11, 13, 11, 11], "95": [13, 12, 13, 16], "100": [10, 13, 19, 20]}, "control_imagined_2": {"80": [11, 12, 11, 21], "85": [4, 11, 11, 21], "90": [6, 7, 5, 24], "95": [4, 5, 3, 6], "100": [4, 16, 16, 23]}, "control_observed_1": {"80": [11, 12, 11, 12], "85": [11, 13, 11, 13], "90": [11, 15, 11, 15], "95": [11, 12, 11, 12], "100": [11, 12, 11, 12]}, "lower_imagined_1": {"80": [5, 23, 14, 22], "85": [5, 23, 13, 22], "90": [5, 23, 14, 21], "95": [5, 23, 14, 21], "100": [5, 23, 14, 21]}, "select_imagined_1": {"80": [7, 13, 13, 22], "85": [7, 8, 13, 21], "90": [6, 12, 13, 22], "95": [5, 13, 13, 22], "100": [7, 13, 13, 21]}, "dynamics_imagined_1": {"80": [11, 11, 12, 5], "85": [11, 14, 6, 24], "90": [11, 14, 11, 23], "95": [6, 12, 13, 12], "100": [13, 13, 7, 12]}, "lower_imagined_2": {"80": [7, 13, 13, 21], "85": [7, 21, 13, 21], "90": [7, 22, 10, 21], "95": [7, 13, 14, 19], "100": [4, 13, 10, 21]}, "select_imagined_2": {"80": [9, 10, 10, 21], "85": [10, 11, 12, 21], "90": [9, 11, 12, 21], "95": [8, 11, 15, 21], "100": [7, 10, 13, 21]}, "dynamics_imagined_2": {"80": [9, 23, 13, 23], "85": [3, 13, 9, 20], "90": [6, 13, 13, 19], "95": [3, 13, 6, 19], "100": [5, 13, 6, 19]}, "lower_observed_1": {"80": [14, 11, 14, 11], "85": [10, 11, 10, 11], "90": [9, 10, 9, 10], "95": [9, 11, 9, 11], "100": [9, 11, 9, 11]}, "select_observed_1": {"80": [14, 14, 14, 14], "85": [14, 14, 14, 14], "90": [14, 14, 14, 14], "95": [14, 14, 14, 14], "100": [13, 13, 13, 13]}, "dynamics_observed_1": {"80": [5, 23, 5, 23], "85": [5, 23, 5, 23], "90": [5, 23, 5, 23], "95": [4, 23, 4, 23], "100": [4, 23, 4, 23]}}}, "fresh": {"aims": [-117.91, -110.67, -96.25, -89.03, -78.07, -66.87, -59.53, -47.08, -41.77, -30.63, -21.63, -10.97, 3.01, 6.51, 22.49, 27.01, 42.11, 52.93, 61.67, 69.58, 76.13, 91.54, 97.91, 111.8, 117.11], "hits": [[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3]], "picks": {"control_imagined_1": {"100": [10, 13, 19, 20]}, "control_imagined_2": {"100": [4, 13, 13, 23]}, "control_observed_1": {"100": [11, 14, 11, 14]}, "lower_imagined_1": {"100": [4, 23, 14, 21]}, "select_imagined_1": {"100": [6, 13, 12, 21]}, "dynamics_imagined_1": {"100": [7, 12, 12, 12]}, "lower_imagined_2": {"100": [6, 13, 14, 21]}, "select_imagined_2": {"100": [5, 10, 13, 23]}, "dynamics_imagined_2": {"100": [5, 13, 6, 19]}, "lower_observed_1": {"100": [9, 11, 9, 11]}, "select_observed_1": {"100": [14, 14, 14, 14]}, "dynamics_observed_1": {"100": [4, 23, 4, 23]}}}}, "arms": {"control": "Original", "lower": "One-third rate", "select": "Input + attention", "dynamics": "Dynamics"}, "modes": {"imagined_1": "Imagined \u00b7 1", "imagined_2": "Imagined \u00b7 2", "observed_1": "Observed"}}, el=id=>document.getElementById(id)
+for(const [v,name] of Object.entries(data.modes))el('mode').add(new Option(name,v))
+function draw(){
+ const box=el('panels'),m=data.menus[el('menu').value]
+ box.innerHTML=''
+ el('info').textContent='Select an aim to inspect the simulator result.'
+ for(const [arm,title] of Object.entries(data.arms)){
+  const idx=m.picks[arm+'_'+el('mode').value][el('time').value]
+  const y=idx.map((k,i)=>m.hits[i][k])
+  const panel=document.createElement('article')
+  panel.innerHTML='<h2>'+title+'<span>'+y.filter(n=>n===3).length+'/4 robust · '+y.reduce((a,b)=>a+b,0)+'/12 exits</span></h2>'
+  for(const i of [0,2,1,3]){
+   const pos='Start '+'AB'[i%2]+' · Push '+(i<2?1:2)
+   const row=document.createElement('div'), strip=document.createElement('div')
+   row.className='line';strip.className='strip'
+   row.innerHTML=pos+'<span><mark>'+m.aims[idx[i]]+' mm</mark> · '+y[i]+'/3</span>'
+   m.aims.forEach((x,j)=>{
+    const btn=document.createElement('button'),n=m.hits[i][j]
+    btn.style.background=['#304758','#246e65','#3aa18d','#6ee6cb'][n]
+    if(j===idx[i])btn.className='selected'
+    btn.title=title+' · '+pos+' · '+x+' mm · '+n+'/3 exits'+(j===idx[i]?' · Selected':'')
+    btn.setAttribute('aria-label',btn.title)
+    btn.onclick=btn.onfocus=btn.onmouseenter=()=>el('info').textContent=btn.title
+    strip.appendChild(btn)
+   })
+   panel.appendChild(row);panel.appendChild(strip)
+  }
+  box.appendChild(panel)
+ }
+}
+function updateMenu(){
+ const t=el('time'),prev=t.value
+ t.innerHTML=''
+ const steps=Object.keys(data.menus[el('menu').value].picks.control_imagined_1)
+ for(const step of steps)t.add(new Option(step,step))
+ t.value=steps.includes(prev)?prev:'100'
+ draw()
+}
+el('mode').onchange=el('time').onchange=draw
+el('menu').onchange=updateMenu
+updateMenu()
+</script></html>

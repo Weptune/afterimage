@@ -1,0 +1,64 @@
+[
+  {
+    "id": "playground",
+    "url": "https://raw.githubusercontent.com/pmndrs/react-three-rapier/ae5c3fede5ca489fd7eaa8271e9d9c5eabc88e98/demo/src/models/map.glb",
+    "file": "b52c5a332815a3ee4e710c1c725fc62b49d32c28fd43394d61798aaa3a82e268",
+    "excluded": [
+      "KHR_draco_mesh_compression"
+    ]
+  },
+  {
+    "id": "forest-house",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/f2b903c060e469a1cf84b6b65745065ad546338d/examples/models/gltf/AVIFTest/forest_house.glb",
+    "file": "d7e567c978c1b266744e20f8418f29e90591e38a2bd6fdb5220c3b9eed91a137",
+    "excluded": [
+      "KHR_draco_mesh_compression"
+    ]
+  },
+  {
+    "id": "road-corner",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Buildings/Road%20corner.glb",
+    "file": "83c4ad8d267c6799727afa7f51224b323fa9b7b9052a1807ea6870cbc98e44ec",
+    "excluded": [
+      "KHR_draco_mesh_compression"
+    ]
+  },
+  {
+    "id": "road-gap",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Buildings/road%20gap.glb",
+    "file": "f01a8eb85c1bc2a9c9e1144340a81609c7653fa16c7e54f6a8d2273f5020af00",
+    "geometry": "9ce765c6efa4f1488eb4a239d54dc29e8076043652915419631be47a0cb8a2d6"
+  },
+  {
+    "id": "marine",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/underWaterReflections/marineGround.glb",
+    "file": "a29d565cd57a8e8551012afcbb5746161f65777a8789cbca29b19e9a3a517bcd",
+    "geometry": "5d4482dc3a9ab99623e27c828e2eaf8b6de39f71806360c3f11dfc064e40dda9"
+  },
+  {
+    "id": "pine-ruins",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/PineForest/pine-forest-ruins-f35-b10-casters.glb",
+    "file": "54cffe3be641a2b36dc2449e39a8726eadd97ba344180292c4c2a1826792e266",
+    "excluded": [
+      "EXT_meshopt_compression"
+    ]
+  },
+  {
+    "id": "graveyard",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/graveYardPack/graveyardScene/graveyardScene.glb",
+    "file": "c6a932a35ac09c109514a27ed9bf0f22cff92247bb384be7b148198ea5ed2815",
+    "geometry": "68137226a52ae0e678325c995470e58a0763407612ae3a3a7cc619ee7351bb87"
+  },
+  {
+    "id": "valley-village",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/valleyvillage.glb",
+    "file": "1fa0ae03e0d18e111d4fc5bdb71849690e38d5cf9ecdf9eebb9477cde74a5559",
+    "geometry": "197148d8be08ef9bb2c815478c98efcd2e2f2a808c18e9521aa32791739c73cc"
+  },
+  {
+    "id": "two-houses",
+    "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/both_houses_scene.glb",
+    "file": "3edcfe69d3d226b9f078cde2197c4ff48bd1539f3ffc3db4f6dafb1143e4dd1c",
+    "geometry": "bb7c8a9b3871ac1dd230560f2f4e148845ae8746d418c4017039628b372d9afb"
+  }
+]

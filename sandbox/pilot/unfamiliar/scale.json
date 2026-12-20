@@ -1,0 +1,75 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "queries": 2032,
+  "group": 32,
+  "page": 16384,
+  "chunk": 128,
+  "repeats": 5,
+  "measurements": [
+    {
+      "copies": 1,
+      "subdivisions": 0,
+      "triangles": 5088,
+      "build_ms": 53.48,
+      "matches": 15425,
+      "exact_index_match": true,
+      "exhaustive": {
+        "median_ms": 9.33,
+        "peak_allocated_mib": 1.66
+      },
+      "grouped": {
+        "median_ms": 17.78,
+        "peak_allocated_mib": 2.35
+      }
+    },
+    {
+      "copies": 16,
+      "subdivisions": 0,
+      "triangles": 81408,
+      "build_ms": 10.67,
+      "matches": 15425,
+      "exact_index_match": true,
+      "exhaustive": {
+        "median_ms": 70.48,
+        "peak_allocated_mib": 6.22
+      },
+      "grouped": {
+        "median_ms": 29.05,
+        "peak_allocated_mib": 4.15
+      }
+    },
+    {
+      "copies": 64,
+      "subdivisions": 0,
+      "triangles": 325632,
+      "build_ms": 28.33,
+      "matches": 15425,
+      "exact_index_match": true,
+      "exhaustive": {
+        "median_ms": 240.81,
+        "peak_allocated_mib": 11.98
+      },
+      "grouped": {
+        "median_ms": 24.43,
+        "peak_allocated_mib": 9.92
+      }
+    },
+    {
+      "copies": 1,
+      "subdivisions": 3,
+      "triangles": 325632,
+      "build_ms": 315.84,
+      "matches": 242716,
+      "exact_index_match": true,
+      "exhaustive": {
+        "median_ms": 247.32,
+        "peak_allocated_mib": 15.52
+      },
+      "grouped": {
+        "median_ms": 178.14,
+        "peak_allocated_mib": 13.32
+      }
+    }
+  ]
+}

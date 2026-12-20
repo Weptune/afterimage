@@ -1,0 +1,6 @@
+{
+  "width": 1792,
+  "seed": 3181,
+  "parameters": 107617936,
+  "goal": "Supplementary single-seed feasibility run on the 3050. Same 12 epochs, data, optimizer, forecasts and selector as the width study. Compare with the matched first seed only. Never include in the three-seed averages."
+}

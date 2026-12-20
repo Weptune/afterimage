@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "trainInstancesPerFamily": 40,
+  "validationInstancesPerFamily": 5,
+  "testOffset": 440420,
+  "testInstancesPerFamily": 3,
+  "seed": 3181,
+  "epochs": 12,
+  "lr": 0.0004,
+  "batch": "one layout, all twelve settings",
+  "training": "Gen2 program without ballistic prior, supervised on visible reference clips with simulator parameter and external field targets. Keep proposal head frozen.",
+  "checkpoint": "lowest mean validation objective, earliest tie",
+  "primary": "matched seven-candidate selector vs original estimator on both new, mean endpoint error lower AND paired goals solved higher. Report paired layout bootstrap and timing separately.",
+  "secondary": "four cells, single learned program vs single analytic prior, swapped clips, stable FDE, secondary bodies and time",
+  "timing": "alternate methods by request, cached scene, charge nominal demonstration replay separately for each. Include serialization and eight Rapier forecasts."
+}

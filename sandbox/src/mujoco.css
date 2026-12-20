@@ -1,0 +1,49 @@
+body:not(.native) .mj,.native :is(#left,#right,#worldMenu,#transport,.fileActions,#explore,#compare,.undo,.modes,#state,#hint,footer,#grid){display:none!important}
+#mjTitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 15px;font-weight:620}
+#mjClose{margin-left:8px}
+#mjPanel,#mjMonitor{overflow:auto;min-height:0;width:clamp(246px,22vw,318px)}
+#mjPanel{border-right:1px solid var(--border)}
+#mjMonitor{border-left:1px solid var(--border);width:clamp(225px,20vw,298px)}
+.mj section{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.mj h2{color:#24366c;font-size:16px}
+.mj label,.mj summary{font-size:12px;display:grid;gap:5px;font-weight:550}
+.mj summary{color:var(--blue);cursor:pointer;display:list-item}
+.mj .line{display:flex;gap:10px;min-height:22px;font-variant-numeric:tabular-nums;font-size:12px}
+.mj .line span,.mj label{overflow-wrap:anywhere}
+.mj .line b{text-align:right;font-weight:590;overflow-wrap:anywhere;color:#283f71}
+.mj .note,#mjInfo{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#5b6881}
+.mjRow,#mjGains,.mjInput{display:flex;gap:7px}
+.mjRow button,#mjGains label{flex:1;min-width:0}
+#mjControls{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#mjControls input[type=number],#mjDuration,#mjGroup{max-width:86px}
+#mjSchedule{font:12px monospace;width:100%;height:72px;border:1px solid var(--border);border-radius:6px;padding:8px}
+#mjScheduleBox p{margin:8px 0}
+#mjActions{position:sticky;bottom:0;background:white;border-top:1px solid var(--border);margin-top:auto}
+#mjBadge{position:absolute;top:15px;left:16px;border:1px solid #d1def8;background:#ffffffed;padding:9px 13px;border-radius:9px;color:#254387;font-weight:600;font-size:12px}
+#mjCheck{font-size:12px;color:#526078;line-height:1.55;padding:10px;background:#f1f4fa;border-radius:8px}
+#mjCheck.good{background:#e5f6f1;color:#086351}
+#mjStatus.bad,#mjCheck.bad{color:#b6332a}
+#mjTransport{background:white;padding:13px 18px;border-top:1px solid var(--border)}
+#mjScenario{display:grid;gap:7px;grid-template-columns:minmax(0,1fr);padding-bottom:11px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+#mjScenario .heading{gap:7px;flex-wrap:wrap}
+#mjScenario .heading label{font-size:14px;font-weight:630;margin-right:auto}
+#mjScenario select{width:118px;height:26px;font-size:12px;color:#3155bb;padding:2px 4px}
+#mjPrompt{flex:1;background:transparent;outline:none;font-size:14px}
+#mjOptions,#mjOptions label{display:flex;align-items:center;gap:6px}
+#mjOptions{gap:12px;flex-wrap:wrap}
+#mjOptions input{width:46px;height:25px;padding:4px 6px}
+#mjOptions #mjStrategy{width:126px}
+#mjMethod{font-variant-numeric:tabular-nums}
+#mjStages{max-width:30px}
+#mjRules,#mjSearchResult{font-size:12px;line-height:1.5;color:#506079;overflow-wrap:anywhere}
+#mjRules{max-height:12vh;overflow:auto}
+#mjSearchResult{flex:1;min-width:150px;text-align:right;font-weight:570}
+#mjScenario .good{color:#086351}
+#mjScenario .bad{color:#b6332a}
+@media(max-height:700px){#mjTransport{max-height:49vh;overflow:auto}#mjScenario{gap:4px}}
+#mjStatus{margin-top:9px;font-size:12px;line-height:1.4;color:#506079;overflow-wrap:anywhere}
+#mjTime{white-space:nowrap}
+#mjPlay{min-width:73px}
+#mjRate{flex-shrink:0}
+@media(max-width:940px){#mjPanel,#mjMonitor{width:200px}.mj section{padding:12px}#mjTransport{padding:9px}.mj .timeline{flex-wrap:wrap}#mjSeek{flex:1;min-width:50px}}
+@media(max-height:680px){#mjActions{position:static}}

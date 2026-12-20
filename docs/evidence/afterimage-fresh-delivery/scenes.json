@@ -1,0 +1,70 @@
+[
+  {
+    "id": "apartment",
+    "geometry": "71f1debd9254e8af6d58c5a6cea2625f611faafe4c74f8efd46fbc4467ec87ee",
+    "triangles": 93621,
+    "sha": "764a09027e1b581ebb0e09aa630057c2d1e54df9140a042d6bc991e19ea57ee8"
+  },
+  {
+    "id": "area-lights-room",
+    "geometry": "624db228063dfa1aee6805459953564dc40122676ad3bcb9fad530d968e08624",
+    "triangles": 30548,
+    "sha": "5cdc737e99f54fd74a38fecfa167e1a1c0747d89f4a28df115117020a40d799e"
+  },
+  {
+    "id": "car-showroom",
+    "geometry": "15000ae5989ea7bd25348c11e83fcaacbc9e15bcc9346e5b2beb0d38974deed1",
+    "triangles": 850,
+    "sha": "bc01ecce8d8af3185eef6f6efcd11dbb3f8635a458a251a7852ffe8cbb3f0b25"
+  },
+  {
+    "id": "fps-map",
+    "geometry": "3276b2bf35a9f4d13d6a76388fb4db95dae95b39c412446a1ed3c77b92d068ec",
+    "triangles": 9061,
+    "sha": "079399c9a0e3674c8bafdd97a65248ec89547a58e4ab9b708fbc8ff18ecc176d"
+  },
+  {
+    "id": "terrain",
+    "geometry": "4c32953aedc158f7fa18b6cc3ec9b3519da95425bacc880b5de1a2b703710f39",
+    "triangles": 3868,
+    "sha": "2bb30872ca4951132cd23c44c7c8f6a7716f00fea12067c8d9f37409efdf9406"
+  },
+  {
+    "id": "tropical-island",
+    "excluded": "KHR_draco_mesh_compression"
+  },
+  {
+    "id": "vr-gallery",
+    "geometry": "868ddd86707396015d01b234e1ad352b45e42e3bf5f9a8f295b20c27eb00f990",
+    "triangles": 1930,
+    "sha": "48aec423092978655951cfc9b4747808f934db2e748d687957687e8cdf271b4f"
+  },
+  {
+    "id": "snowfield",
+    "geometry": "4d829aa5ba13ffdcbc5b7c1d45b22ec8a64973548d1d40a36555a9451a453ccc",
+    "triangles": 44982,
+    "sha": "b1c6df0fc9ab1587c9a69ff8fb42c1a64f5bb2b74ab6cdd6a94578088a28a109"
+  },
+  {
+    "id": "underwater",
+    "geometry": "69d90da9c0b8f7dab5201d42783582c0cb5c5f7ceee23b2fe03e3836f386a085",
+    "triangles": 30871,
+    "sha": "58b07802c0df140159a0a92a8495a7fe641c108bedc47a16ea6e59e582ab76fa"
+  },
+  {
+    "id": "church",
+    "excluded": "EXT_meshopt_compression (multiple buffers)"
+  },
+  {
+    "id": "village",
+    "geometry": "b7b0da9eebd9f8703a575a2dbe8786fcaa9fd61a903bddd5e8094600265c2038",
+    "triangles": 458,
+    "sha": "76a1b20fbb66b62408f54eb3f1824ca516baeced9f013b6611da919d430c1f48"
+  },
+  {
+    "id": "virtual-city",
+    "geometry": "95188cef902a9a03539fcde2235957f4f9e5023aeeec9dd45904660ead6cce2a",
+    "triangles": 8383,
+    "sha": "248b90d7d6bb3a9a1610059632ddc72bda6fca2e6644553aba5d51d1fb296e44"
+  }
+]

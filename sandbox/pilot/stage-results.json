@@ -1,0 +1,446 @@
+{
+  "browser": "145.0.7632.6",
+  "digest": "44d80a01bc2c1f29424959b087e06cd924cbde4f9bc0db29db2b6608f4e789dc",
+  "bankFirst": {
+    "n": 64,
+    "scene": {
+      "strict": 0,
+      "firstGoal": 0,
+      "firstRoute": 0,
+      "firstMechanism": 0,
+      "everHitRelay": 0,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 16,
+      "meanMs": 80.901
+    },
+    "sceneHybrid": {
+      "strict": 0,
+      "firstGoal": 0,
+      "firstRoute": 0,
+      "firstMechanism": 0,
+      "everHitRelay": 0,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 16,
+      "meanMs": 81.663
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 0,
+      "bOnly": 0,
+      "both": 0,
+      "pSign": 1,
+      "meanDeltaMs": 0.762,
+      "intervalMs": [
+        -0.718,
+        2.332
+      ],
+      "commonSolvedDeltaMs": null,
+      "faster": 32
+    }
+  },
+  "relayFirst": {
+    "n": 64,
+    "scene": {
+      "strict": 46,
+      "firstGoal": 60,
+      "firstRoute": 46,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 7.547,
+      "meanMs": 41.268
+    },
+    "sceneHybrid": {
+      "strict": 44,
+      "firstGoal": 60,
+      "firstRoute": 44,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 7.984,
+      "meanMs": 43.255
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 2,
+      "bOnly": 4,
+      "both": 42,
+      "pSign": 0.6875,
+      "meanDeltaMs": 1.987,
+      "intervalMs": [
+        -0.668,
+        4.23
+      ],
+      "commonSolvedDeltaMs": 2.246,
+      "faster": 13
+    }
+  },
+  "aperture": {
+    "n": 64,
+    "scene": {
+      "strict": 0,
+      "firstGoal": 15,
+      "firstRoute": 0,
+      "firstMechanism": 0,
+      "everHitRelay": 26,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 13.547,
+      "meanMs": 96.698
+    },
+    "sceneHybrid": {
+      "strict": 0,
+      "firstGoal": 11,
+      "firstRoute": 0,
+      "firstMechanism": 0,
+      "everHitRelay": 19,
+      "specials": 64,
+      "firstTry": 0,
+      "meanCalls": 14.281,
+      "meanMs": 102.273
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 0,
+      "bOnly": 0,
+      "both": 0,
+      "pSign": 1,
+      "meanDeltaMs": 5.574,
+      "intervalMs": [
+        2.094,
+        9.532
+      ],
+      "commonSolvedDeltaMs": null,
+      "faster": 22
+    }
+  },
+  "shutters": {
+    "n": 64,
+    "scene": {
+      "strict": 39,
+      "firstGoal": 56,
+      "firstRoute": 39,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 64,
+      "firstTry": 13,
+      "meanCalls": 6.156,
+      "meanMs": 74.693
+    },
+    "sceneHybrid": {
+      "strict": 40,
+      "firstGoal": 57,
+      "firstRoute": 40,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 64,
+      "firstTry": 13,
+      "meanCalls": 6.234,
+      "meanMs": 75.965
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 1,
+      "bOnly": 0,
+      "both": 39,
+      "pSign": 1,
+      "meanDeltaMs": 1.272,
+      "intervalMs": [
+        -1.162,
+        4.159
+      ],
+      "commonSolvedDeltaMs": -0.306,
+      "faster": 33
+    }
+  },
+  "replan": {
+    "n": 64,
+    "scene": {
+      "strict": 64,
+      "firstGoal": 64,
+      "firstRoute": 64,
+      "firstMechanism": 64,
+      "everHitRelay": 0,
+      "specials": 64,
+      "firstTry": 64,
+      "meanCalls": 4,
+      "meanMs": 28.302,
+      "secondAttempts": 64,
+      "fresh": 64,
+      "stale": 1,
+      "unassisted": 0
+    },
+    "sceneHybrid": {
+      "strict": 64,
+      "firstGoal": 64,
+      "firstRoute": 64,
+      "firstMechanism": 64,
+      "everHitRelay": 0,
+      "specials": 64,
+      "firstTry": 64,
+      "meanCalls": 4,
+      "meanMs": 28.909,
+      "secondAttempts": 64,
+      "fresh": 64,
+      "stale": 1,
+      "unassisted": 0
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 0,
+      "bOnly": 0,
+      "both": 64,
+      "pSign": 1,
+      "meanDeltaMs": 0.606,
+      "intervalMs": [
+        0.071,
+        1.168
+      ],
+      "commonSolvedDeltaMs": 0.606,
+      "faster": 26
+    }
+  },
+  "crossing": {
+    "n": 64,
+    "scene": {
+      "strict": 51,
+      "firstGoal": 51,
+      "firstRoute": 51,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 8,
+      "meanCalls": 10.016,
+      "meanMs": 42.545,
+      "unchangedFirstRound": 32,
+      "bothSolved": 19,
+      "firstShotBoth": 0
+    },
+    "sceneHybrid": {
+      "strict": 51,
+      "firstGoal": 51,
+      "firstRoute": 51,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 13,
+      "meanCalls": 8.75,
+      "meanMs": 37.272,
+      "unchangedFirstRound": 32,
+      "bothSolved": 19,
+      "firstShotBoth": 0
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 2,
+      "bOnly": 2,
+      "both": 49,
+      "meanDeltaMs": -5.273,
+      "intervalMs": [
+        -9.134,
+        -1.809
+      ],
+      "commonSolvedDeltaMs": -4.786,
+      "faster": 37,
+      "intervalPercentagePoints": [
+        -6.25,
+        6.25
+      ]
+    }
+  },
+  "movingGoal": {
+    "n": 64,
+    "scene": {
+      "strict": 43,
+      "firstGoal": 43,
+      "firstRoute": 43,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 8,
+      "meanCalls": 10.688,
+      "meanMs": 77.502,
+      "unchangedFirstRound": 32,
+      "bothSolved": 12,
+      "firstShotBoth": 0
+    },
+    "sceneHybrid": {
+      "strict": 41,
+      "firstGoal": 41,
+      "firstRoute": 41,
+      "firstMechanism": 64,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 12,
+      "meanCalls": 10.125,
+      "meanMs": 72.941,
+      "unchangedFirstRound": 32,
+      "bothSolved": 9,
+      "firstShotBoth": 0
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 3,
+      "bOnly": 5,
+      "both": 38,
+      "meanDeltaMs": -4.561,
+      "intervalMs": [
+        -10.631,
+        1.007
+      ],
+      "commonSolvedDeltaMs": -5.164,
+      "faster": 35,
+      "intervalPercentagePoints": [
+        -10.937,
+        4.688
+      ]
+    }
+  },
+  "freeFlight": {
+    "n": 64,
+    "scene": {
+      "strict": 37,
+      "firstGoal": 37,
+      "firstRoute": 37,
+      "firstMechanism": 62,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 4,
+      "meanCalls": 11.625,
+      "meanMs": 20.226,
+      "unchangedFirstRound": 32,
+      "bothSolved": 8,
+      "firstShotBoth": 0
+    },
+    "sceneHybrid": {
+      "strict": 41,
+      "firstGoal": 41,
+      "firstRoute": 41,
+      "firstMechanism": 62,
+      "everHitRelay": 64,
+      "specials": 0,
+      "firstTry": 11,
+      "meanCalls": 10.016,
+      "meanMs": 17.967,
+      "unchangedFirstRound": 32,
+      "bothSolved": 9,
+      "firstShotBoth": 0
+    },
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 6,
+      "bOnly": 2,
+      "both": 35,
+      "meanDeltaMs": -2.259,
+      "intervalMs": [
+        -3.513,
+        -1.052
+      ],
+      "commonSolvedDeltaMs": -2.083,
+      "faster": 32,
+      "intervalPercentagePoints": [
+        0,
+        14.063
+      ]
+    }
+  },
+  "singleSupported": {
+    "n": 320,
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 5,
+      "bOnly": 6,
+      "both": 130,
+      "meanDeltaMs": 0.864,
+      "intervalMs": [
+        -0.562,
+        2.221
+      ],
+      "commonSolvedDeltaMs": -1.17,
+      "faster": 137,
+      "intervalPercentagePoints": [
+        -2.402,
+        1.603
+      ]
+    },
+    "scene": {
+      "strict": 136,
+      "meanMs": 67.221
+    },
+    "sceneHybrid": {
+      "strict": 135,
+      "meanMs": 68.085
+    }
+  },
+  "singleUnsupported": {
+    "n": 128,
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 9,
+      "bOnly": 7,
+      "both": 73,
+      "meanDeltaMs": -3.41,
+      "intervalMs": [
+        -6.678,
+        -0.528
+      ],
+      "commonSolvedDeltaMs": -3.687,
+      "faster": 67,
+      "intervalPercentagePoints": [
+        -4.687,
+        7.813
+      ]
+    },
+    "scene": {
+      "strict": 80,
+      "meanMs": 48.864
+    },
+    "sceneHybrid": {
+      "strict": 82,
+      "meanMs": 45.454
+    }
+  },
+  "allSingles": {
+    "n": 448,
+    "paired": {
+      "a": "sceneHybrid",
+      "b": "scene",
+      "aOnly": 14,
+      "bOnly": 13,
+      "both": 203,
+      "meanDeltaMs": -0.357,
+      "intervalMs": [
+        -1.741,
+        0.905
+      ],
+      "commonSolvedDeltaMs": -2.075,
+      "faster": 204,
+      "intervalPercentagePoints": [
+        -1.969,
+        2.45
+      ]
+    },
+    "scene": {
+      "strict": 216,
+      "meanMs": 61.976
+    },
+    "sceneHybrid": {
+      "strict": 217,
+      "meanMs": 61.619
+    }
+  }
+}

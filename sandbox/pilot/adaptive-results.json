@@ -1,0 +1,1709 @@
+{
+  "digest": "44d80a01bc2c1f29424959b087e06cd924cbde4f9bc0db29db2b6608f4e789dc",
+  "browser": "145.0.7632.6",
+  "warm": {
+    "standard": {
+      "n": 128,
+      "result": {
+        "geometry": {
+          "solved": 127,
+          "first": 63,
+          "meanCalls": 3.43,
+          "meanMs": 7.762,
+          "medianMs": 6.65,
+          "p90Ms": 10,
+          "meanRankMs": 0.787
+        },
+        "learned": {
+          "solved": 125,
+          "first": 115,
+          "meanCalls": 2.57,
+          "meanMs": 7.464,
+          "medianMs": 6.25,
+          "p90Ms": 8.5,
+          "meanRankMs": 3.058
+        },
+        "hybrid": {
+          "solved": 127,
+          "first": 112,
+          "meanCalls": 2.531,
+          "meanMs": 6.303,
+          "medianMs": 5.25,
+          "p90Ms": 8.25,
+          "meanRankMs": 1.252
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 2,
+          "both": 125,
+          "pSign": 0.5,
+          "meanDeltaMs": -0.298,
+          "intervalMs": [
+            -1.006,
+            0.459
+          ],
+          "commonSolvedDeltaMs": -0.623,
+          "faster": 61
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 127,
+          "pSign": 1,
+          "meanDeltaMs": -1.459,
+          "intervalMs": [
+            -2.012,
+            -0.934
+          ],
+          "commonSolvedDeltaMs": -1.419,
+          "faster": 92
+        }
+      ]
+    },
+    "hard": {
+      "n": 128,
+      "result": {
+        "geometry": {
+          "solved": 120,
+          "first": 86,
+          "meanCalls": 3.758,
+          "meanMs": 8.786,
+          "medianMs": 5.6,
+          "p90Ms": 16.1,
+          "meanRankMs": 0.685
+        },
+        "learned": {
+          "solved": 120,
+          "first": 103,
+          "meanCalls": 3.453,
+          "meanMs": 8.935,
+          "medianMs": 6.4,
+          "p90Ms": 13.6,
+          "meanRankMs": 2.913
+        },
+        "hybrid": {
+          "solved": 120,
+          "first": 103,
+          "meanCalls": 3.445,
+          "meanMs": 8.257,
+          "medianMs": 5.45,
+          "p90Ms": 12.25,
+          "meanRankMs": 0.957
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 120,
+          "pSign": 1,
+          "meanDeltaMs": 0.149,
+          "intervalMs": [
+            -0.482,
+            0.719
+          ],
+          "commonSolvedDeltaMs": 0.554,
+          "faster": 34
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 120,
+          "pSign": 1,
+          "meanDeltaMs": -0.529,
+          "intervalMs": [
+            -0.996,
+            -0.126
+          ],
+          "commonSolvedDeltaMs": -0.475,
+          "faster": 65
+        }
+      ]
+    },
+    "clutter": {
+      "n": 128,
+      "result": {
+        "geometry": {
+          "solved": 122,
+          "first": 60,
+          "meanCalls": 4.914,
+          "meanMs": 20.607,
+          "medianMs": 13.35,
+          "p90Ms": 48.8,
+          "meanRankMs": 0.693
+        },
+        "learned": {
+          "solved": 123,
+          "first": 88,
+          "meanCalls": 3.656,
+          "meanMs": 16.204,
+          "medianMs": 11.65,
+          "p90Ms": 31.9,
+          "meanRankMs": 3.183
+        },
+        "hybrid": {
+          "solved": 123,
+          "first": 90,
+          "meanCalls": 3.766,
+          "meanMs": 16.027,
+          "medianMs": 11.4,
+          "p90Ms": 35.85,
+          "meanRankMs": 1.05
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 2,
+          "bOnly": 1,
+          "both": 121,
+          "pSign": 1,
+          "meanDeltaMs": -4.403,
+          "intervalMs": [
+            -6.472,
+            -2.326
+          ],
+          "commonSolvedDeltaMs": -4.526,
+          "faster": 79
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 2,
+          "bOnly": 1,
+          "both": 121,
+          "pSign": 1,
+          "meanDeltaMs": -4.58,
+          "intervalMs": [
+            -6.118,
+            -3.148
+          ],
+          "commonSolvedDeltaMs": -4.448,
+          "faster": 89
+        }
+      ]
+    },
+    "slide": {
+      "n": 128,
+      "result": {
+        "geometry": {
+          "solved": 128,
+          "first": 107,
+          "meanCalls": 2.672,
+          "meanMs": 31.015,
+          "medianMs": 26.65,
+          "p90Ms": 47.25,
+          "meanRankMs": 0.665
+        },
+        "learned": {
+          "solved": 128,
+          "first": 79,
+          "meanCalls": 4.352,
+          "meanMs": 42.047,
+          "medianMs": 27.75,
+          "p90Ms": 98.95,
+          "meanRankMs": 3.246
+        },
+        "hybrid": {
+          "solved": 128,
+          "first": 80,
+          "meanCalls": 3.156,
+          "meanMs": 33.834,
+          "medianMs": 27.15,
+          "p90Ms": 47.45,
+          "meanRankMs": 1.033
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 128,
+          "pSign": 1,
+          "meanDeltaMs": 11.032,
+          "intervalMs": [
+            5.898,
+            16.429
+          ],
+          "commonSolvedDeltaMs": 11.032,
+          "faster": 60
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 128,
+          "pSign": 1,
+          "meanDeltaMs": 2.819,
+          "intervalMs": [
+            0.236,
+            5.555
+          ],
+          "commonSolvedDeltaMs": 2.819,
+          "faster": 56
+        }
+      ]
+    },
+    "all": {
+      "n": 512,
+      "result": {
+        "geometry": {
+          "solved": 497,
+          "first": 316,
+          "meanCalls": 3.693,
+          "meanMs": 17.043,
+          "medianMs": 10.3,
+          "p90Ms": 32.2,
+          "meanRankMs": 0.708
+        },
+        "learned": {
+          "solved": 496,
+          "first": 385,
+          "meanCalls": 3.508,
+          "meanMs": 18.663,
+          "medianMs": 9.9,
+          "p90Ms": 38.6,
+          "meanRankMs": 3.1
+        },
+        "hybrid": {
+          "solved": 498,
+          "first": 385,
+          "meanCalls": 3.225,
+          "meanMs": 16.105,
+          "medianMs": 9.25,
+          "p90Ms": 33.1,
+          "meanRankMs": 1.073
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 2,
+          "bOnly": 3,
+          "both": 494,
+          "pSign": 1,
+          "meanDeltaMs": 1.62,
+          "intervalMs": [
+            0.208,
+            3.221
+          ],
+          "commonSolvedDeltaMs": 1.727,
+          "faster": 234
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 2,
+          "bOnly": 1,
+          "both": 496,
+          "pSign": 1,
+          "meanDeltaMs": -0.937,
+          "intervalMs": [
+            -1.719,
+            -0.1
+          ],
+          "commonSolvedDeltaMs": -0.836,
+          "faster": 302
+        }
+      ]
+    }
+  },
+  "startup": {
+    "standard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 7,
+          "meanCalls": 3.417,
+          "meanMs": 63.542,
+          "medianMs": 58.2,
+          "p90Ms": 67.9,
+          "meanRankMs": 0.625
+        },
+        "learned": {
+          "solved": 12,
+          "first": 12,
+          "meanCalls": 2,
+          "meanMs": 55.083,
+          "medianMs": 56,
+          "p90Ms": 58.1,
+          "meanRankMs": 2.725
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 11,
+          "meanCalls": 2.417,
+          "meanMs": 60.15,
+          "medianMs": 54.5,
+          "p90Ms": 62.4,
+          "meanRankMs": 0.983
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -8.458,
+          "intervalMs": [
+            -15.492,
+            -3.108
+          ],
+          "commonSolvedDeltaMs": -8.458,
+          "faster": 11
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -3.392,
+          "intervalMs": [
+            -6.617,
+            0.208
+          ],
+          "commonSolvedDeltaMs": -3.392,
+          "faster": 10
+        }
+      ]
+    },
+    "hard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.667,
+          "meanMs": 60.517,
+          "medianMs": 53.2,
+          "p90Ms": 66.2,
+          "meanRankMs": 1.008
+        },
+        "learned": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.25,
+          "meanMs": 60.833,
+          "medianMs": 55.9,
+          "p90Ms": 64.3,
+          "meanRankMs": 3.317
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.333,
+          "meanMs": 62.733,
+          "medianMs": 54.5,
+          "p90Ms": 66.5,
+          "meanRankMs": 0.892
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 0.317,
+          "intervalMs": [
+            -5.625,
+            5.892
+          ],
+          "commonSolvedDeltaMs": 2.082,
+          "faster": 5
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 2.217,
+          "intervalMs": [
+            -2.492,
+            8.158
+          ],
+          "commonSolvedDeltaMs": 2.173,
+          "faster": 7
+        }
+      ]
+    },
+    "clutter": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.917,
+          "meanMs": 70.692,
+          "medianMs": 65.3,
+          "p90Ms": 84.2,
+          "meanRankMs": 0.675
+        },
+        "learned": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 67.683,
+          "medianMs": 65.9,
+          "p90Ms": 69.5,
+          "meanRankMs": 2.55
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 67.942,
+          "medianMs": 65.9,
+          "p90Ms": 70.7,
+          "meanRankMs": 0.942
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -3.008,
+          "intervalMs": [
+            -8.008,
+            2.042
+          ],
+          "commonSolvedDeltaMs": -4.218,
+          "faster": 9
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -2.75,
+          "intervalMs": [
+            -7.25,
+            1.65
+          ],
+          "commonSolvedDeltaMs": -3.509,
+          "faster": 7
+        }
+      ]
+    },
+    "slide": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 9,
+          "meanCalls": 3.167,
+          "meanMs": 94.408,
+          "medianMs": 77.9,
+          "p90Ms": 103.9,
+          "meanRankMs": 0.617
+        },
+        "learned": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 5.5,
+          "meanMs": 114.742,
+          "medianMs": 92.6,
+          "p90Ms": 128.2,
+          "meanRankMs": 2.867
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 3.25,
+          "meanMs": 91.475,
+          "medianMs": 76.8,
+          "p90Ms": 111.5,
+          "meanRankMs": 0.883
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 20.333,
+          "intervalMs": [
+            -9.108,
+            48.892
+          ],
+          "commonSolvedDeltaMs": 20.333,
+          "faster": 4
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -2.933,
+          "intervalMs": [
+            -15.842,
+            5.625
+          ],
+          "commonSolvedDeltaMs": -2.933,
+          "faster": 5
+        }
+      ]
+    },
+    "all": {
+      "n": 48,
+      "result": {
+        "geometry": {
+          "solved": 46,
+          "first": 30,
+          "meanCalls": 3.542,
+          "meanMs": 72.29,
+          "medianMs": 64.9,
+          "p90Ms": 103.4,
+          "meanRankMs": 0.731
+        },
+        "learned": {
+          "solved": 46,
+          "first": 39,
+          "meanCalls": 3.479,
+          "meanMs": 74.585,
+          "medianMs": 64.2,
+          "p90Ms": 111.6,
+          "meanRankMs": 2.865
+        },
+        "hybrid": {
+          "solved": 46,
+          "first": 38,
+          "meanCalls": 3.042,
+          "meanMs": 70.575,
+          "medianMs": 63.5,
+          "p90Ms": 109,
+          "meanRankMs": 0.925
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": 2.296,
+          "intervalMs": [
+            -5.929,
+            10.719
+          ],
+          "commonSolvedDeltaMs": 2.587,
+          "faster": 29
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": -1.715,
+          "intervalMs": [
+            -5.565,
+            1.552
+          ],
+          "commonSolvedDeltaMs": -1.97,
+          "faster": 29
+        }
+      ]
+    }
+  },
+  "fullGeometry": {
+    "standard": {
+      "solved": 125,
+      "contrasts": [
+        {
+          "a": "geometry",
+          "b": "full",
+          "aOnly": 2,
+          "bOnly": 0,
+          "both": 125,
+          "pSign": 0.5
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 2,
+          "bOnly": 2,
+          "both": 123,
+          "pSign": 1
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 2,
+          "bOnly": 0,
+          "both": 125,
+          "pSign": 0.5
+        }
+      ]
+    },
+    "hard": {
+      "solved": 115,
+      "contrasts": [
+        {
+          "a": "geometry",
+          "b": "full",
+          "aOnly": 5,
+          "bOnly": 0,
+          "both": 115,
+          "pSign": 0.0625
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 5,
+          "bOnly": 0,
+          "both": 115,
+          "pSign": 0.0625
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 5,
+          "bOnly": 0,
+          "both": 115,
+          "pSign": 0.0625
+        }
+      ]
+    },
+    "clutter": {
+      "solved": 119,
+      "contrasts": [
+        {
+          "a": "geometry",
+          "b": "full",
+          "aOnly": 5,
+          "bOnly": 2,
+          "both": 117,
+          "pSign": 0.4531
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 5,
+          "bOnly": 1,
+          "both": 118,
+          "pSign": 0.2188
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 4,
+          "bOnly": 0,
+          "both": 119,
+          "pSign": 0.125
+        }
+      ]
+    },
+    "slide": {
+      "solved": 128,
+      "contrasts": [
+        {
+          "a": "geometry",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 128,
+          "pSign": 1
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 128,
+          "pSign": 1
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 128,
+          "pSign": 1
+        }
+      ]
+    },
+    "all": {
+      "solved": 487,
+      "contrasts": [
+        {
+          "a": "geometry",
+          "b": "full",
+          "aOnly": 12,
+          "bOnly": 2,
+          "both": 485,
+          "pSign": 0.01294
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 12,
+          "bOnly": 3,
+          "both": 484,
+          "pSign": 0.03516
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 11,
+          "bOnly": 0,
+          "both": 487,
+          "pSign": 0.0009766
+        }
+      ]
+    }
+  },
+  "uiStartup": {
+    "standard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 7,
+          "meanCalls": 3.417,
+          "meanMs": 152.375,
+          "medianMs": 133.9,
+          "p90Ms": 167.9,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 12,
+          "first": 12,
+          "meanCalls": 2,
+          "meanMs": 134.475,
+          "medianMs": 134.6,
+          "p90Ms": 165.4,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 11,
+          "meanCalls": 2.417,
+          "meanMs": 120.358,
+          "medianMs": 112.1,
+          "p90Ms": 136.9,
+          "meanRankMs": null
+        },
+        "full": {
+          "solved": 12,
+          "first": null,
+          "meanCalls": 16,
+          "meanMs": 273.35,
+          "medianMs": 248.4,
+          "p90Ms": 314.6,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -17.9,
+          "intervalMs": [
+            -73.2,
+            20.708
+          ],
+          "commonSolvedDeltaMs": -17.9,
+          "faster": 5
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -32.017,
+          "intervalMs": [
+            -86.708,
+            8.275
+          ],
+          "commonSolvedDeltaMs": -32.017,
+          "faster": 8
+        },
+        {
+          "a": "full",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 120.975,
+          "intervalMs": [
+            55.7,
+            169.825
+          ],
+          "commonSolvedDeltaMs": 120.975,
+          "faster": 1
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -138.875,
+          "intervalMs": [
+            -160.983,
+            -114.75
+          ],
+          "commonSolvedDeltaMs": -138.875,
+          "faster": 12
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -152.992,
+          "intervalMs": [
+            -176.067,
+            -130.467
+          ],
+          "commonSolvedDeltaMs": -152.992,
+          "faster": 12
+        }
+      ]
+    },
+    "hard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.667,
+          "meanMs": 135.5,
+          "medianMs": 128.9,
+          "p90Ms": 148,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.25,
+          "meanMs": 146.6,
+          "medianMs": 119.2,
+          "p90Ms": 164.3,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.333,
+          "meanMs": 138.8,
+          "medianMs": 128,
+          "p90Ms": 176.7,
+          "meanRankMs": null
+        },
+        "full": {
+          "solved": 11,
+          "first": null,
+          "meanCalls": 16,
+          "meanMs": 235.617,
+          "medianMs": 223.8,
+          "p90Ms": 279.9,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 11.1,
+          "intervalMs": [
+            -10.625,
+            36.567
+          ],
+          "commonSolvedDeltaMs": 1.836,
+          "faster": 5
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 3.3,
+          "intervalMs": [
+            -25.617,
+            32.408
+          ],
+          "commonSolvedDeltaMs": -0.164,
+          "faster": 6
+        },
+        {
+          "a": "full",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 100.117,
+          "intervalMs": [
+            67.717,
+            132.925
+          ],
+          "commonSolvedDeltaMs": 104.445,
+          "faster": 0
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -89.017,
+          "intervalMs": [
+            -131.35,
+            -41.608
+          ],
+          "commonSolvedDeltaMs": -102.609,
+          "faster": 10
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -96.817,
+          "intervalMs": [
+            -129.142,
+            -64.292
+          ],
+          "commonSolvedDeltaMs": -104.609,
+          "faster": 12
+        }
+      ]
+    },
+    "clutter": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.917,
+          "meanMs": 152.675,
+          "medianMs": 129.6,
+          "p90Ms": 198.6,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 146.375,
+          "medianMs": 144,
+          "p90Ms": 167.5,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 147.783,
+          "medianMs": 141.4,
+          "p90Ms": 169.2,
+          "meanRankMs": null
+        },
+        "full": {
+          "solved": 11,
+          "first": null,
+          "meanCalls": 16,
+          "meanMs": 349.025,
+          "medianMs": 319,
+          "p90Ms": 392.2,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -6.3,
+          "intervalMs": [
+            -34.217,
+            19.058
+          ],
+          "commonSolvedDeltaMs": -4.836,
+          "faster": 5
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -4.892,
+          "intervalMs": [
+            -28.342,
+            16.708
+          ],
+          "commonSolvedDeltaMs": -3.436,
+          "faster": 6
+        },
+        {
+          "a": "full",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 196.35,
+          "intervalMs": [
+            161.45,
+            236.517
+          ],
+          "commonSolvedDeltaMs": 202.009,
+          "faster": 0
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -202.65,
+          "intervalMs": [
+            -236.758,
+            -171.55
+          ],
+          "commonSolvedDeltaMs": -206.845,
+          "faster": 12
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -201.242,
+          "intervalMs": [
+            -236.358,
+            -172.625
+          ],
+          "commonSolvedDeltaMs": -205.445,
+          "faster": 12
+        }
+      ]
+    },
+    "slide": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 9,
+          "meanCalls": 3.167,
+          "meanMs": 193.967,
+          "medianMs": 172.8,
+          "p90Ms": 208.7,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 5.5,
+          "meanMs": 256.7,
+          "medianMs": 220.2,
+          "p90Ms": 365.8,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 3.25,
+          "meanMs": 187.9,
+          "medianMs": 185.3,
+          "p90Ms": 232.3,
+          "meanRankMs": null
+        },
+        "full": {
+          "solved": 12,
+          "first": null,
+          "meanCalls": 16,
+          "meanMs": 454.35,
+          "medianMs": 453.3,
+          "p90Ms": 489.2,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 62.733,
+          "intervalMs": [
+            18.033,
+            113.55
+          ],
+          "commonSolvedDeltaMs": 62.733,
+          "faster": 4
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -6.067,
+          "intervalMs": [
+            -38.375,
+            25.108
+          ],
+          "commonSolvedDeltaMs": -6.067,
+          "faster": 7
+        },
+        {
+          "a": "full",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 260.383,
+          "intervalMs": [
+            207.2,
+            308.2
+          ],
+          "commonSolvedDeltaMs": 260.383,
+          "faster": 0
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -197.65,
+          "intervalMs": [
+            -258.15,
+            -126.175
+          ],
+          "commonSolvedDeltaMs": -197.65,
+          "faster": 10
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -266.45,
+          "intervalMs": [
+            -315.2,
+            -214.058
+          ],
+          "commonSolvedDeltaMs": -266.45,
+          "faster": 12
+        }
+      ]
+    },
+    "all": {
+      "n": 48,
+      "result": {
+        "geometry": {
+          "solved": 46,
+          "first": 30,
+          "meanCalls": 3.542,
+          "meanMs": 158.629,
+          "medianMs": 143.8,
+          "p90Ms": 208.7,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 46,
+          "first": 39,
+          "meanCalls": 3.479,
+          "meanMs": 171.038,
+          "medianMs": 151.3,
+          "p90Ms": 268.2,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 46,
+          "first": 38,
+          "meanCalls": 3.042,
+          "meanMs": 148.71,
+          "medianMs": 134.5,
+          "p90Ms": 219.7,
+          "meanRankMs": null
+        },
+        "full": {
+          "solved": 46,
+          "first": null,
+          "meanCalls": 16,
+          "meanMs": 328.085,
+          "medianMs": 309.1,
+          "p90Ms": 460.1,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": 12.408,
+          "intervalMs": [
+            -9.329,
+            33.952
+          ],
+          "commonSolvedDeltaMs": 10.978,
+          "faster": 19
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": -9.919,
+          "intervalMs": [
+            -29.163,
+            6.508
+          ],
+          "commonSolvedDeltaMs": -10.796,
+          "faster": 27
+        },
+        {
+          "a": "full",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": 169.456,
+          "intervalMs": [
+            139.915,
+            198.192
+          ],
+          "commonSolvedDeltaMs": 172.767,
+          "faster": 1
+        },
+        {
+          "a": "learned",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": -157.048,
+          "intervalMs": [
+            -182.152,
+            -130.685
+          ],
+          "commonSolvedDeltaMs": -161.789,
+          "faster": 44
+        },
+        {
+          "a": "hybrid",
+          "b": "full",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": -179.375,
+          "intervalMs": [
+            -205.519,
+            -154.915
+          ],
+          "commonSolvedDeltaMs": -183.563,
+          "faster": 48
+        }
+      ]
+    }
+  },
+  "uiWarm": {
+    "standard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 7,
+          "meanCalls": 3.417,
+          "meanMs": 43.25,
+          "medianMs": 44.4,
+          "p90Ms": 56.3,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 12,
+          "first": 12,
+          "meanCalls": 2,
+          "meanMs": 45.017,
+          "medianMs": 34.6,
+          "p90Ms": 69.5,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 11,
+          "meanCalls": 2.417,
+          "meanMs": 30.667,
+          "medianMs": 28.5,
+          "p90Ms": 39.5,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 1.767,
+          "intervalMs": [
+            -11.575,
+            15.058
+          ],
+          "commonSolvedDeltaMs": 1.767,
+          "faster": 6
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -12.583,
+          "intervalMs": [
+            -20.675,
+            -3.725
+          ],
+          "commonSolvedDeltaMs": -12.583,
+          "faster": 10
+        }
+      ]
+    },
+    "hard": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.667,
+          "meanMs": 32.992,
+          "medianMs": 26.3,
+          "p90Ms": 39.3,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.25,
+          "meanMs": 36.433,
+          "medianMs": 30.1,
+          "p90Ms": 45.5,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 10,
+          "meanCalls": 3.333,
+          "meanMs": 34.167,
+          "medianMs": 27.9,
+          "p90Ms": 46.8,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 3.442,
+          "intervalMs": [
+            -6.792,
+            12.942
+          ],
+          "commonSolvedDeltaMs": 2.591,
+          "faster": 5
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": 1.175,
+          "intervalMs": [
+            -7.183,
+            9.475
+          ],
+          "commonSolvedDeltaMs": 0.455,
+          "faster": 6
+        }
+      ]
+    },
+    "clutter": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 11,
+          "first": 7,
+          "meanCalls": 3.917,
+          "meanMs": 66.817,
+          "medianMs": 43.8,
+          "p90Ms": 64.2,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 52.058,
+          "medianMs": 41.5,
+          "p90Ms": 60.8,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 11,
+          "first": 11,
+          "meanCalls": 3.167,
+          "meanMs": 58.858,
+          "medianMs": 50.1,
+          "p90Ms": 59.7,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -14.758,
+          "intervalMs": [
+            -30.7,
+            0.467
+          ],
+          "commonSolvedDeltaMs": -10.164,
+          "faster": 7
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 11,
+          "pSign": 1,
+          "meanDeltaMs": -7.958,
+          "intervalMs": [
+            -24.2,
+            6.9
+          ],
+          "commonSolvedDeltaMs": -3.082,
+          "faster": 6
+        }
+      ]
+    },
+    "slide": {
+      "n": 12,
+      "result": {
+        "geometry": {
+          "solved": 12,
+          "first": 9,
+          "meanCalls": 3.167,
+          "meanMs": 92.333,
+          "medianMs": 76,
+          "p90Ms": 100.2,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 5.5,
+          "meanMs": 128.2,
+          "medianMs": 90.2,
+          "p90Ms": 190.9,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 12,
+          "first": 6,
+          "meanCalls": 3.25,
+          "meanMs": 91.65,
+          "medianMs": 81.8,
+          "p90Ms": 110.1,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": 35.867,
+          "intervalMs": [
+            0.758,
+            76.342
+          ],
+          "commonSolvedDeltaMs": 35.867,
+          "faster": 3
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 12,
+          "pSign": 1,
+          "meanDeltaMs": -0.683,
+          "intervalMs": [
+            -17.725,
+            13.883
+          ],
+          "commonSolvedDeltaMs": -0.683,
+          "faster": 5
+        }
+      ]
+    },
+    "all": {
+      "n": 48,
+      "result": {
+        "geometry": {
+          "solved": 46,
+          "first": 30,
+          "meanCalls": 3.542,
+          "meanMs": 58.848,
+          "medianMs": 48.9,
+          "p90Ms": 85.3,
+          "meanRankMs": null
+        },
+        "learned": {
+          "solved": 46,
+          "first": 39,
+          "meanCalls": 3.479,
+          "meanMs": 65.427,
+          "medianMs": 45.5,
+          "p90Ms": 127.6,
+          "meanRankMs": null
+        },
+        "hybrid": {
+          "solved": 46,
+          "first": 38,
+          "meanCalls": 3.042,
+          "meanMs": 53.835,
+          "medianMs": 44.2,
+          "p90Ms": 89.9,
+          "meanRankMs": null
+        }
+      },
+      "contrasts": [
+        {
+          "a": "learned",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": 6.579,
+          "intervalMs": [
+            -4.919,
+            20.069
+          ],
+          "commonSolvedDeltaMs": 8.007,
+          "faster": 21
+        },
+        {
+          "a": "hybrid",
+          "b": "geometry",
+          "aOnly": 0,
+          "bOnly": 0,
+          "both": 46,
+          "pSign": 1,
+          "meanDeltaMs": -5.012,
+          "intervalMs": [
+            -11.771,
+            1.467
+          ],
+          "commonSolvedDeltaMs": -4.089,
+          "faster": 27
+        }
+      ]
+    }
+  }
+}

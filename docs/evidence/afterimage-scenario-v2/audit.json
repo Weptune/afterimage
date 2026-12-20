@@ -1,0 +1,1831 @@
+{
+  "summary": {
+    "tested": 23,
+    "solvable": 13,
+    "nativeSolutions": 36,
+    "coarse": {
+      "tasks": 11,
+      "unstable": 0,
+      "hits": 30
+    },
+    "propertiesOnly": {
+      "tasks": 12,
+      "unstable": 0,
+      "hits": 31
+    },
+    "forcesOnly": {
+      "tasks": 11,
+      "unstable": 144,
+      "hits": 28
+    },
+    "v2": {
+      "tasks": 11,
+      "unstable": 144,
+      "hits": 28
+    }
+  },
+  "rows": [
+    {
+      "world": "acrobot",
+      "prompt": "Turn elbow to 40 degrees",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          8,
+          7,
+          4,
+          14,
+          17,
+          16,
+          33,
+          35,
+          32,
+          37,
+          36,
+          44
+        ],
+        "propertiesOnly": [
+          8,
+          7,
+          4,
+          14,
+          17,
+          16,
+          33,
+          35,
+          32,
+          37,
+          36,
+          44
+        ],
+        "forcesOnly": [
+          8,
+          7,
+          4,
+          14,
+          17,
+          16,
+          33,
+          35,
+          32,
+          37,
+          36,
+          44
+        ],
+        "v2": [
+          8,
+          7,
+          4,
+          14,
+          17,
+          16,
+          33,
+          35,
+          32,
+          37,
+          36,
+          44
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "acrobot",
+      "prompt": "Lower site tip 30 cm",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          8,
+          9,
+          10,
+          17,
+          16,
+          14,
+          32,
+          33,
+          28,
+          37,
+          44,
+          39
+        ],
+        "propertiesOnly": [
+          8,
+          9,
+          10,
+          17,
+          16,
+          14,
+          32,
+          33,
+          28,
+          37,
+          44,
+          39
+        ],
+        "forcesOnly": [
+          8,
+          9,
+          10,
+          17,
+          16,
+          14,
+          32,
+          33,
+          28,
+          37,
+          44,
+          39
+        ],
+        "v2": [
+          8,
+          9,
+          10,
+          17,
+          16,
+          14,
+          32,
+          33,
+          28,
+          37,
+          44,
+          39
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "acrobot",
+      "prompt": "Turn shoulder to -20 degrees and keep site tip above 2 m",
+      "hold": false,
+      "solutions": [
+        37
+      ],
+      "shortlists": {
+        "coarse": [
+          8,
+          7,
+          4,
+          17,
+          14,
+          16,
+          33,
+          32,
+          35,
+          37,
+          44,
+          36
+        ],
+        "propertiesOnly": [
+          8,
+          7,
+          4,
+          17,
+          14,
+          16,
+          33,
+          32,
+          35,
+          37,
+          44,
+          36
+        ],
+        "forcesOnly": [
+          8,
+          7,
+          4,
+          17,
+          14,
+          16,
+          33,
+          32,
+          35,
+          37,
+          44,
+          36
+        ],
+        "v2": [
+          8,
+          7,
+          4,
+          17,
+          14,
+          16,
+          33,
+          32,
+          35,
+          37,
+          44,
+          36
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 1,
+        "propertiesOnly": 1,
+        "forcesOnly": 1,
+        "v2": 1
+      }
+    },
+    {
+      "world": "point_mass",
+      "prompt": "Move pointmass 6 cm forward",
+      "hold": false,
+      "solutions": [
+        44
+      ],
+      "shortlists": {
+        "coarse": [
+          4,
+          0,
+          8,
+          20,
+          12,
+          17,
+          34,
+          26,
+          32,
+          44,
+          43,
+          42
+        ],
+        "propertiesOnly": [
+          4,
+          0,
+          8,
+          20,
+          12,
+          17,
+          34,
+          26,
+          32,
+          44,
+          43,
+          42
+        ],
+        "forcesOnly": [
+          4,
+          8,
+          2,
+          20,
+          12,
+          17,
+          34,
+          26,
+          32,
+          43,
+          44,
+          42
+        ],
+        "v2": [
+          4,
+          8,
+          2,
+          20,
+          12,
+          17,
+          34,
+          26,
+          32,
+          43,
+          44,
+          42
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 1,
+        "propertiesOnly": 1,
+        "forcesOnly": 1,
+        "v2": 1
+      }
+    },
+    {
+      "world": "point_mass",
+      "prompt": "Set root_y to -8 cm",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          7,
+          3,
+          11,
+          18,
+          17,
+          21,
+          26,
+          30,
+          33,
+          44,
+          39,
+          41
+        ],
+        "propertiesOnly": [
+          7,
+          3,
+          11,
+          18,
+          17,
+          21,
+          26,
+          30,
+          33,
+          44,
+          39,
+          41
+        ],
+        "forcesOnly": [
+          3,
+          7,
+          11,
+          18,
+          17,
+          21,
+          26,
+          30,
+          33,
+          44,
+          39,
+          41
+        ],
+        "v2": [
+          3,
+          7,
+          11,
+          18,
+          17,
+          21,
+          26,
+          30,
+          33,
+          44,
+          39,
+          41
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "point_mass",
+      "prompt": "Set root_x to 5 cm and set root_y to -4 cm",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          4,
+          7,
+          11,
+          20,
+          17,
+          18,
+          26,
+          34,
+          30,
+          39,
+          43,
+          41
+        ],
+        "propertiesOnly": [
+          4,
+          7,
+          11,
+          20,
+          17,
+          18,
+          26,
+          34,
+          30,
+          39,
+          43,
+          41
+        ],
+        "forcesOnly": [
+          7,
+          8,
+          11,
+          17,
+          13,
+          18,
+          26,
+          32,
+          30,
+          43,
+          42,
+          39
+        ],
+        "v2": [
+          7,
+          8,
+          11,
+          17,
+          13,
+          18,
+          26,
+          32,
+          30,
+          43,
+          42,
+          39
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "fish",
+      "prompt": "Turn tail1 to 25 degrees",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          10,
+          6,
+          7,
+          19,
+          17,
+          15,
+          29,
+          33,
+          35,
+          38,
+          47,
+          43
+        ],
+        "propertiesOnly": [
+          10,
+          6,
+          7,
+          19,
+          17,
+          15,
+          29,
+          33,
+          35,
+          38,
+          47,
+          43
+        ],
+        "forcesOnly": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ],
+        "v2": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 48,
+        "v2": 48
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "fish",
+      "prompt": "Move torso at least 2 cm forward",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          1,
+          11,
+          8,
+          21,
+          22,
+          18,
+          27,
+          26,
+          24,
+          41,
+          42,
+          36
+        ],
+        "propertiesOnly": [
+          1,
+          11,
+          8,
+          21,
+          22,
+          18,
+          27,
+          26,
+          24,
+          41,
+          42,
+          36
+        ],
+        "forcesOnly": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ],
+        "v2": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 48,
+        "v2": 48
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "fish",
+      "prompt": "Turn tail_twist to -15 degrees and turn finleft_pitch to 20 degrees",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          11,
+          4,
+          9,
+          19,
+          15,
+          21,
+          33,
+          29,
+          30,
+          38,
+          45,
+          42
+        ],
+        "propertiesOnly": [
+          11,
+          4,
+          9,
+          19,
+          15,
+          21,
+          33,
+          29,
+          30,
+          38,
+          45,
+          42
+        ],
+        "forcesOnly": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ],
+        "v2": [
+          0,
+          1,
+          2,
+          12,
+          13,
+          14,
+          24,
+          25,
+          26,
+          36,
+          37,
+          38
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 48,
+        "v2": 48
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "manipulator",
+      "prompt": "Move hand 15 cm forward",
+      "hold": false,
+      "solutions": [
+        47
+      ],
+      "shortlists": {
+        "coarse": [
+          5,
+          3,
+          11,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          47,
+          42,
+          45
+        ],
+        "propertiesOnly": [
+          5,
+          3,
+          11,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          47,
+          42,
+          45
+        ],
+        "forcesOnly": [
+          5,
+          11,
+          3,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          45,
+          47,
+          42
+        ],
+        "v2": [
+          5,
+          11,
+          3,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          45,
+          47,
+          42
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 1,
+        "propertiesOnly": 1,
+        "forcesOnly": 1,
+        "v2": 1
+      }
+    },
+    {
+      "world": "manipulator",
+      "prompt": "Turn arm_elbow to 35 degrees",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          3,
+          10,
+          11,
+          22,
+          21,
+          23,
+          35,
+          24,
+          28,
+          41,
+          38,
+          43
+        ],
+        "propertiesOnly": [
+          3,
+          10,
+          11,
+          22,
+          21,
+          23,
+          35,
+          24,
+          28,
+          41,
+          38,
+          43
+        ],
+        "forcesOnly": [
+          3,
+          10,
+          11,
+          22,
+          21,
+          23,
+          35,
+          24,
+          28,
+          41,
+          38,
+          43
+        ],
+        "v2": [
+          3,
+          10,
+          11,
+          22,
+          21,
+          23,
+          35,
+          24,
+          28,
+          41,
+          38,
+          43
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "manipulator",
+      "prompt": "Touch the ball",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          2,
+          0,
+          1,
+          20,
+          12,
+          17,
+          29,
+          33,
+          35,
+          38,
+          36,
+          45
+        ],
+        "propertiesOnly": [
+          2,
+          0,
+          1,
+          20,
+          12,
+          17,
+          33,
+          29,
+          27,
+          38,
+          45,
+          42
+        ],
+        "forcesOnly": [
+          0,
+          10,
+          2,
+          20,
+          19,
+          17,
+          35,
+          29,
+          26,
+          36,
+          40,
+          41
+        ],
+        "v2": [
+          0,
+          2,
+          10,
+          20,
+          19,
+          17,
+          35,
+          29,
+          26,
+          36,
+          38,
+          41
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "stacker",
+      "prompt": "Turn arm_wrist to -40 degrees",
+      "hold": false,
+      "solutions": [],
+      "shortlists": {
+        "coarse": [
+          10,
+          5,
+          0,
+          22,
+          20,
+          14,
+          34,
+          31,
+          24,
+          44,
+          37,
+          39
+        ],
+        "propertiesOnly": [
+          10,
+          0,
+          5,
+          22,
+          20,
+          14,
+          34,
+          31,
+          24,
+          44,
+          37,
+          39
+        ],
+        "forcesOnly": [
+          10,
+          0,
+          5,
+          22,
+          20,
+          14,
+          34,
+          31,
+          24,
+          44,
+          37,
+          39
+        ],
+        "v2": [
+          10,
+          0,
+          5,
+          22,
+          20,
+          14,
+          34,
+          31,
+          24,
+          44,
+          37,
+          39
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "stacker",
+      "prompt": "Move hand at least 20 cm forward",
+      "hold": false,
+      "solutions": [
+        1,
+        11,
+        33,
+        38,
+        45
+      ],
+      "shortlists": {
+        "coarse": [
+          1,
+          11,
+          5,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          38,
+          45,
+          47
+        ],
+        "propertiesOnly": [
+          1,
+          11,
+          5,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          38,
+          45,
+          47
+        ],
+        "forcesOnly": [
+          1,
+          11,
+          3,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          38,
+          45,
+          47
+        ],
+        "v2": [
+          1,
+          11,
+          3,
+          15,
+          12,
+          21,
+          33,
+          27,
+          32,
+          38,
+          45,
+          47
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 5,
+        "propertiesOnly": 5,
+        "forcesOnly": 5,
+        "v2": 5
+      }
+    },
+    {
+      "world": "stacker",
+      "prompt": "Bring hand within 15 cm of box0",
+      "hold": false,
+      "solutions": [
+        1
+      ],
+      "shortlists": {
+        "coarse": [
+          1,
+          3,
+          2,
+          20,
+          15,
+          12,
+          33,
+          35,
+          27,
+          38,
+          36,
+          45
+        ],
+        "propertiesOnly": [
+          1,
+          3,
+          2,
+          20,
+          15,
+          12,
+          33,
+          35,
+          27,
+          38,
+          36,
+          45
+        ],
+        "forcesOnly": [
+          2,
+          3,
+          10,
+          20,
+          22,
+          19,
+          35,
+          29,
+          34,
+          36,
+          40,
+          41
+        ],
+        "v2": [
+          1,
+          0,
+          2,
+          20,
+          22,
+          19,
+          35,
+          29,
+          33,
+          36,
+          38,
+          40
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 1,
+        "propertiesOnly": 1,
+        "forcesOnly": 0,
+        "v2": 1
+      }
+    },
+    {
+      "world": "humanoid",
+      "prompt": "Move torso 5 cm forward",
+      "hold": false,
+      "solutions": [
+        7,
+        19
+      ],
+      "shortlists": {
+        "coarse": [
+          4,
+          5,
+          7,
+          17,
+          19,
+          12,
+          28,
+          30,
+          33,
+          44,
+          39,
+          43
+        ],
+        "propertiesOnly": [
+          2,
+          3,
+          7,
+          17,
+          19,
+          12,
+          28,
+          30,
+          33,
+          38,
+          39,
+          44
+        ],
+        "forcesOnly": [
+          4,
+          5,
+          9,
+          17,
+          19,
+          12,
+          28,
+          30,
+          26,
+          44,
+          39,
+          38
+        ],
+        "v2": [
+          4,
+          5,
+          9,
+          17,
+          19,
+          12,
+          28,
+          30,
+          26,
+          44,
+          39,
+          38
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 2,
+        "propertiesOnly": 2,
+        "forcesOnly": 1,
+        "v2": 1
+      }
+    },
+    {
+      "world": "humanoid",
+      "prompt": "Turn right_knee to -35 degrees",
+      "hold": false,
+      "solutions": [
+        2,
+        7,
+        39
+      ],
+      "shortlists": {
+        "coarse": [
+          2,
+          7,
+          9,
+          17,
+          15,
+          14,
+          26,
+          25,
+          33,
+          44,
+          38,
+          43
+        ],
+        "propertiesOnly": [
+          2,
+          7,
+          9,
+          17,
+          15,
+          14,
+          35,
+          26,
+          25,
+          38,
+          43,
+          44
+        ],
+        "forcesOnly": [
+          2,
+          7,
+          6,
+          17,
+          15,
+          18,
+          25,
+          26,
+          33,
+          44,
+          43,
+          38
+        ],
+        "v2": [
+          2,
+          7,
+          6,
+          17,
+          15,
+          18,
+          25,
+          26,
+          33,
+          44,
+          43,
+          38
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 2,
+        "propertiesOnly": 2,
+        "forcesOnly": 2,
+        "v2": 2
+      }
+    },
+    {
+      "world": "humanoid",
+      "prompt": "Move torso at least 5 cm forward and keep head above 1.25 m",
+      "hold": true
+    },
+    {
+      "world": "quadruped",
+      "prompt": "Move torso at least 5 cm forward",
+      "hold": false,
+      "solutions": [
+        0,
+        7,
+        14,
+        32,
+        33,
+        34
+      ],
+      "shortlists": {
+        "coarse": [
+          0,
+          7,
+          5,
+          13,
+          14,
+          16,
+          33,
+          34,
+          35,
+          37,
+          39,
+          40
+        ],
+        "propertiesOnly": [
+          0,
+          7,
+          3,
+          13,
+          14,
+          18,
+          33,
+          34,
+          35,
+          39,
+          37,
+          40
+        ],
+        "forcesOnly": [
+          0,
+          7,
+          11,
+          13,
+          14,
+          16,
+          26,
+          30,
+          33,
+          37,
+          39,
+          40
+        ],
+        "v2": [
+          0,
+          7,
+          3,
+          13,
+          14,
+          16,
+          26,
+          30,
+          33,
+          37,
+          39,
+          40
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 5,
+        "propertiesOnly": 5,
+        "forcesOnly": 4,
+        "v2": 4
+      }
+    },
+    {
+      "world": "quadruped",
+      "prompt": "Turn knee_front_left to 30 degrees",
+      "hold": false,
+      "solutions": [
+        32
+      ],
+      "shortlists": {
+        "coarse": [
+          5,
+          2,
+          8,
+          14,
+          21,
+          13,
+          34,
+          27,
+          29,
+          46,
+          47,
+          38
+        ],
+        "propertiesOnly": [
+          5,
+          2,
+          8,
+          22,
+          21,
+          16,
+          34,
+          32,
+          29,
+          38,
+          46,
+          47
+        ],
+        "forcesOnly": [
+          5,
+          2,
+          8,
+          14,
+          22,
+          21,
+          34,
+          27,
+          32,
+          38,
+          46,
+          47
+        ],
+        "v2": [
+          5,
+          6,
+          9,
+          22,
+          21,
+          16,
+          34,
+          29,
+          27,
+          38,
+          47,
+          46
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 1,
+        "forcesOnly": 1,
+        "v2": 0
+      }
+    },
+    {
+      "world": "quadruped",
+      "prompt": "Move torso 8 cm forward and keep torso above 25 cm",
+      "hold": false,
+      "solutions": [
+        0,
+        7
+      ],
+      "shortlists": {
+        "coarse": [
+          9,
+          3,
+          5,
+          13,
+          18,
+          21,
+          26,
+          35,
+          30,
+          39,
+          37,
+          45
+        ],
+        "propertiesOnly": [
+          9,
+          3,
+          11,
+          13,
+          18,
+          21,
+          28,
+          35,
+          30,
+          39,
+          43,
+          38
+        ],
+        "forcesOnly": [
+          5,
+          3,
+          11,
+          20,
+          21,
+          15,
+          25,
+          31,
+          27,
+          37,
+          39,
+          42
+        ],
+        "v2": [
+          11,
+          5,
+          10,
+          16,
+          21,
+          20,
+          26,
+          30,
+          31,
+          37,
+          39,
+          42
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      }
+    },
+    {
+      "world": "humanoid_CMU",
+      "prompt": "Turn ltibiarx to 30 degrees",
+      "hold": false,
+      "solutions": [
+        10,
+        11,
+        25,
+        34
+      ],
+      "shortlists": {
+        "coarse": [
+          10,
+          11,
+          7,
+          19,
+          22,
+          21,
+          25,
+          34,
+          32,
+          42,
+          40,
+          39
+        ],
+        "propertiesOnly": [
+          10,
+          11,
+          7,
+          19,
+          22,
+          21,
+          25,
+          34,
+          32,
+          42,
+          40,
+          39
+        ],
+        "forcesOnly": [
+          10,
+          11,
+          7,
+          19,
+          22,
+          21,
+          25,
+          34,
+          32,
+          42,
+          40,
+          39
+        ],
+        "v2": [
+          10,
+          11,
+          7,
+          19,
+          22,
+          21,
+          25,
+          34,
+          32,
+          42,
+          40,
+          36
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 4,
+        "propertiesOnly": 4,
+        "forcesOnly": 4,
+        "v2": 4
+      }
+    },
+    {
+      "world": "humanoid_CMU",
+      "prompt": "Move root 5 cm forward",
+      "hold": false,
+      "solutions": [
+        39,
+        43
+      ],
+      "shortlists": {
+        "coarse": [
+          6,
+          5,
+          2,
+          21,
+          20,
+          19,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ],
+        "propertiesOnly": [
+          6,
+          5,
+          2,
+          21,
+          20,
+          19,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ],
+        "forcesOnly": [
+          6,
+          5,
+          2,
+          21,
+          19,
+          20,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ],
+        "v2": [
+          6,
+          5,
+          2,
+          21,
+          19,
+          20,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 1,
+        "propertiesOnly": 1,
+        "forcesOnly": 1,
+        "v2": 1
+      }
+    },
+    {
+      "world": "humanoid_CMU",
+      "prompt": "Move root at least 5 cm forward and keep root above 70 cm",
+      "hold": false,
+      "solutions": [
+        10,
+        15,
+        19,
+        20,
+        37,
+        39,
+        40
+      ],
+      "shortlists": {
+        "coarse": [
+          10,
+          11,
+          6,
+          15,
+          20,
+          19,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ],
+        "propertiesOnly": [
+          10,
+          11,
+          6,
+          15,
+          20,
+          19,
+          26,
+          31,
+          33,
+          37,
+          39,
+          40
+        ],
+        "forcesOnly": [
+          10,
+          11,
+          5,
+          15,
+          19,
+          20,
+          31,
+          26,
+          33,
+          37,
+          39,
+          40
+        ],
+        "v2": [
+          10,
+          11,
+          5,
+          15,
+          19,
+          20,
+          31,
+          26,
+          33,
+          37,
+          39,
+          40
+        ]
+      },
+      "unstable": {
+        "coarse": 0,
+        "propertiesOnly": 0,
+        "forcesOnly": 0,
+        "v2": 0
+      },
+      "retained": {
+        "coarse": 7,
+        "propertiesOnly": 7,
+        "forcesOnly": 7,
+        "v2": 7
+      }
+    }
+  ]
+}

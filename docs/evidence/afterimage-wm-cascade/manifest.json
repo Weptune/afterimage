@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "seed": 18122632,
+  "files": {
+    "train1/public.npz": "0414adc4cbf527640e4dc0f831fe44c6eb56b2669e439bc156dd00949711386f",
+    "train1/geometry.npz": "17d0b8ad1fae8198105a86372ae11b1a586ef17a51aa259e21153d143f3cb15c",
+    "train1/uncovered.npz": "5613962e666c4f5893d70b60a0daa1386c1f671408b12448d2b237c582dd75b1",
+    "train1/truth.npz": "226ba94641c838d9e54a7c5964cb70836a738e406ce372e7a6ef1158b72fad82",
+    "train2/public.npz": "5e3f8877188f718de3bcc7c2a3bd722da406e5c7413ef959537e6408a9be7b7b",
+    "train2/geometry.npz": "04e1cd70497f973a3f6f2747a0caa939f498252e852015a71aa04760319d3d5b",
+    "train2/uncovered.npz": "f87f54d18cc90ea68265fe678866cfc13419aefa3e1a3126cf146ad74dd29e4b",
+    "train2/truth.npz": "62c40c5b758ea53878d222cf02cfcf4a40ad6b98e92a7bfd317e8be0dd8b87a9",
+    "train3/public.npz": "8b42a6dc831a1fc8cc677f26a0b0c66d894636a8e4c365ab36b892f7984b6110",
+    "train3/geometry.npz": "89fbd6c91f5d2444f8f8e807a111428c88c424addea49e5adbc31bd796975c0e",
+    "train3/uncovered.npz": "0d69c67325c7cca7aa7d5774ab0b00ac204e6c2e1c3a162d8b30e535017383a5",
+    "train3/truth.npz": "9f1163e9cd14ba77e734f0d20bad2413b9c8de1d5a5ff19067f96d941a6ec15f",
+    "dev1/public.npz": "331deea54160a0eec0053e540f9ae4cfaab78f89bed84c2de30b6bb626486b0f",
+    "dev1/geometry.npz": "da6c37e9ea2a584ad95e35d0b45f6819ff98494f82e23f79b79751142bbb5384",
+    "dev1/uncovered.npz": "b105e8810902796b901e29e7c0291b917a77d6836b60f2d936d0b63ece91ff91",
+    "dev1/truth.npz": "4166ebd06a34802b360a514ddb46a0c39feb59f5a46b7828043ee1b41bd78f29",
+    "dev2/public.npz": "abe78f6278e2f549aff002eff3503448c3185b745248db0985821be5907f28c2",
+    "dev2/geometry.npz": "b68e96d2069ed32ce40a0b05277704eb1748c25004f65e86ec72ea6634d3956f",
+    "dev2/uncovered.npz": "4be0a7ee263cfac9112737272f574cb27c5f391ecce76b8834248eceecbc51a4",
+    "dev2/truth.npz": "6bb5fab98f51612440d649367d8f6c3170b0b2056cec175b9ead2241b0739f04",
+    "dev3/public.npz": "c62d44834f8778641f84f92aa647211b00024346a79172d5917b68441a805d1a",
+    "dev3/geometry.npz": "eaa4d4d8abe6516875894d619a913b40a69faa6fff930d68724d7187bb0acd77",
+    "dev3/uncovered.npz": "9e1ef16fd8558cf39572869f5d070232184cff9c26d3374b197e484b1ddebbe5",
+    "dev3/truth.npz": "e7e876b2dc49f5456a3841ed17283c746b58d172386ad2716c8d310d3dfb1006",
+    "transfer3/public.npz": "cf00a38bbcf0c13557b1f93e4faa34400d56029be24429071236a1ac870f8bcd",
+    "transfer3/geometry.npz": "ecfae20e9a941a75da36e68680b77239b292f209a0e78a8957b8c0683e01f54b",
+    "transfer3/uncovered.npz": "69d4c663014c16b0bdb7e1899b25a5d819422619a6cc2912a4752a0163219d9d",
+    "transfer3/truth.npz": "8b7818846ec45c6dda3f66327d8df5853e7037b962df2997b255ae19e4a4dc70",
+    "stress4/public.npz": "6d98c9f43ca204306bfd119c91926c870278c5d38a92b26003fc97d45a5ded72",
+    "stress4/geometry.npz": "5c959a028799ab57f805a489c9c18e84e37054b271ee55bb8d5566ff58c19c7c",
+    "stress4/uncovered.npz": "b7382bf92816bcdfcb7bce38cd58c0edd108f29548b09fe8267365b6548fab87",
+    "stress4/truth.npz": "7e03e03885ca46be6044c7b2d5ff86afb8a5609075a47f7dcbcf98c10abd57ec"
+  },
+  "groups": {
+    "train1": {
+      "families": 64,
+      "depth": 1,
+      "stream": 0
+    },
+    "train2": {
+      "families": 96,
+      "depth": 2,
+      "stream": 1
+    },
+    "train3": {
+      "families": 192,
+      "depth": 3,
+      "stream": 2
+    },
+    "dev1": {
+      "families": 64,
+      "depth": 1,
+      "stream": 3
+    },
+    "dev2": {
+      "families": 64,
+      "depth": 2,
+      "stream": 4
+    },
+    "dev3": {
+      "families": 128,
+      "depth": 3,
+      "stream": 5
+    },
+    "transfer3": {
+      "families": 128,
+      "depth": 3,
+      "stream": 6
+    },
+    "stress4": {
+      "families": 128,
+      "depth": 4,
+      "stream": 7
+    }
+  },
+  "source": {
+    "cascade": "4a6d3a6d90fb53ccedd8ad8fa404e706c37864fecb176fff67ae95b39c0d1d77",
+    "build_cascade": "cd66741b04dfb4a75dec5e70ae55bc40c7a755f1bd821c0c9456a9d6fe6ca50b"
+  }
+}

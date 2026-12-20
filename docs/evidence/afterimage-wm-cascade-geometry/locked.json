@@ -1,0 +1,797 @@
+{
+  "config": {
+    "seeds": [
+      3101,
+      3102,
+      3103,
+      3104,
+      3105
+    ],
+    "steps": 2400,
+    "batch": 1024,
+    "lr": 0.003,
+    "train": "train3",
+    "select": "dev3",
+    "seed_metric": "mean robust success",
+    "families": 512,
+    "gate": {
+      "gain": 0.03,
+      "positive_seeds": 4,
+      "lower_ci_above": 0
+    },
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "torch": "2.6.0+cu124",
+    "files": {
+      "cascade_models": "450b033769f41042955070791347fdc6567017abfd7d26d481f1b731e86c39b0",
+      "train_cascade": "7dc4d9b95019cfd5318632552fae4d37134a7736bd362a479d1a2b4965b2c24c",
+      "score_cascade": "7530f3dec98dcb7fa69f6b44922e81cf6825ce2392c9dcbcdafd72763bf74fe8",
+      "cascade": "4a6d3a6d90fb53ccedd8ad8fa404e706c37864fecb176fff67ae95b39c0d1d77",
+      "build_cascade": "cd66741b04dfb4a75dec5e70ae55bc40c7a755f1bd821c0c9456a9d6fe6ca50b"
+    },
+    "dataset": "a107d423624ae55f2548ad3a64e2f97131dc2f364fd1c1e28174c64120e7b0c2"
+  },
+  "runs": {
+    "utility": [
+      {
+        "loss": [
+          [
+            1,
+            0.6686081886291504
+          ],
+          [
+            100,
+            0.2850811779499054
+          ],
+          [
+            600,
+            0.025197431445121765
+          ],
+          [
+            1200,
+            0.01622631773352623
+          ],
+          [
+            2400,
+            0.011789370328187943
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2230,
+          "success": 0.7259114583333334,
+          "regret": 0.0006510416666666667,
+          "nominal": 0.7333984375,
+          "solvable_success": 0.9505541346973571,
+          "utility_mse": 0.001256650745365487,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 268
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 296
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 293
+            }
+          }
+        },
+        "params": 42817,
+        "sha256": "fc11d12b066a863ad77c0afdc19a689af96c700528e2bad64f8216110a983f1a",
+        "seconds": 4.239506800018717
+      },
+      {
+        "loss": [
+          [
+            1,
+            0.7203978300094604
+          ],
+          [
+            100,
+            0.3083617687225342
+          ],
+          [
+            600,
+            0.052594155073165894
+          ],
+          [
+            1200,
+            0.02508506365120411
+          ],
+          [
+            2400,
+            0.018899431452155113
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666667,
+          "regret": 0.0003255208333333333,
+          "nominal": 0.7333984375,
+          "solvable_success": 0.9509803921568628,
+          "utility_mse": 0.0022988263381532744,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 42817,
+        "sha256": "0ef85d5a1e59bb1d513fe11f1a8fae85526853bdd8ef6de0e9acf6ff085d89ef",
+        "seconds": 1.422599000041373
+      },
+      {
+        "loss": [
+          [
+            1,
+            0.6535348296165466
+          ],
+          [
+            100,
+            0.31253790855407715
+          ],
+          [
+            600,
+            0.040210921317338943
+          ],
+          [
+            1200,
+            0.01728341542184353
+          ],
+          [
+            2400,
+            0.00885503739118576
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0010030818347315333,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 42817,
+        "sha256": "ed8331667f497125900e404610c530427cdec0cf9f49c3d25410cabd709cf4e0",
+        "seconds": 1.4427114999853075
+      },
+      {
+        "loss": [
+          [
+            1,
+            0.7405163645744324
+          ],
+          [
+            100,
+            0.2853022813796997
+          ],
+          [
+            600,
+            0.045184873044490814
+          ],
+          [
+            1200,
+            0.03159644827246666
+          ],
+          [
+            2400,
+            0.011428594589233398
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666667,
+          "regret": 0.0003255208333333333,
+          "nominal": 0.7333984375,
+          "solvable_success": 0.9509803921568628,
+          "utility_mse": 0.001827920300553235,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 42817,
+        "sha256": "6294bd39e597b9d70fbda9367db712dbfd207ac9881c157e8e3ef16d6d56bd0e",
+        "seconds": 1.443637199990917
+      },
+      {
+        "loss": [
+          [
+            1,
+            0.7296890616416931
+          ],
+          [
+            100,
+            0.3024696707725525
+          ],
+          [
+            600,
+            0.049703508615493774
+          ],
+          [
+            1200,
+            0.023904703557491302
+          ],
+          [
+            2400,
+            0.015574456192553043
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.001904456178448511,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 42817,
+        "sha256": "17c574f057f633125c14e220fa12f8d379a2f1b0d6fab01d3abdf59bc3099394",
+        "seconds": 1.4513715999783017
+      }
+    ],
+    "parallel": [
+      {
+        "loss": [
+          [
+            1,
+            1.3666309118270874
+          ],
+          [
+            100,
+            0.3498828113079071
+          ],
+          [
+            600,
+            0.039818793535232544
+          ],
+          [
+            1200,
+            0.022325854748487473
+          ],
+          [
+            2400,
+            0.015565955080091953
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.000940901402458188,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "46bbf5017bfce78ec14f6b09c92452444fa838c79af0b017494d799863804b02",
+        "seconds": 2.995694600045681
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3761310577392578
+          ],
+          [
+            100,
+            0.361588716506958
+          ],
+          [
+            600,
+            0.041990943253040314
+          ],
+          [
+            1200,
+            0.03161986544728279
+          ],
+          [
+            2400,
+            0.018931418657302856
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0009322183556378299,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "a8033955b145b94b21224f1234409c2ff647d6e0992980267a5a5ac12668b3ea",
+        "seconds": 2.955886300012935
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3085336685180664
+          ],
+          [
+            100,
+            0.32569095492362976
+          ],
+          [
+            600,
+            0.05174455791711807
+          ],
+          [
+            1200,
+            0.025826260447502136
+          ],
+          [
+            2400,
+            0.01596919819712639
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0010879925945380328,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "3dfddbcb784a3ee844cdc855229f785afaa41bec5abe78ed1b508d658c12884e",
+        "seconds": 2.9561417999793775
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3106788396835327
+          ],
+          [
+            100,
+            0.323051780462265
+          ],
+          [
+            600,
+            0.06167812645435333
+          ],
+          [
+            1200,
+            0.03182549029588699
+          ],
+          [
+            2400,
+            0.01652567833662033
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.0013039423530144553,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "3947e75eff7a64772593259ff8100d47e2ef8224d139a5b1d518ed32e93b45db",
+        "seconds": 2.9585913999471813
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.336795449256897
+          ],
+          [
+            100,
+            0.32863643765449524
+          ],
+          [
+            600,
+            0.043618861585855484
+          ],
+          [
+            1200,
+            0.02620190754532814
+          ],
+          [
+            2400,
+            0.017121151089668274
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0010478960892358416,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "b772a06afefe3d3329502322d1e9eb75c0a2cf6d58ecb1045fb088b665a99aed",
+        "seconds": 2.978756800002884
+      }
+    ],
+    "rollout": [
+      {
+        "loss": [
+          [
+            1,
+            1.3669424057006836
+          ],
+          [
+            100,
+            0.3662812113761902
+          ],
+          [
+            600,
+            0.03949642926454544
+          ],
+          [
+            1200,
+            0.024114008992910385
+          ],
+          [
+            2400,
+            0.014905760996043682
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.0008637090250521724,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "94d6086b91037f25a95aff48c1db0c6ca5c3ea2eb7a70b0ff5c23b5a779e5845",
+        "seconds": 3.843135599978268
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3765754699707031
+          ],
+          [
+            100,
+            0.3465856909751892
+          ],
+          [
+            600,
+            0.057436149567365646
+          ],
+          [
+            1200,
+            0.02773037552833557
+          ],
+          [
+            2400,
+            0.019828341901302338
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.0009723591664216219,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "a7b804776176de1ae183fbfeb138e94c24c459f89f81057d8d6c7a5fe894ca0a",
+        "seconds": 3.849030500045046
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3071918487548828
+          ],
+          [
+            100,
+            0.32953840494155884
+          ],
+          [
+            600,
+            0.056018054485321045
+          ],
+          [
+            1200,
+            0.023456845432519913
+          ],
+          [
+            2400,
+            0.016190599650144577
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0009439552832622409,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "44d4ea9686ac0b064ca97ff024a01a4df13436805c0e2fecda99769ec21afb29",
+        "seconds": 3.850590399990324
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3106755018234253
+          ],
+          [
+            100,
+            0.37821096181869507
+          ],
+          [
+            600,
+            0.04470708221197128
+          ],
+          [
+            1200,
+            0.03391736373305321
+          ],
+          [
+            2400,
+            0.014433499425649643
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2232,
+          "success": 0.7265625,
+          "regret": 0.0,
+          "nominal": 0.734375,
+          "solvable_success": 0.9514066496163683,
+          "utility_mse": 0.0008436571707066589,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 270
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 295
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "e895533ba4d55e09f1e947bb671e95079b70dcbcb1716287db7828220e003210",
+        "seconds": 3.8469586999854073
+      },
+      {
+        "loss": [
+          [
+            1,
+            1.3370344638824463
+          ],
+          [
+            100,
+            0.3283003270626068
+          ],
+          [
+            600,
+            0.04139057174324989
+          ],
+          [
+            1200,
+            0.025974256917834282
+          ],
+          [
+            2400,
+            0.018447816371917725
+          ]
+        ],
+        "dev": {
+          "decisions": 1024,
+          "executions": 2231,
+          "success": 0.7262369791666666,
+          "regret": 0.00032552083333333337,
+          "nominal": 0.734375,
+          "solvable_success": 0.9509803921568627,
+          "utility_mse": 0.0009887940250251999,
+          "pairs": {
+            "geometry": {
+              "disjoint_solvable": 270,
+              "both_optimal": 269
+            },
+            "kick": {
+              "disjoint_solvable": 297,
+              "both_optimal": 297
+            },
+            "goal": {
+              "disjoint_solvable": 295,
+              "both_optimal": 294
+            }
+          }
+        },
+        "params": 46207,
+        "sha256": "430a58ed32a0a666d86039200c23ce9fe353c32669d95c1cbe9ffba73ef5a0da",
+        "seconds": 3.8653039000346325
+      }
+    ]
+  },
+  "dev_means": {
+    "utility": 0.7262369791666666,
+    "parallel": 0.7263671875,
+    "rollout": 0.7264322916666666
+  },
+  "comparator": "parallel"
+}

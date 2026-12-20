@@ -1,0 +1,137 @@
+{
+  "all": {
+    "goals": 294,
+    "residualVsAnalytic": {
+      "gainAll": 9,
+      "lossAll": 13,
+      "tieAll": 238,
+      "split": 0,
+      "partialGain": 12,
+      "partialLoss": 22
+    },
+    "cfVsAnalytic": {
+      "gainAll": 5,
+      "lossAll": 12,
+      "tieAll": 233,
+      "split": 0,
+      "partialGain": 18,
+      "partialLoss": 26
+    },
+    "cfVsResidual": {
+      "gainAll": 1,
+      "lossAll": 1,
+      "tieAll": 233,
+      "split": 11,
+      "partialGain": 22,
+      "partialLoss": 26
+    }
+  },
+  "both": {
+    "goals": 54,
+    "residualVsAnalytic": {
+      "gainAll": 2,
+      "lossAll": 3,
+      "tieAll": 40,
+      "split": 0,
+      "partialGain": 3,
+      "partialLoss": 6
+    },
+    "cfVsAnalytic": {
+      "gainAll": 1,
+      "lossAll": 4,
+      "tieAll": 38,
+      "split": 0,
+      "partialGain": 5,
+      "partialLoss": 6
+    },
+    "cfVsResidual": {
+      "gainAll": 0,
+      "lossAll": 0,
+      "tieAll": 39,
+      "split": 2,
+      "partialGain": 5,
+      "partialLoss": 8
+    }
+  },
+  "new-world": {
+    "goals": 78,
+    "residualVsAnalytic": {
+      "gainAll": 3,
+      "lossAll": 8,
+      "tieAll": 61,
+      "split": 0,
+      "partialGain": 1,
+      "partialLoss": 5
+    },
+    "cfVsAnalytic": {
+      "gainAll": 2,
+      "lossAll": 4,
+      "tieAll": 59,
+      "split": 0,
+      "partialGain": 3,
+      "partialLoss": 10
+    },
+    "cfVsResidual": {
+      "gainAll": 0,
+      "lossAll": 0,
+      "tieAll": 64,
+      "split": 2,
+      "partialGain": 8,
+      "partialLoss": 4
+    }
+  },
+  "new-law": {
+    "goals": 68,
+    "residualVsAnalytic": {
+      "gainAll": 3,
+      "lossAll": 1,
+      "tieAll": 51,
+      "split": 0,
+      "partialGain": 8,
+      "partialLoss": 5
+    },
+    "cfVsAnalytic": {
+      "gainAll": 1,
+      "lossAll": 2,
+      "tieAll": 51,
+      "split": 0,
+      "partialGain": 10,
+      "partialLoss": 4
+    },
+    "cfVsResidual": {
+      "gainAll": 0,
+      "lossAll": 1,
+      "tieAll": 48,
+      "split": 6,
+      "partialGain": 6,
+      "partialLoss": 7
+    }
+  },
+  "familiar": {
+    "goals": 94,
+    "residualVsAnalytic": {
+      "gainAll": 1,
+      "lossAll": 1,
+      "tieAll": 86,
+      "split": 0,
+      "partialGain": 0,
+      "partialLoss": 6
+    },
+    "cfVsAnalytic": {
+      "gainAll": 1,
+      "lossAll": 2,
+      "tieAll": 85,
+      "split": 0,
+      "partialGain": 0,
+      "partialLoss": 6
+    },
+    "cfVsResidual": {
+      "gainAll": 1,
+      "lossAll": 0,
+      "tieAll": 82,
+      "split": 1,
+      "partialGain": 3,
+      "partialLoss": 7
+    }
+  }
+}

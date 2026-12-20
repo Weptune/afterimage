@@ -1,0 +1,560 @@
+{
+  "mujoco": "3.17.0",
+  "budgetIncludingHold": 96,
+  "stages": 3,
+  "seed": 3181,
+  "successes": 10,
+  "cases": [
+    {
+      "world": "cartpole",
+      "prompt": "Move the cart at least 25 cm forward",
+      "seconds": 0.6,
+      "steps": 60,
+      "hold": false,
+      "found": true,
+      "trials": 2,
+      "unstable": 0,
+      "searchMs": 2,
+      "best": 1.6485221627828524,
+      "holdMeasurement": 0.0,
+      "measurement": 1.6485221627828524,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          1.0
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "cartpole",
+      "prompt": "Set slider to 20 cm",
+      "seconds": 1.0,
+      "steps": 100,
+      "hold": false,
+      "found": true,
+      "trials": 35,
+      "unstable": 0,
+      "searchMs": 49,
+      "best": 0.19795136248933834,
+      "holdMeasurement": 0.0,
+      "measurement": 0.19795136248933834,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          -0.3518961220747992
+        ],
+        "schedule": [
+          {
+            "tick": 33,
+            "values": [
+              0.6659296917357655
+            ]
+          },
+          {
+            "tick": 66,
+            "values": [
+              0.18242909807343158
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "pendulum",
+      "prompt": "Turn hinge to 45 degrees",
+      "seconds": 1.0,
+      "steps": 50,
+      "hold": false,
+      "found": true,
+      "trials": 6,
+      "unstable": 0,
+      "searchMs": 1,
+      "best": 0.724634487433287,
+      "holdMeasurement": 0.0,
+      "measurement": 0.724634487433287,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.1
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "finger",
+      "prompt": "Finish sensor proximal above 0.1",
+      "seconds": 0.7000000000000001,
+      "steps": 70,
+      "hold": false,
+      "found": true,
+      "trials": 2,
+      "unstable": 0,
+      "searchMs": 1,
+      "best": 1.967023418131747,
+      "holdMeasurement": -1.5707963267948966,
+      "measurement": 1.967023418131747,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          1.0,
+          0.0
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "finger",
+      "prompt": "Distal touches spinner",
+      "seconds": 1.0,
+      "steps": 100,
+      "hold": false,
+      "found": true,
+      "trials": 2,
+      "unstable": 0,
+      "searchMs": 12,
+      "best": 0.13,
+      "holdMeasurement": 0.0,
+      "measurement": 1.0,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          1.0,
+          0.0
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "reacher",
+      "prompt": "Bring finger within 8 cm of geom target",
+      "seconds": 1.2,
+      "steps": 60,
+      "hold": false,
+      "found": true,
+      "trials": 4,
+      "unstable": 0,
+      "searchMs": 2,
+      "best": 0.03183905229727412,
+      "holdMeasurement": 0.24,
+      "measurement": 0.03183905229727412,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.0,
+          1.0
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "reacher",
+      "prompt": "Set wrist to -60 degrees",
+      "seconds": 1.2,
+      "steps": 60,
+      "hold": false,
+      "found": true,
+      "trials": 41,
+      "unstable": 0,
+      "searchMs": 27,
+      "best": -1.0978044648640704,
+      "holdMeasurement": 0.0,
+      "measurement": -1.0978044648640704,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          -0.26894716577689814,
+          -0.2732983987166545
+        ],
+        "schedule": [
+          {
+            "tick": 20,
+            "values": [
+              0.04502968950470006,
+              0.1079099211748796
+            ]
+          },
+          {
+            "tick": 40,
+            "values": [
+              0.12011132554608671,
+              -0.39320388702558295
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "ball_in_cup",
+      "prompt": "Raise the cup at least 10 cm",
+      "seconds": 0.5,
+      "steps": 250,
+      "hold": false,
+      "found": true,
+      "trials": 4,
+      "unstable": 0,
+      "searchMs": 5,
+      "best": 0.1854333945248393,
+      "holdMeasurement": -0.06393246597149294,
+      "measurement": 0.1854333945248393,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.0,
+          1.0
+        ],
+        "schedule": []
+      }
+    },
+    {
+      "world": "ball_in_cup",
+      "prompt": "Place ball within 5 cm of site target",
+      "seconds": 0.5,
+      "steps": 250,
+      "hold": false,
+      "found": false,
+      "trials": 96,
+      "unstable": 0,
+      "searchMs": 186,
+      "best": 0.24944630593812836,
+      "holdMeasurement": 0.35856582928530845
+    },
+    {
+      "world": "walker",
+      "prompt": "Move torso at least 10 cm forward",
+      "seconds": 0.5,
+      "steps": 200,
+      "hold": false,
+      "found": true,
+      "trials": 19,
+      "unstable": 0,
+      "searchMs": 53,
+      "best": 0.10876546926432079,
+      "holdMeasurement": -0.00022184139775749628,
+      "measurement": 0.10876546926432079,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          -0.35960007553286083,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.7126058798308157
+        ],
+        "schedule": [
+          {
+            "tick": 66,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -0.7470612888731962,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "tick": 133,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -0.33620883599090723,
+              0.7964220952758265,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "cheetah",
+      "prompt": "Move torso at least 20 cm forward",
+      "seconds": 0.8,
+      "steps": 80,
+      "hold": false,
+      "found": true,
+      "trials": 27,
+      "unstable": 0,
+      "searchMs": 41,
+      "best": 0.2553004544167561,
+      "holdMeasurement": -0.0013566948412488198,
+      "measurement": 0.2553004544167561,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          -0.4916319813054172,
+          -0.9410538011419807,
+          -0.004823501247813347,
+          0.06097864217292801,
+          0.0,
+          0.8150681388579635
+        ],
+        "schedule": [
+          {
+            "tick": 26,
+            "values": [
+              -0.04204235343478528,
+              -1.0,
+              -0.11340988213736271,
+              -0.6437643803131214,
+              0.0012477023870618928,
+              -0.023466136970017554
+            ]
+          },
+          {
+            "tick": 53,
+            "values": [
+              0.1961637432453584,
+              -0.9717654109360953,
+              0.017789601544382597,
+              -0.3013561103640176,
+              -0.22818090274487968,
+              -0.038055124936126866
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "hopper",
+      "prompt": "Raise torso at least 5 cm",
+      "seconds": 0.5,
+      "steps": 100,
+      "hold": false,
+      "found": false,
+      "trials": 96,
+      "unstable": 0,
+      "searchMs": 182,
+      "best": -0.06222239694358467,
+      "holdMeasurement": -0.3433386163902039
+    }
+  ],
+  "precisionFollowup": [
+    {
+      "world": "cartpole",
+      "prompt": "Move the cart 25 cm forward",
+      "seconds": 0.6,
+      "steps": 60,
+      "hold": false,
+      "found": true,
+      "trials": 17,
+      "unstable": 0,
+      "searchMs": 22,
+      "best": 0.24354942840971508,
+      "holdMeasurement": 0.0,
+      "measurement": 0.24354942840971508,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.18981786334711973
+        ],
+        "schedule": [
+          {
+            "tick": 20,
+            "values": [
+              0.017447127291331833
+            ]
+          },
+          {
+            "tick": 40,
+            "values": [
+              0.20567907212909062
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "ball_in_cup",
+      "prompt": "Raise the cup 10 cm",
+      "seconds": 0.5,
+      "steps": 250,
+      "hold": false,
+      "found": true,
+      "trials": 14,
+      "unstable": 0,
+      "searchMs": 32,
+      "best": 0.10268461039391164,
+      "holdMeasurement": -0.06393246597149294,
+      "measurement": 0.10268461039391164,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.28461127600568425,
+          -0.20069544195612887
+        ],
+        "schedule": [
+          {
+            "tick": 83,
+            "values": [
+              -0.39605921089373997,
+              0.8676825884200277
+            ]
+          },
+          {
+            "tick": 166,
+            "values": [
+              0.5743932286710989,
+              0.58007486557062
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "walker",
+      "prompt": "Move torso 10 cm forward",
+      "seconds": 0.5,
+      "steps": 200,
+      "hold": false,
+      "found": true,
+      "trials": 19,
+      "unstable": 0,
+      "searchMs": 75,
+      "best": 0.10876546926432079,
+      "holdMeasurement": -0.00022184139775749628,
+      "measurement": 0.10876546926432079,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          -0.35960007553286083,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.7126058798308157
+        ],
+        "schedule": [
+          {
+            "tick": 66,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -0.7470612888731962,
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "tick": 133,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -0.33620883599090723,
+              0.7964220952758265,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "cheetah",
+      "prompt": "Move torso 20 cm forward",
+      "seconds": 0.8,
+      "steps": 80,
+      "hold": false,
+      "found": true,
+      "trials": 39,
+      "unstable": 0,
+      "searchMs": 63,
+      "best": 0.1909660729202454,
+      "holdMeasurement": -0.0013566948412488198,
+      "measurement": 0.1909660729202454,
+      "maxStateError": 0.0,
+      "actions": {
+        "mode": "direct",
+        "kp": 42,
+        "kd": 9,
+        "values": [
+          0.8115994550512046,
+          -0.19007109329260974,
+          0.8634969650756679,
+          -0.7467083961817729,
+          -0.13459930332272108,
+          -0.0426224695666554
+        ],
+        "schedule": [
+          {
+            "tick": 26,
+            "values": [
+              -0.5502986382627529,
+              0.8683940912809383,
+              -0.3938046662559591,
+              -0.06011284753333726,
+              -0.4915328864559769,
+              -0.2697266827398409
+            ]
+          },
+          {
+            "tick": 53,
+            "values": [
+              -0.17476799865810547,
+              -0.7714136828509328,
+              0.2166290868549576,
+              1.0,
+              -0.9600352971445557,
+              -0.17247624743658818
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "world": "hopper",
+      "prompt": "Raise torso 5 cm",
+      "seconds": 0.5,
+      "steps": 100,
+      "hold": false,
+      "found": false,
+      "trials": 96,
+      "unstable": 0,
+      "searchMs": 166,
+      "best": -0.06222239694358467,
+      "holdMeasurement": -0.3433386163902039
+    }
+  ]
+}

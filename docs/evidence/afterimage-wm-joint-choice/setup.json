@@ -1,0 +1,133 @@
+{
+  "start": "e9ee4bf41ea4a6724a95c3d3f6be0b9634dfba0961231f2bc610462c04138801",
+  "code": "012dc8573e405eec4dc338cfd9c22a5d6d5f980799ab3c86b0c033cf133e806d",
+  "previous": "40d3323657e75580249d5bb815b2eab5ebe7992294b504e665f7314152f86b1a",
+  "runs": [
+    [
+      "imagined",
+      "choice",
+      1
+    ],
+    [
+      "imagined",
+      "control",
+      1
+    ],
+    [
+      "observed",
+      "choice",
+      1
+    ],
+    [
+      "observed",
+      "control",
+      1
+    ],
+    [
+      "imagined",
+      "choice",
+      2
+    ],
+    [
+      "imagined",
+      "control",
+      2
+    ]
+  ],
+  "layout": 8,
+  "seed": 1729,
+  "common": [
+    8,
+    3,
+    2
+  ],
+  "aims_mm": [
+    -37.745182037353516,
+    5.4193501472473145,
+    90.39693450927734,
+    15.03499698638916,
+    44.24125671386719,
+    -77.11763763427734,
+    -12.571320533752441,
+    -119.28001403808594,
+    -82.43589782714844,
+    115.27896118164062,
+    73.95599365234375
+  ],
+  "labels": [
+    [
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    ],
+    [
+      [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    ]
+  ],
+  "steps": 100,
+  "tail": [
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "grid_steps": [
+    50,
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "coefficient": 1.0,
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU"
+}

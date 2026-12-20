@@ -1,0 +1,115 @@
+{
+  "widths": {
+    "32": {
+      "params": 104808,
+      "forward_seconds": 16.49376000277698,
+      "training_minutes_scenario": [
+        0.824688000138849,
+        1.649376000277698
+      ],
+      "fp32_weights_mib": 0.399810791015625,
+      "adam_persistent_mib": 1.5992431640625,
+      "full_batch_residual_mib": 4.5
+    },
+    "96": {
+      "params": 904232,
+      "forward_seconds": 30.904079927131534,
+      "training_minutes_scenario": [
+        1.5452039963565767,
+        3.0904079927131534
+      ],
+      "fp32_weights_mib": 3.449371337890625,
+      "adam_persistent_mib": 13.7974853515625,
+      "full_batch_residual_mib": 13.5
+    },
+    "224": {
+      "params": 4862376,
+      "forward_seconds": 77.97552002593875,
+      "training_minutes_scenario": [
+        3.8987760012969375,
+        7.797552002593875
+      ],
+      "fp32_weights_mib": 18.548492431640625,
+      "adam_persistent_mib": 74.1939697265625,
+      "full_batch_residual_mib": 31.5
+    },
+    "448": {
+      "params": 19358536,
+      "forward_seconds": 209.2586398590356,
+      "training_minutes_scenario": [
+        10.46293199295178,
+        20.92586398590356
+      ],
+      "fp32_weights_mib": 73.84695434570312,
+      "adam_persistent_mib": 295.3878173828125,
+      "full_batch_residual_mib": 63.0
+    },
+    "736": {
+      "params": 52152232,
+      "forward_seconds": 472.1095200162381,
+      "training_minutes_scenario": [
+        23.605476000811905,
+        47.21095200162381
+      ],
+      "fp32_weights_mib": 198.94497680664062,
+      "adam_persistent_mib": 795.7799072265625,
+      "full_batch_residual_mib": 103.5
+    }
+  },
+  "stages": {
+    "pilot": {
+      "runs": 8,
+      "samples": 4915200,
+      "fp32_weights_gib": 0.07401680946350098,
+      "local_training_hours_scenario": [
+        0.3148976000957191,
+        0.6297952001914382
+      ]
+    },
+    "corners": {
+      "runs": 88,
+      "samples": 54067200,
+      "fp32_weights_gib": 0.8141849040985107,
+      "local_training_hours_scenario": [
+        3.46387360105291,
+        6.92774720210582
+      ]
+    },
+    "interior": {
+      "runs": 228,
+      "samples": 140083200,
+      "fp32_weights_gib": 1.4740530252456665,
+      "local_training_hours_scenario": [
+        7.5048311948776245,
+        15.009662389755249
+      ]
+    },
+    "extension": {
+      "runs": 24,
+      "samples": 14745600,
+      "fp32_weights_gib": 3.1967804431915283,
+      "local_training_hours_scenario": [
+        6.813681598752737,
+        13.627363197505474
+      ]
+    },
+    "core": {
+      "runs": 324,
+      "samples": 199065600,
+      "fp32_weights_gib": 2.3622547388076782,
+      "local_training_hours_scenario": [
+        11.283602396026254,
+        22.567204792052507
+      ]
+    },
+    "all": {
+      "runs": 348,
+      "samples": 213811200,
+      "fp32_weights_gib": 5.5590351819992065,
+      "local_training_hours_scenario": [
+        18.09728399477899,
+        36.19456798955798
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "dry": {
+    "stopped": 4024,
+    "total": 12800,
+    "methods": {
+      "nominal": {
+        "mae_m_s": 0.4681742787361145,
+        "mean_predicted_speed_when_stopped": 0.6436602473258972,
+        "fraction_below_01_when_stopped": 0.0
+      },
+      "replay": {
+        "mae_m_s": 0.18164387345314026,
+        "mean_predicted_speed_when_stopped": 0.061948731541633606,
+        "fraction_below_01_when_stopped": 0.9239562624254473
+      },
+      "source_id": {
+        "mae_m_s": 0.34042075276374817,
+        "mean_predicted_speed_when_stopped": 0.4536442756652832,
+        "fraction_below_01_when_stopped": 0.0
+      },
+      "direct": {
+        "mae_m_s": 0.1864517480134964,
+        "mean_predicted_speed_when_stopped": 0.27629759907722473,
+        "fraction_below_01_when_stopped": 0.044831013916500996
+      },
+      "rollout": {
+        "mae_m_s": 0.17135360836982727,
+        "mean_predicted_speed_when_stopped": 0.23613283038139343,
+        "fraction_below_01_when_stopped": 0.025347912524850896
+      },
+      "direct_blind": {
+        "mae_m_s": 0.4896768629550934,
+        "mean_predicted_speed_when_stopped": 0.6083385348320007,
+        "fraction_below_01_when_stopped": 0.00029821073558648114
+      },
+      "rollout_blind": {
+        "mae_m_s": 0.4695281982421875,
+        "mean_predicted_speed_when_stopped": 0.5848639607429504,
+        "fraction_below_01_when_stopped": 0.0009443339960238568
+      }
+    }
+  },
+  "curl": {
+    "paired_launches": 6091,
+    "true_separation_mm": 101.34766901600798,
+    "methods": {
+      "nominal": {
+        "sign_accuracy": 0.5,
+        "paired_order_half_credit_ties": 0.5,
+        "signed_separation_mm": 0.0
+      },
+      "replay": {
+        "sign_accuracy": 1.0,
+        "paired_order_half_credit_ties": 1.0,
+        "signed_separation_mm": 101.34766898477177
+      },
+      "source_id": {
+        "sign_accuracy": 0.4936791988179281,
+        "paired_order_half_credit_ties": 0.48612707273025774,
+        "signed_separation_mm": -1.308974123960973e-07
+      },
+      "direct": {
+        "sign_accuracy": 0.8500902971597439,
+        "paired_order_half_credit_ties": 0.9054014119192251,
+        "signed_separation_mm": 47.63293355877982
+      },
+      "rollout": {
+        "sign_accuracy": 0.8352323099655229,
+        "paired_order_half_credit_ties": 0.9004432769660154,
+        "signed_separation_mm": 40.04276333420034
+      },
+      "direct_blind": {
+        "sign_accuracy": 0.5,
+        "paired_order_half_credit_ties": 0.5,
+        "signed_separation_mm": 0.0
+      },
+      "rollout_blind": {
+        "sign_accuracy": 0.5,
+        "paired_order_half_credit_ties": 0.5,
+        "signed_separation_mm": 0.0
+      }
+    }
+  }
+}

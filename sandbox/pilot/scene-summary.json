@@ -1,0 +1,2086 @@
+{
+  "digest": "44d80a01bc2c1f29424959b087e06cd924cbde4f9bc0db29db2b6608f4e789dc",
+  "browser": "145.0.7632.6",
+  "engine": {
+    "original": {
+      "relay": {
+        "n": 128,
+        "geometry": {
+          "solved": 103,
+          "first": 21,
+          "sceneSolves": 0,
+          "meanCalls": 9.742,
+          "meanMs": 41.205,
+          "medianMs": 42.425,
+          "p90Ms": 62.95
+        },
+        "hybrid": {
+          "solved": 108,
+          "first": 25,
+          "sceneSolves": 0,
+          "meanCalls": 8.359,
+          "meanMs": 36.465,
+          "medianMs": 38.9,
+          "p90Ms": 62.7
+        },
+        "scene": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 11.2,
+          "medianMs": 11,
+          "p90Ms": 12.55
+        },
+        "sceneHybrid": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 11.369,
+          "medianMs": 11,
+          "p90Ms": 12.9
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 25,
+            "bOnly": 0,
+            "both": 103,
+            "pSign": 5.96e-8,
+            "meanDeltaMs": -30.005,
+            "intervalMs": [
+              -33.021,
+              -26.843
+            ],
+            "commonSolvedDeltaMs": -24.178,
+            "faster": 117
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 20,
+            "bOnly": 0,
+            "both": 108,
+            "pSign": 0.000001907,
+            "meanDeltaMs": -25.096,
+            "intervalMs": [
+              -28.57,
+              -21.584
+            ],
+            "commonSolvedDeltaMs": -19.089,
+            "faster": 115
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 128,
+            "pSign": 1,
+            "meanDeltaMs": 0.169,
+            "intervalMs": [
+              -0.007,
+              0.345
+            ],
+            "commonSolvedDeltaMs": 0.169,
+            "faster": 49
+          }
+        ]
+      },
+      "bank": {
+        "n": 128,
+        "geometry": {
+          "solved": 40,
+          "first": 5,
+          "sceneSolves": 0,
+          "meanCalls": 13.297,
+          "meanMs": 60.994,
+          "medianMs": 68.4,
+          "p90Ms": 80.6
+        },
+        "hybrid": {
+          "solved": 51,
+          "first": 9,
+          "sceneSolves": 0,
+          "meanCalls": 12.531,
+          "meanMs": 57.587,
+          "medianMs": 66.475,
+          "p90Ms": 80.6
+        },
+        "scene": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 12.467,
+          "medianMs": 12.275,
+          "p90Ms": 14.75
+        },
+        "sceneHybrid": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 12.67,
+          "medianMs": 12.4,
+          "p90Ms": 15
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 88,
+            "bOnly": 0,
+            "both": 40,
+            "pSign": 6.462e-27,
+            "meanDeltaMs": -48.527,
+            "intervalMs": [
+              -52.04,
+              -44.886
+            ],
+            "commonSolvedDeltaMs": -22.346,
+            "faster": 127
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 77,
+            "bOnly": 0,
+            "both": 51,
+            "pSign": 1.323e-23,
+            "meanDeltaMs": -44.917,
+            "intervalMs": [
+              -48.589,
+              -41.072
+            ],
+            "commonSolvedDeltaMs": -21.801,
+            "faster": 125
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 128,
+            "pSign": 1,
+            "meanDeltaMs": 0.203,
+            "intervalMs": [
+              0.024,
+              0.389
+            ],
+            "commonSolvedDeltaMs": 0.203,
+            "faster": 48
+          }
+        ]
+      },
+      "window": {
+        "n": 128,
+        "geometry": {
+          "solved": 116,
+          "first": 7,
+          "sceneSolves": 0,
+          "meanCalls": 6.008,
+          "meanMs": 21.207,
+          "medianMs": 18.9,
+          "p90Ms": 38.25
+        },
+        "hybrid": {
+          "solved": 79,
+          "first": 0,
+          "sceneSolves": 0,
+          "meanCalls": 9.664,
+          "meanMs": 31.732,
+          "medianMs": 26.4,
+          "p90Ms": 51.95
+        },
+        "scene": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 9.609,
+          "medianMs": 9.575,
+          "p90Ms": 11.5
+        },
+        "sceneHybrid": {
+          "solved": 128,
+          "first": 128,
+          "sceneSolves": 128,
+          "meanCalls": 2,
+          "meanMs": 9.76,
+          "medianMs": 9.6,
+          "p90Ms": 11.6
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 12,
+            "bOnly": 0,
+            "both": 116,
+            "pSign": 0.0004883,
+            "meanDeltaMs": -11.598,
+            "intervalMs": [
+              -13.588,
+              -9.853
+            ],
+            "commonSolvedDeltaMs": -8.664,
+            "faster": 127
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 49,
+            "bOnly": 0,
+            "both": 79,
+            "pSign": 3.553e-15,
+            "meanDeltaMs": -21.972,
+            "intervalMs": [
+              -24.613,
+              -19.422
+            ],
+            "commonSolvedDeltaMs": -10.871,
+            "faster": 128
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 128,
+            "pSign": 1,
+            "meanDeltaMs": 0.15,
+            "intervalMs": [
+              -0.012,
+              0.318
+            ],
+            "commonSolvedDeltaMs": 0.15,
+            "faster": 49
+          }
+        ]
+      },
+      "all": {
+        "n": 384,
+        "geometry": {
+          "solved": 259,
+          "first": 33,
+          "sceneSolves": 0,
+          "meanCalls": 9.682,
+          "meanMs": 41.135,
+          "medianMs": 40.2,
+          "p90Ms": 73.45
+        },
+        "hybrid": {
+          "solved": 238,
+          "first": 34,
+          "sceneSolves": 0,
+          "meanCalls": 10.185,
+          "meanMs": 41.928,
+          "medianMs": 42.925,
+          "p90Ms": 73.35
+        },
+        "scene": {
+          "solved": 384,
+          "first": 384,
+          "sceneSolves": 384,
+          "meanCalls": 2,
+          "meanMs": 11.092,
+          "medianMs": 10.925,
+          "p90Ms": 13.35
+        },
+        "sceneHybrid": {
+          "solved": 384,
+          "first": 384,
+          "sceneSolves": 384,
+          "meanCalls": 2,
+          "meanMs": 11.266,
+          "medianMs": 10.975,
+          "p90Ms": 13.65
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 125,
+            "bOnly": 0,
+            "both": 259,
+            "pSign": 4.702e-38,
+            "meanDeltaMs": -30.043,
+            "intervalMs": [
+              -32.282,
+              -27.779
+            ],
+            "commonSolvedDeltaMs": -16.947,
+            "faster": 371
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 146,
+            "bOnly": 0,
+            "both": 238,
+            "pSign": 2.242e-44,
+            "meanDeltaMs": -30.662,
+            "intervalMs": [
+              -32.85,
+              -28.385
+            ],
+            "commonSolvedDeltaMs": -16.942,
+            "faster": 368
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 384,
+            "pSign": 1,
+            "meanDeltaMs": 0.174,
+            "intervalMs": [
+              0.075,
+              0.271
+            ],
+            "commonSolvedDeltaMs": 0.174,
+            "faster": 146
+          }
+        ]
+      }
+    },
+    "stress": {
+      "relay": {
+        "n": 64,
+        "geometry": {
+          "solved": 57,
+          "first": 12,
+          "sceneSolves": 0,
+          "meanCalls": 9.438,
+          "meanMs": 39.196,
+          "medianMs": 40.4,
+          "p90Ms": 56.85
+        },
+        "hybrid": {
+          "solved": 55,
+          "first": 17,
+          "sceneSolves": 0,
+          "meanCalls": 7.984,
+          "meanMs": 33.822,
+          "medianMs": 37.525,
+          "p90Ms": 59.6
+        },
+        "scene": {
+          "solved": 64,
+          "first": 64,
+          "sceneSolves": 64,
+          "meanCalls": 2,
+          "meanMs": 11.195,
+          "medianMs": 11.1,
+          "p90Ms": 13.05
+        },
+        "sceneHybrid": {
+          "solved": 64,
+          "first": 64,
+          "sceneSolves": 64,
+          "meanCalls": 2,
+          "meanMs": 11.391,
+          "medianMs": 11.15,
+          "p90Ms": 13.05
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 7,
+            "bOnly": 0,
+            "both": 57,
+            "pSign": 0.01563,
+            "meanDeltaMs": -28.001,
+            "intervalMs": [
+              -31.722,
+              -24.039
+            ],
+            "commonSolvedDeltaMs": -25.331,
+            "faster": 54
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 9,
+            "bOnly": 0,
+            "both": 55,
+            "pSign": 0.003906,
+            "meanDeltaMs": -22.431,
+            "intervalMs": [
+              -27.341,
+              -17.478
+            ],
+            "commonSolvedDeltaMs": -17.59,
+            "faster": 54
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 64,
+            "pSign": 1,
+            "meanDeltaMs": 0.195,
+            "intervalMs": [
+              -0.023,
+              0.416
+            ],
+            "commonSolvedDeltaMs": 0.195,
+            "faster": 22
+          }
+        ]
+      },
+      "bank": {
+        "n": 64,
+        "geometry": {
+          "solved": 19,
+          "first": 2,
+          "sceneSolves": 0,
+          "meanCalls": 13.828,
+          "meanMs": 66.502,
+          "medianMs": 73.45,
+          "p90Ms": 83.05
+        },
+        "hybrid": {
+          "solved": 21,
+          "first": 3,
+          "sceneSolves": 0,
+          "meanCalls": 13.203,
+          "meanMs": 62.322,
+          "medianMs": 69.625,
+          "p90Ms": 81.05
+        },
+        "scene": {
+          "solved": 62,
+          "first": 62,
+          "sceneSolves": 62,
+          "meanCalls": 2.438,
+          "meanMs": 14.852,
+          "medianMs": 12.7,
+          "p90Ms": 14.8
+        },
+        "sceneHybrid": {
+          "solved": 62,
+          "first": 62,
+          "sceneSolves": 62,
+          "meanCalls": 2.438,
+          "meanMs": 15.065,
+          "medianMs": 13,
+          "p90Ms": 15.5
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 43,
+            "bOnly": 0,
+            "both": 19,
+            "pSign": 2.274e-13,
+            "meanDeltaMs": -51.65,
+            "intervalMs": [
+              -56.633,
+              -46.304
+            ],
+            "commonSolvedDeltaMs": -28.763,
+            "faster": 61
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 41,
+            "bOnly": 0,
+            "both": 21,
+            "pSign": 9.095e-13,
+            "meanDeltaMs": -47.257,
+            "intervalMs": [
+              -52.431,
+              -41.937
+            ],
+            "commonSolvedDeltaMs": -24.314,
+            "faster": 63
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 62,
+            "pSign": 1,
+            "meanDeltaMs": 0.213,
+            "intervalMs": [
+              -0.137,
+              0.554
+            ],
+            "commonSolvedDeltaMs": 0.303,
+            "faster": 24
+          }
+        ]
+      },
+      "window": {
+        "n": 64,
+        "geometry": {
+          "solved": 55,
+          "first": 3,
+          "sceneSolves": 0,
+          "meanCalls": 6.359,
+          "meanMs": 20.221,
+          "medianMs": 16.525,
+          "p90Ms": 42.1
+        },
+        "hybrid": {
+          "solved": 39,
+          "first": 0,
+          "sceneSolves": 0,
+          "meanCalls": 9.734,
+          "meanMs": 29.083,
+          "medianMs": 22.05,
+          "p90Ms": 48.75
+        },
+        "scene": {
+          "solved": 60,
+          "first": 57,
+          "sceneSolves": 57,
+          "meanCalls": 3.031,
+          "meanMs": 11.266,
+          "medianMs": 8.775,
+          "p90Ms": 11.05
+        },
+        "sceneHybrid": {
+          "solved": 58,
+          "first": 57,
+          "sceneSolves": 57,
+          "meanCalls": 3.359,
+          "meanMs": 12.202,
+          "medianMs": 8.75,
+          "p90Ms": 12.7
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 55,
+            "pSign": 0.0625,
+            "meanDeltaMs": -8.955,
+            "intervalMs": [
+              -11.742,
+              -6.557
+            ],
+            "commonSolvedDeltaMs": -6.715,
+            "faster": 59
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 19,
+            "bOnly": 0,
+            "both": 39,
+            "pSign": 0.000003815,
+            "meanDeltaMs": -16.881,
+            "intervalMs": [
+              -20.402,
+              -13.47
+            ],
+            "commonSolvedDeltaMs": -9.247,
+            "faster": 63
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 2,
+            "both": 58,
+            "pSign": 0.5,
+            "meanDeltaMs": 0.936,
+            "intervalMs": [
+              -0.052,
+              2.293
+            ],
+            "commonSolvedDeltaMs": 0.212,
+            "faster": 23
+          }
+        ]
+      },
+      "all": {
+        "n": 192,
+        "geometry": {
+          "solved": 131,
+          "first": 17,
+          "sceneSolves": 0,
+          "meanCalls": 9.875,
+          "meanMs": 41.973,
+          "medianMs": 41.3,
+          "p90Ms": 76.95
+        },
+        "hybrid": {
+          "solved": 115,
+          "first": 20,
+          "sceneSolves": 0,
+          "meanCalls": 10.307,
+          "meanMs": 41.742,
+          "medianMs": 42.475,
+          "p90Ms": 75.45
+        },
+        "scene": {
+          "solved": 186,
+          "first": 183,
+          "sceneSolves": 183,
+          "meanCalls": 2.49,
+          "meanMs": 12.438,
+          "medianMs": 11.15,
+          "p90Ms": 14.05
+        },
+        "sceneHybrid": {
+          "solved": 184,
+          "first": 183,
+          "sceneSolves": 183,
+          "meanCalls": 2.599,
+          "meanMs": 12.886,
+          "medianMs": 11.425,
+          "p90Ms": 14.75
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 55,
+            "bOnly": 0,
+            "both": 131,
+            "pSign": 5.551e-17,
+            "meanDeltaMs": -29.535,
+            "intervalMs": [
+              -33.015,
+              -26.061
+            ],
+            "commonSolvedDeltaMs": -18.013,
+            "faster": 174
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 69,
+            "bOnly": 0,
+            "both": 115,
+            "pSign": 3.388e-21,
+            "meanDeltaMs": -28.857,
+            "intervalMs": [
+              -32.182,
+              -25.6
+            ],
+            "commonSolvedDeltaMs": -15.989,
+            "faster": 180
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 2,
+            "both": 184,
+            "pSign": 0.5,
+            "meanDeltaMs": 0.448,
+            "intervalMs": [
+              0.09,
+              0.92
+            ],
+            "commonSolvedDeltaMs": 0.237,
+            "faster": 69
+          }
+        ]
+      }
+    }
+  },
+  "freshEditor": {
+    "original": {
+      "relay": {
+        "n": 32,
+        "geometry": {
+          "solved": 27,
+          "first": 6,
+          "sceneSolves": null,
+          "meanCalls": 9.719,
+          "meanMs": 196.359,
+          "medianMs": 203.9,
+          "p90Ms": 237.8
+        },
+        "hybrid": {
+          "solved": 27,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.031,
+          "meanMs": 179.291,
+          "medianMs": 169.6,
+          "p90Ms": 229
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 127.244,
+          "medianMs": 125.45,
+          "p90Ms": 141.2
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 124.944,
+          "medianMs": 122.55,
+          "p90Ms": 142.8
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 27,
+            "pSign": 0.0625,
+            "meanDeltaMs": -69.116,
+            "intervalMs": [
+              -85.409,
+              -53.106
+            ],
+            "commonSolvedDeltaMs": -59.463,
+            "faster": 30
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 27,
+            "pSign": 0.0625,
+            "meanDeltaMs": -54.347,
+            "intervalMs": [
+              -73.134,
+              -35.925
+            ],
+            "commonSolvedDeltaMs": -43.356,
+            "faster": 27
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": -2.3,
+            "intervalMs": [
+              -10.906,
+              6.309
+            ],
+            "commonSolvedDeltaMs": -2.3,
+            "faster": 17
+          }
+        ]
+      },
+      "bank": {
+        "n": 32,
+        "geometry": {
+          "solved": 6,
+          "first": 2,
+          "sceneSolves": null,
+          "meanCalls": 14.5,
+          "meanMs": 274.944,
+          "medianMs": 265.7,
+          "p90Ms": 329.5
+        },
+        "hybrid": {
+          "solved": 10,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 13.969,
+          "meanMs": 249.444,
+          "medianMs": 252.5,
+          "p90Ms": 290.5
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 135.587,
+          "medianMs": 131.5,
+          "p90Ms": 161.2
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 137.269,
+          "medianMs": 134.65,
+          "p90Ms": 159.1
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 26,
+            "bOnly": 0,
+            "both": 6,
+            "pSign": 2.98e-8,
+            "meanDeltaMs": -139.356,
+            "intervalMs": [
+              -163.356,
+              -117.094
+            ],
+            "commonSolvedDeltaMs": -62.567,
+            "faster": 31
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 22,
+            "bOnly": 0,
+            "both": 10,
+            "pSign": 4.768e-7,
+            "meanDeltaMs": -112.175,
+            "intervalMs": [
+              -129.344,
+              -95.266
+            ],
+            "commonSolvedDeltaMs": -66.22,
+            "faster": 32
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": 1.681,
+            "intervalMs": [
+              -7.991,
+              13.569
+            ],
+            "commonSolvedDeltaMs": 1.681,
+            "faster": 16
+          }
+        ]
+      },
+      "window": {
+        "n": 32,
+        "geometry": {
+          "solved": 30,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 5.781,
+          "meanMs": 157.172,
+          "medianMs": 149.65,
+          "p90Ms": 207.1
+        },
+        "hybrid": {
+          "solved": 22,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 9.469,
+          "meanMs": 192.194,
+          "medianMs": 177.65,
+          "p90Ms": 251
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 128.903,
+          "medianMs": 128.75,
+          "p90Ms": 154.9
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 126.859,
+          "medianMs": 123.55,
+          "p90Ms": 144.8
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 30,
+            "pSign": 0.5,
+            "meanDeltaMs": -28.269,
+            "intervalMs": [
+              -49.703,
+              -8.231
+            ],
+            "commonSolvedDeltaMs": -20.48,
+            "faster": 21
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 10,
+            "bOnly": 0,
+            "both": 22,
+            "pSign": 0.001953,
+            "meanDeltaMs": -65.334,
+            "intervalMs": [
+              -85.941,
+              -45.619
+            ],
+            "commonSolvedDeltaMs": -33.486,
+            "faster": 30
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": -2.044,
+            "intervalMs": [
+              -11.219,
+              6.463
+            ],
+            "commonSolvedDeltaMs": -2.044,
+            "faster": 16
+          }
+        ]
+      },
+      "all": {
+        "n": 96,
+        "geometry": {
+          "solved": 63,
+          "first": 9,
+          "sceneSolves": null,
+          "meanCalls": 10,
+          "meanMs": 209.492,
+          "medianMs": 207,
+          "p90Ms": 287.7
+        },
+        "hybrid": {
+          "solved": 59,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 10.823,
+          "meanMs": 206.976,
+          "medianMs": 205.55,
+          "p90Ms": 275.2
+        },
+        "scene": {
+          "solved": 96,
+          "first": 96,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 130.578,
+          "medianMs": 128.75,
+          "p90Ms": 155.8
+        },
+        "sceneHybrid": {
+          "solved": 96,
+          "first": 96,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 129.691,
+          "medianMs": 126.4,
+          "p90Ms": 158.3
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 33,
+            "bOnly": 0,
+            "both": 63,
+            "pSign": 2.328e-10,
+            "meanDeltaMs": -78.914,
+            "intervalMs": [
+              -93.814,
+              -64.434
+            ],
+            "commonSolvedDeltaMs": -41.195,
+            "faster": 82
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 37,
+            "bOnly": 0,
+            "both": 59,
+            "pSign": 1.455e-11,
+            "meanDeltaMs": -77.285,
+            "intervalMs": [
+              -89.159,
+              -65.447
+            ],
+            "commonSolvedDeltaMs": -43.551,
+            "faster": 89
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 96,
+            "pSign": 1,
+            "meanDeltaMs": -0.887,
+            "intervalMs": [
+              -6.261,
+              4.824
+            ],
+            "commonSolvedDeltaMs": -0.887,
+            "faster": 49
+          }
+        ]
+      }
+    },
+    "stress": {
+      "relay": {
+        "n": 16,
+        "geometry": {
+          "solved": 14,
+          "first": 3,
+          "sceneSolves": null,
+          "meanCalls": 9.563,
+          "meanMs": 174.919,
+          "medianMs": 168.95,
+          "p90Ms": 196.6
+        },
+        "hybrid": {
+          "solved": 14,
+          "first": 3,
+          "sceneSolves": null,
+          "meanCalls": 8.125,
+          "meanMs": 173.706,
+          "medianMs": 162.85,
+          "p90Ms": 229.4
+        },
+        "scene": {
+          "solved": 16,
+          "first": 16,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 120.206,
+          "medianMs": 115.3,
+          "p90Ms": 142.7
+        },
+        "sceneHybrid": {
+          "solved": 16,
+          "first": 16,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 129.006,
+          "medianMs": 126.65,
+          "p90Ms": 151
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 0.5,
+            "meanDeltaMs": -54.712,
+            "intervalMs": [
+              -74.438,
+              -34.325
+            ],
+            "commonSolvedDeltaMs": -44.457,
+            "faster": 15
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 0.5,
+            "meanDeltaMs": -44.7,
+            "intervalMs": [
+              -75.912,
+              -18.637
+            ],
+            "commonSolvedDeltaMs": -27.036,
+            "faster": 13
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 16,
+            "pSign": 1,
+            "meanDeltaMs": 8.8,
+            "intervalMs": [
+              -2.181,
+              19.456
+            ],
+            "commonSolvedDeltaMs": 8.8,
+            "faster": 5
+          }
+        ]
+      },
+      "bank": {
+        "n": 16,
+        "geometry": {
+          "solved": 8,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 13.375,
+          "meanMs": 243.213,
+          "medianMs": 236.3,
+          "p90Ms": 302.6
+        },
+        "hybrid": {
+          "solved": 9,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 12.25,
+          "meanMs": 234.294,
+          "medianMs": 228.25,
+          "p90Ms": 291
+        },
+        "scene": {
+          "solved": 14,
+          "first": 14,
+          "sceneSolves": null,
+          "meanCalls": 3.75,
+          "meanMs": 148.238,
+          "medianMs": 126.55,
+          "p90Ms": 225.8
+        },
+        "sceneHybrid": {
+          "solved": 14,
+          "first": 14,
+          "sceneSolves": null,
+          "meanCalls": 3.75,
+          "meanMs": 146.969,
+          "medianMs": 129.4,
+          "p90Ms": 163.1
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 6,
+            "bOnly": 0,
+            "both": 8,
+            "pSign": 0.03125,
+            "meanDeltaMs": -94.975,
+            "intervalMs": [
+              -130.019,
+              -59.956
+            ],
+            "commonSolvedDeltaMs": -66.025,
+            "faster": 14
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 9,
+            "pSign": 0.0625,
+            "meanDeltaMs": -87.325,
+            "intervalMs": [
+              -121.269,
+              -54.6
+            ],
+            "commonSolvedDeltaMs": -69.844,
+            "faster": 13
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 1,
+            "meanDeltaMs": -1.269,
+            "intervalMs": [
+              -21.419,
+              15.65
+            ],
+            "commonSolvedDeltaMs": -1.586,
+            "faster": 7
+          }
+        ]
+      },
+      "window": {
+        "n": 16,
+        "geometry": {
+          "solved": 15,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 4.563,
+          "meanMs": 135.431,
+          "medianMs": 129.4,
+          "p90Ms": 178.9
+        },
+        "hybrid": {
+          "solved": 13,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 7,
+          "meanMs": 151.131,
+          "medianMs": 142.6,
+          "p90Ms": 193
+        },
+        "scene": {
+          "solved": 15,
+          "first": 13,
+          "sceneSolves": null,
+          "meanCalls": 3.25,
+          "meanMs": 127.019,
+          "medianMs": 120.25,
+          "p90Ms": 155.8
+        },
+        "sceneHybrid": {
+          "solved": 14,
+          "first": 13,
+          "sceneSolves": null,
+          "meanCalls": 3.938,
+          "meanMs": 139.588,
+          "medianMs": 128.2,
+          "p90Ms": 189.7
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 15,
+            "pSign": 1,
+            "meanDeltaMs": -8.413,
+            "intervalMs": [
+              -25.15,
+              7.612
+            ],
+            "commonSolvedDeltaMs": -8.12,
+            "faster": 9
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 1,
+            "bOnly": 0,
+            "both": 13,
+            "pSign": 1,
+            "meanDeltaMs": -11.544,
+            "intervalMs": [
+              -33.894,
+              10.456
+            ],
+            "commonSolvedDeltaMs": -11.754,
+            "faster": 9
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 1,
+            "both": 14,
+            "pSign": 1,
+            "meanDeltaMs": 12.569,
+            "intervalMs": [
+              -6.606,
+              34.394
+            ],
+            "commonSolvedDeltaMs": 3.15,
+            "faster": 7
+          }
+        ]
+      },
+      "all": {
+        "n": 48,
+        "geometry": {
+          "solved": 37,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.167,
+          "meanMs": 184.521,
+          "medianMs": 175.35,
+          "p90Ms": 257.6
+        },
+        "hybrid": {
+          "solved": 36,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.125,
+          "meanMs": 186.377,
+          "medianMs": 177.85,
+          "p90Ms": 268.4
+        },
+        "scene": {
+          "solved": 45,
+          "first": 43,
+          "sceneSolves": null,
+          "meanCalls": 3,
+          "meanMs": 131.821,
+          "medianMs": 120.25,
+          "p90Ms": 166.6
+        },
+        "sceneHybrid": {
+          "solved": 44,
+          "first": 43,
+          "sceneSolves": null,
+          "meanCalls": 3.229,
+          "meanMs": 138.521,
+          "medianMs": 128.15,
+          "p90Ms": 163.1
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 8,
+            "bOnly": 0,
+            "both": 37,
+            "pSign": 0.007813,
+            "meanDeltaMs": -52.7,
+            "intervalMs": [
+              -70.452,
+              -35.496
+            ],
+            "commonSolvedDeltaMs": -34.389,
+            "faster": 38
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 8,
+            "bOnly": 0,
+            "both": 36,
+            "pSign": 0.007813,
+            "meanDeltaMs": -47.856,
+            "intervalMs": [
+              -67.012,
+              -29.212
+            ],
+            "commonSolvedDeltaMs": -32.219,
+            "faster": 35
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 1,
+            "both": 44,
+            "pSign": 1,
+            "meanDeltaMs": 6.7,
+            "intervalMs": [
+              -3.544,
+              16.192
+            ],
+            "commonSolvedDeltaMs": 3.698,
+            "faster": 19
+          }
+        ]
+      }
+    }
+  },
+  "warmEditor": {
+    "original": {
+      "relay": {
+        "n": 32,
+        "geometry": {
+          "solved": 27,
+          "first": 6,
+          "sceneSolves": null,
+          "meanCalls": 9.719,
+          "meanMs": 98.631,
+          "medianMs": 101.7,
+          "p90Ms": 137.3
+        },
+        "hybrid": {
+          "solved": 27,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.031,
+          "meanMs": 92.494,
+          "medianMs": 89.55,
+          "p90Ms": 134.6
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 37.213,
+          "medianMs": 34.4,
+          "p90Ms": 50.1
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 39.031,
+          "medianMs": 39.85,
+          "p90Ms": 51.1
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 27,
+            "pSign": 0.0625,
+            "meanDeltaMs": -61.419,
+            "intervalMs": [
+              -73.663,
+              -48.541
+            ],
+            "commonSolvedDeltaMs": -51.378,
+            "faster": 32
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 27,
+            "pSign": 0.0625,
+            "meanDeltaMs": -53.463,
+            "intervalMs": [
+              -72.653,
+              -36.113
+            ],
+            "commonSolvedDeltaMs": -38.537,
+            "faster": 29
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": 1.819,
+            "intervalMs": [
+              -2.881,
+              6.403
+            ],
+            "commonSolvedDeltaMs": 1.819,
+            "faster": 14
+          }
+        ]
+      },
+      "bank": {
+        "n": 32,
+        "geometry": {
+          "solved": 6,
+          "first": 2,
+          "sceneSolves": null,
+          "meanCalls": 14.5,
+          "meanMs": 158.528,
+          "medianMs": 165.7,
+          "p90Ms": 199
+        },
+        "hybrid": {
+          "solved": 10,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 13.969,
+          "meanMs": 151.7,
+          "medianMs": 161.15,
+          "p90Ms": 192.5
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 40.481,
+          "medianMs": 40.6,
+          "p90Ms": 49.6
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 45.288,
+          "medianMs": 43.35,
+          "p90Ms": 57.9
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 26,
+            "bOnly": 0,
+            "both": 6,
+            "pSign": 2.98e-8,
+            "meanDeltaMs": -118.047,
+            "intervalMs": [
+              -132.044,
+              -101.938
+            ],
+            "commonSolvedDeltaMs": -47.567,
+            "faster": 31
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 22,
+            "bOnly": 0,
+            "both": 10,
+            "pSign": 4.768e-7,
+            "meanDeltaMs": -106.412,
+            "intervalMs": [
+              -122.531,
+              -89.159
+            ],
+            "commonSolvedDeltaMs": -52.33,
+            "faster": 31
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": 4.806,
+            "intervalMs": [
+              -0.397,
+              10.525
+            ],
+            "commonSolvedDeltaMs": 4.806,
+            "faster": 12
+          }
+        ]
+      },
+      "window": {
+        "n": 32,
+        "geometry": {
+          "solved": 30,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 5.781,
+          "meanMs": 51.591,
+          "medianMs": 44.9,
+          "p90Ms": 61.8
+        },
+        "hybrid": {
+          "solved": 22,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 9.469,
+          "meanMs": 84.213,
+          "medianMs": 75.9,
+          "p90Ms": 137.8
+        },
+        "scene": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 35.709,
+          "medianMs": 33.95,
+          "p90Ms": 47.4
+        },
+        "sceneHybrid": {
+          "solved": 32,
+          "first": 32,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 36.238,
+          "medianMs": 36.15,
+          "p90Ms": 45
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 30,
+            "pSign": 0.5,
+            "meanDeltaMs": -15.881,
+            "intervalMs": [
+              -25.059,
+              -8.131
+            ],
+            "commonSolvedDeltaMs": -10.313,
+            "faster": 25
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 10,
+            "bOnly": 0,
+            "both": 22,
+            "pSign": 0.001953,
+            "meanDeltaMs": -47.975,
+            "intervalMs": [
+              -62.384,
+              -34.769
+            ],
+            "commonSolvedDeltaMs": -25.395,
+            "faster": 30
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 32,
+            "pSign": 1,
+            "meanDeltaMs": 0.528,
+            "intervalMs": [
+              -4.15,
+              4.919
+            ],
+            "commonSolvedDeltaMs": 0.528,
+            "faster": 15
+          }
+        ]
+      },
+      "all": {
+        "n": 96,
+        "geometry": {
+          "solved": 63,
+          "first": 9,
+          "sceneSolves": null,
+          "meanCalls": 10,
+          "meanMs": 102.917,
+          "medianMs": 101,
+          "p90Ms": 178.2
+        },
+        "hybrid": {
+          "solved": 59,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 10.823,
+          "meanMs": 109.469,
+          "medianMs": 104.5,
+          "p90Ms": 173.9
+        },
+        "scene": {
+          "solved": 96,
+          "first": 96,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 37.801,
+          "medianMs": 35.75,
+          "p90Ms": 51.5
+        },
+        "sceneHybrid": {
+          "solved": 96,
+          "first": 96,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 40.185,
+          "medianMs": 40.2,
+          "p90Ms": 53.1
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 33,
+            "bOnly": 0,
+            "both": 63,
+            "pSign": 2.328e-10,
+            "meanDeltaMs": -65.116,
+            "intervalMs": [
+              -75.853,
+              -54.514
+            ],
+            "commonSolvedDeltaMs": -31.46,
+            "faster": 88
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 37,
+            "bOnly": 0,
+            "both": 59,
+            "pSign": 1.455e-11,
+            "meanDeltaMs": -69.283,
+            "intervalMs": [
+              -80.156,
+              -58.738
+            ],
+            "commonSolvedDeltaMs": -35.975,
+            "faster": 90
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 96,
+            "pSign": 1,
+            "meanDeltaMs": 2.384,
+            "intervalMs": [
+              -0.339,
+              5.206
+            ],
+            "commonSolvedDeltaMs": 2.384,
+            "faster": 41
+          }
+        ]
+      }
+    },
+    "stress": {
+      "relay": {
+        "n": 16,
+        "geometry": {
+          "solved": 14,
+          "first": 3,
+          "sceneSolves": null,
+          "meanCalls": 9.563,
+          "meanMs": 97.2,
+          "medianMs": 99.45,
+          "p90Ms": 127
+        },
+        "hybrid": {
+          "solved": 14,
+          "first": 3,
+          "sceneSolves": null,
+          "meanCalls": 8.125,
+          "meanMs": 78.956,
+          "medianMs": 75.2,
+          "p90Ms": 113.2
+        },
+        "scene": {
+          "solved": 16,
+          "first": 16,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 40.694,
+          "medianMs": 39.3,
+          "p90Ms": 50.1
+        },
+        "sceneHybrid": {
+          "solved": 16,
+          "first": 16,
+          "sceneSolves": null,
+          "meanCalls": 2,
+          "meanMs": 37.119,
+          "medianMs": 36.25,
+          "p90Ms": 47.4
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 0.5,
+            "meanDeltaMs": -56.506,
+            "intervalMs": [
+              -75.831,
+              -38.437
+            ],
+            "commonSolvedDeltaMs": -46.114,
+            "faster": 15
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 2,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 0.5,
+            "meanDeltaMs": -41.837,
+            "intervalMs": [
+              -67.5,
+              -18.787
+            ],
+            "commonSolvedDeltaMs": -28.564,
+            "faster": 12
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 16,
+            "pSign": 1,
+            "meanDeltaMs": -3.575,
+            "intervalMs": [
+              -8.663,
+              1.725
+            ],
+            "commonSolvedDeltaMs": -3.575,
+            "faster": 11
+          }
+        ]
+      },
+      "bank": {
+        "n": 16,
+        "geometry": {
+          "solved": 8,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 13.375,
+          "meanMs": 145.475,
+          "medianMs": 155.6,
+          "p90Ms": 185.7
+        },
+        "hybrid": {
+          "solved": 9,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 12.25,
+          "meanMs": 144.444,
+          "medianMs": 138.05,
+          "p90Ms": 188.7
+        },
+        "scene": {
+          "solved": 14,
+          "first": 14,
+          "sceneSolves": null,
+          "meanCalls": 3.75,
+          "meanMs": 59.363,
+          "medianMs": 44.3,
+          "p90Ms": 58.5
+        },
+        "sceneHybrid": {
+          "solved": 14,
+          "first": 14,
+          "sceneSolves": null,
+          "meanCalls": 3.75,
+          "meanMs": 58.975,
+          "medianMs": 47.2,
+          "p90Ms": 65.7
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 6,
+            "bOnly": 0,
+            "both": 8,
+            "pSign": 0.03125,
+            "meanDeltaMs": -86.113,
+            "intervalMs": [
+              -112.706,
+              -59.488
+            ],
+            "commonSolvedDeltaMs": -71.025,
+            "faster": 15
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 5,
+            "bOnly": 0,
+            "both": 9,
+            "pSign": 0.0625,
+            "meanDeltaMs": -85.469,
+            "intervalMs": [
+              -111.881,
+              -61.162
+            ],
+            "commonSolvedDeltaMs": -63.633,
+            "faster": 16
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 14,
+            "pSign": 1,
+            "meanDeltaMs": -0.387,
+            "intervalMs": [
+              -9.437,
+              8.444
+            ],
+            "commonSolvedDeltaMs": 4.693,
+            "faster": 9
+          }
+        ]
+      },
+      "window": {
+        "n": 16,
+        "geometry": {
+          "solved": 15,
+          "first": 1,
+          "sceneSolves": null,
+          "meanCalls": 4.563,
+          "meanMs": 47.313,
+          "medianMs": 42.35,
+          "p90Ms": 56.6
+        },
+        "hybrid": {
+          "solved": 13,
+          "first": 0,
+          "sceneSolves": null,
+          "meanCalls": 7,
+          "meanMs": 67.8,
+          "medianMs": 51.05,
+          "p90Ms": 128.1
+        },
+        "scene": {
+          "solved": 15,
+          "first": 13,
+          "sceneSolves": null,
+          "meanCalls": 3.25,
+          "meanMs": 38.344,
+          "medianMs": 36.55,
+          "p90Ms": 42.8
+        },
+        "sceneHybrid": {
+          "solved": 14,
+          "first": 13,
+          "sceneSolves": null,
+          "meanCalls": 3.938,
+          "meanMs": 48.581,
+          "medianMs": 34.2,
+          "p90Ms": 58.6
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 0,
+            "bOnly": 0,
+            "both": 15,
+            "pSign": 1,
+            "meanDeltaMs": -8.969,
+            "intervalMs": [
+              -16.531,
+              -1.269
+            ],
+            "commonSolvedDeltaMs": -6.853,
+            "faster": 11
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 1,
+            "bOnly": 0,
+            "both": 13,
+            "pSign": 1,
+            "meanDeltaMs": -19.219,
+            "intervalMs": [
+              -34.794,
+              -7.388
+            ],
+            "commonSolvedDeltaMs": -14.738,
+            "faster": 12
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 1,
+            "both": 14,
+            "pSign": 1,
+            "meanDeltaMs": 10.237,
+            "intervalMs": [
+              -1.275,
+              24.431
+            ],
+            "commonSolvedDeltaMs": 1.114,
+            "faster": 7
+          }
+        ]
+      },
+      "all": {
+        "n": 48,
+        "geometry": {
+          "solved": 37,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.167,
+          "meanMs": 96.663,
+          "medianMs": 97.8,
+          "p90Ms": 167.2
+        },
+        "hybrid": {
+          "solved": 36,
+          "first": 4,
+          "sceneSolves": null,
+          "meanCalls": 9.125,
+          "meanMs": 97.067,
+          "medianMs": 81.7,
+          "p90Ms": 174.8
+        },
+        "scene": {
+          "solved": 45,
+          "first": 43,
+          "sceneSolves": null,
+          "meanCalls": 3,
+          "meanMs": 46.133,
+          "medianMs": 39.15,
+          "p90Ms": 57.7
+        },
+        "sceneHybrid": {
+          "solved": 44,
+          "first": 43,
+          "sceneSolves": null,
+          "meanCalls": 3.229,
+          "meanMs": 48.225,
+          "medianMs": 39.45,
+          "p90Ms": 60.8
+        },
+        "paired": [
+          {
+            "a": "scene",
+            "b": "geometry",
+            "aOnly": 8,
+            "bOnly": 0,
+            "both": 37,
+            "pSign": 0.007813,
+            "meanDeltaMs": -50.529,
+            "intervalMs": [
+              -64.875,
+              -36.973
+            ],
+            "commonSolvedDeltaMs": -35.584,
+            "faster": 41
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "hybrid",
+            "aOnly": 8,
+            "bOnly": 0,
+            "both": 36,
+            "pSign": 0.007813,
+            "meanDeltaMs": -48.842,
+            "intervalMs": [
+              -63.796,
+              -34.483
+            ],
+            "commonSolvedDeltaMs": -32.339,
+            "faster": 40
+          },
+          {
+            "a": "sceneHybrid",
+            "b": "scene",
+            "aOnly": 0,
+            "bOnly": 1,
+            "both": 44,
+            "pSign": 1,
+            "meanDeltaMs": 2.092,
+            "intervalMs": [
+              -3.435,
+              7.896
+            ],
+            "commonSolvedDeltaMs": 0.548,
+            "faster": 27
+          }
+        ]
+      }
+    }
+  }
+}

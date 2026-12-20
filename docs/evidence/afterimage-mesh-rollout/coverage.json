@@ -1,0 +1,203 @@
+[
+  {
+    "pitch_m": 0.25,
+    "totals": {
+      "intervals": 6144,
+      "contact_starts": 2168,
+      "center_only": 2168,
+      "start_only": 2104,
+      "all_probes": 2168,
+      "any_signal": 5713
+    },
+    "worlds": [
+      {
+        "world": "terraces",
+        "intervals": 1024,
+        "contact_starts": 370,
+        "center_only": 370,
+        "start_only": 370,
+        "all_probes": 370,
+        "any_signal": 913
+      },
+      {
+        "world": "lounge",
+        "intervals": 1024,
+        "contact_starts": 333,
+        "center_only": 333,
+        "start_only": 301,
+        "all_probes": 333,
+        "any_signal": 959
+      },
+      {
+        "world": "courtyard",
+        "intervals": 1024,
+        "contact_starts": 385,
+        "center_only": 385,
+        "start_only": 385,
+        "all_probes": 385,
+        "any_signal": 1008
+      },
+      {
+        "world": "ruins",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 386,
+        "start_only": 370,
+        "all_probes": 386,
+        "any_signal": 930
+      },
+      {
+        "world": "valley",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 386,
+        "start_only": 370,
+        "all_probes": 386,
+        "any_signal": 986
+      },
+      {
+        "world": "house",
+        "intervals": 1024,
+        "contact_starts": 308,
+        "center_only": 308,
+        "start_only": 308,
+        "all_probes": 308,
+        "any_signal": 917
+      }
+    ]
+  },
+  {
+    "pitch_m": 0.125,
+    "totals": {
+      "intervals": 6144,
+      "contact_starts": 2168,
+      "center_only": 1937,
+      "start_only": 1919,
+      "all_probes": 2168,
+      "any_signal": 5455
+    },
+    "worlds": [
+      {
+        "world": "terraces",
+        "intervals": 1024,
+        "contact_starts": 370,
+        "center_only": 332,
+        "start_only": 316,
+        "all_probes": 370,
+        "any_signal": 816
+      },
+      {
+        "world": "lounge",
+        "intervals": 1024,
+        "contact_starts": 333,
+        "center_only": 280,
+        "start_only": 301,
+        "all_probes": 333,
+        "any_signal": 927
+      },
+      {
+        "world": "courtyard",
+        "intervals": 1024,
+        "contact_starts": 385,
+        "center_only": 330,
+        "start_only": 350,
+        "all_probes": 385,
+        "any_signal": 987
+      },
+      {
+        "world": "ruins",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 337,
+        "start_only": 322,
+        "all_probes": 386,
+        "any_signal": 892
+      },
+      {
+        "world": "valley",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 367,
+        "start_only": 370,
+        "all_probes": 386,
+        "any_signal": 968
+      },
+      {
+        "world": "house",
+        "intervals": 1024,
+        "contact_starts": 308,
+        "center_only": 291,
+        "start_only": 260,
+        "all_probes": 308,
+        "any_signal": 865
+      }
+    ]
+  },
+  {
+    "pitch_m": 0.0625,
+    "totals": {
+      "intervals": 6144,
+      "contact_starts": 2168,
+      "center_only": 951,
+      "start_only": 1758,
+      "all_probes": 2163,
+      "any_signal": 5310
+    },
+    "worlds": [
+      {
+        "world": "terraces",
+        "intervals": 1024,
+        "contact_starts": 370,
+        "center_only": 136,
+        "start_only": 277,
+        "all_probes": 368,
+        "any_signal": 791
+      },
+      {
+        "world": "lounge",
+        "intervals": 1024,
+        "contact_starts": 333,
+        "center_only": 179,
+        "start_only": 265,
+        "all_probes": 333,
+        "any_signal": 894
+      },
+      {
+        "world": "courtyard",
+        "intervals": 1024,
+        "contact_starts": 385,
+        "center_only": 197,
+        "start_only": 349,
+        "all_probes": 383,
+        "any_signal": 984
+      },
+      {
+        "world": "ruins",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 111,
+        "start_only": 289,
+        "all_probes": 386,
+        "any_signal": 873
+      },
+      {
+        "world": "valley",
+        "intervals": 1024,
+        "contact_starts": 386,
+        "center_only": 201,
+        "start_only": 336,
+        "all_probes": 386,
+        "any_signal": 933
+      },
+      {
+        "world": "house",
+        "intervals": 1024,
+        "contact_starts": 308,
+        "center_only": 127,
+        "start_only": 242,
+        "all_probes": 307,
+        "any_signal": 835
+      }
+    ]
+  }
+]

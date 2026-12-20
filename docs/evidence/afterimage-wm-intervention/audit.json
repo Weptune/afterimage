@@ -1,0 +1,138 @@
+{
+  "familiar": {
+    "decisions": 2048,
+    "precision_ceiling": 0.9365731657315868,
+    "random": 0.04698047138140896,
+    "zero_pulse": 0.0935922754092903,
+    "hit_ceiling": 0.9879557291666666,
+    "no_hits": 4,
+    "median_near_best": 1.0,
+    "unique_near_best": 1632,
+    "feasible": 2042,
+    "controls": {
+      "linear": {
+        "precision": 0.5829272170955638,
+        "hit_rate": 0.5667317708333333
+      },
+      "ordered": {
+        "precision": 0.9365675962347609,
+        "hit_rate": 0.9876302083333333
+      }
+    },
+    "pairs": {
+      "launch": {
+        "pairs": 1024,
+        "both_feasible": 1018,
+        "incompatible": 1006,
+        "blind_ceiling": 0.5085356592109805,
+        "swapped": 0.04437335121236358
+      },
+      "clock": {
+        "pairs": 1024,
+        "both_feasible": 1018,
+        "incompatible": 861,
+        "blind_ceiling": 0.674731924936292,
+        "swapped": 0.32697710854895445
+      },
+      "goal": {
+        "pairs": 1024,
+        "both_feasible": 1018,
+        "incompatible": 1018,
+        "blind_ceiling": 0.48038253139270426,
+        "swapped": 7.907913473266598e-06
+      }
+    },
+    "already_hit_by_ms": {
+      "67": 0.0390625,
+      "83": 0.4609375,
+      "96": 0.875,
+      "116": 0.9921875
+    },
+    "pulse_after_second_contact": 0.591796875,
+    "on_chain_precision_ceiling": 0.9365675962347608,
+    "objective_probes": {
+      "protect": {
+        "ceiling": 0.7869033049069325,
+        "random": 0.22234738594981773,
+        "zero": 0.076171875,
+        "use_precision_pick": 3.0317458284131013e-05,
+        "precision_with_this_pick": 0.0
+      },
+      "park": {
+        "ceiling": 0.8413807153701782,
+        "random": 0.02376425638794899,
+        "zero": 0.060204699635505676,
+        "use_precision_pick": 0.026408959180116653,
+        "precision_with_this_pick": 0.06645734222837323
+      }
+    }
+  },
+  "unseen": {
+    "decisions": 2048,
+    "precision_ceiling": 0.9374022236638943,
+    "random": 0.0477772681973171,
+    "zero_pulse": 0.09359227540929031,
+    "hit_ceiling": 0.98828125,
+    "no_hits": 7,
+    "median_near_best": 1.0,
+    "unique_near_best": 1614,
+    "feasible": 2041,
+    "controls": {
+      "linear": {
+        "precision": 0.5762700501798019,
+        "hit_rate": 0.55419921875
+      },
+      "ordered": {
+        "precision": 0.9373887344533324,
+        "hit_rate": 0.98779296875
+      }
+    },
+    "pairs": {
+      "launch": {
+        "pairs": 1024,
+        "both_feasible": 1019,
+        "incompatible": 1006,
+        "blind_ceiling": 0.5115185799081612,
+        "swapped": 0.05026942044264754
+      },
+      "clock": {
+        "pairs": 1024,
+        "both_feasible": 1017,
+        "incompatible": 858,
+        "blind_ceiling": 0.6627977383579512,
+        "swapped": 0.3068745523859388
+      },
+      "goal": {
+        "pairs": 1024,
+        "both_feasible": 1017,
+        "incompatible": 1017,
+        "blind_ceiling": 0.4809804831788564,
+        "swapped": 2.4251497770690513e-10
+      }
+    },
+    "already_hit_by_ms": {
+      "67": 0.040364583333333336,
+      "83": 0.4752604166666667,
+      "96": 0.7864583333333334,
+      "116": 1.0
+    },
+    "pulse_after_second_contact": 0.5755208333333334,
+    "on_chain_precision_ceiling": 0.9373887344533324,
+    "objective_probes": {
+      "protect": {
+        "ceiling": 0.7834324205542804,
+        "random": 0.22085089342358635,
+        "zero": 0.076171875,
+        "use_precision_pick": 4.8540705758694913e-05,
+        "precision_with_this_pick": 0.0
+      },
+      "park": {
+        "ceiling": 0.8401705622673035,
+        "random": 0.023863058537244797,
+        "zero": 0.060204699635505676,
+        "use_precision_pick": 0.02667955309152603,
+        "precision_with_this_pick": 0.06886762922995204
+      }
+    }
+  }
+}

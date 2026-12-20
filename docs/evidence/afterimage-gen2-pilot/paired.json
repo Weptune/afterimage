@@ -1,0 +1,4974 @@
+{
+  "all": {
+    "worlds": 30,
+    "pairs": 300,
+    "goals": 221,
+    "scores": {
+      "estimator": {
+        "fde": 0.2930612856094284,
+        "both": 172,
+        "swapped": 2,
+        "swappedFde": 1.5140723115744725,
+        "meanMs": 104.97794749933139,
+        "medianMs": 82.41945001645945,
+        "goalRanking": {
+          "meanFirstWinningRank": 1.2104072398190044,
+          "sameAction": 17,
+          "sidesByRank": [
+            388,
+            30,
+            14,
+            7,
+            2,
+            0,
+            1,
+            0
+          ],
+          "pairedRecallAtK": [
+            172,
+            197,
+            211,
+            218
+          ]
+        },
+        "certifiedPairWinsPerSecond": 2.7307322489658357,
+        "choices": {
+          "program": 329,
+          "bounce": 68,
+          "velocity": 98,
+          "friction": 68,
+          "nominal": 37
+        }
+      },
+      "learnedSelect": {
+        "fde": 0.3845965674273662,
+        "both": 128,
+        "swapped": 0,
+        "swappedFde": 1.3312033405553052,
+        "meanMs": 111.62005900017296,
+        "medianMs": 88.02535000722855,
+        "goalRanking": {
+          "meanFirstWinningRank": 1.6515837104072397,
+          "sameAction": 44,
+          "sidesByRank": [
+            328,
+            44,
+            26,
+            15,
+            12,
+            6,
+            8,
+            3
+          ],
+          "pairedRecallAtK": [
+            128,
+            161,
+            184,
+            196
+          ]
+        },
+        "certifiedPairWinsPerSecond": 1.9112454808235029,
+        "choices": {
+          "program": 329,
+          "bounce": 86,
+          "friction": 117,
+          "nominal": 40,
+          "velocity": 28
+        }
+      },
+      "analytic": {
+        "fde": 0.7489725611452163,
+        "both": 139,
+        "swapped": 0,
+        "swappedFde": 1.899591821314287,
+        "meanMs": 56.7857418343192,
+        "medianMs": 43.70205002487637,
+        "goalRanking": {
+          "meanFirstWinningRank": 1.3506787330316743,
+          "sameAction": 43,
+          "sidesByRank": [
+            356,
+            49,
+            25,
+            3,
+            3,
+            3,
+            1,
+            2
+          ],
+          "pairedRecallAtK": [
+            139,
+            184,
+            209,
+            212
+          ]
+        },
+        "certifiedPairWinsPerSecond": 4.079662591053022,
+        "choices": {
+          "program": 600
+        }
+      },
+      "learned": {
+        "fde": 0.4340461492829067,
+        "both": 110,
+        "swapped": 0,
+        "swappedFde": 1.348233078357466,
+        "meanMs": 67.3579410011492,
+        "medianMs": 51.141200034180656,
+        "goalRanking": {
+          "meanFirstWinningRank": 1.6855203619909502,
+          "sameAction": 55,
+          "sidesByRank": [
+            309,
+            64,
+            27,
+            15,
+            9,
+            7,
+            8,
+            3
+          ],
+          "pairedRecallAtK": [
+            110,
+            161,
+            183,
+            197
+          ]
+        },
+        "certifiedPairWinsPerSecond": 2.721777575270679,
+        "choices": {
+          "program": 600
+        }
+      }
+    },
+    "selector": {
+      "learnedOnly": 7,
+      "baselineOnly": 51,
+      "lowerErrorWorlds": 2,
+      "fde": 0.0915352818179378,
+      "fde95": [
+        0.06161419354201565,
+        0.12363722619024226
+      ],
+      "both": -0.19909502262443438,
+      "both95": [
+        -0.26548672566371684,
+        -0.1308411214953271
+      ]
+    },
+    "single": {
+      "learnedOnly": 28,
+      "baselineOnly": 57,
+      "lowerErrorWorlds": 29,
+      "fde": -0.31492641186230935,
+      "fde95": [
+        -0.3554244222645297,
+        -0.27168665452277513
+      ],
+      "both": -0.13122171945701358,
+      "both95": [
+        -0.19815668202764977,
+        -0.06481481481481481
+      ]
+    }
+  },
+  "byCell": {
+    "familiar": {
+      "worlds": 15,
+      "pairs": 90,
+      "goals": 68,
+      "scores": {
+        "estimator": {
+          "fde": 0.05171557648004117,
+          "both": 67,
+          "swapped": 0,
+          "swappedFde": 1.309002274505787,
+          "meanMs": 72.90647111335096,
+          "medianMs": 73.49760000943206,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0147058823529411,
+            "sameAction": 0,
+            "sidesByRank": [
+              135,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              67,
+              67,
+              68,
+              68
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.10547577653994,
+          "choices": {
+            "program": 91,
+            "bounce": 29,
+            "velocity": 27,
+            "friction": 30,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.14390732937571946,
+          "both": 62,
+          "swapped": 0,
+          "swappedFde": 1.3010221129697022,
+          "meanMs": 77.36074500005796,
+          "medianMs": 75.30870000482537,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.1102941176470589,
+            "sameAction": 2,
+            "sidesByRank": [
+              129,
+              3,
+              1,
+              2,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              62,
+              64,
+              65,
+              67
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.452444769555753,
+          "choices": {
+            "program": 107,
+            "bounce": 31,
+            "friction": 31,
+            "nominal": 3,
+            "velocity": 8
+          }
+        },
+        "analytic": {
+          "fde": 0.3049105640884079,
+          "both": 51,
+          "swapped": 0,
+          "swappedFde": 1.4468718270997054,
+          "meanMs": 38.78601499956049,
+          "medianMs": 38.840349967358634,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2058823529411764,
+            "sameAction": 15,
+            "sidesByRank": [
+              118,
+              13,
+              4,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "pairedRecallAtK": [
+              51,
+              63,
+              67,
+              67
+            ]
+          },
+          "certifiedPairWinsPerSecond": 7.305038512890379,
+          "choices": {
+            "program": 180
+          }
+        },
+        "learned": {
+          "fde": 0.19785421346882556,
+          "both": 54,
+          "swapped": 0,
+          "swappedFde": 1.299307830790019,
+          "meanMs": 44.02438944606628,
+          "medianMs": 44.36925001209602,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.1838235294117647,
+            "sameAction": 6,
+            "sidesByRank": [
+              121,
+              10,
+              2,
+              2,
+              0,
+              1,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              54,
+              64,
+              66,
+              67
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.814404555627653,
+          "choices": {
+            "program": 180
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 5,
+        "lowerErrorWorlds": 0,
+        "fde": 0.09219175289567831,
+        "fde95": [
+          0.07047898047774782,
+          0.11610757349640384
+        ],
+        "both": -0.07352941176470588,
+        "both95": [
+          -0.12903225806451613,
+          -0.027777777777777776
+        ]
+      },
+      "single": {
+        "learnedOnly": 9,
+        "baselineOnly": 6,
+        "lowerErrorWorlds": 14,
+        "fde": -0.10705635061958231,
+        "fde95": [
+          -0.14117096263826967,
+          -0.07057472172563677
+        ],
+        "both": 0.04411764705882353,
+        "both95": [
+          -0.057971014492753624,
+          0.13846153846153847
+        ]
+      }
+    },
+    "new-law": {
+      "worlds": 15,
+      "pairs": 60,
+      "goals": 51,
+      "scores": {
+        "estimator": {
+          "fde": 0.6471734190784416,
+          "both": 21,
+          "swapped": 2,
+          "swappedFde": 1.7716593684238604,
+          "meanMs": 73.7328908314036,
+          "medianMs": 73.86989999213256,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.5,
+            "sameAction": 9,
+            "sidesByRank": [
+              67,
+              23,
+              9,
+              2,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              21,
+              39,
+              48,
+              50
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.373431965391837,
+          "choices": {
+            "program": 72,
+            "velocity": 21,
+            "nominal": 17,
+            "bounce": 5,
+            "friction": 5
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.6231479073317966,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 1.447017199547921,
+          "meanMs": 76.73777166540579,
+          "medianMs": 73.65914998808876,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.0784313725490198,
+            "sameAction": 15,
+            "sidesByRank": [
+              53,
+              18,
+              15,
+              8,
+              3,
+              4,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              22,
+              36,
+              43
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.411734156233926,
+          "choices": {
+            "program": 67,
+            "bounce": 11,
+            "friction": 21,
+            "nominal": 17,
+            "velocity": 4
+          }
+        },
+        "analytic": {
+          "fde": 1.3890701327127546,
+          "both": 22,
+          "swapped": 0,
+          "swappedFde": 2.5284457778944405,
+          "meanMs": 39.66445833502803,
+          "medianMs": 39.87855001469143,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.5098039215686274,
+            "sameAction": 11,
+            "sidesByRank": [
+              71,
+              19,
+              8,
+              1,
+              1,
+              2,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              22,
+              39,
+              47,
+              48
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.622106062429953,
+          "choices": {
+            "program": 120
+          }
+        },
+        "learned": {
+          "fde": 0.6286618532175091,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.4824141005307314,
+          "meanMs": 44.369925830202796,
+          "medianMs": 42.44245000882074,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.1470588235294117,
+            "sameAction": 17,
+            "sidesByRank": [
+              52,
+              18,
+              14,
+              8,
+              4,
+              5,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              22,
+              33,
+              41
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.6294086474954432,
+          "choices": {
+            "program": 120
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 5,
+        "baselineOnly": 13,
+        "lowerErrorWorlds": 8,
+        "fde": -0.024025511746645037,
+        "fde95": [
+          -0.06889936083639928,
+          0.024806795812270927
+        ],
+        "both": -0.1568627450980392,
+        "both95": [
+          -0.32142857142857145,
+          0.020833333333333332
+        ]
+      },
+      "single": {
+        "learnedOnly": 8,
+        "baselineOnly": 16,
+        "lowerErrorWorlds": 15,
+        "fde": -0.7604082794952457,
+        "fde95": [
+          -0.8156157320163794,
+          -0.7070197692696955
+        ],
+        "both": -0.1568627450980392,
+        "both95": [
+          -0.35294117647058826,
+          0.04
+        ]
+      }
+    },
+    "new-world": {
+      "worlds": 15,
+      "pairs": 90,
+      "goals": 56,
+      "scores": {
+        "estimator": {
+          "fde": 0.039889765534422354,
+          "both": 54,
+          "swapped": 0,
+          "swappedFde": 1.3139724021600006,
+          "meanMs": 137.27999721692564,
+          "medianMs": 95.13644996332005,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0357142857142858,
+            "sameAction": 1,
+            "sidesByRank": [
+              110,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              54,
+              55,
+              55,
+              56
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.1853147296175215,
+          "choices": {
+            "program": 88,
+            "velocity": 31,
+            "bounce": 31,
+            "friction": 29,
+            "nominal": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.2656459742463759,
+          "both": 37,
+          "swapped": 0,
+          "swappedFde": 1.201202575281162,
+          "meanMs": 146.49030111290307,
+          "medianMs": 101.52865000418387,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4642857142857142,
+            "sameAction": 10,
+            "sidesByRank": [
+              89,
+              11,
+              5,
+              2,
+              2,
+              1,
+              2,
+              0
+            ],
+            "pairedRecallAtK": [
+              37,
+              47,
+              51,
+              52
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.403202491864152,
+          "choices": {
+            "program": 98,
+            "bounce": 32,
+            "velocity": 6,
+            "friction": 41,
+            "nominal": 3
+          }
+        },
+        "analytic": {
+          "fde": 0.2900828870390439,
+          "both": 41,
+          "swapped": 0,
+          "swappedFde": 1.4514143407092492,
+          "meanMs": 74.1320088906731,
+          "medianMs": 48.36744998465292,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2410714285714286,
+            "sameAction": 10,
+            "sidesByRank": [
+              96,
+              11,
+              3,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            "pairedRecallAtK": [
+              41,
+              51,
+              54,
+              55
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.0725968604694804,
+          "choices": {
+            "program": 180
+          }
+        },
+        "learned": {
+          "fde": 0.3455319359905885,
+          "both": 28,
+          "swapped": 0,
+          "swappedFde": 1.2156833868549979,
+          "meanMs": 91.06950500055164,
+          "medianMs": 62.51104999682866,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4821428571428572,
+            "sameAction": 14,
+            "sidesByRank": [
+              81,
+              19,
+              7,
+              2,
+              1,
+              1,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              28,
+              46,
+              52,
+              54
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.7080970798579973,
+          "choices": {
+            "program": 180
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 17,
+        "lowerErrorWorlds": 0,
+        "fde": 0.22575620871195368,
+        "fde95": [
+          0.1547468939756357,
+          0.3027150349114593
+        ],
+        "both": -0.30357142857142855,
+        "both95": [
+          -0.4,
+          -0.2
+        ]
+      },
+      "single": {
+        "learnedOnly": 5,
+        "baselineOnly": 18,
+        "lowerErrorWorlds": 6,
+        "fde": 0.055449048951544636,
+        "fde95": [
+          -0.02640229463010433,
+          0.1423861038173142
+        ],
+        "both": -0.23214285714285715,
+        "both95": [
+          -0.35294117647058826,
+          -0.1
+        ]
+      }
+    },
+    "both": {
+      "worlds": 15,
+      "pairs": 60,
+      "goals": 46,
+      "scores": {
+        "estimator": {
+          "fde": 0.6807249959470049,
+          "both": 30,
+          "swapped": 0,
+          "swappedFde": 1.8642401744498274,
+          "meanMs": 135.8771441698385,
+          "medianMs": 93.44114997657016,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.391304347826087,
+            "sameAction": 7,
+            "sidesByRank": [
+              76,
+              6,
+              4,
+              4,
+              1,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              30,
+              36,
+              40,
+              44
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.8398973685192752,
+          "choices": {
+            "program": 78,
+            "bounce": 3,
+            "velocity": 19,
+            "nominal": 16,
+            "friction": 4
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.685504974371891,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 1.4556624708523138,
+          "meanMs": 145.58595416601747,
+          "medianMs": 101.96630001883022,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.2065217391304346,
+            "sameAction": 17,
+            "sidesByRank": [
+              57,
+              12,
+              5,
+              3,
+              6,
+              1,
+              5,
+              3
+            ],
+            "pairedRecallAtK": [
+              16,
+              28,
+              32,
+              34
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9158392655193097,
+          "choices": {
+            "program": 57,
+            "bounce": 12,
+            "friction": 24,
+            "nominal": 17,
+            "velocity": 10
+          }
+        },
+        "analytic": {
+          "fde": 1.4633024963221477,
+          "both": 25,
+          "swapped": 0,
+          "swappedFde": 2.6220840769635654,
+          "meanMs": 74.88721500121756,
+          "medianMs": 48.606399999698624,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.5217391304347827,
+            "sameAction": 7,
+            "sidesByRank": [
+              71,
+              6,
+              10,
+              1,
+              2,
+              1,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              25,
+              31,
+              41,
+              42
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.781961291122205,
+          "choices": {
+            "program": 120
+          }
+        },
+        "learned": {
+          "fde": 0.7264896690079035,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.486264464789076,
+          "meanMs": 89.77893750561634,
+          "medianMs": 60.80769997788593,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.1630434782608696,
+            "sameAction": 18,
+            "sidesByRank": [
+              55,
+              17,
+              4,
+              3,
+              4,
+              0,
+              6,
+              3
+            ],
+            "pairedRecallAtK": [
+              14,
+              29,
+              32,
+              35
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.2994881640180727,
+          "choices": {
+            "program": 120
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 2,
+        "baselineOnly": 16,
+        "lowerErrorWorlds": 9,
+        "fde": 0.004779978424886092,
+        "fde95": [
+          -0.03246920500706511,
+          0.044137570020554115
+        ],
+        "both": -0.30434782608695654,
+        "both95": [
+          -0.45454545454545453,
+          -0.14285714285714285
+        ]
+      },
+      "single": {
+        "learnedOnly": 6,
+        "baselineOnly": 17,
+        "lowerErrorWorlds": 15,
+        "fde": -0.7368128273142449,
+        "fde95": [
+          -0.8029789302177637,
+          -0.6703612832756887
+        ],
+        "both": -0.2391304347826087,
+        "both95": [
+          -0.4,
+          -0.0625
+        ]
+      }
+    }
+  },
+  "byLaw": {
+    "gravity": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 26,
+      "scores": {
+        "estimator": {
+          "fde": 0.10318754225301324,
+          "both": 24,
+          "swapped": 0,
+          "swappedFde": 0.8996709341262791,
+          "meanMs": 107.64082500342435,
+          "medianMs": 81.97649999056011,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0769230769230769,
+            "sameAction": 1,
+            "sidesByRank": [
+              50,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              24,
+              25,
+              25,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.7160621909695966,
+          "choices": {
+            "program": 55,
+            "friction": 1,
+            "velocity": 3,
+            "bounce": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.30088311665365347,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 0.8309378108893097,
+          "meanMs": 117.0862999977544,
+          "medianMs": 90.01785001601093,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4038461538461537,
+            "sameAction": 7,
+            "sidesByRank": [
+              42,
+              7,
+              1,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              23,
+              24,
+              24
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.2775223631781096,
+          "choices": {
+            "program": 53,
+            "friction": 3,
+            "bounce": 3,
+            "velocity": 1
+          }
+        },
+        "analytic": {
+          "fde": 0.09694982197049325,
+          "both": 25,
+          "swapped": 0,
+          "swappedFde": 0.8977421988661146,
+          "meanMs": 57.84651999905085,
+          "medianMs": 42.799049988389015,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0192307692307692,
+            "sameAction": 1,
+            "sidesByRank": [
+              51,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              25,
+              26,
+              26,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 7.202968591256715,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.3037513577663921,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 0.8660871312204063,
+          "meanMs": 69.06310833971172,
+          "medianMs": 51.10089998925105,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2115384615384615,
+            "sameAction": 7,
+            "sidesByRank": [
+              42,
+              9,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              25,
+              26,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.8612027908586284,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 8,
+        "lowerErrorWorlds": 3,
+        "fde": 0.19769557440064028,
+        "fde95": [
+          0.11337442435469315,
+          0.2946616130693506
+        ],
+        "both": -0.3076923076923077,
+        "both95": [
+          -0.5,
+          -0.13043478260869565
+        ]
+      },
+      "single": {
+        "learnedOnly": 0,
+        "baselineOnly": 9,
+        "lowerErrorWorlds": 3,
+        "fde": 0.20680153579589908,
+        "fde95": [
+          0.11990350304145816,
+          0.3083634810677965
+        ],
+        "both": -0.34615384615384615,
+        "both95": [
+          -0.5357142857142857,
+          -0.16
+        ]
+      }
+    },
+    "bounce": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 10,
+      "scores": {
+        "estimator": {
+          "fde": 0.03875800397638317,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 0.31390993053322086,
+          "meanMs": 98.25993999644804,
+          "medianMs": 76.39714996912517,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              20,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              10,
+              10,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.6961812379764474,
+          "choices": {
+            "bounce": 59,
+            "friction": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.04407634672704405,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 0.3120266969597763,
+          "meanMs": 101.69861333270092,
+          "medianMs": 82.14169999700971,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              20,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              10,
+              10,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.6388292937822728,
+          "choices": {
+            "bounce": 57,
+            "program": 1,
+            "friction": 1,
+            "velocity": 1
+          }
+        },
+        "analytic": {
+          "fde": 0.16878408089688757,
+          "both": 0,
+          "swapped": 0,
+          "swappedFde": 0.16878408089688757,
+          "meanMs": 53.210140003163055,
+          "medianMs": 40.34164999029599,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.65,
+            "sameAction": 10,
+            "sidesByRank": [
+              9,
+              9,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              0,
+              8,
+              10,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.23125173691636602,
+          "both": 5,
+          "swapped": 0,
+          "swappedFde": 0.3388903410670032,
+          "meanMs": 64.62873666605446,
+          "medianMs": 49.79969997657463,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6,
+            "sameAction": 4,
+            "sidesByRank": [
+              15,
+              3,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              5,
+              8,
+              8,
+              9
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.2894160961853252,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 0,
+        "fde": 0.0053183427506608835,
+        "fde95": [
+          0,
+          0.014750107030267742
+        ],
+        "both": 0,
+        "both95": [
+          0,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 5,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 13,
+        "fde": 0.06246765601947859,
+        "fde95": [
+          0.01389963617366404,
+          0.1159289505484954
+        ],
+        "both": 0.5,
+        "both95": [
+          0.18181818181818182,
+          0.8181818181818182
+        ]
+      }
+    },
+    "mass": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 28,
+      "scores": {
+        "estimator": {
+          "fde": 0.015197666507303824,
+          "both": 28,
+          "swapped": 0,
+          "swappedFde": 2.1345095388765896,
+          "meanMs": 106.16355333089207,
+          "medianMs": 84.0264500293415,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              56,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              28,
+              28,
+              28,
+              28
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.395733300411991,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.22217375668113387,
+          "both": 26,
+          "swapped": 0,
+          "swappedFde": 2.066345016880389,
+          "meanMs": 120.45310500640578,
+          "medianMs": 92.13670002645813,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0535714285714286,
+            "sameAction": 1,
+            "sidesByRank": [
+              54,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              26,
+              27,
+              28,
+              28
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.597527297534492,
+          "choices": {
+            "program": 58,
+            "friction": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.015197666507303824,
+          "both": 28,
+          "swapped": 0,
+          "swappedFde": 2.1345095388765896,
+          "meanMs": 57.05881166795734,
+          "medianMs": 43.478399980813265,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              56,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              28,
+              28,
+              28,
+              28
+            ]
+          },
+          "certifiedPairWinsPerSecond": 8.178695858272384,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.21915554370418647,
+          "both": 25,
+          "swapped": 0,
+          "swappedFde": 2.0638063723727496,
+          "meanMs": 69.25638500057782,
+          "medianMs": 52.96085000736639,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0714285714285714,
+            "sameAction": 1,
+            "sidesByRank": [
+              53,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              25,
+              27,
+              28,
+              28
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.016292456835429,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 2,
+        "lowerErrorWorlds": 0,
+        "fde": 0.20697609017383006,
+        "fde95": [
+          0.16140983972492357,
+          0.2556727226545522
+        ],
+        "both": -0.07142857142857142,
+        "both95": [
+          -0.17857142857142858,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 0,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 0,
+        "fde": 0.20395787719688266,
+        "fde95": [
+          0.15996027334421908,
+          0.2511217826714741
+        ],
+        "both": -0.10714285714285714,
+        "both95": [
+          -0.23076923076923078,
+          0
+        ]
+      }
+    },
+    "wind": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 21,
+      "scores": {
+        "estimator": {
+          "fde": 0.005952806510072053,
+          "both": 21,
+          "swapped": 0,
+          "swappedFde": 2.904442991138193,
+          "meanMs": 107.40981666313019,
+          "medianMs": 86.5846499800682,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              42,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              21,
+              21,
+              21,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.2585475971689473,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.482084162256091,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 2.6326698460925315,
+          "meanMs": 114.24599499732722,
+          "medianMs": 92.56585000548512,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.9047619047619047,
+            "sameAction": 3,
+            "sidesByRank": [
+              27,
+              5,
+              2,
+              4,
+              3,
+              1,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              14,
+              15,
+              18
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.4588403442113296,
+          "choices": {
+            "program": 50,
+            "friction": 8,
+            "bounce": 1,
+            "nominal": 1
+          }
+        },
+        "analytic": {
+          "fde": 0.005952806510072053,
+          "both": 21,
+          "swapped": 0,
+          "swappedFde": 2.904442991138193,
+          "meanMs": 57.923190002717696,
+          "medianMs": 45.51424999954179,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              42,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              21,
+              21,
+              21,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.042484883577344,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.4776406783541195,
+          "both": 9,
+          "swapped": 0,
+          "swappedFde": 2.6159488871773613,
+          "meanMs": 68.14175999897998,
+          "medianMs": 52.09019998437725,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.8571428571428572,
+            "sameAction": 0,
+            "sidesByRank": [
+              26,
+              7,
+              3,
+              3,
+              1,
+              2,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              9,
+              15,
+              17,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.2012933038748246,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 11,
+        "lowerErrorWorlds": 0,
+        "fde": 0.47613135574601906,
+        "fde95": [
+          0.33559365285512827,
+          0.6289891315287223
+        ],
+        "both": -0.5238095238095238,
+        "both95": [
+          -0.7391304347826086,
+          -0.3
+        ]
+      },
+      "single": {
+        "learnedOnly": 0,
+        "baselineOnly": 12,
+        "lowerErrorWorlds": 0,
+        "fde": 0.4716878718440475,
+        "fde95": [
+          0.3299232035753803,
+          0.6243732741897629
+        ],
+        "both": -0.5714285714285714,
+        "both95": [
+          -0.7777777777777778,
+          -0.35
+        ]
+      }
+    },
+    "drag": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 26,
+      "scores": {
+        "estimator": {
+          "fde": 0.07407986623639781,
+          "both": 25,
+          "swapped": 0,
+          "swappedFde": 1.278656067630679,
+          "meanMs": 105.32218666630797,
+          "medianMs": 84.57044998067431,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0384615384615385,
+            "sameAction": 0,
+            "sidesByRank": [
+              51,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              25,
+              25,
+              26,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.9561148496355347,
+          "choices": {
+            "velocity": 55,
+            "program": 4,
+            "nominal": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.13952713343726808,
+          "both": 24,
+          "swapped": 0,
+          "swappedFde": 1.329823606172179,
+          "meanMs": 114.52087500365451,
+          "medianMs": 89.63360002962872,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0961538461538463,
+            "sameAction": 1,
+            "sidesByRank": [
+              49,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              24,
+              24,
+              26,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.4928129914064616,
+          "choices": {
+            "program": 43,
+            "bounce": 2,
+            "nominal": 3,
+            "velocity": 10,
+            "friction": 2
+          }
+        },
+        "analytic": {
+          "fde": 1.312008507792284,
+          "both": 18,
+          "swapped": 0,
+          "swappedFde": 2.403292223943763,
+          "meanMs": 58.75969666521996,
+          "medianMs": 45.75049999402836,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4423076923076923,
+            "sameAction": 1,
+            "sidesByRank": [
+              44,
+              4,
+              1,
+              1,
+              0,
+              0,
+              0,
+              2
+            ],
+            "pairedRecallAtK": [
+              18,
+              22,
+              23,
+              24
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.105540311231233,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.14532864646398952,
+          "both": 24,
+          "swapped": 0,
+          "swappedFde": 1.331333007948925,
+          "meanMs": 67.46141166659072,
+          "medianMs": 50.536700000520796,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0769230769230769,
+            "sameAction": 0,
+            "sidesByRank": [
+              50,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              24,
+              24,
+              26,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.929315591213668,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 1,
+        "lowerErrorWorlds": 3,
+        "fde": 0.06544726720087027,
+        "fde95": [
+          0.04536667149188402,
+          0.08712689304943905
+        ],
+        "both": -0.038461538461538464,
+        "both95": [
+          -0.125,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 6,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 30,
+        "fde": -1.166679861328294,
+        "fde95": [
+          -1.2120890561005286,
+          -1.1200765810112923
+        ],
+        "both": 0.23076923076923078,
+        "both95": [
+          0.07692307692307693,
+          0.4
+        ]
+      }
+    },
+    "friction": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 13,
+      "scores": {
+        "estimator": {
+          "fde": 0.03764014056022044,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 0.33773456769239935,
+          "meanMs": 105.76308333062723,
+          "medianMs": 78.98859999841079,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              26,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              13,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.0486039158800096,
+          "choices": {
+            "friction": 57,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.03991539511109605,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 0.33487108775840274,
+          "meanMs": 103.54825000104029,
+          "medianMs": 80.78744995873421,
+          "goalRanking": {
+            "meanFirstWinningRank": 1,
+            "sameAction": 0,
+            "sidesByRank": [
+              26,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              13,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.0924222926460847,
+          "choices": {
+            "friction": 56,
+            "nominal": 2,
+            "velocity": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.18608746970531478,
+          "both": 0,
+          "swapped": 0,
+          "swappedFde": 0.18608746970531478,
+          "meanMs": 53.95571333259189,
+          "medianMs": 41.88220002106391,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6923076923076923,
+            "sameAction": 13,
+            "sidesByRank": [
+              12,
+              10,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              0,
+              9,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.2530304851731881,
+          "both": 3,
+          "swapped": 0,
+          "swappedFde": 0.32890791314860174,
+          "meanMs": 66.73028166793908,
+          "medianMs": 50.40634999750182,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4615384615384615,
+            "sameAction": 8,
+            "sidesByRank": [
+              16,
+              8,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              3,
+              11,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.749285013493698,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 1,
+        "fde": 0.002275254550875605,
+        "fde95": [
+          -0.00010787311949602973,
+          0.006933636772122845
+        ],
+        "both": 0,
+        "both95": [
+          0,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 10,
+        "fde": 0.06694301546787337,
+        "fde95": [
+          0.010786679370006012,
+          0.13019020858445682
+        ],
+        "both": 0.23076923076923078,
+        "both95": [
+          0,
+          0.5
+        ]
+      }
+    },
+    "vortex": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 13,
+      "scores": {
+        "estimator": {
+          "fde": 1.1825745203206968,
+          "both": 6,
+          "swapped": 0,
+          "swappedFde": 3.7142338381846827,
+          "meanMs": 104.51467833384716,
+          "medianMs": 84.88269997178577,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4230769230769231,
+            "sameAction": 2,
+            "sidesByRank": [
+              18,
+              5,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              6,
+              10,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9568034040211453,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learnedSelect": {
+          "fde": 1.0471217720123935,
+          "both": 3,
+          "swapped": 0,
+          "swappedFde": 2.728057775024437,
+          "meanMs": 112.54335666599218,
+          "medianMs": 92.12650000699796,
+          "goalRanking": {
+            "meanFirstWinningRank": 3.423076923076923,
+            "sameAction": 3,
+            "sidesByRank": [
+              8,
+              4,
+              2,
+              2,
+              4,
+              3,
+              3,
+              0
+            ],
+            "pairedRecallAtK": [
+              3,
+              3,
+              5,
+              6
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.4442732248371686,
+          "choices": {
+            "program": 45,
+            "friction": 9,
+            "velocity": 6
+          }
+        },
+        "analytic": {
+          "fde": 1.1825745203206968,
+          "both": 6,
+          "swapped": 0,
+          "swappedFde": 3.7142338381846827,
+          "meanMs": 57.459661671115704,
+          "medianMs": 44.584350020159036,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4230769230769231,
+            "sameAction": 2,
+            "sidesByRank": [
+              18,
+              5,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              6,
+              10,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.740351354179115,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 1.0311744314035984,
+          "both": 3,
+          "swapped": 0,
+          "swappedFde": 2.7761648159864882,
+          "meanMs": 66.09000333604247,
+          "medianMs": 52.0089499768801,
+          "goalRanking": {
+            "meanFirstWinningRank": 3.3846153846153846,
+            "sameAction": 3,
+            "sidesByRank": [
+              8,
+              4,
+              2,
+              2,
+              5,
+              2,
+              3,
+              0
+            ],
+            "pairedRecallAtK": [
+              3,
+              3,
+              3,
+              5
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.7565440683331344,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 1,
+        "baselineOnly": 4,
+        "lowerErrorWorlds": 17,
+        "fde": -0.1354527483083031,
+        "fde95": [
+          -0.23215621133172912,
+          -0.04106697723065421
+        ],
+        "both": -0.23076923076923078,
+        "both95": [
+          -0.5555555555555556,
+          0.09090909090909091
+        ]
+      },
+      "single": {
+        "learnedOnly": 1,
+        "baselineOnly": 4,
+        "lowerErrorWorlds": 19,
+        "fde": -0.15140008891709836,
+        "fde95": [
+          -0.2355067308729632,
+          -0.0705326224308521
+        ],
+        "both": -0.23076923076923078,
+        "both95": [
+          -0.5555555555555556,
+          0.09090909090909091
+        ]
+      }
+    },
+    "buoyancy": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 28,
+      "scores": {
+        "estimator": {
+          "fde": 0.6786877281373477,
+          "both": 8,
+          "swapped": 2,
+          "swappedFde": 0.9306419082000663,
+          "meanMs": 104.56462833293092,
+          "medianMs": 80.20900000701658,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7678571428571428,
+            "sameAction": 9,
+            "sidesByRank": [
+              33,
+              13,
+              5,
+              2,
+              2,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              8,
+              18,
+              23,
+              25
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.2751284584381979,
+          "choices": {
+            "program": 41,
+            "bounce": 6,
+            "friction": 4,
+            "velocity": 7,
+            "nominal": 2
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.7223159572163202,
+          "both": 4,
+          "swapped": 0,
+          "swappedFde": 0.9252119528458217,
+          "meanMs": 109.23797166421234,
+          "medianMs": 79.50155000435188,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.232142857142857,
+            "sameAction": 14,
+            "sidesByRank": [
+              29,
+              9,
+              8,
+              3,
+              4,
+              1,
+              0,
+              2
+            ],
+            "pairedRecallAtK": [
+              4,
+              11,
+              18,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.6102883974410838,
+          "choices": {
+            "program": 22,
+            "bounce": 15,
+            "friction": 14,
+            "velocity": 6,
+            "nominal": 3
+          }
+        },
+        "analytic": {
+          "fde": 0.7122907788046268,
+          "both": 5,
+          "swapped": 0,
+          "swappedFde": 0.9430892292278611,
+          "meanMs": 56.51578166580293,
+          "medianMs": 43.85990000446327,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7857142857142858,
+            "sameAction": 15,
+            "sidesByRank": [
+              32,
+              12,
+              8,
+              2,
+              1,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              5,
+              16,
+              24,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.4745143900886255,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.7864983718529469,
+          "both": 4,
+          "swapped": 0,
+          "swappedFde": 0.9604491940178081,
+          "meanMs": 67.70041000078588,
+          "medianMs": 49.991600011708215,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.2857142857142856,
+            "sameAction": 18,
+            "sidesByRank": [
+              28,
+              9,
+              9,
+              4,
+              2,
+              1,
+              1,
+              2
+            ],
+            "pairedRecallAtK": [
+              4,
+              10,
+              18,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9847306192959953,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 2,
+        "baselineOnly": 6,
+        "lowerErrorWorlds": 10,
+        "fde": 0.04362822907897222,
+        "fde95": [
+          -0.009656590775623818,
+          0.09485312708049147
+        ],
+        "both": -0.14285714285714285,
+        "both95": [
+          -0.3333333333333333,
+          0.037037037037037035
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 4,
+        "lowerErrorWorlds": 11,
+        "fde": 0.07420759304832006,
+        "fde95": [
+          0.025262987641840776,
+          0.12588690563243443
+        ],
+        "both": -0.03571428571428571,
+        "both95": [
+          -0.21428571428571427,
+          0.14285714285714285
+        ]
+      }
+    },
+    "magnet": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 29,
+      "scores": {
+        "estimator": {
+          "fde": 0.4513134798978581,
+          "both": 19,
+          "swapped": 0,
+          "swappedFde": 0.9433414688353103,
+          "meanMs": 107.85299999988638,
+          "medianMs": 86.17465003044344,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2241379310344827,
+            "sameAction": 2,
+            "sidesByRank": [
+              47,
+              10,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              19,
+              28,
+              28,
+              29
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.936095117122382,
+          "choices": {
+            "program": 49,
+            "friction": 5,
+            "velocity": 3,
+            "nominal": 1,
+            "bounce": 2
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.6073174755561489,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 0.8666790958850626,
+          "meanMs": 112.97512166687132,
+          "medianMs": 91.79310000035912,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6379310344827587,
+            "sameAction": 13,
+            "sidesByRank": [
+              36,
+              11,
+              7,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              12,
+              20,
+              26,
+              29
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.770301257915332,
+          "choices": {
+            "program": 27,
+            "friction": 22,
+            "bounce": 8,
+            "nominal": 1,
+            "velocity": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.4101912585255125,
+          "both": 22,
+          "swapped": 0,
+          "swappedFde": 0.9558844799271223,
+          "meanMs": 59.44268666595841,
+          "medianMs": 45.89830001350492,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.1206896551724137,
+            "sameAction": 1,
+            "sidesByRank": [
+              51,
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              22,
+              29,
+              29,
+              29
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.168406699501505,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.5794128400109092,
+          "both": 11,
+          "swapped": 0,
+          "swappedFde": 0.8992163845718024,
+          "meanMs": 67.6731083386888,
+          "medianMs": 51.99649999849498,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6551724137931034,
+            "sameAction": 12,
+            "sidesByRank": [
+              34,
+              16,
+              4,
+              3,
+              0,
+              1,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              11,
+              22,
+              25,
+              28
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.709101707221588,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 1,
+        "baselineOnly": 8,
+        "lowerErrorWorlds": 2,
+        "fde": 0.15600399565829062,
+        "fde95": [
+          0.10594369439044397,
+          0.20590978548095773
+        ],
+        "both": -0.2413793103448276,
+        "both95": [
+          -0.42857142857142855,
+          -0.06666666666666667
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 14,
+        "lowerErrorWorlds": 1,
+        "fde": 0.16922158148539665,
+        "fde95": [
+          0.1346201104628993,
+          0.20400959984063516
+        ],
+        "both": -0.3793103448275862,
+        "both95": [
+          -0.6071428571428571,
+          -0.13333333333333333
+        ]
+      }
+    },
+    "governor": {
+      "worlds": 30,
+      "pairs": 30,
+      "goals": 27,
+      "scores": {
+        "estimator": {
+          "fde": 0.3432211016949901,
+          "both": 18,
+          "swapped": 0,
+          "swappedFde": 1.6835818705273167,
+          "meanMs": 102.28776333581966,
+          "medianMs": 79.40729998517781,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3703703703703705,
+            "sameAction": 3,
+            "sidesByRank": [
+              45,
+              1,
+              5,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              18,
+              19,
+              24,
+              27
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.9329021401619055,
+          "choices": {
+            "velocity": 30,
+            "nominal": 30
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.2405505586225125,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.2854105170451482,
+          "meanMs": 109.8910016657707,
+          "medianMs": 85.1612499973271,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.962962962962963,
+            "sameAction": 2,
+            "sidesByRank": [
+              37,
+              6,
+              3,
+              2,
+              1,
+              1,
+              3,
+              1
+            ],
+            "pairedRecallAtK": [
+              10,
+              16,
+              19,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.5166543587761352,
+          "choices": {
+            "program": 30,
+            "nominal": 30
+          }
+        },
+        "analytic": {
+          "fde": 3.3996887004189698,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 4.68785216237635,
+          "meanMs": 55.685216669614114,
+          "medianMs": 43.881300021894276,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7037037037037037,
+            "sameAction": 0,
+            "sidesByRank": [
+              41,
+              1,
+              7,
+              0,
+              2,
+              3,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              15,
+              22,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.19022044428278,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.31321740118337016,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.3015267360635163,
+          "meanMs": 66.83420499612112,
+          "medianMs": 50.9232499753125,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.962962962962963,
+            "sameAction": 2,
+            "sidesByRank": [
+              37,
+              6,
+              3,
+              2,
+              1,
+              1,
+              3,
+              1
+            ],
+            "pairedRecallAtK": [
+              10,
+              16,
+              19,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.4937330619304827,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 3,
+        "baselineOnly": 11,
+        "lowerErrorWorlds": 21,
+        "fde": -0.10267054307247765,
+        "fde95": [
+          -0.16432245092162734,
+          -0.03520620625429654
+        ],
+        "both": -0.2962962962962963,
+        "both95": [
+          -0.5357142857142857,
+          -0.037037037037037035
+        ]
+      },
+      "single": {
+        "learnedOnly": 7,
+        "baselineOnly": 11,
+        "lowerErrorWorlds": 30,
+        "fde": -3.0864712992356,
+        "fde95": [
+          -3.2295031798876894,
+          -2.945734464012783
+        ],
+        "both": -0.14814814814814814,
+        "both95": [
+          -0.4444444444444444,
+          0.16666666666666666
+        ]
+      }
+    }
+  },
+  "bothByLaw": {
+    "vortex": {
+      "worlds": 15,
+      "pairs": 15,
+      "goals": 5,
+      "scores": {
+        "estimator": {
+          "fde": 1.2110142704076976,
+          "both": 3,
+          "swapped": 0,
+          "swappedFde": 4.02156938706074,
+          "meanMs": 134.66492666436048,
+          "medianMs": 99.38405003049411,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3,
+            "sameAction": 0,
+            "sidesByRank": [
+              8,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              3,
+              4,
+              5,
+              5
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.7425838522100152,
+          "choices": {
+            "program": 30
+          }
+        },
+        "learnedSelect": {
+          "fde": 1.1509594766809015,
+          "both": 1,
+          "swapped": 0,
+          "swappedFde": 2.8358645653461374,
+          "meanMs": 145.5975633347407,
+          "medianMs": 103.81535001215525,
+          "goalRanking": {
+            "meanFirstWinningRank": 4.8,
+            "sameAction": 3,
+            "sidesByRank": [
+              2,
+              0,
+              0,
+              1,
+              3,
+              1,
+              3,
+              0
+            ],
+            "pairedRecallAtK": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.2289415603521968,
+          "choices": {
+            "program": 19,
+            "friction": 5,
+            "velocity": 6
+          }
+        },
+        "analytic": {
+          "fde": 1.2110142704076976,
+          "both": 3,
+          "swapped": 0,
+          "swappedFde": 4.02156938706074,
+          "meanMs": 74.94155333649057,
+          "medianMs": 50.244899990502745,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3,
+            "sameAction": 0,
+            "sidesByRank": [
+              8,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              3,
+              4,
+              5,
+              5
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.3343731954820313,
+          "choices": {
+            "program": 30
+          }
+        },
+        "learned": {
+          "fde": 1.1239534892441638,
+          "both": 1,
+          "swapped": 0,
+          "swappedFde": 2.9039213320374313,
+          "meanMs": 88.23840000550263,
+          "medianMs": 65.70965002174489,
+          "goalRanking": {
+            "meanFirstWinningRank": 4.3,
+            "sameAction": 3,
+            "sidesByRank": [
+              2,
+              1,
+              1,
+              0,
+              3,
+              0,
+              3,
+              0
+            ],
+            "pairedRecallAtK": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.37776448044450756,
+          "choices": {
+            "program": 30
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 2,
+        "lowerErrorWorlds": 7,
+        "fde": -0.06005479372679598,
+        "fde95": [
+          -0.20001435657038724,
+          0.06859122161601468
+        ],
+        "both": -0.4,
+        "both95": [
+          -1,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 0,
+        "baselineOnly": 2,
+        "lowerErrorWorlds": 9,
+        "fde": -0.08706078116353355,
+        "fde95": [
+          -0.18231070853835846,
+          0.0057662291111075644
+        ],
+        "both": -0.4,
+        "both95": [
+          -1,
+          0
+        ]
+      }
+    },
+    "buoyancy": {
+      "worlds": 15,
+      "pairs": 15,
+      "goals": 13,
+      "scores": {
+        "estimator": {
+          "fde": 0.7827610675379536,
+          "both": 4,
+          "swapped": 0,
+          "swappedFde": 1.04197819165961,
+          "meanMs": 135.95118000327298,
+          "medianMs": 84.48369998950511,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.8076923076923077,
+            "sameAction": 4,
+            "sidesByRank": [
+              17,
+              4,
+              2,
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              4,
+              8,
+              10,
+              11
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9807442151669693,
+          "choices": {
+            "program": 21,
+            "bounce": 3,
+            "velocity": 3,
+            "friction": 2,
+            "nominal": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.7888284857353592,
+          "both": 2,
+          "swapped": 0,
+          "swappedFde": 0.995881949604326,
+          "meanMs": 143.62857666759132,
+          "medianMs": 96.80839997599833,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.423076923076923,
+            "sameAction": 7,
+            "sidesByRank": [
+              14,
+              4,
+              2,
+              1,
+              3,
+              0,
+              0,
+              2
+            ],
+            "pairedRecallAtK": [
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.46416018464735986,
+          "choices": {
+            "program": 9,
+            "bounce": 9,
+            "velocity": 3,
+            "friction": 7,
+            "nominal": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.826468696046098,
+          "both": 1,
+          "swapped": 0,
+          "swappedFde": 1.0758367445290025,
+          "meanMs": 73.48954666328306,
+          "medianMs": 46.09644997981377,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.9615384615384615,
+            "sameAction": 7,
+            "sidesByRank": [
+              14,
+              4,
+              6,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              1,
+              5,
+              11,
+              12
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.45357924829855256,
+          "choices": {
+            "program": 30
+          }
+        },
+        "learned": {
+          "fde": 0.8906381149822465,
+          "both": 2,
+          "swapped": 0,
+          "swappedFde": 1.0495557846843917,
+          "meanMs": 90.47124334610999,
+          "medianMs": 56.458050006767735,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.423076923076923,
+            "sameAction": 8,
+            "sidesByRank": [
+              14,
+              5,
+              1,
+              2,
+              1,
+              0,
+              1,
+              2
+            ],
+            "pairedRecallAtK": [
+              2,
+              6,
+              7,
+              9
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.736882397112907,
+          "choices": {
+            "program": 30
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 2,
+        "lowerErrorWorlds": 6,
+        "fde": 0.006067418197405542,
+        "fde95": [
+          -0.0715254935566635,
+          0.07631367883239465
+        ],
+        "both": -0.15384615384615385,
+        "both95": [
+          -0.38461538461538464,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 1,
+        "baselineOnly": 0,
+        "lowerErrorWorlds": 6,
+        "fde": 0.06416941893614855,
+        "fde95": [
+          0.008251294112452756,
+          0.13277546019378259
+        ],
+        "both": 0.07692307692307693,
+        "both95": [
+          0,
+          0.25
+        ]
+      }
+    },
+    "magnet": {
+      "worlds": 15,
+      "pairs": 15,
+      "goals": 15,
+      "scores": {
+        "estimator": {
+          "fde": 0.3934622592930538,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 0.8595950107754763,
+          "meanMs": 140.82987334113568,
+          "medianMs": 99.00379998725839,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0333333333333334,
+            "sameAction": 0,
+            "sidesByRank": [
+              29,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              15,
+              15,
+              15
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.313690878186395,
+          "choices": {
+            "program": 27,
+            "friction": 2,
+            "velocity": 1
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.539016410308966,
+          "both": 8,
+          "swapped": 0,
+          "swappedFde": 0.8387731888054525,
+          "meanMs": 149.7471999997894,
+          "medianMs": 106.89739999361336,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3,
+            "sameAction": 5,
+            "sidesByRank": [
+              23,
+              5,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              8,
+              13,
+              15,
+              15
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.7807789839612473,
+          "choices": {
+            "program": 14,
+            "friction": 12,
+            "bounce": 3,
+            "velocity": 1
+          }
+        },
+        "analytic": {
+          "fde": 0.37561633299815017,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 0.8430054362331043,
+          "meanMs": 79.39373666692215,
+          "medianMs": 50.5946499761194,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0333333333333334,
+            "sameAction": 0,
+            "sidesByRank": [
+              29,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              15,
+              15,
+              15
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.877877604180006,
+          "choices": {
+            "program": 30
+          }
+        },
+        "learned": {
+          "fde": 0.5450435053849659,
+          "both": 6,
+          "swapped": 0,
+          "swappedFde": 0.7944964828909183,
+          "meanMs": 91.39420000719838,
+          "medianMs": 61.01614999352023,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3333333333333333,
+            "sameAction": 5,
+            "sidesByRank": [
+              21,
+              8,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              6,
+              14,
+              15,
+              15
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.1883226723823572,
+          "choices": {
+            "program": 30
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 1,
+        "baselineOnly": 7,
+        "lowerErrorWorlds": 0,
+        "fde": 0.14555415101591207,
+        "fde95": [
+          0.09680907946385878,
+          0.2021080355146526
+        ],
+        "both": -0.4,
+        "both95": [
+          -0.6666666666666666,
+          -0.06666666666666667
+        ]
+      },
+      "single": {
+        "learnedOnly": 1,
+        "baselineOnly": 9,
+        "lowerErrorWorlds": 0,
+        "fde": 0.16942717238681598,
+        "fde95": [
+          0.12806300245063323,
+          0.21286362333567876
+        ],
+        "both": -0.5333333333333333,
+        "both95": [
+          -0.8,
+          -0.2
+        ]
+      }
+    },
+    "governor": {
+      "worlds": 15,
+      "pairs": 15,
+      "goals": 13,
+      "scores": {
+        "estimator": {
+          "fde": 0.3356623865493147,
+          "both": 9,
+          "swapped": 0,
+          "swappedFde": 1.533818108303485,
+          "meanMs": 132.06259667058475,
+          "medianMs": 86.78069998859428,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4230769230769231,
+            "sameAction": 3,
+            "sidesByRank": [
+              22,
+              0,
+              1,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              9,
+              9,
+              10,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.2716500172135503,
+          "choices": {
+            "velocity": 15,
+            "nominal": 15
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.2632155247623374,
+          "both": 5,
+          "swapped": 0,
+          "swappedFde": 1.1521301796533392,
+          "meanMs": 143.3704766619485,
+          "medianMs": 95.14545000274666,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.0384615384615383,
+            "sameAction": 2,
+            "sidesByRank": [
+              18,
+              3,
+              1,
+              1,
+              0,
+              0,
+              2,
+              1
+            ],
+            "pairedRecallAtK": [
+              5,
+              8,
+              9,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.1624894507371137,
+          "choices": {
+            "program": 15,
+            "nominal": 15
+          }
+        },
+        "analytic": {
+          "fde": 3.4401106858366464,
+          "both": 7,
+          "swapped": 0,
+          "swappedFde": 4.547924740031417,
+          "meanMs": 71.72402333817445,
+          "medianMs": 47.30264999670908,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7307692307692308,
+            "sameAction": 0,
+            "sidesByRank": [
+              20,
+              0,
+              3,
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              7,
+              7,
+              10,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.2532103258232006,
+          "choices": {
+            "program": 30
+          }
+        },
+        "learned": {
+          "fde": 0.34632356642023626,
+          "both": 5,
+          "swapped": 0,
+          "swappedFde": 1.1970842595435636,
+          "meanMs": 89.01190666365437,
+          "medianMs": 61.99675000971183,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.0384615384615383,
+            "sameAction": 2,
+            "sidesByRank": [
+              18,
+              3,
+              1,
+              1,
+              0,
+              0,
+              2,
+              1
+            ],
+            "pairedRecallAtK": [
+              5,
+              8,
+              9,
+              10
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.872408680070669,
+          "choices": {
+            "program": 30
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 1,
+        "baselineOnly": 5,
+        "lowerErrorWorlds": 9,
+        "fde": -0.07244686178697728,
+        "fde95": [
+          -0.18007520622545412,
+          0.045412982369150465
+        ],
+        "both": -0.3076923076923077,
+        "both95": [
+          -0.6428571428571429,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 4,
+        "baselineOnly": 6,
+        "lowerErrorWorlds": 15,
+        "fde": -3.0937871194164104,
+        "fde95": [
+          -3.3321383668287083,
+          -2.862383379583719
+        ],
+        "both": -0.15384615384615385,
+        "both95": [
+          -0.6153846153846154,
+          0.3333333333333333
+        ]
+      }
+    }
+  },
+  "byFamily": {
+    "chute": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 30,
+      "scores": {
+        "estimator": {
+          "fde": 0.23072253992210723,
+          "both": 26,
+          "swapped": 0,
+          "swappedFde": 1.31742223683682,
+          "meanMs": 49.66194666340016,
+          "medianMs": 48.05194999789819,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.1166666666666667,
+            "sameAction": 2,
+            "sidesByRank": [
+              56,
+              3,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              26,
+              29,
+              29,
+              29
+            ]
+          },
+          "certifiedPairWinsPerSecond": 8.725661445983775,
+          "choices": {
+            "program": 34,
+            "bounce": 6,
+            "velocity": 9,
+            "friction": 8,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.27355671767446404,
+          "both": 18,
+          "swapped": 0,
+          "swappedFde": 1.208459410530867,
+          "meanMs": 50.75590499812582,
+          "medianMs": 49.53815002227202,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6666666666666667,
+            "sameAction": 4,
+            "sidesByRank": [
+              45,
+              6,
+              1,
+              3,
+              2,
+              3,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              18,
+              21,
+              22,
+              25
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.910642318584953,
+          "choices": {
+            "program": 37,
+            "bounce": 8,
+            "friction": 10,
+            "nominal": 3,
+            "velocity": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.6580799148925234,
+          "both": 21,
+          "swapped": 0,
+          "swappedFde": 1.7038528430361142,
+          "meanMs": 25.650344999545876,
+          "medianMs": 24.58740002475679,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2,
+            "sameAction": 8,
+            "sidesByRank": [
+              51,
+              8,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              21,
+              29,
+              29,
+              29
+            ]
+          },
+          "certifiedPairWinsPerSecond": 13.645040641995129,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.29844626128196866,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 1.2204076725904018,
+          "meanMs": 26.594646666004945,
+          "medianMs": 25.251050014048815,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7333333333333334,
+            "sameAction": 5,
+            "sidesByRank": [
+              42,
+              8,
+              2,
+              3,
+              2,
+              3,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              20,
+              22,
+              25
+            ]
+          },
+          "certifiedPairWinsPerSecond": 10.02708063828266,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 8,
+        "lowerErrorWorlds": 0,
+        "fde": 0.042834177752356796,
+        "fde95": [
+          0.0267275523643003,
+          0.057572535114023896
+        ],
+        "both": -0.26666666666666666,
+        "both95": [
+          -0.4,
+          -0.2
+        ]
+      },
+      "single": {
+        "learnedOnly": 5,
+        "baselineOnly": 10,
+        "lowerErrorWorlds": 3,
+        "fde": -0.3596336536105547,
+        "fde95": [
+          -0.3671129305268969,
+          -0.3544423362237287
+        ],
+        "both": -0.16666666666666666,
+        "both95": [
+          -0.2,
+          -0.1
+        ]
+      }
+    },
+    "slalom": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 26,
+      "scores": {
+        "estimator": {
+          "fde": 0.3106269594612898,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 1.1902706893236636,
+          "meanMs": 75.65363833564334,
+          "medianMs": 73.35099999909289,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3076923076923077,
+            "sameAction": 5,
+            "sidesByRank": [
+              40,
+              9,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              23,
+              25,
+              26
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.524835983215757,
+          "choices": {
+            "program": 30,
+            "friction": 10,
+            "bounce": 9,
+            "velocity": 6,
+            "nominal": 5
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.34004857604248867,
+          "both": 15,
+          "swapped": 0,
+          "swappedFde": 1.0593527274336645,
+          "meanMs": 74.63487999921199,
+          "medianMs": 72.40755000384524,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.5576923076923077,
+            "sameAction": 3,
+            "sidesByRank": [
+              38,
+              6,
+              4,
+              2,
+              1,
+              1,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              18,
+              22,
+              24
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.349640275466907,
+          "choices": {
+            "program": 26,
+            "bounce": 12,
+            "friction": 16,
+            "nominal": 5,
+            "velocity": 1
+          }
+        },
+        "analytic": {
+          "fde": 0.7510178394888087,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 1.5160181143090627,
+          "meanMs": 41.11852166824974,
+          "medianMs": 39.368600002489984,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.5,
+            "sameAction": 10,
+            "sidesByRank": [
+              37,
+              9,
+              5,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "pairedRecallAtK": [
+              12,
+              20,
+              25,
+              25
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.863988097958125,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.42030652369391125,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 1.037292302467573,
+          "meanMs": 41.853419996914454,
+          "medianMs": 40.26729997713119,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7115384615384615,
+            "sameAction": 4,
+            "sidesByRank": [
+              36,
+              6,
+              4,
+              3,
+              1,
+              2,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              18,
+              21,
+              23
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.176797181273117,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 2,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 1,
+        "fde": 0.029421616581198882,
+        "fde95": [
+          -0.009372974656903446,
+          0.0718653903887304
+        ],
+        "both": -0.038461538461538464,
+        "both95": [
+          -0.2222222222222222,
+          0.125
+        ]
+      },
+      "single": {
+        "learnedOnly": 5,
+        "baselineOnly": 4,
+        "lowerErrorWorlds": 3,
+        "fde": -0.3307113157948977,
+        "fde95": [
+          -0.3761740416525525,
+          -0.27558669591387935
+        ],
+        "both": 0.038461538461538464,
+        "both95": [
+          -0.25,
+          0.2222222222222222
+        ]
+      }
+    },
+    "relay": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 21,
+      "scores": {
+        "estimator": {
+          "fde": 0.29424984971917906,
+          "both": 15,
+          "swapped": 2,
+          "swappedFde": 1.6337916523822498,
+          "meanMs": 91.6903566714609,
+          "medianMs": 90.79154999926686,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2857142857142858,
+            "sameAction": 1,
+            "sidesByRank": [
+              34,
+              4,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              17,
+              21,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.7265680827896026,
+          "choices": {
+            "program": 34,
+            "bounce": 5,
+            "velocity": 11,
+            "friction": 7,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.3191910042169444,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.5506334180897532,
+          "meanMs": 103.74176166563605,
+          "medianMs": 104.92934999638237,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3333333333333333,
+            "sameAction": 2,
+            "sidesByRank": [
+              33,
+              4,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              16,
+              21,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.2491745810657835,
+          "choices": {
+            "program": 40,
+            "bounce": 5,
+            "friction": 10,
+            "nominal": 3,
+            "velocity": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.7483364583126317,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 2.0455370878268755,
+          "meanMs": 48.152056667216435,
+          "medianMs": 48.213600006420165,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4523809523809523,
+            "sameAction": 5,
+            "sidesByRank": [
+              33,
+              5,
+              2,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              17,
+              19,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.499634733445991,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.34339589645262264,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 1.5652810751839996,
+          "meanMs": 61.58717333261544,
+          "medianMs": 59.98345004627481,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3333333333333333,
+            "sameAction": 5,
+            "sidesByRank": [
+              33,
+              4,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              12,
+              16,
+              21,
+              21
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.2474294431383433,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 1,
+        "lowerErrorWorlds": 1,
+        "fde": 0.024941154497765423,
+        "fde95": [
+          -0.004901203259281478,
+          0.0783237184533034
+        ],
+        "both": -0.047619047619047616,
+        "both95": [
+          -0.14285714285714285,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 0,
+        "baselineOnly": 1,
+        "lowerErrorWorlds": 3,
+        "fde": -0.40494056186000893,
+        "fde95": [
+          -0.41900034568268635,
+          -0.3934290058993882
+        ],
+        "both": -0.047619047619047616,
+        "both95": [
+          -0.14285714285714285,
+          0
+        ]
+      }
+    },
+    "spinner": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 22,
+      "scores": {
+        "estimator": {
+          "fde": 0.33176307510876585,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 1.4562155774306542,
+          "meanMs": 69.88003166819301,
+          "medianMs": 67.71780000417493,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.25,
+            "sameAction": 0,
+            "sidesByRank": [
+              37,
+              4,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              19,
+              21,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.8160639069664897,
+          "choices": {
+            "program": 32,
+            "bounce": 6,
+            "velocity": 13,
+            "nominal": 5,
+            "friction": 4
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.3606130979626056,
+          "both": 15,
+          "swapped": 0,
+          "swappedFde": 1.2622581561440884,
+          "meanMs": 70.22271166497376,
+          "medianMs": 67.49305000994354,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4090909090909092,
+            "sameAction": 2,
+            "sidesByRank": [
+              35,
+              3,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              17,
+              20,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.5601017686803025,
+          "choices": {
+            "program": 40,
+            "bounce": 7,
+            "nominal": 4,
+            "velocity": 3,
+            "friction": 6
+          }
+        },
+        "analytic": {
+          "fde": 0.7639016457162786,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.8436692668788572,
+          "meanMs": 38.306743336337,
+          "medianMs": 36.668149987235665,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2954545454545454,
+            "sameAction": 0,
+            "sidesByRank": [
+              35,
+              6,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              19,
+              21,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.091181682677735,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.3651639784320953,
+          "both": 15,
+          "swapped": 0,
+          "swappedFde": 1.2705050593049565,
+          "meanMs": 39.17139333304173,
+          "medianMs": 38.319700019201264,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4090909090909092,
+            "sameAction": 3,
+            "sidesByRank": [
+              33,
+              6,
+              3,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              18,
+              20,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 6.382208513096745,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 2,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 0,
+        "fde": 0.028850022853839634,
+        "fde95": [
+          0.01700343627023485,
+          0.04630366103307646
+        ],
+        "both": -0.045454545454545456,
+        "both95": [
+          -0.125,
+          0
+        ]
+      },
+      "single": {
+        "learnedOnly": 4,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 3,
+        "fde": -0.3987376672841832,
+        "fde95": [
+          -0.4451657020439141,
+          -0.34901322465282497
+        ],
+        "both": 0.045454545454545456,
+        "both95": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "traffic": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 20,
+      "scores": {
+        "estimator": {
+          "fde": 0.2821311433856648,
+          "both": 15,
+          "swapped": 0,
+          "swappedFde": 1.8726254043916908,
+          "meanMs": 79.29922166416266,
+          "medianMs": 76.76814997103065,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.175,
+            "sameAction": 1,
+            "sidesByRank": [
+              35,
+              3,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              18,
+              20,
+              20
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.152616062976837,
+          "choices": {
+            "program": 33,
+            "bounce": 8,
+            "velocity": 9,
+            "friction": 6,
+            "nominal": 4
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.384608406894249,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 1.7163970258065744,
+          "meanMs": 86.20252000303783,
+          "medianMs": 85.11045001796447,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.6,
+            "sameAction": 6,
+            "sidesByRank": [
+              31,
+              2,
+              3,
+              2,
+              1,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              14,
+              16,
+              18
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.5134609366295924,
+          "choices": {
+            "program": 31,
+            "bounce": 10,
+            "nominal": 5,
+            "friction": 10,
+            "velocity": 4
+          }
+        },
+        "analytic": {
+          "fde": 0.7715360992804913,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 2.2884297250370875,
+          "meanMs": 42.4592949973885,
+          "medianMs": 40.25350001757033,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.25,
+            "sameAction": 3,
+            "sidesByRank": [
+              33,
+              4,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              17,
+              20,
+              20
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.102926619012232,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.42357368698089726,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 1.769265583884589,
+          "meanMs": 51.60638667002786,
+          "medianMs": 48.01635001786053,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.725,
+            "sameAction": 6,
+            "sidesByRank": [
+              29,
+              4,
+              2,
+              2,
+              1,
+              1,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              12,
+              14,
+              15,
+              17
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.8754893125690724,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 1,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 0,
+        "fde": 0.1024772635085842,
+        "fde95": [
+          0.09590846150075814,
+          0.10679575111863593
+        ],
+        "both": -0.1,
+        "both95": [
+          -0.3333333333333333,
+          0.14285714285714285
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 4,
+        "lowerErrorWorlds": 3,
+        "fde": -0.34796241229959407,
+        "fde95": [
+          -0.43164537732892666,
+          -0.25122729439003966
+        ],
+        "both": -0.05,
+        "both95": [
+          -0.3333333333333333,
+          0.14285714285714285
+        ]
+      }
+    },
+    "gate": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 19,
+      "scores": {
+        "estimator": {
+          "fde": 0.2699483377169077,
+          "both": 18,
+          "swapped": 0,
+          "swappedFde": 1.3845365919607588,
+          "meanMs": 88.41561833008502,
+          "medianMs": 83.20125000318512,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0263157894736843,
+            "sameAction": 1,
+            "sidesByRank": [
+              37,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              18,
+              19,
+              19,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.3930656785094215,
+          "choices": {
+            "program": 31,
+            "velocity": 11,
+            "bounce": 8,
+            "friction": 6,
+            "nominal": 4
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.3160862431918109,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.1892827645753827,
+          "meanMs": 96.62108499712001,
+          "medianMs": 93.03690001252107,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3157894736842106,
+            "sameAction": 4,
+            "sidesByRank": [
+              29,
+              6,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              16,
+              19,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.724951305107312,
+          "choices": {
+            "program": 37,
+            "bounce": 7,
+            "velocity": 3,
+            "friction": 9,
+            "nominal": 4
+          }
+        },
+        "analytic": {
+          "fde": 0.7739677391321187,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.8395869389926498,
+          "meanMs": 45.95508666825481,
+          "medianMs": 44.51510001672432,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.1842105263157894,
+            "sameAction": 4,
+            "sidesByRank": [
+              33,
+              3,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              17,
+              19,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.077421244306281,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.33199554984447005,
+          "both": 9,
+          "swapped": 0,
+          "swappedFde": 1.1856066617610161,
+          "meanMs": 57.968983333557844,
+          "medianMs": 53.26445001992397,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3421052631578947,
+            "sameAction": 5,
+            "sidesByRank": [
+              28,
+              7,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              9,
+              16,
+              19,
+              19
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.587590662697823,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 8,
+        "lowerErrorWorlds": 0,
+        "fde": 0.04613790547490326,
+        "fde95": [
+          0.03460700734126006,
+          0.06078055627659091
+        ],
+        "both": -0.42105263157894735,
+        "both95": [
+          -0.6,
+          -0.2857142857142857
+        ]
+      },
+      "single": {
+        "learnedOnly": 1,
+        "baselineOnly": 6,
+        "lowerErrorWorlds": 3,
+        "fde": -0.4419721892876487,
+        "fde95": [
+          -0.47210985471497635,
+          -0.40149451733423286
+        ],
+        "both": -0.2631578947368421,
+        "both95": [
+          -0.6,
+          0
+        ]
+      }
+    },
+    "cradle": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 17,
+      "scores": {
+        "estimator": {
+          "fde": 0.27889020666582703,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.4711166767306048,
+          "meanMs": 76.00027166481595,
+          "medianMs": 74.05485000344925,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4705882352941178,
+            "sameAction": 3,
+            "sidesByRank": [
+              27,
+              2,
+              1,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              12,
+              13,
+              17
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.1929746172713274,
+          "choices": {
+            "program": 34,
+            "velocity": 10,
+            "bounce": 6,
+            "friction": 6,
+            "nominal": 4
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.3492158739187735,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.3454902720642699,
+          "meanMs": 86.5277350055597,
+          "medianMs": 87.32955000596121,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3235294117647058,
+            "sameAction": 4,
+            "sidesByRank": [
+              27,
+              5,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              15,
+              16,
+              16
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.9261646760539584,
+          "choices": {
+            "program": 36,
+            "bounce": 10,
+            "friction": 6,
+            "velocity": 4,
+            "nominal": 4
+          }
+        },
+        "analytic": {
+          "fde": 0.7326988464530874,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.9077609659141355,
+          "meanMs": 39.608153331209905,
+          "medianMs": 39.05170000507496,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.7058823529411764,
+            "sameAction": 0,
+            "sidesByRank": [
+              27,
+              2,
+              1,
+              0,
+              2,
+              1,
+              0,
+              1
+            ],
+            "pairedRecallAtK": [
+              10,
+              12,
+              13,
+              13
+            ]
+          },
+          "certifiedPairWinsPerSecond": 4.207887837460447,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.37322760465560256,
+          "both": 10,
+          "swapped": 0,
+          "swappedFde": 1.361664777201309,
+          "meanMs": 54.08356333403693,
+          "medianMs": 51.551050011767074,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3529411764705883,
+            "sameAction": 4,
+            "sidesByRank": [
+              27,
+              4,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              10,
+              14,
+              15,
+              17
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.0816509932469027,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 2,
+        "baselineOnly": 2,
+        "lowerErrorWorlds": 0,
+        "fde": 0.07032566725294641,
+        "fde95": [
+          0.06069296280394105,
+          0.08743750367214155
+        ],
+        "both": 0,
+        "both95": [
+          -0.14285714285714285,
+          0.2
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 3,
+        "lowerErrorWorlds": 3,
+        "fde": -0.3594712417974849,
+        "fde95": [
+          -0.4093344191379031,
+          -0.32273037638283775
+        ],
+        "both": 0,
+        "both95": [
+          0,
+          0
+        ]
+      }
+    },
+    "pallet": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 25,
+      "scores": {
+        "estimator": {
+          "fde": 0.23511627704007107,
+          "both": 22,
+          "swapped": 0,
+          "swappedFde": 1.4169842354762128,
+          "meanMs": 305.04574666847475,
+          "medianMs": 305.7168499799445,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.18,
+            "sameAction": 1,
+            "sidesByRank": [
+              47,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              22,
+              22,
+              23,
+              24
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.2020055046535754,
+          "choices": {
+            "program": 30,
+            "bounce": 7,
+            "velocity": 11,
+            "friction": 9,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.4924805284073225,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 1.0711562315698435,
+          "meanMs": 312.417205000141,
+          "medianMs": 312.5730500323698,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.26,
+            "sameAction": 6,
+            "sidesByRank": [
+              32,
+              3,
+              3,
+              3,
+              4,
+              1,
+              4,
+              0
+            ],
+            "pairedRecallAtK": [
+              12,
+              14,
+              16,
+              18
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.6401696090966236,
+          "choices": {
+            "friction": 31,
+            "program": 16,
+            "bounce": 9,
+            "nominal": 4
+          }
+        },
+        "analytic": {
+          "fde": 0.7047724156231434,
+          "both": 15,
+          "swapped": 0,
+          "swappedFde": 1.7732301233058734,
+          "meanMs": 173.82929167166972,
+          "medianMs": 177.72775000776164,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.36,
+            "sameAction": 6,
+            "sidesByRank": [
+              39,
+              5,
+              5,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              15,
+              19,
+              24,
+              25
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.4381925945611178,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.5081676633655341,
+          "both": 6,
+          "swapped": 0,
+          "swappedFde": 0.9861250666425946,
+          "meanMs": 200.9184033367395,
+          "medianMs": 202.11504999315366,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.06,
+            "sameAction": 7,
+            "sidesByRank": [
+              27,
+              11,
+              5,
+              1,
+              3,
+              1,
+              2,
+              0
+            ],
+            "pairedRecallAtK": [
+              6,
+              15,
+              19,
+              20
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.4977144867730204,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 10,
+        "lowerErrorWorlds": 0,
+        "fde": 0.2573642513672513,
+        "fde95": [
+          0.21527567160348263,
+          0.28843181787274824
+        ],
+        "both": -0.4,
+        "both95": [
+          -0.5,
+          -0.3333333333333333
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 12,
+        "lowerErrorWorlds": 3,
+        "fde": -0.19660475225760918,
+        "fde95": [
+          -0.2078502276964199,
+          -0.17645477628129788
+        ],
+        "both": -0.36,
+        "both95": [
+          -0.5,
+          -0.2222222222222222
+        ]
+      }
+    },
+    "interceptor": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 22,
+      "scores": {
+        "estimator": {
+          "fde": 0.2771515715235153,
+          "both": 20,
+          "swapped": 0,
+          "swappedFde": 1.7667394786417654,
+          "meanMs": 86.37960332853254,
+          "medianMs": 84.12469999166206,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.0454545454545454,
+            "sameAction": 1,
+            "sidesByRank": [
+              42,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              20,
+              22,
+              22,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.8589356802849326,
+          "choices": {
+            "program": 35,
+            "bounce": 7,
+            "velocity": 9,
+            "friction": 6,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.3545994451895712,
+          "both": 13,
+          "swapped": 0,
+          "swappedFde": 1.6656559365749142,
+          "meanMs": 89.13478500326164,
+          "medianMs": 87.09484999417327,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3409090909090908,
+            "sameAction": 4,
+            "sidesByRank": [
+              34,
+              6,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              13,
+              19,
+              21,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.4307756692153166,
+          "choices": {
+            "bounce": 11,
+            "program": 34,
+            "friction": 10,
+            "nominal": 3,
+            "velocity": 2
+          }
+        },
+        "analytic": {
+          "fde": 0.6982820256765656,
+          "both": 16,
+          "swapped": 0,
+          "swappedFde": 2.1399752563545134,
+          "meanMs": 46.1103333364008,
+          "medianMs": 44.89355001715012,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.2045454545454546,
+            "sameAction": 2,
+            "sidesByRank": [
+              38,
+              3,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              16,
+              19,
+              22,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 5.783230078194912,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.4830040389954899,
+          "both": 12,
+          "swapped": 0,
+          "swappedFde": 1.77088305522201,
+          "meanMs": 50.842163338287115,
+          "medianMs": 49.453699990408495,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3181818181818181,
+            "sameAction": 3,
+            "sidesByRank": [
+              33,
+              9,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "pairedRecallAtK": [
+              12,
+              20,
+              21,
+              22
+            ]
+          },
+          "certifiedPairWinsPerSecond": 3.933742918633605,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 7,
+        "lowerErrorWorlds": 0,
+        "fde": 0.07744787366605581,
+        "fde95": [
+          0.05330005438649743,
+          0.11701849011905847
+        ],
+        "both": -0.3181818181818182,
+        "both95": [
+          -0.42857142857142855,
+          -0.25
+        ]
+      },
+      "single": {
+        "learnedOnly": 3,
+        "baselineOnly": 7,
+        "lowerErrorWorlds": 3,
+        "fde": -0.21527798668107564,
+        "fde95": [
+          -0.2381083241729817,
+          -0.1935873057516966
+        ],
+        "both": -0.18181818181818182,
+        "both95": [
+          -0.2857142857142857,
+          -0.125
+        ]
+      }
+    },
+    "bridge": {
+      "worlds": 3,
+      "pairs": 30,
+      "goals": 19,
+      "scores": {
+        "estimator": {
+          "fde": 0.42001289555095567,
+          "both": 14,
+          "swapped": 0,
+          "swappedFde": 1.6310205725703146,
+          "meanMs": 127.75303999854562,
+          "medianMs": 124.60964999627322,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.3157894736842106,
+            "sameAction": 2,
+            "sidesByRank": [
+              33,
+              2,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              14,
+              16,
+              18,
+              18
+            ]
+          },
+          "certifiedPairWinsPerSecond": 1.82644055543406,
+          "choices": {
+            "program": 36,
+            "bounce": 6,
+            "velocity": 9,
+            "friction": 6,
+            "nominal": 3
+          }
+        },
+        "learnedSelect": {
+          "fde": 0.6555657807754319,
+          "both": 8,
+          "swapped": 0,
+          "swappedFde": 1.2433474627637002,
+          "meanMs": 145.9420016646618,
+          "medianMs": 143.80069999606349,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.6315789473684212,
+            "sameAction": 9,
+            "sidesByRank": [
+              24,
+              3,
+              0,
+              1,
+              3,
+              1,
+              3,
+              3
+            ],
+            "pairedRecallAtK": [
+              8,
+              11,
+              11,
+              11
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9136049376635245,
+          "choices": {
+            "program": 32,
+            "bounce": 7,
+            "friction": 9,
+            "velocity": 7,
+            "nominal": 5
+          }
+        },
+        "analytic": {
+          "fde": 0.8871326268765125,
+          "both": 11,
+          "swapped": 0,
+          "swappedFde": 1.9378578914877076,
+          "meanMs": 66.66759166691918,
+          "medianMs": 64.33095000102185,
+          "goalRanking": {
+            "meanFirstWinningRank": 1.4473684210526316,
+            "sameAction": 5,
+            "sidesByRank": [
+              30,
+              4,
+              2,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "pairedRecallAtK": [
+              11,
+              15,
+              17,
+              18
+            ]
+          },
+          "certifiedPairWinsPerSecond": 2.7499618442689946,
+          "choices": {
+            "program": 60
+          }
+        },
+        "learned": {
+          "fde": 0.793180289126475,
+          "both": 5,
+          "swapped": 0,
+          "swappedFde": 1.3152995293162137,
+          "meanMs": 88.95327667026625,
+          "medianMs": 83.01550001488067,
+          "goalRanking": {
+            "meanFirstWinningRank": 2.8157894736842106,
+            "sameAction": 13,
+            "sidesByRank": [
+              21,
+              5,
+              1,
+              1,
+              2,
+              0,
+              5,
+              3
+            ],
+            "pairedRecallAtK": [
+              5,
+              10,
+              10,
+              11
+            ]
+          },
+          "certifiedPairWinsPerSecond": 0.9368214016694962,
+          "choices": {
+            "program": 60
+          }
+        }
+      },
+      "selector": {
+        "learnedOnly": 0,
+        "baselineOnly": 6,
+        "lowerErrorWorlds": 0,
+        "fde": 0.23555288522447654,
+        "fde95": [
+          0.18290007455589702,
+          0.3177436345635535
+        ],
+        "both": -0.3157894736842105,
+        "both95": [
+          -0.5,
+          -0.16666666666666666
+        ]
+      },
+      "single": {
+        "learnedOnly": 1,
+        "baselineOnly": 7,
+        "lowerErrorWorlds": 2,
+        "fde": -0.09395233775003736,
+        "fde95": [
+          -0.2060265461591868,
+          0.052195006230025466
+        ],
+        "both": -0.3157894736842105,
+        "both95": [
+          -0.5,
+          -0.16666666666666666
+        ]
+      }
+    }
+  }
+}

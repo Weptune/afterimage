@@ -1,0 +1,131 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "free_mib": 3305.7000007629395,
+  "total_mib": 4095.5,
+  "tokens": 72,
+  "features": 16,
+  "depth": 8,
+  "head_width": 32,
+  "dtype": "float16",
+  "warmup": 10,
+  "iterations": 50,
+  "widths": {
+    "32": {
+      "params": 104808,
+      "batches": {
+        "25": {
+          "median_ms": 3.184400004101917,
+          "p95_ms": 4.021500004455447,
+          "peak_allocated_mib": 10.72705078125,
+          "peak_reserved_mib": 24.0
+        },
+        "32": {
+          "median_ms": 3.1553500157315284,
+          "p95_ms": 3.323799988720566,
+          "peak_allocated_mib": 11.11181640625,
+          "peak_reserved_mib": 26.0
+        },
+        "128": {
+          "median_ms": 3.4362000005785376,
+          "p95_ms": 3.4703999990597367,
+          "peak_allocated_mib": 17.080078125,
+          "peak_reserved_mib": 26.0
+        }
+      }
+    },
+    "96": {
+      "params": 904232,
+      "batches": {
+        "25": {
+          "median_ms": 3.039350005565211,
+          "p95_ms": 3.1842999742366374,
+          "peak_allocated_mib": 14.88330078125,
+          "peak_reserved_mib": 26.0
+        },
+        "32": {
+          "median_ms": 3.0140000162646174,
+          "p95_ms": 4.1526000131852925,
+          "peak_allocated_mib": 16.27197265625,
+          "peak_reserved_mib": 26.0
+        },
+        "128": {
+          "median_ms": 6.4383499848190695,
+          "p95_ms": 6.595799990464002,
+          "peak_allocated_mib": 35.537109375,
+          "peak_reserved_mib": 46.0
+        }
+      }
+    },
+    "224": {
+      "params": 4862376,
+      "batches": {
+        "25": {
+          "median_ms": 3.560549987014383,
+          "p95_ms": 4.736999981105328,
+          "peak_allocated_mib": 28.9990234375,
+          "peak_reserved_mib": 42.0
+        },
+        "32": {
+          "median_ms": 4.411150002852082,
+          "p95_ms": 4.505400022026151,
+          "peak_allocated_mib": 32.24462890625,
+          "peak_reserved_mib": 42.0
+        },
+        "128": {
+          "median_ms": 16.244900005403906,
+          "p95_ms": 17.163900018204004,
+          "peak_allocated_mib": 77.447265625,
+          "peak_reserved_mib": 106.0
+        }
+      }
+    },
+    "448": {
+      "params": 19358536,
+      "batches": {
+        "25": {
+          "median_ms": 9.248349990230054,
+          "p95_ms": 9.534000011626631,
+          "peak_allocated_mib": 71.013671875,
+          "peak_reserved_mib": 88.0
+        },
+        "32": {
+          "median_ms": 11.741349997464567,
+          "p95_ms": 12.47499999590218,
+          "peak_allocated_mib": 77.646484375,
+          "peak_reserved_mib": 88.0
+        },
+        "128": {
+          "median_ms": 43.59554997063242,
+          "p95_ms": 44.30329997558147,
+          "peak_allocated_mib": 167.83349609375,
+          "peak_reserved_mib": 208.0
+        }
+      }
+    },
+    "736": {
+      "params": 52152232,
+      "batches": {
+        "25": {
+          "median_ms": 22.175249992869794,
+          "p95_ms": 23.20619998499751,
+          "peak_allocated_mib": 150.28515625,
+          "peak_reserved_mib": 262.0
+        },
+        "32": {
+          "median_ms": 26.47050001542084,
+          "p95_ms": 26.952299987897277,
+          "peak_allocated_mib": 159.65576171875,
+          "peak_reserved_mib": 264.0
+        },
+        "128": {
+          "median_ms": 98.35615000338294,
+          "p95_ms": 98.81009999662638,
+          "peak_allocated_mib": 305.9208984375,
+          "peak_reserved_mib": 408.0
+        }
+      }
+    }
+  }
+}

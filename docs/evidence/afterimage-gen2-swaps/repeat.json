@@ -1,0 +1,13 @@
+{
+  "laws": [
+    "friction",
+    "tether",
+    "softWall",
+    "spinBrake"
+  ],
+  "picks": {
+    "bungee": "softWall",
+    "magnet": "softWall",
+    "strict": "spinBrake"
+  }
+}

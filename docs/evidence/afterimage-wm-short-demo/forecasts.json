@@ -1,0 +1,18 @@
+{
+  "manifest": "c01d6f3b4fe5beec3c31cc40b34878b70db498162f08f83fc95aefbf6c38e104",
+  "seeds": [
+    451,
+    452,
+    453,
+    454,
+    455
+  ],
+  "files": {
+    "pegs": "ae11acb5122e99a263fdec772f33581a18eda5b9f43c93cd392384b064271eab",
+    "tether": "0131c04d4ba7ab0016355df3f195c5d3f1aeb214b52a8dac915fd87e9fc0dc71",
+    "swing": "ff1392f4828b80d58886fd2c96c810de0743abf1e8d6f5bab788e31cfaef48c1",
+    "field": "0ba639ba3e55984d737a30b5427c44eaa12bbd77fe293e2ab971442768117a6d"
+  },
+  "device": "cuda",
+  "code": "d511efc0743e6ab0b0e0a1001bfa1ee3ee1191135d084ae5a4fcfe9484f24bf0"
+}

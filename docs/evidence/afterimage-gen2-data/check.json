@@ -1,0 +1,190 @@
+{
+  "design": {
+    "jobs": 540,
+    "clips": [
+      4800,
+      24000,
+      120000
+    ],
+    "laws": 24,
+    "heldOut": [
+      "vortex",
+      "buoyancy",
+      "magnet",
+      "governor",
+      "bungee",
+      "speedLift"
+    ],
+    "compositions": 12,
+    "scheduleBlocks": 450,
+    "geometryFamilies": [
+      "chute",
+      "slalom",
+      "relay",
+      "spinner",
+      "traffic"
+    ],
+    "novelFamilies": [
+      "gate",
+      "cradle",
+      "pallet",
+      "interceptor",
+      "bridge"
+    ],
+    "code": "32b536951442e97d169f677d13e7b9350fdbad4bf955a27a37b86fa416c19e3b"
+  },
+  "stats": {
+    "train-24": {
+      "layouts": 240,
+      "passes": 2,
+      "clips": 9600,
+      "visible": 4699,
+      "separated": 4736,
+      "compressedBytes": 23867589
+    },
+    "train-6": {
+      "layouts": 240,
+      "passes": 1,
+      "clips": 4800,
+      "visible": 2363,
+      "separated": 2364,
+      "compressedBytes": 11325056
+    },
+    "train-12": {
+      "layouts": 240,
+      "passes": 1,
+      "clips": 4800,
+      "visible": 2354,
+      "separated": 2355,
+      "compressedBytes": 11766187
+    },
+    "valid-24": {
+      "layouts": 120,
+      "passes": 1,
+      "clips": 2400,
+      "visible": 1174,
+      "separated": 1182,
+      "compressedBytes": 5965334
+    },
+    "valid-6": {
+      "layouts": 120,
+      "passes": 1,
+      "clips": 2400,
+      "visible": 1173,
+      "separated": 1185,
+      "compressedBytes": 5677509
+    },
+    "valid-12": {
+      "layouts": 120,
+      "passes": 1,
+      "clips": 2400,
+      "visible": 1166,
+      "separated": 1184,
+      "compressedBytes": 5885787
+    }
+  },
+  "distinctGeometry": 370,
+  "rankReplays": 288,
+  "matched": [
+    {
+      "d": 6,
+      "p": 0,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 6,
+      "p": 1,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 6,
+      "p": 2,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 6,
+      "p": 3,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 12,
+      "p": 0,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 12,
+      "p": 1,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 12,
+      "p": 2,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 12,
+      "p": 3,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    },
+    {
+      "d": 24,
+      "p": 0,
+      "heldOutPairs": 60,
+      "primaryGoals": 22
+    }
+  ],
+  "analytic": {
+    "pairs": 420,
+    "layouts": 10,
+    "visible": 410,
+    "informative": 369,
+    "goals": 294,
+    "rankingPairs": 301,
+    "stableActions": 2309,
+    "metrics": {
+      "ade": 0.23505363287889375,
+      "fde": 0.5829974716693189,
+      "stableFde": 0.5661302836317897,
+      "twoImpulseFde": 0.5755662987309,
+      "secondaryAde": 0.025635870334778654,
+      "deltaError": 0.9125517668778387,
+      "direction": 0.8048199767711961,
+      "top1": 0.6700680272108843,
+      "both": 0.4523809523809524
+    },
+    "solved": 133,
+    "rankingCorrect": 113,
+    "swapped": 2
+  },
+  "primary": {
+    "pairs": 30,
+    "layouts": 5,
+    "visible": 30,
+    "informative": 30,
+    "goals": 22,
+    "rankingPairs": 27,
+    "stableActions": 173,
+    "metrics": {
+      "ade": 0.3372944834901636,
+      "fde": 0.8029744736460539,
+      "stableFde": 0.7814028769504842,
+      "twoImpulseFde": 0.7931007593864027,
+      "secondaryAde": 0.028757640102815632,
+      "deltaError": 1.2771470991076632,
+      "direction": 0.8541666666666666,
+      "top1": 0.6363636363636364,
+      "both": 0.4090909090909091
+    },
+    "solved": 9,
+    "rankingCorrect": 9,
+    "swapped": 0
+  }
+}

@@ -1,0 +1,3860 @@
+{
+  "comparisons": 2728,
+  "active_updates": 1077,
+  "order": [
+    "control",
+    "ranked"
+  ],
+  "curves": [
+    {
+      "145": {
+        "imagined": {
+          "success": 0.125,
+          "solved": 4,
+          "solvable": 28,
+          "solved_fraction": 0.14285714285714285,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.18830832839012146
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.272441565990448
+          },
+          "max_exit": 0.169956237077713,
+          "min_exit": 0.060086652636528015,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.009311872534453869,
+            "signed_gap": 0.0013490060601777177,
+            "ordering": 0.5447154471544715
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.006301708985120058,
+            "signed_gap": 0.0005783178855346728,
+            "ordering": 0.5126582278481012
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0007314609247259796,
+            "signed_gap": 0.00016693025827407837,
+            "ordering": 0.48
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 6,
+          "replay": 0.21875,
+          "tied": 4,
+          "picks": [
+            [
+              2,
+              2,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              4,
+              4,
+              0,
+              4
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              4,
+              4,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              6,
+              10
+            ]
+          ],
+          "probe_success": 0.34375
+        },
+        "observed": {
+          "success": 0.1875,
+          "solved": 6,
+          "solvable": 28,
+          "solved_fraction": 0.21428571428571427,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1887435019016266
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2737150490283966
+          },
+          "max_exit": 0.1677633374929428,
+          "min_exit": 0.060086652636528015,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0006999846664257348,
+            "signed_gap": -0.0003430548964477167,
+            "ordering": 0.491869918699187
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0004810509562958032,
+            "signed_gap": -0.0002763435433182535,
+            "ordering": 0.5
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.000619150756392628,
+            "signed_gap": -0.00010470673441886902,
+            "ordering": 0.54
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 3,
+          "replay": 0.1875,
+          "tied": 5,
+          "picks": [
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              10,
+              0,
+              5,
+              0
+            ],
+            [
+              9,
+              9,
+              5,
+              9
+            ],
+            [
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              10,
+              10,
+              10,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ]
+          ],
+          "probe_success": 0.1875
+        }
+      },
+      "290": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16732743382453918
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23009395599365234
+          },
+          "max_exit": 0.2925952970981598,
+          "min_exit": 0.13296423852443695,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0059624542482197285,
+            "signed_gap": 0.0018201494604591431,
+            "ordering": 0.5691056910569106
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.004406135994940996,
+            "signed_gap": 0.0009616251233257824,
+            "ordering": 0.5632911392405063
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0009063772740773857,
+            "signed_gap": -8.232235908508301e-05,
+            "ordering": 0.47333333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 5,
+          "replay": 0.3125,
+          "tied": 5,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              1,
+              5,
+              10,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              7,
+              7,
+              6,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              1,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.25
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.17067742347717285
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23497314751148224
+          },
+          "max_exit": 0.2689414322376251,
+          "min_exit": 0.10669060051441193,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0007448198739439249,
+            "signed_gap": -8.726277487064765e-05,
+            "ordering": 0.4796747967479675
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.00042375485645607114,
+            "signed_gap": -8.525897430468209e-05,
+            "ordering": 0.47468354430379744
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0004549324803519994,
+            "signed_gap": -0.00026866902907689413,
+            "ordering": 0.47333333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.3125,
+          "tied": 9,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              5,
+              5,
+              5,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              2,
+              5
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "435": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1637309491634369
+          },
+          "contact": {
+            "balanced": 0.5591997775228561,
+            "recall": 0.21705426356589147,
+            "specificity": 0.9013452914798207,
+            "predicted_fraction": 0.14204545454545456,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23027390241622925
+          },
+          "max_exit": 0.44770172238349915,
+          "min_exit": 0.154057577252388,
+          "exit_correct": 273,
+          "contact_correct": 229,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.007796837482601404,
+            "signed_gap": -0.000279234434530987,
+            "ordering": 0.44308943089430897
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.006869771052151918,
+            "signed_gap": -0.0008893031862717641,
+            "ordering": 0.4240506329113924
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0016583692049607635,
+            "signed_gap": 8.16728671391805e-05,
+            "ordering": 0.5133333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 7,
+          "replay": 0.28125,
+          "tied": 4,
+          "picks": [
+            [
+              6,
+              6,
+              3,
+              3
+            ],
+            [
+              6,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        },
+        "observed": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.163008913397789
+          },
+          "contact": {
+            "balanced": 0.5510306948934544,
+            "recall": 0.17829457364341086,
+            "specificity": 0.9237668161434978,
+            "predicted_fraction": 0.11363636363636363,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2274034172296524
+          },
+          "max_exit": 0.41727152466773987,
+          "min_exit": 0.13568955659866333,
+          "exit_correct": 273,
+          "contact_correct": 229,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0006810663617216051,
+            "signed_gap": 4.9846201408200146e-05,
+            "ordering": 0.47560975609756095
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0005899574025534093,
+            "signed_gap": -8.232834972912752e-05,
+            "ordering": 0.47468354430379744
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0005857865908183157,
+            "signed_gap": -0.00012461245059967042,
+            "ordering": 0.44666666666666666
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.3125,
+          "tied": 6,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.3125
+        }
+      },
+      "580": {
+        "imagined": {
+          "success": 0.25,
+          "solved": 8,
+          "solvable": 28,
+          "solved_fraction": 0.2857142857142857,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16384392976760864
+          },
+          "contact": {
+            "balanced": 0.5153126846734105,
+            "recall": 0.06201550387596899,
+            "specificity": 0.968609865470852,
+            "predicted_fraction": 0.04261363636363636,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22690941393375397
+          },
+          "max_exit": 0.35042136907577515,
+          "min_exit": 0.12085322290658951,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.007048020139336586,
+            "signed_gap": 0.0010718240485927922,
+            "ordering": 0.5609756097560976
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.005470610689371824,
+            "signed_gap": 0.00011060698122917851,
+            "ordering": 0.5316455696202531
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0010975480545312166,
+            "signed_gap": -0.00038563350836435953,
+            "ordering": 0.47333333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 1,
+          "replay": 0.25,
+          "tied": 0,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              2,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.25
+        },
+        "observed": {
+          "success": 0.25,
+          "solved": 8,
+          "solvable": 28,
+          "solved_fraction": 0.2857142857142857,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16459962725639343
+          },
+          "contact": {
+            "balanced": 0.5032676330517607,
+            "recall": 0.015503875968992248,
+            "specificity": 0.9910313901345291,
+            "predicted_fraction": 0.011363636363636364,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22692584991455078
+          },
+          "max_exit": 0.314050555229187,
+          "min_exit": 0.10818895697593689,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0005769081180915236,
+            "signed_gap": -6.521838467295577e-05,
+            "ordering": 0.516260162601626
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.00042185132042504847,
+            "signed_gap": -9.479326537892788e-05,
+            "ordering": 0.4810126582278481
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.000462805648567155,
+            "signed_gap": -0.00014313151439030965,
+            "ordering": 0.47333333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.25,
+          "tied": 5,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "725": {
+        "imagined": {
+          "success": 0.25,
+          "solved": 8,
+          "solvable": 28,
+          "solved_fraction": 0.2857142857142857,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16418342292308807
+          },
+          "contact": {
+            "balanced": 0.49878332811902526,
+            "recall": 0.015503875968992248,
+            "specificity": 0.9820627802690582,
+            "predicted_fraction": 0.017045454545454544,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2283097356557846
+          },
+          "max_exit": 0.33895185589790344,
+          "min_exit": 0.08509904146194458,
+          "exit_correct": 273,
+          "contact_correct": 221,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.010003572329878807,
+            "signed_gap": 0.0016370260618566498,
+            "ordering": 0.556910569105691
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.009003978222608566,
+            "signed_gap": 0.0013071094887166083,
+            "ordering": 0.5569620253164557
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0013744320021942258,
+            "signed_gap": 0.0008180283506711324,
+            "ordering": 0.5866666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 1,
+          "replay": 0.28125,
+          "tied": 5,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.3125
+        },
+        "observed": {
+          "success": 0.25,
+          "solved": 8,
+          "solvable": 28,
+          "solved_fraction": 0.2857142857142857,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1659000813961029
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2290048599243164
+          },
+          "max_exit": 0.30404165387153625,
+          "min_exit": 0.07585817575454712,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0009600811172276735,
+            "signed_gap": 0.000107053818741465,
+            "ordering": 0.4959349593495935
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0006656652549281716,
+            "signed_gap": 9.5648290235785e-05,
+            "ordering": 0.5126582278481012
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.000569262367207557,
+            "signed_gap": 0.00012539168198903402,
+            "ordering": 0.5666666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.25,
+          "tied": 7,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.25
+        }
+      },
+      "870": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16283319890499115
+          },
+          "contact": {
+            "balanced": 0.5153126846734105,
+            "recall": 0.06201550387596899,
+            "specificity": 0.968609865470852,
+            "predicted_fraction": 0.04261363636363636,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2260962873697281
+          },
+          "max_exit": 0.35398629307746887,
+          "min_exit": 0.08509904146194458,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.009162678383290768,
+            "signed_gap": 0.0005407141960733305,
+            "ordering": 0.483739837398374
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.007443822454661131,
+            "signed_gap": 0.000637075757678551,
+            "ordering": 0.5126582278481012
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0015697279013693333,
+            "signed_gap": -6.508429845174154e-05,
+            "ordering": 0.49333333333333335
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 3,
+          "replay": 0.28125,
+          "tied": 5,
+          "picks": [
+            [
+              1,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.25
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16417329013347626
+          },
+          "contact": {
+            "balanced": 0.5130705322070428,
+            "recall": 0.06201550387596899,
+            "specificity": 0.9641255605381166,
+            "predicted_fraction": 0.045454545454545456,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22595705091953278
+          },
+          "max_exit": 0.35398629307746887,
+          "min_exit": 0.07477004081010818,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0010185398859903216,
+            "signed_gap": -0.00038593692508170273,
+            "ordering": 0.4715447154471545
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0007006595842540264,
+            "signed_gap": -0.0004195328566092479,
+            "ordering": 0.44936708860759494
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0007069476996548474,
+            "signed_gap": -0.00023141165574391682,
+            "ordering": 0.48
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 1,
+          "replay": 0.28125,
+          "tied": 8,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              5,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "1015": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1615951657295227
+          },
+          "contact": {
+            "balanced": 0.5136788681475302,
+            "recall": 0.05426356589147287,
+            "specificity": 0.9730941704035875,
+            "predicted_fraction": 0.036931818181818184,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22417563199996948
+          },
+          "max_exit": 0.3602639436721802,
+          "min_exit": 0.08882029354572296,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.012051399797201157,
+            "signed_gap": 0.0028220211587301116,
+            "ordering": 0.5284552845528455
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.009181072935461998,
+            "signed_gap": 0.0027025432526310788,
+            "ordering": 0.569620253164557
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.002307392656803131,
+            "signed_gap": 0.0010540321469306945,
+            "ordering": 0.5866666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.3125,
+          "tied": 4,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              9,
+              9,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.28125
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16300803422927856
+          },
+          "contact": {
+            "balanced": 0.5108283797406751,
+            "recall": 0.06201550387596899,
+            "specificity": 0.9596412556053812,
+            "predicted_fraction": 0.048295454545454544,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2249649167060852
+          },
+          "max_exit": 0.37022536993026733,
+          "min_exit": 0.0792103186249733,
+          "exit_correct": 273,
+          "contact_correct": 222,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0011946874437853694,
+            "signed_gap": -0.0002518905614449726,
+            "ordering": 0.45528455284552843
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0007880455232225358,
+            "signed_gap": -0.000191635817666597,
+            "ordering": 0.4936708860759494
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0006814372027292848,
+            "signed_gap": -0.00013889541228612263,
+            "ordering": 0.5266666666666666
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.28125,
+          "tied": 8,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.3125
+        }
+      },
+      "1160": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.15967489778995514
+          },
+          "contact": {
+            "balanced": 0.5377689713908298,
+            "recall": 0.14728682170542637,
+            "specificity": 0.9282511210762332,
+            "predicted_fraction": 0.09943181818181818,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22284165024757385
+          },
+          "max_exit": 0.4054487347602844,
+          "min_exit": 0.08509904146194458,
+          "exit_correct": 273,
+          "contact_correct": 226,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.012491670437157154,
+            "signed_gap": 0.0053517241788104295,
+            "ordering": 0.6666666666666666
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.010435589589178562,
+            "signed_gap": 0.005389259302917915,
+            "ordering": 0.6139240506329114
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0023783280048519373,
+            "signed_gap": 0.0015694364905357362,
+            "ordering": 0.5866666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 6,
+          "replay": 0.25,
+          "tied": 4,
+          "picks": [
+            [
+              3,
+              3,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              2,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              7,
+              7,
+              5,
+              7
+            ]
+          ],
+          "probe_success": 0.28125
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16155172884464264
+          },
+          "contact": {
+            "balanced": 0.5283832168804533,
+            "recall": 0.12403100775193798,
+            "specificity": 0.9327354260089686,
+            "predicted_fraction": 0.08806818181818182,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22453555464744568
+          },
+          "max_exit": 0.4234579801559448,
+          "min_exit": 0.07807816565036774,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0010634504724293947,
+            "signed_gap": 2.294730364791746e-05,
+            "ordering": 0.491869918699187
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0008380113285966218,
+            "signed_gap": -3.556039514420908e-05,
+            "ordering": 0.5
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0005688286037184298,
+            "signed_gap": -2.8278032938639324e-05,
+            "ordering": 0.5
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 1,
+          "replay": 0.28125,
+          "tied": 7,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              8,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.3125
+        }
+      }
+    },
+    {
+      "145": {
+        "imagined": {
+          "success": 0.15625,
+          "solved": 5,
+          "solvable": 28,
+          "solved_fraction": 0.17857142857142858,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.18759940564632416
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.273870050907135
+          },
+          "max_exit": 0.16238002479076385,
+          "min_exit": 0.07477004081010818,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.00916585698723793,
+            "signed_gap": -0.001240531118904672,
+            "ordering": 0.45121951219512196
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.006498010363429785,
+            "signed_gap": -0.0008012814612328252,
+            "ordering": 0.45569620253164556
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.001178176375105977,
+            "signed_gap": -0.0005013809601465861,
+            "ordering": 0.5
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 4,
+          "replay": 0.21875,
+          "tied": 4,
+          "picks": [
+            [
+              1,
+              1,
+              8,
+              5
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              0,
+              5
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              6
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ]
+          ],
+          "probe_success": 0.21875
+        },
+        "observed": {
+          "success": 0.21875,
+          "solved": 7,
+          "solvable": 28,
+          "solved_fraction": 0.25,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.18697404861450195
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2735867500305176
+          },
+          "max_exit": 0.1766715943813324,
+          "min_exit": 0.06278920918703079,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.000787736673373729,
+            "signed_gap": 0.0001607302243147439,
+            "ordering": 0.532520325203252
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0005651191459037364,
+            "signed_gap": 0.0002226500382906274,
+            "ordering": 0.5569620253164557
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.00057077850215137,
+            "signed_gap": 0.00011332680781682333,
+            "ordering": 0.5266666666666666
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 4,
+          "replay": 0.25,
+          "tied": 6,
+          "picks": [
+            [
+              6,
+              3,
+              3,
+              6
+            ],
+            [
+              7,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              7,
+              10,
+              7
+            ],
+            [
+              4,
+              4,
+              4,
+              4
+            ],
+            [
+              1,
+              8,
+              6,
+              8
+            ]
+          ],
+          "probe_success": 0.25
+        }
+      },
+      "290": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16653278470039368
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23027704656124115
+          },
+          "max_exit": 0.2934044599533081,
+          "min_exit": 0.13117322325706482,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.004880798980593681,
+            "signed_gap": 0.0008853305646074497,
+            "ordering": 0.5853658536585366
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.004557895939797163,
+            "signed_gap": 0.001227187770831434,
+            "ordering": 0.5379746835443038
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0015569818206131458,
+            "signed_gap": 0.0007233063379923503,
+            "ordering": 0.4666666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.28125,
+          "tied": 2,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              6,
+              6
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.34375
+        },
+        "observed": {
+          "success": 0.34375,
+          "solved": 11,
+          "solvable": 28,
+          "solved_fraction": 0.39285714285714285,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16856585443019867
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23229818046092987
+          },
+          "max_exit": 0.2735744118690491,
+          "min_exit": 0.11124119907617569,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.000863822759129107,
+            "signed_gap": 9.785313916400196e-05,
+            "ordering": 0.5203252032520326
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0006033114623278379,
+            "signed_gap": 7.082069221931167e-05,
+            "ordering": 0.5189873417721519
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0006037135026417673,
+            "signed_gap": -2.3873448371887205e-05,
+            "ordering": 0.46
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 4,
+          "replay": 0.34375,
+          "tied": 10,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              5,
+              5,
+              1,
+              5
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              6,
+              6,
+              8,
+              6
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              0,
+              0,
+              2
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "435": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16310828924179077
+          },
+          "contact": {
+            "balanced": 0.5512566482427782,
+            "recall": 0.23255813953488372,
+            "specificity": 0.8699551569506726,
+            "predicted_fraction": 0.16761363636363635,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.23256796598434448
+          },
+          "max_exit": 0.3965354263782501,
+          "min_exit": 0.13939638435840607,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.007500962819904089,
+            "signed_gap": -0.00022518174435065045,
+            "ordering": 0.491869918699187
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.006032796110957861,
+            "signed_gap": -0.0007038921872271767,
+            "ordering": 0.43037974683544306
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0015670795692130923,
+            "signed_gap": 0.00033213476339975995,
+            "ordering": 0.5333333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 7,
+          "replay": 0.28125,
+          "tied": 7,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              3,
+              3,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              6
+            ],
+            [
+              10,
+              10,
+              8,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              7,
+              7,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.25
+        },
+        "observed": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1621769219636917
+          },
+          "contact": {
+            "balanced": 0.5449125734348386,
+            "recall": 0.17054263565891473,
+            "specificity": 0.9192825112107623,
+            "predicted_fraction": 0.11363636363636363,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22993811964988708
+          },
+          "max_exit": 0.37022536993026733,
+          "min_exit": 0.12421301752328873,
+          "exit_correct": 273,
+          "contact_correct": 227,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0007573999464511871,
+            "signed_gap": 1.9666140641623396e-05,
+            "ordering": 0.4634146341463415
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0005448302254080772,
+            "signed_gap": 0.00011910592453389228,
+            "ordering": 0.5316455696202531
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0005823706742376089,
+            "signed_gap": 6.543278694152832e-05,
+            "ordering": 0.5266666666666666
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.3125,
+          "tied": 4,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "580": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1634310930967331
+          },
+          "contact": {
+            "balanced": 0.501025480585393,
+            "recall": 0.015503875968992248,
+            "specificity": 0.9865470852017937,
+            "predicted_fraction": 0.014204545454545454,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22759810090065002
+          },
+          "max_exit": 0.3199707269668579,
+          "min_exit": 0.1127954050898552,
+          "exit_correct": 273,
+          "contact_correct": 222,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.006275006104260683,
+            "signed_gap": 0.0016591323585045047,
+            "ordering": 0.5650406504065041
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.005345495883375406,
+            "signed_gap": 0.0006478680651399154,
+            "ordering": 0.5
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0011712636332958937,
+            "signed_gap": 0.0005094367265701294,
+            "ordering": 0.5733333333333334
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 4,
+          "replay": 0.28125,
+          "tied": 1,
+          "picks": [
+            [
+              6,
+              6,
+              3,
+              3
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              7,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.3125
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16456805169582367
+          },
+          "contact": {
+            "balanced": 0.5065352661035214,
+            "recall": 0.031007751937984496,
+            "specificity": 0.9820627802690582,
+            "predicted_fraction": 0.022727272727272728,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22780613601207733
+          },
+          "max_exit": 0.3242354094982147,
+          "min_exit": 0.10087862610816956,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0006421318394131958,
+            "signed_gap": -0.00013762639790046506,
+            "ordering": 0.45121951219512196
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.00041323184268549085,
+            "signed_gap": -0.00024187583712082875,
+            "ordering": 0.4050632911392405
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0004300420405343175,
+            "signed_gap": -5.566775798797608e-05,
+            "ordering": 0.46
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.28125,
+          "tied": 4,
+          "picks": [
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "725": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1650913804769516
+          },
+          "contact": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2287999540567398
+          },
+          "max_exit": 0.29421496391296387,
+          "min_exit": 0.07477004081010818,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.01089547574520111,
+            "signed_gap": 0.0011744552511509842,
+            "ordering": 0.4959349593495935
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.006153683643788099,
+            "signed_gap": 0.0006900863556922236,
+            "ordering": 0.5126582278481012
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0023134315852075815,
+            "signed_gap": -6.682654221852621e-05,
+            "ordering": 0.48
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 5,
+          "replay": 0.28125,
+          "tied": 4,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              2,
+              10,
+              10
+            ],
+            [
+              0,
+              9,
+              9,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              7,
+              7
+            ]
+          ],
+          "probe_success": 0.25
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16628018021583557
+          },
+          "contact": {
+            "balanced": 0.5032676330517607,
+            "recall": 0.015503875968992248,
+            "specificity": 0.9910313901345291,
+            "predicted_fraction": 0.011363636363636364,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22912000119686127
+          },
+          "max_exit": 0.29665425419807434,
+          "min_exit": 0.07696083933115005,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0010180450044572353,
+            "signed_gap": -0.0001900806659605445,
+            "ordering": 0.4959349593495935
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0006513581029139459,
+            "signed_gap": -0.0002811200256589093,
+            "ordering": 0.5063291139240507
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0005778357153758407,
+            "signed_gap": -0.00012475868066151938,
+            "ordering": 0.5
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.28125,
+          "tied": 0,
+          "picks": [
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "870": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.16236095130443573
+          },
+          "contact": {
+            "balanced": 0.5136788681475302,
+            "recall": 0.05426356589147287,
+            "specificity": 0.9730941704035875,
+            "predicted_fraction": 0.036931818181818184,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22578778862953186
+          },
+          "max_exit": 0.351311057806015,
+          "min_exit": 0.08756384253501892,
+          "exit_correct": 273,
+          "contact_correct": 224,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.010578439570963383,
+            "signed_gap": 0.002520297479823353,
+            "ordering": 0.5365853658536586
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.00685979425907135,
+            "signed_gap": 0.00250719685720492,
+            "ordering": 0.5886075949367089
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0027918927371501923,
+            "signed_gap": -0.0006608694791793823,
+            "ordering": 0.5666666666666667
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 3,
+          "replay": 0.3125,
+          "tied": 2,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.3125
+        },
+        "observed": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1633630245923996
+          },
+          "contact": {
+            "balanced": 0.5163381652588035,
+            "recall": 0.07751937984496124,
+            "specificity": 0.9551569506726457,
+            "predicted_fraction": 0.056818181818181816,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22608155012130737
+          },
+          "max_exit": 0.36206647753715515,
+          "min_exit": 0.08035746961832047,
+          "exit_correct": 273,
+          "contact_correct": 223,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0005940143601037562,
+            "signed_gap": 0.00013628335503058705,
+            "ordering": 0.540650406504065
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0004119940858799964,
+            "signed_gap": -5.255149135106727e-05,
+            "ordering": 0.45569620253164556
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0004523228853940964,
+            "signed_gap": -3.4976998964945474e-06,
+            "ordering": 0.4533333333333333
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.3125,
+          "tied": 5,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              10
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              6,
+              6,
+              6,
+              6
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              7,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        }
+      },
+      "1015": {
+        "imagined": {
+          "success": 0.28125,
+          "solved": 9,
+          "solvable": 28,
+          "solved_fraction": 0.32142857142857145,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1607174277305603
+          },
+          "contact": {
+            "balanced": 0.5224562867174193,
+            "recall": 0.08527131782945736,
+            "specificity": 0.9596412556053812,
+            "predicted_fraction": 0.056818181818181816,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22375288605690002
+          },
+          "max_exit": 0.36206647753715515,
+          "min_exit": 0.08756384253501892,
+          "exit_correct": 273,
+          "contact_correct": 225,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.011542919091880322,
+            "signed_gap": 0.004147887714510042,
+            "ordering": 0.5813008130081301
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.008427933789789677,
+            "signed_gap": 0.0036729276180267334,
+            "ordering": 0.5949367088607594
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.002728691091760993,
+            "signed_gap": 0.0022533771395683287,
+            "ordering": 0.6933333333333334
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 4,
+          "replay": 0.34375,
+          "tied": 2,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              2,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              9,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              7,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.28125
+        },
+        "observed": {
+          "success": 0.34375,
+          "solved": 11,
+          "solvable": 28,
+          "solved_fraction": 0.39285714285714285,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1621445268392563
+          },
+          "contact": {
+            "balanced": 0.52572391976918,
+            "recall": 0.10077519379844961,
+            "specificity": 0.9506726457399103,
+            "predicted_fraction": 0.06818181818181818,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22490939497947693
+          },
+          "max_exit": 0.36296918988227844,
+          "min_exit": 0.08632347732782364,
+          "exit_correct": 273,
+          "contact_correct": 225,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0009495220729149878,
+            "signed_gap": -1.3165115340938412e-06,
+            "ordering": 0.532520325203252
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0006665593828074634,
+            "signed_gap": -4.113852223263511e-07,
+            "ordering": 0.5443037974683544
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0005828260909765959,
+            "signed_gap": 3.259976704915364e-05,
+            "ordering": 0.5266666666666666
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 0,
+          "replay": 0.34375,
+          "tied": 0,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.34375
+        }
+      },
+      "1160": {
+        "imagined": {
+          "success": 0.3125,
+          "solved": 10,
+          "solvable": 28,
+          "solved_fraction": 0.35714285714285715,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1597440540790558
+          },
+          "contact": {
+            "balanced": 0.5367434908054368,
+            "recall": 0.13178294573643412,
+            "specificity": 0.9417040358744395,
+            "predicted_fraction": 0.08522727272727272,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.22363866865634918
+          },
+          "max_exit": 0.38630032539367676,
+          "min_exit": 0.08632347732782364,
+          "exit_correct": 273,
+          "contact_correct": 227,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.013532496057450771,
+            "signed_gap": 0.0033320549542341774,
+            "ordering": 0.5487804878048781
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.010068023577332497,
+            "signed_gap": 0.0031270591329924666,
+            "ordering": 0.569620253164557
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0034686678554862738,
+            "signed_gap": 0.0008165556192398072,
+            "ordering": 0.6
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 8,
+          "replay": 0.34375,
+          "tied": 2,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              2,
+              3,
+              3
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              2,
+              8,
+              10,
+              10
+            ],
+            [
+              0,
+              9,
+              9,
+              0
+            ],
+            [
+              7,
+              7,
+              7,
+              3
+            ],
+            [
+              5,
+              7,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.3125
+        },
+        "observed": {
+          "success": 0.34375,
+          "solved": 11,
+          "solvable": 28,
+          "solved_fraction": 0.39285714285714285,
+          "exit": {
+            "balanced": 0.5,
+            "recall": 0.0,
+            "specificity": 1.0,
+            "predicted_fraction": 0.0,
+            "actual_fraction": 0.22443181818181818,
+            "brier": 0.1609124094247818
+          },
+          "contact": {
+            "balanced": 0.5387944519762228,
+            "recall": 0.16279069767441862,
+            "specificity": 0.9147982062780269,
+            "predicted_fraction": 0.11363636363636363,
+            "actual_fraction": 0.3664772727272727,
+            "brier": 0.2241942286491394
+          },
+          "max_exit": 0.4073334038257599,
+          "min_exit": 0.08756384253501892,
+          "exit_correct": 273,
+          "contact_correct": 225,
+          "contact_geometry": {
+            "changes": 123,
+            "abs_shift": 0.0011252268450334668,
+            "signed_gap": 0.000180453910091059,
+            "ordering": 0.4715447154471545
+          },
+          "exit_geometry": {
+            "changes": 79,
+            "abs_shift": 0.0007307022460736334,
+            "signed_gap": 1.6629130025453206e-05,
+            "ordering": 0.44936708860759494
+          },
+          "exit_push": {
+            "changes": 75,
+            "abs_shift": 0.0007533975294791162,
+            "signed_gap": 0.00013533353805541992,
+            "ordering": 0.49333333333333335
+          },
+          "both_exit_labels": 0,
+          "disjoint": 13,
+          "both_solved": 0,
+          "changed": 2,
+          "replay": 0.34375,
+          "tied": 2,
+          "picks": [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              3,
+              10,
+              8
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              8,
+              8,
+              8,
+              8
+            ],
+            [
+              10,
+              10,
+              10,
+              10
+            ],
+            [
+              9,
+              9,
+              9,
+              9
+            ],
+            [
+              7,
+              7,
+              7,
+              7
+            ],
+            [
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          "probe_success": 0.3125
+        }
+      }
+    }
+  ],
+  "comparisons_by_step": {
+    "580": {
+      "exact_imagined": {
+        "success": {
+          "control": 0.25,
+          "ranked": 0.3125,
+          "delta": 0.0625,
+          "ci95": [
+            0.0,
+            0.15625
+          ],
+          "improved": 2,
+          "declined": 0,
+          "unchanged": 30
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.03125,
+          "delta": 0.03125,
+          "ci95": [
+            0.0,
+            0.09375
+          ],
+          "improved": 1,
+          "declined": 0,
+          "unchanged": 31
+        },
+        "geometry_ordering": [
+          0.5316455696202531,
+          0.5
+        ],
+        "geometry_signed_gap": [
+          0.00011060698122917851,
+          0.0006478680651399154
+        ],
+        "ranking_loss": [
+          0.693002436440576,
+          0.6919056037256172
+        ],
+        "same_command_flips": 79,
+        "within_menu_auc": [
+          0.5164540816326532,
+          0.5301020408163265
+        ],
+        "disjoint": 13,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "exact_observed": {
+        "success": {
+          "control": 0.25,
+          "ranked": 0.28125,
+          "delta": 0.03125,
+          "ci95": [
+            0.0,
+            0.09375
+          ],
+          "improved": 1,
+          "declined": 0,
+          "unchanged": 31
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.0,
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 0,
+          "unchanged": 32
+        },
+        "geometry_ordering": [
+          0.4810126582278481,
+          0.4050632911392405
+        ],
+        "geometry_signed_gap": [
+          -9.479326537892788e-05,
+          -0.00024187583712082875
+        ],
+        "ranking_loss": [
+          0.6934470449520603,
+          0.6938676508013361
+        ],
+        "same_command_flips": 79,
+        "within_menu_auc": [
+          0.5241921768707484,
+          0.5224064625850341
+        ],
+        "disjoint": 13,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "train_imagined": {
+        "success": {
+          "control": 0.3125,
+          "ranked": 0.29166666666666663,
+          "delta": -0.020833333333333336,
+          "ci95": [
+            -0.0625,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 1,
+          "unchanged": 31
+        },
+        "replay_gap": {
+          "control": 0.020833333333333336,
+          "ranked": 0.0,
+          "delta": -0.020833333333333336,
+          "ci95": [
+            -0.0625,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 1,
+          "unchanged": 31
+        },
+        "geometry_ordering": [
+          0.4625,
+          0.4722222222222222
+        ],
+        "geometry_signed_gap": [
+          -0.00025719085501299966,
+          0.0001328272745013237
+        ],
+        "ranking_loss": [
+          0.6938746006361995,
+          0.6931188775301291
+        ],
+        "same_command_flips": 360,
+        "within_menu_auc": [
+          0.5376191203825594,
+          0.5401436262575846
+        ],
+        "disjoint": 14,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "train_observed": {
+        "success": {
+          "control": 0.29166666666666663,
+          "ranked": 0.29166666666666663,
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 0,
+          "unchanged": 32
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.0,
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 0,
+          "unchanged": 32
+        },
+        "geometry_ordering": [
+          0.4847222222222222,
+          0.5013888888888889
+        ],
+        "geometry_signed_gap": [
+          -9.490510241852867e-05,
+          -1.3103294703695509e-06
+        ],
+        "ranking_loss": [
+          0.6934170540589708,
+          0.6930949752958742
+        ],
+        "same_command_flips": 360,
+        "within_menu_auc": [
+          0.5467476892304153,
+          0.5424557469864665
+        ],
+        "disjoint": 14,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "val_imagined": {
+        "success": {
+          "control": 0.35416666666666663,
+          "ranked": 0.359375,
+          "delta": 0.005208333333333334,
+          "ci95": [
+            -0.01042,
+            0.02083
+          ],
+          "improved": 3,
+          "declined": 2,
+          "unchanged": 59
+        },
+        "replay_gap": {
+          "control": 0.005208333333333334,
+          "ranked": 0.026041666666666664,
+          "delta": 0.02083333333333333,
+          "ci95": [
+            -0.00521,
+            0.05729
+          ],
+          "improved": 4,
+          "declined": 3,
+          "unchanged": 57
+        },
+        "geometry_ordering": [
+          0.5291545189504373,
+          0.5087463556851312
+        ],
+        "geometry_signed_gap": [
+          0.0010521861319986794,
+          0.0008356749316346194
+        ],
+        "ranking_loss": [
+          0.6910775393683436,
+          0.6917575672214851
+        ],
+        "same_command_flips": 686,
+        "within_menu_auc": [
+          0.5687081241114216,
+          0.5576349187258333
+        ],
+        "disjoint": 27,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "val_observed": {
+        "success": {
+          "control": 0.328125,
+          "ranked": 0.32291666666666663,
+          "delta": -0.005208333333333332,
+          "ci95": [
+            -0.03646,
+            0.02604
+          ],
+          "improved": 2,
+          "declined": 2,
+          "unchanged": 60
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.005208333333333334,
+          "delta": 0.005208333333333334,
+          "ci95": [
+            0.0,
+            0.01562
+          ],
+          "improved": 1,
+          "declined": 0,
+          "unchanged": 63
+        },
+        "geometry_ordering": [
+          0.5174927113702624,
+          0.49927113702623904
+        ],
+        "geometry_signed_gap": [
+          6.846131067234295e-05,
+          3.406535779769497e-05
+        ],
+        "ranking_loss": [
+          0.6929560893493425,
+          0.6930773352026776
+        ],
+        "same_command_flips": 686,
+        "within_menu_auc": [
+          0.5445744768437942,
+          0.5504989203407223
+        ],
+        "disjoint": 27,
+        "both_optimal": [
+          0,
+          0
+        ]
+      }
+    },
+    "1160": {
+      "exact_imagined": {
+        "success": {
+          "control": 0.3125,
+          "ranked": 0.3125,
+          "delta": 0.0,
+          "ci95": [
+            -0.09375,
+            0.09375
+          ],
+          "improved": 1,
+          "declined": 1,
+          "unchanged": 30
+        },
+        "replay_gap": {
+          "control": 0.0625,
+          "ranked": -0.03125,
+          "delta": -0.09375,
+          "ci95": [
+            -0.25,
+            0.0625
+          ],
+          "improved": 1,
+          "declined": 3,
+          "unchanged": 28
+        },
+        "geometry_ordering": [
+          0.6139240506329114,
+          0.569620253164557
+        ],
+        "geometry_signed_gap": [
+          0.005389259302917915,
+          0.0031270591329924666
+        ],
+        "ranking_loss": [
+          0.6787561186868155,
+          0.685791625079983
+        ],
+        "same_command_flips": 79,
+        "within_menu_auc": [
+          0.5565617913832199,
+          0.5474773242630386
+        ],
+        "disjoint": 13,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "exact_observed": {
+        "success": {
+          "control": 0.28125,
+          "ranked": 0.34375,
+          "delta": 0.0625,
+          "ci95": [
+            0.0,
+            0.15625
+          ],
+          "improved": 2,
+          "declined": 0,
+          "unchanged": 30
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.0,
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 0,
+          "unchanged": 32
+        },
+        "geometry_ordering": [
+          0.5,
+          0.44936708860759494
+        ],
+        "geometry_signed_gap": [
+          -3.556039514420908e-05,
+          1.6629130025453206e-05
+        ],
+        "ranking_loss": [
+          0.6932471119581823,
+          0.6931592553786984
+        ],
+        "same_command_flips": 79,
+        "within_menu_auc": [
+          0.5332624716553288,
+          0.5430839002267575
+        ],
+        "disjoint": 13,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "train_imagined": {
+        "success": {
+          "control": 0.3020833333333333,
+          "ranked": 0.29166666666666663,
+          "delta": -0.010416666666666666,
+          "ci95": [
+            -0.03125,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 1,
+          "unchanged": 31
+        },
+        "replay_gap": {
+          "control": 0.010416666666666666,
+          "ranked": -0.010416666666666666,
+          "delta": -0.020833333333333332,
+          "ci95": [
+            -0.0625,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 1,
+          "unchanged": 31
+        },
+        "geometry_ordering": [
+          0.625,
+          0.5569444444444445
+        ],
+        "geometry_signed_gap": [
+          0.0041631651835309135,
+          0.0035185109410021042
+        ],
+        "ranking_loss": [
+          0.6816958120303005,
+          0.6848270952743322
+        ],
+        "same_command_flips": 360,
+        "within_menu_auc": [
+          0.5602241057932562,
+          0.5499489545502546
+        ],
+        "disjoint": 14,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "train_observed": {
+        "success": {
+          "control": 0.3020833333333333,
+          "ranked": 0.3125,
+          "delta": 0.01041666666666667,
+          "ci95": [
+            -0.03125,
+            0.0625
+          ],
+          "improved": 1,
+          "declined": 1,
+          "unchanged": 30
+        },
+        "replay_gap": {
+          "control": 0.0,
+          "ranked": 0.0,
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 0,
+          "unchanged": 32
+        },
+        "geometry_ordering": [
+          0.49027777777777776,
+          0.4888888888888889
+        ],
+        "geometry_signed_gap": [
+          -5.588605999946594e-05,
+          -1.3096671965387133e-06
+        ],
+        "ranking_loss": [
+          0.693254203413583,
+          0.6930926560763225
+        ],
+        "same_command_flips": 360,
+        "within_menu_auc": [
+          0.5528225055264115,
+          0.5448053094324726
+        ],
+        "disjoint": 14,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "val_imagined": {
+        "success": {
+          "control": 0.36979166666666663,
+          "ranked": 0.3333333333333333,
+          "delta": -0.036458333333333336,
+          "ci95": [
+            -0.11979,
+            0.03125
+          ],
+          "improved": 1,
+          "declined": 4,
+          "unchanged": 59
+        },
+        "replay_gap": {
+          "control": 0.010416666666666668,
+          "ranked": -0.046875,
+          "delta": -0.05729166666666667,
+          "ci95": [
+            -0.14583,
+            0.0
+          ],
+          "improved": 0,
+          "declined": 4,
+          "unchanged": 60
+        },
+        "geometry_ordering": [
+          0.4956268221574344,
+          0.47959183673469385
+        ],
+        "geometry_signed_gap": [
+          0.0002969305408418005,
+          -0.00018981640001775225
+        ],
+        "ranking_loss": [
+          0.7002656546121423,
+          0.7070521893278354
+        ],
+        "same_command_flips": 686,
+        "within_menu_auc": [
+          0.5401488364128297,
+          0.554201241438764
+        ],
+        "disjoint": 27,
+        "both_optimal": [
+          0,
+          0
+        ]
+      },
+      "val_observed": {
+        "success": {
+          "control": 0.359375,
+          "ranked": 0.359375,
+          "delta": 0.0,
+          "ci95": [
+            -0.05208,
+            0.05729
+          ],
+          "improved": 3,
+          "declined": 4,
+          "unchanged": 57
+        },
+        "replay_gap": {
+          "control": -0.020833333333333336,
+          "ranked": 0.005208333333333333,
+          "delta": 0.026041666666666668,
+          "ci95": [
+            0.0,
+            0.0625
+          ],
+          "improved": 3,
+          "declined": 0,
+          "unchanged": 61
+        },
+        "geometry_ordering": [
+          0.46647230320699706,
+          0.5080174927113703
+        ],
+        "geometry_signed_gap": [
+          -0.00018165911121549133,
+          0.00018971642539035473
+        ],
+        "ranking_loss": [
+          0.6937469245995086,
+          0.6924859265785828
+        ],
+        "same_command_flips": 686,
+        "within_menu_auc": [
+          0.5502936176733284,
+          0.5458746877156221
+        ],
+        "disjoint": 27,
+        "both_optimal": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

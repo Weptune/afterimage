@@ -1,0 +1,45 @@
+{
+  "widths": [
+    384,
+    768
+  ],
+  "seed": 3181,
+  "replicate": 6287,
+  "anchors": [
+    "gravity",
+    "bounce",
+    "mass",
+    "wind",
+    "drag"
+  ],
+  "control": "friction",
+  "candidates": [
+    "tether",
+    "softWall",
+    "rail",
+    "centrifugal",
+    "crossSpring",
+    "updraft",
+    "magnus",
+    "quadraticDrag",
+    "driveTorque",
+    "belt",
+    "spinBrake",
+    "shear",
+    "fin",
+    "dryBrake",
+    "alignment",
+    "floorJet",
+    "speedDragZ",
+    "fallBrake"
+  ],
+  "layouts": 240,
+  "passes": 1,
+  "clips": 4800,
+  "steps": 1200,
+  "lr": 0.00015,
+  "training": "Same V2 residual and schedule as gen2-factorial, common friction-bank validation for sanity only. Replace all occurrences of slot six including shared context, matching strength quantiles. One roster per candidate.",
+  "panel": "Bungee and magnetism, original pilot layouts 0-9 for comparison, pilot 10-39 fresh as primary. No final test access.",
+  "primary": "Mean paired change vs friction, average widths equally. Bungee driven-body endpoint error and certified nearest-action selection. Magnetism strict paired solves and endpoint error. Replay hybrid primary, residual and analytic as controls. Report familiar and novel families separately. Exploratory screen.",
+  "repeatRule": "Second paired seed for control, tether, softWall, best fresh bungee FDE, best fresh magnet FDE and best fresh magnet paired solves (tie lower FDE). Repeat at both widths on identical evaluation layouts. No selection by validation. Compare seeds separately. Intervals conditional on layouts, no claim of an independent post-selection test."
+}

@@ -1,0 +1,197 @@
+// The grammar produces a small list of inspectable tests, never executable text.
+const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
+const norm=s=>s.toLowerCase().replace(/[_-]+/g,' ').replace(/(^|\s)0+(\d)/g,'$1$2')
+  .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g,w=>words.indexOf(w))
+  .replace(/\s+/g,' ').trim()
+const bare=s=>norm(s).replace(/^(?:the|a|an) /,'')
+const clean=s=>s.replaceAll('_',' ')
+const number=/(\d*\.?\d+)/.source
+const unit=/\s*(cm|centimet(?:er|re)s?|m|met(?:er|re)s?)/.source
+const meters=(value,unit)=>Number(value)/(unit.startsWith('c')?100:1)
+const distancePattern=new RegExp('^(?:travel|go|roll|move forward|fly|rise|jump|reach a height of) (?:at least )?'+number+unit+'(?: away| high| horizontally)?$')
+const nearPattern=new RegExp('^(?:end up|end|finish|land) (?:within '+number+unit+' of|near|next to) (.+)$')
+const movePattern=new RegExp('^(.+?) (?:by )?(?:at least )?'+number+unit+'$')
+const hitPattern=/^(?:hit|hits|hitting|touch|touches|touching|reach|reaches|strike|strikes|contact|contacting|collide with|collides with|bounce off|bounces off|bump into|knock into) (.+)$/
+const avoidPattern=/^(?:avoid|avoiding|miss|misses|skip|do not hit|don't hit|stay clear of|steer clear of|without|never hit) (?:(?:hitting|touching|striking|contacting|colliding with|bumping into|hit|touch) )?(.+)$/
+function fail(message){throw Error(message)}
+function color(hex){
+  if(!hex)return ''
+  const [r,g,b]=hex.slice(1).match(/../g).map(s=>parseInt(s,16))
+  const m=Math.max(r,g,b),d=m-Math.min(r,g,b)
+  if(d<30)return m<75?'black':m>205?'white':'gray'
+  const h=((m===r?(g-b)/d:m===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360
+  return h<13||h>=345?'red':h<41?'orange':h<68?'yellow':h<160?'green':h<190?'teal':h<254?'blue':h<295?'purple':'pink'
+}
+function solidColor(asset){
+  const colors=new Set()
+  asset?.model.traverse(o=>{
+    if(!o.isMesh)return
+    for(const m of [o.material].flat())colors.add(m?.color&&!m.map&&!m.vertexColors?'#'+m.color.getHexString():null)
+  })
+  return colors.size===1?[...colors][0]:null
+}
+export function vocabulary(world,assets){
+  const exact=new Map(),aliases=new Map()
+  function add(map,key,id){
+    if(!key)return
+    if(!map.has(key))map.set(key,new Set())
+    map.get(key).add(id)
+  }
+  world.items.forEach((o,i)=>{
+    const name=bare(o.name),kind=o.kind.toLowerCase(),shade=color(o.color||solidColor(assets?.get(o.asset)))
+    add(exact,name,i)
+    if(shade)add(aliases,shade+' '+name,i)
+    const terms=new Set([kind,...name.split(' ').filter(x=>/^[a-z]{3,}$/.test(x))])
+    if(kind==='ball')terms.add('sphere')
+    if(kind==='box'){terms.add('block');terms.add('cube')}
+    for(const term of terms){
+      add(aliases,term,i)
+      if(shade)add(aliases,shade+' '+term,i)
+    }
+    if(shade)add(aliases,shade+' object',i)
+  })
+  return text=>{
+    let name=bare(text)
+    const ord=name.match(/^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (.+)$/)
+    if(ord)name=ord[2]+' '+('first second third fourth fifth sixth seventh eighth ninth tenth'.split(' ').indexOf(ord[1])+1)
+    if(/^#\d+$/.test(name)&&world.items[Number(name.slice(1))-1])return Number(name.slice(1))-1
+    const ids=exact.get(name)||aliases.get(name)
+    if(!ids)fail('No match for “'+text+'”. Use an object name or insert its # number.')
+    if(ids.size>1)fail('Which “'+text+'”? Try '+[...ids].slice(0,4).map(i=>'#'+(i+1)+' '+world.items[i].name).join(', ')+'.')
+    return [...ids][0]
+  }
+}
+
+export function parseGoal(input,world,selected,resolve=vocabulary(world)){
+  const items=world.items
+  let text=norm(input.trim().replace(/[.?!]+$/,'').replace(/[’]/g,"'"))
+    .replace(/^(?:please |can you |could you |i want (?:you to |to )?|find a way to )+/,'')
+    .replace(/^(?:send|shoot|throw|launch) (.+?) at (.+)$/, 'make $1 hit $2')
+  if(!text)fail('Describe an outcome first.')
+  if(/-\s*\d+(?:\.\d+)?\s*(?:cm|m|s)\b/i.test(input))fail('Use a positive distance or time.')
+  let actor=selected
+  const setActor=s=>{
+    actor=resolve(s)
+    if(!items[actor].dynamic)fail('Choose a movable launch object. '+items[actor].name+' is fixed.')
+  }
+  const withActor=text.match(/ (?:using|(?<!collide |collides |colliding )with) (.+)$/)
+  if(withActor){
+    setActor(withActor[1])
+    text=text.slice(0,withActor.index)
+  }
+  const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|finish|end|land|roll|stop) .+)$/)
+  if(prefix){
+    if(withActor)fail('Use a single launch object.')
+    setActor(prefix[1])
+    text=prefix[2]
+  }else if(/^get .+? to .+$/.test(text)){
+    const [,subject,destination]=text.match(/^get (.+?) to (.+)$/)
+    setActor(subject)
+    text='hit '+destination
+  }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go) /.test(text)){
+    const subject=text.match(/^(.+?) (?:should |must |to )?((?:hits?|touch(?:es)?|reaches|collides|knock|avoid|move|finish|travel|rise|end|land|stop) .+)$/)
+    if(subject){setActor(subject[1]);text=subject[2]}
+  }
+  if(!items[actor]?.dynamic)fail('Select a dynamic launch object.')
+  // A single relay goal requires two ordered contacts and forbids a direct hit.
+  const relay=text.match(/^hit (.+?) via (.+)$/)
+  if(relay){
+    const target=resolve(relay[1]),via=resolve(relay[2])
+    if(new Set([actor,via,target]).size!==3||!items[via].dynamic||items[target].dynamic)
+      fail('Use a different movable relay and a fixed target.')
+    return {actor,rules:[{kind:'hit',target,via}]}
+  }
+  const rules=[]
+  let previous=-1,lastVerb=''
+  const pieces=text.replace(/[,;]\s*(?:and )?/g,' and ').replace(/\s+(?:and |while |but )?(without |avoiding |avoid |never hit |do not hit |don't hit )/g,' and $1')
+    .replace(/ and while /g,' ')
+    .replace(/ and and /g,' and ').replace(/ and then /g,' then ').split(/ (then|and|before) /)
+  if(pieces.length>11)fail('Use up to six conditions at a time.')
+  for(let k=0;k<pieces.length;k+=2){
+    const ordered=['then','before'].includes(pieces[k-1])
+    let part=pieces[k].trim()
+    let rule,match
+    if((match=/^(?:land|finish|end up|end|stop|come to rest) on (?:top of )?(.+)$/.exec(part))){
+      rule={kind:'on',target:resolve(match[1]),stop:/^(stop|come to rest)/.test(part)}
+    }else if((match=nearPattern.exec(part))){
+      rule={kind:'near',target:resolve(match[3]),value:match[1]?meters(match[1],match[2]):1}
+    }else if((match=distancePattern.exec(part))){
+      rule={kind:/^(jump|rise|reach a height)/.test(part)||part.endsWith(' high')?'rise':'travel',value:meters(match[1],match[2])}
+    }else if((match=/^(knock over|knock down|topple|tip over|move|push|displace|knock) (.+)$/.exec(part))){
+      let name=match[2],kind=/^(move|push|displace)$/.test(match[1])?'move':'topple'
+      if(match[1]==='knock'&&!/ (down|over)$/.test(name))fail('Try “knock over” or “move”.')
+      if(kind==='topple')name=name.replace(/ (down|over)$/,'')
+      let value=kind==='topple'?60:.05
+      const amount=kind==='move'&&movePattern.exec(name)
+      if(amount){name=amount[1];value=meters(amount[2],amount[3])}
+      const group=name.match(/^(?:at least )?(all|\d+) (?:the )?(objects|bodies|dominos|dominoes|blocks|boxes|targets)$/)
+      if(group){
+        const type=group[2]
+        const targets=items.flatMap((o,i)=>{
+          const fits=/^domino/.test(type)?o.kind==='Domino'||/\bdomino\b/.test(norm(o.name)):
+            type==='targets'?/\btarget\b/.test(norm(o.name)):/^(boxes|blocks)$/.test(type)?o.kind==='Box':true
+          return fits&&o.dynamic&&i!==actor?[i]:[]
+        })
+        const count=group[1]==='all'?targets.length:Number(group[1])
+        if(!count||count>targets.length)fail('Found '+targets.length+' movable '+type+' besides the launch object.')
+        rule={kind,targets,count,value,type}
+      }else{
+        const target=resolve(name)
+        if(!items[target].dynamic)fail(items[target].name+' is fixed. Make it dynamic in the editor to move it.')
+        rule={kind,targets:[target],count:1,value}
+      }
+    }else{
+      let deadline
+      const timing=part.match(/ (?:within|in under|by) (\d*\.?\d+)\s*(s|sec|seconds?|secs)$/)
+      if(timing){deadline=Number(timing[1]);part=part.slice(0,timing.index)}
+      const avoid=avoidPattern.exec(part),hit=hitPattern.exec(part)
+      if(avoid||hit||lastVerb){
+        const kind=avoid?'avoid':hit?'hit':lastVerb
+        if(deadline!==undefined&&(kind!=='hit'||deadline<=0))fail('Use a positive time limit with a hit.')
+        const target=avoid?.[1]||hit?.[1]||part
+        const group=target.match(/^(?:(?:all|any) )?(?:the )?(obstacles|walls|rails|targets|dominoes|dominos)$/)
+        if(group){
+          const type=group[1],word=type.startsWith('domino')?'domino':type.slice(0,-1)
+          const targets=items.flatMap((o,i)=>i!==actor&&(norm(o.name).split(' ').includes(word)||o.kind.toLowerCase()===word)?[i]:[])
+          if(!targets.length)fail('No '+type+' found by name or type.')
+          if(ordered||deadline!==undefined||kind==='hit'&&target.startsWith('any '))fail('Use a single object for this contact condition.')
+          rule={kind:kind==='hit'?'hitAll':'avoidAll',targets,type}
+        }else rule={kind,target:resolve(target),deadline}
+      }else fail('Try “hit”, “avoid”, “knock over”, “move”, “finish near”, “travel” or “rise”.')
+    }
+    if(rule.value!==undefined&&(!(rule.value>0)||!Number.isFinite(rule.value)))fail('Use a positive distance.')
+    if(rule.target===actor||rule.targets?.includes(actor))fail('Choose a different launch object or use “travel” for its own movement.')
+    if(['hit','avoid','hitAll','avoidAll'].includes(rule.kind)){
+      const ids=new Set(rule.targets||[rule.target])
+      if(rules.some(r=>['hit','avoid','hitAll','avoidAll'].includes(r.kind)&&(r.targets||[r.target]).some(i=>ids.has(i))))
+        fail('Give each contact target a single hit or avoid condition.')
+    }
+    if(ordered){
+      if(previous<0||rule.kind!=='hit')fail('Use “then” only between two direct hits.')
+      rule.after=previous
+    }
+    if(rule.kind==='hit'||rule.kind==='avoid'){
+      lastVerb=rule.kind
+    }else lastVerb=''
+    previous=rule.kind==='hit'?rule.target:-1
+    rules.push(rule)
+  }
+  return {actor,rules}
+}
+
+export function describe(rule,items){
+  const name=i=>clean(items[i].name)+' #'+(i+1)
+  switch(rule.kind){
+    case 'hit':return rule.via!=null?'Hit '+name(rule.via)+', then it hits '+name(rule.target)+' (no direct hit)':
+      (rule.after!=null?'Then hit ':'Hit ')+name(rule.target)+(rule.deadline?' by '+rule.deadline+' s':'')
+    case 'avoid':return 'Avoid '+name(rule.target)
+    case 'avoidAll':return 'Avoid all '+rule.targets.length+' '+rule.type
+    case 'hitAll':return 'Hit all '+rule.targets.length+' '+rule.type
+    case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
+    case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
+    case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'
+    case 'rise':return 'Rise ≥ '+rule.value+' m above start'
+    default:return (rule.kind==='topple'?'Tilt ':'Move ')+(rule.type?'≥ '+rule.count+' '+rule.type:name(rule.targets[0]))+
+      ' by ≥ '+rule.value+(rule.kind==='topple'?'°':' m')+' at finish'
+  }
+}
