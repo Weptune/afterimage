@@ -1,0 +1,160 @@
+{
+  "replayed": 282,
+  "maxError": 0.0,
+  "methods": {
+    "nominal": {
+      "solved": 80,
+      "gains": 7,
+      "losses": 5,
+      "shifts": {
+        "mass": 20,
+        "payload": 30,
+        "mixed": 30
+      },
+      "worlds": {
+        "inverted_pendulum": 3,
+        "inverted_double_pendulum": 1,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 15,
+        "half_cheetah": 6,
+        "ant": 14,
+        "hopper": 8,
+        "walker2d_v5": 3,
+        "humanoid": 6
+      }
+    },
+    "v2": {
+      "solved": 78,
+      "gains": 0,
+      "losses": 0,
+      "shifts": {
+        "mass": 22,
+        "payload": 30,
+        "mixed": 26
+      },
+      "worlds": {
+        "inverted_pendulum": 3,
+        "inverted_double_pendulum": 2,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 15,
+        "half_cheetah": 7,
+        "ant": 12,
+        "hopper": 8,
+        "walker2d_v5": 1,
+        "humanoid": 6
+      }
+    },
+    "linear": {
+      "solved": 102,
+      "gains": 29,
+      "losses": 5,
+      "shifts": {
+        "mass": 32,
+        "payload": 35,
+        "mixed": 35
+      },
+      "worlds": {
+        "inverted_pendulum": 6,
+        "inverted_double_pendulum": 6,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 18,
+        "half_cheetah": 12,
+        "ant": 14,
+        "hopper": 8,
+        "walker2d_v5": 7,
+        "humanoid": 7
+      }
+    },
+    "physics": {
+      "solved": 106,
+      "gains": 39,
+      "losses": 11,
+      "shifts": {
+        "mass": 37,
+        "payload": 32,
+        "mixed": 37
+      },
+      "worlds": {
+        "inverted_pendulum": 11,
+        "inverted_double_pendulum": 10,
+        "reacher": 6,
+        "pusher_v5": 17,
+        "swimmer": 18,
+        "half_cheetah": 10,
+        "ant": 11,
+        "hopper": 5,
+        "walker2d_v5": 7,
+        "humanoid": 11
+      }
+    },
+    "linear_mass": {
+      "solved": 92,
+      "gains": 20,
+      "losses": 6,
+      "shifts": {
+        "mass": 28,
+        "payload": 32,
+        "mixed": 32
+      },
+      "worlds": {
+        "inverted_pendulum": 5,
+        "inverted_double_pendulum": 7,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 18,
+        "half_cheetah": 8,
+        "ant": 12,
+        "hopper": 9,
+        "walker2d_v5": 3,
+        "humanoid": 6
+      }
+    },
+    "oracle_mass": {
+      "solved": 116,
+      "gains": 45,
+      "losses": 7,
+      "shifts": {
+        "mass": 45,
+        "payload": 41,
+        "mixed": 30
+      },
+      "worlds": {
+        "inverted_pendulum": 11,
+        "inverted_double_pendulum": 13,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 18,
+        "half_cheetah": 9,
+        "ant": 12,
+        "hopper": 8,
+        "walker2d_v5": 8,
+        "humanoid": 13
+      }
+    },
+    "informed": {
+      "solved": 150,
+      "gains": 72,
+      "losses": 0,
+      "shifts": {
+        "mass": 52,
+        "payload": 48,
+        "mixed": 50
+      },
+      "worlds": {
+        "inverted_pendulum": 14,
+        "inverted_double_pendulum": 15,
+        "reacher": 6,
+        "pusher_v5": 18,
+        "swimmer": 18,
+        "half_cheetah": 15,
+        "ant": 15,
+        "hopper": 17,
+        "walker2d_v5": 14,
+        "humanoid": 18
+      }
+    }
+  }
+}
