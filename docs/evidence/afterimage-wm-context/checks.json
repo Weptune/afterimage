@@ -1,0 +1,54 @@
+{
+  "copy_mm": {
+    "source_dev": {
+      "direct_context": 51.902759820222855,
+      "rollout_context": 41.45023226737976,
+      "direct_hybrid": 49.60283637046814,
+      "rollout_hybrid": 40.795497596263885
+    },
+    "pegs": {
+      "direct_context": 466.1129117012024,
+      "rollout_context": 404.82547879219055,
+      "direct_hybrid": 619.889497756958,
+      "rollout_hybrid": 387.4248266220093
+    },
+    "tether": {
+      "direct_context": 365.0148808956146,
+      "rollout_context": 352.0467281341553,
+      "direct_hybrid": 176.58619582653046,
+      "rollout_hybrid": 228.0128449201584
+    },
+    "swing": {
+      "direct_context": 338.9265835285187,
+      "rollout_context": 351.3570725917816,
+      "direct_hybrid": 194.60923969745636,
+      "rollout_hybrid": 191.24485552310944
+    },
+    "field": {
+      "direct_context": 425.48108100891113,
+      "rollout_context": 433.09029936790466,
+      "direct_hybrid": 308.35801362991333,
+      "rollout_hybrid": 335.97251772880554
+    }
+  },
+  "dev_mm": {
+    "direct_context": {
+      "dev_center_m": 39.58313648278514,
+      "blank_m": 51.4757934336861
+    },
+    "rollout_context": {
+      "dev_center_m": 34.12527094284693,
+      "blank_m": 37.96499374633034
+    },
+    "direct_hybrid": {
+      "dev_center_m": 45.16334325696032,
+      "blank_m": 128.7313857426246
+    },
+    "rollout_hybrid": {
+      "dev_center_m": 41.00865299503008,
+      "blank_m": 120.5388189603885
+    }
+  },
+  "replays": 288,
+  "seed_means": 372
+}

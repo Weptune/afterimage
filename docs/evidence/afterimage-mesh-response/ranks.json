@@ -1,0 +1,451 @@
+{
+  "dev": {
+    "paired": {
+      "baseline to momentum": {
+        "1": {
+          "gained": 2,
+          "lost": 1
+        },
+        "7": {
+          "gained": 7,
+          "lost": 2
+        },
+        "16": {
+          "gained": 4,
+          "lost": 1
+        },
+        "64": {
+          "gained": 4,
+          "lost": 0
+        }
+      },
+      "momentum to response": {
+        "1": {
+          "gained": 9,
+          "lost": 2
+        },
+        "7": {
+          "gained": 9,
+          "lost": 1
+        },
+        "16": {
+          "gained": 7,
+          "lost": 1
+        },
+        "64": {
+          "gained": 3,
+          "lost": 2
+        }
+      },
+      "baseline to response": {
+        "1": {
+          "gained": 10,
+          "lost": 2
+        },
+        "7": {
+          "gained": 15,
+          "lost": 2
+        },
+        "16": {
+          "gained": 11,
+          "lost": 2
+        },
+        "64": {
+          "gained": 6,
+          "lost": 1
+        }
+      }
+    },
+    "first_robust_rank": [
+      {
+        "world": "terraces",
+        "start": 0,
+        "baseline": 29,
+        "momentum": 24,
+        "response": 3
+      },
+      {
+        "world": "terraces",
+        "start": 1,
+        "baseline": 2768,
+        "momentum": 1252,
+        "response": 1873
+      },
+      {
+        "world": "lounge",
+        "start": 2,
+        "baseline": 32,
+        "momentum": 7,
+        "response": 1
+      },
+      {
+        "world": "lounge",
+        "start": 2,
+        "baseline": 367,
+        "momentum": 533,
+        "response": 315
+      },
+      {
+        "world": "lounge",
+        "start": 3,
+        "baseline": 7,
+        "momentum": 5,
+        "response": 1
+      },
+      {
+        "world": "lounge",
+        "start": 3,
+        "baseline": 241,
+        "momentum": 260,
+        "response": 3
+      },
+      {
+        "world": "courtyard",
+        "start": 0,
+        "baseline": 5,
+        "momentum": 3,
+        "response": 1
+      },
+      {
+        "world": "courtyard",
+        "start": 0,
+        "baseline": 3188,
+        "momentum": 3394,
+        "response": 1
+      },
+      {
+        "world": "courtyard",
+        "start": 1,
+        "baseline": 36,
+        "momentum": 3,
+        "response": 2
+      },
+      {
+        "world": "courtyard",
+        "start": 1,
+        "baseline": 1142,
+        "momentum": 1,
+        "response": 1
+      },
+      {
+        "world": "courtyard",
+        "start": 2,
+        "baseline": 1,
+        "momentum": 9,
+        "response": 88
+      },
+      {
+        "world": "courtyard",
+        "start": 2,
+        "baseline": 39,
+        "momentum": 1,
+        "response": 16
+      },
+      {
+        "world": "ruins",
+        "start": 0,
+        "baseline": 306,
+        "momentum": 59,
+        "response": 121
+      },
+      {
+        "world": "ruins",
+        "start": 0,
+        "baseline": 178,
+        "momentum": 80,
+        "response": 298
+      },
+      {
+        "world": "ruins",
+        "start": 2,
+        "baseline": 73,
+        "momentum": 234,
+        "response": 71
+      },
+      {
+        "world": "ruins",
+        "start": 3,
+        "baseline": 10,
+        "momentum": 8,
+        "response": 1
+      },
+      {
+        "world": "valley",
+        "start": 0,
+        "baseline": 3507,
+        "momentum": 3549,
+        "response": 3207
+      },
+      {
+        "world": "valley",
+        "start": 1,
+        "baseline": 1,
+        "momentum": 1,
+        "response": 4
+      },
+      {
+        "world": "valley",
+        "start": 1,
+        "baseline": 13,
+        "momentum": 4,
+        "response": 1
+      },
+      {
+        "world": "valley",
+        "start": 2,
+        "baseline": 13,
+        "momentum": 5,
+        "response": 3
+      },
+      {
+        "world": "valley",
+        "start": 2,
+        "baseline": 16,
+        "momentum": 4,
+        "response": 1
+      },
+      {
+        "world": "house",
+        "start": 0,
+        "baseline": 4,
+        "momentum": 23,
+        "response": 39
+      },
+      {
+        "world": "house",
+        "start": 0,
+        "baseline": 50,
+        "momentum": 48,
+        "response": 4
+      },
+      {
+        "world": "house",
+        "start": 1,
+        "baseline": 12,
+        "momentum": 9,
+        "response": 1
+      },
+      {
+        "world": "house",
+        "start": 2,
+        "baseline": 1,
+        "momentum": 1,
+        "response": 1
+      },
+      {
+        "world": "house",
+        "start": 2,
+        "baseline": 83,
+        "momentum": 22,
+        "response": 1
+      },
+      {
+        "world": "house",
+        "start": 3,
+        "baseline": 3254,
+        "momentum": 31,
+        "response": 7
+      },
+      {
+        "world": "house",
+        "start": 3,
+        "baseline": 1048,
+        "momentum": 65,
+        "response": 2
+      }
+    ]
+  },
+  "test": {
+    "paired": {
+      "baseline to momentum": {
+        "1": {
+          "gained": 0,
+          "lost": 0
+        },
+        "7": {
+          "gained": 6,
+          "lost": 2
+        },
+        "16": {
+          "gained": 5,
+          "lost": 1
+        },
+        "64": {
+          "gained": 4,
+          "lost": 1
+        }
+      },
+      "momentum to response": {
+        "1": {
+          "gained": 9,
+          "lost": 0
+        },
+        "7": {
+          "gained": 7,
+          "lost": 0
+        },
+        "16": {
+          "gained": 5,
+          "lost": 0
+        },
+        "64": {
+          "gained": 3,
+          "lost": 0
+        }
+      },
+      "baseline to response": {
+        "1": {
+          "gained": 9,
+          "lost": 0
+        },
+        "7": {
+          "gained": 11,
+          "lost": 0
+        },
+        "16": {
+          "gained": 9,
+          "lost": 0
+        },
+        "64": {
+          "gained": 6,
+          "lost": 0
+        }
+      }
+    },
+    "first_robust_rank": [
+      {
+        "world": "quarters",
+        "start": 0,
+        "baseline": 7,
+        "momentum": 8,
+        "response": 1
+      },
+      {
+        "world": "quarters",
+        "start": 0,
+        "baseline": 108,
+        "momentum": 3,
+        "response": 1
+      },
+      {
+        "world": "quarters",
+        "start": 1,
+        "baseline": 20,
+        "momentum": 2,
+        "response": 4
+      },
+      {
+        "world": "quarters",
+        "start": 1,
+        "baseline": 12,
+        "momentum": 8,
+        "response": 1
+      },
+      {
+        "world": "quarters",
+        "start": 2,
+        "baseline": 3350,
+        "momentum": 2009,
+        "response": 3
+      },
+      {
+        "world": "quarters",
+        "start": 3,
+        "baseline": 4,
+        "momentum": 2,
+        "response": 1
+      },
+      {
+        "world": "quarters",
+        "start": 3,
+        "baseline": 2855,
+        "momentum": 78,
+        "response": 36
+      },
+      {
+        "world": "town",
+        "start": 0,
+        "baseline": 19,
+        "momentum": 16,
+        "response": 1
+      },
+      {
+        "world": "town",
+        "start": 0,
+        "baseline": 6,
+        "momentum": 31,
+        "response": 6
+      },
+      {
+        "world": "town",
+        "start": 1,
+        "baseline": 16,
+        "momentum": 4,
+        "response": 2
+      },
+      {
+        "world": "town",
+        "start": 1,
+        "baseline": 13,
+        "momentum": 7,
+        "response": 1
+      },
+      {
+        "world": "town",
+        "start": 2,
+        "baseline": 109,
+        "momentum": 2,
+        "response": 1
+      },
+      {
+        "world": "town",
+        "start": 2,
+        "baseline": 73,
+        "momentum": 16,
+        "response": 3
+      },
+      {
+        "world": "town",
+        "start": 3,
+        "baseline": 20,
+        "momentum": 18,
+        "response": 4
+      },
+      {
+        "world": "hall",
+        "start": 2,
+        "baseline": 3,
+        "momentum": 6,
+        "response": 1
+      },
+      {
+        "world": "city",
+        "start": 2,
+        "baseline": 6,
+        "momentum": 4,
+        "response": 1
+      },
+      {
+        "world": "city",
+        "start": 2,
+        "baseline": 9,
+        "momentum": 4,
+        "response": 2
+      },
+      {
+        "world": "city",
+        "start": 3,
+        "baseline": 152,
+        "momentum": 53,
+        "response": 8
+      },
+      {
+        "world": "city",
+        "start": 3,
+        "baseline": 63,
+        "momentum": 72,
+        "response": 9
+      }
+    ]
+  }
+}

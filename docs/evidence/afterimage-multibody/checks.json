@@ -1,0 +1,46 @@
+{
+  "contacts": {
+    "same_step_links": 5,
+    "terminal_speed": 1.9660803079605103,
+    "momentum_error": 1.7881393432617188e-07,
+    "simultaneous_symmetry": true,
+    "permutation": true,
+    "separating_no_impulse": true,
+    "two_body_exact": true,
+    "params": 5028328
+  },
+  "rollouts": [
+    {
+      "bodies": 3,
+      "world": "apartment",
+      "finite": true,
+      "exact_replay": true,
+      "reverse_order_exact": true,
+      "causal": true
+    },
+    {
+      "bodies": 4,
+      "world": "apartment",
+      "finite": true,
+      "exact_replay": true,
+      "reverse_order_exact": true,
+      "causal": true
+    },
+    {
+      "bodies": 6,
+      "world": "apartment",
+      "finite": true,
+      "exact_replay": true,
+      "reverse_order_exact": true,
+      "causal": true
+    },
+    {
+      "bodies": 8,
+      "world": "area-lights-room",
+      "finite": true,
+      "exact_replay": true,
+      "reverse_order_exact": true,
+      "causal": true
+    }
+  ]
+}

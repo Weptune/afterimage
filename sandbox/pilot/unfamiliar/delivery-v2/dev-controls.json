@@ -1,0 +1,268 @@
+{
+  "blind": {
+    "1": {
+      "robust": 0,
+      "nominal": 0,
+      "bothGoals": 0,
+      "expandedOnly": 0,
+      "byWorld": {
+        "lounge": [
+          0,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          0,
+          7
+        ],
+        "courtyard": [
+          0,
+          6
+        ]
+      }
+    },
+    "7": {
+      "robust": 1,
+      "nominal": 1,
+      "bothGoals": 0,
+      "expandedOnly": 1,
+      "byWorld": {
+        "lounge": [
+          0,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          0,
+          7
+        ],
+        "courtyard": [
+          1,
+          6
+        ]
+      }
+    },
+    "16": {
+      "robust": 1,
+      "nominal": 1,
+      "bothGoals": 0,
+      "expandedOnly": 1,
+      "byWorld": {
+        "lounge": [
+          0,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          0,
+          7
+        ],
+        "courtyard": [
+          1,
+          6
+        ]
+      }
+    },
+    "64": {
+      "robust": 4,
+      "nominal": 4,
+      "bothGoals": 1,
+      "expandedOnly": 4,
+      "byWorld": {
+        "lounge": [
+          0,
+          4
+        ],
+        "ruins": [
+          2,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          0,
+          7
+        ],
+        "courtyard": [
+          2,
+          6
+        ]
+      }
+    },
+    "cases": 28,
+    "pairs": 11,
+    "expandedOnly": 28
+  },
+  "motion": {
+    "1": {
+      "robust": 1,
+      "nominal": 1,
+      "bothGoals": 0,
+      "expandedOnly": 1,
+      "byWorld": {
+        "lounge": [
+          0,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          1,
+          7
+        ],
+        "courtyard": [
+          0,
+          6
+        ]
+      }
+    },
+    "7": {
+      "robust": 2,
+      "nominal": 2,
+      "bothGoals": 0,
+      "expandedOnly": 2,
+      "byWorld": {
+        "lounge": [
+          1,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          0,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          1,
+          7
+        ],
+        "courtyard": [
+          0,
+          6
+        ]
+      }
+    },
+    "16": {
+      "robust": 5,
+      "nominal": 5,
+      "bothGoals": 0,
+      "expandedOnly": 5,
+      "byWorld": {
+        "lounge": [
+          2,
+          4
+        ],
+        "ruins": [
+          0,
+          4
+        ],
+        "valley": [
+          1,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          2,
+          7
+        ],
+        "courtyard": [
+          0,
+          6
+        ]
+      }
+    },
+    "64": {
+      "robust": 14,
+      "nominal": 14,
+      "bothGoals": 5,
+      "expandedOnly": 14,
+      "byWorld": {
+        "lounge": [
+          3,
+          4
+        ],
+        "ruins": [
+          1,
+          4
+        ],
+        "valley": [
+          4,
+          5
+        ],
+        "terraces": [
+          0,
+          2
+        ],
+        "house": [
+          5,
+          7
+        ],
+        "courtyard": [
+          1,
+          6
+        ]
+      }
+    },
+    "cases": 28,
+    "pairs": 11,
+    "expandedOnly": 28
+  }
+}

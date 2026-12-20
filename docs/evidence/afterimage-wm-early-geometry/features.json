@@ -1,0 +1,14 @@
+{
+  "code": "df6a50d61c18e04d02cfe5d95fe90fcdc3ce5dc697cfb52a6a0bef29d73e1693",
+  "encoder": {
+    "dinov2_vits14_pretrain.pth": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
+  },
+  "readout": "8f94a70c84c12f75d4410cc08dbd4aded62ad48930d4c20b9c94549bd4ee7dd8",
+  "rollout": "1e8ec3b1ea65324d529ed10a845da2c959ab0785f745104f72fc18bf8082055b",
+  "heads": "637fcf0125f0a13cf276797050f488500a0f530e1703db73ee308fd06f71e6e5",
+  "files": {
+    "train": "fac8b7a294fc3b5c558e57b3b5085d40f6e16e8a56e965b1d73dfb2d8fcae75a",
+    "previous": "d5c993060353ab8c28d67f6dd2ff17b8411c2c4788f19cb925df7b7771aa43fb",
+    "test": "d399a1fc776cebadc5b613553c8c4a4dcca462c04ddd0846b63c24fb1b562d74"
+  }
+}

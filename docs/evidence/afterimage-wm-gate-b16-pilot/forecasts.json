@@ -1,0 +1,28 @@
+{
+  "old_weights": {
+    "frozen_visual_probe.pt": "57340cde19a56e9ed75dd010c0b0e44571cb284151cc84ac639724add92ee73a",
+    "persistent_mem_s1729.pt": "2434bc31f8a3d8c05369290fe4b6c0d8fdbeca2d449f6953be10aba04f170e51",
+    "dinov2_vits14_pretrain.pth": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
+  },
+  "pilot": "514164d54595168e3db22467270fdffe675119ddc314a8f4a962bedf5c61ea3f",
+  "fields": [
+    "exit",
+    "contact",
+    "x",
+    "y",
+    "probe_exit",
+    "probe_contact"
+  ],
+  "files": {
+    "b15_old.npz": "daa08c7c5589542c9e44fc3559c20adb0e5ad7e6352e9b9d18ba3320250f6afc",
+    "b15_pilot.npz": "15b4bb25c0cf3c6612baf01d2d117a59305d56d388a3bf3b03596d9097aeb70e",
+    "val_old.npz": "45b0d244bbf4b572022bff409a76e1e000da987042fbb99d48abe222f944b2d0",
+    "val_pilot.npz": "327c288672fc5dd3853efdccaf06e722c4d5a69463641289901a80861cad3a23",
+    "train_pilot.npz": "b754fb7e614d148abf53657eae4b8990903b060e26b7e8c411ccf847d21093e0"
+  },
+  "datasets": {
+    "b15": "9bb7272940923c9ec5a899517cd7ff37c1d7769a28c6a14f9d8193e5fd0bd27f",
+    "val": "e848c11712a26a3f89c3a7b3c140c810f04c787362dd6aa929bb7bf1118c7212",
+    "train": "a674749d29282c01e009d519609f60e053a6ecd2427bb44d7ba4b92bf71ab9f5"
+  }
+}

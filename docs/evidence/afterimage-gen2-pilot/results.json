@@ -1,0 +1,5035 @@
+{
+  "manifest": "e101861d5557589a831971fa6250b4033a041bca90aa74d59b0a623ccf78dac0",
+  "predictions": [
+    {
+      "name": "estimator",
+      "hash": "dc2dfe87d58dab8034eb962473d04172c80780428e911f6d602cf64fec719995"
+    },
+    {
+      "name": "learnedSelect",
+      "hash": "e7cf22c627eb4efa3a7732c0460fb8d872e0d8afa6a7fa3e89c3efa1b4be6429"
+    },
+    {
+      "name": "analytic",
+      "hash": "fff5ffb3538341e37b72529424cce01237c5ac3f39a1f1ed9e46fc87cf0045d7"
+    },
+    {
+      "name": "learned",
+      "hash": "d52463d05d8f17ef815162282f36f1a6438fbd7eaba4053da1c10e0929fbb253"
+    }
+  ],
+  "split": "test",
+  "all": {
+    "pairs": 300,
+    "worlds": 30,
+    "queries": 2400,
+    "visible": 298,
+    "stable": 1556,
+    "informative": 1301,
+    "informativePairs": 267,
+    "ablation": 1175,
+    "informativeAndGeometry": 621,
+    "planning": 221,
+    "scores": {
+      "kinematic": {
+        "ade": 1.6616,
+        "fde": 3.8693,
+        "stableFde": 3.4493,
+        "twoImpulseFde": 3.6947,
+        "secondaryAde": 0.3014,
+        "deltaError": 1.5453,
+        "direction": 0,
+        "top1": 0.2308,
+        "both": 0
+      },
+      "copy": {
+        "ade": 0.87,
+        "fde": 1.4594,
+        "stableFde": 1.5471,
+        "twoImpulseFde": 1.4304,
+        "secondaryAde": 0.15,
+        "deltaError": 1.3366,
+        "direction": 0.8937,
+        "top1": 0.2195,
+        "both": 0
+      },
+      "adjust": {
+        "ade": 1.3384,
+        "fde": 2.9061,
+        "stableFde": 3.0636,
+        "twoImpulseFde": 2.9445,
+        "secondaryAde": 0.15,
+        "deltaError": 1.3366,
+        "direction": 0.8937,
+        "top1": 0.31,
+        "both": 0.0769
+      },
+      "estimator": {
+        "ade": 0.1275,
+        "fde": 0.2931,
+        "stableFde": 0.2865,
+        "twoImpulseFde": 0.2836,
+        "secondaryAde": 0.0165,
+        "deltaError": 0.4969,
+        "direction": 0.965,
+        "top1": 0.8778,
+        "both": 0.7783
+      },
+      "learnedSelect": {
+        "ade": 0.1945,
+        "fde": 0.3846,
+        "stableFde": 0.3449,
+        "twoImpulseFde": 0.3419,
+        "secondaryAde": 0.036,
+        "deltaError": 0.5763,
+        "direction": 0.9338,
+        "top1": 0.7421,
+        "both": 0.5792
+      },
+      "analytic": {
+        "ade": 0.2797,
+        "fde": 0.749,
+        "stableFde": 0.7739,
+        "twoImpulseFde": 0.749,
+        "secondaryAde": 0.0214,
+        "deltaError": 1.5107,
+        "direction": 0.8184,
+        "top1": 0.8054,
+        "both": 0.629
+      },
+      "learned": {
+        "ade": 0.2188,
+        "fde": 0.434,
+        "stableFde": 0.3897,
+        "twoImpulseFde": 0.3898,
+        "secondaryAde": 0.0456,
+        "deltaError": 0.6259,
+        "direction": 0.9229,
+        "top1": 0.6991,
+        "both": 0.4977
+      }
+    }
+  },
+  "cells": {
+    "familiar": {
+      "pairs": 90,
+      "worlds": 15,
+      "queries": 720,
+      "visible": 89,
+      "stable": 432,
+      "informative": 324,
+      "informativePairs": 72,
+      "ablation": 436,
+      "informativeAndGeometry": 209,
+      "planning": 68,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5718,
+          "fde": 3.6221,
+          "stableFde": 3.1377,
+          "twoImpulseFde": 3.396,
+          "secondaryAde": 0.3901,
+          "deltaError": 1.4344,
+          "direction": 0,
+          "top1": 0.2279,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8441,
+          "fde": 1.3822,
+          "stableFde": 1.434,
+          "twoImpulseFde": 1.304,
+          "secondaryAde": 0.2258,
+          "deltaError": 1.2855,
+          "direction": 0.8917,
+          "top1": 0.2279,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2894,
+          "fde": 2.8226,
+          "stableFde": 2.9518,
+          "twoImpulseFde": 2.8551,
+          "secondaryAde": 0.2258,
+          "deltaError": 1.2855,
+          "direction": 0.8917,
+          "top1": 0.3676,
+          "both": 0.1912
+        },
+        "estimator": {
+          "ade": 0.0244,
+          "fde": 0.0517,
+          "stableFde": 0.0272,
+          "twoImpulseFde": 0.0505,
+          "secondaryAde": 0.0087,
+          "deltaError": 0.0528,
+          "direction": 0.9821,
+          "top1": 0.9926,
+          "both": 0.9853
+        },
+        "learnedSelect": {
+          "ade": 0.0696,
+          "fde": 0.1439,
+          "stableFde": 0.0905,
+          "twoImpulseFde": 0.1315,
+          "secondaryAde": 0.0269,
+          "deltaError": 0.1658,
+          "direction": 0.996,
+          "top1": 0.9485,
+          "both": 0.9118
+        },
+        "analytic": {
+          "ade": 0.1147,
+          "fde": 0.3049,
+          "stableFde": 0.2957,
+          "twoImpulseFde": 0.3079,
+          "secondaryAde": 0.0179,
+          "deltaError": 0.6352,
+          "direction": 0.7321,
+          "top1": 0.8676,
+          "both": 0.75
+        },
+        "learned": {
+          "ade": 0.0971,
+          "fde": 0.1979,
+          "stableFde": 0.1226,
+          "twoImpulseFde": 0.178,
+          "secondaryAde": 0.036,
+          "deltaError": 0.2172,
+          "direction": 0.9528,
+          "top1": 0.8897,
+          "both": 0.7941
+        }
+      }
+    },
+    "new-law": {
+      "pairs": 60,
+      "worlds": 15,
+      "queries": 480,
+      "visible": 60,
+      "stable": 316,
+      "informative": 311,
+      "informativePairs": 58,
+      "ablation": 270,
+      "informativeAndGeometry": 181,
+      "planning": 51,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6739,
+          "fde": 3.8806,
+          "stableFde": 3.3907,
+          "twoImpulseFde": 3.6435,
+          "secondaryAde": 0.3575,
+          "deltaError": 1.6423,
+          "direction": 0,
+          "top1": 0.2157,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7781,
+          "fde": 1.2425,
+          "stableFde": 1.2989,
+          "twoImpulseFde": 1.1738,
+          "secondaryAde": 0.1905,
+          "deltaError": 1.2206,
+          "direction": 0.9295,
+          "top1": 0.2059,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2878,
+          "fde": 2.7912,
+          "stableFde": 2.9259,
+          "twoImpulseFde": 2.8025,
+          "secondaryAde": 0.1905,
+          "deltaError": 1.2206,
+          "direction": 0.9295,
+          "top1": 0.2255,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.2775,
+          "fde": 0.6472,
+          "stableFde": 0.6234,
+          "twoImpulseFde": 0.6232,
+          "secondaryAde": 0.0294,
+          "deltaError": 1.043,
+          "direction": 0.9313,
+          "top1": 0.6569,
+          "both": 0.4118
+        },
+        "learnedSelect": {
+          "ade": 0.3055,
+          "fde": 0.6231,
+          "stableFde": 0.5749,
+          "twoImpulseFde": 0.5591,
+          "secondaryAde": 0.0752,
+          "deltaError": 0.8528,
+          "direction": 0.9209,
+          "top1": 0.5196,
+          "both": 0.2549
+        },
+        "analytic": {
+          "ade": 0.516,
+          "fde": 1.3891,
+          "stableFde": 1.4219,
+          "twoImpulseFde": 1.3847,
+          "secondaryAde": 0.0309,
+          "deltaError": 2.6266,
+          "direction": 0.9669,
+          "top1": 0.6961,
+          "both": 0.4314
+        },
+        "learned": {
+          "ade": 0.309,
+          "fde": 0.6287,
+          "stableFde": 0.5793,
+          "twoImpulseFde": 0.5623,
+          "secondaryAde": 0.0831,
+          "deltaError": 0.8209,
+          "direction": 0.893,
+          "top1": 0.5098,
+          "both": 0.2745
+        }
+      }
+    },
+    "new-world": {
+      "pairs": 90,
+      "worlds": 15,
+      "queries": 720,
+      "visible": 89,
+      "stable": 463,
+      "informative": 332,
+      "informativePairs": 77,
+      "ablation": 296,
+      "informativeAndGeometry": 126,
+      "planning": 56,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6841,
+          "fde": 3.9582,
+          "stableFde": 3.5366,
+          "twoImpulseFde": 3.8731,
+          "secondaryAde": 0.2771,
+          "deltaError": 1.453,
+          "direction": 0,
+          "top1": 0.2321,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9516,
+          "fde": 1.6622,
+          "stableFde": 1.791,
+          "twoImpulseFde": 1.6543,
+          "secondaryAde": 0.1355,
+          "deltaError": 1.564,
+          "direction": 0.8245,
+          "top1": 0.1964,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3967,
+          "fde": 3.04,
+          "stableFde": 3.2351,
+          "twoImpulseFde": 3.0844,
+          "secondaryAde": 0.1355,
+          "deltaError": 1.564,
+          "direction": 0.8245,
+          "top1": 0.3125,
+          "both": 0.0714
+        },
+        "estimator": {
+          "ade": 0.019,
+          "fde": 0.0399,
+          "stableFde": 0.0337,
+          "twoImpulseFde": 0.0388,
+          "secondaryAde": 0.0094,
+          "deltaError": 0.0694,
+          "direction": 0.9968,
+          "top1": 0.9821,
+          "both": 0.9643
+        },
+        "learnedSelect": {
+          "ade": 0.1383,
+          "fde": 0.2656,
+          "stableFde": 0.2086,
+          "twoImpulseFde": 0.2251,
+          "secondaryAde": 0.024,
+          "deltaError": 0.4227,
+          "direction": 0.9758,
+          "top1": 0.7946,
+          "both": 0.6607
+        },
+        "analytic": {
+          "ade": 0.1077,
+          "fde": 0.2901,
+          "stableFde": 0.297,
+          "twoImpulseFde": 0.2878,
+          "secondaryAde": 0.0154,
+          "deltaError": 0.6249,
+          "direction": 0.7152,
+          "top1": 0.8571,
+          "both": 0.7321
+        },
+        "learned": {
+          "ade": 0.1767,
+          "fde": 0.3455,
+          "stableFde": 0.299,
+          "twoImpulseFde": 0.3073,
+          "secondaryAde": 0.0349,
+          "deltaError": 0.5596,
+          "direction": 0.9506,
+          "top1": 0.7232,
+          "both": 0.5
+        }
+      }
+    },
+    "both": {
+      "pairs": 60,
+      "worlds": 15,
+      "queries": 480,
+      "visible": 60,
+      "stable": 345,
+      "informative": 334,
+      "informativePairs": 60,
+      "ablation": 173,
+      "informativeAndGeometry": 105,
+      "planning": 46,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7504,
+          "fde": 4.0955,
+          "stableFde": 3.8053,
+          "twoImpulseFde": 3.9261,
+          "secondaryAde": 0.262,
+          "deltaError": 1.7031,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8784,
+          "fde": 1.488,
+          "stableFde": 1.5882,
+          "twoImpulseFde": 1.541,
+          "secondaryAde": 0.11,
+          "deltaError": 1.2184,
+          "direction": 0.9504,
+          "top1": 0.25,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3752,
+          "fde": 2.9454,
+          "stableFde": 3.1009,
+          "twoImpulseFde": 3.0108,
+          "secondaryAde": 0.11,
+          "deltaError": 1.2184,
+          "direction": 0.9504,
+          "top1": 0.3152,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.2949,
+          "fde": 0.6807,
+          "stableFde": 0.6815,
+          "twoImpulseFde": 0.6608,
+          "secondaryAde": 0.0268,
+          "deltaError": 1.0504,
+          "direction": 0.9361,
+          "top1": 0.8261,
+          "both": 0.6522
+        },
+        "learnedSelect": {
+          "ade": 0.355,
+          "fde": 0.6855,
+          "stableFde": 0.6681,
+          "twoImpulseFde": 0.6156,
+          "secondaryAde": 0.0437,
+          "deltaError": 0.9987,
+          "direction": 0.8176,
+          "top1": 0.6196,
+          "both": 0.3478
+        },
+        "analytic": {
+          "ade": 0.5486,
+          "fde": 1.4633,
+          "stableFde": 1.4929,
+          "twoImpulseFde": 1.4668,
+          "secondaryAde": 0.0285,
+          "deltaError": 2.6194,
+          "direction": 0.911,
+          "top1": 0.7717,
+          "both": 0.5435
+        },
+        "learned": {
+          "ade": 0.3742,
+          "fde": 0.7265,
+          "stableFde": 0.7029,
+          "twoImpulseFde": 0.6588,
+          "secondaryAde": 0.0524,
+          "deltaError": 1.0128,
+          "direction": 0.8805,
+          "top1": 0.5978,
+          "both": 0.3043
+        }
+      }
+    }
+  },
+  "families": {
+    "chute": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 227,
+      "informative": 193,
+      "informativePairs": 28,
+      "ablation": 238,
+      "informativeAndGeometry": 191,
+      "planning": 30,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3959,
+          "fde": 3.2822,
+          "stableFde": 3.2354,
+          "twoImpulseFde": 3.0898,
+          "secondaryAde": null,
+          "deltaError": 1.428,
+          "direction": 0,
+          "top1": 0.1833,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7972,
+          "fde": 1.3777,
+          "stableFde": 1.3822,
+          "twoImpulseFde": 1.3532,
+          "secondaryAde": null,
+          "deltaError": 1.1093,
+          "direction": 0.9496,
+          "top1": 0.1833,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2096,
+          "fde": 2.6657,
+          "stableFde": 2.6863,
+          "twoImpulseFde": 2.8288,
+          "secondaryAde": null,
+          "deltaError": 1.1093,
+          "direction": 0.9496,
+          "top1": 0.4333,
+          "both": 0.2333
+        },
+        "estimator": {
+          "ade": 0.0969,
+          "fde": 0.2307,
+          "stableFde": 0.2307,
+          "twoImpulseFde": 0.2056,
+          "secondaryAde": null,
+          "deltaError": 0.4344,
+          "direction": 0.9853,
+          "top1": 0.9333,
+          "both": 0.8667
+        },
+        "learnedSelect": {
+          "ade": 0.1311,
+          "fde": 0.2736,
+          "stableFde": 0.2684,
+          "twoImpulseFde": 0.2442,
+          "secondaryAde": null,
+          "deltaError": 0.3964,
+          "direction": 0.9764,
+          "top1": 0.75,
+          "both": 0.6
+        },
+        "analytic": {
+          "ade": 0.2377,
+          "fde": 0.6581,
+          "stableFde": 0.6583,
+          "twoImpulseFde": 0.6444,
+          "secondaryAde": null,
+          "deltaError": 1.333,
+          "direction": 0.8425,
+          "top1": 0.85,
+          "both": 0.7
+        },
+        "learned": {
+          "ade": 0.1439,
+          "fde": 0.2984,
+          "stableFde": 0.2925,
+          "twoImpulseFde": 0.2667,
+          "secondaryAde": null,
+          "deltaError": 0.3973,
+          "direction": 0.9585,
+          "top1": 0.7,
+          "both": 0.5333
+        }
+      }
+    },
+    "slalom": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 44,
+      "informative": 38,
+      "informativePairs": 19,
+      "ablation": 72,
+      "informativeAndGeometry": 3,
+      "planning": 26,
+      "scores": {
+        "kinematic": {
+          "ade": 2.1434,
+          "fde": 4.8752,
+          "stableFde": 3.9393,
+          "twoImpulseFde": 4.5246,
+          "secondaryAde": null,
+          "deltaError": 1.0284,
+          "direction": 0,
+          "top1": 0.1923,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8588,
+          "fde": 1.2548,
+          "stableFde": 1.3268,
+          "twoImpulseFde": 1.1502,
+          "secondaryAde": null,
+          "deltaError": 1.1699,
+          "direction": 0.8772,
+          "top1": 0.1923,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.4068,
+          "fde": 2.9091,
+          "stableFde": 3.283,
+          "twoImpulseFde": 2.9116,
+          "secondaryAde": null,
+          "deltaError": 1.1699,
+          "direction": 0.8772,
+          "top1": 0.1923,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1583,
+          "fde": 0.3106,
+          "stableFde": 0.3185,
+          "twoImpulseFde": 0.3005,
+          "secondaryAde": null,
+          "deltaError": 0.6985,
+          "direction": 0.9684,
+          "top1": 0.7692,
+          "both": 0.6154
+        },
+        "learnedSelect": {
+          "ade": 0.2051,
+          "fde": 0.34,
+          "stableFde": 0.2096,
+          "twoImpulseFde": 0.2913,
+          "secondaryAde": null,
+          "deltaError": 0.391,
+          "direction": 0.9509,
+          "top1": 0.7308,
+          "both": 0.5769
+        },
+        "analytic": {
+          "ade": 0.3082,
+          "fde": 0.751,
+          "stableFde": 0.9007,
+          "twoImpulseFde": 0.7644,
+          "secondaryAde": null,
+          "deltaError": 2.1012,
+          "direction": 0.8947,
+          "top1": 0.7115,
+          "both": 0.4615
+        },
+        "learned": {
+          "ade": 0.2492,
+          "fde": 0.4203,
+          "stableFde": 0.2442,
+          "twoImpulseFde": 0.3573,
+          "secondaryAde": null,
+          "deltaError": 0.4458,
+          "direction": 0.9474,
+          "top1": 0.6923,
+          "both": 0.5
+        }
+      }
+    },
+    "relay": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 183,
+      "informative": 148,
+      "informativePairs": 27,
+      "ablation": 72,
+      "informativeAndGeometry": 50,
+      "planning": 21,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5607,
+          "fde": 3.5023,
+          "stableFde": 3.044,
+          "twoImpulseFde": 3.5819,
+          "secondaryAde": 0.1281,
+          "deltaError": 1.7096,
+          "direction": 0,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8973,
+          "fde": 1.5183,
+          "stableFde": 1.5177,
+          "twoImpulseFde": 1.4557,
+          "secondaryAde": 0.172,
+          "deltaError": 1.4725,
+          "direction": 0.9379,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2927,
+          "fde": 2.8784,
+          "stableFde": 3.0294,
+          "twoImpulseFde": 2.8058,
+          "secondaryAde": 0.172,
+          "deltaError": 1.4725,
+          "direction": 0.9379,
+          "top1": 0.2143,
+          "both": 0.0476
+        },
+        "estimator": {
+          "ade": 0.1264,
+          "fde": 0.2942,
+          "stableFde": 0.2907,
+          "twoImpulseFde": 0.2699,
+          "secondaryAde": 0.0124,
+          "deltaError": 0.493,
+          "direction": 0.9333,
+          "top1": 0.8095,
+          "both": 0.7143
+        },
+        "learnedSelect": {
+          "ade": 0.1547,
+          "fde": 0.3192,
+          "stableFde": 0.3044,
+          "twoImpulseFde": 0.2484,
+          "secondaryAde": 0.0337,
+          "deltaError": 0.4672,
+          "direction": 0.9756,
+          "top1": 0.7857,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.2766,
+          "fde": 0.7483,
+          "stableFde": 0.7606,
+          "twoImpulseFde": 0.7423,
+          "secondaryAde": 0.0164,
+          "deltaError": 1.4718,
+          "direction": 0.8827,
+          "top1": 0.7857,
+          "both": 0.619
+        },
+        "learned": {
+          "ade": 0.1672,
+          "fde": 0.3434,
+          "stableFde": 0.319,
+          "twoImpulseFde": 0.2678,
+          "secondaryAde": 0.0421,
+          "deltaError": 0.4678,
+          "direction": 0.9691,
+          "top1": 0.7857,
+          "both": 0.5714
+        }
+      }
+    },
+    "spinner": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 29,
+      "stable": 93,
+      "informative": 86,
+      "informativePairs": 26,
+      "ablation": 240,
+      "informativeAndGeometry": 86,
+      "planning": 22,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4892,
+          "fde": 3.6399,
+          "stableFde": 3.0311,
+          "twoImpulseFde": 3.3352,
+          "secondaryAde": null,
+          "deltaError": 1.3734,
+          "direction": 0,
+          "top1": 0.3182,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6715,
+          "fde": 0.9882,
+          "stableFde": 1.0943,
+          "twoImpulseFde": 1.0099,
+          "secondaryAde": null,
+          "deltaError": 1.0668,
+          "direction": 0.9064,
+          "top1": 0.3182,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2462,
+          "fde": 2.7624,
+          "stableFde": 2.9124,
+          "twoImpulseFde": 2.7601,
+          "secondaryAde": null,
+          "deltaError": 1.0668,
+          "direction": 0.9064,
+          "top1": 0.3409,
+          "both": 0.1364
+        },
+        "estimator": {
+          "ade": 0.1274,
+          "fde": 0.3318,
+          "stableFde": 0.263,
+          "twoImpulseFde": 0.326,
+          "secondaryAde": null,
+          "deltaError": 0.4859,
+          "direction": 0.9282,
+          "top1": 0.8409,
+          "both": 0.7273
+        },
+        "learnedSelect": {
+          "ade": 0.153,
+          "fde": 0.3606,
+          "stableFde": 0.2788,
+          "twoImpulseFde": 0.3237,
+          "secondaryAde": null,
+          "deltaError": 0.5276,
+          "direction": 0.956,
+          "top1": 0.7955,
+          "both": 0.6818
+        },
+        "analytic": {
+          "ade": 0.2716,
+          "fde": 0.7639,
+          "stableFde": 0.7557,
+          "twoImpulseFde": 0.7584,
+          "secondaryAde": null,
+          "deltaError": 1.4482,
+          "direction": 0.8128,
+          "top1": 0.7955,
+          "both": 0.6364
+        },
+        "learned": {
+          "ade": 0.1568,
+          "fde": 0.3652,
+          "stableFde": 0.2768,
+          "twoImpulseFde": 0.328,
+          "secondaryAde": null,
+          "deltaError": 0.5109,
+          "direction": 0.8881,
+          "top1": 0.75,
+          "both": 0.6818
+        }
+      }
+    },
+    "traffic": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 201,
+      "informative": 170,
+      "informativePairs": 30,
+      "ablation": 84,
+      "informativeAndGeometry": 60,
+      "planning": 20,
+      "scores": {
+        "kinematic": {
+          "ade": 1.474,
+          "fde": 3.3279,
+          "stableFde": 3.1042,
+          "twoImpulseFde": 2.9436,
+          "secondaryAde": 0.626,
+          "deltaError": 1.9047,
+          "direction": 0,
+          "top1": 0.225,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8638,
+          "fde": 1.4924,
+          "stableFde": 1.5288,
+          "twoImpulseFde": 1.2906,
+          "secondaryAde": 0.2514,
+          "deltaError": 1.4187,
+          "direction": 0.8657,
+          "top1": 0.2,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2885,
+          "fde": 2.8345,
+          "stableFde": 2.8712,
+          "twoImpulseFde": 2.8639,
+          "secondaryAde": 0.2514,
+          "deltaError": 1.4187,
+          "direction": 0.8657,
+          "top1": 0.325,
+          "both": 0.1
+        },
+        "estimator": {
+          "ade": 0.1192,
+          "fde": 0.2821,
+          "stableFde": 0.2773,
+          "twoImpulseFde": 0.2962,
+          "secondaryAde": 0.0215,
+          "deltaError": 0.4305,
+          "direction": 0.9802,
+          "top1": 0.875,
+          "both": 0.75
+        },
+        "learnedSelect": {
+          "ade": 0.1757,
+          "fde": 0.3846,
+          "stableFde": 0.3745,
+          "twoImpulseFde": 0.4051,
+          "secondaryAde": 0.0587,
+          "deltaError": 0.5514,
+          "direction": 0.9508,
+          "top1": 0.775,
+          "both": 0.65
+        },
+        "analytic": {
+          "ade": 0.2819,
+          "fde": 0.7715,
+          "stableFde": 0.7675,
+          "twoImpulseFde": 0.7836,
+          "secondaryAde": 0.0298,
+          "deltaError": 1.448,
+          "direction": 0.7746,
+          "top1": 0.825,
+          "both": 0.65
+        },
+        "learned": {
+          "ade": 0.192,
+          "fde": 0.4236,
+          "stableFde": 0.4074,
+          "twoImpulseFde": 0.4389,
+          "secondaryAde": 0.0675,
+          "deltaError": 0.5914,
+          "direction": 0.8765,
+          "top1": 0.725,
+          "both": 0.6
+        }
+      }
+    },
+    "gate": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 188,
+      "informative": 149,
+      "informativePairs": 28,
+      "ablation": 112,
+      "informativeAndGeometry": 58,
+      "planning": 19,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4998,
+          "fde": 3.5976,
+          "stableFde": 3.377,
+          "twoImpulseFde": 3.3235,
+          "secondaryAde": 0.1172,
+          "deltaError": 1.4567,
+          "direction": 0,
+          "top1": 0.3421,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6014,
+          "fde": 0.808,
+          "stableFde": 0.8184,
+          "twoImpulseFde": 0.7946,
+          "secondaryAde": 0.0991,
+          "deltaError": 0.6198,
+          "direction": 0.9732,
+          "top1": 0.3421,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2865,
+          "fde": 2.8092,
+          "stableFde": 2.8995,
+          "twoImpulseFde": 2.8066,
+          "secondaryAde": 0.0991,
+          "deltaError": 0.6198,
+          "direction": 0.9732,
+          "top1": 0.2895,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.114,
+          "fde": 0.2699,
+          "stableFde": 0.2654,
+          "twoImpulseFde": 0.2594,
+          "secondaryAde": 0.0139,
+          "deltaError": 0.445,
+          "direction": 0.9845,
+          "top1": 0.9737,
+          "both": 0.9474
+        },
+        "learnedSelect": {
+          "ade": 0.1735,
+          "fde": 0.3161,
+          "stableFde": 0.3255,
+          "twoImpulseFde": 0.2963,
+          "secondaryAde": 0.0332,
+          "deltaError": 0.5087,
+          "direction": 0.9182,
+          "top1": 0.7632,
+          "both": 0.5263
+        },
+        "analytic": {
+          "ade": 0.278,
+          "fde": 0.774,
+          "stableFde": 0.7666,
+          "twoImpulseFde": 0.7721,
+          "secondaryAde": 0.0167,
+          "deltaError": 1.4864,
+          "direction": 0.8386,
+          "top1": 0.8684,
+          "both": 0.7368
+        },
+        "learned": {
+          "ade": 0.182,
+          "fde": 0.332,
+          "stableFde": 0.3403,
+          "twoImpulseFde": 0.3089,
+          "secondaryAde": 0.0355,
+          "deltaError": 0.5305,
+          "direction": 0.9366,
+          "top1": 0.7368,
+          "both": 0.4737
+        }
+      }
+    },
+    "cradle": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 29,
+      "stable": 140,
+      "informative": 105,
+      "informativePairs": 24,
+      "ablation": 83,
+      "informativeAndGeometry": 48,
+      "planning": 17,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6695,
+          "fde": 3.879,
+          "stableFde": 2.9967,
+          "twoImpulseFde": 3.9267,
+          "secondaryAde": 0.0963,
+          "deltaError": 1.8569,
+          "direction": 0,
+          "top1": 0.1765,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7554,
+          "fde": 1.2811,
+          "stableFde": 1.3596,
+          "twoImpulseFde": 1.1658,
+          "secondaryAde": 0.1148,
+          "deltaError": 1.3844,
+          "direction": 0.9653,
+          "top1": 0.1765,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.368,
+          "fde": 2.9824,
+          "stableFde": 3.3256,
+          "twoImpulseFde": 2.8312,
+          "secondaryAde": 0.1148,
+          "deltaError": 1.3844,
+          "direction": 0.9653,
+          "top1": 0.3235,
+          "both": 0.0588
+        },
+        "estimator": {
+          "ade": 0.12,
+          "fde": 0.2789,
+          "stableFde": 0.2581,
+          "twoImpulseFde": 0.2521,
+          "secondaryAde": 0.0136,
+          "deltaError": 0.492,
+          "direction": 0.9521,
+          "top1": 0.7941,
+          "both": 0.5882
+        },
+        "learnedSelect": {
+          "ade": 0.1765,
+          "fde": 0.3492,
+          "stableFde": 0.3358,
+          "twoImpulseFde": 0.3179,
+          "secondaryAde": 0.0313,
+          "deltaError": 0.5955,
+          "direction": 0.9187,
+          "top1": 0.7941,
+          "both": 0.5882
+        },
+        "analytic": {
+          "ade": 0.2667,
+          "fde": 0.7327,
+          "stableFde": 0.7271,
+          "twoImpulseFde": 0.719,
+          "secondaryAde": 0.0164,
+          "deltaError": 1.6158,
+          "direction": 0.9535,
+          "top1": 0.7941,
+          "both": 0.5882
+        },
+        "learned": {
+          "ade": 0.1872,
+          "fde": 0.3732,
+          "stableFde": 0.3503,
+          "twoImpulseFde": 0.3472,
+          "secondaryAde": 0.037,
+          "deltaError": 0.5902,
+          "direction": 0.9188,
+          "top1": 0.7941,
+          "both": 0.5882
+        }
+      }
+    },
+    "pallet": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 77,
+      "informative": 74,
+      "informativePairs": 25,
+      "ablation": 109,
+      "informativeAndGeometry": 11,
+      "planning": 25,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7565,
+          "fde": 4.2848,
+          "stableFde": 3.8972,
+          "twoImpulseFde": 3.9848,
+          "secondaryAde": 0.0691,
+          "deltaError": 1.4373,
+          "direction": 0,
+          "top1": 0.18,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.675,
+          "fde": 0.8669,
+          "stableFde": 1.0201,
+          "twoImpulseFde": 0.8096,
+          "secondaryAde": 0.1421,
+          "deltaError": 0.8407,
+          "direction": 1,
+          "top1": 0.18,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2387,
+          "fde": 2.6602,
+          "stableFde": 2.786,
+          "twoImpulseFde": 2.7615,
+          "secondaryAde": 0.1421,
+          "deltaError": 0.8407,
+          "direction": 1,
+          "top1": 0.26,
+          "both": 0.04
+        },
+        "estimator": {
+          "ade": 0.1229,
+          "fde": 0.2351,
+          "stableFde": 0.2552,
+          "twoImpulseFde": 0.2512,
+          "secondaryAde": 0.0184,
+          "deltaError": 0.4595,
+          "direction": 0.995,
+          "top1": 0.94,
+          "both": 0.88
+        },
+        "learnedSelect": {
+          "ade": 0.2954,
+          "fde": 0.4925,
+          "stableFde": 0.419,
+          "twoImpulseFde": 0.4639,
+          "secondaryAde": 0.0413,
+          "deltaError": 0.823,
+          "direction": 0.875,
+          "top1": 0.64,
+          "both": 0.48
+        },
+        "analytic": {
+          "ade": 0.2884,
+          "fde": 0.7048,
+          "stableFde": 0.8128,
+          "twoImpulseFde": 0.746,
+          "secondaryAde": 0.0228,
+          "deltaError": 1.6278,
+          "direction": 0.88,
+          "top1": 0.78,
+          "both": 0.6
+        },
+        "learned": {
+          "ade": 0.3062,
+          "fde": 0.5082,
+          "stableFde": 0.4531,
+          "twoImpulseFde": 0.4596,
+          "secondaryAde": 0.0514,
+          "deltaError": 0.8588,
+          "direction": 0.9733,
+          "top1": 0.54,
+          "both": 0.24
+        }
+      }
+    },
+    "interceptor": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 213,
+      "informative": 177,
+      "informativePairs": 30,
+      "ablation": 127,
+      "informativeAndGeometry": 95,
+      "planning": 22,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3687,
+          "fde": 3.1589,
+          "stableFde": 2.9845,
+          "twoImpulseFde": 3.0019,
+          "secondaryAde": 1.0284,
+          "deltaError": 1.7802,
+          "direction": 0,
+          "top1": 0.2955,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8575,
+          "fde": 1.5674,
+          "stableFde": 1.5224,
+          "twoImpulseFde": 1.4848,
+          "secondaryAde": 0.2634,
+          "deltaError": 1.1091,
+          "direction": 0.9402,
+          "top1": 0.2045,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2694,
+          "fde": 2.728,
+          "stableFde": 2.7775,
+          "twoImpulseFde": 2.7947,
+          "secondaryAde": 0.2634,
+          "deltaError": 1.1091,
+          "direction": 0.9402,
+          "top1": 0.3636,
+          "both": 0.0909
+        },
+        "estimator": {
+          "ade": 0.1193,
+          "fde": 0.2772,
+          "stableFde": 0.2682,
+          "twoImpulseFde": 0.2605,
+          "secondaryAde": 0.0336,
+          "deltaError": 0.4082,
+          "direction": 0.9875,
+          "top1": 0.9545,
+          "both": 0.9091
+        },
+        "learnedSelect": {
+          "ade": 0.1646,
+          "fde": 0.3546,
+          "stableFde": 0.3383,
+          "twoImpulseFde": 0.2988,
+          "secondaryAde": 0.0492,
+          "deltaError": 0.4735,
+          "direction": 0.9616,
+          "top1": 0.7727,
+          "both": 0.5909
+        },
+        "analytic": {
+          "ade": 0.2594,
+          "fde": 0.6983,
+          "stableFde": 0.6916,
+          "twoImpulseFde": 0.6949,
+          "secondaryAde": 0.045,
+          "deltaError": 1.2372,
+          "direction": 0.7875,
+          "top1": 0.8636,
+          "both": 0.7273
+        },
+        "learned": {
+          "ade": 0.2192,
+          "fde": 0.483,
+          "stableFde": 0.4647,
+          "twoImpulseFde": 0.4734,
+          "secondaryAde": 0.0801,
+          "deltaError": 0.6457,
+          "direction": 0.9201,
+          "top1": 0.75,
+          "both": 0.5455
+        }
+      }
+    },
+    "bridge": {
+      "pairs": 30,
+      "worlds": 3,
+      "queries": 240,
+      "visible": 30,
+      "stable": 190,
+      "informative": 161,
+      "informativePairs": 30,
+      "ablation": 38,
+      "informativeAndGeometry": 19,
+      "planning": 19,
+      "scores": {
+        "kinematic": {
+          "ade": 2.2585,
+          "fde": 5.1453,
+          "stableFde": 5.0012,
+          "twoImpulseFde": 5.2345,
+          "secondaryAde": 0.0444,
+          "deltaError": 1.3124,
+          "direction": 0,
+          "top1": 0.2105,
+          "both": 0
+        },
+        "copy": {
+          "ade": 1.7222,
+          "fde": 3.4393,
+          "stableFde": 3.7517,
+          "twoImpulseFde": 3.7901,
+          "secondaryAde": 0.0072,
+          "deltaError": 2.9554,
+          "direction": 0.5628,
+          "top1": 0.2105,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.7778,
+          "fde": 3.831,
+          "stableFde": 4.0735,
+          "twoImpulseFde": 4.0808,
+          "secondaryAde": 0.0072,
+          "deltaError": 2.9554,
+          "direction": 0.5628,
+          "top1": 0.3421,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1707,
+          "fde": 0.42,
+          "stableFde": 0.4394,
+          "twoImpulseFde": 0.4147,
+          "secondaryAde": 0.0022,
+          "deltaError": 0.6788,
+          "direction": 0.9333,
+          "top1": 0.8684,
+          "both": 0.7368
+        },
+        "learnedSelect": {
+          "ade": 0.3151,
+          "fde": 0.6556,
+          "stableFde": 0.5643,
+          "twoImpulseFde": 0.5296,
+          "secondaryAde": 0.0044,
+          "deltaError": 0.9718,
+          "direction": 0.857,
+          "top1": 0.6316,
+          "both": 0.4211
+        },
+        "analytic": {
+          "ade": 0.328,
+          "fde": 0.8871,
+          "stableFde": 0.9301,
+          "twoImpulseFde": 0.8648,
+          "secondaryAde": 0.0023,
+          "deltaError": 1.5692,
+          "direction": 0.5911,
+          "top1": 0.7895,
+          "both": 0.5789
+        },
+        "learned": {
+          "ade": 0.3841,
+          "fde": 0.7932,
+          "stableFde": 0.7098,
+          "twoImpulseFde": 0.6504,
+          "secondaryAde": 0.0056,
+          "deltaError": 1.1331,
+          "direction": 0.8603,
+          "top1": 0.5526,
+          "both": 0.2632
+        }
+      }
+    }
+  },
+  "laws": {
+    "gravity": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 146,
+      "informative": 114,
+      "informativePairs": 27,
+      "ablation": 108,
+      "informativeAndGeometry": 60,
+      "planning": 26,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4613,
+          "fde": 3.5173,
+          "stableFde": 2.9835,
+          "twoImpulseFde": 3.4648,
+          "secondaryAde": 0.3213,
+          "deltaError": 0.7679,
+          "direction": 0,
+          "top1": 0.2115,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9837,
+          "fde": 1.7438,
+          "stableFde": 1.8274,
+          "twoImpulseFde": 1.7169,
+          "secondaryAde": 0.2036,
+          "deltaError": 1.833,
+          "direction": 0.7974,
+          "top1": 0.1538,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2751,
+          "fde": 2.8986,
+          "stableFde": 3.0212,
+          "twoImpulseFde": 2.9248,
+          "secondaryAde": 0.2036,
+          "deltaError": 1.833,
+          "direction": 0.7974,
+          "top1": 0.2692,
+          "both": 0.1154
+        },
+        "estimator": {
+          "ade": 0.0467,
+          "fde": 0.1032,
+          "stableFde": 0.0739,
+          "twoImpulseFde": 0.1013,
+          "secondaryAde": 0.0438,
+          "deltaError": 0.1478,
+          "direction": 0.9802,
+          "top1": 0.9615,
+          "both": 0.9231
+        },
+        "learnedSelect": {
+          "ade": 0.1525,
+          "fde": 0.3009,
+          "stableFde": 0.2256,
+          "twoImpulseFde": 0.2082,
+          "secondaryAde": 0.0463,
+          "deltaError": 0.4163,
+          "direction": 0.9573,
+          "top1": 0.8077,
+          "both": 0.6154
+        },
+        "analytic": {
+          "ade": 0.038,
+          "fde": 0.0969,
+          "stableFde": 0.07,
+          "twoImpulseFde": 0.0994,
+          "secondaryAde": 0.0442,
+          "deltaError": 0.1452,
+          "direction": 0.9709,
+          "top1": 0.9808,
+          "both": 0.9615
+        },
+        "learned": {
+          "ade": 0.1498,
+          "fde": 0.3038,
+          "stableFde": 0.2378,
+          "twoImpulseFde": 0.2285,
+          "secondaryAde": 0.0436,
+          "deltaError": 0.4323,
+          "direction": 0.9679,
+          "top1": 0.8077,
+          "both": 0.6154
+        }
+      }
+    },
+    "bounce": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 132,
+      "informative": 57,
+      "informativePairs": 18,
+      "ablation": 109,
+      "informativeAndGeometry": 18,
+      "planning": 10,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5262,
+          "fde": 3.6457,
+          "stableFde": 3.1098,
+          "twoImpulseFde": 3.4828,
+          "secondaryAde": 0.3242,
+          "deltaError": 0.4658,
+          "direction": 0,
+          "top1": 0.15,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9419,
+          "fde": 1.6554,
+          "stableFde": 1.8354,
+          "twoImpulseFde": 1.5961,
+          "secondaryAde": 0.1833,
+          "deltaError": 0.5466,
+          "direction": 0.7037,
+          "top1": 0.15,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3452,
+          "fde": 2.9701,
+          "stableFde": 3.2149,
+          "twoImpulseFde": 2.9946,
+          "secondaryAde": 0.1833,
+          "deltaError": 0.5466,
+          "direction": 0.7037,
+          "top1": 0.25,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.0154,
+          "fde": 0.0388,
+          "stableFde": 0.024,
+          "twoImpulseFde": 0.0391,
+          "secondaryAde": 0.0028,
+          "deltaError": 0.0438,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.0173,
+          "fde": 0.0441,
+          "stableFde": 0.0249,
+          "twoImpulseFde": 0.0446,
+          "secondaryAde": 0.0032,
+          "deltaError": 0.0464,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "analytic": {
+          "ade": 0.0852,
+          "fde": 0.1688,
+          "stableFde": 0.1302,
+          "twoImpulseFde": 0.1502,
+          "secondaryAde": 0.0185,
+          "deltaError": 0.4658,
+          "direction": 0,
+          "top1": 0.45,
+          "both": 0
+        },
+        "learned": {
+          "ade": 0.1139,
+          "fde": 0.2313,
+          "stableFde": 0.169,
+          "twoImpulseFde": 0.2114,
+          "secondaryAde": 0.0301,
+          "deltaError": 0.2814,
+          "direction": 0.946,
+          "top1": 0.75,
+          "both": 0.5
+        }
+      }
+    },
+    "mass": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 145,
+      "informative": 140,
+      "informativePairs": 28,
+      "ablation": 132,
+      "informativeAndGeometry": 78,
+      "planning": 28,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7459,
+          "fde": 3.8123,
+          "stableFde": 3.3989,
+          "twoImpulseFde": 3.7236,
+          "secondaryAde": 0.3052,
+          "deltaError": 2.1313,
+          "direction": 0,
+          "top1": 0.375,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9456,
+          "fde": 1.5969,
+          "stableFde": 1.6859,
+          "twoImpulseFde": 1.6077,
+          "secondaryAde": 0.1464,
+          "deltaError": 2.4287,
+          "direction": 0.8282,
+          "top1": 0.375,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.4472,
+          "fde": 3.0359,
+          "stableFde": 3.1471,
+          "twoImpulseFde": 3.1087,
+          "secondaryAde": 0.1464,
+          "deltaError": 2.4287,
+          "direction": 0.8282,
+          "top1": 0.4107,
+          "both": 0.2143
+        },
+        "estimator": {
+          "ade": 0.0077,
+          "fde": 0.0152,
+          "stableFde": 0.0016,
+          "twoImpulseFde": 0.0094,
+          "secondaryAde": 0.0009,
+          "deltaError": 0.0035,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.1305,
+          "fde": 0.2222,
+          "stableFde": 0.1532,
+          "twoImpulseFde": 0.1802,
+          "secondaryAde": 0.034,
+          "deltaError": 0.2696,
+          "direction": 1,
+          "top1": 0.9643,
+          "both": 0.9286
+        },
+        "analytic": {
+          "ade": 0.0077,
+          "fde": 0.0152,
+          "stableFde": 0.0016,
+          "twoImpulseFde": 0.0094,
+          "secondaryAde": 0.0009,
+          "deltaError": 0.0035,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learned": {
+          "ade": 0.1261,
+          "fde": 0.2192,
+          "stableFde": 0.1574,
+          "twoImpulseFde": 0.1767,
+          "secondaryAde": 0.0325,
+          "deltaError": 0.2793,
+          "direction": 1,
+          "top1": 0.9464,
+          "both": 0.8929
+        }
+      }
+    },
+    "wind": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 130,
+      "informative": 130,
+      "informativePairs": 26,
+      "ablation": 199,
+      "informativeAndGeometry": 105,
+      "planning": 21,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6567,
+          "fde": 3.8758,
+          "stableFde": 3.3472,
+          "twoImpulseFde": 3.6216,
+          "secondaryAde": 0.3099,
+          "deltaError": 3.0224,
+          "direction": 0,
+          "top1": 0.0238,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9065,
+          "fde": 1.4405,
+          "stableFde": 1.6042,
+          "twoImpulseFde": 1.3224,
+          "secondaryAde": 0.1532,
+          "deltaError": 1.5154,
+          "direction": 1,
+          "top1": 0,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3408,
+          "fde": 2.8999,
+          "stableFde": 3.1279,
+          "twoImpulseFde": 2.9194,
+          "secondaryAde": 0.1532,
+          "deltaError": 1.5154,
+          "direction": 1,
+          "top1": 0.381,
+          "both": 0.0952
+        },
+        "estimator": {
+          "ade": 0.0028,
+          "fde": 0.006,
+          "stableFde": 0.0032,
+          "twoImpulseFde": 0.0085,
+          "secondaryAde": 0.0001,
+          "deltaError": 0.0059,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.2344,
+          "fde": 0.4821,
+          "stableFde": 0.3792,
+          "twoImpulseFde": 0.4702,
+          "secondaryAde": 0.0435,
+          "deltaError": 0.6833,
+          "direction": 0.9615,
+          "top1": 0.6429,
+          "both": 0.4762
+        },
+        "analytic": {
+          "ade": 0.0028,
+          "fde": 0.006,
+          "stableFde": 0.0032,
+          "twoImpulseFde": 0.0085,
+          "secondaryAde": 0.0001,
+          "deltaError": 0.0059,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learned": {
+          "ade": 0.2302,
+          "fde": 0.4776,
+          "stableFde": 0.3865,
+          "twoImpulseFde": 0.4637,
+          "secondaryAde": 0.0449,
+          "deltaError": 0.6993,
+          "direction": 0.989,
+          "top1": 0.619,
+          "both": 0.4286
+        }
+      }
+    },
+    "drag": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 181,
+      "informative": 175,
+      "informativePairs": 30,
+      "ablation": 77,
+      "informativeAndGeometry": 61,
+      "planning": 26,
+      "scores": {
+        "kinematic": {
+          "ade": 1.8582,
+          "fde": 4.2799,
+          "stableFde": 3.9753,
+          "twoImpulseFde": 4.0337,
+          "secondaryAde": 0.2749,
+          "deltaError": 1.2457,
+          "direction": 0,
+          "top1": 0.3654,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6663,
+          "fde": 1.0375,
+          "stableFde": 1.0646,
+          "twoImpulseFde": 1.0211,
+          "secondaryAde": 0.105,
+          "deltaError": 1.237,
+          "direction": 0.9322,
+          "top1": 0.3654,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3047,
+          "fde": 2.82,
+          "stableFde": 2.9344,
+          "twoImpulseFde": 2.8623,
+          "secondaryAde": 0.105,
+          "deltaError": 1.237,
+          "direction": 0.9322,
+          "top1": 0.4615,
+          "both": 0.2308
+        },
+        "estimator": {
+          "ade": 0.0409,
+          "fde": 0.0741,
+          "stableFde": 0.057,
+          "twoImpulseFde": 0.0646,
+          "secondaryAde": 0.0044,
+          "deltaError": 0.0966,
+          "direction": 1,
+          "top1": 0.9808,
+          "both": 0.9615
+        },
+        "learnedSelect": {
+          "ade": 0.0712,
+          "fde": 0.1395,
+          "stableFde": 0.115,
+          "twoImpulseFde": 0.1186,
+          "secondaryAde": 0.019,
+          "deltaError": 0.19,
+          "direction": 1,
+          "top1": 0.9423,
+          "both": 0.9231
+        },
+        "analytic": {
+          "ade": 0.4394,
+          "fde": 1.312,
+          "stableFde": 1.3314,
+          "twoImpulseFde": 1.3174,
+          "secondaryAde": 0.0169,
+          "deltaError": 2.3629,
+          "direction": 0.9189,
+          "top1": 0.8462,
+          "both": 0.6923
+        },
+        "learned": {
+          "ade": 0.073,
+          "fde": 0.1453,
+          "stableFde": 0.1158,
+          "twoImpulseFde": 0.1218,
+          "secondaryAde": 0.0206,
+          "deltaError": 0.1809,
+          "direction": 1,
+          "top1": 0.9615,
+          "both": 0.9231
+        }
+      }
+    },
+    "friction": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 28,
+      "stable": 161,
+      "informative": 40,
+      "informativePairs": 20,
+      "ablation": 107,
+      "informativeAndGeometry": 13,
+      "planning": 13,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5192,
+          "fde": 3.6097,
+          "stableFde": 3.1838,
+          "twoImpulseFde": 3.4807,
+          "secondaryAde": 0.3208,
+          "deltaError": 0.5204,
+          "direction": 0,
+          "top1": 0.0769,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.943,
+          "fde": 1.6591,
+          "stableFde": 1.7342,
+          "twoImpulseFde": 1.6107,
+          "secondaryAde": 0.1763,
+          "deltaError": 0.4567,
+          "direction": 0.8167,
+          "top1": 0.0769,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3451,
+          "fde": 2.963,
+          "stableFde": 3.157,
+          "twoImpulseFde": 3.0088,
+          "secondaryAde": 0.1763,
+          "deltaError": 0.4567,
+          "direction": 0.8167,
+          "top1": 0.1154,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.0169,
+          "fde": 0.0376,
+          "stableFde": 0.0216,
+          "twoImpulseFde": 0.0451,
+          "secondaryAde": 0.0031,
+          "deltaError": 0.0608,
+          "direction": 0.95,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.0178,
+          "fde": 0.0399,
+          "stableFde": 0.0242,
+          "twoImpulseFde": 0.0479,
+          "secondaryAde": 0.0031,
+          "deltaError": 0.07,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "analytic": {
+          "ade": 0.0944,
+          "fde": 0.1861,
+          "stableFde": 0.1608,
+          "twoImpulseFde": 0.2021,
+          "secondaryAde": 0.0162,
+          "deltaError": 0.5204,
+          "direction": 0,
+          "top1": 0.4615,
+          "both": 0
+        },
+        "learned": {
+          "ade": 0.1284,
+          "fde": 0.253,
+          "stableFde": 0.2336,
+          "twoImpulseFde": 0.2539,
+          "secondaryAde": 0.0397,
+          "deltaError": 0.528,
+          "direction": 0.7458,
+          "top1": 0.6154,
+          "both": 0.2308
+        }
+      }
+    },
+    "vortex": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 157,
+      "informative": 157,
+      "informativePairs": 29,
+      "ablation": 185,
+      "informativeAndGeometry": 113,
+      "planning": 13,
+      "scores": {
+        "kinematic": {
+          "ade": 1.9191,
+          "fde": 4.3891,
+          "stableFde": 4.0269,
+          "twoImpulseFde": 4.1351,
+          "secondaryAde": 0.2691,
+          "deltaError": 2.8559,
+          "direction": 0,
+          "top1": 0,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8977,
+          "fde": 1.4001,
+          "stableFde": 1.5385,
+          "twoImpulseFde": 1.3213,
+          "secondaryAde": 0.1016,
+          "deltaError": 1.3549,
+          "direction": 0.9858,
+          "top1": 0,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3635,
+          "fde": 2.9214,
+          "stableFde": 3.013,
+          "twoImpulseFde": 3.004,
+          "secondaryAde": 0.1016,
+          "deltaError": 1.3549,
+          "direction": 0.9858,
+          "top1": 0.3462,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.4964,
+          "fde": 1.1826,
+          "stableFde": 1.2152,
+          "twoImpulseFde": 1.1158,
+          "secondaryAde": 0.0417,
+          "deltaError": 1.8181,
+          "direction": 0.9858,
+          "top1": 0.6923,
+          "both": 0.4615
+        },
+        "learnedSelect": {
+          "ade": 0.5597,
+          "fde": 1.0471,
+          "stableFde": 0.9545,
+          "twoImpulseFde": 0.8818,
+          "secondaryAde": 0.097,
+          "deltaError": 1.1908,
+          "direction": 0.8477,
+          "top1": 0.3077,
+          "both": 0.2308
+        },
+        "analytic": {
+          "ade": 0.4964,
+          "fde": 1.1826,
+          "stableFde": 1.2152,
+          "twoImpulseFde": 1.1158,
+          "secondaryAde": 0.0417,
+          "deltaError": 1.8181,
+          "direction": 0.9858,
+          "top1": 0.6923,
+          "both": 0.4615
+        },
+        "learned": {
+          "ade": 0.5467,
+          "fde": 1.0312,
+          "stableFde": 0.9476,
+          "twoImpulseFde": 0.8736,
+          "secondaryAde": 0.0983,
+          "deltaError": 1.1366,
+          "direction": 0.9743,
+          "top1": 0.3077,
+          "both": 0.2308
+        }
+      }
+    },
+    "buoyancy": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 178,
+      "informative": 178,
+      "informativePairs": 30,
+      "ablation": 64,
+      "informativeAndGeometry": 46,
+      "planning": 28,
+      "scores": {
+        "kinematic": {
+          "ade": 1.539,
+          "fde": 3.7587,
+          "stableFde": 3.4094,
+          "twoImpulseFde": 3.6021,
+          "secondaryAde": 0.2931,
+          "deltaError": 1.1604,
+          "direction": 0,
+          "top1": 0.2321,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.829,
+          "fde": 1.3614,
+          "stableFde": 1.413,
+          "twoImpulseFde": 1.3834,
+          "secondaryAde": 0.1511,
+          "deltaError": 1.0131,
+          "direction": 0.8808,
+          "top1": 0.2321,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2777,
+          "fde": 2.7219,
+          "stableFde": 2.8881,
+          "twoImpulseFde": 2.7611,
+          "secondaryAde": 0.1511,
+          "deltaError": 1.0131,
+          "direction": 0.8808,
+          "top1": 0.2679,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.3409,
+          "fde": 0.6787,
+          "stableFde": 0.6684,
+          "twoImpulseFde": 0.6673,
+          "secondaryAde": 0.0397,
+          "deltaError": 0.9699,
+          "direction": 0.7952,
+          "top1": 0.5893,
+          "both": 0.2857
+        },
+        "learnedSelect": {
+          "ade": 0.3755,
+          "fde": 0.7223,
+          "stableFde": 0.7186,
+          "twoImpulseFde": 0.698,
+          "secondaryAde": 0.0521,
+          "deltaError": 0.9639,
+          "direction": 0.7975,
+          "top1": 0.5179,
+          "both": 0.1429
+        },
+        "analytic": {
+          "ade": 0.3507,
+          "fde": 0.7123,
+          "stableFde": 0.7028,
+          "twoImpulseFde": 0.692,
+          "secondaryAde": 0.0393,
+          "deltaError": 0.9797,
+          "direction": 0.8605,
+          "top1": 0.5714,
+          "both": 0.1786
+        },
+        "learned": {
+          "ade": 0.4079,
+          "fde": 0.7865,
+          "stableFde": 0.7846,
+          "twoImpulseFde": 0.7429,
+          "secondaryAde": 0.0658,
+          "deltaError": 1.0834,
+          "direction": 0.7104,
+          "top1": 0.5,
+          "both": 0.1429
+        }
+      }
+    },
+    "magnet": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 155,
+      "informative": 155,
+      "informativePairs": 29,
+      "ablation": 105,
+      "informativeAndGeometry": 63,
+      "planning": 29,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5363,
+          "fde": 3.6721,
+          "stableFde": 3.1358,
+          "twoImpulseFde": 3.5183,
+          "secondaryAde": 0.3201,
+          "deltaError": 1.2403,
+          "direction": 0,
+          "top1": 0.3621,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9213,
+          "fde": 1.5799,
+          "stableFde": 1.6967,
+          "twoImpulseFde": 1.53,
+          "secondaryAde": 0.1734,
+          "deltaError": 1.0011,
+          "direction": 0.9957,
+          "top1": 0.3448,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3365,
+          "fde": 2.9337,
+          "stableFde": 3.1201,
+          "twoImpulseFde": 2.9709,
+          "secondaryAde": 0.1734,
+          "deltaError": 1.0011,
+          "direction": 0.9957,
+          "top1": 0.1552,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.161,
+          "fde": 0.4513,
+          "stableFde": 0.3962,
+          "twoImpulseFde": 0.4245,
+          "secondaryAde": 0.0228,
+          "deltaError": 0.7373,
+          "direction": 0.9793,
+          "top1": 0.8103,
+          "both": 0.6552
+        },
+        "learnedSelect": {
+          "ade": 0.2394,
+          "fde": 0.6073,
+          "stableFde": 0.6134,
+          "twoImpulseFde": 0.57,
+          "secondaryAde": 0.0403,
+          "deltaError": 1.1505,
+          "direction": 0.8533,
+          "top1": 0.6207,
+          "both": 0.4138
+        },
+        "analytic": {
+          "ade": 0.1392,
+          "fde": 0.4102,
+          "stableFde": 0.367,
+          "twoImpulseFde": 0.3846,
+          "secondaryAde": 0.022,
+          "deltaError": 0.6934,
+          "direction": 1,
+          "top1": 0.8793,
+          "both": 0.7586
+        },
+        "learned": {
+          "ade": 0.2299,
+          "fde": 0.5794,
+          "stableFde": 0.5639,
+          "twoImpulseFde": 0.5606,
+          "secondaryAde": 0.0475,
+          "deltaError": 1.0017,
+          "direction": 0.891,
+          "top1": 0.5862,
+          "both": 0.3793
+        }
+      }
+    },
+    "governor": {
+      "pairs": 30,
+      "worlds": 30,
+      "queries": 240,
+      "visible": 30,
+      "stable": 171,
+      "informative": 155,
+      "informativePairs": 30,
+      "ablation": 89,
+      "informativeAndGeometry": 64,
+      "planning": 27,
+      "scores": {
+        "kinematic": {
+          "ade": 1.8543,
+          "fde": 4.1324,
+          "stableFde": 3.8325,
+          "twoImpulseFde": 3.8838,
+          "secondaryAde": 0.2749,
+          "deltaError": 1.4612,
+          "direction": 0,
+          "top1": 0.2037,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.665,
+          "fde": 1.1196,
+          "stableFde": 1.1473,
+          "twoImpulseFde": 1.195,
+          "secondaryAde": 0.106,
+          "deltaError": 1.5061,
+          "direction": 0.9016,
+          "top1": 0.2037,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3481,
+          "fde": 2.8964,
+          "stableFde": 3.0417,
+          "twoImpulseFde": 2.8905,
+          "secondaryAde": 0.106,
+          "deltaError": 1.5061,
+          "direction": 0.9016,
+          "top1": 0.3519,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1466,
+          "fde": 0.3432,
+          "stableFde": 0.3423,
+          "twoImpulseFde": 0.3603,
+          "secondaryAde": 0.0059,
+          "deltaError": 0.6772,
+          "direction": 0.9778,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.1464,
+          "fde": 0.2406,
+          "stableFde": 0.2134,
+          "twoImpulseFde": 0.1996,
+          "secondaryAde": 0.0213,
+          "deltaError": 0.4192,
+          "direction": 0.9738,
+          "top1": 0.6852,
+          "both": 0.3704
+        },
+        "analytic": {
+          "ade": 1.1428,
+          "fde": 3.3997,
+          "stableFde": 3.5024,
+          "twoImpulseFde": 3.5105,
+          "secondaryAde": 0.0138,
+          "deltaError": 6.9095,
+          "direction": 0.9111,
+          "top1": 0.7593,
+          "both": 0.5185
+        },
+        "learned": {
+          "ade": 0.182,
+          "fde": 0.3132,
+          "stableFde": 0.2801,
+          "twoImpulseFde": 0.265,
+          "secondaryAde": 0.033,
+          "deltaError": 0.4622,
+          "direction": 0.9738,
+          "top1": 0.6852,
+          "both": 0.3704
+        }
+      }
+    }
+  },
+  "sources": {
+    "test/chute/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 77,
+      "informative": 65,
+      "informativePairs": 9,
+      "ablation": 79,
+      "informativeAndGeometry": 64,
+      "planning": 10,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3906,
+          "fde": 3.284,
+          "stableFde": 3.2407,
+          "twoImpulseFde": 3.1131,
+          "secondaryAde": null,
+          "deltaError": 1.4231,
+          "direction": 0,
+          "top1": 0.2,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7958,
+          "fde": 1.4029,
+          "stableFde": 1.4097,
+          "twoImpulseFde": 1.4006,
+          "secondaryAde": null,
+          "deltaError": 1.096,
+          "direction": 0.9306,
+          "top1": 0.2,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2249,
+          "fde": 2.6748,
+          "stableFde": 2.6783,
+          "twoImpulseFde": 2.8467,
+          "secondaryAde": null,
+          "deltaError": 1.096,
+          "direction": 0.9306,
+          "top1": 0.5,
+          "both": 0.3
+        },
+        "estimator": {
+          "ade": 0.0937,
+          "fde": 0.2301,
+          "stableFde": 0.2301,
+          "twoImpulseFde": 0.2046,
+          "secondaryAde": null,
+          "deltaError": 0.4455,
+          "direction": 0.9861,
+          "top1": 0.95,
+          "both": 0.9
+        },
+        "learnedSelect": {
+          "ade": 0.1301,
+          "fde": 0.2743,
+          "stableFde": 0.267,
+          "twoImpulseFde": 0.2402,
+          "secondaryAde": null,
+          "deltaError": 0.3692,
+          "direction": 0.9861,
+          "top1": 0.7,
+          "both": 0.5
+        },
+        "analytic": {
+          "ade": 0.2351,
+          "fde": 0.6594,
+          "stableFde": 0.6594,
+          "twoImpulseFde": 0.6494,
+          "secondaryAde": null,
+          "deltaError": 1.3579,
+          "direction": 0.875,
+          "top1": 0.85,
+          "both": 0.7
+        },
+        "learned": {
+          "ade": 0.1412,
+          "fde": 0.2922,
+          "stableFde": 0.2849,
+          "twoImpulseFde": 0.2553,
+          "secondaryAde": null,
+          "deltaError": 0.3065,
+          "direction": 0.9583,
+          "top1": 0.65,
+          "both": 0.5
+        }
+      }
+    },
+    "test/slalom/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 8,
+      "informative": 8,
+      "informativePairs": 7,
+      "ablation": 29,
+      "informativeAndGeometry": 0,
+      "planning": 9,
+      "scores": {
+        "kinematic": {
+          "ade": 2.3426,
+          "fde": 5.1541,
+          "stableFde": 3.6292,
+          "twoImpulseFde": 4.8599,
+          "secondaryAde": null,
+          "deltaError": 0.8257,
+          "direction": 0,
+          "top1": 0.0556,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7747,
+          "fde": 1.0805,
+          "stableFde": 1.1968,
+          "twoImpulseFde": 0.9512,
+          "secondaryAde": null,
+          "deltaError": 1.0994,
+          "direction": 0.8571,
+          "top1": 0.0556,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3909,
+          "fde": 2.8731,
+          "stableFde": 3.4412,
+          "twoImpulseFde": 2.8006,
+          "secondaryAde": null,
+          "deltaError": 1.0994,
+          "direction": 0.8571,
+          "top1": 0.1667,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1531,
+          "fde": 0.2848,
+          "stableFde": 0.3215,
+          "twoImpulseFde": 0.2801,
+          "secondaryAde": null,
+          "deltaError": 0.5826,
+          "direction": 1,
+          "top1": 0.7778,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.2285,
+          "fde": 0.3567,
+          "stableFde": 0.1661,
+          "twoImpulseFde": 0.3248,
+          "secondaryAde": null,
+          "deltaError": 0.3074,
+          "direction": 1,
+          "top1": 0.6111,
+          "both": 0.4444
+        },
+        "analytic": {
+          "ade": 0.3218,
+          "fde": 0.8095,
+          "stableFde": 1.1421,
+          "twoImpulseFde": 0.7956,
+          "secondaryAde": null,
+          "deltaError": 2.2525,
+          "direction": 0.8571,
+          "top1": 0.6667,
+          "both": 0.3333
+        },
+        "learned": {
+          "ade": 0.269,
+          "fde": 0.4333,
+          "stableFde": 0.2501,
+          "twoImpulseFde": 0.4082,
+          "secondaryAde": null,
+          "deltaError": 0.4509,
+          "direction": 1,
+          "top1": 0.6111,
+          "both": 0.4444
+        }
+      }
+    },
+    "test/relay/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 55,
+      "informative": 42,
+      "informativePairs": 9,
+      "ablation": 25,
+      "informativeAndGeometry": 18,
+      "planning": 6,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5461,
+          "fde": 3.5265,
+          "stableFde": 2.8914,
+          "twoImpulseFde": 3.6007,
+          "secondaryAde": 0.1339,
+          "deltaError": 1.7101,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8489,
+          "fde": 1.45,
+          "stableFde": 1.4446,
+          "twoImpulseFde": 1.3381,
+          "secondaryAde": 0.1895,
+          "deltaError": 1.4964,
+          "direction": 1,
+          "top1": 0.25,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3279,
+          "fde": 2.9249,
+          "stableFde": 3.1442,
+          "twoImpulseFde": 2.8494,
+          "secondaryAde": 0.1895,
+          "deltaError": 1.4964,
+          "direction": 1,
+          "top1": 0.25,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1305,
+          "fde": 0.3037,
+          "stableFde": 0.288,
+          "twoImpulseFde": 0.2852,
+          "secondaryAde": 0.0134,
+          "deltaError": 0.497,
+          "direction": 0.8889,
+          "top1": 0.75,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.1501,
+          "fde": 0.3051,
+          "stableFde": 0.2746,
+          "twoImpulseFde": 0.2348,
+          "secondaryAde": 0.0368,
+          "deltaError": 0.3908,
+          "direction": 1,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.27,
+          "fde": 0.7293,
+          "stableFde": 0.7365,
+          "twoImpulseFde": 0.7385,
+          "secondaryAde": 0.0175,
+          "deltaError": 1.4128,
+          "direction": 0.8704,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learned": {
+          "ade": 0.164,
+          "fde": 0.3269,
+          "stableFde": 0.2919,
+          "twoImpulseFde": 0.2657,
+          "secondaryAde": 0.0436,
+          "deltaError": 0.4281,
+          "direction": 0.9444,
+          "top1": 0.8333,
+          "both": 0.6667
+        }
+      }
+    },
+    "test/spinner/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 28,
+      "informative": 26,
+      "informativePairs": 9,
+      "ablation": 80,
+      "informativeAndGeometry": 26,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5563,
+          "fde": 3.7329,
+          "stableFde": 2.9572,
+          "twoImpulseFde": 3.4824,
+          "secondaryAde": null,
+          "deltaError": 1.2218,
+          "direction": 0,
+          "top1": 0.375,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7397,
+          "fde": 1.0573,
+          "stableFde": 1.2517,
+          "twoImpulseFde": 1.1523,
+          "secondaryAde": null,
+          "deltaError": 1.2087,
+          "direction": 0.8222,
+          "top1": 0.375,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2493,
+          "fde": 2.7299,
+          "stableFde": 3.0118,
+          "twoImpulseFde": 2.7604,
+          "secondaryAde": null,
+          "deltaError": 1.2087,
+          "direction": 0.8222,
+          "top1": 0.375,
+          "both": 0.125
+        },
+        "estimator": {
+          "ade": 0.1434,
+          "fde": 0.3471,
+          "stableFde": 0.3734,
+          "twoImpulseFde": 0.3794,
+          "secondaryAde": null,
+          "deltaError": 0.7244,
+          "direction": 0.8667,
+          "top1": 0.75,
+          "both": 0.625
+        },
+        "learnedSelect": {
+          "ade": 0.1725,
+          "fde": 0.3934,
+          "stableFde": 0.3137,
+          "twoImpulseFde": 0.4008,
+          "secondaryAde": null,
+          "deltaError": 0.5566,
+          "direction": 0.8889,
+          "top1": 0.75,
+          "both": 0.625
+        },
+        "analytic": {
+          "ade": 0.2728,
+          "fde": 0.7354,
+          "stableFde": 0.8117,
+          "twoImpulseFde": 0.7566,
+          "secondaryAde": null,
+          "deltaError": 1.5786,
+          "direction": 0.7556,
+          "top1": 0.6875,
+          "both": 0.5
+        },
+        "learned": {
+          "ade": 0.1745,
+          "fde": 0.3863,
+          "stableFde": 0.3018,
+          "twoImpulseFde": 0.3927,
+          "secondaryAde": null,
+          "deltaError": 0.4982,
+          "direction": 0.9333,
+          "top1": 0.6875,
+          "both": 0.625
+        }
+      }
+    },
+    "test/traffic/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 64,
+      "informative": 55,
+      "informativePairs": 10,
+      "ablation": 27,
+      "informativeAndGeometry": 19,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.531,
+          "fde": 3.4265,
+          "stableFde": 3.1264,
+          "twoImpulseFde": 2.9828,
+          "secondaryAde": 0.6809,
+          "deltaError": 1.9354,
+          "direction": 0,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8703,
+          "fde": 1.4673,
+          "stableFde": 1.4954,
+          "twoImpulseFde": 1.2851,
+          "secondaryAde": 0.2582,
+          "deltaError": 1.3222,
+          "direction": 0.8857,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2709,
+          "fde": 2.824,
+          "stableFde": 2.8788,
+          "twoImpulseFde": 2.8464,
+          "secondaryAde": 0.2582,
+          "deltaError": 1.3222,
+          "direction": 0.8857,
+          "top1": 0.2857,
+          "both": 0.1429
+        },
+        "estimator": {
+          "ade": 0.1244,
+          "fde": 0.2934,
+          "stableFde": 0.2857,
+          "twoImpulseFde": 0.3098,
+          "secondaryAde": 0.024,
+          "deltaError": 0.4576,
+          "direction": 0.969,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learnedSelect": {
+          "ade": 0.1771,
+          "fde": 0.3893,
+          "stableFde": 0.3662,
+          "twoImpulseFde": 0.4122,
+          "secondaryAde": 0.0571,
+          "deltaError": 0.5052,
+          "direction": 0.9571,
+          "top1": 0.7857,
+          "both": 0.7143
+        },
+        "analytic": {
+          "ade": 0.286,
+          "fde": 0.7761,
+          "stableFde": 0.7834,
+          "twoImpulseFde": 0.7889,
+          "secondaryAde": 0.0323,
+          "deltaError": 1.5127,
+          "direction": 0.769,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.1899,
+          "fde": 0.4151,
+          "stableFde": 0.3791,
+          "twoImpulseFde": 0.4224,
+          "secondaryAde": 0.0684,
+          "deltaError": 0.5024,
+          "direction": 0.869,
+          "top1": 0.7857,
+          "both": 0.7143
+        }
+      }
+    },
+    "test/gate/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 67,
+      "informative": 54,
+      "informativePairs": 10,
+      "ablation": 16,
+      "informativeAndGeometry": 9,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.521,
+          "fde": 3.6421,
+          "stableFde": 3.6037,
+          "twoImpulseFde": 3.3518,
+          "secondaryAde": 0.113,
+          "deltaError": 1.3329,
+          "direction": 0,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.5876,
+          "fde": 0.7747,
+          "stableFde": 0.7367,
+          "twoImpulseFde": 0.7609,
+          "secondaryAde": 0.0978,
+          "deltaError": 0.5135,
+          "direction": 0.9833,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2815,
+          "fde": 2.8066,
+          "stableFde": 2.8249,
+          "twoImpulseFde": 2.815,
+          "secondaryAde": 0.0978,
+          "deltaError": 0.5135,
+          "direction": 0.9833,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1105,
+          "fde": 0.2635,
+          "stableFde": 0.2695,
+          "twoImpulseFde": 0.2483,
+          "secondaryAde": 0.0129,
+          "deltaError": 0.4125,
+          "direction": 0.9857,
+          "top1": 0.9286,
+          "both": 0.8571
+        },
+        "learnedSelect": {
+          "ade": 0.1658,
+          "fde": 0.3065,
+          "stableFde": 0.321,
+          "twoImpulseFde": 0.2922,
+          "secondaryAde": 0.0309,
+          "deltaError": 0.4742,
+          "direction": 0.8893,
+          "top1": 0.7143,
+          "both": 0.4286
+        },
+        "analytic": {
+          "ade": 0.2799,
+          "fde": 0.7837,
+          "stableFde": 0.7858,
+          "twoImpulseFde": 0.7831,
+          "secondaryAde": 0.0154,
+          "deltaError": 1.4596,
+          "direction": 0.7857,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.1799,
+          "fde": 0.3314,
+          "stableFde": 0.3414,
+          "twoImpulseFde": 0.3136,
+          "secondaryAde": 0.034,
+          "deltaError": 0.5183,
+          "direction": 0.8786,
+          "top1": 0.6429,
+          "both": 0.2857
+        }
+      }
+    },
+    "test/cradle/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 49,
+      "informative": 36,
+      "informativePairs": 8,
+      "ablation": 27,
+      "informativeAndGeometry": 16,
+      "planning": 5,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6497,
+          "fde": 3.8802,
+          "stableFde": 3.249,
+          "twoImpulseFde": 3.8495,
+          "secondaryAde": 0.0958,
+          "deltaError": 1.8569,
+          "direction": 0,
+          "top1": 0.1,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.72,
+          "fde": 1.2161,
+          "stableFde": 1.2694,
+          "twoImpulseFde": 1.1412,
+          "secondaryAde": 0.1108,
+          "deltaError": 1.2434,
+          "direction": 1,
+          "top1": 0.1,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3761,
+          "fde": 2.9653,
+          "stableFde": 3.1896,
+          "twoImpulseFde": 2.8234,
+          "secondaryAde": 0.1108,
+          "deltaError": 1.2434,
+          "direction": 1,
+          "top1": 0.4,
+          "both": 0.2
+        },
+        "estimator": {
+          "ade": 0.1251,
+          "fde": 0.2808,
+          "stableFde": 0.2594,
+          "twoImpulseFde": 0.2546,
+          "secondaryAde": 0.0145,
+          "deltaError": 0.5136,
+          "direction": 0.95,
+          "top1": 0.8,
+          "both": 0.6
+        },
+        "learnedSelect": {
+          "ade": 0.1821,
+          "fde": 0.3436,
+          "stableFde": 0.3334,
+          "twoImpulseFde": 0.3268,
+          "secondaryAde": 0.0321,
+          "deltaError": 0.5405,
+          "direction": 0.975,
+          "top1": 0.9,
+          "both": 0.8
+        },
+        "analytic": {
+          "ade": 0.2578,
+          "fde": 0.7029,
+          "stableFde": 0.7056,
+          "twoImpulseFde": 0.7005,
+          "secondaryAde": 0.0166,
+          "deltaError": 1.5898,
+          "direction": 0.975,
+          "top1": 0.9,
+          "both": 0.8
+        },
+        "learned": {
+          "ade": 0.188,
+          "fde": 0.3566,
+          "stableFde": 0.352,
+          "twoImpulseFde": 0.343,
+          "secondaryAde": 0.0361,
+          "deltaError": 0.5403,
+          "direction": 0.925,
+          "top1": 0.9,
+          "both": 0.8
+        }
+      }
+    },
+    "test/pallet/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 24,
+      "informative": 24,
+      "informativePairs": 8,
+      "ablation": 37,
+      "informativeAndGeometry": 2,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7407,
+          "fde": 4.2476,
+          "stableFde": 3.6967,
+          "twoImpulseFde": 3.9486,
+          "secondaryAde": 0.0661,
+          "deltaError": 1.5438,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.693,
+          "fde": 0.8992,
+          "stableFde": 1.0712,
+          "twoImpulseFde": 0.8469,
+          "secondaryAde": 0.1457,
+          "deltaError": 1.0502,
+          "direction": 1,
+          "top1": 0.25,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2413,
+          "fde": 2.666,
+          "stableFde": 2.8807,
+          "twoImpulseFde": 2.7485,
+          "secondaryAde": 0.1457,
+          "deltaError": 1.0502,
+          "direction": 1,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1342,
+          "fde": 0.2597,
+          "stableFde": 0.3185,
+          "twoImpulseFde": 0.28,
+          "secondaryAde": 0.0196,
+          "deltaError": 0.5745,
+          "direction": 0.9844,
+          "top1": 0.9375,
+          "both": 0.875
+        },
+        "learnedSelect": {
+          "ade": 0.311,
+          "fde": 0.528,
+          "stableFde": 0.3908,
+          "twoImpulseFde": 0.4788,
+          "secondaryAde": 0.0463,
+          "deltaError": 0.6782,
+          "direction": 0.8594,
+          "top1": 0.6875,
+          "both": 0.5
+        },
+        "analytic": {
+          "ade": 0.2961,
+          "fde": 0.7216,
+          "stableFde": 0.9536,
+          "twoImpulseFde": 0.7586,
+          "secondaryAde": 0.024,
+          "deltaError": 1.8136,
+          "direction": 0.875,
+          "top1": 0.8125,
+          "both": 0.625
+        },
+        "learned": {
+          "ade": 0.3243,
+          "fde": 0.5452,
+          "stableFde": 0.4928,
+          "twoImpulseFde": 0.4949,
+          "secondaryAde": 0.0528,
+          "deltaError": 0.8954,
+          "direction": 1,
+          "top1": 0.5,
+          "both": 0.125
+        }
+      }
+    },
+    "test/interceptor/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 72,
+      "informative": 60,
+      "informativePairs": 10,
+      "ablation": 42,
+      "informativeAndGeometry": 31,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3606,
+          "fde": 3.1698,
+          "stableFde": 2.989,
+          "twoImpulseFde": 3.0234,
+          "secondaryAde": 1.0521,
+          "deltaError": 1.7386,
+          "direction": 0,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8592,
+          "fde": 1.5602,
+          "stableFde": 1.5162,
+          "twoImpulseFde": 1.5186,
+          "secondaryAde": 0.2514,
+          "deltaError": 1.1435,
+          "direction": 0.95,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2697,
+          "fde": 2.691,
+          "stableFde": 2.7486,
+          "twoImpulseFde": 2.7801,
+          "secondaryAde": 0.2514,
+          "deltaError": 1.1435,
+          "direction": 0.95,
+          "top1": 0.4286,
+          "both": 0.1429
+        },
+        "estimator": {
+          "ade": 0.1178,
+          "fde": 0.2726,
+          "stableFde": 0.2746,
+          "twoImpulseFde": 0.2582,
+          "secondaryAde": 0.033,
+          "deltaError": 0.4291,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.1507,
+          "fde": 0.3259,
+          "stableFde": 0.3075,
+          "twoImpulseFde": 0.2714,
+          "secondaryAde": 0.0452,
+          "deltaError": 0.4538,
+          "direction": 0.9583,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "analytic": {
+          "ade": 0.2571,
+          "fde": 0.6986,
+          "stableFde": 0.7077,
+          "twoImpulseFde": 0.6955,
+          "secondaryAde": 0.0445,
+          "deltaError": 1.2715,
+          "direction": 0.8,
+          "top1": 0.9286,
+          "both": 0.8571
+        },
+        "learned": {
+          "ade": 0.2192,
+          "fde": 0.4845,
+          "stableFde": 0.4663,
+          "twoImpulseFde": 0.4812,
+          "secondaryAde": 0.0801,
+          "deltaError": 0.6681,
+          "direction": 0.9357,
+          "top1": 0.7857,
+          "both": 0.5714
+        }
+      }
+    },
+    "test/bridge/440423": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 66,
+      "informative": 59,
+      "informativePairs": 10,
+      "ablation": 9,
+      "informativeAndGeometry": 6,
+      "planning": 6,
+      "scores": {
+        "kinematic": {
+          "ade": 2.3101,
+          "fde": 5.2402,
+          "stableFde": 5.1582,
+          "twoImpulseFde": 5.2995,
+          "secondaryAde": 0.0444,
+          "deltaError": 1.4461,
+          "direction": 0,
+          "top1": 0.1667,
+          "both": 0
+        },
+        "copy": {
+          "ade": 1.7715,
+          "fde": 3.5267,
+          "stableFde": 3.7635,
+          "twoImpulseFde": 3.8417,
+          "secondaryAde": 0.0075,
+          "deltaError": 3.0134,
+          "direction": 0.584,
+          "top1": 0.1667,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.832,
+          "fde": 3.9068,
+          "stableFde": 4.0691,
+          "twoImpulseFde": 4.1368,
+          "secondaryAde": 0.0075,
+          "deltaError": 3.0134,
+          "direction": 0.584,
+          "top1": 0.25,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1858,
+          "fde": 0.4489,
+          "stableFde": 0.4731,
+          "twoImpulseFde": 0.4615,
+          "secondaryAde": 0.0022,
+          "deltaError": 0.6997,
+          "direction": 0.9143,
+          "top1": 0.9167,
+          "both": 0.8333
+        },
+        "learnedSelect": {
+          "ade": 0.3068,
+          "fde": 0.6318,
+          "stableFde": 0.5875,
+          "twoImpulseFde": 0.5307,
+          "secondaryAde": 0.0045,
+          "deltaError": 0.9897,
+          "direction": 0.8452,
+          "top1": 0.75,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.3528,
+          "fde": 0.9512,
+          "stableFde": 0.9934,
+          "twoImpulseFde": 0.9459,
+          "secondaryAde": 0.0022,
+          "deltaError": 1.6289,
+          "direction": 0.5676,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learned": {
+          "ade": 0.3625,
+          "fde": 0.7451,
+          "stableFde": 0.6973,
+          "twoImpulseFde": 0.6243,
+          "secondaryAde": 0.0053,
+          "deltaError": 1.0823,
+          "direction": 0.8381,
+          "top1": 0.6667,
+          "both": 0.5
+        }
+      }
+    },
+    "test/chute/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 74,
+      "informative": 63,
+      "informativePairs": 9,
+      "ablation": 79,
+      "informativeAndGeometry": 62,
+      "planning": 10,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4218,
+          "fde": 3.3268,
+          "stableFde": 3.2568,
+          "twoImpulseFde": 3.1114,
+          "secondaryAde": null,
+          "deltaError": 1.4137,
+          "direction": 0,
+          "top1": 0.15,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7971,
+          "fde": 1.3612,
+          "stableFde": 1.3647,
+          "twoImpulseFde": 1.3197,
+          "secondaryAde": null,
+          "deltaError": 1.2147,
+          "direction": 0.9841,
+          "top1": 0.15,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.1967,
+          "fde": 2.6894,
+          "stableFde": 2.7351,
+          "twoImpulseFde": 2.851,
+          "secondaryAde": null,
+          "deltaError": 1.2147,
+          "direction": 0.9841,
+          "top1": 0.45,
+          "both": 0.2
+        },
+        "estimator": {
+          "ade": 0.094,
+          "fde": 0.2258,
+          "stableFde": 0.2262,
+          "twoImpulseFde": 0.1955,
+          "secondaryAde": null,
+          "deltaError": 0.438,
+          "direction": 0.9841,
+          "top1": 0.95,
+          "both": 0.9
+        },
+        "learnedSelect": {
+          "ade": 0.1228,
+          "fde": 0.2525,
+          "stableFde": 0.2453,
+          "twoImpulseFde": 0.2107,
+          "secondaryAde": null,
+          "deltaError": 0.3706,
+          "direction": 0.9841,
+          "top1": 0.8,
+          "both": 0.7
+        },
+        "analytic": {
+          "ade": 0.2332,
+          "fde": 0.6417,
+          "stableFde": 0.6472,
+          "twoImpulseFde": 0.6224,
+          "secondaryAde": null,
+          "deltaError": 1.3594,
+          "direction": 0.873,
+          "top1": 0.85,
+          "both": 0.7
+        },
+        "learned": {
+          "ade": 0.1394,
+          "fde": 0.2844,
+          "stableFde": 0.2754,
+          "twoImpulseFde": 0.245,
+          "secondaryAde": null,
+          "deltaError": 0.3896,
+          "direction": 0.9563,
+          "top1": 0.7,
+          "both": 0.5
+        }
+      }
+    },
+    "test/slalom/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 26,
+      "informative": 23,
+      "informativePairs": 6,
+      "ablation": 21,
+      "informativeAndGeometry": 2,
+      "planning": 9,
+      "scores": {
+        "kinematic": {
+          "ade": 1.967,
+          "fde": 4.6662,
+          "stableFde": 4.2002,
+          "twoImpulseFde": 4.2813,
+          "secondaryAde": null,
+          "deltaError": 1.2257,
+          "direction": 0,
+          "top1": 0.3333,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7867,
+          "fde": 1.135,
+          "stableFde": 1.2787,
+          "twoImpulseFde": 1.0887,
+          "secondaryAde": null,
+          "deltaError": 1.1315,
+          "direction": 0.9444,
+          "top1": 0.3333,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3449,
+          "fde": 2.8261,
+          "stableFde": 3.0773,
+          "twoImpulseFde": 2.9206,
+          "secondaryAde": null,
+          "deltaError": 1.1315,
+          "direction": 0.9444,
+          "top1": 0.1667,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1531,
+          "fde": 0.3186,
+          "stableFde": 0.2809,
+          "twoImpulseFde": 0.288,
+          "secondaryAde": null,
+          "deltaError": 0.7747,
+          "direction": 0.9,
+          "top1": 0.7778,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.1961,
+          "fde": 0.3444,
+          "stableFde": 0.2183,
+          "twoImpulseFde": 0.2516,
+          "secondaryAde": null,
+          "deltaError": 0.5211,
+          "direction": 0.8444,
+          "top1": 0.7778,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.2946,
+          "fde": 0.7253,
+          "stableFde": 0.6849,
+          "twoImpulseFde": 0.7288,
+          "secondaryAde": null,
+          "deltaError": 1.9741,
+          "direction": 1,
+          "top1": 0.7222,
+          "both": 0.5556
+        },
+        "learned": {
+          "ade": 0.2206,
+          "fde": 0.3849,
+          "stableFde": 0.2306,
+          "twoImpulseFde": 0.2891,
+          "secondaryAde": null,
+          "deltaError": 0.5013,
+          "direction": 1,
+          "top1": 0.8333,
+          "both": 0.7778
+        }
+      }
+    },
+    "test/relay/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 61,
+      "informative": 51,
+      "informativePairs": 9,
+      "ablation": 22,
+      "informativeAndGeometry": 14,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5578,
+          "fde": 3.4915,
+          "stableFde": 3.0528,
+          "twoImpulseFde": 3.574,
+          "secondaryAde": 0.1277,
+          "deltaError": 1.6929,
+          "direction": 0,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.916,
+          "fde": 1.5798,
+          "stableFde": 1.5711,
+          "twoImpulseFde": 1.4939,
+          "secondaryAde": 0.1668,
+          "deltaError": 1.591,
+          "direction": 0.9222,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2931,
+          "fde": 2.9194,
+          "stableFde": 3.0681,
+          "twoImpulseFde": 2.8351,
+          "secondaryAde": 0.1668,
+          "deltaError": 1.591,
+          "direction": 0.9222,
+          "top1": 0.125,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.124,
+          "fde": 0.2912,
+          "stableFde": 0.2988,
+          "twoImpulseFde": 0.267,
+          "secondaryAde": 0.0126,
+          "deltaError": 0.5107,
+          "direction": 0.9111,
+          "top1": 0.8125,
+          "both": 0.75
+        },
+        "learnedSelect": {
+          "ade": 0.1381,
+          "fde": 0.2863,
+          "stableFde": 0.2754,
+          "twoImpulseFde": 0.2168,
+          "secondaryAde": 0.03,
+          "deltaError": 0.4058,
+          "direction": 0.9778,
+          "top1": 0.8125,
+          "both": 0.75
+        },
+        "analytic": {
+          "ade": 0.2634,
+          "fde": 0.7085,
+          "stableFde": 0.7247,
+          "twoImpulseFde": 0.7055,
+          "secondaryAde": 0.0169,
+          "deltaError": 1.4066,
+          "direction": 0.8889,
+          "top1": 0.75,
+          "both": 0.625
+        },
+        "learned": {
+          "ade": 0.15,
+          "fde": 0.3151,
+          "stableFde": 0.2917,
+          "twoImpulseFde": 0.2279,
+          "secondaryAde": 0.0382,
+          "deltaError": 0.4099,
+          "direction": 1,
+          "top1": 0.8125,
+          "both": 0.625
+        }
+      }
+    },
+    "test/spinner/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 9,
+      "stable": 32,
+      "informative": 29,
+      "informativePairs": 8,
+      "ablation": 80,
+      "informativeAndGeometry": 29,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4453,
+          "fde": 3.608,
+          "stableFde": 3.1568,
+          "twoImpulseFde": 3.2695,
+          "secondaryAde": null,
+          "deltaError": 1.7469,
+          "direction": 0,
+          "top1": 0.3125,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6515,
+          "fde": 1.0638,
+          "stableFde": 1.1548,
+          "twoImpulseFde": 1.0067,
+          "secondaryAde": null,
+          "deltaError": 1.1941,
+          "direction": 1,
+          "top1": 0.3125,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2494,
+          "fde": 2.8035,
+          "stableFde": 2.7924,
+          "twoImpulseFde": 2.7256,
+          "secondaryAde": null,
+          "deltaError": 1.1941,
+          "direction": 1,
+          "top1": 0.3125,
+          "both": 0.125
+        },
+        "estimator": {
+          "ade": 0.1152,
+          "fde": 0.3505,
+          "stableFde": 0.2322,
+          "twoImpulseFde": 0.2797,
+          "secondaryAde": null,
+          "deltaError": 0.3639,
+          "direction": 1,
+          "top1": 0.9375,
+          "both": 0.875
+        },
+        "learnedSelect": {
+          "ade": 0.1377,
+          "fde": 0.3675,
+          "stableFde": 0.3072,
+          "twoImpulseFde": 0.2642,
+          "secondaryAde": null,
+          "deltaError": 0.6299,
+          "direction": 0.9821,
+          "top1": 0.8125,
+          "both": 0.75
+        },
+        "analytic": {
+          "ade": 0.2713,
+          "fde": 0.8233,
+          "stableFde": 0.758,
+          "twoImpulseFde": 0.7614,
+          "secondaryAde": null,
+          "deltaError": 1.4152,
+          "direction": 1,
+          "top1": 0.875,
+          "both": 0.75
+        },
+        "learned": {
+          "ade": 0.1418,
+          "fde": 0.3782,
+          "stableFde": 0.3087,
+          "twoImpulseFde": 0.2786,
+          "secondaryAde": null,
+          "deltaError": 0.6246,
+          "direction": 0.9821,
+          "top1": 0.8125,
+          "both": 0.75
+        }
+      }
+    },
+    "test/traffic/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 75,
+      "informative": 63,
+      "informativePairs": 10,
+      "ablation": 25,
+      "informativeAndGeometry": 19,
+      "planning": 6,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4061,
+          "fde": 3.226,
+          "stableFde": 3.1527,
+          "twoImpulseFde": 2.9127,
+          "secondaryAde": 0.5627,
+          "deltaError": 1.8182,
+          "direction": 0,
+          "top1": 0.0833,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8542,
+          "fde": 1.542,
+          "stableFde": 1.5537,
+          "twoImpulseFde": 1.2505,
+          "secondaryAde": 0.2309,
+          "deltaError": 1.6045,
+          "direction": 0.7732,
+          "top1": 0.0833,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.303,
+          "fde": 2.8457,
+          "stableFde": 2.848,
+          "twoImpulseFde": 2.8208,
+          "secondaryAde": 0.2309,
+          "deltaError": 1.6045,
+          "direction": 0.7732,
+          "top1": 0.5,
+          "both": 0.1667
+        },
+        "estimator": {
+          "ade": 0.1189,
+          "fde": 0.2811,
+          "stableFde": 0.2826,
+          "twoImpulseFde": 0.2839,
+          "secondaryAde": 0.0173,
+          "deltaError": 0.4315,
+          "direction": 0.9857,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.175,
+          "fde": 0.3858,
+          "stableFde": 0.3858,
+          "twoImpulseFde": 0.3969,
+          "secondaryAde": 0.0519,
+          "deltaError": 0.5962,
+          "direction": 0.9571,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.2689,
+          "fde": 0.737,
+          "stableFde": 0.7281,
+          "twoImpulseFde": 0.7435,
+          "secondaryAde": 0.0246,
+          "deltaError": 1.3197,
+          "direction": 0.7857,
+          "top1": 0.9167,
+          "both": 0.8333
+        },
+        "learned": {
+          "ade": 0.2145,
+          "fde": 0.4858,
+          "stableFde": 0.4834,
+          "twoImpulseFde": 0.4882,
+          "secondaryAde": 0.0686,
+          "deltaError": 0.7471,
+          "direction": 0.8439,
+          "top1": 0.6667,
+          "both": 0.5
+        }
+      }
+    },
+    "test/gate/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 72,
+      "informative": 58,
+      "informativePairs": 10,
+      "ablation": 19,
+      "informativeAndGeometry": 14,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.431,
+          "fde": 3.3965,
+          "stableFde": 3.2061,
+          "twoImpulseFde": 3.1194,
+          "secondaryAde": 0.0848,
+          "deltaError": 1.4669,
+          "direction": 0,
+          "top1": 0.3571,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6371,
+          "fde": 0.8635,
+          "stableFde": 0.9036,
+          "twoImpulseFde": 0.8596,
+          "secondaryAde": 0.0911,
+          "deltaError": 0.646,
+          "direction": 1,
+          "top1": 0.3571,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2713,
+          "fde": 2.7816,
+          "stableFde": 2.8454,
+          "twoImpulseFde": 2.7748,
+          "secondaryAde": 0.0911,
+          "deltaError": 0.646,
+          "direction": 1,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1115,
+          "fde": 0.2742,
+          "stableFde": 0.2859,
+          "twoImpulseFde": 0.2647,
+          "secondaryAde": 0.0109,
+          "deltaError": 0.451,
+          "direction": 0.9875,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.177,
+          "fde": 0.335,
+          "stableFde": 0.3447,
+          "twoImpulseFde": 0.3209,
+          "secondaryAde": 0.0296,
+          "deltaError": 0.5225,
+          "direction": 0.9375,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "analytic": {
+          "ade": 0.2684,
+          "fde": 0.7484,
+          "stableFde": 0.7594,
+          "twoImpulseFde": 0.7437,
+          "secondaryAde": 0.0124,
+          "deltaError": 1.3632,
+          "direction": 0.7875,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learned": {
+          "ade": 0.1832,
+          "fde": 0.3469,
+          "stableFde": 0.356,
+          "twoImpulseFde": 0.3318,
+          "secondaryAde": 0.0308,
+          "deltaError": 0.5373,
+          "direction": 1,
+          "top1": 0.8571,
+          "both": 0.7143
+        }
+      }
+    },
+    "test/cradle/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 47,
+      "informative": 35,
+      "informativePairs": 8,
+      "ablation": 25,
+      "informativeAndGeometry": 14,
+      "planning": 5,
+      "scores": {
+        "kinematic": {
+          "ade": 1.6133,
+          "fde": 3.7527,
+          "stableFde": 2.7625,
+          "twoImpulseFde": 3.7299,
+          "secondaryAde": 0.0889,
+          "deltaError": 1.8608,
+          "direction": 0,
+          "top1": 0.3,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7441,
+          "fde": 1.2651,
+          "stableFde": 1.3612,
+          "twoImpulseFde": 1.1381,
+          "secondaryAde": 0.1082,
+          "deltaError": 1.3769,
+          "direction": 0.9792,
+          "top1": 0.3,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3479,
+          "fde": 2.979,
+          "stableFde": 3.3447,
+          "twoImpulseFde": 2.8451,
+          "secondaryAde": 0.1082,
+          "deltaError": 1.3769,
+          "direction": 0.9792,
+          "top1": 0.3,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1192,
+          "fde": 0.2818,
+          "stableFde": 0.2486,
+          "twoImpulseFde": 0.2497,
+          "secondaryAde": 0.0127,
+          "deltaError": 0.4387,
+          "direction": 1,
+          "top1": 0.7,
+          "both": 0.4
+        },
+        "learnedSelect": {
+          "ade": 0.1815,
+          "fde": 0.3693,
+          "stableFde": 0.3687,
+          "twoImpulseFde": 0.3331,
+          "secondaryAde": 0.0318,
+          "deltaError": 0.664,
+          "direction": 0.95,
+          "top1": 0.7,
+          "both": 0.4
+        },
+        "analytic": {
+          "ade": 0.2621,
+          "fde": 0.7174,
+          "stableFde": 0.7139,
+          "twoImpulseFde": 0.6977,
+          "secondaryAde": 0.0141,
+          "deltaError": 1.5444,
+          "direction": 1,
+          "top1": 0.7,
+          "both": 0.4
+        },
+        "learned": {
+          "ade": 0.1924,
+          "fde": 0.3947,
+          "stableFde": 0.3665,
+          "twoImpulseFde": 0.3721,
+          "secondaryAde": 0.0379,
+          "deltaError": 0.6352,
+          "direction": 0.925,
+          "top1": 0.7,
+          "both": 0.4
+        }
+      }
+    },
+    "test/pallet/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 27,
+      "informative": 26,
+      "informativePairs": 9,
+      "ablation": 39,
+      "informativeAndGeometry": 8,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7256,
+          "fde": 4.2133,
+          "stableFde": 3.7553,
+          "twoImpulseFde": 3.9062,
+          "secondaryAde": 0.0602,
+          "deltaError": 1.5643,
+          "direction": 0,
+          "top1": 0.0625,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6952,
+          "fde": 0.8947,
+          "stableFde": 1.1146,
+          "twoImpulseFde": 0.8665,
+          "secondaryAde": 0.1219,
+          "deltaError": 0.809,
+          "direction": 1,
+          "top1": 0.0625,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2336,
+          "fde": 2.6318,
+          "stableFde": 2.7763,
+          "twoImpulseFde": 2.7272,
+          "secondaryAde": 0.1219,
+          "deltaError": 0.809,
+          "direction": 1,
+          "top1": 0.25,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1149,
+          "fde": 0.2086,
+          "stableFde": 0.2126,
+          "twoImpulseFde": 0.2342,
+          "secondaryAde": 0.0184,
+          "deltaError": 0.3708,
+          "direction": 1,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.3019,
+          "fde": 0.497,
+          "stableFde": 0.5033,
+          "twoImpulseFde": 0.5029,
+          "secondaryAde": 0.0403,
+          "deltaError": 1.0587,
+          "direction": 0.8889,
+          "top1": 0.6875,
+          "both": 0.5
+        },
+        "analytic": {
+          "ade": 0.2927,
+          "fde": 0.7187,
+          "stableFde": 0.7529,
+          "twoImpulseFde": 0.778,
+          "secondaryAde": 0.0217,
+          "deltaError": 1.5183,
+          "direction": 0.8889,
+          "top1": 0.75,
+          "both": 0.625
+        },
+        "learned": {
+          "ade": 0.3053,
+          "fde": 0.5109,
+          "stableFde": 0.4909,
+          "twoImpulseFde": 0.4798,
+          "secondaryAde": 0.0482,
+          "deltaError": 0.9884,
+          "direction": 1,
+          "top1": 0.5625,
+          "both": 0.25
+        }
+      }
+    },
+    "test/interceptor/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 71,
+      "informative": 59,
+      "informativePairs": 10,
+      "ablation": 42,
+      "informativeAndGeometry": 32,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3689,
+          "fde": 3.0967,
+          "stableFde": 2.9348,
+          "twoImpulseFde": 2.9074,
+          "secondaryAde": 1.0617,
+          "deltaError": 1.7627,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8649,
+          "fde": 1.5851,
+          "stableFde": 1.5724,
+          "twoImpulseFde": 1.5095,
+          "secondaryAde": 0.2643,
+          "deltaError": 1.0773,
+          "direction": 0.925,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2508,
+          "fde": 2.752,
+          "stableFde": 2.7922,
+          "twoImpulseFde": 2.8154,
+          "secondaryAde": 0.2643,
+          "deltaError": 1.0773,
+          "direction": 0.925,
+          "top1": 0.3125,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1199,
+          "fde": 0.2791,
+          "stableFde": 0.276,
+          "twoImpulseFde": 0.2675,
+          "secondaryAde": 0.0326,
+          "deltaError": 0.4099,
+          "direction": 0.9625,
+          "top1": 0.9375,
+          "both": 0.875
+        },
+        "learnedSelect": {
+          "ade": 0.1865,
+          "fde": 0.3961,
+          "stableFde": 0.371,
+          "twoImpulseFde": 0.3433,
+          "secondaryAde": 0.0508,
+          "deltaError": 0.4608,
+          "direction": 0.975,
+          "top1": 0.75,
+          "both": 0.625
+        },
+        "analytic": {
+          "ade": 0.2585,
+          "fde": 0.6914,
+          "stableFde": 0.6873,
+          "twoImpulseFde": 0.6933,
+          "secondaryAde": 0.0438,
+          "deltaError": 1.2287,
+          "direction": 0.7625,
+          "top1": 0.8125,
+          "both": 0.625
+        },
+        "learned": {
+          "ade": 0.2275,
+          "fde": 0.4979,
+          "stableFde": 0.4727,
+          "twoImpulseFde": 0.4835,
+          "secondaryAde": 0.0794,
+          "deltaError": 0.5775,
+          "direction": 0.9208,
+          "top1": 0.6875,
+          "both": 0.5
+        }
+      }
+    },
+    "test/bridge/440424": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 57,
+      "informative": 44,
+      "informativePairs": 10,
+      "ablation": 15,
+      "informativeAndGeometry": 4,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 2.2388,
+          "fde": 5.1217,
+          "stableFde": 4.8089,
+          "twoImpulseFde": 5.1607,
+          "secondaryAde": 0.0444,
+          "deltaError": 1.2215,
+          "direction": 0,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "copy": {
+          "ade": 1.6962,
+          "fde": 3.4068,
+          "stableFde": 3.7497,
+          "twoImpulseFde": 3.6832,
+          "secondaryAde": 0.0071,
+          "deltaError": 2.9024,
+          "direction": 0.6167,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.7547,
+          "fde": 3.789,
+          "stableFde": 4.0626,
+          "twoImpulseFde": 3.9775,
+          "secondaryAde": 0.0071,
+          "deltaError": 2.9024,
+          "direction": 0.6167,
+          "top1": 0.4286,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1769,
+          "fde": 0.44,
+          "stableFde": 0.4849,
+          "twoImpulseFde": 0.4804,
+          "secondaryAde": 0.0023,
+          "deltaError": 0.7578,
+          "direction": 0.9143,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learnedSelect": {
+          "ade": 0.3069,
+          "fde": 0.646,
+          "stableFde": 0.5385,
+          "twoImpulseFde": 0.549,
+          "secondaryAde": 0.0039,
+          "deltaError": 0.9693,
+          "direction": 0.8829,
+          "top1": 0.6429,
+          "both": 0.4286
+        },
+        "analytic": {
+          "ade": 0.3357,
+          "fde": 0.9112,
+          "stableFde": 0.9886,
+          "twoImpulseFde": 0.9355,
+          "secondaryAde": 0.0024,
+          "deltaError": 1.687,
+          "direction": 0.581,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.3743,
+          "fde": 0.7832,
+          "stableFde": 0.681,
+          "twoImpulseFde": 0.6507,
+          "secondaryAde": 0.0054,
+          "deltaError": 1.1349,
+          "direction": 0.9286,
+          "top1": 0.5714,
+          "both": 0.2857
+        }
+      }
+    },
+    "test/chute/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 76,
+      "informative": 65,
+      "informativePairs": 10,
+      "ablation": 80,
+      "informativeAndGeometry": 65,
+      "planning": 10,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3753,
+          "fde": 3.2358,
+          "stableFde": 3.2086,
+          "twoImpulseFde": 3.0448,
+          "secondaryAde": null,
+          "deltaError": 1.4452,
+          "direction": 0,
+          "top1": 0.2,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.7986,
+          "fde": 1.3691,
+          "stableFde": 1.3724,
+          "twoImpulseFde": 1.3393,
+          "secondaryAde": null,
+          "deltaError": 1.0266,
+          "direction": 0.9357,
+          "top1": 0.2,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.207,
+          "fde": 2.6329,
+          "stableFde": 2.6456,
+          "twoImpulseFde": 2.7888,
+          "secondaryAde": null,
+          "deltaError": 1.0266,
+          "direction": 0.9357,
+          "top1": 0.35,
+          "both": 0.2
+        },
+        "estimator": {
+          "ade": 0.103,
+          "fde": 0.2363,
+          "stableFde": 0.2357,
+          "twoImpulseFde": 0.2168,
+          "secondaryAde": null,
+          "deltaError": 0.4212,
+          "direction": 0.9857,
+          "top1": 0.9,
+          "both": 0.8
+        },
+        "learnedSelect": {
+          "ade": 0.1405,
+          "fde": 0.2938,
+          "stableFde": 0.2929,
+          "twoImpulseFde": 0.2818,
+          "secondaryAde": null,
+          "deltaError": 0.4441,
+          "direction": 0.9607,
+          "top1": 0.75,
+          "both": 0.6
+        },
+        "analytic": {
+          "ade": 0.2448,
+          "fde": 0.6732,
+          "stableFde": 0.6683,
+          "twoImpulseFde": 0.6615,
+          "secondaryAde": null,
+          "deltaError": 1.2868,
+          "direction": 0.7857,
+          "top1": 0.85,
+          "both": 0.7
+        },
+        "learned": {
+          "ade": 0.1511,
+          "fde": 0.3187,
+          "stableFde": 0.3171,
+          "twoImpulseFde": 0.2998,
+          "secondaryAde": null,
+          "deltaError": 0.486,
+          "direction": 0.9607,
+          "top1": 0.75,
+          "both": 0.6
+        }
+      }
+    },
+    "test/slalom/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 10,
+      "informative": 7,
+      "informativePairs": 6,
+      "ablation": 22,
+      "informativeAndGeometry": 1,
+      "planning": 8,
+      "scores": {
+        "kinematic": {
+          "ade": 2.1206,
+          "fde": 4.8052,
+          "stableFde": 3.9139,
+          "twoImpulseFde": 4.4326,
+          "secondaryAde": null,
+          "deltaError": 1.0677,
+          "direction": 0,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "copy": {
+          "ade": 1.015,
+          "fde": 1.5488,
+          "stableFde": 1.5187,
+          "twoImpulseFde": 1.4106,
+          "secondaryAde": null,
+          "deltaError": 1.2906,
+          "direction": 0.8333,
+          "top1": 0.1875,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.4846,
+          "fde": 3.0283,
+          "stableFde": 3.3895,
+          "twoImpulseFde": 3.0136,
+          "secondaryAde": null,
+          "deltaError": 1.2906,
+          "direction": 0.8333,
+          "top1": 0.25,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1685,
+          "fde": 0.3285,
+          "stableFde": 0.364,
+          "twoImpulseFde": 0.3332,
+          "secondaryAde": null,
+          "deltaError": 0.7575,
+          "direction": 1,
+          "top1": 0.75,
+          "both": 0.5
+        },
+        "learnedSelect": {
+          "ade": 0.1906,
+          "fde": 0.3191,
+          "stableFde": 0.242,
+          "twoImpulseFde": 0.2975,
+          "secondaryAde": null,
+          "deltaError": 0.3586,
+          "direction": 1,
+          "top1": 0.8125,
+          "both": 0.625
+        },
+        "analytic": {
+          "ade": 0.3081,
+          "fde": 0.7183,
+          "stableFde": 0.9368,
+          "twoImpulseFde": 0.7687,
+          "secondaryAde": null,
+          "deltaError": 2.0519,
+          "direction": 0.8333,
+          "top1": 0.75,
+          "both": 0.5
+        },
+        "learned": {
+          "ade": 0.2582,
+          "fde": 0.4427,
+          "stableFde": 0.2559,
+          "twoImpulseFde": 0.3746,
+          "secondaryAde": null,
+          "deltaError": 0.3842,
+          "direction": 0.8333,
+          "top1": 0.625,
+          "both": 0.25
+        }
+      }
+    },
+    "test/relay/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 67,
+      "informative": 55,
+      "informativePairs": 9,
+      "ablation": 25,
+      "informativeAndGeometry": 18,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5781,
+          "fde": 3.4888,
+          "stableFde": 3.1877,
+          "twoImpulseFde": 3.571,
+          "secondaryAde": 0.1227,
+          "deltaError": 1.7258,
+          "direction": 0,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.9268,
+          "fde": 1.5252,
+          "stableFde": 1.5372,
+          "twoImpulseFde": 1.5351,
+          "secondaryAde": 0.1596,
+          "deltaError": 1.33,
+          "direction": 0.8915,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2571,
+          "fde": 2.7909,
+          "stableFde": 2.876,
+          "twoImpulseFde": 2.7328,
+          "secondaryAde": 0.1596,
+          "deltaError": 1.33,
+          "direction": 0.8915,
+          "top1": 0.2857,
+          "both": 0.1429
+        },
+        "estimator": {
+          "ade": 0.1248,
+          "fde": 0.2879,
+          "stableFde": 0.2855,
+          "twoImpulseFde": 0.2574,
+          "secondaryAde": 0.011,
+          "deltaError": 0.4713,
+          "direction": 1,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learnedSelect": {
+          "ade": 0.1759,
+          "fde": 0.3662,
+          "stableFde": 0.3631,
+          "twoImpulseFde": 0.2935,
+          "secondaryAde": 0.0343,
+          "deltaError": 0.6051,
+          "direction": 0.9491,
+          "top1": 0.7143,
+          "both": 0.5714
+        },
+        "analytic": {
+          "ade": 0.2964,
+          "fde": 0.8071,
+          "stableFde": 0.8208,
+          "twoImpulseFde": 0.783,
+          "secondaryAde": 0.0148,
+          "deltaError": 1.596,
+          "direction": 0.8889,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.1875,
+          "fde": 0.3881,
+          "stableFde": 0.3734,
+          "twoImpulseFde": 0.3098,
+          "secondaryAde": 0.0447,
+          "deltaError": 0.5656,
+          "direction": 0.963,
+          "top1": 0.7143,
+          "both": 0.4286
+        }
+      }
+    },
+    "test/spinner/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 33,
+      "informative": 31,
+      "informativePairs": 9,
+      "ablation": 80,
+      "informativeAndGeometry": 31,
+      "planning": 6,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4659,
+          "fde": 3.5787,
+          "stableFde": 2.9795,
+          "twoImpulseFde": 3.2539,
+          "secondaryAde": null,
+          "deltaError": 1.1931,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6232,
+          "fde": 0.8435,
+          "stableFde": 0.8763,
+          "twoImpulseFde": 0.8709,
+          "secondaryAde": null,
+          "deltaError": 0.8119,
+          "direction": 0.9074,
+          "top1": 0.25,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2398,
+          "fde": 2.7537,
+          "stableFde": 2.933,
+          "twoImpulseFde": 2.7944,
+          "secondaryAde": null,
+          "deltaError": 0.8119,
+          "direction": 0.9074,
+          "top1": 0.3333,
+          "both": 0.1667
+        },
+        "estimator": {
+          "ade": 0.1236,
+          "fde": 0.2977,
+          "stableFde": 0.1832,
+          "twoImpulseFde": 0.3188,
+          "secondaryAde": null,
+          "deltaError": 0.3559,
+          "direction": 0.9259,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.1489,
+          "fde": 0.3209,
+          "stableFde": 0.2154,
+          "twoImpulseFde": 0.3062,
+          "secondaryAde": null,
+          "deltaError": 0.4076,
+          "direction": 1,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "analytic": {
+          "ade": 0.2706,
+          "fde": 0.733,
+          "stableFde": 0.6973,
+          "twoImpulseFde": 0.7572,
+          "secondaryAde": null,
+          "deltaError": 1.3471,
+          "direction": 0.7037,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learned": {
+          "ade": 0.154,
+          "fde": 0.331,
+          "stableFde": 0.22,
+          "twoImpulseFde": 0.3127,
+          "secondaryAde": null,
+          "deltaError": 0.4224,
+          "direction": 0.7593,
+          "top1": 0.75,
+          "both": 0.6667
+        }
+      }
+    },
+    "test/traffic/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 62,
+      "informative": 52,
+      "informativePairs": 10,
+      "ablation": 32,
+      "informativeAndGeometry": 22,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.4847,
+          "fde": 3.3311,
+          "stableFde": 3.0336,
+          "twoImpulseFde": 2.9352,
+          "secondaryAde": 0.6345,
+          "deltaError": 1.9604,
+          "direction": 0,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.867,
+          "fde": 1.4681,
+          "stableFde": 1.5373,
+          "twoImpulseFde": 1.3363,
+          "secondaryAde": 0.2652,
+          "deltaError": 1.3295,
+          "direction": 0.9381,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2915,
+          "fde": 2.8337,
+          "stableFde": 2.8867,
+          "twoImpulseFde": 2.9244,
+          "secondaryAde": 0.2652,
+          "deltaError": 1.3295,
+          "direction": 0.9381,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1143,
+          "fde": 0.2719,
+          "stableFde": 0.2635,
+          "twoImpulseFde": 0.2948,
+          "secondaryAde": 0.0233,
+          "deltaError": 0.4023,
+          "direction": 0.9857,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learnedSelect": {
+          "ade": 0.1749,
+          "fde": 0.3787,
+          "stableFde": 0.3717,
+          "twoImpulseFde": 0.4061,
+          "secondaryAde": 0.0671,
+          "deltaError": 0.5529,
+          "direction": 0.9381,
+          "top1": 0.7143,
+          "both": 0.5714
+        },
+        "analytic": {
+          "ade": 0.2909,
+          "fde": 0.8014,
+          "stableFde": 0.7911,
+          "twoImpulseFde": 0.8184,
+          "secondaryAde": 0.0325,
+          "deltaError": 1.5116,
+          "direction": 0.769,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.1717,
+          "fde": 0.3698,
+          "stableFde": 0.3598,
+          "twoImpulseFde": 0.4059,
+          "secondaryAde": 0.0656,
+          "deltaError": 0.5248,
+          "direction": 0.9167,
+          "top1": 0.7143,
+          "both": 0.5714
+        }
+      }
+    },
+    "test/gate/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 49,
+      "informative": 37,
+      "informativePairs": 8,
+      "ablation": 77,
+      "informativeAndGeometry": 35,
+      "planning": 5,
+      "scores": {
+        "kinematic": {
+          "ade": 1.5474,
+          "fde": 3.7543,
+          "stableFde": 3.3211,
+          "twoImpulseFde": 3.4991,
+          "secondaryAde": 0.1539,
+          "deltaError": 1.5986,
+          "direction": 0,
+          "top1": 0.4,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.5795,
+          "fde": 0.7857,
+          "stableFde": 0.8151,
+          "twoImpulseFde": 0.7633,
+          "secondaryAde": 0.1083,
+          "deltaError": 0.7197,
+          "direction": 0.9271,
+          "top1": 0.4,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3066,
+          "fde": 2.8393,
+          "stableFde": 3.0283,
+          "twoImpulseFde": 2.8301,
+          "secondaryAde": 0.1083,
+          "deltaError": 0.7197,
+          "direction": 0.9271,
+          "top1": 0.4,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.12,
+          "fde": 0.2722,
+          "stableFde": 0.2408,
+          "twoImpulseFde": 0.2652,
+          "secondaryAde": 0.0178,
+          "deltaError": 0.4781,
+          "direction": 0.9792,
+          "top1": 1,
+          "both": 1
+        },
+        "learnedSelect": {
+          "ade": 0.1776,
+          "fde": 0.3068,
+          "stableFde": 0.3108,
+          "twoImpulseFde": 0.2758,
+          "secondaryAde": 0.0391,
+          "deltaError": 0.5348,
+          "direction": 0.9301,
+          "top1": 0.7,
+          "both": 0.4
+        },
+        "analytic": {
+          "ade": 0.2857,
+          "fde": 0.7897,
+          "stableFde": 0.7547,
+          "twoImpulseFde": 0.7895,
+          "secondaryAde": 0.0221,
+          "deltaError": 1.6738,
+          "direction": 0.9688,
+          "top1": 1,
+          "both": 1
+        },
+        "learned": {
+          "ade": 0.183,
+          "fde": 0.3176,
+          "stableFde": 0.3236,
+          "twoImpulseFde": 0.2814,
+          "secondaryAde": 0.0417,
+          "deltaError": 0.5373,
+          "direction": 0.9301,
+          "top1": 0.7,
+          "both": 0.4
+        }
+      }
+    },
+    "test/cradle/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 9,
+      "stable": 44,
+      "informative": 34,
+      "informativePairs": 8,
+      "ablation": 31,
+      "informativeAndGeometry": 18,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.7457,
+          "fde": 4.0041,
+          "stableFde": 2.9786,
+          "twoImpulseFde": 4.2007,
+          "secondaryAde": 0.1042,
+          "deltaError": 1.8529,
+          "direction": 0,
+          "top1": 0.1429,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8021,
+          "fde": 1.3622,
+          "stableFde": 1.4483,
+          "twoImpulseFde": 1.2181,
+          "secondaryAde": 0.1253,
+          "deltaError": 1.5327,
+          "direction": 0.9167,
+          "top1": 0.1429,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.3798,
+          "fde": 3.003,
+          "stableFde": 3.4425,
+          "twoImpulseFde": 2.825,
+          "secondaryAde": 0.1253,
+          "deltaError": 1.5327,
+          "direction": 0.9167,
+          "top1": 0.2857,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1157,
+          "fde": 0.274,
+          "stableFde": 0.2663,
+          "twoImpulseFde": 0.2519,
+          "secondaryAde": 0.0137,
+          "deltaError": 0.5238,
+          "direction": 0.9063,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learnedSelect": {
+          "ade": 0.1658,
+          "fde": 0.3347,
+          "stableFde": 0.3052,
+          "twoImpulseFde": 0.2938,
+          "secondaryAde": 0.0299,
+          "deltaError": 0.5821,
+          "direction": 0.8313,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "analytic": {
+          "ade": 0.2804,
+          "fde": 0.7777,
+          "stableFde": 0.7617,
+          "twoImpulseFde": 0.7587,
+          "secondaryAde": 0.0186,
+          "deltaError": 1.7132,
+          "direction": 0.8854,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "learned": {
+          "ade": 0.1813,
+          "fde": 0.3684,
+          "stableFde": 0.3324,
+          "twoImpulseFde": 0.3265,
+          "secondaryAde": 0.0371,
+          "deltaError": 0.5952,
+          "direction": 0.9063,
+          "top1": 0.7857,
+          "both": 0.5714
+        }
+      }
+    },
+    "test/pallet/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 26,
+      "informative": 24,
+      "informativePairs": 8,
+      "ablation": 33,
+      "informativeAndGeometry": 1,
+      "planning": 9,
+      "scores": {
+        "kinematic": {
+          "ade": 1.8033,
+          "fde": 4.3936,
+          "stableFde": 4.2331,
+          "twoImpulseFde": 4.0996,
+          "secondaryAde": 0.0811,
+          "deltaError": 1.188,
+          "direction": 0,
+          "top1": 0.2222,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.6369,
+          "fde": 0.8069,
+          "stableFde": 0.8697,
+          "twoImpulseFde": 0.7154,
+          "secondaryAde": 0.1588,
+          "deltaError": 0.6668,
+          "direction": 1,
+          "top1": 0.2222,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2412,
+          "fde": 2.6827,
+          "stableFde": 2.7127,
+          "twoImpulseFde": 2.8089,
+          "secondaryAde": 0.1588,
+          "deltaError": 0.6668,
+          "direction": 1,
+          "top1": 0.3333,
+          "both": 0.1111
+        },
+        "estimator": {
+          "ade": 0.1197,
+          "fde": 0.2371,
+          "stableFde": 0.2462,
+          "twoImpulseFde": 0.2392,
+          "secondaryAde": 0.0172,
+          "deltaError": 0.4442,
+          "direction": 1,
+          "top1": 0.8889,
+          "both": 0.7778
+        },
+        "learnedSelect": {
+          "ade": 0.2733,
+          "fde": 0.4524,
+          "stableFde": 0.3505,
+          "twoImpulseFde": 0.4099,
+          "secondaryAde": 0.0372,
+          "deltaError": 0.7026,
+          "direction": 0.875,
+          "top1": 0.5556,
+          "both": 0.4444
+        },
+        "analytic": {
+          "ade": 0.2763,
+          "fde": 0.674,
+          "stableFde": 0.7543,
+          "twoImpulseFde": 0.7015,
+          "secondaryAde": 0.0229,
+          "deltaError": 1.5652,
+          "direction": 0.875,
+          "top1": 0.7778,
+          "both": 0.5556
+        },
+        "learned": {
+          "ade": 0.289,
+          "fde": 0.4684,
+          "stableFde": 0.3758,
+          "twoImpulseFde": 0.4041,
+          "secondaryAde": 0.0532,
+          "deltaError": 0.6762,
+          "direction": 0.9167,
+          "top1": 0.5556,
+          "both": 0.3333
+        }
+      }
+    },
+    "test/interceptor/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 70,
+      "informative": 58,
+      "informativePairs": 10,
+      "ablation": 43,
+      "informativeAndGeometry": 32,
+      "planning": 7,
+      "scores": {
+        "kinematic": {
+          "ade": 1.3767,
+          "fde": 3.2101,
+          "stableFde": 3.0296,
+          "twoImpulseFde": 3.075,
+          "secondaryAde": 0.9715,
+          "deltaError": 1.8393,
+          "direction": 0,
+          "top1": 0.3571,
+          "both": 0
+        },
+        "copy": {
+          "ade": 0.8483,
+          "fde": 1.5568,
+          "stableFde": 1.4785,
+          "twoImpulseFde": 1.4263,
+          "secondaryAde": 0.2744,
+          "deltaError": 1.1067,
+          "direction": 0.9457,
+          "top1": 0.2143,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.2878,
+          "fde": 2.741,
+          "stableFde": 2.7918,
+          "twoImpulseFde": 2.7886,
+          "secondaryAde": 0.2744,
+          "deltaError": 1.1067,
+          "direction": 0.9457,
+          "top1": 0.3571,
+          "both": 0.1429
+        },
+        "estimator": {
+          "ade": 0.1203,
+          "fde": 0.2798,
+          "stableFde": 0.254,
+          "twoImpulseFde": 0.2559,
+          "secondaryAde": 0.0353,
+          "deltaError": 0.3856,
+          "direction": 1,
+          "top1": 0.9286,
+          "both": 0.8571
+        },
+        "learnedSelect": {
+          "ade": 0.1567,
+          "fde": 0.3418,
+          "stableFde": 0.3364,
+          "twoImpulseFde": 0.2817,
+          "secondaryAde": 0.0515,
+          "deltaError": 0.506,
+          "direction": 0.9514,
+          "top1": 0.7857,
+          "both": 0.5714
+        },
+        "analytic": {
+          "ade": 0.2625,
+          "fde": 0.7048,
+          "stableFde": 0.6797,
+          "twoImpulseFde": 0.6958,
+          "secondaryAde": 0.0468,
+          "deltaError": 1.2114,
+          "direction": 0.8,
+          "top1": 0.8571,
+          "both": 0.7143
+        },
+        "learned": {
+          "ade": 0.2108,
+          "fde": 0.4667,
+          "stableFde": 0.455,
+          "twoImpulseFde": 0.4555,
+          "secondaryAde": 0.0807,
+          "deltaError": 0.6915,
+          "direction": 0.9038,
+          "top1": 0.7857,
+          "both": 0.5714
+        }
+      }
+    },
+    "test/bridge/440425": {
+      "pairs": 10,
+      "worlds": 1,
+      "queries": 80,
+      "visible": 10,
+      "stable": 67,
+      "informative": 58,
+      "informativePairs": 10,
+      "ablation": 14,
+      "informativeAndGeometry": 9,
+      "planning": 6,
+      "scores": {
+        "kinematic": {
+          "ade": 2.2268,
+          "fde": 5.0741,
+          "stableFde": 5.0364,
+          "twoImpulseFde": 5.2433,
+          "secondaryAde": 0.0445,
+          "deltaError": 1.2695,
+          "direction": 0,
+          "top1": 0.25,
+          "both": 0
+        },
+        "copy": {
+          "ade": 1.6989,
+          "fde": 3.3843,
+          "stableFde": 3.7419,
+          "twoImpulseFde": 3.8453,
+          "secondaryAde": 0.007,
+          "deltaError": 2.9504,
+          "direction": 0.4876,
+          "top1": 0.25,
+          "both": 0
+        },
+        "adjust": {
+          "ade": 1.7468,
+          "fde": 3.7972,
+          "stableFde": 4.0889,
+          "twoImpulseFde": 4.1281,
+          "secondaryAde": 0.007,
+          "deltaError": 2.9504,
+          "direction": 0.4876,
+          "top1": 0.3333,
+          "both": 0
+        },
+        "estimator": {
+          "ade": 0.1496,
+          "fde": 0.3711,
+          "stableFde": 0.3603,
+          "twoImpulseFde": 0.3022,
+          "secondaryAde": 0.0022,
+          "deltaError": 0.579,
+          "direction": 0.9714,
+          "top1": 0.8333,
+          "both": 0.6667
+        },
+        "learnedSelect": {
+          "ade": 0.3315,
+          "fde": 0.6889,
+          "stableFde": 0.5667,
+          "twoImpulseFde": 0.5092,
+          "secondaryAde": 0.0049,
+          "deltaError": 0.9565,
+          "direction": 0.8429,
+          "top1": 0.5,
+          "both": 0.1667
+        },
+        "analytic": {
+          "ade": 0.2955,
+          "fde": 0.799,
+          "stableFde": 0.8084,
+          "twoImpulseFde": 0.7132,
+          "secondaryAde": 0.0022,
+          "deltaError": 1.3916,
+          "direction": 0.6248,
+          "top1": 0.75,
+          "both": 0.5
+        },
+        "learned": {
+          "ade": 0.4154,
+          "fde": 0.8512,
+          "stableFde": 0.7512,
+          "twoImpulseFde": 0.6761,
+          "secondaryAde": 0.006,
+          "deltaError": 1.1822,
+          "direction": 0.8143,
+          "top1": 0.4167,
+          "both": 0
+        }
+      }
+    }
+  }
+}

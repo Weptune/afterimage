@@ -1,0 +1,19 @@
+{
+  "widths": [
+    128,
+    384,
+    768
+  ],
+  "seeds": [
+    3181,
+    6287,
+    9011
+  ],
+  "reference": "gen2-residual-v1",
+  "epochs": 12,
+  "peakLR": 0.0004,
+  "orderSeed": 4173,
+  "primary": "Mean paired planning success with analytic versus one residual, lower demonstration ADE per request, both world and law unseen. Matched changes versus width 128 and analytic. Report residual system separately.",
+  "secondary": "Other cells and overall success, FDE, hindsight oracle, validation error and latency. Fixed previous panel and action menu. 5000 paired bootstrap draws by layout, seeds kept together.",
+  "training": "Reuse width 128 checkpoints. Widen V2 only. Matched data, supervision, seeds, final epoch, prior, precision, optimizer and schedule. Freeze draft. No new test-based selection."
+}

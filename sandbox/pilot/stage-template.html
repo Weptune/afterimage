@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Multi-stage replay lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151e;color:#eff4ff;font:15px/1.5 system-ui,sans-serif}main{max-width:1540px;margin:auto;padding:4vw}
+header,.controls,.heading,.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}h1{letter-spacing:-1.4px;font-size:clamp(25px,3vw,43px);margin:6px 0}small{color:#71daca;letter-spacing:.18em;font-weight:700}p{color:#b9c6d8;margin:10px 0 22px;max-width:840px}
+select,button{font:inherit;background:#202b3c;color:white;border-radius:8px;border:1px solid #394962;padding:10px 14px;max-width:100%;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card,.controls{background:#192230;border:1px solid #2f4054;border-radius:14px;overflow:hidden}
+.heading,.foot{padding:14px;font-size:14px}.heading span{color:#ffad86;font-size:13px}.heading .ok{color:#7de3c8}.foot{color:#afbed5}canvas{width:100%;display:block}
+.controls{padding:14px;margin:18px 0}.controls input{flex:1;min-width:120px;accent-color:#7addca}button{background:#8ee4ce;color:#10252a;border:0;min-width:85px;font-weight:600}output{font-variant-numeric:tabular-nums}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}#note{color:#a6b4c8}.legend{margin-bottom:14px;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.card{max-width:520px}.controls{position:sticky;bottom:5px}main{padding:16px}}
+</style>
+<main>
+<header><div><small>AFTERIMAGE / REPLAY LAB</small><h1>Can one shot do it all?</h1></div>
+<div class="controls"><select id="task" aria-label="Scenario"></select><select id="variant" aria-label="Variant"><option value="0">Variant A</option><option value="1">Variant B</option></select></div></header>
+<p id="desc"></p><div class="legend" id="legend"></div><div class="grid" id="cards"></div>
+<div class="controls"><button id="play">Play</button><input type="range" min="0" step="1" value="0" id="time" aria-label="Replay frame"><output id="stamp"></output></div>
+<p id="note"></p><p>These are recorded Rapier trajectories from the first two cases in each family. The last panel shows an independently found solution outside the search budget. A wrong route reached the ordinary goal but failed the stricter sequence check. Static outlines are schematic. The view stays centered on the task, so objects can leave the frame.</p>
+</main><script>
+const samples=/*REPLAYS*/
+const names=['Bank → relay','Relay → bank','Opening → relay','Moving shutters','Two actions','Crossing relay','Moving target','Free flight']
+const descriptions=['Bounce the blue cue off the side rail, then strike the yellow ball into the goal.','The yellow ball must bounce off the rail after impact and before reaching the target.','Jump through the opening without touching its edges, then send the yellow ball into the goal.','Time the transfer so the yellow ball clears the moving gap without touching either shutter.','Bank off the rail to hit the bumper. At 2 seconds relaunch the same cue from its new position to send the yellow ball into the goal.','Only the relay velocity changes between variants.','Both the relay and target move. The editor cannot express this goal yet.','All bodies fall together without a floor. The overhead projection hides vertical motion. This goal is available only in the benchmark.']
+const el=id=>document.getElementById(id),task=el('task'),variant=el('variant'),slider=el('time')
+names.forEach((s,i)=>task.add(new Option(s,i)))
+let d,playing=false,start=0,scale,cx,cy
+function setup(){
+  const i=Number(task.value)
+  d=samples[i*2+Number(variant.value)]
+  el('desc').textContent=descriptions[i]
+  el('legend').replaceChildren(...d.items.map(o=>{const label=document.createElement('span');label.innerHTML='<i style="background:'+o.color+'"></i>'+o.name;return label}))
+  el('cards').innerHTML=d.runs.map((r,j)=>'<div class="card"><div class="heading"><b>'+['Scene geometry','Frozen hybrid','Feasibility check'][j]+'</b><span class="'+(r.status==='Verified'||j===2?'ok':'')+'">'+r.status+'</span></div><canvas width="840" height="690"></canvas><div class="foot">'+(r.calls?r.calls+' futures including baseline'+(i===4?'s':''):'Independent control')+'</div></div>').join('')
+  cx=0;cy=d.side?-2:i===4?d.items[1].pos[1]/2:0;scale=i===4?49:58
+  el('note').textContent='Layout '+d.seed+' · '+(d.side?'Side elevation':'Overhead projection')+' · 30 Hz replay'+(i>=5?' · Switch variants to reverse the relay’s starting velocity.':'')
+  slider.max=d.seconds*30;slider.value=0;stop();draw()
+}
+function draw(){
+  const t=+slider.value
+  el('stamp').textContent=(t/30).toFixed(2)+' / '+d.seconds+'.00 s'
+  document.querySelectorAll('canvas').forEach((canvas,k)=>{
+    const c=canvas.getContext('2d'),f=d.runs[k].frames
+    c.setTransform(1,0,0,1,0,0);c.fillStyle='#0d141f';c.fillRect(0,0,840,690)
+    c.translate(420-cx*scale,345-cy*scale);c.scale(scale,scale)
+    c.lineWidth=.015;c.strokeStyle='#233145';c.beginPath()
+    for(let x=-16;x<=16;x++){c.moveTo(x,-16);c.lineTo(x,16);c.moveTo(-16,x);c.lineTo(16,x)}c.stroke()
+    if(d.side){c.fillStyle='#192434';c.fillRect(-12,0,24,8)}
+    d.moving.forEach((id,j)=>{
+      c.beginPath();c.strokeStyle=d.items[id].color;c.lineWidth=.05
+      for(const [n,p] of f.entries()){c.globalAlpha=n<t?.93:.25;c.lineTo(...p[j]);if(n===t){c.stroke();c.beginPath();c.moveTo(...p[j])}}
+      c.stroke();c.globalAlpha=1
+    })
+    d.items.forEach((o,id)=>{
+      const [x,z]=o.moves?f[Math.min(t,f.length-1)][d.moving.indexOf(id)]:o.pos
+      const [w,h]=o.size
+      c.beginPath();if(o.ball)c.arc(x,z,w/2,0,2*Math.PI);else c.rect(x-w/2,z-h/2,w,h)
+      c.fillStyle=o.color;c.fill();c.lineWidth=.024;c.strokeStyle='#ffffff88';c.stroke()
+    })
+  })
+}
+function stop(){playing=false;el('play').textContent='Play'}
+function frame(now){if(!playing)return;slider.value=Math.min(+slider.max,Math.floor((now-start)*.03));draw();if(slider.value===slider.max)stop();else requestAnimationFrame(frame)}
+el('play').onclick=()=>{if(playing)return stop();if(slider.value===slider.max)slider.value=0;start=performance.now()-slider.value*1000/30;playing=true;el('play').textContent='Pause';requestAnimationFrame(frame)}
+slider.oninput=()=>{stop();draw()};task.onchange=variant.onchange=setup;setup()
+</script></html>

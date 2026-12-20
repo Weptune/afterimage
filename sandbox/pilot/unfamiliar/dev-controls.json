@@ -1,0 +1,588 @@
+{
+  "blind": {
+    "motion": {
+      "1": {
+        "solved": [
+          8,
+          72
+        ],
+        "robust": 1,
+        "robustCeiling": 29,
+        "both": 0,
+        "turnRequired": [
+          7,
+          44
+        ],
+        "timingRequired": [
+          1,
+          10
+        ],
+        "meshRequired": [
+          4,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            0,
+            12
+          ],
+          "lounge": [
+            1,
+            12
+          ],
+          "courtyard": [
+            3,
+            12
+          ],
+          "ruins": [
+            2,
+            12
+          ],
+          "valley": [
+            2,
+            12
+          ],
+          "house": [
+            0,
+            12
+          ]
+        }
+      },
+      "7": {
+        "solved": [
+          26,
+          72
+        ],
+        "robust": 9,
+        "robustCeiling": 29,
+        "both": 7,
+        "turnRequired": [
+          15,
+          44
+        ],
+        "timingRequired": [
+          6,
+          10
+        ],
+        "meshRequired": [
+          8,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            2,
+            12
+          ],
+          "lounge": [
+            6,
+            12
+          ],
+          "courtyard": [
+            6,
+            12
+          ],
+          "ruins": [
+            7,
+            12
+          ],
+          "valley": [
+            4,
+            12
+          ],
+          "house": [
+            1,
+            12
+          ]
+        }
+      },
+      "16": {
+        "solved": [
+          59,
+          72
+        ],
+        "robust": 19,
+        "robustCeiling": 29,
+        "both": 25,
+        "turnRequired": [
+          37,
+          44
+        ],
+        "timingRequired": [
+          9,
+          10
+        ],
+        "meshRequired": [
+          11,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            6,
+            12
+          ],
+          "lounge": [
+            11,
+            12
+          ],
+          "courtyard": [
+            10,
+            12
+          ],
+          "ruins": [
+            9,
+            12
+          ],
+          "valley": [
+            12,
+            12
+          ],
+          "house": [
+            11,
+            12
+          ]
+        }
+      },
+      "pairs": 36
+    },
+    "geometry": {
+      "1": {
+        "solved": [
+          4,
+          48
+        ],
+        "robust": 0,
+        "robustCeiling": 20,
+        "both": 0
+      },
+      "7": {
+        "solved": [
+          21,
+          48
+        ],
+        "robust": 5,
+        "robustCeiling": 20,
+        "both": 2
+      },
+      "16": {
+        "solved": [
+          39,
+          48
+        ],
+        "robust": 13,
+        "robustCeiling": 20,
+        "both": 18
+      },
+      "pairs": 24
+    },
+    "delivery": {
+      "1": {
+        "solved": [
+          1,
+          20
+        ],
+        "robust": 0,
+        "robustCeiling": 5,
+        "meshRequired": [
+          1,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            1,
+            6
+          ],
+          "lounge": [
+            0,
+            3
+          ],
+          "courtyard": [
+            0,
+            3
+          ],
+          "ruins": [
+            0,
+            3
+          ],
+          "valley": [
+            0,
+            3
+          ],
+          "house": [
+            0,
+            2
+          ]
+        }
+      },
+      "7": {
+        "solved": [
+          4,
+          20
+        ],
+        "robust": 0,
+        "robustCeiling": 5,
+        "meshRequired": [
+          4,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            1,
+            6
+          ],
+          "lounge": [
+            0,
+            3
+          ],
+          "courtyard": [
+            1,
+            3
+          ],
+          "ruins": [
+            2,
+            3
+          ],
+          "valley": [
+            0,
+            3
+          ],
+          "house": [
+            0,
+            2
+          ]
+        }
+      },
+      "16": {
+        "solved": [
+          16,
+          20
+        ],
+        "robust": 4,
+        "robustCeiling": 5,
+        "meshRequired": [
+          9,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            4,
+            6
+          ],
+          "lounge": [
+            3,
+            3
+          ],
+          "courtyard": [
+            2,
+            3
+          ],
+          "ruins": [
+            3,
+            3
+          ],
+          "valley": [
+            3,
+            3
+          ],
+          "house": [
+            1,
+            2
+          ]
+        }
+      },
+      "cases": 20
+    }
+  },
+  "motion": {
+    "motion": {
+      "1": {
+        "solved": [
+          37,
+          72
+        ],
+        "robust": 4,
+        "robustCeiling": 29,
+        "both": 12,
+        "turnRequired": [
+          24,
+          44
+        ],
+        "timingRequired": [
+          4,
+          10
+        ],
+        "meshRequired": [
+          1,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            2,
+            12
+          ],
+          "lounge": [
+            12,
+            12
+          ],
+          "courtyard": [
+            4,
+            12
+          ],
+          "ruins": [
+            4,
+            12
+          ],
+          "valley": [
+            7,
+            12
+          ],
+          "house": [
+            8,
+            12
+          ]
+        }
+      },
+      "7": {
+        "solved": [
+          66,
+          72
+        ],
+        "robust": 23,
+        "robustCeiling": 29,
+        "both": 31,
+        "turnRequired": [
+          39,
+          44
+        ],
+        "timingRequired": [
+          9,
+          10
+        ],
+        "meshRequired": [
+          7,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            11,
+            12
+          ],
+          "lounge": [
+            12,
+            12
+          ],
+          "courtyard": [
+            10,
+            12
+          ],
+          "ruins": [
+            10,
+            12
+          ],
+          "valley": [
+            11,
+            12
+          ],
+          "house": [
+            12,
+            12
+          ]
+        }
+      },
+      "16": {
+        "solved": [
+          71,
+          72
+        ],
+        "robust": 26,
+        "robustCeiling": 29,
+        "both": 35,
+        "turnRequired": [
+          43,
+          44
+        ],
+        "timingRequired": [
+          10,
+          10
+        ],
+        "meshRequired": [
+          12,
+          13
+        ],
+        "byWorld": {
+          "terraces": [
+            12,
+            12
+          ],
+          "lounge": [
+            12,
+            12
+          ],
+          "courtyard": [
+            11,
+            12
+          ],
+          "ruins": [
+            12,
+            12
+          ],
+          "valley": [
+            12,
+            12
+          ],
+          "house": [
+            12,
+            12
+          ]
+        }
+      },
+      "pairs": 36
+    },
+    "geometry": {
+      "1": {
+        "solved": [
+          15,
+          48
+        ],
+        "robust": 3,
+        "robustCeiling": 20,
+        "both": 0
+      },
+      "7": {
+        "solved": [
+          32,
+          48
+        ],
+        "robust": 15,
+        "robustCeiling": 20,
+        "both": 8
+      },
+      "16": {
+        "solved": [
+          43,
+          48
+        ],
+        "robust": 16,
+        "robustCeiling": 20,
+        "both": 19
+      },
+      "pairs": 24
+    },
+    "delivery": {
+      "1": {
+        "solved": [
+          5,
+          20
+        ],
+        "robust": 0,
+        "robustCeiling": 5,
+        "meshRequired": [
+          4,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            3,
+            6
+          ],
+          "lounge": [
+            0,
+            3
+          ],
+          "courtyard": [
+            0,
+            3
+          ],
+          "ruins": [
+            1,
+            3
+          ],
+          "valley": [
+            1,
+            3
+          ],
+          "house": [
+            0,
+            2
+          ]
+        }
+      },
+      "7": {
+        "solved": [
+          16,
+          20
+        ],
+        "robust": 5,
+        "robustCeiling": 5,
+        "meshRequired": [
+          8,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            5,
+            6
+          ],
+          "lounge": [
+            3,
+            3
+          ],
+          "courtyard": [
+            2,
+            3
+          ],
+          "ruins": [
+            1,
+            3
+          ],
+          "valley": [
+            3,
+            3
+          ],
+          "house": [
+            2,
+            2
+          ]
+        }
+      },
+      "16": {
+        "solved": [
+          18,
+          20
+        ],
+        "robust": 5,
+        "robustCeiling": 5,
+        "meshRequired": [
+          10,
+          12
+        ],
+        "byWorld": {
+          "terraces": [
+            6,
+            6
+          ],
+          "lounge": [
+            3,
+            3
+          ],
+          "courtyard": [
+            2,
+            3
+          ],
+          "ruins": [
+            2,
+            3
+          ],
+          "valley": [
+            3,
+            3
+          ],
+          "house": [
+            2,
+            2
+          ]
+        }
+      },
+      "cases": 20
+    }
+  }
+}

@@ -1,0 +1,5355 @@
+{
+  "trained": 240,
+  "worlds": [
+    {
+      "id": "road-gap",
+      "group": "new",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Buildings/road%20gap.glb",
+      "geometry": "c6b834022cf440a486f733a5aa70e0f117a0916774a053f08e0fd785ea8fee81",
+      "triangles": 154,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.8481146267149597,
+              0.8274845001800762,
+              -2.112257997505367
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.263874604422489,
+              1.3249126901245523,
+              0.32350305430032655
+            ],
+            "vel": [
+              -1.6498589782029636,
+              0,
+              -0.2816143773584529
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.6271160307805985,
+              0.8274843709909706,
+              -0.5743518644012511
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.0340794312069599,
+              1.4074230277718394,
+              -0.7916681101366594
+            ],
+            "vel": [
+              -0.17630022616107677,
+              0,
+              -1.3476633311747037
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.3601488054264337,
+              0.8274838738265552,
+              -1.7748158590402454
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.3036398777237703,
+              1.433194155127845,
+              -0.36040711440018414
+            ],
+            "vel": [
+              -0.6543035447383142,
+              0,
+              0.7696663621502872
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "marine",
+      "group": "new",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/underWaterReflections/marineGround.glb",
+      "geometry": "6f37bdfccf903729dab4665428aac428ad487f2b23090de917753970516f1d91",
+      "triangles": 4802,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.7830918075051159,
+              0.49393401619408833,
+              1.2892646407708526
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.035479853116328,
+              1.0437778339943717,
+              -0.52386936262404
+            ],
+            "vel": [
+              1.4185104021633115,
+              0,
+              -0.1974564855166961
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.0642119897529483,
+              0.37005072557412116,
+              0.007709437748417258
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.28840193226980904,
+              0.9919831223510953,
+              -0.7017294229826331
+            ],
+            "vel": [
+              -0.5461857630770103,
+              0,
+              -1.3671680887720037
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.7433638130314648,
+              0.31744094848632814,
+              -0.11528677912428975
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.7324266353763647,
+              0.867234094850719,
+              -2.8285205880040447
+            ],
+            "vel": [
+              1.7062093420627218,
+              0,
+              0.006877812973529284
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0.39269908169872414
+    },
+    {
+      "id": "graveyard",
+      "group": "new",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/graveYardPack/graveyardScene/graveyardScene.glb",
+      "geometry": "34a53b6fdafb1ab95a014ebe89bf814921e797a39005b15258986a8960ebfc62",
+      "triangles": 21888,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.089760888600722,
+              0.8809308624267579,
+              -2.4079405744560063
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.8682537149084522,
+              1.4208943712152542,
+              -0.6163976914193248
+            ],
+            "vel": [
+              -1.5394493533051474,
+              0,
+              0.668948697438237
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.5157390281092376,
+              0.8477594771860623,
+              2.5578383293468505
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.2278409134613002,
+              1.495311493172356,
+              0.19044978586984662
+            ],
+            "vel": [
+              -1.02190571700085,
+              0,
+              0.7526328178145332
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.5783975860103965,
+              0.21000005300691799,
+              1.4214366234373301
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.06773161980853559,
+              1.4624660621730097,
+              2.5192657598184054
+            ],
+            "vel": [
+              -0.80002296458589,
+              0,
+              -1.199586642118001
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "valley-village",
+      "group": "new",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/valleyvillage.glb",
+      "geometry": "b54f0e252c59c260d3ad15b902dedbc9297f08b71c22d07322a57cd44cac585d",
+      "triangles": 1258,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.9348421934992075,
+              0.20999999409992673,
+              -1.0237339006271213
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.179606100104033,
+              1.1452220864825366,
+              -3.948040727849439
+            ],
+            "vel": [
+              0.9013595955485186,
+              0,
+              -0.38367379269720586
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.531601513037458,
+              0.47666641235351564,
+              2.029126866487786
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -4.015255278093262,
+              1.1318364881165326,
+              -0.364210369812048
+            ],
+            "vel": [
+              -1.6394042692695443,
+              0,
+              0.33129641542143273
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.1313234774861485,
+              0.219425163269043,
+              -1.8346201598178595
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.27447576578049826,
+              1.0863828732073306,
+              -4.345622456991613
+            ],
+            "vel": [
+              1.4598354794894346,
+              0,
+              0.4981503567221496
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 1.1780972450961724
+    },
+    {
+      "id": "two-houses",
+      "group": "new",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/both_houses_scene.glb",
+      "geometry": "3623507e2fec8ee36b2e6e96d38c72e5b49ecf52e3c886500913a276841368b1",
+      "triangles": 50,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.415128312073648,
+              0.21000002835297854,
+              1.501774883363396
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.26311194868391397,
+              0.8997176022862818,
+              3.0213538602362315
+            ],
+            "vel": [
+              -0.9529291584842844,
+              0,
+              1.3495311355449222
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.9515277883037925,
+              0.21000000000000002,
+              1.2119351907167584
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.774025033154133,
+              0.6936804694496095,
+              3.681169062239854
+            ],
+            "vel": [
+              1.5932763447647367,
+              0,
+              0.11453388201583092
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              3.044352416647598,
+              0.21000003495283176,
+              -2.3566761715337634
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.22385836049189045,
+              0.8865486763141279,
+              -2.3680322584038604
+            ],
+            "vel": [
+              0.0050670101751911206,
+              0,
+              -1.4582538379519672
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "terraces",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/navigation/models/level_mesh/level_mesh.obj",
+      "geometry": "f19f4a291d6167ddda46e74c44283b3a09df0feeaafe8e2f42b3fe6d7aefd60b",
+      "triangles": 138,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              4.267125165089965,
+              1.271321609514981,
+              3.1723150305915624
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              3.179404583784673,
+              2.1551051199913314,
+              0.7144620928389944
+            ],
+            "vel": [
+              1.3829928810156764,
+              0,
+              -0.6120422411663798
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.15414529270492494,
+              0.2100000807873484,
+              0.30873468797653913
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.4424532615074064,
+              0.8293812636144038,
+              -1.5275778553758206
+            ],
+            "vel": [
+              -1.2840733029854667,
+              0,
+              1.1164491504842142
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.9484962488058954,
+              2.602813913429904,
+              -0.891088055446744
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.2249832008589,
+              3.2792092105176325,
+              0.12426769062872367
+            ],
+            "vel": [
+              -0.5191233118107069,
+              0,
+              -1.1639048189872365
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "quarters",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/occlusion_culling_mesh_lod/room.glb",
+      "geometry": "6b31b52c893e9660e299943d7e8e4ebdae568df5141ae49363ca358686422aa2",
+      "triangles": 63720,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.3162971071433276,
+              0.2600000403262675,
+              1.2532417816109955
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.1040922361525696,
+              0.9215269726142288,
+              3.017212594027886
+            ],
+            "vel": [
+              -0.612022960336746,
+              0,
+              0.8397723140451682
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.2381244304124266,
+              0.25999984800815584,
+              2.7688118086662143
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.8853125302155171,
+              0.7472462541051209,
+              0.4647508947619068
+            ],
+            "vel": [
+              -1.2090106686290922,
+              0,
+              -0.18513110863660168
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.5164245525375009,
+              0.26000003892928364,
+              1.2484633843414485
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.5633669288265608,
+              0.8088665030896663,
+              3.323876663004341
+            ],
+            "vel": [
+              -0.8275131586498192,
+              0,
+              -0.8292588448626335
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "lounge",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/physical_light_camera_units/living_room.glb",
+      "geometry": "ef8ba107540bd4f557846d264629b96cafdcb25fdb3b9926a99ca6bfda427e27",
+      "triangles": 5088,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.014480515150353312,
+              1.9341373062133789,
+              -0.9159383971709758
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.6220916359216266,
+              2.3852330885455015,
+              1.293267251421017
+            ],
+            "vel": [
+              -1.162520658373205,
+              0,
+              0.8611914131905348
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.6214182581752539,
+              4.0031036949157714,
+              -3.563419737154618
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.219112480184954,
+              4.626282939761878,
+              -1.6720435255280848
+            ],
+            "vel": [
+              0.8798287104600303,
+              0,
+              1.208393096767763
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.2607451085932553,
+              4.00310417175293,
+              -1.6297168505843729
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.0342945114348643,
+              4.4960085092671225,
+              -2.973060533259774
+            ],
+            "vel": [
+              0.893932794977487,
+              0,
+              0.8161458786452107
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "town",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/truck_town/town/model/town_model.gltf",
+      "geometry": "381cd5e58c9f2aead7d8d43f1374f52b67f719551117e6434b514752ff9887b9",
+      "triangles": 30477,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.7426899888087064,
+              0.2326564407348633,
+              3.15526639460586
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.0452497860186662,
+              0.8403641172870994,
+              1.3500735941499897
+            ],
+            "vel": [
+              0.9532966743999023,
+              0,
+              -0.8963940582434194
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.663723688106984,
+              0.23265625238299983,
+              -0.8336400585249066
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              4.677912957950907,
+              0.9350886697869064,
+              -1.0561053299164387
+            ],
+            "vel": [
+              -0.09792806590127096,
+              0,
+              -1.3268305817346326
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.4817003509961069,
+              0.23265624401635346,
+              3.5558538059704006
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.06933843637417336,
+              0.7542241896643382,
+              4.701583563940332
+            ],
+            "vel": [
+              -0.5629888907825673,
+              0,
+              -0.7621497132181927
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "courtyard",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/collision-world.glb",
+      "geometry": "a40784c3a5b1f9e689e7dda5e6bd59d675e2798e0836d89cc198c9e6903ce1b5",
+      "triangles": 1754,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.2568243339192122,
+              0.5473852349478551,
+              -2.60871812235564
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.2379099617766602,
+              1.0738506435449964,
+              -0.5758156345513066
+            ],
+            "vel": [
+              -1.404959723770999,
+              0,
+              -0.013071916247888157
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.337891333270818,
+              0.5473851776039587,
+              0.8412957263644785
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              3.3052717680922585,
+              1.053288097224234,
+              -0.3735760009155489
+            ],
+            "vel": [
+              -1.1783799059982447,
+              0,
+              -0.9383226560071836
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.7460744127165526,
+              1.195517660365529,
+              1.7859668768942356
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.2647806396979346,
+              2.3099301286275455,
+              4.590800500582959
+            ],
+            "vel": [
+              -1.5306246371717336,
+              0,
+              -0.2830629680729353
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "hall",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/space_ship_hallway.glb",
+      "geometry": "0c7bbf45046b29353d10e07a38720b659e6c30fb73fa6b9e2efebf8633c22682",
+      "triangles": 53400,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.5334692113101482,
+              0.23996149987557108,
+              0.679508107714355
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.1611197679463277,
+              0.9563911583890873,
+              -1.5816599273113527
+            ],
+            "vel": [
+              0.9558024510221751,
+              0,
+              0.7163077996678344
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.013620195677504,
+              0.24429620685209358,
+              -1.8569047590717673
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.6722524448512761,
+              0.9236015539817961,
+              -4.491085371715677
+            ],
+            "vel": [
+              -0.9638870737115135,
+              0,
+              -0.6168866471530954
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.5935331142973155,
+              0.23996140817443007,
+              -1.5377004474867135
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.8398133462883317,
+              0.9023206745859431,
+              -0.40475862519798667
+            ],
+            "vel": [
+              -0.968058103244639,
+              0,
+              1.2247430791493388
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "ruins",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/examples/models/gltf/godrays_demo.glb",
+      "geometry": "fd4859357bb72256512c0260eafb5fa73ca361f0794915e6ad7e0ec51cb5fe3c",
+      "triangles": 1240,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              4.4112080773338675,
+              0.6350004143446714,
+              2.278901466401294
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              4.212531646936667,
+              1.242138595636192,
+              0.2781952637520888
+            ],
+            "vel": [
+              1.046140832998685,
+              0,
+              -0.10388508123667518
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.6561358654871583,
+              0.6350011444091798,
+              -1.834017023211345
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.7931754671279085,
+              1.3394135250523687,
+              -4.18040750981403
+            ],
+            "vel": [
+              -1.5191326492152235,
+              0,
+              -0.08872407822848595
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.3618062001187354,
+              0.6350011444091798,
+              4.118399422382936
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              3.8615418778389135,
+              1.229359668828547,
+              1.857517712209356
+            ],
+            "vel": [
+              0.8235447861825708,
+              0,
+              0.5462910741772562
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 1.5707963267948966
+    },
+    {
+      "id": "valley",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/mountain_landscape/scene.gltf",
+      "geometry": "1a2c1768d52c4c08c1f41e95ed4fab3d7018927740216c3a084cb901bfec1360",
+      "triangles": 2285,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.863065040903166,
+              5.12234807157889,
+              -1.4942817657720298
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.9207985486076873,
+              5.615552779454738,
+              -3.36553917955358
+            ],
+            "vel": [
+              0.8900294316194551,
+              0,
+              -0.44817185727377723
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.9108725278638303,
+              6.15637604849413,
+              1.4610440202523023
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.7263715944800673,
+              6.686180151402951,
+              2.811742563256142
+            ],
+            "vel": [
+              0.7646812215013729,
+              0,
+              0.9269054459669436
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.1445546397008,
+              6.096975284665823,
+              1.902044398477301
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.2841077617953163,
+              6.665061740092934,
+              3.5866717429920927
+            ],
+            "vel": [
+              -1.2995327564999255,
+              0,
+              -0.8790588700553886
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "city",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/cartoon_lowpoly_small_city_free_pack/scene.gltf",
+      "geometry": "82c691fccab6066b3dde00f65c22ac94a142081f78e1afc4441ed566f2f7685d",
+      "triangles": 36930,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -4.044556408189237,
+              1.300768814086914,
+              3.302293946966529
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.1352591736622792,
+              1.988955747410655,
+              2.2973765893993043
+            ],
+            "vel": [
+              0.5223304614905713,
+              0,
+              0.9924040998231275
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.7285013219807297,
+              1.3007682554739004,
+              0.2270324514247477
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -4.312799593898184,
+              1.8188119049312954,
+              1.4978652505333072
+            ],
+            "vel": [
+              0.3946819475628364,
+              0,
+              0.8026043046411201
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.2879409780725837,
+              1.300768350123885,
+              -0.31481032096780837
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.9455544470218744,
+              1.8386070119808342,
+              -2.8207019189115163
+            ],
+            "vel": [
+              1.0112962244493444,
+              0,
+              -0.1381760513655183
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 1.1780972450961724
+    },
+    {
+      "id": "house",
+      "group": "archive-1",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/979f509e403189f95bd73405ea404170cbf96a24/manual/examples/resources/models/simple_house_scene/scene.gltf",
+      "geometry": "808ae971e9f0ea24f2eca29c45dd1f4ae2d8d0043b509308d4c3a326aafd6fa9",
+      "triangles": 538,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.582874879008159,
+              0.21000000503442015,
+              -0.010615803999826312
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.6120747057841505,
+              0.7712481622823211,
+              2.515079936432387
+            ],
+            "vel": [
+              -1.1975098473702859,
+              0,
+              0.01384453382329121
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.085659778676927,
+              0.21000000940947572,
+              3.0707014699000865
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -4.745911133456028,
+              0.8344464136318747,
+              3.410589882667879
+            ],
+            "vel": [
+              0.22484253504257545,
+              0,
+              1.0982872889857345
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.951300933258608,
+              0.20999999854177717,
+              0.9781350335106254
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              4.222885399851303,
+              0.7342634840256024,
+              -1.2606398526064115
+            ],
+            "vel": [
+              0.9558661819778094,
+              0,
+              0.9698745437010172
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "apartment",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/apartment.glb",
+      "geometry": "71f1debd9254e8af6d58c5a6cea2625f611faafe4c74f8efd46fbc4467ec87ee",
+      "triangles": 93621,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.6491551722865552,
+              0.227115592956543,
+              -2.275594122475013
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.8817028806759346,
+              0.7850947627983987,
+              -4.288122461101855
+            ],
+            "vel": [
+              0.7514668418779525,
+              0,
+              -0.8336208457615658
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              3.008757778443396,
+              0.22711560948661919,
+              1.4152706670574844
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.8127144555614834,
+              0.7020233636061048,
+              3.5476933445186805
+            ],
+            "vel": [
+              1.477376436066488,
+              0,
+              0.13582194033817796
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.3381815168540925,
+              0.22711560242600815,
+              1.4081565937958658
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.4467333182361695,
+              0.7746263546382643,
+              3.1619493874223545
+            ],
+            "vel": [
+              -1.3688912922050063,
+              0,
+              0.08472814816271809
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "area-lights-room",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/area-lights-room.glb",
+      "geometry": "624db228063dfa1aee6805459953564dc40122676ad3bcb9fad530d968e08624",
+      "triangles": 30548,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.657988119404763,
+              0.3136268149950355,
+              -3.998831812525168
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.7117524282220051,
+              1.018698909737244,
+              -2.330009056976059
+            ],
+            "vel": [
+              -0.9609655723850286,
+              0,
+              -0.5448750740993978
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.4165797526948154,
+              0.3136268188106231,
+              -3.160915348911658
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.7980497319934963,
+              0.9009851785609834,
+              -2.3972366888490737
+            ],
+            "vel": [
+              0.4611646958525767,
+              0,
+              -1.3373542906760503
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.8184455614537,
+              0.3136267184511508,
+              3.5453485508915037
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.280791006613014,
+              0.9107036661960866,
+              3.0187964771122133
+            ],
+            "vel": [
+              0.538720605153207,
+              0,
+              -1.4961400066377362
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "car-showroom",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/car-showroom.glb",
+      "geometry": "15000ae5989ea7bd25348c11e83fcaacbc9e15bcc9346e5b2beb0d38974deed1",
+      "triangles": 850,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.32108174264431,
+              0.20999995614317318,
+              2.3521198318339884
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.12755868489120104,
+              0.8574945287677374,
+              4.789036249666317
+            ],
+            "vel": [
+              -1.2089021827928845,
+              0,
+              0.22256093322201467
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.07089573377743363,
+              2.4827279663085937,
+              2.0219332908745855
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.2572940396270682,
+              3.0692697173543277,
+              0.7017780344848874
+            ],
+            "vel": [
+              -0.7723136402053604,
+              0,
+              0.6940635125219912
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.7186827112454921,
+              0.2099999881468036,
+              -3.7328330038581043
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              3.4060853948922265,
+              0.8367412307231941,
+              -4.6241763063924575
+            ],
+            "vel": [
+              0.34531932890856176,
+              0,
+              1.0411387942057175
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "fps-map",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/fps-map.glb",
+      "geometry": "3276b2bf35a9f4d13d6a76388fb4db95dae95b39c412446a1ed3c77b92d068ec",
+      "triangles": 9061,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.5333486995659769,
+              0.6316867322424204,
+              -0.6812447332777083
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.469349805960904,
+              1.2414089838178606,
+              -2.5049835783959864
+            ],
+            "vel": [
+              1.595558402416328,
+              0,
+              0.05599155422403694
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.14816035819239914,
+              0.5714458102823482,
+              1.213089158758521
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.749136054092015,
+              1.629546166462569,
+              -0.05739812448305548
+            ],
+            "vel": [
+              -0.6105709695194027,
+              0,
+              1.3923831452449216
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.042033724486828,
+              0.571445812593687,
+              -1.8218141687102616
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.2921162788146625,
+              1.5886248125243072,
+              -2.887805206662122
+            ],
+            "vel": [
+              0.4574416467007493,
+              0,
+              1.1800537901859933
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 3.5342917352885173
+    },
+    {
+      "id": "terrain",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/terrain.glb",
+      "geometry": "4c32953aedc158f7fa18b6cc3ec9b3519da95425bacc880b5de1a2b703710f39",
+      "triangles": 3868,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.391633625840768,
+              1.043575039524994,
+              2.7844298298005015
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.48707408870336155,
+              1.7691849458407976,
+              3.040243081686115
+            ],
+            "vel": [
+              -0.20553531769123332,
+              0,
+              1.5302344450178977
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.978824527002871,
+              1.0098962585318318,
+              1.4821387769188732
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.5476917504684873,
+              1.5778691396552555,
+              -0.521000483991982
+            ],
+            "vel": [
+              -0.5518956319244028,
+              0,
+              0.6698144188874156
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.2490215888246894,
+              1.011141409125715,
+              3.252234876388684
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.18431405459034345,
+              1.7134649608811134,
+              1.2897143669564959
+            ],
+            "vel": [
+              1.0758662096472307,
+              0,
+              1.333970056821409
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0.7853981633974483
+    },
+    {
+      "id": "vr-gallery",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/vr-gallery.glb",
+      "geometry": "868ddd86707396015d01b234e1ad352b45e42e3bf5f9a8f295b20c27eb00f990",
+      "triangles": 1930,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -2.9418018367141485,
+              0.21217351868966255,
+              -3.1015621370170265
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.1137717978189876,
+              0.8341765276736919,
+              -1.1780880196049606
+            ],
+            "vel": [
+              -1.5273116983299386,
+              0,
+              -0.1365506980203868
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -4.25940572982654,
+              0.21217472649058894,
+              4.017946057487279
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.5313053439772717,
+              0.7589285472302754,
+              2.5061878988186175
+            ],
+            "vel": [
+              -0.5803982245248738,
+              0,
+              -1.047379576682394
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.9016441290732473,
+              3.1197919464111328,
+              4.274707126663998
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              4.658160342002656,
+              3.709321346245706,
+              2.58728236196783
+            ],
+            "vel": [
+              0.5756423358454822,
+              0,
+              0.9403485505277241
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "snowfield",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/Snow_Man_Scene/snowField.glb",
+      "geometry": "4d829aa5ba13ffdcbc5b7c1d45b22ec8a64973548d1d40a36555a9451a453ccc",
+      "triangles": 44982,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.1798784553539008,
+              0.21602427136881025,
+              -3.918591602006927
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.2382965375163977,
+              0.9062531764878121,
+              -3.2948230021767997
+            ],
+            "vel": [
+              -0.27538016601191023,
+              0,
+              -0.9087464699925537
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.7990465676411986,
+              1.8425101852416992,
+              3.328921920619905
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.7699718221481207,
+              2.52039197165519,
+              2.5787493428108506
+            ],
+            "vel": [
+              -0.49122492052862604,
+              0,
+              1.328670375438841
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -1.6547948133666068,
+              0.2172074618535677,
+              -3.851315406616777
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -3.690670187206805,
+              0.8328681653896908,
+              -2.3826107393290075
+            ],
+            "vel": [
+              -0.5460109868739715,
+              0,
+              -0.7568644308019347
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "underwater",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/Demos/UnderWaterScene/underwaterScene.glb",
+      "geometry": "69d90da9c0b8f7dab5201d42783582c0cb5c5f7ceee23b2fe03e3836f386a085",
+      "triangles": 30871,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.23435818869620562,
+              0.34602711719137696,
+              -2.8195777041837573
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.1334883151835227,
+              1.4806154900663822,
+              -1.2403899579804278
+            ],
+            "vel": [
+              -1.480099634723559,
+              0,
+              0.8427130814447678
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              1.6780632929876447,
+              0.9135612161079899,
+              -3.828619677107781
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.5469835140427435,
+              1.5952231155330792,
+              -1.1191164428917841
+            ],
+            "vel": [
+              1.0765518055557397,
+              0,
+              0.05208119736229523
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.911914683645591,
+              1.8974818801879882,
+              -1.2495700176805258
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.015999208320937264,
+              2.9127145620621744,
+              -0.8374167396420669
+            ],
+            "vel": [
+              -0.23931597675723537,
+              0,
+              -1.700087346755652
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 1.9634954084936207
+    },
+    {
+      "id": "village",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Assets/881909ba06e6fb040ff7cd3df7f218e1bab7472e/meshes/village.glb",
+      "geometry": "b7b0da9eebd9f8703a575a2dbe8786fcaa9fd61a903bddd5e8094600265c2038",
+      "triangles": 458,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.8511447499040514,
+              0.21000000000000002,
+              -2.1446646458934993
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.9654238778946123,
+              0.9216026852093637,
+              -0.6399821739753058
+            ],
+            "vel": [
+              -0.898678447113463,
+              0,
+              -1.1262553638885104
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.6749907019548118,
+              0.21000000000000002,
+              -3.7227424434386194
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.925774838649132,
+              0.7882738665491342,
+              -2.1160120572362224
+            ],
+            "vel": [
+              0.6772012208497808,
+              0,
+              -0.9486555917084081
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              2.2017006031237543,
+              0.21000000742181651,
+              -1.7458989322185516
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.9770965236321969,
+              1.520769079615469,
+              -0.37591973639880116
+            ],
+            "vel": [
+              -0.9874916398685409,
+              0,
+              -0.8827041274325527
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    },
+    {
+      "id": "virtual-city",
+      "group": "archive-2",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/VirtualCity/glTF-Binary/VirtualCity.glb",
+      "geometry": "95188cef902a9a03539fcde2235957f4f9e5023aeeec9dd45904660ead6cce2a",
+      "triangles": 8383,
+      "starts": [
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              0.7348000234924257,
+              0.2843156013638926,
+              -2.004100850550458
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              1.249119037335754,
+              0.8871671778337312,
+              0.6957009478939891
+            ],
+            "vel": [
+              -0.8777913983065894,
+              0,
+              0.16722146292269424
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              4.2356724485289305,
+              0.2843152234264759,
+              -0.3231580469291657
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              2.3465558818579417,
+              0.8492338871889857,
+              -1.1932724669220627
+            ],
+            "vel": [
+              -0.6756761651572518,
+              0,
+              1.466969180115079
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ],
+        [
+          {
+            "kind": "Ball",
+            "pos": [
+              -0.10882226563990116,
+              0.28431554872415893,
+              -2.2172256144694984
+            ],
+            "vel": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          },
+          {
+            "kind": "Ball",
+            "pos": [
+              0.12097715347218418,
+              0.9655134586045884,
+              1.0410298600632157
+            ],
+            "vel": [
+              -1.1602169689289081,
+              0,
+              0.08182820149855946
+            ],
+            "size": [
+              0.34,
+              0.34,
+              0.34
+            ],
+            "mass": 1,
+            "friction": 0.18,
+            "bounce": 0.28,
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "angularVelocity": [
+              0,
+              0,
+              0
+            ],
+            "angularDamping": 0.08
+          }
+        ]
+      ],
+      "turn": 0
+    }
+  ]
+}

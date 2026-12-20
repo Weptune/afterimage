@@ -1,0 +1,350 @@
+{
+  "gymnasium": "1.4.0",
+  "mujoco": "3.17.0",
+  "worlds": {
+    "inverted_pendulum": {
+      "sha256": "80910a9af85cd47072be82d6f92c5e6a115d0eecc3eb464e58542b285c89fb7f",
+      "dt": 0.02,
+      "actions": 1,
+      "tasks": [
+        {
+          "steps": 25,
+          "prompt": "Set slider to 18 cm",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 0,
+              "value": 0.18,
+              "tolerance": 0.01
+            }
+          ]
+        },
+        {
+          "steps": 27,
+          "prompt": "Turn hinge to -30 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 1,
+              "value": -0.5235987755982988,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        }
+      ]
+    },
+    "inverted_double_pendulum": {
+      "sha256": "2b4eadf03bd79a8772abd4c1a626b5755747f841801a694ea9528cc49211ba46",
+      "dt": 0.01,
+      "actions": 1,
+      "tasks": [
+        {
+          "steps": 40,
+          "prompt": "Move cart 25 cm forward",
+          "rules": [
+            {
+              "kind": "displace",
+              "a": 1,
+              "value": 0.25,
+              "axis": 1
+            }
+          ]
+        },
+        {
+          "steps": 50,
+          "prompt": "Turn hinge2 to 30 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 2,
+              "value": 0.5235987755982988,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        }
+      ]
+    },
+    "reacher": {
+      "sha256": "3fabc64fc738326485a8231a9a649f784090a0c3d8215f8d2ccd6038b8e60cc4",
+      "dt": 0.01,
+      "actions": 2,
+      "tasks": [
+        {
+          "steps": 50,
+          "prompt": "Turn joint1 to -55 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 1,
+              "value": -0.9599310885968813,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 70,
+          "prompt": "Bring fingertip within 6 cm of target",
+          "rules": [
+            {
+              "kind": "near",
+              "a": 3,
+              "b": 4,
+              "value": 0.06
+            }
+          ]
+        }
+      ]
+    },
+    "pusher_v5": {
+      "sha256": "3c9a717f6d2cecd555ab9b78694dba71019fa233230c68c8197ebb07d6713879",
+      "dt": 0.01,
+      "actions": 7,
+      "tasks": [
+        {
+          "steps": 65,
+          "prompt": "Turn r_shoulder_pan_joint to 20 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 0,
+              "value": 0.3490658503988659,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 85,
+          "prompt": "Move tips_arm at least 8 cm left",
+          "rules": [
+            {
+              "kind": "move",
+              "a": 10,
+              "value": 0.08,
+              "axis": 2
+            }
+          ]
+        }
+      ]
+    },
+    "swimmer": {
+      "sha256": "25b0d46bf5522920fea6a579353aee39d391ad9e2a0574b53f83704c11b21b12",
+      "dt": 0.01,
+      "actions": 2,
+      "tasks": [
+        {
+          "steps": 60,
+          "prompt": "Turn motor1_rot to 35 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 3,
+              "value": 0.6108652381980153,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 80,
+          "prompt": "Move torso at least 3 cm forward",
+          "rules": [
+            {
+              "kind": "move",
+              "a": 1,
+              "value": 0.03,
+              "axis": 1
+            }
+          ]
+        }
+      ]
+    },
+    "half_cheetah": {
+      "sha256": "11797a5d69e8ac955e89ca6fdd3a0087f1c990094fda401ac51420de1b6c5494",
+      "dt": 0.01,
+      "actions": 6,
+      "tasks": [
+        {
+          "steps": 55,
+          "prompt": "Turn bthigh to 30 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 3,
+              "value": 0.5235987755982988,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 70,
+          "prompt": "Move torso 20 cm forward",
+          "rules": [
+            {
+              "kind": "displace",
+              "a": 1,
+              "value": 0.2,
+              "axis": 1
+            }
+          ]
+        }
+      ]
+    },
+    "ant": {
+      "sha256": "cd5f83ef0ea35b0969e65d360c5bacd5b74ccaef6b27e4433b5168c605e3e2be",
+      "dt": 0.01,
+      "actions": 8,
+      "tasks": [
+        {
+          "steps": 40,
+          "prompt": "Turn hip_1 to 20 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 1,
+              "value": 0.3490658503988659,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 55,
+          "prompt": "Move torso at least 8 cm forward and keep torso above 25 cm",
+          "rules": [
+            {
+              "kind": "move",
+              "a": 1,
+              "value": 0.08,
+              "axis": 1
+            },
+            {
+              "kind": "height",
+              "a": 1,
+              "value": 0.25,
+              "sign": 1,
+              "always": true
+            }
+          ]
+        }
+      ]
+    },
+    "hopper": {
+      "sha256": "3ce93a055ffdcd83c0c701d2400768e40d2cbb9532f3c4ae33377c27f8b39f9e",
+      "dt": 0.002,
+      "actions": 3,
+      "tasks": [
+        {
+          "steps": 175,
+          "prompt": "Turn foot_joint to 25 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 5,
+              "value": 0.4363323129985824,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 225,
+          "prompt": "Move torso 8 cm forward",
+          "rules": [
+            {
+              "kind": "displace",
+              "a": 1,
+              "value": 0.08,
+              "axis": 1
+            }
+          ]
+        }
+      ]
+    },
+    "walker2d_v5": {
+      "sha256": "6bed53a6cc3ca73c4fe8ac3486d3b4228927264a6454f4ef16d3eed3c58bc09d",
+      "dt": 0.002,
+      "actions": 6,
+      "tasks": [
+        {
+          "steps": 175,
+          "prompt": "Turn thigh_joint to -30 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 3,
+              "value": -0.5235987755982988,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 225,
+          "prompt": "Move torso at least 8 cm forward and keep torso above 80 cm",
+          "rules": [
+            {
+              "kind": "move",
+              "a": 1,
+              "value": 0.08,
+              "axis": 1
+            },
+            {
+              "kind": "height",
+              "a": 1,
+              "value": 0.8,
+              "sign": 1,
+              "always": true
+            }
+          ]
+        }
+      ]
+    },
+    "humanoid": {
+      "sha256": "85816f372c826d2094b4a598918233bd9c5843b2439119eece2733bdc2e0d073",
+      "dt": 0.003,
+      "actions": 17,
+      "tasks": [
+        {
+          "steps": 110,
+          "prompt": "Turn right_knee to -30 degrees",
+          "rules": [
+            {
+              "kind": "joint",
+              "a": 7,
+              "value": -0.5235987755982988,
+              "tolerance": 0.08726646259971647
+            }
+          ]
+        },
+        {
+          "steps": 155,
+          "prompt": "Move torso 5 cm forward",
+          "rules": [
+            {
+              "kind": "displace",
+              "a": 1,
+              "value": 0.05,
+              "axis": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "arms": [
+    "nominal",
+    "linear",
+    "physics",
+    "v2",
+    "v2_null",
+    "informed"
+  ],
+  "seeds": [
+    3181,
+    8117,
+    17431
+  ],
+  "shifts": [
+    "mass",
+    "payload",
+    "mixed"
+  ],
+  "budget": 49,
+  "stages": 3
+}

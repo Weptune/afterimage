@@ -1,0 +1,15 @@
+{
+  "mlp_minus_linear_y_mae_mm": -2.5487164836873646,
+  "y_ci95": [
+    -3.15922,
+    -1.94162
+  ],
+  "success_ci95": [
+    -0.0026,
+    0.02474
+  ],
+  "success_gain": 0.010416666666666666,
+  "maximum_absolute_y_mm": 13.090440329251152,
+  "decisions_with_an_exit": 229,
+  "solvable": 229
+}

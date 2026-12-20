@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Hidden physics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091820;color:#e9f4f5;font:15px/1.5 system-ui}
+main{max-width:1060px;margin:auto;padding:32px 3vw}small{color:#78e4d2;font-weight:700;letter-spacing:2px}
+h1{font-size:clamp(28px,4vw,44px);margin:5px 0;letter-spacing:-.04em}p,footer{color:#b4cbd5;margin:6px 0 18px}
+nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}select,button{background:#183542;color:#edf7ff;border:1px solid #385663;border-radius:7px;padding:9px;font:inherit;cursor:pointer}
+button:hover,button.active{border-color:#71dfcb;background:#23525b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+article{background:#102b37;padding:15px;border-radius:12px}svg{display:block;width:100%;background:#091b24;border-radius:8px;margin:12px 0}
+.line{justify-content:space-between}b{font-size:18px}input{accent-color:#70dbc8}input[type=range]{flex:1}footer{margin-top:20px;font-size:14px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}nav{gap:6px}}
+</style><main>
+<small>AFTERIMAGE &nbsp; / &nbsp; HIDDEN PHYSICS &nbsp; / &nbsp; PROBE</small>
+<h1>Same launch, two possible futures</h1>
+<p>Both worlds have the same visible arena, goal and starting puck. Reveal the three demonstration paths to see what distinguishes them.</p>
+<nav><select id="world" aria-label="Physics split"></select><select id="task" aria-label="Objective"></select>
+<select id="goal" aria-label="Goal"><option value="0">Goal A</option><option value="1">Goal B</option></select>
+<select id="action" aria-label="Impulse"></select></nav>
+<div class="grid" id="plots"></div>
+<nav><label><input type="checkbox" id="demos" checked> Show demonstrations</label>
+<label><input type="checkbox" id="answer" checked> Show simulator answer</label>
+<input type="range" min="0" max="20" value="20" id="tick" aria-label="Query time"><span id="time"></span></nav>
+<p id="summary"></p><nav id="picks"></nav>
+<footer>Thin dotted paths show three separate launches from the gray point. The solid path shows the same selected impulse in both worlds. The ring marks the requested position or protected area. Scores use the complete one-second trajectory. The best common action maximizes average utility with no way to distinguish the worlds. Each example uses the first stored pair in its group. All curves come from simulation.</footer>
+</main><script>
+const rows=/*DATA*/,el=id=>document.getElementById(id),colors=['#73edca','#ffb36d'];
+const labels=['Familiar · mass','Familiar · drag','Familiar · bounce','Extreme · mass','Extreme · drag','Extreme · bounce','Combined properties','New law · dry friction','New law · turning force'];
+function options(id,items){el(id).innerHTML=items.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}
+options('world',labels);options('task',['Place','Rendezvous','Handoff','Clearance','Depart']);
+options('action',Array.from({length:25},(_,i)=>'Launch '+(i+1)));
+el('world').value=8;
+function plot(r,i,a,mark,t,show){
+ const X=x=>20+420*(x-r.lo[0])/(r.hi[0]-r.lo[0]), Y=y=>20+420*(r.hi[1]-y)/(r.hi[0]-r.lo[0]);
+ const height=Y(r.lo[1])+20, scale=420/(r.hi[0]-r.lo[0]);
+ const dot=(p,size,c)=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+size+'" fill="'+c+'"/>';
+ const path=(ps,c,style)=>'<polyline fill="none" points="'+ps.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'" stroke="'+c+'" '+style+'/>';
+ let html='<svg viewBox="0 0 460 '+height+'"><rect x="20" y="20" width="420" height="'+(height-40)+'" fill="none" stroke="#436373" stroke-width="4"/>';
+ html+='<circle cx="'+X(mark[0])+'" cy="'+Y(mark[1])+'" r="'+(scale*[.105,.08,.105,.22,.105][+el('task').value])+'" stroke="#e5ecf6" stroke-dasharray="5 4" fill="none"/>';
+ if(el('demos').checked){
+   r.demos[i].forEach((p,j)=>html+=path([r.reset,...p],['#b7c9fe','#e5afe7','#89c2e4'][j],'stroke-width="2" stroke-dasharray="4 4"'));
+   html+=dot(r.reset,5,'#90a6b9');
+ }
+ html+=dot(r.start,5,'white');
+ if(show){const ps=[r.start,...r.paths[i][a].slice(0,t)];html+=path(ps,colors[i],'stroke-width="3"')+dot(ps[ps.length-1],.055*scale,colors[i])}
+ return html+'</svg>'
+}
+function render(reset=false){
+ const r=rows[+el('world').value],task=+el('task').value,g=+el('goal').value,t=+el('tick').value;
+ const show=el('answer').checked, u=r.reward.map(v=>v[task][g]),best=v=>v.indexOf(Math.max(...v));
+ const both=u[0].map((v,i)=>(v+u[1][i])/2),common=best(both),picks=u.map(best);
+ if(reset)el('action').value=show?common:0;
+ const a=+el('action').value, mark=r.goals[g].slice(...([0,3].includes(task)?[2,4]:[0,2]));
+ el('plots').innerHTML=u.map((v,i)=>{
+   const detail=r.params[i].map((x,j)=>x!==r.params[1-i][j]?['Mass ','Drag ','Bounce ','Dry decel. ','Turn rate '][j]+x.toFixed(2):'').filter(Boolean).join(' · ');
+   return '<article><div class="line"><b style="color:'+colors[i]+'">World '+('AB'[i])+'</b><span>'+(show?'Utility '+v[a].toFixed(3):'Outcome hidden')+'</span></div>'+plot(r,i,a,mark,t,show)+(show?detail:'Physics hidden')+'</article>'
+ }).join('');
+ el('time').textContent=(t*.05).toFixed(2)+' s';
+ const end=r.paths.map(p=>p[a][19]),gap=Math.hypot(end[0][0]-end[1][0],end[0][1]-end[1][1]);
+ el('summary').textContent='Impulse ('+r.menu[a].map(x=>x.toFixed(2)).join(', ')+') N·s'+(show?'   ·   Endpoints differ by '+(100*gap).toFixed(1)+' cm. Best common score '+both[common].toFixed(3)+'. With physics known '+((u[0][picks[0]]+u[1][picks[1]])/2).toFixed(3)+'.':'');
+ el('picks').innerHTML=show?[common,...picks].map((p,j)=>'<button data-index="'+p+'" class="'+(a===p?'active':'')+'">'+['Best common','Best for A','Best for B'][j]+' · '+(p+1)+'</button>').join(''):''
+}
+for(const id of ['world','task','goal'])el(id).onchange=()=>render(true);
+for(const id of ['action','demos','answer','tick'])el(id).oninput=()=>render();
+el('picks').onclick=e=>{if(e.target.dataset.index!==undefined){el('action').value=e.target.dataset.index;render()}};
+render(true)
+</script></html>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1010" viewBox="0 0 980 1010">
+<rect width="100%" height="100%" fill="#fafbf8"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="32" y="36" font-size="14" fill="#006e6c" font-weight="700" text-anchor="start">AFTERIMAGE    /    64 HELD-OUT LAYOUTS    /    256 HIDDEN STOPS</text>
+<text x="32" y="77" font-size="30" fill="#152f40" font-weight="700" text-anchor="start">Where can we recover the hidden puck position?</text>
+<text x="32" y="107" font-size="17" fill="#506973" font-weight="400" text-anchor="start">Mean absolute lateral error in mm. Lower is better. Each row uses a separate decoder.</text>
+<text x="32" y="143" font-size="16" fill="#a1481a" font-weight="600" text-anchor="start">●   No push supplied again</text>
+<text x="285" y="143" font-size="16" fill="#006e6c" font-weight="600" text-anchor="start">●   Representation with push and home commands</text>
+<text x="843" y="177" font-size="14" fill="#a1481a" font-weight="700" text-anchor="middle">No push</text>
+<text x="920" y="177" font-size="14" fill="#006e6c" font-weight="700" text-anchor="middle">+ Push</text>
+<text x="286" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">0</text>
+<line x1="286" x2="286" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="366" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">10</text>
+<line x1="366" x2="366" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="446" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">20</text>
+<line x1="446" x2="446" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="526" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">30</text>
+<line x1="526" x2="526" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="606" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">40</text>
+<line x1="606" x2="606" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="686" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">50</text>
+<line x1="686" x2="686" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<text x="766" y="177" font-size="14" fill="#506973" font-weight="400" text-anchor="middle">60</text>
+<line x1="766" x2="766" y1="188" y2="942" stroke="#dfe7e7" stroke-width="1"/>
+<rect x="23" y="190" width="934" height="32" rx="5" fill="#e9efee"/>
+<text x="32" y="212" font-size="16" fill="#152f40" font-weight="700" text-anchor="start">Starting image and imagined push</text>
+<text x="32" y="249" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">DINO patch tokens</text>
+<line x1="583.3562400000001" x2="629.8444" y1="239" y2="239" stroke="#a1481a" stroke-width="2"/>
+<circle cx="606.3383374883108" cy="239" r="4.5" fill="#a1481a"/>
+<text x="843" y="249" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">40.0</text>
+<line x1="418.874" x2="458.67712" y1="249" y2="249" stroke="#006e6c" stroke-width="2"/>
+<circle cx="437.95585995887285" cy="249" r="4.5" fill="#006e6c"/>
+<text x="920" y="249" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">19.0</text>
+<text x="32" y="282" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Input projection</text>
+<line x1="585.2495200000001" x2="631.2968000000001" y1="272" y2="272" stroke="#a1481a" stroke-width="2"/>
+<circle cx="608.1437637075969" cy="272" r="4.5" fill="#a1481a"/>
+<text x="843" y="282" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">40.3</text>
+<line x1="419.76544" x2="461.38455999999996" y1="282" y2="282" stroke="#006e6c" stroke-width="2"/>
+<circle cx="439.6075674561927" cy="282" r="4.5" fill="#006e6c"/>
+<text x="920" y="282" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">19.2</text>
+<text x="32" y="315" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">After aiming</text>
+<line x1="579.5304" x2="646.3999200000001" y1="305" y2="305" stroke="#a1481a" stroke-width="2"/>
+<circle cx="612.1401456892517" cy="305" r="4.5" fill="#a1481a"/>
+<text x="843" y="315" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">40.8</text>
+<line x1="426.27792" x2="464.71088" y1="315" y2="315" stroke="#006e6c" stroke-width="2"/>
+<circle cx="444.6287948429472" cy="315" r="4.5" fill="#006e6c"/>
+<text x="920" y="315" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">19.8</text>
+<text x="32" y="348" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">After striking</text>
+<line x1="562.25584" x2="621.50504" y1="338" y2="338" stroke="#a1481a" stroke-width="2"/>
+<circle cx="591.7147339742049" cy="338" r="4.5" fill="#a1481a"/>
+<text x="843" y="348" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">38.2</text>
+<line x1="446.82264" x2="490.77376000000004" y1="348" y2="348" stroke="#006e6c" stroke-width="2"/>
+<circle cx="467.7992910473076" cy="348" r="4.5" fill="#006e6c"/>
+<text x="920" y="348" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">22.7</text>
+<text x="32" y="381" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">After first retraction step</text>
+<line x1="594.52568" x2="662.23312" y1="371" y2="371" stroke="#a1481a" stroke-width="2"/>
+<circle cx="627.506811500592" cy="371" r="4.5" fill="#a1481a"/>
+<text x="843" y="381" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">42.7</text>
+<line x1="515.4632" x2="573.9312" y1="381" y2="381" stroke="#006e6c" stroke-width="2"/>
+<circle cx="543.9988303159479" cy="381" r="4.5" fill="#006e6c"/>
+<text x="920" y="381" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">32.2</text>
+<text x="32" y="414" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Puck hidden</text>
+<line x1="595.81816" x2="662.80504" y1="404" y2="404" stroke="#a1481a" stroke-width="2"/>
+<circle cx="628.4533479236571" cy="404" r="4.5" fill="#a1481a"/>
+<text x="843" y="414" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">42.8</text>
+<line x1="518.15848" x2="577.33656" y1="414" y2="414" stroke="#006e6c" stroke-width="2"/>
+<circle cx="546.825242360376" cy="414" r="4.5" fill="#006e6c"/>
+<text x="920" y="414" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">32.6</text>
+<text x="32" y="447" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">End of silent delay</text>
+<line x1="591.53696" x2="662.21864" y1="437" y2="437" stroke="#a1481a" stroke-width="2"/>
+<circle cx="625.9794939027926" cy="437" r="4.5" fill="#a1481a"/>
+<text x="843" y="447" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">42.5</text>
+<line x1="520.98608" x2="579.2552000000001" y1="447" y2="447" stroke="#006e6c" stroke-width="2"/>
+<circle cx="549.2799670268525" cy="447" r="4.5" fill="#006e6c"/>
+<text x="920" y="447" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">32.9</text>
+<rect x="23" y="471" width="934" height="32" rx="5" fill="#e9efee"/>
+<text x="32" y="493" font-size="16" fill="#152f40" font-weight="700" text-anchor="start">Separate states at the end of the delay</text>
+<text x="32" y="530" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Imagined branch difference</text>
+<line x1="477.40672" x2="517.17616" y1="520" y2="520" stroke="#a1481a" stroke-width="2"/>
+<circle cx="496.96155507825034" cy="520" r="4.5" fill="#a1481a"/>
+<text x="843" y="530" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">26.4</text>
+<line x1="412.16552" x2="445.79632000000004" y1="530" y2="530" stroke="#006e6c" stroke-width="2"/>
+<circle cx="428.2508802803585" cy="530" r="4.5" fill="#006e6c"/>
+<text x="920" y="530" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">17.8</text>
+<text x="32" y="563" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Imagined reference grid</text>
+<line x1="580.66376" x2="626.39688" y1="553" y2="553" stroke="#a1481a" stroke-width="2"/>
+<circle cx="603.4041653581535" cy="553" r="4.5" fill="#a1481a"/>
+<text x="843" y="563" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">39.7</text>
+<line x1="423.31272" x2="460.16216" y1="563" y2="563" stroke="#006e6c" stroke-width="2"/>
+<circle cx="441.10982639734726" cy="563" r="4.5" fill="#006e6c"/>
+<text x="920" y="563" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">19.4</text>
+<text x="32" y="596" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Imagined memory slots</text>
+<line x1="653.28208" x2="709.32704" y1="586" y2="586" stroke="#a1481a" stroke-width="2"/>
+<circle cx="681.2498003153266" cy="586" r="4.5" fill="#a1481a"/>
+<text x="843" y="596" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">49.4</text>
+<line x1="652.73336" x2="709.86384" y1="596" y2="596" stroke="#006e6c" stroke-width="2"/>
+<circle cx="681.0968407269394" cy="596" r="4.5" fill="#006e6c"/>
+<text x="920" y="596" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">49.4</text>
+<text x="32" y="629" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Observed memory slots</text>
+<line x1="674.364" x2="716.35472" y1="619" y2="619" stroke="#a1481a" stroke-width="2"/>
+<circle cx="695.1059927334918" cy="619" r="4.5" fill="#a1481a"/>
+<text x="843" y="629" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">51.1</text>
+<line x1="635.78168" x2="684.87352" y1="629" y2="629" stroke="#006e6c" stroke-width="2"/>
+<circle cx="660.1112491345674" cy="629" r="4.5" fill="#006e6c"/>
+<text x="920" y="629" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">46.8</text>
+<text x="32" y="662" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Observed branch grid</text>
+<line x1="715.57248" x2="750.32208" y1="652" y2="652" stroke="#a1481a" stroke-width="2"/>
+<circle cx="733.000849970818" cy="652" r="4.5" fill="#a1481a"/>
+<text x="843" y="662" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">55.9</text>
+<line x1="686.37616" x2="729.36328" y1="662" y2="662" stroke="#006e6c" stroke-width="2"/>
+<circle cx="708.0150601544813" cy="662" r="4.5" fill="#006e6c"/>
+<text x="920" y="662" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">52.8</text>
+<rect x="23" y="686" width="934" height="32" rx="5" fill="#e9efee"/>
+<text x="32" y="708" font-size="16" fill="#152f40" font-weight="700" text-anchor="start">Imagined second shot and outcome head</text>
+<text x="32" y="745" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Terminal grid, center shot</text>
+<line x1="602.16376" x2="657.52432" y1="735" y2="735" stroke="#a1481a" stroke-width="2"/>
+<circle cx="629.9148223090364" cy="735" r="4.5" fill="#a1481a"/>
+<text x="843" y="745" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">43.0</text>
+<line x1="506.6612" x2="561.9832799999999" y1="745" y2="745" stroke="#006e6c" stroke-width="2"/>
+<circle cx="533.5102225521192" cy="745" r="4.5" fill="#006e6c"/>
+<text x="920" y="745" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">30.9</text>
+<text x="32" y="778" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Convolution 1</text>
+<line x1="719.1288" x2="778.36976" y1="768" y2="768" stroke="#a1481a" stroke-width="2"/>
+<circle cx="747.9360837997085" cy="768" r="4.5" fill="#a1481a"/>
+<text x="843" y="778" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">57.7</text>
+<line x1="621.466" x2="685.0145600000001" y1="778" y2="778" stroke="#006e6c" stroke-width="2"/>
+<circle cx="652.0293199814031" cy="778" r="4.5" fill="#006e6c"/>
+<text x="920" y="778" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">45.8</text>
+<text x="32" y="811" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Convolution 2</text>
+<line x1="714.99984" x2="749.9414400000001" y1="801" y2="801" stroke="#a1481a" stroke-width="2"/>
+<circle cx="732.6372258402896" cy="801" r="4.5" fill="#a1481a"/>
+<text x="843" y="811" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">55.8</text>
+<line x1="680.3163999999999" x2="728.8592" y1="811" y2="811" stroke="#006e6c" stroke-width="2"/>
+<circle cx="704.1464461842243" cy="811" r="4.5" fill="#006e6c"/>
+<text x="920" y="811" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">52.3</text>
+<text x="32" y="844" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Convolution 3</text>
+<line x1="716.12504" x2="750.91832" y1="834" y2="834" stroke="#a1481a" stroke-width="2"/>
+<circle cx="733.6953199598001" cy="834" r="4.5" fill="#a1481a"/>
+<text x="843" y="844" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">56.0</text>
+<line x1="690.2955999999999" x2="737.29024" y1="844" y2="844" stroke="#006e6c" stroke-width="2"/>
+<circle cx="713.5242197586379" cy="844" r="4.5" fill="#006e6c"/>
+<text x="920" y="844" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">53.4</text>
+<text x="32" y="877" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Penultimate features</text>
+<line x1="715.61392" x2="750.69768" y1="867" y2="867" stroke="#a1481a" stroke-width="2"/>
+<circle cx="733.291155508692" cy="867" r="4.5" fill="#a1481a"/>
+<text x="843" y="877" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">55.9</text>
+<line x1="685.45768" x2="729.33896" y1="877" y2="877" stroke="#006e6c" stroke-width="2"/>
+<circle cx="707.3681586620824" cy="877" r="4.5" fill="#006e6c"/>
+<text x="920" y="877" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">52.7</text>
+<text x="32" y="910" font-size="16" fill="#152f40" font-weight="400" text-anchor="start">Exit and contact, all shots</text>
+<line x1="715.77576" x2="750.66584" y1="900" y2="900" stroke="#a1481a" stroke-width="2"/>
+<circle cx="733.3172271260073" cy="900" r="4.5" fill="#a1481a"/>
+<text x="843" y="910" font-size="16" fill="#a1481a" font-weight="600" text-anchor="middle">55.9</text>
+<line x1="687.1824799999999" x2="729.9159999999999" y1="910" y2="910" stroke="#006e6c" stroke-width="2"/>
+<circle cx="708.7361650014254" cy="910" r="4.5" fill="#006e6c"/>
+<text x="920" y="910" font-size="16" fill="#006e6c" font-weight="600" text-anchor="middle">52.8</text>
+<text x="32" y="967" font-size="14" fill="#506973" font-weight="400" text-anchor="start">Lines show 95% intervals from whole-layout resampling. Position estimates target the stop before the second shot.</text>
+<text x="32" y="989" font-size="14" fill="#506973" font-weight="400" text-anchor="start">Grid probes can use home to align patches. Calibrated linear baseline 6.1 mm. Command-only baseline 52.8 mm.</text>
+</g></svg>

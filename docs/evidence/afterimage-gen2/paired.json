@@ -1,0 +1,114 @@
+{
+  "all": {
+    "worlds": 20,
+    "lowerErrorWorlds": 15,
+    "goals": 145,
+    "selected": 115,
+    "match": 99,
+    "selectedOnly": 26,
+    "matchOnly": 10,
+    "swapped": 1,
+    "meanDifference": [
+      -0.05679403635493841,
+      0.1103448275862069
+    ],
+    "fdeInterval": [
+      -0.1005280082390135,
+      -0.02013079781822803
+    ],
+    "bothInterval": [
+      0.027586206896551724,
+      0.189873417721519
+    ]
+  },
+  "byCell": {
+    "familiar": {
+      "worlds": 10,
+      "lowerErrorWorlds": 10,
+      "goals": 45,
+      "selected": 43,
+      "match": 39,
+      "selectedOnly": 4,
+      "matchOnly": 0,
+      "swapped": 0,
+      "meanDifference": [
+        -0.10521748303885613,
+        0.08888888888888889
+      ],
+      "fdeInterval": [
+        -0.1604304306800771,
+        -0.05485475399616784
+      ],
+      "bothInterval": [
+        0.022727272727272728,
+        0.1590909090909091
+      ]
+    },
+    "new-law": {
+      "worlds": 10,
+      "lowerErrorWorlds": 4,
+      "goals": 37,
+      "selected": 21,
+      "match": 11,
+      "selectedOnly": 14,
+      "matchOnly": 4,
+      "swapped": 1,
+      "meanDifference": [
+        -0.051332939086862685,
+        0.2702702702702703
+      ],
+      "fdeInterval": [
+        -0.17784374503388142,
+        0.05719200041644843
+      ],
+      "bothInterval": [
+        0.02702702702702703,
+        0.4864864864864865
+      ]
+    },
+    "new-world": {
+      "worlds": 10,
+      "lowerErrorWorlds": 10,
+      "goals": 36,
+      "selected": 35,
+      "match": 36,
+      "selectedOnly": 0,
+      "matchOnly": 1,
+      "swapped": 0,
+      "meanDifference": [
+        -0.06475184556964807,
+        -0.027777777777777776
+      ],
+      "fdeInterval": [
+        -0.11028344977301817,
+        -0.030508064718706047
+      ],
+      "bothInterval": [
+        -0.08571428571428572,
+        0
+      ]
+    },
+    "both": {
+      "worlds": 10,
+      "lowerErrorWorlds": 4,
+      "goals": 27,
+      "selected": 16,
+      "match": 13,
+      "selectedOnly": 8,
+      "matchOnly": 5,
+      "swapped": 0,
+      "meanDifference": [
+        0.02231675022492685,
+        0.1111111111111111
+      ],
+      "fdeInterval": [
+        -0.056646635530533486,
+        0.1001966758978375
+      ],
+      "bothInterval": [
+        -0.08,
+        0.32142857142857145
+      ]
+    }
+  }
+}

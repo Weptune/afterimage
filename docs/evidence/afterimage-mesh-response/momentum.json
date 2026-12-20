@@ -1,0 +1,89 @@
+{
+  "arm": "momentum",
+  "params": 5028328,
+  "width": 416,
+  "seed": 473,
+  "epochs": 6,
+  "order": "7cc5eae56d8cd2783690e72017c8ca817d232c3df2f7a5a9f3314499ac966acb",
+  "data": "bd1f41c1e0ef150c9e5dbc4645dec80203c3a8a8f1cc14917157168c08777d0e",
+  "initial": "73ec08b688b4c2920288b8671aeeb3afa098d7beb1436f8546b5b39a49f95c29",
+  "lr": 0.0003,
+  "extra_weight": 1.0,
+  "history": [
+    {
+      "base": 2.4124,
+      "position": 0.330001,
+      "velocity": 0.807499,
+      "spin": 0.219061,
+      "timing": 0.61152,
+      "any": 0.64715,
+      "support": 0.766743,
+      "momentum": 0.565743,
+      "grad_norm": 107.489235,
+      "elapsed_s": 17.58
+    },
+    {
+      "base": 1.561847,
+      "position": 0.176945,
+      "velocity": 0.43608,
+      "spin": 0.21389,
+      "timing": 0.441134,
+      "any": 0.514073,
+      "support": 0.738582,
+      "momentum": 0.486525,
+      "grad_norm": 95.113625,
+      "elapsed_s": 34.4
+    },
+    {
+      "base": 1.313685,
+      "position": 0.152754,
+      "velocity": 0.362974,
+      "spin": 0.206569,
+      "timing": 0.345562,
+      "any": 0.415874,
+      "support": 0.732031,
+      "momentum": 0.432025,
+      "grad_norm": 90.802216,
+      "elapsed_s": 51.26
+    },
+    {
+      "base": 1.161391,
+      "position": 0.131744,
+      "velocity": 0.327385,
+      "spin": 0.205672,
+      "timing": 0.296495,
+      "any": 0.37106,
+      "support": 0.714477,
+      "momentum": 0.390209,
+      "grad_norm": 94.105995,
+      "elapsed_s": 68.21
+    },
+    {
+      "base": 0.980335,
+      "position": 0.101763,
+      "velocity": 0.289872,
+      "spin": 0.201807,
+      "timing": 0.24144,
+      "any": 0.330336,
+      "support": 0.711998,
+      "momentum": 0.356976,
+      "grad_norm": 78.20533,
+      "elapsed_s": 85.23
+    },
+    {
+      "base": 0.883293,
+      "position": 0.087585,
+      "velocity": 0.2688,
+      "spin": 0.200336,
+      "timing": 0.215264,
+      "any": 0.292616,
+      "support": 0.707146,
+      "momentum": 0.323557,
+      "grad_norm": 71.710625,
+      "elapsed_s": 102.07
+    }
+  ],
+  "updates": 1152,
+  "peak_mib": 171.56,
+  "checkpoint_sha256": "9f5ca7843d6e6920fc7adaca5591fe4aeeabbfc5f02941c437b5bc297ac7bf22"
+}

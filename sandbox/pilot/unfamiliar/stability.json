@@ -1,0 +1,194 @@
+{
+  "checks": {
+    "dev": "0cc8e996bc934d3c6ab0011baaa0d3a9966dcf6c312318ab54fd9edc6bbf6b60",
+    "test": "64b06aa640490ea25d448825ca3417c0b7d3fda4f45e14f73dff068d22322a05"
+  },
+  "rows": [
+    {
+      "split": "dev",
+      "hz": 120,
+      "group": "motion",
+      "cases": 72,
+      "tested": 215,
+      "accepted": 215,
+      "retained": 72,
+      "common": 72
+    },
+    {
+      "split": "dev",
+      "hz": 120,
+      "group": "geometry",
+      "cases": 48,
+      "tested": 113,
+      "accepted": 113,
+      "retained": 48,
+      "common": 48
+    },
+    {
+      "split": "dev",
+      "hz": 120,
+      "group": "delivery",
+      "cases": 20,
+      "tested": 20,
+      "accepted": 20,
+      "retained": 20,
+      "common": 20,
+      "medianGoalDistance": 0.11101370913695413
+    },
+    {
+      "split": "dev",
+      "hz": 240,
+      "group": "motion",
+      "cases": 72,
+      "tested": 215,
+      "accepted": 146,
+      "retained": 67,
+      "common": 67
+    },
+    {
+      "split": "dev",
+      "hz": 240,
+      "group": "geometry",
+      "cases": 48,
+      "tested": 113,
+      "accepted": 82,
+      "retained": 44,
+      "common": 44
+    },
+    {
+      "split": "dev",
+      "hz": 240,
+      "group": "delivery",
+      "cases": 20,
+      "tested": 20,
+      "accepted": 17,
+      "retained": 17,
+      "common": 17,
+      "medianGoalDistance": 0.16292980587576683
+    },
+    {
+      "split": "dev",
+      "hz": 480,
+      "group": "motion",
+      "cases": 72,
+      "tested": 215,
+      "accepted": 56,
+      "retained": 34,
+      "common": 29
+    },
+    {
+      "split": "dev",
+      "hz": 480,
+      "group": "geometry",
+      "cases": 48,
+      "tested": 113,
+      "accepted": 25,
+      "retained": 22,
+      "common": 20
+    },
+    {
+      "split": "dev",
+      "hz": 480,
+      "group": "delivery",
+      "cases": 20,
+      "tested": 20,
+      "accepted": 5,
+      "retained": 5,
+      "common": 5,
+      "medianGoalDistance": 0.31249762056960206
+    },
+    {
+      "split": "test",
+      "hz": 120,
+      "group": "motion",
+      "cases": 48,
+      "tested": 146,
+      "accepted": 146,
+      "retained": 48,
+      "common": 48
+    },
+    {
+      "split": "test",
+      "hz": 120,
+      "group": "geometry",
+      "cases": 20,
+      "tested": 51,
+      "accepted": 51,
+      "retained": 20,
+      "common": 20
+    },
+    {
+      "split": "test",
+      "hz": 120,
+      "group": "delivery",
+      "cases": 11,
+      "tested": 11,
+      "accepted": 11,
+      "retained": 11,
+      "common": 11,
+      "medianGoalDistance": 0.13639954675139795
+    },
+    {
+      "split": "test",
+      "hz": 240,
+      "group": "motion",
+      "cases": 48,
+      "tested": 146,
+      "accepted": 93,
+      "retained": 43,
+      "common": 43
+    },
+    {
+      "split": "test",
+      "hz": 240,
+      "group": "geometry",
+      "cases": 20,
+      "tested": 51,
+      "accepted": 33,
+      "retained": 18,
+      "common": 18
+    },
+    {
+      "split": "test",
+      "hz": 240,
+      "group": "delivery",
+      "cases": 11,
+      "tested": 11,
+      "accepted": 9,
+      "retained": 9,
+      "common": 9,
+      "medianGoalDistance": 0.13780007746163572
+    },
+    {
+      "split": "test",
+      "hz": 480,
+      "group": "motion",
+      "cases": 48,
+      "tested": 146,
+      "accepted": 44,
+      "retained": 32,
+      "common": 27
+    },
+    {
+      "split": "test",
+      "hz": 480,
+      "group": "geometry",
+      "cases": 20,
+      "tested": 51,
+      "accepted": 12,
+      "retained": 9,
+      "common": 8
+    },
+    {
+      "split": "test",
+      "hz": 480,
+      "group": "delivery",
+      "cases": 11,
+      "tested": 11,
+      "accepted": 4,
+      "retained": 4,
+      "common": 4,
+      "medianGoalDistance": 0.3245887919261078
+    }
+  ]
+}

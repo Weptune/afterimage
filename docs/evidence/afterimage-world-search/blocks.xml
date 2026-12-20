@@ -1,0 +1,16 @@
+<mujoco model="Two red blocks">
+  <option timestep="0.004"/>
+  <default>
+    <geom type="box" size=".048 .048 .16" mass=".25" rgba=".85 .12 .12 1"/>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="2 2 .1" rgba=".7 .7 .7 1"/>
+    <body name="ball" pos="-.8 0 .08">
+      <freejoint/>
+      <geom type="sphere" size=".08" mass=".45" rgba=".9 .65 .1 1"/>
+    </body>
+    <body name="left" pos="0 .094 .16"><freejoint/><geom/></body>
+    <body name="right" pos="0 -.094 .16"><freejoint/><geom/></body>
+    <body name="protected" pos=".50 0 .16"><freejoint/><geom rgba=".12 .3 .9 1"/></body>
+  </worldbody>
+</mujoco>

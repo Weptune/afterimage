@@ -1,0 +1,49 @@
+{
+  "seed": 18122702,
+  "count": 256,
+  "dt": 0.05,
+  "frames": 20,
+  "files": {
+    "pegs/inputs.npz": "d31aa73dc662333cf6f1331091b498af96cf1a5f6621da68750a08e4cde332a2",
+    "pegs/clips.npz": "3305249709cff2c6262e0abffe2779e0d88c66b5528ce685a1ecac522c9b79ef",
+    "pegs/truth.npz": "5facee5f0e42ac9b09766484006e0eb3b53c2482536783be6cd434f64b6653ca",
+    "tether/inputs.npz": "70f059ea9ae1ba437a2d612bd91d44e93cd599f11a45153265d2fef146cb94f5",
+    "tether/clips.npz": "278b53c88ae2cfcf64bd665ff92be7c5fdd14ad70ee6b999cb7fc362a1e21381",
+    "tether/truth.npz": "8b320678cc1c9fdc4e75c160baf7b123f6bd166341730d65a9b2f8aacc0ca6f6",
+    "swing/inputs.npz": "33bc7516e62711cbd581e520c043141fe915618a64f53ddf924668ef0468d36f",
+    "swing/clips.npz": "cbc05220b2167f90d3b9188918d86b11fd7f1558e8b9c7a8f7cda28c2d488a45",
+    "swing/truth.npz": "650078646d934ba321c5b43f3a4e88c3b777ec1df9e1e0001cc791f643733102",
+    "field/inputs.npz": "2430c6a8e96a0c9c61d2a259bc0902ec4e77f45be1a1c4a71a9e285b637a68d4",
+    "field/clips.npz": "6de1500371070684618ea2fbc52af0af362dc0281e84f2e7213abab838aab0f6",
+    "field/truth.npz": "7ca909ee6061b7f57164f4a05b43d6a8ab0ceca0d4d155308c839f8f04ce9764"
+  },
+  "checkpoint_lock": "406fbe5096aa015a27cbe3832da1bb73c7996c11373d5bdd93e883d99cecd6bd",
+  "checkpoints": {
+    "direct": [
+      "771d6d2e4a573c1bd23b4a733611b5db05e1cb0b50fc67b589686fd6fd1808f1",
+      "d292817d09423dc6824671825ed3e8339fd93acf21d8b57427785407e4b968d2",
+      "38fa1e248f39185b7d4518605ca0d7c01eddb03d7e4ceff8e82d574f22787ccf",
+      "2c4d108a1971d6498d1060b837a9fe5902f37e7fee6f9298602977a60b4798e1",
+      "27756a54006da0e6ee564aeb3335fe23b292b5af6e05ae4b5552a3a8c67e8378"
+    ],
+    "rollout": [
+      "4f5cf3a33c0e8be55f4a986116edf5f22b59ae4c6e751b6334643cb5a8d13082",
+      "4cc1fe6b2abe231abef1173c21661a353d15ff9b823350fd823921711229e103",
+      "c00c3a51838c87f1a924d8613d1bc4dc19e4fdd93d4254385bdd8b4dc64dbc03",
+      "25306ee6de716299ed047c164a0e38e1b8626e6be97f82bfa9b0ad3a116fddcd",
+      "1168caf07571a7c65c86243796fe01e06a8c60a704db3657e699375814aa55aa"
+    ]
+  },
+  "primary": "direct_context and rollout_context each minus three-clip replay, macro realized utility over 4 held worlds and all 5 tasks",
+  "controls": "trained hybrid minus replay, rollout minus direct, matching vs wrong clips, blank encoder and wrong encoder alone, independent motion, no-field subset",
+  "source": {
+    "demo_memory": "284adf2d8c71ede6c47bf6adbf2b39b9b78c1533c6c6c8e0d18f1455e837dde4",
+    "build_demo": "a0a76ca63ce5a28aad793fb5150ac94dc3c5a9022857f35aea21b7e7ee79cf08",
+    "suite_worlds": "35e4c77a2bca8b26db8b24032d1e88af1ac6974e00d85f0a77983eb1c7da37f6",
+    "suite_tasks": "0420059e14d5fd6ba280ee305178c9e0412f407fdd64686b17431592abc2b9ac",
+    "transfer_models": "fb8d9611368df0389967b30800acab759937471546292397b1006259a08e9528"
+  },
+  "lock": "d8dc2bc0647e67b88044673e7278499426435d33d7864ddef889f228bcd0ac4e",
+  "previous": "c01d6f3b4fe5beec3c31cc40b34878b70db498162f08f83fc95aefbf6c38e104",
+  "unique_starts": 4096
+}

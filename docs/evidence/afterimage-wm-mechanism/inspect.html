@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · What carries the push?</title>
+<style>
+body{margin:auto;max-width:960px;background:#0c1821;color:#edf5fc;font:16px/1.55 system-ui;padding:4vw}
+header,nav,h2,article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #364653;padding-bottom:14px}b{color:#68e1c4}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:22px 0 0}
+p,small{color:#afbfce}select{font:inherit;background:#152737;color:inherit;padding:9px;max-width:100%;border:1px solid #537187;border-radius:6px}
+nav{justify-content:start;margin:22px 0}h2{font-size:17px;margin:0 0 12px}
+section{background:#142533;border-radius:10px;padding:18px;margin:14px 0}
+article{border-top:1px solid #304554;padding:10px 0}aside{font-size:14px;min-width:125px}
+.band{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;min-width:240px;flex:1}
+i{height:28px;border-radius:2px}i.hit{outline:3px solid #ffbc67;outline-offset:1px}
+output{font-variant-numeric:tabular-nums;font-size:14px;min-width:136px;text-align:right}mark{color:#ffbc67;background:none}
+</style>
+<header><b>AFTERIMAGE &nbsp; / &nbsp; 08</b><small>Frozen checkpoint replay · Four decisions</small></header>
+<h1>What carries the first push?</h1>
+<p>The puck is hidden. Exchange one part of the model’s state between two pushes at the same starting position. Compare its chosen aim against the original simulator outcomes.</p>
+<nav><select id="change" aria-label="Intervention"></select><select id="menu" aria-label="Aims"><option value="fresh">Fresh aims</option><option value="grid">Standard grid</option></select></nav>
+<small>Lower to higher aim in mm &nbsp; · &nbsp; <b>■ Brighter green means more exits</b> &nbsp; · &nbsp; <mark>□ Model pick</mark></small>
+<div id="panels"></div><p>Each shot is scored at −5, 0 and +5 mm. Hover over an aim for its simulator result. These are recorded decisions on one familiar layout. The update 95 and 100 weights come from the same imagined run.</p>
+<script>
+const d={"menus": {"grid": [[-120, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120], [[2, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3]]], "fresh": [[-117.9113632888745, -110.665419738361, -96.24603611452308, -89.03124675942476, -78.06558972577665, -66.86572545668275, -59.52789296551464, -47.08093106359373, -41.76735658625725, -30.625578390117973, -21.62528939331562, -10.973136585616327, 3.010414538273615, 6.508898634652654, 22.48742067276227, 27.005653081638634, 42.106334526831944, 52.93188465523805, 61.66749517938347, 69.58270866819014, 76.13227193277902, 91.54272458700389, 97.91270859711946, 111.79882567672732, 117.11460718886097], [[3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3]]]}, "examples": [["Swap spatial changes between pushes", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [13, 23, 3, 13], "fresh": [13, 23, 4, 13]}], ["Swap private slots between pushes", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}], ["Clear spatial changes", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [16, 16, 16, 16], "fresh": [14, 10, 14, 10]}], ["Erase private slots", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [5, 13, 14, 23], "fresh": [6, 16, 15, 23]}], ["Disable all memory reads throughout", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [10, 16, 16, 23], "fresh": [11, 16, 14, 23]}], ["Compare updates 95 and 100", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}], ["Visual input projection from update 100", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [3, 16, 11, 6], "fresh": [3, 16, 11, 6]}], ["Visual input projection from update 95", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [9, 13, 14, 22], "fresh": [9, 15, 14, 22]}], ["Spatial attention from update 100", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [2, 13, 11, 6], "fresh": [2, 16, 11, 6]}], ["Spatial attention from update 95", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [8, 17, 21, 18], "fresh": [9, 17, 21, 19]}], ["Visual output projection from update 100", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [5, 1, 8, 6], "fresh": [4, 1, 7, 6]}], ["Visual output projection from update 95", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [9, 17, 19, 18], "fresh": [9, 17, 19, 19]}], ["First three shot steps with update 100 weights", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [1, 13, 11, 19], "fresh": [1, 2, 11, 17]}], ["Shot steps 2 and 3 with update 100 weights", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [2, 1, 11, 6], "fresh": [2, 1, 11, 6]}], ["Full shot with update 100 weights", {"grid": [4, 5, 5, 6], "fresh": [3, 5, 4, 6]}, {"grid": [1, 13, 11, 19], "fresh": [1, 13, 11, 17]}], ["Compare with repeat", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [9, 13, 11, 20], "fresh": [10, 13, 19, 20]}], ["Compare with choice1", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [11, 11, 12, 11], "fresh": [11, 11, 12, 11]}], ["Compare with choice2", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [8, 10, 8, 24], "fresh": [8, 10, 8, 10]}], ["Compare with observed", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [11, 12, 11, 12], "fresh": [11, 14, 11, 14]}], ["Compare with observed choice", {"grid": [3, 13, 13, 23], "fresh": [4, 13, 13, 23]}, {"grid": [11, 17, 11, 17], "fresh": [11, 16, 11, 16]}]]},el=id=>document.getElementById(id)
+d.examples.forEach((r,i)=>el('change').add(new Option(r[0],i)))
+function draw(){
+ const j=Number(el('change').value), ex=d.examples[j],key=el('menu').value,[aim,y]=d.menus[key]
+ const box=el('panels');box.innerHTML=''
+ const labels=j===5?['Update 95','Update 100']:[j<5||j>=15||[7,9,11].includes(j)?'Update 100':'Update 95',ex[0]]
+ for(let k=0;k<2;k++){
+  const panel=document.createElement('section'), picks=ex[k+1][key], total=picks.reduce((s,v,i)=>s+y[i][v],0)
+  panel.innerHTML='<h2>'+labels[k]+'<b>'+total+' / 12 exits</b></h2>'
+  for(const i of [0,2,1,3]){
+   const a=document.createElement('article'), band=document.createElement('div'), p=picks[i]
+   a.innerHTML='<aside>Start '+'AB'[i%2]+' · Push '+(i<2?1:2)+'</aside>'
+   band.className='band'
+   aim.forEach((x,n)=>{
+    const b=document.createElement('i'),hits=y[i][n]
+    b.style.background=['#304759','#236b63','#3c9d8c','#68e1c4'][hits]
+    if(n===p)b.className='hit'
+    b.title=x.toFixed(2)+' mm · '+hits+'/3 exits'
+    band.appendChild(b)
+   })
+   a.appendChild(band)
+   const result=document.createElement('output')
+   result.innerHTML='<mark>'+aim[p].toFixed(2)+' mm</mark> · '+y[i][p]+'/3'
+   a.appendChild(result);panel.appendChild(a)
+  }
+  box.appendChild(panel)
+ }
+}
+el('change').onchange=el('menu').onchange=draw
+draw()
+</script></html>

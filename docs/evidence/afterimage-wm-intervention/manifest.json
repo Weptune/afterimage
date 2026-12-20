@@ -1,0 +1,16 @@
+{
+  "seed": 18122645,
+  "train": 192,
+  "dev": 128,
+  "files": {
+    "train/public.npz": "b5c2ef3c5891192d9e573568828ceb95af7db3059b70ec33113e67e24b5e9ddc",
+    "train/truth.npz": "97609ce8b1b46d81feb78ee641f9df9e63491c873d6a85e1f5c1c7ef81d5d3c7",
+    "dev/public.npz": "d524721ce2c2350263487d19c06dee3e54597bf4584a40ea1004d295830d3973",
+    "dev/truth.npz": "6095ec2e7e7392995e6fa66683f702b1b08ef30f89c324f5086deb96bbca4106"
+  },
+  "source": {
+    "intervention": "805135460738779636e636313e986226c41a51850fed25410b413f74cee6a012",
+    "build_intervention": "d514430fe44da52e54a8ff2e54e361a0dcf33a90492d1b9453cd21e151bfa047",
+    "cascade": "4a6d3a6d90fb53ccedd8ad8fa404e706c37864fecb176fff67ae95b39c0d1d77"
+  }
+}

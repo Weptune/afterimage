@@ -1,0 +1,5356 @@
+{
+  "all": {
+    "goals": 294,
+    "pairs": 400,
+    "worlds": 40,
+    "runs": {
+      "residual3181": {
+        "analytic": 219,
+        "sameModel": 237,
+        "oracle": 237,
+        "random": 212.25,
+        "oracleSides": 521,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.2771100322923821,
+        "futureErrorPicker": 229,
+        "replay": {
+          "solved": 227,
+          "gains": 11,
+          "losses": 3,
+          "sides": 508,
+          "switched": 154,
+          "fde": 0.2906631876418805
+        },
+        "actor": {
+          "solved": 228,
+          "gains": 12,
+          "losses": 3,
+          "sides": 509,
+          "switched": 153,
+          "fde": 0.29267408980620707
+        },
+        "late": {
+          "solved": 227,
+          "gains": 12,
+          "losses": 4,
+          "sides": 509,
+          "switched": 162,
+          "fde": 0.28835443139146305
+        },
+        "margin": {
+          "solved": 222,
+          "gains": 6,
+          "losses": 3,
+          "sides": 503,
+          "switched": 83,
+          "fde": 0.2900697277657165
+        },
+        "learned": 209,
+        "decisions": {
+          "onlyLearned": 22,
+          "onlyAnalytic": 38,
+          "correctLearned": 13,
+          "correctAnalytic": 34,
+          "tiedErrors": 0,
+          "accuracy": 0.7833333333333333,
+          "alwaysAnalytic": 0.6333333333333333,
+          "balanced": 0.742822966507177,
+          "auc": 0.8863636363636364
+        },
+        "futureErrorTest": {
+          "different": 584,
+          "correct": 468,
+          "alwaysAnalytic": 402
+        }
+      },
+      "counterfactual3181": {
+        "analytic": 219,
+        "sameModel": 236,
+        "oracle": 236,
+        "random": 217.0,
+        "oracleSides": 520,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.27697074297584856,
+        "futureErrorPicker": 231,
+        "replay": {
+          "solved": 226,
+          "gains": 10,
+          "losses": 3,
+          "sides": 506,
+          "switched": 160,
+          "fde": 0.2903100917117255
+        },
+        "actor": {
+          "solved": 226,
+          "gains": 10,
+          "losses": 3,
+          "sides": 506,
+          "switched": 158,
+          "fde": 0.28878620691000295
+        },
+        "late": {
+          "solved": 225,
+          "gains": 12,
+          "losses": 6,
+          "sides": 507,
+          "switched": 170,
+          "fde": 0.2896838915378312
+        },
+        "margin": {
+          "solved": 223,
+          "gains": 6,
+          "losses": 2,
+          "sides": 504,
+          "switched": 83,
+          "fde": 0.2901642311848317
+        },
+        "learned": 218,
+        "decisions": {
+          "onlyLearned": 21,
+          "onlyAnalytic": 25,
+          "correctLearned": 11,
+          "correctAnalytic": 21,
+          "tiedErrors": 0,
+          "accuracy": 0.6956521739130435,
+          "alwaysAnalytic": 0.5434782608695652,
+          "balanced": 0.6819047619047619,
+          "auc": 0.8057142857142857
+        },
+        "futureErrorTest": {
+          "different": 583,
+          "correct": 465,
+          "alwaysAnalytic": 397
+        }
+      },
+      "residual6287": {
+        "analytic": 219,
+        "sameModel": 232,
+        "oracle": 233,
+        "random": 212.75,
+        "oracleSides": 519,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.2758880536281566,
+        "futureErrorPicker": 230,
+        "replay": {
+          "solved": 223,
+          "gains": 7,
+          "losses": 3,
+          "sides": 505,
+          "switched": 123,
+          "fde": 0.29236869831500867
+        },
+        "actor": {
+          "solved": 222,
+          "gains": 7,
+          "losses": 4,
+          "sides": 504,
+          "switched": 132,
+          "fde": 0.296163291513486
+        },
+        "late": {
+          "solved": 224,
+          "gains": 8,
+          "losses": 3,
+          "sides": 506,
+          "switched": 139,
+          "fde": 0.2931079268828928
+        },
+        "margin": {
+          "solved": 221,
+          "gains": 4,
+          "losses": 2,
+          "sides": 502,
+          "switched": 69,
+          "fde": 0.2900634336959705
+        },
+        "learned": 210,
+        "decisions": {
+          "onlyLearned": 20,
+          "onlyAnalytic": 34,
+          "correctLearned": 9,
+          "correctAnalytic": 31,
+          "tiedErrors": 0,
+          "accuracy": 0.7407407407407407,
+          "alwaysAnalytic": 0.6296296296296297,
+          "balanced": 0.6808823529411765,
+          "auc": 0.8117647058823529
+        },
+        "futureErrorTest": {
+          "different": 580,
+          "correct": 464,
+          "alwaysAnalytic": 421
+        }
+      },
+      "counterfactual6287": {
+        "analytic": 219,
+        "sameModel": 232,
+        "oracle": 232,
+        "random": 213.0,
+        "oracleSides": 516,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.28067809239820674,
+        "futureErrorPicker": 226,
+        "replay": {
+          "solved": 223,
+          "gains": 7,
+          "losses": 3,
+          "sides": 505,
+          "switched": 145,
+          "fde": 0.29471326848671237
+        },
+        "actor": {
+          "solved": 227,
+          "gains": 10,
+          "losses": 2,
+          "sides": 508,
+          "switched": 141,
+          "fde": 0.29346274190032795
+        },
+        "late": {
+          "solved": 223,
+          "gains": 9,
+          "losses": 5,
+          "sides": 505,
+          "switched": 158,
+          "fde": 0.29745104246062654
+        },
+        "margin": {
+          "solved": 219,
+          "gains": 2,
+          "losses": 2,
+          "sides": 501,
+          "switched": 75,
+          "fde": 0.293372924383392
+        },
+        "learned": 210,
+        "decisions": {
+          "onlyLearned": 17,
+          "onlyAnalytic": 32,
+          "correctLearned": 9,
+          "correctAnalytic": 29,
+          "tiedErrors": 0,
+          "accuracy": 0.7755102040816326,
+          "alwaysAnalytic": 0.6530612244897959,
+          "balanced": 0.7178308823529411,
+          "auc": 0.8180147058823529
+        },
+        "futureErrorTest": {
+          "different": 582,
+          "correct": 475,
+          "alwaysAnalytic": 414
+        }
+      },
+      "residual9011": {
+        "analytic": 219,
+        "sameModel": 233,
+        "oracle": 233,
+        "random": 213.0,
+        "oracleSides": 518,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.27171092295275456,
+        "futureErrorPicker": 228,
+        "replay": {
+          "solved": 225,
+          "gains": 9,
+          "losses": 3,
+          "sides": 504,
+          "switched": 163,
+          "fde": 0.28494641999945736
+        },
+        "actor": {
+          "solved": 223,
+          "gains": 8,
+          "losses": 4,
+          "sides": 502,
+          "switched": 165,
+          "fde": 0.28777729684253445
+        },
+        "late": {
+          "solved": 227,
+          "gains": 10,
+          "losses": 2,
+          "sides": 506,
+          "switched": 164,
+          "fde": 0.28464356121133955
+        },
+        "margin": {
+          "solved": 227,
+          "gains": 9,
+          "losses": 1,
+          "sides": 509,
+          "switched": 95,
+          "fde": 0.2843825655743528
+        },
+        "learned": 209,
+        "decisions": {
+          "onlyLearned": 19,
+          "onlyAnalytic": 32,
+          "correctLearned": 11,
+          "correctAnalytic": 26,
+          "tiedErrors": 0,
+          "accuracy": 0.7254901960784313,
+          "alwaysAnalytic": 0.6274509803921569,
+          "balanced": 0.6957236842105263,
+          "auc": 0.8618421052631579
+        },
+        "futureErrorTest": {
+          "different": 586,
+          "correct": 469,
+          "alwaysAnalytic": 403
+        }
+      },
+      "counterfactual9011": {
+        "analytic": 219,
+        "sameModel": 231,
+        "oracle": 233,
+        "random": 208.25,
+        "oracleSides": 518,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.27288363255316583,
+        "futureErrorPicker": 227,
+        "replay": {
+          "solved": 218,
+          "gains": 5,
+          "losses": 6,
+          "sides": 500,
+          "switched": 135,
+          "fde": 0.2883260774079104
+        },
+        "actor": {
+          "solved": 218,
+          "gains": 4,
+          "losses": 5,
+          "sides": 498,
+          "switched": 131,
+          "fde": 0.288566850352179
+        },
+        "late": {
+          "solved": 221,
+          "gains": 9,
+          "losses": 7,
+          "sides": 501,
+          "switched": 151,
+          "fde": 0.28939851246394704
+        },
+        "margin": {
+          "solved": 218,
+          "gains": 3,
+          "losses": 4,
+          "sides": 499,
+          "switched": 80,
+          "fde": 0.2878389093081196
+        },
+        "learned": 200,
+        "decisions": {
+          "onlyLearned": 19,
+          "onlyAnalytic": 43,
+          "correctLearned": 8,
+          "correctAnalytic": 36,
+          "tiedErrors": 0,
+          "accuracy": 0.7096774193548387,
+          "alwaysAnalytic": 0.6935483870967742,
+          "balanced": 0.6291309669522644,
+          "auc": 0.7515299877600979
+        },
+        "futureErrorTest": {
+          "different": 583,
+          "correct": 467,
+          "alwaysAnalytic": 414
+        }
+      },
+      "allSeven": {
+        "analytic": 219,
+        "sameModel": 246,
+        "oracle": 247,
+        "random": 209.48979591836735,
+        "oracleSides": 535,
+        "fdeAnalytic": 0.29513224003718963,
+        "fdeOracle": 0.2555468588510963,
+        "futureErrorPicker": 234,
+        "replay": {
+          "solved": 228,
+          "gains": 14,
+          "losses": 5,
+          "sides": 507,
+          "switched": 249,
+          "fde": 0.2845440869578864
+        },
+        "actor": {
+          "solved": 227,
+          "gains": 15,
+          "losses": 7,
+          "sides": 508,
+          "switched": 253,
+          "fde": 0.2880725989216565
+        },
+        "late": {
+          "solved": 227,
+          "gains": 17,
+          "losses": 9,
+          "sides": 507,
+          "switched": 256,
+          "fde": 0.285987594332794
+        },
+        "margin": {
+          "solved": 225,
+          "gains": 11,
+          "losses": 5,
+          "sides": 506,
+          "switched": 171,
+          "fde": 0.2817543998072277
+        }
+      }
+    },
+    "summary": {
+      "residual": {
+        "meanCounts": {
+          "analytic": 219.0,
+          "sameModel": 234.0,
+          "oracle": 234.33333333333331,
+          "random": 212.66666666666669,
+          "replay": 225.0,
+          "replayGains": 9.0,
+          "replayLosses": 2.9999999999999996,
+          "actor": 224.33333333333334,
+          "actorGains": 9.0,
+          "actorLosses": 3.666666666666666,
+          "late": 226.0,
+          "lateGains": 10.0,
+          "lateLosses": 3.0,
+          "margin": 223.33333333333334,
+          "marginGains": 6.333333333333334,
+          "marginLosses": 1.9999999999999998
+        },
+        "fde": {
+          "replay": 0.28932610198544884,
+          "actor": 0.2922048927207425,
+          "late": 0.2887019731618985,
+          "margin": 0.2881719090120132
+        },
+        "fdeOracle": 0.27490300295776443,
+        "fdeAnalytic": 0.29513224003718963,
+        "decisions": {
+          "onlyLearned": 61,
+          "onlyAnalytic": 104,
+          "correctLearned": 33,
+          "correctAnalytic": 91,
+          "tiedErrors": 0,
+          "accuracy": 0.7515151515151515,
+          "alwaysAnalytic": 0.6303030303030303,
+          "balanced": 0.7079918032786885,
+          "auc": 0.8464691046658259
+        },
+        "futureErrorTest": {
+          "different": 1750,
+          "correct": 1401,
+          "alwaysAnalytic": 1226
+        },
+        "pairedChange": {
+          "sameModel": {
+            "mean": 0.05102040816326531,
+            "interval": [
+              0.025724918258475303,
+              0.08009645469300851
+            ]
+          },
+          "oracle": {
+            "mean": 0.05215419501133786,
+            "interval": [
+              0.026436781609195402,
+              0.08138365670584902
+            ]
+          },
+          "replay": {
+            "mean": 0.02040816326530612,
+            "interval": [
+              0.0022371364653243813,
+              0.04040584415584413
+            ]
+          },
+          "margin": {
+            "mean": 0.014739229024943309,
+            "interval": [
+              -0.0010895942535430025,
+              0.03234003593145381
+            ]
+          },
+          "actor": {
+            "mean": 0.018140589569160995,
+            "interval": [
+              -0.0012079498571881963,
+              0.039735099337748346
+            ]
+          },
+          "late": {
+            "mean": 0.023809523809523808,
+            "interval": [
+              0.004644956978487228,
+              0.04564834473539355
+            ]
+          }
+        }
+      },
+      "counterfactual": {
+        "meanCounts": {
+          "analytic": 219.0,
+          "sameModel": 233.0,
+          "oracle": 233.66666666666669,
+          "random": 212.75,
+          "replay": 222.33333333333331,
+          "replayGains": 7.333333333333333,
+          "replayLosses": 3.9999999999999996,
+          "actor": 223.66666666666666,
+          "actorGains": 8.0,
+          "actorLosses": 3.333333333333333,
+          "late": 223.0,
+          "lateGains": 10.0,
+          "lateLosses": 5.999999999999999,
+          "margin": 220.0,
+          "marginGains": 3.666666666666666,
+          "marginLosses": 2.6666666666666665
+        },
+        "fde": {
+          "replay": 0.2911164792021161,
+          "actor": 0.29027193305416993,
+          "late": 0.2921778154874683,
+          "margin": 0.29045868829211446
+        },
+        "fdeOracle": 0.27684415597574036,
+        "fdeAnalytic": 0.29513224003718963,
+        "decisions": {
+          "onlyLearned": 57,
+          "onlyAnalytic": 100,
+          "correctLearned": 28,
+          "correctAnalytic": 86,
+          "tiedErrors": 0,
+          "accuracy": 0.7261146496815286,
+          "alwaysAnalytic": 0.6369426751592356,
+          "balanced": 0.6756140350877193,
+          "auc": 0.7912280701754386
+        },
+        "futureErrorTest": {
+          "different": 1748,
+          "correct": 1407,
+          "alwaysAnalytic": 1225
+        },
+        "pairedChange": {
+          "sameModel": {
+            "mean": 0.047619047619047616,
+            "interval": [
+              0.027872144792876502,
+              0.07000141242937852
+            ]
+          },
+          "oracle": {
+            "mean": 0.04988662131519274,
+            "interval": [
+              0.029579067121729235,
+              0.07232807845084407
+            ]
+          },
+          "replay": {
+            "mean": 0.011337868480725622,
+            "interval": [
+              -0.006849315068493154,
+              0.030204962243797193
+            ]
+          },
+          "margin": {
+            "mean": 0.0034013605442176856,
+            "interval": [
+              -0.009165388411277186,
+              0.017421602787456445
+            ]
+          },
+          "actor": {
+            "mean": 0.015873015873015872,
+            "interval": [
+              -0.0022831050228310514,
+              0.03502425693932694
+            ]
+          },
+          "late": {
+            "mean": 0.013605442176870746,
+            "interval": [
+              -0.011002825374788404,
+              0.04026937023877409
+            ]
+          }
+        }
+      },
+      "allSeven": {
+        "meanCounts": {
+          "analytic": 219.0,
+          "sameModel": 246.0,
+          "oracle": 247.0,
+          "random": 209.48979591836735,
+          "replay": 228.0,
+          "replayGains": 14.0,
+          "replayLosses": 5.0,
+          "actor": 227.0,
+          "actorGains": 15.0,
+          "actorLosses": 7.0,
+          "late": 227.0,
+          "lateGains": 17.0,
+          "lateLosses": 9.0,
+          "margin": 225.0,
+          "marginGains": 11.0,
+          "marginLosses": 5.0
+        },
+        "fde": {
+          "replay": 0.2845440869578864,
+          "actor": 0.2880725989216565,
+          "late": 0.285987594332794,
+          "margin": 0.2817543998072277
+        },
+        "fdeOracle": 0.2555468588510963,
+        "fdeAnalytic": 0.29513224003718963,
+        "pairedChange": {
+          "sameModel": {
+            "mean": 0.09183673469387756,
+            "interval": [
+              0.06270111386138613,
+              0.12211221122112212
+            ]
+          },
+          "oracle": {
+            "mean": 0.09523809523809523,
+            "interval": [
+              0.06666112956810631,
+              0.125
+            ]
+          },
+          "replay": {
+            "mean": 0.030612244897959183,
+            "interval": [
+              0.0,
+              0.06312379786675991
+            ]
+          },
+          "margin": {
+            "mean": 0.02040816326530612,
+            "interval": [
+              -0.006734006734006734,
+              0.04912280701754386
+            ]
+          },
+          "actor": {
+            "mean": 0.027210884353741496,
+            "interval": [
+              -0.006896551724137931,
+              0.06397846710346702
+            ]
+          },
+          "late": {
+            "mean": 0.027210884353741496,
+            "interval": [
+              -0.010273972602739725,
+              0.06521739130434782
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cells": {
+    "familiar": {
+      "goals": 94,
+      "pairs": 120,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 91.0,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.046033262296556667,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 44,
+            "fde": 0.0536390088884148
+          },
+          "actor": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 40,
+            "fde": 0.0535675114072088
+          },
+          "late": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 44,
+            "fde": 0.05380225774844611
+          },
+          "margin": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 35,
+            "fde": 0.053058237049774554
+          },
+          "learned": 89,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 1,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.9,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 164,
+            "correct": 136,
+            "alwaysAnalytic": 131
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 91.5,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.04736381028494849,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 92,
+            "gains": 0,
+            "losses": 1,
+            "sides": 186,
+            "switched": 36,
+            "fde": 0.05325974242639012
+          },
+          "actor": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 35,
+            "fde": 0.051909907549056986
+          },
+          "late": {
+            "solved": 91,
+            "gains": 0,
+            "losses": 2,
+            "sides": 185,
+            "switched": 37,
+            "fde": 0.05581552528383522
+          },
+          "margin": {
+            "solved": 93,
+            "gains": 0,
+            "losses": 0,
+            "sides": 187,
+            "switched": 29,
+            "fde": 0.05158957048075545
+          },
+          "learned": 90,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 4,
+            "correctLearned": 0,
+            "correctAnalytic": 3,
+            "tiedErrors": 0,
+            "accuracy": 0.6,
+            "alwaysAnalytic": 0.8,
+            "balanced": 0.375,
+            "auc": 0.75
+          },
+          "futureErrorTest": {
+            "different": 162,
+            "correct": 143,
+            "alwaysAnalytic": 123
+          }
+        },
+        "residual6287": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 91.25,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.047346628216383135,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 32,
+            "fde": 0.055721431260563434
+          },
+          "actor": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 29,
+            "fde": 0.05633233454084731
+          },
+          "late": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 34,
+            "fde": 0.05661658816554845
+          },
+          "margin": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 26,
+            "fde": 0.05437464875126073
+          },
+          "learned": 90,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 1,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.9,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 162,
+            "correct": 144,
+            "alwaysAnalytic": 128
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 92.0,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.04661530404470984,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 92,
+            "gains": 0,
+            "losses": 1,
+            "sides": 186,
+            "switched": 39,
+            "fde": 0.05494705084947923
+          },
+          "actor": {
+            "solved": 94,
+            "gains": 1,
+            "losses": 0,
+            "sides": 188,
+            "switched": 35,
+            "fde": 0.05314930765400018
+          },
+          "late": {
+            "solved": 92,
+            "gains": 0,
+            "losses": 1,
+            "sides": 186,
+            "switched": 37,
+            "fde": 0.055273882993827274
+          },
+          "margin": {
+            "solved": 92,
+            "gains": 0,
+            "losses": 1,
+            "sides": 186,
+            "switched": 31,
+            "fde": 0.054014598359867154
+          },
+          "learned": 91,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 3,
+            "correctLearned": 0,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.5,
+            "alwaysAnalytic": 0.75,
+            "balanced": 0.3333333333333333,
+            "auc": 0.6666666666666666
+          },
+          "futureErrorTest": {
+            "different": 160,
+            "correct": 140,
+            "alwaysAnalytic": 120
+          }
+        },
+        "residual9011": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 91.5,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.04387945708832742,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 94,
+            "gains": 1,
+            "losses": 0,
+            "sides": 188,
+            "switched": 41,
+            "fde": 0.05401054563214099
+          },
+          "actor": {
+            "solved": 94,
+            "gains": 1,
+            "losses": 0,
+            "sides": 188,
+            "switched": 40,
+            "fde": 0.05466129699539619
+          },
+          "late": {
+            "solved": 94,
+            "gains": 1,
+            "losses": 0,
+            "sides": 188,
+            "switched": 38,
+            "fde": 0.0539287861280614
+          },
+          "margin": {
+            "solved": 94,
+            "gains": 1,
+            "losses": 0,
+            "sides": 188,
+            "switched": 32,
+            "fde": 0.05279813905991954
+          },
+          "learned": 90,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 4,
+            "correctLearned": 1,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.8,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 162,
+            "correct": 139,
+            "alwaysAnalytic": 128
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 91.0,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.047835126791747055,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 37,
+            "fde": 0.053174692514578584
+          },
+          "actor": {
+            "solved": 93,
+            "gains": 0,
+            "losses": 0,
+            "sides": 187,
+            "switched": 31,
+            "fde": 0.055382397448064606
+          },
+          "late": {
+            "solved": 92,
+            "gains": 0,
+            "losses": 1,
+            "sides": 186,
+            "switched": 37,
+            "fde": 0.05593042060108259
+          },
+          "margin": {
+            "solved": 93,
+            "gains": 0,
+            "losses": 0,
+            "sides": 187,
+            "switched": 29,
+            "fde": 0.053943406302749616
+          },
+          "learned": 89,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 1,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.9,
+            "auc": 0.8
+          },
+          "futureErrorTest": {
+            "different": 162,
+            "correct": 144,
+            "alwaysAnalytic": 127
+          }
+        },
+        "allSeven": {
+          "analytic": 93,
+          "sameModel": 94,
+          "oracle": 94,
+          "random": 90.22448979591837,
+          "oracleSides": 188,
+          "fdeAnalytic": 0.05743414873910332,
+          "fdeOracle": 0.03828509457833086,
+          "futureErrorPicker": 94,
+          "replay": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 62,
+            "fde": 0.053903583824950106
+          },
+          "actor": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 61,
+            "fde": 0.0547975049891482
+          },
+          "late": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 63,
+            "fde": 0.05646986472200596
+          },
+          "margin": {
+            "solved": 93,
+            "gains": 1,
+            "losses": 1,
+            "sides": 187,
+            "switched": 49,
+            "fde": 0.05124502311053016
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 93.0,
+            "sameModel": 94.0,
+            "oracle": 94.0,
+            "random": 91.25,
+            "replay": 93.33333333333334,
+            "replayGains": 1.0,
+            "replayLosses": 0.6666666666666666,
+            "actor": 93.33333333333334,
+            "actorGains": 1.0,
+            "actorLosses": 0.6666666666666666,
+            "late": 93.33333333333334,
+            "lateGains": 1.0,
+            "lateLosses": 0.6666666666666666,
+            "margin": 93.33333333333334,
+            "marginGains": 1.0,
+            "marginLosses": 0.6666666666666666
+          },
+          "fde": {
+            "replay": 0.05445699526037307,
+            "actor": 0.054853714314484096,
+            "late": 0.05478254401401866,
+            "margin": 0.053410341620318276
+          },
+          "fdeOracle": 0.04575311586708907,
+          "fdeAnalytic": 0.05743414873910332,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 14,
+            "correctLearned": 3,
+            "correctAnalytic": 12,
+            "tiedErrors": 0,
+            "accuracy": 0.8823529411764706,
+            "alwaysAnalytic": 0.8235294117647058,
+            "balanced": 0.9285714285714286,
+            "auc": 0.9285714285714286
+          },
+          "futureErrorTest": {
+            "different": 488,
+            "correct": 419,
+            "alwaysAnalytic": 387
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "oracle": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "replay": {
+              "mean": 0.003546099290780141,
+              "interval": [
+                -0.021052631578947368,
+                0.03225806451612903
+              ]
+            },
+            "margin": {
+              "mean": 0.003546099290780141,
+              "interval": [
+                -0.021052631578947368,
+                0.03225806451612903
+              ]
+            },
+            "actor": {
+              "mean": 0.003546099290780141,
+              "interval": [
+                -0.021052631578947368,
+                0.03225806451612903
+              ]
+            },
+            "late": {
+              "mean": 0.003546099290780141,
+              "interval": [
+                -0.021052631578947368,
+                0.03225806451612903
+              ]
+            }
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 93.0,
+            "sameModel": 94.0,
+            "oracle": 94.0,
+            "random": 91.49999999999999,
+            "replay": 92.33333333333334,
+            "replayGains": 0.3333333333333333,
+            "replayLosses": 1.0,
+            "actor": 93.33333333333333,
+            "actorGains": 0.6666666666666666,
+            "actorLosses": 0.3333333333333333,
+            "late": 91.66666666666666,
+            "lateGains": 0.0,
+            "lateLosses": 1.3333333333333333,
+            "margin": 92.66666666666666,
+            "marginGains": 0.0,
+            "marginLosses": 0.3333333333333333
+          },
+          "fde": {
+            "replay": 0.053793828596815974,
+            "actor": 0.05348053755037393,
+            "late": 0.055673276292915026,
+            "margin": 0.05318252504779073
+          },
+          "fdeOracle": 0.04727141370713513,
+          "fdeAnalytic": 0.05743414873910332,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 12,
+            "correctLearned": 1,
+            "correctAnalytic": 9,
+            "tiedErrors": 0,
+            "accuracy": 0.6666666666666666,
+            "alwaysAnalytic": 0.8,
+            "balanced": 0.5416666666666666,
+            "auc": 0.75
+          },
+          "futureErrorTest": {
+            "different": 484,
+            "correct": 427,
+            "alwaysAnalytic": 370
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "oracle": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "replay": {
+              "mean": -0.007092198581560284,
+              "interval": [
+                -0.025641025641025647,
+                0.007407407407407407
+              ]
+            },
+            "margin": {
+              "mean": -0.003546099290780142,
+              "interval": [
+                -0.011235955056179775,
+                0.0
+              ]
+            },
+            "actor": {
+              "mean": 0.003546099290780141,
+              "interval": [
+                -0.01020408163265306,
+                0.021739130434782608
+              ]
+            },
+            "late": {
+              "mean": -0.014184397163120569,
+              "interval": [
+                -0.0392156862745098,
+                0.0
+              ]
+            }
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 93.0,
+            "sameModel": 94.0,
+            "oracle": 94.0,
+            "random": 90.22448979591837,
+            "replay": 93.0,
+            "replayGains": 1.0,
+            "replayLosses": 1.0,
+            "actor": 93.0,
+            "actorGains": 1.0,
+            "actorLosses": 1.0,
+            "late": 93.0,
+            "lateGains": 1.0,
+            "lateLosses": 1.0,
+            "margin": 93.0,
+            "marginGains": 1.0,
+            "marginLosses": 1.0
+          },
+          "fde": {
+            "replay": 0.053903583824950106,
+            "actor": 0.0547975049891482,
+            "late": 0.05646986472200596,
+            "margin": 0.05124502311053016
+          },
+          "fdeOracle": 0.03828509457833086,
+          "fdeAnalytic": 0.05743414873910332,
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "oracle": {
+              "mean": 0.010638297872340425,
+              "interval": [
+                0.0,
+                0.033707865168539325
+              ]
+            },
+            "replay": {
+              "mean": 0.0,
+              "interval": [
+                -0.031914893617021274,
+                0.031914893617021274
+              ]
+            },
+            "margin": {
+              "mean": 0.0,
+              "interval": [
+                -0.031914893617021274,
+                0.031914893617021274
+              ]
+            },
+            "actor": {
+              "mean": 0.0,
+              "interval": [
+                -0.031914893617021274,
+                0.031914893617021274
+              ]
+            },
+            "late": {
+              "mean": 0.0,
+              "interval": [
+                -0.031914893617021274,
+                0.031914893617021274
+              ]
+            }
+          }
+        }
+      }
+    },
+    "new-law": {
+      "goals": 68,
+      "pairs": 80,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 28,
+          "sameModel": 37,
+          "oracle": 37,
+          "random": 29.5,
+          "oracleSides": 99,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.602715016778853,
+          "futureErrorPicker": 33,
+          "replay": {
+            "solved": 31,
+            "gains": 4,
+            "losses": 1,
+            "sides": 90,
+            "switched": 59,
+            "fde": 0.6286810857081866
+          },
+          "actor": {
+            "solved": 31,
+            "gains": 4,
+            "losses": 1,
+            "sides": 90,
+            "switched": 54,
+            "fde": 0.6314716395083598
+          },
+          "late": {
+            "solved": 32,
+            "gains": 5,
+            "losses": 1,
+            "sides": 92,
+            "switched": 60,
+            "fde": 0.6168584801492495
+          },
+          "margin": {
+            "solved": 28,
+            "gains": 1,
+            "losses": 1,
+            "sides": 87,
+            "switched": 18,
+            "fde": 0.6280366298573193
+          },
+          "learned": 32,
+          "decisions": {
+            "onlyLearned": 12,
+            "onlyAnalytic": 9,
+            "correctLearned": 5,
+            "correctAnalytic": 7,
+            "tiedErrors": 0,
+            "accuracy": 0.5714285714285714,
+            "alwaysAnalytic": 0.42857142857142855,
+            "balanced": 0.5972222222222222,
+            "auc": 0.7407407407407408
+          },
+          "futureErrorTest": {
+            "different": 128,
+            "correct": 87,
+            "alwaysAnalytic": 63
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 28,
+          "sameModel": 35,
+          "oracle": 35,
+          "random": 29.5,
+          "oracleSides": 96,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.5932182067189871,
+          "futureErrorPicker": 34,
+          "replay": {
+            "solved": 30,
+            "gains": 3,
+            "losses": 1,
+            "sides": 88,
+            "switched": 63,
+            "fde": 0.6131163028721087
+          },
+          "actor": {
+            "solved": 30,
+            "gains": 3,
+            "losses": 1,
+            "sides": 88,
+            "switched": 63,
+            "fde": 0.6127943581814969
+          },
+          "late": {
+            "solved": 31,
+            "gains": 4,
+            "losses": 1,
+            "sides": 90,
+            "switched": 64,
+            "fde": 0.607668371662891
+          },
+          "margin": {
+            "solved": 27,
+            "gains": 0,
+            "losses": 1,
+            "sides": 86,
+            "switched": 23,
+            "fde": 0.6206536033940255
+          },
+          "learned": 31,
+          "decisions": {
+            "onlyLearned": 9,
+            "onlyAnalytic": 6,
+            "correctLearned": 3,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.4666666666666667,
+            "alwaysAnalytic": 0.4,
+            "balanced": 0.5,
+            "auc": 0.5925925925925926
+          },
+          "futureErrorTest": {
+            "different": 129,
+            "correct": 89,
+            "alwaysAnalytic": 59
+          }
+        },
+        "residual6287": {
+          "analytic": 28,
+          "sameModel": 34,
+          "oracle": 35,
+          "random": 29.25,
+          "oracleSides": 98,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.5902265506066505,
+          "futureErrorPicker": 33,
+          "replay": {
+            "solved": 28,
+            "gains": 2,
+            "losses": 2,
+            "sides": 88,
+            "switched": 47,
+            "fde": 0.6221032355738857
+          },
+          "actor": {
+            "solved": 28,
+            "gains": 3,
+            "losses": 3,
+            "sides": 88,
+            "switched": 49,
+            "fde": 0.6231991135663453
+          },
+          "late": {
+            "solved": 28,
+            "gains": 2,
+            "losses": 2,
+            "sides": 88,
+            "switched": 48,
+            "fde": 0.6149984829363973
+          },
+          "margin": {
+            "solved": 27,
+            "gains": 0,
+            "losses": 1,
+            "sides": 86,
+            "switched": 15,
+            "fde": 0.6261222228402631
+          },
+          "learned": 31,
+          "decisions": {
+            "onlyLearned": 11,
+            "onlyAnalytic": 8,
+            "correctLearned": 3,
+            "correctAnalytic": 6,
+            "tiedErrors": 0,
+            "accuracy": 0.47368421052631576,
+            "alwaysAnalytic": 0.42105263157894735,
+            "balanced": 0.5113636363636364,
+            "auc": 0.5
+          },
+          "futureErrorTest": {
+            "different": 129,
+            "correct": 82,
+            "alwaysAnalytic": 64
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 28,
+          "sameModel": 33,
+          "oracle": 33,
+          "random": 28.75,
+          "oracleSides": 94,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.6031267590289715,
+          "futureErrorPicker": 32,
+          "replay": {
+            "solved": 31,
+            "gains": 3,
+            "losses": 0,
+            "sides": 90,
+            "switched": 59,
+            "fde": 0.624712500102326
+          },
+          "actor": {
+            "solved": 30,
+            "gains": 3,
+            "losses": 1,
+            "sides": 89,
+            "switched": 57,
+            "fde": 0.6205820966158722
+          },
+          "late": {
+            "solved": 31,
+            "gains": 3,
+            "losses": 0,
+            "sides": 90,
+            "switched": 58,
+            "fde": 0.6217004023391104
+          },
+          "margin": {
+            "solved": 28,
+            "gains": 0,
+            "losses": 0,
+            "sides": 87,
+            "switched": 16,
+            "fde": 0.6277693716800167
+          },
+          "learned": 30,
+          "decisions": {
+            "onlyLearned": 7,
+            "onlyAnalytic": 5,
+            "correctLearned": 3,
+            "correctAnalytic": 5,
+            "tiedErrors": 0,
+            "accuracy": 0.6666666666666666,
+            "alwaysAnalytic": 0.4166666666666667,
+            "balanced": 0.7142857142857143,
+            "auc": 0.7428571428571429
+          },
+          "futureErrorTest": {
+            "different": 131,
+            "correct": 92,
+            "alwaysAnalytic": 66
+          }
+        },
+        "residual9011": {
+          "analytic": 28,
+          "sameModel": 33,
+          "oracle": 33,
+          "random": 29.0,
+          "oracleSides": 95,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.595430958214926,
+          "futureErrorPicker": 32,
+          "replay": {
+            "solved": 29,
+            "gains": 2,
+            "losses": 1,
+            "sides": 87,
+            "switched": 61,
+            "fde": 0.6181154990697758
+          },
+          "actor": {
+            "solved": 28,
+            "gains": 2,
+            "losses": 2,
+            "sides": 86,
+            "switched": 59,
+            "fde": 0.6210418363410758
+          },
+          "late": {
+            "solved": 30,
+            "gains": 3,
+            "losses": 1,
+            "sides": 89,
+            "switched": 57,
+            "fde": 0.6135466623158237
+          },
+          "margin": {
+            "solved": 29,
+            "gains": 2,
+            "losses": 1,
+            "sides": 89,
+            "switched": 24,
+            "fde": 0.6188818732055268
+          },
+          "learned": 30,
+          "decisions": {
+            "onlyLearned": 8,
+            "onlyAnalytic": 6,
+            "correctLearned": 3,
+            "correctAnalytic": 3,
+            "tiedErrors": 0,
+            "accuracy": 0.42857142857142855,
+            "alwaysAnalytic": 0.42857142857142855,
+            "balanced": 0.4375,
+            "auc": 0.6041666666666666
+          },
+          "futureErrorTest": {
+            "different": 130,
+            "correct": 85,
+            "alwaysAnalytic": 65
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 28,
+          "sameModel": 34,
+          "oracle": 36,
+          "random": 28.75,
+          "oracleSides": 98,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.5816970468374756,
+          "futureErrorPicker": 33,
+          "replay": {
+            "solved": 29,
+            "gains": 2,
+            "losses": 1,
+            "sides": 89,
+            "switched": 46,
+            "fde": 0.6097136530385898
+          },
+          "actor": {
+            "solved": 29,
+            "gains": 2,
+            "losses": 1,
+            "sides": 89,
+            "switched": 49,
+            "fde": 0.6087776617977158
+          },
+          "late": {
+            "solved": 31,
+            "gains": 4,
+            "losses": 1,
+            "sides": 90,
+            "switched": 48,
+            "fde": 0.6040777129969118
+          },
+          "margin": {
+            "solved": 28,
+            "gains": 1,
+            "losses": 1,
+            "sides": 88,
+            "switched": 24,
+            "fde": 0.610899216213069
+          },
+          "learned": 29,
+          "decisions": {
+            "onlyLearned": 11,
+            "onlyAnalytic": 11,
+            "correctLearned": 3,
+            "correctAnalytic": 10,
+            "tiedErrors": 0,
+            "accuracy": 0.5909090909090909,
+            "alwaysAnalytic": 0.5,
+            "balanced": 0.5909090909090908,
+            "auc": 0.6611570247933884
+          },
+          "futureErrorTest": {
+            "different": 130,
+            "correct": 90,
+            "alwaysAnalytic": 69
+          }
+        },
+        "allSeven": {
+          "analytic": 28,
+          "sameModel": 42,
+          "oracle": 42,
+          "random": 29.959183673469386,
+          "oracleSides": 106,
+          "fdeAnalytic": 0.6354036206104269,
+          "fdeOracle": 0.5528303189457132,
+          "futureErrorPicker": 34,
+          "replay": {
+            "solved": 31,
+            "gains": 4,
+            "losses": 1,
+            "sides": 90,
+            "switched": 91,
+            "fde": 0.6063205661426865
+          },
+          "actor": {
+            "solved": 30,
+            "gains": 4,
+            "losses": 2,
+            "sides": 89,
+            "switched": 91,
+            "fde": 0.6081694944553224
+          },
+          "late": {
+            "solved": 33,
+            "gains": 7,
+            "losses": 2,
+            "sides": 92,
+            "switched": 88,
+            "fde": 0.5938016036185834
+          },
+          "margin": {
+            "solved": 30,
+            "gains": 3,
+            "losses": 1,
+            "sides": 90,
+            "switched": 55,
+            "fde": 0.6001810279146623
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 28.0,
+            "sameModel": 34.666666666666664,
+            "oracle": 35.0,
+            "random": 29.25,
+            "replay": 29.333333333333332,
+            "replayGains": 2.6666666666666665,
+            "replayLosses": 1.3333333333333333,
+            "actor": 28.999999999999996,
+            "actorGains": 2.9999999999999996,
+            "actorLosses": 2.0,
+            "late": 29.999999999999996,
+            "lateGains": 3.333333333333333,
+            "lateLosses": 1.3333333333333333,
+            "margin": 27.999999999999996,
+            "marginGains": 1.0,
+            "marginLosses": 1.0
+          },
+          "fde": {
+            "replay": 0.6229666067839493,
+            "actor": 0.6252375298052604,
+            "late": 0.6151345418004902,
+            "margin": 0.6243469086343697
+          },
+          "fdeOracle": 0.5961241752001432,
+          "fdeAnalytic": 0.6354036206104269,
+          "decisions": {
+            "onlyLearned": 31,
+            "onlyAnalytic": 23,
+            "correctLearned": 11,
+            "correctAnalytic": 16,
+            "tiedErrors": 0,
+            "accuracy": 0.5,
+            "alwaysAnalytic": 0.42592592592592593,
+            "balanced": 0.5252454417952315,
+            "auc": 0.6115007012622721
+          },
+          "futureErrorTest": {
+            "different": 387,
+            "correct": 254,
+            "alwaysAnalytic": 192
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.09803921568627451,
+              "interval": [
+                0.0392156862745098,
+                0.17142857142857143
+              ]
+            },
+            "oracle": {
+              "mean": 0.10294117647058823,
+              "interval": [
+                0.041025641025641026,
+                0.17647058823529416
+              ]
+            },
+            "replay": {
+              "mean": 0.0196078431372549,
+              "interval": [
+                -0.02487562189054727,
+                0.06372549019607843
+              ]
+            },
+            "margin": {
+              "mean": -3.2653618371328133e-18,
+              "interval": [
+                -0.029422739244951715,
+                0.024509803921568624
+              ]
+            },
+            "actor": {
+              "mean": 0.014705882352941166,
+              "interval": [
+                -0.0358974358974359,
+                0.0639269406392694
+              ]
+            },
+            "late": {
+              "mean": 0.02941176470588235,
+              "interval": [
+                -0.009523809523809528,
+                0.06862745098039215
+              ]
+            }
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 28.0,
+            "sameModel": 34.0,
+            "oracle": 34.666666666666664,
+            "random": 29.0,
+            "replay": 30.0,
+            "replayGains": 2.6666666666666665,
+            "replayLosses": 0.6666666666666666,
+            "actor": 29.666666666666664,
+            "actorGains": 2.6666666666666665,
+            "actorLosses": 1.0,
+            "late": 30.999999999999996,
+            "lateGains": 3.6666666666666665,
+            "lateLosses": 0.6666666666666666,
+            "margin": 27.666666666666668,
+            "marginGains": 0.3333333333333333,
+            "marginLosses": 0.6666666666666666
+          },
+          "fde": {
+            "replay": 0.6158474853376749,
+            "actor": 0.6140513721983615,
+            "late": 0.6111488289996377,
+            "margin": 0.6197740637623704
+          },
+          "fdeOracle": 0.5926806708618114,
+          "fdeAnalytic": 0.6354036206104269,
+          "decisions": {
+            "onlyLearned": 27,
+            "onlyAnalytic": 22,
+            "correctLearned": 9,
+            "correctAnalytic": 19,
+            "tiedErrors": 0,
+            "accuracy": 0.5714285714285714,
+            "alwaysAnalytic": 0.4489795918367347,
+            "balanced": 0.5984848484848485,
+            "auc": 0.6784511784511784
+          },
+          "futureErrorTest": {
+            "different": 390,
+            "correct": 271,
+            "alwaysAnalytic": 194
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.08823529411764706,
+              "interval": [
+                0.0404040404040404,
+                0.14084507042253522
+              ]
+            },
+            "oracle": {
+              "mean": 0.0980392156862745,
+              "interval": [
+                0.046153846153846156,
+                0.15422885572139305
+              ]
+            },
+            "replay": {
+              "mean": 0.02941176470588235,
+              "interval": [
+                -0.009665387894288157,
+                0.06392694063926942
+              ]
+            },
+            "margin": {
+              "mean": -0.004901960784313727,
+              "interval": [
+                -0.030303030303030304,
+                0.013893779342722934
+              ]
+            },
+            "actor": {
+              "mean": 0.024509803921568624,
+              "interval": [
+                -0.014925373134328365,
+                0.0619047619047619
+              ]
+            },
+            "late": {
+              "mean": 0.04411764705882353,
+              "interval": [
+                0.014919885864793677,
+                0.07981220657276994
+              ]
+            }
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 28.0,
+            "sameModel": 42.0,
+            "oracle": 42.0,
+            "random": 29.959183673469386,
+            "replay": 31.0,
+            "replayGains": 4.0,
+            "replayLosses": 1.0,
+            "actor": 30.0,
+            "actorGains": 4.0,
+            "actorLosses": 2.0,
+            "late": 33.0,
+            "lateGains": 7.0,
+            "lateLosses": 2.0,
+            "margin": 30.0,
+            "marginGains": 3.0,
+            "marginLosses": 1.0
+          },
+          "fde": {
+            "replay": 0.6063205661426865,
+            "actor": 0.6081694944553224,
+            "late": 0.5938016036185834,
+            "margin": 0.6001810279146623
+          },
+          "fdeOracle": 0.5528303189457132,
+          "fdeAnalytic": 0.6354036206104269,
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.20588235294117646,
+              "interval": [
+                0.11940298507462686,
+                0.2916666666666667
+              ]
+            },
+            "oracle": {
+              "mean": 0.20588235294117646,
+              "interval": [
+                0.11940298507462686,
+                0.2916666666666667
+              ]
+            },
+            "replay": {
+              "mean": 0.04411764705882353,
+              "interval": [
+                -0.029411764705882353,
+                0.11940298507462686
+              ]
+            },
+            "margin": {
+              "mean": 0.029411764705882353,
+              "interval": [
+                -0.029850746268656716,
+                0.08571428571428572
+              ]
+            },
+            "actor": {
+              "mean": 0.029411764705882353,
+              "interval": [
+                -0.046153846153846156,
+                0.11267605633802817
+              ]
+            },
+            "late": {
+              "mean": 0.07352941176470588,
+              "interval": [
+                0.0,
+                0.15627232142857111
+              ]
+            }
+          }
+        }
+      }
+    },
+    "new-world": {
+      "goals": 78,
+      "pairs": 120,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 72,
+          "sameModel": 76,
+          "oracle": 76,
+          "random": 67.75,
+          "oracleSides": 154,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.0350548155671673,
+          "futureErrorPicker": 76,
+          "replay": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 21,
+            "fde": 0.035567387431884874
+          },
+          "actor": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 25,
+            "fde": 0.03772897124457295
+          },
+          "late": {
+            "solved": 75,
+            "gains": 4,
+            "losses": 1,
+            "sides": 153,
+            "switched": 22,
+            "fde": 0.04049065613483102
+          },
+          "margin": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 19,
+            "fde": 0.03560115227247181
+          },
+          "learned": 65,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 13,
+            "correctLearned": 5,
+            "correctAnalytic": 13,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.7222222222222222,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 160,
+            "correct": 153,
+            "alwaysAnalytic": 134
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 72,
+          "sameModel": 76,
+          "oracle": 76,
+          "random": 71.5,
+          "oracleSides": 154,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.03647962457854494,
+          "futureErrorPicker": 76,
+          "replay": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 25,
+            "fde": 0.03881865894513056
+          },
+          "actor": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 22,
+            "fde": 0.037554793210364375
+          },
+          "late": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 24,
+            "fde": 0.039305373763484655
+          },
+          "margin": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 18,
+            "fde": 0.03794838368492257
+          },
+          "learned": 72,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 5,
+            "correctLearned": 5,
+            "correctAnalytic": 5,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.5,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 161,
+            "correct": 151,
+            "alwaysAnalytic": 135
+          }
+        },
+        "residual6287": {
+          "analytic": 72,
+          "sameModel": 75,
+          "oracle": 75,
+          "random": 67.0,
+          "oracleSides": 153,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.03672176424320503,
+          "futureErrorPicker": 75,
+          "replay": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 17,
+            "fde": 0.03926136653172304
+          },
+          "actor": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 19,
+            "fde": 0.039417498127172275
+          },
+          "late": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 19,
+            "fde": 0.039113133972503634
+          },
+          "margin": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 15,
+            "fde": 0.03720280836694121
+          },
+          "learned": 64,
+          "decisions": {
+            "onlyLearned": 4,
+            "onlyAnalytic": 14,
+            "correctLearned": 4,
+            "correctAnalytic": 14,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.7777777777777778,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 160,
+            "correct": 149,
+            "alwaysAnalytic": 140
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 72,
+          "sameModel": 75,
+          "oracle": 75,
+          "random": 68.0,
+          "oracleSides": 153,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.03704743762893547,
+          "futureErrorPicker": 74,
+          "replay": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 18,
+            "fde": 0.03914005404006315
+          },
+          "actor": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 16,
+            "fde": 0.0383097046744801
+          },
+          "late": {
+            "solved": 73,
+            "gains": 3,
+            "losses": 2,
+            "sides": 151,
+            "switched": 25,
+            "fde": 0.04530154237344868
+          },
+          "margin": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 14,
+            "fde": 0.037520647628207726
+          },
+          "learned": 65,
+          "decisions": {
+            "onlyLearned": 4,
+            "onlyAnalytic": 12,
+            "correctLearned": 3,
+            "correctAnalytic": 12,
+            "tiedErrors": 0,
+            "accuracy": 0.9375,
+            "alwaysAnalytic": 0.75,
+            "balanced": 0.875,
+            "auc": 0.9791666666666666
+          },
+          "futureErrorTest": {
+            "different": 160,
+            "correct": 148,
+            "alwaysAnalytic": 141
+          }
+        },
+        "residual9011": {
+          "analytic": 72,
+          "sameModel": 76,
+          "oracle": 76,
+          "random": 68.5,
+          "oracleSides": 154,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.034179024374554584,
+          "futureErrorPicker": 76,
+          "replay": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 24,
+            "fde": 0.03552880847525464
+          },
+          "actor": {
+            "solved": 75,
+            "gains": 3,
+            "losses": 0,
+            "sides": 153,
+            "switched": 27,
+            "fde": 0.03777912289906889
+          },
+          "late": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 26,
+            "fde": 0.03608980280992841
+          },
+          "margin": {
+            "solved": 76,
+            "gains": 4,
+            "losses": 0,
+            "sides": 154,
+            "switched": 21,
+            "fde": 0.03473492216913695
+          },
+          "learned": 66,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 11,
+            "correctLearned": 5,
+            "correctAnalytic": 11,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.6875,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 162,
+            "correct": 147,
+            "alwaysAnalytic": 132
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 72,
+          "sameModel": 76,
+          "oracle": 76,
+          "random": 67.75,
+          "oracleSides": 154,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.03635289339730077,
+          "futureErrorPicker": 75,
+          "replay": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 19,
+            "fde": 0.03917205624658481
+          },
+          "actor": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 14,
+            "fde": 0.03834407563903128
+          },
+          "late": {
+            "solved": 75,
+            "gains": 4,
+            "losses": 1,
+            "sides": 153,
+            "switched": 23,
+            "fde": 0.04093195517652579
+          },
+          "margin": {
+            "solved": 74,
+            "gains": 2,
+            "losses": 0,
+            "sides": 152,
+            "switched": 12,
+            "fde": 0.03873945499423135
+          },
+          "learned": 65,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 13,
+            "correctLearned": 3,
+            "correctAnalytic": 13,
+            "tiedErrors": 0,
+            "accuracy": 0.8888888888888888,
+            "alwaysAnalytic": 0.7222222222222222,
+            "balanced": 0.8,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 160,
+            "correct": 143,
+            "alwaysAnalytic": 136
+          }
+        },
+        "allSeven": {
+          "analytic": 72,
+          "sameModel": 77,
+          "oracle": 77,
+          "random": 66.63265306122449,
+          "oracleSides": 155,
+          "fdeAnalytic": 0.041796966178107506,
+          "fdeOracle": 0.030360229038234026,
+          "futureErrorPicker": 77,
+          "replay": {
+            "solved": 77,
+            "gains": 5,
+            "losses": 0,
+            "sides": 155,
+            "switched": 39,
+            "fde": 0.034720941573176387
+          },
+          "actor": {
+            "solved": 77,
+            "gains": 5,
+            "losses": 0,
+            "sides": 155,
+            "switched": 38,
+            "fde": 0.034815424208612604
+          },
+          "late": {
+            "solved": 76,
+            "gains": 5,
+            "losses": 1,
+            "sides": 154,
+            "switched": 40,
+            "fde": 0.036927510783272985
+          },
+          "margin": {
+            "solved": 77,
+            "gains": 5,
+            "losses": 0,
+            "sides": 155,
+            "switched": 33,
+            "fde": 0.03281926064755951
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 72.0,
+            "sameModel": 75.66666666666667,
+            "oracle": 75.66666666666667,
+            "random": 67.75,
+            "replay": 75.66666666666667,
+            "replayGains": 3.6666666666666665,
+            "replayLosses": 0.0,
+            "actor": 74.66666666666666,
+            "actorGains": 2.6666666666666665,
+            "actorLosses": 0.0,
+            "late": 75.33333333333334,
+            "lateGains": 3.6666666666666665,
+            "lateLosses": 0.3333333333333333,
+            "margin": 75.66666666666667,
+            "marginGains": 3.6666666666666665,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.03678585414628752,
+            "actor": 0.03830853075693804,
+            "late": 0.03856453097242102,
+            "margin": 0.03584629426951666
+          },
+          "fdeOracle": 0.035318534728308974,
+          "fdeAnalytic": 0.041796966178107506,
+          "decisions": {
+            "onlyLearned": 14,
+            "onlyAnalytic": 38,
+            "correctLearned": 14,
+            "correctAnalytic": 38,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.7307692307692307,
+            "balanced": 1.0,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 482,
+            "correct": 449,
+            "alwaysAnalytic": 406
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.012345679012345678,
+                0.08861462728551325
+              ]
+            },
+            "oracle": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.012345679012345678,
+                0.08861462728551325
+              ]
+            },
+            "replay": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.012345679012345678,
+                0.08861462728551325
+              ]
+            },
+            "margin": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.012345679012345678,
+                0.08861462728551325
+              ]
+            },
+            "actor": {
+              "mean": 0.034188034188034185,
+              "interval": [
+                0.004629629629629629,
+                0.06837606837606837
+              ]
+            },
+            "late": {
+              "mean": 0.04273504273504273,
+              "interval": [
+                0.004385964912280701,
+                0.08641975308641975
+              ]
+            }
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 72.0,
+            "sameModel": 75.66666666666667,
+            "oracle": 75.66666666666667,
+            "random": 69.08333333333333,
+            "replay": 74.66666666666666,
+            "replayGains": 2.6666666666666665,
+            "replayLosses": 0.0,
+            "actor": 74.33333333333333,
+            "actorGains": 2.333333333333333,
+            "actorLosses": 0.0,
+            "late": 74.66666666666667,
+            "lateGains": 3.6666666666666665,
+            "lateLosses": 1.0,
+            "margin": 74.66666666666666,
+            "marginGains": 2.6666666666666665,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.03904358974392618,
+            "actor": 0.038069524507958585,
+            "late": 0.041846290437819705,
+            "margin": 0.038069495435787214
+          },
+          "fdeOracle": 0.0366266518682604,
+          "fdeAnalytic": 0.041796966178107506,
+          "decisions": {
+            "onlyLearned": 14,
+            "onlyAnalytic": 30,
+            "correctLearned": 11,
+            "correctAnalytic": 30,
+            "tiedErrors": 0,
+            "accuracy": 0.9318181818181818,
+            "alwaysAnalytic": 0.6818181818181818,
+            "balanced": 0.8928571428571428,
+            "auc": 0.9928571428571428
+          },
+          "futureErrorTest": {
+            "different": 481,
+            "correct": 442,
+            "alwaysAnalytic": 412
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.0136986301369863,
+                0.08433734939759036
+              ]
+            },
+            "oracle": {
+              "mean": 0.04700854700854701,
+              "interval": [
+                0.0136986301369863,
+                0.08433734939759036
+              ]
+            },
+            "replay": {
+              "mean": 0.034188034188034185,
+              "interval": [
+                0.004629629629629629,
+                0.06751054852320675
+              ]
+            },
+            "margin": {
+              "mean": 0.034188034188034185,
+              "interval": [
+                0.004629629629629629,
+                0.06751054852320675
+              ]
+            },
+            "actor": {
+              "mean": 0.029914529914529912,
+              "interval": [
+                0.0,
+                0.0642570281124498
+              ]
+            },
+            "late": {
+              "mean": 0.03418803418803418,
+              "interval": [
+                -0.00900900900900901,
+                0.07662835249042145
+              ]
+            }
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 72.0,
+            "sameModel": 77.0,
+            "oracle": 77.0,
+            "random": 66.63265306122449,
+            "replay": 77.0,
+            "replayGains": 5.0,
+            "replayLosses": 0.0,
+            "actor": 77.0,
+            "actorGains": 5.0,
+            "actorLosses": 0.0,
+            "late": 76.0,
+            "lateGains": 5.0,
+            "lateLosses": 1.0,
+            "margin": 77.0,
+            "marginGains": 5.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.034720941573176387,
+            "actor": 0.034815424208612604,
+            "late": 0.036927510783272985,
+            "margin": 0.03281926064755951
+          },
+          "fdeOracle": 0.030360229038234026,
+          "fdeAnalytic": 0.041796966178107506,
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.0641025641025641,
+              "interval": [
+                0.024691358024691357,
+                0.10843373493975904
+              ]
+            },
+            "oracle": {
+              "mean": 0.0641025641025641,
+              "interval": [
+                0.024691358024691357,
+                0.10843373493975904
+              ]
+            },
+            "replay": {
+              "mean": 0.0641025641025641,
+              "interval": [
+                0.024691358024691357,
+                0.10843373493975904
+              ]
+            },
+            "margin": {
+              "mean": 0.0641025641025641,
+              "interval": [
+                0.024691358024691357,
+                0.10843373493975904
+              ]
+            },
+            "actor": {
+              "mean": 0.0641025641025641,
+              "interval": [
+                0.024691358024691357,
+                0.10843373493975904
+              ]
+            },
+            "late": {
+              "mean": 0.05128205128205128,
+              "interval": [
+                0.0,
+                0.10256410256410256
+              ]
+            }
+          }
+        }
+      }
+    },
+    "both": {
+      "goals": 54,
+      "pairs": 80,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 26,
+          "sameModel": 30,
+          "oracle": 30,
+          "random": 24.0,
+          "oracleSides": 80,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6612030278874717,
+          "futureErrorPicker": 26,
+          "replay": {
+            "solved": 27,
+            "gains": 2,
+            "losses": 1,
+            "sides": 77,
+            "switched": 30,
+            "fde": 0.6908252580207664
+          },
+          "actor": {
+            "solved": 29,
+            "gains": 4,
+            "losses": 1,
+            "sides": 79,
+            "switched": 34,
+            "fde": 0.6949540855450029
+          },
+          "late": {
+            "solved": 27,
+            "gains": 2,
+            "losses": 1,
+            "sides": 77,
+            "switched": 36,
+            "fde": 0.6834743059831501
+          },
+          "margin": {
+            "solved": 25,
+            "gains": 0,
+            "losses": 1,
+            "sides": 75,
+            "switched": 11,
+            "fde": 0.6893229249878934
+          },
+          "learned": 23,
+          "decisions": {
+            "onlyLearned": 4,
+            "onlyAnalytic": 11,
+            "correctLearned": 2,
+            "correctAnalytic": 10,
+            "tiedErrors": 0,
+            "accuracy": 0.8,
+            "alwaysAnalytic": 0.7333333333333333,
+            "balanced": 0.7045454545454546,
+            "auc": 0.7727272727272727
+          },
+          "futureErrorTest": {
+            "different": 132,
+            "correct": 92,
+            "alwaysAnalytic": 74
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 26,
+          "sameModel": 31,
+          "oracle": 31,
+          "random": 24.5,
+          "oracleSides": 82,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6658703558650155,
+          "futureErrorPicker": 27,
+          "replay": {
+            "solved": 28,
+            "gains": 3,
+            "losses": 1,
+            "sides": 78,
+            "switched": 36,
+            "fde": 0.7003165536292376
+          },
+          "actor": {
+            "solved": 28,
+            "gains": 3,
+            "losses": 1,
+            "sides": 78,
+            "switched": 38,
+            "fde": 0.6969396252293858
+          },
+          "late": {
+            "solved": 27,
+            "gains": 4,
+            "losses": 3,
+            "sides": 78,
+            "switched": 45,
+            "fde": 0.6980697374552853
+          },
+          "margin": {
+            "solved": 27,
+            "gains": 2,
+            "losses": 1,
+            "sides": 77,
+            "switched": 13,
+            "fde": 0.695860621281616
+          },
+          "learned": 25,
+          "decisions": {
+            "onlyLearned": 6,
+            "onlyAnalytic": 10,
+            "correctLearned": 3,
+            "correctAnalytic": 9,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.625,
+            "balanced": 0.7,
+            "auc": 0.6166666666666667
+          },
+          "futureErrorTest": {
+            "different": 131,
+            "correct": 82,
+            "alwaysAnalytic": 80
+          }
+        },
+        "residual6287": {
+          "analytic": 26,
+          "sameModel": 29,
+          "oracle": 29,
+          "random": 25.25,
+          "oracleSides": 80,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6631111288447503,
+          "futureErrorPicker": 28,
+          "replay": {
+            "solved": 27,
+            "gains": 1,
+            "losses": 0,
+            "sides": 77,
+            "switched": 27,
+            "fde": 0.6972660593127279
+          },
+          "actor": {
+            "solved": 27,
+            "gains": 1,
+            "losses": 0,
+            "sides": 77,
+            "switched": 35,
+            "fde": 0.7139925949990553
+          },
+          "late": {
+            "solved": 28,
+            "gains": 2,
+            "losses": 0,
+            "sides": 78,
+            "switched": 38,
+            "fde": 0.7069465682709885
+          },
+          "margin": {
+            "solved": 26,
+            "gains": 0,
+            "losses": 0,
+            "sides": 76,
+            "switched": 13,
+            "fde": 0.6868287599622864
+          },
+          "learned": 25,
+          "decisions": {
+            "onlyLearned": 4,
+            "onlyAnalytic": 7,
+            "correctLearned": 1,
+            "correctAnalytic": 7,
+            "tiedErrors": 0,
+            "accuracy": 0.7272727272727273,
+            "alwaysAnalytic": 0.6363636363636364,
+            "balanced": 0.625,
+            "auc": 0.6428571428571429
+          },
+          "futureErrorTest": {
+            "different": 129,
+            "correct": 89,
+            "alwaysAnalytic": 89
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 26,
+          "sameModel": 30,
+          "oracle": 30,
+          "random": 24.25,
+          "oracleSides": 81,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6747695904515943,
+          "futureErrorPicker": 26,
+          "replay": {
+            "solved": 26,
+            "gains": 2,
+            "losses": 2,
+            "sides": 77,
+            "switched": 29,
+            "fde": 0.7077231849969223
+          },
+          "actor": {
+            "solved": 29,
+            "gains": 4,
+            "losses": 1,
+            "sides": 79,
+            "switched": 33,
+            "fde": 0.709543094393047
+          },
+          "late": {
+            "solved": 27,
+            "gains": 3,
+            "losses": 2,
+            "sides": 78,
+            "switched": 38,
+            "fde": 0.7146916719131082
+          },
+          "margin": {
+            "solved": 25,
+            "gains": 0,
+            "losses": 1,
+            "sides": 76,
+            "switched": 14,
+            "fde": 0.7017923812548309
+          },
+          "learned": 24,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 12,
+            "correctLearned": 3,
+            "correctAnalytic": 10,
+            "tiedErrors": 0,
+            "accuracy": 0.7647058823529411,
+            "alwaysAnalytic": 0.7058823529411765,
+            "balanced": 0.7166666666666667,
+            "auc": 0.75
+          },
+          "futureErrorTest": {
+            "different": 131,
+            "correct": 95,
+            "alwaysAnalytic": 87
+          }
+        },
+        "residual9011": {
+          "analytic": 26,
+          "sameModel": 30,
+          "oracle": 30,
+          "random": 24.0,
+          "oracleSides": 81,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6460359343545237,
+          "futureErrorPicker": 26,
+          "replay": {
+            "solved": 26,
+            "gains": 2,
+            "losses": 2,
+            "sides": 75,
+            "switched": 37,
+            "fde": 0.6723075697664177
+          },
+          "actor": {
+            "solved": 26,
+            "gains": 2,
+            "losses": 2,
+            "sides": 75,
+            "switched": 39,
+            "fde": 0.6791840180298988
+          },
+          "late": {
+            "solved": 27,
+            "gains": 2,
+            "losses": 1,
+            "sides": 75,
+            "switched": 43,
+            "fde": 0.6746432603338894
+          },
+          "margin": {
+            "solved": 28,
+            "gains": 2,
+            "losses": 0,
+            "sides": 78,
+            "switched": 18,
+            "fde": 0.6717313628226524
+          },
+          "learned": 23,
+          "decisions": {
+            "onlyLearned": 5,
+            "onlyAnalytic": 11,
+            "correctLearned": 2,
+            "correctAnalytic": 8,
+            "tiedErrors": 0,
+            "accuracy": 0.625,
+            "alwaysAnalytic": 0.6875,
+            "balanced": 0.5636363636363637,
+            "auc": 0.6181818181818182
+          },
+          "futureErrorTest": {
+            "different": 132,
+            "correct": 98,
+            "alwaysAnalytic": 78
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 26,
+          "sameModel": 27,
+          "oracle": 27,
+          "random": 20.75,
+          "oracleSides": 78,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.6564390856447819,
+          "futureErrorPicker": 25,
+          "replay": {
+            "solved": 22,
+            "gains": 0,
+            "losses": 4,
+            "sides": 72,
+            "switched": 33,
+            "fde": 0.6933966108592171
+          },
+          "actor": {
+            "solved": 22,
+            "gains": 0,
+            "losses": 4,
+            "sides": 70,
+            "switched": 37,
+            "fde": 0.6934668803325353
+          },
+          "late": {
+            "solved": 23,
+            "gains": 1,
+            "losses": 4,
+            "sides": 72,
+            "switched": 43,
+            "fde": 0.697621285656411
+          },
+          "margin": {
+            "solved": 23,
+            "gains": 0,
+            "losses": 3,
+            "sides": 72,
+            "switched": 15,
+            "fde": 0.6892710383820575
+          },
+          "learned": 17,
+          "decisions": {
+            "onlyLearned": 2,
+            "onlyAnalytic": 14,
+            "correctLearned": 1,
+            "correctAnalytic": 9,
+            "tiedErrors": 0,
+            "accuracy": 0.625,
+            "alwaysAnalytic": 0.875,
+            "balanced": 0.5714285714285714,
+            "auc": 0.5
+          },
+          "futureErrorTest": {
+            "different": 131,
+            "correct": 90,
+            "alwaysAnalytic": 82
+          }
+        },
+        "allSeven": {
+          "analytic": 26,
+          "sameModel": 33,
+          "oracle": 34,
+          "random": 22.6734693877551,
+          "oracleSides": 86,
+          "fdeAnalytic": 0.691410907199705,
+          "fdeOracle": 0.621935989884921,
+          "futureErrorPicker": 29,
+          "replay": {
+            "solved": 27,
+            "gains": 4,
+            "losses": 3,
+            "sides": 75,
+            "switched": 57,
+            "fde": 0.683463080549556
+          },
+          "actor": {
+            "solved": 27,
+            "gains": 5,
+            "losses": 4,
+            "sides": 77,
+            "switched": 63,
+            "fde": 0.6977741063563189
+          },
+          "late": {
+            "solved": 25,
+            "gains": 4,
+            "losses": 5,
+            "sides": 74,
+            "switched": 65,
+            "fde": 0.6960403047874684
+          },
+          "margin": {
+            "solved": 25,
+            "gains": 2,
+            "losses": 3,
+            "sides": 74,
+            "switched": 34,
+            "fde": 0.6824945454843417
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 26.0,
+            "sameModel": 29.666666666666664,
+            "oracle": 29.666666666666664,
+            "random": 24.416666666666664,
+            "replay": 26.666666666666664,
+            "replayGains": 1.6666666666666665,
+            "replayLosses": 1.0,
+            "actor": 27.333333333333332,
+            "actorGains": 2.333333333333333,
+            "actorLosses": 1.0,
+            "late": 27.333333333333332,
+            "lateGains": 2.0,
+            "lateLosses": 0.6666666666666666,
+            "margin": 26.333333333333336,
+            "marginGains": 0.6666666666666666,
+            "marginLosses": 0.3333333333333333
+          },
+          "fde": {
+            "replay": 0.6867996290333039,
+            "actor": 0.696043566191319,
+            "late": 0.6883547115293428,
+            "margin": 0.6826276825909442
+          },
+          "fdeOracle": 0.6567833636955819,
+          "fdeAnalytic": 0.691410907199705,
+          "decisions": {
+            "onlyLearned": 13,
+            "onlyAnalytic": 29,
+            "correctLearned": 5,
+            "correctAnalytic": 25,
+            "tiedErrors": 0,
+            "accuracy": 0.7142857142857143,
+            "alwaysAnalytic": 0.6904761904761905,
+            "balanced": 0.623342175066313,
+            "auc": 0.6392572944297082
+          },
+          "futureErrorTest": {
+            "different": 393,
+            "correct": 279,
+            "alwaysAnalytic": 241
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.06790123456790123,
+              "interval": [
+                0.018859189378057306,
+                0.1264367816091954
+              ]
+            },
+            "oracle": {
+              "mean": 0.06790123456790123,
+              "interval": [
+                0.018859189378057306,
+                0.1264367816091954
+              ]
+            },
+            "replay": {
+              "mean": 0.012345679012345675,
+              "interval": [
+                -0.021739130434782608,
+                0.05442486085343223
+              ]
+            },
+            "margin": {
+              "mean": 0.006172839506172838,
+              "interval": [
+                -0.01388888888888889,
+                0.027777777777777776
+              ]
+            },
+            "actor": {
+              "mean": 0.024691358024691353,
+              "interval": [
+                -0.01234567901234568,
+                0.06666666666666667
+              ]
+            },
+            "late": {
+              "mean": 0.024691358024691353,
+              "interval": [
+                -0.016142473118279568,
+                0.07142857142857142
+              ]
+            }
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 26.0,
+            "sameModel": 29.333333333333332,
+            "oracle": 29.333333333333332,
+            "random": 23.166666666666668,
+            "replay": 25.333333333333332,
+            "replayGains": 1.6666666666666665,
+            "replayLosses": 2.3333333333333335,
+            "actor": 26.333333333333332,
+            "actorGains": 2.3333333333333335,
+            "actorLosses": 1.9999999999999998,
+            "late": 25.666666666666664,
+            "lateGains": 2.6666666666666665,
+            "lateLosses": 3.0,
+            "margin": 25.0,
+            "marginGains": 0.6666666666666666,
+            "marginLosses": 1.6666666666666665
+          },
+          "fde": {
+            "replay": 0.7004787831617924,
+            "actor": 0.6999831999849894,
+            "late": 0.7034608983416014,
+            "margin": 0.6956413469728348
+          },
+          "fdeOracle": 0.6656930106537973,
+          "fdeAnalytic": 0.691410907199705,
+          "decisions": {
+            "onlyLearned": 13,
+            "onlyAnalytic": 36,
+            "correctLearned": 7,
+            "correctAnalytic": 28,
+            "tiedErrors": 0,
+            "accuracy": 0.7142857142857143,
+            "alwaysAnalytic": 0.7346938775510204,
+            "balanced": 0.6581196581196581,
+            "auc": 0.6388888888888888
+          },
+          "futureErrorTest": {
+            "different": 393,
+            "correct": 267,
+            "alwaysAnalytic": 249
+          },
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.0617283950617284,
+              "interval": [
+                0.02,
+                0.1111111111111111
+              ]
+            },
+            "oracle": {
+              "mean": 0.0617283950617284,
+              "interval": [
+                0.02,
+                0.1111111111111111
+              ]
+            },
+            "replay": {
+              "mean": -0.012345679012345685,
+              "interval": [
+                -0.06989954725523485,
+                0.0440251572327044
+              ]
+            },
+            "margin": {
+              "mean": -0.01851851851851852,
+              "interval": [
+                -0.05454545454545454,
+                0.014184397163120564
+              ]
+            },
+            "actor": {
+              "mean": 0.006172839506172836,
+              "interval": [
+                -0.05377989905639675,
+                0.06289308176100629
+              ]
+            },
+            "late": {
+              "mean": -0.006172839506172845,
+              "interval": [
+                -0.0781326593137255,
+                0.0689655172413793
+              ]
+            }
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 26.0,
+            "sameModel": 33.0,
+            "oracle": 34.0,
+            "random": 22.6734693877551,
+            "replay": 27.0,
+            "replayGains": 4.0,
+            "replayLosses": 3.0,
+            "actor": 27.0,
+            "actorGains": 5.0,
+            "actorLosses": 4.0,
+            "late": 25.0,
+            "lateGains": 4.0,
+            "lateLosses": 5.0,
+            "margin": 25.0,
+            "marginGains": 2.0,
+            "marginLosses": 3.0
+          },
+          "fde": {
+            "replay": 0.683463080549556,
+            "actor": 0.6977741063563189,
+            "late": 0.6960403047874684,
+            "margin": 0.6824945454843417
+          },
+          "fdeOracle": 0.621935989884921,
+          "fdeAnalytic": 0.691410907199705,
+          "pairedChange": {
+            "sameModel": {
+              "mean": 0.12962962962962962,
+              "interval": [
+                0.057692307692307696,
+                0.2033898305084746
+              ]
+            },
+            "oracle": {
+              "mean": 0.14814814814814814,
+              "interval": [
+                0.07547169811320754,
+                0.22000847457627107
+              ]
+            },
+            "replay": {
+              "mean": 0.018518518518518517,
+              "interval": [
+                -0.07272727272727272,
+                0.11669117647058788
+              ]
+            },
+            "margin": {
+              "mean": -0.018518518518518517,
+              "interval": [
+                -0.09615384615384616,
+                0.06
+              ]
+            },
+            "actor": {
+              "mean": 0.018518518518518517,
+              "interval": [
+                -0.08771929824561403,
+                0.12727272727272726
+              ]
+            },
+            "late": {
+              "mean": -0.018518518518518517,
+              "interval": [
+                -0.12280701754385964,
+                0.09259259259259259
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "bothByLaw": {
+    "buoyancy": {
+      "goals": 16,
+      "pairs": 20,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 2,
+          "sameModel": 5,
+          "oracle": 5,
+          "random": 3.0,
+          "oracleSides": 21,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.7265250788626999,
+          "futureErrorPicker": 2,
+          "replay": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 6,
+            "fde": 0.7966860146363316
+          },
+          "actor": {
+            "solved": 5,
+            "gains": 3,
+            "losses": 0,
+            "sides": 21,
+            "switched": 8,
+            "fde": 0.7961537037366101
+          },
+          "late": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 10,
+            "fde": 0.7696208929808575
+          },
+          "margin": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 0,
+            "sides": 18,
+            "switched": 2,
+            "fde": 0.7760425457451193
+          },
+          "learned": 4,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 3,
+            "correctLearned": 2,
+            "correctAnalytic": 3,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.5,
+            "balanced": 0.8333333333333333,
+            "auc": 1.0
+          },
+          "futureErrorTest": {
+            "different": 34,
+            "correct": 19,
+            "alwaysAnalytic": 19
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 2,
+          "sameModel": 5,
+          "oracle": 5,
+          "random": 3.0,
+          "oracleSides": 21,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.7377412224810257,
+          "futureErrorPicker": 4,
+          "replay": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 7,
+            "fde": 0.8204538496084904
+          },
+          "actor": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 9,
+            "fde": 0.821449827973056
+          },
+          "late": {
+            "solved": 5,
+            "gains": 3,
+            "losses": 0,
+            "sides": 21,
+            "switched": 10,
+            "fde": 0.7977089710848878
+          },
+          "margin": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 5,
+            "fde": 0.8244382957912911
+          },
+          "learned": 4,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 2,
+            "correctLearned": 2,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.8,
+            "alwaysAnalytic": 0.4,
+            "balanced": 0.8333333333333333,
+            "auc": 0.8333333333333334
+          },
+          "futureErrorTest": {
+            "different": 34,
+            "correct": 19,
+            "alwaysAnalytic": 17
+          }
+        },
+        "residual6287": {
+          "analytic": 2,
+          "sameModel": 4,
+          "oracle": 4,
+          "random": 3.0,
+          "oracleSides": 20,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.7403566450840817,
+          "futureErrorPicker": 4,
+          "replay": {
+            "solved": 3,
+            "gains": 1,
+            "losses": 0,
+            "sides": 19,
+            "switched": 6,
+            "fde": 0.7894330063200532
+          },
+          "actor": {
+            "solved": 3,
+            "gains": 1,
+            "losses": 0,
+            "sides": 18,
+            "switched": 7,
+            "fde": 0.8197000361146254
+          },
+          "late": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 13,
+            "fde": 0.8004348473235379
+          },
+          "margin": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 0,
+            "sides": 18,
+            "switched": 3,
+            "fde": 0.795311322686409
+          },
+          "learned": 4,
+          "decisions": {
+            "onlyLearned": 2,
+            "onlyAnalytic": 2,
+            "correctLearned": 1,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.5,
+            "balanced": 0.75,
+            "auc": 0.75
+          },
+          "futureErrorTest": {
+            "different": 33,
+            "correct": 18,
+            "alwaysAnalytic": 17
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 2,
+          "sameModel": 5,
+          "oracle": 5,
+          "random": 2.75,
+          "oracleSides": 21,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.7617601434692257,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 3,
+            "gains": 2,
+            "losses": 1,
+            "sides": 19,
+            "switched": 6,
+            "fde": 0.8045725127372798
+          },
+          "actor": {
+            "solved": 5,
+            "gains": 3,
+            "losses": 0,
+            "sides": 21,
+            "switched": 6,
+            "fde": 0.7830564480089055
+          },
+          "late": {
+            "solved": 4,
+            "gains": 3,
+            "losses": 1,
+            "sides": 20,
+            "switched": 11,
+            "fde": 0.8043561343205017
+          },
+          "margin": {
+            "solved": 1,
+            "gains": 0,
+            "losses": 1,
+            "sides": 17,
+            "switched": 2,
+            "fde": 0.7907209854499762
+          },
+          "learned": 4,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 5,
+            "correctLearned": 2,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.625,
+            "balanced": 0.7333333333333334,
+            "auc": 0.6666666666666667
+          },
+          "futureErrorTest": {
+            "different": 33,
+            "correct": 20,
+            "alwaysAnalytic": 21
+          }
+        },
+        "residual9011": {
+          "analytic": 2,
+          "sameModel": 5,
+          "oracle": 5,
+          "random": 3.0,
+          "oracleSides": 21,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.7225364430956486,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 19,
+            "switched": 7,
+            "fde": 0.7913727778189651
+          },
+          "actor": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 8,
+            "fde": 0.8062074060104972
+          },
+          "late": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 19,
+            "switched": 14,
+            "fde": 0.7957630427250266
+          },
+          "margin": {
+            "solved": 4,
+            "gains": 2,
+            "losses": 0,
+            "sides": 20,
+            "switched": 2,
+            "fde": 0.7743595963683725
+          },
+          "learned": 4,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 3,
+            "correctLearned": 2,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.6666666666666666,
+            "alwaysAnalytic": 0.5,
+            "balanced": 0.6666666666666666,
+            "auc": 0.7777777777777778
+          },
+          "futureErrorTest": {
+            "different": 34,
+            "correct": 20,
+            "alwaysAnalytic": 18
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 2,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 1.5,
+          "oracleSides": 19,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.738430123868301,
+          "futureErrorPicker": 2,
+          "replay": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 0,
+            "sides": 18,
+            "switched": 3,
+            "fde": 0.7894058832656148
+          },
+          "actor": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 0,
+            "sides": 18,
+            "switched": 7,
+            "fde": 0.8145604434853999
+          },
+          "late": {
+            "solved": 3,
+            "gains": 1,
+            "losses": 0,
+            "sides": 19,
+            "switched": 11,
+            "fde": 0.840419443227954
+          },
+          "margin": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 0,
+            "sides": 18,
+            "switched": 2,
+            "fde": 0.7934966447950532
+          },
+          "learned": 1,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 3,
+            "correctLearned": 0,
+            "correctAnalytic": 3,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.75,
+            "balanced": 0.5,
+            "auc": 0.6666666666666666
+          },
+          "futureErrorTest": {
+            "different": 34,
+            "correct": 23,
+            "alwaysAnalytic": 20
+          }
+        },
+        "allSeven": {
+          "analytic": 2,
+          "sameModel": 6,
+          "oracle": 6,
+          "random": 3.204081632653061,
+          "oracleSides": 22,
+          "fdeAnalytic": 0.7858879302920622,
+          "fdeOracle": 0.6887263540995854,
+          "futureErrorPicker": 5,
+          "replay": {
+            "solved": 4,
+            "gains": 3,
+            "losses": 1,
+            "sides": 19,
+            "switched": 11,
+            "fde": 0.8048195871246258
+          },
+          "actor": {
+            "solved": 5,
+            "gains": 3,
+            "losses": 0,
+            "sides": 21,
+            "switched": 15,
+            "fde": 0.8380733626694121
+          },
+          "late": {
+            "solved": 4,
+            "gains": 3,
+            "losses": 1,
+            "sides": 19,
+            "switched": 17,
+            "fde": 0.8333903202960474
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 2,
+            "losses": 1,
+            "sides": 19,
+            "switched": 7,
+            "fde": 0.8025143178580441
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 2.0,
+            "sameModel": 4.666666666666666,
+            "oracle": 4.666666666666666,
+            "random": 3.0,
+            "replay": 3.666666666666666,
+            "replayGains": 1.6666666666666665,
+            "replayLosses": 0.0,
+            "actor": 3.9999999999999996,
+            "actorGains": 2.0,
+            "actorLosses": 0.0,
+            "late": 3.9999999999999996,
+            "lateGains": 2.0,
+            "lateLosses": 0.0,
+            "margin": 2.6666666666666665,
+            "marginGains": 0.6666666666666666,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.79249726625845,
+            "actor": 0.8073537152872442,
+            "late": 0.7886062610098072,
+            "margin": 0.7819044882666336
+          },
+          "fdeOracle": 0.72980605568081,
+          "fdeAnalytic": 0.7858879302920622,
+          "decisions": {
+            "onlyLearned": 8,
+            "onlyAnalytic": 8,
+            "correctLearned": 5,
+            "correctAnalytic": 7,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.5,
+            "balanced": 0.75,
+            "auc": 0.78125
+          },
+          "futureErrorTest": {
+            "different": 101,
+            "correct": 57,
+            "alwaysAnalytic": 54
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 2.0,
+            "sameModel": 4.333333333333333,
+            "oracle": 4.333333333333333,
+            "random": 2.416666666666667,
+            "replay": 3.0,
+            "replayGains": 1.3333333333333333,
+            "replayLosses": 0.3333333333333333,
+            "actor": 3.666666666666666,
+            "actorGains": 1.6666666666666665,
+            "actorLosses": 0.0,
+            "late": 3.9999999999999996,
+            "lateGains": 2.333333333333333,
+            "lateLosses": 0.3333333333333333,
+            "margin": 2.333333333333333,
+            "marginGains": 0.6666666666666666,
+            "marginLosses": 0.3333333333333333
+          },
+          "fde": {
+            "replay": 0.8048107485371284,
+            "actor": 0.8063555731557871,
+            "late": 0.8141615162111145,
+            "margin": 0.8028853086787735
+          },
+          "fdeOracle": 0.7459771632728508,
+          "fdeAnalytic": 0.7858879302920622,
+          "decisions": {
+            "onlyLearned": 7,
+            "onlyAnalytic": 10,
+            "correctLearned": 4,
+            "correctAnalytic": 9,
+            "tiedErrors": 0,
+            "accuracy": 0.7647058823529411,
+            "alwaysAnalytic": 0.5882352941176471,
+            "balanced": 0.7357142857142858,
+            "auc": 0.7285714285714285
+          },
+          "futureErrorTest": {
+            "different": 101,
+            "correct": 62,
+            "alwaysAnalytic": 58
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 2.0,
+            "sameModel": 6.0,
+            "oracle": 6.0,
+            "random": 3.204081632653061,
+            "replay": 4.0,
+            "replayGains": 3.0,
+            "replayLosses": 1.0,
+            "actor": 5.0,
+            "actorGains": 3.0,
+            "actorLosses": 0.0,
+            "late": 4.0,
+            "lateGains": 3.0,
+            "lateLosses": 1.0,
+            "margin": 3.0,
+            "marginGains": 2.0,
+            "marginLosses": 1.0
+          },
+          "fde": {
+            "replay": 0.8048195871246258,
+            "actor": 0.8380733626694121,
+            "late": 0.8333903202960474,
+            "margin": 0.8025143178580441
+          },
+          "fdeOracle": 0.6887263540995854,
+          "fdeAnalytic": 0.7858879302920622
+        }
+      }
+    },
+    "governor": {
+      "goals": 13,
+      "pairs": 20,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.3004990589586428,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.30109481345524636
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.3028998839505793
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.3034956384471828
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 2,
+            "fde": 0.32173734346214783
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 19,
+            "alwaysAnalytic": 3
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.2892555121488906,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.29307748749151985
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.29375424145046924
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.295128078400227
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 5,
+            "fde": 0.3039616156887043
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 18,
+            "alwaysAnalytic": 3
+          }
+        },
+        "residual6287": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.27297978985475224,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.2773677499623652
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.27793377623897186
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.27793377623897186
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 6,
+            "fde": 0.29669093728012796
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 18,
+            "alwaysAnalytic": 4
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.3045319710025483,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 10,
+            "fde": 0.3076845078624106
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.30692989280504357
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.30692989280504357
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 6,
+            "fde": 0.31287730010822434
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 18,
+            "alwaysAnalytic": 4
+          }
+        },
+        "residual9011": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.24275406953312512,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.24275406953312512
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.24548727407928084
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.24803502864689814
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 9,
+            "fde": 0.24404868435610255
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 20,
+            "alwaysAnalytic": 4
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.2708261724619442,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 10,
+            "fde": 0.2708261724619442
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 10,
+            "fde": 0.2756403273703481
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.27099204627575785
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 6,
+            "fde": 0.28229055104250234
+          },
+          "learned": 10,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 20,
+            "correct": 20,
+            "alwaysAnalytic": 5
+          }
+        },
+        "allSeven": {
+          "analytic": 10,
+          "sameModel": 10,
+          "oracle": 10,
+          "random": 10.0,
+          "oracleSides": 23,
+          "fdeAnalytic": 0.3276752309240081,
+          "fdeOracle": 0.22619253269309142,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.23301251628977343
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.23849265395188954
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 12,
+            "fde": 0.23513506117757615
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 0,
+            "sides": 23,
+            "switched": 11,
+            "fde": 0.23061459448727817
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 10.0,
+            "sameModel": 10.0,
+            "oracle": 10.0,
+            "random": 10.0,
+            "replay": 10.0,
+            "replayGains": 0.0,
+            "replayLosses": 0.0,
+            "actor": 10.0,
+            "actorGains": 0.0,
+            "actorLosses": 0.0,
+            "late": 10.0,
+            "lateGains": 0.0,
+            "lateLosses": 0.0,
+            "margin": 10.0,
+            "marginGains": 0.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.27373887765024557,
+            "actor": 0.275440311422944,
+            "late": 0.2764881477776843,
+            "margin": 0.28749232169945943
+          },
+          "fdeOracle": 0.27207763944884006,
+          "fdeAnalytic": 0.3276752309240081,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 60,
+            "correct": 57,
+            "alwaysAnalytic": 11
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 10.0,
+            "sameModel": 10.0,
+            "oracle": 10.0,
+            "random": 10.0,
+            "replay": 10.0,
+            "replayGains": 0.0,
+            "replayLosses": 0.0,
+            "actor": 10.0,
+            "actorGains": 0.0,
+            "actorLosses": 0.0,
+            "late": 10.0,
+            "lateGains": 0.0,
+            "lateLosses": 0.0,
+            "margin": 10.0,
+            "marginGains": 0.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.2905293892719582,
+            "actor": 0.292108153875287,
+            "late": 0.2910166724936761,
+            "margin": 0.2997098222798103
+          },
+          "fdeOracle": 0.2882045518711277,
+          "fdeAnalytic": 0.3276752309240081,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 60,
+            "correct": 56,
+            "alwaysAnalytic": 12
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 10.0,
+            "sameModel": 10.0,
+            "oracle": 10.0,
+            "random": 10.0,
+            "replay": 10.0,
+            "replayGains": 0.0,
+            "replayLosses": 0.0,
+            "actor": 10.0,
+            "actorGains": 0.0,
+            "actorLosses": 0.0,
+            "late": 10.0,
+            "lateGains": 0.0,
+            "lateLosses": 0.0,
+            "margin": 10.0,
+            "marginGains": 0.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.23301251628977343,
+            "actor": 0.23849265395188954,
+            "late": 0.23513506117757615,
+            "margin": 0.23061459448727817
+          },
+          "fdeOracle": 0.22619253269309142,
+          "fdeAnalytic": 0.3276752309240081
+        }
+      }
+    },
+    "magnet": {
+      "goals": 20,
+      "pairs": 20,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 11,
+          "sameModel": 12,
+          "oracle": 12,
+          "random": 8.0,
+          "oracleSides": 30,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.40580262884712964,
+          "futureErrorPicker": 11,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 9,
+            "fde": 0.4163273719706989
+          },
+          "actor": {
+            "solved": 11,
+            "gains": 1,
+            "losses": 1,
+            "sides": 29,
+            "switched": 10,
+            "fde": 0.4244323246459326
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 11,
+            "fde": 0.42204923447180065
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 5,
+            "fde": 0.41386094432499876
+          },
+          "learned": 6,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 8,
+            "correctLearned": 0,
+            "correctAnalytic": 7,
+            "tiedErrors": 0,
+            "accuracy": 0.7777777777777778,
+            "alwaysAnalytic": 0.8888888888888888,
+            "balanced": 0.4375,
+            "auc": 0.375
+          },
+          "futureErrorTest": {
+            "different": 38,
+            "correct": 29,
+            "alwaysAnalytic": 32
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 11,
+          "sameModel": 12,
+          "oracle": 12,
+          "random": 9.5,
+          "oracleSides": 30,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.4062860335346377,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 11,
+            "gains": 1,
+            "losses": 1,
+            "sides": 29,
+            "switched": 18,
+            "fde": 0.4279989471680796
+          },
+          "actor": {
+            "solved": 11,
+            "gains": 1,
+            "losses": 1,
+            "sides": 29,
+            "switched": 17,
+            "fde": 0.4180798911534218
+          },
+          "late": {
+            "solved": 10,
+            "gains": 1,
+            "losses": 2,
+            "sides": 28,
+            "switched": 22,
+            "fde": 0.4390771482184331
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 3,
+            "fde": 0.4142131362980873
+          },
+          "learned": 9,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 1,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.9,
+            "auc": 0.8
+          },
+          "futureErrorTest": {
+            "different": 37,
+            "correct": 20,
+            "alwaysAnalytic": 32
+          }
+        },
+        "residual6287": {
+          "analytic": 11,
+          "sameModel": 12,
+          "oracle": 12,
+          "random": 9.25,
+          "oracleSides": 30,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.4093937827249583,
+          "futureErrorPicker": 11,
+          "replay": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 5,
+            "fde": 0.41360882248909503
+          },
+          "actor": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 9,
+            "fde": 0.4162649960330819
+          },
+          "late": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 7,
+            "fde": 0.4187640918199427
+          },
+          "margin": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 3,
+            "fde": 0.4102397332624988
+          },
+          "learned": 8,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 0,
+            "correctAnalytic": 5,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.5,
+            "auc": 0.2
+          },
+          "futureErrorTest": {
+            "different": 36,
+            "correct": 31,
+            "alwaysAnalytic": 32
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 11,
+          "sameModel": 12,
+          "oracle": 12,
+          "random": 8.5,
+          "oracleSides": 30,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.4045913978204405,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 8,
+            "fde": 0.4074029232794866
+          },
+          "actor": {
+            "solved": 11,
+            "gains": 1,
+            "losses": 1,
+            "sides": 29,
+            "switched": 10,
+            "fde": 0.40899373232473096
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 10,
+            "fde": 0.4191944378951284
+          },
+          "margin": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 2,
+            "fde": 0.412264092605443
+          },
+          "learned": 7,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 7,
+            "correctLearned": 0,
+            "correctAnalytic": 6,
+            "tiedErrors": 0,
+            "accuracy": 0.75,
+            "alwaysAnalytic": 0.875,
+            "balanced": 0.42857142857142855,
+            "auc": 0.7142857142857143
+          },
+          "futureErrorTest": {
+            "different": 38,
+            "correct": 33,
+            "alwaysAnalytic": 29
+          }
+        },
+        "residual9011": {
+          "analytic": 11,
+          "sameModel": 12,
+          "oracle": 12,
+          "random": 9.25,
+          "oracleSides": 30,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.40483987320084713,
+          "futureErrorPicker": 11,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 14,
+            "fde": 0.4226827016972566
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 15,
+            "fde": 0.43078626757176386
+          },
+          "late": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 12,
+            "fde": 0.4206410610159942
+          },
+          "margin": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 6,
+            "fde": 0.41771464529566593
+          },
+          "learned": 8,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 0,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.6666666666666666,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.4,
+            "auc": 0.6
+          },
+          "futureErrorTest": {
+            "different": 38,
+            "correct": 28,
+            "alwaysAnalytic": 32
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 11,
+          "sameModel": 11,
+          "oracle": 11,
+          "random": 8.25,
+          "oracleSides": 29,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.4077735673239105,
+          "futureErrorPicker": 10,
+          "replay": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 13,
+            "fde": 0.4176730918762789
+          },
+          "actor": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 11,
+            "fde": 0.41366715769746526
+          },
+          "late": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 13,
+            "fde": 0.4176730918762789
+          },
+          "margin": {
+            "solved": 10,
+            "gains": 0,
+            "losses": 1,
+            "sides": 28,
+            "switched": 4,
+            "fde": 0.410857385912912
+          },
+          "learned": 6,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 6,
+            "correctLearned": 0,
+            "correctAnalytic": 5,
+            "tiedErrors": 0,
+            "accuracy": 0.8333333333333334,
+            "alwaysAnalytic": 1.0,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 37,
+            "correct": 25,
+            "alwaysAnalytic": 32
+          }
+        },
+        "allSeven": {
+          "analytic": 11,
+          "sameModel": 13,
+          "oracle": 13,
+          "random": 7.714285714285714,
+          "oracleSides": 31,
+          "fdeAnalytic": 0.41162332067729823,
+          "fdeOracle": 0.3993460768236282,
+          "futureErrorPicker": 12,
+          "replay": {
+            "solved": 12,
+            "gains": 1,
+            "losses": 0,
+            "sides": 30,
+            "switched": 26,
+            "fde": 0.4326759163991725
+          },
+          "actor": {
+            "solved": 12,
+            "gains": 2,
+            "losses": 1,
+            "sides": 30,
+            "switched": 26,
+            "fde": 0.43300961624112516
+          },
+          "late": {
+            "solved": 11,
+            "gains": 1,
+            "losses": 1,
+            "sides": 29,
+            "switched": 26,
+            "fde": 0.43441476104593313
+          },
+          "margin": {
+            "solved": 11,
+            "gains": 0,
+            "losses": 0,
+            "sides": 29,
+            "switched": 11,
+            "fde": 0.4211195769049338
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 11.0,
+            "sameModel": 12.0,
+            "oracle": 12.0,
+            "random": 8.833333333333334,
+            "replay": 10.333333333333332,
+            "replayGains": 0.0,
+            "replayLosses": 0.6666666666666666,
+            "actor": 10.666666666666666,
+            "actorGains": 0.3333333333333333,
+            "actorLosses": 0.6666666666666666,
+            "late": 10.666666666666666,
+            "lateGains": 0.0,
+            "lateLosses": 0.3333333333333333,
+            "margin": 10.666666666666666,
+            "marginGains": 0.0,
+            "marginLosses": 0.3333333333333333
+          },
+          "fde": {
+            "replay": 0.4175396320523502,
+            "actor": 0.4238278627502594,
+            "late": 0.42048479576924586,
+            "margin": 0.4139384409610545
+          },
+          "fdeOracle": 0.4066787615909784,
+          "fdeAnalytic": 0.41162332067729823,
+          "decisions": {
+            "onlyLearned": 3,
+            "onlyAnalytic": 18,
+            "correctLearned": 0,
+            "correctAnalytic": 16,
+            "tiedErrors": 0,
+            "accuracy": 0.7619047619047619,
+            "alwaysAnalytic": 0.8571428571428571,
+            "balanced": 0.4444444444444444,
+            "auc": 0.3888888888888889
+          },
+          "futureErrorTest": {
+            "different": 112,
+            "correct": 88,
+            "alwaysAnalytic": 96
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 11.0,
+            "sameModel": 11.666666666666668,
+            "oracle": 11.666666666666668,
+            "random": 8.749999999999998,
+            "replay": 10.333333333333334,
+            "replayGains": 0.3333333333333333,
+            "replayLosses": 1.0,
+            "actor": 10.666666666666668,
+            "actorGains": 0.6666666666666666,
+            "actorLosses": 1.0,
+            "late": 10.0,
+            "lateGains": 0.3333333333333333,
+            "lateLosses": 1.3333333333333333,
+            "margin": 10.333333333333332,
+            "marginGains": 0.0,
+            "marginLosses": 0.6666666666666666
+          },
+          "fde": {
+            "replay": 0.41769165410794834,
+            "actor": 0.41358026039187273,
+            "late": 0.4253148926632801,
+            "margin": 0.41244487160548077
+          },
+          "fdeOracle": 0.4062169995596629,
+          "fdeAnalytic": 0.41162332067729823,
+          "decisions": {
+            "onlyLearned": 2,
+            "onlyAnalytic": 18,
+            "correctLearned": 1,
+            "correctAnalytic": 15,
+            "tiedErrors": 0,
+            "accuracy": 0.8,
+            "alwaysAnalytic": 0.9,
+            "balanced": 0.6666666666666667,
+            "auc": 0.8055555555555556
+          },
+          "futureErrorTest": {
+            "different": 112,
+            "correct": 78,
+            "alwaysAnalytic": 93
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 11.0,
+            "sameModel": 13.0,
+            "oracle": 13.0,
+            "random": 7.714285714285714,
+            "replay": 12.0,
+            "replayGains": 1.0,
+            "replayLosses": 0.0,
+            "actor": 12.0,
+            "actorGains": 2.0,
+            "actorLosses": 1.0,
+            "late": 11.0,
+            "lateGains": 1.0,
+            "lateLosses": 1.0,
+            "margin": 11.0,
+            "marginGains": 0.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 0.4326759163991725,
+            "actor": 0.43300961624112516,
+            "late": 0.43441476104593313,
+            "margin": 0.4211195769049338
+          },
+          "fdeOracle": 0.3993460768236282,
+          "fdeAnalytic": 0.41162332067729823
+        }
+      }
+    },
+    "vortex": {
+      "goals": 5,
+      "pairs": 20,
+      "worlds": 20,
+      "runs": {
+        "residual3181": {
+          "analytic": 3,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 3.0,
+          "oracleSides": 6,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.2119853448814144,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 4,
+            "fde": 1.2491928320207886
+          },
+          "actor": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 4,
+            "fde": 1.2563304298468903
+          },
+          "late": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 4,
+            "fde": 1.2387314580327593
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 2,
+            "fde": 1.245650866419308
+          },
+          "learned": 3,
+          "decisions": {
+            "onlyLearned": 0,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": null,
+            "alwaysAnalytic": null,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 25,
+            "alwaysAnalytic": 20
+          }
+        },
+        "counterfactual3181": {
+          "analytic": 3,
+          "sameModel": 4,
+          "oracle": 4,
+          "random": 2.0,
+          "oracleSides": 8,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.2301986552955082,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 0,
+            "fde": 1.2597359302488607
+          },
+          "actor": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 0,
+            "fde": 1.2544745403405966
+          },
+          "late": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 1,
+            "sides": 6,
+            "switched": 2,
+            "fde": 1.2603647521175936
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 0,
+            "fde": 1.2408294373483812
+          },
+          "learned": 2,
+          "decisions": {
+            "onlyLearned": 2,
+            "onlyAnalytic": 3,
+            "correctLearned": 0,
+            "correctAnalytic": 3,
+            "tiedErrors": 0,
+            "accuracy": 0.6,
+            "alwaysAnalytic": 0.6,
+            "balanced": 0.5,
+            "auc": 0.3333333333333333
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 25,
+            "alwaysAnalytic": 28
+          }
+        },
+        "residual6287": {
+          "analytic": 3,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 3.0,
+          "oracleSides": 7,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.229714297715209,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 5,
+            "fde": 1.3086546584793983
+          },
+          "actor": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 7,
+            "switched": 7,
+            "fde": 1.3420715716095426
+          },
+          "late": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 6,
+            "fde": 1.3306535577015013
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 1,
+            "fde": 1.2450730466201094
+          },
+          "learned": 3,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 0,
+            "correctLearned": 0,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": 0.0,
+            "alwaysAnalytic": 0.0,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 22,
+            "alwaysAnalytic": 36
+          }
+        },
+        "counterfactual6287": {
+          "analytic": 3,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 3.0,
+          "oracleSides": 7,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.2281948495141628,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 7,
+            "switched": 5,
+            "fde": 1.3112327961085122
+          },
+          "actor": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 6,
+            "fde": 1.339192304433508
+          },
+          "late": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 7,
+            "switched": 6,
+            "fde": 1.3282862226317593
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 7,
+            "switched": 4,
+            "fde": 1.29130714685568
+          },
+          "learned": 3,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 0,
+            "correctLearned": 1,
+            "correctAnalytic": 0,
+            "tiedErrors": 0,
+            "accuracy": 1.0,
+            "alwaysAnalytic": 0.0,
+            "balanced": null,
+            "auc": null
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 24,
+            "alwaysAnalytic": 33
+          }
+        },
+        "residual9011": {
+          "analytic": 3,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 1.75,
+          "oracleSides": 7,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.2140133515884741,
+          "futureErrorPicker": 2,
+          "replay": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 1,
+            "sides": 5,
+            "switched": 5,
+            "fde": 1.2324207300163241
+          },
+          "actor": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 1,
+            "sides": 4,
+            "switched": 5,
+            "fde": 1.2342551244580533
+          },
+          "late": {
+            "solved": 2,
+            "gains": 0,
+            "losses": 1,
+            "sides": 4,
+            "switched": 6,
+            "fde": 1.2341339089476384
+          },
+          "margin": {
+            "solved": 3,
+            "gains": 0,
+            "losses": 0,
+            "sides": 6,
+            "switched": 1,
+            "fde": 1.250802525270469
+          },
+          "learned": 1,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 3,
+            "correctLearned": 0,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.5,
+            "alwaysAnalytic": 0.75,
+            "balanced": 0.3333333333333333,
+            "auc": 0.3333333333333333
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 30,
+            "alwaysAnalytic": 24
+          }
+        },
+        "counterfactual9011": {
+          "analytic": 3,
+          "sameModel": 3,
+          "oracle": 3,
+          "random": 1.0,
+          "oracleSides": 7,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.2087264789249723,
+          "futureErrorPicker": 3,
+          "replay": {
+            "solved": 0,
+            "gains": 0,
+            "losses": 3,
+            "sides": 3,
+            "switched": 7,
+            "fde": 1.2956812958330306
+          },
+          "actor": {
+            "solved": 0,
+            "gains": 0,
+            "losses": 3,
+            "sides": 1,
+            "switched": 9,
+            "fde": 1.2699995927769276
+          },
+          "late": {
+            "solved": 0,
+            "gains": 0,
+            "losses": 3,
+            "sides": 2,
+            "switched": 8,
+            "fde": 1.2614005612456534
+          },
+          "margin": {
+            "solved": 1,
+            "gains": 0,
+            "losses": 2,
+            "sides": 3,
+            "switched": 3,
+            "fde": 1.270439571777763
+          },
+          "learned": 0,
+          "decisions": {
+            "onlyLearned": 1,
+            "onlyAnalytic": 5,
+            "correctLearned": 1,
+            "correctAnalytic": 1,
+            "tiedErrors": 0,
+            "accuracy": 0.3333333333333333,
+            "alwaysAnalytic": 0.8333333333333334,
+            "balanced": 0.6,
+            "auc": 0.2
+          },
+          "futureErrorTest": {
+            "different": 40,
+            "correct": 22,
+            "alwaysAnalytic": 25
+          }
+        },
+        "allSeven": {
+          "analytic": 3,
+          "sameModel": 4,
+          "oracle": 5,
+          "random": 1.7551020408163265,
+          "oracleSides": 10,
+          "fdeAnalytic": 1.2404571469054517,
+          "fdeOracle": 1.1734789959233791,
+          "futureErrorPicker": 2,
+          "replay": {
+            "solved": 1,
+            "gains": 0,
+            "losses": 2,
+            "sides": 3,
+            "switched": 9,
+            "fde": 1.2633443023846525
+          },
+          "actor": {
+            "solved": 0,
+            "gains": 0,
+            "losses": 3,
+            "sides": 3,
+            "switched": 10,
+            "fde": 1.2815207925628487
+          },
+          "late": {
+            "solved": 0,
+            "gains": 0,
+            "losses": 3,
+            "sides": 3,
+            "switched": 10,
+            "fde": 1.2812210766303167
+          },
+          "margin": {
+            "solved": 1,
+            "gains": 0,
+            "losses": 2,
+            "sides": 3,
+            "switched": 5,
+            "fde": 1.275729692687111
+          }
+        }
+      },
+      "summary": {
+        "residual": {
+          "meanCounts": {
+            "analytic": 3.0,
+            "sameModel": 3.0,
+            "oracle": 3.0,
+            "random": 2.5833333333333335,
+            "replay": 2.6666666666666665,
+            "replayGains": 0.0,
+            "replayLosses": 0.3333333333333333,
+            "actor": 2.6666666666666665,
+            "actorGains": 0.0,
+            "actorLosses": 0.3333333333333333,
+            "late": 2.6666666666666665,
+            "lateGains": 0.0,
+            "lateLosses": 0.3333333333333333,
+            "margin": 3.0,
+            "marginGains": 0.0,
+            "marginLosses": 0.0
+          },
+          "fde": {
+            "replay": 1.2634227401721703,
+            "actor": 1.2775523753048288,
+            "late": 1.267839641560633,
+            "margin": 1.2471754794366288
+          },
+          "fdeOracle": 1.218570998061699,
+          "fdeAnalytic": 1.2404571469054517,
+          "decisions": {
+            "onlyLearned": 2,
+            "onlyAnalytic": 3,
+            "correctLearned": 0,
+            "correctAnalytic": 2,
+            "tiedErrors": 0,
+            "accuracy": 0.4,
+            "alwaysAnalytic": 0.6,
+            "balanced": 0.3333333333333333,
+            "auc": 0.3333333333333333
+          },
+          "futureErrorTest": {
+            "different": 120,
+            "correct": 77,
+            "alwaysAnalytic": 80
+          }
+        },
+        "counterfactual": {
+          "meanCounts": {
+            "analytic": 3.0,
+            "sameModel": 3.333333333333333,
+            "oracle": 3.333333333333333,
+            "random": 2.0,
+            "replay": 2.0,
+            "replayGains": 0.0,
+            "replayLosses": 1.0,
+            "actor": 2.0,
+            "actorGains": 0.0,
+            "actorLosses": 1.0,
+            "late": 1.6666666666666665,
+            "lateGains": 0.0,
+            "lateLosses": 1.3333333333333333,
+            "margin": 2.333333333333333,
+            "marginGains": 0.0,
+            "marginLosses": 0.6666666666666666
+          },
+          "fde": {
+            "replay": 1.2888833407301346,
+            "actor": 1.2878888125170107,
+            "late": 1.2833505119983355,
+            "margin": 1.2675253853272748
+          },
+          "fdeOracle": 1.2223733279115478,
+          "fdeAnalytic": 1.2404571469054517,
+          "decisions": {
+            "onlyLearned": 4,
+            "onlyAnalytic": 8,
+            "correctLearned": 2,
+            "correctAnalytic": 4,
+            "tiedErrors": 0,
+            "accuracy": 0.5,
+            "alwaysAnalytic": 0.6666666666666666,
+            "balanced": 0.5,
+            "auc": 0.40625
+          },
+          "futureErrorTest": {
+            "different": 120,
+            "correct": 71,
+            "alwaysAnalytic": 86
+          }
+        },
+        "allSeven": {
+          "meanCounts": {
+            "analytic": 3.0,
+            "sameModel": 4.0,
+            "oracle": 5.0,
+            "random": 1.7551020408163265,
+            "replay": 1.0,
+            "replayGains": 0.0,
+            "replayLosses": 2.0,
+            "actor": 0.0,
+            "actorGains": 0.0,
+            "actorLosses": 3.0,
+            "late": 0.0,
+            "lateGains": 0.0,
+            "lateLosses": 3.0,
+            "margin": 1.0,
+            "marginGains": 0.0,
+            "marginLosses": 2.0
+          },
+          "fde": {
+            "replay": 1.2633443023846525,
+            "actor": 1.2815207925628487,
+            "late": 1.2812210766303167,
+            "margin": 1.275729692687111
+          },
+          "fdeOracle": 1.1734789959233791,
+          "fdeAnalytic": 1.2404571469054517
+        }
+      }
+    }
+  },
+  "decisionsHash": "7ecf5624c0120d5ad140d2c8111aa51aa98005f884840390b34c9761e302abcf"
+}

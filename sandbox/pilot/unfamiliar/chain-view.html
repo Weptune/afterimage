@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Afterimage · Collision chains</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#0b1217;color:#edf6f3;font:15px system-ui;margin:0;font-variant-numeric:tabular-nums}
+main{width:min(960px,94vw);margin:28px auto}header,.controls,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}small{letter-spacing:.12em;color:#83d7c8;font-weight:600}
+h1{font-size:clamp(22px,4vw,36px);margin:4px 0;letter-spacing:-.04em}
+canvas{width:100%;display:block;border:1px solid #2a434b;border-radius:12px}
+select,button{font:inherit;border:1px solid #395965;border-radius:7px;color:#e7f3ef;background:#1a2c36;padding:8px;max-width:100%}
+button{background:#77e7c3;color:#08231e;min-width:85px;font-weight:700;cursor:pointer}
+input{flex:1;accent-color:#77e7c3;min-width:80px}.controls{margin:12px 0}
+section{background:#16242c;padding:13px 18px;border-radius:8px;justify-content:space-between}
+p{line-height:1.5;color:#a8bbc4}b{color:#77e7c3}strong{color:#ffc666}
+#status{font-weight:650}#clock{min-width:66px}#path{font-size:17px}#markers{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#markers button{font-weight:500;background:#172a36;color:#cbdee6;font-size:13px}
+#markers button.active{border-color:#ffd98e;color:#ffd98e}
+</style>
+<main>
+<header><div><small>AFTERIMAGE &nbsp; / &nbsp; RAPIER REPLAY</small><h1>Collision chains</h1></div><select id="scene" aria-label="Scene"></select></header>
+<section><span id="status"></span><span id="path"></span><span id="count"></span></section>
+<p><b>0 · Cue</b> &nbsp; <strong>1 · Target</strong> &nbsp; Blue spheres relay the impulse. The dashed ring marks the goal.</p>
+<canvas width="1280" height="800" aria-label="Top-down view of the contact chain"></canvas>
+<div class="controls"><button id="play">Play</button><input type="range" min="0" max="144" value="0" aria-label="Simulation tick"><span id="clock"></span>
+<select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1">1× speed</option></select></div>
+<section><label style="color:#e8b4ff"><input type="checkbox" id="forecast" checked style="min-width:0"> Predicted target path</label>
+<span id="miss"></span></section>
+<div id="markers"></div>
+<section id="errors"></section>
+<p id="note"></p>
+<p>Top-down Rapier replay at 120 Hz. Purple dots show the frozen model’s target positions every 150 ms for this action sequence, computed after scoring. Prediction error is the final 3D distance to the simulated target. The three rate checks measure distance to the goal. Every relay must be necessary.</p>
+</main>
+<script>
+const cases=/*CHAINS*/
+const $=q=>document.querySelector(q),canvas=$('canvas'),ctx=canvas.getContext('2d')
+const scene=$('#scene'),slider=$('input'),play=$('#play'),speed=$('#speed')
+let c,frame=0,last=0,playing=false
+function kind(key){return key.startsWith('elastic-')?'Elastic':key.startsWith('moving-')?'Moving':key.startsWith('geometry-')?'Mesh':'Standard'}
+for(const [i,r] of cases.entries()){
+ scene.add(new Option(kind(r.key)+' · '+r.name+' · '+r.n+' bodies'+(r.solved?'':' · missed'),i))
+}
+function jump(n){playing=false;play.textContent='Play';frame=n;draw()}
+function choose(){
+ c=cases[+scene.value]
+ $('#status').textContent=c.solved?'Verified on try '+c.rank:'Planner missed · reference solution'
+ $('#status').style.color=c.solved?'#77e7c3':'#ffc666'
+ $('#path').textContent=c.path.join(' → ')
+ $('#count').textContent=(c.path.length-1)+' contacts'
+ $('#miss').textContent=(100*c.miss).toFixed(1)+' cm prediction error'
+ $('#errors').innerHTML=c.errors.map((v,i)=>'<span>'+[120,240,480][i]+' Hz &nbsp;<b>'+ (100*v).toFixed(1)+' cm</b> error</span>').join('')
+ $('#note').textContent=(c.solved?'The guarded planner selected plan '+c.id+'. ':'No verified solve in 64 tries. Showing the independent construction witness. ')+(c.flat?'On a flat floor this same plan misses by at least '+(Math.min(...c.flat)*100).toFixed(1)+' cm.':'')
+ $('#markers').replaceChildren()
+ const events=c.plan.map(p=>[p.tick,'Push']).concat(c.ticks.map((t,i)=>[t,c.path[i]+' → '+c.path[i+1]]))
+ for(const [tick,label] of events.sort((a,b)=>a[0]-b[0])){
+  const btn=document.createElement('button')
+  btn.textContent=label+' · '+(tick/120).toFixed(3)+' s';btn.dataset.tick=tick;btn.onclick=()=>jump(tick)
+  $('#markers').append(btn)
+ }
+ jump(0)
+}
+function draw(){
+ const t=Math.round(frame),scale=1280/c.width
+ slider.value=t;$('#clock').textContent=(t/120).toFixed(3)+' s'
+ for(const b of $('#markers').children)b.classList.toggle('active',+b.dataset.tick<=t)
+ const xy=p=>[(p[0]-c.x0)*scale,(p[2]-c.z0)*scale]
+ c.heights.forEach((v,i)=>{
+  const d=Math.max(0,Math.min(50,v+16))
+  ctx.fillStyle=v===-128?'#101b22':'rgb('+(10+d)+','+(25+d)+','+(35+d)+')'
+  ctx.fillRect(i%80*16,Math.floor(i/80)*16,16,16)
+ })
+ ctx.strokeStyle='#ffffff0d';ctx.lineWidth=1;ctx.beginPath()
+ for(let i=0;i<1280;i+=80){ctx.moveTo(i,0);ctx.lineTo(i,800);ctx.moveTo(0,i);ctx.lineTo(1280,i)}
+ ctx.stroke()
+ const color=i=>i===0?'#77e7c3':i===1?'#ffc666':c.path.includes(i)?'#85bcff':'#8797a6'
+ function circle(p,r){ctx.beginPath();ctx.arc(...xy(p),r,0,2*Math.PI)}
+ for(let i=0;i<c.n;i++){
+  ctx.strokeStyle=color(i);ctx.lineWidth=3;ctx.globalAlpha=.42;ctx.beginPath()
+  for(const f of c.positions)ctx.lineTo(...xy(f[i]))
+  ctx.stroke();ctx.globalAlpha=1
+ }
+ if($('#forecast').checked){
+  ctx.strokeStyle='#e8b4ff';ctx.lineWidth=4;ctx.setLineDash([6,6]);ctx.beginPath()
+  for(const p of c.predicted)ctx.lineTo(...xy(p))
+  ctx.stroke();ctx.setLineDash([])
+  ctx.fillStyle='#e8b4ff'
+  for(const p of c.predicted){circle(p,4);ctx.fill()}
+  circle(c.predicted.at(-1),11);ctx.stroke()
+ }
+ for(const [i,p] of c.positions[t].entries()){
+  const [x,y]=xy(p),r=.17*scale
+  circle(p,r);ctx.fillStyle=color(i);ctx.fill()
+  ctx.fillStyle='#11202a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(15,r*.85)+'px system-ui'
+  ctx.fillText(i,x,y)
+ }
+ ctx.lineWidth=3;ctx.strokeStyle='#fff4ce';ctx.setLineDash([7,5]);circle(c.goal.center,.14*scale);ctx.stroke();ctx.setLineDash([])
+ c.ticks.forEach((tick,i)=>{
+  if(t>=tick&&t<tick+10){
+   const p=c.positions[tick][c.path[i+1]]
+   circle(p,(.2+.014*(t-tick))*scale);ctx.strokeStyle='#fff';ctx.globalAlpha=1-(t-tick)/10;ctx.stroke();ctx.globalAlpha=1
+  }
+ })
+}
+function animate(now){
+ if(!playing)return
+ frame=Math.min(144,frame+(now-last)*.12*Number(speed.value));last=now;draw()
+ if(frame>=144)jump(144);else requestAnimationFrame(animate)
+}
+play.onclick=()=>{
+ if(playing){jump(frame);return}
+ if(frame>=144)frame=0
+ playing=true;play.textContent='Pause';last=performance.now();requestAnimationFrame(animate)
+}
+slider.oninput=()=>jump(+slider.value)
+scene.onchange=choose
+$('#forecast').onchange=draw
+scene.value=cases.findIndex(v=>v.n===8&&v.solved)
+choose()
+</script></html>

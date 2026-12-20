@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Unknown materials</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6eef9;background:#0d131c;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:26px 18px;margin:auto}small,label{color:#a4b6d1;font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}h1{margin:2px 0 8px;letter-spacing:-.035em;font-size:30px}
+h2{font-size:17px;margin:0 0 6px}p,a{color:#a7bad3;font-size:13px}p{margin:5px 0 10px}select,button{color:#ecf3fa;background:#1b293a;border:1px solid #435976;padding:8px 10px;border-radius:7px;font:inherit;max-width:100%;cursor:pointer}
+select:hover,button:hover{border-color:#88affd}section{background:#141f2d;border:1px solid #2b3b52;border-radius:12px;padding:16px;min-width:0;margin-bottom:14px}.flex,header,.range{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;padding:9px;border-bottom:1px solid #2a3b51}th{color:#9eb3ce;font-size:12px;font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:0}
+svg{display:block;width:100%}svg text{fill:#a9bdd6;font:12px system-ui}input{min-width:90px;flex:1;accent-color:#bca7fc}output{min-width:70px;text-align:right}b{font-weight:600}.bar{height:6px;min-width:80px;background:#25364a}.bar div{height:100%}.strip{padding:10px 0 6px}.ref{color:#ffcc73}.frozen{color:#bea6ff}.physics{color:#51dfc0}.grid section{display:flex;flex-direction:column}.range{margin-top:auto}
+@media(max-width:840px){.grid{grid-template-columns:minmax(0,1fr);gap:0}main{padding:16px 10px}section{padding:12px}select{width:100%}.flex{width:100%}h1{font-size:26px}}
+</style></head><body><main>
+<small>Afterimage · Frozen 5M · RTX 3050 Laptop</small><h1>Can one demonstration reveal the material?</h1>
+<p>Three tracked balls. Six observed frames. The next push starts somewhere else in the same world. Both methods test 121 candidate materials.</p>
+<header><div class="flex"><select id="world" aria-label="World"></select><select id="track" aria-label="Unknown material"><option value="sphere">Unknown balls</option><option value="surface">Unknown surface</option></select></div><div class="flex"><label for="choice">Matched clip</label><select id="choice"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><button id="next">Next clip →</button></div></header>
+<div class="grid">
+<section><h2>1 &nbsp; Observe the demonstration</h2><p>Side view along the launch direction. Each dot is an observed center position. Lines connect samples.</p>
+<svg id="demo" viewBox="0 0 460 214" role="img" aria-label="Observed ball motion and drop"></svg>
+<div class="range"><label for="frame">Frame</label><input id="frame" type="range" min="0" max="6" value="6"><output id="clock"></output></div></section>
+<section><h2>2 &nbsp; Infer two coefficients</h2><p>The estimates use the full clip. Fit measures root mean square position error across the three balls and six frames.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Friction</th><th>Restitution</th><th>Fit</th></tr></thead><tbody id="estimate"></tbody></table></div>
+<p id="bias" class="strip"></p></section>
+<section><h2>3 &nbsp; Try a different push</h2><p>Target endpoints after 1.2 seconds, seen from above. The dashed circle shows the 14 cm goal tolerance.</p>
+<svg id="query" viewBox="0 0 460 242" role="img" aria-label="Reference target and forecasts relative to start and goal"></svg>
+<div class="range"><label for="action">Action</label><input id="action" type="range" min="0" max="17" value="7"><output id="impulse"></output></div><p id="err"></p></section>
+<section><h2>4 &nbsp; Compare all 18 actions</h2><p>Mean endpoint error for this episode. The swapped estimates and true values are diagnostic controls.</p>
+<div class="scroll"><table><thead><tr><th>Material input</th><th class="frozen">Frozen model</th><th class="physics">Physics</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p id="goal" class="strip"></p></section>
+</div><section><div class="flex"><h2>Benchmark results</h2><select id="scope" aria-label="Results subset"><option value="all">All episodes</option><option value="sphere">Unknown balls</option><option value="surface">Unknown surface</option><option value="new_mesh">New procedural meshes</option><option value="imported">Imported worlds</option></select></div>
+<p id="scopeinfo"></p><div class="scroll"><table><thead><tr><th>Method</th><th>Friction MAE</th><th>Bounce MAE</th><th>Without clip</th><th>With clip</th><th>Both within 0.10</th><th>First choice solves</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>MAE is mean absolute error. The final column counts reachable goals solved by the highest ranked action at all three simulation rates. Model and physics share the same contact kernel. Only the model scales pair restitution with learned confidence.</p></section>
+<a href="README.md">Protocol, controls and limitations</a></main>
+<script>
+const {rows,summary,scenes}=/*DATA*/
+const el=id=>document.getElementById(id),modes=['frozen','physics'],color={ref:'#ffcc73',frozen:'#bea6ff',physics:'#51dfc0'}
+const label=k=>'<b class="'+k+'">● '+({ref:'Rapier',frozen:'Frozen model',physics:'Physics'})[k]+'</b>'
+const cm=v=>(100*v).toFixed(1)+' cm',num=v=>v.toFixed(3),line=v=>'<tr>'+v.map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+const svgLine=(x,y,u,v,c)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="1.6"/>'
+const dot=(x,y,r,c,f=c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" fill="'+f+'" stroke-width="1.4"/>'
+const txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>'
+scenes.forEach((s,i)=>el('world').add(new Option(s.name+' · '+(s.custom?'procedural':'imported'),i)))
+const scene=()=>scenes[+el('world').value]
+const sample=()=>rows.find(q=>q.name===scene().name&&q.index===+el('choice').value&&q.track===el('track').value)
+function clip(){
+ const s=scene(),r=sample(),frames=[s.demo,...s.clips[r.track][r.index]],t=+el('frame').value
+ const dir=s.demoAction[0].impulse,dx=dir[0]/4.4,dz=dir[2]/4.4
+ const convert=p=>[(p[0]-s.demo[0][0])*dx+(p[2]-s.demo[0][2])*dz,p[1]-s.demo[0][1]]
+ const ps=frames.flat().map(convert),bounds=j=>[Math.min(...ps.map(p=>p[j])),Math.max(...ps.map(p=>p[j]))]
+ const [x,X]=bounds(0),[y,Y]=bounds(1),k=Math.min(391/(X-x),128/(Y-y))
+ function project(p){const [a,b]=convert(p);return [230+k*(a-(X+x)/2),99-k*(b-(Y+y)/2)]}
+ let html=''
+ const names=['Cue','Receiver','Drop'],colors=['#7fc1ff','#f7b679','#ef92c2']
+ for(let j=0;j<3;j++){
+  for(let i=0;i<=t;i++){
+   const pos=project(frames[i][j])
+   if(i)html+=svgLine(...project(frames[i-1][j]),...pos,colors[j])
+   html+=dot(...pos,i===t?6:2.5,colors[j])
+  }
+  html+=dot(36+148*j,201,3.5,colors[j])+txt(46+148*j,205,names[j])
+ }
+ el('clock').textContent=t*150+' ms';el('demo').innerHTML=html
+}
+function query(){
+ const s=scene(),r=sample(),i=+el('action').value
+ const start=s.query[1],p={ref:r.reference[i],frozen:r.frozen.endpoints[i],physics:r.physics.endpoints[i]}
+ const pts=[start,s.goal,...Object.values(p)]
+ const middle=j=>{let a=pts.map(q=>q[j]);return [(Math.min(...a)+Math.max(...a))/2,Math.max(...a)-Math.min(...a)]}
+ const [x,w]=middle(0),[z,h]=middle(2),k=Math.min(392/(w+.28),178/(h+.28))
+ const project=q=>[230+(q[0]-x)*k,112-(q[2]-z)*k]
+ let html=dot(...project(start),5,'white','none')+txt(project(start)[0]-14,project(start)[1]+20,'Start')
+ html+='<g stroke-dasharray="3 3">'+dot(...project(s.goal),.14*k,'#b5c5d5','none')+'</g>'
+ for(const [j,key] of ['ref',...modes].entries()){
+   const c=color[key];html+=svgLine(...project(start),...project(p[key]),c)+dot(...project(p[key]),8-2.5*j,c,j===2?c:'none')
+   html+=dot(35+149*j,231,3,c)+txt(45+149*j,235,['Rapier','Frozen model','Physics'][j])
+ }
+ el('query').innerHTML=html
+ el('impulse').textContent=(i+1)+' / 18'
+ el('err').textContent='Impulse ['+s.menu[i][0].impulse.map(v=>v.toFixed(2)).join(', ')+'] N·s. Errors are '+modes.map(m=>cm(Math.hypot(...p[m].map((a,j)=>a-p.ref[j])))).join(' and ')+', respectively.'
+}
+function render(){
+ const q=sample()
+ el('estimate').innerHTML=line([label('ref'),...q.truth.map(num),'—'])+modes.map(m=>line([label(m),...q[m].estimate.map(num),cm(q[m].demo_rmse)])).join('')
+ el('bias').textContent='All four clips use the same geometry, initial positions and push. Only the '+(q.track==='sphere'?'shared ball material':'surface material')+' changes.'
+ el('compare').innerHTML=Object.entries({prior:'No demonstration',demo:'Own estimate',wrong:'Mismatched clip',cross:'Other estimate',oracle:'True values'}).map(([key,title])=>line([title,...modes.map(m=>cm(q[m].results[key].mae))])).join('')
+ el('goal').textContent=q.reachable?'First choice at all three rates. '+modes.map(m=>(m==='frozen'?'Model':'Physics')+(q[m].results.demo.hit?' succeeds':' misses')).join('. ')+'.':'None of the 18 actions reaches this goal through the relay at all three rates.'
+ clip();query()
+}
+function totals(){
+ const a=summary[el('scope').value]
+ el('scopeinfo').textContent=a.n+' episodes · '+a.n*18+' predictions per method · '+a.reachable+' reachable preset goals'
+ el('summary').innerHTML=modes.map(m=>{const v=a[m];return line([label(m),...v.mae.map(num),cm(v.prior.mean),cm(v.demo.mean),v.joint_10+' / '+a.n,v.demo.success+' / '+a.reachable])}).join('')
+}
+el('world').onchange=el('track').onchange=el('choice').onchange=render
+el('frame').oninput=clip;el('action').oninput=query;el('scope').onchange=totals
+el('next').onclick=()=>{el('choice').selectedIndex=(el('choice').selectedIndex+1)%4;render()}
+render();totals()
+</script></body></html>

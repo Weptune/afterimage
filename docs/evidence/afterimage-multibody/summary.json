@@ -1,0 +1,398 @@
+{
+  "checkpoint": "fa95018ee68eb1248990017c13cc995805d9b79babc6b624e8c7c32d7ca1c9df",
+  "results": {
+    "motion": {
+      "all": {
+        "goals": 56,
+        "solved": 35,
+        "first_choice": 0,
+        "rank_ms": 8.216376784794418,
+        "median_query_ms": 150.64489998621866,
+        "setup_s": 0.9967162000830285,
+        "search_s": 11.741368599992711,
+        "loaded_per_s": 2.9809131449992745,
+        "total_per_s": 2.747665802930743,
+        "checks": 2237,
+        "peak_pytorch_mib": 0.0,
+        "misses": [
+          "area-lights-room-4",
+          "elastic-snowfield-8",
+          "terrain-3",
+          "terrain-4",
+          "village-4",
+          "geometry-apartment-3",
+          "geometry-apartment-4",
+          "geometry-car-showroom-3",
+          "geometry-snowfield-3",
+          "geometry-terrain-3",
+          "geometry-terrain-4",
+          "geometry-village-3",
+          "moving-apartment-4",
+          "moving-area-lights-room-4",
+          "moving-car-showroom-3",
+          "moving-snowfield-6",
+          "moving-terrain-3",
+          "moving-terrain-4",
+          "moving-village-4",
+          "moving-virtual-city-3",
+          "moving-vr-gallery-3"
+        ]
+      },
+      "standard_and_elastic": {
+        "goals": 24,
+        "solved": 19,
+        "first_choice": 0,
+        "rank_ms": 7.961824996476416,
+        "median_query_ms": 154.75154999876395,
+        "setup_s": 0.33735970000270754,
+        "search_s": 5.401458499894943,
+        "loaded_per_s": 3.517568449404831,
+        "total_per_s": 3.310786182482459,
+        "checks": 800,
+        "peak_pytorch_mib": 0.0,
+        "misses": [
+          "area-lights-room-4",
+          "elastic-snowfield-8",
+          "terrain-3",
+          "terrain-4",
+          "village-4"
+        ]
+      },
+      "geometry": {
+        "goals": 13,
+        "solved": 6,
+        "first_choice": 0,
+        "rank_ms": 8.322884621478089,
+        "median_query_ms": 167.90770000079647,
+        "setup_s": 0.32854400004725903,
+        "search_s": 2.6879642001586035,
+        "loaded_per_s": 2.2321725860954436,
+        "total_per_s": 1.989054761923249,
+        "checks": 670,
+        "peak_pytorch_mib": 0.0,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-apartment-4",
+          "geometry-car-showroom-3",
+          "geometry-snowfield-3",
+          "geometry-terrain-3",
+          "geometry-terrain-4",
+          "geometry-village-3"
+        ]
+      },
+      "moving": {
+        "goals": 19,
+        "solved": 10,
+        "first_choice": 0,
+        "rank_ms": 8.465042102833593,
+        "median_query_ms": 147.2133999923244,
+        "setup_s": 0.33081250003306195,
+        "search_s": 3.6519458999391645,
+        "loaded_per_s": 2.738266193967053,
+        "total_per_s": 2.510822649967855,
+        "checks": 767,
+        "peak_pytorch_mib": 0.0,
+        "misses": [
+          "moving-apartment-4",
+          "moving-area-lights-room-4",
+          "moving-car-showroom-3",
+          "moving-snowfield-6",
+          "moving-terrain-3",
+          "moving-terrain-4",
+          "moving-village-4",
+          "moving-virtual-city-3",
+          "moving-vr-gallery-3"
+        ]
+      }
+    },
+    "planar": {
+      "all": {
+        "goals": 56,
+        "solved": 53,
+        "first_choice": 31,
+        "rank_ms": 1.4824178579160585,
+        "median_query_ms": 69.17480000993237,
+        "setup_s": 2.8031046999967657,
+        "search_s": 7.067836400354281,
+        "loaded_per_s": 7.498758742823098,
+        "total_per_s": 5.369295537394619,
+        "checks": 494,
+        "peak_pytorch_mib": 0.89599609375,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "standard_and_elastic": {
+        "goals": 24,
+        "solved": 24,
+        "first_choice": 16,
+        "rank_ms": 1.5987708392202482,
+        "median_query_ms": 65.02685000305064,
+        "setup_s": 0.7950476000551134,
+        "search_s": 3.1279934001504444,
+        "loaded_per_s": 7.672650459826959,
+        "total_per_s": 6.117703077470376,
+        "checks": 54,
+        "peak_pytorch_mib": 0.89599609375,
+        "misses": []
+      },
+      "geometry": {
+        "goals": 13,
+        "solved": 10,
+        "first_choice": 1,
+        "rank_ms": 1.371838450202185,
+        "median_query_ms": 139.54519998515025,
+        "setup_s": 1.3012099000043236,
+        "search_s": 2.3824618999497034,
+        "loaded_per_s": 4.19733889562352,
+        "total_per_s": 2.714682670732176,
+        "checks": 397,
+        "peak_pytorch_mib": 0.89599609375,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "moving": {
+        "goals": 19,
+        "solved": 19,
+        "first_choice": 14,
+        "rank_ms": 1.4111052657571008,
+        "median_query_ms": 51.76559998653829,
+        "setup_s": 0.7068471999373287,
+        "search_s": 1.5573811002541333,
+        "loaded_per_s": 12.199968265249643,
+        "total_per_s": 8.391379967467666,
+        "checks": 43,
+        "peak_pytorch_mib": 0.89599609375,
+        "misses": []
+      }
+    },
+    "neural": {
+      "all": {
+        "goals": 56,
+        "solved": 48,
+        "first_choice": 21,
+        "rank_ms": 506.0739071416148,
+        "median_query_ms": 550.4371499700937,
+        "setup_s": 6.060334899986628,
+        "search_s": 37.19774109963328,
+        "loaded_per_s": 1.2904009378266579,
+        "total_per_s": 1.1096193922360709,
+        "checks": 802,
+        "peak_pytorch_mib": 149.69482421875,
+        "misses": [
+          "elastic-snowfield-8",
+          "geometry-apartment-3",
+          "geometry-apartment-4",
+          "geometry-car-showroom-3",
+          "geometry-snowfield-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3",
+          "moving-snowfield-4"
+        ]
+      },
+      "standard_and_elastic": {
+        "goals": 24,
+        "solved": 23,
+        "first_choice": 12,
+        "rank_ms": 557.288595830375,
+        "median_query_ms": 557.018550025532,
+        "setup_s": 2.2199664000654593,
+        "search_s": 17.184160199889448,
+        "loaded_per_s": 1.3384418983796467,
+        "total_per_s": 1.1853148803952582,
+        "checks": 175,
+        "peak_pytorch_mib": 149.69482421875,
+        "misses": [
+          "elastic-snowfield-8"
+        ]
+      },
+      "geometry": {
+        "goals": 13,
+        "solved": 7,
+        "first_choice": 4,
+        "rank_ms": 432.0970923083891,
+        "median_query_ms": 585.334699950181,
+        "setup_s": 2.004118099983316,
+        "search_s": 7.834099999803584,
+        "loaded_per_s": 0.8935295694687971,
+        "total_per_s": 0.7115109595051184,
+        "checks": 440,
+        "peak_pytorch_mib": 149.49365234375,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-apartment-4",
+          "geometry-car-showroom-3",
+          "geometry-snowfield-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "moving": {
+        "goals": 19,
+        "solved": 18,
+        "first_choice": 5,
+        "rank_ms": 491.99738421012495,
+        "median_query_ms": 529.5725999749266,
+        "setup_s": 1.8362503999378532,
+        "search_s": 12.179480899940245,
+        "loaded_per_s": 1.4778954988211617,
+        "total_per_s": 1.284271196049296,
+        "checks": 187,
+        "peak_pytorch_mib": 149.580078125,
+        "misses": [
+          "moving-snowfield-4"
+        ]
+      }
+    },
+    "hybrid": {
+      "all": {
+        "goals": 56,
+        "solved": 52,
+        "first_choice": 31,
+        "rank_ms": 25.51662500268137,
+        "median_query_ms": 104.19814998749644,
+        "setup_s": 6.247886199969798,
+        "search_s": 8.474018600012641,
+        "loaded_per_s": 6.136403807270665,
+        "total_per_s": 3.5321516275571914,
+        "checks": 527,
+        "peak_pytorch_mib": 149.69482421875,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-snowfield-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "standard_and_elastic": {
+        "goals": 24,
+        "solved": 24,
+        "first_choice": 16,
+        "rank_ms": 30.164050008299085,
+        "median_query_ms": 97.23320000921376,
+        "setup_s": 1.8550326998811215,
+        "search_s": 3.779175200033933,
+        "loaded_per_s": 6.350592055055957,
+        "total_per_s": 4.2596937185015555,
+        "checks": 55,
+        "peak_pytorch_mib": 149.69482421875,
+        "misses": []
+      },
+      "geometry": {
+        "goals": 13,
+        "solved": 9,
+        "first_choice": 1,
+        "rank_ms": 20.507192302488157,
+        "median_query_ms": 144.98459995957091,
+        "setup_s": 2.1599340999964625,
+        "search_s": 2.6222072999808006,
+        "loaded_per_s": 3.4322229215309927,
+        "total_per_s": 1.882002067116374,
+        "checks": 414,
+        "peak_pytorch_mib": 149.49365234375,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-snowfield-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "moving": {
+        "goals": 19,
+        "solved": 19,
+        "first_choice": 14,
+        "rank_ms": 23.073700000980665,
+        "median_query_ms": 72.2294999868609,
+        "setup_s": 2.2329194000922143,
+        "search_s": 2.072636099997908,
+        "loaded_per_s": 9.167069897132052,
+        "total_per_s": 4.41290328265477,
+        "checks": 58,
+        "peak_pytorch_mib": 149.580078125,
+        "misses": []
+      }
+    },
+    "guarded": {
+      "all": {
+        "goals": 56,
+        "solved": 53,
+        "first_choice": 31,
+        "rank_ms": 23.32734107355157,
+        "median_query_ms": 76.00334999733604,
+        "setup_s": 4.811338600004092,
+        "search_s": 8.426398200041149,
+        "loaded_per_s": 6.2897573484886085,
+        "total_per_s": 4.003705527656273,
+        "checks": 498,
+        "peak_pytorch_mib": 149.44482421875,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "standard_and_elastic": {
+        "goals": 24,
+        "solved": 24,
+        "first_choice": 16,
+        "rank_ms": 14.575958331523244,
+        "median_query_ms": 67.33114999951795,
+        "setup_s": 1.2634221000480466,
+        "search_s": 3.5100198001018725,
+        "loaded_per_s": 6.837568266510473,
+        "total_per_s": 5.02781860595103,
+        "checks": 54,
+        "peak_pytorch_mib": 141.2666015625,
+        "misses": []
+      },
+      "geometry": {
+        "goals": 13,
+        "solved": 10,
+        "first_choice": 1,
+        "rank_ms": 39.865100008770455,
+        "median_query_ms": 148.84309994522482,
+        "setup_s": 1.746223199996166,
+        "search_s": 2.8961017000256106,
+        "loaded_per_s": 3.452917416509085,
+        "total_per_s": 2.154093092440189,
+        "checks": 393,
+        "peak_pytorch_mib": 149.44482421875,
+        "misses": [
+          "geometry-apartment-3",
+          "geometry-village-3",
+          "geometry-vr-gallery-3"
+        ]
+      },
+      "moving": {
+        "goals": 19,
+        "solved": 19,
+        "first_choice": 14,
+        "rank_ms": 23.066410528858636,
+        "median_query_ms": 59.192400018218905,
+        "setup_s": 1.8016932999598794,
+        "search_s": 2.0202766999136657,
+        "loaded_per_s": 9.404652343321063,
+        "total_per_s": 4.971258277963626,
+        "checks": 51,
+        "peak_pytorch_mib": 141.2666015625,
+        "misses": []
+      }
+    }
+  },
+  "guarded_vs_planar": {
+    "network_queries": 12,
+    "fewer_checks": 2,
+    "more_checks": 6
+  },
+  "panels": {
+    "standard": "136258962dfa7123375ea71c30cdedc8a1f9653c23ab4ca03fac95a8490080e2",
+    "geometry-": "0a660448c4d03f68f97e31153bcf76ab8595f02ef4d6ae79e2fe062e71d52180",
+    "moving-": "b1aa4e2a81bf3f4d9c331872c9acaac464f6213e4bb32a589434ab9e2350eb51",
+    "elastic-": "c8d6b808834be73ca3bebe388767927c877967c499b3f75692ee1419b7881e28"
+  }
+}

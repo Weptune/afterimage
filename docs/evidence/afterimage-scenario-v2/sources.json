@@ -1,0 +1,16 @@
+{
+  "url": "https://raw.githubusercontent.com/google-deepmind/dm_control/45eab8c8187dcc87cb460cceb336c6da6a363226/dm_control/suite/",
+  "files": {
+    "acrobot.xml": "e203285c5779113bace0d9e1c6a1b1c7246dc019df6ded9790a99b8185ec5ed8",
+    "point_mass.xml": "2567ced7cf592f28fb4551e9de26074fd11ad0e343d2928b03ce5b21b9d9c8d0",
+    "fish.xml": "a08777b8b3623359ff68a8d35f2df10ecae1e771c97fa270926bbd29254394c9",
+    "manipulator.xml": "7f00a4b2c90104d6ac73769bda5913a18f89eabf06f2daa83dcaef2974e9e59b",
+    "stacker.xml": "b817e44c3ccf561ebd0ab922bcf1cb338973373891442fca622687f2f94db7fe",
+    "humanoid.xml": "3aea178a6030ad10fde4889a0806085ee5d2cf69c4b5996577a7f7f8cfa39451",
+    "quadruped.xml": "c6b0ade5f3160b155bbe673aec3e0430eed3273ae13b60880855647e82bf8334",
+    "humanoid_CMU.xml": "a3c1950d663225d85e2d6cf003ce1d77913877e791dba09307a125ae4f4fc5ca",
+    "common/skybox.xml": "71db77c7c88dd4e1b54eb394deecfba673bbf539d110de68aa229dee00abf107",
+    "common/materials.xml": "83ee4f7d3f0c9b3003ad121c2c35169a32a922c437321278f27db60d577ccfac",
+    "common/visual.xml": "1e338ca511de35b902c4ca944d857c23fe4e7a5aea46a475cdc317dd454245b0"
+  }
+}

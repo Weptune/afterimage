@@ -1,0 +1,7 @@
+{
+  "frozen": true,
+  "public_schema": true,
+  "distinct_starts": true,
+  "independent_estimates": true,
+  "exact_demo_replays": 16
+}

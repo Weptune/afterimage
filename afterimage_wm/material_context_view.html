@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Context encoder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d141d;color:#e5edf8;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:30px 18px}h1{font-size:30px;margin:0 0 8px;letter-spacing:-.04em}h2{font-size:18px;margin:0}
+small{letter-spacing:.13em;color:#99b9d5;font-weight:600;text-transform:uppercase;font-size:11px}p,a{color:#aabed5;font-size:14px;margin:7px 0 12px}
+header,.controls,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select{color:#eaf3ff;font:inherit;background:#213146;border:1px solid #425776;border-radius:6px;padding:7px 10px;max-width:100%;cursor:pointer}
+section{min-width:0;background:#16202e;border:1px solid #2d4055;padding:17px;border-radius:12px;margin:14px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:8px 7px;text-align:right;border-bottom:1px solid #2c3e51}th{font-weight:500;font-size:12px;color:#afc3dc}td:first-child,th:first-child{text-align:left;padding-left:0}
+.two,.stats{display:grid;gap:12px;grid-template-columns:1fr 1fr}.two section{margin:0}.stats{grid-template-columns:repeat(3,1fr);margin:14px 0}.stats div{padding:13px 17px;background:#172436;border-radius:10px}.stats strong{display:block;font-size:26px}
+.encoder{color:#55e1c1}.physics{color:#d0acff}.scroll{overflow-x:auto}svg{display:block;width:100%}svg text{fill:#b9cbe1;font:12px system-ui}#legend{margin-top:12px}
+@media(max-width:760px){.two,.stats{grid-template-columns:1fr}main{padding:14px 10px}section{padding:12px}.stats div{display:flex;align-items:center;justify-content:space-between}.stats strong{font-size:20px}}
+</style></head><body><main>
+<small>Afterimage &nbsp; / &nbsp; 56,034 parameters &nbsp; / &nbsp; RTX 3050 Laptop</small>
+<h1>One clip, two material estimates</h1>
+<p>Both methods see six 3D position samples over 0.9 seconds. The same frozen mesh solver predicts all 18 new actions using each estimate.</p>
+<div class="stats" id="stats"></div>
+<header><div class="controls"><select id="scope" aria-label="Panel">
+<option value="fresh">8 new terrains</option><option value="original">12 original worlds</option><option value="imported">8 imported worlds</option><option value="all">All 20 worlds</option>
+</select><select id="track" aria-label="Material"><option value="">Both materials</option><option value="sphere">Unknown balls</option><option value="surface">Unknown surface</option></select></div>
+<select id="noise" aria-label="Observation noise"><option value="">Exact tracks</option><option value="_noise">1 mm observation noise</option></select></header>
+<section><div class="line"><h2>Accuracy and action selection</h2><small id="counts"></small></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Friction MAE</th><th>Bounce MAE</th><th>Both within 0.10</th><th>Target error</th><th>First choice</th></tr></thead>
+<tbody id="scores"></tbody></table></div>
+<p>MAE is mean absolute error. Target error averages all actions. First choice counts reachable preset goals solved using one proposed action at 120, 240 and 480 Hz.</p></section>
+<div class="two"><section><h2>Friction</h2><p>Each point is one demonstration.</p><svg viewBox="0 0 410 300" id="mu" role="img" aria-label="True versus estimated friction"></svg></section>
+<section><h2>Restitution</h2><p>Points on the diagonal are exact estimates.</p><svg viewBox="0 0 410 300" id="bounce" role="img" aria-label="True versus estimated restitution"></svg></section></div>
+<div id="legend"><b class="encoder">● Context encoder</b> &nbsp; <b class="physics">○ Explicit search</b></div>
+<section><h2>Mean endpoint error by world</h2><p>Each world contributes four matched clips per material. Both methods use the same initial states and candidate actions.</p>
+<div class="scroll"><table><thead><tr><th>World</th><th>Encoder</th><th>Explicit search</th><th>Encoder minus search</th></tr></thead><tbody id="worlds"></tbody></table></div></section>
+<p>Latency above is measured from tracked positions to coefficients, with the model loaded. It excludes collecting the clip and simulating futures. Search uses 121 candidate replays. A prepared replay library can be reused when the same demonstration setup repeats.</p>
+<a href="README.md">Methods and limitations</a> · <a href="summary.json">Measurements</a>
+</main>
+<script>
+const {summary,rows}=/*DATA*/
+const el=id=>document.getElementById(id),modes=['encoder','physics']
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length,cm=x=>(100*x).toFixed(2)+' cm',row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+const timing=summary.timing
+el('stats').innerHTML=[['Median per clip',timing.warm.median.toFixed(2)+' ms'],['99th percentile',timing.warm.p99.toFixed(2)+' ms'],['Under 10 ms',timing.warm.under10+' / '+timing.warm.n]].map(([t,x])=>'<div><small>'+t+'</small><strong>'+x+'</strong></div>').join('')
+function update(){
+ const panel=el('scope').value,track=el('track').value,suffix=el('noise').value
+ const subset=rows.filter(r=>(panel==='all'||r.panel===panel||panel==='imported'&&r.imported)&&(!track||r.track===track))
+ el('counts').textContent=subset.length+' clips · '+subset.length*18+' actions'
+ const n=subset.filter(r=>r.reachable).length
+ el('scores').innerHTML=modes.map((m,i)=>{
+  const q=subset.map(r=>r[m+suffix])
+  return row(['<b class="'+m+'">'+(i?'Explicit search':'Context encoder')+'</b>',...[0,1].map(j=>mean(q.map(d=>d.errors[j])).toFixed(4)),q.filter(r=>Math.max(...r.errors)<=.10).length+' / '+q.length,cm(mean(q.map(r=>r.mae))),n?q.filter(r=>r.hit).length+' / '+n:'—'])
+ }).join('')
+ for(const [i,id] of ['mu','bounce'].entries()){
+  let s='<path d="M75 14 V264 H325 M75 264 L325 14" stroke="#638099" fill="none"/><text x="175" y="299">True value</text><text transform="translate(30 180)rotate(-90)">Estimated</text>'
+  for(let j=0;j<=4;j++){
+   const v=j/4,x=75+v*250,y=264-v*250
+   s+='<path d="M75 '+y+' H325 M'+x+' 14 V264" stroke="#385069" fill="none" opacity=".55"/><text x="'+x+'" y="281" text-anchor="middle">'+v+'</text><text x="66" y="'+(y+4)+'" text-anchor="end">'+v+'</text>'
+  }
+  for(const m of ['physics','encoder'])for(const r of subset){
+   const x=r.truth[i],y=r[m+suffix].estimate[i]
+   s+='<circle cx="'+(75+250*x)+'" cy="'+(264-250*y)+'" r="'+(m==='encoder'?3:4)+'" stroke="'+(m==='encoder'?'#55e1c1':'#d0acff')+'" fill="'+(m==='encoder'?'#55e1c1':'transparent')+'" opacity=".8"><title>'+r.world+' / '+r.track+' '+(r.index+1)+' · '+m+' · true '+x.toFixed(4)+' · estimate '+y.toFixed(4)+'</title></circle>'
+  }
+  el(id).innerHTML=s
+ }
+ el('worlds').innerHTML=Array.from(new Set(subset.map(r=>r.world))).map(w=>{
+  const [a,b]=modes.map(m=>mean(subset.filter(r=>r.world===w).map(r=>r[m+suffix].mae)))
+  return row([w,cm(a),cm(b),'<b class="'+(a<b?'encoder':'physics')+'">'+(a>b?'+':'')+cm(a-b)+'</b>'])
+ }).join('')
+}
+for(const id of ['scope','track','noise'])el(id).onchange=update
+update()
+</script></body></html>

@@ -1,0 +1,8 @@
+{
+  "solver_match": true,
+  "archive_match": true,
+  "encoder_sha": "b1a194e7c74e383aca9fe7beadda3303d7b35c4168ca28f440ba20b833b7aa07",
+  "replay_exact": 224,
+  "max_cpu_delta": 1.7881393432617188e-07,
+  "invalid_rejected": 4
+}

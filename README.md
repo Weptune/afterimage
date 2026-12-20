@@ -1,5 +1,7 @@
 # Afterimage: World Models That Preserve Evidence Across Resets
 
+**[Local 3D sandbox and goal search](sandbox/README.md)** · Import a world and describe an outcome such as “hit the bumper without touching obstacle 1”. Search up to 1,024 simulated launches, compare paths and save a playable solution. The sandbox runs independently of the research models.
+
 **[Read the flagship paper (`paper_ve/main.pdf`)](paper_ve/main.pdf)** · [Interactive "Swap Who's Watching" MuJoCo Demo](website/afterimage_meta.html) · [Continuous MuJoCo MPC Showcase](website/afterimage_mujoco.html) · [Raw-Pixel 3D Showcase](website/afterimage_showcase.html) · [Drop-In Python SDK v2.0](afterimage_sdk/__init__.py) · [Inspector-Swap Quickstart](examples/quickstart_inspector_swap.py)
 
 **Afterimage** is a drop-in planning and self-calibration mechanism built around one principle: learn what a frozen visual inspector will still be able to distinguish after a memory-wiping reset, completely separately from what mistakes or actions cost.

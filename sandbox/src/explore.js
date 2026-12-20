@@ -1,0 +1,457 @@
+import { Simulation } from './runtime.js'
+import { applyPose } from './world.js'
+import { $, icon, toast, dialog, escape } from './ui.js'
+import { freeze, launches, sameOutcome, rank, route, matches, deviation } from './branches.js'
+import { Pool,releaseSlot } from './pool.js'
+import { Trails } from './trails.js'
+import { GoalPanel } from './goal-panel.js'
+
+const val=id=>Number($(id).value)
+const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
+const option=(title,value)=>new Option(title,String(value))
+const fixed=x=>Number(x.toFixed(2))
+const speed=r=>Math.hypot(...r.vel).toFixed(2)
+
+function miniature(path){
+  const points=[]
+  for(let k=0;k<path.length;k+=3)points.push([path[k],path[k+2]*.68-path[k+1]*.85])
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+  const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
+  const scale=Math.min(35/Math.max(.01,w),24/Math.max(.01,h))
+  const pts=points.map(([u,v])=>[21+(u-x-w/2)*scale,16+(v-y-h/2)*scale].map(n=>n.toFixed(1)))
+  return '<svg class="route" viewBox="0 0 43 32" aria-hidden="true"><polyline points="'+pts.join(' ')+
+    '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'+
+    '<circle cx="'+pts.at(-1)[0]+'" cy="'+pts.at(-1)[1]+'" r="2.4" fill="currentColor"/></svg>'
+}
+
+export class Explorer {
+  constructor(app,world,selected,exit,download){
+    this.app=app
+    this.world=world
+    this.exit=exit
+    this.download=download
+    this.trails=new Trails(app,r=>this.pick(r,true))
+    this.slot={}
+    this.rows=[]
+    const dynamic=world.items.map((o,i)=>o.dynamic?option(o.name+' · #'+(i+1),i):null).filter(Boolean)
+    $('actor').replaceChildren(...dynamic)
+    const i=world.items.findIndex(o=>o.id===selected&&o.dynamic)
+    if(i>=0)$('actor').value=String(i)
+    document.body.classList.add('exploring')
+    $('worldMenu').disabled=true
+    app.showCollider(null)
+    app.resize()
+    this.prompt=new GoalPanel(world,app.assets,()=>this.goalChanged())
+    this.connect()
+    this.sourceChanged()
+    app.fit()
+  }
+  get actor(){return this.world.items[val('actor')]}
+  restore(){
+    for(const o of this.world.items)if(o.dynamic)applyPose(this.app.views.get(o.id),o)
+    this.app.dirty=true
+  }
+  connect(){
+    $('exitLab').onclick=()=>this.exit()
+    $('actor').onchange=()=>this.sourceChanged()
+    $('settings').onchange=e=>{
+      if(!['actor','goalText','examples','addName'].includes(e.target.id))this.goalChanged()
+    }
+    $('experiment').onsubmit=e=>{e.preventDefault();this.run()}
+    $('cancelBatch').onclick=()=>{
+      this.pool.cancel()
+      this.finish(true)
+    }
+    $('watch').onclick=()=>this.toggle()
+    $('checkStep').onclick=()=>{
+      const row=this.chosen
+      if(!row||!this.pool||!this.preview)return
+      $('checkStep').disabled=true
+      const report=$('stepReport')
+      report.hidden=false
+      report.textContent='Replaying at 240 and 480 Hz…'
+      this.pool.check({...row,end:this.preview.slice(-7*this.frozen.dynamic.length)},trials=>{
+        if(this.chosen!==row)return
+        if(!trials){
+          report.textContent='Precision check unavailable.'
+          $('checkStep').disabled=false
+          return
+        }
+        row.trials=trials
+        this.showSensitivity(trials)
+      })
+    }
+    $('seek').oninput=()=>{this.play(false);this.pose(val('seek'))}
+    $('baseline').onclick=()=>{
+      const original=this.rows.find(r=>r.id===0)
+      if(!original)return
+      if(this.chosen?.id===0&&this.previous)this.pick(this.previous,true)
+      else this.pick(original,true)
+    }
+    $('fitPaths').onclick=()=>this.trails.fit()
+    $('ghost').onclick=()=>{
+      this.ghost=!this.ghost
+      $('ghost').setAttribute('aria-pressed',String(this.ghost))
+      this.paths()
+    }
+    $('trailMode').onchange=()=>this.paths()
+    $('showForecast').onchange=()=>this.paths()
+    $('applyLaunch').onclick=()=>{
+      if(this.preview)this.exit({actor:this.actor.id,vel:this.chosen.vel})
+    }
+    $('saveFuture').onclick=()=>{
+      if(!this.preview)return
+      const copy=structuredClone(this.world)
+      copy.items[val('actor')].vel=[...this.chosen.vel]
+      copy.name=(copy.name.slice(0,60)+' · '+label(this.chosen.id))
+      this.download(copy)
+    }
+    for(const id of ['ranking','hit','avoid','moves','goalShow'])$(id).onchange=()=>this.filter()
+    $('pinned').onclick=()=>{
+      this.starsOnly=!this.starsOnly
+      $('pinned').setAttribute('aria-pressed',String(this.starsOnly))
+      this.filter()
+    }
+    $('resultList').onclick=e=>{
+      const b=e.target.closest('button')
+      if(!b)return
+      const id=Number(b.dataset.id)
+      if(b.classList.contains('pin')){
+        if(this.stars.has(id))this.stars.delete(id)
+        else this.stars.add(id)
+        if(this.starsOnly)this.filter()
+        else this.cards()
+      }else if(b.id==='moreResults'){
+        this.limit+=50
+        this.cards()
+      }else this.pick(this.rows.find(r=>r.id===id),true)
+    }
+    $('labHelp').onclick=()=>dialog('Explore futures',
+      '<p><b>Find one</b> checks the original and then tries the highest-ranked launch. It stops on a successful change or at your limit. Each result is re-simulated for replay. <b>Explore all</b> uses the full budget to compare alternatives and find slower launches.</p>'+
+      '<p>For a ball aimed at one fixed target with an optional fixed obstacle, choose a search method. Geometry ranks likely flight paths. Neural uses a network trained on two-second ball flights. Geometry + neural reranks the best 16 geometry candidates and alternates the two rankings. Both see simplified bounds for the named objects. The dashed teal path is the network prediction. All results and solid paths use the full physics scene.</p>'+
+      '<p>Describe a goal and press <b>Find actions</b>. Use object names or insert a # number. The local parser shows the tests it understands. Try “hit #4 then hit #6”, “move #3 by 20 cm”, “finish within 2 m of #5” or “travel 5 m”. Leave the goal empty for a manual search.</p>'+
+      '<p>Goals use three rounds of launches, refining the best attempts. Hit order uses first touches. Knock over means tilted at least 60° at the end. A finish near an object means centers within 1 m. A suggested launch can include motion from gravity or other bodies. Check the original too.</p>'+
+      '<p>Keep the scene fixed and give one dynamic object a range of initial velocities. The count includes one unchanged launch. Sampling repeats exactly with the same settings.</p>'+
+      '<p><b>Must hit / Avoid</b> check direct contact with the launch object. The built-in floor is ignored. Distinct routes prioritizes different orders of first contact, then different landing areas.</p>'+
+      '<p><b>Moved</b> counts other dynamic bodies ending at least 5 cm from their start. Gravity or other motion can also move them. Distance is horizontal displacement, height is the rise above launch. Most divergent ranks the largest separation from the original path at the same time.</p>'+
+      '<p>Overlay the original in purple with the comparison icon beside All paths. The small diagrams show each path independently scaled. The dot marks the end.</p>'+
+      '<p>Choose a path or result to replay it. Click a contact to jump to it. Star favorites within this batch. Use launch copies velocity into the editor, where Undo restores it. Download saves a playable world.</p>'+
+      '<p class="note">Simulation counts describe this sweep, not real-world probabilities. Change a launch setting to clear the current batch. Hit and ranking filters reuse it.</p>')
+  }
+  sourceChanged(){
+    const [x,y,z]=this.actor.vel
+    const speed=Math.hypot(x,z)
+    $('minSpeed').value=0
+    $('maxSpeed').value=Math.min(1000,Math.max(5,fixed(speed*1.5)))
+    $('heading').value=Math.round(Math.atan2(z,x)*180/Math.PI)
+    $('spread').value=32
+    $('lowY').value=Math.max(-1000,Math.min(0,y))
+    $('highY').value=Math.min(1000,Math.max(3,fixed(y+1)))
+    for(const filter of ['hit','avoid','moves']){
+      const node=$(filter)
+      node.replaceChildren(option(filter==='avoid'?'None':'Any',-1))
+      this.world.items.forEach((item,i)=>{
+        if(item!==this.actor&&(filter!=='moves'||item.dynamic))node.add(option(item.name+' · '+(i+1),i))
+      })
+    }
+    $('movesLabel').hidden=$('moves').options.length===1
+    this.prompt.examples(val('actor'))
+    this.goalChanged()
+  }
+  goalChanged(){
+    const actor=this.prompt.update()
+    if(actor!=null&&actor!==val('actor')){
+      $('actor').value=String(actor)
+      return this.sourceChanged()
+    }
+    this.clear()
+  }
+  progress(active){
+    this.active=active
+    $('goalShow').disabled=$('pinned').disabled=active&&this.adaptive
+    $('settings').disabled=active
+    $('runBatch').hidden=active
+    $('cancelBatch').hidden=!active
+    $('batchProgress').hidden=!active
+  }
+  play(on){
+    this.playing=on
+    this.last=performance.now()
+    $('watch').innerHTML=icon(on?'Pause':'Play')
+  }
+  showSensitivity(trials){
+    const report=$('stepReport')
+    const drift=Math.max(...trials.map(t=>t.drift))
+    const endpoint=Math.max(...trials.map(t=>t.endpoint))
+    const changes=[]
+    if(trials.some(t=>t.goalChanged))changes.push('goal result')
+    if(trials.some(t=>t.contactsChanged))changes.push('first contacts')
+    if(trials.some(t=>t.movedChanged))changes.push('objects moved')
+    report.classList.toggle('warning',!!changes.length)
+    report.hidden=false
+    report.textContent=(changes.length?'Timestep changed '+changes.join(', ')+'.':'Outcome checks agree.')+
+      ' 240 and 480 Hz vs 120 Hz · max path shift '+(drift*100).toFixed(1)+
+      ' cm · max final position shift across bodies '+(endpoint*100).toFixed(1)+' cm.'
+  }
+  clearPreview(){
+    this.pool?.stopCheck()
+    this.play(false)
+    this.restore()
+    this.preview=this.chosen=null
+    this.prompt.evidence(null)
+    this.previous=null
+    $('watch').disabled=$('seek').disabled=true
+    $('seek').value=0
+    $('replayTime').textContent='0.00 s'
+    $('applyPanel').hidden=true
+    $('events').textContent='Choose a result or click its path to replay.'
+    $('baseline').textContent='Compare original launch'
+  }
+  clear(){
+    clearTimeout(this.pendingDraw)
+    this.pendingDraw=null
+    this.pool?.free()
+    this.pool=null
+    this.frozen=null
+    this.adaptive=!!this.prompt.goal&&this.prompt.first
+    this.awaitingReplay=false
+    this.rows=[]
+    this.ranked=[]
+    this.ghost=false
+    $('ghost').setAttribute('aria-pressed','false')
+    this.stars=new Set()
+    this.starsOnly=false
+    this.limit=50
+    $('pinned').setAttribute('aria-pressed','false')
+    $('trailMode').value=this.prompt.goal?'top':'all'
+    this.progress(false)
+    this.clearPreview()
+    this.trails.clear()
+    this.app.select(this.actor.id,'select',false)
+    $('runStatus').textContent=this.prompt.goal?'Three rounds of physics search, including the original.':'Leave the goal blank for a manual sweep. Runs locally.'
+    delete $('runStatus').dataset.success
+    if(this.adaptive)$('runStatus').textContent='Stops on the first solution. The limit includes the original launch.'
+    $('pathHint').textContent=this.prompt.goal?'Search for a launch that meets your goal':'Describe a goal or set launch ranges'
+    $('events').textContent='Select a result to inspect the full scene in motion.'
+    this.cards()
+  }
+  run(){
+    if(this.active||$('runBatch').disabled)return
+    let base
+    try{
+      this.clear()
+      this.startTime=performance.now()
+      const seconds=val('horizon')
+      const params={count:val('amount'),min:val('minSpeed'),max:val('maxSpeed'),
+        heading:val('heading'),spread:val('spread'),down:val('lowY'),up:val('highY'),seconds}
+      this.round=0
+      base=new Simulation(this.world,this.app.assets,this.app.views)
+      this.frozen=freeze(base,this.world,val('actor'))
+      this.frozen.goal=this.prompt.goal
+      this.app.select(null,'select',false)
+      this.pool=new Pool(this.frozen,seconds,rows=>this.batch(rows),()=>this.finish(false),err=>this.error(err),this.adaptive?this.slot:null)
+      this.progress(true)
+      $('batchProgress').max=params.count
+      $('batchProgress').value=0
+      $('runStatus').textContent='Starting '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')+'…'
+      $('pathHint').textContent='Simulating '+params.count+' futures'
+      if(this.adaptive){
+        $('pathHint').textContent='Searching for a solution'
+        this.pool.runFirst(this.actor.vel,()=>this.prompt.plan(params),this.rows)
+        return
+      }
+      const plan=this.prompt.goal?this.prompt.plan(params):null
+      const actions=plan?plan(0,[]):launches(params,this.actor.vel)
+      this.pool.run(actions,()=>plan&&this.round<2?plan(++this.round,this.rows):null)
+    }catch(e){this.error(e.message)}
+    finally{base?.free()}
+  }
+  error(message){
+    this.clear()
+    $('runStatus').textContent='Search stopped. '+message
+    toast(message)
+  }
+  batch(rows){
+    this.rows.push(...rows)
+    $('batchProgress').value=this.rows.length
+    if(this.adaptive){
+      $('runStatus').textContent=this.rows.length+' / '+val('amount')+' checked · searching'
+      return
+    }
+    $('runStatus').textContent=this.rows.length+' / '+val('amount')+' simulated · '+(this.prompt.goal?['Exploring','Refining','Fine tuning'][this.round]:this.pool.count+' workers')
+    if(this.pendingDraw===null)this.pendingDraw=setTimeout(()=>{
+      this.pendingDraw=null
+      this.refresh()
+    },240)
+  }
+  finish(stopped){
+    clearTimeout(this.pendingDraw)
+    this.pendingDraw=null
+    this.elapsed=(performance.now()-this.startTime)/1000
+    this.progress(false)
+    $('runStatus').textContent=(stopped?'Stopped · ':'')+this.rows.length+' futures in '+this.elapsed.toFixed(2)+' s · '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')
+    if(stopped&&!this.rows.length){
+      this.clear()
+      $('runStatus').textContent='Stopped before the first batch completed.'
+      return
+    }
+    this.refresh()
+    if(this.adaptive&&!stopped){
+      this.awaitingReplay=true
+      $('runStatus').textContent='Checking replay…'
+    }
+    if(this.ranked.length&&(!this.chosen||stopped||this.prompt.goal&&!this.ranked.includes(this.chosen)))this.pick(this.ranked[0],false)
+    else if(stopped)this.clearPreview()
+  }
+  filter(){
+    this.limit=50
+    $('resultList').scrollTop=0
+    this.clearPreview()
+    this.refresh()
+    if(this.ranked.length&&!this.active)this.pick(this.ranked[0],false)
+  }
+  refresh(){
+    const original=this.rows.find(r=>r.id===0)
+    if(original)for(const r of this.rows)r.deviation??=deviation(r.path,original.path)
+    const starred=r=>!this.starsOnly||this.stars.has(r.id)
+    if(this.prompt.goal)this.ranked=this.prompt.results(this.rows).filter(starred)
+    else{
+      const valid=this.rows.filter(r=>matches(r,val('hit'),val('avoid'),val('moves'))&&starred(r))
+      this.ranked=rank(valid,$('ranking').value,Math.max(.1,...this.actor.size))
+    }
+    this.cards()
+    this.paths()
+  }
+  paths(){
+    const original=this.ghost&&this.chosen?.id!==0?this.rows.find(r=>r.id===0):null
+    const prediction=this.prompt.prediction(this.chosen)
+    this.trails.draw(this.ranked,this.chosen,$('trailMode').value,original,prediction)
+    if(this.rows.length)$('pathHint').textContent=this.trails.rows.length?
+      (this.chosen?label(this.chosen.id)+' in orange · ':'')+(original?'Original in purple':this.trails.rows.length+' visible path'+(this.trails.rows.length!==1?'s':'')):
+      'No visible paths'
+  }
+  cards(){
+    const items=this.ranked, list=$('resultList'), scroll=list.scrollTop
+    $('matches').textContent=items.length
+    $('baseline').disabled=!this.rows.some(r=>r.id===0)
+    $('ghost').disabled=$('baseline').disabled
+    $('ranking').querySelector('[value=deviation]').disabled=$('baseline').disabled&&this.rows.length>0
+    if(this.prompt.goal&&!this.rows.length)this.prompt.results([])
+    const summary=this.prompt.goal?items.length+' shown':items.length+' / '+this.rows.length+' matches'
+    $('resultSummary').textContent=summary+' · '+new Set(items.map(route)).size+' routes'
+    if(!items.length){
+      list.innerHTML='<p class="note">'+(!this.rows.length?'Run a search to see different ways this scene can unfold.':this.starsOnly?'No starred matches. Clear the star filter to see all results.':'No matching paths yet. Change the filters or widen the launch range.')+'</p>'
+      return
+    }
+    list.innerHTML=items.slice(0,this.limit).map(r=>{
+      const info=r.score?(r.score.pass?'Goal met':r.score.passed+'/'+r.score.tests.length+' met')+' · '+r.hits.length+' hit · '+r.distance.toFixed(1)+' m':
+        ($('movesLabel').hidden?'':r.shifted+' moved · ')+r.hits.length+' hit · '+r.distance.toFixed(1)+' m'
+      const contacts=r.hits.map(([i])=>this.world.items[i].name.replaceAll('_',' '))
+      let heading=contacts.length===0?'No contact':contacts.length===1?contacts[0]:contacts[0]+' → '+contacts.at(-1)
+      if($('ranking').value==='high')heading=r.height.toFixed(2)+' m rise'
+      if($('ranking').value==='deviation')heading=(r.deviation??0).toFixed(2)+' m apart'
+      if(r.score)heading=speed(r)+' m/s'
+      r.plot??=miniature(r.path)
+      return '<div class="outcome'+(this.chosen?.id===r.id?' current':'')+'"><button class="choose" data-id="'+r.id+'" title="'+escape(contacts.join(' → ')||'No contact')+'"><strong><b>'+label(r.id)+'</b><em>'+escape(heading)+'</em></strong><span>'+info+'</span>'+r.plot+'</button>'+
+        '<button class="pin" title="Star '+label(r.id)+'" aria-pressed="'+this.stars.has(r.id)+'" data-id="'+r.id+'">'+icon('Star',15)+'</button></div>'
+    }).join('')+(items.length>this.limit?'<button id="moreResults">Show more</button>':'')
+    list.scrollTop=scroll
+  }
+  pick(row,autoplay){
+    if(!row||!this.pool)return
+    this.pool.stopCheck()
+    $('checkStep').disabled=true
+    $('stepReport').hidden=true
+    if(row.id===0&&this.chosen?.id!==0)this.previous=this.chosen
+    $('baseline').textContent=row.id===0&&this.previous?'Return to '+label(this.previous.id):'Compare original launch'
+    this.chosen=row
+    this.prompt.evidence(row)
+    this.preview=null
+    this.play(false)
+    this.restore()
+    this.cards()
+    this.paths()
+    $('applyPanel').hidden=false
+    $('applyLaunch').disabled=$('saveFuture').disabled=true
+    $('launchId').textContent=label(row.id)+' · '+speed(row)+' m/s'
+    $('components').textContent='X, Y, Z   '+row.vel.map(n=>n.toFixed(2)).join(' / ')+' m/s'
+    $('watch').disabled=$('seek').disabled=true
+    $('seek').value=0
+    $('replayTime').textContent='0.00 s'
+    $('events').textContent='Checking replay against the sampled path…'
+    this.pool.replay(row,result=>{
+      if(this.chosen!==row)return
+      if(!sameOutcome(row,result)){
+        if(this.awaitingReplay)$('runStatus').textContent='Replay check failed.'
+        this.awaitingReplay=false
+        $('evidence').replaceChildren()
+        $('events').textContent='Replay differed from the sample. This launch cannot be applied.'
+        return
+      }
+      this.preview=result.poses
+      if(row.trials)this.showSensitivity(row.trials)
+      else $('checkStep').disabled=false
+      this.prompt.evidence(row,true)
+      $('watch').disabled=$('seek').disabled=false
+      $('applyLaunch').disabled=$('saveFuture').disabled=false
+      $('seek').max=val('horizon')*60
+      $('events').textContent=row.hits.length?'First contacts   ':'No other objects hit'
+      for(const [index,tick] of row.hits){
+        const b=document.createElement('button')
+        b.textContent=(tick/120).toFixed(2)+'s · '+this.world.items[index].name
+        b.onclick=()=>{this.play(false);this.pose(Math.ceil(tick/2))}
+        $('events').append(b)
+      }
+      this.pose(0)
+      this.play(autoplay)
+      if(this.awaitingReplay){
+        this.awaitingReplay=false
+        const ms=performance.now()-this.startTime
+        $('runStatus').dataset.success=String(row.score.pass)
+        $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+this.rows.length+' / '+val('amount')+
+          ' futures · '+Math.round(ms)+' ms incl. replay'
+      }
+    })
+  }
+  pose(n){
+    if(!this.preview)return
+    this.frame=n
+    const k=Math.floor(n)
+    let j=k*this.frozen.dynamic.length*7
+    for(const [index] of this.frozen.dynamic){
+      const node=this.app.views.get(this.world.items[index].id)
+      node.position.fromArray(this.preview,j)
+      node.quaternion.fromArray(this.preview,j+3)
+      j+=7
+    }
+    this.app.dirty=true
+    $('seek').value=k
+    $('replayTime').textContent=(k/60).toFixed(2)+' s'
+  }
+  toggle(){
+    if(!this.preview)return
+    if(this.frame>=Number($('seek').max))this.pose(0)
+    this.play(!this.playing)
+  }
+  tick(time){
+    if(!this.playing)return
+    const end=Number($('seek').max)
+    this.pose(Math.min(end,this.frame+Math.max(0,time-this.last)*.06*val('replayRate')))
+    this.last=time
+    if(this.frame>=end)this.play(false)
+  }
+  free(){
+    clearTimeout(this.pendingDraw)
+    this.pool?.free()
+    releaseSlot(this.slot)
+    this.trails.free()
+    this.restore()
+    this.rows=this.ranked=[]
+    this.preview=this.pool=this.frozen=this.chosen=this.previous=null
+    $('events').replaceChildren()
+    $('resultList').replaceChildren()
+    document.body.classList.remove('exploring')
+    $('worldMenu').disabled=false
+    this.app.resize()
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "bankFirst": {
+    "scene": {
+      "accepted": 0,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 0,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  },
+  "relayFirst": {
+    "scene": {
+      "accepted": 46,
+      "stillWorks": 0,
+      "shortcuts": 14,
+      "rescued": 11
+    },
+    "sceneHybrid": {
+      "accepted": 44,
+      "stillWorks": 0,
+      "shortcuts": 16,
+      "rescued": 12
+    },
+    "witnessStillWorks": 0
+  },
+  "aperture": {
+    "scene": {
+      "accepted": 0,
+      "stillWorks": 0,
+      "shortcuts": 15,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 0,
+      "stillWorks": 0,
+      "shortcuts": 11,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  },
+  "shutters": {
+    "scene": {
+      "accepted": 39,
+      "stillWorks": 0,
+      "shortcuts": 17,
+      "rescued": 4
+    },
+    "sceneHybrid": {
+      "accepted": 40,
+      "stillWorks": 0,
+      "shortcuts": 17,
+      "rescued": 4
+    },
+    "witnessStillWorks": 0
+  },
+  "replan": {
+    "scene": {
+      "accepted": 64,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 64,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  },
+  "crossing": {
+    "scene": {
+      "accepted": 51,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 51,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  },
+  "movingGoal": {
+    "scene": {
+      "accepted": 43,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 41,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  },
+  "freeFlight": {
+    "scene": {
+      "accepted": 37,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "sceneHybrid": {
+      "accepted": 41,
+      "stillWorks": 0,
+      "shortcuts": 0,
+      "rescued": 0
+    },
+    "witnessStillWorks": 0
+  }
+}

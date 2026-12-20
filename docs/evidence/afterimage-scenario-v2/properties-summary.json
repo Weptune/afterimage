@@ -1,0 +1,373 @@
+{
+  "verified": 176,
+  "maxError": 0.0,
+  "held": 3,
+  "warm": {
+    "native": {
+      "solved": 54,
+      "total": 72,
+      "seconds": 19.662,
+      "medianMs": 84.0,
+      "meanMs": 273.09,
+      "solvesPerSec": 2.746,
+      "nativeTrials": 1800,
+      "screened": 0
+    },
+    "coarse": {
+      "solved": 49,
+      "total": 72,
+      "seconds": 12.158,
+      "medianMs": 89.34,
+      "meanMs": 168.87,
+      "solvesPerSec": 4.03,
+      "nativeTrials": 556,
+      "screened": 2268
+    },
+    "v2": {
+      "solved": 50,
+      "total": 72,
+      "seconds": 13.375,
+      "medianMs": 107.94,
+      "meanMs": 185.77,
+      "solvesPerSec": 3.738,
+      "nativeTrials": 559,
+      "screened": 2280
+    }
+  },
+  "first": {
+    "native": {
+      "solved": 7,
+      "total": 8,
+      "seconds": 0.954,
+      "medianMs": 90.84,
+      "meanMs": 119.22,
+      "solvesPerSec": 7.339,
+      "nativeTrials": 165,
+      "screened": 0
+    },
+    "coarse": {
+      "solved": 8,
+      "total": 8,
+      "seconds": 0.78,
+      "medianMs": 87.86,
+      "meanMs": 97.46,
+      "solvesPerSec": 10.261,
+      "nativeTrials": 45,
+      "screened": 204
+    },
+    "v2": {
+      "solved": 8,
+      "total": 8,
+      "seconds": 24.059,
+      "medianMs": 3009.53,
+      "meanMs": 3007.42,
+      "solvesPerSec": 0.333,
+      "nativeTrials": 45,
+      "screened": 204
+    }
+  },
+  "worlds": {
+    "acrobot": {
+      "native": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.956,
+        "medianMs": 83.31,
+        "meanMs": 106.24,
+        "solvesPerSec": 4.183,
+        "nativeTrials": 348,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 3,
+        "total": 9,
+        "seconds": 0.644,
+        "medianMs": 48.17,
+        "meanMs": 71.56,
+        "solvesPerSec": 4.658,
+        "nativeTrials": 96,
+        "screened": 372
+      },
+      "v2": {
+        "solved": 3,
+        "total": 9,
+        "seconds": 0.791,
+        "medianMs": 59.8,
+        "meanMs": 87.9,
+        "solvesPerSec": 3.792,
+        "nativeTrials": 96,
+        "screened": 372
+      }
+    },
+    "point_mass": {
+      "native": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 0.299,
+        "medianMs": 30.88,
+        "meanMs": 33.17,
+        "solvesPerSec": 23.449,
+        "nativeTrials": 339,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 5,
+        "total": 9,
+        "seconds": 0.276,
+        "medianMs": 30.14,
+        "meanMs": 30.65,
+        "solvesPerSec": 18.126,
+        "nativeTrials": 98,
+        "screened": 396
+      },
+      "v2": {
+        "solved": 5,
+        "total": 9,
+        "seconds": 0.377,
+        "medianMs": 41.21,
+        "meanMs": 41.9,
+        "solvesPerSec": 13.26,
+        "nativeTrials": 98,
+        "screened": 396
+      }
+    },
+    "fish": {
+      "native": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.539,
+        "medianMs": 64.3,
+        "meanMs": 59.94,
+        "solvesPerSec": 7.415,
+        "nativeTrials": 335,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.381,
+        "medianMs": 39.25,
+        "meanMs": 42.38,
+        "solvesPerSec": 10.488,
+        "nativeTrials": 91,
+        "screened": 360
+      },
+      "v2": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.468,
+        "medianMs": 49.39,
+        "meanMs": 52.04,
+        "solvesPerSec": 8.541,
+        "nativeTrials": 91,
+        "screened": 360
+      }
+    },
+    "manipulator": {
+      "native": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 9.039,
+        "medianMs": 256.63,
+        "meanMs": 1004.38,
+        "solvesPerSec": 0.664,
+        "nativeTrials": 299,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 4.437,
+        "medianMs": 164.92,
+        "meanMs": 492.97,
+        "solvesPerSec": 1.352,
+        "nativeTrials": 90,
+        "screened": 372
+      },
+      "v2": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 4.645,
+        "medianMs": 188.58,
+        "meanMs": 516.16,
+        "solvesPerSec": 1.292,
+        "nativeTrials": 90,
+        "screened": 372
+      }
+    },
+    "stacker": {
+      "native": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.671,
+        "medianMs": 102.09,
+        "meanMs": 185.64,
+        "solvesPerSec": 4.19,
+        "nativeTrials": 146,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.146,
+        "medianMs": 125.99,
+        "meanMs": 127.37,
+        "solvesPerSec": 6.106,
+        "nativeTrials": 46,
+        "screened": 204
+      },
+      "v2": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.31,
+        "medianMs": 136.35,
+        "meanMs": 145.57,
+        "solvesPerSec": 5.343,
+        "nativeTrials": 46,
+        "screened": 204
+      }
+    },
+    "humanoid": {
+      "native": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.528,
+        "medianMs": 58.12,
+        "meanMs": 58.72,
+        "solvesPerSec": 17.031,
+        "nativeTrials": 42,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.548,
+        "medianMs": 58.82,
+        "meanMs": 60.93,
+        "solvesPerSec": 16.412,
+        "nativeTrials": 21,
+        "screened": 72
+      },
+      "v2": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.682,
+        "medianMs": 69.04,
+        "meanMs": 75.8,
+        "solvesPerSec": 13.193,
+        "nativeTrials": 21,
+        "screened": 72
+      }
+    },
+    "quadruped": {
+      "native": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 3.147,
+        "medianMs": 95.65,
+        "meanMs": 349.61,
+        "solvesPerSec": 2.86,
+        "nativeTrials": 119,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 3.129,
+        "medianMs": 369.11,
+        "meanMs": 347.69,
+        "solvesPerSec": 2.237,
+        "nativeTrials": 73,
+        "screened": 300
+      },
+      "v2": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 3.178,
+        "medianMs": 438.39,
+        "meanMs": 353.12,
+        "solvesPerSec": 2.517,
+        "nativeTrials": 76,
+        "screened": 312
+      }
+    },
+    "humanoid_CMU": {
+      "native": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 3.483,
+        "medianMs": 379.08,
+        "meanMs": 386.99,
+        "solvesPerSec": 2.297,
+        "nativeTrials": 172,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 1.596,
+        "medianMs": 174.37,
+        "meanMs": 177.38,
+        "solvesPerSec": 5.011,
+        "nativeTrials": 41,
+        "screened": 192
+      },
+      "v2": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 1.923,
+        "medianMs": 209.6,
+        "meanMs": 213.67,
+        "solvesPerSec": 4.16,
+        "nativeTrials": 41,
+        "screened": 192
+      }
+    }
+  },
+  "bySeed": {
+    "3181": {
+      "native": 16,
+      "coarse": 17,
+      "v2": 18
+    },
+    "8117": {
+      "native": 19,
+      "coarse": 17,
+      "v2": 17
+    },
+    "17431": {
+      "native": 19,
+      "coarse": 15,
+      "v2": 15
+    }
+  },
+  "unstableScreens": {
+    "native": 0,
+    "coarse": 0,
+    "v2": 0
+  },
+  "nativeWarnings": 0,
+  "vs_native": {
+    "v2Only": 3,
+    "baselineOnly": 7,
+    "both": 47,
+    "commonMedianMs": {
+      "native": 84.94,
+      "v2": 113.11
+    },
+    "fasterOnCommon": 20
+  },
+  "vs_coarse": {
+    "v2Only": 1,
+    "baselineOnly": 0,
+    "both": 49,
+    "commonMedianMs": {
+      "coarse": 92.37,
+      "v2": 109.87
+    },
+    "fasterOnCommon": 3
+  },
+  "modelMedianMs": 11,
+  "peakMiB": 35.86,
+  "firstRankChanged": 30
+}

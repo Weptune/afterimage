@@ -1,0 +1,89 @@
+{
+  "arm": "response",
+  "params": 5028328,
+  "width": 416,
+  "seed": 473,
+  "epochs": 6,
+  "order": "7cc5eae56d8cd2783690e72017c8ca817d232c3df2f7a5a9f3314499ac966acb",
+  "data": "bd1f41c1e0ef150c9e5dbc4645dec80203c3a8a8f1cc14917157168c08777d0e",
+  "initial": "73ec08b688b4c2920288b8671aeeb3afa098d7beb1436f8546b5b39a49f95c29",
+  "lr": 0.0003,
+  "extra_weight": 1.0,
+  "history": [
+    {
+      "base": 2.40787,
+      "position": 0.322671,
+      "velocity": 0.780526,
+      "spin": 0.228269,
+      "timing": 0.639834,
+      "any": 0.647764,
+      "support": 0.762585,
+      "momentum": 0.511262,
+      "grad_norm": 128.714005,
+      "elapsed_s": 18.62
+    },
+    {
+      "base": 1.844472,
+      "position": 0.22451,
+      "velocity": 0.453559,
+      "spin": 0.231786,
+      "timing": 0.538758,
+      "any": 0.588014,
+      "support": 0.725819,
+      "momentum": 0.434058,
+      "grad_norm": 114.779671,
+      "elapsed_s": 37.13
+    },
+    {
+      "base": 1.41626,
+      "position": 0.150711,
+      "velocity": 0.362281,
+      "spin": 0.213294,
+      "timing": 0.414163,
+      "any": 0.506157,
+      "support": 0.706537,
+      "momentum": 0.357669,
+      "grad_norm": 100.733795,
+      "elapsed_s": 55.65
+    },
+    {
+      "base": 1.226282,
+      "position": 0.130705,
+      "velocity": 0.315761,
+      "spin": 0.212214,
+      "timing": 0.348327,
+      "any": 0.418954,
+      "support": 0.697243,
+      "momentum": 0.326125,
+      "grad_norm": 100.423134,
+      "elapsed_s": 74.12
+    },
+    {
+      "base": 0.990657,
+      "position": 0.092843,
+      "velocity": 0.268951,
+      "spin": 0.208529,
+      "timing": 0.274405,
+      "any": 0.364375,
+      "support": 0.687635,
+      "momentum": 0.259428,
+      "grad_norm": 90.177513,
+      "elapsed_s": 92.42
+    },
+    {
+      "base": 0.886992,
+      "position": 0.079839,
+      "velocity": 0.245722,
+      "spin": 0.20739,
+      "timing": 0.239887,
+      "any": 0.324383,
+      "support": 0.68369,
+      "momentum": 0.236685,
+      "grad_norm": 85.600761,
+      "elapsed_s": 110.67
+    }
+  ],
+  "updates": 1152,
+  "peak_mib": 169.39,
+  "checkpoint_sha256": "fa95018ee68eb1248990017c13cc995805d9b79babc6b624e8c7c32d7ca1c9df"
+}

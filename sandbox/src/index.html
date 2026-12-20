@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'self' blob: data:; worker-src blob:">
+<title>Afterimage · Physics sandbox</title>
+<link rel="icon" href="data:,">
+<!--style-->
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 32" width="33" height="31" fill="currentColor"><path d="M1 27 14 4h6L7 27zM10 27 23 4h6L16 27zM19 27l9-16 7 16h-7l-1-4-2.2 4z"/></svg>Afterimage</div>
+  <button id="worldMenu" title="Open a sample scene or start fresh"><span id="title"></span><i data-icon="ChevronDown"></i></button>
+  <div id="transport"><button id="reset" title="Reset to start (Backspace)"><i data-icon="RotateCcw"></i></button>
+   <button id="play" class="primary" title="Play or pause (Space)">Play</button>
+   <button id="step" title="Step one frame (.)"><i data-icon="StepForward"></i></button>
+  </div>
+  <div class="fileActions"><button class="outline" id="import"><i data-icon="Import"></i>Import</button>
+   <button class="dark" id="save"><i data-icon="Download"></i>Save<span class="long"> world</span></button>
+   <button id="help" title="Controls and shortcuts (?)"><i data-icon="CircleHelp"></i></button>
+  </div>
+  <button id="explore" class="outline" title="Explore futures"><i data-icon="Waypoints"></i>Explore<span class="long"> futures</span></button>
+  <button id="compare" class="outline" title="Compare V2 with conventional physics"><i data-icon="GitCompareArrows"></i>V2<span>Compare</span></button>
+  <button id="v2Exit" class="v2 outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
+  <div id="mjTitle" class="mj"></div>
+  <button id="mjSave" class="mj outline"><i data-icon="Download"></i>Save .aiworld</button>
+  <button id="mjClose" class="mj outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
+  <div id="labTitle" class="lab"><i data-icon="Waypoints"></i>Future explorer</div>
+  <button id="exitLab" class="outline lab"><i data-icon="ArrowLeft"></i>Back to editor</button>
+</header>
+<main>
+<aside id="setup" class="lab">
+  <div class="lab-head"><h2>Find a launch</h2><button id="labHelp" title="How future search works"><i data-icon="CircleHelp"></i></button></div>
+  <form id="experiment">
+    <fieldset id="settings">
+      <div class="prompt">
+        <label for="goalText">What should happen?</label>
+        <textarea id="goalText" maxlength="320" rows="3" placeholder="Hit the target without touching the wall…" spellcheck="false"></textarea>
+        <div class="goalTools">
+          <select id="examples" aria-label="Example goals"></select>
+          <select id="addName" aria-label="Insert an object number"></select>
+          <button id="resetGoal" type="button" title="Clear goal and return to manual search"><i data-icon="X"></i></button>
+        </div>
+      </div>
+      <div id="interpretation" class="note" aria-live="polite" hidden></div>
+      <div id="searchMode" hidden>
+        <button type="button" id="allMode" aria-pressed="true">Explore all</button>
+        <button type="button" id="firstMode" aria-pressed="false" title="Stop at the first successful changed launch">Find one</button>
+      </div>
+      <label>Launch object<select id="actor"></select></label>
+      <div class="duo">
+        <label><span id="budgetTitle">Futures</span><select id="amount"><option>16</option><option>32</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label>
+        <label>Duration<select id="horizon"><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="4" selected>4 s</option><option value="6">6 s</option><option value="10">10 s</option></select></label>
+      </div>
+      <label id="strategyLabel" hidden>Search method<select id="strategy">
+        <option value="guided">Guided physics</option>
+        <option value="geometry">Geometry + physics</option>
+        <option value="scene">Scene-aware geometry</option>
+        <option value="sceneHybrid">Scene-aware + neural · beta</option>
+        <option value="learned">Neural + physics · beta</option>
+        <option value="hybrid">Geometry + neural · beta</option>
+      </select></label>
+      <label id="limitToggle" hidden><input type="checkbox" id="customLimits"> Set launch limits</label>
+      <div id="ranges">
+      <div class="lab-rule"></div>
+      <div class="rangeTitle">Horizontal speed <small>m/s</small></div>
+      <div class="duo">
+        <label>Min<input required id="minSpeed" type="number" min="0" max="1000" step="any"></label>
+        <label>Max<input required id="maxSpeed" type="number" min="0" max="1000" step="any"></label>
+      </div>
+      <div class="duo">
+        <label>Heading °<input required id="heading" type="number" min="-360" max="360" step="any"></label>
+        <label>Spread ±°<input required id="spread" type="number" value="32" min="0" max="180" step="any"></label>
+      </div>
+      <div class="note">0° aims along +X, 90° along +Z.</div>
+      <div class="rangeTitle">Vertical speed <small>m/s</small></div>
+      <div class="duo">
+        <label>Min<input required id="lowY" type="number" min="-1000" max="1000" step="any"></label>
+        <label>Max<input required id="highY" type="number" min="-1000" max="1000" step="any"></label>
+      </div>
+      </div>
+    </fieldset>
+    <button id="runBatch" class="primary"><i data-icon="Waypoints"></i>Run search</button>
+    <button type="button" id="cancelBatch" class="outline" hidden>Stop search</button>
+    <progress id="batchProgress" max="1" value="0" hidden></progress>
+    <div class="note" id="runStatus" role="status"></div>
+  </form>
+  <div id="applyPanel" hidden>
+    <div class="heading"><h3 id="launchId"></h3><button id="saveFuture" title="Download world with this launch"><i data-icon="Download"></i></button></div>
+    <div id="components" class="note"></div>
+    <div id="direction" class="note" hidden></div>
+      <button id="checkStep" type="button" title="Compare this launch at 120, 240 and 480 Hz">Check timestep sensitivity</button>
+      <div id="stepReport" class="note" role="status" hidden></div>
+    <button id="applyLaunch" class="dark">Use launch in editor</button>
+  </div>
+</aside>
+<aside id="left">
+  <section class="library">
+    <div class="heading"><h2>Objects</h2><span class="muted">Drag to add</span></div>
+    <div id="shapes"></div>
+  </section>
+  <div class="heading sceneHead"><h2>Scene <span id="count"></span></h2><button id="search" title="Search scene"><i data-icon="Search"></i></button></div>
+  <input id="filter" type="search" placeholder="Filter objects…" aria-label="Filter objects" hidden>
+  <div id="tree"></div>
+  <button id="openWorld"><i data-icon="FolderOpen"></i>Open saved world</button>
+</aside>
+<aside id="v2Panel" class="v2">
+  <div class="v2Head"><h2>Compare physics</h2><span id="v2Device">Starting V2…</span></div>
+  <section>
+    <h3>1 &nbsp; Record a demonstration</h3>
+    <label>Moving object<select id="v2Actor"></select></label>
+    <label>Recorded conditions<select id="v2Effect">
+      <option value="none">As authored</option><option value="wind">Hidden crosswind · +Z</option>
+      <option value="drag">Hidden drag</option>
+    </select></label>
+    <p id="v2Explain"></p>
+    <div id="v2Demo"></div>
+    <div class="v2Pair"><button class="primary" id="v2Record">Record 1.5 seconds</button><button class="outline" id="v2Replay" disabled>Replay clip</button></div>
+    <div class="v2Pair"><button id="v2Save" class="outline" disabled>Save clip</button><button id="v2Load" class="outline">Open clip</button></div>
+    <button id="v2Bundle" class="outline" disabled>Export world + demo</button>
+    <button id="v2Embedded" class="outline" hidden>Open bundled demo</button>
+    <input id="v2File" type="file" hidden accept=".json">
+  </section>
+  <section>
+    <h3>2 &nbsp; Try a different push</h3>
+    <div id="v2Push"></div>
+    <button id="v2Run" class="primary" disabled>Compare forecasts</button>
+    <p id="v2Status" role="status">Choose a moving object and record its motion.</p>
+    <div id="v2Metrics" hidden>
+      <h3>Final position error</h3>
+      <div><span class="v2Learned">V2 + physics</span><b id="v2LE"></b></div>
+      <div><span class="v2Base">Conventional</span><b id="v2BE"></b></div>
+      <p id="v2Timing"></p>
+    </div>
+  </section>
+  <p class="v2Foot">Experimental · V2 uses tracked positions and known impulses. Results outside its training worlds can be inaccurate.</p>
+</aside>
+<aside class="mj" id="mjPanel">
+  <section><h2>Native MuJoCo</h2><div id="mjInfo"></div>
+    <label>Start state<select id="mjKey"></select></label>
+    <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option></select></label>
+    <div id="mjGains"><label>Kp<input type="number" id="mjKp" value="42" min="0" step="any"></label><label>Kd<input type="number" id="mjKd" value="9" min="0" step="any"></label></div>
+    <p id="mjNote" class="note"></p>
+  </section>
+  <section><h3 id="mjActTitle">Actuators</h3><div id="mjControls"></div>
+    <details id="mjScheduleBox"><summary>Command sequence</summary>
+      <p class="note">JSON rows use solver ticks from the current frame. Provide every actuator in model order.</p>
+      <textarea id="mjSchedule" aria-label="Control sequence" placeholder='[{"tick": 100, "values": [0.5]}]'></textarea>
+    </details>
+  </section>
+  <section id="mjActions">
+    <label class="line">Duration (s)<input type="number" id="mjDuration" min=".001" step="any" value="2"></label>
+    <button class="primary" id="mjRun">Simulate from here</button>
+    <div class="mjRow"><button class="outline" id="mjStep">Step</button><button class="outline" id="mjReset">Reset</button></div>
+  </section>
+</aside>
+<div id="center">
+  <div id="stage">
+    <canvas id="viewport" tabindex="0" aria-label="3D world. Drag objects to move, drag empty space to orbit."></canvas>
+    <div id="mjBadge" class="mj">MuJoCo</div>
+    <div class="v2" id="v2Legend">
+      <button id="v2Observed" aria-pressed="true" class="v2Truth">Recording</button>
+      <button id="v2Learned" aria-pressed="false" class="v2Learned" hidden>V2 + physics</button>
+      <button id="v2Base" aria-pressed="false" class="v2Base" hidden>Conventional</button>
+    </div>
+    <div id="trailTools" class="lab tools">
+      <select id="trailMode" aria-label="Visible trajectories"><option value="all">All paths</option><option value="top">Top 12</option><option value="one">Selected only</option></select>
+      <button id="ghost" title="Overlay original path" aria-pressed="false" disabled><i data-icon="GitCompareArrows"></i></button>
+      <button id="fitPaths" title="Fit visible trajectories"><i data-icon="Expand"></i></button>
+    </div>
+    <div id="pathHint" class="lab">Click a path to replay</div>
+    <div class="tools undo"><button id="undo" title="Undo (Ctrl Z)"><i data-icon="Undo2"></i></button><button id="redo" title="Redo (Ctrl Shift Z)"><i data-icon="Redo2"></i></button></div>
+    <div class="tools modes">
+     <button data-mode="select" title="Select and drag (Q)"><i data-icon="MousePointer2"></i></button>
+     <button data-mode="translate" title="Move (W)"><i data-icon="Move"></i></button>
+     <button data-mode="rotate" title="Rotate (E)"><i data-icon="Rotate3d"></i></button>
+     <button data-mode="scale" title="Scale (R)"><i data-icon="Scaling"></i></button>
+    </div>
+    <div class="tools camera"><button id="home" title="Frame scene (H)"><i data-icon="Scan"></i></button><button id="grid" title="Toggle grid (G)"><i data-icon="Grid2x2"></i></button></div>
+    <button id="axis" title="Cycle camera views"></button>
+    <div id="hint"><i data-icon="Mouse"></i><span></span></div>
+    <div id="state"><b></b><span>Edit mode</span></div>
+    <div id="drop" hidden>Drop to import</div>
+    <div id="toast" role="status" hidden></div>
+    <div id="boot">Loading physics…</div>
+  </div>
+  <div class="mj" id="mjTransport">
+    <form id="mjScenario">
+      <div class="heading">
+        <label for="mjPrompt">What should happen?</label>
+        <select id="mjExamples" aria-label="Example outcomes"></select>
+        <select id="mjNames" aria-label="Insert model name"></select>
+      </div>
+      <div class="goalField">
+        <input id="mjPrompt" maxlength="320" autocomplete="off" placeholder="Describe a goal for this model…">
+        <button class="primary" id="mjFind"><i data-icon="Waypoints"></i>Find actions</button>
+        <button type="button" class="outline" id="mjStop" hidden>Stop search</button>
+      </div>
+      <div id="mjRules"></div>
+      <div id="mjOptions">
+        <label>Search <select id="mjStrategy" aria-label="Scenario search method">
+          <option value="native">Native physics</option>
+          <option value="coarse">Fast physics</option>
+          <option value="v2">V2 + physics</option>
+        </select></label>
+        <label>Trials <input type="number" min="1" max="512" id="mjBudget" value="96"></label>
+        <label>Stages <input type="number" min="1" max="8" id="mjStages" value="3"></label>
+        <span id="mjSearchResult" role="status"></span>
+      </div>
+      <div id="mjMethod" class="note" hidden></div>
+    </form>
+    <div class="timeline"><button class="outline" id="mjPlay">Play</button>
+      <input id="mjSeek" type="range" min="0" value="0" max="0" aria-label="Native timeline">
+      <output id="mjTime"></output>
+      <select id="mjRate" aria-label="Native playback rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div id="mjStatus" role="status"></div>
+  </div>
+  <div class="v2" id="v2Transport">
+    <button id="v2Play" class="outline" disabled>Play</button>
+    <input type="range" id="v2Scrub" min="0" max="90" value="0" aria-label="Scrub comparison" disabled>
+    <output id="v2Time">0.00 / 1.50 s</output>
+    <select id="v2Speed" aria-label="Comparison speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+    <button id="v2Fit" class="outline">Fit paths</button>
+  </div>
+  <footer>
+    <form id="editorPrompt">
+      <div class="heading">
+        <label for="editorGoal">What should happen?</label>
+        <button id="tryPrompt" type="button">Try an example</button>
+      </div>
+      <div class="goalField">
+        <input id="editorGoal" type="text" maxlength="320" autocomplete="off" spellcheck="false" placeholder="Describe a goal for your scene…">
+        <button class="primary" id="editorFind"><i data-icon="Waypoints"></i>Find actions</button>
+      </div>
+    </form>
+    <div class="timeline"><i data-icon="Timer"></i><output id="time">0.00 s</output><div class="track"><input type="range" min="0" max="0" value="0" id="scrub" aria-label="Scrub simulation"></div><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+    <div class="bottom"><span id="tip"></span><button id="keep" hidden>Use pose as start</button><button id="gravityHint" title="World settings"></button></div>
+  </footer>
+  <div class="lab" id="player">
+    <div class="timeline">
+      <button id="watch" class="primary" title="Play or pause selected future (Space)" disabled><i data-icon="Play"></i></button>
+      <output id="replayTime">0.00 s</output>
+      <input id="seek" aria-label="Scrub selected future" type="range" value="0" min="0" max="1" disabled>
+      <select id="replayRate" aria-label="Replay speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div id="events" class="note">Choose a launch and run a search.</div>
+  </div>
+</div>
+<aside class="lab" id="outcomes">
+  <div class="lab-head"><h2>Outcomes <span id="matches">0</span></h2><button id="pinned" title="Show starred only" aria-pressed="false"><i data-icon="Star"></i></button></div>
+  <div id="goalResults" hidden>
+    <div id="goalStats" role="status"></div>
+    <div id="referenceStatus"></div>
+    <select id="goalShow" aria-label="Show goal search results">
+      <option value="best">Best matches</option>
+      <option value="miss">Unmet goals</option>
+      <option value="all">All attempts</option>
+    </select>
+    <div id="evidence"></div>
+    <label id="forecastLabel" hidden><input type="checkbox" id="showForecast" checked> Neural path · first 2 s
+      <span id="modelError"></span>
+    </label>
+  </div>
+  <div id="filters">
+    <label>Must hit<select id="hit"></select></label>
+    <label>Avoid<select id="avoid"></select></label>
+    <label title="Ends at least 5 cm from its start" id="movesLabel">Moved<select id="moves"></select></label>
+    <label>Rank by<select id="ranking">
+      <option value="variety">Distinct routes</option><option value="impact">Most bodies moved</option>
+      <option value="deviation">Most divergent</option>
+      <option value="contacts">Most objects hit</option><option value="far">Farthest finish</option>
+      <option value="high">Highest arc</option><option value="id">Launch number</option>
+    </select></label>
+  </div>
+  <div id="resultSummary"></div>
+  <div id="resultList"></div>
+  <button class="outline" id="baseline" disabled>Compare original launch</button>
+</aside>
+<aside class="mj" id="mjMonitor">
+  <section><h3>Native state</h3><div id="mjCounts"></div><div id="mjCheck"></div>
+    <label>Focus on body<select id="mjFocus"></select></label>
+    <label class="line">Geometry group<select id="mjGroup"></select></label>
+  </section>
+  <section><h3>Joint positions</h3><div id="mjJoints"></div></section>
+  <section><h3>Actuator forces</h3><div id="mjForces"></div></section>
+  <section><h3>Sensor readings</h3><div id="mjSensors"></div></section>
+  <section><p class="note">Values use native MuJoCo coordinates. Rendering uses solid geometry colors. Sensors and control inputs follow the original model.</p></section>
+</aside>
+<aside id="right">
+  <div id="tabs"><button id="objectTab">Inspector</button><button id="worldTab">World</button></div>
+  <div id="inspector"></div>
+</aside>
+</main>
+<dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" title="Close"><i data-icon="X"></i></button></div><div id="dialogContent"></div></dialog>
+<input type="file" multiple id="picker" hidden>
+<input type="file" multiple webkitdirectory id="mjFolder" hidden>
+<!--script-->
+</body>
+</html>

@@ -1,0 +1,6594 @@
+{
+  "summary": {
+    "bankFirst": {
+      "cases": 64,
+      "withHit": 14,
+      "withSolution": 12,
+      "validActions": 12
+    },
+    "relayFirst": {
+      "cases": 64,
+      "withHit": 64,
+      "withSolution": 64,
+      "validActions": 1791
+    },
+    "aperture": {
+      "cases": 64,
+      "withHit": 60,
+      "withSolution": 0,
+      "validActions": 0
+    },
+    "shutters": {
+      "cases": 64,
+      "withHit": 64,
+      "withSolution": 64,
+      "validActions": 1010
+    },
+    "crossing": {
+      "cases": 64,
+      "withHit": 62,
+      "withSolution": 62,
+      "validActions": 483,
+      "staticSeven": 1,
+      "motionSeven": 62,
+      "motionChanged": 32,
+      "bothSolvable": 30
+    },
+    "movingGoal": {
+      "cases": 64,
+      "withHit": 63,
+      "withSolution": 63,
+      "validActions": 452,
+      "staticSeven": 0,
+      "motionSeven": 63,
+      "motionChanged": 32,
+      "bothSolvable": 31
+    },
+    "freeFlight": {
+      "cases": 64,
+      "withHit": 59,
+      "withSolution": 59,
+      "validActions": 337,
+      "staticSeven": 0,
+      "motionSeven": 53,
+      "motionChanged": 32,
+      "bothSolvable": 27
+    },
+    "all": {
+      "cases": 448,
+      "withHit": 386,
+      "withSolution": 324,
+      "validActions": 4085
+    }
+  },
+  "rows": [
+    {
+      "family": "bankFirst",
+      "seed": 81300,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81301,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81302,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81303,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81304,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81305,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81306,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81307,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81308,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81309,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81310,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81311,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81312,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81313,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81314,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81315,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81316,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81317,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81318,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81319,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81320,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81321,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81322,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81323,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81324,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81325,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81326,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81327,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81328,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81329,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81330,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81331,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81332,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81333,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81334,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81335,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81336,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81337,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81338,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81339,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81340,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81341,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81342,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81343,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81344,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81345,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81346,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81347,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81348,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81349,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81350,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81351,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81352,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81353,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81354,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81355,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81356,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81357,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81358,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81359,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81360,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81361,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81362,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "bankFirst",
+      "seed": 81363,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82300,
+      "hits": 48,
+      "valid": 47
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82301,
+      "hits": 11,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82302,
+      "hits": 54,
+      "valid": 54
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82303,
+      "hits": 31,
+      "valid": 21
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82304,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82305,
+      "hits": 24,
+      "valid": 24
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82306,
+      "hits": 7,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82307,
+      "hits": 51,
+      "valid": 50
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82308,
+      "hits": 30,
+      "valid": 30
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82309,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82310,
+      "hits": 43,
+      "valid": 43
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82311,
+      "hits": 52,
+      "valid": 52
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82312,
+      "hits": 45,
+      "valid": 45
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82313,
+      "hits": 56,
+      "valid": 56
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82314,
+      "hits": 17,
+      "valid": 17
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82315,
+      "hits": 54,
+      "valid": 54
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82316,
+      "hits": 49,
+      "valid": 49
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82317,
+      "hits": 56,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82318,
+      "hits": 46,
+      "valid": 46
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82319,
+      "hits": 56,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82320,
+      "hits": 50,
+      "valid": 50
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82321,
+      "hits": 46,
+      "valid": 45
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82322,
+      "hits": 56,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82323,
+      "hits": 52,
+      "valid": 52
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82324,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82325,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82326,
+      "hits": 56,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82327,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82328,
+      "hits": 56,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82329,
+      "hits": 55,
+      "valid": 55
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82330,
+      "hits": 58,
+      "valid": 33
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82331,
+      "hits": 46,
+      "valid": 46
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82332,
+      "hits": 20,
+      "valid": 4
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82333,
+      "hits": 48,
+      "valid": 46
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82334,
+      "hits": 50,
+      "valid": 50
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82335,
+      "hits": 41,
+      "valid": 30
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82336,
+      "hits": 51,
+      "valid": 50
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82337,
+      "hits": 50,
+      "valid": 26
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82338,
+      "hits": 47,
+      "valid": 46
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82339,
+      "hits": 15,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82340,
+      "hits": 34,
+      "valid": 32
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82341,
+      "hits": 14,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82342,
+      "hits": 43,
+      "valid": 37
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82343,
+      "hits": 3,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82344,
+      "hits": 9,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82345,
+      "hits": 2,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82346,
+      "hits": 11,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82347,
+      "hits": 3,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82348,
+      "hits": 3,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82349,
+      "hits": 2,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82350,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82351,
+      "hits": 2,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82352,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82353,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82354,
+      "hits": 3,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82355,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82356,
+      "hits": 3,
+      "valid": 2
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82357,
+      "hits": 3,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82358,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82359,
+      "hits": 1,
+      "valid": 1
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82360,
+      "hits": 3,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82361,
+      "hits": 3,
+      "valid": 3
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82362,
+      "hits": 23,
+      "valid": 6
+    },
+    {
+      "family": "relayFirst",
+      "seed": 82363,
+      "hits": 4,
+      "valid": 3
+    },
+    {
+      "family": "aperture",
+      "seed": 83300,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83301,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83302,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83303,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83304,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83305,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83306,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83307,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83308,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83309,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83310,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83311,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83312,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83313,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83314,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83315,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83316,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83317,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83318,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83319,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83320,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83321,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83322,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83323,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83324,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83325,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83326,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83327,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83328,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83329,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83330,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83331,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83332,
+      "hits": 0,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83333,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83334,
+      "hits": 6,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83335,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83336,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83337,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83338,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83339,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83340,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83341,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83342,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83343,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83344,
+      "hits": 1,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83345,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83346,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83347,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83348,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83349,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83350,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83351,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83352,
+      "hits": 5,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83353,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83354,
+      "hits": 6,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83355,
+      "hits": 7,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83356,
+      "hits": 7,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83357,
+      "hits": 4,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83358,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83359,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83360,
+      "hits": 6,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83361,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83362,
+      "hits": 3,
+      "valid": 0
+    },
+    {
+      "family": "aperture",
+      "seed": 83363,
+      "hits": 2,
+      "valid": 0
+    },
+    {
+      "family": "shutters",
+      "seed": 84300,
+      "hits": 24,
+      "valid": 18
+    },
+    {
+      "family": "shutters",
+      "seed": 84301,
+      "hits": 15,
+      "valid": 9
+    },
+    {
+      "family": "shutters",
+      "seed": 84302,
+      "hits": 12,
+      "valid": 8
+    },
+    {
+      "family": "shutters",
+      "seed": 84303,
+      "hits": 18,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84304,
+      "hits": 29,
+      "valid": 24
+    },
+    {
+      "family": "shutters",
+      "seed": 84305,
+      "hits": 18,
+      "valid": 12
+    },
+    {
+      "family": "shutters",
+      "seed": 84306,
+      "hits": 16,
+      "valid": 13
+    },
+    {
+      "family": "shutters",
+      "seed": 84307,
+      "hits": 23,
+      "valid": 17
+    },
+    {
+      "family": "shutters",
+      "seed": 84308,
+      "hits": 17,
+      "valid": 13
+    },
+    {
+      "family": "shutters",
+      "seed": 84309,
+      "hits": 17,
+      "valid": 11
+    },
+    {
+      "family": "shutters",
+      "seed": 84310,
+      "hits": 20,
+      "valid": 13
+    },
+    {
+      "family": "shutters",
+      "seed": 84311,
+      "hits": 13,
+      "valid": 9
+    },
+    {
+      "family": "shutters",
+      "seed": 84312,
+      "hits": 17,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84313,
+      "hits": 18,
+      "valid": 12
+    },
+    {
+      "family": "shutters",
+      "seed": 84314,
+      "hits": 20,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84315,
+      "hits": 17,
+      "valid": 11
+    },
+    {
+      "family": "shutters",
+      "seed": 84316,
+      "hits": 7,
+      "valid": 6
+    },
+    {
+      "family": "shutters",
+      "seed": 84317,
+      "hits": 16,
+      "valid": 15
+    },
+    {
+      "family": "shutters",
+      "seed": 84318,
+      "hits": 12,
+      "valid": 8
+    },
+    {
+      "family": "shutters",
+      "seed": 84319,
+      "hits": 7,
+      "valid": 6
+    },
+    {
+      "family": "shutters",
+      "seed": 84320,
+      "hits": 37,
+      "valid": 34
+    },
+    {
+      "family": "shutters",
+      "seed": 84321,
+      "hits": 29,
+      "valid": 23
+    },
+    {
+      "family": "shutters",
+      "seed": 84322,
+      "hits": 29,
+      "valid": 23
+    },
+    {
+      "family": "shutters",
+      "seed": 84323,
+      "hits": 20,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84324,
+      "hits": 31,
+      "valid": 28
+    },
+    {
+      "family": "shutters",
+      "seed": 84325,
+      "hits": 23,
+      "valid": 18
+    },
+    {
+      "family": "shutters",
+      "seed": 84326,
+      "hits": 24,
+      "valid": 19
+    },
+    {
+      "family": "shutters",
+      "seed": 84327,
+      "hits": 28,
+      "valid": 19
+    },
+    {
+      "family": "shutters",
+      "seed": 84328,
+      "hits": 22,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84329,
+      "hits": 26,
+      "valid": 20
+    },
+    {
+      "family": "shutters",
+      "seed": 84330,
+      "hits": 25,
+      "valid": 22
+    },
+    {
+      "family": "shutters",
+      "seed": 84331,
+      "hits": 31,
+      "valid": 25
+    },
+    {
+      "family": "shutters",
+      "seed": 84332,
+      "hits": 22,
+      "valid": 18
+    },
+    {
+      "family": "shutters",
+      "seed": 84333,
+      "hits": 25,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84334,
+      "hits": 25,
+      "valid": 19
+    },
+    {
+      "family": "shutters",
+      "seed": 84335,
+      "hits": 21,
+      "valid": 17
+    },
+    {
+      "family": "shutters",
+      "seed": 84336,
+      "hits": 16,
+      "valid": 9
+    },
+    {
+      "family": "shutters",
+      "seed": 84337,
+      "hits": 20,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84338,
+      "hits": 24,
+      "valid": 19
+    },
+    {
+      "family": "shutters",
+      "seed": 84339,
+      "hits": 24,
+      "valid": 18
+    },
+    {
+      "family": "shutters",
+      "seed": 84340,
+      "hits": 17,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84341,
+      "hits": 24,
+      "valid": 17
+    },
+    {
+      "family": "shutters",
+      "seed": 84342,
+      "hits": 21,
+      "valid": 15
+    },
+    {
+      "family": "shutters",
+      "seed": 84343,
+      "hits": 16,
+      "valid": 12
+    },
+    {
+      "family": "shutters",
+      "seed": 84344,
+      "hits": 28,
+      "valid": 23
+    },
+    {
+      "family": "shutters",
+      "seed": 84345,
+      "hits": 20,
+      "valid": 13
+    },
+    {
+      "family": "shutters",
+      "seed": 84346,
+      "hits": 19,
+      "valid": 11
+    },
+    {
+      "family": "shutters",
+      "seed": 84347,
+      "hits": 30,
+      "valid": 26
+    },
+    {
+      "family": "shutters",
+      "seed": 84348,
+      "hits": 31,
+      "valid": 23
+    },
+    {
+      "family": "shutters",
+      "seed": 84349,
+      "hits": 19,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84350,
+      "hits": 19,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84351,
+      "hits": 20,
+      "valid": 17
+    },
+    {
+      "family": "shutters",
+      "seed": 84352,
+      "hits": 20,
+      "valid": 13
+    },
+    {
+      "family": "shutters",
+      "seed": 84353,
+      "hits": 18,
+      "valid": 12
+    },
+    {
+      "family": "shutters",
+      "seed": 84354,
+      "hits": 21,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84355,
+      "hits": 18,
+      "valid": 11
+    },
+    {
+      "family": "shutters",
+      "seed": 84356,
+      "hits": 18,
+      "valid": 16
+    },
+    {
+      "family": "shutters",
+      "seed": 84357,
+      "hits": 32,
+      "valid": 29
+    },
+    {
+      "family": "shutters",
+      "seed": 84358,
+      "hits": 22,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84359,
+      "hits": 18,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84360,
+      "hits": 14,
+      "valid": 10
+    },
+    {
+      "family": "shutters",
+      "seed": 84361,
+      "hits": 16,
+      "valid": 14
+    },
+    {
+      "family": "shutters",
+      "seed": 84362,
+      "hits": 16,
+      "valid": 12
+    },
+    {
+      "family": "shutters",
+      "seed": 84363,
+      "hits": 12,
+      "valid": 8
+    },
+    {
+      "family": "crossing",
+      "seed": 86300,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        115,
+        81,
+        110,
+        97,
+        126,
+        9,
+        25
+      ],
+      "dynamicIds": [
+        103,
+        96,
+        75,
+        28,
+        27,
+        11,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86301,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        115,
+        81,
+        110,
+        97,
+        126,
+        9,
+        25
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        56,
+        71,
+        52,
+        51,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86302,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        9,
+        26
+      ],
+      "dynamicIds": [
+        24,
+        28,
+        55,
+        96,
+        111,
+        27,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86303,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        9,
+        26
+      ],
+      "dynamicIds": [
+        71,
+        43,
+        56,
+        51,
+        35,
+        127,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86304,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        39,
+        40,
+        95,
+        123,
+        3,
+        11,
+        67
+      ],
+      "dynamicIds": [
+        83,
+        111,
+        28,
+        24,
+        96,
+        73,
+        55
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "crossing",
+      "seed": 86305,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        39,
+        40,
+        95,
+        123,
+        3,
+        11,
+        67
+      ],
+      "dynamicIds": [
+        51,
+        127,
+        71,
+        32,
+        15,
+        43,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86306,
+      "hits": 39,
+      "valid": 39,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        67,
+        3,
+        31,
+        85,
+        21,
+        126,
+        53
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86307,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        43,
+        127,
+        119,
+        71,
+        7,
+        35,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86308,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        115,
+        59,
+        40,
+        37,
+        18,
+        26,
+        29
+      ],
+      "dynamicIds": [
+        47,
+        95,
+        11,
+        123,
+        103,
+        100,
+        19
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86309,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        115,
+        59,
+        40,
+        37,
+        18,
+        26,
+        29
+      ],
+      "dynamicIds": [
+        119,
+        71,
+        127,
+        51,
+        7,
+        15,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86310,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        87,
+        31,
+        40,
+        121,
+        6,
+        25,
+        34
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        27,
+        55,
+        95,
+        47
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86311,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        87,
+        31,
+        40,
+        121,
+        6,
+        25,
+        34
+      ],
+      "dynamicIds": [
+        124,
+        7,
+        15,
+        119,
+        51,
+        71,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86312,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        55,
+        73,
+        27,
+        111,
+        75,
+        103,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86313,
+      "hits": 19,
+      "valid": 19,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        23,
+        52,
+        7,
+        15,
+        124,
+        119,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86314,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        95,
+        123,
+        47,
+        28,
+        31,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86315,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        52,
+        91,
+        56,
+        124,
+        35,
+        63,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86316,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        121,
+        59,
+        40,
+        79,
+        115,
+        23,
+        49
+      ],
+      "dynamicIds": [
+        11,
+        96,
+        75,
+        28,
+        103,
+        24,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86317,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        121,
+        59,
+        40,
+        79,
+        115,
+        23,
+        49
+      ],
+      "dynamicIds": [
+        56,
+        35,
+        52,
+        43,
+        91,
+        71,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86318,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        31,
+        17,
+        18,
+        37,
+        50,
+        57,
+        73
+      ],
+      "dynamicIds": [
+        55,
+        24,
+        28,
+        27,
+        96,
+        103,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86319,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        31,
+        17,
+        18,
+        37,
+        50,
+        57,
+        73
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        56,
+        71,
+        51,
+        127,
+        52
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86320,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        111,
+        83,
+        28,
+        24,
+        55,
+        96,
+        73
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86321,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        71,
+        51,
+        43,
+        35,
+        32,
+        127,
+        56
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86322,
+      "hits": 42,
+      "valid": 42,
+      "staticIds": [
+        107,
+        40,
+        51,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        94,
+        69,
+        30,
+        78,
+        5,
+        101,
+        117
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86323,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        107,
+        40,
+        51,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        127,
+        119,
+        71,
+        124,
+        7
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86324,
+      "hits": 27,
+      "valid": 27,
+      "staticIds": [
+        79,
+        121,
+        40,
+        23,
+        59,
+        115,
+        107
+      ],
+      "dynamicIds": [
+        123,
+        95,
+        47,
+        73,
+        19,
+        3,
+        31
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86325,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        79,
+        121,
+        40,
+        23,
+        59,
+        115,
+        107
+      ],
+      "dynamicIds": [
+        43,
+        127,
+        124,
+        71,
+        119,
+        35,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86326,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        2,
+        14,
+        18,
+        21,
+        46,
+        54,
+        58
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        95,
+        47,
+        27,
+        55
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86327,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        2,
+        14,
+        18,
+        21,
+        46,
+        54,
+        58
+      ],
+      "dynamicIds": [
+        124,
+        51,
+        71,
+        119,
+        127,
+        7,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86328,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        3,
+        40,
+        123,
+        87,
+        31,
+        73,
+        105
+      ],
+      "dynamicIds": [
+        27,
+        55,
+        75,
+        103,
+        11,
+        28,
+        111
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86329,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        3,
+        40,
+        123,
+        87,
+        31,
+        73,
+        105
+      ],
+      "dynamicIds": [
+        119,
+        15,
+        52,
+        7,
+        51,
+        124,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86330,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        111,
+        83,
+        73,
+        28,
+        55,
+        96,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86331,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        23,
+        7,
+        119,
+        52,
+        15,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86332,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        79,
+        23,
+        40,
+        59,
+        115,
+        107,
+        51
+      ],
+      "dynamicIds": [
+        96,
+        28,
+        11,
+        24,
+        75,
+        103,
+        95
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86333,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        79,
+        23,
+        40,
+        59,
+        115,
+        107,
+        51
+      ],
+      "dynamicIds": [
+        56,
+        91,
+        52,
+        35,
+        43,
+        63,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86334,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        115,
+        45,
+        82,
+        86,
+        38,
+        1,
+        2
+      ],
+      "dynamicIds": [
+        27,
+        24,
+        55,
+        28,
+        103,
+        75,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86335,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        115,
+        45,
+        82,
+        86,
+        38,
+        1,
+        2
+      ],
+      "dynamicIds": [
+        56,
+        35,
+        43,
+        71,
+        51,
+        32,
+        52
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "crossing",
+      "seed": 86336,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        77,
+        109,
+        121
+      ],
+      "dynamicIds": [
+        111,
+        28,
+        55,
+        24,
+        83,
+        27,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86337,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        77,
+        109,
+        121
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        71,
+        32,
+        51,
+        56,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86338,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        39,
+        40,
+        95,
+        123,
+        3,
+        11,
+        67
+      ],
+      "dynamicIds": [
+        75,
+        103,
+        55,
+        73,
+        100,
+        27,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86339,
+      "hits": 44,
+      "valid": 44,
+      "staticIds": [
+        39,
+        40,
+        95,
+        123,
+        3,
+        11,
+        67
+      ],
+      "dynamicIds": [
+        85,
+        21,
+        126,
+        53,
+        62,
+        117,
+        5
+      ],
+      "staticSeven": true,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86340,
+      "hits": 24,
+      "valid": 24,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        123,
+        19,
+        31,
+        3,
+        95,
+        47,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86341,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        43,
+        35,
+        124,
+        127,
+        71,
+        119,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86342,
+      "hits": 10,
+      "valid": 10,
+      "staticIds": [
+        59,
+        121,
+        115,
+        40,
+        79,
+        9,
+        14
+      ],
+      "dynamicIds": [
+        73,
+        11,
+        95,
+        47,
+        123,
+        103,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86343,
+      "hits": 9,
+      "valid": 9,
+      "staticIds": [
+        59,
+        121,
+        115,
+        40,
+        79,
+        9,
+        14
+      ],
+      "dynamicIds": [
+        124,
+        43,
+        127,
+        71,
+        51,
+        35,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86344,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        87,
+        31,
+        40,
+        53,
+        66,
+        73,
+        18
+      ],
+      "dynamicIds": [
+        75,
+        103,
+        11,
+        27,
+        55,
+        28,
+        95
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86345,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        87,
+        31,
+        40,
+        53,
+        66,
+        73,
+        18
+      ],
+      "dynamicIds": [
+        51,
+        127,
+        52,
+        71,
+        124,
+        119,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86346,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        55,
+        73,
+        111,
+        28,
+        27,
+        96,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86347,
+      "hits": 17,
+      "valid": 17,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        15,
+        119,
+        7,
+        52,
+        23,
+        51,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86348,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        96,
+        28,
+        24,
+        95,
+        123,
+        11,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86349,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        56,
+        91,
+        52,
+        63,
+        35,
+        124,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86350,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        121,
+        59,
+        40,
+        79,
+        115,
+        23,
+        6
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        24,
+        28,
+        27,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86351,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        121,
+        59,
+        40,
+        79,
+        115,
+        23,
+        6
+      ],
+      "dynamicIds": [
+        56,
+        91,
+        35,
+        43,
+        63,
+        32,
+        52
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86352,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        31,
+        77,
+        117,
+        2,
+        10,
+        25,
+        29
+      ],
+      "dynamicIds": [
+        55,
+        28,
+        27,
+        24,
+        111,
+        103,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86353,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        31,
+        77,
+        117,
+        2,
+        10,
+        25,
+        29
+      ],
+      "dynamicIds": [
+        32,
+        35,
+        43,
+        71,
+        56,
+        51,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86354,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        31,
+        18
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        100,
+        55,
+        27,
+        47
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86355,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        31,
+        18
+      ],
+      "dynamicIds": [
+        23,
+        85,
+        21,
+        126,
+        53,
+        117,
+        62
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86356,
+      "hits": 37,
+      "valid": 37,
+      "staticIds": [
+        107,
+        40,
+        51,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        3,
+        31,
+        85,
+        21,
+        126,
+        53,
+        62
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86357,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        107,
+        40,
+        51,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        35,
+        124,
+        43,
+        91,
+        127,
+        52,
+        71
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86358,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        79,
+        40,
+        59,
+        23,
+        115,
+        13,
+        102
+      ],
+      "dynamicIds": [
+        95,
+        47,
+        123,
+        11,
+        31,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86359,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        79,
+        40,
+        59,
+        23,
+        115,
+        13,
+        102
+      ],
+      "dynamicIds": [
+        124,
+        43,
+        35,
+        127,
+        71,
+        52,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86360,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        54,
+        46,
+        13,
+        22,
+        5,
+        10,
+        17
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        73,
+        27,
+        55,
+        28
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86361,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        54,
+        46,
+        13,
+        22,
+        5,
+        10,
+        17
+      ],
+      "dynamicIds": [
+        71,
+        52,
+        127,
+        43,
+        51,
+        124,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86362,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        2,
+        5
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        28,
+        103,
+        75,
+        96,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "crossing",
+      "seed": 86363,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        2,
+        5
+      ],
+      "dynamicIds": [
+        51,
+        127,
+        52,
+        71,
+        15,
+        119,
+        7
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87300,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        123,
+        45,
+        37,
+        109,
+        101,
+        69,
+        13
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        111,
+        28,
+        75,
+        103,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87301,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        123,
+        45,
+        37,
+        109,
+        101,
+        69,
+        13
+      ],
+      "dynamicIds": [
+        15,
+        119,
+        52,
+        7,
+        23,
+        51,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87302,
+      "hits": 10,
+      "valid": 10,
+      "staticIds": [
+        107,
+        40,
+        23,
+        51,
+        79,
+        71,
+        59
+      ],
+      "dynamicIds": [
+        95,
+        28,
+        123,
+        96,
+        85,
+        21,
+        53
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87303,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        107,
+        40,
+        23,
+        51,
+        79,
+        71,
+        59
+      ],
+      "dynamicIds": [
+        91,
+        56,
+        52,
+        63,
+        124,
+        35,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87304,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        61,
+        29,
+        125,
+        93,
+        77,
+        1,
+        59
+      ],
+      "dynamicIds": [
+        75,
+        28,
+        24,
+        103,
+        11,
+        96,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87305,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        61,
+        29,
+        125,
+        93,
+        77,
+        1,
+        59
+      ],
+      "dynamicIds": [
+        56,
+        35,
+        43,
+        91,
+        52,
+        71,
+        63
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87306,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        31,
+        86,
+        26,
+        46,
+        74,
+        6,
+        18
+      ],
+      "dynamicIds": [
+        55,
+        28,
+        24,
+        27,
+        103,
+        96,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87307,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        31,
+        86,
+        26,
+        46,
+        74,
+        6,
+        18
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        71,
+        56,
+        32,
+        51,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87308,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        85,
+        21
+      ],
+      "dynamicIds": [
+        103,
+        11,
+        100,
+        41,
+        105,
+        75,
+        73
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87309,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        85,
+        21
+      ],
+      "dynamicIds": [
+        23,
+        126,
+        107,
+        62,
+        30,
+        94,
+        31
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87310,
+      "hits": 36,
+      "valid": 36,
+      "staticIds": [
+        107,
+        51,
+        40,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        30,
+        33,
+        94,
+        62,
+        78,
+        126,
+        97
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87311,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        107,
+        51,
+        40,
+        23,
+        79,
+        71,
+        15
+      ],
+      "dynamicIds": [
+        35,
+        43,
+        124,
+        127,
+        91,
+        119,
+        71
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87312,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        79,
+        40,
+        59,
+        23,
+        115,
+        107,
+        82
+      ],
+      "dynamicIds": [
+        95,
+        47,
+        123,
+        21,
+        85,
+        53,
+        117
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87313,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        79,
+        40,
+        59,
+        23,
+        115,
+        107,
+        82
+      ],
+      "dynamicIds": [
+        43,
+        124,
+        127,
+        35,
+        71,
+        119,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87314,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        98,
+        118,
+        74,
+        110,
+        90,
+        14,
+        30
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        27,
+        55,
+        95,
+        47
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87315,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        98,
+        118,
+        74,
+        110,
+        90,
+        14,
+        30
+      ],
+      "dynamicIds": [
+        71,
+        127,
+        124,
+        51,
+        52,
+        43,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87316,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        10,
+        42
+      ],
+      "dynamicIds": [
+        27,
+        55,
+        75,
+        103,
+        28,
+        11,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87317,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        10,
+        42
+      ],
+      "dynamicIds": [
+        52,
+        51,
+        127,
+        15,
+        119,
+        71,
+        7
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87318,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        117,
+        53,
+        5,
+        21,
+        85,
+        95,
+        39
+      ],
+      "dynamicIds": [
+        111,
+        83,
+        28,
+        96,
+        24,
+        55,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87319,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        117,
+        53,
+        5,
+        21,
+        85,
+        95,
+        39
+      ],
+      "dynamicIds": [
+        119,
+        7,
+        23,
+        15,
+        56,
+        52,
+        126
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87320,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        79,
+        23,
+        40,
+        59,
+        107,
+        115,
+        51
+      ],
+      "dynamicIds": [
+        24,
+        28,
+        96,
+        11,
+        75,
+        103,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87321,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        79,
+        23,
+        40,
+        59,
+        107,
+        115,
+        51
+      ],
+      "dynamicIds": [
+        56,
+        91,
+        63,
+        52,
+        35,
+        43,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87322,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        115,
+        40,
+        59,
+        58,
+        10,
+        94,
+        22
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        28,
+        103,
+        24,
+        11,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87323,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        115,
+        40,
+        59,
+        58,
+        10,
+        94,
+        22
+      ],
+      "dynamicIds": [
+        35,
+        56,
+        43,
+        32,
+        71,
+        91,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87324,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        6,
+        30,
+        38
+      ],
+      "dynamicIds": [
+        11,
+        100,
+        103,
+        47,
+        75,
+        95,
+        19
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87325,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        6,
+        30,
+        38
+      ],
+      "dynamicIds": [
+        23,
+        117,
+        53,
+        21,
+        85,
+        5,
+        69
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87326,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        75,
+        103,
+        55,
+        27,
+        11,
+        100,
+        111
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87327,
+      "hits": 40,
+      "valid": 40,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        65,
+        1,
+        125,
+        97,
+        61,
+        33,
+        29
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87328,
+      "hits": 35,
+      "valid": 35,
+      "staticIds": [
+        23,
+        40,
+        79,
+        107,
+        51,
+        59,
+        115
+      ],
+      "dynamicIds": [
+        123,
+        41,
+        105,
+        73,
+        47,
+        9,
+        121
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87329,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        23,
+        40,
+        79,
+        107,
+        51,
+        59,
+        115
+      ],
+      "dynamicIds": [
+        35,
+        124,
+        43,
+        127,
+        52,
+        71,
+        91
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87330,
+      "hits": 15,
+      "valid": 15,
+      "staticIds": [
+        59,
+        115,
+        40,
+        14,
+        94,
+        118,
+        86
+      ],
+      "dynamicIds": [
+        11,
+        21,
+        85,
+        53,
+        117,
+        5,
+        103
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87331,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        59,
+        115,
+        40,
+        14,
+        94,
+        118,
+        86
+      ],
+      "dynamicIds": [
+        43,
+        124,
+        71,
+        52,
+        127,
+        35,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87332,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        87,
+        69
+      ],
+      "dynamicIds": [
+        75,
+        27,
+        103,
+        55,
+        11,
+        28,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87333,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        87,
+        69
+      ],
+      "dynamicIds": [
+        127,
+        52,
+        71,
+        51,
+        43,
+        124,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87334,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        28,
+        96,
+        55,
+        24,
+        111,
+        27,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87335,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        127,
+        51,
+        15,
+        56,
+        71,
+        52,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87336,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        29,
+        93,
+        77,
+        61,
+        107,
+        13,
+        125
+      ],
+      "dynamicIds": [
+        24,
+        28,
+        96,
+        95,
+        123,
+        11,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87337,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        29,
+        93,
+        77,
+        61,
+        107,
+        13,
+        125
+      ],
+      "dynamicIds": [
+        91,
+        56,
+        63,
+        52,
+        32,
+        35,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87338,
+      "hits": 14,
+      "valid": 14,
+      "staticIds": [
+        59,
+        40,
+        115,
+        79,
+        23,
+        2,
+        6
+      ],
+      "dynamicIds": [
+        27,
+        103,
+        11,
+        75,
+        55,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87339,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        59,
+        40,
+        115,
+        79,
+        23,
+        2,
+        6
+      ],
+      "dynamicIds": [
+        91,
+        32,
+        56,
+        35,
+        63,
+        43,
+        71
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87340,
+      "hits": 22,
+      "valid": 22,
+      "staticIds": [
+        31,
+        2,
+        70,
+        14,
+        22,
+        38,
+        66
+      ],
+      "dynamicIds": [
+        41,
+        47,
+        100,
+        11,
+        95,
+        105,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87341,
+      "hits": 10,
+      "valid": 10,
+      "staticIds": [
+        31,
+        2,
+        70,
+        14,
+        22,
+        38,
+        66
+      ],
+      "dynamicIds": [
+        15,
+        23,
+        51,
+        7,
+        71,
+        124,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87342,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        81,
+        17,
+        89,
+        113,
+        25,
+        49
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        55,
+        100,
+        27,
+        47
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87343,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        81,
+        17,
+        89,
+        113,
+        25,
+        49
+      ],
+      "dynamicIds": [
+        23,
+        124,
+        15,
+        126,
+        62,
+        30,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87344,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        111,
+        75,
+        103,
+        83,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87345,
+      "hits": 32,
+      "valid": 32,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        53,
+        21,
+        85,
+        117,
+        5,
+        69,
+        101
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87346,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        69,
+        79
+      ],
+      "dynamicIds": [
+        95,
+        47,
+        123,
+        11,
+        31,
+        103,
+        126
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87347,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        69,
+        79
+      ],
+      "dynamicIds": [
+        35,
+        124,
+        43,
+        52,
+        71,
+        127,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87348,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        22,
+        26,
+        14,
+        34,
+        42,
+        74,
+        90
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        27,
+        55,
+        28,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87349,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        22,
+        26,
+        14,
+        34,
+        42,
+        74,
+        90
+      ],
+      "dynamicIds": [
+        52,
+        43,
+        71,
+        127,
+        35,
+        51,
+        124
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87350,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        3,
+        40,
+        87,
+        85,
+        21,
+        53,
+        117
+      ],
+      "dynamicIds": [
+        55,
+        28,
+        27,
+        96,
+        24,
+        103,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87351,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        3,
+        40,
+        87,
+        85,
+        21,
+        53,
+        117
+      ],
+      "dynamicIds": [
+        51,
+        127,
+        71,
+        56,
+        43,
+        52,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87352,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        41,
+        105,
+        73,
+        39,
+        9,
+        40,
+        121
+      ],
+      "dynamicIds": [
+        24,
+        28,
+        111,
+        83,
+        96,
+        55,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87353,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        41,
+        105,
+        73,
+        39,
+        9,
+        40,
+        121
+      ],
+      "dynamicIds": [
+        127,
+        56,
+        51,
+        15,
+        71,
+        23,
+        7
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87354,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        9,
+        121,
+        79,
+        73,
+        57,
+        23,
+        105
+      ],
+      "dynamicIds": [
+        75,
+        11,
+        103,
+        27,
+        28,
+        24,
+        55
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87355,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        9,
+        121,
+        79,
+        73,
+        57,
+        23,
+        105
+      ],
+      "dynamicIds": [
+        91,
+        32,
+        63,
+        56,
+        35,
+        43,
+        92
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87356,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        115,
+        40,
+        59,
+        18,
+        118,
+        42,
+        70
+      ],
+      "dynamicIds": [
+        47,
+        95,
+        100,
+        19,
+        123,
+        67,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87357,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        115,
+        40,
+        59,
+        18,
+        118,
+        42,
+        70
+      ],
+      "dynamicIds": [
+        51,
+        15,
+        7,
+        71,
+        119,
+        127,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87358,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        66,
+        30
+      ],
+      "dynamicIds": [
+        103,
+        11,
+        75,
+        100,
+        55,
+        27,
+        47
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87359,
+      "hits": 33,
+      "valid": 33,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        66,
+        30
+      ],
+      "dynamicIds": [
+        73,
+        9,
+        121,
+        57,
+        25,
+        89,
+        81
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87360,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        37,
+        101,
+        45,
+        69,
+        109,
+        5,
+        13
+      ],
+      "dynamicIds": [
+        27,
+        55,
+        75,
+        103,
+        11,
+        111,
+        100
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87361,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        37,
+        101,
+        45,
+        69,
+        109,
+        5,
+        13
+      ],
+      "dynamicIds": [
+        23,
+        124,
+        126,
+        15,
+        62,
+        30,
+        7
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87362,
+      "hits": 13,
+      "valid": 13,
+      "staticIds": [
+        23,
+        40,
+        79,
+        107,
+        51,
+        59,
+        115
+      ],
+      "dynamicIds": [
+        95,
+        123,
+        47,
+        21,
+        85,
+        53,
+        117
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "movingGoal",
+      "seed": 87363,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        23,
+        40,
+        79,
+        107,
+        51,
+        59,
+        115
+      ],
+      "dynamicIds": [
+        124,
+        35,
+        52,
+        43,
+        91,
+        71,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88300,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        79,
+        41,
+        105,
+        73,
+        40,
+        9,
+        23
+      ],
+      "dynamicIds": [
+        95,
+        47,
+        123,
+        31,
+        11,
+        3,
+        126
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88301,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        79,
+        41,
+        105,
+        73,
+        40,
+        9,
+        23
+      ],
+      "dynamicIds": [
+        124,
+        35,
+        43,
+        52,
+        127,
+        71,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88302,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        30,
+        38,
+        42,
+        54,
+        70,
+        126,
+        2
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        27,
+        55,
+        28,
+        95
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88303,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        30,
+        38,
+        42,
+        54,
+        70,
+        126,
+        2
+      ],
+      "dynamicIds": [
+        52,
+        71,
+        43,
+        127,
+        51,
+        124,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88304,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        26,
+        46
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        28,
+        96,
+        103,
+        75,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88305,
+      "hits": 15,
+      "valid": 15,
+      "staticIds": [
+        3,
+        40,
+        87,
+        123,
+        31,
+        26,
+        46
+      ],
+      "dynamicIds": [
+        51,
+        127,
+        117,
+        5,
+        53,
+        21,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88306,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        45,
+        109,
+        13,
+        37,
+        101,
+        39,
+        69
+      ],
+      "dynamicIds": [
+        96,
+        28,
+        111,
+        24,
+        83,
+        55,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88307,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        45,
+        109,
+        13,
+        37,
+        101,
+        39,
+        69
+      ],
+      "dynamicIds": [
+        56,
+        15,
+        127,
+        51,
+        7,
+        23,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88308,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        11,
+        75,
+        24,
+        28,
+        103,
+        96,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88309,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        91,
+        56,
+        63,
+        32,
+        52,
+        35,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88310,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        65,
+        97,
+        1,
+        33,
+        115,
+        125,
+        61
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        103,
+        28,
+        11,
+        75,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88311,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        65,
+        97,
+        1,
+        33,
+        115,
+        125,
+        61
+      ],
+      "dynamicIds": [
+        32,
+        35,
+        43,
+        91,
+        56,
+        71,
+        92
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88312,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        58,
+        26,
+        94
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        100,
+        47,
+        95,
+        55
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88313,
+      "hits": 18,
+      "valid": 18,
+      "staticIds": [
+        87,
+        40,
+        3,
+        31,
+        58,
+        26,
+        94
+      ],
+      "dynamicIds": [
+        23,
+        85,
+        21,
+        53,
+        117,
+        5,
+        69
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88314,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        75,
+        103,
+        11,
+        100,
+        111
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88315,
+      "hits": 22,
+      "valid": 22,
+      "staticIds": [
+        123,
+        40,
+        39,
+        3,
+        95,
+        87,
+        11
+      ],
+      "dynamicIds": [
+        73,
+        9,
+        105,
+        121,
+        41,
+        57,
+        25
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88316,
+      "hits": 23,
+      "valid": 23,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        93,
+        95,
+        77,
+        29,
+        13,
+        47,
+        61
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88317,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        35,
+        124,
+        43,
+        52,
+        71,
+        127,
+        91
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88318,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        59,
+        115,
+        40,
+        79,
+        6,
+        106,
+        18
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        95,
+        123,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88319,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        59,
+        115,
+        40,
+        79,
+        6,
+        106,
+        18
+      ],
+      "dynamicIds": [
+        52,
+        43,
+        35,
+        124,
+        71,
+        127,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88320,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        87,
+        31,
+        40,
+        22,
+        102,
+        42,
+        98
+      ],
+      "dynamicIds": [
+        27,
+        55,
+        103,
+        75,
+        28,
+        96,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88321,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        87,
+        31,
+        40,
+        22,
+        102,
+        42,
+        98
+      ],
+      "dynamicIds": [
+        71,
+        127,
+        51,
+        43,
+        52,
+        56,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88322,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        96,
+        28,
+        24,
+        111,
+        55,
+        83,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88323,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        123,
+        3,
+        40,
+        39,
+        87,
+        95,
+        31
+      ],
+      "dynamicIds": [
+        127,
+        56,
+        51,
+        71,
+        15,
+        53,
+        117
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88324,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        69,
+        23
+      ],
+      "dynamicIds": [
+        24,
+        28,
+        11,
+        75,
+        103,
+        96,
+        95
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88325,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        85,
+        21,
+        53,
+        117,
+        5,
+        69,
+        23
+      ],
+      "dynamicIds": [
+        91,
+        56,
+        63,
+        32,
+        52,
+        35,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88326,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        59,
+        40,
+        79,
+        115,
+        23,
+        106,
+        62
+      ],
+      "dynamicIds": [
+        27,
+        103,
+        11,
+        55,
+        75,
+        28,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88327,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        59,
+        40,
+        79,
+        115,
+        23,
+        106,
+        62
+      ],
+      "dynamicIds": [
+        32,
+        91,
+        63,
+        56,
+        35,
+        92,
+        43
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88328,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        31,
+        82,
+        2,
+        26,
+        114,
+        10,
+        58
+      ],
+      "dynamicIds": [
+        11,
+        47,
+        95,
+        100,
+        103,
+        123,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88329,
+      "hits": 9,
+      "valid": 9,
+      "staticIds": [
+        31,
+        82,
+        2,
+        26,
+        114,
+        10,
+        58
+      ],
+      "dynamicIds": [
+        15,
+        51,
+        7,
+        23,
+        71,
+        124,
+        119
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88330,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        31,
+        14
+      ],
+      "dynamicIds": [
+        75,
+        103,
+        11,
+        55,
+        27,
+        100,
+        111
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88331,
+      "hits": 9,
+      "valid": 9,
+      "staticIds": [
+        3,
+        123,
+        40,
+        87,
+        39,
+        31,
+        14
+      ],
+      "dynamicIds": [
+        23,
+        124,
+        15,
+        7,
+        51,
+        85,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88332,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        111,
+        83,
+        75,
+        103,
+        11
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88333,
+      "hits": 32,
+      "valid": 32,
+      "staticIds": [
+        39,
+        95,
+        40,
+        123,
+        11,
+        3,
+        67
+      ],
+      "dynamicIds": [
+        109,
+        45,
+        13,
+        124,
+        37,
+        101,
+        77
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88334,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        79,
+        40,
+        23,
+        85,
+        21,
+        53,
+        59
+      ],
+      "dynamicIds": [
+        95,
+        123,
+        11,
+        47,
+        103,
+        28,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88335,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        79,
+        40,
+        23,
+        85,
+        21,
+        53,
+        59
+      ],
+      "dynamicIds": [
+        52,
+        35,
+        124,
+        43,
+        71,
+        127,
+        91
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88336,
+      "hits": 8,
+      "valid": 8,
+      "staticIds": [
+        58,
+        30,
+        6,
+        74,
+        90,
+        102,
+        22
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        27,
+        28,
+        55,
+        96
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88337,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        58,
+        30,
+        6,
+        74,
+        90,
+        102,
+        22
+      ],
+      "dynamicIds": [
+        43,
+        35,
+        52,
+        71,
+        56,
+        127,
+        51
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88338,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        45,
+        109,
+        37,
+        101,
+        13,
+        69,
+        5
+      ],
+      "dynamicIds": [
+        96,
+        28,
+        24,
+        55,
+        27,
+        111,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88339,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        45,
+        109,
+        37,
+        101,
+        13,
+        69,
+        5
+      ],
+      "dynamicIds": [
+        56,
+        71,
+        51,
+        127,
+        43,
+        35,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88340,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        39,
+        40,
+        123,
+        95,
+        3,
+        11,
+        87
+      ],
+      "dynamicIds": [
+        111,
+        83,
+        28,
+        24,
+        96,
+        55,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88341,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        39,
+        40,
+        123,
+        95,
+        3,
+        11,
+        87
+      ],
+      "dynamicIds": [
+        127,
+        51,
+        71,
+        56,
+        15,
+        43,
+        23
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88342,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        93,
+        77,
+        79,
+        29,
+        13,
+        109,
+        61
+      ],
+      "dynamicIds": [
+        103,
+        11,
+        27,
+        75,
+        55,
+        28,
+        24
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88343,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        93,
+        77,
+        79,
+        29,
+        13,
+        109,
+        61
+      ],
+      "dynamicIds": [
+        32,
+        91,
+        63,
+        56,
+        92,
+        35,
+        20
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88344,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        115,
+        59,
+        40,
+        14,
+        18,
+        78,
+        118
+      ],
+      "dynamicIds": [
+        47,
+        95,
+        123,
+        100,
+        19,
+        11,
+        3
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88345,
+      "hits": 15,
+      "valid": 15,
+      "staticIds": [
+        115,
+        59,
+        40,
+        14,
+        18,
+        78,
+        118
+      ],
+      "dynamicIds": [
+        7,
+        51,
+        71,
+        15,
+        119,
+        127,
+        53
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88346,
+      "hits": 5,
+      "valid": 5,
+      "staticIds": [
+        87,
+        40,
+        31,
+        3,
+        34,
+        66,
+        70
+      ],
+      "dynamicIds": [
+        103,
+        75,
+        11,
+        55,
+        85,
+        21,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88347,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        87,
+        40,
+        31,
+        3,
+        34,
+        66,
+        70
+      ],
+      "dynamicIds": [
+        15,
+        7,
+        124,
+        51,
+        23,
+        119,
+        71
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88348,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        97,
+        33,
+        65,
+        49,
+        123,
+        1,
+        113
+      ],
+      "dynamicIds": [
+        55,
+        27,
+        75,
+        103,
+        111,
+        11,
+        83
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88349,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        97,
+        33,
+        65,
+        49,
+        123,
+        1,
+        113
+      ],
+      "dynamicIds": [
+        23,
+        124,
+        15,
+        7,
+        52,
+        119,
+        126
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88350,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        95,
+        123,
+        47,
+        31,
+        11,
+        126,
+        62
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88351,
+      "hits": 1,
+      "valid": 1,
+      "staticIds": [
+        23,
+        79,
+        40,
+        107,
+        59,
+        51,
+        115
+      ],
+      "dynamicIds": [
+        52,
+        35,
+        124,
+        43,
+        91,
+        56,
+        71
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88352,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        59,
+        85,
+        21,
+        53,
+        117,
+        5,
+        69
+      ],
+      "dynamicIds": [
+        11,
+        75,
+        103,
+        28,
+        96,
+        24,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88353,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        59,
+        85,
+        21,
+        53,
+        117,
+        5,
+        69
+      ],
+      "dynamicIds": [
+        35,
+        52,
+        43,
+        56,
+        71,
+        124,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88354,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        87,
+        31,
+        66,
+        2,
+        6,
+        14,
+        46
+      ],
+      "dynamicIds": [
+        55,
+        28,
+        96,
+        24,
+        27,
+        103,
+        75
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88355,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        87,
+        31,
+        66,
+        2,
+        6,
+        14,
+        46
+      ],
+      "dynamicIds": [
+        56,
+        43,
+        35,
+        71,
+        51,
+        127,
+        85
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88356,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        117,
+        53,
+        5,
+        21,
+        85,
+        69,
+        101
+      ],
+      "dynamicIds": [
+        111,
+        83,
+        28,
+        24,
+        96,
+        55,
+        27
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88357,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        117,
+        53,
+        5,
+        21,
+        85,
+        69,
+        101
+      ],
+      "dynamicIds": [
+        127,
+        51,
+        71,
+        56,
+        15,
+        43,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88358,
+      "hits": 3,
+      "valid": 3,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        75,
+        11,
+        103,
+        27,
+        28,
+        53,
+        21
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88359,
+      "hits": 0,
+      "valid": 0,
+      "staticIds": [
+        23,
+        40,
+        107,
+        79,
+        51,
+        59,
+        71
+      ],
+      "dynamicIds": [
+        91,
+        32,
+        63,
+        56,
+        92,
+        20,
+        35
+      ],
+      "staticSeven": false,
+      "motionSeven": false
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88360,
+      "hits": 2,
+      "valid": 2,
+      "staticIds": [
+        59,
+        40,
+        115,
+        79,
+        41,
+        105,
+        73
+      ],
+      "dynamicIds": [
+        95,
+        47,
+        123,
+        19,
+        100,
+        3,
+        67
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88361,
+      "hits": 4,
+      "valid": 4,
+      "staticIds": [
+        59,
+        40,
+        115,
+        79,
+        41,
+        105,
+        73
+      ],
+      "dynamicIds": [
+        119,
+        71,
+        127,
+        7,
+        51,
+        43,
+        15
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88362,
+      "hits": 6,
+      "valid": 6,
+      "staticIds": [
+        26,
+        70,
+        22,
+        62,
+        66,
+        122,
+        30
+      ],
+      "dynamicIds": [
+        11,
+        103,
+        75,
+        95,
+        47,
+        123,
+        100
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    },
+    {
+      "family": "freeFlight",
+      "seed": 88363,
+      "hits": 7,
+      "valid": 7,
+      "staticIds": [
+        26,
+        70,
+        22,
+        62,
+        66,
+        122,
+        30
+      ],
+      "dynamicIds": [
+        51,
+        7,
+        119,
+        15,
+        124,
+        71,
+        127
+      ],
+      "staticSeven": false,
+      "motionSeven": true
+    }
+  ]
+}

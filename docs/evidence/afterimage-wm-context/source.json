@@ -1,0 +1,25 @@
+{
+  "seed": 18122701,
+  "sizes": {
+    "train": 256,
+    "dev": 32
+  },
+  "files": {
+    "train_intercept.npz": "3f2240b0e1b4c5b290913f8ab7b08b8c5e26380fc1e49e113c1474df42dad63d",
+    "train_cascade.npz": "5b3b1da815a6f21102ac03e33893f227de68e7f11ec8f1ddc6e94577403e541d",
+    "train_redirect.npz": "dc89387d93cadd020414b79e4f97a37395eb7fe036a5e4937503073be9432ea1",
+    "train_bank.npz": "214c5d53e83d232ef5f915410be3dad51814d290f32bf9be1c8876fdb7365f53",
+    "train_push.npz": "69230ceda8a60d8c49d36d624e7b85460fc54197ee8af384dabbef933e975654",
+    "train_flight.npz": "fbd8d1dac2f960d8c05c2836815c31ea042e4d4ae6abda3290fab4e6da1320e0",
+    "dev_intercept.npz": "bae0bfdbfaad5f45fa3e3bb4016c547a049f671b26c3552f855c42b8b1d5be8a",
+    "dev_cascade.npz": "b88be071d036e8da9634aff09d747433b330b926ef8b1c4c450a7cf6d757149c",
+    "dev_redirect.npz": "c180cebaf7d270f6486f01cc9c64cc9cda85d2a583900ec8c6b498a5d57c211b",
+    "dev_bank.npz": "302a9299d74f2f3444d86b1550be4b71d6c7aad765e71c0a6953edf869b306ce",
+    "dev_push.npz": "8d3c2eb93271097b33669bf39712003ff1c5f4062a69d47f674bec07e4306797",
+    "dev_flight.npz": "c727c31f70863fabe4f8693f084caef8e5a4ac211cc2d26a05af3a9a473f8f32"
+  },
+  "sources": {
+    "context_data": "8b41582135cb4f0f9c896182298ae0c9387c5d759b8dee8bc7053ea2f6d0c2d1",
+    "suite_worlds": "35e4c77a2bca8b26db8b24032d1e88af1ac6974e00d85f0a77983eb1c7da37f6"
+  }
+}

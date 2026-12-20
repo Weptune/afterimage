@@ -1,0 +1,699 @@
+[
+  {
+    "id": "apartment-0",
+    "name": "apartment",
+    "j": 0,
+    "key": "04b56283329dca38bdf4621f146c994e8544052810d837f52733a309abc8990b",
+    "qualified": 10,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -4,
+          0.2,
+          -1.6
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -2.4,
+          0.2,
+          -1.1
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "b5ae41ae838e26fdc5dc662fc7913da7081a6b261eb9992efb69f3f9115dc978"
+  },
+  {
+    "id": "apartment-1",
+    "name": "apartment",
+    "j": 1,
+    "key": "9fcfd3583cdba829d90bf34daf75d7235655c181a74e2083b51fa847e47ce371",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "apartment-2",
+    "name": "apartment",
+    "j": 2,
+    "key": "7c23697bd12e995ec1fa271b0e23c77b772720154435734d936fc9afa1c69f9b",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "apartment-3",
+    "name": "apartment",
+    "j": 3,
+    "key": "b7040dd98c73ddd0f3b36bce71223ed3770a1fc9d390b0f5b272ab53c86a8bd8",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "area-lights-room-0",
+    "name": "area-lights-room",
+    "j": 0,
+    "key": "deac69a79e8e6d0ec94194ae45a3338cbf220158368959a52b627ae8f2af8fa4",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "area-lights-room-1",
+    "name": "area-lights-room",
+    "j": 1,
+    "key": "7d2b515fb65c77326f2233ef72f8100d4589c4bf096fb29b8f007260559438ad",
+    "qualified": 7,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -3.8,
+          0.3,
+          -1.2
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -2.6,
+          0.3,
+          -2.3
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "bac3a4258b0a34ef0b301a32be22cba7860bbfc6ba8e656befcb0725dc42ad66"
+  },
+  {
+    "id": "area-lights-room-2",
+    "name": "area-lights-room",
+    "j": 2,
+    "key": "dc4086004e3f2e00b5998fe414c24e0c9c95e55f3eb53f5cc193dded9973ef5c",
+    "qualified": 1,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -0.1,
+          0.3,
+          4.4
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "9a05be414d436896f8ceabaf08699ee710611a0a650f3b17ec78fc299a4ca1f3"
+  },
+  {
+    "id": "area-lights-room-3",
+    "name": "area-lights-room",
+    "j": 3,
+    "key": "2e41be178084b75357457612f23c903578cfd5580aeaf311e43a08872f45638f",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "car-showroom-0",
+    "name": "car-showroom",
+    "j": 0,
+    "key": "ea9b2d0b57df3ae4edb91fd3f590484150a51dfa5bab3ac5e427c469ac5a8226",
+    "qualified": 11,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -3.3,
+          0.2,
+          3.6
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -2.9,
+          0.2,
+          4.2
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "1c04e8b2792cadee08a28c99170c6ffe650665d754c4e6f32ae68de5396a0140"
+  },
+  {
+    "id": "car-showroom-1",
+    "name": "car-showroom",
+    "j": 1,
+    "key": "bb83e3987843dca52e3263f80df66c513689911eae663ba31b9a7702c54eeebd",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "car-showroom-2",
+    "name": "car-showroom",
+    "j": 2,
+    "key": "ed7976e52133272d6bd22c54fedb163470f69cdd91a2d9cae9d9be69e05fa09a",
+    "qualified": 3,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          3.2,
+          0.2,
+          -0.2
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          3.5,
+          0.2,
+          0.6
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "4493009e3c5f405249e626bcd0d468b8ff483b1789f5840075b3e10441f6bce6"
+  },
+  {
+    "id": "car-showroom-3",
+    "name": "car-showroom",
+    "j": 3,
+    "key": "04b774c303b73b6e61335ab799e9479f0dd3faecb7049046cf5aaa32446106be",
+    "qualified": 9,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          1.2,
+          0.2,
+          2.7
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          0.2,
+          0.2,
+          3.9
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "a3de70ed5ea61a027e612f9de6b0530fa541b199315d084a2914c74f3b0b3f8a"
+  },
+  {
+    "id": "fps-map-0",
+    "name": "fps-map",
+    "j": 0,
+    "key": "c91ac61af05a6fc10dc5a1ba0549cbe0ae06dcc784110ff14c2565f53539f8bb",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "fps-map-1",
+    "name": "fps-map",
+    "j": 1,
+    "key": "c251968bcafccd8b30e653fa26c54b51dff4a9a5bd51f6e18ac2daa117695512",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "fps-map-2",
+    "name": "fps-map",
+    "j": 2,
+    "key": "b4bbfa815322f6f1f4e0d81a62d744009d3ce8e8b3491ea35163fee07e43e09a",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "fps-map-3",
+    "name": "fps-map",
+    "j": 3,
+    "key": "c1ae0391ea9b6f30fa31f487fb2ed65d551a92225617370bbc65d614c63db3a1",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "snowfield-0",
+    "name": "snowfield",
+    "j": 0,
+    "key": "be8270aa8084122768c149bbc4c6c862ad0a4afc89cdc759e579028d22c011fa",
+    "qualified": 8,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -3.1,
+          1.8,
+          -3.7
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -2.8,
+          1.8,
+          -4.7
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "aa31b4994954f12037170248ebbb038af2e6eb690ed619a86853f81bac79530b"
+  },
+  {
+    "id": "snowfield-1",
+    "name": "snowfield",
+    "j": 1,
+    "key": "29d5c12c15c1d1add0eab5c2388d12cb5cc81b5bd8a3ccaf1ee4081abaf8a156",
+    "qualified": 1,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          4.5,
+          0.2,
+          0.4
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "1394acc52be6cb07be044f690e728ee315da5f30200bad1fc33092ed038df6e8"
+  },
+  {
+    "id": "snowfield-2",
+    "name": "snowfield",
+    "j": 2,
+    "key": "6c518f5ce128b381e809a68b6f98d10b39ce10bf9f055f701aa6e283508517fe",
+    "qualified": 5,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          1,
+          0.2,
+          3.5
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -0.3,
+          0.2,
+          3.5
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "35bf5ff1561df7b017b5c9020b805f03399a557219d58a1454b6bd35e369261c"
+  },
+  {
+    "id": "snowfield-3",
+    "name": "snowfield",
+    "j": 3,
+    "key": "b150296229793f86744d7fedd1f01303ee66c07ba79b3478b296038c9392c9a6",
+    "qualified": 5,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          0.5,
+          1.8,
+          -4.7
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "5ace6e3dffbc642f575c9639efa7a20a7f666f5ce6d1ad638ad8cddbd2e06bea"
+  },
+  {
+    "id": "terrain-0",
+    "name": "terrain",
+    "j": 0,
+    "key": "5774c36f3df5bcee98934c5c3f92429a317320d8a55e56934f885042e240d318",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "terrain-1",
+    "name": "terrain",
+    "j": 1,
+    "key": "b5a0bb9e68d100befdbbae02d3a2ce0de1ab04875019bbf1a7855b669e0651d7",
+    "qualified": 6,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          -1.6,
+          1.1,
+          2
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "e1d828162343a254a3392c2625f6c18204d0ae027f26ce75e5e8b0874ad0a7a4"
+  },
+  {
+    "id": "terrain-2",
+    "name": "terrain",
+    "j": 2,
+    "key": "30d5f9e73fe50f52966d9cc4daea27201b537979a4cd021985ec593e161f37f5",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "terrain-3",
+    "name": "terrain",
+    "j": 3,
+    "key": "e232b5119a9d0b1f9f95b0db82e6f6695f30e6dbee3bf7aae6878527b2cd1d6b",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "underwater-0",
+    "name": "underwater",
+    "j": 0,
+    "key": "dc0a800daa9cc7b376dab85693ca806e33ac028ce6cddeea4fb64584a3ff0fee",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "underwater-1",
+    "name": "underwater",
+    "j": 1,
+    "key": "7643ab4cf192df52b2ee37b365615b9589cf26f010d5b503dcce27cbc7b25946",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "underwater-2",
+    "name": "underwater",
+    "j": 2,
+    "key": "6b336f9a9f29477629b910148fa0c25b8ababbc98f62681a44d1276843014af9",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "underwater-3",
+    "name": "underwater",
+    "j": 3,
+    "key": "23811e82f933d71d92bf134daee0e6188e517ced1c98b09396eb94b40130f1c6",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "village-0",
+    "name": "village",
+    "j": 0,
+    "key": "5ea58803ceb4af3454cb3f6a9e683e3fc6a5975a29cfeaac60242a85ee90050b",
+    "qualified": 12,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          3.7,
+          0.2,
+          -4.8
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "381dd817556d13999ea5d2d840c87fad68048e5c57c325a129130332013ff8f6"
+  },
+  {
+    "id": "village-1",
+    "name": "village",
+    "j": 1,
+    "key": "ee07ade04d9b75267a4d4a8d7f96d8c3c90304ab5a7bf4bcf0ffced1e2343110",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "village-2",
+    "name": "village",
+    "j": 2,
+    "key": "8a12daca33d70e11173bdba89cc8f61d5e1209a5630e7ddfb88bbbb01a91b6cb",
+    "qualified": 5,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          1.6,
+          0.2,
+          4.8
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          0.8,
+          0.2,
+          3.9
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "49e831be14401d58b9e3b7380c8f058e76eb969e3b8e52c3b457276ac6b05af9"
+  },
+  {
+    "id": "village-3",
+    "name": "village",
+    "j": 3,
+    "key": "8d947009228c3c015588d07863589c762be8c3e3361cd24f4b9a4ce9251adb30",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "virtual-city-0",
+    "name": "virtual-city",
+    "j": 0,
+    "key": "cfcdca92a347ae6bb26479246ae03e4c5fecc9263fa42abdbaa5930b8e0e7ace",
+    "qualified": 3,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          0.7,
+          5.8,
+          -0.8
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "ac1c4367ea951235ea05098f33487f4e7141a1b5a005eaee1919b8031bb77485"
+  },
+  {
+    "id": "virtual-city-1",
+    "name": "virtual-city",
+    "j": 1,
+    "key": "7b4bf8ad5704d7660313c212bdaa30d280607a99f30282afd013cc57c364e93b",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "virtual-city-2",
+    "name": "virtual-city",
+    "j": 2,
+    "key": "3fdbec6d27c9e1450cb868b5cae543b564d155855d8e4c5ae2f1c0c2b62c70d7",
+    "qualified": 7,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          2.9,
+          4.5,
+          3
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "640642977e0203d1ba1741b18268f6d0f58d49d8bd035c0d5d3080462b6573e9"
+  },
+  {
+    "id": "virtual-city-3",
+    "name": "virtual-city",
+    "j": 3,
+    "key": "3498f47d3fb48574c1e1c7a04c8db9e8ee905678ae65e6ca0c190f579ca42e4a",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "vr-gallery-0",
+    "name": "vr-gallery",
+    "j": 0,
+    "key": "9fb0dfa30b1070373953146d03d7e5a6255c56bca5b718d33b6bcbabd2114672",
+    "qualified": 3,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          3.8,
+          0.2,
+          -1.6
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          4.5,
+          0.2,
+          -1.9
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "3ee1da1b7e3c746d93d08b25cdb132ef66cba9b36ea57fd3a3c2c6b2a6e93978"
+  },
+  {
+    "id": "vr-gallery-1",
+    "name": "vr-gallery",
+    "j": 1,
+    "key": "d61e7b88ded5ff8970e4ed7a4b7b68bb6c807da10f485125440eed8925ca6822",
+    "qualified": 9,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          2.4,
+          0.2,
+          -3.1
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          3.6,
+          0.2,
+          -2.8
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "60ea43dba16d6a902f79799f50ff325e328ed599b17beda12a485440edb9a5a0"
+  },
+  {
+    "id": "vr-gallery-2",
+    "name": "vr-gallery",
+    "j": 2,
+    "key": "0e337f375ebb1e53a0c56c68141c61d0f41a5ce08ea44d1a0d8287c80b709f54",
+    "qualified": 0,
+    "goals": [],
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "id": "vr-gallery-3",
+    "name": "vr-gallery",
+    "j": 3,
+    "key": "5673efe648558a37ab137890ee0991003f11913b3afb9072214e4bee9e4dbdc4",
+    "qualified": 5,
+    "goals": [
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          4.6,
+          0.2,
+          3.4
+        ],
+        "radius": 0.14
+      },
+      {
+        "event": "inside",
+        "body": 1,
+        "atTick": 144,
+        "center": [
+          4.5,
+          0.2,
+          1.2
+        ],
+        "radius": 0.14
+      }
+    ],
+    "digest": "ff01feb3020a4fc178db0d8b9069b51b7b5155125e6d862bcea13532f85c92bc"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "example": "bank.afterimage",
+    "floor": true,
+    "items": 4,
+    "hasMesh": false,
+    "kinds": [
+      "Ball",
+      "Box"
+    ],
+    "firstGuard": "Expected a rigid diverse-v1 world with explicit geometry"
+  },
+  {
+    "example": "pendulum-solved.afterimage",
+    "floor": true,
+    "items": 17,
+    "hasMesh": false,
+    "kinds": [
+      "Box",
+      "Cylinder",
+      "Domino"
+    ],
+    "firstGuard": "Expected a rigid diverse-v1 world with explicit geometry"
+  },
+  {
+    "example": "relay.afterimage",
+    "floor": true,
+    "items": 3,
+    "hasMesh": false,
+    "kinds": [
+      "Ball",
+      "Box"
+    ],
+    "firstGuard": "Expected a rigid diverse-v1 world with explicit geometry"
+  },
+  {
+    "example": "Slide.afterimage",
+    "floor": true,
+    "items": 12,
+    "hasMesh": true,
+    "kinds": [
+      "Ball",
+      "Mesh"
+    ],
+    "firstGuard": "Expected a rigid diverse-v1 world with explicit geometry"
+  },
+  {
+    "example": "window.afterimage",
+    "floor": true,
+    "items": 4,
+    "hasMesh": false,
+    "kinds": [
+      "Ball",
+      "Box"
+    ],
+    "firstGuard": "Expected a rigid diverse-v1 world with explicit geometry"
+  }
+]

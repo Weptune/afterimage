@@ -1,0 +1,136 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "deviceMiB": 4096,
+  "seed": 31415,
+  "profile": {
+    "pallet": {
+      "bodies": 7,
+      "triangles": 30,
+      "setupMs": 3.257,
+      "conditionWithExportMs": 6.552,
+      "exactEightWithClipMs": 178.722,
+      "batches": [
+        {
+          "branches": 8,
+          "eagerMs": 40.301,
+          "graphMs": 2.779,
+          "torchAllocatedMiB": 20.41,
+          "torchReservedMiB": 48.0
+        },
+        {
+          "branches": 256,
+          "eagerMs": 38.58,
+          "graphMs": 11.206,
+          "torchAllocatedMiB": 44.06,
+          "torchReservedMiB": 120.0
+        },
+        {
+          "branches": 512,
+          "eagerMs": 43.115,
+          "graphMs": 17.963,
+          "torchAllocatedMiB": 69.16,
+          "torchReservedMiB": 200.0
+        }
+      ]
+    },
+    "bridge": {
+      "bodies": 6,
+      "triangles": 30,
+      "setupMs": 3.224,
+      "conditionWithExportMs": 4.274,
+      "exactEightWithClipMs": 82.806,
+      "batches": [
+        {
+          "branches": 8,
+          "eagerMs": 41.805,
+          "graphMs": 2.13,
+          "torchAllocatedMiB": 44.67,
+          "torchReservedMiB": 160.0
+        },
+        {
+          "branches": 256,
+          "eagerMs": 38.503,
+          "graphMs": 9.101,
+          "torchAllocatedMiB": 64.21,
+          "torchReservedMiB": 154.0
+        },
+        {
+          "branches": 512,
+          "eagerMs": 38.499,
+          "graphMs": 14.513,
+          "torchAllocatedMiB": 85.09,
+          "torchReservedMiB": 224.0
+        }
+      ]
+    },
+    "interceptor": {
+      "bodies": 2,
+      "triangles": 36,
+      "setupMs": 2.894,
+      "conditionWithExportMs": 4.089,
+      "exactEightWithClipMs": 57.578,
+      "batches": [
+        {
+          "branches": 8,
+          "eagerMs": 41.016,
+          "graphMs": 1.773,
+          "torchAllocatedMiB": 68.72,
+          "torchReservedMiB": 210.0
+        },
+        {
+          "branches": 256,
+          "eagerMs": 40.378,
+          "graphMs": 3.018,
+          "torchAllocatedMiB": 78.75,
+          "torchReservedMiB": 196.0
+        },
+        {
+          "branches": 512,
+          "eagerMs": 43.276,
+          "graphMs": 5.003,
+          "torchAllocatedMiB": 88.85,
+          "torchReservedMiB": 232.0
+        }
+      ]
+    },
+    "import": {
+      "bodies": 2,
+      "triangles": 63720,
+      "setupMs": 198.775,
+      "conditionWithExportMs": 3.752,
+      "exactEightWithClipMs": 136.422,
+      "batches": [
+        {
+          "branches": 8,
+          "eagerMs": 36.536,
+          "graphMs": 13.546,
+          "torchAllocatedMiB": 93.2,
+          "torchReservedMiB": 256.0
+        },
+        {
+          "branches": 256,
+          "eagerMs": 39.427,
+          "graphMs": 4.653,
+          "torchAllocatedMiB": 104.42,
+          "torchReservedMiB": 262.0
+        },
+        {
+          "branches": 512,
+          "eagerMs": 39.64,
+          "graphMs": 5.704,
+          "torchAllocatedMiB": 117.39,
+          "torchReservedMiB": 292.0
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "dev": 14,
+    "test": 20,
+    "reference": 10,
+    "external": 3
+  },
+  "maxFieldError": 3.397674053218225e-08,
+  "parameters": 684304
+}

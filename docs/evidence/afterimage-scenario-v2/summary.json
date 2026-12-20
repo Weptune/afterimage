@@ -1,0 +1,373 @@
+{
+  "verified": 167,
+  "maxError": 0.0,
+  "held": 3,
+  "warm": {
+    "native": {
+      "solved": 54,
+      "total": 72,
+      "seconds": 20.269,
+      "medianMs": 94.11,
+      "meanMs": 281.52,
+      "solvesPerSec": 2.664,
+      "nativeTrials": 1800,
+      "screened": 0
+    },
+    "coarse": {
+      "solved": 49,
+      "total": 72,
+      "seconds": 12.439,
+      "medianMs": 96.33,
+      "meanMs": 172.76,
+      "solvesPerSec": 3.939,
+      "nativeTrials": 556,
+      "screened": 2268
+    },
+    "v2": {
+      "solved": 43,
+      "total": 72,
+      "seconds": 14.69,
+      "medianMs": 133.25,
+      "meanMs": 204.03,
+      "solvesPerSec": 2.927,
+      "nativeTrials": 608,
+      "screened": 2400
+    }
+  },
+  "first": {
+    "native": {
+      "solved": 7,
+      "total": 8,
+      "seconds": 0.974,
+      "medianMs": 76.02,
+      "meanMs": 121.8,
+      "solvesPerSec": 7.184,
+      "nativeTrials": 165,
+      "screened": 0
+    },
+    "coarse": {
+      "solved": 8,
+      "total": 8,
+      "seconds": 0.831,
+      "medianMs": 87.06,
+      "meanMs": 103.86,
+      "solvesPerSec": 9.628,
+      "nativeTrials": 45,
+      "screened": 204
+    },
+    "v2": {
+      "solved": 6,
+      "total": 8,
+      "seconds": 25.296,
+      "medianMs": 3101.1,
+      "meanMs": 3161.94,
+      "solvesPerSec": 0.237,
+      "nativeTrials": 60,
+      "screened": 240
+    }
+  },
+  "worlds": {
+    "acrobot": {
+      "native": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.787,
+        "medianMs": 78.77,
+        "meanMs": 87.48,
+        "solvesPerSec": 5.081,
+        "nativeTrials": 348,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 3,
+        "total": 9,
+        "seconds": 0.604,
+        "medianMs": 51.97,
+        "meanMs": 67.13,
+        "solvesPerSec": 4.966,
+        "nativeTrials": 96,
+        "screened": 372
+      },
+      "v2": {
+        "solved": 3,
+        "total": 9,
+        "seconds": 0.739,
+        "medianMs": 70.21,
+        "meanMs": 82.1,
+        "solvesPerSec": 4.06,
+        "nativeTrials": 96,
+        "screened": 372
+      }
+    },
+    "point_mass": {
+      "native": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 0.318,
+        "medianMs": 32.18,
+        "meanMs": 35.32,
+        "solvesPerSec": 22.02,
+        "nativeTrials": 339,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 5,
+        "total": 9,
+        "seconds": 0.319,
+        "medianMs": 34.92,
+        "meanMs": 35.45,
+        "solvesPerSec": 15.673,
+        "nativeTrials": 98,
+        "screened": 396
+      },
+      "v2": {
+        "solved": 2,
+        "total": 9,
+        "seconds": 0.428,
+        "medianMs": 41.07,
+        "meanMs": 47.53,
+        "solvesPerSec": 4.675,
+        "nativeTrials": 113,
+        "screened": 432
+      }
+    },
+    "fish": {
+      "native": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.693,
+        "medianMs": 84.38,
+        "meanMs": 76.95,
+        "solvesPerSec": 5.776,
+        "nativeTrials": 335,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 4,
+        "total": 9,
+        "seconds": 0.437,
+        "medianMs": 45.12,
+        "meanMs": 48.57,
+        "solvesPerSec": 9.151,
+        "nativeTrials": 91,
+        "screened": 360
+      },
+      "v2": {
+        "solved": 1,
+        "total": 9,
+        "seconds": 1.488,
+        "medianMs": 166.77,
+        "meanMs": 165.37,
+        "solvesPerSec": 0.672,
+        "nativeTrials": 109,
+        "screened": 408
+      }
+    },
+    "manipulator": {
+      "native": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 9.193,
+        "medianMs": 266.08,
+        "meanMs": 1021.4,
+        "solvesPerSec": 0.653,
+        "nativeTrials": 299,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 4.518,
+        "medianMs": 178.16,
+        "meanMs": 502.03,
+        "solvesPerSec": 1.328,
+        "nativeTrials": 90,
+        "screened": 372
+      },
+      "v2": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 4.706,
+        "medianMs": 214.74,
+        "meanMs": 522.87,
+        "solvesPerSec": 1.275,
+        "nativeTrials": 95,
+        "screened": 372
+      }
+    },
+    "stacker": {
+      "native": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.816,
+        "medianMs": 102.67,
+        "meanMs": 201.78,
+        "solvesPerSec": 3.855,
+        "nativeTrials": 146,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.187,
+        "medianMs": 114.29,
+        "meanMs": 131.94,
+        "solvesPerSec": 5.895,
+        "nativeTrials": 46,
+        "screened": 204
+      },
+      "v2": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 1.36,
+        "medianMs": 142.18,
+        "meanMs": 151.13,
+        "solvesPerSec": 5.146,
+        "nativeTrials": 47,
+        "screened": 204
+      }
+    },
+    "humanoid": {
+      "native": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.526,
+        "medianMs": 57.3,
+        "meanMs": 58.43,
+        "solvesPerSec": 17.114,
+        "nativeTrials": 42,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.547,
+        "medianMs": 61.13,
+        "meanMs": 60.78,
+        "solvesPerSec": 16.453,
+        "nativeTrials": 21,
+        "screened": 72
+      },
+      "v2": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 0.712,
+        "medianMs": 76.04,
+        "meanMs": 79.07,
+        "solvesPerSec": 12.648,
+        "nativeTrials": 27,
+        "screened": 108
+      }
+    },
+    "quadruped": {
+      "native": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 3.33,
+        "medianMs": 103.93,
+        "meanMs": 370.02,
+        "solvesPerSec": 2.703,
+        "nativeTrials": 119,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 7,
+        "total": 9,
+        "seconds": 3.202,
+        "medianMs": 380.59,
+        "meanMs": 355.78,
+        "solvesPerSec": 2.186,
+        "nativeTrials": 73,
+        "screened": 300
+      },
+      "v2": {
+        "solved": 6,
+        "total": 9,
+        "seconds": 3.257,
+        "medianMs": 373.4,
+        "meanMs": 361.85,
+        "solvesPerSec": 1.842,
+        "nativeTrials": 79,
+        "screened": 312
+      }
+    },
+    "humanoid_CMU": {
+      "native": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 3.607,
+        "medianMs": 456.55,
+        "meanMs": 400.76,
+        "solvesPerSec": 2.218,
+        "nativeTrials": 172,
+        "screened": 0
+      },
+      "coarse": {
+        "solved": 8,
+        "total": 9,
+        "seconds": 1.624,
+        "medianMs": 180.25,
+        "meanMs": 180.4,
+        "solvesPerSec": 4.927,
+        "nativeTrials": 41,
+        "screened": 192
+      },
+      "v2": {
+        "solved": 9,
+        "total": 9,
+        "seconds": 2.001,
+        "medianMs": 223.75,
+        "meanMs": 222.3,
+        "solvesPerSec": 4.498,
+        "nativeTrials": 42,
+        "screened": 192
+      }
+    }
+  },
+  "bySeed": {
+    "3181": {
+      "native": 16,
+      "coarse": 17,
+      "v2": 15
+    },
+    "8117": {
+      "native": 19,
+      "coarse": 17,
+      "v2": 14
+    },
+    "17431": {
+      "native": 19,
+      "coarse": 15,
+      "v2": 14
+    }
+  },
+  "unstableScreens": {
+    "native": 0,
+    "coarse": 0,
+    "v2": 408
+  },
+  "nativeWarnings": 0,
+  "vs_native": {
+    "v2Only": 3,
+    "baselineOnly": 14,
+    "both": 40,
+    "commonMedianMs": {
+      "native": 109.66,
+      "v2": 126.55
+    },
+    "fasterOnCommon": 20
+  },
+  "vs_coarse": {
+    "v2Only": 1,
+    "baselineOnly": 7,
+    "both": 42,
+    "commonMedianMs": {
+      "coarse": 101.125,
+      "v2": 123.255
+    },
+    "fasterOnCommon": 6
+  },
+  "modelMedianMs": 11.816,
+  "peakMiB": 35.86,
+  "firstRankChanged": 65
+}

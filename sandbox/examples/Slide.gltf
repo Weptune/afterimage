@@ -1,0 +1,419 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Afterimage local example"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Blue slide",
+      "mesh": 0,
+      "translation": [
+        -2.4,
+        1.25,
+        0
+      ],
+      "scale": [
+        4.7,
+        0.22,
+        2.2
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.20845989984609956,
+        0.9780309147241483
+      ]
+    },
+    {
+      "name": "Plinth",
+      "mesh": 1,
+      "translation": [
+        -4,
+        0.89,
+        0
+      ],
+      "scale": [
+        0.43,
+        1.78,
+        1.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Landing",
+      "mesh": 4,
+      "translation": [
+        2,
+        0.11,
+        0
+      ],
+      "scale": [
+        4.7,
+        0.22,
+        2.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "End bumper",
+      "mesh": 3,
+      "translation": [
+        4.25,
+        0.56,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.7,
+        2.2
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Ramp rail",
+      "mesh": 1,
+      "translation": [
+        -2.29,
+        1.54,
+        -1.08
+      ],
+      "scale": [
+        4.7,
+        0.42,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.20845989984609956,
+        0.9780309147241483
+      ]
+    },
+    {
+      "name": "Landing rail",
+      "mesh": 1,
+      "translation": [
+        2,
+        0.43,
+        -1.08
+      ],
+      "scale": [
+        4.7,
+        0.42,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Ramp rail",
+      "mesh": 1,
+      "translation": [
+        -2.29,
+        1.54,
+        1.08
+      ],
+      "scale": [
+        4.7,
+        0.42,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.20845989984609956,
+        0.9780309147241483
+      ]
+    },
+    {
+      "name": "Landing rail",
+      "mesh": 1,
+      "translation": [
+        2,
+        0.43,
+        1.08
+      ],
+      "scale": [
+        4.7,
+        0.42,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Obstacle 1",
+      "mesh": 2,
+      "translation": [
+        0.9,
+        0.53,
+        -0.63
+      ],
+      "scale": [
+        0.19,
+        0.62,
+        0.73
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Obstacle 2",
+      "mesh": 2,
+      "translation": [
+        2.1,
+        0.53,
+        0.63
+      ],
+      "scale": [
+        0.19,
+        0.62,
+        0.73
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Obstacle 3",
+      "mesh": 2,
+      "translation": [
+        3.3,
+        0.53,
+        -0.63
+      ],
+      "scale": [
+        0.19,
+        0.62,
+        0.73
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.054480276435339814,
+          0.1499597898006365,
+          0.9046611743890203,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.04
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.031896033067374104,
+          0.04518620437910499,
+          0.09989872823822872,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.04
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.02028856305209031,
+          0.4735314961384573,
+          0.41254261347374327,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.04
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.9301108583738498,
+          0.2874408377161099,
+          0.061246054224174035,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.04
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.6375968739867731,
+          0.7011018919268015,
+          0.8713671191959567,
+          1
+        ],
+        "roughnessFactor": 0.6,
+        "metallicFactor": 0.04
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "material": 0
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "material": 1
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "material": 2
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "material": 3
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "material": 4
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 864,
+      "uri": "data:application/octet-stream;base64,AAAAPwAAAD8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAPwAAAL8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAC/AAAAvwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAL8AAAC/AAAAvwAAAD8AAAC/AACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 432,
+      "byteLength": 432,
+      "target": 34962
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "count": 36,
+      "componentType": 5126,
+      "type": "VEC3",
+      "min": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "bufferView": 1,
+      "count": 36,
+      "componentType": 5126,
+      "type": "VEC3",
+      "min": [
+        -1,
+        -1,
+        -1
+      ],
+      "max": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "panels": {
+    "dev": {
+      "worlds": 14,
+      "branches": 112,
+      "methods": {
+        "Ball": 20,
+        "Box": 18,
+        "Mesh": 14,
+        "hinge": 2,
+        "Cylinder": 8
+      },
+      "multirate": 28,
+      "interventions": 70
+    },
+    "reference": {
+      "worlds": 10,
+      "branches": 80,
+      "methods": {
+        "Ball": 16,
+        "Mesh": 10,
+        "Box": 8,
+        "Cylinder": 8
+      },
+      "multirate": 20,
+      "interventions": 50
+    },
+    "test": {
+      "worlds": 20,
+      "branches": 160,
+      "methods": {
+        "Ball": 32,
+        "Box": 48,
+        "Mesh": 20,
+        "hinge": 14,
+        "acceleration": 2,
+        "follow": 2,
+        "spherical": 6,
+        "Cylinder": 8
+      },
+      "multirate": 40,
+      "interventions": 100
+    },
+    "external": {
+      "worlds": 3,
+      "branches": 24,
+      "methods": {
+        "Ball": 6,
+        "Mesh": 3
+      },
+      "multirate": 6,
+      "interventions": 15
+    }
+  },
+  "total": 376
+}

@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    3181,
+    6287,
+    9011
+  ],
+  "epochs": 12,
+  "lr": 0.0004,
+  "train": 200,
+  "valid": 25,
+  "source": "gen2-pilot-v1",
+  "testOffset": 561130,
+  "testCount": 4,
+  "duplicatePolicy": "If the existing duplicate-query check rejects a whole panel, advance by four seeds until the first valid panel. No selective removal.",
+  "primary": "Mean paired goal success across seeds on both unseen world families and unseen laws. Compare both arms with analytic and counterfactual with residual. Report per seed and intervals by layout. No checkpoint chosen by test results.",
+  "arms": [
+    "analytic",
+    "residual",
+    "counterfactual"
+  ],
+  "protocol": "Original seven-candidate V2 selector and prior=True in every arm. No change to solver, action count or inference network. Untrained analytic baseline computed once. No frozen draft pruning.",
+  "training": "Same paired initialization, probe states, order, optimizer steps and final epoch. Original parameter and field losses. Counterfactual arm adds measured endpoint differences across actions and paired settings plus goal ranking using a differentiable local response approximation on training layouts only.",
+  "lossWeights": {
+    "action": 0.25,
+    "twins": 0.25,
+    "ranking": 0.1
+  },
+  "secondary": "FDE, top1, paired top2 coverage, same-action errors, full four cells, swapped predictions, inference time."
+}

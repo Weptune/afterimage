@@ -1,0 +1,774 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "free_mib": 3305.7,
+  "total_mib": 4095.5,
+  "params": 301288,
+  "weights": "random / no fitting",
+  "checks": [
+    {
+      "device": "cpu",
+      "ballistic_schedules": 3553,
+      "checks": [
+        "input isolation",
+        "invalid grid and geometry",
+        "face edge vertex projections",
+        "large face and gap",
+        "two-sided winding",
+        "chunk consistency",
+        "causal prefix",
+        "second impulse",
+        "pair symmetry",
+        "unit quaternion",
+        "independent futures",
+        "body permutation",
+        "translation",
+        "moving peer",
+        "geometry and material response",
+        "empty space",
+        "static body lock",
+        "impulse / mass and ballistic trajectory"
+      ]
+    },
+    {
+      "device": "cuda",
+      "ballistic_schedules": 3553,
+      "checks": [
+        "input isolation",
+        "invalid grid and geometry",
+        "face edge vertex projections",
+        "large face and gap",
+        "two-sided winding",
+        "chunk consistency",
+        "causal prefix",
+        "second impulse",
+        "pair symmetry",
+        "unit quaternion",
+        "independent futures",
+        "body permutation",
+        "translation",
+        "moving peer",
+        "geometry and material response",
+        "empty space",
+        "static body lock",
+        "impulse / mass and ballistic trajectory"
+      ]
+    }
+  ],
+  "precision": "FP32 state, FP16 autocast",
+  "replays": 20,
+  "timing": "synchronized wall milliseconds [median, p95]",
+  "profiles": [
+    {
+      "world": "terraces",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 138,
+      "usable_triangles": 138,
+      "candidates": 73413,
+      "cells": 6265,
+      "cache_mib": 0.239,
+      "upload_ms": 0.626,
+      "first_build_ms": 8.482,
+      "build_peak_mib": 34.16,
+      "repeat_build_median_ms": 5.804,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            49.837,
+            50.668
+          ],
+          "capture_first_ms": 87.955,
+          "graph_ms": [
+            5.206,
+            5.281
+          ],
+          "allocated_mib": 32.29,
+          "reserved_mib": 72.0
+        }
+      ]
+    },
+    {
+      "world": "house",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 538,
+      "usable_triangles": 535,
+      "candidates": 72779,
+      "cells": 5078,
+      "cache_mib": 0.194,
+      "upload_ms": 0.796,
+      "first_build_ms": 8.54,
+      "build_peak_mib": 42.23,
+      "repeat_build_median_ms": 7.716,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            65.525,
+            75.356
+          ],
+          "capture_first_ms": 92.682,
+          "graph_ms": [
+            5.083,
+            5.107
+          ],
+          "allocated_mib": 32.24,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "ruins",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 1240,
+      "usable_triangles": 1225,
+      "candidates": 95529,
+      "cells": 34073,
+      "cache_mib": 1.3,
+      "upload_ms": 0.583,
+      "first_build_ms": 10.199,
+      "build_peak_mib": 47.39,
+      "repeat_build_median_ms": 5.892,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            66.61,
+            85.125
+          ],
+          "capture_first_ms": 101.741,
+          "graph_ms": [
+            4.258,
+            4.438
+          ],
+          "allocated_mib": 33.45,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "courtyard",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 1754,
+      "usable_triangles": 1754,
+      "candidates": 77996,
+      "cells": 19725,
+      "cache_mib": 0.753,
+      "upload_ms": 0.602,
+      "first_build_ms": 12.468,
+      "build_peak_mib": 43.45,
+      "repeat_build_median_ms": 10.174,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            71.94,
+            84.359
+          ],
+          "capture_first_ms": 91.307,
+          "graph_ms": [
+            4.29,
+            4.439
+          ],
+          "allocated_mib": 32.8,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "valley",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 2285,
+      "usable_triangles": 2285,
+      "candidates": 142557,
+      "cells": 20968,
+      "cache_mib": 0.8,
+      "upload_ms": 0.73,
+      "first_build_ms": 10.039,
+      "build_peak_mib": 57.91,
+      "repeat_build_median_ms": 8.418,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            77.042,
+            98.596
+          ],
+          "capture_first_ms": 98.936,
+          "graph_ms": [
+            4.21,
+            4.263
+          ],
+          "allocated_mib": 32.85,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "lounge",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 5088,
+      "usable_triangles": 1541,
+      "candidates": 112806,
+      "cells": 23932,
+      "cache_mib": 0.913,
+      "upload_ms": 0.509,
+      "first_build_ms": 7.294,
+      "build_peak_mib": 50.62,
+      "repeat_build_median_ms": 6.108,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            50.162,
+            62.475
+          ],
+          "capture_first_ms": 78.642,
+          "graph_ms": [
+            4.222,
+            4.378
+          ],
+          "allocated_mib": 32.96,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "town",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 30477,
+      "usable_triangles": 30341,
+      "candidates": 51687,
+      "cells": 6561,
+      "cache_mib": 0.25,
+      "upload_ms": 0.907,
+      "first_build_ms": 7.801,
+      "build_peak_mib": 41.77,
+      "repeat_build_median_ms": 6.361,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            58.431,
+            71.806
+          ],
+          "capture_first_ms": 82.793,
+          "graph_ms": [
+            4.236,
+            4.275
+          ],
+          "allocated_mib": 32.3,
+          "reserved_mib": 94.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 36930,
+      "usable_triangles": 36930,
+      "candidates": 196169,
+      "cells": 24382,
+      "cache_mib": 0.93,
+      "upload_ms": 0.718,
+      "first_build_ms": 9.688,
+      "build_peak_mib": 76.09,
+      "repeat_build_median_ms": 8.074,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            64.24,
+            70.427
+          ],
+          "capture_first_ms": 75.925,
+          "graph_ms": [
+            4.197,
+            4.222
+          ],
+          "allocated_mib": 32.98,
+          "reserved_mib": 94.0
+        },
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": false,
+          "steps": 8,
+          "eager_ms": [
+            52.936,
+            70.66
+          ],
+          "capture_first_ms": 78.303,
+          "graph_ms": [
+            2.803,
+            2.822
+          ],
+          "allocated_mib": 28.6,
+          "reserved_mib": 74.0
+        },
+        {
+          "bodies": 2,
+          "branches": 512,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            66.791,
+            86.321
+          ],
+          "capture_first_ms": 101.64,
+          "graph_ms": [
+            11.132,
+            11.278
+          ],
+          "allocated_mib": 52.5,
+          "reserved_mib": 110.0,
+          "menu_ms": [
+            78.629,
+            79.201
+          ],
+          "chunks": 7,
+          "menu_count": 3553,
+          "menu_peak_mib": 53.16
+        },
+        {
+          "bodies": 2,
+          "branches": 1024,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            48.718,
+            85.102
+          ],
+          "capture_first_ms": 94.315,
+          "graph_ms": [
+            20.376,
+            20.485
+          ],
+          "allocated_mib": 79.53,
+          "reserved_mib": 134.0,
+          "menu_ms": [
+            82.333,
+            83.572
+          ],
+          "chunks": 4,
+          "menu_count": 3553,
+          "menu_peak_mib": 81.34
+        },
+        {
+          "bodies": 8,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            50.048,
+            53.515
+          ],
+          "capture_first_ms": 82.168,
+          "graph_ms": [
+            10.608,
+            10.677
+          ],
+          "allocated_mib": 54.0,
+          "reserved_mib": 110.0
+        },
+        {
+          "bodies": 8,
+          "branches": 128,
+          "mesh": false,
+          "steps": 8,
+          "eager_ms": [
+            40.98,
+            50.382
+          ],
+          "capture_first_ms": 74.752,
+          "graph_ms": [
+            5.099,
+            5.131
+          ],
+          "allocated_mib": 33.28,
+          "reserved_mib": 98.0
+        },
+        {
+          "bodies": 16,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            48.199,
+            50.144
+          ],
+          "capture_first_ms": 104.684,
+          "graph_ms": [
+            21.799,
+            21.866
+          ],
+          "allocated_mib": 86.54,
+          "reserved_mib": 158.0
+        },
+        {
+          "bodies": 16,
+          "branches": 128,
+          "mesh": false,
+          "steps": 8,
+          "eager_ms": [
+            40.886,
+            55.267
+          ],
+          "capture_first_ms": 83.684,
+          "graph_ms": [
+            11.18,
+            11.3
+          ],
+          "allocated_mib": 49.7,
+          "reserved_mib": 100.0
+        },
+        {
+          "bodies": 32,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            65.556,
+            66.111
+          ],
+          "capture_first_ms": 131.757,
+          "graph_ms": [
+            53.978,
+            54.866
+          ],
+          "allocated_mib": 161.6,
+          "reserved_mib": 264.0
+        },
+        {
+          "bodies": 32,
+          "branches": 128,
+          "mesh": false,
+          "steps": 8,
+          "eager_ms": [
+            39.139,
+            42.645
+          ],
+          "capture_first_ms": 101.236,
+          "graph_ms": [
+            32.993,
+            33.089
+          ],
+          "allocated_mib": 111.68,
+          "reserved_mib": 182.0
+        },
+        {
+          "bodies": 64,
+          "branches": 32,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            46.607,
+            51.377
+          ],
+          "capture_first_ms": 124.29,
+          "graph_ms": [
+            39.16,
+            39.777
+          ],
+          "allocated_mib": 110.56,
+          "reserved_mib": 214.0
+        },
+        {
+          "bodies": 64,
+          "branches": 32,
+          "mesh": false,
+          "steps": 8,
+          "eager_ms": [
+            42.427,
+            59.986
+          ],
+          "capture_first_ms": 100.418,
+          "graph_ms": [
+            28.633,
+            28.677
+          ],
+          "allocated_mib": 109.09,
+          "reserved_mib": 178.0
+        }
+      ]
+    },
+    {
+      "world": "hall",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 53400,
+      "usable_triangles": 53368,
+      "candidates": 192112,
+      "cells": 13116,
+      "cache_mib": 0.5,
+      "upload_ms": 0.785,
+      "first_build_ms": 10.014,
+      "build_peak_mib": 79.71,
+      "repeat_build_median_ms": 9.191,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            50.446,
+            53.164
+          ],
+          "capture_first_ms": 77.191,
+          "graph_ms": [
+            4.208,
+            4.232
+          ],
+          "allocated_mib": 32.55,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "quarters",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 63720,
+      "usable_triangles": 63720,
+      "candidates": 237828,
+      "cells": 39717,
+      "cache_mib": 1.515,
+      "upload_ms": 1.066,
+      "first_build_ms": 12.614,
+      "build_peak_mib": 89.69,
+      "repeat_build_median_ms": 8.702,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            56.532,
+            78.081
+          ],
+          "capture_first_ms": 99.425,
+          "graph_ms": [
+            4.277,
+            4.322
+          ],
+          "allocated_mib": 34.16,
+          "reserved_mib": 90.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 16,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 590880,
+      "usable_triangles": 590880,
+      "candidates": 3139364,
+      "cells": 390196,
+      "cache_mib": 14.885,
+      "upload_ms": 3.811,
+      "first_build_ms": 100.793,
+      "build_peak_mib": 241.97,
+      "repeat_build_median_ms": 89.799,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            50.734,
+            54.253
+          ],
+          "capture_first_ms": 84.285,
+          "graph_ms": [
+            4.399,
+            4.522
+          ],
+          "allocated_mib": 47.26,
+          "reserved_mib": 104.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 1,
+      "subdivisions": 2,
+      "pitch_m": 0.125,
+      "triangles": 590880,
+      "usable_triangles": 590880,
+      "candidates": 939619,
+      "cells": 24207,
+      "cache_mib": 0.924,
+      "upload_ms": 5.216,
+      "first_build_ms": 41.891,
+      "build_peak_mib": 212.05,
+      "repeat_build_median_ms": 41.91,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            61.828,
+            73.741
+          ],
+          "capture_first_ms": 75.968,
+          "graph_ms": [
+            4.228,
+            4.298
+          ],
+          "allocated_mib": 32.97,
+          "reserved_mib": 94.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 25,
+      "subdivisions": 0,
+      "pitch_m": 0.125,
+      "triangles": 923250,
+      "usable_triangles": 923250,
+      "candidates": 4905875,
+      "cells": 609760,
+      "cache_mib": 23.261,
+      "upload_ms": 5.631,
+      "first_build_ms": 170.171,
+      "build_peak_mib": 336.48,
+      "repeat_build_median_ms": 148.735,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            51.088,
+            63.856
+          ],
+          "capture_first_ms": 93.524,
+          "graph_ms": [
+            4.237,
+            4.289
+          ],
+          "allocated_mib": 55.31,
+          "reserved_mib": 110.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.25,
+      "triangles": 36930,
+      "usable_triangles": 36930,
+      "candidates": 90867,
+      "cells": 5632,
+      "cache_mib": 0.215,
+      "upload_ms": 0.768,
+      "first_build_ms": 9.93,
+      "build_peak_mib": 53.58,
+      "repeat_build_median_ms": 21.337,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            83.723,
+            90.74
+          ],
+          "capture_first_ms": 107.14,
+          "graph_ms": [
+            4.346,
+            4.518
+          ],
+          "allocated_mib": 32.26,
+          "reserved_mib": 92.0
+        }
+      ]
+    },
+    {
+      "world": "city",
+      "tiles": 1,
+      "subdivisions": 0,
+      "pitch_m": 0.0625,
+      "triangles": 36930,
+      "usable_triangles": 36930,
+      "candidates": 651793,
+      "cells": 144075,
+      "cache_mib": 5.496,
+      "upload_ms": 0.755,
+      "first_build_ms": 27.818,
+      "build_peak_mib": 108.89,
+      "repeat_build_median_ms": 24.078,
+      "batches": [
+        {
+          "bodies": 2,
+          "branches": 128,
+          "mesh": true,
+          "steps": 8,
+          "eager_ms": [
+            82.957,
+            86.529
+          ],
+          "capture_first_ms": 103.074,
+          "graph_ms": [
+            4.256,
+            4.344
+          ],
+          "allocated_mib": 38.25,
+          "reserved_mib": 110.0
+        }
+      ]
+    }
+  ]
+}

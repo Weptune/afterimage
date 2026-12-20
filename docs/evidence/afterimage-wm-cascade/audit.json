@@ -1,0 +1,344 @@
+{
+  "train1": {
+    "families": 64,
+    "decisions": 512,
+    "shots": 17152,
+    "unsolvable": 11,
+    "perfect": 491,
+    "oracle": 0.9694010416666667,
+    "random": 0.24609375,
+    "shortcuts": {
+      "center": 0.244140625,
+      "first_center": 0.4446614583333333,
+      "ignore_relays": 0.9694010416666667,
+      "inverse": 0.9694010416666667,
+      "reverse_normals": 0.9694010416666667
+    },
+    "hits": 8370,
+    "ordered_hits": 8370,
+    "chain_only_oracle": 0.9694010416666667,
+    "pairs": {
+      "geometry": {
+        "total": 256,
+        "both_solvable": 245,
+        "disjoint_optimum": 238,
+        "disjoint_any": 139,
+        "blind_ceiling": 0.57421875
+      },
+      "kick": {
+        "total": 256,
+        "both_solvable": 245,
+        "disjoint_optimum": 245,
+        "disjoint_any": 243,
+        "blind_ceiling": 0.5
+      },
+      "goal": {
+        "total": 256,
+        "both_solvable": 245,
+        "disjoint_optimum": 245,
+        "disjoint_any": 243,
+        "blind_ceiling": 0.5
+      }
+    }
+  },
+  "train2": {
+    "families": 96,
+    "decisions": 768,
+    "shots": 25728,
+    "unsolvable": 116,
+    "perfect": 629,
+    "oracle": 0.8350694444444445,
+    "random": 0.20785984848484845,
+    "shortcuts": {
+      "center": 0.23350694444444442,
+      "first_center": 0.2686631944444444,
+      "ignore_relays": 0.3802083333333333,
+      "inverse": 0.8350694444444445,
+      "reverse_normals": 0.8129340277777778,
+      "toward_second": 0.46701388888888884
+    },
+    "hits": 10630,
+    "ordered_hits": 10630,
+    "chain_only_oracle": 0.8350694444444445,
+    "pairs": {
+      "geometry": {
+        "total": 384,
+        "both_solvable": 268,
+        "disjoint_optimum": 268,
+        "disjoint_any": 268,
+        "blind_ceiling": 0.5
+      },
+      "kick": {
+        "total": 384,
+        "both_solvable": 268,
+        "disjoint_optimum": 268,
+        "disjoint_any": 268,
+        "blind_ceiling": 0.5
+      },
+      "goal": {
+        "total": 384,
+        "both_solvable": 268,
+        "disjoint_optimum": 268,
+        "disjoint_any": 265,
+        "blind_ceiling": 0.5
+      }
+    }
+  },
+  "train3": {
+    "families": 192,
+    "decisions": 1536,
+    "shots": 51456,
+    "unsolvable": 368,
+    "perfect": 1061,
+    "oracle": 0.7256944444444443,
+    "random": 0.17924031986531988,
+    "shortcuts": {
+      "center": 0.22764756944444442,
+      "first_center": 0.24826388888888887,
+      "ignore_relays": 0.23893229166666666,
+      "inverse": 0.6614583333333334,
+      "reverse_normals": 0.6139322916666666,
+      "toward_second": 0.3326822916666667
+    },
+    "hits": 18355,
+    "ordered_hits": 18347,
+    "chain_only_oracle": 0.7239583333333334,
+    "pairs": {
+      "geometry": {
+        "total": 768,
+        "both_solvable": 400,
+        "disjoint_optimum": 400,
+        "disjoint_any": 400,
+        "blind_ceiling": 0.5
+      },
+      "kick": {
+        "total": 768,
+        "both_solvable": 442,
+        "disjoint_optimum": 442,
+        "disjoint_any": 433,
+        "blind_ceiling": 0.4503038194444445
+      },
+      "goal": {
+        "total": 768,
+        "both_solvable": 433,
+        "disjoint_optimum": 433,
+        "disjoint_any": 421,
+        "blind_ceiling": 0.4720052083333333
+      }
+    }
+  },
+  "dev1": {
+    "families": 64,
+    "decisions": 512,
+    "shots": 17152,
+    "unsolvable": 9,
+    "perfect": 490,
+    "oracle": 0.970703125,
+    "random": 0.2448903093434343,
+    "shortcuts": {
+      "center": 0.24348958333333331,
+      "first_center": 0.4296875,
+      "ignore_relays": 0.970703125,
+      "inverse": 0.970703125,
+      "reverse_normals": 0.970703125
+    },
+    "hits": 8339,
+    "ordered_hits": 8339,
+    "chain_only_oracle": 0.970703125,
+    "pairs": {
+      "geometry": {
+        "total": 256,
+        "both_solvable": 247,
+        "disjoint_optimum": 242,
+        "disjoint_any": 144,
+        "blind_ceiling": 0.55859375
+      },
+      "kick": {
+        "total": 256,
+        "both_solvable": 247,
+        "disjoint_optimum": 247,
+        "disjoint_any": 247,
+        "blind_ceiling": 0.5
+      },
+      "goal": {
+        "total": 256,
+        "both_solvable": 247,
+        "disjoint_optimum": 247,
+        "disjoint_any": 247,
+        "blind_ceiling": 0.5
+      }
+    }
+  },
+  "dev2": {
+    "families": 64,
+    "decisions": 512,
+    "shots": 17152,
+    "unsolvable": 77,
+    "perfect": 421,
+    "oracle": 0.8359375,
+    "random": 0.20716934974747472,
+    "shortcuts": {
+      "center": 0.23763020833333331,
+      "first_center": 0.265625,
+      "ignore_relays": 0.3587239583333333,
+      "inverse": 0.8359375,
+      "reverse_normals": 0.8053385416666666,
+      "toward_second": 0.4583333333333333
+    },
+    "hits": 7070,
+    "ordered_hits": 7070,
+    "chain_only_oracle": 0.8359375,
+    "pairs": {
+      "geometry": {
+        "total": 256,
+        "both_solvable": 179,
+        "disjoint_optimum": 179,
+        "disjoint_any": 179,
+        "blind_ceiling": 0.5
+      },
+      "kick": {
+        "total": 256,
+        "both_solvable": 179,
+        "disjoint_optimum": 179,
+        "disjoint_any": 177,
+        "blind_ceiling": 0.5
+      },
+      "goal": {
+        "total": 256,
+        "both_solvable": 179,
+        "disjoint_optimum": 179,
+        "disjoint_any": 179,
+        "blind_ceiling": 0.5
+      }
+    }
+  },
+  "dev3": {
+    "families": 128,
+    "decisions": 1024,
+    "shots": 34304,
+    "unsolvable": 242,
+    "perfect": 703,
+    "oracle": 0.7265625,
+    "random": 0.17749763257575757,
+    "shortcuts": {
+      "center": 0.22916666666666666,
+      "first_center": 0.244140625,
+      "ignore_relays": 0.23958333333333331,
+      "inverse": 0.6591796875,
+      "reverse_normals": 0.6126302083333333,
+      "toward_second": 0.3291015625
+    },
+    "hits": 12110,
+    "ordered_hits": 12109,
+    "chain_only_oracle": 0.7262369791666667,
+    "pairs": {
+      "geometry": {
+        "total": 512,
+        "both_solvable": 270,
+        "disjoint_optimum": 270,
+        "disjoint_any": 270,
+        "blind_ceiling": 0.5
+      },
+      "kick": {
+        "total": 512,
+        "both_solvable": 297,
+        "disjoint_optimum": 297,
+        "disjoint_any": 293,
+        "blind_ceiling": 0.45377604166666663
+      },
+      "goal": {
+        "total": 512,
+        "both_solvable": 295,
+        "disjoint_optimum": 295,
+        "disjoint_any": 279,
+        "blind_ceiling": 0.470703125
+      }
+    }
+  },
+  "transfer3": {
+    "families": 128,
+    "decisions": 1024,
+    "shots": 34304,
+    "unsolvable": 182,
+    "perfect": 771,
+    "oracle": 0.7880859375,
+    "random": 0.1547309027777778,
+    "shortcuts": {
+      "center": 0.21712239583333331,
+      "first_center": 0.22005208333333331,
+      "ignore_relays": 0.19986979166666666,
+      "inverse": 0.7389322916666666,
+      "reverse_normals": 0.6748046875,
+      "toward_second": 0.3173828125
+    },
+    "hits": 10544,
+    "ordered_hits": 10544,
+    "chain_only_oracle": 0.7880859375,
+    "pairs": {
+      "geometry": {
+        "total": 512,
+        "both_solvable": 330,
+        "disjoint_optimum": 330,
+        "disjoint_any": 330,
+        "blind_ceiling": 0.5
+      },
+      "kick": {
+        "total": 512,
+        "both_solvable": 334,
+        "disjoint_optimum": 334,
+        "disjoint_any": 334,
+        "blind_ceiling": 0.4759114583333333
+      },
+      "goal": {
+        "total": 512,
+        "both_solvable": 342,
+        "disjoint_optimum": 342,
+        "disjoint_any": 310,
+        "blind_ceiling": 0.484375
+      }
+    }
+  },
+  "stress4": {
+    "families": 128,
+    "decisions": 1024,
+    "shots": 34304,
+    "unsolvable": 352,
+    "perfect": 605,
+    "oracle": 0.6240234375,
+    "random": 0.14388020833333331,
+    "shortcuts": {
+      "center": 0.19856770833333331,
+      "first_center": 0.21842447916666666,
+      "ignore_relays": 0.23502604166666669,
+      "inverse": 0.5094401041666666,
+      "reverse_normals": 0.46809895833333337,
+      "toward_second": 0.291015625
+    },
+    "hits": 9807,
+    "ordered_hits": 9807,
+    "chain_only_oracle": 0.6240234375,
+    "pairs": {
+      "geometry": {
+        "total": 512,
+        "both_solvable": 193,
+        "disjoint_optimum": 193,
+        "disjoint_any": 192,
+        "blind_ceiling": 0.4573567708333333
+      },
+      "kick": {
+        "total": 512,
+        "both_solvable": 265,
+        "disjoint_optimum": 261,
+        "disjoint_any": 251,
+        "blind_ceiling": 0.38444010416666663
+      },
+      "goal": {
+        "total": 512,
+        "both_solvable": 221,
+        "disjoint_optimum": 221,
+        "disjoint_any": 217,
+        "blind_ceiling": 0.43522135416666663
+      }
+    }
+  }
+}

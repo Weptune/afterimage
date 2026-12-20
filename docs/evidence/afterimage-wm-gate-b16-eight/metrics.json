@@ -1,0 +1,5566 @@
+{
+  "ids": [
+    8,
+    3,
+    1,
+    4,
+    7,
+    12,
+    9,
+    0
+  ],
+  "exact": {
+    "contacts": 129,
+    "exits": 79,
+    "cases": 352,
+    "center": 0.34375,
+    "command_ceiling": 0.46875,
+    "oracle": 0.875,
+    "methods": {
+      "pilot_imagined": {
+        "success": 0.34375,
+        "solved": 11,
+        "solvable": 28,
+        "solved_fraction": 0.39285714285714285,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16692118346691132
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2297390103340149
+        },
+        "max_exit": 0.34775856137275696,
+        "min_exit": 0.14511536061763763,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.012219911441206932,
+          "signed_gap": 0.0007911082205733633,
+          "ordering": 0.5203252032520326
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.00945304986089468,
+          "signed_gap": 0.0008927561059782777,
+          "ordering": 0.5316455696202531
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.001619192655198276,
+          "signed_gap": 0.00013967494169871012,
+          "ordering": 0.5333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 1,
+        "changed": 7,
+        "replay": 0.28125,
+        "tied": 7,
+        "picks": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            1,
+            3,
+            9,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            3,
+            0,
+            9,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            7
+          ],
+          [
+            2,
+            6,
+            6,
+            6
+          ]
+        ],
+        "probe_success": 0.3125
+      },
+      "pilot_observed": {
+        "success": 0.3125,
+        "solved": 10,
+        "solvable": 28,
+        "solved_fraction": 0.35714285714285715,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16787046194076538
+        },
+        "contact": {
+          "balanced": 0.5077519379844961,
+          "recall": 0.015503875968992248,
+          "specificity": 1.0,
+          "predicted_fraction": 0.005681818181818182,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.23138241469860077
+        },
+        "max_exit": 0.3459886312484741,
+        "min_exit": 0.1200256198644638,
+        "exit_correct": 273,
+        "contact_correct": 225,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.001598092494532466,
+          "signed_gap": -0.00016424920016187963,
+          "ordering": 0.516260162601626
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0011052339104935527,
+          "signed_gap": -0.00023746792274185373,
+          "ordering": 0.5253164556962026
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0010913981823250651,
+          "signed_gap": -0.00032624880472819013,
+          "ordering": 0.4666666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.3125,
+        "tied": 1,
+        "picks": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            9,
+            0,
+            9,
+            9
+          ],
+          [
+            1,
+            6,
+            1,
+            6
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ]
+        ],
+        "probe_success": 0.3125
+      },
+      "pilot_real": {
+        "success": 0.75,
+        "solved": 24,
+        "solvable": 28,
+        "solved_fraction": 0.8571428571428571,
+        "exit": {
+          "balanced": 0.8291139240506329,
+          "recall": 0.6582278481012658,
+          "specificity": 1.0,
+          "predicted_fraction": 0.14772727272727273,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.06689126044511795
+        },
+        "contact": {
+          "balanced": 0.7054263565891473,
+          "recall": 0.4108527131782946,
+          "specificity": 1.0,
+          "predicted_fraction": 0.15056818181818182,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.1727447658777237
+        },
+        "max_exit": 0.9976769089698792,
+        "min_exit": 0.020645929500460625,
+        "exit_correct": 325,
+        "contact_correct": 276,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.26645660400390625,
+          "signed_gap": 0.36926515927401987,
+          "ordering": 0.6991869918699187
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.2759529948234558,
+          "signed_gap": 0.6085995768397292,
+          "ordering": 0.8544303797468354
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.2758199870586395,
+          "signed_gap": 0.6166781544437011,
+          "ordering": 0.86
+        },
+        "both_exit_labels": 52,
+        "disjoint": 13,
+        "both_solved": 12,
+        "changed": 13,
+        "replay": 0.0,
+        "tied": 8,
+        "picks": [
+          [
+            8,
+            6,
+            1,
+            2
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            1,
+            4,
+            10,
+            1
+          ],
+          [
+            2,
+            10,
+            6,
+            4
+          ],
+          [
+            1,
+            2,
+            7,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            7
+          ],
+          [
+            3,
+            4,
+            8,
+            9
+          ],
+          [
+            2,
+            7,
+            2,
+            2
+          ]
+        ]
+      },
+      "step580_imagined": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16384392976760864
+        },
+        "contact": {
+          "balanced": 0.5153126846734105,
+          "recall": 0.06201550387596899,
+          "specificity": 0.968609865470852,
+          "predicted_fraction": 0.04261363636363636,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22690941393375397
+        },
+        "max_exit": 0.35042136907577515,
+        "min_exit": 0.12085322290658951,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.007048020139336586,
+          "signed_gap": 0.0010718240485927922,
+          "ordering": 0.5609756097560976
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.005470610689371824,
+          "signed_gap": 0.00011060698122917851,
+          "ordering": 0.5316455696202531
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0010975480545312166,
+          "signed_gap": -0.00038563350836435953,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.25,
+        "tied": 0,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            2,
+            3,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.25
+      },
+      "step580_observed": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16459962725639343
+        },
+        "contact": {
+          "balanced": 0.5032676330517607,
+          "recall": 0.015503875968992248,
+          "specificity": 0.9910313901345291,
+          "predicted_fraction": 0.011363636363636364,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22692584991455078
+        },
+        "max_exit": 0.314050555229187,
+        "min_exit": 0.10818895697593689,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0005769081180915236,
+          "signed_gap": -6.521838467295577e-05,
+          "ordering": 0.516260162601626
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.00042185132042504847,
+          "signed_gap": -9.479326537892788e-05,
+          "ordering": 0.4810126582278481
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.000462805648567155,
+          "signed_gap": -0.00014313151439030965,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 0,
+        "replay": 0.25,
+        "tied": 5,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      },
+      "step580_real": {
+        "success": 0.75,
+        "solved": 24,
+        "solvable": 28,
+        "solved_fraction": 0.8571428571428571,
+        "exit": {
+          "balanced": 0.8164556962025317,
+          "recall": 0.6329113924050633,
+          "specificity": 1.0,
+          "predicted_fraction": 0.14204545454545456,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.07163979858160019
+        },
+        "contact": {
+          "balanced": 0.7015503875968992,
+          "recall": 0.40310077519379844,
+          "specificity": 1.0,
+          "predicted_fraction": 0.14772727272727273,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.17015956342220306
+        },
+        "max_exit": 0.9678993225097656,
+        "min_exit": 0.022977370768785477,
+        "exit_correct": 323,
+        "contact_correct": 275,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.23532791435718536,
+          "signed_gap": 0.32968866891734966,
+          "ordering": 0.7073170731707317
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.2399972528219223,
+          "signed_gap": 0.5315686004542852,
+          "ordering": 0.8607594936708861
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.2399972379207611,
+          "signed_gap": 0.5376430976390839,
+          "ordering": 0.88
+        },
+        "both_exit_labels": 50,
+        "disjoint": 13,
+        "both_solved": 12,
+        "changed": 14,
+        "replay": 0.0,
+        "tied": 7,
+        "picks": [
+          [
+            5,
+            6,
+            1,
+            2
+          ],
+          [
+            10,
+            10,
+            10,
+            3
+          ],
+          [
+            1,
+            4,
+            10,
+            1
+          ],
+          [
+            2,
+            10,
+            6,
+            4
+          ],
+          [
+            1,
+            2,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            10
+          ],
+          [
+            3,
+            0,
+            8,
+            9
+          ],
+          [
+            2,
+            7,
+            2,
+            2
+          ]
+        ]
+      },
+      "step1160_imagined": {
+        "success": 0.3125,
+        "solved": 10,
+        "solvable": 28,
+        "solved_fraction": 0.35714285714285715,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.15967489778995514
+        },
+        "contact": {
+          "balanced": 0.5377689713908298,
+          "recall": 0.14728682170542637,
+          "specificity": 0.9282511210762332,
+          "predicted_fraction": 0.09943181818181818,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22284165024757385
+        },
+        "max_exit": 0.4054487347602844,
+        "min_exit": 0.08509904146194458,
+        "exit_correct": 273,
+        "contact_correct": 226,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.012491670437157154,
+          "signed_gap": 0.0053517241788104295,
+          "ordering": 0.6666666666666666
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.010435589589178562,
+          "signed_gap": 0.005389259302917915,
+          "ordering": 0.6139240506329114
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0023783280048519373,
+          "signed_gap": 0.0015694364905357362,
+          "ordering": 0.5866666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 6,
+        "replay": 0.25,
+        "tied": 4,
+        "picks": [
+          [
+            3,
+            3,
+            1,
+            1
+          ],
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            2,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            5,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      },
+      "step1160_observed": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16155172884464264
+        },
+        "contact": {
+          "balanced": 0.5283832168804533,
+          "recall": 0.12403100775193798,
+          "specificity": 0.9327354260089686,
+          "predicted_fraction": 0.08806818181818182,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22453555464744568
+        },
+        "max_exit": 0.4234579801559448,
+        "min_exit": 0.07807816565036774,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0010634504724293947,
+          "signed_gap": 2.294730364791746e-05,
+          "ordering": 0.491869918699187
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0008380113285966218,
+          "signed_gap": -3.556039514420908e-05,
+          "ordering": 0.5
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0005688286037184298,
+          "signed_gap": -2.8278032938639324e-05,
+          "ordering": 0.5
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.28125,
+        "tied": 7,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            8,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.3125
+      },
+      "step1160_real": {
+        "success": 0.75,
+        "solved": 24,
+        "solvable": 28,
+        "solved_fraction": 0.8571428571428571,
+        "exit": {
+          "balanced": 0.810126582278481,
+          "recall": 0.620253164556962,
+          "specificity": 1.0,
+          "predicted_fraction": 0.13920454545454544,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.07494542002677917
+        },
+        "contact": {
+          "balanced": 0.7015503875968992,
+          "recall": 0.40310077519379844,
+          "specificity": 1.0,
+          "predicted_fraction": 0.14772727272727273,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.17242468893527985
+        },
+        "max_exit": 0.9559813141822815,
+        "min_exit": 0.018546566367149353,
+        "exit_correct": 322,
+        "contact_correct": 275,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.23430074751377106,
+          "signed_gap": 0.3263950638049017,
+          "ordering": 0.7032520325203252
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.23346306383609772,
+          "signed_gap": 0.5175017056444401,
+          "ordering": 0.8607594936708861
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.23346306383609772,
+          "signed_gap": 0.5227880443880956,
+          "ordering": 0.88
+        },
+        "both_exit_labels": 49,
+        "disjoint": 13,
+        "both_solved": 12,
+        "changed": 14,
+        "replay": 0.0,
+        "tied": 7,
+        "picks": [
+          [
+            5,
+            6,
+            1,
+            2
+          ],
+          [
+            10,
+            10,
+            10,
+            3
+          ],
+          [
+            1,
+            4,
+            10,
+            1
+          ],
+          [
+            2,
+            10,
+            6,
+            4
+          ],
+          [
+            1,
+            2,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            10
+          ],
+          [
+            3,
+            0,
+            8,
+            9
+          ],
+          [
+            2,
+            7,
+            2,
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "curve": {
+    "145": {
+      "imagined": {
+        "success": 0.125,
+        "solved": 4,
+        "solvable": 28,
+        "solved_fraction": 0.14285714285714285,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.18830832839012146
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.272441565990448
+        },
+        "max_exit": 0.169956237077713,
+        "min_exit": 0.060086652636528015,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.009311872534453869,
+          "signed_gap": 0.0013490060601777177,
+          "ordering": 0.5447154471544715
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.006301708985120058,
+          "signed_gap": 0.0005783178855346728,
+          "ordering": 0.5126582278481012
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0007314609247259796,
+          "signed_gap": 0.00016693025827407837,
+          "ordering": 0.48
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 6,
+        "replay": 0.21875,
+        "tied": 4,
+        "picks": [
+          [
+            2,
+            2,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            9,
+            9,
+            9,
+            9
+          ],
+          [
+            4,
+            4,
+            0,
+            4
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            4,
+            4,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            6,
+            10
+          ]
+        ],
+        "probe_success": 0.34375
+      },
+      "observed": {
+        "success": 0.1875,
+        "solved": 6,
+        "solvable": 28,
+        "solved_fraction": 0.21428571428571427,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.1887435019016266
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2737150490283966
+        },
+        "max_exit": 0.1677633374929428,
+        "min_exit": 0.060086652636528015,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0006999846664257348,
+          "signed_gap": -0.0003430548964477167,
+          "ordering": 0.491869918699187
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0004810509562958032,
+          "signed_gap": -0.0002763435433182535,
+          "ordering": 0.5
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.000619150756392628,
+          "signed_gap": -0.00010470673441886902,
+          "ordering": 0.54
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 3,
+        "replay": 0.1875,
+        "tied": 5,
+        "picks": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            10,
+            0,
+            5,
+            0
+          ],
+          [
+            9,
+            9,
+            5,
+            9
+          ],
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          [
+            10,
+            10,
+            10,
+            7
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ]
+        ],
+        "probe_success": 0.1875
+      }
+    },
+    "290": {
+      "imagined": {
+        "success": 0.3125,
+        "solved": 10,
+        "solvable": 28,
+        "solved_fraction": 0.35714285714285715,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16732743382453918
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.23009395599365234
+        },
+        "max_exit": 0.2925952970981598,
+        "min_exit": 0.13296423852443695,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0059624542482197285,
+          "signed_gap": 0.0018201494604591431,
+          "ordering": 0.5691056910569106
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.004406135994940996,
+          "signed_gap": 0.0009616251233257824,
+          "ordering": 0.5632911392405063
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0009063772740773857,
+          "signed_gap": -8.232235908508301e-05,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 5,
+        "replay": 0.3125,
+        "tied": 5,
+        "picks": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            1,
+            5,
+            10,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            7,
+            7,
+            6,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            1,
+            7
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "probe_success": 0.25
+      },
+      "observed": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.17067742347717285
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.23497314751148224
+        },
+        "max_exit": 0.2689414322376251,
+        "min_exit": 0.10669060051441193,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0007448198739439249,
+          "signed_gap": -8.726277487064765e-05,
+          "ordering": 0.4796747967479675
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.00042375485645607114,
+          "signed_gap": -8.525897430468209e-05,
+          "ordering": 0.47468354430379744
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0004549324803519994,
+          "signed_gap": -0.00026866902907689413,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 2,
+        "replay": 0.3125,
+        "tied": 9,
+        "picks": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            5,
+            5,
+            5,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            5,
+            5,
+            2,
+            5
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "probe_success": 0.28125
+      }
+    },
+    "435": {
+      "imagined": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.1637309491634369
+        },
+        "contact": {
+          "balanced": 0.5591997775228561,
+          "recall": 0.21705426356589147,
+          "specificity": 0.9013452914798207,
+          "predicted_fraction": 0.14204545454545456,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.23027390241622925
+        },
+        "max_exit": 0.44770172238349915,
+        "min_exit": 0.154057577252388,
+        "exit_correct": 273,
+        "contact_correct": 229,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.007796837482601404,
+          "signed_gap": -0.000279234434530987,
+          "ordering": 0.44308943089430897
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.006869771052151918,
+          "signed_gap": -0.0008893031862717641,
+          "ordering": 0.4240506329113924
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0016583692049607635,
+          "signed_gap": 8.16728671391805e-05,
+          "ordering": 0.5133333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 7,
+        "replay": 0.28125,
+        "tied": 4,
+        "picks": [
+          [
+            6,
+            6,
+            3,
+            3
+          ],
+          [
+            6,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            5,
+            5
+          ]
+        ],
+        "probe_success": 0.28125
+      },
+      "observed": {
+        "success": 0.3125,
+        "solved": 10,
+        "solvable": 28,
+        "solved_fraction": 0.35714285714285715,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.163008913397789
+        },
+        "contact": {
+          "balanced": 0.5510306948934544,
+          "recall": 0.17829457364341086,
+          "specificity": 0.9237668161434978,
+          "predicted_fraction": 0.11363636363636363,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2274034172296524
+        },
+        "max_exit": 0.41727152466773987,
+        "min_exit": 0.13568955659866333,
+        "exit_correct": 273,
+        "contact_correct": 229,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0006810663617216051,
+          "signed_gap": 4.9846201408200146e-05,
+          "ordering": 0.47560975609756095
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0005899574025534093,
+          "signed_gap": -8.232834972912752e-05,
+          "ordering": 0.47468354430379744
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0005857865908183157,
+          "signed_gap": -0.00012461245059967042,
+          "ordering": 0.44666666666666666
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 0,
+        "replay": 0.3125,
+        "tied": 6,
+        "picks": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ]
+        ],
+        "probe_success": 0.3125
+      }
+    },
+    "580": {
+      "imagined": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16384392976760864
+        },
+        "contact": {
+          "balanced": 0.5153126846734105,
+          "recall": 0.06201550387596899,
+          "specificity": 0.968609865470852,
+          "predicted_fraction": 0.04261363636363636,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22690941393375397
+        },
+        "max_exit": 0.35042136907577515,
+        "min_exit": 0.12085322290658951,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.007048020139336586,
+          "signed_gap": 0.0010718240485927922,
+          "ordering": 0.5609756097560976
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.005470610689371824,
+          "signed_gap": 0.00011060698122917851,
+          "ordering": 0.5316455696202531
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0010975480545312166,
+          "signed_gap": -0.00038563350836435953,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.25,
+        "tied": 0,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            2,
+            3,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.25
+      },
+      "observed": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16459962725639343
+        },
+        "contact": {
+          "balanced": 0.5032676330517607,
+          "recall": 0.015503875968992248,
+          "specificity": 0.9910313901345291,
+          "predicted_fraction": 0.011363636363636364,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22692584991455078
+        },
+        "max_exit": 0.314050555229187,
+        "min_exit": 0.10818895697593689,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0005769081180915236,
+          "signed_gap": -6.521838467295577e-05,
+          "ordering": 0.516260162601626
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.00042185132042504847,
+          "signed_gap": -9.479326537892788e-05,
+          "ordering": 0.4810126582278481
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.000462805648567155,
+          "signed_gap": -0.00014313151439030965,
+          "ordering": 0.47333333333333333
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 0,
+        "replay": 0.25,
+        "tied": 5,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      }
+    },
+    "725": {
+      "imagined": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16418342292308807
+        },
+        "contact": {
+          "balanced": 0.49878332811902526,
+          "recall": 0.015503875968992248,
+          "specificity": 0.9820627802690582,
+          "predicted_fraction": 0.017045454545454544,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2283097356557846
+        },
+        "max_exit": 0.33895185589790344,
+        "min_exit": 0.08509904146194458,
+        "exit_correct": 273,
+        "contact_correct": 221,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.010003572329878807,
+          "signed_gap": 0.0016370260618566498,
+          "ordering": 0.556910569105691
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.009003978222608566,
+          "signed_gap": 0.0013071094887166083,
+          "ordering": 0.5569620253164557
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0013744320021942258,
+          "signed_gap": 0.0008180283506711324,
+          "ordering": 0.5866666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.28125,
+        "tied": 5,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.3125
+      },
+      "observed": {
+        "success": 0.25,
+        "solved": 8,
+        "solvable": 28,
+        "solved_fraction": 0.2857142857142857,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.1659000813961029
+        },
+        "contact": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2290048599243164
+        },
+        "max_exit": 0.30404165387153625,
+        "min_exit": 0.07585817575454712,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0009600811172276735,
+          "signed_gap": 0.000107053818741465,
+          "ordering": 0.4959349593495935
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0006656652549281716,
+          "signed_gap": 9.5648290235785e-05,
+          "ordering": 0.5126582278481012
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.000569262367207557,
+          "signed_gap": 0.00012539168198903402,
+          "ordering": 0.5666666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 0,
+        "replay": 0.25,
+        "tied": 7,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.25
+      }
+    },
+    "870": {
+      "imagined": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16283319890499115
+        },
+        "contact": {
+          "balanced": 0.5153126846734105,
+          "recall": 0.06201550387596899,
+          "specificity": 0.968609865470852,
+          "predicted_fraction": 0.04261363636363636,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2260962873697281
+        },
+        "max_exit": 0.35398629307746887,
+        "min_exit": 0.08509904146194458,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.009162678383290768,
+          "signed_gap": 0.0005407141960733305,
+          "ordering": 0.483739837398374
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.007443822454661131,
+          "signed_gap": 0.000637075757678551,
+          "ordering": 0.5126582278481012
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0015697279013693333,
+          "signed_gap": -6.508429845174154e-05,
+          "ordering": 0.49333333333333335
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 3,
+        "replay": 0.28125,
+        "tied": 5,
+        "picks": [
+          [
+            1,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.25
+      },
+      "observed": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16417329013347626
+        },
+        "contact": {
+          "balanced": 0.5130705322070428,
+          "recall": 0.06201550387596899,
+          "specificity": 0.9641255605381166,
+          "predicted_fraction": 0.045454545454545456,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22595705091953278
+        },
+        "max_exit": 0.35398629307746887,
+        "min_exit": 0.07477004081010818,
+        "exit_correct": 273,
+        "contact_correct": 223,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0010185398859903216,
+          "signed_gap": -0.00038593692508170273,
+          "ordering": 0.4715447154471545
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0007006595842540264,
+          "signed_gap": -0.0004195328566092479,
+          "ordering": 0.44936708860759494
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0007069476996548474,
+          "signed_gap": -0.00023141165574391682,
+          "ordering": 0.48
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.28125,
+        "tied": 8,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            5,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      }
+    },
+    "1015": {
+      "imagined": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.1615951657295227
+        },
+        "contact": {
+          "balanced": 0.5136788681475302,
+          "recall": 0.05426356589147287,
+          "specificity": 0.9730941704035875,
+          "predicted_fraction": 0.036931818181818184,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22417563199996948
+        },
+        "max_exit": 0.3602639436721802,
+        "min_exit": 0.08882029354572296,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.012051399797201157,
+          "signed_gap": 0.0028220211587301116,
+          "ordering": 0.5284552845528455
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.009181072935461998,
+          "signed_gap": 0.0027025432526310788,
+          "ordering": 0.569620253164557
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.002307392656803131,
+          "signed_gap": 0.0010540321469306945,
+          "ordering": 0.5866666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 2,
+        "replay": 0.3125,
+        "tied": 4,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            9,
+            9,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      },
+      "observed": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16300803422927856
+        },
+        "contact": {
+          "balanced": 0.5108283797406751,
+          "recall": 0.06201550387596899,
+          "specificity": 0.9596412556053812,
+          "predicted_fraction": 0.048295454545454544,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.2249649167060852
+        },
+        "max_exit": 0.37022536993026733,
+        "min_exit": 0.0792103186249733,
+        "exit_correct": 273,
+        "contact_correct": 222,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0011946874437853694,
+          "signed_gap": -0.0002518905614449726,
+          "ordering": 0.45528455284552843
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0007880455232225358,
+          "signed_gap": -0.000191635817666597,
+          "ordering": 0.4936708860759494
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0006814372027292848,
+          "signed_gap": -0.00013889541228612263,
+          "ordering": 0.5266666666666666
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 2,
+        "replay": 0.28125,
+        "tied": 8,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            6,
+            6,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.3125
+      }
+    },
+    "1160": {
+      "imagined": {
+        "success": 0.3125,
+        "solved": 10,
+        "solvable": 28,
+        "solved_fraction": 0.35714285714285715,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.15967489778995514
+        },
+        "contact": {
+          "balanced": 0.5377689713908298,
+          "recall": 0.14728682170542637,
+          "specificity": 0.9282511210762332,
+          "predicted_fraction": 0.09943181818181818,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22284165024757385
+        },
+        "max_exit": 0.4054487347602844,
+        "min_exit": 0.08509904146194458,
+        "exit_correct": 273,
+        "contact_correct": 226,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.012491670437157154,
+          "signed_gap": 0.0053517241788104295,
+          "ordering": 0.6666666666666666
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.010435589589178562,
+          "signed_gap": 0.005389259302917915,
+          "ordering": 0.6139240506329114
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0023783280048519373,
+          "signed_gap": 0.0015694364905357362,
+          "ordering": 0.5866666666666667
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 6,
+        "replay": 0.25,
+        "tied": 4,
+        "picks": [
+          [
+            3,
+            3,
+            1,
+            1
+          ],
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            2,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            7,
+            7,
+            5,
+            7
+          ]
+        ],
+        "probe_success": 0.28125
+      },
+      "observed": {
+        "success": 0.28125,
+        "solved": 9,
+        "solvable": 28,
+        "solved_fraction": 0.32142857142857145,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22443181818181818,
+          "brier": 0.16155172884464264
+        },
+        "contact": {
+          "balanced": 0.5283832168804533,
+          "recall": 0.12403100775193798,
+          "specificity": 0.9327354260089686,
+          "predicted_fraction": 0.08806818181818182,
+          "actual_fraction": 0.3664772727272727,
+          "brier": 0.22453555464744568
+        },
+        "max_exit": 0.4234579801559448,
+        "min_exit": 0.07807816565036774,
+        "exit_correct": 273,
+        "contact_correct": 224,
+        "contact_geometry": {
+          "changes": 123,
+          "abs_shift": 0.0010634504724293947,
+          "signed_gap": 2.294730364791746e-05,
+          "ordering": 0.491869918699187
+        },
+        "exit_geometry": {
+          "changes": 79,
+          "abs_shift": 0.0008380113285966218,
+          "signed_gap": -3.556039514420908e-05,
+          "ordering": 0.5
+        },
+        "exit_push": {
+          "changes": 75,
+          "abs_shift": 0.0005688286037184298,
+          "signed_gap": -2.8278032938639324e-05,
+          "ordering": 0.5
+        },
+        "both_exit_labels": 0,
+        "disjoint": 13,
+        "both_solved": 0,
+        "changed": 1,
+        "replay": 0.28125,
+        "tied": 7,
+        "picks": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            3,
+            8,
+            3
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            8,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          [
+            7,
+            7,
+            7,
+            7
+          ]
+        ],
+        "probe_success": 0.3125
+      }
+    }
+  },
+  "train": {
+    "oracle": 0.8854166666666666,
+    "command_ceiling": 0.46875,
+    "rgb": 0.625,
+    "center": 0.34375,
+    "true_shift_mm": 119.55767980692383,
+    "true_contact": {
+      "mae_mm": 5.848381872572912,
+      "zero_mass": 0,
+      "mean_abs_shift_mm": 108.4375,
+      "shift_mae_mm": 11.12017980692384,
+      "signed_fraction": 0.9069889962327636,
+      "centers_mm": [
+        [
+          -80.0,
+          -2.5,
+          17.5,
+          85.0
+        ],
+        [
+          -27.5,
+          -87.5,
+          87.5,
+          35.0
+        ],
+        [
+          7.5,
+          -65.0,
+          82.5,
+          25.0
+        ],
+        [
+          85.0,
+          27.5,
+          -42.5,
+          -87.5
+        ],
+        [
+          -97.5,
+          -17.5,
+          22.5,
+          100.0
+        ],
+        [
+          -100.0,
+          -37.5,
+          7.5,
+          92.5
+        ],
+        [
+          17.5,
+          72.5,
+          -80.0,
+          -32.5
+        ],
+        [
+          82.5,
+          15.0,
+          -40.0,
+          -90.0
+        ]
+      ]
+    },
+    "methods": {
+      "pilot_imagined": {
+        "success": 0.375,
+        "ci95": [
+          0.25,
+          0.47917
+        ],
+        "normal": 0.4305555555555556,
+        "short": 0.20833333333333331,
+        "regret": 0.5104166666666667,
+        "aim_mm": [
+          [
+            -20,
+            -20,
+            -10,
+            -10
+          ],
+          [
+            -120,
+            -50,
+            -120,
+            30
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -40,
+            -50,
+            -50,
+            -50
+          ],
+          [
+            -30,
+            -30,
+            -20,
+            -30
+          ],
+          [
+            -120,
+            -40,
+            -40,
+            -120
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            90,
+            20,
+            120,
+            120
+          ]
+        ],
+        "probe_success": 0.29166666666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.16503892838954926
+        },
+        "contact": {
+          "balanced": 0.501235229530482,
+          "recall": 0.003424657534246575,
+          "specificity": 0.9990458015267175,
+          "predicted_fraction": 0.001838235294117647,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.22728866338729858
+        },
+        "glancing_correct": 0.0,
+        "xy_mae_mm": 99.35510386585027,
+        "unique_aims": 11,
+        "tied_maxima": 1,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.009589905850589275,
+            "signed_gap": 0.0004187289625406265,
+            "ordering": 0.5097222222222222
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.012182184495031834,
+            "signed_gap": 0.0003207506165957787,
+            "ordering": 0.5
+          },
+          "changed": 9,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.25,
+          "advantage": 0.125,
+          "ci95": [
+            0.0,
+            0.28125
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.00165988237131387,
+            "signed_gap": 6.166183286243015e-06,
+            "ordering": 0.49228395061728397
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.002114931819960475,
+            "signed_gap": -0.000126810937092222,
+            "ordering": 0.4975369458128079
+          },
+          "changed": 7,
+          "disjoint": 11,
+          "both_optimal": 2,
+          "replay": 0.25,
+          "advantage": 0.125,
+          "ci95": [
+            0.0,
+            0.28125
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.971983638264824,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.5129080239517035,
+          "shift_mae_mm": 119.62283843581068,
+          "signed_fraction": -0.0005449974354811109,
+          "centers_mm": [
+            [
+              -1.124265906680269,
+              -1.1431121280229524,
+              -0.6914457880026437,
+              -0.7192431998963819
+            ],
+            [
+              -2.0106202410998626,
+              -1.8686985489621677,
+              -1.371423896610859,
+              -1.45148503644056
+            ],
+            [
+              5.780299149297012,
+              5.825178863832782,
+              5.1350169570685935,
+              5.156928877383417
+            ],
+            [
+              -3.4825801253231794,
+              -3.4181774830003016,
+              -3.7969501339447755,
+              -3.6599585162212027
+            ],
+            [
+              -2.6935111371227203,
+              -2.5313065191456023,
+              -2.132212463880737,
+              -3.144716113254492
+            ],
+            [
+              -1.5818036864086487,
+              -1.8257428597418035,
+              -2.0205885157590857,
+              -2.159411681838918
+            ],
+            [
+              -2.067078345498903,
+              -2.0462229050476144,
+              -2.3679725077579734,
+              -2.296775284408122
+            ],
+            [
+              2.5155146287608825,
+              2.2388371808482295,
+              3.3587105655011205,
+              3.320779042582157
+            ]
+          ]
+        }
+      },
+      "step580_imagined": {
+        "success": 0.3125,
+        "ci95": [
+          0.1875,
+          0.40625
+        ],
+        "normal": 0.375,
+        "short": 0.125,
+        "regret": 0.5729166666666666,
+        "aim_mm": [
+          [
+            10,
+            0,
+            10,
+            10
+          ],
+          [
+            50,
+            50,
+            50,
+            30
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -50,
+            -50,
+            -50,
+            -50
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ],
+          [
+            -40,
+            -40,
+            -40,
+            -50
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -30,
+            -30,
+            -40,
+            -40
+          ]
+        ],
+        "probe_success": 0.3125,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.16172166168689728
+        },
+        "contact": {
+          "balanced": 0.516397835407299,
+          "recall": 0.07191780821917808,
+          "specificity": 0.9608778625954199,
+          "predicted_fraction": 0.0508578431372549,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.2256333976984024
+        },
+        "glancing_correct": 0.03125,
+        "xy_mae_mm": 96.268447962666,
+        "unique_aims": 8,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.0054966723546385765,
+            "signed_gap": -0.00025719085501299966,
+            "ordering": 0.4625
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.006946192122995853,
+            "signed_gap": 0.00016726595415195947,
+            "ordering": 0.5035211267605634
+          },
+          "changed": 5,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.2916666666666667,
+          "advantage": 0.020833333333333336,
+          "ci95": [
+            0.0,
+            0.0625
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.0012810558546334505,
+            "signed_gap": -0.00020495664190363,
+            "ordering": 0.5
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.0016620743554085493,
+            "signed_gap": -1.1532250883544019e-05,
+            "ordering": 0.5406403940886699
+          },
+          "changed": 3,
+          "disjoint": 11,
+          "both_optimal": 0,
+          "replay": 0.3125,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.98291115250581,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.39413620934697857,
+          "shift_mae_mm": 119.61087951072301,
+          "signed_fraction": -0.00044497102892156914,
+          "centers_mm": [
+            [
+              0.6112083025128873,
+              0.644500765276876,
+              0.9921300207247294,
+              1.0214539204836708
+            ],
+            [
+              -0.41307369325228577,
+              -0.4294367126707333,
+              -0.5758777582582377,
+              -0.7366384399194179
+            ],
+            [
+              5.509787520739884,
+              5.488543641423931,
+              4.797914461237554,
+              4.088654972903617
+            ],
+            [
+              -2.356007545224425,
+              -2.4709269657443027,
+              -2.693559083971048,
+              -2.7713321084283997
+            ],
+            [
+              -1.3223742990092089,
+              -1.213346477777962,
+              -1.6147641122885723,
+              -1.5888224326852658
+            ],
+            [
+              -3.7727351945104766,
+              -3.8200621401920283,
+              -3.972520830282434,
+              -3.9493305211252507
+            ],
+            [
+              2.4845324821001764,
+              2.2784554245152235,
+              2.2275691814369765,
+              2.032453760345514
+            ],
+            [
+              -0.28778443149548283,
+              -0.19345617573082446,
+              -0.6113843470103965,
+              -0.6985517849161736
+            ]
+          ]
+        },
+        "delta_vs_pilot": -0.06249999999999999,
+        "delta_ci95": [
+          -0.13542,
+          0.0
+        ]
+      },
+      "step1160_imagined": {
+        "success": 0.3020833333333333,
+        "ci95": [
+          0.17708,
+          0.41667
+        ],
+        "normal": 0.3888888888888889,
+        "short": 0.041666666666666664,
+        "regret": 0.5833333333333334,
+        "aim_mm": [
+          [
+            10,
+            10,
+            0,
+            0
+          ],
+          [
+            50,
+            50,
+            50,
+            50
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -50,
+            -60,
+            -50,
+            -60
+          ],
+          [
+            -30,
+            -30,
+            -20,
+            -20
+          ],
+          [
+            -50,
+            -50,
+            -50,
+            -50
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -30,
+            -40,
+            -30,
+            -40
+          ]
+        ],
+        "probe_success": 0.32291666666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.15783098340034485
+        },
+        "contact": {
+          "balanced": 0.5336649064101223,
+          "recall": 0.136986301369863,
+          "specificity": 0.9303435114503816,
+          "predicted_fraction": 0.09375,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.22242429852485657
+        },
+        "glancing_correct": 0.049107142857142856,
+        "xy_mae_mm": 95.45172956305703,
+        "unique_aims": 9,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.01022266410291195,
+            "signed_gap": 0.0041631651835309135,
+            "ordering": 0.625
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.012430191040039062,
+            "signed_gap": 0.004149157265332383,
+            "ordering": 0.6285211267605634
+          },
+          "changed": 4,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.2916666666666667,
+          "advantage": 0.010416666666666666,
+          "ci95": [
+            0.0,
+            0.03125
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.0021664155647158623,
+            "signed_gap": 0.000617851330726235,
+            "ordering": 0.5462962962962963
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.00294754677452147,
+            "signed_gap": 0.0007474860681101606,
+            "ordering": 0.5406403940886699
+          },
+          "changed": 4,
+          "disjoint": 11,
+          "both_optimal": 0,
+          "replay": 0.32291666666666663,
+          "advantage": -0.020833333333333336,
+          "ci95": [
+            -0.0625,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.456461299738066,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 1.1101482737470203,
+          "shift_mae_mm": 118.53027867064495,
+          "signed_fraction": 0.008593351242162487,
+          "centers_mm": [
+            [
+              0.40674425591061913,
+              0.26757102588839243,
+              2.241719744645379,
+              2.8559933878883648
+            ],
+            [
+              0.1863042193386059,
+              0.12442801714818734,
+              0.1479449598214907,
+              0.1609220411621271
+            ],
+            [
+              5.288178444399278,
+              5.287779149250146,
+              5.963443841273481,
+              5.898163804089821
+            ],
+            [
+              -5.121477351561514,
+              -5.021016553054259,
+              -7.26941774586567,
+              -7.173754636181308
+            ],
+            [
+              -3.414334388393214,
+              -3.42599219121278,
+              -3.437634336580815,
+              -3.31579487758317
+            ],
+            [
+              -9.299691481882913,
+              -9.415434035197078,
+              -6.908757457787328,
+              -6.894765508239822
+            ],
+            [
+              1.9556262811425058,
+              1.9273488498512765,
+              0.9720715633196686,
+              0.878528556043009
+            ],
+            [
+              -2.597600696361654,
+              -2.4107637422064174,
+              -2.5112942109620477,
+              -1.8967523355657259
+            ]
+          ]
+        },
+        "delta_vs_pilot": -0.07291666666666666,
+        "delta_ci95": [
+          -0.16667,
+          0.0
+        ]
+      },
+      "pilot_observed": {
+        "success": 0.28125,
+        "ci95": [
+          0.15625,
+          0.40625
+        ],
+        "normal": 0.375,
+        "short": 0.0,
+        "regret": 0.6041666666666666,
+        "aim_mm": [
+          [
+            -20,
+            -20,
+            -20,
+            -20
+          ],
+          [
+            -50,
+            -50,
+            -60,
+            -60
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            -120,
+            -120,
+            -120,
+            -120
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ],
+          [
+            -120,
+            -120,
+            -120,
+            -120
+          ],
+          [
+            0,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            120,
+            120,
+            120,
+            120
+          ]
+        ],
+        "probe_success": 0.26041666666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.16587673127651215
+        },
+        "contact": {
+          "balanced": 0.5002810310571996,
+          "recall": 0.003424657534246575,
+          "specificity": 0.9971374045801527,
+          "predicted_fraction": 0.0030637254901960784,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.2286456972360611
+        },
+        "glancing_correct": 0.0,
+        "xy_mae_mm": 99.73572276784587,
+        "unique_aims": 9,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.0011167502962052822,
+            "signed_gap": -0.0001556039270427492,
+            "ordering": 0.47638888888888886
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.0015455624088644981,
+            "signed_gap": -7.120328365077435e-05,
+            "ordering": 0.488556338028169
+          },
+          "changed": 3,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.28125,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.0010752624366432428,
+            "signed_gap": -2.2716268345161722e-05,
+            "ordering": 0.4783950617283951
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.0015897245611995459,
+            "signed_gap": 5.789956288971925e-05,
+            "ordering": 0.5
+          },
+          "changed": 1,
+          "disjoint": 11,
+          "both_optimal": 0,
+          "replay": 0.28125,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.99844294726614,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.1293777442327706,
+          "shift_mae_mm": 119.61276402771784,
+          "signed_fraction": -0.00046073343747520895,
+          "centers_mm": [
+            [
+              -2.426212383042805,
+              -2.432043775115997,
+              -3.0130528301514303,
+              -2.6683498550885214
+            ],
+            [
+              -3.75438384785744,
+              -3.501380478286678,
+              -3.6375961365808474,
+              -3.732957375854632
+            ],
+            [
+              6.06736243312443,
+              6.060631170381047,
+              6.096274025026875,
+              5.963297550351494
+            ],
+            [
+              -4.855923793363354,
+              -4.656832845199693,
+              -4.794147372916168,
+              -4.93258379840331
+            ],
+            [
+              -3.353321816152866,
+              -3.3650076404143148,
+              -3.433349312494883,
+              -3.3986024816075924
+            ],
+            [
+              -1.547530998199714,
+              -1.5606205455409998,
+              -1.6018606151519825,
+              -1.5496529892933852
+            ],
+            [
+              -0.03987785881750291,
+              0.16172522451326238,
+              -0.021283006675034893,
+              0.06148648097001238
+            ],
+            [
+              3.090258243381784,
+              3.126882038234839,
+              3.1655736918401094,
+              3.0651904068982287
+            ]
+          ]
+        }
+      },
+      "step580_observed": {
+        "success": 0.29166666666666663,
+        "ci95": [
+          0.16667,
+          0.40625
+        ],
+        "normal": 0.375,
+        "short": 0.041666666666666664,
+        "regret": 0.59375,
+        "aim_mm": [
+          [
+            0,
+            0,
+            0,
+            10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -50,
+            -50,
+            -50,
+            -50
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ],
+          [
+            -40,
+            -40,
+            -40,
+            -40
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -50,
+            -50,
+            -50,
+            -50
+          ]
+        ],
+        "probe_success": 0.29166666666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.16232013702392578
+        },
+        "contact": {
+          "balanced": 0.5058820453832479,
+          "recall": 0.02226027397260274,
+          "specificity": 0.9895038167938931,
+          "predicted_fraction": 0.014705882352941176,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.22508594393730164
+        },
+        "glancing_correct": 0.004464285714285714,
+        "xy_mae_mm": 96.58340576049015,
+        "unique_aims": 7,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.0004583886475302279,
+            "signed_gap": -9.490510241852867e-05,
+            "ordering": 0.4847222222222222
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.0006502047181129456,
+            "signed_gap": -0.00012173131108283997,
+            "ordering": 0.49119718309859156
+          },
+          "changed": 1,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.2916666666666667,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.0004344474873505533,
+            "signed_gap": -8.756674274250313e-05,
+            "ordering": 0.49691358024691357
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.0006434367969632149,
+            "signed_gap": -0.0001391984999473459,
+            "ordering": 0.5061576354679803
+          },
+          "changed": 1,
+          "disjoint": 11,
+          "both_optimal": 0,
+          "replay": 0.2916666666666667,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.91384174898256,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.036455580031732784,
+          "shift_mae_mm": 119.57611644376635,
+          "signed_fraction": -0.0001542070477805309,
+          "centers_mm": [
+            [
+              4.167656321464959,
+              4.11396539035348,
+              4.109597154297228,
+              3.994719176399873
+            ],
+            [
+              -1.154097972274095,
+              -1.1706621063924627,
+              -1.1890148829573532,
+              -1.2132129705614967
+            ],
+            [
+              6.336793441458602,
+              6.383332782693805,
+              6.364879165314292,
+              6.334671972854024
+            ],
+            [
+              -2.2937254527915725,
+              -2.2808995632291347,
+              -2.2888687022835064,
+              -2.243087536273162
+            ],
+            [
+              -1.044697021000556,
+              -1.070808350701196,
+              -1.0497928730224382,
+              -1.0406442348476401
+            ],
+            [
+              -3.4361434921600864,
+              -3.3895322477336727,
+              -3.4179752127563634,
+              -3.3866132983718806
+            ],
+            [
+              1.3421523375173856,
+              1.3144208131657484,
+              1.3887594047947704,
+              1.35575288558302
+            ],
+            [
+              -2.0346674528047886,
+              -2.070607527326559,
+              -2.053890677351947,
+              -2.1161987798183763
+            ]
+          ]
+        },
+        "delta_vs_pilot": 0.010416666666666664,
+        "delta_ci95": [
+          0.0,
+          0.03125
+        ]
+      },
+      "step1160_observed": {
+        "success": 0.3020833333333333,
+        "ci95": [
+          0.17708,
+          0.41667
+        ],
+        "normal": 0.3888888888888889,
+        "short": 0.041666666666666664,
+        "regret": 0.5833333333333334,
+        "aim_mm": [
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            50,
+            50,
+            50,
+            50
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -60,
+            -60,
+            -60,
+            -60
+          ],
+          [
+            -20,
+            -20,
+            -20,
+            -20
+          ],
+          [
+            -50,
+            -50,
+            -50,
+            -50
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ]
+        ],
+        "probe_success": 0.3020833333333333,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.22058823529411764,
+          "brier": 0.15909381210803986
+        },
+        "contact": {
+          "balanced": 0.5252993307539475,
+          "recall": 0.11643835616438356,
+          "specificity": 0.9341603053435115,
+          "predicted_fraction": 0.08394607843137254,
+          "actual_fraction": 0.35784313725490197,
+          "brier": 0.22357890009880066
+        },
+        "glancing_correct": 0.026785714285714284,
+        "xy_mae_mm": 95.97180356033017,
+        "unique_aims": 8,
+        "tied_maxima": 5,
+        "geometry": {
+          "exit": {
+            "changes": 360,
+            "abs_shift": 0.0008077719248831272,
+            "signed_gap": -5.588605999946594e-05,
+            "ordering": 0.49027777777777776
+          },
+          "contact": {
+            "changes": 568,
+            "abs_shift": 0.001088945078663528,
+            "signed_gap": 2.5316994165031002e-05,
+            "ordering": 0.49735915492957744
+          },
+          "changed": 0,
+          "disjoint": 14,
+          "both_optimal": 0,
+          "replay": 0.3020833333333333,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 324,
+            "abs_shift": 0.0009345888392999768,
+            "signed_gap": 0.00021032805060162957,
+            "ordering": 0.5092592592592593
+          },
+          "contact": {
+            "changes": 406,
+            "abs_shift": 0.0011973378714174032,
+            "signed_gap": 2.2099559823867723e-05,
+            "ordering": 0.4938423645320197
+          },
+          "changed": 0,
+          "disjoint": 11,
+          "both_optimal": 0,
+          "replay": 0.3020833333333333,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 59.878543188294266,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.04996478556908495,
+          "shift_mae_mm": 119.53843940715362,
+          "signed_fraction": 0.00016092985244694209,
+          "centers_mm": [
+            [
+              2.6387037542374303,
+              2.5698750820930907,
+              2.6932753608385775,
+              2.6671856654233457
+            ],
+            [
+              0.04562284414447941,
+              -0.00028078465849771964,
+              -0.027996337332010374,
+              0.022889091427057466
+            ],
+            [
+              6.600154119569378,
+              6.373883456579702,
+              6.590564936950516,
+              6.4410201896387775
+            ],
+            [
+              -8.131621151819855,
+              -8.01814422391582,
+              -8.073472387690709,
+              -8.003336446208015
+            ],
+            [
+              -5.526399330848698,
+              -5.563702589116644,
+              -5.572164703854423,
+              -5.584766599051377
+            ],
+            [
+              -8.25072207894788,
+              -8.142683047572117,
+              -8.16433194730795,
+              -8.084879075769873
+            ],
+            [
+              0.8062742520732177,
+              0.7930582058952375,
+              0.7868903346996738,
+              0.7282439221804825
+            ],
+            [
+              -2.6818058864086014,
+              -2.673157030833925,
+              -2.764866265516591,
+              -2.6503562333158226
+            ]
+          ]
+        },
+        "delta_vs_pilot": 0.02083333333333333,
+        "delta_ci95": [
+          0.0,
+          0.05208
+        ]
+      }
+    }
+  },
+  "val": {
+    "oracle": 0.8645833333333333,
+    "command_ceiling": 0.484375,
+    "rgb": 0.6197916666666666,
+    "center": 0.3645833333333333,
+    "true_shift_mm": 109.80975260290685,
+    "true_contact": {
+      "mae_mm": 6.102373562742439,
+      "zero_mass": 0,
+      "mean_abs_shift_mm": 98.359375,
+      "shift_mae_mm": 11.59246088349279,
+      "signed_fraction": 0.8957253128115713,
+      "centers_mm": [
+        [
+          17.5,
+          -92.5,
+          92.5,
+          -2.5
+        ],
+        [
+          -17.5,
+          -70.0,
+          52.5,
+          -5.0
+        ],
+        [
+          87.5,
+          20.0,
+          -32.5,
+          -92.5
+        ],
+        [
+          -85.0,
+          -12.5,
+          42.5,
+          87.5
+        ],
+        [
+          -82.5,
+          -25.0,
+          22.5,
+          80.0
+        ],
+        [
+          -20.0,
+          -87.5,
+          85.0,
+          7.5
+        ],
+        [
+          -17.5,
+          -97.5,
+          92.5,
+          -7.5
+        ],
+        [
+          10.0,
+          87.5,
+          -87.5,
+          -20.0
+        ],
+        [
+          -15.0,
+          -102.5,
+          92.5,
+          -12.5
+        ],
+        [
+          -97.5,
+          -2.5,
+          12.5,
+          95.0
+        ],
+        [
+          -87.5,
+          -27.5,
+          20.0,
+          85.0
+        ],
+        [
+          -97.5,
+          -10.0,
+          42.5,
+          102.5
+        ],
+        [
+          80.0,
+          15.0,
+          -32.5,
+          -85.0
+        ],
+        [
+          0.0,
+          62.5,
+          -72.5,
+          -15.0
+        ],
+        [
+          90.0,
+          7.5,
+          -7.5,
+          -90.0
+        ],
+        [
+          85.0,
+          5.0,
+          30.0,
+          -77.5
+        ]
+      ]
+    },
+    "methods": {
+      "pilot_imagined": {
+        "success": 0.36979166666666663,
+        "ci95": [
+          0.26042,
+          0.47396
+        ],
+        "normal": 0.4791666666666667,
+        "short": 0.041666666666666664,
+        "regret": 0.4947916666666667,
+        "aim_mm": [
+          [
+            -120,
+            -120,
+            -110,
+            -110
+          ],
+          [
+            -40,
+            -40,
+            -30,
+            -30
+          ],
+          [
+            -10,
+            0,
+            0,
+            -10
+          ],
+          [
+            40,
+            40,
+            40,
+            50
+          ],
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            10,
+            10
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -30,
+            30,
+            -30,
+            -30
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            20,
+            10,
+            0
+          ],
+          [
+            -10,
+            -30,
+            -20,
+            -20
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            20,
+            20,
+            20,
+            10
+          ],
+          [
+            -40,
+            -30,
+            -40,
+            -30
+          ]
+        ],
+        "probe_success": 0.32291666666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.1639794111251831
+        },
+        "contact": {
+          "balanced": 0.5066485554658596,
+          "recall": 0.02756244616709733,
+          "specificity": 0.985734664764622,
+          "predicted_fraction": 0.018995098039215685,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.22773733735084534
+        },
+        "glancing_correct": 0.006507592190889371,
+        "xy_mae_mm": 102.49108165528686,
+        "unique_aims": 12,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.008682952262461185,
+            "signed_gap": 0.0013030405989888805,
+            "ordering": 0.5524781341107872
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.010834488086402416,
+            "signed_gap": 0.001178999163987784,
+            "ordering": 0.5530932594644506
+          },
+          "changed": 15,
+          "disjoint": 27,
+          "both_optimal": 1,
+          "replay": 0.3645833333333333,
+          "advantage": 0.005208333333333332,
+          "ci95": [
+            -0.03125,
+            0.04688
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.002095339819788933,
+            "signed_gap": 0.00010264005885660467,
+            "ordering": 0.506079027355623
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.002804997144266963,
+            "signed_gap": 0.00026019465083992,
+            "ordering": 0.5236523652365237
+          },
+          "changed": 11,
+          "disjoint": 22,
+          "both_optimal": 0,
+          "replay": 0.35416666666666663,
+          "advantage": 0.015625,
+          "ci95": [
+            0.0,
+            0.04167
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.02892270865715,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.6649103827532822,
+          "shift_mae_mm": 109.46079962039724,
+          "signed_fraction": 0.003177795908269668,
+          "centers_mm": [
+            [
+              -0.946923328134645,
+              -1.3070888002579595,
+              -0.9939701728001692,
+              -1.1210238790762184
+            ],
+            [
+              -4.812381215074473,
+              -4.621040956254928,
+              -3.797687670347322,
+              -3.820187704184
+            ],
+            [
+              -3.157716467526055,
+              -2.8143680916951475,
+              -2.2611462442425547,
+              -2.2111876044972667
+            ],
+            [
+              0.09676929599445969,
+              0.1290322582374126,
+              0.3151848597940787,
+              0.2753353573866858
+            ],
+            [
+              0.7442109641075155,
+              0.6679800569083664,
+              0.8935927076800043,
+              0.9363554732720499
+            ],
+            [
+              -0.7297418545145662,
+              -0.9097209144868862,
+              -1.6754444572742961,
+              -1.0396744656165355
+            ],
+            [
+              1.735514912097185,
+              1.838620086930414,
+              0.9798211106863944,
+              0.8050267062946449
+            ],
+            [
+              1.0661742324050398,
+              1.254235428069966,
+              1.2789575264618456,
+              1.6850296468288801
+            ],
+            [
+              -2.839743532610425,
+              -2.618091535380363,
+              -2.123260961670216,
+              -2.056924734030104
+            ],
+            [
+              -0.8358041758397494,
+              -1.054624797638283,
+              -0.245842078820322,
+              -0.041535308016118246
+            ],
+            [
+              -2.2467547487769215,
+              -2.2460194926872727,
+              -1.8764080142490458,
+              -1.729081870566008
+            ],
+            [
+              0.28211593413111175,
+              0.6906988370905728,
+              1.1923879886082691,
+              1.5833444396350813
+            ],
+            [
+              2.9953034661605717,
+              2.967169437720741,
+              2.5002958202717673,
+              2.531279519723255
+            ],
+            [
+              1.7692667552509354,
+              1.763707452714359,
+              1.4012523426655374,
+              1.1813487247916203
+            ],
+            [
+              0.6470617714367728,
+              0.105399487557382,
+              -0.13740276825334222,
+              -0.14674702531053904
+            ],
+            [
+              0.4444429754564606,
+              0.2542323578267842,
+              -2.1121211178633246,
+              -2.1381451226396817
+            ]
+          ]
+        }
+      },
+      "step580_imagined": {
+        "success": 0.35416666666666663,
+        "ci95": [
+          0.24987,
+          0.44792
+        ],
+        "normal": 0.46527777777777773,
+        "short": 0.020833333333333332,
+        "regret": 0.5104166666666667,
+        "aim_mm": [
+          [
+            40,
+            40,
+            40,
+            40
+          ],
+          [
+            -20,
+            -20,
+            0,
+            -20
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            -10,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -10,
+            -10,
+            30,
+            30
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ],
+          [
+            0,
+            -10,
+            0,
+            -10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            -10,
+            -10,
+            10,
+            10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            70,
+            100,
+            -30,
+            -30
+          ]
+        ],
+        "probe_success": 0.34375,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.16417762637138367
+        },
+        "contact": {
+          "balanced": 0.5116328218209252,
+          "recall": 0.05512489233419466,
+          "specificity": 0.9681407513076558,
+          "predicted_fraction": 0.04013480392156863,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.22830821573734283
+        },
+        "glancing_correct": 0.01735357917570499,
+        "xy_mae_mm": 104.05761604804034,
+        "unique_aims": 9,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.009874197654426098,
+            "signed_gap": 0.0010521861319986794,
+            "ordering": 0.5291545189504373
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.011807241477072239,
+            "signed_gap": 0.0016604962441399487,
+            "ordering": 0.5350877192982456
+          },
+          "changed": 7,
+          "disjoint": 27,
+          "both_optimal": 0,
+          "replay": 0.3489583333333333,
+          "advantage": 0.005208333333333334,
+          "ci95": [
+            -0.02604,
+            0.03646
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.001547549618408084,
+            "signed_gap": 0.0008407156789918801,
+            "ordering": 0.5509118541033434
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.002054352778941393,
+            "signed_gap": 0.0009128451019492742,
+            "ordering": 0.5588558855885588
+          },
+          "changed": 4,
+          "disjoint": 22,
+          "both_optimal": 0,
+          "replay": 0.35416666666666663,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.326121573562276,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.9928798920897075,
+          "shift_mae_mm": 109.27304779044219,
+          "signed_fraction": 0.004887587848462769,
+          "centers_mm": [
+            [
+              1.5492686941895828,
+              1.0193461597217641,
+              0.775637324125759,
+              0.7619624519116828
+            ],
+            [
+              3.3815044373478775,
+              3.4822077912873284,
+              3.9961599365560376,
+              3.839797456795169
+            ],
+            [
+              0.9217101293553729,
+              0.855453620412264,
+              1.7735005719254242,
+              1.7240522242955925
+            ],
+            [
+              -0.05492073592126313,
+              -0.021540443738121185,
+              0.7213296349144199,
+              0.8850934958549144
+            ],
+            [
+              -0.1676926700051494,
+              0.06852666176781806,
+              -0.02929055541535339,
+              0.0318584211328339
+            ],
+            [
+              2.8986838172651543,
+              2.8513502749375887,
+              3.2572599791814687,
+              2.9520188711630317
+            ],
+            [
+              -0.3975730559131823,
+              0.020396725729865485,
+              4.495353993230111,
+              4.464218900347437
+            ],
+            [
+              0.27257277442608446,
+              0.3223041175497663,
+              0.27901984918136885,
+              0.2784860081260132
+            ],
+            [
+              2.528804322538619,
+              2.3244993116171626,
+              2.5960301371911885,
+              2.3802016866822098
+            ],
+            [
+              3.762370886685647,
+              3.689911896069582,
+              3.76615888123771,
+              3.677304824823524
+            ],
+            [
+              -0.5587913939329483,
+              -0.501344871221642,
+              1.1222672061729346,
+              1.2475895284621314
+            ],
+            [
+              4.57628395418818,
+              4.492598992600399,
+              4.276675098768339,
+              4.352568852258704
+            ],
+            [
+              4.721628988475642,
+              4.026207758574087,
+              4.965579883459991,
+              4.775276750031935
+            ],
+            [
+              1.4827217803798942,
+              1.4372405377205746,
+              2.7112769762918973,
+              2.3888855858864786
+            ],
+            [
+              3.4419248115364534,
+              3.3645061550720454,
+              3.9687610189840115,
+              3.7164855843798277
+            ],
+            [
+              4.740903740817479,
+              4.7067606910051545,
+              0.6785589649537384,
+              0.48580305911907445
+            ]
+          ]
+        },
+        "delta_vs_pilot": -0.015625,
+        "delta_ci95": [
+          -0.05729,
+          0.02083
+        ]
+      },
+      "step1160_imagined": {
+        "success": 0.36979166666666663,
+        "ci95": [
+          0.26042,
+          0.46354
+        ],
+        "normal": 0.4861111111111111,
+        "short": 0.020833333333333332,
+        "regret": 0.49479166666666663,
+        "aim_mm": [
+          [
+            40,
+            40,
+            30,
+            30
+          ],
+          [
+            0,
+            -10,
+            -20,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            50,
+            30,
+            30,
+            30
+          ],
+          [
+            0,
+            0,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -20,
+            -10,
+            0,
+            20
+          ],
+          [
+            10,
+            10,
+            -50,
+            -50
+          ],
+          [
+            -20,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            0,
+            0,
+            -10,
+            -10
+          ],
+          [
+            30,
+            10,
+            30,
+            30
+          ],
+          [
+            0,
+            20,
+            0,
+            10
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            40,
+            40
+          ]
+        ],
+        "probe_success": 0.38541666666666663,
+        "exit": {
+          "balanced": 0.5024013817695565,
+          "recall": 0.007142857142857143,
+          "specificity": 0.9976599063962559,
+          "predicted_fraction": 0.0033700980392156864,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.16481253504753113
+        },
+        "contact": {
+          "balanced": 0.5146388633931347,
+          "recall": 0.08871662360034453,
+          "specificity": 0.9405611031859249,
+          "predicted_fraction": 0.06985294117647059,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.2320905178785324
+        },
+        "glancing_correct": 0.0368763557483731,
+        "xy_mae_mm": 105.21970361717436,
+        "unique_aims": 9,
+        "tied_maxima": 4,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.018689777702093124,
+            "signed_gap": 0.0002969305408418005,
+            "ordering": 0.4956268221574344
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.022927550598978996,
+            "signed_gap": -0.0003813219257559032,
+            "ordering": 0.48107109879963067
+          },
+          "changed": 17,
+          "disjoint": 27,
+          "both_optimal": 0,
+          "replay": 0.359375,
+          "advantage": 0.010416666666666668,
+          "ci95": [
+            0.0,
+            0.02604
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.00317835109308362,
+            "signed_gap": 0.00034272634512023,
+            "ordering": 0.5395136778115501
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.004024850204586983,
+            "signed_gap": 0.00012011352283070715,
+            "ordering": 0.5275027502750275
+          },
+          "changed": 10,
+          "disjoint": 22,
+          "both_optimal": 0,
+          "replay": 0.35416666666666663,
+          "advantage": 0.015625,
+          "ci95": [
+            0.0,
+            0.04167
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.27291582924815,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 1.045685158442851,
+          "shift_mae_mm": 110.01896805355511,
+          "signed_fraction": -0.0019052538202578085,
+          "centers_mm": [
+            [
+              0.19131111052746708,
+              0.25495869212747413,
+              -0.049836032697171365,
+              -0.2718587251449335
+            ],
+            [
+              0.12248312903472325,
+              0.13383824329362498,
+              -0.46503284898319697,
+              -0.6201519227502451
+            ],
+            [
+              1.548631951130505,
+              1.558723123965839,
+              2.080284704428094,
+              2.251063933994488
+            ],
+            [
+              0.33995326875852006,
+              0.3194302358419056,
+              0.635568497611591,
+              0.7166338868845232
+            ],
+            [
+              0.20692240652308433,
+              -0.02743593665434915,
+              0.2770089516145,
+              0.3367417433759296
+            ],
+            [
+              3.062474318318792,
+              3.073090965369258,
+              3.0577450556713166,
+              2.8331034378501436
+            ],
+            [
+              -1.4144755519144299,
+              -1.4429132071584316,
+              0.26677625935270055,
+              -1.2085711678364635
+            ],
+            [
+              2.280982728924683,
+              2.5573869449167734,
+              0.9019486711599092,
+              1.4843672754635258
+            ],
+            [
+              0.5172473490339848,
+              0.6485173023767834,
+              2.018472508145552,
+              2.0162231115152784
+            ],
+            [
+              3.096709800260892,
+              3.1530524435814495,
+              4.391903134746748,
+              4.3262781285669885
+            ],
+            [
+              1.05630353006963,
+              1.2328091545728928,
+              -0.948509668823008,
+              -1.6075206632860588
+            ],
+            [
+              0.9172086248769558,
+              0.9604007067197461,
+              1.9620471577680565,
+              2.216178760077216
+            ],
+            [
+              2.940209695872183,
+              2.902849513979962,
+              3.810949246752277,
+              4.086387179830387
+            ],
+            [
+              0.35091153278391096,
+              -0.29149513106805014,
+              1.7810759715082747,
+              1.5524210553317297
+            ],
+            [
+              2.225881087517666,
+              2.668369582198381,
+              2.5576613943915247,
+              2.417551514279346
+            ],
+            [
+              -0.2111404007888344,
+              -0.1952369695012306,
+              2.6364562302778785,
+              2.9521139213579466
+            ]
+          ]
+        },
+        "delta_vs_pilot": 1.734723475976807e-18,
+        "delta_ci95": [
+          -0.05221,
+          0.05729
+        ]
+      },
+      "pilot_observed": {
+        "success": 0.328125,
+        "ci95": [
+          0.20833,
+          0.44271
+        ],
+        "normal": 0.4375,
+        "short": 0.0,
+        "regret": 0.5364583333333334,
+        "aim_mm": [
+          [
+            -120,
+            -120,
+            -120,
+            -120
+          ],
+          [
+            -40,
+            -40,
+            -40,
+            -40
+          ],
+          [
+            -80,
+            -20,
+            -20,
+            -80
+          ],
+          [
+            -60,
+            -60,
+            -60,
+            -60
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            0,
+            0
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            120,
+            120,
+            120,
+            120
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -120,
+            -120,
+            -120,
+            -100
+          ],
+          [
+            -20,
+            -20,
+            -20,
+            -20
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            10
+          ],
+          [
+            20,
+            20,
+            20,
+            20
+          ],
+          [
+            -40,
+            -40,
+            -40,
+            -40
+          ]
+        ],
+        "probe_success": 0.328125,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.16507095098495483
+        },
+        "contact": {
+          "balanced": 0.5032794297797781,
+          "recall": 0.014642549526270457,
+          "specificity": 0.9919163100332857,
+          "predicted_fraction": 0.010416666666666666,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.22994567453861237
+        },
+        "glancing_correct": 0.0,
+        "xy_mae_mm": 102.54667119610133,
+        "unique_aims": 10,
+        "tied_maxima": 1,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.00116106984205544,
+            "signed_gap": 0.00010121168443829951,
+            "ordering": 0.4839650145772595
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.0016205214196816087,
+            "signed_gap": 5.587101643105293e-05,
+            "ordering": 0.48753462603878117
+          },
+          "changed": 8,
+          "disjoint": 27,
+          "both_optimal": 0,
+          "replay": 0.27604166666666663,
+          "advantage": 0.052083333333333336,
+          "ci95": [
+            0.0,
+            0.14583
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.0011879700468853116,
+            "signed_gap": 6.036030122936678e-05,
+            "ordering": 0.4870820668693009
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.0016496086027473211,
+            "signed_gap": -3.806248356406838e-05,
+            "ordering": 0.47414741474147415
+          },
+          "changed": 6,
+          "disjoint": 22,
+          "both_optimal": 1,
+          "replay": 0.2864583333333333,
+          "advantage": 0.041666666666666664,
+          "ci95": [
+            0.0,
+            0.125
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.281672957700124,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.13352231736184886,
+          "shift_mae_mm": 109.8216592073494,
+          "signed_fraction": -0.00010842938956062363,
+          "centers_mm": [
+            [
+              -1.6744414742151077,
+              -1.697472744961155,
+              -1.669020897130749,
+              -1.7434012353132136
+            ],
+            [
+              -4.619178883651021,
+              -4.524377948482579,
+              -4.809767678518909,
+              -4.634447485755679
+            ],
+            [
+              -2.432235090628593,
+              -1.595657472748179,
+              -1.8106112771213285,
+              -2.5184307816300304
+            ],
+            [
+              -1.730963782791988,
+              -1.8753582798182646,
+              -1.6933688418117465,
+              -1.72086369708969
+            ],
+            [
+              -1.4901532094474719,
+              -1.4545665409982336,
+              -1.495375567786075,
+              -1.4346549870645098
+            ],
+            [
+              -1.2901434738524833,
+              -1.1995471091421488,
+              -1.2323568048344378,
+              -1.248452551014065
+            ],
+            [
+              2.8558934310288278,
+              2.85040280543664,
+              2.8277838811607183,
+              3.1228330029725653
+            ],
+            [
+              0.09550881405967306,
+              0.09800034001445036,
+              0.14298968506469853,
+              0.12810052856044518
+            ],
+            [
+              -3.0924309681601865,
+              -3.3455021895630415,
+              -3.3446704131482,
+              -3.324751587395258
+            ],
+            [
+              -2.089528750251574,
+              -2.162976518450457,
+              -2.0317729011846595,
+              -2.0328845171806593
+            ],
+            [
+              -2.258277006743831,
+              -2.3889544590256797,
+              -2.5842679385338,
+              -2.4657581669065087
+            ],
+            [
+              2.184760591674344,
+              2.1808240511903656,
+              2.112131073741684,
+              1.9724831894644017
+            ],
+            [
+              5.515588006958123,
+              5.493640478605827,
+              5.502760152097498,
+              5.478799766857286
+            ],
+            [
+              2.3722382018881873,
+              2.3582291734573078,
+              2.3992614912965524,
+              2.3682589858393888
+            ],
+            [
+              -0.1425908379916528,
+              -0.21018088767936943,
+              -0.12447469787325403,
+              -0.06673842849143453
+            ],
+            [
+              -3.5467613356083625,
+              -3.3354826694240027,
+              -3.482543797782376,
+              -3.5746552268566205
+            ]
+          ]
+        }
+      },
+      "step580_observed": {
+        "success": 0.328125,
+        "ci95": [
+          0.22396,
+          0.42188
+        ],
+        "normal": 0.4305555555555555,
+        "short": 0.020833333333333332,
+        "regret": 0.5364583333333334,
+        "aim_mm": [
+          [
+            40,
+            40,
+            40,
+            40
+          ],
+          [
+            -20,
+            -20,
+            -20,
+            -20
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            -10,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            -30,
+            -40,
+            -30,
+            -30
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            10,
+            -10,
+            10,
+            -10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ]
+        ],
+        "probe_success": 0.33854166666666663,
+        "exit": {
+          "balanced": 0.5,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "predicted_fraction": 0.0,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.1653621941804886
+        },
+        "contact": {
+          "balanced": 0.5048226908526149,
+          "recall": 0.02153316106804479,
+          "specificity": 0.988112220637185,
+          "predicted_fraction": 0.015318627450980392,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.22938641905784607
+        },
+        "glancing_correct": 0.0021691973969631237,
+        "xy_mae_mm": 103.92819034710641,
+        "unique_aims": 8,
+        "tied_maxima": 1,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.0006889654323458672,
+            "signed_gap": 6.846131067234295e-05,
+            "ordering": 0.5174927113702624
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.000911541806999594,
+            "signed_gap": 2.0455565589066467e-05,
+            "ordering": 0.5092336103416436
+          },
+          "changed": 1,
+          "disjoint": 27,
+          "both_optimal": 0,
+          "replay": 0.328125,
+          "advantage": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.0006640778738074005,
+            "signed_gap": 3.743237365705264e-05,
+            "ordering": 0.5197568389057751
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.0008961600833572447,
+            "signed_gap": -4.783862888222874e-06,
+            "ordering": 0.5214521452145214
+          },
+          "changed": 3,
+          "disjoint": 22,
+          "both_optimal": 0,
+          "replay": 0.32291666666666663,
+          "advantage": 0.005208333333333334,
+          "ci95": [
+            0.0,
+            0.01562
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.53918473079818,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.0729383437221246,
+          "shift_mae_mm": 109.809954836869,
+          "signed_fraction": -1.841675783138611e-06,
+          "centers_mm": [
+            [
+              0.3910544917292009,
+              0.4968882371016816,
+              0.42558820890091187,
+              0.34997121759701394
+            ],
+            [
+              0.4709348339198429,
+              0.5100865846183745,
+              0.40195359535493497,
+              0.4472781171718223
+            ],
+            [
+              1.8560409788721335,
+              1.6550978180585048,
+              1.7556510386668287,
+              1.9602659465986916
+            ],
+            [
+              0.3069185927702226,
+              0.3020256436060311,
+              0.29386073191210366,
+              0.31833077687400496
+            ],
+            [
+              -1.1605731096529375,
+              -0.975826285833454,
+              -0.9856631004544563,
+              -0.9808637388720681
+            ],
+            [
+              2.79485175727533,
+              2.7992930684962913,
+              2.867721795742411,
+              2.78532633621937
+            ],
+            [
+              4.026108494749556,
+              4.178105237172457,
+              4.17538233768666,
+              4.181706503395884
+            ],
+            [
+              1.2700786493542369,
+              1.4223501112162227,
+              1.4219894366970829,
+              1.3883042617866215
+            ],
+            [
+              3.5211881960252467,
+              3.5748557691421303,
+              3.6224837734586472,
+              3.497697874770859
+            ],
+            [
+              4.1743866489690555,
+              4.1803066750639175,
+              4.189381974221963,
+              4.187900894540969
+            ],
+            [
+              2.3994310067297895,
+              2.3742526668908446,
+              2.3923308307678757,
+              2.379877336315325
+            ],
+            [
+              4.396509236170289,
+              4.381499192735811,
+              4.3295425530075535,
+              4.391906255047332
+            ],
+            [
+              4.882981415558554,
+              4.848144842243859,
+              4.823663352943482,
+              4.758902814226403
+            ],
+            [
+              2.017642674031791,
+              2.1461830494181586,
+              2.1384201338736006,
+              2.1271949048027836
+            ],
+            [
+              4.761251884238436,
+              4.814322451579955,
+              4.800840929143609,
+              4.78071226981086
+            ],
+            [
+              0.635328762887391,
+              0.8587796174226118,
+              0.7261390600196062,
+              0.6220069290796009
+            ]
+          ]
+        },
+        "delta_vs_pilot": 3.469446951953614e-18,
+        "delta_ci95": [
+          -0.07292,
+          0.06771
+        ]
+      },
+      "step1160_observed": {
+        "success": 0.359375,
+        "ci95": [
+          0.25521,
+          0.45312
+        ],
+        "normal": 0.47222222222222215,
+        "short": 0.020833333333333332,
+        "regret": 0.5052083333333333,
+        "aim_mm": [
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            30,
+            50,
+            30
+          ],
+          [
+            -10,
+            -10,
+            0,
+            -10
+          ],
+          [
+            30,
+            0,
+            -10,
+            -10
+          ],
+          [
+            -10,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            -30,
+            -30,
+            -30,
+            -30
+          ],
+          [
+            -10,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            30,
+            30,
+            30,
+            30
+          ],
+          [
+            -10,
+            -10,
+            -10,
+            -10
+          ],
+          [
+            30,
+            30,
+            30,
+            20
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "probe_success": 0.359375,
+        "exit": {
+          "balanced": 0.5010385558279474,
+          "recall": 0.002857142857142857,
+          "specificity": 0.999219968798752,
+          "predicted_fraction": 0.0012254901960784314,
+          "actual_fraction": 0.21446078431372548,
+          "brier": 0.16362695395946503
+        },
+        "contact": {
+          "balanced": 0.5139255966313658,
+          "recall": 0.08871662360034453,
+          "specificity": 0.9391345696623871,
+          "predicted_fraction": 0.07077205882352941,
+          "actual_fraction": 0.3556985294117647,
+          "brier": 0.23173318803310394
+        },
+        "glancing_correct": 0.03470715835140998,
+        "xy_mae_mm": 104.64970332644305,
+        "unique_aims": 7,
+        "tied_maxima": 0,
+        "geometry": {
+          "exit": {
+            "changes": 686,
+            "abs_shift": 0.0013963767560198903,
+            "signed_gap": -0.00018165911121549133,
+            "ordering": 0.46647230320699706
+          },
+          "contact": {
+            "changes": 1083,
+            "abs_shift": 0.0018675308674573898,
+            "signed_gap": -7.625535089223338e-05,
+            "ordering": 0.492151431209603
+          },
+          "changed": 5,
+          "disjoint": 27,
+          "both_optimal": 0,
+          "replay": 0.3802083333333333,
+          "advantage": -0.020833333333333336,
+          "ci95": [
+            -0.05729,
+            0.0
+          ]
+        },
+        "push": {
+          "exit": {
+            "changes": 658,
+            "abs_shift": 0.0012872138759121299,
+            "signed_gap": -0.00021847232179801151,
+            "ordering": 0.4726443768996961
+          },
+          "contact": {
+            "changes": 909,
+            "abs_shift": 0.0016726594185456634,
+            "signed_gap": -0.0002818164652330254,
+            "ordering": 0.47799779977997797
+          },
+          "changed": 4,
+          "disjoint": 22,
+          "both_optimal": 0,
+          "replay": 0.375,
+          "advantage": -0.015625,
+          "ci95": [
+            -0.04688,
+            0.0
+          ]
+        },
+        "localization": {
+          "mae_mm": 57.32639285666052,
+          "zero_mass": 0,
+          "mean_abs_shift_mm": 0.11487039533625004,
+          "shift_mae_mm": 109.76645548925904,
+          "signed_fraction": 0.00039429206078255284,
+          "centers_mm": [
+            [
+              0.4764858652615342,
+              0.4266504490488956,
+              0.4398899383617363,
+              0.4183031530136734
+            ],
+            [
+              -0.05786281197430566,
+              -0.11238734416004131,
+              -0.11829576349309809,
+              0.007857178650735097
+            ],
+            [
+              1.1045214301285915,
+              1.1071890180772488,
+              1.1059693672259086,
+              1.086780972675579
+            ],
+            [
+              0.30556210378135656,
+              0.19372688526068915,
+              0.4533719448514145,
+              0.4690698025582603
+            ],
+            [
+              -1.4959476282397524,
+              -1.3364858362921124,
+              -1.4543036963096003,
+              -1.3507373359241845
+            ],
+            [
+              3.779327862716344,
+              3.770275597409092,
+              3.6628357950792267,
+              3.6535455988628702
+            ],
+            [
+              2.396758754706661,
+              2.3763266014146027,
+              2.296215750428318,
+              2.302161502588943
+            ],
+            [
+              1.5064509729379514,
+              1.63840656933397,
+              1.430439981194634,
+              1.491648793903054
+            ],
+            [
+              1.6457429753569055,
+              1.600579214672167,
+              1.5754332518181184,
+              1.612436420231944
+            ],
+            [
+              5.522537817421414,
+              5.471603345045848,
+              5.498082684577037,
+              5.5803169693451355
+            ],
+            [
+              0.04469059505388884,
+              0.17183066346580061,
+              0.06320088126507961,
+              0.22742782057002536
+            ],
+            [
+              2.533058331601945,
+              2.5706160885778906,
+              2.4902053389041736,
+              2.5231160444228298
+            ],
+            [
+              3.6157944010811782,
+              3.5689781707846726,
+              3.747973964310059,
+              3.8647096466513684
+            ],
+            [
+              2.1392662905383686,
+              2.2185041783748978,
+              2.1424040847510937,
+              1.7707436983114488
+            ],
+            [
+              3.7874227808413123,
+              4.0096330162572125,
+              3.771657721555951,
+              3.713079934786673
+            ],
+            [
+              3.1595611425854626,
+              3.5153883899231633,
+              2.7397862551896046,
+              3.1874580532521524
+            ]
+          ]
+        },
+        "delta_vs_pilot": 0.03125000000000001,
+        "delta_ci95": [
+          -0.04167,
+          0.10938
+        ]
+      }
+    }
+  }
+}

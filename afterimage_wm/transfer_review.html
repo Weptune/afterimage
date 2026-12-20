@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Forecast review</title>
+<style>
+*{box-sizing:border-box}body{background:#0a141d;color:#e6f1fa;font:15px/1.5 system-ui;margin:0}main{max-width:1090px;margin:auto;padding:36px 22px}
+header,nav,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{letter-spacing:1.8px;color:#80e3c8;font-weight:700}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.045em;margin:12px 0 4px;line-height:1.2}p,footer{color:#aac0cf}p{margin:6px 0 20px}
+select,button{background:#19313f;color:inherit;font:inherit;border-radius:8px;border:1px solid #335262;padding:9px;cursor:pointer}select:focus,button:hover{border-color:#86e5d7}
+nav{justify-content:flex-start}article,section{padding:16px;background:#122430;border:1px solid #263d4d;border-radius:14px}
+article{margin:14px 0}svg{display:block;width:100%;background:#081823;border-radius:10px;margin:12px 0}
+input{flex:1;min-width:80px;accent-color:#76ebc8}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+section div{font-size:26px;font-weight:600}section span{font-size:13px;color:#b6cbda}section button{margin-top:10px;width:100%}
+section button.chosen{border-color:currentColor}footer{font-size:13px;margin:16px 0}#clock{min-width:55px}
+@media(max-width:680px){.cards{grid-template-columns:1fr}main{padding:16px}article{padding:9px}}
+</style><main>
+<header><small>AFTERIMAGE &nbsp; / &nbsp; FORECAST REVIEW</small><small>TEST SET · SEED 451</small></header>
+<h1>Where will the marker go?</h1>
+<p>Compare both learned forecasts with the simulator for the same action. Switch to either model’s pick to see what it actually scored.</p>
+<nav><select id="world" aria-label="Environment"></select><select id="layout" aria-label="Layout"><option value="0">Layout 0</option><option value="1">Layout 1</option></select>
+<select id="task" aria-label="Objective"></select><select id="query" aria-label="Goal"><option value="0">Goal A</option><option value="1">Goal B</option></select><select id="action" aria-label="Action"></select></nav>
+<article><div class="bar"><b id="info"></b><span id="ask"></span></div>
+<svg id="plot" viewBox="0 0 940 398" aria-label="Paths of the simulator and two model forecasts"></svg>
+<div class="bar"><button id="play">Replay</button><input type="range" min="0" max="20" id="tick" aria-label="Time"><span id="clock"></span></div>
+</article><div id="legend" class="cards"></div>
+<footer>Both layouts are the first two in each test environment. Curves connect 50 ms samples of the scored point. Faint shapes show initial geometry. The dashed circle marks the goal or protected area. Utilities range from 0 to 1. Summary statistics use all 256 layouts per environment and all five seeds.</footer></main>
+<script>
+const data=/*DATA*/, $=k=>document.getElementById(k), titles=['Interception','Cascade','Timed relay','Bank shot','Block push','Projectile','Peg field','Tether','Pendulum','Magnetic field'];
+const labels=['Simulator','Direct','Rollout'],colors=['#ffffff','#f7aa5a','#58dfc0'];
+let row,w=1,j=0,g=0,a=0,t=20,timer;
+function options(xs){return xs.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}
+function plot(){
+ const paths=row.paths.map(p=>p[a]), goal=row.goal[g], gate=[0,3].includes(j)?goal.slice(2,4):goal.slice(0,2), r=[.105,.08,.105,.22,.105][j];
+ const pts=paths.flat().concat([gate]).concat(row.bodies.map(b=>b.slice(0,2)));
+ const ranges=[0,1].map(k=>{let v=pts.map(p=>p[k]);return [Math.min(...v)-.19,Math.max(...v)+.19]});
+ const z=Math.min(910/(ranges[0][1]-ranges[0][0]),375/(ranges[1][1]-ranges[1][0]));
+ const X=x=>470+z*(x-(ranges[0][0]+ranges[0][1])/2),Y=y=>199-z*(y-(ranges[1][0]+ranges[1][1])/2);
+ function dot(p,r,c,opt=''){return '<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+r+'" fill="'+c+'" '+opt+'/>'}
+ let svg='<defs><pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#254456"/></pattern></defs><rect width="940" height="398" fill="url(#dots)"/>';
+ for(const b of row.bodies){
+  const c=b[8]?'#204458':'#435968';
+  svg+=b[7]?'<rect x="'+X(b[0]-b[6]/2)+'" y="'+Y(b[1]+b[7]/2)+'" width="'+b[6]*z+'" height="'+b[7]*z+'" transform="rotate('+(-b[4]*180/Math.PI)+' '+X(b[0])+' '+Y(b[1])+')" fill="'+c+'"/>':dot(b,z*b[6],c)
+ }
+ svg+=dot(gate,r*z,'none','stroke="#ab9beb" stroke-dasharray="6 5" stroke-width="2"')+dot(gate,4,'#ab9beb');
+ paths.forEach((p,k)=>{svg+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="'+(k?3:5)+'" points="'+p.slice(0,t+1).map(v=>X(v[0])+','+Y(v[1])).join(' ')+'"/>'+dot(p[t],9-k*2,colors[k])});
+ $('plot').innerHTML=svg;$('tick').value=t;$('clock').textContent=(t*.05).toFixed(2)+' s';
+}
+function refresh(){
+ const picks=row.picks.map(p=>p[j][g]),scores=row.scores.map(s=>s[j][g]);
+ $('action').value=a;
+ $('info').textContent=(w>=6?'Held-out environment':'Source environment')+' · '+(j>=2?'new objective':'familiar objective');
+ $('ask').textContent=['Finish at the destination','Meet at 0.6 s','Visit and finish at '+row.goal[g][4]+' m/s','Keep clear with low effort','Visit and depart by 27 cm'][j];
+ $('legend').innerHTML=labels.map((name,k)=>'<section style="color:'+colors[k]+'"><b>'+name+'</b><div>'+scores[k][a].toFixed(3)+'</div><span>'+(k?'Predicted':'Actual')+' utility · action '+(a+1)+'</span><button class="'+(picks[k]===a?'chosen':'')+'" data-i="'+picks[k]+'">'+(k?'Pick':'Best')+' '+(picks[k]+1)+' · actual '+scores[0][picks[k]].toFixed(3)+'</button></section>').join('');
+ plot()
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Replay'}
+function load(){pause();w=+$('world').value;row=data[w][+$('layout').value];a=row.picks[2][j][g];t=20;refresh()}
+$('world').innerHTML=options(titles);$('world').value=1;$('task').innerHTML=options(['Place','Rendezvous','Handoff','Clearance','Depart']);$('action').innerHTML=options(Array.from({length:25},(_,i)=>'Action '+(i+1)));
+$('world').onchange=$('layout').onchange=load;
+$('task').onchange=()=>{j=+$('task').value;refresh()};$('query').onchange=()=>{g=+$('query').value;refresh()};
+$('action').onchange=()=>{a=+$('action').value;refresh()};
+$('legend').onclick=e=>{if(e.target.dataset.i!==undefined){a=+e.target.dataset.i;refresh()}};
+$('tick').oninput=()=>{pause();t=+$('tick').value;plot()};
+$('play').onclick=()=>{if(timer){pause();return}t=0;plot();$('play').textContent='Pause';timer=setInterval(()=>{t++;plot();if(t===20)pause()},105)};
+load();
+</script></html>

@@ -1,0 +1,56 @@
+{
+  "version": "v2-data-1",
+  "code": "32b536951442e97d169f677d13e7b9350fdbad4bf955a27a37b86fa416c19e3b",
+  "banks": {
+    "train/d12p0": {
+      "blocks": 2,
+      "layouts": 240,
+      "pairs": 2400,
+      "bytes": 11766187
+    },
+    "train/d24p0": {
+      "blocks": 4,
+      "layouts": 240,
+      "pairs": 4800,
+      "bytes": 23867589
+    },
+    "train/d6p0": {
+      "blocks": 2,
+      "layouts": 240,
+      "pairs": 2400,
+      "bytes": 11325056
+    },
+    "valid/d12p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5885787
+    },
+    "valid/d24p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5965334
+    },
+    "valid/d6p0": {
+      "blocks": 1,
+      "layouts": 120,
+      "pairs": 1200,
+      "bytes": 5677509
+    },
+    "pilot/shared": {
+      "blocks": 1,
+      "layouts": 10,
+      "pairs": 420,
+      "bytes": 7043299
+    }
+  },
+  "distinctGeometry": 370,
+  "planned": 540,
+  "withFittingData": 36,
+  "availablePrefixes": [
+    "d6p0/240x1",
+    "d12p0/240x1",
+    "d24p0/240x1"
+  ]
+}

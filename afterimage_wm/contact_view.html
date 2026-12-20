@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Surface contact</title>
+<style>
+*{box-sizing:border-box}body{background:#0d131a;color:#edf4fc;font:15px/1.5 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:auto;padding:32px 16px}h1{font-size:30px;margin:2px 0 6px;letter-spacing:-.04em}
+h2{margin:0;font-size:18px}p{font-size:14px;color:#acc0d3;margin:6px 0 14px}small{color:#aac3db;letter-spacing:.14em}
+section{border:1px solid #293849;background:#151f2a;border-radius:12px;margin:16px 0;padding:18px;overflow:auto}
+.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+select{color:#f4f6fa;background:#213245;border:1px solid #486179;font:inherit;padding:7px;border-radius:5px;max-width:100%}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;border-bottom:1px solid #2d3a4a;padding:9px}
+th{color:#a2b6cb;font-weight:500;font-size:12px}td:first-child,th:first-child{text-align:left}
+.track{background:#263646;width:100%;border-radius:2px;overflow:hidden;min-width:75px}.track div{height:8px;border-radius:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid section{margin:0}
+a{color:#aad8ff}svg{width:100%;display:block}svg text{fill:#b5c9df;font:12px system-ui}
+@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:18px 10px}section{padding:12px}}
+</style></head><body><main>
+<small>AFTERIMAGE &nbsp; / &nbsp; RTX 3050 LAPTOP &nbsp; / &nbsp; FROZEN 5M</small>
+<h1>Surface contact on imported meshes</h1>
+<p>58 new layouts on eight previously evaluated worlds. Predictions use identical construction actions. Live searches choose their own actions and verify them at three simulation rates.</p>
+<section><div class="flex"><h2>Prediction accuracy</h2><select id="filter" aria-label="Layout category"><option value="">All layouts</option><option value="geometry">Mesh required</option><option value="standard">Standard</option><option value="moving">Moving relay</option><option value="elastic">Higher bounce</option></select></div>
+<p id="scope"></p>
+<table><thead><tr><th>Method</th><th>Median error</th><th style="width:24%"></th><th>Within 14 cm</th><th>128 futures</th><th>Grid shift effect</th></tr></thead><tbody id="accuracy"></tbody></table>
+<p>Grid shift effect measures the change in the final prediction when the same physical mesh is sampled half a cell away on every axis. Physics-only paths use no voxel grid.</p></section>
+<div class="grid"><section><h2>Endpoint positions from above</h2><p>One action with the same initial state in every method.</p><select id="pick" aria-label="Layout"></select>
+<svg id="plot" viewBox="0 0 440 275" aria-label="Final horizontal positions relative to Rapier"></svg>
+<p>Crosshairs mark Rapier’s endpoint. The dashed circle has a 14 cm radius. The table includes height error as well.</p></section>
+<section><h2>Selected layout</h2><p id="meta"></p>
+<table><thead><tr><th>Method</th><th>3D error</th><th>Tries</th><th>Goal</th></tr></thead><tbody id="case"></tbody></table>
+<p>Tries count live candidate checks. Both mesh planners first try up to four planar proposals. They use triangle contact only if needed. The original model is included for prediction only.</p></section></div>
+<section><h2>Verified planning across all 58 layouts</h2><p>Medians across three process runs per method. Throughput includes scene setup, failed attempts and verification.</p>
+<table><thead><tr><th>Planner</th><th>Verified</th><th>Attempts</th><th>Mesh calls¹</th><th>Median query</th><th>Verified/s</th></tr></thead><tbody id="plan"></tbody></table>
+<p>¹ Number of queries that needed mesh refinement. Full search follows a failed 128-action shortlist. Median query time excludes initial setup and includes any lazy mesh work.</p></section>
+<p><a href="README.md">Methods and limitations</a> · <a href="../afterimage-chain-audit/inspect.html">Previous collision audit</a></p>
+</main><script>
+const {rows,planning}=/*DATA*/
+const el=id=>document.getElementById(id),filter=el('filter'),pick=el('pick')
+const names={network:'Original model',planar:'Planar GPU',learned:'Mesh + network',material:'Mesh + materials'}
+const color={network:'#c4a6ff',planar:'#80bfff',learned:'#ffbd70',material:'#51ddbd'}
+const label=m=>'<span style="color:'+color[m]+'">● '+names[m]+'</span>'
+const med=v=>{v=[...v].sort((a,b)=>a-b);return (v[(v.length-1)>>1]+v[v.length>>1])/2}
+const cm=x=>(100*x).toFixed(1)+' cm',ms=x=>x.toFixed(2)+' ms'
+const row=cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
+const group=q=>['elastic','moving','geometry'].find(m=>q.key.startsWith(m+'-'))||'standard'
+let subset
+function update(){
+ subset=rows.filter(q=>!filter.value||group(q)===filter.value)
+ el('scope').textContent=subset.length+' layouts · 1.2 s horizon · 120 Hz Rapier reference'
+ const max=Math.max(...Object.keys(names).map(m=>med(subset.map(q=>q[m].error))))
+ el('accuracy').innerHTML=Object.keys(names).map(m=>{
+  const d=subset.map(q=>q[m]),e=med(d.map(q=>q.error))
+  return row([label(m),cm(e),'<div class="track"><div style="background:'+color[m]+';width:'+100*e/max+'%"></div></div>',
+   d.filter(q=>q.error<=.14).length+' / '+d.length,ms(med(d.map(q=>med(q.times)))),d[0].phase===undefined?'—':cm(med(d.map(q=>q.phase)))])
+ }).join('')
+ pick.replaceChildren(...subset.map((q,i)=>new Option(q.key,i)))
+ inspect()
+}
+function inspect(){
+ const q=subset[+pick.value]
+ el('meta').textContent=q.n+' bodies · Action '+q.id+' · '+group(q)
+ el('case').innerHTML=Object.keys(names).map(m=>row([label(m),cm(q[m].error),q[m].plan?.tried??'—',q[m].plan?(q[m].plan.solved?'Solved':'Miss'):'—'])).join('')
+ const extent=Math.max(.17,...Object.keys(names).map(m=>q[m].error)),k=115/extent
+ let svg='<path d="M20 135 H420 M220 12 V258" stroke="#526980"/><circle cx="220" cy="135" r="'+.14*k+'" fill="#eaf6ff07" stroke="#b9d0e8" stroke-dasharray="4 4"/>'
+ for(const m of Object.keys(names)){
+  const p=q[m].end,x=220+k*(p[0]-q.target[0]),y=135-k*(p[2]-q.target[2])
+  svg+='<line x1="220" y1="135" x2="'+x+'" y2="'+y+'" stroke="'+color[m]+'"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+color[m]+'" stroke="#0d131a"><title>'+names[m]+' · '+cm(q[m].error)+'</title></circle>'
+ }
+ el('plot').innerHTML=svg+'<text x="10" y="265">X → &nbsp; Z ↑</text>'
+}
+el('plan').innerHTML=Object.entries(planning).map(([m,p])=>row([label(m),p.solved+' / '+p.goals,p.tried,p.shortlist_calls,ms(p.median_ms),p.with_setup_per_s.toFixed(2)])).join('')
+filter.onchange=update;pick.onchange=inspect;update()
+</script></body></html>

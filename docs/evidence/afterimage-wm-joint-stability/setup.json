@@ -1,0 +1,84 @@
+{
+  "start": "e9ee4bf41ea4a6724a95c3d3f6be0b9634dfba0961231f2bc610462c04138801",
+  "runs": [
+    [
+      "imagined",
+      "lower",
+      1
+    ],
+    [
+      "imagined",
+      "select",
+      1
+    ],
+    [
+      "imagined",
+      "dynamics",
+      1
+    ],
+    [
+      "imagined",
+      "lower",
+      2
+    ],
+    [
+      "imagined",
+      "select",
+      2
+    ],
+    [
+      "imagined",
+      "dynamics",
+      2
+    ],
+    [
+      "observed",
+      "lower",
+      1
+    ],
+    [
+      "observed",
+      "select",
+      1
+    ],
+    [
+      "observed",
+      "dynamics",
+      1
+    ]
+  ],
+  "sources": {
+    "fit_joint_stability.py": "9a12b60950feb55db0029efcd6f3bdecb4d41e16ec0cc25ab5869c7b6d48180a",
+    "mechanism.py": "de03c04a7ae7230d77d33e5497bf18875fb1953e904f73cf4fd6d74d4789ff45",
+    "mechanism_detail.py": "9650f2e14a95def59c0e3d3a2823b5876ca531013bdccb83607aa9889f4da169",
+    "fit_joint_choice.py": "012dc8573e405eec4dc338cfd9c22a5d6d5f980799ab3c86b0c033cf133e806d",
+    "two_push.py": "42f102b7a70f309300eb43dd4aedf443a211c5f73f2f6050f1c5be174ae4a292",
+    "fit_one_pair.py": "a3249035d9c9ea093ac80359ccef70cf10294b79d6ec110452ffcb4db4d2d268"
+  },
+  "control": "e1562df684450ddb5ee18dd1f3761b8509e1637ac9f067d8df052b0236f2ed62",
+  "layout": 8,
+  "common": [
+    8,
+    3,
+    2
+  ],
+  "seed": 1729,
+  "steps": 100,
+  "keep": [
+    50,
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "tail": [
+    80,
+    85,
+    90,
+    95,
+    100
+  ],
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "new_menu_seed": 81372
+}

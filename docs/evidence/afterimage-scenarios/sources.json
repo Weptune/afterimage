@@ -1,0 +1,16 @@
+{
+  "url": "https://raw.githubusercontent.com/google-deepmind/dm_control/45eab8c8187dcc87cb460cceb336c6da6a363226/dm_control/suite/",
+  "files": {
+    "cartpole.xml": "b1d184ffa2f74260a6ad3113cbf6f539a048055fcf735b7ca2dbe426dd66fc22",
+    "pendulum.xml": "6ce0aceacde5bd30bf9965d08a7f4e31e61319d85b59b03c1bda523e5710a115",
+    "finger.xml": "7d106eafc8c7ec95dd4cfb00c9216d1522862aa7bdf2ee86f64f923c551dacef",
+    "reacher.xml": "849e1e3dd8e79b8f5796bd6e32b0d7a51b916355584402d8f803d74ad35ad193",
+    "ball_in_cup.xml": "34c70aafdc3459db807acb61f401e7157cfc35369bbcb712eda0e820ccb3a4f5",
+    "walker.xml": "e8b6dd3bb40826dffed0faed978d9c5dd0aead7efaa28c27c4bb2df663af874c",
+    "cheetah.xml": "47e3152e1213d6895ef36b36bbd399f1c7e0edf7d39f05675cd72bc5fbc14faa",
+    "hopper.xml": "6e86c37515e34af796af664c4e24e0586e4047fe5243f304de119e83769048b8",
+    "common/skybox.xml": "71db77c7c88dd4e1b54eb394deecfba673bbf539d110de68aa229dee00abf107",
+    "common/visual.xml": "1e338ca511de35b902c4ca944d857c23fe4e7a5aea46a475cdc317dd454245b0",
+    "common/materials.xml": "83ee4f7d3f0c9b3003ad121c2c35169a32a922c437321278f27db60d577ccfac"
+  }
+}
