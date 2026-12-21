@@ -26,7 +26,7 @@ Open <http://127.0.0.1:4176/#goal> and it starts looking for a launch that hits 
 
 You can also build a scene from blocks and balls, or import a GLB, OBJ, FBX or STL file. Stop it at any moment, change something, and play it again from there.
 
-These commands download only the sandbox, about 8 MB. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
+These commands download only the sandbox, about 10 MB. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
 
 ## Use it with robots
 
