@@ -19,7 +19,7 @@ There are two physics engines, and you can start with only the first.
 You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 22 or newer. No GPU, account or Python is needed for this part.
 
 ```bash
-git clone -b exp/afterimage-wm-v1 --depth 1 --filter=blob:none --sparse https://github.com/Weptune/afterimage.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Weptune/afterimage.git
 cd afterimage
 git sparse-checkout set sandbox
 npm --prefix sandbox ci
