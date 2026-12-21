@@ -1,6 +1,6 @@
 # World systems
 
-Open [the offline sandbox](dist/Afterimage.html#pendulum) or choose **Pendulum relay** from the scene menu. Press Space and watch the orange striker accelerate through the teal zone. The striker hits the blue paddle, which swings around its axle and tips the row. Reset, uncheck **Enabled** under **World → Acceleration zone 1**, then press Space again.
+[Open it on the local server](http://127.0.0.1:4176/#pendulum) or choose **Pendulum relay** from the scene menu. Press Space and watch the orange striker accelerate through the teal zone. The striker hits the blue paddle, which swings around its axle and tips the row. Reset, uncheck **Enabled** under **World → Acceleration zone 1**, then press Space again.
 
 To search for a launch with the zone disabled, reset, select the striker and enter **Knock over all the dominoes**. The search varies the initial velocity of the selected body. **Check timestep sensitivity** compares that same action across three integration rates. Export a chosen future to save its starting world and launch.
 

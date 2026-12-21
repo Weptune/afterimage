@@ -1,0 +1,4 @@
+numpy==1.26.4
+mujoco==3.17.0
+# Supplies the public XML assets used by the replay and motor checks.
+gymnasium==1.4.0
