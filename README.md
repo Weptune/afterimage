@@ -1,79 +1,67 @@
 # Afterimage
 
-Load a 3D world on your laptop, type what you want to happen, and Afterimage searches simulated futures for actions that get there. Every answer is replayed in the full physics engine before you see it.
+**Type what you want to happen in a 3D world. Afterimage simulates hundreds of attempts on your laptop and shows you one that works.**
 
-![A robot arm is asked to knock over the orange parcel without touching the blue one, and does it](sandbox/media/goal-search.gif)
+[![Three goals typed in English and solved: a ball arcs over a wall into a gold block, a ball topples a line of dominoes, and a cue ball bounces off a rail into the red ball](docs/media/afterimage-studies.gif)](docs/media/afterimage-studies.mp4)
 
-I'm building it so that anyone with an ordinary laptop can ask "what if?" about a world they control, without needing a lab's compute or its permission. You can stop a scene at any moment, change something and play it again from there, or give it a goal and let it look for a way.
+*Three goals, 256 simulated launches each. [Watch the full quality video](docs/media/afterimage-studies.mp4). It shows a newer demo page that isn't in this repository yet. The sandbox below runs the same kind of search.*
 
-It's a research project by one person, so expect rough edges.
+## Try it
 
-## Run it
-
-You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 22 or newer.
+You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) 22 or newer. You don't need a GPU or an account.
 
 ```bash
-git clone -b exp/afterimage-wm-v1 --depth 1 --filter=blob:none --sparse https://github.com/Weptune/afterimage.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Weptune/afterimage.git
 cd afterimage
 git sparse-checkout set sandbox
 npm --prefix sandbox ci
 npm --prefix sandbox start
 ```
 
-Then open <http://127.0.0.1:4176/#goal> to watch it search for a launch that hits a target without touching an obstacle.
+Open <http://127.0.0.1:4176/#goal> and it starts looking for a launch that hits the bumper without touching the first obstacle. Then type your own goal:
 
-That gets you the sandbox alone, about 8 MB. The full repository is around 1 GB because it includes the experiment data. Run `git sparse-checkout disable` if you want the rest.
+- `Hit obstacle 1 then hit the end bumper`
+- `Hit the end bumper within 2 seconds`
+- `Travel at least 5 m and rise 1 m`
 
-**For robot arms and other MuJoCo models**, add Python 3.10, 3.11 or 3.12. The [MuJoCo setup](sandbox/README.md#set-up-mujoco) is two more commands, and the same page has fixes for common errors.
+You can also build a scene from blocks and balls, or import a GLB, OBJ, FBX or STL file. Stop it at any moment, change something, and play it again from there.
 
-## What it can do
+These commands download only the sandbox, about 8 MB. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
 
-| Works now | Doesn't work yet |
-| --- | --- |
-| Import GLB, glTF, OBJ, FBX, STL and other 3D files, or MuJoCo models with their motors | Building a scene from a video |
-| Goals in English, such as "touch the orange parcel, then orange touches gold" | Free-form language. The vocabulary is fixed and it shows you how it read your sentence |
-| Search over launches in the browser, or over motor commands in MuJoCo | Long tasks. Plans so far last a few seconds |
-| Check each plan by replaying it from the start | Promising the plan works on a real robot, where the physics will differ |
+## Use it with robots
 
-## Results so far
+<img src="sandbox/media/goal-search.gif" width="480" alt="A robot arm knocks over the orange parcel without touching the blue one">
 
-| Test | Result |
-| --- | --- |
-| [12 short goals](docs/evidence/afterimage-scenarios/README.md) on eight DeepMind Control models | Solved 10. Holding still solved none |
-| [24 goals, three seeds each](docs/evidence/afterimage-scenario-v2/README.md), on eight more models | Plain physics search solved 54 of 72. Screening with a coarser timestep solved 49 in 62% of the time |
-| [Hidden changes to mass, gravity and friction](docs/evidence/afterimage-incomplete-physics/README.md), one demonstration, one attempt | My learned model solved 78 of 180. A simple estimator that runs five simulations solved 102. Knowing the true physics solves 150 |
-| [What a world model remembers](docs/evidence/confirmatory-r3-cd/README.md) after the camera goes dark and it gets one partial glimpse | Updating memory view by view got both answers right 74.1% and 71.6% of the time on two test sets. Wiping it got 47.8% and 48.3% |
+Afterimage also opens MuJoCo models, such as an arm, a walker or your own MJCF file. There it searches for motor commands, and it replays the whole motion from the start before calling it solved.
 
-The third row is a loss for the learned model. [Tracing it](docs/evidence/afterimage-v2-diagnostic/README.md) showed that it barely reacts to changes in mass. Giving it the correct masses takes it from 78 to 116. It didn't beat plain physics on the 24 goals either, so the sandbox uses plain physics by default.
+This part needs Python 3.10, 3.11 or 3.12 and [two more commands](sandbox/README.md#set-up-mujoco).
 
-These are small tests on short goals that I wrote myself. Each linked page says what the numbers don't show.
+## Why I'm building it
+
+I think anyone with an ordinary laptop should be able to ask "what if?" about a world they control, without needing a lab's compute or its permission.
+
+## How well it works
+
+- It solved [10 of 12 short goals](docs/evidence/afterimage-scenarios/README.md) on eight DeepMind Control models. On [24 more goals](docs/evidence/afterimage-scenario-v2/README.md), tried three times each, it solved 54 of 72.
+- It struggles when the model's masses or friction are wrong. In [that test](docs/evidence/afterimage-incomplete-physics/README.md) my learned model got one demonstration and solved 78 of 180 goals. A simple estimator solved 102, so the sandbox uses plain physics by default.
+- It understands a fixed set of phrases. It shows you how it read your goal before it runs, and tells you when it can't.
+- The goals so far take a few seconds of simulated time. A plan that works here may not work on a real robot.
 
 ## Papers
 
-- [Preprint on Zenodo](https://doi.org/10.5281/zenodo.25075704): what a world model should keep when it sees only part of a scene again. There's a [plain write-up](https://www.weptune.dev/research/afterimage) too.
-- [What Must a World Model Remember Before It Knows the Question?](paper/main.pdf): the longer draft that grew out of it, still in progress ([reading guide](paper/README.md)).
-- [Preserving Evidence Across Resets](paper_ve/main.pdf): a separate draft about placing objects so that a camera can still check the work after a restart.
-
 None of these has been peer reviewed.
 
-## What's in the repository
+- [What should a world model forget when it looks again?](https://www.weptune.dev/research/afterimage) A short write-up, with the [preprint on Zenodo](https://doi.org/10.5281/zenodo.25075704).
+- [What Must a World Model Remember Before It Knows the Question?](paper/main.pdf) A longer draft on the same subject.
+- [Preserving Evidence Across Resets](paper_ve/main.pdf) A separate draft on placing objects so a camera can still check the work after a restart.
 
-| Folder | Contents |
-| --- | --- |
-| [`sandbox`](sandbox/README.md) | The tool: editor, goal search and MuJoCo bridge |
-| `afterimage_wm` | The learned physics model (V2) and its training code |
-| `artifacts` | Trained weights, including the V2 checkpoint |
-| [`docs/evidence`](docs/evidence) | Results, raw runs and figures for each experiment |
-| `afterimage`, `scripts`, `configs` | The maze world models from the memory studies |
-| `paper`, `paper_ve` | Paper sources |
-| `mujoco_afterimage`, `afterimage_3d`, `afterimage_sdk`, `verifiable_exec` | Code for the object placement paper |
+## More
 
-The older project README, with the commands for the memory and placement studies, is in the [research notes](docs/RESEARCH_NOTES.md).
+- [Sandbox setup and common errors](sandbox/README.md)
+- [Guide to the editor](sandbox/GUIDE.md) and [to prompts for robots](sandbox/SCENARIOS.md)
+- [Experiments and how to rerun them](sandbox/EXPERIMENTS.md)
+- [Research notes](docs/RESEARCH_NOTES.md) from the earlier memory and placement studies
 
-## Get in touch
+Found a bug, or a goal it should handle? [Open an issue](https://github.com/Weptune/afterimage/issues).
 
-If you try it and it breaks, please [open an issue](https://github.com/Weptune/afterimage/issues). I'd also like to hear about worlds or goals it should handle and doesn't.
-
-## License
-
-[MIT](LICENSE). The original baseline comes from [Mini Dreamer](https://github.com/tomaszwi66/mini-dreamer-world-model) by Tomasz Wietrzykowski. See the [attribution](ATTRIBUTION.md).
+[MIT license](LICENSE). The first version was built on [Mini Dreamer](https://github.com/tomaszwi66/mini-dreamer-world-model) by Tomasz Wietrzykowski ([attribution](ATTRIBUTION.md)).
