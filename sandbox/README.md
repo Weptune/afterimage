@@ -28,7 +28,7 @@ npm --prefix sandbox start
 
 Open <http://127.0.0.1:4176/>. Leave the terminal running while you use it.
 
-This downloads about 8 MB of the repository and 90 MB of npm packages. The full repository is around 1 GB because it includes the experiment data. If you want the rest later, run `git sparse-checkout disable`.
+This downloads about 10 MB of the repository and 90 MB of npm packages. The full repository is around 1 GB because it includes the experiment data. If you want the rest later, run `git sparse-checkout disable`.
 
 `npm start` also builds `sandbox/dist/Afterimage.html`. That one file is the whole browser editor. It works offline, without the server, and you can copy it to another computer.
 
