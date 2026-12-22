@@ -7,3 +7,4 @@ upstream/mini-dreamer/
 runs/
 website/media/
 MUJOCO_LOG.TXT
+/outputs/
