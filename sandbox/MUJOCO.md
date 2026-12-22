@@ -2,7 +2,7 @@
 
 [Open the sweep arm on the default port](http://127.0.0.1:4176/#mujoco) · [MJCF](examples/Sorter.xml) · [Saved run](examples/Sweep.aiworld) · [Verification](../docs/evidence/afterimage-native-mujoco/README.md)
 
-Run `npm start` in `sandbox` with Node, the sandbox dependencies and the project Python environment. The tested versions are MuJoCo 3.17.0 and Gymnasium 1.4.0. Only the parity suite needs Gymnasium. Set PORT to choose another port. If another server was started before this integration, use the new server's URL. A built standalone HTML file can still convert the limited primitive MJCF subset to Rapier offline.
+[Install the Python packages](README.md#set-up-mujoco) first, then run `npm start` in `sandbox`. The tested versions are MuJoCo 3.17.0 and Gymnasium 1.4.0. Only the tests and benchmarks need Gymnasium. Set PORT to choose another port. If another server was started before this integration, use the new server's URL. A built standalone HTML file can still convert the limited primitive MJCF subset to Rapier offline.
 
 ## Import and control
 
@@ -37,4 +37,4 @@ Open trusted MJCF only. The worker is a local process, not a security sandbox. S
 
 The local viewer limits inputs to 512 files and 64 MiB, and supports up to 1,024 bodies, 5,000 geoms, 512 actuators and 3,000 velocity coordinates, subject to geometry and response-size budgets. Timelines are bounded to 30,000 solver steps and 2,401 sampled frames with additional memory limits for large models. Sessions expire after 30 minutes idle. Keep a saved file to resume later. An operation has a 60-second timeout. Save fidelity across different MuJoCo versions and platforms is not guaranteed.
 
-Run `npm run test:mujoco` from the sandbox to test the live local browser workflow. From the repository root run `.\.venv\Scripts\python.exe -B sandbox/mujoco_native/verify.py` for the independent numerical comparison. Neither command trains a model.
+Run `npm run test:mujoco` from the sandbox to test the live local browser workflow. From the root of a full clone run `.\.venv\Scripts\python.exe -B sandbox/mujoco_native/verify.py` (`.venv/bin/python` on macOS and Linux) for the independent numerical comparison. Neither command trains a model.

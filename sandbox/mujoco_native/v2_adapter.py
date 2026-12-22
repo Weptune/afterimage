@@ -52,7 +52,7 @@ def encode(m,d,ids):
             continue
         j=m.body_jntadr[b]
         k=m.jnt_type[j]
-        if k not in (mj.mjtJoint.mjJNT_HINGE,mj.mjtJoint.mjJNT_BALL):
+        if int(k) not in (mj.mjtJoint.mjJNT_HINGE,mj.mjtJoint.mjJNT_BALL):
             continue
         for x,y in [(b,parent),(parent,b)]:
             def local(i):
