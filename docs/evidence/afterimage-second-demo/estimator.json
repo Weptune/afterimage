@@ -1,0 +1,122 @@
+{
+  "archived": {
+    "attempts": 180,
+    "archivedEstimator": 106,
+    "newFit": 136,
+    "gained": 36,
+    "lost": 6,
+    "points": 16.67,
+    "interval": [
+      7.22,
+      26.11
+    ],
+    "byWorld": {
+      "inverted_pendulum": [
+        11,
+        14
+      ],
+      "inverted_double_pendulum": [
+        10,
+        15
+      ],
+      "reacher": [
+        6,
+        6
+      ],
+      "pusher_v5": [
+        17,
+        18
+      ],
+      "swimmer": [
+        18,
+        18
+      ],
+      "half_cheetah": [
+        10,
+        13
+      ],
+      "ant": [
+        11,
+        10
+      ],
+      "hopper": [
+        5,
+        11
+      ],
+      "walker2d_v5": [
+        7,
+        13
+      ],
+      "humanoid": [
+        11,
+        18
+      ]
+    },
+    "seconds": {
+      "archivedMedian": 0.061,
+      "archivedMax": 1.2,
+      "newMedian": 0.29,
+      "newMax": 12.65
+    }
+  },
+  "fresh": {
+    "attempts": 720,
+    "archivedEstimator": 393,
+    "newFit": 497,
+    "gained": 134,
+    "lost": 30,
+    "points": 14.44,
+    "interval": [
+      7.22,
+      22.08
+    ],
+    "byWorld": {
+      "inverted_pendulum": [
+        34,
+        45
+      ],
+      "inverted_double_pendulum": [
+        35,
+        50
+      ],
+      "reacher": [
+        24,
+        24
+      ],
+      "pusher_v5": [
+        69,
+        67
+      ],
+      "swimmer": [
+        67,
+        69
+      ],
+      "half_cheetah": [
+        41,
+        50
+      ],
+      "ant": [
+        43,
+        52
+      ],
+      "hopper": [
+        28,
+        55
+      ],
+      "walker2d_v5": [
+        18,
+        30
+      ],
+      "humanoid": [
+        34,
+        55
+      ]
+    },
+    "seconds": {
+      "archivedMedian": 0.077,
+      "archivedMax": 1.2,
+      "newMedian": 0.2,
+      "newMax": 29.72
+    }
+  }
+}

@@ -12,9 +12,11 @@ function measurement(model,r,v){
 
 function examples(m,demo){
   const list=[]
-  if(demo)list.push('Knock over the orange parcel without touching the blue parcel',
+  if(demo===true)list.push('Knock over the orange parcel without touching the blue parcel',
     'Tool touches orange parcel then orange parcel touches gold parcel',
     'Knock over the orange parcel and keep the blue parcel still')
+  if(demo==='agent'||(m.bodies.some(b=>b.name==='torso')&&m.actuators.length===6&&m.joints[0]?.name==='rootx'))
+    list.push('Move torso by at least 8 m along +X')
   const free=m.joints.find(j=>j.kind==='free'&&!m.driven.includes(j.body))
   if(free&&m.driven.length)list.push('Touch #'+free.body,'Move #'+free.body+' 10 cm')
   const joints=m.joints.filter(j=>['hinge','slide'].includes(j.kind))
@@ -106,6 +108,8 @@ export class ScenarioPanel{
   clear(){
     const text=$('mjPrompt').value.trim(),box=$('mjRules')
     this.parsed=null
+    this.panel.invalidatePlanRisk?.()
+    this.panel.invalidateAuditDerived?.()
     box.className=''
     this.message('Search starts at the cursor')
     this.method()
@@ -210,6 +214,7 @@ export class ScenarioPanel{
       $('mjMode').value=recipe.mode
       p.controls(recipe.values)
       $('mjSchedule').value=recipe.schedule.length?JSON.stringify(recipe.schedule):''
+      p.acceptedPlan={start,steps,recipe}
       this.show(out.verification.goal)
       this.method(r)
       this.message('Goal verified · '+(r.baseline?.ok?'held controls suffice · ':r.screen?'':r.tried+' trials · ')+time,'good')

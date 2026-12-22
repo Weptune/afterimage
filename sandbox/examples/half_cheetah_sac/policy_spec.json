@@ -1,0 +1,102 @@
+{
+  "format": "afterimage-frozen-policy",
+  "version": 1,
+  "policy_id": "sb3-sac-halfcheetah-v3",
+  "name": "HalfCheetah-v3 SAC (RL Zoo)",
+  "algorithm": "SAC (deterministic actor mean)",
+  "architecture": "MLP 17 -> 256 (ReLU) -> 256 (ReLU) -> 6 (tanh)",
+  "weights_file": "sac_halfcheetah_v3_actor.npz",
+  "weights_sha256": "6cb8cc2425b8df885a191b1b6e45f92e1782357605b3a7d14e0ddf4d3b29f27c",
+  "xml_file": "half_cheetah.xml",
+  "xml_sha256": "11797a5d69e8ac955e89ca6fdd3a0087f1c990094fda401ac51420de1b6c5494",
+  "source": {
+    "repository": "https://github.com/DLR-RM/rl-trained-agents",
+    "commit": "cd35bde610f4045bf2e0731c8f4c88d22df8fc85",
+    "path": "sac/HalfCheetah-v3_1/HalfCheetah-v3.zip",
+    "license": "MIT",
+    "sb3_version": "0.10.0a4",
+    "upstream_zip_sha256": "63ac27ae0c2ffe0428ded7bf93c6981c2f638352ae9d2770afc55c9ce2fdfba8",
+    "training_timesteps": 1000000
+  },
+  "model_contract": {
+    "base_dt": 0.01,
+    "joints": [
+      {"name": "rootx", "type": "slide", "axis": [1.0, 0.0, 0.0]},
+      {"name": "rootz", "type": "slide", "axis": [0.0, 0.0, 1.0]},
+      {"name": "rooty", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "bthigh", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "bshin", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "bfoot", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "fthigh", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "fshin", "type": "hinge", "axis": [0.0, 1.0, 0.0]},
+      {"name": "ffoot", "type": "hinge", "axis": [0.0, 1.0, 0.0]}
+    ],
+    "actuators": [
+      {"name": "bthigh", "joint": "bthigh", "ctrlrange": [-1.0, 1.0]},
+      {"name": "bshin", "joint": "bshin", "ctrlrange": [-1.0, 1.0]},
+      {"name": "bfoot", "joint": "bfoot", "ctrlrange": [-1.0, 1.0]},
+      {"name": "fthigh", "joint": "fthigh", "ctrlrange": [-1.0, 1.0]},
+      {"name": "fshin", "joint": "fshin", "ctrlrange": [-1.0, 1.0]},
+      {"name": "ffoot", "joint": "ffoot", "ctrlrange": [-1.0, 1.0]}
+    ]
+  },
+  "observation": {
+    "kind": "qpos_qvel",
+    "qpos_start": 1,
+    "qpos_end": null,
+    "qvel_clip": null,
+    "normalization": null,
+    "dim": 17,
+    "labels": [
+      "rootz (m)",
+      "rooty (rad)",
+      "bthigh (rad)",
+      "bshin (rad)",
+      "bfoot (rad)",
+      "fthigh (rad)",
+      "fshin (rad)",
+      "ffoot (rad)",
+      "rootx_vel (m/s)",
+      "rootz_vel (m/s)",
+      "rooty_vel (rad/s)",
+      "bthigh_vel (rad/s)",
+      "bshin_vel (rad/s)",
+      "bfoot_vel (rad/s)",
+      "fthigh_vel (rad/s)",
+      "fshin_vel (rad/s)",
+      "ffoot_vel (rad/s)"
+    ]
+  },
+  "action": {
+    "dim": 6,
+    "squash": "tanh",
+    "low": [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0],
+    "high": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "frame_skip": 5,
+    "control_period_s": 0.05,
+    "control_hz": 20.0,
+    "actuator_names": [
+      "bthigh",
+      "bshin",
+      "bfoot",
+      "fthigh",
+      "fshin",
+      "ffoot"
+    ]
+  },
+  "runtime": {
+    "backend": "numpy_mlp_float64",
+    "dtype": "float64",
+    "deterministic": true,
+    "hidden_activation": "relu",
+    "reset_key": -1
+  },
+  "reference_parity": {
+    "steps": 50,
+    "physics_ticks": 250,
+    "single_step_max_act_diff_vs_pytorch_f32": 8.344650268554688e-07,
+    "rollout_max_obs_diff_vs_pytorch_f64": 2.7043611794397293e-10,
+    "rollout_max_act_diff_vs_pytorch_f64": 5.5150883859766964e-11,
+    "final_torso_x_m": 10.2583
+  }
+}

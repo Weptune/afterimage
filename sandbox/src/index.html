@@ -23,6 +23,8 @@
   </div>
   <button id="explore" class="outline" title="Explore futures"><i data-icon="Waypoints"></i>Explore<span class="long"> futures</span></button>
   <button id="compare" class="outline" title="Compare V2 with conventional physics"><i data-icon="GitCompareArrows"></i>V2<span>Compare</span></button>
+  <button id="hiddenBtn" class="outline" title="What could be hidden here?"><i data-icon="Search"></i>Hidden<span>?</span></button>
+  <button id="hidExit" class="hid outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <button id="v2Exit" class="v2 outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <div id="mjTitle" class="mj"></div>
   <button id="mjSave" class="mj outline"><i data-icon="Download"></i>Save .aiworld</button>
@@ -143,8 +145,9 @@
 <aside class="mj" id="mjPanel">
   <section><h2>Native MuJoCo</h2><div id="mjInfo"></div>
     <label>Start state<select id="mjKey"></select></label>
-    <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option></select></label>
+    <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option><option value="learned">Frozen AI policy</option></select></label>
     <div id="mjGains"><label>Kp<input type="number" id="mjKp" value="42" min="0" step="any"></label><label>Kd<input type="number" id="mjKd" value="9" min="0" step="any"></label></div>
+    <div id="mjLearnedBox" hidden><label>Frozen agent<select id="mjLearnedPolicy"></select></label><p id="mjLearnedMeta" class="note"></p></div>
     <p id="mjNote" class="note"></p>
   </section>
   <section><h3 id="mjActTitle">Actuators</h3><div id="mjControls"></div>
@@ -159,10 +162,51 @@
     <div class="mjRow"><button class="outline" id="mjStep">Step</button><button class="outline" id="mjReset">Reset</button></div>
   </section>
 </aside>
+<aside id="hidPanel" class="hid">
+  <div class="hidHead">
+    <h2>What could be hidden here?</h2>
+    <div class="hidBadgeRow">
+      <span id="hidRung">Rung 2 · Missing-law discovery</span>
+      <span id="hidTwinBadge">Clip 1 diff: 0.000 m</span>
+    </div>
+    <p id="hidClipNote">Loading the hidden-tether demo…</p>
+  </div>
+  <section>
+    <h3>Hidden world variant</h3>
+    <div class="hidTabs" role="group" aria-label="Hidden world variant">
+      <button type="button" id="hidVarTether" aria-pressed="true">Hidden tether</button>
+      <button type="button" id="hidVarFree" aria-pressed="false">No tether</button>
+    </div>
+    <p>Both worlds produce the exact same first push because the ball never crosses the tether threshold.</p>
+  </section>
+  <section>
+    <h3>Surviving explanations <span class="muted">Predicted test paths</span></h3>
+    <div id="hidList"></div>
+  </section>
+  <section>
+    <h3>Suggested test</h3>
+    <div class="hidActionBox">
+      <div id="hidTestSummary">Choosing a revealing test…</div>
+      <div class="hidActionMeta"><span id="hidTestMeta"></span><span>1 test clip</span></div>
+      <button type="button" id="hidRunTest" class="primary" disabled>Run suggested test</button>
+      <div class="hidPair">
+        <button type="button" id="hidReplayPlan" class="outline" disabled>Replay goal plan</button>
+        <button type="button" id="hidResetDemo" class="outline">Reset demo</button>
+      </div>
+    </div>
+    <div id="hidPlanCard" hidden></div>
+    <div id="hidStatus" role="status"></div>
+  </section>
+</aside>
 <div id="center">
   <div id="stage">
     <canvas id="viewport" tabindex="0" aria-label="3D world. Drag objects to move, drag empty space to orbit."></canvas>
     <div id="mjBadge" class="mj">MuJoCo</div>
+    <div id="hidOverlay" class="hid">
+      <span class="c1"><i></i>Clip 1 (identical)</span>
+      <span class="obs"><i></i>Observed test</span>
+      <span class="plan"><i></i>Updated goal plan</span>
+    </div>
     <div class="v2" id="v2Legend">
       <button id="v2Observed" aria-pressed="true" class="v2Truth">Recording</button>
       <button id="v2Learned" aria-pressed="false" class="v2Learned" hidden>V2 + physics</button>
@@ -189,6 +233,46 @@
     <div id="toast" role="status" hidden></div>
     <div id="boot">Loading physics…</div>
   </div>
+  <section class="mj" id="mjAuditDock" hidden aria-label="Counterfactual controller audit workspace">
+    <div class="auditDockHead">
+      <div class="auditDockTitle">
+        <b>Counterfactual audit</b>
+        <span id="mjAuditDockSub" class="muted"></span>
+      </div>
+      <div class="auditDockBadges">
+        <span id="mjAuditReplayBadge" class="auditPill replay">Replay: —</span>
+        <span id="mjAuditStabBadge" class="auditPill neutral">Stability: not checked</span>
+      </div>
+      <div class="auditDockTabs" role="tablist">
+        <button type="button" class="active" data-tab="compare" id="mjAuditTabCompare">Comparison</button>
+        <button type="button" data-tab="sweep" id="mjAuditTabSweep">Mass sweep</button>
+        <button type="button" data-tab="stability" id="mjAuditTabStab">Stability</button>
+      </div>
+      <div class="auditDockActions">
+        <button type="button" class="outline auditMini" id="mjAuditDockStab" title="Check sensitivity across 1x, 2x, and 4x physics substeps at frozen control rate">Check stability</button>
+        <button type="button" class="outline auditMini" id="mjAuditExport" disabled title="Download full-resolution reproducible audit JSON">Export JSON</button>
+        <button type="button" class="outline auditMini" id="mjAuditExit" title="Return to untouched original timeline">Exit audit</button>
+      </div>
+    </div>
+    <div class="auditDockBody">
+      <div id="mjAuditPaneCompare" class="auditCompareGrid">
+        <div class="auditLeftCol">
+          <div id="mjAuditCards" class="auditCards"></div>
+          <div id="mjAuditDivergence" class="auditDiv"></div>
+        </div>
+        <div class="auditRightCol">
+          <div id="mjAuditPlot" class="auditPlot"></div>
+        </div>
+      </div>
+      <div id="mjAuditPaneSweep" class="auditSweepPane" hidden>
+        <div id="mjAuditSweepMeta" class="auditMetaRow"></div>
+        <div id="mjAuditSweepOut" class="auditSweep"></div>
+      </div>
+      <div id="mjAuditPaneStab" class="auditStabPane" hidden>
+        <div id="mjAuditStabOut" class="auditStab">Click "Check stability" to evaluate 1×, 2×, and 4× physics substeps at the frozen controller update period.</div>
+      </div>
+    </div>
+  </section>
   <div class="mj" id="mjTransport">
     <form id="mjScenario">
       <div class="heading">
@@ -287,6 +371,74 @@
   <section><h3>Native state</h3><div id="mjCounts"></div><div id="mjCheck"></div>
     <label>Focus on body<select id="mjFocus"></select></label>
     <label class="line">Geometry group<select id="mjGroup"></select></label>
+  </section>
+  <section id="mjAuditBox">
+    <div class="auditHead">
+      <h3>Counterfactual controller audit</h3>
+    </div>
+    <div id="mjAuditPolicy" class="auditPolicy note">Simulate with a controller to capture a verified baseline policy.</div>
+    <label>Intervene on body<select id="mjAuditBody" aria-label="Target body for mass intervention"></select></label>
+    <div class="auditSliderRow">
+      <div class="auditScaleTop">
+        <label for="mjAuditScaleNum">Mass &amp; inertia</label>
+        <div class="auditScaleInputs">
+          <input type="number" id="mjAuditScaleNum" min="0.05" max="20" step="0.05" value="1.5" aria-label="Mass scale multiplier">
+          <span>×</span>
+        </div>
+      </div>
+      <div id="mjAuditMassReadout" class="note"></div>
+      <input type="range" id="mjAuditScale" min="0.25" max="5.0" step="0.05" value="1.5" aria-label="Mass and inertia scale">
+      <div class="auditPresets" role="group" aria-label="Mass scale presets">
+        <button type="button" data-scale="1.0">1.0×</button>
+        <button type="button" data-scale="1.5">1.5×</button>
+        <button type="button" data-scale="2.0">2.0×</button>
+        <button type="button" data-scale="3.5">3.5×</button>
+        <button type="button" data-scale="5.0">5.0×</button>
+      </div>
+    </div>
+    <div class="mjRow">
+      <button type="button" class="primary" id="mjAuditRun" disabled title="Compare Original, Fixed Replay, and Reactive execution under this mass change">Run audit</button>
+      <button type="button" class="outline" id="mjAuditSweep" disabled title="Sweep discrete mass scales across all 4 outcome regimes">Mass sweep</button>
+    </div>
+    <div class="mjRow">
+      <button type="button" class="outline" id="mjAuditStabBtn" disabled title="Test sensitivity across 1x, 2x, and 4x integration frequencies at frozen control period">Check stability</button>
+    </div>
+  </section>
+  <section id="mjHiddenBox">
+    <h3>Recording &amp; hidden check</h3>
+    <label>Branch<select id="mjBranch" aria-label="Model branch"></select></label>
+    <div id="mjRecSource" class="note">No recording loaded. Load a recording JSON to fit or check hidden effects.</div>
+    <div class="mjRow">
+      <button type="button" class="outline" id="mjLoadRec">Load recording</button>
+      <button type="button" class="outline" id="mjExportRec" title="Export current simulated timeline as recording JSON">Export clip</button>
+    </div>
+    <details id="mjDemoBox">
+      <summary>Synthetic demo fixtures (isolated)</summary>
+      <p class="note">Generates a labeled synthetic fixture on a copy without changing your model or timeline.</p>
+      <div class="mjRow">
+        <button type="button" class="outline" id="mjDemoShift">Shift fixture</button>
+        <button type="button" class="outline" id="mjDemoTether">Tether fixture</button>
+      </div>
+    </details>
+    <div class="mjRow">
+      <button type="button" class="outline" id="mjFitBtn" disabled title="Preview mass, gravity and friction fit on a copy">Fit preview</button>
+      <button type="button" class="outline" id="mjApplyFitBtn" disabled title="Apply previewed fit to a new branch (keeps original)">Apply branch</button>
+    </div>
+    <div id="mjFitInfo" class="note" hidden></div>
+    <div id="mjHiddenRung" class="note"></div>
+    <label id="mjTrackWrap" hidden>Track body<select id="mjTrackBody" aria-label="Tracked body for predicted paths"></select></label>
+    <div class="mjRow">
+      <button type="button" class="outline" id="mjHiddenBtn" disabled title="Inspect surviving explanations for loaded Clip 1">Check hidden</button>
+      <button type="button" class="primary" id="mjLoadClip2Btn" disabled title="Upload Clip 2 recording to test surviving explanations">Load Clip 2</button>
+    </div>
+    <div class="mjRow">
+      <button type="button" class="outline" id="mjExportTestBtn" disabled title="Download full-precision suggested test controls JSON">Export test u</button>
+      <button type="button" class="outline" id="mjConfBtn" title="Evaluate current plan or edited controls on this exact branch state">Plan risk</button>
+    </div>
+    <input type="file" id="mjRecFile" accept=".json" hidden>
+    <input type="file" id="mjRecFile2" accept=".json" hidden>
+    <div id="mjHiddenList"></div>
+    <div id="mjConfidence" hidden></div>
   </section>
   <section><h3>Joint positions</h3><div id="mjJoints"></div></section>
   <section><h3>Actuator forces</h3><div id="mjForces"></div></section>

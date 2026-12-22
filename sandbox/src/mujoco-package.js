@@ -49,6 +49,10 @@ export function portable(packet,info,first,trace){
     root:pkg.root,files:pkg.files.filter(f=>used.has(f.name.replaceAll('\\','/'))),
     version:model.version,key:trace.key,ctrl:trace.ctrl,final:trace.final,settings:trace.settings,
     ...(trace.scenario?{scenario:trace.scenario}:{}),
+    ...(trace.calibration?{calibration:trace.calibration}:{}),
+    ...(trace.controller_recipe?{controller_recipe:trace.controller_recipe}:{}),
+    ...(trace.policy_provenance?{policy_provenance:trace.policy_provenance}:{}),
+    ...(trace.audit?{audit:trace.audit}:{}),
     joints:model.joints,actuators:model.actuators,sensors:model.sensors}}}
   const out={...world,name:info.name,gravity:coord.position(model.gravity),context}
   validateContext({items:[],context})

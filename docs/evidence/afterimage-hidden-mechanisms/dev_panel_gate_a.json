@@ -1,0 +1,1204 @@
+{
+  "total_worlds": 48,
+  "clean_worlds": 16,
+  "mechanism_worlds": 32,
+  "mechanism_dormant_in_clip1": 7,
+  "mechanism_active_in_clip1": 25,
+  "all_worlds": {
+    "worlds": 48,
+    "attempts": 192,
+    "ignore_base_solved": 82,
+    "ignore_shifted_solved": 113,
+    "informed_solved": 145,
+    "ignore_base_pct": 42.71,
+    "ignore_shifted_pct": 58.85,
+    "informed_pct": 75.52,
+    "gain_vs_shifted_pp": 16.67,
+    "gain_vs_base_pp": 32.81
+  },
+  "with_mechanism": {
+    "worlds": 32,
+    "attempts": 128,
+    "ignore_base_solved": 53,
+    "ignore_shifted_solved": 62,
+    "informed_solved": 94,
+    "ignore_base_pct": 41.41,
+    "ignore_shifted_pct": 48.44,
+    "informed_pct": 73.44,
+    "gain_vs_shifted_pp": 25.0,
+    "gain_vs_base_pp": 32.03
+  },
+  "clean_only": {
+    "worlds": 16,
+    "attempts": 64,
+    "ignore_base_solved": 29,
+    "ignore_shifted_solved": 51,
+    "informed_solved": 51,
+    "ignore_base_pct": 45.31,
+    "ignore_shifted_pct": 79.69,
+    "informed_pct": 79.69,
+    "gain_vs_shifted_pp": 0.0,
+    "gain_vs_base_pp": 34.38
+  },
+  "mechanism_dormant_clip1_only": {
+    "worlds": 7,
+    "attempts": 28,
+    "ignore_base_solved": 12,
+    "ignore_shifted_solved": 16,
+    "informed_solved": 20,
+    "ignore_base_pct": 42.86,
+    "ignore_shifted_pct": 57.14,
+    "informed_pct": 71.43,
+    "gain_vs_shifted_pp": 14.29,
+    "gain_vs_base_pp": 28.57
+  },
+  "mechanism_active_clip1_only": {
+    "worlds": 25,
+    "attempts": 100,
+    "ignore_base_solved": 41,
+    "ignore_shifted_solved": 46,
+    "informed_solved": 74,
+    "ignore_base_pct": 41.0,
+    "ignore_shifted_pct": 46.0,
+    "informed_pct": 74.0,
+    "gain_vs_shifted_pp": 28.0,
+    "gain_vs_base_pp": 33.0
+  },
+  "standard_with_mechanism": {
+    "worlds": 18,
+    "attempts": 72,
+    "ignore_base_solved": 31,
+    "ignore_shifted_solved": 39,
+    "informed_solved": 52,
+    "ignore_base_pct": 43.06,
+    "ignore_shifted_pct": 54.17,
+    "informed_pct": 72.22,
+    "gain_vs_shifted_pp": 18.06,
+    "gain_vs_base_pp": 29.17
+  },
+  "procedural_with_mechanism": {
+    "worlds": 14,
+    "attempts": 56,
+    "ignore_base_solved": 22,
+    "ignore_shifted_solved": 23,
+    "informed_solved": 42,
+    "ignore_base_pct": 39.29,
+    "ignore_shifted_pct": 41.07,
+    "informed_pct": 75.0,
+    "gain_vs_shifted_pp": 33.93,
+    "gain_vs_base_pp": 35.71
+  },
+  "passes_15pp_gate_vs_shifted": true,
+  "passes_15pp_gate_vs_base": true,
+  "wall_s": 44.39,
+  "rows": [
+    {
+      "world": "inverted_pendulum#0",
+      "kind": "standard",
+      "family": "inverted_pendulum",
+      "seed": 200000,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "inverted_pendulum#1",
+      "kind": "standard",
+      "family": "inverted_pendulum",
+      "seed": 200001,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "pull",
+          "threshold": -0.0597,
+          "strength": 127.8392
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 2
+    },
+    {
+      "world": "inverted_pendulum#2",
+      "kind": "standard",
+      "family": "inverted_pendulum",
+      "seed": 200002,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "push",
+          "threshold": 0.0251,
+          "strength": 73.7618
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 260,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "inverted_pendulum#3",
+      "kind": "standard",
+      "family": "inverted_pendulum",
+      "seed": 200003,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "pos",
+          "what": "twist",
+          "threshold": 0.3158,
+          "strength": 130.0241
+        },
+        {
+          "where": "joint",
+          "when": "time",
+          "what": "twist",
+          "threshold": 0.1702,
+          "strength": 5.3227
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 260,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "inverted_double_pendulum#4",
+      "kind": "standard",
+      "family": "inverted_double_pendulum",
+      "seed": 200004,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 3,
+      "informed_ok": 3
+    },
+    {
+      "world": "inverted_double_pendulum#5",
+      "kind": "standard",
+      "family": "inverted_double_pendulum",
+      "seed": 200005,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "always",
+          "what": "push",
+          "threshold": 0.3032,
+          "strength": 146.6404
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 280,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 3
+    },
+    {
+      "world": "inverted_double_pendulum#6",
+      "kind": "standard",
+      "family": "inverted_double_pendulum",
+      "seed": 200006,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "resist",
+          "threshold": -0.1081,
+          "strength": 27.3686
+        },
+        {
+          "where": "joint",
+          "when": "speed",
+          "what": "resist",
+          "threshold": 12.5232,
+          "strength": 4.9264
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 203,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 1
+    },
+    {
+      "world": "inverted_double_pendulum#7",
+      "kind": "standard",
+      "family": "inverted_double_pendulum",
+      "seed": 200007,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "contact",
+          "what": "field",
+          "threshold": 0.065,
+          "strength": 172.9194
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 1
+    },
+    {
+      "world": "reacher#8",
+      "kind": "standard",
+      "family": "reacher",
+      "seed": 200008,
+      "shift": "mixed",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 3,
+      "ignore_shifted_ok": 3,
+      "informed_ok": 3
+    },
+    {
+      "world": "reacher#9",
+      "kind": "standard",
+      "family": "reacher",
+      "seed": 200009,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "time",
+          "what": "resist",
+          "threshold": 0.1696,
+          "strength": 0.5066
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 233,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "reacher#10",
+      "kind": "standard",
+      "family": "reacher",
+      "seed": 200010,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "region",
+          "when": "time",
+          "what": "pull",
+          "threshold": 0.2262,
+          "strength": 1.2
+        },
+        {
+          "where": "body",
+          "when": "contact",
+          "what": "pull",
+          "threshold": 0.0354,
+          "strength": 1.6022
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 209,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "reacher#11",
+      "kind": "standard",
+      "family": "reacher",
+      "seed": 200011,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "time",
+          "what": "twist",
+          "threshold": 1.2162,
+          "strength": 0.8
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 2
+    },
+    {
+      "world": "swimmer#12",
+      "kind": "standard",
+      "family": "swimmer",
+      "seed": 200012,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "swimmer#13",
+      "kind": "standard",
+      "family": "swimmer",
+      "seed": 200013,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "time",
+          "what": "resist",
+          "threshold": 0.7883,
+          "strength": 356.0472
+        },
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "resist",
+          "threshold": 1.0199,
+          "strength": 697.2338
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 25,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "swimmer#14",
+      "kind": "standard",
+      "family": "swimmer",
+      "seed": 200014,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "pull",
+          "threshold": -0.9228,
+          "strength": 571.2576
+        },
+        {
+          "where": "body",
+          "when": "always",
+          "what": "field",
+          "threshold": 0.0,
+          "strength": 286.0236
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 340,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 3
+    },
+    {
+      "world": "swimmer#15",
+      "kind": "standard",
+      "family": "swimmer",
+      "seed": 200015,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "speed",
+          "what": "push",
+          "threshold": 0.2899,
+          "strength": 505.658
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "half_cheetah#16",
+      "kind": "standard",
+      "family": "half_cheetah",
+      "seed": 200016,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 3,
+      "informed_ok": 3
+    },
+    {
+      "world": "half_cheetah#17",
+      "kind": "standard",
+      "family": "half_cheetah",
+      "seed": 200017,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "pull",
+          "threshold": 0.1589,
+          "strength": 17.6647
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 3
+    },
+    {
+      "world": "half_cheetah#18",
+      "kind": "standard",
+      "family": "half_cheetah",
+      "seed": 200018,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "resist",
+          "threshold": -0.0129,
+          "strength": 11.3711
+        },
+        {
+          "where": "region",
+          "when": "time",
+          "what": "pull",
+          "threshold": 0.5046,
+          "strength": 44.6724
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 71,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 2
+    },
+    {
+      "world": "half_cheetah#19",
+      "kind": "standard",
+      "family": "half_cheetah",
+      "seed": 200019,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "speed",
+          "what": "pull",
+          "threshold": 0.8364,
+          "strength": 39.8033
+        },
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "pull",
+          "threshold": 0.6865,
+          "strength": 106.2123
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 8,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 3,
+      "informed_ok": 3
+    },
+    {
+      "world": "hopper#20",
+      "kind": "standard",
+      "family": "hopper",
+      "seed": 200020,
+      "shift": "mixed",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "hopper#21",
+      "kind": "standard",
+      "family": "hopper",
+      "seed": 200021,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "field",
+          "threshold": 1.2284,
+          "strength": 177.0151
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 109,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 2
+    },
+    {
+      "world": "hopper#22",
+      "kind": "standard",
+      "family": "hopper",
+      "seed": 200022,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "twist",
+          "threshold": 1.2305,
+          "strength": 65.9734
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 443,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 4
+    },
+    {
+      "world": "hopper#23",
+      "kind": "standard",
+      "family": "hopper",
+      "seed": 200023,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "body",
+          "when": "always",
+          "what": "resist",
+          "threshold": 0.0751,
+          "strength": 134.2076
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 560,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_serial_arm#24",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200024,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_serial_arm#25",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200025,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_serial_arm#26",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200026,
+      "shift": "mixed",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_serial_arm#27",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200027,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "pull",
+          "threshold": 0.01,
+          "strength": 21.5724
+        },
+        {
+          "where": "region",
+          "when": "time",
+          "what": "field",
+          "threshold": 0.5606,
+          "strength": 47.4564
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 114,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_serial_arm#28",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200028,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "pos",
+          "what": "resist",
+          "threshold": 0.39,
+          "strength": 5.41
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 29,
+      "attempts": 4,
+      "ignore_base_ok": 3,
+      "ignore_shifted_ok": 3,
+      "informed_ok": 3
+    },
+    {
+      "world": "proc_serial_arm#29",
+      "kind": "procedural",
+      "family": "serial_arm",
+      "seed": 200029,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "body",
+          "when": "always",
+          "what": "twist",
+          "threshold": 0.8794,
+          "strength": 18.5374
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 300,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_cart_chain#30",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200030,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 1
+    },
+    {
+      "world": "proc_cart_chain#31",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200031,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_cart_chain#32",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200032,
+      "shift": "mixed",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 1,
+      "informed_ok": 1
+    },
+    {
+      "world": "proc_cart_chain#33",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200033,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "always",
+          "what": "twist",
+          "threshold": 1.3328,
+          "strength": 0.8
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 300,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 0
+    },
+    {
+      "world": "proc_cart_chain#34",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200034,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "time",
+          "what": "pull",
+          "threshold": 0.6583,
+          "strength": 8.3063
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 37,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_cart_chain#35",
+      "kind": "procedural",
+      "family": "cart_chain",
+      "seed": 200035,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "resist",
+          "threshold": 0.5152,
+          "strength": 7.2354
+        },
+        {
+          "where": "region",
+          "when": "pos",
+          "what": "field",
+          "threshold": 0.3749,
+          "strength": 22.197
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 300,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 3
+    },
+    {
+      "world": "proc_branch_arm#36",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200036,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_branch_arm#37",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200037,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_branch_arm#38",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200038,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "body",
+          "when": "pos",
+          "what": "field",
+          "threshold": 0.518,
+          "strength": 8.8511
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 107,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_branch_arm#39",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200039,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "body",
+          "when": "time",
+          "what": "twist",
+          "threshold": 0.9397,
+          "strength": 17.2299
+        },
+        {
+          "where": "joint",
+          "when": "pos",
+          "what": "twist",
+          "threshold": 0.6873,
+          "strength": 0.8
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 300,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 3
+    },
+    {
+      "world": "proc_branch_arm#40",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200040,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "region",
+          "when": "time",
+          "what": "resist",
+          "threshold": 0.8306,
+          "strength": 6.9
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_branch_arm#41",
+      "kind": "procedural",
+      "family": "branch_arm",
+      "seed": 200041,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "always",
+          "what": "pull",
+          "threshold": 0.2448,
+          "strength": 14.2534
+        },
+        {
+          "where": "joint",
+          "when": "contact",
+          "what": "push",
+          "threshold": -0.2388,
+          "strength": 1.5
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 300,
+      "attempts": 4,
+      "ignore_base_ok": 4,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_planar_walker#42",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200042,
+      "shift": "mass",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_planar_walker#43",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200043,
+      "shift": "payload",
+      "has_mechanism": false,
+      "n_terms": 0,
+      "terms": [],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 4,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_planar_walker#44",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200044,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "speed",
+          "what": "push",
+          "threshold": 0.7013,
+          "strength": 21.322
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 6,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 3
+    },
+    {
+      "world": "proc_planar_walker#45",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200045,
+      "shift": "mass",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "always",
+          "what": "twist",
+          "threshold": -0.4767,
+          "strength": 2.3961
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 320,
+      "attempts": 4,
+      "ignore_base_ok": 0,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 4
+    },
+    {
+      "world": "proc_planar_walker#46",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200046,
+      "shift": "payload",
+      "has_mechanism": true,
+      "n_terms": 2,
+      "terms": [
+        {
+          "where": "pair",
+          "when": "pos",
+          "what": "field",
+          "threshold": 0.3548,
+          "strength": 26.685
+        },
+        {
+          "where": "pair",
+          "when": "contact",
+          "what": "resist",
+          "threshold": 0.2179,
+          "strength": 1.1105
+        }
+      ],
+      "hit_in_first_clip": true,
+      "hit_steps_first_clip": 67,
+      "attempts": 4,
+      "ignore_base_ok": 1,
+      "ignore_shifted_ok": 0,
+      "informed_ok": 2
+    },
+    {
+      "world": "proc_planar_walker#47",
+      "kind": "procedural",
+      "family": "planar_walker",
+      "seed": 200047,
+      "shift": "mixed",
+      "has_mechanism": true,
+      "n_terms": 1,
+      "terms": [
+        {
+          "where": "joint",
+          "when": "contact",
+          "what": "push",
+          "threshold": -0.7871,
+          "strength": 1.8151
+        }
+      ],
+      "hit_in_first_clip": false,
+      "hit_steps_first_clip": 0,
+      "attempts": 4,
+      "ignore_base_ok": 2,
+      "ignore_shifted_ok": 2,
+      "informed_ok": 4
+    }
+  ]
+}

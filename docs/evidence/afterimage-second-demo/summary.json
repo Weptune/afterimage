@@ -1,0 +1,324 @@
+{
+  "archived": {
+    "attempts": 180,
+    "wins": {
+      "nominal": 80.0,
+      "informed": 150.0,
+      "one": 136.0,
+      "general": 137.0,
+      "goal": 130.0,
+      "random": 141.75
+    },
+    "byWorld": {
+      "inverted_pendulum": {
+        "nominal": 3.0,
+        "informed": 14.0,
+        "one": 14.0,
+        "general": 14.0,
+        "goal": 14.0,
+        "random": 14.0
+      },
+      "inverted_double_pendulum": {
+        "nominal": 1.0,
+        "informed": 15.0,
+        "one": 15.0,
+        "general": 15.0,
+        "goal": 15.0,
+        "random": 15.0
+      },
+      "reacher": {
+        "nominal": 6.0,
+        "informed": 6.0,
+        "one": 6.0,
+        "general": 6.0,
+        "goal": 6.0,
+        "random": 6.0
+      },
+      "pusher_v5": {
+        "nominal": 18.0,
+        "informed": 18.0,
+        "one": 18.0,
+        "general": 18.0,
+        "goal": 18.0,
+        "random": 18.0
+      },
+      "swimmer": {
+        "nominal": 15.0,
+        "informed": 18.0,
+        "one": 18.0,
+        "general": 18.0,
+        "goal": 18.0,
+        "random": 18.0
+      },
+      "half_cheetah": {
+        "nominal": 6.0,
+        "informed": 15.0,
+        "one": 13.0,
+        "general": 13.0,
+        "goal": 13.0,
+        "random": 14.5
+      },
+      "ant": {
+        "nominal": 14.0,
+        "informed": 15.0,
+        "one": 10.0,
+        "general": 10.0,
+        "goal": 8.0,
+        "random": 11.5
+      },
+      "hopper": {
+        "nominal": 8.0,
+        "informed": 17.0,
+        "one": 11.0,
+        "general": 14.0,
+        "goal": 13.0,
+        "random": 15.5
+      },
+      "walker2d_v5": {
+        "nominal": 3.0,
+        "informed": 14.0,
+        "one": 13.0,
+        "general": 12.0,
+        "goal": 10.0,
+        "random": 12.0
+      },
+      "humanoid": {
+        "nominal": 6.0,
+        "informed": 18.0,
+        "one": 18.0,
+        "general": 17.0,
+        "goal": 15.0,
+        "random": 17.25
+      }
+    },
+    "byShift": {
+      "mass": {
+        "nominal": 20.0,
+        "informed": 52.0,
+        "one": 48.0,
+        "general": 48.0,
+        "goal": 42.0,
+        "random": 50.5
+      },
+      "payload": {
+        "nominal": 30.0,
+        "informed": 48.0,
+        "one": 43.0,
+        "general": 45.0,
+        "goal": 46.0,
+        "random": 44.25
+      },
+      "mixed": {
+        "nominal": 30.0,
+        "informed": 50.0,
+        "one": 45.0,
+        "general": 44.0,
+        "goal": 42.0,
+        "random": 47.0
+      }
+    },
+    "chosenMinusRandom": {
+      "points": -6.53,
+      "interval": [
+        -11.11,
+        -2.22
+      ]
+    },
+    "generalMinusRandom": {
+      "points": -2.64,
+      "interval": [
+        -5.14,
+        -0.42
+      ]
+    },
+    "randomMinusOne": {
+      "points": 3.19,
+      "interval": [
+        -1.25,
+        9.17
+      ]
+    },
+    "informedMinusRandom": {
+      "points": 4.58,
+      "interval": [
+        1.11,
+        8.89
+      ]
+    },
+    "massError": {
+      "one": 0.0224,
+      "random": 0.0171,
+      "goal": 0.0147,
+      "general": 0.022
+    },
+    "chooseSeconds": 1.32,
+    "replay": {
+      "replayed": 1310,
+      "disagreements": 0
+    }
+  },
+  "fresh": {
+    "attempts": 720,
+    "wins": {
+      "nominal": 319.0,
+      "informed": 565.0,
+      "one": 497.0,
+      "general": 510.0,
+      "goal": 522.0,
+      "random": 520.0
+    },
+    "byWorld": {
+      "inverted_pendulum": {
+        "nominal": 13.0,
+        "informed": 49.0,
+        "one": 45.0,
+        "general": 48.0,
+        "goal": 49.0,
+        "random": 46.75
+      },
+      "inverted_double_pendulum": {
+        "nominal": 5.0,
+        "informed": 57.0,
+        "one": 50.0,
+        "general": 55.0,
+        "goal": 56.0,
+        "random": 54.25
+      },
+      "reacher": {
+        "nominal": 24.0,
+        "informed": 24.0,
+        "one": 24.0,
+        "general": 24.0,
+        "goal": 24.0,
+        "random": 24.0
+      },
+      "pusher_v5": {
+        "nominal": 60.0,
+        "informed": 70.0,
+        "one": 67.0,
+        "general": 67.0,
+        "goal": 70.0,
+        "random": 68.25
+      },
+      "swimmer": {
+        "nominal": 60.0,
+        "informed": 72.0,
+        "one": 69.0,
+        "general": 72.0,
+        "goal": 72.0,
+        "random": 71.75
+      },
+      "half_cheetah": {
+        "nominal": 27.0,
+        "informed": 60.0,
+        "one": 50.0,
+        "general": 48.0,
+        "goal": 49.0,
+        "random": 49.5
+      },
+      "ant": {
+        "nominal": 51.0,
+        "informed": 57.0,
+        "one": 52.0,
+        "general": 44.0,
+        "goal": 47.0,
+        "random": 52.0
+      },
+      "hopper": {
+        "nominal": 36.0,
+        "informed": 60.0,
+        "one": 55.0,
+        "general": 55.0,
+        "goal": 53.0,
+        "random": 57.25
+      },
+      "walker2d_v5": {
+        "nominal": 13.0,
+        "informed": 49.0,
+        "one": 30.0,
+        "general": 35.0,
+        "goal": 42.0,
+        "random": 38.5
+      },
+      "humanoid": {
+        "nominal": 30.0,
+        "informed": 67.0,
+        "one": 55.0,
+        "general": 62.0,
+        "goal": 60.0,
+        "random": 57.75
+      }
+    },
+    "byShift": {
+      "mass": {
+        "nominal": 83.0,
+        "informed": 189.0,
+        "one": 166.0,
+        "general": 169.0,
+        "goal": 174.0,
+        "random": 173.5
+      },
+      "payload": {
+        "nominal": 120.0,
+        "informed": 188.0,
+        "one": 169.0,
+        "general": 175.0,
+        "goal": 178.0,
+        "random": 176.0
+      },
+      "mixed": {
+        "nominal": 116.0,
+        "informed": 188.0,
+        "one": 162.0,
+        "general": 166.0,
+        "goal": 170.0,
+        "random": 170.5
+      }
+    },
+    "chosenMinusRandom": {
+      "points": 0.28,
+      "interval": [
+        -2.19,
+        2.4
+      ]
+    },
+    "generalMinusRandom": {
+      "points": -1.39,
+      "interval": [
+        -4.24,
+        1.11
+      ]
+    },
+    "randomMinusOne": {
+      "points": 3.19,
+      "interval": [
+        1.28,
+        5.56
+      ]
+    },
+    "informedMinusRandom": {
+      "points": 6.25,
+      "interval": [
+        3.06,
+        9.76
+      ]
+    },
+    "massError": {
+      "one": 0.0788,
+      "random": 0.0628,
+      "goal": 0.0606,
+      "general": 0.0601
+    },
+    "chooseSeconds": 1.2,
+    "replay": {
+      "replayed": 5049,
+      "disagreements": 0
+    }
+  },
+  "rule": {
+    "gain": false,
+    "interval": false,
+    "archived": false
+  },
+  "verdict": "STOP"
+}
