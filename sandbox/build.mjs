@@ -15,7 +15,7 @@ const bundle = await build({
   target:'es2022', format:'iife', charset:'utf8'
 })
 const font = readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64')
-const css = read('src/style.css').replace('LOCAL_FONT',font)+'\n'+read('src/explore.css')+'\n'+read('src/compare.css')+'\n'+read('src/mujoco.css')
+const css = read('src/style.css').replace('LOCAL_FONT',font)+'\n'+read('src/explore.css')+'\n'+read('src/compare.css')+'\n'+read('src/mujoco.css')+'\n'+read('src/hidden.css')
 const html = read('src/index.html').replace('<!--style-->',()=>'<style>'+css+'\n'+read('src/studio.css')+'</style>')
   .replace('<!--script-->',()=>'<script>'+bundle.outputFiles[0].text+'</script>')
 const notices = ['three','@dimforge/rapier3d-compat','lucide','@fontsource-variable/inter'].map(name=>

@@ -9,12 +9,14 @@ import { Explorer } from './explore.js'
 import { showcase } from './showcase.js'
 import { studies } from './vault.js'
 import { Comparison } from './compare.js'
+import { HiddenPanel } from './hidden-panel.js'
 import slide from '../examples/Slide.afterimage'
 import bank from '../examples/bank.afterimage'
 import windowShot from '../examples/window.afterimage'
 import relay from '../examples/relay.afterimage'
 import parcel from '../examples/Parcel.aiworld'
 import sorter from '../examples/Sorter.xml'
+import halfCheetah from '../examples/half_cheetah_sac/half_cheetah.xml'
 import {openNative} from './mujoco.js'
 import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
@@ -25,7 +27,7 @@ import { validate, serialize } from './document.js'
 
 const canvas=$('viewport')
 let app, world=sample(), selected=world.items[0].id, mode='select', tab='object'
-let sim, explorer, comparison, nativePanel, running=false, grab, drag, accumulator=0, last=0, busy=false
+let sim, explorer, comparison, nativePanel, hiddenPanel, running=false, grab, drag, accumulator=0, last=0, busy=false
 const past=[],future=[]
 const item=()=>world.items.find(i=>i.id===selected)
 const clone=structuredClone
@@ -133,7 +135,7 @@ function commit(before){
   prune()
 }
 function editable(){
-  if(explorer||comparison||nativePanel)return false
+  if(explorer||comparison||nativePanel||hiddenPanel)return false
   if(sim)toast('Reset or keep the paused pose to edit the world.')
   return !sim&&!busy
 }
@@ -284,7 +286,7 @@ function pointers(){
     for(const input of document.querySelectorAll('[data-vector]:not([data-field])'))if(read[input.dataset.vector])input.value=num(read[input.dataset.vector][input.dataset.i])
   })
   canvas.addEventListener('pointerdown',e=>{
-    if(explorer||comparison||nativePanel||e.button!==0||e.shiftKey||busy||drag)return
+    if(explorer||comparison||nativePanel||hiddenPanel||e.button!==0||e.shiftKey||busy||drag)return
     if(g.object){
       const rect=canvas.getBoundingClientRect()
       g.pointerHover({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height,button:e.button})
@@ -496,6 +498,10 @@ function nativeDemo(){
   const file=new File([sorter],'Sorter.xml')
   return restore(file,[file],true,true)
 }
+function nativeAgentDemo(){
+  const file=new File([halfCheetah],'half_cheetah.xml')
+  return restore(file,[file],true,'agent')
+}
 function chooseModel(files,models){
   dialog('Open native MuJoCo','<label>Root MJCF<select id="mjRoot"></select></label>'+
     '<p class="note">Select the main model. Relative includes, meshes and textures must be in the selected files. Only open trusted models. Scripts and plugins are excluded.</p>'+
@@ -679,7 +685,17 @@ function openPendulum(){
   $('inspector').scrollTop=0
   toast('Press Space to play. Reset and switch off the zone to compare.')
 }
+function openHidden(){
+  if(!editable()||drag||app.gizmo.dragging)return
+  hiddenPanel=new HiddenPanel(app,()=>{
+    hiddenPanel.free()
+    hiddenPanel=null
+    refresh()
+    app.fit()
+  })
+}
 function actions(){
+  $('hiddenBtn').onclick=()=>openHidden()
   $('compare').onclick=()=>{
     if(!editable()||drag||app.gizmo.dragging)return
     if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an imported object dynamic to record a demonstration.')
@@ -732,7 +748,7 @@ function actions(){
   $('filter').oninput=list
   $('undo').onclick=()=>travel(past,future)
   $('redo').onclick=()=>travel(future,past)
-  $('home').onclick=()=>nativePanel?nativePanel.fit():app.fit()
+  $('home').onclick=()=>nativePanel?nativePanel.fit():hiddenPanel?hiddenPanel.fit():app.fit()
   let axis=0
   $('axis').onclick=()=>{
     const angles=[new T.Vector3(0,1,.0001).normalize(),new T.Vector3(0,0,1),new T.Vector3(1,0,0),undefined]
@@ -759,11 +775,12 @@ function actions(){
     const live=location.protocol==='http:'
     dialog('Import a world','<p>Choose a scene or drop files onto the viewport.</p><p><b>GLB, glTF, OBJ, FBX, STL, PLY, DAE, 3MF</b></p><p class="note">Select companion files together with the model. Files stay on this computer.</p>'+
       '<button class="primary" id="browse">Choose files</button><button class="outline" id="native">Open .aiworld or .afterimage</button>'+
-      (live?'<p><b>Native MuJoCo</b> · Choose trusted MJCF files above or select a dedicated model folder with its assets.</p><button class="outline" id="mjBrowse">Choose model folder</button><button class="outline" id="mjExample">Try the sweep arm</button>':
+      (live?'<p><b>Native MuJoCo</b> · Choose trusted MJCF files above or select a dedicated model folder with its assets.</p><button class="outline" id="mjBrowse">Choose model folder</button><button class="outline" id="mjExample">Try the sweep arm</button><button class="outline" id="mjAgentExample">Try HalfCheetah + SAC agent</button>':
       '<p><b>Offline MJCF</b> · Simple primitives use Rapier. Start the local server for native MuJoCo.</p>'))
     if(live){
       $('mjBrowse').onclick=()=>{$('modal').close();$('mjFolder').value='';$('mjFolder').click()}
       $('mjExample').onclick=()=>{$('modal').close();nativeDemo()}
+      $('mjAgentExample').onclick=()=>{$('modal').close();nativeAgentDemo()}
     }
     $('browse').onclick=()=>{$('modal').close();chooseFiles(false)}
     $('native').onclick=()=>{$('modal').close();chooseFiles(true)}
@@ -792,6 +809,11 @@ function actions(){
   document.addEventListener('keydown',e=>{
     if($('modal').open||busy||drag||e.target.matches('input,select,textarea'))return
     const k=e.key.toLowerCase()
+    if(hiddenPanel){
+      if(k==='escape')$('hidExit').click()
+      if(k==='h')hiddenPanel.fit()
+      return
+    }
     if(nativePanel){
       if(k==='escape')closeNative()
       if(k===' '){e.preventDefault();nativePanel.toggle()}
@@ -853,6 +875,7 @@ async function boot(){
     $('v2Run').click()
   }
   if(location.hash==='#compare')$('compare').click()
+  if(location.hash==='#hidden')openHidden()
   if(location.hash==='#pendulum')openPendulum()
   if(location.hash==='#slide')await slideChallenge()
   if(location.hash==='#goal')await slideChallenge(true)

@@ -26,7 +26,7 @@ Open <http://127.0.0.1:4176/#goal> and it starts looking for a launch that hits 
 
 You can also build a scene from blocks and balls, or import a GLB, OBJ, FBX or STL file. Stop it at any moment, change something, and play it again from there.
 
-These commands download only the sandbox, about 10 MB. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
+These commands download only the sandbox and its dependencies. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
 
 ## Use it with robots
 
@@ -35,6 +35,10 @@ These commands download only the sandbox, about 10 MB. The full repository is ar
 Afterimage also opens MuJoCo models, such as an arm, a walker or your own MJCF file. There it searches for motor commands, and it replays the whole motion from the start before calling it solved.
 
 This part needs Python 3.10, 3.11 or 3.12 and [two more commands](sandbox/README.md#set-up-mujoco).
+
+### Audit a frozen agent
+
+What happens if a running robot suddenly has a heavier torso? [Try the HalfCheetah example](sandbox/README.md#audit-a-frozen-agent) to compare its original motion, the same motor commands in a changed world, and the response of a pretrained policy. You can inspect the first changed action, check the result at three physics rates and save a replay. The policy runs locally on the CPU. MuJoCo simulates the world.
 
 ## Why I'm building it
 

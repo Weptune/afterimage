@@ -12,6 +12,7 @@
     "check:gpu-laptop": "node pilot/screen/laptop.mjs",
     "record:showcase": "npm run build && node record-showcase.mjs",
     "test:v2": "npm run build && node v2.test.mjs",
+    "test:audit": "npm run build && node hidden.test.mjs",
     "test:mujoco": "npm run build && node mujoco.test.mjs",
     "test:scenarios": "npm run build && node scenario.test.mjs && node mujoco.test.mjs --scenarios",
     "benchmark:scenario-v2": "node scenario-v2.bench.mjs --properties",

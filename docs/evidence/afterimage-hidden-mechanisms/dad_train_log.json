@@ -1,0 +1,8 @@
+{
+  "checkpoint": "sandbox/mujoco_native/hidden/_checkpoints/dad_v1.pt",
+  "n_params": 289735,
+  "train_worlds": 120,
+  "val_worlds": 30,
+  "val_top4_eig_capture_pct": 90.41,
+  "wall_s": 145.25
+}

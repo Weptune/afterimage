@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { Line2 } from 'three/addons/lines/Line2.js'
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 
 function shape(g,m){
   const [a,b,c]=g.size
@@ -35,7 +38,8 @@ export class NativeView{
     this.root=new T.Group()
     this.root.rotation.x=-Math.PI/2
     this.links=model.bodies.map(()=>new T.Group())
-    this.root.add(...this.links)
+    this.paths=new T.Group()
+    this.root.add(...this.links,this.paths)
     this.parts=[]
     const cache=new Map()
     for(const g of model.geoms){
@@ -69,6 +73,87 @@ export class NativeView{
     })
     this.app.dirty=true
   }
+  clearPaths(){
+    while(this.paths.children.length){
+      const ch=this.paths.children[0]
+      this.paths.remove(ch)
+      ch.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)for(const m of [n.material].flat())m.dispose()})
+    }
+    this.app.dirty=true
+  }
+  showPaths(explanations=[],observedMj=null){
+    this.clearPaths()
+    for(let i=0;i<explanations.length;i++){
+      const e=explanations[i]
+      if(!e.path_mj||e.path_mj.length<2)continue
+      const faded=Boolean(e.ruled_out)
+      const geom=new LineGeometry().setPositions(e.path_mj.flat())
+      const mat=new LineMaterial({
+        color:new T.Color(e.color||'#0f766e'),
+        linewidth:faded?1.8:3.4,
+        transparent:true,
+        opacity:faded?0.14:0.92,
+        depthTest:false,
+        depthWrite:false,
+        fog:false
+      })
+      const line=new Line2(geom,mat)
+      line.computeLineDistances()
+      line.renderOrder=20+i
+      this.paths.add(line)
+    }
+    if(observedMj&&observedMj.length>=2){
+      const geom=new LineGeometry().setPositions(observedMj.flat())
+      const mat=new LineMaterial({
+        color:new T.Color('#111827'),
+        linewidth:3.8,
+        dashed:true,
+        dashSize:0.06,
+        gapSize:0.04,
+        transparent:true,
+        opacity:0.95,
+        depthTest:false,
+        depthWrite:false,
+        fog:false
+      })
+      const line=new Line2(geom,mat)
+      line.computeLineDistances()
+      line.renderOrder=40
+      this.paths.add(line)
+    }
+    this.app.dirty=true
+  }
+  showAuditPaths(audit){
+    this.clearPaths()
+    if(!audit?.runs)return
+    const specs=[
+      {key:'original',color:'#334155',width:2.4,opacity:0.62,dashed:false,order:20},
+      {key:'fixed_replay',color:'#dc2626',width:3.2,opacity:0.9,dashed:true,order:25},
+      {key:'reactive',color:'#0f766e',width:3.8,opacity:0.96,dashed:false,order:30},
+    ]
+    for(const s of specs){
+      const pts=audit.runs[s.key]?.path_mj
+      if(!pts||pts.length<2)continue
+      const geom=new LineGeometry().setPositions(pts.flat())
+      const mat=new LineMaterial({
+        color:new T.Color(s.color),
+        linewidth:s.width,
+        dashed:s.dashed,
+        dashSize:0.04,
+        gapSize:0.03,
+        transparent:true,
+        opacity:s.opacity,
+        depthTest:false,
+        depthWrite:false,
+        fog:false
+      })
+      const line=new Line2(geom,mat)
+      line.computeLineDistances()
+      line.renderOrder=s.order
+      this.paths.add(line)
+    }
+    this.app.dirty=true
+  }
   fit(body=-1,dir){
     this.root.updateMatrixWorld(true)
     const box=new T.Box3()
@@ -79,6 +164,7 @@ export class NativeView{
     this.app.fit(null,dir??new T.Vector3(-.34,.66,1).normalize(),undefined,box.expandByScalar(body>=0?0:.08*box.getSize(new T.Vector3()).length()))
   }
   free(){
+    this.clearPaths()
     this.root.removeFromParent()
     for(const {mesh} of this.parts){mesh.geometry.dispose();mesh.material.dispose()}
     for(const [node,visible] of this.saved)node.visible=visible
