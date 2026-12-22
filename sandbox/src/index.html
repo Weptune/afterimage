@@ -145,6 +145,16 @@
 <aside class="mj" id="mjPanel">
   <section><h2>Native MuJoCo</h2><div id="mjInfo"></div>
     <label>Start state<select id="mjKey"></select></label>
+    <label id="mjSeedWrap" hidden>Paired start seed
+      <select id="mjStartSeed">
+        <option value="">Default pose (exact)</option>
+        <option value="21">Seed 21 · illustrative (750 ms PASS / 1000 ms FAIL)</option>
+        <option value="0">Seed 0 · rate-sensitive at 750 ms</option>
+        <option value="1">Seed 1 · perturbed start</option>
+        <option value="3">Seed 3 · perturbed start</option>
+        <option value="12">Seed 12 · perturbed start</option>
+      </select>
+    </label>
     <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option><option value="learned">Frozen AI policy</option></select></label>
     <div id="mjGains"><label>Kp<input type="number" id="mjKp" value="42" min="0" step="any"></label><label>Kd<input type="number" id="mjKd" value="9" min="0" step="any"></label></div>
     <div id="mjLearnedBox" hidden><label>Frozen agent<select id="mjLearnedPolicy"></select></label><p id="mjLearnedMeta" class="note"></p></div>
@@ -245,14 +255,32 @@
       </div>
       <div class="auditDockTabs" role="tablist">
         <button type="button" class="active" data-tab="compare" id="mjAuditTabCompare">Comparison</button>
+        <button type="button" data-tab="handover" id="mjAuditTabHandover">Handover</button>
         <button type="button" data-tab="sweep" id="mjAuditTabSweep">Mass sweep</button>
         <button type="button" data-tab="stability" id="mjAuditTabStab">Stability</button>
       </div>
       <div class="auditDockActions">
+        <button type="button" class="outline auditMini" id="mjAuditFit" title="Frame full route and moving robot body">Fit route</button>
         <button type="button" class="outline auditMini" id="mjAuditDockStab" title="Check sensitivity across 1x, 2x, and 4x physics substeps at frozen control rate">Check stability</button>
         <button type="button" class="outline auditMini" id="mjAuditExport" disabled title="Download full-resolution reproducible audit JSON">Export JSON</button>
         <button type="button" class="outline auditMini" id="mjAuditExit" title="Return to untouched original timeline">Exit audit</button>
       </div>
+    </div>
+    <div id="mjAuditHandoverBar" class="auditHandoverBar" hidden>
+      <div class="auditHoCtrl">
+        <b>Feedback handover</b>
+        <input id="mjHandoverSlider" type="range" min="0" max="50" step="1" value="0" aria-label="Feedback handover delay in policy decision steps">
+        <span id="mjHandoverVal" class="auditHoVal">Off (0 ms)</span>
+      </div>
+      <div class="auditHoPresets">
+        <button type="button" data-ho-ms="0">0 ms</button>
+        <button type="button" data-ho-ms="350">350 ms</button>
+        <button type="button" data-ho-ms="750">750 ms</button>
+        <button type="button" data-ho-ms="1000">1000 ms</button>
+        <button type="button" data-ho-ms="1250">1250 ms</button>
+        <button type="button" data-ho-ms="2500">2500 ms</button>
+      </div>
+      <button type="button" class="outline auditMini" id="mjAuditHoSweep">Sweep handover</button>
     </div>
     <div class="auditDockBody">
       <div id="mjAuditPaneCompare" class="auditCompareGrid">
@@ -263,6 +291,11 @@
         <div class="auditRightCol">
           <div id="mjAuditPlot" class="auditPlot"></div>
         </div>
+      </div>
+      <div id="mjAuditPaneHandover" class="auditSweepPane" hidden>
+        <div id="mjAuditHoMeta" class="auditMetaRow"></div>
+        <div id="mjAuditHoOut" class="auditSweep"></div>
+        <div id="mjAuditHoCohort" class="auditCohortBox" hidden></div>
       </div>
       <div id="mjAuditPaneSweep" class="auditSweepPane" hidden>
         <div id="mjAuditSweepMeta" class="auditMetaRow"></div>

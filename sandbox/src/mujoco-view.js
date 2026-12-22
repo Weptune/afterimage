@@ -127,9 +127,10 @@ export class NativeView{
     this.clearPaths()
     if(!audit?.runs)return
     const specs=[
-      {key:'original',color:'#334155',width:2.4,opacity:0.62,dashed:false,order:20},
-      {key:'fixed_replay',color:'#dc2626',width:3.2,opacity:0.9,dashed:true,order:25},
-      {key:'reactive',color:'#0f766e',width:3.8,opacity:0.96,dashed:false,order:30},
+      {key:'original',color:'#334155',width:2.4,opacity:0.55,dashed:false,order:20},
+      {key:'fixed_replay',color:'#dc2626',width:3.0,opacity:0.88,dashed:true,order:25},
+      {key:'reactive',color:'#0f766e',width:3.4,opacity:0.92,dashed:false,order:30},
+      {key:'handover',color:'#7c3aed',width:4.2,opacity:0.98,dashed:false,order:35},
     ]
     for(const s of specs){
       const pts=audit.runs[s.key]?.path_mj
@@ -139,8 +140,8 @@ export class NativeView{
         color:new T.Color(s.color),
         linewidth:s.width,
         dashed:s.dashed,
-        dashSize:0.04,
-        gapSize:0.03,
+        dashSize:0.06,
+        gapSize:0.04,
         transparent:true,
         opacity:s.opacity,
         depthTest:false,
@@ -152,7 +153,47 @@ export class NativeView{
       line.renderOrder=s.order
       this.paths.add(line)
     }
+    // Draw 3D goal finish line on the floor for horizontal move/displace goals (e.g., 8.0 m line)
+    if(audit.plot?.primary_q_kind==='move_m'&&typeof audit.plot.goal_target==='number'){
+      const p0=audit.runs.original?.path_mj?.[0]
+      if(p0){
+        const gx=p0[0]+audit.plot.goal_target
+        const gPts=[gx,-1.2,0.03,gx,1.2,0.03,gx,0,0.03,gx,0,1.35]
+        const gGeom=new LineGeometry().setPositions(gPts)
+        const gMat=new LineMaterial({color:new T.Color('#059669'),linewidth:3.2,dashed:true,dashSize:0.14,gapSize:0.09,transparent:true,opacity:0.9,depthTest:false,depthWrite:false,fog:false})
+        const gLine=new Line2(gGeom,gMat)
+        gLine.computeLineDistances()
+        gLine.renderOrder=38
+        this.paths.add(gLine)
+      }
+    }
+    // Draw 3D handover point marker post + sphere when handover is active
+    const hPt=audit.handover?.point_mj
+    if(hPt&&hPt.length===3){
+      const pGeom=new LineGeometry().setPositions([hPt[0],hPt[1],0.02,hPt[0],hPt[1],Math.max(1.2,hPt[2]+0.45)])
+      const pMat=new LineMaterial({color:new T.Color('#7c3aed'),linewidth:3.0,dashed:true,dashSize:0.08,gapSize:0.05,transparent:true,opacity:0.92,depthTest:false,depthWrite:false,fog:false})
+      const post=new Line2(pGeom,pMat)
+      post.computeLineDistances()
+      post.renderOrder=39
+      this.paths.add(post)
+      const dot=new T.Mesh(new T.SphereGeometry(0.11,18,14),new T.MeshBasicMaterial({color:0x7c3aed,depthTest:false}))
+      dot.position.set(hPt[0],hPt[1],hPt[2])
+      dot.renderOrder=40
+      this.paths.add(dot)
+    }
     this.app.dirty=true
+  }
+  fitAudit(audit){
+    this.root.updateMatrixWorld(true)
+    const box=new T.Box3()
+    for(const {mesh,g} of this.parts)if(mesh.visible&&g.kind!=='plane'&&g.body!==0)box.expandByObject(mesh)
+    if(this.paths.children.length)box.expandByObject(this.paths)
+    if(box.isEmpty())return this.fit()
+    const size=box.getSize(new T.Vector3())
+    const planarX=size.x>2.2*Math.max(0.5,size.z)
+    const dir=planarX?new T.Vector3(0,0.14,1).normalize():new T.Vector3(-.34,.66,1).normalize()
+    const pad=planarX?0.04*size.x:0.08*size.length()
+    this.app.fit(null,dir,undefined,box.expandByScalar(pad))
   }
   fit(body=-1,dir){
     this.root.updateMatrixWorld(true)
