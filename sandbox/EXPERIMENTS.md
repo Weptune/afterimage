@@ -43,3 +43,5 @@ The [cross-engine training benchmark](../docs/evidence/afterimage-cross-engine/R
 ## Generalization
 
 [Generalization benchmark](../docs/evidence/afterimage-general/README.md) tests unfamiliar environments, mechanisms and objectives separately in Rapier and MuJoCo. [Explore its coverage](../docs/evidence/afterimage-general/coverage.html).
+
+[GPU launch previews](../docs/evidence/afterimage-launch-preview/README.md) compares previewed shortlists with guided physics on bundled scenes. Run `npm run check:gpu-laptop` on a CUDA laptop, `npm run benchmark:screen` for the comparison alone or `npm run test:screen` for the editor.

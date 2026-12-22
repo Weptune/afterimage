@@ -1,5 +1,7 @@
 .venv/
 .venv-cpu/
+.venv-gym/
+.venv-warp/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -8,3 +10,4 @@ runs/
 website/media/
 MUJOCO_LOG.TXT
 /outputs/
+sandbox/mujoco_native/hidden/_build/

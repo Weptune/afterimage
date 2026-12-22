@@ -123,3 +123,4 @@ body:not(.exploring) .lab,.exploring :is(#left,#right,#transport,.fileActions,#e
  #applyPanel{gap:5px}
  #runBatch{margin-top:0}
 }
+#forecastLabel b{font-weight:580}

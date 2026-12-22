@@ -28,7 +28,7 @@ npm --prefix sandbox start
 
 Open <http://127.0.0.1:4176/>. Leave the terminal running while you use it.
 
-This downloads about 10 MB of the repository and 90 MB of npm packages. The full repository is around 1 GB because it includes the experiment data. If you want the rest later, run `git sparse-checkout disable`.
+This downloads the sandbox and its npm dependencies. The full repository is around 1 GB because it includes the experiment data. If you want the rest later, run `git sparse-checkout disable`.
 
 `npm start` also builds `sandbox/dist/Afterimage.html`. That one file is the whole browser editor. It works offline, without the server, and you can copy it to another computer.
 
@@ -64,6 +64,19 @@ For your own model, choose **Import** and pick the MJCF file with its assets, or
 
 I develop this on Windows with Python 3.10. These steps were also checked on Linux with Python 3.10, 3.11 and 3.12. macOS hasn't been tested, and MuJoCo 3.17 only has packages for Apple silicon Macs.
 
+## Audit a frozen agent
+
+Use the local server after [setting up MuJoCo](#set-up-mujoco). The [bundled SAC actor](examples/half_cheetah_sac/README.md) runs in NumPy with its fixed weights. No GPU, PyTorch or training is needed for this example.
+
+1. Open the [editor](http://127.0.0.1:4176/), choose **Import**, then **Try HalfCheetah + SAC agent**.
+2. Select **Simulate from here** to record the baseline. The goal is to move the torso at least 8 metres along +X in 2.5 seconds.
+3. In **Counterfactual controller audit**, choose **torso**, set mass and inertia to **1.5×** and select **Run audit**.
+4. Compare the three runs and press **Check stability** to repeat the goal check at higher physics rates. The agent makes decisions at 20 Hz throughout.
+
+On the default start the original reaches about 10.26 m. Replaying its commands with the heavier torso reaches 4.85 m. Letting the frozen agent respond to its new observations reaches 9.15 m. Replay verification checks whether MuJoCo reproduces the recorded motion. A verified replay can still miss the goal. Agreement across physics rates only describes the tested simulation.
+
+To explore delayed feedback, use **Sweep handover**. It plays the original commands until the selected time, then returns control to the agent. Compare 750 ms and 1,000 ms on start 21, an illustrative example selected from the [32-start study](../docs/evidence/afterimage-feedback/README.md).
+
 ## Things to try
 
 These links work while the server is running.
@@ -76,6 +89,7 @@ These links work while the server is running.
 | [Relay](http://127.0.0.1:4176/#relay) | Hits one ball into another |
 | [Narrow opening](http://127.0.0.1:4176/#window) | Gets a ball through a gap |
 | [Typed demos](http://127.0.0.1:4176/#showcase/arc) | The three scenes from the video, 256 launches each. [How they work](GUIDE.md#interactive-examples) |
+| [GPU preview](http://127.0.0.1:4176/#gpu) | Previews thousands of launches on an NVIDIA GPU, then checks a few in Rapier. Experimental, Windows only. [Details](GUIDE.md#gpu-previews) |
 | [Sweep arm](http://127.0.0.1:4176/#mujoco) | The robot arm in the clip above (needs MuJoCo) |
 
 On the arm, try **Tool touches orange parcel then orange parcel touches gold parcel**.
@@ -108,6 +122,7 @@ Install the test browser once, from inside `sandbox`, with `npx playwright insta
 | Command | Covers | Needs |
 | --- | --- | --- |
 | `npm test` | The browser editor | Full repository |
+| `npm run test:audit` | Recording import, calibration, feedback, stability and saved-world verification | Full checkout and [hidden study dependencies](requirements-hidden.txt) |
 | `npm run test:mujoco` | The arm example, replay, saving and importing | MuJoCo setup |
 | `npm run test:scenarios` | 12 prompts on DeepMind Control models, which it downloads | MuJoCo setup |
 

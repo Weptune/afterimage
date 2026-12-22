@@ -1,0 +1,275 @@
+{
+  "checkpoint": "sandbox/mujoco_native/hidden/_checkpoints/sbi_v1.pt",
+  "n_params": 1976169,
+  "eval_wall_s": 235.11,
+  "calibration": {
+    "n_episodes": 320,
+    "p_nothing_mean_pred": 0.3581,
+    "p_nothing_emp_rate": 0.35,
+    "p_nothing_brier": 0.158,
+    "p_nothing_ece": 0.0256,
+    "reliability_bins": [
+      {
+        "bin": [
+          0.0,
+          0.1
+        ],
+        "n": 92,
+        "mean_pred": 0.0346,
+        "emp_rate": 0.0109
+      },
+      {
+        "bin": [
+          0.1,
+          0.2
+        ],
+        "n": 21,
+        "mean_pred": 0.1414,
+        "emp_rate": 0.0952
+      },
+      {
+        "bin": [
+          0.2,
+          0.3
+        ],
+        "n": 23,
+        "mean_pred": 0.2598,
+        "emp_rate": 0.2174
+      },
+      {
+        "bin": [
+          0.3,
+          0.4
+        ],
+        "n": 10,
+        "mean_pred": 0.3464,
+        "emp_rate": 0.5
+      },
+      {
+        "bin": [
+          0.4,
+          0.5
+        ],
+        "n": 22,
+        "mean_pred": 0.4662,
+        "emp_rate": 0.4091
+      },
+      {
+        "bin": [
+          0.5,
+          0.6
+        ],
+        "n": 91,
+        "mean_pred": 0.5576,
+        "emp_rate": 0.5604
+      },
+      {
+        "bin": [
+          0.6,
+          0.7
+        ],
+        "n": 61,
+        "mean_pred": 0.6228,
+        "emp_rate": 0.6393
+      }
+    ],
+    "sbc": {
+      "threshold": {
+        "n": 138,
+        "cov90_pct": 94.2,
+        "cov50_pct": 59.42,
+        "ks_vs_uniform": 0.109,
+        "hist10": [
+          3,
+          11,
+          17,
+          17,
+          14,
+          17,
+          17,
+          19,
+          12,
+          11
+        ],
+        "passes_85_95": true
+      },
+      "log_strength": {
+        "n": 208,
+        "cov90_pct": 94.23,
+        "cov50_pct": 53.85,
+        "ks_vs_uniform": 0.0864,
+        "hist10": [
+          23,
+          22,
+          19,
+          16,
+          19,
+          32,
+          25,
+          23,
+          24,
+          5
+        ],
+        "passes_85_95": true
+      },
+      "log_width": {
+        "n": 118,
+        "cov90_pct": 93.22,
+        "cov50_pct": 66.95,
+        "ks_vs_uniform": 0.1923,
+        "hist10": [
+          12,
+          11,
+          12,
+          8,
+          16,
+          25,
+          20,
+          6,
+          4,
+          4
+        ],
+        "passes_85_95": true
+      }
+    },
+    "overall_cov90_pct": 93.97,
+    "passes_cov90_85_95": true
+  },
+  "honesty": {
+    "n_twin_pairs": 20,
+    "exact_identical_twins": 20,
+    "max_twin_prob_diff": 0.0,
+    "max_twin_logq_diff": 0.0,
+    "mean_p_nothing_on_quiet_twins": 0.6128,
+    "mean_p_has_mech_on_quiet_twins": 0.3872,
+    "unvisited_threshold_share_on_quiet_twins": 0.4893,
+    "quiet_heldout_n": 24,
+    "quiet_heldout_pred_p_mech": 0.3792,
+    "quiet_heldout_emp_p_mech": 0.4167,
+    "clip2_separated_pairs": 16,
+    "clip2_mean_p_nothing_clean": 0.6322,
+    "clip2_mean_p_nothing_tether": 0.1973,
+    "passes_honesty": true
+  },
+  "compositional_generalization": {
+    "n_worlds": 36,
+    "base_mean_rmse_m": 0.1066,
+    "prior_mean_rmse_m": 0.07708,
+    "sbi_mean_rmse_m": 0.06832,
+    "sbi_median_rmse_m": 0.02606,
+    "prior_median_rmse_m": 0.0283,
+    "sbi_vs_base_reduction_pct": 35.9,
+    "sbi_vs_prior_reduction_pct": 11.36,
+    "sbi_what_recall": 0.3194,
+    "prior_what_recall": 0.375,
+    "sbi_exact_pair_recovered": 2,
+    "prior_exact_pair_recovered": 2,
+    "sbi_mean_wall_s": 0.791,
+    "prior_mean_wall_s": 0.828
+  },
+  "surprise_and_rung3": {
+    "calibrated_threshold": 8.6985,
+    "clean_cal_n": 100,
+    "clean_test_n": 60,
+    "clean_false_alarms": 1,
+    "clean_fpr_pct": 1.67,
+    "passes_clean_le_5pct": true,
+    "sealed_detected": 27,
+    "sealed_touched_n": 32,
+    "sealed_tpr_pct": 84.38,
+    "passes_sealed_ge_80pct": true,
+    "sealed_by_type": {
+      "contact_latch": {
+        "detected": 7,
+        "touched": 9,
+        "pct": 77.8
+      },
+      "delayed_response": {
+        "detected": 10,
+        "touched": 13,
+        "pct": 76.9
+      },
+      "ghost_mover": {
+        "detected": 10,
+        "touched": 10,
+        "pct": 100.0
+      }
+    },
+    "rung3": {
+      "n_tested": 11,
+      "uncertainty_grew_count": 11,
+      "mean_far_over_near_std": 4.397,
+      "sealed_base_rmse_m": 0.03305,
+      "sealed_rung3_rmse_m": 0.12204,
+      "smooth_field_base_rmse_m": 0.08917,
+      "smooth_field_rung3_rmse_m": 0.08352
+    }
+  },
+  "equal_wall_time": {
+    "all_worlds": {
+      "n": 60,
+      "base_mean_rmse_m": 0.06635,
+      "prior_mean_rmse_m": 0.0541,
+      "sbi_mean_rmse_m": 0.05379,
+      "prior_median_rmse_m": 0.00951,
+      "sbi_median_rmse_m": 0.0118,
+      "sbi_vs_prior_reduction_pct": 0.57,
+      "sbi_vs_base_reduction_pct": 18.94,
+      "sbi_wins": 17,
+      "prior_wins": 25,
+      "ties": 18,
+      "sbi_mean_wall_s": 0.614,
+      "prior_mean_wall_s": 0.65,
+      "prior_mean_draws": 91.2
+    },
+    "mechanism_worlds": {
+      "n": 40,
+      "base_mean_rmse_m": 0.09813,
+      "prior_mean_rmse_m": 0.07954,
+      "sbi_mean_rmse_m": 0.07581,
+      "prior_median_rmse_m": 0.02313,
+      "sbi_median_rmse_m": 0.02657,
+      "sbi_vs_prior_reduction_pct": 4.69,
+      "sbi_vs_base_reduction_pct": 22.75,
+      "sbi_wins": 15,
+      "prior_wins": 18,
+      "ties": 7,
+      "sbi_mean_wall_s": 0.659,
+      "prior_mean_wall_s": 0.685,
+      "prior_mean_draws": 91.8,
+      "sbi_where_recall": 0.4875,
+      "prior_where_recall": 0.45,
+      "sbi_what_recall": 0.3375,
+      "prior_what_recall": 0.3625
+    },
+    "clean_worlds": {
+      "n": 20,
+      "base_mean_rmse_m": 0.00279,
+      "prior_mean_rmse_m": 0.0032,
+      "sbi_mean_rmse_m": 0.00974,
+      "prior_median_rmse_m": 0.00166,
+      "sbi_median_rmse_m": 0.00267,
+      "sbi_vs_prior_reduction_pct": -204.06,
+      "sbi_vs_base_reduction_pct": -248.79,
+      "sbi_wins": 2,
+      "prior_wins": 7,
+      "ties": 11,
+      "sbi_mean_wall_s": 0.524,
+      "prior_mean_wall_s": 0.581,
+      "prior_mean_draws": 90.0,
+      "sbi_clean_exact_pct": 55.0,
+      "prior_clean_exact_pct": 70.0
+    },
+    "sbi_beats_prior_equal_time": true,
+    "wall_time_fair": true
+  },
+  "gate_b_checks": {
+    "cov90_in_85_95": true,
+    "honesty_passes": true,
+    "surprise_clean_le_5pct": true,
+    "surprise_sealed_ge_80pct": true,
+    "sbi_beats_prior_equal_time": true,
+    "sbi_beats_prior_unseen_combos": true
+  },
+  "all_gate_b_passed": true
+}

@@ -6,7 +6,8 @@ import {join} from 'node:path'
 import {existsSync} from 'node:fs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
-const python=join(root,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python')
+const defaultPy=join(root,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python')
+const python=process.env.AFTERIMAGE_PYTHON||defaultPy
 const sessions=new Map()
 
 function create(){
