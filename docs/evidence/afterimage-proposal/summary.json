@@ -1,0 +1,532 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "weights": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+  "parameters": 35847,
+  "count": 4096,
+  "limit": 16,
+  "seed": 3181,
+  "trainingSteps": 0,
+  "checks": {
+    "repeatable": true,
+    "goalSensitive": true,
+    "untrainedPrior": true,
+    "invalidInputs": 4,
+    "abstention": true,
+    "syntheticLossChecks": 2
+  },
+  "profiles": {
+    "sled": [
+      {
+        "count": 1024,
+        "actuators": 1,
+        "axes": 1,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 3.310560006648302,
+          "median": 3.2267000060528517,
+          "p95": 3.7091200239956374
+        },
+        "shortlistMs": {
+          "mean": 1.0416880017146468,
+          "median": 1.0116000194102526,
+          "p95": 1.3324600411579004
+        },
+        "combinedMs": {
+          "mean": 4.352248008362949,
+          "median": 4.232999985106289,
+          "p95": 5.038560065440832
+        },
+        "peakMiB": 10.7939453125,
+        "unique": 1024,
+        "motionBins": 995,
+        "coarseUnique": 396,
+        "forecastBins": 806,
+        "shortlistDistance": 0.15649662911891937
+      },
+      {
+        "count": 4096,
+        "actuators": 1,
+        "axes": 1,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 3.210728010162711,
+          "median": 3.189199953339994,
+          "p95": 3.3750000642612576
+        },
+        "shortlistMs": {
+          "mean": 1.0209760023280978,
+          "median": 1.003099954687059,
+          "p95": 1.063759997487068
+        },
+        "combinedMs": {
+          "mean": 4.231704012490809,
+          "median": 4.200599971227348,
+          "p95": 4.52778001781553
+        },
+        "peakMiB": 15.3671875,
+        "unique": 4096,
+        "motionBins": 3747,
+        "coarseUnique": 1187,
+        "forecastBins": 2626,
+        "shortlistDistance": 0.125512957572937
+      },
+      {
+        "count": 16384,
+        "actuators": 1,
+        "axes": 1,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 3.501920010894537,
+          "median": 3.266700077801943,
+          "p95": 4.79460002388805
+        },
+        "shortlistMs": {
+          "mean": 1.1001879861578345,
+          "median": 1.0644999565556645,
+          "p95": 1.4213399263098834
+        },
+        "combinedMs": {
+          "mean": 4.6021079970523715,
+          "median": 4.304999951273203,
+          "p95": 5.974180065095423
+        },
+        "peakMiB": 36.59765625,
+        "unique": 16384,
+        "motionBins": 13222,
+        "coarseUnique": 3160,
+        "forecastBins": 7931,
+        "shortlistDistance": 0.125512957572937
+      }
+    ],
+    "arm": [
+      {
+        "count": 1024,
+        "actuators": 2,
+        "axes": 2,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 3.3402479952201247,
+          "median": 3.2470999285578728,
+          "p95": 3.697400051169097
+        },
+        "shortlistMs": {
+          "mean": 1.0500320047140121,
+          "median": 1.030100043863058,
+          "p95": 1.2178400298580525
+        },
+        "combinedMs": {
+          "mean": 4.390279999934137,
+          "median": 4.392600036226213,
+          "p95": 4.79476002510637
+        },
+        "peakMiB": 11.6572265625,
+        "unique": 1024,
+        "motionBins": 1024,
+        "coarseUnique": 802,
+        "forecastBins": 541,
+        "shortlistDistance": 0.8759793043136597
+      },
+      {
+        "count": 4096,
+        "actuators": 2,
+        "axes": 2,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 5.140071990899742,
+          "median": 5.131199955940247,
+          "p95": 5.516780004836619
+        },
+        "shortlistMs": {
+          "mean": 1.0901200026273727,
+          "median": 1.042800024151802,
+          "p95": 1.23173997271806
+        },
+        "combinedMs": {
+          "mean": 6.230191993527114,
+          "median": 6.185400066897273,
+          "p95": 7.034980063326655
+        },
+        "peakMiB": 19.3515625,
+        "unique": 4096,
+        "motionBins": 4096,
+        "coarseUnique": 3003,
+        "forecastBins": 1662,
+        "shortlistDistance": 0.8427632451057434
+      },
+      {
+        "count": 16384,
+        "actuators": 2,
+        "axes": 2,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 12.316655982285738,
+          "median": 12.251900043338537,
+          "p95": 12.745319958776236
+        },
+        "shortlistMs": {
+          "mean": 1.1764760129153728,
+          "median": 1.0956000769510865,
+          "p95": 1.7192800529301162
+        },
+        "combinedMs": {
+          "mean": 13.49313199520111,
+          "median": 13.34930001758039,
+          "p95": 14.152819965966046
+        },
+        "peakMiB": 51.84765625,
+        "unique": 16384,
+        "motionBins": 16384,
+        "coarseUnique": 10723,
+        "forecastBins": 5020,
+        "shortlistDistance": 0.8534735441207886
+      }
+    ],
+    "ant": [
+      {
+        "count": 1024,
+        "actuators": 8,
+        "axes": 6,
+        "rules": 2,
+        "forwardMs": {
+          "mean": 9.012172012589872,
+          "median": 7.449700031429529,
+          "p95": 13.780679972842336
+        },
+        "shortlistMs": {
+          "mean": 1.0520719829946756,
+          "median": 0.9778999956324697,
+          "p95": 1.3356600189581511
+        },
+        "combinedMs": {
+          "mean": 10.064243995584548,
+          "median": 8.45249998383224,
+          "p95": 14.953779964707792
+        },
+        "peakMiB": 21.013671875,
+        "unique": 1024,
+        "motionBins": 1024,
+        "coarseUnique": 896,
+        "forecastBins": 472,
+        "shortlistDistance": 0.652725100517273
+      },
+      {
+        "count": 4096,
+        "actuators": 8,
+        "axes": 6,
+        "rules": 2,
+        "forwardMs": {
+          "mean": 6.449104002676904,
+          "median": 6.477000075392425,
+          "p95": 6.606139917857945
+        },
+        "shortlistMs": {
+          "mean": 0.9402079880237579,
+          "median": 0.8981999708339572,
+          "p95": 1.2180400546640153
+        },
+        "combinedMs": {
+          "mean": 7.389311990700662,
+          "median": 7.36349995713681,
+          "p95": 7.831519935280085
+        },
+        "peakMiB": 56.2314453125,
+        "unique": 4096,
+        "motionBins": 4096,
+        "coarseUnique": 3477,
+        "forecastBins": 1522,
+        "shortlistDistance": 0.652725100517273
+      },
+      {
+        "count": 16384,
+        "actuators": 8,
+        "axes": 6,
+        "rules": 2,
+        "forwardMs": {
+          "mean": 17.83941600471735,
+          "median": 17.79980002902448,
+          "p95": 18.069980014115572
+        },
+        "shortlistMs": {
+          "mean": 0.9136319905519485,
+          "median": 0.876000034622848,
+          "p95": 1.0887000244110823
+        },
+        "combinedMs": {
+          "mean": 18.7530479952693,
+          "median": 18.733000033535063,
+          "p95": 19.162059971131384
+        },
+        "peakMiB": 198.8525390625,
+        "unique": 16384,
+        "motionBins": 16384,
+        "coarseUnique": 13568,
+        "forecastBins": 4318,
+        "shortlistDistance": 0.652725100517273
+      }
+    ],
+    "humanoid": [
+      {
+        "count": 1024,
+        "actuators": 17,
+        "axes": 6,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 9.217736003920436,
+          "median": 10.253399959765375,
+          "p95": 10.795319988392293
+        },
+        "shortlistMs": {
+          "mean": 1.7970519931986928,
+          "median": 1.8296999623999,
+          "p95": 2.2168599767610426
+        },
+        "combinedMs": {
+          "mean": 11.014787997119129,
+          "median": 11.883500032126904,
+          "p95": 12.626300007104874
+        },
+        "peakMiB": 16.84228515625,
+        "unique": 1024,
+        "motionBins": 1024,
+        "coarseUnique": 823,
+        "forecastBins": 605,
+        "shortlistDistance": 0.2835478186607361
+      },
+      {
+        "count": 4096,
+        "actuators": 17,
+        "axes": 6,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 6.619587996974587,
+          "median": 6.455300026573241,
+          "p95": 7.508280035108326
+        },
+        "shortlistMs": {
+          "mean": 1.8851080071181059,
+          "median": 1.825300045311451,
+          "p95": 2.3978000041097403
+        },
+        "combinedMs": {
+          "mean": 8.504696004092693,
+          "median": 8.420799975283444,
+          "p95": 9.44722001440823
+        },
+        "peakMiB": 42.59130859375,
+        "unique": 4096,
+        "motionBins": 4096,
+        "coarseUnique": 3280,
+        "forecastBins": 1858,
+        "shortlistDistance": 0.13419079780578613
+      },
+      {
+        "count": 16384,
+        "actuators": 17,
+        "axes": 6,
+        "rules": 1,
+        "forwardMs": {
+          "mean": 16.98133598547429,
+          "median": 17.009299946948886,
+          "p95": 17.949300003238022
+        },
+        "shortlistMs": {
+          "mean": 1.9483360089361668,
+          "median": 1.8930999794974923,
+          "p95": 2.9520600568503137
+        },
+        "combinedMs": {
+          "mean": 18.929671994410455,
+          "median": 18.812700058333576,
+          "p95": 20.915120001882315
+        },
+        "peakMiB": 144.85302734375,
+        "unique": 16384,
+        "motionBins": 16384,
+        "coarseUnique": 13111,
+        "forecastBins": 5829,
+        "shortlistDistance": 0.15758353471755981
+      }
+    ]
+  },
+  "summary": {
+    "validation": {
+      "requests": 96,
+      "timing": {
+        "setupMs": {
+          "mean": 20.841057291060377,
+          "median": 21.287449926603585,
+          "p95": 31.073200021637604
+        },
+        "proposalMs": {
+          "mean": 6.839951035847965,
+          "median": 6.973100011236966,
+          "p95": 9.036774979904294
+        },
+        "nativeMs": {
+          "mean": 15.770360421205018,
+          "median": 15.208099968731403,
+          "p95": 22.257575037656352
+        },
+        "totalMs": {
+          "mean": 43.45136874811336,
+          "median": 43.08879992458969,
+          "p95": 56.254199967952445
+        }
+      },
+      "diversity": {
+        "unique": {
+          "mean": 4096,
+          "median": 4096.0,
+          "p95": 4096.0
+        },
+        "coarseUnique": {
+          "mean": 1628.6979166666667,
+          "median": 1186.0,
+          "p95": 3014.0
+        },
+        "motionBins": {
+          "mean": 3942.4895833333335,
+          "median": 4029.0,
+          "p95": 4096.0
+        },
+        "forecastBins": {
+          "mean": 2239.5833333333335,
+          "median": 2174.0,
+          "p95": 3065.0
+        },
+        "nativePoseBins": {
+          "mean": 15.083333333333334,
+          "median": 16.0,
+          "p95": 16.0
+        },
+        "shortlistDistance": {
+          "mean": 0.6445806556536505,
+          "median": 0.6963350176811218,
+          "p95": 0.8681756556034088
+        }
+      },
+      "selected": {
+        "verified": 78,
+        "passes": 790,
+        "checks": 1536,
+        "firstPass": 61,
+        "hiddenPass": 69
+      },
+      "uniform": {
+        "verified": 35,
+        "passes": 65,
+        "checks": 1536,
+        "firstPass": 2,
+        "hiddenPass": 27
+      },
+      "adaptive": {
+        "verified": 78,
+        "totalMs": {
+          "mean": 37.258609373869454,
+          "median": 33.664099988527596,
+          "p95": 55.311350006377324
+        },
+        "meanCalls": 19.822916666666668,
+        "hiddenPass": 63
+      },
+      "native": {
+        "verified": 59,
+        "totalMs": {
+          "mean": 27.98178541464343,
+          "median": 27.732099930290133,
+          "p95": 46.469574997900054
+        },
+        "meanCalls": 22.677083333333332,
+        "hiddenPass": 44
+      }
+    },
+    "imported": {
+      "requests": 20,
+      "timing": {
+        "setupMs": {
+          "mean": 83.07444000383839,
+          "median": 24.284200044348836,
+          "p95": 324.15755993570207
+        },
+        "proposalMs": {
+          "mean": 22.081699990667403,
+          "median": 14.915350009687245,
+          "p95": 47.02634496497922
+        },
+        "nativeMs": {
+          "mean": 48.13194500748068,
+          "median": 16.584600030910224,
+          "p95": 161.22529995627704
+        },
+        "totalMs": {
+          "mean": 153.28808500198647,
+          "median": 82.48180005466565,
+          "p95": 506.4501149638091
+        }
+      },
+      "diversity": {
+        "unique": {
+          "mean": 4096,
+          "median": 4096.0,
+          "p95": 4096.0
+        },
+        "coarseUnique": {
+          "mean": 2912.05,
+          "median": 3279.5,
+          "p95": 3713.1
+        },
+        "motionBins": {
+          "mean": 4054.95,
+          "median": 4096.0,
+          "p95": 4096.0
+        },
+        "forecastBins": {
+          "mean": 1442.55,
+          "median": 1609.5,
+          "p95": 2015.95
+        },
+        "nativePoseBins": {
+          "mean": 16,
+          "median": 16.0,
+          "p95": 16.0
+        },
+        "shortlistDistance": {
+          "mean": 0.6166274376213551,
+          "median": 0.6729918718338013,
+          "p95": 0.869976469874382
+        }
+      },
+      "selected": {
+        "verified": 15,
+        "passes": 87,
+        "checks": 320,
+        "firstPass": 7
+      },
+      "uniform": {
+        "verified": 11,
+        "passes": 25,
+        "checks": 320,
+        "firstPass": 1
+      },
+      "adaptive": {
+        "verified": 15,
+        "totalMs": {
+          "mean": 155.25892999139614,
+          "median": 76.72205002745613,
+          "p95": 513.9724499313163
+        },
+        "meanCalls": 32.8
+      },
+      "native": {
+        "verified": 16,
+        "totalMs": {
+          "mean": 50.59548499411903,
+          "median": 22.68350002123043,
+          "p95": 150.83024998893967
+        },
+        "meanCalls": 18.95
+      }
+    }
+  }
+}

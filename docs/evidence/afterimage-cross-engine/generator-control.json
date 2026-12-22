@@ -1,0 +1,23 @@
+{
+  "requests": 340,
+  "totals": {
+    "12071": {
+      "intercept": 151,
+      "generator": 192,
+      "gained": 62,
+      "lost": 21
+    },
+    "22147": {
+      "intercept": 104,
+      "generator": 151,
+      "gained": 68,
+      "lost": 21
+    },
+    "33113": {
+      "intercept": 148,
+      "generator": 186,
+      "gained": 61,
+      "lost": 23
+    }
+  }
+}

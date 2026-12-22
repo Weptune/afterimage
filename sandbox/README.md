@@ -1,5 +1,23 @@
 # Afterimage 3D sandbox
 
+## Interactive examples
+
+Run `npm run build` in this directory after installing dependencies. Open `dist/Afterimage-Studies.html` offline or choose **Live demo** in the editor. Each scene types a prompt, tries 256 ball launches in Rapier (including the original), filters the results and plays a matching launch. Click or type to take control. Reduced motion skips automatic typing and playback. The original `dist/High-arc.html` opens straight into the search.
+
+| Scene | Goal | Matches |
+| --- | --- | ---: |
+| High arc | Hit the gold block without touching the wall | 26 |
+| Chain reaction | Knock over all the dominoes | 10 |
+| Bank shot | Bounce off the top rail then hit the red ball | 49 |
+
+Switch between **Original** and **Best match**, filter the paths, and use the arrows to replay other matches. The drawn paths stop at the first contact for High arc and Chain reaction and the second contact for Bank shot. The simulation continues through the full replay. Drag to orbit. **Edit scene** opens the starting world in the full editor with the same physics and simpler rendering.
+
+Try **Hit the wall** or **Hit brick 11 without touching the wall**. The prompt uses the sandbox launch grammar. Each replay checks the sampled path, contact events, goal score and final pose checksum against a repeat run in the same simulator. This demo runs in the browser without a neural model or CUDA.
+
+With Playwright Chromium installed, `npm run test:showcase` exercises the examples. To export silent 1080p clips, install FFmpeg with libx264 and run `npm run record:showcase`. This records the prompt field and search with edited timing, then samples the verified replay at 30 fps. The clips and combined `Afterimage-Studies.mp4` are written to `dist/`.
+
+[Generalization benchmark](../docs/evidence/afterimage-general/README.md) tests unfamiliar environments, mechanisms and objectives separately in Rapier and MuJoCo. [Explore its coverage](../docs/evidence/afterimage-general/coverage.html).
+
 ## Describe an outcome
 
 In the local sandbox, import an actuated MJCF or [open the sweep arm](http://127.0.0.1:4176/#mujoco). Type **Knock over the orange parcel without touching the blue parcel** under the viewport and choose **Find actions**. Check the interpreted conditions, watch the verified motion, and save the scenario as an `.aiworld` file. See the [scenario guide](SCENARIOS.md), [saved contact relay](examples/Contact-relay.aiworld) and [external model results](../docs/evidence/afterimage-scenarios/README.md). The regular editor supports [launch goals](#find-an-action-from-an-english-goal).
@@ -9,6 +27,20 @@ In the local sandbox, import an actuated MJCF or [open the sweep arm](http://127
 The [incomplete-physics experiment](../docs/evidence/afterimage-incomplete-physics/README.md) gives frozen V2 and two conventional estimators one shared motor demonstration per hidden model. Run `npm run benchmark:incomplete` for the experiment or `npm run check:incomplete` for independent replay of the saved evidence.
 
 The [frozen V2 diagnostic](../docs/evidence/afterimage-v2-diagnostic/README.md) traces the context encoder, varies motor pulse duration and swaps mass estimates in native search. Run `npm run diagnose:v2` to reproduce it on CUDA or `npm run check:diagnosis` to replay the saved interventions on CPU.
+
+Run `npm run check:motor` for the [experimental motor context encoder](../docs/evidence/afterimage-motor-v2/README.md). It uses known controls, optional applied loads and one demonstration to estimate mass, gravity and sliding friction. The neural corrections are untrained. The current estimates come from physical probes and the interactive planner still uses the original methods.
+
+The [four-way training study](../docs/evidence/afterimage-motor-study/README.md) compares two trained readouts against conventional and analytic estimation on held-out mechanisms and actuators. Run `npm run check:motor-study` for saved evidence, `npm run benchmark:motor-study` for a new evaluation with the trained checkpoints, or `npm run train:motor-study` to regenerate the training inputs and retrain all six readouts. The last two commands replace their corresponding study outputs.
+
+The [frozen ranking diagnostic](../docs/evidence/afterimage-ranking/README.md) compares the same 49 actions under all four estimates and hidden physics. Run `npm run check:ranking` to check the saved scores or `npm run diagnose:ranking` for a fresh frozen evaluation on CUDA and five CPU workers.
+
+The [experimental decision planner](../docs/evidence/afterimage-decision/README.md) ranks action sequences, estimates ambiguity, and chooses whether to explore, commit to a proposal or abstain. Run `npm run check:decision` for frozen replay and live MuJoCo tests. This Python API is opt-in. The browser keeps its existing planner.
+
+The [decision head training study](../docs/evidence/afterimage-decision-study/README.md) compares the trained planner with conventional search at the same simulation cap on held-out mechanism families and actuators. Run `npm run check:decision-study` to replay saved submissions, `npm run benchmark:decision-study` to replace the measured results, or `npm run train:decision-study` to regenerate labels and replace the three decision heads.
+
+The [shared action proposal planner](PLANNING.md) is available in the local browser under **Action proposals · experimental** in both search menus. It ranks 4,096 approximate futures and verifies a shortlist in the active simulator. Use `npm run test:planning` to exercise the adapters and browser imports. Use `npm run check:proposal` to replace the [MuJoCo profiling report](../docs/evidence/afterimage-proposal/README.md). Neither command trains the model.
+
+The [cross-engine training benchmark](../docs/evidence/afterimage-cross-engine/README.md) pairs identical launch tasks in MuJoCo and Rapier, holds out 18 imported worlds and measures replay-verified success under a common simulation budget. [Explore the completed comparison offline](../docs/evidence/afterimage-cross-engine/results.html). Run `npm run build:transfer` for labels, `npm run benchmark:transfer` for untrained development comparisons and `npm run check:transfer` for replay. Only `npm run train:transfer` fits and replaces the nine local checkpoints. Use `npm run evaluate:transfer` to time the frozen models or `npm run verify:transfer` to audit a saved run. The browser planner is unchanged.
 
 The prompt panel offers **Native physics**, **Fast physics** and experimental **V2 + physics**. See [how to choose a method](SCENARIOS.md#choose-a-search-method) and the [RTX 3050 transfer comparison](../docs/evidence/afterimage-scenario-v2/README.md). All accepted plans must pass full native replay.
 

@@ -1,0 +1,5110 @@
+{
+  "monitorChecks": 13824,
+  "banksSHA256": "cbb689571bff1b33e5b94afe5a7b33ea27f99f30eea3e3659051b128929a9db8",
+  "results": {
+    "all": {
+      "banks": 960,
+      "candidates": 47040,
+      "successes": 3915,
+      "oracle": 752,
+      "noSuccess": 208,
+      "mixed": 752,
+      "pairs": 154958,
+      "randomExpected": 79.89795918367346,
+      "methods": {
+        "linear": {
+          "originalSolved": 573,
+          "originalRecoverable": 107,
+          "originalNoHit": 280,
+          "first": 557,
+          "best": 598,
+          "originalNoHitEarly": 194,
+          "originalNoHitButBankHit": 123,
+          "forcedBest": 628,
+          "top5": 704,
+          "abstentions": 164,
+          "top5Mixed": 433,
+          "top5PairAccuracy": 0.8431485758275598,
+          "abstainedWithHit": 49,
+          "wrongBestWithHit": 105,
+          "meanPairAccuracy": 0.9769649807322444,
+          "gainedByRanking": 57,
+          "lostByRanking": 16,
+          "all": {
+            "total": 47040,
+            "trueHits": 3915,
+            "errors": 1341,
+            "fp": 798,
+            "fn": 543
+          },
+          "near": {
+            "total": 2033,
+            "trueHits": 1016,
+            "errors": 531,
+            "fp": 273,
+            "fn": 258
+          },
+          "far": {
+            "total": 45007,
+            "trueHits": 2899,
+            "errors": 810,
+            "fp": 525,
+            "fn": 285
+          },
+          "none": {
+            "total": 32928,
+            "trueHits": 3550,
+            "errors": 856,
+            "fp": 488,
+            "fn": 368
+          },
+          "persistent": {
+            "total": 4696,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 9416,
+            "trueHits": 365,
+            "errors": 485,
+            "fp": 310,
+            "fn": 175
+          },
+          "matchingContact": {
+            "total": 4286,
+            "trueHits": 3,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 9826,
+            "trueHits": 362,
+            "errors": 485,
+            "fp": 310,
+            "fn": 175
+          },
+          "largeContactMismatch": {
+            "total": 9017,
+            "trueHits": 354,
+            "errors": 480,
+            "fp": 307,
+            "fn": 173
+          }
+        },
+        "analytic": {
+          "originalSolved": 560,
+          "originalRecoverable": 105,
+          "originalNoHit": 295,
+          "first": 550,
+          "best": 599,
+          "originalNoHitEarly": 195,
+          "originalNoHitButBankHit": 145,
+          "forcedBest": 631,
+          "top5": 728,
+          "abstentions": 180,
+          "top5Mixed": 461,
+          "top5PairAccuracy": 0.834056399132321,
+          "abstainedWithHit": 48,
+          "wrongBestWithHit": 105,
+          "meanPairAccuracy": 0.9813692681841638,
+          "gainedByRanking": 65,
+          "lostByRanking": 16,
+          "all": {
+            "total": 47040,
+            "trueHits": 3915,
+            "errors": 1333,
+            "fp": 718,
+            "fn": 615
+          },
+          "near": {
+            "total": 2033,
+            "trueHits": 1016,
+            "errors": 585,
+            "fp": 271,
+            "fn": 314
+          },
+          "far": {
+            "total": 45007,
+            "trueHits": 2899,
+            "errors": 748,
+            "fp": 447,
+            "fn": 301
+          },
+          "none": {
+            "total": 32928,
+            "trueHits": 3550,
+            "errors": 922,
+            "fp": 481,
+            "fn": 441
+          },
+          "persistent": {
+            "total": 4696,
+            "trueHits": 0,
+            "errors": 4,
+            "fp": 4,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 9416,
+            "trueHits": 365,
+            "errors": 407,
+            "fp": 233,
+            "fn": 174
+          },
+          "matchingContact": {
+            "total": 4364,
+            "trueHits": 0,
+            "errors": 2,
+            "fp": 2,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 9748,
+            "trueHits": 365,
+            "errors": 409,
+            "fp": 235,
+            "fn": 174
+          },
+          "largeContactMismatch": {
+            "total": 8837,
+            "trueHits": 354,
+            "errors": 403,
+            "fp": 229,
+            "fn": 174
+          }
+        },
+        "residual": {
+          "originalSolved": 524,
+          "originalRecoverable": 127,
+          "originalNoHit": 309,
+          "first": 535,
+          "best": 574,
+          "originalNoHitEarly": 224,
+          "originalNoHitButBankHit": 162,
+          "forcedBest": 604,
+          "top5": 714,
+          "abstentions": 191,
+          "top5Mixed": 460,
+          "top5PairAccuracy": 0.7960144927536232,
+          "abstainedWithHit": 56,
+          "wrongBestWithHit": 122,
+          "meanPairAccuracy": 0.977117584134212,
+          "gainedByRanking": 63,
+          "lostByRanking": 24,
+          "all": {
+            "total": 47040,
+            "trueHits": 3915,
+            "errors": 1530,
+            "fp": 886,
+            "fn": 644
+          },
+          "near": {
+            "total": 2033,
+            "trueHits": 1016,
+            "errors": 582,
+            "fp": 318,
+            "fn": 264
+          },
+          "far": {
+            "total": 45007,
+            "trueHits": 2899,
+            "errors": 948,
+            "fp": 568,
+            "fn": 380
+          },
+          "none": {
+            "total": 32928,
+            "trueHits": 3550,
+            "errors": 1106,
+            "fp": 655,
+            "fn": 451
+          },
+          "persistent": {
+            "total": 4696,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 9416,
+            "trueHits": 365,
+            "errors": 423,
+            "fp": 230,
+            "fn": 193
+          },
+          "matchingContact": {
+            "total": 4512,
+            "trueHits": 7,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 9600,
+            "trueHits": 358,
+            "errors": 423,
+            "fp": 230,
+            "fn": 193
+          },
+          "largeContactMismatch": {
+            "total": 8552,
+            "trueHits": 351,
+            "errors": 419,
+            "fp": 227,
+            "fn": 192
+          }
+        },
+        "direct": {
+          "originalSolved": 429,
+          "originalRecoverable": 175,
+          "originalNoHit": 356,
+          "first": 408,
+          "best": 445,
+          "originalNoHitEarly": 274,
+          "originalNoHitButBankHit": 201,
+          "forcedBest": 475,
+          "top5": 639,
+          "abstentions": 211,
+          "top5Mixed": 448,
+          "top5PairAccuracy": 0.6958705357142857,
+          "abstainedWithHit": 74,
+          "wrongBestWithHit": 233,
+          "meanPairAccuracy": 0.9407988752660075,
+          "gainedByRanking": 69,
+          "lostByRanking": 32,
+          "all": {
+            "total": 47040,
+            "trueHits": 3915,
+            "errors": 2750,
+            "fp": 1630,
+            "fn": 1120
+          },
+          "near": {
+            "total": 2033,
+            "trueHits": 1016,
+            "errors": 800,
+            "fp": 452,
+            "fn": 348
+          },
+          "far": {
+            "total": 45007,
+            "trueHits": 2899,
+            "errors": 1950,
+            "fp": 1178,
+            "fn": 772
+          },
+          "none": {
+            "total": 32928,
+            "trueHits": 3550,
+            "errors": 2224,
+            "fp": 1364,
+            "fn": 860
+          },
+          "persistent": {
+            "total": 4696,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 9416,
+            "trueHits": 365,
+            "errors": 526,
+            "fp": 266,
+            "fn": 260
+          },
+          "matchingContact": {
+            "total": 4608,
+            "trueHits": 2,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 9504,
+            "trueHits": 363,
+            "errors": 526,
+            "fp": 266,
+            "fn": 260
+          },
+          "largeContactMismatch": {
+            "total": 8484,
+            "trueHits": 351,
+            "errors": 516,
+            "fp": 263,
+            "fn": 253
+          }
+        }
+      }
+    },
+    "family": {
+      "banks": 288,
+      "candidates": 14112,
+      "successes": 1201,
+      "oracle": 222,
+      "noSuccess": 66,
+      "mixed": 222,
+      "pairs": 47290,
+      "randomExpected": 24.510204081632654,
+      "methods": {
+        "linear": {
+          "originalSolved": 166,
+          "originalRecoverable": 39,
+          "originalNoHit": 83,
+          "first": 167,
+          "best": 177,
+          "originalNoHitEarly": 58,
+          "originalNoHitButBankHit": 33,
+          "forcedBest": 184,
+          "top5": 207,
+          "abstentions": 51,
+          "top5Mixed": 119,
+          "top5PairAccuracy": 0.8305322128851541,
+          "abstainedWithHit": 14,
+          "wrongBestWithHit": 31,
+          "meanPairAccuracy": 0.9781148917920797,
+          "gainedByRanking": 15,
+          "lostByRanking": 5,
+          "all": {
+            "total": 14112,
+            "trueHits": 1201,
+            "errors": 387,
+            "fp": 242,
+            "fn": 145
+          },
+          "near": {
+            "total": 610,
+            "trueHits": 291,
+            "errors": 145,
+            "fp": 79,
+            "fn": 66
+          },
+          "far": {
+            "total": 13502,
+            "trueHits": 910,
+            "errors": 242,
+            "fp": 163,
+            "fn": 79
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1078,
+            "errors": 224,
+            "fp": 139,
+            "fn": 85
+          },
+          "persistent": {
+            "total": 1650,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3054,
+            "trueHits": 123,
+            "errors": 163,
+            "fp": 103,
+            "fn": 60
+          },
+          "matchingContact": {
+            "total": 1561,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3143,
+            "trueHits": 123,
+            "errors": 163,
+            "fp": 103,
+            "fn": 60
+          },
+          "largeContactMismatch": {
+            "total": 2926,
+            "trueHits": 118,
+            "errors": 161,
+            "fp": 103,
+            "fn": 58
+          }
+        },
+        "analytic": {
+          "originalSolved": 169,
+          "originalRecoverable": 39,
+          "originalNoHit": 80,
+          "first": 168,
+          "best": 179,
+          "originalNoHitEarly": 52,
+          "originalNoHitButBankHit": 37,
+          "forcedBest": 190,
+          "top5": 220,
+          "abstentions": 55,
+          "top5Mixed": 135,
+          "top5PairAccuracy": 0.845679012345679,
+          "abstainedWithHit": 15,
+          "wrongBestWithHit": 28,
+          "meanPairAccuracy": 0.9892644084084444,
+          "gainedByRanking": 17,
+          "lostByRanking": 6,
+          "all": {
+            "total": 14112,
+            "trueHits": 1201,
+            "errors": 336,
+            "fp": 182,
+            "fn": 154
+          },
+          "near": {
+            "total": 610,
+            "trueHits": 291,
+            "errors": 145,
+            "fp": 64,
+            "fn": 81
+          },
+          "far": {
+            "total": 13502,
+            "trueHits": 910,
+            "errors": 191,
+            "fp": 118,
+            "fn": 73
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1078,
+            "errors": 199,
+            "fp": 102,
+            "fn": 97
+          },
+          "persistent": {
+            "total": 1650,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3054,
+            "trueHits": 123,
+            "errors": 136,
+            "fp": 79,
+            "fn": 57
+          },
+          "matchingContact": {
+            "total": 1605,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3099,
+            "trueHits": 123,
+            "errors": 136,
+            "fp": 79,
+            "fn": 57
+          },
+          "largeContactMismatch": {
+            "total": 2891,
+            "trueHits": 118,
+            "errors": 136,
+            "fp": 79,
+            "fn": 57
+          }
+        },
+        "residual": {
+          "originalSolved": 151,
+          "originalRecoverable": 48,
+          "originalNoHit": 89,
+          "first": 162,
+          "best": 171,
+          "originalNoHitEarly": 66,
+          "originalNoHitButBankHit": 44,
+          "forcedBest": 178,
+          "top5": 211,
+          "abstentions": 54,
+          "top5Mixed": 126,
+          "top5PairAccuracy": 0.773148148148148,
+          "abstainedWithHit": 14,
+          "wrongBestWithHit": 37,
+          "meanPairAccuracy": 0.9803750242215519,
+          "gainedByRanking": 16,
+          "lostByRanking": 7,
+          "all": {
+            "total": 14112,
+            "trueHits": 1201,
+            "errors": 439,
+            "fp": 263,
+            "fn": 176
+          },
+          "near": {
+            "total": 610,
+            "trueHits": 291,
+            "errors": 168,
+            "fp": 86,
+            "fn": 82
+          },
+          "far": {
+            "total": 13502,
+            "trueHits": 910,
+            "errors": 271,
+            "fp": 177,
+            "fn": 94
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1078,
+            "errors": 302,
+            "fp": 175,
+            "fn": 127
+          },
+          "persistent": {
+            "total": 1650,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3054,
+            "trueHits": 123,
+            "errors": 137,
+            "fp": 88,
+            "fn": 49
+          },
+          "matchingContact": {
+            "total": 1608,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3096,
+            "trueHits": 123,
+            "errors": 136,
+            "fp": 87,
+            "fn": 49
+          },
+          "largeContactMismatch": {
+            "total": 2829,
+            "trueHits": 121,
+            "errors": 134,
+            "fp": 85,
+            "fn": 49
+          }
+        },
+        "direct": {
+          "originalSolved": 125,
+          "originalRecoverable": 55,
+          "originalNoHit": 108,
+          "first": 121,
+          "best": 128,
+          "originalNoHitEarly": 84,
+          "originalNoHitButBankHit": 59,
+          "forcedBest": 137,
+          "top5": 186,
+          "abstentions": 66,
+          "top5Mixed": 117,
+          "top5PairAccuracy": 0.6588319088319089,
+          "abstainedWithHit": 21,
+          "wrongBestWithHit": 73,
+          "meanPairAccuracy": 0.9404472872277584,
+          "gainedByRanking": 16,
+          "lostByRanking": 9,
+          "all": {
+            "total": 14112,
+            "trueHits": 1201,
+            "errors": 748,
+            "fp": 424,
+            "fn": 324
+          },
+          "near": {
+            "total": 610,
+            "trueHits": 291,
+            "errors": 227,
+            "fp": 120,
+            "fn": 107
+          },
+          "far": {
+            "total": 13502,
+            "trueHits": 910,
+            "errors": 521,
+            "fp": 304,
+            "fn": 217
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1078,
+            "errors": 561,
+            "fp": 331,
+            "fn": 230
+          },
+          "persistent": {
+            "total": 1650,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3054,
+            "trueHits": 123,
+            "errors": 187,
+            "fp": 93,
+            "fn": 94
+          },
+          "matchingContact": {
+            "total": 1632,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3072,
+            "trueHits": 123,
+            "errors": 187,
+            "fp": 93,
+            "fn": 94
+          },
+          "largeContactMismatch": {
+            "total": 2787,
+            "trueHits": 118,
+            "errors": 182,
+            "fp": 92,
+            "fn": 90
+          }
+        }
+      }
+    },
+    "actuator": {
+      "banks": 384,
+      "candidates": 18816,
+      "successes": 1606,
+      "oracle": 311,
+      "noSuccess": 73,
+      "mixed": 311,
+      "pairs": 63614,
+      "randomExpected": 32.775510204081634,
+      "methods": {
+        "linear": {
+          "originalSolved": 231,
+          "originalRecoverable": 37,
+          "originalNoHit": 116,
+          "first": 223,
+          "best": 247,
+          "originalNoHitEarly": 81,
+          "originalNoHitButBankHit": 55,
+          "forcedBest": 259,
+          "top5": 289,
+          "abstentions": 59,
+          "top5Mixed": 192,
+          "top5PairAccuracy": 0.8528645833333334,
+          "abstainedWithHit": 17,
+          "wrongBestWithHit": 47,
+          "meanPairAccuracy": 0.9727208540002124,
+          "gainedByRanking": 30,
+          "lostByRanking": 6,
+          "all": {
+            "total": 18816,
+            "trueHits": 1606,
+            "errors": 610,
+            "fp": 338,
+            "fn": 272
+          },
+          "near": {
+            "total": 873,
+            "trueHits": 446,
+            "errors": 247,
+            "fp": 114,
+            "fn": 133
+          },
+          "far": {
+            "total": 17943,
+            "trueHits": 1160,
+            "errors": 363,
+            "fp": 224,
+            "fn": 139
+          },
+          "none": {
+            "total": 14112,
+            "trueHits": 1456,
+            "errors": 430,
+            "fp": 226,
+            "fn": 204
+          },
+          "persistent": {
+            "total": 1250,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3454,
+            "trueHits": 150,
+            "errors": 180,
+            "fp": 112,
+            "fn": 68
+          },
+          "matchingContact": {
+            "total": 1074,
+            "trueHits": 3,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3630,
+            "trueHits": 147,
+            "errors": 180,
+            "fp": 112,
+            "fn": 68
+          },
+          "largeContactMismatch": {
+            "total": 3325,
+            "trueHits": 145,
+            "errors": 179,
+            "fp": 111,
+            "fn": 68
+          }
+        },
+        "analytic": {
+          "originalSolved": 221,
+          "originalRecoverable": 36,
+          "originalNoHit": 127,
+          "first": 222,
+          "best": 244,
+          "originalNoHitEarly": 87,
+          "originalNoHitButBankHit": 67,
+          "forcedBest": 255,
+          "top5": 294,
+          "abstentions": 65,
+          "top5Mixed": 195,
+          "top5PairAccuracy": 0.8222222222222221,
+          "abstainedWithHit": 21,
+          "wrongBestWithHit": 46,
+          "meanPairAccuracy": 0.9718778883725192,
+          "gainedByRanking": 28,
+          "lostByRanking": 6,
+          "all": {
+            "total": 18816,
+            "trueHits": 1606,
+            "errors": 638,
+            "fp": 345,
+            "fn": 293
+          },
+          "near": {
+            "total": 873,
+            "trueHits": 446,
+            "errors": 263,
+            "fp": 129,
+            "fn": 134
+          },
+          "far": {
+            "total": 17943,
+            "trueHits": 1160,
+            "errors": 375,
+            "fp": 216,
+            "fn": 159
+          },
+          "none": {
+            "total": 14112,
+            "trueHits": 1456,
+            "errors": 489,
+            "fp": 265,
+            "fn": 224
+          },
+          "persistent": {
+            "total": 1250,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3454,
+            "trueHits": 150,
+            "errors": 149,
+            "fp": 80,
+            "fn": 69
+          },
+          "matchingContact": {
+            "total": 1085,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3619,
+            "trueHits": 150,
+            "errors": 148,
+            "fp": 79,
+            "fn": 69
+          },
+          "largeContactMismatch": {
+            "total": 3206,
+            "trueHits": 145,
+            "errors": 145,
+            "fp": 76,
+            "fn": 69
+          }
+        },
+        "residual": {
+          "originalSolved": 216,
+          "originalRecoverable": 42,
+          "originalNoHit": 126,
+          "first": 219,
+          "best": 244,
+          "originalNoHitEarly": 93,
+          "originalNoHitButBankHit": 67,
+          "forcedBest": 254,
+          "top5": 295,
+          "abstentions": 68,
+          "top5Mixed": 200,
+          "top5PairAccuracy": 0.8191666666666666,
+          "abstainedWithHit": 19,
+          "wrongBestWithHit": 48,
+          "meanPairAccuracy": 0.9737044072659734,
+          "gainedByRanking": 37,
+          "lostByRanking": 12,
+          "all": {
+            "total": 18816,
+            "trueHits": 1606,
+            "errors": 687,
+            "fp": 400,
+            "fn": 287
+          },
+          "near": {
+            "total": 873,
+            "trueHits": 446,
+            "errors": 266,
+            "fp": 156,
+            "fn": 110
+          },
+          "far": {
+            "total": 17943,
+            "trueHits": 1160,
+            "errors": 421,
+            "fp": 244,
+            "fn": 177
+          },
+          "none": {
+            "total": 14112,
+            "trueHits": 1456,
+            "errors": 517,
+            "fp": 318,
+            "fn": 199
+          },
+          "persistent": {
+            "total": 1250,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3454,
+            "trueHits": 150,
+            "errors": 170,
+            "fp": 82,
+            "fn": 88
+          },
+          "matchingContact": {
+            "total": 1197,
+            "trueHits": 7,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3507,
+            "trueHits": 143,
+            "errors": 170,
+            "fp": 82,
+            "fn": 88
+          },
+          "largeContactMismatch": {
+            "total": 3082,
+            "trueHits": 140,
+            "errors": 169,
+            "fp": 82,
+            "fn": 87
+          }
+        },
+        "direct": {
+          "originalSolved": 182,
+          "originalRecoverable": 53,
+          "originalNoHit": 149,
+          "first": 176,
+          "best": 197,
+          "originalNoHitEarly": 112,
+          "originalNoHitButBankHit": 90,
+          "forcedBest": 206,
+          "top5": 268,
+          "abstentions": 71,
+          "top5Mixed": 203,
+          "top5PairAccuracy": 0.7307060755336617,
+          "abstainedWithHit": 25,
+          "wrongBestWithHit": 89,
+          "meanPairAccuracy": 0.9408975275925453,
+          "gainedByRanking": 37,
+          "lostByRanking": 16,
+          "all": {
+            "total": 18816,
+            "trueHits": 1606,
+            "errors": 1190,
+            "fp": 756,
+            "fn": 434
+          },
+          "near": {
+            "total": 873,
+            "trueHits": 446,
+            "errors": 339,
+            "fp": 205,
+            "fn": 134
+          },
+          "far": {
+            "total": 17943,
+            "trueHits": 1160,
+            "errors": 851,
+            "fp": 551,
+            "fn": 300
+          },
+          "none": {
+            "total": 14112,
+            "trueHits": 1456,
+            "errors": 998,
+            "fp": 648,
+            "fn": 350
+          },
+          "persistent": {
+            "total": 1250,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 3454,
+            "trueHits": 150,
+            "errors": 192,
+            "fp": 108,
+            "fn": 84
+          },
+          "matchingContact": {
+            "total": 1248,
+            "trueHits": 2,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3456,
+            "trueHits": 148,
+            "errors": 192,
+            "fp": 108,
+            "fn": 84
+          },
+          "largeContactMismatch": {
+            "total": 3080,
+            "trueHits": 141,
+            "errors": 188,
+            "fp": 107,
+            "fn": 81
+          }
+        }
+      }
+    },
+    "both": {
+      "banks": 288,
+      "candidates": 14112,
+      "successes": 1108,
+      "oracle": 219,
+      "noSuccess": 69,
+      "mixed": 219,
+      "pairs": 44054,
+      "randomExpected": 22.612244897959183,
+      "methods": {
+        "linear": {
+          "originalSolved": 176,
+          "originalRecoverable": 31,
+          "originalNoHit": 81,
+          "first": 167,
+          "best": 174,
+          "originalNoHitEarly": 55,
+          "originalNoHitButBankHit": 35,
+          "forcedBest": 185,
+          "top5": 208,
+          "abstentions": 54,
+          "top5Mixed": 122,
+          "top5PairAccuracy": 0.8401639344262295,
+          "abstainedWithHit": 18,
+          "wrongBestWithHit": 27,
+          "meanPairAccuracy": 0.9818263650170784,
+          "gainedByRanking": 12,
+          "lostByRanking": 5,
+          "all": {
+            "total": 14112,
+            "trueHits": 1108,
+            "errors": 344,
+            "fp": 218,
+            "fn": 126
+          },
+          "near": {
+            "total": 550,
+            "trueHits": 279,
+            "errors": 139,
+            "fp": 80,
+            "fn": 59
+          },
+          "far": {
+            "total": 13562,
+            "trueHits": 829,
+            "errors": 205,
+            "fp": 138,
+            "fn": 67
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1016,
+            "errors": 202,
+            "fp": 123,
+            "fn": 79
+          },
+          "persistent": {
+            "total": 1796,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 2908,
+            "trueHits": 92,
+            "errors": 142,
+            "fp": 95,
+            "fn": 47
+          },
+          "matchingContact": {
+            "total": 1651,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3053,
+            "trueHits": 92,
+            "errors": 142,
+            "fp": 95,
+            "fn": 47
+          },
+          "largeContactMismatch": {
+            "total": 2766,
+            "trueHits": 91,
+            "errors": 140,
+            "fp": 93,
+            "fn": 47
+          }
+        },
+        "analytic": {
+          "originalSolved": 170,
+          "originalRecoverable": 30,
+          "originalNoHit": 88,
+          "first": 160,
+          "best": 176,
+          "originalNoHitEarly": 56,
+          "originalNoHitButBankHit": 41,
+          "forcedBest": 186,
+          "top5": 214,
+          "abstentions": 60,
+          "top5Mixed": 131,
+          "top5PairAccuracy": 0.8396946564885496,
+          "abstainedWithHit": 12,
+          "wrongBestWithHit": 31,
+          "meanPairAccuracy": 0.9868446014792837,
+          "gainedByRanking": 20,
+          "lostByRanking": 4,
+          "all": {
+            "total": 14112,
+            "trueHits": 1108,
+            "errors": 359,
+            "fp": 191,
+            "fn": 168
+          },
+          "near": {
+            "total": 550,
+            "trueHits": 279,
+            "errors": 177,
+            "fp": 78,
+            "fn": 99
+          },
+          "far": {
+            "total": 13562,
+            "trueHits": 829,
+            "errors": 182,
+            "fp": 113,
+            "fn": 69
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1016,
+            "errors": 234,
+            "fp": 114,
+            "fn": 120
+          },
+          "persistent": {
+            "total": 1796,
+            "trueHits": 0,
+            "errors": 3,
+            "fp": 3,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 2908,
+            "trueHits": 92,
+            "errors": 122,
+            "fp": 74,
+            "fn": 48
+          },
+          "matchingContact": {
+            "total": 1674,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 3030,
+            "trueHits": 92,
+            "errors": 125,
+            "fp": 77,
+            "fn": 48
+          },
+          "largeContactMismatch": {
+            "total": 2740,
+            "trueHits": 91,
+            "errors": 122,
+            "fp": 74,
+            "fn": 48
+          }
+        },
+        "residual": {
+          "originalSolved": 157,
+          "originalRecoverable": 37,
+          "originalNoHit": 94,
+          "first": 154,
+          "best": 159,
+          "originalNoHitEarly": 65,
+          "originalNoHitButBankHit": 51,
+          "forcedBest": 172,
+          "top5": 208,
+          "abstentions": 69,
+          "top5Mixed": 134,
+          "top5PairAccuracy": 0.7829601990049752,
+          "abstainedWithHit": 23,
+          "wrongBestWithHit": 37,
+          "meanPairAccuracy": 0.9786625444384716,
+          "gainedByRanking": 10,
+          "lostByRanking": 5,
+          "all": {
+            "total": 14112,
+            "trueHits": 1108,
+            "errors": 404,
+            "fp": 223,
+            "fn": 181
+          },
+          "near": {
+            "total": 550,
+            "trueHits": 279,
+            "errors": 148,
+            "fp": 76,
+            "fn": 72
+          },
+          "far": {
+            "total": 13562,
+            "trueHits": 829,
+            "errors": 256,
+            "fp": 147,
+            "fn": 109
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1016,
+            "errors": 287,
+            "fp": 162,
+            "fn": 125
+          },
+          "persistent": {
+            "total": 1796,
+            "trueHits": 0,
+            "errors": 1,
+            "fp": 1,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 2908,
+            "trueHits": 92,
+            "errors": 116,
+            "fp": 60,
+            "fn": 56
+          },
+          "matchingContact": {
+            "total": 1707,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 2997,
+            "trueHits": 92,
+            "errors": 117,
+            "fp": 61,
+            "fn": 56
+          },
+          "largeContactMismatch": {
+            "total": 2641,
+            "trueHits": 90,
+            "errors": 116,
+            "fp": 60,
+            "fn": 56
+          }
+        },
+        "direct": {
+          "originalSolved": 122,
+          "originalRecoverable": 67,
+          "originalNoHit": 99,
+          "first": 111,
+          "best": 120,
+          "originalNoHitEarly": 78,
+          "originalNoHitButBankHit": 52,
+          "forcedBest": 132,
+          "top5": 185,
+          "abstentions": 74,
+          "top5Mixed": 128,
+          "top5PairAccuracy": 0.6744791666666666,
+          "abstainedWithHit": 28,
+          "wrongBestWithHit": 71,
+          "meanPairAccuracy": 0.9410151842657244,
+          "gainedByRanking": 16,
+          "lostByRanking": 7,
+          "all": {
+            "total": 14112,
+            "trueHits": 1108,
+            "errors": 812,
+            "fp": 450,
+            "fn": 362
+          },
+          "near": {
+            "total": 550,
+            "trueHits": 279,
+            "errors": 234,
+            "fp": 127,
+            "fn": 107
+          },
+          "far": {
+            "total": 13562,
+            "trueHits": 829,
+            "errors": 578,
+            "fp": 323,
+            "fn": 255
+          },
+          "none": {
+            "total": 9408,
+            "trueHits": 1016,
+            "errors": 665,
+            "fp": 385,
+            "fn": 280
+          },
+          "persistent": {
+            "total": 1796,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "intermittent": {
+            "total": 2908,
+            "trueHits": 92,
+            "errors": 147,
+            "fp": 65,
+            "fn": 82
+          },
+          "matchingContact": {
+            "total": 1728,
+            "trueHits": 0,
+            "errors": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "changedContact": {
+            "total": 2976,
+            "trueHits": 92,
+            "errors": 147,
+            "fp": 65,
+            "fn": 82
+          },
+          "largeContactMismatch": {
+            "total": 2617,
+            "trueHits": 92,
+            "errors": 146,
+            "fp": 64,
+            "fn": 82
+          }
+        }
+      }
+    },
+    "imported": {
+      "banks": 180,
+      "candidates": 8820,
+      "successes": 1302,
+      "oracle": 146,
+      "noSuccess": 34,
+      "mixed": 146,
+      "pairs": 43100,
+      "randomExpected": 26.571428571428573,
+      "methods": {
+        "linear": {
+          "originalSolved": 102,
+          "originalRecoverable": 28,
+          "originalNoHit": 50,
+          "first": 102,
+          "best": 104,
+          "originalNoHitEarly": 22,
+          "originalNoHitButBankHit": 20,
+          "forcedBest": 107,
+          "top5": 132,
+          "abstentions": 33,
+          "top5Mixed": 71,
+          "top5PairAccuracy": 0.6960093896713616,
+          "abstainedWithHit": 6,
+          "wrongBestWithHit": 36,
+          "meanPairAccuracy": 0.9424810238394475,
+          "gainedByRanking": 13,
+          "lostByRanking": 11,
+          "all": {
+            "total": 8820,
+            "trueHits": 1302,
+            "errors": 410,
+            "fp": 173,
+            "fn": 237
+          },
+          "near": {
+            "total": 490,
+            "trueHits": 242,
+            "errors": 132,
+            "fp": 44,
+            "fn": 88
+          },
+          "far": {
+            "total": 8330,
+            "trueHits": 1060,
+            "errors": 278,
+            "fp": 129,
+            "fn": 149
+          },
+          "none": {
+            "total": 4103,
+            "trueHits": 469,
+            "errors": 125,
+            "fp": 52,
+            "fn": 73
+          },
+          "persistent": {
+            "total": 882,
+            "trueHits": 351,
+            "errors": 2,
+            "fp": 1,
+            "fn": 1
+          },
+          "intermittent": {
+            "total": 3835,
+            "trueHits": 482,
+            "errors": 283,
+            "fp": 120,
+            "fn": 163
+          },
+          "matchingContact": {
+            "total": 1305,
+            "trueHits": 403,
+            "errors": 10,
+            "fp": 1,
+            "fn": 9
+          },
+          "changedContact": {
+            "total": 3412,
+            "trueHits": 430,
+            "errors": 275,
+            "fp": 120,
+            "fn": 155
+          },
+          "largeContactMismatch": {
+            "total": 1050,
+            "trueHits": 135,
+            "errors": 67,
+            "fp": 30,
+            "fn": 37
+          }
+        },
+        "analytic": {
+          "originalSolved": 100,
+          "originalRecoverable": 20,
+          "originalNoHit": 60,
+          "first": 95,
+          "best": 92,
+          "originalNoHitEarly": 34,
+          "originalNoHitButBankHit": 29,
+          "forcedBest": 98,
+          "top5": 132,
+          "abstentions": 40,
+          "top5Mixed": 71,
+          "top5PairAccuracy": 0.6185446009389671,
+          "abstainedWithHit": 14,
+          "wrongBestWithHit": 40,
+          "meanPairAccuracy": 0.9297709656925616,
+          "gainedByRanking": 11,
+          "lostByRanking": 14,
+          "all": {
+            "total": 8820,
+            "trueHits": 1302,
+            "errors": 425,
+            "fp": 179,
+            "fn": 246
+          },
+          "near": {
+            "total": 490,
+            "trueHits": 242,
+            "errors": 154,
+            "fp": 53,
+            "fn": 101
+          },
+          "far": {
+            "total": 8330,
+            "trueHits": 1060,
+            "errors": 271,
+            "fp": 126,
+            "fn": 145
+          },
+          "none": {
+            "total": 4103,
+            "trueHits": 469,
+            "errors": 131,
+            "fp": 55,
+            "fn": 76
+          },
+          "persistent": {
+            "total": 882,
+            "trueHits": 351,
+            "errors": 24,
+            "fp": 1,
+            "fn": 23
+          },
+          "intermittent": {
+            "total": 3835,
+            "trueHits": 482,
+            "errors": 270,
+            "fp": 123,
+            "fn": 147
+          },
+          "matchingContact": {
+            "total": 1456,
+            "trueHits": 415,
+            "errors": 40,
+            "fp": 8,
+            "fn": 32
+          },
+          "changedContact": {
+            "total": 3261,
+            "trueHits": 418,
+            "errors": 254,
+            "fp": 116,
+            "fn": 138
+          },
+          "largeContactMismatch": {
+            "total": 1041,
+            "trueHits": 127,
+            "errors": 59,
+            "fp": 26,
+            "fn": 33
+          }
+        },
+        "residual": {
+          "originalSolved": 90,
+          "originalRecoverable": 37,
+          "originalNoHit": 53,
+          "first": 90,
+          "best": 100,
+          "originalNoHitEarly": 29,
+          "originalNoHitButBankHit": 24,
+          "forcedBest": 103,
+          "top5": 127,
+          "abstentions": 33,
+          "top5Mixed": 65,
+          "top5PairAccuracy": 0.6769230769230768,
+          "abstainedWithHit": 10,
+          "wrongBestWithHit": 36,
+          "meanPairAccuracy": 0.9272369558298217,
+          "gainedByRanking": 16,
+          "lostByRanking": 6,
+          "all": {
+            "total": 8820,
+            "trueHits": 1302,
+            "errors": 454,
+            "fp": 204,
+            "fn": 250
+          },
+          "near": {
+            "total": 490,
+            "trueHits": 242,
+            "errors": 154,
+            "fp": 60,
+            "fn": 94
+          },
+          "far": {
+            "total": 8330,
+            "trueHits": 1060,
+            "errors": 300,
+            "fp": 144,
+            "fn": 156
+          },
+          "none": {
+            "total": 4103,
+            "trueHits": 469,
+            "errors": 158,
+            "fp": 70,
+            "fn": 88
+          },
+          "persistent": {
+            "total": 882,
+            "trueHits": 351,
+            "errors": 21,
+            "fp": 9,
+            "fn": 12
+          },
+          "intermittent": {
+            "total": 3835,
+            "trueHits": 482,
+            "errors": 275,
+            "fp": 125,
+            "fn": 150
+          },
+          "matchingContact": {
+            "total": 1336,
+            "trueHits": 421,
+            "errors": 39,
+            "fp": 12,
+            "fn": 27
+          },
+          "changedContact": {
+            "total": 3381,
+            "trueHits": 412,
+            "errors": 257,
+            "fp": 122,
+            "fn": 135
+          },
+          "largeContactMismatch": {
+            "total": 1027,
+            "trueHits": 115,
+            "errors": 73,
+            "fp": 33,
+            "fn": 40
+          }
+        },
+        "direct": {
+          "originalSolved": 88,
+          "originalRecoverable": 35,
+          "originalNoHit": 57,
+          "first": 85,
+          "best": 95,
+          "originalNoHitEarly": 29,
+          "originalNoHitButBankHit": 26,
+          "forcedBest": 98,
+          "top5": 120,
+          "abstentions": 41,
+          "top5Mixed": 62,
+          "top5PairAccuracy": 0.7190860215053763,
+          "abstainedWithHit": 11,
+          "wrongBestWithHit": 40,
+          "meanPairAccuracy": 0.9104064320596296,
+          "gainedByRanking": 15,
+          "lostByRanking": 5,
+          "all": {
+            "total": 8820,
+            "trueHits": 1302,
+            "errors": 473,
+            "fp": 235,
+            "fn": 238
+          },
+          "near": {
+            "total": 490,
+            "trueHits": 242,
+            "errors": 155,
+            "fp": 74,
+            "fn": 81
+          },
+          "far": {
+            "total": 8330,
+            "trueHits": 1060,
+            "errors": 318,
+            "fp": 161,
+            "fn": 157
+          },
+          "none": {
+            "total": 4103,
+            "trueHits": 469,
+            "errors": 141,
+            "fp": 63,
+            "fn": 78
+          },
+          "persistent": {
+            "total": 882,
+            "trueHits": 351,
+            "errors": 31,
+            "fp": 28,
+            "fn": 3
+          },
+          "intermittent": {
+            "total": 3835,
+            "trueHits": 482,
+            "errors": 301,
+            "fp": 144,
+            "fn": 157
+          },
+          "matchingContact": {
+            "total": 1517,
+            "trueHits": 421,
+            "errors": 56,
+            "fp": 43,
+            "fn": 13
+          },
+          "changedContact": {
+            "total": 3200,
+            "trueHits": 412,
+            "errors": 276,
+            "fp": 129,
+            "fn": 147
+          },
+          "largeContactMismatch": {
+            "total": 1035,
+            "trueHits": 97,
+            "errors": 92,
+            "fp": 52,
+            "fn": 40
+          }
+        }
+      }
+    },
+    "families": {
+      "arm": {
+        "banks": 96,
+        "candidates": 4704,
+        "successes": 560,
+        "oracle": 77,
+        "noSuccess": 19,
+        "mixed": 77,
+        "pairs": 21016,
+        "randomExpected": 11.428571428571429,
+        "methods": {
+          "linear": {
+            "originalSolved": 59,
+            "originalRecoverable": 4,
+            "originalNoHit": 33,
+            "first": 59,
+            "best": 70,
+            "originalNoHitEarly": 18,
+            "originalNoHitButBankHit": 16,
+            "forcedBest": 70,
+            "top5": 74,
+            "abstentions": 18,
+            "top5Mixed": 36,
+            "top5PairAccuracy": 0.8310185185185185,
+            "abstainedWithHit": 1,
+            "wrongBestWithHit": 6,
+            "meanPairAccuracy": 0.977235040130969,
+            "gainedByRanking": 11,
+            "lostByRanking": 0,
+            "all": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 193,
+              "fp": 92,
+              "fn": 101
+            },
+            "near": {
+              "total": 370,
+              "trueHits": 183,
+              "errors": 121,
+              "fp": 55,
+              "fn": 66
+            },
+            "far": {
+              "total": 4334,
+              "trueHits": 377,
+              "errors": 72,
+              "fp": 37,
+              "fn": 35
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 193,
+              "fp": 92,
+              "fn": 101
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "analytic": {
+            "originalSolved": 58,
+            "originalRecoverable": 6,
+            "originalNoHit": 32,
+            "first": 55,
+            "best": 65,
+            "originalNoHitEarly": 15,
+            "originalNoHitButBankHit": 15,
+            "forcedBest": 69,
+            "top5": 73,
+            "abstentions": 22,
+            "top5Mixed": 35,
+            "top5PairAccuracy": 0.9,
+            "abstainedWithHit": 5,
+            "wrongBestWithHit": 7,
+            "meanPairAccuracy": 0.9769381209497591,
+            "gainedByRanking": 10,
+            "lostByRanking": 0,
+            "all": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 208,
+              "fp": 113,
+              "fn": 95
+            },
+            "near": {
+              "total": 370,
+              "trueHits": 183,
+              "errors": 109,
+              "fp": 59,
+              "fn": 50
+            },
+            "far": {
+              "total": 4334,
+              "trueHits": 377,
+              "errors": 99,
+              "fp": 54,
+              "fn": 45
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 208,
+              "fp": 113,
+              "fn": 95
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "residual": {
+            "originalSolved": 49,
+            "originalRecoverable": 8,
+            "originalNoHit": 39,
+            "first": 52,
+            "best": 64,
+            "originalNoHitEarly": 26,
+            "originalNoHitButBankHit": 21,
+            "forcedBest": 68,
+            "top5": 74,
+            "abstentions": 18,
+            "top5Mixed": 38,
+            "top5PairAccuracy": 0.8201754385964912,
+            "abstainedWithHit": 5,
+            "wrongBestWithHit": 8,
+            "meanPairAccuracy": 0.9763633680506096,
+            "gainedByRanking": 14,
+            "lostByRanking": 2,
+            "all": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 262,
+              "fp": 162,
+              "fn": 100
+            },
+            "near": {
+              "total": 370,
+              "trueHits": 183,
+              "errors": 128,
+              "fp": 80,
+              "fn": 48
+            },
+            "far": {
+              "total": 4334,
+              "trueHits": 377,
+              "errors": 134,
+              "fp": 82,
+              "fn": 52
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 262,
+              "fp": 162,
+              "fn": 100
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "direct": {
+            "originalSolved": 41,
+            "originalRecoverable": 14,
+            "originalNoHit": 41,
+            "first": 36,
+            "best": 47,
+            "originalNoHitEarly": 31,
+            "originalNoHitButBankHit": 23,
+            "forcedBest": 50,
+            "top5": 58,
+            "abstentions": 18,
+            "top5Mixed": 37,
+            "top5PairAccuracy": 0.677927927927928,
+            "abstainedWithHit": 8,
+            "wrongBestWithHit": 22,
+            "meanPairAccuracy": 0.8945369768942951,
+            "gainedByRanking": 14,
+            "lostByRanking": 3,
+            "all": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 502,
+              "fp": 343,
+              "fn": 159
+            },
+            "near": {
+              "total": 370,
+              "trueHits": 183,
+              "errors": 156,
+              "fp": 101,
+              "fn": 55
+            },
+            "far": {
+              "total": 4334,
+              "trueHits": 377,
+              "errors": 346,
+              "fp": 242,
+              "fn": 104
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 560,
+              "errors": 502,
+              "fp": 343,
+              "fn": 159
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      },
+      "cart_pole": {
+        "banks": 192,
+        "candidates": 9408,
+        "successes": 442,
+        "oracle": 153,
+        "noSuccess": 39,
+        "mixed": 153,
+        "pairs": 19882,
+        "randomExpected": 9.020408163265307,
+        "methods": {
+          "linear": {
+            "originalSolved": 113,
+            "originalRecoverable": 22,
+            "originalNoHit": 57,
+            "first": 106,
+            "best": 113,
+            "originalNoHitEarly": 40,
+            "originalNoHitButBankHit": 35,
+            "forcedBest": 123,
+            "top5": 146,
+            "abstentions": 35,
+            "top5Mixed": 120,
+            "top5PairAccuracy": 0.825,
+            "abstainedWithHit": 13,
+            "wrongBestWithHit": 27,
+            "meanPairAccuracy": 0.9829512973769223,
+            "gainedByRanking": 12,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 268,
+              "fp": 157,
+              "fn": 111
+            },
+            "near": {
+              "total": 243,
+              "trueHits": 123,
+              "errors": 87,
+              "fp": 44,
+              "fn": 43
+            },
+            "far": {
+              "total": 9165,
+              "trueHits": 319,
+              "errors": 181,
+              "fp": 113,
+              "fn": 68
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 268,
+              "fp": 157,
+              "fn": 111
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "analytic": {
+            "originalSolved": 121,
+            "originalRecoverable": 14,
+            "originalNoHit": 57,
+            "first": 121,
+            "best": 126,
+            "originalNoHitEarly": 32,
+            "originalNoHitButBankHit": 30,
+            "forcedBest": 131,
+            "top5": 150,
+            "abstentions": 34,
+            "top5Mixed": 126,
+            "top5PairAccuracy": 0.8637566137566138,
+            "abstainedWithHit": 7,
+            "wrongBestWithHit": 20,
+            "meanPairAccuracy": 0.9881411430892624,
+            "gainedByRanking": 10,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 228,
+              "fp": 127,
+              "fn": 101
+            },
+            "near": {
+              "total": 243,
+              "trueHits": 123,
+              "errors": 93,
+              "fp": 43,
+              "fn": 50
+            },
+            "far": {
+              "total": 9165,
+              "trueHits": 319,
+              "errors": 135,
+              "fp": 84,
+              "fn": 51
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 228,
+              "fp": 127,
+              "fn": 101
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "residual": {
+            "originalSolved": 86,
+            "originalRecoverable": 35,
+            "originalNoHit": 71,
+            "first": 92,
+            "best": 97,
+            "originalNoHitEarly": 51,
+            "originalNoHitButBankHit": 46,
+            "forcedBest": 107,
+            "top5": 137,
+            "abstentions": 34,
+            "top5Mixed": 119,
+            "top5PairAccuracy": 0.7584033613445378,
+            "abstainedWithHit": 13,
+            "wrongBestWithHit": 43,
+            "meanPairAccuracy": 0.9673400775068394,
+            "gainedByRanking": 11,
+            "lostByRanking": 6,
+            "all": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 360,
+              "fp": 190,
+              "fn": 170
+            },
+            "near": {
+              "total": 243,
+              "trueHits": 123,
+              "errors": 98,
+              "fp": 42,
+              "fn": 56
+            },
+            "far": {
+              "total": 9165,
+              "trueHits": 319,
+              "errors": 262,
+              "fp": 148,
+              "fn": 114
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 360,
+              "fp": 190,
+              "fn": 170
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "direct": {
+            "originalSolved": 69,
+            "originalRecoverable": 51,
+            "originalNoHit": 72,
+            "first": 72,
+            "best": 73,
+            "originalNoHitEarly": 51,
+            "originalNoHitButBankHit": 41,
+            "forcedBest": 81,
+            "top5": 125,
+            "abstentions": 33,
+            "top5Mixed": 114,
+            "top5PairAccuracy": 0.6703216374269007,
+            "abstainedWithHit": 13,
+            "wrongBestWithHit": 67,
+            "meanPairAccuracy": 0.9364776006489544,
+            "gainedByRanking": 6,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 516,
+              "fp": 260,
+              "fn": 256
+            },
+            "near": {
+              "total": 243,
+              "trueHits": 123,
+              "errors": 120,
+              "fp": 47,
+              "fn": 73
+            },
+            "far": {
+              "total": 9165,
+              "trueHits": 319,
+              "errors": 396,
+              "fp": 213,
+              "fn": 183
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 442,
+              "errors": 516,
+              "fp": 260,
+              "fn": 256
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      },
+      "pendulum": {
+        "banks": 96,
+        "candidates": 4704,
+        "successes": 660,
+        "oracle": 93,
+        "noSuccess": 3,
+        "mixed": 93,
+        "pairs": 25152,
+        "randomExpected": 13.46938775510204,
+        "methods": {
+          "linear": {
+            "originalSolved": 80,
+            "originalRecoverable": 3,
+            "originalNoHit": 13,
+            "first": 79,
+            "best": 85,
+            "originalNoHitEarly": 9,
+            "originalNoHitButBankHit": 10,
+            "forcedBest": 89,
+            "top5": 93,
+            "abstentions": 6,
+            "top5Mixed": 44,
+            "top5PairAccuracy": 0.9356060606060606,
+            "abstainedWithHit": 4,
+            "wrongBestWithHit": 4,
+            "meanPairAccuracy": 0.9945255296076693,
+            "gainedByRanking": 7,
+            "lostByRanking": 1,
+            "all": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 89,
+              "fp": 47,
+              "fn": 42
+            },
+            "near": {
+              "total": 321,
+              "trueHits": 171,
+              "errors": 62,
+              "fp": 33,
+              "fn": 29
+            },
+            "far": {
+              "total": 4383,
+              "trueHits": 489,
+              "errors": 27,
+              "fp": 14,
+              "fn": 13
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 89,
+              "fp": 47,
+              "fn": 42
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "analytic": {
+            "originalSolved": 78,
+            "originalRecoverable": 4,
+            "originalNoHit": 14,
+            "first": 75,
+            "best": 83,
+            "originalNoHitEarly": 13,
+            "originalNoHitButBankHit": 13,
+            "forcedBest": 85,
+            "top5": 92,
+            "abstentions": 5,
+            "top5Mixed": 44,
+            "top5PairAccuracy": 0.8484848484848484,
+            "abstainedWithHit": 3,
+            "wrongBestWithHit": 7,
+            "meanPairAccuracy": 0.989167864293766,
+            "gainedByRanking": 10,
+            "lostByRanking": 2,
+            "all": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 150,
+              "fp": 78,
+              "fn": 72
+            },
+            "near": {
+              "total": 321,
+              "trueHits": 171,
+              "errors": 91,
+              "fp": 43,
+              "fn": 48
+            },
+            "far": {
+              "total": 4383,
+              "trueHits": 489,
+              "errors": 59,
+              "fp": 35,
+              "fn": 24
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 150,
+              "fp": 78,
+              "fn": 72
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "residual": {
+            "originalSolved": 76,
+            "originalRecoverable": 3,
+            "originalNoHit": 17,
+            "first": 80,
+            "best": 86,
+            "originalNoHitEarly": 13,
+            "originalNoHitButBankHit": 15,
+            "forcedBest": 87,
+            "top5": 91,
+            "abstentions": 3,
+            "top5Mixed": 42,
+            "top5PairAccuracy": 0.9226190476190477,
+            "abstainedWithHit": 1,
+            "wrongBestWithHit": 6,
+            "meanPairAccuracy": 0.9902076080391485,
+            "gainedByRanking": 9,
+            "lostByRanking": 3,
+            "all": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 133,
+              "fp": 82,
+              "fn": 51
+            },
+            "near": {
+              "total": 321,
+              "trueHits": 171,
+              "errors": 79,
+              "fp": 45,
+              "fn": 34
+            },
+            "far": {
+              "total": 4383,
+              "trueHits": 489,
+              "errors": 54,
+              "fp": 37,
+              "fn": 17
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 133,
+              "fp": 82,
+              "fn": 51
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "direct": {
+            "originalSolved": 60,
+            "originalRecoverable": 8,
+            "originalNoHit": 28,
+            "first": 59,
+            "best": 72,
+            "originalNoHitEarly": 26,
+            "originalNoHitButBankHit": 25,
+            "forcedBest": 73,
+            "top5": 81,
+            "abstentions": 5,
+            "top5Mixed": 46,
+            "top5PairAccuracy": 0.7590579710144926,
+            "abstainedWithHit": 3,
+            "wrongBestWithHit": 18,
+            "meanPairAccuracy": 0.9432157930065611,
+            "gainedByRanking": 16,
+            "lostByRanking": 3,
+            "all": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 357,
+              "fp": 227,
+              "fn": 130
+            },
+            "near": {
+              "total": 321,
+              "trueHits": 171,
+              "errors": 113,
+              "fp": 68,
+              "fn": 45
+            },
+            "far": {
+              "total": 4383,
+              "trueHits": 489,
+              "errors": 244,
+              "fp": 159,
+              "fn": 85
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 660,
+              "errors": 357,
+              "fp": 227,
+              "fn": 130
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      },
+      "sled": {
+        "banks": 96,
+        "candidates": 4704,
+        "successes": 150,
+        "oracle": 60,
+        "noSuccess": 36,
+        "mixed": 60,
+        "pairs": 6864,
+        "randomExpected": 3.061224489795918,
+        "methods": {
+          "linear": {
+            "originalSolved": 35,
+            "originalRecoverable": 17,
+            "originalNoHit": 44,
+            "first": 28,
+            "best": 30,
+            "originalNoHitEarly": 36,
+            "originalNoHitButBankHit": 15,
+            "forcedBest": 35,
+            "top5": 46,
+            "abstentions": 25,
+            "top5Mixed": 44,
+            "top5PairAccuracy": 0.8011363636363636,
+            "abstainedWithHit": 9,
+            "wrongBestWithHit": 21,
+            "meanPairAccuracy": 0.9240046871250349,
+            "gainedByRanking": 6,
+            "lostByRanking": 4,
+            "all": {
+              "total": 4704,
+              "trueHits": 150,
+              "errors": 180,
+              "fp": 112,
+              "fn": 68
+            },
+            "near": {
+              "total": 78,
+              "trueHits": 37,
+              "errors": 27,
+              "fp": 8,
+              "fn": 19
+            },
+            "far": {
+              "total": 4626,
+              "trueHits": 113,
+              "errors": 153,
+              "fp": 104,
+              "fn": 49
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 1250,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3454,
+              "trueHits": 150,
+              "errors": 180,
+              "fp": 112,
+              "fn": 68
+            },
+            "matchingContact": {
+              "total": 1074,
+              "trueHits": 3,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3630,
+              "trueHits": 147,
+              "errors": 180,
+              "fp": 112,
+              "fn": 68
+            },
+            "largeContactMismatch": {
+              "total": 3325,
+              "trueHits": 145,
+              "errors": 179,
+              "fp": 111,
+              "fn": 68
+            }
+          },
+          "analytic": {
+            "originalSolved": 29,
+            "originalRecoverable": 16,
+            "originalNoHit": 51,
+            "first": 34,
+            "best": 33,
+            "originalNoHitEarly": 35,
+            "originalNoHitButBankHit": 21,
+            "forcedBest": 35,
+            "top5": 53,
+            "abstentions": 27,
+            "top5Mixed": 51,
+            "top5PairAccuracy": 0.6879084967320261,
+            "abstainedWithHit": 10,
+            "wrongBestWithHit": 17,
+            "meanPairAccuracy": 0.9236989515952793,
+            "gainedByRanking": 2,
+            "lostByRanking": 3,
+            "all": {
+              "total": 4704,
+              "trueHits": 150,
+              "errors": 149,
+              "fp": 80,
+              "fn": 69
+            },
+            "near": {
+              "total": 78,
+              "trueHits": 37,
+              "errors": 30,
+              "fp": 12,
+              "fn": 18
+            },
+            "far": {
+              "total": 4626,
+              "trueHits": 113,
+              "errors": 119,
+              "fp": 68,
+              "fn": 51
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 1250,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3454,
+              "trueHits": 150,
+              "errors": 149,
+              "fp": 80,
+              "fn": 69
+            },
+            "matchingContact": {
+              "total": 1085,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3619,
+              "trueHits": 150,
+              "errors": 148,
+              "fp": 79,
+              "fn": 69
+            },
+            "largeContactMismatch": {
+              "total": 3206,
+              "trueHits": 145,
+              "errors": 145,
+              "fp": 76,
+              "fn": 69
+            }
+          },
+          "residual": {
+            "originalSolved": 26,
+            "originalRecoverable": 23,
+            "originalNoHit": 47,
+            "first": 24,
+            "best": 27,
+            "originalNoHitEarly": 38,
+            "originalNoHitButBankHit": 19,
+            "forcedBest": 30,
+            "top5": 54,
+            "abstentions": 36,
+            "top5Mixed": 53,
+            "top5PairAccuracy": 0.6100628930817611,
+            "abstainedWithHit": 11,
+            "wrongBestWithHit": 22,
+            "meanPairAccuracy": 0.929467527536768,
+            "gainedByRanking": 7,
+            "lostByRanking": 4,
+            "all": {
+              "total": 4704,
+              "trueHits": 150,
+              "errors": 170,
+              "fp": 82,
+              "fn": 88
+            },
+            "near": {
+              "total": 78,
+              "trueHits": 37,
+              "errors": 25,
+              "fp": 10,
+              "fn": 15
+            },
+            "far": {
+              "total": 4626,
+              "trueHits": 113,
+              "errors": 145,
+              "fp": 72,
+              "fn": 73
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 1250,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3454,
+              "trueHits": 150,
+              "errors": 170,
+              "fp": 82,
+              "fn": 88
+            },
+            "matchingContact": {
+              "total": 1197,
+              "trueHits": 7,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3507,
+              "trueHits": 143,
+              "errors": 170,
+              "fp": 82,
+              "fn": 88
+            },
+            "largeContactMismatch": {
+              "total": 3082,
+              "trueHits": 140,
+              "errors": 169,
+              "fp": 82,
+              "fn": 87
+            }
+          },
+          "direct": {
+            "originalSolved": 21,
+            "originalRecoverable": 22,
+            "originalNoHit": 53,
+            "first": 22,
+            "best": 18,
+            "originalNoHitEarly": 39,
+            "originalNoHitButBankHit": 27,
+            "forcedBest": 21,
+            "top5": 52,
+            "abstentions": 34,
+            "top5Mixed": 51,
+            "top5PairAccuracy": 0.619281045751634,
+            "abstainedWithHit": 10,
+            "wrongBestWithHit": 32,
+            "meanPairAccuracy": 0.9408595725612298,
+            "gainedByRanking": 5,
+            "lostByRanking": 9,
+            "all": {
+              "total": 4704,
+              "trueHits": 150,
+              "errors": 192,
+              "fp": 108,
+              "fn": 84
+            },
+            "near": {
+              "total": 78,
+              "trueHits": 37,
+              "errors": 28,
+              "fp": 13,
+              "fn": 15
+            },
+            "far": {
+              "total": 4626,
+              "trueHits": 113,
+              "errors": 164,
+              "fp": 95,
+              "fn": 69
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 1250,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3454,
+              "trueHits": 150,
+              "errors": 192,
+              "fp": 108,
+              "fn": 84
+            },
+            "matchingContact": {
+              "total": 1248,
+              "trueHits": 2,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3456,
+              "trueHits": 148,
+              "errors": 192,
+              "fp": 108,
+              "fn": 84
+            },
+            "largeContactMismatch": {
+              "total": 3080,
+              "trueHits": 141,
+              "errors": 188,
+              "fp": 107,
+              "fn": 81
+            }
+          }
+        }
+      },
+      "spring_pair": {
+        "banks": 96,
+        "candidates": 4704,
+        "successes": 236,
+        "oracle": 81,
+        "noSuccess": 15,
+        "mixed": 81,
+        "pairs": 10582,
+        "randomExpected": 4.816326530612245,
+        "methods": {
+          "linear": {
+            "originalSolved": 57,
+            "originalRecoverable": 13,
+            "originalNoHit": 26,
+            "first": 57,
+            "best": 62,
+            "originalNoHitEarly": 18,
+            "originalNoHitButBankHit": 14,
+            "forcedBest": 65,
+            "top5": 76,
+            "abstentions": 10,
+            "top5Mixed": 68,
+            "top5PairAccuracy": 0.8443627450980392,
+            "abstainedWithHit": 3,
+            "wrongBestWithHit": 16,
+            "meanPairAccuracy": 0.9794806422588404,
+            "gainedByRanking": 6,
+            "lostByRanking": 1,
+            "all": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 148,
+              "fp": 87,
+              "fn": 61
+            },
+            "near": {
+              "total": 104,
+              "trueHits": 55,
+              "errors": 37,
+              "fp": 18,
+              "fn": 19
+            },
+            "far": {
+              "total": 4600,
+              "trueHits": 181,
+              "errors": 111,
+              "fp": 69,
+              "fn": 42
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 148,
+              "fp": 87,
+              "fn": 61
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "analytic": {
+            "originalSolved": 56,
+            "originalRecoverable": 10,
+            "originalNoHit": 30,
+            "first": 58,
+            "best": 63,
+            "originalNoHitEarly": 24,
+            "originalNoHitButBankHit": 18,
+            "forcedBest": 66,
+            "top5": 76,
+            "abstentions": 11,
+            "top5Mixed": 65,
+            "top5PairAccuracy": 0.8679487179487179,
+            "abstainedWithHit": 3,
+            "wrongBestWithHit": 15,
+            "meanPairAccuracy": 0.9829041913047537,
+            "gainedByRanking": 6,
+            "lostByRanking": 1,
+            "all": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 131,
+              "fp": 74,
+              "fn": 57
+            },
+            "near": {
+              "total": 104,
+              "trueHits": 55,
+              "errors": 33,
+              "fp": 15,
+              "fn": 18
+            },
+            "far": {
+              "total": 4600,
+              "trueHits": 181,
+              "errors": 98,
+              "fp": 59,
+              "fn": 39
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 131,
+              "fp": 74,
+              "fn": 57
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "residual": {
+            "originalSolved": 65,
+            "originalRecoverable": 8,
+            "originalNoHit": 23,
+            "first": 63,
+            "best": 67,
+            "originalNoHitEarly": 16,
+            "originalNoHitButBankHit": 12,
+            "forcedBest": 69,
+            "top5": 76,
+            "abstentions": 11,
+            "top5Mixed": 67,
+            "top5PairAccuracy": 0.9191542288557214,
+            "abstainedWithHit": 2,
+            "wrongBestWithHit": 12,
+            "meanPairAccuracy": 0.9849966928391837,
+            "gainedByRanking": 7,
+            "lostByRanking": 3,
+            "all": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 122,
+              "fp": 74,
+              "fn": 48
+            },
+            "near": {
+              "total": 104,
+              "trueHits": 55,
+              "errors": 34,
+              "fp": 21,
+              "fn": 13
+            },
+            "far": {
+              "total": 4600,
+              "trueHits": 181,
+              "errors": 88,
+              "fp": 53,
+              "fn": 35
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 122,
+              "fp": 74,
+              "fn": 48
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "direct": {
+            "originalSolved": 60,
+            "originalRecoverable": 9,
+            "originalNoHit": 27,
+            "first": 59,
+            "best": 60,
+            "originalNoHitEarly": 16,
+            "originalNoHitButBankHit": 15,
+            "forcedBest": 62,
+            "top5": 77,
+            "abstentions": 14,
+            "top5Mixed": 69,
+            "top5PairAccuracy": 0.822463768115942,
+            "abstainedWithHit": 4,
+            "wrongBestWithHit": 17,
+            "meanPairAccuracy": 0.9823350710757639,
+            "gainedByRanking": 2,
+            "lostByRanking": 1,
+            "all": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 139,
+              "fp": 78,
+              "fn": 61
+            },
+            "near": {
+              "total": 104,
+              "trueHits": 55,
+              "errors": 42,
+              "fp": 23,
+              "fn": 19
+            },
+            "far": {
+              "total": 4600,
+              "trueHits": 181,
+              "errors": 97,
+              "fp": 55,
+              "fn": 42
+            },
+            "none": {
+              "total": 4704,
+              "trueHits": 236,
+              "errors": 139,
+              "fp": 78,
+              "fn": 61
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      },
+      "suspended_load": {
+        "banks": 192,
+        "candidates": 9408,
+        "successes": 215,
+        "oracle": 99,
+        "noSuccess": 93,
+        "mixed": 99,
+        "pairs": 9788,
+        "randomExpected": 4.387755102040816,
+        "methods": {
+          "linear": {
+            "originalSolved": 45,
+            "originalRecoverable": 48,
+            "originalNoHit": 99,
+            "first": 45,
+            "best": 51,
+            "originalNoHitEarly": 67,
+            "originalNoHitButBankHit": 27,
+            "forcedBest": 59,
+            "top5": 80,
+            "abstentions": 66,
+            "top5Mixed": 77,
+            "top5PairAccuracy": 0.7705627705627706,
+            "abstainedWithHit": 18,
+            "wrongBestWithHit": 30,
+            "meanPairAccuracy": 0.9403183529698116,
+            "gainedByRanking": 11,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 215,
+              "errors": 305,
+              "fp": 198,
+              "fn": 107
+            },
+            "near": {
+              "total": 119,
+              "trueHits": 47,
+              "errors": 54,
+              "fp": 23,
+              "fn": 31
+            },
+            "far": {
+              "total": 9289,
+              "trueHits": 168,
+              "errors": 251,
+              "fp": 175,
+              "fn": 76
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 3446,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 5962,
+              "trueHits": 215,
+              "errors": 305,
+              "fp": 198,
+              "fn": 107
+            },
+            "matchingContact": {
+              "total": 3212,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 6196,
+              "trueHits": 215,
+              "errors": 305,
+              "fp": 198,
+              "fn": 107
+            },
+            "largeContactMismatch": {
+              "total": 5692,
+              "trueHits": 209,
+              "errors": 301,
+              "fp": 196,
+              "fn": 105
+            }
+          },
+          "analytic": {
+            "originalSolved": 50,
+            "originalRecoverable": 52,
+            "originalNoHit": 90,
+            "first": 42,
+            "best": 45,
+            "originalNoHitEarly": 57,
+            "originalNoHitButBankHit": 30,
+            "forcedBest": 59,
+            "top5": 95,
+            "abstentions": 77,
+            "top5Mixed": 95,
+            "top5PairAccuracy": 0.7649122807017543,
+            "abstainedWithHit": 18,
+            "wrongBestWithHit": 36,
+            "meanPairAccuracy": 0.9682770770770872,
+            "gainedByRanking": 8,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 215,
+              "errors": 262,
+              "fp": 157,
+              "fn": 105
+            },
+            "near": {
+              "total": 119,
+              "trueHits": 47,
+              "errors": 56,
+              "fp": 25,
+              "fn": 31
+            },
+            "far": {
+              "total": 9289,
+              "trueHits": 168,
+              "errors": 206,
+              "fp": 132,
+              "fn": 74
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 3446,
+              "trueHits": 0,
+              "errors": 4,
+              "fp": 4,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 5962,
+              "trueHits": 215,
+              "errors": 258,
+              "fp": 153,
+              "fn": 105
+            },
+            "matchingContact": {
+              "total": 3279,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 6129,
+              "trueHits": 215,
+              "errors": 261,
+              "fp": 156,
+              "fn": 105
+            },
+            "largeContactMismatch": {
+              "total": 5631,
+              "trueHits": 209,
+              "errors": 258,
+              "fp": 153,
+              "fn": 105
+            }
+          },
+          "residual": {
+            "originalSolved": 49,
+            "originalRecoverable": 48,
+            "originalNoHit": 95,
+            "first": 46,
+            "best": 47,
+            "originalNoHitEarly": 65,
+            "originalNoHitButBankHit": 34,
+            "forcedBest": 56,
+            "top5": 93,
+            "abstentions": 85,
+            "top5Mixed": 90,
+            "top5PairAccuracy": 0.7129629629629629,
+            "abstainedWithHit": 23,
+            "wrongBestWithHit": 29,
+            "meanPairAccuracy": 0.9656005538610317,
+            "gainedByRanking": 6,
+            "lostByRanking": 5,
+            "all": {
+              "total": 9408,
+              "trueHits": 215,
+              "errors": 254,
+              "fp": 149,
+              "fn": 105
+            },
+            "near": {
+              "total": 119,
+              "trueHits": 47,
+              "errors": 51,
+              "fp": 18,
+              "fn": 33
+            },
+            "far": {
+              "total": 9289,
+              "trueHits": 168,
+              "errors": 203,
+              "fp": 131,
+              "fn": 72
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 3446,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 5962,
+              "trueHits": 215,
+              "errors": 253,
+              "fp": 148,
+              "fn": 105
+            },
+            "matchingContact": {
+              "total": 3315,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 6093,
+              "trueHits": 215,
+              "errors": 253,
+              "fp": 148,
+              "fn": 105
+            },
+            "largeContactMismatch": {
+              "total": 5470,
+              "trueHits": 211,
+              "errors": 250,
+              "fp": 145,
+              "fn": 105
+            }
+          },
+          "direct": {
+            "originalSolved": 31,
+            "originalRecoverable": 66,
+            "originalNoHit": 95,
+            "first": 16,
+            "best": 18,
+            "originalNoHitEarly": 73,
+            "originalNoHitButBankHit": 32,
+            "forcedBest": 30,
+            "top5": 75,
+            "abstentions": 103,
+            "top5Mixed": 74,
+            "top5PairAccuracy": 0.5788288288288289,
+            "abstainedWithHit": 33,
+            "wrongBestWithHit": 48,
+            "meanPairAccuracy": 0.9093892311548206,
+            "gainedByRanking": 4,
+            "lostByRanking": 2,
+            "all": {
+              "total": 9408,
+              "trueHits": 215,
+              "errors": 334,
+              "fp": 158,
+              "fn": 176
+            },
+            "near": {
+              "total": 119,
+              "trueHits": 47,
+              "errors": 49,
+              "fp": 12,
+              "fn": 37
+            },
+            "far": {
+              "total": 9289,
+              "trueHits": 168,
+              "errors": 285,
+              "fp": 146,
+              "fn": 139
+            },
+            "none": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "persistent": {
+              "total": 3446,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 5962,
+              "trueHits": 215,
+              "errors": 334,
+              "fp": 158,
+              "fn": 176
+            },
+            "matchingContact": {
+              "total": 3360,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 6048,
+              "trueHits": 215,
+              "errors": 334,
+              "fp": 158,
+              "fn": 176
+            },
+            "largeContactMismatch": {
+              "total": 5404,
+              "trueHits": 210,
+              "errors": 328,
+              "fp": 156,
+              "fn": 172
+            }
+          }
+        }
+      },
+      "telescope": {
+        "banks": 192,
+        "candidates": 9408,
+        "successes": 1652,
+        "oracle": 189,
+        "noSuccess": 3,
+        "mixed": 189,
+        "pairs": 61674,
+        "randomExpected": 33.714285714285715,
+        "methods": {
+          "linear": {
+            "originalSolved": 184,
+            "originalRecoverable": 0,
+            "originalNoHit": 8,
+            "first": 183,
+            "best": 187,
+            "originalNoHitEarly": 6,
+            "originalNoHitButBankHit": 6,
+            "forcedBest": 187,
+            "top5": 189,
+            "abstentions": 4,
+            "top5Mixed": 44,
+            "top5PairAccuracy": 0.9772727272727273,
+            "abstainedWithHit": 1,
+            "wrongBestWithHit": 1,
+            "meanPairAccuracy": 0.9982984892799016,
+            "gainedByRanking": 4,
+            "lostByRanking": 0,
+            "all": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 158,
+              "fp": 105,
+              "fn": 53
+            },
+            "near": {
+              "total": 798,
+              "trueHits": 400,
+              "errors": 143,
+              "fp": 92,
+              "fn": 51
+            },
+            "far": {
+              "total": 8610,
+              "trueHits": 1252,
+              "errors": 15,
+              "fp": 13,
+              "fn": 2
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 158,
+              "fp": 105,
+              "fn": 53
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "analytic": {
+            "originalSolved": 168,
+            "originalRecoverable": 3,
+            "originalNoHit": 21,
+            "first": 165,
+            "best": 184,
+            "originalNoHitEarly": 19,
+            "originalNoHitButBankHit": 18,
+            "forcedBest": 186,
+            "top5": 189,
+            "abstentions": 4,
+            "top5Mixed": 45,
+            "top5PairAccuracy": 0.9481481481481481,
+            "abstainedWithHit": 2,
+            "wrongBestWithHit": 3,
+            "meanPairAccuracy": 0.9983631791923226,
+            "gainedByRanking": 19,
+            "lostByRanking": 0,
+            "all": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 205,
+              "fp": 89,
+              "fn": 116
+            },
+            "near": {
+              "total": 798,
+              "trueHits": 400,
+              "errors": 173,
+              "fp": 74,
+              "fn": 99
+            },
+            "far": {
+              "total": 8610,
+              "trueHits": 1252,
+              "errors": 32,
+              "fp": 15,
+              "fn": 17
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 205,
+              "fp": 89,
+              "fn": 116
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "residual": {
+            "originalSolved": 173,
+            "originalRecoverable": 2,
+            "originalNoHit": 17,
+            "first": 178,
+            "best": 186,
+            "originalNoHitEarly": 15,
+            "originalNoHitButBankHit": 15,
+            "forcedBest": 187,
+            "top5": 189,
+            "abstentions": 4,
+            "top5Mixed": 51,
+            "top5PairAccuracy": 0.9395424836601307,
+            "abstainedWithHit": 1,
+            "wrongBestWithHit": 2,
+            "meanPairAccuracy": 0.9966818302561969,
+            "gainedByRanking": 9,
+            "lostByRanking": 1,
+            "all": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 229,
+              "fp": 147,
+              "fn": 82
+            },
+            "near": {
+              "total": 798,
+              "trueHits": 400,
+              "errors": 167,
+              "fp": 102,
+              "fn": 65
+            },
+            "far": {
+              "total": 8610,
+              "trueHits": 1252,
+              "errors": 62,
+              "fp": 45,
+              "fn": 17
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 229,
+              "fp": 147,
+              "fn": 82
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "direct": {
+            "originalSolved": 147,
+            "originalRecoverable": 5,
+            "originalNoHit": 40,
+            "first": 144,
+            "best": 157,
+            "originalNoHitEarly": 38,
+            "originalNoHitButBankHit": 38,
+            "forcedBest": 158,
+            "top5": 171,
+            "abstentions": 4,
+            "top5Mixed": 57,
+            "top5PairAccuracy": 0.7748538011695907,
+            "abstainedWithHit": 3,
+            "wrongBestWithHit": 29,
+            "meanPairAccuracy": 0.9605873880166071,
+            "gainedByRanking": 22,
+            "lostByRanking": 9,
+            "all": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 710,
+              "fp": 456,
+              "fn": 254
+            },
+            "near": {
+              "total": 798,
+              "trueHits": 400,
+              "errors": 292,
+              "fp": 188,
+              "fn": 104
+            },
+            "far": {
+              "total": 8610,
+              "trueHits": 1252,
+              "errors": 418,
+              "fp": 268,
+              "fn": 150
+            },
+            "none": {
+              "total": 9408,
+              "trueHits": 1652,
+              "errors": 710,
+              "fp": 456,
+              "fn": 254
+            },
+            "persistent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "matchingContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "largeContactMismatch": {
+              "total": 0,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          }
+        }
+      }
+    },
+    "seeds": {
+      "1759": {
+        "banks": 320,
+        "candidates": 15680,
+        "successes": 1555,
+        "oracle": 276,
+        "noSuccess": 44,
+        "mixed": 276,
+        "pairs": 59986,
+        "randomExpected": 31.73469387755102,
+        "methods": {
+          "linear": {
+            "originalSolved": 206,
+            "originalRecoverable": 34,
+            "originalNoHit": 80,
+            "first": 196,
+            "best": 214,
+            "originalNoHitEarly": 70,
+            "originalNoHitButBankHit": 45,
+            "forcedBest": 220,
+            "top5": 253,
+            "abstentions": 32,
+            "top5Mixed": 152,
+            "top5PairAccuracy": 0.7966008771929826,
+            "abstainedWithHit": 11,
+            "wrongBestWithHit": 51,
+            "meanPairAccuracy": 0.9708722664056587,
+            "gainedByRanking": 26,
+            "lostByRanking": 8,
+            "all": {
+              "total": 15680,
+              "trueHits": 1555,
+              "errors": 540,
+              "fp": 326,
+              "fn": 214
+            },
+            "near": {
+              "total": 812,
+              "trueHits": 391,
+              "errors": 214,
+              "fp": 113,
+              "fn": 101
+            },
+            "far": {
+              "total": 14868,
+              "trueHits": 1164,
+              "errors": 326,
+              "fp": 213,
+              "fn": 113
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1398,
+              "errors": 336,
+              "fp": 199,
+              "fn": 137
+            },
+            "persistent": {
+              "total": 1306,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3398,
+              "trueHits": 157,
+              "errors": 204,
+              "fp": 127,
+              "fn": 77
+            },
+            "matchingContact": {
+              "total": 1174,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3530,
+              "trueHits": 157,
+              "errors": 204,
+              "fp": 127,
+              "fn": 77
+            },
+            "largeContactMismatch": {
+              "total": 3322,
+              "trueHits": 155,
+              "errors": 202,
+              "fp": 125,
+              "fn": 77
+            }
+          },
+          "analytic": {
+            "originalSolved": 190,
+            "originalRecoverable": 32,
+            "originalNoHit": 98,
+            "first": 194,
+            "best": 211,
+            "originalNoHitEarly": 81,
+            "originalNoHitButBankHit": 65,
+            "forcedBest": 218,
+            "top5": 262,
+            "abstentions": 38,
+            "top5Mixed": 161,
+            "top5PairAccuracy": 0.7981366459627329,
+            "abstainedWithHit": 11,
+            "wrongBestWithHit": 54,
+            "meanPairAccuracy": 0.9732070777159417,
+            "gainedByRanking": 26,
+            "lostByRanking": 9,
+            "all": {
+              "total": 15680,
+              "trueHits": 1555,
+              "errors": 533,
+              "fp": 293,
+              "fn": 240
+            },
+            "near": {
+              "total": 812,
+              "trueHits": 391,
+              "errors": 223,
+              "fp": 100,
+              "fn": 123
+            },
+            "far": {
+              "total": 14868,
+              "trueHits": 1164,
+              "errors": 310,
+              "fp": 193,
+              "fn": 117
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1398,
+              "errors": 354,
+              "fp": 185,
+              "fn": 169
+            },
+            "persistent": {
+              "total": 1306,
+              "trueHits": 0,
+              "errors": 2,
+              "fp": 2,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3398,
+              "trueHits": 157,
+              "errors": 177,
+              "fp": 106,
+              "fn": 71
+            },
+            "matchingContact": {
+              "total": 1189,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3515,
+              "trueHits": 157,
+              "errors": 178,
+              "fp": 107,
+              "fn": 71
+            },
+            "largeContactMismatch": {
+              "total": 3268,
+              "trueHits": 155,
+              "errors": 174,
+              "fp": 103,
+              "fn": 71
+            }
+          },
+          "residual": {
+            "originalSolved": 176,
+            "originalRecoverable": 39,
+            "originalNoHit": 105,
+            "first": 184,
+            "best": 206,
+            "originalNoHitEarly": 90,
+            "originalNoHitButBankHit": 71,
+            "forcedBest": 217,
+            "top5": 257,
+            "abstentions": 49,
+            "top5Mixed": 165,
+            "top5PairAccuracy": 0.7858585858585859,
+            "abstainedWithHit": 20,
+            "wrongBestWithHit": 50,
+            "meanPairAccuracy": 0.9718594945755069,
+            "gainedByRanking": 30,
+            "lostByRanking": 8,
+            "all": {
+              "total": 15680,
+              "trueHits": 1555,
+              "errors": 611,
+              "fp": 348,
+              "fn": 263
+            },
+            "near": {
+              "total": 812,
+              "trueHits": 391,
+              "errors": 234,
+              "fp": 130,
+              "fn": 104
+            },
+            "far": {
+              "total": 14868,
+              "trueHits": 1164,
+              "errors": 377,
+              "fp": 218,
+              "fn": 159
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1398,
+              "errors": 430,
+              "fp": 252,
+              "fn": 178
+            },
+            "persistent": {
+              "total": 1306,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3398,
+              "trueHits": 157,
+              "errors": 180,
+              "fp": 95,
+              "fn": 85
+            },
+            "matchingContact": {
+              "total": 1227,
+              "trueHits": 2,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3477,
+              "trueHits": 155,
+              "errors": 181,
+              "fp": 96,
+              "fn": 85
+            },
+            "largeContactMismatch": {
+              "total": 3194,
+              "trueHits": 150,
+              "errors": 179,
+              "fp": 95,
+              "fn": 84
+            }
+          },
+          "direct": {
+            "originalSolved": 157,
+            "originalRecoverable": 56,
+            "originalNoHit": 107,
+            "first": 149,
+            "best": 161,
+            "originalNoHitEarly": 93,
+            "originalNoHitButBankHit": 75,
+            "forcedBest": 168,
+            "top5": 227,
+            "abstentions": 56,
+            "top5Mixed": 153,
+            "top5PairAccuracy": 0.6933551198257081,
+            "abstainedWithHit": 25,
+            "wrongBestWithHit": 90,
+            "meanPairAccuracy": 0.9308622018047527,
+            "gainedByRanking": 25,
+            "lostByRanking": 13,
+            "all": {
+              "total": 15680,
+              "trueHits": 1555,
+              "errors": 1053,
+              "fp": 629,
+              "fn": 424
+            },
+            "near": {
+              "total": 812,
+              "trueHits": 391,
+              "errors": 313,
+              "fp": 167,
+              "fn": 146
+            },
+            "far": {
+              "total": 14868,
+              "trueHits": 1164,
+              "errors": 740,
+              "fp": 462,
+              "fn": 278
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1398,
+              "errors": 824,
+              "fp": 519,
+              "fn": 305
+            },
+            "persistent": {
+              "total": 1306,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3398,
+              "trueHits": 157,
+              "errors": 229,
+              "fp": 110,
+              "fn": 119
+            },
+            "matchingContact": {
+              "total": 1310,
+              "trueHits": 1,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3394,
+              "trueHits": 156,
+              "errors": 229,
+              "fp": 110,
+              "fn": 119
+            },
+            "largeContactMismatch": {
+              "total": 3084,
+              "trueHits": 152,
+              "errors": 226,
+              "fp": 109,
+              "fn": 117
+            }
+          }
+        }
+      },
+      "5711": {
+        "banks": 320,
+        "candidates": 15680,
+        "successes": 1066,
+        "oracle": 224,
+        "noSuccess": 96,
+        "mixed": 224,
+        "pairs": 42656,
+        "randomExpected": 21.755102040816325,
+        "methods": {
+          "linear": {
+            "originalSolved": 176,
+            "originalRecoverable": 33,
+            "originalNoHit": 111,
+            "first": 167,
+            "best": 176,
+            "originalNoHitEarly": 58,
+            "originalNoHitButBankHit": 32,
+            "forcedBest": 192,
+            "top5": 215,
+            "abstentions": 89,
+            "top5Mixed": 139,
+            "top5PairAccuracy": 0.8711031175059952,
+            "abstainedWithHit": 24,
+            "wrongBestWithHit": 24,
+            "meanPairAccuracy": 0.9823455148882959,
+            "gainedByRanking": 14,
+            "lostByRanking": 5,
+            "all": {
+              "total": 15680,
+              "trueHits": 1066,
+              "errors": 390,
+              "fp": 216,
+              "fn": 174
+            },
+            "near": {
+              "total": 575,
+              "trueHits": 283,
+              "errors": 155,
+              "fp": 68,
+              "fn": 87
+            },
+            "far": {
+              "total": 15105,
+              "trueHits": 783,
+              "errors": 235,
+              "fp": 148,
+              "fn": 87
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 959,
+              "errors": 257,
+              "fp": 134,
+              "fn": 123
+            },
+            "persistent": {
+              "total": 1734,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 2970,
+              "trueHits": 107,
+              "errors": 133,
+              "fp": 82,
+              "fn": 51
+            },
+            "matchingContact": {
+              "total": 1578,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3126,
+              "trueHits": 107,
+              "errors": 133,
+              "fp": 82,
+              "fn": 51
+            },
+            "largeContactMismatch": {
+              "total": 2775,
+              "trueHits": 103,
+              "errors": 131,
+              "fp": 82,
+              "fn": 49
+            }
+          },
+          "analytic": {
+            "originalSolved": 176,
+            "originalRecoverable": 35,
+            "originalNoHit": 109,
+            "first": 165,
+            "best": 177,
+            "originalNoHitEarly": 51,
+            "originalNoHitButBankHit": 35,
+            "forcedBest": 193,
+            "top5": 220,
+            "abstentions": 89,
+            "top5Mixed": 145,
+            "top5PairAccuracy": 0.8626436781609196,
+            "abstainedWithHit": 21,
+            "wrongBestWithHit": 26,
+            "meanPairAccuracy": 0.9894948166023612,
+            "gainedByRanking": 14,
+            "lostByRanking": 2,
+            "all": {
+              "total": 15680,
+              "trueHits": 1066,
+              "errors": 398,
+              "fp": 212,
+              "fn": 186
+            },
+            "near": {
+              "total": 575,
+              "trueHits": 283,
+              "errors": 185,
+              "fp": 92,
+              "fn": 93
+            },
+            "far": {
+              "total": 15105,
+              "trueHits": 783,
+              "errors": 213,
+              "fp": 120,
+              "fn": 93
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 959,
+              "errors": 282,
+              "fp": 152,
+              "fn": 130
+            },
+            "persistent": {
+              "total": 1734,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 2970,
+              "trueHits": 107,
+              "errors": 115,
+              "fp": 59,
+              "fn": 56
+            },
+            "matchingContact": {
+              "total": 1622,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3082,
+              "trueHits": 107,
+              "errors": 116,
+              "fp": 60,
+              "fn": 56
+            },
+            "largeContactMismatch": {
+              "total": 2722,
+              "trueHits": 106,
+              "errors": 116,
+              "fp": 60,
+              "fn": 56
+            }
+          },
+          "residual": {
+            "originalSolved": 171,
+            "originalRecoverable": 36,
+            "originalNoHit": 113,
+            "first": 172,
+            "best": 173,
+            "originalNoHitEarly": 60,
+            "originalNoHitButBankHit": 43,
+            "forcedBest": 183,
+            "top5": 218,
+            "abstentions": 89,
+            "top5Mixed": 145,
+            "top5PairAccuracy": 0.8206896551724138,
+            "abstainedWithHit": 19,
+            "wrongBestWithHit": 32,
+            "meanPairAccuracy": 0.9859539967100908,
+            "gainedByRanking": 12,
+            "lostByRanking": 11,
+            "all": {
+              "total": 15680,
+              "trueHits": 1066,
+              "errors": 413,
+              "fp": 237,
+              "fn": 176
+            },
+            "near": {
+              "total": 575,
+              "trueHits": 283,
+              "errors": 150,
+              "fp": 77,
+              "fn": 73
+            },
+            "far": {
+              "total": 15105,
+              "trueHits": 783,
+              "errors": 263,
+              "fp": 160,
+              "fn": 103
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 959,
+              "errors": 284,
+              "fp": 167,
+              "fn": 117
+            },
+            "persistent": {
+              "total": 1734,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 2970,
+              "trueHits": 107,
+              "errors": 129,
+              "fp": 70,
+              "fn": 59
+            },
+            "matchingContact": {
+              "total": 1674,
+              "trueHits": 1,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3030,
+              "trueHits": 106,
+              "errors": 129,
+              "fp": 70,
+              "fn": 59
+            },
+            "largeContactMismatch": {
+              "total": 2644,
+              "trueHits": 105,
+              "errors": 127,
+              "fp": 68,
+              "fn": 59
+            }
+          },
+          "direct": {
+            "originalSolved": 135,
+            "originalRecoverable": 62,
+            "originalNoHit": 123,
+            "first": 121,
+            "best": 129,
+            "originalNoHitEarly": 72,
+            "originalNoHitButBankHit": 50,
+            "forcedBest": 146,
+            "top5": 197,
+            "abstentions": 100,
+            "top5Mixed": 141,
+            "top5PairAccuracy": 0.715130023640662,
+            "abstainedWithHit": 31,
+            "wrongBestWithHit": 64,
+            "meanPairAccuracy": 0.9525860590556942,
+            "gainedByRanking": 18,
+            "lostByRanking": 10,
+            "all": {
+              "total": 15680,
+              "trueHits": 1066,
+              "errors": 797,
+              "fp": 448,
+              "fn": 349
+            },
+            "near": {
+              "total": 575,
+              "trueHits": 283,
+              "errors": 242,
+              "fp": 132,
+              "fn": 110
+            },
+            "far": {
+              "total": 15105,
+              "trueHits": 783,
+              "errors": 555,
+              "fp": 316,
+              "fn": 239
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 959,
+              "errors": 642,
+              "fp": 370,
+              "fn": 272
+            },
+            "persistent": {
+              "total": 1734,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 2970,
+              "trueHits": 107,
+              "errors": 155,
+              "fp": 78,
+              "fn": 77
+            },
+            "matchingContact": {
+              "total": 1694,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3010,
+              "trueHits": 107,
+              "errors": 155,
+              "fp": 78,
+              "fn": 77
+            },
+            "largeContactMismatch": {
+              "total": 2629,
+              "trueHits": 106,
+              "errors": 154,
+              "fp": 78,
+              "fn": 76
+            }
+          }
+        }
+      },
+      "8923": {
+        "banks": 320,
+        "candidates": 15680,
+        "successes": 1294,
+        "oracle": 252,
+        "noSuccess": 68,
+        "mixed": 252,
+        "pairs": 52316,
+        "randomExpected": 26.408163265306122,
+        "methods": {
+          "linear": {
+            "originalSolved": 191,
+            "originalRecoverable": 40,
+            "originalNoHit": 89,
+            "first": 194,
+            "best": 208,
+            "originalNoHitEarly": 66,
+            "originalNoHitButBankHit": 46,
+            "forcedBest": 216,
+            "top5": 236,
+            "abstentions": 43,
+            "top5Mixed": 142,
+            "top5PairAccuracy": 0.8656103286384977,
+            "abstainedWithHit": 14,
+            "wrongBestWithHit": 30,
+            "meanPairAccuracy": 0.9788552565385229,
+            "gainedByRanking": 17,
+            "lostByRanking": 3,
+            "all": {
+              "total": 15680,
+              "trueHits": 1294,
+              "errors": 411,
+              "fp": 256,
+              "fn": 155
+            },
+            "near": {
+              "total": 646,
+              "trueHits": 342,
+              "errors": 162,
+              "fp": 92,
+              "fn": 70
+            },
+            "far": {
+              "total": 15034,
+              "trueHits": 952,
+              "errors": 249,
+              "fp": 164,
+              "fn": 85
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1193,
+              "errors": 263,
+              "fp": 155,
+              "fn": 108
+            },
+            "persistent": {
+              "total": 1656,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3048,
+              "trueHits": 101,
+              "errors": 148,
+              "fp": 101,
+              "fn": 47
+            },
+            "matchingContact": {
+              "total": 1534,
+              "trueHits": 3,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3170,
+              "trueHits": 98,
+              "errors": 148,
+              "fp": 101,
+              "fn": 47
+            },
+            "largeContactMismatch": {
+              "total": 2920,
+              "trueHits": 96,
+              "errors": 147,
+              "fp": 100,
+              "fn": 47
+            }
+          },
+          "analytic": {
+            "originalSolved": 194,
+            "originalRecoverable": 38,
+            "originalNoHit": 88,
+            "first": 191,
+            "best": 211,
+            "originalNoHitEarly": 63,
+            "originalNoHitButBankHit": 45,
+            "forcedBest": 220,
+            "top5": 246,
+            "abstentions": 53,
+            "top5Mixed": 155,
+            "top5PairAccuracy": 0.8446236559139785,
+            "abstainedWithHit": 16,
+            "wrongBestWithHit": 25,
+            "meanPairAccuracy": 0.9830861004204859,
+            "gainedByRanking": 25,
+            "lostByRanking": 5,
+            "all": {
+              "total": 15680,
+              "trueHits": 1294,
+              "errors": 402,
+              "fp": 213,
+              "fn": 189
+            },
+            "near": {
+              "total": 646,
+              "trueHits": 342,
+              "errors": 177,
+              "fp": 79,
+              "fn": 98
+            },
+            "far": {
+              "total": 15034,
+              "trueHits": 952,
+              "errors": 225,
+              "fp": 134,
+              "fn": 91
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1193,
+              "errors": 286,
+              "fp": 144,
+              "fn": 142
+            },
+            "persistent": {
+              "total": 1656,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3048,
+              "trueHits": 101,
+              "errors": 115,
+              "fp": 68,
+              "fn": 47
+            },
+            "matchingContact": {
+              "total": 1553,
+              "trueHits": 0,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3151,
+              "trueHits": 101,
+              "errors": 115,
+              "fp": 68,
+              "fn": 47
+            },
+            "largeContactMismatch": {
+              "total": 2847,
+              "trueHits": 93,
+              "errors": 113,
+              "fp": 66,
+              "fn": 47
+            }
+          },
+          "residual": {
+            "originalSolved": 177,
+            "originalRecoverable": 52,
+            "originalNoHit": 91,
+            "first": 179,
+            "best": 195,
+            "originalNoHitEarly": 74,
+            "originalNoHitButBankHit": 48,
+            "forcedBest": 204,
+            "top5": 239,
+            "abstentions": 53,
+            "top5Mixed": 150,
+            "top5PairAccuracy": 0.7833333333333333,
+            "abstainedWithHit": 17,
+            "wrongBestWithHit": 40,
+            "meanPairAccuracy": 0.9750218551707431,
+            "gainedByRanking": 21,
+            "lostByRanking": 5,
+            "all": {
+              "total": 15680,
+              "trueHits": 1294,
+              "errors": 506,
+              "fp": 301,
+              "fn": 205
+            },
+            "near": {
+              "total": 646,
+              "trueHits": 342,
+              "errors": 198,
+              "fp": 111,
+              "fn": 87
+            },
+            "far": {
+              "total": 15034,
+              "trueHits": 952,
+              "errors": 308,
+              "fp": 190,
+              "fn": 118
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1193,
+              "errors": 392,
+              "fp": 236,
+              "fn": 156
+            },
+            "persistent": {
+              "total": 1656,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3048,
+              "trueHits": 101,
+              "errors": 114,
+              "fp": 65,
+              "fn": 49
+            },
+            "matchingContact": {
+              "total": 1611,
+              "trueHits": 4,
+              "errors": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3093,
+              "trueHits": 97,
+              "errors": 113,
+              "fp": 64,
+              "fn": 49
+            },
+            "largeContactMismatch": {
+              "total": 2714,
+              "trueHits": 96,
+              "errors": 113,
+              "fp": 64,
+              "fn": 49
+            }
+          },
+          "direct": {
+            "originalSolved": 137,
+            "originalRecoverable": 57,
+            "originalNoHit": 126,
+            "first": 138,
+            "best": 155,
+            "originalNoHitEarly": 109,
+            "originalNoHitButBankHit": 76,
+            "forcedBest": 161,
+            "top5": 215,
+            "abstentions": 55,
+            "top5Mixed": 154,
+            "top5PairAccuracy": 0.6807359307359307,
+            "abstainedWithHit": 18,
+            "wrongBestWithHit": 79,
+            "meanPairAccuracy": 0.9412044018787712,
+            "gainedByRanking": 26,
+            "lostByRanking": 9,
+            "all": {
+              "total": 15680,
+              "trueHits": 1294,
+              "errors": 900,
+              "fp": 553,
+              "fn": 347
+            },
+            "near": {
+              "total": 646,
+              "trueHits": 342,
+              "errors": 245,
+              "fp": 153,
+              "fn": 92
+            },
+            "far": {
+              "total": 15034,
+              "trueHits": 952,
+              "errors": 655,
+              "fp": 400,
+              "fn": 255
+            },
+            "none": {
+              "total": 10976,
+              "trueHits": 1193,
+              "errors": 758,
+              "fp": 475,
+              "fn": 283
+            },
+            "persistent": {
+              "total": 1656,
+              "trueHits": 0,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "intermittent": {
+              "total": 3048,
+              "trueHits": 101,
+              "errors": 142,
+              "fp": 78,
+              "fn": 64
+            },
+            "matchingContact": {
+              "total": 1604,
+              "trueHits": 1,
+              "errors": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "changedContact": {
+              "total": 3100,
+              "trueHits": 100,
+              "errors": 142,
+              "fp": 78,
+              "fn": 64
+            },
+            "largeContactMismatch": {
+              "total": 2771,
+              "trueHits": 93,
+              "errors": 136,
+              "fp": 76,
+              "fn": 60
+            }
+          }
+        }
+      }
+    }
+  }
+}

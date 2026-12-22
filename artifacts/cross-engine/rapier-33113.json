@@ -1,0 +1,25 @@
+{
+  "lineage": {
+    "source": "rapier",
+    "seed": 33113,
+    "version": 1,
+    "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+    "manifest": "9e001d8ba6359580d59716f174d70cab48c36667215ec73e8767cfcd36bfb695",
+    "data": {
+      "train": {
+        "rapier": "906d578ed1ffcbd8e1240bc6aa91e77016b084705cb9e203e34b49e2853cb59c"
+      },
+      "validation": {
+        "rapier": "95846f109a50db0ab97ad18d7518a563ee01a542a590cffab1db1ce0ac58dcff"
+      }
+    },
+    "allocation": "one-engine-per-request-v1",
+    "examples": {
+      "train": 384,
+      "validation": 48
+    },
+    "actionsPerRequest": 32
+  },
+  "weights": "05e9c7aaadf3695a438cf6aaf98fca0038995ec4c3479300a5000b28eac11e6e",
+  "selected": 6
+}

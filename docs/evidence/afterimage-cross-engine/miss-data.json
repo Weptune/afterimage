@@ -1,0 +1,24 @@
+{
+  "train": {
+    "worlds": 768,
+    "requests": 4608,
+    "guided": 2656,
+    "probe": 399,
+    "miss": 1553,
+    "solvable": 911,
+    "positives": 8139,
+    "candidates": 149088,
+    "sha256": "7cba3b49117a5fe4852a3471392d567ee2adf3993a09555b2f3864a702d7511b"
+  },
+  "validation": {
+    "worlds": 160,
+    "requests": 960,
+    "guided": 510,
+    "probe": 110,
+    "miss": 340,
+    "solvable": 211,
+    "positives": 1651,
+    "candidates": 32640,
+    "sha256": "795fbe2da5beef2173f6359d848ff9358bf8664fa01c0e0dbc6ade81d3b847ea"
+  }
+}

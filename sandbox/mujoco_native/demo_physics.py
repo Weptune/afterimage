@@ -102,13 +102,22 @@ def identify(base,ids,demo,ref,method):
     return m,dict(simulations=probes)
 
 
-def adapt(base,demo,method):
+def adapt(base,demo,method,*,motor=None):
     """No goals, private parameter draws, held-out actions or outcomes enter identification."""
     start=perf_counter()
     ids=moving_bodies(base)
     require(demo.positions.shape==(18,len(ids),3) and demo.commands.shape==(18,base.nu)
             and demo.ticks.shape==(18,) and (np.diff(demo.ticks)>0).all() and demo.ticks[0]>0,
             'Expected aligned input and 18 position samples.')
+    if method in ('motor_v2','motor_v2_local'):
+        from motor_adapter import MotorV2
+        from motor_replay import Schedule
+        runtime = motor if motor is not None else MotorV2()
+        model,info=runtime.infer(base,Schedule.held(demo.ticks,demo.commands),demo.positions,
+                                 local_mass=method=='motor_v2_local')
+        info.update(ms=(perf_counter()-start)*1000)
+        return model,info
+    require(method in ('v2','v2_null','linear','physics'),'Unknown calibration method.')
     ref=track(base,demo.ticks,demo.commands,ids)
     require(ref is not None,'Unstable nominal demonstration.')
     if method in ('v2','v2_null'):

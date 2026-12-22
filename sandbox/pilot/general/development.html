@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Development baselines</title>
+<style>/*THEME*/
+.pos{color:#00624d}.neg{color:#ac3d26}.best{background:#e1ede8;font-weight:650}
+article p:last-child{margin-bottom:0}#summary{margin:20px 0}
+</style>
+<main>
+<header><span>Afterimage &nbsp; / &nbsp; Development</span><mark>Frozen checkpoints</mark></header>
+<h1>Which model picks the best action?</h1>
+<p>Two demonstrations, 12 candidate actions, one shared native simulator per world. Each method predicts the cost of the same actions. The replay selector uses the calibration that reproduced the demonstrations most closely.</p>
+<div class="grid">
+<label>System<select id="engine"><option value="rapier">Rapier · Impulses</option><option value="mujoco">MuJoCo · Per-link mass</option><option value="shared">MuJoCo · Shared mass control</option></select></label>
+<label>Break down by<select id="mode"><option value="law">Physical effect or drive</option><option value="goal">Objective</option><option value="family">World family</option><option value="horizon">Horizon in seconds</option><option value="environment">Environment familiarity</option><option value="objectives">Goal familiarity</option><option value="mechanism">Mechanism familiarity</option><option value="cell">Environment / mechanism / goal</option></select></label>
+<label>Difference vs analytic<select id="method"><option value="choose">Replay selector</option><option value="frozen">Frozen neural</option></select></label>
+</div>
+<div id="summary" class="grid" aria-live="polite"></div>
+<article>
+<h2>Overall action ranking</h2>
+<div class="scroll"><table><thead><tr><th>Physics calibration</th><th>Best first ↑</th><th>Best in top 3 ↑</th><th>Regret ↓</th><th>Both twins ↑</th><th>Actor error ↓</th></tr></thead><tbody id="overall"></tbody></table></div>
+<p id="explain"></p>
+</article>
+<article>
+<h2 id="heading"></h2>
+<p id="caution"></p>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Requests</th><th>Nominal</th><th>Analytic</th><th>Frozen</th><th>Selector</th><th>Δ points</th><th>95% interval</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Rows run from largest gain to largest loss. Green shading marks the highest best-action rate. Intervals use 5,000 paired resamples of worlds. Treat small groups and multiple comparisons as exploratory. Each family has only two worlds.</p>
+</article>
+<p>One vote per world after averaging its informative goals. Ties within 0.01 count as best. Regret is the fraction of available cost range lost by the chosen action. Actor error averages position distance over all episodes, candidates and sampled times after reset. The rates measure ranking, even when all 12 actions miss the actual goal.</p>
+<a href="coverage.html">Benchmark design</a> · <a href="development-baselines.json">Full numerical results</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const pct=x=>(100*x).toFixed(2)+'%'
+const pts=x=>(x>0?'+':'')+(100*x).toFixed(2)
+const names={nominal:'Nominal physics',analytic:'Analytic',frozen:'Frozen neural',guardedAnalytic:'Replay · nominal or analytic',choose:'Replay · all three'}
+const tile=(v,label)=>'<section><strong>'+v.toLocaleString('en-US')+'</strong>'+label+'</section>'
+function update(){
+ const e=el('engine').value, mode=el('mode').value, method=el('method').value
+ const r=data[e], g=r.groups.all
+ el('summary').innerHTML=tile(g.worlds,'Worlds')+tile(g.count,'Informative requests')+tile(g.frozenOnly,'Only frozen picked best')+tile(g.noTopChoiceCorrect,'All three missed first place')
+ el('overall').innerHTML=Object.entries(names).map(([k,label])=>{
+  const a=g.arms[k]
+  return '<tr><td>'+label+'</td><td><i><b style="width:'+pct(a.top1)+'"></b></i>'+pct(a.top1)+'</td><td>'+pct(a.top3)+'</td><td>'+pct(a.regret)+'</td><td>'+pct(a.bothCorrect)+'</td><td>'+r.episodeMAE[k][0].toFixed(4)+' m</td></tr>'
+ }).join('')
+ el('explain').textContent='The selector used frozen predictions on '+r.routes['choose/frozen']+' of '+r.episodes+' episodes. Both twins measures how often each method picked correctly on both sides of '+g.conflicts+' matched pairs where changing hidden physics forced a different choice.'
+ el('heading').textContent=el('method').selectedOptions[0].text+' vs analytic by '+el('mode').selectedOptions[0].text.toLowerCase()
+ el('caution').textContent='Familiarity is relative to the benchmark reference split. '+(e==='rapier'?'V2 pretraining included quadratic drag, shear and tether.':'Hidden variation changes the last link’s mass and inertia. Both MuJoCo views use the same episodes.')
+ const diff=v=>v.comparisons[method+'-analytic'].top1
+ el('rows').innerHTML=Object.entries(r.groups).filter(([k])=>k.startsWith(mode+'/')).sort((a,b)=>diff(b[1]).delta-diff(a[1]).delta).map(([k,v])=>{
+  const d=diff(v), values=['nominal','analytic','frozen','choose'].map(k=>v.arms[k].top1)
+  return '<tr><td>'+k.slice(mode.length+1)+'</td><td>'+v.count+'</td>'+values.map(x=>'<td class="'+(x===Math.max(...values)?'best':'')+'">'+pct(x)+'</td>').join('')+'<td class="'+(d.delta>=0?'pos':'neg')+'">'+pts(d.delta)+'</td><td>'+d.interval95.map(pts).join(' to ')+'</td></tr>'
+ }).join('')
+}
+document.querySelectorAll('select').forEach(x=>x.addEventListener('change',update))
+update()
+</script>
+</html>

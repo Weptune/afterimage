@@ -1,0 +1,25 @@
+{
+  "lineage": {
+    "source": "mujoco",
+    "seed": 22147,
+    "version": 1,
+    "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+    "manifest": "9e001d8ba6359580d59716f174d70cab48c36667215ec73e8767cfcd36bfb695",
+    "data": {
+      "train": {
+        "mujoco": "de8a30f37cbd3ce00d9a9e1de91876cf9db6a8539f3525cb3ab22528e67bdaae"
+      },
+      "validation": {
+        "mujoco": "50baecd5a34246a6cc222f30e551bf294bf3fb46fc2aa8aec54c793886c0c5ac"
+      }
+    },
+    "allocation": "one-engine-per-request-v1",
+    "examples": {
+      "train": 384,
+      "validation": 48
+    },
+    "actionsPerRequest": 32
+  },
+  "weights": "0b7a0b36be8685ab837e161add3aaa2d37342c68cf88d4f71942d2add54cceb3",
+  "selected": 6
+}

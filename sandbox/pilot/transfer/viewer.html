@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage • Simulator transfer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f3;color:#1b2930;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;padding:34px 22px;margin:auto}b,th{font-weight:620}header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #cdd5d3;padding-bottom:18px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+mark{background:#164c44;color:white;padding:6px 9px;border-radius:4px}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:23px 0 3px}p{color:#4e6065;margin:5px 0 16px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;flex:1}select{background:white;color:inherit;font:15px system-ui;border-radius:6px;padding:9px;border:1px solid #c3cece;min-width:130px}
+section{margin-top:22px;background:white;border:1px solid #d7dddb;border-radius:12px;padding:19px;overflow:auto}
+#diff{font-size:26px;font-weight:700;letter-spacing:-.02em;color:#954720}#caption{margin-bottom:14px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}td,th{padding:11px 8px;text-align:right;border-bottom:1px solid #e5e9ea}
+th{color:#52626a;font-size:13px}th:first-child,td:first-child{text-align:left}tr:last-child td{border:none}
+.track{background:#eef0ef;min-width:90px;height:13px;display:flex;border-radius:3px;overflow:hidden}.track i{background:#608094}
+tr.chosen{background:#ebf6f2;font-weight:650}.chosen i{background:#127868}tr.base i{background:#293943}
+small{display:block;margin:15px 0 4px;color:#5c6b6f}a{color:#12695d}#chart{width:32%}
+.budget{margin-top:16px;padding:11px 15px;background:#e7edeb;border-radius:7px}
+.budget input{flex:1;min-width:130px;accent-color:#12695d}.budget label{flex:0 0 auto}
+.partial th:nth-child(n+5),.partial td:nth-child(n+5){display:none}
+@media(max-width:670px){main{padding:16px 10px}section{padding:12px}th,td{padding:9px 6px;font-size:13px}#chart,.bar{display:none}}
+</style>
+<main>
+<header><span><mark>Afterimage</mark> &nbsp; Simulator transfer</span><span>RTX 3050 Laptop GPU</span></header>
+<h1>Does training transfer across engines?</h1>
+<p>Each method gets 23 simulations and one replay for a passing plan. Select a target to compare the same requests.</p>
+<div class="line">
+<label>Evaluation target<select id="block">
+<option value="paired-rapier">Procedural · Rapier</option>
+<option value="paired-mujoco">Procedural · MuJoCo</option>
+<option value="imported-rapier">Imported surface · Rapier</option>
+<option value="imported-mujoco">Imported surface · MuJoCo</option>
+<option value="imported-triangles">Full mesh · Rapier</option>
+</select></label>
+<label>World<select id="world"></select></label>
+<label>Objective<select id="goal"><option value="">All objectives</option><option value="hit">Hit target</option><option value="near">Finish near</option><option value="push">Hit and displace</option></select></label>
+<label>Run seed<select id="seed"><option value="">All three seeds</option><option>12071</option><option>22147</option><option>33113</option></select></label>
+</div>
+<div class="line budget">
+<label for="calls">Search budget</label><input id="calls" type="range" min="8" max="23" value="23" step="1">
+<output id="budget" for="calls"></output>
+</div>
+<section aria-live="polite">
+<div id="diff"></div>
+<p id="caption"></p>
+<table><thead><tr><th>Method</th><th id="chart"></th><th>Solved</th><th>Rate</th><th>Mean ms</th><th>Solves/s</th></tr></thead><tbody></tbody></table>
+<small>Green highlights the planner trained only in the other engine. The untrained model retains its physical probes. Times include failures and native replay and are available only at full budget.</small>
+</section>
+<p id="scope" style="margin-top:20px"></p>
+<p id="probes"></p>
+<p>Model and uniform search spend seven calls on probes and 16 on candidates. Guided physics spends all 23 on search. Lower budgets show when a solution first appeared in the recorded order. Each world contributes multiple related requests. Guided search repeats deterministically across seeds.</p>
+<a href="README.md">Study protocol</a> &nbsp;·&nbsp; <a href="evaluation.json">Audited results</a>
+</main>
+<script>
+const blocks=/*DATA*/{}
+const names=['Untrained','MuJoCo only','Rapier only','Mixed','Uniform','Guided physics']
+const el=id=>document.getElementById(id)
+const val=id=>el(id).value
+function update(){
+ const block=blocks[val('block')]
+ const idx=block.source==='mujoco'?1:2
+ const calls=Number(val('calls'))
+ const solvedBy=(row,i)=>row[3+i][0]>0&&row[3+i][0]+(i===5?0:7)<=calls
+ el('budget').textContent=calls+' of 23 simulations'
+ document.querySelector('table').classList.toggle('partial',calls<23)
+ const rows=block.rows.filter(x=>(!val('world')||x[0]===val('world'))&&(!val('goal')||x[1]===val('goal'))&&(!val('seed')||String(x[2])===val('seed')))
+ const n=rows.length
+ const gains=rows.filter(x=>solvedBy(x,idx)&&!solvedBy(x,0)).length
+ const losses=rows.filter(x=>solvedBy(x,0)&&!solvedBy(x,idx)).length
+ const delta=100*(gains-losses)/n
+ const title=el('diff')
+ title.style.color=delta<0?'#954720':'#136e5f'
+ title.textContent=names[idx]+' vs. untrained  '+(delta>0?'+':'')+delta.toFixed(1)+' percentage points'
+ el('caption').textContent=gains+' gained · '+losses+' lost · '+(n-gains-losses)+' unchanged'+(n===block.rows.length&&calls===23?' · 95% interval '+block.interval.map(x=>x.toFixed(1)).join(' to ')+' points':' · Filtered comparison')
+ const recovered=rows.filter(x=>x.at(-1)&&!solvedBy(x,idx)).length
+ el('probes').textContent='Separate probe audit · A probe met the goal in '+rows.filter(x=>x.at(-1)).length+' of '+n+' trials. In '+recovered+' of those, '+names[idx]+' submitted no successful plan within budget. The table counts only submitted plans.'
+ document.querySelector('tbody').innerHTML=names.map((name,i)=>{
+  const solved=rows.filter(x=>solvedBy(x,i)).length
+  const ms=rows.reduce((a,x)=>a+x[3+i][1],0)/1000
+  const pct=100*solved/n
+  return '<tr class="'+(i===idx?'chosen':i?'':'base')+'"><td>'+name+'</td><td class="bar"><div class="track"><i style="width:'+pct+'%"></i></div></td><td>'+solved+' / '+n+'</td><td>'+pct.toFixed(1)+'%</td><td>'+(ms/n).toFixed(1)+'</td><td>'+(1000*solved/ms).toFixed(2)+'</td></tr>'
+ }).join('')
+ el('scope').textContent=val('block').startsWith('paired')?'Procedural tests use 24 held-out layouts with 2 moving target directions each.':val('block').endsWith('triangles')?'Rapier uses the full static triangle geometry of 18 held-out imports.':'Both simulators use matching local box surfaces sampled from the same 18 held-out imports.'
+}
+function resetWorlds(){
+ const worlds=new Set(blocks[val('block')].rows.map(x=>x[0]))
+ el('world').replaceChildren(new Option('All '+worlds.size+' worlds',''),...[...worlds].map(w=>new Option(w,w)))
+ update()
+}
+el('block').onchange=resetWorlds
+el('calls').oninput=update
+for(const k of ['world','goal','seed'])el(k).onchange=update
+resetWorlds()
+</script>
+</html>

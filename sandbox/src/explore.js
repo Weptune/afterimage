@@ -5,12 +5,15 @@ import { freeze, launches, sameOutcome, rank, route, matches, deviation } from '
 import { Pool,releaseSlot } from './pool.js'
 import { Trails } from './trails.js'
 import { GoalPanel } from './goal-panel.js'
+import { RapierBackend,localProposals } from './proposal.js'
+import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
 
 const val=id=>Number($(id).value)
 const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
 const option=(title,value)=>new Option(title,String(value))
 const fixed=x=>Number(x.toFixed(2))
 const speed=r=>Math.hypot(...r.vel).toFixed(2)
+const probeCount=n=>n+(n===1?' probe':' probes')
 
 function miniature(path){
   const points=[]
@@ -59,6 +62,7 @@ export class Explorer {
     }
     $('experiment').onsubmit=e=>{e.preventDefault();this.run()}
     $('cancelBatch').onclick=()=>{
+      this.proposalRequest?.abort()
       this.pool.cancel()
       this.finish(true)
     }
@@ -208,6 +212,10 @@ export class Explorer {
     $('baseline').textContent='Compare original launch'
   }
   clear(){
+    this.proposalRequest?.abort()
+    this.proposalRequest=null
+    this.probes=0
+    this.proposalLabel=''
     clearTimeout(this.pendingDraw)
     this.pendingDraw=null
     this.pool?.free()
@@ -231,6 +239,8 @@ export class Explorer {
     $('runStatus').textContent=this.prompt.goal?'Three rounds of physics search, including the original.':'Leave the goal blank for a manual sweep. Runs locally.'
     delete $('runStatus').dataset.success
     if(this.adaptive)$('runStatus').textContent='Stops on the first solution. The limit includes the original launch.'
+    if(this.prompt.method==='proposal')$('runStatus').textContent='Untrained · 4,096 proposals. Trials include probes and the original. Only native results are shown.'
+    if(this.prompt.method==='guidedFrozen')$('runStatus').textContent='Guided launches and probes first. The frozen scorer ranks refinements for native checks.'
     $('pathHint').textContent=this.prompt.goal?'Search for a launch that meets your goal':'Describe a goal or set launch ranges'
     $('events').textContent='Select a result to inspect the full scene in motion.'
     this.cards()
@@ -255,6 +265,10 @@ export class Explorer {
       $('batchProgress').value=0
       $('runStatus').textContent='Starting '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')+'…'
       $('pathHint').textContent='Simulating '+params.count+' futures'
+      if(['proposal','guidedFrozen'].includes(this.prompt.method)){
+        this.runProposals({...params,...this.prompt.limits})
+        return
+      }
       if(this.adaptive){
         $('pathHint').textContent='Searching for a solution'
         this.pool.runFirst(this.actor.vel,()=>this.prompt.plan(params),this.rows)
@@ -266,6 +280,42 @@ export class Explorer {
     }catch(e){this.error(e.message)}
     finally{base?.free()}
   }
+  runProposals(params){
+    const backend=new RapierBackend(this.world,this.prompt.goal,params)
+    const pool=this.pool,request=this.proposalRequest=new AbortController()
+    const guided=this.prompt.method==='guidedFrozen'?guidedStart(backend):null
+    const first=guided?.first??[{id:0,vel:[...this.actor.vel]}]
+    const probes=(guided?.probes??backend.probeActions()).map((a,i)=>({...a,id:first.length+i,probe:true}))
+    this.proposalLabel=guided?'Guided search':'Probe search'
+    $('runStatus').textContent=guided?'Trying guided launches and probes…':'Checking probes in Rapier…'
+    $('pathHint').textContent='Testing launches from the original scene'
+    pool.probe([...first,...probes],async rows=>{
+      try{
+        const measured=rows.slice(first.length)
+        this.probes=measured.length
+        this.batch(rows)
+        if(this.adaptive&&rows.some(r=>r.id&&r.score.pass))return this.finish(false)
+        const bank=guided?.bank(rows)
+        if(bank&&!bank.actions.length)return this.finish(false)
+        const packet=guided?scorePacket(backend,measured,bank):
+          backend.packet(measured.map((r,id)=>({...r,id})))
+        $('runStatus').textContent=guided?'Ranking guided refinements…':'Ranking 4,096 launches locally…'
+        const reply=await localProposals(packet,request.signal)
+        if(request.signal.aborted||this.pool!==pool)return
+        const actions=guided?selectGuided(bank,guided.limit,reply):
+          backend.actions(reply).slice(1).map((a,i)=>({...a,id:rows.length+i}))
+        this.proposalLabel=guided?'Frozen scorer · '+bank.actions.length+' candidates':'4,096 proposals'
+        $('pathHint').textContent='Checking shortlisted launches in Rapier'
+        pool.run(actions)
+      }catch(e){
+        if(request.signal.aborted||this.pool!==pool)return
+        if(!this.rows.length)return this.error(e.message)
+        this.finish(true)
+        $('runStatus').textContent='Ranking unavailable. Kept '+this.rows.length+' native results.'
+        toast(e.message)
+      }
+    })
+  }
   error(message){
     this.clear()
     $('runStatus').textContent='Search stopped. '+message
@@ -274,11 +324,15 @@ export class Explorer {
   batch(rows){
     this.rows.push(...rows)
     $('batchProgress').value=this.rows.length
-    if(this.adaptive){
+    if(this.proposalLabel){
+      $('runStatus').textContent=this.rows.length+' simulated including '+probeCount(this.probes)
+      if(this.adaptive)return
+    }else if(this.adaptive){
       $('runStatus').textContent=this.rows.length+' / '+val('amount')+' checked · searching'
       return
+    }else{
+      $('runStatus').textContent=this.rows.length+' / '+val('amount')+' simulated · '+(this.prompt.goal?['Exploring','Refining','Fine tuning'][this.round]:this.pool.count+' workers')
     }
-    $('runStatus').textContent=this.rows.length+' / '+val('amount')+' simulated · '+(this.prompt.goal?['Exploring','Refining','Fine tuning'][this.round]:this.pool.count+' workers')
     if(this.pendingDraw===null)this.pendingDraw=setTimeout(()=>{
       this.pendingDraw=null
       this.refresh()
@@ -290,6 +344,7 @@ export class Explorer {
     this.elapsed=(performance.now()-this.startTime)/1000
     this.progress(false)
     $('runStatus').textContent=(stopped?'Stopped · ':'')+this.rows.length+' futures in '+this.elapsed.toFixed(2)+' s · '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')
+    if(this.proposalLabel)$('runStatus').textContent=(stopped?'Stopped · ':'')+this.proposalLabel+' · '+this.rows.length+' checked including '+probeCount(this.probes)+' · '+this.elapsed.toFixed(2)+' s'
     if(stopped&&!this.rows.length){
       this.clear()
       $('runStatus').textContent='Stopped before the first batch completed.'
@@ -408,7 +463,7 @@ export class Explorer {
         this.awaitingReplay=false
         const ms=performance.now()-this.startTime
         $('runStatus').dataset.success=String(row.score.pass)
-        $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+this.rows.length+' / '+val('amount')+
+        $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+(this.proposalLabel?this.proposalLabel+' · '+probeCount(this.probes)+' · ':'')+this.rows.length+' / '+val('amount')+
           ' futures · '+Math.round(ms)+' ms incl. replay'
       }
     })
@@ -441,6 +496,7 @@ export class Explorer {
     if(this.frame>=end)this.play(false)
   }
   free(){
+    this.proposalRequest?.abort()
     clearTimeout(this.pendingDraw)
     this.pool?.free()
     releaseSlot(this.slot)

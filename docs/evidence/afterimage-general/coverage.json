@@ -1,0 +1,925 @@
+{
+  "reference": {
+    "pairs": {
+      "pairedEpisodes": 280,
+      "anyCostChange": 280,
+      "conflictingOptimum": 231
+    },
+    "cells": {
+      "family/arm": {
+        "total": 240,
+        "informative": 187,
+        "tied": 53,
+        "uniqueBest": 93,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/chute": {
+        "total": 400,
+        "informative": 400,
+        "tied": 0,
+        "uniqueBest": 370,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/pendulum": {
+        "total": 200,
+        "informative": 166,
+        "tied": 34,
+        "uniqueBest": 54,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/relay": {
+        "total": 480,
+        "informative": 475,
+        "tied": 5,
+        "uniqueBest": 380,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/slalom": {
+        "total": 400,
+        "informative": 367,
+        "tied": 33,
+        "uniqueBest": 321,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/sled": {
+        "total": 200,
+        "informative": 173,
+        "tied": 27,
+        "uniqueBest": 81,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/spinner": {
+        "total": 400,
+        "informative": 400,
+        "tied": 0,
+        "uniqueBest": 342,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/spring_pair": {
+        "total": 240,
+        "informative": 154,
+        "tied": 86,
+        "uniqueBest": 94,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/traffic": {
+        "total": 480,
+        "informative": 480,
+        "tied": 0,
+        "uniqueBest": 381,
+        "worlds": 2,
+        "families": 1
+      },
+      "goal/brake": {
+        "total": 560,
+        "informative": 498,
+        "tied": 62,
+        "uniqueBest": 362,
+        "worlds": 18,
+        "families": 9
+      },
+      "goal/impact": {
+        "total": 240,
+        "informative": 155,
+        "tied": 85,
+        "uniqueBest": 2,
+        "worlds": 4,
+        "families": 2
+      },
+      "goal/reach": {
+        "total": 560,
+        "informative": 542,
+        "tied": 18,
+        "uniqueBest": 475,
+        "worlds": 18,
+        "families": 9
+      },
+      "goal/rise": {
+        "total": 560,
+        "informative": 507,
+        "tied": 53,
+        "uniqueBest": 414,
+        "worlds": 16,
+        "families": 8
+      },
+      "goal/travel": {
+        "total": 560,
+        "informative": 544,
+        "tied": 16,
+        "uniqueBest": 500,
+        "worlds": 18,
+        "families": 9
+      },
+      "goal/waypoint": {
+        "total": 560,
+        "informative": 556,
+        "tied": 4,
+        "uniqueBest": 363,
+        "worlds": 18,
+        "families": 9
+      },
+      "mujoco/known/known/known": {
+        "total": 880,
+        "informative": 680,
+        "tied": 200,
+        "uniqueBest": 322,
+        "worlds": 8,
+        "families": 4
+      },
+      "overall": {
+        "total": 3040,
+        "informative": 2802,
+        "tied": 238,
+        "uniqueBest": 2116,
+        "worlds": 18,
+        "families": 9
+      },
+      "rapier/known/combination/known": {
+        "total": 1080,
+        "informative": 1065,
+        "tied": 15,
+        "uniqueBest": 904,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/known/known": {
+        "total": 1080,
+        "informative": 1057,
+        "tied": 23,
+        "uniqueBest": 890,
+        "worlds": 10,
+        "families": 5
+      }
+    }
+  },
+  "development": {
+    "pairs": {
+      "pairedEpisodes": 620,
+      "anyCostChange": 620,
+      "conflictingOptimum": 551
+    },
+    "cells": {
+      "family/arm": {
+        "total": 880,
+        "informative": 742,
+        "tied": 138,
+        "uniqueBest": 334,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/cart_pole": {
+        "total": 880,
+        "informative": 688,
+        "tied": 192,
+        "uniqueBest": 495,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/chute": {
+        "total": 1080,
+        "informative": 1080,
+        "tied": 0,
+        "uniqueBest": 1020,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/fork": {
+        "total": 1080,
+        "informative": 1033,
+        "tied": 47,
+        "uniqueBest": 825,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/pendulum": {
+        "total": 720,
+        "informative": 622,
+        "tied": 98,
+        "uniqueBest": 324,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/relay": {
+        "total": 1320,
+        "informative": 1311,
+        "tied": 9,
+        "uniqueBest": 1131,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/seesaw": {
+        "total": 1320,
+        "informative": 1231,
+        "tied": 89,
+        "uniqueBest": 1050,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/slalom": {
+        "total": 1080,
+        "informative": 988,
+        "tied": 92,
+        "uniqueBest": 813,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/sled": {
+        "total": 720,
+        "informative": 588,
+        "tied": 132,
+        "uniqueBest": 313,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/spinner": {
+        "total": 1080,
+        "informative": 1080,
+        "tied": 0,
+        "uniqueBest": 953,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/spring_pair": {
+        "total": 880,
+        "informative": 708,
+        "tied": 172,
+        "uniqueBest": 485,
+        "worlds": 2,
+        "families": 1
+      },
+      "family/traffic": {
+        "total": 1320,
+        "informative": 1302,
+        "tied": 18,
+        "uniqueBest": 1117,
+        "worlds": 2,
+        "families": 1
+      },
+      "goal/avoid": {
+        "total": 1240,
+        "informative": 1235,
+        "tied": 5,
+        "uniqueBest": 950,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/brake": {
+        "total": 1240,
+        "informative": 1084,
+        "tied": 156,
+        "uniqueBest": 745,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/impact": {
+        "total": 600,
+        "informative": 342,
+        "tied": 258,
+        "uniqueBest": 12,
+        "worlds": 6,
+        "families": 3
+      },
+      "goal/midpoint": {
+        "total": 1240,
+        "informative": 1224,
+        "tied": 16,
+        "uniqueBest": 1023,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/reach": {
+        "total": 1240,
+        "informative": 1197,
+        "tied": 43,
+        "uniqueBest": 1060,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/return": {
+        "total": 1240,
+        "informative": 1240,
+        "tied": 0,
+        "uniqueBest": 1139,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/rise": {
+        "total": 1240,
+        "informative": 1005,
+        "tied": 235,
+        "uniqueBest": 839,
+        "worlds": 20,
+        "families": 10
+      },
+      "goal/settle": {
+        "total": 1240,
+        "informative": 1112,
+        "tied": 128,
+        "uniqueBest": 800,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/transfer": {
+        "total": 600,
+        "informative": 503,
+        "tied": 97,
+        "uniqueBest": 450,
+        "worlds": 12,
+        "families": 6
+      },
+      "goal/travel": {
+        "total": 1240,
+        "informative": 1196,
+        "tied": 44,
+        "uniqueBest": 1101,
+        "worlds": 24,
+        "families": 12
+      },
+      "goal/waypoint": {
+        "total": 1240,
+        "informative": 1235,
+        "tied": 5,
+        "uniqueBest": 741,
+        "worlds": 24,
+        "families": 12
+      },
+      "mujoco/known/known/known": {
+        "total": 880,
+        "informative": 656,
+        "tied": 224,
+        "uniqueBest": 300,
+        "worlds": 8,
+        "families": 4
+      },
+      "mujoco/known/known/new": {
+        "total": 720,
+        "informative": 689,
+        "tied": 31,
+        "uniqueBest": 430,
+        "worlds": 8,
+        "families": 4
+      },
+      "mujoco/known/novel/known": {
+        "total": 880,
+        "informative": 638,
+        "tied": 242,
+        "uniqueBest": 303,
+        "worlds": 8,
+        "families": 4
+      },
+      "mujoco/known/novel/new": {
+        "total": 720,
+        "informative": 677,
+        "tied": 43,
+        "uniqueBest": 423,
+        "worlds": 8,
+        "families": 4
+      },
+      "mujoco/new/known/known": {
+        "total": 240,
+        "informative": 151,
+        "tied": 89,
+        "uniqueBest": 98,
+        "worlds": 2,
+        "families": 1
+      },
+      "mujoco/new/known/new": {
+        "total": 200,
+        "informative": 195,
+        "tied": 5,
+        "uniqueBest": 157,
+        "worlds": 2,
+        "families": 1
+      },
+      "mujoco/new/novel/known": {
+        "total": 240,
+        "informative": 150,
+        "tied": 90,
+        "uniqueBest": 96,
+        "worlds": 2,
+        "families": 1
+      },
+      "mujoco/new/novel/new": {
+        "total": 200,
+        "informative": 192,
+        "tied": 8,
+        "uniqueBest": 144,
+        "worlds": 2,
+        "families": 1
+      },
+      "overall": {
+        "total": 12360,
+        "informative": 11373,
+        "tied": 987,
+        "uniqueBest": 8860,
+        "worlds": 24,
+        "families": 12
+      },
+      "rapier/known/combination/known": {
+        "total": 1080,
+        "informative": 1059,
+        "tied": 21,
+        "uniqueBest": 896,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/combination/new": {
+        "total": 880,
+        "informative": 861,
+        "tied": 19,
+        "uniqueBest": 799,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/known/known": {
+        "total": 1080,
+        "informative": 1060,
+        "tied": 20,
+        "uniqueBest": 889,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/known/new": {
+        "total": 880,
+        "informative": 863,
+        "tied": 17,
+        "uniqueBest": 785,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/novel/known": {
+        "total": 1080,
+        "informative": 1059,
+        "tied": 21,
+        "uniqueBest": 890,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/known/novel/new": {
+        "total": 880,
+        "informative": 859,
+        "tied": 21,
+        "uniqueBest": 775,
+        "worlds": 10,
+        "families": 5
+      },
+      "rapier/new/combination/known": {
+        "total": 440,
+        "informative": 431,
+        "tied": 9,
+        "uniqueBest": 347,
+        "worlds": 4,
+        "families": 2
+      },
+      "rapier/new/combination/new": {
+        "total": 360,
+        "informative": 335,
+        "tied": 25,
+        "uniqueBest": 287,
+        "worlds": 4,
+        "families": 2
+      },
+      "rapier/new/known/known": {
+        "total": 440,
+        "informative": 425,
+        "tied": 15,
+        "uniqueBest": 341,
+        "worlds": 4,
+        "families": 2
+      },
+      "rapier/new/known/new": {
+        "total": 360,
+        "informative": 325,
+        "tied": 35,
+        "uniqueBest": 284,
+        "worlds": 4,
+        "families": 2
+      },
+      "rapier/new/novel/known": {
+        "total": 440,
+        "informative": 430,
+        "tied": 10,
+        "uniqueBest": 338,
+        "worlds": 4,
+        "families": 2
+      },
+      "rapier/new/novel/new": {
+        "total": 360,
+        "informative": 318,
+        "tied": 42,
+        "uniqueBest": 278,
+        "worlds": 4,
+        "families": 2
+      }
+    }
+  },
+  "final": {
+    "pairs": {
+      "pairedEpisodes": 2940,
+      "anyCostChange": 2934,
+      "conflictingOptimum": 2710
+    },
+    "cells": {
+      "family/arm": {
+        "total": 3080,
+        "informative": 2728,
+        "tied": 352,
+        "uniqueBest": 1263,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/bridge": {
+        "total": 5040,
+        "informative": 4595,
+        "tied": 445,
+        "uniqueBest": 4009,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/chute": {
+        "total": 4200,
+        "informative": 4199,
+        "tied": 1,
+        "uniqueBest": 3886,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/cradle": {
+        "total": 5040,
+        "informative": 4993,
+        "tied": 47,
+        "uniqueBest": 3915,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/gate": {
+        "total": 5040,
+        "informative": 4934,
+        "tied": 106,
+        "uniqueBest": 3879,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/interceptor": {
+        "total": 4620,
+        "informative": 4585,
+        "tied": 35,
+        "uniqueBest": 3877,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/pallet": {
+        "total": 5040,
+        "informative": 4774,
+        "tied": 266,
+        "uniqueBest": 3601,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/pendulum": {
+        "total": 2800,
+        "informative": 2495,
+        "tied": 305,
+        "uniqueBest": 1068,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/relay": {
+        "total": 5040,
+        "informative": 4999,
+        "tied": 41,
+        "uniqueBest": 3955,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/slalom": {
+        "total": 4200,
+        "informative": 4017,
+        "tied": 183,
+        "uniqueBest": 3577,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/sled": {
+        "total": 2800,
+        "informative": 2526,
+        "tied": 274,
+        "uniqueBest": 1446,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/spinner": {
+        "total": 4200,
+        "informative": 4199,
+        "tied": 1,
+        "uniqueBest": 3797,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/spring_pair": {
+        "total": 3080,
+        "informative": 2496,
+        "tied": 584,
+        "uniqueBest": 1690,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/suspended_load": {
+        "total": 3360,
+        "informative": 2440,
+        "tied": 920,
+        "uniqueBest": 1201,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/telescope": {
+        "total": 3080,
+        "informative": 2044,
+        "tied": 1036,
+        "uniqueBest": 742,
+        "worlds": 7,
+        "families": 1
+      },
+      "family/traffic": {
+        "total": 5040,
+        "informative": 4889,
+        "tied": 151,
+        "uniqueBest": 4046,
+        "worlds": 7,
+        "families": 1
+      },
+      "goal/brake": {
+        "total": 5880,
+        "informative": 5183,
+        "tied": 697,
+        "uniqueBest": 3790,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/detour": {
+        "total": 5880,
+        "informative": 5848,
+        "tied": 32,
+        "uniqueBest": 5255,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/hold": {
+        "total": 5880,
+        "informative": 5776,
+        "tied": 104,
+        "uniqueBest": 5095,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/impact": {
+        "total": 4060,
+        "informative": 2707,
+        "tied": 1353,
+        "uniqueBest": 80,
+        "worlds": 49,
+        "families": 7
+      },
+      "goal/intercept": {
+        "total": 5880,
+        "informative": 5849,
+        "tied": 31,
+        "uniqueBest": 3877,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/reach": {
+        "total": 5880,
+        "informative": 5748,
+        "tied": 132,
+        "uniqueBest": 5008,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/relay": {
+        "total": 2800,
+        "informative": 1850,
+        "tied": 950,
+        "uniqueBest": 133,
+        "worlds": 35,
+        "families": 5
+      },
+      "goal/rise": {
+        "total": 5880,
+        "informative": 4903,
+        "tied": 977,
+        "uniqueBest": 4058,
+        "worlds": 97,
+        "families": 14
+      },
+      "goal/sequence": {
+        "total": 5880,
+        "informative": 5835,
+        "tied": 45,
+        "uniqueBest": 4895,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/track": {
+        "total": 5880,
+        "informative": 5877,
+        "tied": 3,
+        "uniqueBest": 4754,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/travel": {
+        "total": 5880,
+        "informative": 5762,
+        "tied": 118,
+        "uniqueBest": 5286,
+        "worlds": 112,
+        "families": 16
+      },
+      "goal/waypoint": {
+        "total": 5880,
+        "informative": 5575,
+        "tied": 305,
+        "uniqueBest": 3721,
+        "worlds": 106,
+        "families": 16
+      },
+      "mujoco/known/known/known": {
+        "total": 3080,
+        "informative": 2308,
+        "tied": 772,
+        "uniqueBest": 1117,
+        "worlds": 28,
+        "families": 4
+      },
+      "mujoco/known/known/new": {
+        "total": 2800,
+        "informative": 2745,
+        "tied": 55,
+        "uniqueBest": 1435,
+        "worlds": 28,
+        "families": 4
+      },
+      "mujoco/known/novel/known": {
+        "total": 3080,
+        "informative": 2424,
+        "tied": 656,
+        "uniqueBest": 1370,
+        "worlds": 28,
+        "families": 4
+      },
+      "mujoco/known/novel/new": {
+        "total": 2800,
+        "informative": 2768,
+        "tied": 32,
+        "uniqueBest": 1545,
+        "worlds": 28,
+        "families": 4
+      },
+      "mujoco/new/known/known": {
+        "total": 1680,
+        "informative": 875,
+        "tied": 805,
+        "uniqueBest": 377,
+        "worlds": 14,
+        "families": 2
+      },
+      "mujoco/new/known/new": {
+        "total": 1540,
+        "informative": 1289,
+        "tied": 251,
+        "uniqueBest": 510,
+        "worlds": 14,
+        "families": 2
+      },
+      "mujoco/new/novel/known": {
+        "total": 1680,
+        "informative": 937,
+        "tied": 743,
+        "uniqueBest": 468,
+        "worlds": 14,
+        "families": 2
+      },
+      "mujoco/new/novel/new": {
+        "total": 1540,
+        "informative": 1383,
+        "tied": 157,
+        "uniqueBest": 588,
+        "worlds": 14,
+        "families": 2
+      },
+      "overall": {
+        "total": 65660,
+        "informative": 60913,
+        "tied": 4747,
+        "uniqueBest": 45952,
+        "worlds": 112,
+        "families": 16
+      },
+      "rapier/known/combination/known": {
+        "total": 3780,
+        "informative": 3690,
+        "tied": 90,
+        "uniqueBest": 3101,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/known/combination/new": {
+        "total": 3780,
+        "informative": 3729,
+        "tied": 51,
+        "uniqueBest": 3321,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/known/known/known": {
+        "total": 3780,
+        "informative": 3694,
+        "tied": 86,
+        "uniqueBest": 3052,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/known/known/new": {
+        "total": 3780,
+        "informative": 3737,
+        "tied": 43,
+        "uniqueBest": 3350,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/known/novel/known": {
+        "total": 3780,
+        "informative": 3713,
+        "tied": 67,
+        "uniqueBest": 3091,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/known/novel/new": {
+        "total": 3780,
+        "informative": 3740,
+        "tied": 40,
+        "uniqueBest": 3346,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/combination/known": {
+        "total": 4200,
+        "informative": 4066,
+        "tied": 134,
+        "uniqueBest": 3136,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/combination/new": {
+        "total": 4060,
+        "informative": 3864,
+        "tied": 196,
+        "uniqueBest": 3296,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/known/known": {
+        "total": 4200,
+        "informative": 4073,
+        "tied": 127,
+        "uniqueBest": 3118,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/known/new": {
+        "total": 4060,
+        "informative": 3879,
+        "tied": 181,
+        "uniqueBest": 3324,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/novel/known": {
+        "total": 4200,
+        "informative": 4098,
+        "tied": 102,
+        "uniqueBest": 3113,
+        "worlds": 35,
+        "families": 5
+      },
+      "rapier/new/novel/new": {
+        "total": 4060,
+        "informative": 3901,
+        "tied": 159,
+        "uniqueBest": 3294,
+        "worlds": 35,
+        "families": 5
+      }
+    }
+  }
+}

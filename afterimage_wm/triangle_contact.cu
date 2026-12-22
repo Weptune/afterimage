@@ -58,6 +58,7 @@ __device__ void triangle(Hit &h,V p,V v,float r,const float *tri){
     }
     rim(h,p,v,r,a,b);rim(h,p,v,r,b,c);rim(h,p,v,r,c,a);
 }
+template<bool tight=false>
 __device__ Hit sweep(V p,V v,float r,float duration,const float *tree,const float *tri,int leaves,int count){
     Hit h={duration,-1.f,{0,0,0}};
     V q=p+v*duration;
@@ -68,7 +69,17 @@ __device__ Hit sweep(V p,V v,float r,float duration,const float *tree,const floa
     int k=1;
     do{
         const float *b=tree+6*k;
-        if(b[0]<=hi.x && b[1]<=hi.y && b[2]<=hi.z && b[3]>=lo.x && b[4]>=lo.y && b[5]>=lo.z){
+        bool overlaps=b[0]<=hi.x && b[1]<=hi.y && b[2]<=hi.z && b[3]>=lo.x && b[4]>=lo.y && b[5]>=lo.z;
+        if(tight && overlaps){
+            // Lower bound on segment-to-box distance. Reject corners of
+            // the swept AABB, especially under spheres resting on fine terrain.
+            V end=p+v*h.t;
+            V d={fmaxf(0,fmaxf(b[0]-fmaxf(p.x,end.x),fminf(p.x,end.x)-b[3])),
+                 fmaxf(0,fmaxf(b[1]-fmaxf(p.y,end.y),fminf(p.y,end.y)-b[4])),
+                 fmaxf(0,fmaxf(b[2]-fmaxf(p.z,end.z),fminf(p.z,end.z)-b[5]))};
+            overlaps=dot(d,d)<=r*r+1.e-6f;
+        }
+        if(overlaps){
             if(k<leaves){k*=2;continue;}
             int first=(k-leaves)*4;
             for(int j=first;j<first+4 && j<count;j++)triangle(h,p,v,r,tri+12*j);
@@ -77,11 +88,12 @@ __device__ Hit sweep(V p,V v,float r,float duration,const float *tree,const floa
     }while(k>1);
     return h;
 }
+template<bool tight=false>
 __device__ void advance(V &p,V &v,V &spin,float r,float mu,float bounce,float ratio,
                          float dt,const float *tree,const float *tri,int leaves,int count){
     float left=dt;
     for(int j=0;j<4 && left>1.e-8f;j++){
-        Hit h=sweep(p,v,r,left,tree,tri,leaves,count);
+        Hit h=sweep<tight>(p,v,r,left,tree,tri,leaves,count);
         p=p+v*h.t;
         if(h.depth<0.f)return;
         left-=h.t;

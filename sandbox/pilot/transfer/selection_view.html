@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Launch selection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e37;background:#f5f6f3;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;padding:30px 20px;margin:auto}header,.controls,.legend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:0 0 18px;border-bottom:1px solid #c7d4d1;font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}
+mark{background:#11483f;color:white;padding:7px;border-radius:5px}h1,h2{line-height:1.15;letter-spacing:-.035em;margin:24px 0 10px}
+h1{font-size:clamp(26px,4vw,38px)}h2{font-size:23px}p{color:#4c6065;margin:8px 0 16px}
+article{background:white;border:1px solid #d2dcda;border-radius:12px;padding:20px;margin:15px 0}
+label{display:block;font-size:13px;font-weight:600}select{background:white;color:inherit;font:14px system-ui;border:1px solid #c6cecc;padding:8px;border-radius:6px;display:block;width:100%;margin:6px 0}
+.controls label{flex:1;min-width:142px}.controls .wide{flex:2;min-width:240px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+td,th{border-bottom:1px solid #e5e9e9;padding:10px;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-size:13px;font-weight:600;color:#53686a}
+small{display:block;font-size:13px;color:#48626b;margin-top:10px}a{color:#0f6557}
+#effect{background:#e5f1ed;color:#124e45;padding:12px 14px;border-radius:7px;margin:16px 0 2px;font-weight:600}
+.legend{font-size:13px;justify-content:flex-start;margin:12px 0;gap:16px}.bad{color:#ad4925}.good{color:#087064}
+#ranks{display:grid;grid-template-columns:repeat(96,1fr);height:30px;gap:1px;align-items:end;margin-top:10px}
+i{background:#d6e0e1;height:10px;border-radius:2px}i.pass{background:#087064;height:30px}i.picked{background:#be542b;height:25px}
+#scene{width:100%;display:block;background:#f6f9f9;border-radius:8px;margin-top:10px}
+input{width:100%;accent-color:#14685d}#values{font-variant-numeric:tabular-nums}
+@media(max-width:600px){main{padding:18px 10px}article{padding:12px}td,th{padding:8px 6px;font-size:13px}.controls .wide{min-width:100%}}
+</style>
+<main>
+<header><span><mark>Afterimage</mark> &nbsp; Frozen models</span><span>Rapier · RTX 3050 laptop</span></header>
+<h1>Which five launches should we try?</h1>
+<p>Fresh placements on 23 imported meshes. Each planner can spend 18 checks on initial attempts and probes, then test five of 96 candidates. Each success also pays for replay.</p>
+<article>
+<label>Proposal source<select id="source"><option value="intercept">Analytic intercepts</option><option value="generator">Previous generator</option><option value="diversity">Diversity-aware generator</option></select></label>
+<div class="scroll"><table><thead><tr><th>Selector</th><th>Solves</th><th>Success</th><th>Late wins</th><th>Solves/s</th><th>Path spacing</th></tr></thead><tbody id="results"></tbody></table></div>
+<small id="available"></small>
+<label style="margin-top:18px">Compare two selectors<select id="contrast"></select></label>
+<div id="effect"></div><small id="bounds"></small>
+</article>
+<article>
+<h2 style="margin-top:0">Does the neural scorer help?</h2>
+<p>Separate timing run with the same analytic intercepts and placements. The physical rules use only observed trajectories, launch commands and gravity.</p>
+<div class="scroll"><table><thead><tr><th>Selector</th><th>Solves</th><th>Success</th><th>Mean ms</th><th>Solves/s</th></tr></thead><tbody id="control"></tbody></table></div>
+<small id="controlnote"></small>
+</article>
+<h2>Inspect the 11 earlier misses</h2>
+<p>These five requests come from the previous experiment. All analytic intercepts failed. The diversity-aware generator produced a solution, but its original shortlist missed it. Compare the recorded paths below.</p>
+<article>
+<div class="controls">
+<label class="wide">World / placement / direction / goal · seed<select id="case"></select></label>
+<label>Projection<select id="view"><option value="top">Top view</option><option value="side">Side view</option></select></label>
+</div>
+<div id="ranks" aria-label="All 96 launches from highest to lowest neural score"></div>
+<div class="legend"><b>Neural rank 1 → 96</b><b class="bad">Selected failures</b><b class="good">Passing launches</b></div>
+<div class="controls">
+<label class="bad">Originally selected<select id="fail"></select></label>
+<label class="good">Missed winner<select id="win"></select></label>
+</div>
+<svg viewBox="0 0 850 300" id="scene" aria-label="Projected native trajectories and ball positions"></svg>
+<label>Replay time <span id="time"></span><input id="scrub" type="range" min="0" max="30" value="30"></label>
+<small>Solid lines show the launched ball. Dashed lines show the moving target in each replay. The view looks along the initial aim from left to right. Paths are sampled at 30 Hz. The surface mesh is omitted.</small>
+<div class="scroll"><table><thead><tr><th>Launch</th><th>Neural rank</th><th>Physical rank</th><th>Surface</th><th>Target hit</th><th>End gap</th><th>Target travel</th></tr></thead><tbody id="values"></tbody></table></div>
+<p id="outcome"></p>
+</article>
+<small>Rates include shared setup of the 18 initial attempts, proposal and scoring time, the selected simulations, failures and successful replays. Loading models and scenes and the exhaustive offline audit are excluded.</small>
+<p><a href="selection.md">Study notes</a> &nbsp; · &nbsp; <a href="selection-evaluation.json">Paired comparison</a> &nbsp; · &nbsp; <a href="selection-diagnosis.json">Miss details</a></p>
+</main>
+<script>
+const data=/*DATA*/{}
+const $=id=>document.getElementById(id), val=id=>$(id).value
+const labels={score:'Score only',command:'Neural rank + command',outcome:'Neural rank + outcome',fusedCommand:'Combined rank + command',fusedOutcome:'Combined rank + outcome',physical:'Physical rank only',physicalCommand:'Physical rank + command',physicalOutcome:'Physical rank + outcome'}
+const fmt=v=>(v>0?'+':'')+v.toFixed(2)
+function compare(){
+ const s=val('source'),v=data.comparisons[s+'/'+val('contrast').replace('|',' vs '+s+'/')]
+ $('effect').textContent=fmt(v.points.delta)+' percentage points · '+fmt(v.solvesPerSecond.delta)+' verified solves/s · '+v.gained+' gained, '+v.lost+' lost'
+ $('bounds').textContent='95% paired intervals across meshes · '+v.points.interval95.map(fmt).join(' to ')+' points · '+v.solvesPerSecond.interval95.map(fmt).join(' to ')+' solves/s'
+}
+function report(){
+ const a=data.results[val('source')]
+ $('results').innerHTML=Object.entries(a.strategies).map(([m,t])=>'<tr><td>'+labels[m]+'</td><td>'+t.solved+' / '+data.trials+'</td><td>'+(100*t.success).toFixed(2)+'%</td><td>'+t.late+'</td><td>'+t.solvesPerSecond.toFixed(2)+'</td><td>'+t.spacingMetres.toFixed(2)+' m</td></tr>').join('')
+ $('available').textContent='Of '+data.late+' late trials, '+a.available+' contained a solution. Path spacing is the mean distance between the five actual trajectories at matching times, measured after timing.'
+ compare()
+}
+const getCase=()=>data.cases[Number(val('case'))]
+function choose(){
+ const c=getCase()
+ for(const [id,list] of [['fail',c.chosen],['win',c.wins]])$(id).replaceChildren(...list.map((r,i)=>new Option('Rank '+r.netRank,i)))
+ $('ranks').replaceChildren(...Array.from({length:96},(_,i)=>{
+  const b=document.createElement('i')
+  b.className=c.wins.some(r=>r.netRank===i+1)?'pass':c.chosen.some(r=>r.netRank===i+1)?'picked':''
+  b.title='Rank '+(i+1)
+  return b
+ }))
+ $('outcome').textContent=c.rescued.length?'Recovered on this trial by '+c.rescued.map(m=>labels[m]).join(' and ')+'.':'None of the five selectors recovered this trial.'
+ draw()
+}
+function draw(){
+ const c=getCase(),pair=[c.chosen[+val('fail')],c.wins[+val('win')]],step=+val('scrub')
+ const h=c.heading*Math.PI/180,cos=Math.cos(h),sin=Math.sin(h)
+ const paths=pair.flatMap(r=>[r.path,r.target]).map(path=>Array.from({length:31},(_,i)=>{
+  const [x,y,z]=path.slice(i*3,i*3+3).map((v,k)=>v-c.start[k])
+  return [x*cos+z*sin,val('view')==='top'?z*cos-x*sin:y]
+ }))
+ const xs=paths.flat().map(p=>p[0]),ys=paths.flat().map(p=>p[1])
+ const scale=Math.min(810/(Math.max(...xs)-Math.min(...xs)+.4),260/(Math.max(...ys)-Math.min(...ys)+.4))
+ const xy=([x,y])=>[425+scale*(x-(Math.max(...xs)+Math.min(...xs))/2),150-scale*(y-(Math.max(...ys)+Math.min(...ys))/2)]
+ const colors=['#be542b','#087064']
+ $('scene').innerHTML=paths.map((p,i)=>{
+   const color=colors[i>>1], [x,y]=xy(p[step])
+   return '<polyline fill="none" stroke-width="3" stroke="'+color+'" stroke-dasharray="'+(i%2?'6 5':'none')+'" points="'+p.map(xy).join(' ')+'"/><circle stroke="'+color+'" stroke-width="2" fill="'+color+'" fill-opacity=".18" cx="'+x+'" cy="'+y+'" r="'+.17*scale+'"/>'
+ }).join('')
+ $('time').textContent=(step/30).toFixed(2)+' s'
+ const tick=t=>t?(t/120).toFixed(3)+' s':'—'
+ $('values').innerHTML=pair.map((r,i)=>'<tr><td class="'+(i?'good':'bad')+'">'+(i?'Missed winner':'Selected')+'</td><td>'+r.netRank+'</td><td>'+r.physicsRank+'</td><td>'+tick(r.surfaceTick)+'</td><td>'+tick(r.hitTick)+'</td><td>'+r.endGap.toFixed(3)+' m</td><td>'+r.targetTravel.toFixed(3)+' m</td></tr>').join('')
+}
+for(const [a,b] of [['fusedOutcome','command'],['outcome','command'],['fusedOutcome','fusedCommand'],['fusedCommand','command'],['fusedOutcome','outcome'],['command','score']])$('contrast').add(new Option(labels[a]+' vs '+labels[b],a+'|'+b))
+data.cases.forEach((r,i)=>$('case').add(new Option(r.key+' · '+r.seed,i)))
+$('source').onchange=report
+$('contrast').onchange=compare
+$('case').onchange=choose
+for(const k of ['view','fail','win'])$(k).onchange=draw
+$('scrub').oninput=draw
+$('control').innerHTML=Object.entries(data.control.results).map(([m,t])=>'<tr><td>'+labels[m]+'</td><td>'+t.solved+' / '+data.trials+'</td><td>'+(100*t.solved/data.trials).toFixed(2)+'%</td><td>'+t.meanMs.toFixed(2)+'</td><td>'+t.solvesPerSecond.toFixed(2)+'</td></tr>').join('')
+const difference=data.control.comparisons['physicalOutcome vs physicalCommand']
+$('controlnote').textContent='Outcome vs command diversity under physical ranking · '+difference.gained+' gained, '+difference.lost+' lost · 95% interval '+difference.points.interval95.map(fmt).join(' to ')+' percentage points. This follow-up reused the same requests.'
+report()
+choose()
+</script>
+</html>

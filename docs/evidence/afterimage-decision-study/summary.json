@@ -1,0 +1,1778 @@
+{
+  "checks": {
+    "submitted": 1075,
+    "maxError": 0.0,
+    "cases": 160,
+    "cap": 115
+  },
+  "blocks": {
+    "all": {
+      "methods": {
+        "physics": {
+          "requests": 480,
+          "solved": 272,
+          "submitted": 458,
+          "failed": 186,
+          "abstained": 22,
+          "success": 0.5666666666666667,
+          "precision": 0.5938864628820961,
+          "candidates": 40.59375,
+          "meanCalls": 46.547916666666666,
+          "meanCalibrationMs": 12.645141874721352,
+          "meanSearchMs": 35.57753770510317,
+          "medianMs": 42.81574999913573,
+          "meanMs": 50.77417916351502,
+          "p95Ms": 115.35382997244584,
+          "verifiedPerSecond": 11.160528363082987
+        },
+        "physicsFull": {
+          "requests": 480,
+          "solved": 237,
+          "submitted": 326,
+          "failed": 89,
+          "abstained": 154,
+          "success": 0.49375,
+          "precision": 0.7269938650306749,
+          "candidates": 55,
+          "meanCalls": 114.67916666666666,
+          "meanCalibrationMs": 12.253703332680743,
+          "meanSearchMs": 87.61994541467477,
+          "medianMs": 92.2363999998197,
+          "meanMs": 101.68998771041515,
+          "p95Ms": 168.61106488504447,
+          "verifiedPerSecond": 4.855443599875957
+        },
+        "frozen": {
+          "requests": 480,
+          "solved": 87,
+          "submitted": 97,
+          "failed": 10,
+          "abstained": 383,
+          "success": 0.18125,
+          "precision": 0.8969072164948454,
+          "candidates": 18.1375,
+          "meanCalls": 109.88958333333333,
+          "meanCalibrationMs": 88.80500937715017,
+          "meanSearchMs": 209.6848535409663,
+          "medianMs": 278.20770000107586,
+          "meanMs": 299.0165760432622,
+          "p95Ms": 485.7613049913198,
+          "verifiedPerSecond": 0.6061536868570673
+        },
+        "trained": {
+          "requests": 480,
+          "solved": 86,
+          "submitted": 97,
+          "failed": 11,
+          "abstained": 383,
+          "success": 0.17916666666666667,
+          "precision": 0.8865979381443299,
+          "candidates": 17.95,
+          "meanCalls": 108.95208333333333,
+          "meanCalibrationMs": 88.05571124903508,
+          "meanSearchMs": 208.03041291680225,
+          "medianMs": 278.1723999651149,
+          "meanMs": 296.6378087502865,
+          "p95Ms": 483.9036150777244,
+          "verifiedPerSecond": 0.6039913368477294
+        },
+        "trainedFull": {
+          "requests": 480,
+          "solved": 89,
+          "submitted": 97,
+          "failed": 8,
+          "abstained": 383,
+          "success": 0.18541666666666667,
+          "precision": 0.9175257731958762,
+          "candidates": 19,
+          "meanCalls": 114.20208333333333,
+          "meanCalibrationMs": 88.71177895828926,
+          "meanSearchMs": 217.5673747913,
+          "medianMs": 281.6418999573216,
+          "meanMs": 306.8244718759767,
+          "p95Ms": 498.8325350743251,
+          "verifiedPerSecond": 0.6043085987665776
+        }
+      },
+      "seeds": {
+        "physics": [
+          {
+            "requests": 160,
+            "solved": 83,
+            "submitted": 154,
+            "failed": 71,
+            "abstained": 6,
+            "success": 0.51875,
+            "precision": 0.538961038961039,
+            "candidates": 35.84375,
+            "meanCalls": 41.80625,
+            "meanCalibrationMs": 12.884713130188175,
+            "meanSearchMs": 31.818834373552818,
+            "medianMs": 39.758650003932416,
+            "meanMs": 47.31874312928994,
+            "p95Ms": 105.0535499583929,
+            "verifiedPerSecond": 10.962886283403789
+          },
+          {
+            "requests": 160,
+            "solved": 104,
+            "submitted": 155,
+            "failed": 51,
+            "abstained": 5,
+            "success": 0.65,
+            "precision": 0.6709677419354839,
+            "candidates": 46.08125,
+            "meanCalls": 52.05,
+            "meanCalibrationMs": 12.254079373087734,
+            "meanSearchMs": 40.74659561738372,
+            "medianMs": 46.11565003870055,
+            "meanMs": 55.53833498779568,
+            "p95Ms": 132.80421493109301,
+            "verifiedPerSecond": 11.703627776072777
+          },
+          {
+            "requests": 160,
+            "solved": 85,
+            "submitted": 149,
+            "failed": 64,
+            "abstained": 11,
+            "success": 0.53125,
+            "precision": 0.5704697986577181,
+            "candidates": 39.85625,
+            "meanCalls": 45.7875,
+            "meanCalibrationMs": 12.796633120888146,
+            "meanSearchMs": 34.16718312437297,
+            "medianMs": 42.31524997157976,
+            "meanMs": 49.46545937345945,
+            "p95Ms": 95.1960150618106,
+            "verifiedPerSecond": 10.739817374162316
+          }
+        ],
+        "physicsFull": [
+          {
+            "requests": 160,
+            "solved": 77,
+            "submitted": 109,
+            "failed": 32,
+            "abstained": 51,
+            "success": 0.48125,
+            "precision": 0.7064220183486238,
+            "candidates": 55,
+            "meanCalls": 114.68125,
+            "meanCalibrationMs": 12.533401248947484,
+            "meanSearchMs": 88.03451875064638,
+            "medianMs": 92.72424998925999,
+            "meanMs": 102.36836125404807,
+            "p95Ms": 168.43103007995518,
+            "verifiedPerSecond": 4.701159558524918
+          },
+          {
+            "requests": 160,
+            "solved": 79,
+            "submitted": 96,
+            "failed": 17,
+            "abstained": 64,
+            "success": 0.49375,
+            "precision": 0.8229166666666666,
+            "candidates": 55,
+            "meanCalls": 114.6,
+            "meanCalibrationMs": 12.159733124281047,
+            "meanSearchMs": 87.26423124535359,
+            "medianMs": 92.26489998400211,
+            "meanMs": 100.99263624797459,
+            "p95Ms": 165.24230997893025,
+            "verifiedPerSecond": 4.888970308564474
+          },
+          {
+            "requests": 160,
+            "solved": 81,
+            "submitted": 121,
+            "failed": 40,
+            "abstained": 39,
+            "success": 0.50625,
+            "precision": 0.6694214876033058,
+            "candidates": 55,
+            "meanCalls": 114.75625,
+            "meanCalibrationMs": 12.067975624813698,
+            "meanSearchMs": 87.56108624802437,
+            "medianMs": 89.79644998908043,
+            "meanMs": 101.7089656292228,
+            "p95Ms": 188.17999002058045,
+            "verifiedPerSecond": 4.9774373072037745
+          }
+        ],
+        "frozen": [
+          {
+            "requests": 160,
+            "solved": 36,
+            "submitted": 41,
+            "failed": 5,
+            "abstained": 119,
+            "success": 0.225,
+            "precision": 0.8780487804878049,
+            "candidates": 17.9875,
+            "meanCalls": 109.19375,
+            "meanCalibrationMs": 90.11481312845717,
+            "meanSearchMs": 210.99860812464613,
+            "medianMs": 281.25980007462204,
+            "meanMs": 301.7550368771481,
+            "p95Ms": 486.3317100564018,
+            "verifiedPerSecond": 0.7456379264734628
+          },
+          {
+            "requests": 160,
+            "solved": 28,
+            "submitted": 28,
+            "failed": 0,
+            "abstained": 132,
+            "success": 0.175,
+            "precision": 1.0,
+            "candidates": 18.11875,
+            "meanCalls": 109.76875,
+            "meanCalibrationMs": 88.61887875100365,
+            "meanSearchMs": 208.64222374657402,
+            "medianMs": 276.73354995204136,
+            "meanMs": 297.7071624962264,
+            "p95Ms": 470.32939993077827,
+            "verifiedPerSecond": 0.5878259647253808
+          },
+          {
+            "requests": 160,
+            "solved": 23,
+            "submitted": 28,
+            "failed": 5,
+            "abstained": 132,
+            "success": 0.14375,
+            "precision": 0.8214285714285714,
+            "candidates": 18.30625,
+            "meanCalls": 110.70625,
+            "meanCalibrationMs": 87.6813362519897,
+            "meanSearchMs": 209.41372875167872,
+            "medianMs": 278.17559998948127,
+            "meanMs": 297.5875287564122,
+            "p95Ms": 480.4479199927299,
+            "verifiedPerSecond": 0.48305115674946636
+          }
+        ],
+        "trained": [
+          {
+            "requests": 160,
+            "solved": 37,
+            "submitted": 41,
+            "failed": 4,
+            "abstained": 119,
+            "success": 0.23125,
+            "precision": 0.9024390243902439,
+            "candidates": 17.8,
+            "meanCalls": 108.25625,
+            "meanCalibrationMs": 88.38554937392473,
+            "meanSearchMs": 206.26589062303538,
+            "medianMs": 282.8124999650754,
+            "meanMs": 295.3334049983823,
+            "p95Ms": 471.1881750670726,
+            "verifiedPerSecond": 0.7830133540134637
+          },
+          {
+            "requests": 160,
+            "solved": 27,
+            "submitted": 28,
+            "failed": 1,
+            "abstained": 132,
+            "success": 0.16875,
+            "precision": 0.9642857142857143,
+            "candidates": 18.05,
+            "meanCalls": 109.425,
+            "meanCalibrationMs": 88.49924999958603,
+            "meanSearchMs": 212.11456187156728,
+            "medianMs": 277.30124996742234,
+            "meanMs": 301.0734993695223,
+            "p95Ms": 518.1029100029263,
+            "verifiedPerSecond": 0.5604943655066925
+          },
+          {
+            "requests": 160,
+            "solved": 22,
+            "submitted": 28,
+            "failed": 6,
+            "abstained": 132,
+            "success": 0.1375,
+            "precision": 0.7857142857142857,
+            "candidates": 18,
+            "meanCalls": 109.175,
+            "meanCalibrationMs": 87.2823343735945,
+            "meanSearchMs": 205.71078625580412,
+            "medianMs": 276.2139000114985,
+            "meanMs": 293.506521882955,
+            "p95Ms": 462.7773450163658,
+            "verifiedPerSecond": 0.4684734060350198
+          }
+        ],
+        "trainedFull": [
+          {
+            "requests": 160,
+            "solved": 37,
+            "submitted": 41,
+            "failed": 4,
+            "abstained": 119,
+            "success": 0.23125,
+            "precision": 0.9024390243902439,
+            "candidates": 19,
+            "meanCalls": 114.25625,
+            "meanCalibrationMs": 88.1574406317668,
+            "meanSearchMs": 220.13067437437712,
+            "medianMs": 285.6875500292517,
+            "meanMs": 308.9719900097407,
+            "p95Ms": 510.17570492695074,
+            "verifiedPerSecond": 0.7484497219075088
+          },
+          {
+            "requests": 160,
+            "solved": 28,
+            "submitted": 28,
+            "failed": 0,
+            "abstained": 132,
+            "success": 0.175,
+            "precision": 1.0,
+            "candidates": 19,
+            "meanCalls": 114.175,
+            "meanCalibrationMs": 88.4247881207557,
+            "meanSearchMs": 214.97742437786656,
+            "medianMs": 278.7032999913208,
+            "meanMs": 303.8621437503025,
+            "p95Ms": 475.1383950002491,
+            "verifiedPerSecond": 0.5759190593475361
+          },
+          {
+            "requests": 160,
+            "solved": 24,
+            "submitted": 28,
+            "failed": 4,
+            "abstained": 132,
+            "success": 0.15,
+            "precision": 0.8571428571428571,
+            "candidates": 19,
+            "meanCalls": 114.175,
+            "meanCalibrationMs": 89.5531081223453,
+            "meanSearchMs": 217.59402562165633,
+            "medianMs": 285.29184992657974,
+            "meanMs": 307.6392818678869,
+            "p95Ms": 487.2603599447755,
+            "verifiedPerSecond": 0.48758402727131656
+          }
+        ]
+      },
+      "comparisons": {
+        "trained-physics": {
+          "gained": 2,
+          "lost": 188,
+          "changedRecipe": 388,
+          "changedCount": 430,
+          "clusters": 56,
+          "mean": [
+            -38.75,
+            245.8636295867715
+          ],
+          "interval": [
+            [
+              -45.32520325203252,
+              -32.264254385964925
+            ],
+            [
+              227.7250633413324,
+              264.5903032109014
+            ]
+          ]
+        },
+        "trainedFull-physicsFull": {
+          "gained": 4,
+          "lost": 152,
+          "changedRecipe": 299,
+          "changedCount": 480,
+          "clusters": 56,
+          "mean": [
+            -30.833333333333332,
+            205.13448416556153
+          ],
+          "interval": [
+            [
+              -37.87923881673881,
+              -23.808797909407676
+            ],
+            [
+              191.71603161857277,
+              218.58202347974756
+            ]
+          ]
+        },
+        "trained-frozen": {
+          "gained": 1,
+          "lost": 2,
+          "changedRecipe": 9,
+          "changedCount": 18,
+          "clusters": 56,
+          "mean": [
+            -0.20833333333333334,
+            -2.378767292975681
+          ],
+          "interval": [
+            [
+              -0.9578544061302682,
+              0.4329004329004329
+            ],
+            [
+              -6.517924520924844,
+              2.0065198620664977
+            ]
+          ]
+        },
+        "trained-trainedFull": {
+          "gained": 0,
+          "lost": 3,
+          "changedRecipe": 16,
+          "changedCount": 58,
+          "clusters": 56,
+          "mean": [
+            -0.625,
+            -10.186663125690151
+          ],
+          "interval": [
+            [
+              -1.7094017094017093,
+              0.0
+            ],
+            [
+              -17.59805227578676,
+              -3.702059580569525
+            ]
+          ]
+        }
+      }
+    },
+    "family": {
+      "methods": {
+        "physics": {
+          "requests": 144,
+          "solved": 81,
+          "submitted": 139,
+          "failed": 58,
+          "abstained": 5,
+          "success": 0.5625,
+          "precision": 0.5827338129496403,
+          "candidates": 35.97222222222222,
+          "meanCalls": 41.9375,
+          "meanCalibrationMs": 14.114451390115493,
+          "meanSearchMs": 34.87665069163389,
+          "medianMs": 42.08390001440421,
+          "meanMs": 51.78773333884439,
+          "p95Ms": 120.80105006461963,
+          "verifiedPerSecond": 10.861645485033923
+        },
+        "physicsFull": {
+          "requests": 144,
+          "solved": 75,
+          "submitted": 108,
+          "failed": 33,
+          "abstained": 36,
+          "success": 0.5208333333333334,
+          "precision": 0.6944444444444444,
+          "candidates": 55,
+          "meanCalls": 114.75,
+          "meanCalibrationMs": 13.363649995881133,
+          "meanSearchMs": 99.0231937450719,
+          "medianMs": 93.97414996055886,
+          "meanMs": 114.49006318758217,
+          "p95Ms": 206.86535501736213,
+          "verifiedPerSecond": 4.549157532387702
+        },
+        "frozen": {
+          "requests": 144,
+          "solved": 21,
+          "submitted": 24,
+          "failed": 3,
+          "abstained": 120,
+          "success": 0.14583333333333334,
+          "precision": 0.875,
+          "candidates": 18.34027777777778,
+          "meanCalls": 110.86805555555556,
+          "meanCalibrationMs": 93.52459652776209,
+          "meanSearchMs": 238.70250902513766,
+          "medianMs": 279.8979999497533,
+          "meanMs": 332.70015346432854,
+          "p95Ms": 582.9150449135341,
+          "verifiedPerSecond": 0.4383326301920967
+        },
+        "trained": {
+          "requests": 144,
+          "solved": 21,
+          "submitted": 24,
+          "failed": 3,
+          "abstained": 120,
+          "success": 0.14583333333333334,
+          "precision": 0.875,
+          "candidates": 18.243055555555557,
+          "meanCalls": 110.38194444444444,
+          "meanCalibrationMs": 93.7759291660364,
+          "meanSearchMs": 239.01933958162167,
+          "medianMs": 277.54104998894036,
+          "meanMs": 333.29900277345183,
+          "p95Ms": 578.995350014884,
+          "verifiedPerSecond": 0.43754506350101013
+        },
+        "trainedFull": {
+          "requests": 144,
+          "solved": 21,
+          "submitted": 24,
+          "failed": 3,
+          "abstained": 120,
+          "success": 0.14583333333333334,
+          "precision": 0.875,
+          "candidates": 19,
+          "meanCalls": 114.16666666666667,
+          "meanCalibrationMs": 95.29886596929929,
+          "meanSearchMs": 247.1430027791131,
+          "medianMs": 284.36825005337596,
+          "meanMs": 342.9069729196878,
+          "p95Ms": 587.107234983705,
+          "verifiedPerSecond": 0.4252854122260411
+        }
+      },
+      "seeds": {
+        "physics": [
+          {
+            "requests": 48,
+            "solved": 27,
+            "submitted": 48,
+            "failed": 21,
+            "abstained": 0,
+            "success": 0.5625,
+            "precision": 0.5625,
+            "candidates": 27.791666666666668,
+            "meanCalls": 33.791666666666664,
+            "meanCalibrationMs": 15.138531256525312,
+            "meanSearchMs": 30.675645832767866,
+            "medianMs": 41.447849944233894,
+            "meanMs": 48.92123126531563,
+            "p95Ms": 124.03305504121816,
+            "verifiedPerSecond": 11.498075282475638
+          },
+          {
+            "requests": 48,
+            "solved": 29,
+            "submitted": 47,
+            "failed": 18,
+            "abstained": 1,
+            "success": 0.6041666666666666,
+            "precision": 0.6170212765957447,
+            "candidates": 43.229166666666664,
+            "meanCalls": 49.208333333333336,
+            "meanCalibrationMs": 13.27103957980095,
+            "meanSearchMs": 41.090058335006084,
+            "medianMs": 42.46194992447272,
+            "meanMs": 56.984970836007655,
+            "p95Ms": 155.05095997359604,
+            "verifiedPerSecond": 10.602210684732086
+          },
+          {
+            "requests": 48,
+            "solved": 25,
+            "submitted": 44,
+            "failed": 19,
+            "abstained": 4,
+            "success": 0.5208333333333334,
+            "precision": 0.5681818181818182,
+            "candidates": 36.895833333333336,
+            "meanCalls": 42.8125,
+            "meanCalibrationMs": 13.933783334020214,
+            "meanSearchMs": 32.86424790712772,
+            "medianMs": 42.57979994872585,
+            "meanMs": 49.45699791520989,
+            "p95Ms": 92.26339496090077,
+            "verifiedPerSecond": 10.531034136488852
+          }
+        ],
+        "physicsFull": [
+          {
+            "requests": 48,
+            "solved": 22,
+            "submitted": 35,
+            "failed": 13,
+            "abstained": 13,
+            "success": 0.4583333333333333,
+            "precision": 0.6285714285714286,
+            "candidates": 55,
+            "meanCalls": 114.72916666666667,
+            "meanCalibrationMs": 14.545679167592121,
+            "meanSearchMs": 102.0666458280175,
+            "medianMs": 94.80639995308593,
+            "meanMs": 118.7059437482579,
+            "p95Ms": 204.9463750387076,
+            "verifiedPerSecond": 3.8610815841313735
+          },
+          {
+            "requests": 48,
+            "solved": 28,
+            "submitted": 32,
+            "failed": 4,
+            "abstained": 16,
+            "success": 0.5833333333333334,
+            "precision": 0.875,
+            "candidates": 55,
+            "meanCalls": 114.66666666666667,
+            "meanCalibrationMs": 12.811127075110562,
+            "meanSearchMs": 97.68905415694462,
+            "medianMs": 94.37759994762018,
+            "meanMs": 112.26518331629147,
+            "p95Ms": 182.69898004946296,
+            "verifiedPerSecond": 5.196030649055934
+          },
+          {
+            "requests": 48,
+            "solved": 25,
+            "submitted": 41,
+            "failed": 16,
+            "abstained": 7,
+            "success": 0.5208333333333334,
+            "precision": 0.6097560975609756,
+            "candidates": 55,
+            "meanCalls": 114.85416666666667,
+            "meanCalibrationMs": 12.734143744940715,
+            "meanSearchMs": 97.31388125025357,
+            "medianMs": 88.52804999332875,
+            "meanMs": 112.49906249819712,
+            "p95Ms": 205.6736950238701,
+            "verifiedPerSecond": 4.629668210272242
+          }
+        ],
+        "frozen": [
+          {
+            "requests": 48,
+            "solved": 11,
+            "submitted": 12,
+            "failed": 1,
+            "abstained": 36,
+            "success": 0.22916666666666666,
+            "precision": 0.9166666666666666,
+            "candidates": 18.25,
+            "meanCalls": 110.5,
+            "meanCalibrationMs": 97.64158124501894,
+            "meanSearchMs": 242.08201666381987,
+            "medianMs": 287.60480001801625,
+            "meanMs": 340.39101664772414,
+            "p95Ms": 573.9112949813716,
+            "verifiedPerSecond": 0.6732453427342789
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 5,
+            "failed": 0,
+            "abstained": 43,
+            "success": 0.10416666666666667,
+            "precision": 1.0,
+            "candidates": 18.208333333333332,
+            "meanCalls": 110.14583333333333,
+            "meanCalibrationMs": 91.62881667240678,
+            "meanSearchMs": 235.83242290624185,
+            "medianMs": 272.464299981948,
+            "meanMs": 327.76251040922944,
+            "p95Ms": 576.2906899501104,
+            "verifiedPerSecond": 0.31781141332060486
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 7,
+            "failed": 2,
+            "abstained": 41,
+            "success": 0.10416666666666667,
+            "precision": 0.7142857142857143,
+            "candidates": 18.5625,
+            "meanCalls": 111.95833333333333,
+            "meanCalibrationMs": 91.30339166586054,
+            "meanSearchMs": 238.1930875053513,
+            "medianMs": 282.54345001187176,
+            "meanMs": 329.9469333360321,
+            "p95Ms": 579.1867749532685,
+            "verifiedPerSecond": 0.31570733394445244
+          }
+        ],
+        "trained": [
+          {
+            "requests": 48,
+            "solved": 11,
+            "submitted": 12,
+            "failed": 1,
+            "abstained": 36,
+            "success": 0.22916666666666666,
+            "precision": 0.9166666666666666,
+            "candidates": 18.0625,
+            "meanCalls": 109.5625,
+            "meanCalibrationMs": 96.0574687536185,
+            "meanSearchMs": 236.4582708226711,
+            "medianMs": 292.98139992170036,
+            "meanMs": 333.20889165770495,
+            "p95Ms": 559.8263099382166,
+            "verifiedPerSecond": 0.6877567568097265
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 5,
+            "failed": 0,
+            "abstained": 43,
+            "success": 0.10416666666666667,
+            "precision": 1.0,
+            "candidates": 18.208333333333332,
+            "meanCalls": 110.14583333333333,
+            "meanCalibrationMs": 92.51402291556587,
+            "meanSearchMs": 240.29693749374323,
+            "medianMs": 269.05524992616847,
+            "meanMs": 333.16214581524645,
+            "p95Ms": 608.4519549738616,
+            "verifiedPerSecond": 0.3126605707613368
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 7,
+            "failed": 2,
+            "abstained": 41,
+            "success": 0.10416666666666667,
+            "precision": 0.7142857142857143,
+            "candidates": 18.458333333333332,
+            "meanCalls": 111.4375,
+            "meanCalibrationMs": 92.75629582892482,
+            "meanSearchMs": 240.30281042845067,
+            "medianMs": 284.35329999774694,
+            "meanMs": 333.5259708474041,
+            "p95Ms": 577.0779500366189,
+            "verifiedPerSecond": 0.31231950663993524
+          }
+        ],
+        "trainedFull": [
+          {
+            "requests": 48,
+            "solved": 11,
+            "submitted": 12,
+            "failed": 1,
+            "abstained": 36,
+            "success": 0.22916666666666666,
+            "precision": 0.9166666666666666,
+            "candidates": 19,
+            "meanCalls": 114.25,
+            "meanCalibrationMs": 94.6558166712445,
+            "meanSearchMs": 257.7805020822173,
+            "medianMs": 294.8718999978155,
+            "meanMs": 353.1077312582056,
+            "p95Ms": 647.6756049902178,
+            "verifiedPerSecond": 0.6489992893955964
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 5,
+            "failed": 0,
+            "abstained": 43,
+            "success": 0.10416666666666667,
+            "precision": 1.0,
+            "candidates": 19,
+            "meanCalls": 114.10416666666667,
+            "meanCalibrationMs": 94.68578332598554,
+            "meanSearchMs": 239.93582500649305,
+            "medianMs": 279.33590003522113,
+            "meanMs": 334.935462504897,
+            "p95Ms": 562.0424699911381,
+            "verifiedPerSecond": 0.3110051885447743
+          },
+          {
+            "requests": 48,
+            "solved": 5,
+            "submitted": 7,
+            "failed": 2,
+            "abstained": 41,
+            "success": 0.10416666666666667,
+            "precision": 0.7142857142857143,
+            "candidates": 19,
+            "meanCalls": 114.14583333333333,
+            "meanCalibrationMs": 96.55499791066784,
+            "meanSearchMs": 243.71268124862885,
+            "medianMs": 283.480949990917,
+            "meanMs": 340.6777249959608,
+            "p95Ms": 542.3897199565545,
+            "verifiedPerSecond": 0.30576306880029125
+          }
+        ]
+      },
+      "comparisons": {
+        "trained-physics": {
+          "gained": 0,
+          "lost": 60,
+          "changedRecipe": 122,
+          "changedCount": 126,
+          "clusters": 24,
+          "mean": [
+            -41.666666666666664,
+            281.5112694346074
+          ],
+          "interval": [
+            [
+              -51.388888888888886,
+              -32.638888888888886
+            ],
+            [
+              240.1123359569384,
+              324.50267306596487
+            ]
+          ]
+        },
+        "trainedFull-physicsFull": {
+          "gained": 0,
+          "lost": 54,
+          "changedRecipe": 97,
+          "changedCount": 144,
+          "clusters": 24,
+          "mean": [
+            -37.5,
+            228.41690973210564
+          ],
+          "interval": [
+            [
+              -47.22222222222222,
+              -28.47222222222222
+            ],
+            [
+              197.831333322938,
+              259.85767839459487
+            ]
+          ]
+        },
+        "trained-frozen": {
+          "gained": 0,
+          "lost": 0,
+          "changedRecipe": 1,
+          "changedCount": 3,
+          "clusters": 24,
+          "mean": [
+            0.0,
+            0.5988493091232764
+          ],
+          "interval": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -10.11290015123652,
+              11.157940459229899
+            ]
+          ]
+        },
+        "trained-trainedFull": {
+          "gained": 0,
+          "lost": 0,
+          "changedRecipe": 0,
+          "changedCount": 15,
+          "clusters": 24,
+          "mean": [
+            0.0,
+            -9.607970146235958
+          ],
+          "interval": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -21.343922581197855,
+              1.1394460161277722
+            ]
+          ]
+        }
+      }
+    },
+    "actuator": {
+      "methods": {
+        "physics": {
+          "requests": 192,
+          "solved": 113,
+          "submitted": 182,
+          "failed": 69,
+          "abstained": 10,
+          "success": 0.5885416666666666,
+          "precision": 0.6208791208791209,
+          "candidates": 41.713541666666664,
+          "meanCalls": 47.661458333333336,
+          "meanCalibrationMs": 12.313207810924117,
+          "meanSearchMs": 36.01752239046618,
+          "medianMs": 45.311100024264306,
+          "meanMs": 50.8787036396825,
+          "p95Ms": 120.60871003195639,
+          "verifiedPerSecond": 11.56754446486403
+        },
+        "physicsFull": {
+          "requests": 192,
+          "solved": 95,
+          "submitted": 130,
+          "failed": 35,
+          "abstained": 62,
+          "success": 0.4947916666666667,
+          "precision": 0.7307692307692307,
+          "candidates": 55,
+          "meanCalls": 114.67708333333333,
+          "meanCalibrationMs": 11.978967186829928,
+          "meanSearchMs": 81.75257135614326,
+          "medianMs": 90.73690010700375,
+          "meanMs": 95.47380886154617,
+          "p95Ms": 149.3849050311837,
+          "verifiedPerSecond": 5.182485883476186
+        },
+        "frozen": {
+          "requests": 192,
+          "solved": 44,
+          "submitted": 48,
+          "failed": 4,
+          "abstained": 144,
+          "success": 0.22916666666666666,
+          "precision": 0.9166666666666666,
+          "candidates": 17.9375,
+          "meanCalls": 108.9375,
+          "meanCalibrationMs": 89.00383697982761,
+          "meanSearchMs": 199.2746416696415,
+          "medianMs": 279.5650999760255,
+          "meanMs": 288.8938822973917,
+          "p95Ms": 458.36520997108886,
+          "verifiedPerSecond": 0.7932555194462686
+        },
+        "trained": {
+          "requests": 192,
+          "solved": 43,
+          "submitted": 48,
+          "failed": 5,
+          "abstained": 144,
+          "success": 0.22395833333333334,
+          "precision": 0.8958333333333334,
+          "candidates": 17.583333333333332,
+          "meanCalls": 107.16666666666667,
+          "meanCalibrationMs": 87.55110364230252,
+          "meanSearchMs": 193.11187760346607,
+          "medianMs": 280.2261000033468,
+          "meanMs": 281.2705385385925,
+          "p95Ms": 434.99919493915513,
+          "verifiedPerSecond": 0.7962381502768179
+        },
+        "trainedFull": {
+          "requests": 192,
+          "solved": 46,
+          "submitted": 48,
+          "failed": 2,
+          "abstained": 144,
+          "success": 0.23958333333333334,
+          "precision": 0.9583333333333334,
+          "candidates": 19,
+          "meanCalls": 114.25,
+          "meanCalibrationMs": 88.08130937662402,
+          "meanSearchMs": 206.11052760129192,
+          "medianMs": 282.3972998885438,
+          "meanMs": 294.83297707944683,
+          "p95Ms": 453.5762499435804,
+          "verifiedPerSecond": 0.8126069739775896
+        }
+      },
+      "seeds": {
+        "physics": [
+          {
+            "requests": 64,
+            "solved": 33,
+            "submitted": 59,
+            "failed": 26,
+            "abstained": 5,
+            "success": 0.515625,
+            "precision": 0.559322033898305,
+            "candidates": 39.359375,
+            "meanCalls": 45.28125,
+            "meanCalibrationMs": 12.19738281906757,
+            "meanSearchMs": 33.00120311723731,
+            "medianMs": 46.732549904845655,
+            "meanMs": 47.62859531001595,
+            "p95Ms": 93.39873998542315,
+            "verifiedPerSecond": 10.825954379796032
+          },
+          {
+            "requests": 64,
+            "solved": 44,
+            "submitted": 63,
+            "failed": 19,
+            "abstained": 1,
+            "success": 0.6875,
+            "precision": 0.6984126984126984,
+            "candidates": 46.0625,
+            "meanCalls": 52.046875,
+            "meanCalibrationMs": 12.08468280492525,
+            "meanSearchMs": 40.79249061578594,
+            "medianMs": 47.789799980819225,
+            "meanMs": 55.54232654321822,
+            "p95Ms": 138.94685504492367,
+            "verifiedPerSecond": 12.377947464354902
+          },
+          {
+            "requests": 64,
+            "solved": 36,
+            "submitted": 60,
+            "failed": 24,
+            "abstained": 4,
+            "success": 0.5625,
+            "precision": 0.6,
+            "candidates": 39.71875,
+            "meanCalls": 45.65625,
+            "meanCalibrationMs": 12.65755780877953,
+            "meanSearchMs": 34.2588734383753,
+            "medianMs": 41.32134997053072,
+            "meanMs": 49.46518906581332,
+            "p95Ms": 96.7412450001575,
+            "verifiedPerSecond": 11.371633478477056
+          }
+        ],
+        "physicsFull": [
+          {
+            "requests": 64,
+            "solved": 33,
+            "submitted": 44,
+            "failed": 11,
+            "abstained": 20,
+            "success": 0.515625,
+            "precision": 0.75,
+            "candidates": 55,
+            "meanCalls": 114.6875,
+            "meanCalibrationMs": 11.907934373084572,
+            "meanSearchMs": 80.24432344791421,
+            "medianMs": 92.2363999998197,
+            "meanMs": 93.81651563489868,
+            "p95Ms": 143.42514500021935,
+            "verifiedPerSecond": 5.496100516103514
+          },
+          {
+            "requests": 64,
+            "solved": 29,
+            "submitted": 38,
+            "failed": 9,
+            "abstained": 26,
+            "success": 0.453125,
+            "precision": 0.7631578947368421,
+            "candidates": 55,
+            "meanCalls": 114.59375,
+            "meanCalibrationMs": 12.110084375308361,
+            "meanSearchMs": 82.44599999670754,
+            "medianMs": 90.32984997611493,
+            "meanMs": 96.09530000852828,
+            "p95Ms": 149.79183502728114,
+            "verifiedPerSecond": 4.715371094733936
+          },
+          {
+            "requests": 64,
+            "solved": 33,
+            "submitted": 48,
+            "failed": 15,
+            "abstained": 16,
+            "success": 0.515625,
+            "precision": 0.6875,
+            "candidates": 55,
+            "meanCalls": 114.75,
+            "meanCalibrationMs": 11.918882812096854,
+            "meanSearchMs": 82.56739062380802,
+            "medianMs": 90.53545002825558,
+            "meanMs": 96.50961094121158,
+            "p95Ms": 161.41983000561586,
+            "verifiedPerSecond": 5.342732137984587
+          }
+        ],
+        "frozen": [
+          {
+            "requests": 64,
+            "solved": 15,
+            "submitted": 18,
+            "failed": 3,
+            "abstained": 46,
+            "success": 0.234375,
+            "precision": 0.8333333333333334,
+            "candidates": 17.875,
+            "meanCalls": 108.65625,
+            "meanCalibrationMs": 89.00001875554153,
+            "meanSearchMs": 202.03696094176848,
+            "medianMs": 288.5384499677457,
+            "meanMs": 291.6953484509577,
+            "p95Ms": 471.74810986616626,
+            "verifiedPerSecond": 0.8034924150989852
+          },
+          {
+            "requests": 64,
+            "solved": 17,
+            "submitted": 17,
+            "failed": 0,
+            "abstained": 47,
+            "success": 0.265625,
+            "precision": 1.0,
+            "candidates": 17.890625,
+            "meanCalls": 108.71875,
+            "meanCalibrationMs": 89.6987859341607,
+            "meanSearchMs": 198.72637812841276,
+            "medianMs": 278.5854499670677,
+            "meanMs": 289.06759843630425,
+            "p95Ms": 456.1023999587632,
+            "verifiedPerSecond": 0.9189027114657065
+          },
+          {
+            "requests": 64,
+            "solved": 12,
+            "submitted": 13,
+            "failed": 1,
+            "abstained": 51,
+            "success": 0.1875,
+            "precision": 0.9230769230769231,
+            "candidates": 18.046875,
+            "meanCalls": 109.4375,
+            "meanCalibrationMs": 88.3127062497806,
+            "meanSearchMs": 197.06058593874332,
+            "medianMs": 278.17559998948127,
+            "meanMs": 285.91870000491326,
+            "p95Ms": 452.49446001253085,
+            "verifiedPerSecond": 0.6557808215999092
+          }
+        ],
+        "trained": [
+          {
+            "requests": 64,
+            "solved": 16,
+            "submitted": 18,
+            "failed": 2,
+            "abstained": 46,
+            "success": 0.25,
+            "precision": 0.8888888888888888,
+            "candidates": 17.421875,
+            "meanCalls": 106.390625,
+            "meanCalibrationMs": 87.29320468410151,
+            "meanSearchMs": 190.75195312325377,
+            "medianMs": 283.71480002533644,
+            "meanMs": 278.72163124993676,
+            "p95Ms": 423.56323494459497,
+            "verifiedPerSecond": 0.8969522705463023
+          },
+          {
+            "requests": 64,
+            "solved": 16,
+            "submitted": 17,
+            "failed": 1,
+            "abstained": 47,
+            "success": 0.25,
+            "precision": 0.9411764705882353,
+            "candidates": 17.78125,
+            "meanCalls": 108.171875,
+            "meanCalibrationMs": 89.19857968430733,
+            "meanSearchMs": 201.5152421863604,
+            "medianMs": 283.38225005427375,
+            "meanMs": 291.35147343004064,
+            "p95Ms": 511.4918000064788,
+            "verifiedPerSecond": 0.858070141388971
+          },
+          {
+            "requests": 64,
+            "solved": 11,
+            "submitted": 13,
+            "failed": 2,
+            "abstained": 51,
+            "success": 0.171875,
+            "precision": 0.8461538461538461,
+            "candidates": 17.546875,
+            "meanCalls": 106.9375,
+            "meanCalibrationMs": 86.16152655849874,
+            "meanSearchMs": 187.06843750078406,
+            "medianMs": 275.25000006426126,
+            "meanMs": 273.73851093580015,
+            "p95Ms": 431.75108009018004,
+            "verifiedPerSecond": 0.6278802328997465
+          }
+        ],
+        "trainedFull": [
+          {
+            "requests": 64,
+            "solved": 16,
+            "submitted": 18,
+            "failed": 2,
+            "abstained": 46,
+            "success": 0.25,
+            "precision": 0.8888888888888888,
+            "candidates": 19,
+            "meanCalls": 114.28125,
+            "meanCalibrationMs": 87.08980001210875,
+            "meanSearchMs": 206.2493874982465,
+            "medianMs": 288.1733499816619,
+            "meanMs": 294.0698828242603,
+            "p95Ms": 469.7056399483698,
+            "verifiedPerSecond": 0.8501380610587825
+          },
+          {
+            "requests": 64,
+            "solved": 17,
+            "submitted": 17,
+            "failed": 0,
+            "abstained": 47,
+            "success": 0.265625,
+            "precision": 1.0,
+            "candidates": 19,
+            "meanCalls": 114.265625,
+            "meanCalibrationMs": 89.31508280329581,
+            "meanSearchMs": 207.1290984404186,
+            "medianMs": 281.6849500522949,
+            "meanMs": 297.1063312415936,
+            "p95Ms": 434.7564199648331,
+            "verifiedPerSecond": 0.8940401871948183
+          },
+          {
+            "requests": 64,
+            "solved": 13,
+            "submitted": 13,
+            "failed": 0,
+            "abstained": 51,
+            "success": 0.203125,
+            "precision": 1.0,
+            "candidates": 19,
+            "meanCalls": 114.203125,
+            "meanCalibrationMs": 87.83904531446751,
+            "meanSearchMs": 204.95309686521068,
+            "medianMs": 281.7610999336466,
+            "meanMs": 293.3227171724866,
+            "p95Ms": 448.64889995078545,
+            "verifiedPerSecond": 0.6924966533722433
+          }
+        ]
+      },
+      "comparisons": {
+        "trained-physics": {
+          "gained": 2,
+          "lost": 72,
+          "changedRecipe": 149,
+          "changedCount": 178,
+          "clusters": 32,
+          "mean": [
+            -36.458333333333336,
+            230.39183489891002
+          ],
+          "interval": [
+            [
+              -44.791666666666664,
+              -27.604166666666668
+            ],
+            [
+              206.535138980189,
+              255.0549200439491
+            ]
+          ]
+        },
+        "trainedFull-physicsFull": {
+          "gained": 4,
+          "lost": 53,
+          "changedRecipe": 123,
+          "changedCount": 192,
+          "clusters": 32,
+          "mean": [
+            -25.520833333333332,
+            199.35916821790065
+          ],
+          "interval": [
+            [
+              -35.416666666666664,
+              -15.104166666666666
+            ],
+            [
+              181.1080582318482,
+              217.05568749102895
+            ]
+          ]
+        },
+        "trained-frozen": {
+          "gained": 1,
+          "lost": 2,
+          "changedRecipe": 7,
+          "changedCount": 12,
+          "clusters": 32,
+          "mean": [
+            -0.5208333333333334,
+            -7.623343758799213
+          ],
+          "interval": [
+            [
+              -2.6041666666666665,
+              1.0416666666666667
+            ],
+            [
+              -12.724356977726831,
+              -2.1458001792173804
+            ]
+          ]
+        },
+        "trained-trainedFull": {
+          "gained": 0,
+          "lost": 3,
+          "changedRecipe": 14,
+          "changedCount": 27,
+          "clusters": 32,
+          "mean": [
+            -1.5625,
+            -13.562438540854297
+          ],
+          "interval": [
+            [
+              -4.166666666666667,
+              0.0
+            ],
+            [
+              -27.090493328099303,
+              -2.702335181614524
+            ]
+          ]
+        }
+      }
+    },
+    "both": {
+      "methods": {
+        "physics": {
+          "requests": 144,
+          "solved": 78,
+          "submitted": 137,
+          "failed": 59,
+          "abstained": 7,
+          "success": 0.5416666666666666,
+          "precision": 0.5693430656934306,
+          "candidates": 43.72222222222222,
+          "meanCalls": 49.673611111111114,
+          "meanCalibrationMs": 11.618411111056856,
+          "meanSearchMs": 35.69177847142176,
+          "medianMs": 42.50194999622181,
+          "meanMs": 49.62125901996236,
+          "p95Ms": 107.57079001050438,
+          "verifiedPerSecond": 10.916020217237076
+        },
+        "physicsFull": {
+          "requests": 144,
+          "solved": 67,
+          "submitted": 88,
+          "failed": 21,
+          "abstained": 56,
+          "success": 0.4652777777777778,
+          "precision": 0.7613636363636364,
+          "candidates": 55,
+          "meanCalls": 114.61111111111111,
+          "meanCalibrationMs": 11.510071530614773,
+          "meanSearchMs": 84.03986249565303,
+          "medianMs": 92.83944993512705,
+          "meanMs": 97.17815069840678,
+          "p95Ms": 122.41501503740436,
+          "verifiedPerSecond": 4.787884667838261
+        },
+        "frozen": {
+          "requests": 144,
+          "solved": 22,
+          "submitted": 25,
+          "failed": 3,
+          "abstained": 119,
+          "success": 0.1527777777777778,
+          "precision": 0.88,
+          "candidates": 18.20138888888889,
+          "meanCalls": 110.18055555555556,
+          "meanCalibrationMs": 83.82031875630167,
+          "meanSearchMs": 194.5474805518946,
+          "medianMs": 273.4694000100717,
+          "meanMs": 278.8299236166899,
+          "p95Ms": 341.2996749568265,
+          "verifiedPerSecond": 0.5479246122371099
+        },
+        "trained": {
+          "requests": 144,
+          "solved": 22,
+          "submitted": 25,
+          "failed": 3,
+          "abstained": 119,
+          "success": 0.1527777777777778,
+          "precision": 0.88,
+          "candidates": 18.145833333333332,
+          "meanCalls": 109.90277777777777,
+          "meanCalibrationMs": 83.00830347434385,
+          "meanSearchMs": 196.93286666976442,
+          "medianMs": 274.5962500339374,
+          "meanMs": 280.4663083427133,
+          "p95Ms": 346.05998994084075,
+          "verifiedPerSecond": 0.5447277381748553
+        },
+        "trainedFull": {
+          "requests": 144,
+          "solved": 22,
+          "submitted": 25,
+          "failed": 3,
+          "abstained": 119,
+          "success": 0.1527777777777778,
+          "precision": 0.88,
+          "candidates": 19,
+          "meanCalls": 114.17361111111111,
+          "meanCalibrationMs": 82.96531805616623,
+          "meanSearchMs": 203.26754305683102,
+          "medianMs": 272.5639500422403,
+          "meanMs": 286.7306305609721,
+          "p95Ms": 345.4618050134741,
+          "verifiedPerSecond": 0.5328268468523114
+        }
+      },
+      "seeds": {
+        "physics": [
+          {
+            "requests": 48,
+            "solved": 23,
+            "submitted": 47,
+            "failed": 24,
+            "abstained": 1,
+            "success": 0.4791666666666667,
+            "precision": 0.48936170212765956,
+            "candidates": 39.208333333333336,
+            "meanCalls": 45.1875,
+            "meanCalibrationMs": 11.547335418678509,
+            "meanSearchMs": 31.38553125609178,
+            "medianMs": 36.05385002447292,
+            "meanMs": 45.303118752296236,
+            "p95Ms": 100.72872003656812,
+            "verifiedPerSecond": 10.576902426665264
+          },
+          {
+            "requests": 48,
+            "solved": 31,
+            "submitted": 45,
+            "failed": 14,
+            "abstained": 3,
+            "success": 0.6458333333333334,
+            "precision": 0.6888888888888889,
+            "candidates": 48.958333333333336,
+            "meanCalls": 54.895833333333336,
+            "meanCalibrationMs": 11.462981257257828,
+            "meanSearchMs": 40.341939568558395,
+            "medianMs": 51.952450012322515,
+            "meanMs": 54.086377065686975,
+            "p95Ms": 113.68444502004422,
+            "verifiedPerSecond": 11.940776372375245
+          },
+          {
+            "requests": 48,
+            "solved": 24,
+            "submitted": 45,
+            "failed": 21,
+            "abstained": 3,
+            "success": 0.5,
+            "precision": 0.5333333333333333,
+            "candidates": 43,
+            "meanCalls": 48.9375,
+            "meanCalibrationMs": 11.844916657234231,
+            "meanSearchMs": 35.34786458961511,
+            "medianMs": 44.97859993716702,
+            "meanMs": 49.47428124190386,
+            "p95Ms": 83.59211499337106,
+            "verifiedPerSecond": 10.106261019846988
+          }
+        ],
+        "physicsFull": [
+          {
+            "requests": 48,
+            "solved": 22,
+            "submitted": 30,
+            "failed": 8,
+            "abstained": 18,
+            "success": 0.4583333333333333,
+            "precision": 0.7333333333333333,
+            "candidates": 55,
+            "meanCalls": 114.625,
+            "meanCalibrationMs": 11.35507916478673,
+            "meanSearchMs": 84.38931874358484,
+            "medianMs": 97.63555001700297,
+            "meanMs": 97.43323958537076,
+            "p95Ms": 119.62148007005453,
+            "verifiedPerSecond": 4.704075685913562
+          },
+          {
+            "requests": 48,
+            "solved": 22,
+            "submitted": 26,
+            "failed": 4,
+            "abstained": 22,
+            "success": 0.4583333333333333,
+            "precision": 0.8461538461538461,
+            "candidates": 55,
+            "meanCalls": 114.54166666666667,
+            "meanCalibrationMs": 11.574537505415114,
+            "meanSearchMs": 83.2637166652906,
+            "medianMs": 93.65679993061349,
+            "meanMs": 96.24987083225278,
+            "p95Ms": 120.91706001083367,
+            "verifiedPerSecond": 4.761911152401759
+          },
+          {
+            "requests": 48,
+            "solved": 23,
+            "submitted": 32,
+            "failed": 9,
+            "abstained": 16,
+            "success": 0.4791666666666667,
+            "precision": 0.71875,
+            "candidates": 55,
+            "meanCalls": 114.66666666666667,
+            "meanCalibrationMs": 11.600597921642475,
+            "meanSearchMs": 84.46655207808362,
+            "medianMs": 88.12520001083612,
+            "meanMs": 97.85134167759679,
+            "p95Ms": 127.18910501571372,
+            "verifiedPerSecond": 4.8968839716622155
+          }
+        ],
+        "frozen": [
+          {
+            "requests": 48,
+            "solved": 10,
+            "submitted": 11,
+            "failed": 1,
+            "abstained": 37,
+            "success": 0.20833333333333334,
+            "precision": 0.9090909090909091,
+            "candidates": 17.875,
+            "meanCalls": 108.60416666666667,
+            "meanCalibrationMs": 84.07443750911625,
+            "meanSearchMs": 191.8640624959759,
+            "medianMs": 272.47744996566325,
+            "meanMs": 276.53197500815924,
+            "p95Ms": 344.8575900227297,
+            "verifiedPerSecond": 0.7533788211189187
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 6,
+            "failed": 0,
+            "abstained": 42,
+            "success": 0.125,
+            "precision": 1.0,
+            "candidates": 18.333333333333332,
+            "meanCalls": 110.79166666666667,
+            "meanCalibrationMs": 84.16906458539113,
+            "meanSearchMs": 194.67315207778788,
+            "medianMs": 271.21104998514056,
+            "meanMs": 279.17123332978616,
+            "p95Ms": 338.3697150100488,
+            "verifiedPerSecond": 0.4477538695841809
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 8,
+            "failed": 2,
+            "abstained": 40,
+            "success": 0.125,
+            "precision": 0.75,
+            "candidates": 18.395833333333332,
+            "meanCalls": 111.14583333333333,
+            "meanCalibrationMs": 83.21745417439767,
+            "meanSearchMs": 197.10522708192002,
+            "medianMs": 273.4694000100717,
+            "meanMs": 280.78656251212425,
+            "p95Ms": 337.7530599711463,
+            "verifiedPerSecond": 0.4451779988388958
+          }
+        ],
+        "trained": [
+          {
+            "requests": 48,
+            "solved": 10,
+            "submitted": 11,
+            "failed": 1,
+            "abstained": 37,
+            "success": 0.20833333333333334,
+            "precision": 0.9090909090909091,
+            "candidates": 18.041666666666668,
+            "meanCalls": 109.4375,
+            "meanCalibrationMs": 82.17008958066192,
+            "meanSearchMs": 196.75876042310847,
+            "medianMs": 274.5962500339374,
+            "meanMs": 279.60695000365376,
+            "p95Ms": 362.4577349342871,
+            "verifiedPerSecond": 0.7450935441004272
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 6,
+            "failed": 0,
+            "abstained": 42,
+            "success": 0.125,
+            "precision": 1.0,
+            "candidates": 18.25,
+            "meanCalls": 110.375,
+            "meanCalibrationMs": 83.55203750397777,
+            "meanSearchMs": 198.0646124963338,
+            "medianMs": 272.95635000336915,
+            "meanMs": 281.94755417644046,
+            "p95Ms": 359.29775996482925,
+            "verifiedPerSecond": 0.4433448637819217
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 8,
+            "failed": 2,
+            "abstained": 40,
+            "success": 0.125,
+            "precision": 0.75,
+            "candidates": 18.145833333333332,
+            "meanCalls": 109.89583333333333,
+            "meanCalibrationMs": 83.30278333839185,
+            "meanSearchMs": 195.97522708985102,
+            "medianMs": 279.3643999611959,
+            "meanMs": 279.8444208480457,
+            "p95Ms": 336.6776249371469,
+            "verifiedPerSecond": 0.44667676282842345
+          }
+        ],
+        "trainedFull": [
+          {
+            "requests": 48,
+            "solved": 10,
+            "submitted": 11,
+            "failed": 1,
+            "abstained": 37,
+            "success": 0.20833333333333334,
+            "precision": 0.9090909090909091,
+            "candidates": 19,
+            "meanCalls": 114.22916666666667,
+            "meanCalibrationMs": 83.08258541849985,
+            "meanSearchMs": 200.9892291680444,
+            "medianMs": 275.89835005346686,
+            "meanMs": 284.705725008583,
+            "p95Ms": 335.33952508005314,
+            "verifiedPerSecond": 0.731749715700493
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 6,
+            "failed": 0,
+            "abstained": 42,
+            "success": 0.125,
+            "precision": 1.0,
+            "candidates": 19,
+            "meanCalls": 114.125,
+            "meanCalibrationMs": 80.97673333880569,
+            "meanSearchMs": 200.483458332504,
+            "medianMs": 266.3750500069,
+            "meanMs": 281.7965750073199,
+            "p95Ms": 344.5403400051873,
+            "verifiedPerSecond": 0.4435823962613918
+          },
+          {
+            "requests": 48,
+            "solved": 6,
+            "submitted": 8,
+            "failed": 2,
+            "abstained": 40,
+            "success": 0.125,
+            "precision": 0.75,
+            "candidates": 19,
+            "meanCalls": 114.16666666666667,
+            "meanCalibrationMs": 84.83663541119313,
+            "meanSearchMs": 208.32994166994467,
+            "medianMs": 307.55229998612776,
+            "meanMs": 293.6895916670134,
+            "p95Ms": 370.6159600929823,
+            "verifiedPerSecond": 0.4256194415691979
+          }
+        ]
+      },
+      "comparisons": {
+        "trained-physics": {
+          "gained": 0,
+          "lost": 56,
+          "changedRecipe": 117,
+          "changedCount": 126,
+          "clusters": 24,
+          "mean": [
+            -38.888888888888886,
+            230.84504932275092
+          ],
+          "interval": [
+            [
+              -50.69444444444444,
+              -27.083333333333332
+            ],
+            [
+              218.20410868719287,
+              243.0137925105858
+            ]
+          ]
+        },
+        "trainedFull-physicsFull": {
+          "gained": 0,
+          "lost": 45,
+          "changedRecipe": 79,
+          "changedCount": 144,
+          "clusters": 24,
+          "mean": [
+            -31.25,
+            189.55247986256532
+          ],
+          "interval": [
+            [
+              -43.05555555555556,
+              -19.444444444444443
+            ],
+            [
+              181.1423898202217,
+              197.4454116606163
+            ]
+          ]
+        },
+        "trained-frozen": {
+          "gained": 0,
+          "lost": 0,
+          "changedRecipe": 1,
+          "changedCount": 3,
+          "clusters": 24,
+          "mean": [
+            0.0,
+            1.636384726023405
+          ],
+          "interval": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -3.0783606794203577,
+              6.4199001307012304
+            ]
+          ]
+        },
+        "trained-trainedFull": {
+          "gained": 0,
+          "lost": 0,
+          "changedRecipe": 2,
+          "changedCount": 16,
+          "clusters": 24,
+          "mean": [
+            0.0,
+            -6.264322218258814
+          ],
+          "interval": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              -16.525889980746594,
+              3.2886344192674053
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Learning from missed launches</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#192c32;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 22px}header,.filters,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #ccd5d5;padding-bottom:18px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;font-size:12px}
+mark{background:#124c44;color:white;padding:6px 9px;border-radius:5px}h1{font-size:clamp(26px,4vw,39px);line-height:1.15;letter-spacing:-.04em;margin:26px 0 10px}
+p{color:#4c6065;margin:6px 0 16px}label{flex:1;font-size:13px;font-weight:600}select{display:block;width:100%;min-width:130px;font:15px system-ui;border:1px solid #c6cecc;background:white;color:inherit;border-radius:6px;padding:9px;margin-top:6px}
+.filters label:first-child{flex:1.25}.line{margin:20px 0;gap:8px}
+.line div{background:#e3ece9;flex:1;min-width:145px;padding:14px 17px;border-radius:8px;color:#405854;font-size:13px}
+.line strong{display:block;font-size:26px;font-weight:650;color:#11483f}
+article{padding:20px;background:white;border:1px solid #d2dcda;border-radius:12px;margin-bottom:18px}
+h2{font-size:21px;letter-spacing:-.02em;margin:0 0 6px}section{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid #e5e9e9;padding:12px 8px}th{color:#54686a;font-size:13px;font-weight:600}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border:none}.focus{background:#eaf5ef;font-weight:650;color:#104b40}
+.bar{width:22%}.bar div{border-radius:4px;background:#edf1f1;overflow:hidden}.bar i{display:block;background:#618396;height:13px}.focus i{background:#117664}
+small{display:block;margin-top:14px;color:#53686a;font-size:13px}a{color:#12695d}
+@media(max-width:750px){.bar{display:none}main{padding:18px 10px}article{padding:12px}th,td{font-size:13px;padding:9px 5px}.line div{padding:10px}}
+</style>
+<main>
+<header><span><mark>Afterimage</mark> &nbsp; Imported worlds</span><span>Rapier · RTX 3050 Laptop GPU</span></header>
+<h1>Can training rescue missed launches?</h1>
+<p>Each search gets up to 23 simulations and stops at the first solution. Every winner must pass a separate replay. Times include failed searches.</p>
+<div class="filters">
+<label>World set<select id="panel"><option value="all">All 23 imports</option><option value="prior">Original 18 imports</option><option value="additional">5 additional imports</option></select></label>
+<label>World<select id="world"></select></label>
+<label>Objective<select id="goal"><option value="">All objectives</option><option value="hit">Hit target</option><option value="near">Finish near</option><option value="push">Hit and displace</option></select></label>
+<label>Run seed<select id="seed"><option value="">All three seeds</option></select></label>
+</div>
+<div class="line">
+<div><strong id="prefix"></strong>Early wins in guided variants</div>
+<div><strong id="hard"></strong>Trials reaching the scorer</div>
+<div><strong id="possible"></strong>With a valid refinement</div>
+<div><strong id="rescued"></strong>Recovered by trained scorer</div>
+</div>
+<article>
+<h2 id="headline"></h2>
+<p id="interval"></p>
+<section><table><thead><tr><th>Planner</th><th class="bar">Success rate</th><th>Solved</th><th>Rate</th><th>Mean ms</th><th>Solves/s</th></tr></thead><tbody></tbody></table></section>
+<small id="paired"></small>
+</article>
+<p id="scope"></p>
+<p>The four refinement methods share 11 guided launches, seven probes and the same candidate set. They differ in how they choose the final five launches. Conventional guided physics uses its own search for all 23. Offline checks for available solutions never inform a timed search.</p>
+<p>Three seeds repeat the same requests. Times exclude scene loading and cold starts. Full-panel intervals resample entire worlds. These tasks cover one-second launches at moving targets.</p>
+<a href="miss.md">Experiment notes</a> &nbsp; · &nbsp; <a href="miss-evaluation.json">Audited data</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const names={guided:'Guided physics',physical:'Physical order',initial:'Untrained scorer',frozen:'Previous scorer',trained:'Trained on misses'}
+const el=id=>document.getElementById(id)
+const val=id=>el(id).value
+const write=(id,text)=>el(id).textContent=text
+const include=i=>val('panel')==='all'||(val('panel')==='prior'?i<18:i>=18)
+const signed=x=>(x>0?'+':'')+x.toFixed(2)
+function draw(){
+ const rows=data.rows.filter(r=>include(r.w)&&(!val('world')||String(r.w)===val('world'))&&(!val('goal')||r.g===val('goal'))&&(!val('seed')||String(r.s)===val('seed')))
+ const n=rows.length
+ const i=data.methods.indexOf('trained'),j=data.methods.indexOf('physical')
+ const hard=rows.filter(r=>r.hard)
+ const available=hard.filter(r=>r.available).length
+ const wins=hard.filter(r=>r.trials[i][0]).length
+ write('prefix',n-hard.length)
+ write('hard',hard.length)
+ write('possible',available)
+ write('rescued',wins)
+ const results=data.methods.map((m,k)=>{
+   const solved=rows.filter(r=>r.trials[k][0]).length
+   const ms=rows.reduce((a,r)=>a+r.trials[k][1],0)
+   return {m,solved,rate:100*solved/n,mean:ms/n,speed:1000*solved/ms}
+ })
+ const delta=results[i].speed-results[j].speed
+ write('headline','Training vs. physical order  '+signed(delta)+' verified solves/s')
+ const ci=data.intervals[val('panel')]['trained-physical'].solvesPerSecond.interval95
+ write('interval',val('goal')||val('seed')||val('world')?'Filtered subset · '+n+' trials per method':'95% interval from '+signed(ci[0])+' to '+signed(ci[1])+' solves/s · '+n+' trials per method')
+ document.querySelector('tbody').innerHTML=results.map(({m,solved,rate,mean,speed})=>
+  '<tr class="'+(m==='trained'?'focus':'')+'"><td>'+names[m]+'</td><td class="bar"><div><i style="width:'+rate+'%"></i></div></td><td>'+solved+' / '+n+'</td><td>'+rate.toFixed(1)+'%</td><td>'+mean.toFixed(2)+'</td><td>'+speed.toFixed(2)+'</td></tr>').join('')
+ const gained=rows.filter(r=>r.trials[i][0]&&!r.trials[j][0]).length
+ const lost=rows.filter(r=>!r.trials[i][0]&&r.trials[j][0]).length
+ write('paired','Against the same candidates in physical order, training gained '+gained+' trials and lost '+lost+'.')
+ write('scope',hard.length?'Of '+hard.length+' late searches, '+(hard.length-available)+' had no successful candidate. A perfect ordering of this bank could recover '+(available-wins)+' additional trials.':'No trials in this subset reached the refinement stage.')
+}
+function reset(){
+ el('world').replaceChildren(new Option('All worlds',''),...data.worlds.flatMap((w,i)=>include(i)?[new Option(w,i)]:[]))
+ draw()
+}
+for(const s of data.seeds)el('seed').add(new Option(s,s))
+el('panel').onchange=reset
+for(const k of ['world','seed','goal'])el(k).onchange=draw
+reset()
+</script>
+</html>

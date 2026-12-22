@@ -125,6 +125,12 @@ export class ScenarioPanel{
     const label=$('mjMethod'),strategy=$('mjStrategy').value
     label.hidden=strategy==='native'
     if(label.hidden)return
+    if(strategy==='proposal'){
+      const q=r?.proposal
+      label.textContent=q?q.device.toUpperCase()+' · '+q.generated+' proposals · '+q.probes+' probes · '+r.tried+' trials including hold':
+        'Untrained · 4,096 proposals. Use direct actuator controls, 3 stages and 2–129 trials. Native probes are extra.'
+      return
+    }
     const s=r?.screen
     if(!r){
       label.textContent=(strategy==='v2'?'Experimental · V2 estimates physical properties from held motion on CUDA. ':'Fast physics uses a larger timestep. ')+

@@ -16,7 +16,7 @@ export class Viewport {
     renderer.shadowMap.type=T.PCFShadowMap
     canvas.addEventListener('webglcontextrestored',()=>{this.dirty=true})
     const scene=this.scene=new T.Scene()
-    scene.background=new T.Color('#e9edf4')
+    scene.background=new T.Color('#e9e9e4')
     scene.fog=new T.Fog(scene.background,22,43)
     const camera=this.camera=new T.PerspectiveCamera(37,1,.02,2000)
     const controls=this.controls=new OrbitControls(camera,canvas)
@@ -46,7 +46,7 @@ export class Viewport {
     const rim=new T.DirectionalLight(0xc6d9ff,1.05)
     rim.position.set(3,5,-6)
     scene.add(key,key.target,rim,new T.HemisphereLight(0xffffff,0xcdd5e8,1.64))
-    this.floor=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.ShadowMaterial({opacity:.22,color:0x273451,depthWrite:false}))
+    this.floor=new T.Mesh(new T.PlaneGeometry(1000,1000),new T.ShadowMaterial({opacity:.24,color:0x36332c,depthWrite:false}))
     this.floor.rotation.x=-Math.PI/2
     this.floor.receiveShadow=true
     this.grid=new T.Mesh(this.floor.geometry,new T.ShaderMaterial({
@@ -66,14 +66,14 @@ export class Viewport {
         void main(){
           vec2 p=world.xz;
           float fade=1.-smoothstep(20.,55.,length(world-cameraPosition));
-          float lines=.13*grid(p*2.)+.10*grid(p*.5);
-          gl_FragColor=vec4(.49,.57,.69,lines*fade);
+          float lines=.09*grid(p*2.)+.12*grid(p*.5);
+          gl_FragColor=vec4(.43,.44,.40,lines*fade);
         }`
     }))
     this.grid.rotation.x=-Math.PI/2
     this.grid.renderOrder=-1
     scene.add(this.grid,this.floor)
-    this.box=new T.Box3Helper(new T.Box3(),0x315dea)
+    this.box=new T.Box3Helper(new T.Box3(),0xed470d)
     this.box.material.depthTest=false
     this.box.material.transparent=true
     this.box.material.opacity=.8

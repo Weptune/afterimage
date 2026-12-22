@@ -1,0 +1,449 @@
+{
+  "config": {
+    "epochs": 32,
+    "validate": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "batch": 32,
+    "lr": 0.0015,
+    "minLR": 5e-05,
+    "loss": "positive list cross entropy + 0.2 binary cross entropy",
+    "clip": 1.0,
+    "optimizer": "AdamW",
+    "weightDecay": 0.01,
+    "schedule": "cosine"
+  },
+  "data": {
+    "train": {
+      "worlds": 768,
+      "requests": 4608,
+      "guided": 2656,
+      "probe": 399,
+      "miss": 1553,
+      "solvable": 911,
+      "positives": 8139,
+      "candidates": 149088,
+      "sha256": "7cba3b49117a5fe4852a3471392d567ee2adf3993a09555b2f3864a702d7511b"
+    },
+    "validation": {
+      "worlds": 160,
+      "requests": 960,
+      "guided": 510,
+      "probe": 110,
+      "miss": 340,
+      "solvable": 211,
+      "positives": 1651,
+      "candidates": 32640,
+      "sha256": "795fbe2da5beef2173f6359d848ff9358bf8664fa01c0e0dbc6ade81d3b847ea"
+    }
+  },
+  "runs": [
+    {
+      "seed": 12071,
+      "base": "2070ae39f0872001f936f6b7e3b49273178d5434bffaf82bb126e88b5ee69225",
+      "initial": {
+        "requests": 340,
+        "solved": 48,
+        "first": 10,
+        "checks": 1603,
+        "loss": 2.9303153542911304
+      },
+      "steps": 1600,
+      "parameters": 18692,
+      "history": [
+        2.703530788421631,
+        2.7132341861724854,
+        2.6686513423919678,
+        2.725731134414673,
+        2.6698741912841797,
+        2.661907911300659,
+        2.6259095668792725,
+        2.663266658782959,
+        2.615324020385742,
+        2.600220203399658,
+        2.6094603538513184,
+        2.6043107509613037,
+        2.5897622108459473,
+        2.5741264820098877,
+        2.567913055419922,
+        2.52268123626709,
+        2.521728992462158,
+        2.5208449363708496,
+        2.5136635303497314,
+        2.5303561687469482,
+        2.5168750286102295,
+        2.4761574268341064,
+        2.4645912647247314,
+        2.49210262298584,
+        2.484159231185913,
+        2.4972500801086426,
+        2.5176033973693848,
+        2.4812605381011963,
+        2.4614617824554443,
+        2.490950345993042,
+        2.4740970134735107,
+        2.4978976249694824
+      ],
+      "validation": [
+        {
+          "epoch": 4,
+          "requests": 340,
+          "solved": 34,
+          "first": 2,
+          "checks": 1622,
+          "loss": 2.857410026999081,
+          "weights": "b15ab28bb7dd2a6f54c7d3dee60042e2cea880faa8e270af65058dd7f48c6f0c"
+        },
+        {
+          "epoch": 8,
+          "requests": 340,
+          "solved": 39,
+          "first": 4,
+          "checks": 1621,
+          "loss": 2.821212589039522,
+          "weights": "5ab1ff9f331fcd47332316bc8faaa386c815670c1790381f63c4e467673738b0"
+        },
+        {
+          "epoch": 12,
+          "requests": 340,
+          "solved": 62,
+          "first": 9,
+          "checks": 1564,
+          "loss": 2.758516378963695,
+          "weights": "b057dd6644f5e2ff7071c67cf1b4cd36e72ec02747eef010628076bb61e6b3c3"
+        },
+        {
+          "epoch": 16,
+          "requests": 340,
+          "solved": 86,
+          "first": 37,
+          "checks": 1469,
+          "loss": 2.646508250517004,
+          "weights": "467ff66df5c871a89020e49620f986ee928828fbea54b54b26a65fa32627fedd"
+        },
+        {
+          "epoch": 20,
+          "requests": 340,
+          "solved": 86,
+          "first": 36,
+          "checks": 1476,
+          "loss": 2.6400168026194852,
+          "weights": "b74e63d93ed2fee76e471161a8fa559f316e463c8d3ba7c9b829e05569b219bb"
+        },
+        {
+          "epoch": 24,
+          "requests": 340,
+          "solved": 93,
+          "first": 37,
+          "checks": 1451,
+          "loss": 2.626929967543658,
+          "weights": "b7a293848d6d60dcf7c32ea16aed006928e4f239ae3012474323eba1dbaecde1"
+        },
+        {
+          "epoch": 28,
+          "requests": 340,
+          "solved": 97,
+          "first": 38,
+          "checks": 1448,
+          "loss": 2.622929651596967,
+          "weights": "8ac53badaf55349f40e5e57abe3cbba82c2f15622ae4fdac5e2bae0d76721ece"
+        },
+        {
+          "epoch": 32,
+          "requests": 340,
+          "solved": 90,
+          "first": 40,
+          "checks": 1453,
+          "loss": 2.623214542164522,
+          "weights": "c5490dc6f84f7fa2cf44b1487ab1f375a1304dcb303ed1dd838164b80b75fea8"
+        }
+      ],
+      "selected": {
+        "epoch": 28,
+        "requests": 340,
+        "solved": 97,
+        "first": 38,
+        "checks": 1448,
+        "loss": 2.622929651596967,
+        "weights": "8ac53badaf55349f40e5e57abe3cbba82c2f15622ae4fdac5e2bae0d76721ece"
+      }
+    },
+    {
+      "seed": 22147,
+      "base": "ac6d467f5fd7b7eec0c23f99219e759cb0852d4e3fdbf8397da300a40eb6138b",
+      "initial": {
+        "requests": 340,
+        "solved": 41,
+        "first": 10,
+        "checks": 1601,
+        "loss": 2.9300239114200366
+      },
+      "steps": 1600,
+      "parameters": 18692,
+      "history": [
+        2.7106077671051025,
+        2.700875997543335,
+        2.714373826980591,
+        2.70058274269104,
+        2.6933281421661377,
+        2.673363208770752,
+        2.6713457107543945,
+        2.633579730987549,
+        2.6182405948638916,
+        2.6500332355499268,
+        2.640547513961792,
+        2.6168229579925537,
+        2.6523489952087402,
+        2.6419453620910645,
+        2.642983913421631,
+        2.596129894256592,
+        2.6062464714050293,
+        2.576531410217285,
+        2.5922024250030518,
+        2.611760139465332,
+        2.5573859214782715,
+        2.5929272174835205,
+        2.5935661792755127,
+        2.6015732288360596,
+        2.5759294033050537,
+        2.5864269733428955,
+        2.5663256645202637,
+        2.592045545578003,
+        2.579972982406616,
+        2.5516276359558105,
+        2.5862669944763184,
+        2.6046600341796875
+      ],
+      "validation": [
+        {
+          "epoch": 4,
+          "requests": 340,
+          "solved": 45,
+          "first": 6,
+          "checks": 1605,
+          "loss": 2.8531228458180147,
+          "weights": "6a8c52f3de7f8b3f8c44048384cfaa6d7b773a7efe8d82a916d7530d998a30f0"
+        },
+        {
+          "epoch": 8,
+          "requests": 340,
+          "solved": 44,
+          "first": 5,
+          "checks": 1612,
+          "loss": 2.823003252814798,
+          "weights": "94c011d3770d7208ff2b0e34edd663888a743101dd5c1c37395059226fa39b6e"
+        },
+        {
+          "epoch": 12,
+          "requests": 340,
+          "solved": 66,
+          "first": 19,
+          "checks": 1536,
+          "loss": 2.761594435747932,
+          "weights": "17e7e7a5655b4c3bd7cdf8c94fec0d319323e8dd9373c538137a39fbfdceb197"
+        },
+        {
+          "epoch": 16,
+          "requests": 340,
+          "solved": 71,
+          "first": 23,
+          "checks": 1541,
+          "loss": 2.7399160946116727,
+          "weights": "71d2bed49342ac92492d1e7da3ca5b72c1ca505fc0d32ae3dea20fb21c424fce"
+        },
+        {
+          "epoch": 20,
+          "requests": 340,
+          "solved": 66,
+          "first": 24,
+          "checks": 1544,
+          "loss": 2.724300698673024,
+          "weights": "75cca0b99903da40cb36bc20c1973b8736e5b0096bfcce8cfbf9ba72eb2dd818"
+        },
+        {
+          "epoch": 24,
+          "requests": 340,
+          "solved": 68,
+          "first": 28,
+          "checks": 1530,
+          "loss": 2.7174950094784007,
+          "weights": "696c2a4a1190d11231efaacd5c57457de90c196f045a9443bbccec1aeb56be56"
+        },
+        {
+          "epoch": 28,
+          "requests": 340,
+          "solved": 67,
+          "first": 28,
+          "checks": 1528,
+          "loss": 2.7148323507869945,
+          "weights": "2d0c304ac897e7e7628fae2c12071e63a537b2ee49e0d899cac646ca338bb73a"
+        },
+        {
+          "epoch": 32,
+          "requests": 340,
+          "solved": 66,
+          "first": 27,
+          "checks": 1533,
+          "loss": 2.7139650232651653,
+          "weights": "bf5763d8b9664b2258cf813c26b905d501289507dc1f845470ef0279fd3438bc"
+        }
+      ],
+      "selected": {
+        "epoch": 16,
+        "requests": 340,
+        "solved": 71,
+        "first": 23,
+        "checks": 1541,
+        "loss": 2.7399160946116727,
+        "weights": "71d2bed49342ac92492d1e7da3ca5b72c1ca505fc0d32ae3dea20fb21c424fce"
+      }
+    },
+    {
+      "seed": 33113,
+      "base": "4c00a2186be6822a4e75df6e07bb442175b97ae82c4b74c81ffe37b0adf0c368",
+      "initial": {
+        "requests": 340,
+        "solved": 41,
+        "first": 11,
+        "checks": 1601,
+        "loss": 2.93180227840648
+      },
+      "steps": 1600,
+      "parameters": 18692,
+      "history": [
+        2.73931884765625,
+        2.6967804431915283,
+        2.7283339500427246,
+        2.6805474758148193,
+        2.680142402648926,
+        2.716383695602417,
+        2.668177366256714,
+        2.6523449420928955,
+        2.584190845489502,
+        2.5519680976867676,
+        2.5619189739227295,
+        2.565621852874756,
+        2.4981956481933594,
+        2.5279386043548584,
+        2.5518529415130615,
+        2.5496389865875244,
+        2.5354418754577637,
+        2.547576427459717,
+        2.503537178039551,
+        2.4951541423797607,
+        2.5130016803741455,
+        2.5074102878570557,
+        2.488652229309082,
+        2.474121332168579,
+        2.509847640991211,
+        2.5075185298919678,
+        2.533703327178955,
+        2.475719451904297,
+        2.544858694076538,
+        2.499328136444092,
+        2.5093698501586914,
+        2.5059654712677
+      ],
+      "validation": [
+        {
+          "epoch": 4,
+          "requests": 340,
+          "solved": 25,
+          "first": 2,
+          "checks": 1645,
+          "loss": 2.849940580480239,
+          "weights": "ab5d2d34216361d8af20dd4207ebe8165f5b224856ee1e80b1136c6e3e105e58"
+        },
+        {
+          "epoch": 8,
+          "requests": 340,
+          "solved": 80,
+          "first": 29,
+          "checks": 1502,
+          "loss": 2.7703347598805146,
+          "weights": "191a7e264dff4235231fc6e0b71384a5f71c823ee3c089b5cf993bc6ee4f39d4"
+        },
+        {
+          "epoch": 12,
+          "requests": 340,
+          "solved": 95,
+          "first": 29,
+          "checks": 1475,
+          "loss": 2.6966409122242645,
+          "weights": "76bc77e88e2f045276474040d751ed1b785c8a6d16cd333f207602c81165be30"
+        },
+        {
+          "epoch": 16,
+          "requests": 340,
+          "solved": 94,
+          "first": 42,
+          "checks": 1443,
+          "loss": 2.681262027516085,
+          "weights": "7b57c5ef397c2260a025972d54acff05339c91d5e921fe1f18e5db77ac26de8a"
+        },
+        {
+          "epoch": 20,
+          "requests": 340,
+          "solved": 99,
+          "first": 34,
+          "checks": 1466,
+          "loss": 2.6529804005342372,
+          "weights": "08eec97317d9efd1311556ec4b12ec761100fc1e3789476de640d7ac171b7869"
+        },
+        {
+          "epoch": 24,
+          "requests": 340,
+          "solved": 97,
+          "first": 32,
+          "checks": 1474,
+          "loss": 2.651664374856388,
+          "weights": "d6544bc336b2c875676dc4297a4d8abdebbab0fec158f38ac78f5447f60938b9"
+        },
+        {
+          "epoch": 28,
+          "requests": 340,
+          "solved": 101,
+          "first": 38,
+          "checks": 1451,
+          "loss": 2.64499412985409,
+          "weights": "06b5f0d30b96a3d03f728a8fdb510bac59f88e54633cd28191a355825e2c7a00"
+        },
+        {
+          "epoch": 32,
+          "requests": 340,
+          "solved": 99,
+          "first": 33,
+          "checks": 1463,
+          "loss": 2.6455769258386947,
+          "weights": "12fc13cceb52895fc3350d641da23cf0ded1e4f3c81df770c752b7d54c32e8f6"
+        }
+      ],
+      "selected": {
+        "epoch": 28,
+        "requests": 340,
+        "solved": 101,
+        "first": 38,
+        "checks": 1451,
+        "loss": 2.64499412985409,
+        "weights": "06b5f0d30b96a3d03f728a8fdb510bac59f88e54633cd28191a355825e2c7a00"
+      }
+    }
+  ],
+  "physical": {
+    "requests": 340,
+    "solved": 68,
+    "first": 41,
+    "checks": 1505
+  },
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "seconds": 60.27187870000489,
+  "peakMiB": 106.09716796875
+}

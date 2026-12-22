@@ -11,6 +11,16 @@ self.onmessage=async({data})=>{
       seconds=data.seconds
       reference=null
     }
+    if(data.probes){
+      const probes=[]
+      for(const action of data.probes){
+        const row=simulate(frozen,action,seconds)
+        probes.push(row)
+        if(data.first&&row.id!==0&&row.score.pass)break
+      }
+      self.postMessage({probes},probes.map(r=>r.path.buffer))
+      return
+    }
     if(data.sensitivity){
       self.postMessage({trials:checkSensitivity(frozen,data.sensitivity,seconds)})
       return

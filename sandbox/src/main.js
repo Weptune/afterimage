@@ -6,6 +6,8 @@ import { emptySystems, removeBody } from './systems.js'
 import { shapes, make, sample, thumbnail } from './world.js'
 import { Viewport } from './viewport.js'
 import { Explorer } from './explore.js'
+import { showcase } from './showcase.js'
+import { studies } from './vault.js'
 import { Comparison } from './compare.js'
 import slide from '../examples/Slide.afterimage'
 import bank from '../examples/bank.afterimage'
@@ -819,6 +821,14 @@ function actions(){
 
 async function boot(){
   await initPhysics()
+  const [route,example]=location.hash.split('/')
+  const study=studies.find(s=>s.id===example)||studies[0]
+  if(route==='#showcase'||(!route&&document.body.dataset.start))return showcase(study)
+  if(route==='#vault'){
+    world=study.create()
+    selected=world.items[0].id
+    $('editorGoal').value=study.mission
+  }
   app=new Viewport(canvas,$('axis'))
   pointers()
   inspectorEvents()

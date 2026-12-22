@@ -25,6 +25,11 @@ export class Pool {
       if(!this.workers.has(w))return
       if(data.error)return this.onError(data.error)
       w.busy=false
+      if(data.probes){
+        this.remove(w)
+        this.probed(data.probes)
+        return
+      }
       if(data.results){
         this.onBatch(data.results)
         const won=this.slot&&data.results.some(r=>r.id!==0&&r.score.pass)
@@ -52,6 +57,12 @@ export class Pool {
     }
     w.postMessage(this.pending)
     return w
+  }
+  probe(actions,done){
+    this.probed=done
+    const w=this.create()
+    w.busy=true
+    w.postMessage({probes:actions,first:!!this.slot})
   }
   run(actions,refine){
     this.refine=refine
