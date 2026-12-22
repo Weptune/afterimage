@@ -1415,6 +1415,87 @@ class TestReviewRegressions(unittest.TestCase):
             places=12,
         )
 
+    def test_25_feedback_handover_boundaries_seed21_seed0_and_save_reopen(self) -> None:
+        import json
+
+        hc_dir = SANDBOX / "examples" / "half_cheetah_sac"
+        xml_bytes = (hc_dir / "half_cheetah.xml").read_bytes()
+        spec = json.loads((hc_dir / "policy_spec.json").read_text(encoding="utf-8"))
+        recipe = dict(mode="learned", policy_id=spec["policy_id"], weights_sha256=spec["weights_sha256"], frame_skip=5)
+        rules = [dict(kind="move", a=1, axis=1, value=8.0)]
+
+        # Part A: Default pose boundary identities (0 ms == full feedback, 50 ms == 0 ms, 2500 ms == fixed replay)
+        s_def = _load_session(xml_bytes)
+        s_def.run(0, 250, recipe, 2)
+        a_0 = s_def.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=0, stride=5))
+        a_5 = s_def.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=5, stride=5))
+        a_250 = s_def.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=250, stride=5))
+        self.assertAlmostEqual(a_0["runs"]["handover"]["goal"]["rows"][0]["value"], a_0["runs"]["reactive"]["goal"]["rows"][0]["value"], places=12)
+        self.assertAlmostEqual(a_5["runs"]["handover"]["goal"]["rows"][0]["value"], a_0["runs"]["handover"]["goal"]["rows"][0]["value"], places=12)
+        self.assertAlmostEqual(a_250["runs"]["handover"]["goal"]["rows"][0]["value"], a_250["runs"]["fixed_replay"]["goal"]["rows"][0]["value"], places=12)
+        self.assertTrue(a_0["runs"]["handover"]["verification"]["ok"] and a_250["runs"]["handover"]["verification"]["ok"])
+        # Misaligned handover tick (not on 5-tick decision boundary) MUST be rejected!
+        with self.assertRaises(ValueError):
+            s_def.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=7, stride=5))
+        # Different handover ticks produce distinct audit_identity keys!
+        self.assertNotEqual(a_0["audit_identity"]["key"], a_250["audit_identity"]["key"])
+
+        # Part B: Reproducible Seed 21 (selected after inspection for visual clarity):
+        # 750 ms PASS across 100/200/400 Hz (8.236 / 8.384 / 8.121 m), 1000 ms FAIL across 100/200/400 Hz (7.742 / 7.755 / 7.354 m)!
+        s21 = _load_session(xml_bytes)
+        s21.reset(-1, noise_seed=21)
+        s21.run(0, 250, recipe, 2)
+        st21_750 = s21.audit_stability(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=75))
+        self.assertEqual(st21_750["status"], "STABLE")
+        self.assertTrue(st21_750["all_replays_ok"])
+        self.assertEqual([r["handover_rematched"]["ok"] for r in st21_750["settings"]], [True, True, True])
+        vals_750 = [r["handover_rematched"]["primary_value"] for r in st21_750["settings"]]
+        self.assertAlmostEqual(vals_750[0], 8.2362, places=3)
+        self.assertAlmostEqual(vals_750[1], 8.3845, places=3)
+        self.assertAlmostEqual(vals_750[2], 8.1208, places=3)
+
+        st21_1000 = s21.audit_stability(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=100))
+        self.assertEqual(st21_1000["status"], "STABLE")
+        self.assertTrue(st21_1000["all_replays_ok"])
+        self.assertEqual([r["handover_rematched"]["ok"] for r in st21_1000["settings"]], [False, False, False])
+        vals_1000 = [r["handover_rematched"]["primary_value"] for r in st21_1000["settings"]]
+        self.assertAlmostEqual(vals_1000[0], 7.7425, places=3)
+        self.assertAlmostEqual(vals_1000[1], 7.7554, places=3)
+        self.assertAlmostEqual(vals_1000[2], 7.3539, places=3)
+
+        # Handover sweep on Seed 21 verifies all replays and matches 750 ms / 1000 ms endpoints
+        sw21 = s21.audit_handover_sweep(dict(intervention=dict(body_id=1, scale=1.5), rules=rules))
+        self.assertTrue(all(r["replay_ok"] for r in sw21["rows"]))
+        by_ms = {int(round(r["handover_ms"])): r for r in sw21["rows"]}
+        self.assertTrue(by_ms[750]["goal_ok"])
+        self.assertFalse(by_ms[1000]["goal_ok"])
+
+        # Save & reopen Seed 21 with active handover_tick=75 preserves noise_seed, policy provenance, and exact replay!
+        a21_750 = s21.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=75, stride=5))
+        tr21 = s21.dispatch(dict(op="trace"))
+        self.assertEqual(tr21["noise_seed"], 21)
+        self.assertEqual(tr21["audit"]["handover_tick"], 75)
+        self.assertEqual(a21_750["audit_identity"]["key"], st21_750["audit_identity"]["key"])
+        re21 = _load_session(xml_bytes)
+        re21.reset(-1, noise_seed=tr21["noise_seed"])
+        re21.run(0, len(tr21["ctrl"]), dict(mode="direct", values=tr21["ctrl"][0],
+                 schedule=[dict(tick=t, values=v) for t, v in enumerate(tr21["ctrl"])]), 4)
+        rest21 = re21.restore_policy(dict(
+            controller_recipe=tr21["controller_recipe"],
+            policy_provenance=tr21["policy_provenance"],
+        ))["policy_provenance"]
+        self.assertTrue(rest21["verified"])
+
+        # Part C: Reproducible Seed 0 at 750 ms is rate-sensitive -> MUST report SENSITIVE!
+        s0 = _load_session(xml_bytes)
+        s0.reset(-1, noise_seed=0)
+        s0.run(0, 250, recipe, 2)
+        st0_750 = s0.audit_stability(dict(intervention=dict(body_id=1, scale=1.5), rules=rules, handover_tick=75))
+        self.assertEqual(st0_750["status"], "SENSITIVE")
+        self.assertFalse(st0_750["handover_rematched_stable"])
+        self.assertEqual([r["handover_rematched"]["ok"] for r in st0_750["settings"]], [False, True, True])
+        self.assertTrue(any("Handover" in w for w in st0_750["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

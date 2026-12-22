@@ -47,7 +47,9 @@ export function portable(packet,info,first,trace){
   })
   const context={...ctx,nodes,extensions:{...ctx.extensions,[runtime]:{
     root:pkg.root,files:pkg.files.filter(f=>used.has(f.name.replaceAll('\\','/'))),
-    version:model.version,key:trace.key,ctrl:trace.ctrl,final:trace.final,settings:trace.settings,
+    version:model.version,key:trace.key,
+    ...(trace.noise_seed!==undefined&&trace.noise_seed!==null?{noise_seed:trace.noise_seed}:{}),
+    ctrl:trace.ctrl,final:trace.final,settings:trace.settings,
     ...(trace.scenario?{scenario:trace.scenario}:{}),
     ...(trace.calibration?{calibration:trace.calibration}:{}),
     ...(trace.controller_recipe?{controller_recipe:trace.controller_recipe}:{}),

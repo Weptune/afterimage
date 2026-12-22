@@ -17,11 +17,17 @@ def state(m, d):
     return out
 
 
-def initial(m, key):
+def initial(m, key, noise_seed=None):
     d = mj.MjData(m)
     if key != -1:
         require(type(key) is int and 0 <= key < m.nkey, 'Invalid keyframe.')
         mj.mj_resetDataKeyframe(m, d, key)
+    if noise_seed is not None:
+        require(type(noise_seed) is int and 0 <= noise_seed <= 999999, 'Invalid paired start seed.')
+        rng = np.random.default_rng(noise_seed)
+        d.qpos[:] = d.qpos + rng.uniform(-0.1, 0.1, size=m.nq)
+        d.qvel[:] = d.qvel + 0.1 * rng.standard_normal(m.nv)
+        mj.mj_forward(m, d)
     return d
 
 
@@ -90,9 +96,9 @@ def controller(m, recipe, steps, *, substeps=1):
     return apply
 
 
-def verify(m, key, controls, samples, frames, goal=None):
+def verify(m, key, controls, samples, frames, goal=None, noise_seed=None):
     # No browser poses, snapshots or controller code supply the reference state.
-    d = initial(m,key)
+    d = initial(m,key,noise_seed=noise_seed)
     scratch = mj.MjData(m)
     peaks = dict(integration=0.,pose=0.,sensor=0.)
     discrepancies = 0
@@ -154,6 +160,7 @@ class Session:
         self.last_recipe = None
         self.policy_provenance = None
         self.last_audit = None
+        self.noise_seed = None
         self.reset(-1)
         self._save_branch_state()
 
@@ -165,6 +172,7 @@ class Session:
             m=_copy(self.m),
             calibration=self.calibration,
             key=self.key,
+            noise_seed=self.noise_seed,
             samples=dict(self.samples),
             frames=dict(self.frames),
             controls=list(self.controls),
@@ -181,18 +189,19 @@ class Session:
             for b in self.branches.values()
         ]
 
-    def reset(self, key):
+    def reset(self, key, noise_seed=None):
         self.search=None
-        d = initial(self.m,key)
+        d = initial(self.m,key,noise_seed=noise_seed)
         f = frame(self.m,d,self.view,0)
-        self.key,self.samples,self.frames,self.controls = key,{0:state(self.m,d)},{0:f},[]
+        self.key,self.noise_seed = key,noise_seed
+        self.samples,self.frames,self.controls = {0:state(self.m,d)},{0:f},[]
         self.last_recipe = None
         self.policy_provenance = None
         self.last_audit = None
         # Invalidate hidden-mechanism evidence bound to a different keyframe or reset state
         self._hidden = None
         self._save_branch_state()
-        return dict(frames=[f],key=key,branch=self.branch_id,branches=self._branch_list(),model_version=self.model_version)
+        return dict(frames=[f],key=key,noise_seed=noise_seed,branch=self.branch_id,branches=self._branch_list(),model_version=self.model_version)
 
     def run(self, start, steps, recipe, stride, goal=None):
         self.search=None
@@ -248,7 +257,7 @@ class Session:
                 require(np.isfinite(samples[t]).all(),'Unstable native state.')
                 frames[t] = frame(m,d,self.view,t)
         ms = (time.perf_counter()-begin)*1000
-        check = verify(m,self.key,controls,samples,frames,goal)
+        check = verify(m,self.key,controls,samples,frames,goal,noise_seed=self.noise_seed)
         if goal:
             require(check['ok'] and check['goal']['ok'],'Candidate failed native replay. Original timeline preserved.')
         self.samples,self.frames,self.controls = samples,frames,controls
@@ -326,7 +335,7 @@ class Session:
             if ticks[k] <= ticks[k - 1]:
                 ticks[k] = ticks[k - 1] + 1
         require(int(ticks[-1]) <= n_steps, 'Timeline too short for distinct sample ticks; simulate longer.')
-        d = initial(self.m, self.key)
+        d = initial(self.m, self.key, noise_seed=self.noise_seed)
         b_arr = np.asarray(bodies, dtype=np.int32)
         n_used = int(ticks[-1])
         ctrl_out = np.asarray(self.controls[:n_used], dtype=np.float64).reshape(n_used, self.m.nu)
@@ -574,7 +583,7 @@ class Session:
         self.last_recipe = None
         self.policy_provenance = None
         self.last_audit = None
-        d = initial(self.m, self.key)
+        d = initial(self.m, self.key, noise_seed=self.noise_seed)
         f = frame(self.m, d, self.view, 0)
         self.samples, self.frames, self.controls = {0: state(self.m, d)}, {0: f}, []
         self._save_branch_state()
@@ -603,6 +612,7 @@ class Session:
         self.calibration = b['calibration']
         self.view = mj.MjData(self.m)
         self.key = b['key']
+        self.noise_seed = b.get('noise_seed')
         self.samples = dict(b['samples'])
         self.frames = dict(b['frames'])
         self.controls = list(b['controls'])
@@ -811,7 +821,7 @@ class Session:
         if not missing:
             return True, None
         max_need = max(missing)
-        d = initial(self.m, self.key)
+        d = initial(self.m, self.key, noise_seed=self.noise_seed)
         scratch = mj.MjData(self.m)
         if 0 in self.samples and float(np.max(np.abs(state(self.m, d) - self.samples[0]))) > 1e-9:
             return False, 'Initial state mismatch when reconstructing policy boundary snapshot.'
@@ -884,7 +894,7 @@ class Session:
             return dict(policy_provenance=self.policy_provenance, frames=list(self.frames.values()))
 
         # Require full native replay verification before claiming verified status!
-        nat_check = verify(self.m, self.key, self.controls, self.samples, self.frames)
+        nat_check = verify(self.m, self.key, self.controls, self.samples, self.frames, noise_seed=self.noise_seed)
         if not nat_check['ok']:
             self.policy_provenance = dict(
                 available=False, verified=False,
@@ -990,7 +1000,7 @@ class Session:
         return start_tick, steps, recipe, self.samples[start_tick], eff_prov
 
     def audit_counterfactual(self, q):
-        """Run paired Original vs Fixed Replay (open-loop) vs Reactive (or Direct rerun) counterfactual audit."""
+        """Run paired Original vs Fixed Replay vs Reactive (+ optional Feedback Handover) audit."""
         from hidden.controller_audit import build_audit_identity, run_counterfactual_audit
         start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         intervention = q.get('intervention')
@@ -999,25 +1009,32 @@ class Session:
         stride = int(q.get('stride', max(1, round(1.0 / (60.0 * float(self.m.opt.timestep))))))
         rules = q.get('rules') or None
         prompt = q.get('prompt')
+        handover_tick = int(q['handover_tick']) if q.get('handover_tick') is not None else None
         res = run_counterfactual_audit(
             self.m, snapshot, start_tick, steps, recipe, intervention,
             stride=stride, rules=rules, prompt=prompt,
+            handover_tick=handover_tick,
             include_full_traces=bool(q.get('include_full_traces', True)),
             collect_frames=bool(q.get('collect_frames', True)),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
         res['key'] = int(self.key)
+        res['noise_seed'] = self.noise_seed
         res['policy_provenance'] = eff_prov
         res['audit_identity'] = build_audit_identity(
             branch=self.branch_id, model_version=self.model_version, key=int(self.key),
+            noise_seed=self.noise_seed,
             start_tick=start_tick, steps=steps, recipe=recipe, rules=rules,
             body_id=int(intervention['body_id']), scale=float(intervention['scale']),
+            handover_tick=handover_tick,
         )
         self.last_audit = dict(
             start_tick=start_tick,
             steps=steps,
             intervention=res['intervention'],
+            handover_tick=handover_tick,
+            noise_seed=self.noise_seed,
             prompt=prompt,
             rules=rules or [],
             divergence=res['divergence'],
@@ -1039,10 +1056,37 @@ class Session:
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
         res['key'] = int(self.key)
+        res['noise_seed'] = self.noise_seed
         res['audit_identity'] = build_audit_identity(
             branch=self.branch_id, model_version=self.model_version, key=int(self.key),
+            noise_seed=self.noise_seed,
             start_tick=start_tick, steps=steps, recipe=recipe, rules=rules,
             body_id=int(q['body_id']), scale=1.0,
+        )
+        return res
+
+    def audit_handover_sweep(self, q):
+        """Discrete feedback-handover sweep across policy decision timestamps (command substitution)."""
+        from hidden.controller_audit import build_audit_identity, run_handover_sweep
+        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        intervention = q.get('intervention')
+        require(isinstance(intervention, dict) and 'body_id' in intervention and 'scale' in intervention,
+                'Provide an intervention with body_id and scale.')
+        handover_ticks = q.get('handover_ticks')
+        rules = q.get('rules') or None
+        res = run_handover_sweep(
+            self.m, snapshot, start_tick, steps, recipe, intervention,
+            handover_ticks=handover_ticks, rules=rules,
+        )
+        res['branch'] = self.branch_id
+        res['model_version'] = self.model_version
+        res['key'] = int(self.key)
+        res['noise_seed'] = self.noise_seed
+        res['audit_identity'] = build_audit_identity(
+            branch=self.branch_id, model_version=self.model_version, key=int(self.key),
+            noise_seed=self.noise_seed,
+            start_tick=start_tick, steps=steps, recipe=recipe, rules=rules,
+            body_id=int(intervention['body_id']), scale=float(intervention['scale']),
         )
         return res
 
@@ -1055,16 +1099,21 @@ class Session:
                 'Provide an intervention with body_id and scale.')
         factors = tuple(int(f) for f in (q.get('factors') or DEFAULT_STABILITY_FACTORS))
         rules = q.get('rules') or None
+        handover_tick = int(q['handover_tick']) if q.get('handover_tick') is not None else None
         res = run_counterfactual_stability(
-            self.m, snapshot, start_tick, steps, recipe, intervention, factors=factors, rules=rules,
+            self.m, snapshot, start_tick, steps, recipe, intervention,
+            factors=factors, rules=rules, handover_tick=handover_tick,
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
         res['key'] = int(self.key)
+        res['noise_seed'] = self.noise_seed
         res['audit_identity'] = build_audit_identity(
             branch=self.branch_id, model_version=self.model_version, key=int(self.key),
+            noise_seed=self.noise_seed,
             start_tick=start_tick, steps=steps, recipe=recipe, rules=rules,
             body_id=int(intervention['body_id']), scale=float(intervention['scale']),
+            handover_tick=handover_tick,
         )
         return res
 
@@ -1162,6 +1211,8 @@ class Session:
             return self.audit_counterfactual(q)
         if q['op']=='audit_sweep':
             return self.audit_sweep(q)
+        if q['op']=='audit_handover_sweep':
+            return self.audit_handover_sweep(q)
         if q['op']=='audit_stability':
             return self.audit_stability(q)
         if q['op']=='plan_confidence':
@@ -1182,11 +1233,14 @@ class Session:
             result=self.run(job.start,job.steps,job.winner,q['stride'],goal=job)
             return dict(**result,recipe=job.winner)
         if q['op']=='reset':
-            return self.reset(q['key'])
+            ns = int(q['noise_seed']) if q.get('noise_seed') is not None else None
+            return self.reset(q['key'], noise_seed=ns)
         if q['op']=='run':
             return self.run(q['start'],q['steps'],q['controller'],q['stride'])
         if q['op']=='trace':
             out = dict(key=self.key,ctrl=[u.tolist() for u in self.controls])
+            if self.noise_seed is not None:
+                out['noise_seed'] = self.noise_seed
             if self.calibration is not None:
                 out['calibration'] = self.calibration
             if self.policy_provenance is not None:
@@ -1201,7 +1255,7 @@ class Session:
             require(type(goal.start) is int and 0<=goal.start<len(self.controls) and
                     len(self.controls)-goal.start<=6000,'Invalid saved scenario interval.')
             validate(self.m,goal.rules,len(self.controls)-goal.start)
-            return verify(self.m,self.key,self.controls,self.samples,self.frames,goal)
+            return verify(self.m,self.key,self.controls,self.samples,self.frames,goal,noise_seed=self.noise_seed)
         raise ValueError('Unknown native operation.')
 
 

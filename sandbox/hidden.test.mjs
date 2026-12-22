@@ -245,7 +245,7 @@ try{
   await page.locator('#mjAuditCards .auditCard[data-run="fixed_replay"]').click()
   assert.match(await page.locator('#mjBadge').textContent(),/Fixed replay/)
   await page.locator('#mjAuditCards .auditCard[data-run="reactive"]').click()
-  assert.match(await page.locator('#mjBadge').textContent(),/Reactive/)
+  assert.match(await page.locator('#mjBadge').textContent(),/Full feedback|Reactive/)
   await page.waitForTimeout(350)
   await page.screenshot({path:resolve(evidenceDir,'editor_counterfactual_audit.png')})
 
@@ -387,16 +387,51 @@ try{
   assert.match(await page.locator('#mjAuditStabOut').textContent(),/100 Hz.*200 Hz.*400 Hz/s)
   await page.locator('#mjAuditTabCompare').click()
 
-  // Save .aiworld, reopen -> Replay verified + trajectory-consistent frozen policy + audit restored!
+  // Switch to Seed 21 (illustrative paired start) -> test interactive Feedback Handover (750 ms PASS / 1000 ms FAIL), sweep, stability, and .aiworld reopen!
+  await page.locator('#mjStartSeed').selectOption('21')
+  await page.waitForFunction(()=>document.querySelector('#mjAuditDock').hidden&&Number(document.querySelector('#mjSeek').max)===0)
+  await page.locator('#mjRun').click()
+  await page.waitForFunction(()=>document.querySelector('#mjCheck').textContent.includes('Replay verified')&&document.querySelector('#mjAuditPolicy').textContent.includes('Verified frozen AI policy'))
+  await page.locator('#mjAuditRun').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditDock').hidden&&!document.querySelector('#mjAuditHandoverBar').hidden)
+  await page.locator('#mjAuditHandoverBar .auditHoPresets button[data-ho-ms="750"]').click()
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards .auditCard[data-run="handover"]')?.textContent.includes('750 ms'))
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="handover"]').textContent(),/8\.24 m.*PASS/s,'Seed 21 at 750 ms handover must PASS (~8.24 m)')
+  assert.match(await page.locator('#mjAuditPlot svg').textContent(),/handover 750 ms/)
+  await page.waitForTimeout(300)
+  await page.screenshot({path:resolve(evidenceDir,'editor_learned_agent_handover.png')})
+
+  // Check 1000 ms handover on Seed 21 -> FAIL (~7.74 m)!
+  await page.locator('#mjAuditHandoverBar .auditHoPresets button[data-ho-ms="1000"]').click()
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards .auditCard[data-run="handover"]')?.textContent.includes('1000 ms'))
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="handover"]').textContent(),/7\.74 m.*FAIL/s,'Seed 21 at 1000 ms handover must FAIL (~7.74 m)')
+
+  // Sweep handover -> verify sweep rows and 32-start exploratory cohort context!
+  await page.locator('#mjAuditHoSweep').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneHandover').hidden&&document.querySelectorAll('#mjAuditHoOut tbody tr').length>=11)
+  assert.equal(await page.locator('#mjAuditHoCohort').isHidden(),false,'32-start exploratory cohort context should display for HalfCheetah 1.5x')
+  await page.locator('#mjAuditHoOut tbody tr[data-ho-tick="75"]').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneCompare').hidden&&document.querySelector('#mjAuditCards .auditCard[data-run="handover"]')?.textContent.includes('750 ms'))
+
+  // Stability check with handover_tick=75 on Seed 21 -> STABLE (3/3) across 100/200/400 Hz!
+  await page.locator('#mjAuditDockStab').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneStab').hidden&&document.querySelector('#mjAuditStabBadge').textContent.includes('STABLE (3/3)'))
+  assert.match(await page.locator('#mjAuditStabOut').textContent(),/Handover @ 750 ms/)
+  await page.locator('#mjAuditTabCompare').click()
+
+  // Save Seed 21 + handover .aiworld, reopen -> Replay verified + trajectory-consistent frozen policy + Handover @ 750 ms restored!
   const agDlP=page.waitForEvent('download')
   await page.locator('#mjSave').click()
   const agBytes=readFileSync(await (await agDlP).path())
+  const agJson=JSON.parse(agBytes.toString('utf8'))
+  assert.equal(agJson.world.context.extensions['mujoco.native'].noise_seed,21,'Saved .aiworld must preserve noise_seed=21')
+  assert.equal(agJson.world.context.extensions['mujoco.native'].audit?.handover_tick,75,'Saved .aiworld must preserve handover_tick=75')
   await page.locator('#mjClose').click()
   await page.waitForFunction(()=>!document.body.classList.contains('native'))
   await page.locator('#picker').setInputFiles({name:'halfcheetah-sac-audit.aiworld',mimeType:'application/json',buffer:agBytes})
   await page.waitForFunction(()=>document.body.classList.contains('native')&&document.querySelector('#mjCheck').textContent.includes('Replay verified')&&!document.querySelector('#mjAuditDock').hidden)
   assert.match(await page.locator('#mjAuditPolicy').textContent(),/Verified frozen AI policy.*trajectory-consistent/)
-  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="reactive"]').textContent(),/PASS/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="handover"]').textContent(),/750 ms.*PASS/s)
 
   // Tamper weights_sha256 in saved .aiworld -> Replay verified preserved, claims disabled with explicit mismatch!
   await page.locator('#mjClose').click()

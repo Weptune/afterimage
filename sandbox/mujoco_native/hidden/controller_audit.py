@@ -74,8 +74,10 @@ def build_audit_identity(
     rules: list[dict[str, Any]] | None,
     body_id: int,
     scale: float,
+    noise_seed: int | None = None,
+    handover_tick: int | None = None,
 ) -> dict[str, Any]:
-    """Canonical identity binding comparison, stability, and exported artifacts to the exact same audit."""
+    """Canonical identity binding comparison, handover, stability, and exported artifacts to the exact same audit."""
     pfp = policy_fingerprint(recipe)
     rdig = rules_digest(rules)
     sc_round = round(float(scale), 6)
@@ -83,12 +85,14 @@ def build_audit_identity(
         branch=str(branch),
         model_version=int(model_version),
         key=int(key),
+        noise_seed=int(noise_seed) if noise_seed is not None else None,
         start_tick=int(start_tick),
         steps=int(steps),
         policy_fingerprint=pfp,
         rules_digest=rdig,
         body_id=int(body_id),
         scale=sc_round,
+        handover_tick=int(handover_tick) if handover_tick is not None else None,
     )
     key_hex = hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
@@ -839,6 +843,71 @@ def _classify_regime(fixed_ok: bool | None, reactive_ok: bool | None) -> str:
     return "reactive_regresses"
 
 
+def _validate_handover_tick(
+    handover_tick: int | None,
+    steps: int,
+    frame_skip: int,
+    phase_offset: int,
+) -> int | None:
+    if handover_tick is None:
+        return None
+    ht = int(handover_tick)
+    require(0 <= ht <= steps, f"Handover tick must be in [0, {steps}] (got {ht}).")
+    if frame_skip > 1 and 0 < ht < steps:
+        require(
+            (phase_offset + ht) % frame_skip == 0,
+            f"Handover tick {ht} is not aligned with policy decision period (frame_skip={frame_skip}, phase={phase_offset}).",
+        )
+    return ht
+
+
+def _make_handover_apply_fn(
+    m: mj.MjModel,
+    recipe: dict[str, Any],
+    steps: int,
+    orig_ctrl: np.ndarray,
+    handover_tick: int,
+    *,
+    substeps: int = 1,
+    timing_box: list[float] | None = None,
+):
+    """Command-substitution handover controller (NOT sensor latency).
+
+    Holds the nominal `orig_ctrl[k]` for every tick `k < handover_tick`, then switches to live
+    closed-loop policy execution on the actual intervened state from `k >= handover_tick` onward,
+    preserving the exact decision phase.
+    """
+    if handover_tick >= steps:
+        def _apply_fixed_all(d, k):
+            d.ctrl[:] = orig_ctrl[k]
+        return _apply_fixed_all
+
+    if recipe.get("mode") == "learned":
+        from hidden.learned_policy import load_frozen_policy
+        pol = load_frozen_policy(recipe, m, substeps=substeps)
+        base_phase = int(recipe.get("phase_offset", 0)) % pol.frame_skip
+        live_phase = (base_phase + handover_tick) % pol.frame_skip
+        live_held = orig_ctrl[handover_tick - 1].copy() if handover_tick > 0 else recipe.get("held_ctrl")
+        live_fn = pol.make_apply_fn(
+            m, steps - handover_tick,
+            phase_offset=live_phase,
+            held_ctrl=live_held,
+            timing_box=timing_box,
+        )
+    else:
+        full_fn = controller(m, recipe, steps, substeps=substeps)
+        def live_fn(d, rel_k):
+            full_fn(d, handover_tick + rel_k)
+
+    def _apply_handover(d, k):
+        if k < handover_tick:
+            d.ctrl[:] = orig_ctrl[k]
+        else:
+            live_fn(d, k - handover_tick)
+
+    return _apply_handover
+
+
 def run_counterfactual_audit(
     m_base: mj.MjModel,
     snapshot: np.ndarray,
@@ -850,11 +919,12 @@ def run_counterfactual_audit(
     stride: int = 1,
     rules: list[dict[str, Any]] | None = None,
     prompt: str | None = None,
+    handover_tick: int | None = None,
     tol: float = DEFAULT_TOLERANCE,
     include_full_traces: bool = True,
     collect_frames: bool = True,
 ) -> dict[str, Any]:
-    """Run synchronized Original, Fixed Replay (open-loop), and Reactive (or Direct Rerun) rollouts."""
+    """Run synchronized Original, Fixed Replay (open-loop), Reactive, and optional Feedback Handover rollouts."""
     t0 = perf_counter()
     require(type(steps) is int and 1 <= steps <= 6000, "Audit horizon must be between 1 and 6000 solver steps.")
     require(type(stride) is int and stride >= 1, "Invalid audit frame stride.")
@@ -863,6 +933,9 @@ def run_counterfactual_audit(
 
     ctrl_spec = describe_controller_spec(m_base, recipe)
     is_reactive = bool(ctrl_spec["reactive"])
+    frame_skip = int(ctrl_spec.get("frame_skip", 1))
+    phase_off = int(recipe.get("phase_offset", 0)) % frame_skip
+    ht = _validate_handover_tick(handover_tick, steps, frame_skip, phase_off)
 
     int_kind = str(intervention.get("kind", "body_mass_scale"))
     require(int_kind == "body_mass_scale", f"Unsupported intervention kind: {int_kind!r}.")
@@ -933,6 +1006,22 @@ def run_counterfactual_audit(
     )
     react_ms = (perf_counter() - t_react0) * 1000.0
 
+    # 4. Optional Feedback Handover (command-substitution) run on `m_int`
+    run_handover = None
+    handover_ms_time = 0.0
+    if ht is not None:
+        t_ho0 = perf_counter()
+        apply_ho = _make_handover_apply_fn(
+            m_int, recipe, steps, orig_ctrl, ht, timing_box=inf_ms_box,
+        )
+        run_handover = _execute_and_verify_run(
+            m_int, snapshot, steps, apply_ho,
+            start_tick=start_tick, stride=stride, rules=rules,
+            track_body_id=body_id, move_body_id=move_body_id, tilt_body_id=tilt_body_id,
+            ctrl_spec=ctrl_spec, collect_frames=collect_frames,
+        )
+        handover_ms_time = (perf_counter() - t_ho0) * 1000.0
+
     dt = float(m_base.opt.timestep)
     obs_orig, obs_stride = _extract_observed_matrix(m_base, recipe, ctrl_spec, run_orig["qpos"], run_orig["qvel"])
     obs_react, _ = _extract_observed_matrix(m_int, recipe, ctrl_spec, run_react["qpos"], run_react["qvel"])
@@ -989,6 +1078,7 @@ def run_counterfactual_audit(
         orig_series_full = run_orig["tilt_deg"]
         fixed_series_full = run_fixed["tilt_deg"]
         react_series_full = run_react["tilt_deg"]
+        handover_series_full = run_handover["tilt_deg"] if run_handover is not None else None
     elif move_rule is not None and run_orig["move_xpos"] is not None:
         ax = int(move_rule.get("axis", 0))
         bname = mj.mj_id2name(m_base, mj.mjtObj.mjOBJ_BODY, move_body_id) or f"body_{move_body_id}"
@@ -1006,6 +1096,7 @@ def run_counterfactual_audit(
         orig_series_full = _disp_series(run_orig["move_xpos"])
         fixed_series_full = _disp_series(run_fixed["move_xpos"])
         react_series_full = _disp_series(run_react["move_xpos"])
+        handover_series_full = _disp_series(run_handover["move_xpos"]) if run_handover is not None else None
     else:
         if rules and rules[0].get("kind") == "joint":
             j0 = int(rules[0]["a"])
@@ -1029,6 +1120,10 @@ def run_counterfactual_audit(
         orig_series_full = run_orig["qpos"][:, plot_q_idx] if m_base.nq > 0 else np.zeros(steps + 1)
         fixed_series_full = run_fixed["qpos"][:, plot_q_idx] if m_base.nq > 0 else np.zeros(steps + 1)
         react_series_full = run_react["qpos"][:, plot_q_idx] if m_base.nq > 0 else np.zeros(steps + 1)
+        handover_series_full = (
+            (run_handover["qpos"][:, plot_q_idx] if m_base.nq > 0 else np.zeros(steps + 1))
+            if run_handover is not None else None
+        )
 
     # Primary plotted drive channel: choose the actuator with largest reactive difference (or first active drive)
     plot_u_idx = 0
@@ -1052,6 +1147,10 @@ def run_counterfactual_audit(
     dl_orig = _analyze_deadline_margin(m_base, run_orig, recipe, rules, steps, dt, is_reactive_policy=is_reactive, run_kind="original")
     dl_fixed = _analyze_deadline_margin(m_int, run_fixed, recipe, rules, steps, dt, is_reactive_policy=False, run_kind="fixed_replay")
     dl_react = _analyze_deadline_margin(m_int, run_react, recipe, rules, steps, dt, is_reactive_policy=is_reactive, run_kind="reactive")
+    dl_handover = (
+        _analyze_deadline_margin(m_int, run_handover, recipe, rules, steps, dt, is_reactive_policy=is_reactive, run_kind="handover")
+        if run_handover is not None else None
+    )
 
     # Downsampled arrays for fast UI drawing; full-resolution arrays for exact export reconstruction!
     p_idx = _downsample_indices(steps + 1, max_pts=240)
@@ -1152,6 +1251,11 @@ def run_counterfactual_audit(
             original_q=[float(v) for v in orig_series_full[p_idx]],
             fixed_q=[float(v) for v in fixed_series_full[p_idx]],
             reactive_q=[float(v) for v in react_series_full[p_idx]],
+            **({
+                "handover_q": [float(v) for v in handover_series_full[p_idx]],
+                "handover_tick": ht,
+                "handover_ms": _to_ms(ht),
+            } if handover_series_full is not None else {}),
             primary_u_idx=plot_u_idx,
             primary_u_label=plot_u_label,
             primary_u_unit=plot_u_unit,
@@ -1160,16 +1264,41 @@ def run_counterfactual_audit(
             ctrl_time_s=[round(float(k) * dt, 5) for k in u_idx.tolist()],
             original_u=[float(v) for v in run_orig["ctrl"][u_idx, plot_u_idx]] if m_base.nu > 0 else [],
             reactive_u=[float(v) for v in run_react["ctrl"][u_idx, plot_u_idx]] if m_base.nu > 0 else [],
+            **({
+                "handover_u": [float(v) for v in run_handover["ctrl"][u_idx, plot_u_idx]] if m_base.nu > 0 else [],
+            } if run_handover is not None else {}),
         ),
         runs=dict(
             original=_run_payload(run_orig, "Original", dl_orig),
             fixed_replay=_run_payload(run_fixed, "Fixed replay", dl_fixed),
             reactive=_run_payload(run_react, react_label, dl_react),
+            **({
+                "handover": _run_payload(run_handover, f"Handover @ {round(ht * dt * 1000.0):d} ms", dl_handover),
+            } if run_handover is not None else {}),
+        ),
+        handover=(
+            dict(
+                tick=ht,
+                ms=_to_ms(ht),
+                decisions=ht // frame_skip if frame_skip > 0 else ht,
+                frame_skip=frame_skip,
+                point_mj=[round(float(c), 5) for c in run_handover["xpos_track"][ht]] if run_handover["xpos_track"] is not None else None,
+                first_control_tick_vs_fixed=_first_diff_index(run_fixed["ctrl"], run_handover["ctrl"], tol),
+                first_control_ms_vs_fixed=_to_ms(_first_diff_index(run_fixed["ctrl"], run_handover["ctrl"], tol)),
+                first_position_tick_vs_fixed=_first_diff_index(run_fixed["qpos"], run_handover["qpos"], tol),
+                first_position_ms_vs_fixed=_to_ms(_first_diff_index(run_fixed["qpos"], run_handover["qpos"], tol)),
+                goal_ok=run_handover["goal"]["ok"] if run_handover["goal"] else None,
+                replay_ok=run_handover["verification"]["ok"],
+                regime_vs_fixed=_classify_regime(g_fixed["ok"] if g_fixed else None, run_handover["goal"]["ok"] if run_handover["goal"] else None),
+                note="Command substitution experiment (holds nominal commands before handover); does not model sensor latency.",
+            )
+            if run_handover is not None else None
         ),
         timings_ms=dict(
             original=round(orig_ms, 2),
             fixed_replay=round(fixed_ms, 2),
             reactive=round(react_ms, 2),
+            **({"handover": round(handover_ms_time, 2)} if run_handover is not None else {}),
             inference=round(inf_ms_box[0], 3),
             total=round(total_ms, 2),
         ),
@@ -1252,6 +1381,100 @@ def run_counterfactual_sweep(
     )
 
 
+def run_handover_sweep(
+    m_base: mj.MjModel,
+    snapshot: np.ndarray,
+    start_tick: int,
+    steps: int,
+    recipe: dict[str, Any],
+    intervention: dict[str, Any],
+    handover_ticks: list[int] | tuple[int, ...] | None = None,
+    *,
+    rules: list[dict[str, Any]] | None = None,
+    tol: float = DEFAULT_TOLERANCE,
+) -> dict[str, Any]:
+    """Sweep feedback handover timestamps (command substitution) without assuming monotonicity."""
+    t0 = perf_counter()
+    require(type(steps) is int and 1 <= steps <= 6000, "Handover sweep horizon must be in [1, 6000].")
+    if rules:
+        validate(m_base, rules, steps)
+    ctrl_spec = describe_controller_spec(m_base, recipe)
+    body_id = int(intervention["body_id"])
+    scale = float(intervention["scale"])
+    m_int, int_meta = apply_mass_intervention(m_base, body_id, scale)
+    dt_base = float(m_base.opt.timestep)
+    frame_skip = int(ctrl_spec.get("frame_skip", 1))
+    phase_off = int(recipe.get("phase_offset", 0)) % frame_skip
+    tilt_body_id = _first_topple_body(rules)
+    move_rule = next((r for r in (rules or []) if r.get("kind") in ("move", "displace") and 0 < int(r["a"]) < m_base.nbody), None)
+    move_body_id = int(move_rule["a"]) if move_rule is not None else None
+
+    if handover_ticks is None:
+        if frame_skip == 5 and steps == 250 and phase_off == 0:
+            ticks_use = [0, 5, 35, 40, 45, 50, 60, 75, 100, 125, 250]
+        else:
+            first_dec = (frame_skip - phase_off) % frame_skip
+            cand = [0] + list(range(first_dec, steps, frame_skip)) + [steps]
+            cand = sorted(set(cand))
+            if len(cand) > 12:
+                idx = np.unique(np.rint(np.linspace(0, len(cand) - 1, 12)).astype(int))
+                ticks_use = [cand[i] for i in idx]
+            else:
+                ticks_use = cand
+    else:
+        ticks_use = [int(_validate_handover_tick(int(t), steps, frame_skip, phase_off)) for t in handover_ticks]
+
+    # Run unmodified baseline once to get the nominal command log
+    r_nom = _execute_and_verify_run(
+        m_base, snapshot, steps, controller(m_base, recipe, steps),
+        start_tick=start_tick, stride=steps, rules=rules,
+        track_body_id=body_id, move_body_id=move_body_id, tilt_body_id=tilt_body_id,
+        ctrl_spec=ctrl_spec, collect_frames=False,
+    )
+    orig_ctrl = r_nom["ctrl"]
+    nom_val = float(r_nom["goal"]["rows"][0]["value"]) if (r_nom["goal"] and r_nom["goal"].get("rows") and r_nom["goal"]["rows"][0].get("value") is not None) else float(r_nom["qpos"][-1, 0])
+
+    rows = []
+    for ht in ticks_use:
+        apply_ho = _make_handover_apply_fn(m_int, recipe, steps, orig_ctrl, ht)
+        r_ho = _execute_and_verify_run(
+            m_int, snapshot, steps, apply_ho,
+            start_tick=start_tick, stride=steps, rules=rules,
+            track_body_id=body_id, move_body_id=move_body_id, tilt_body_id=tilt_body_id,
+            ctrl_spec=ctrl_spec, collect_frames=False,
+        )
+        val = float(r_ho["goal"]["rows"][0]["value"]) if (r_ho["goal"] and r_ho["goal"].get("rows") and r_ho["goal"]["rows"][0].get("value") is not None) else float(r_ho["qpos"][-1, 0])
+        first_c = _first_diff_index(orig_ctrl, r_ho["ctrl"], tol)
+        rows.append(dict(
+            handover_tick=ht,
+            handover_ms=round(ht * dt_base * 1000.0, 2),
+            decisions=ht // frame_skip if frame_skip > 0 else ht,
+            goal_ok=r_ho["goal"]["ok"] if r_ho["goal"] else None,
+            primary_value=round(val, 4),
+            loss=round(float(r_ho["goal"]["loss"]), 5) if r_ho["goal"] else None,
+            replay_ok=r_ho["verification"]["ok"],
+            first_ctrl_tick_vs_fixed=first_c,
+        ))
+
+    clean_oks = [r["goal_ok"] for r in rows if r["goal_ok"] is not None]
+    non_monotonic = sum(1 for a, b in zip(clean_oks, clean_oks[1:]) if a != b) >= 2
+    return dict(
+        intervention=int_meta,
+        start_tick=int(start_tick),
+        steps=int(steps),
+        dt=dt_base,
+        frame_skip=frame_skip,
+        control_hz=round(1.0 / (dt_base * frame_skip), 2),
+        nominal_ok=r_nom["goal"]["ok"] if r_nom["goal"] else None,
+        nominal_value=round(nom_val, 4),
+        nominal_replay_ok=r_nom["verification"]["ok"],
+        rows=rows,
+        non_monotonic=non_monotonic,
+        note="Command substitution sweep: nominal commands held strictly before handover, then live feedback thereafter. Does not model sensor latency or establish a universal recovery cutoff.",
+        elapsed_ms=round((perf_counter() - t0) * 1000.0, 2),
+    )
+
+
 def run_counterfactual_stability(
     m_base: mj.MjModel,
     snapshot: np.ndarray,
@@ -1262,12 +1485,13 @@ def run_counterfactual_stability(
     *,
     factors: tuple[int, ...] = DEFAULT_STABILITY_FACTORS,
     rules: list[dict[str, Any]] | None = None,
+    handover_tick: int | None = None,
 ) -> dict[str, Any]:
     """Check sensitivity to MuJoCo integration frequency (1x / 2x / 4x substeps) at a FROZEN control period.
 
     Holds physical horizon, initial snapshot, physical parameters, goal, and controller update period
     strictly fixed. Reports unmodified baseline, recorded 1x fixed replay, freshly rematched fixed
-    replay, and reactive execution separately at every frequency.
+    replay, reactive execution, and (when requested) handover execution separately at every frequency.
     """
     t0 = perf_counter()
     require(type(steps) is int and 1 <= steps <= 6000, "Stability check horizon must be between 1 and 6000 steps.")
@@ -1283,6 +1507,8 @@ def run_counterfactual_stability(
     scale = float(intervention["scale"])
     dt_base = float(m_base.opt.timestep)
     frame_skip = int(ctrl_spec.get("frame_skip", 1))
+    phase_off = int(recipe.get("phase_offset", 0)) % frame_skip
+    ht = _validate_handover_tick(handover_tick, steps, frame_skip, phase_off)
     phys_base_hz = round(1.0 / dt_base, 2)
     ctrl_hz = round(1.0 / (dt_base * frame_skip), 2)
     tilt_body_id = _first_topple_body(rules)
@@ -1338,6 +1564,25 @@ def run_counterfactual_stability(
             ctrl_spec=ctrl_spec, collect_frames=False, substeps=factor,
         )
 
+        # 5. Optional Feedback Handover at this rate (both rate-matched nominal log and 1x nominal log)
+        r_ho_rem = None
+        r_ho_same = None
+        if ht is not None:
+            r_ho_rem = _execute_and_verify_run(
+                m_int_f, snapshot, steps,
+                _make_handover_apply_fn(m_int_f, recipe, steps, nom_ctrl_f, ht, substeps=factor),
+                start_tick=start_tick, stride=steps, rules=rules,
+                track_body_id=body_id, tilt_body_id=tilt_body_id,
+                ctrl_spec=ctrl_spec, collect_frames=False, substeps=factor,
+            )
+            r_ho_same = _execute_and_verify_run(
+                m_int_f, snapshot, steps,
+                _make_handover_apply_fn(m_int_f, recipe, steps, recorded_1x_ctrl, ht, substeps=factor),
+                start_tick=start_tick, stride=steps, rules=rules,
+                track_body_id=body_id, tilt_body_id=tilt_body_id,
+                ctrl_spec=ctrl_spec, collect_frames=False, substeps=factor,
+            )
+
         def _pack(r: dict[str, Any]) -> dict[str, Any]:
             val = float(r["goal"]["rows"][0]["value"]) if (r["goal"] and r["goal"].get("rows") and r["goal"]["rows"][0].get("value") is not None) else float(r["qpos"][-1, 0])
             return dict(
@@ -1347,7 +1592,7 @@ def run_counterfactual_stability(
                 replay_ok=r["verification"]["ok"],
             )
 
-        settings_out.append(dict(
+        row_entry = dict(
             substeps=int(factor),
             physics_hz=round(phys_base_hz * factor, 2),
             control_hz=ctrl_hz,
@@ -1362,13 +1607,18 @@ def run_counterfactual_stability(
                 r_fix_same["goal"]["ok"] if r_fix_same["goal"] else None,
                 r_react["goal"]["ok"] if r_react["goal"] else None,
             ),
-        ))
+        )
+        if r_ho_rem is not None and r_ho_same is not None:
+            row_entry["handover_rematched"] = _pack(r_ho_rem)
+            row_entry["handover_same_log"] = _pack(r_ho_same)
+        settings_out.append(row_entry)
 
     all_replays_ok = all(
         s["baseline"]["replay_ok"]
         and s["fixed_same_log"]["replay_ok"]
         and s["fixed_rematched"]["replay_ok"]
         and s["reactive"]["replay_ok"]
+        and (ht is None or (s["handover_rematched"]["replay_ok"] and s["handover_same_log"]["replay_ok"]))
         for s in settings_out
     )
 
@@ -1389,8 +1639,12 @@ def run_counterfactual_stability(
             fixed_same_log_stable=None,
             fixed_rematched_stable=None,
             reactive_stable=None,
+            handover_rematched_stable=None,
+            handover_same_log_stable=None,
             same_log_stable=None,
             paired_effect_stable=None,
+            handover_tick=ht,
+            handover_ms=round(ht * dt_base * 1000.0, 2) if ht is not None else None,
             intervention=int_meta,
             control_hz=ctrl_hz,
             horizon_s=round(steps * dt_base, 6),
@@ -1404,12 +1658,20 @@ def run_counterfactual_stability(
     fix_same_oks = [s["fixed_same_log"]["ok"] for s in settings_out]
     fix_rem_oks = [s["fixed_rematched"]["ok"] for s in settings_out]
     react_oks = [s["reactive"]["ok"] for s in settings_out]
+    ho_rem_oks = [s["handover_rematched"]["ok"] for s in settings_out] if ht is not None else None
+    ho_same_oks = [s["handover_same_log"]["ok"] for s in settings_out] if ht is not None else None
 
-    # Separate explicit same-log metric vs all-displayed-columns metric
+    # Separate explicit same-log metric vs all-displayed-columns metric (including handover when requested)
     same_log_tuples = [(s["baseline"]["ok"], s["fixed_same_log"]["ok"], s["reactive"]["ok"]) for s in settings_out]
     same_log_agree = sum(1 for tup in same_log_tuples if tup == same_log_tuples[0])
     all_col_tuples = [
-        (s["baseline"]["ok"], s["fixed_same_log"]["ok"], s["fixed_rematched"]["ok"], s["reactive"]["ok"])
+        (
+            s["baseline"]["ok"],
+            s["fixed_same_log"]["ok"],
+            s["fixed_rematched"]["ok"],
+            s["reactive"]["ok"],
+            *(((s["handover_rematched"]["ok"], s["handover_same_log"]["ok"]) if ht is not None else ())),
+        )
         for s in settings_out
     ]
     all_col_agree = sum(1 for tup in all_col_tuples if tup == all_col_tuples[0])
@@ -1418,6 +1680,8 @@ def run_counterfactual_stability(
     fixed_same_stable = len(set(fix_same_oks)) <= 1
     fixed_rematched_stable = len(set(fix_rem_oks)) <= 1
     reactive_stable = len(set(react_oks)) <= 1
+    handover_rem_stable = (len(set(ho_rem_oks)) <= 1) if ho_rem_oks is not None else None
+    handover_same_stable = (len(set(ho_same_oks)) <= 1) if ho_same_oks is not None else None
     same_log_stable = (same_log_agree == len(settings_out)) and all_replays_ok
     paired_effect_stable = (all_col_agree == len(settings_out)) and all_replays_ok
 
@@ -1436,6 +1700,10 @@ def run_counterfactual_stability(
         warnings.append("Fixed-command replay (1× recorded log) outcome changes across integration frequencies.")
     elif not fixed_rematched_stable:
         warnings.append("Rate-matched fixed-command replay outcome changes across integration frequencies.")
+    if handover_rem_stable is False:
+        warnings.append(f"Handover ({round(ht * dt_base * 1000.0):d} ms, rate-matched nominal log) outcome flips across integration frequencies.")
+    if handover_same_stable is False:
+        warnings.append(f"Handover ({round(ht * dt_base * 1000.0):d} ms, 1× recorded log) outcome flips across integration frequencies.")
 
     if not all_replays_ok:
         status = "REPLAY_MISMATCH"
@@ -1454,8 +1722,12 @@ def run_counterfactual_stability(
         fixed_same_log_stable=fixed_same_stable,
         fixed_rematched_stable=fixed_rematched_stable,
         reactive_stable=reactive_stable,
+        handover_rematched_stable=handover_rem_stable,
+        handover_same_log_stable=handover_same_stable,
         same_log_stable=same_log_stable,
         paired_effect_stable=paired_effect_stable,
+        handover_tick=ht,
+        handover_ms=round(ht * dt_base * 1000.0, 2) if ht is not None else None,
         intervention=int_meta,
         control_hz=ctrl_hz,
         horizon_s=round(steps * dt_base, 6),

@@ -28,7 +28,8 @@ export async function openNative(app,packet,exit,demo){
     let result=info
     const m=info.model
     const stride=interval(m)
-    if(demo===true||pkg.key!==undefined)result=await request('reset',{key:demo===true?0:pkg.key})
+    if(demo===true||pkg.key!==undefined||pkg.noise_seed!==undefined)
+      result=await request('reset',{key:demo===true?0:(pkg.key??-1),...(pkg.noise_seed!==undefined&&pkg.noise_seed!==null?{noise_seed:pkg.noise_seed}:{})})
     let policyProv=null
     if(pkg.ctrl?.length){
       if(!Array.isArray(pkg.ctrl)||pkg.ctrl.length>30000)throw Error('Invalid native control log.')
@@ -51,7 +52,7 @@ export async function openNative(app,packet,exit,demo){
       }
     }
     const panel=new NativePanel(app,packet,info,request,exit)
-    panel.start(result,demo,{policyProv,savedAudit:pkg.audit||null})
+    panel.start(result,demo,{policyProv,savedAudit:pkg.audit||null,noiseSeed:pkg.noise_seed??null})
     if(pkg.scenario&&result.verification){
       $('mjClose').disabled=true
       try{await panel.scenario.restore(pkg.scenario)}
@@ -103,6 +104,16 @@ class NativePanel{
     $('mjKey').value=String(result.key)
     const availPols=this.info.available_policies||[]
     this.availablePolicies=availPols
+    this.noiseSeed=opts.noiseSeed??result.noise_seed??null
+    if($('mjSeedWrap')){
+      $('mjSeedWrap').hidden=!(availPols.length||this.noiseSeed!==null)
+      if($('mjStartSeed')){
+        const sVal=this.noiseSeed!==null?String(this.noiseSeed):''
+        if(sVal&&![...$('mjStartSeed').options].some(o=>o.value===sVal))
+          $('mjStartSeed').add(new Option('Seed '+sVal+' · paired start',sVal))
+        $('mjStartSeed').value=sVal
+      }
+    }
     options('mjLearnedPolicy',availPols.length?availPols.map(p=>[p.name,p.policy_id]):[['None compatible','']])
     const settings=nativePackage(this.packet).settings
     const stored=settings&&['direct','pd','learned'].includes(settings.mode)&&
@@ -139,6 +150,8 @@ class NativePanel{
     this.policyProvenance=opts.policyProv||result.policy_provenance||null
     this.activeAudit=null
     this.activeSweep=null
+    this.activeHandoverSweep=null
+    this.activeHandoverTick=null
     this.activeStability=null
     this.auditNonce=0
     this.auditTab='compare'
@@ -146,6 +159,7 @@ class NativePanel{
     this.originalFrames=null
     this.activeBranch='original'
     if($('mjAuditDock'))$('mjAuditDock').hidden=true
+    document.body.classList.remove('audit-open')
     this.invalidateAuditDerived()
     this.update(result)
     this.scenario=new ScenarioPanel(this,demo)
@@ -174,10 +188,34 @@ class NativePanel{
     click('mjConfBtn',()=>this.checkPlanConfidence())
     click('mjAuditRun',()=>this.runAudit())
     click('mjAuditSweep',()=>this.runAuditSweep())
+    click('mjAuditHoSweep',()=>this.runAuditHandoverSweep())
+    click('mjAuditFit',()=>{if(this.activeAudit)this.view.fitAudit(this.activeAudit);else this.fit()})
     click('mjAuditStabBtn',()=>this.runAuditStability('sidebar'))
     click('mjAuditDockStab',()=>this.runAuditStability('dock'))
     click('mjAuditExport',()=>this.exportAuditJson())
     click('mjAuditExit',()=>this.exitAuditView())
+    if($('mjStartSeed'))on('mjStartSeed','change',()=>this.reset())
+    if($('mjHandoverSlider')){
+      on('mjHandoverSlider','input',()=>this.syncHandoverReadout())
+      on('mjHandoverSlider','change',()=>{
+        const fskip=this.activeAudit?.controller_spec?.frame_skip||1
+        const maxSteps=this.activeAudit?.steps||0
+        const dec=+$('mjHandoverSlider').value
+        const tk=Math.min(maxSteps,dec*fskip)
+        this.runAudit(null,tk)
+      })
+    }
+    for(const btn of document.querySelectorAll('#mjAuditHandoverBar .auditHoPresets button')){
+      btn.addEventListener('click',()=>{
+        if(!this.activeAudit)return
+        const ms=Number(btn.dataset.hoMs)
+        const dt=this.activeAudit.dt||this.model.dt
+        const fskip=this.activeAudit.controller_spec?.frame_skip||1
+        const raw=Math.round(ms/(dt*1000))
+        const aligned=raw>=this.activeAudit.steps?this.activeAudit.steps:Math.round(raw/fskip)*fskip
+        this.runAudit(null,Math.max(0,Math.min(this.activeAudit.steps,aligned)))
+      },{signal:this.abort.signal})
+    }
     for(const btn of document.querySelectorAll('#mjAuditDock .auditDockTabs button')){
       btn.addEventListener('click',()=>this.selectAuditTab(btn.dataset.tab),{signal:this.abort.signal})
     }
@@ -332,9 +370,13 @@ class NativePanel{
   invalidateAuditDerived(){
     this.auditNonce=(this.auditNonce||0)+1
     this.activeSweep=null
+    this.activeHandoverSweep=null
     this.activeStability=null
     if($('mjAuditSweepOut'))$('mjAuditSweepOut').replaceChildren()
     if($('mjAuditSweepMeta'))$('mjAuditSweepMeta').replaceChildren()
+    if($('mjAuditHoOut'))$('mjAuditHoOut').replaceChildren()
+    if($('mjAuditHoMeta'))$('mjAuditHoMeta').replaceChildren()
+    if($('mjAuditHoCohort'))$('mjAuditHoCohort').hidden=true
     if($('mjAuditStabOut'))$('mjAuditStabOut').textContent='Click "Check stability" to evaluate 1×, 2×, and 4× physics substeps at the frozen controller update period.'
     if($('mjAuditStabBadge')){
       $('mjAuditStabBadge').className='auditPill neutral'
@@ -345,10 +387,22 @@ class NativePanel{
   selectAuditTab(tab){
     this.auditTab=tab
     $('mjAuditPaneCompare').hidden=tab!=='compare'
+    if($('mjAuditPaneHandover'))$('mjAuditPaneHandover').hidden=tab!=='handover'
     $('mjAuditPaneSweep').hidden=tab!=='sweep'
     $('mjAuditPaneStab').hidden=tab!=='stability'
     for(const btn of document.querySelectorAll('#mjAuditDock .auditDockTabs button'))
       btn.classList.toggle('active',btn.dataset.tab===tab)
+  }
+  syncHandoverReadout(){
+    const a=this.activeAudit
+    if(!a||!$('mjHandoverSlider'))return
+    const fskip=a.controller_spec?.frame_skip||1
+    const dec=+$('mjHandoverSlider').value
+    const tk=Math.min(a.steps,dec*fskip)
+    const ms=Math.round(tk*a.dt*1000)
+    $('mjHandoverVal').textContent=tk===0?'0 ms (full feedback)':tk>=a.steps?ms+' ms (fixed replay)':ms+' ms ('+dec+' steps)'
+    for(const btn of document.querySelectorAll('#mjAuditHandoverBar .auditHoPresets button'))
+      btn.classList.toggle('active',Math.abs(Number(btn.dataset.hoMs)-ms)<1)
   }
   syncAuditPolicyUI(){
     const el=$('mjAuditPolicy')
@@ -385,19 +439,21 @@ class NativePanel{
       if(sc>=0.25&&sc<=5.0)$('mjAuditScale').value=String(sc)
       $('mjAuditScaleNum').value=sc.toFixed(2)
       this.syncAuditScaleUI()
+      const ht=saved.handover_tick!==undefined&&saved.handover_tick!==null?Number(saved.handover_tick):null
       const res=await this.request('audit_counterfactual',{
         start:saved.start_tick,steps:saved.steps,
         intervention:{kind:saved.intervention.kind||'body_mass_scale',body_id:saved.intervention.body_id,scale:sc},
         stride:interval(this.model),
+        ...(ht!==null?{handover_tick:ht}:{}),
         ...(saved.rules?.length?{rules:saved.rules}:{}),
         ...(saved.prompt?{prompt:saved.prompt}:{})
       })
-      if(!this.closed)this.applyAuditResult(res,'reactive')
+      if(!this.closed)this.applyAuditResult(res,res.runs.handover?'handover':'reactive')
     }catch(e){
       if(!this.closed)this.status('Restored replay; could not rerun saved audit: '+e.message,true)
     }
   }
-  runAudit(overrideScale=null){
+  runAudit(overrideScale=null,overrideHandoverTick=undefined){
     this.task(async()=>{
       if(overrideScale!==null){
         if(overrideScale>=0.25&&overrideScale<=5.0)$('mjAuditScale').value=String(overrideScale)
@@ -409,26 +465,53 @@ class NativePanel{
       const scale=this.getAuditScale()
       if(!(bodyId>0))throw Error('Choose a dynamic body to intervene on.')
       const parsed=this.scenario?.parsed
-      this.status('Running synchronized Original, Fixed Replay, and Reactive audit ('+scale.toFixed(2)+'× mass)…')
+      const ht=overrideHandoverTick!==undefined?overrideHandoverTick:this.activeHandoverTick
+      const hoTag=ht!==null&&ht!==undefined?' · handover '+Math.round(ht*this.model.dt*1000)+' ms':''
+      this.status('Running synchronized audit ('+scale.toFixed(2)+'× mass'+hoTag+')…')
       const res=await this.request('audit_counterfactual',{
         intervention:{kind:'body_mass_scale',body_id:bodyId,scale},
         stride:interval(this.model),
+        ...(ht!==null&&ht!==undefined?{handover_tick:ht}:{}),
         ...(parsed?{rules:parsed.goal.rules,prompt:$('mjPrompt').value.trim()}:{})
       })
       if(this.closed||nonce!==this.auditNonce)return
+      this.activeHandoverTick=ht!==undefined?ht:null
       this.activeStability=null
       $('mjAuditStabBadge').className='auditPill neutral'
       $('mjAuditStabBadge').textContent='Stability: not checked'
       $('mjAuditStabOut').textContent='Click "Check stability" to evaluate 1×, 2×, and 4× physics substeps at the frozen controller update period.'
-      this.applyAuditResult(res,'reactive')
+      this.applyAuditResult(res,res.runs.handover?'handover':'reactive')
       this.selectAuditTab('compare')
       const d=res.divergence
       this.status('Counterfactual audit ready in '+Math.round(res.timings_ms.total)+' ms · '+
-        (!res.controller_spec.reactive
-          ?'open-loop direct controls (no feedback reaction).'
-          :d.first_control_tick_vs_original!==null
-            ?'controller reacted at tick '+d.first_control_tick_vs_original+' ('+d.first_control_ms_vs_original+' ms).'
-            :'identical commands (no intervention divergence).'))
+        (res.handover
+          ?'handover @ '+Math.round(res.handover.ms)+' ms ('+(res.handover.goal_ok===null?'unscored':res.handover.goal_ok?'PASS':'FAIL')+').'
+          :!res.controller_spec.reactive
+            ?'open-loop direct controls (no feedback reaction).'
+            :d.first_control_tick_vs_original!==null
+              ?'controller reacted at tick '+d.first_control_tick_vs_original+' ('+d.first_control_ms_vs_original+' ms).'
+              :'identical commands (no intervention divergence).'))
+    })
+  }
+  runAuditHandoverSweep(){
+    this.task(async()=>{
+      const nonce=this.auditNonce
+      const bodyId=+$('mjAuditBody').value
+      const scale=this.getAuditScale()
+      if(!(bodyId>0))throw Error('Choose a dynamic body first.')
+      const parsed=this.scenario?.parsed
+      this.status('Sweeping feedback handover delays ('+scale.toFixed(2)+'× mass)…')
+      const res=await this.request('audit_handover_sweep',{
+        intervention:{kind:'body_mass_scale',body_id:bodyId,scale},
+        ...(parsed?{rules:parsed.goal.rules}:{})
+      })
+      if(this.closed||nonce!==this.auditNonce)return
+      this.activeHandoverSweep=res
+      $('mjAuditDock').hidden=false
+      document.body.classList.add('audit-open')
+      this.renderHandoverSweep(res)
+      this.selectAuditTab('handover')
+      this.status('Handover sweep finished in '+Math.round(res.elapsed_ms)+' ms across '+res.rows.length+' decision times. Click any row to inspect.')
     })
   }
   runAuditSweep(){
@@ -474,10 +557,12 @@ class NativePanel{
       }
       const bound=this.activeAudit
       const iv=bound.intervention
-      this.status('Checking numerical stability for '+iv.body_name+' ('+iv.scale.toFixed(2)+'×) across 1×, 2×, and 4× substeps…')
+      const ht=bound.handover?.tick??null
+      this.status('Checking numerical stability for '+iv.body_name+' ('+iv.scale.toFixed(2)+'×'+(ht!==null?' · handover '+Math.round(ht*bound.dt*1000)+' ms':'')+') across 1×, 2×, and 4× substeps…')
       const res=await this.request('audit_stability',{
         start:bound.start_tick,steps:bound.steps,
         intervention:{kind:'body_mass_scale',body_id:iv.body_id,scale:iv.scale},
+        ...(ht!==null?{handover_tick:ht}:{}),
         ...(bound.rules?.length?{rules:bound.rules}:{})
       })
       if(this.closed||nonce!==this.auditNonce)return
@@ -495,17 +580,32 @@ class NativePanel{
   applyAuditResult(res,viewMode='reactive'){
     if(!this.originalFrames)this.originalFrames=this.frames
     this.activeAudit=res
-    this.auditViewMode=viewMode
+    this.activeHandoverTick=res.handover?.tick??null
+    this.auditViewMode=res.runs[viewMode]?viewMode:'reactive'
     $('mjAuditDock').hidden=false
+    document.body.classList.add('audit-open')
     this.updateAuditDockHeader()
-    const allRepOk=['original','fixed_replay','reactive'].every(k=>res.runs[k].verification.ok)
+    const runKeys=Object.keys(res.runs)
+    const allRepOk=runKeys.every(k=>res.runs[k].verification.ok)
     $('mjAuditReplayBadge').className='auditPill '+(allRepOk?'replay':'sensitive')
     $('mjAuditReplayBadge').textContent=allRepOk?'Replay: PASSED':'Replay: MISMATCH'
+    if($('mjAuditHandoverBar')){
+      const showHo=Boolean(res.controller_spec?.reactive)
+      $('mjAuditHandoverBar').hidden=!showHo
+      if(showHo){
+        const fskip=res.controller_spec.frame_skip||1
+        const maxDec=Math.max(1,Math.floor(res.steps/fskip))
+        $('mjHandoverSlider').max=String(maxDec)
+        $('mjHandoverSlider').value=String(Math.round((res.handover?.tick??0)/fskip))
+        this.syncHandoverReadout()
+      }
+    }
     this.view.showAuditPaths(res)
     this.renderAuditCards()
     this.renderAuditDivergence()
     this.renderAuditPlot(0)
-    this.switchAuditPlaybackRun(viewMode,true)
+    this.switchAuditPlaybackRun(this.auditViewMode,true)
+    this.view.fitAudit(res)
     this.syncHiddenButtons()
   }
   switchAuditPlaybackRun(mode,jumpEnd=false){
@@ -526,8 +626,10 @@ class NativePanel{
   exitAuditView(quiet=false){
     const curAbsTick=this.frames?.[this.index]?.abs_tick??this.frames?.[this.index]?.tick??0
     this.activeAudit=null
+    this.activeHandoverTick=null
     this.view.clearPaths()
     $('mjAuditDock').hidden=true
+    document.body.classList.remove('audit-open')
     if(this.originalFrames){
       this.frames=this.originalFrames
       this.originalFrames=null
@@ -563,7 +665,8 @@ class NativePanel{
     const items=[
       {key:'original',cls:'orig',title:'Original',sub:'1.00× world'},
       {key:'fixed_replay',cls:'fixed',title:'Fixed replay',sub:a.intervention.scale.toFixed(2)+'× · same u'},
-      {key:'reactive',cls:'react',title:isReact?'Reactive':'Direct rerun',sub:a.intervention.scale.toFixed(2)+'× · '+(isReact?'closed-loop':'open-loop')},
+      {key:'reactive',cls:'react',title:isReact?'Full feedback':'Direct rerun',sub:a.intervention.scale.toFixed(2)+'× · '+(isReact?'closed-loop':'open-loop')},
+      ...(a.runs.handover?[{key:'handover',cls:'ho',title:'Handover @ '+Math.round(a.handover.ms)+' ms',sub:a.intervention.scale.toFixed(2)+'× · '+a.handover.decisions+' steps'}]:[]),
     ]
     box.replaceChildren(...items.map(it=>{
       const r=a.runs[it.key]
@@ -647,11 +750,11 @@ class NativePanel{
       const span=Math.max(1e-6,hi-lo)
       return ticks.map((tk,i)=>sx(tk).toFixed(1)+','+(y0+h-((vals[i]-lo)/span)*h).toFixed(1)).join(' ')
     }
-    const allQ=[...p.original_q,...p.fixed_q,...p.reactive_q,...(p.goal_target!==null?[p.goal_target]:[]),...(p.goal_band||[])]
+    const allQ=[...p.original_q,...p.fixed_q,...p.reactive_q,...(p.handover_q||[]),...(p.goal_target!==null?[p.goal_target]:[]),...(p.goal_band||[])]
     let qLo=Math.min(...allQ),qHi=Math.max(...allQ)
     if(qHi-qLo<1e-4){qLo-=0.05;qHi+=0.05}
     else{const m=(qHi-qLo)*0.08;qLo-=m;qHi+=m}
-    const allU=[...p.original_u,...p.reactive_u,...(p.primary_u_range||[])]
+    const allU=[...p.original_u,...p.reactive_u,...(p.handover_u||[]),...(p.primary_u_range||[])]
     let uLo=allU.length?Math.min(...allU):-1,uHi=allU.length?Math.max(...allU):1
     if(uHi-uLo<1e-4){uLo-=0.5;uHi+=0.5}
     const qY=padT,qH=H1-padT-padB
@@ -667,8 +770,12 @@ class NativePanel{
        '<text x="'+(W-padR-2)+'" y="'+(Number(syQ(p.goal_target))-3).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="#047857">goal '+p.goal_target.toFixed(p.primary_q_unit==='deg'?0:2)+' '+escape(p.primary_q_unit)+'</text>'
       :''
     const reactMarker=d.first_control_tick_vs_original!==null
-      ?'<line x1="'+sx(d.first_control_tick_vs_original).toFixed(1)+'" y1="'+qY+'" x2="'+sx(d.first_control_tick_vs_original).toFixed(1)+'" y2="'+(uY+uH)+'" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="3,2" opacity="0.8"/>'+
+      ?'<line x1="'+sx(d.first_control_tick_vs_original).toFixed(1)+'" y1="'+qY+'" x2="'+sx(d.first_control_tick_vs_original).toFixed(1)+'" y2="'+(uY+uH)+'" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="3,2" opacity="0.75"/>'+
        '<text x="'+(sx(d.first_control_tick_vs_original)+3).toFixed(1)+'" y="'+(qY+9)+'" font-size="8.5" fill="#0f766e">reacts t'+d.first_control_tick_vs_original+'</text>'
+      :''
+    const hoMarker=p.handover_tick!==undefined&&p.handover_tick!==null
+      ?'<line x1="'+sx(p.handover_tick).toFixed(1)+'" y1="'+qY+'" x2="'+sx(p.handover_tick).toFixed(1)+'" y2="'+(uY+uH)+'" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4,2"/>'+
+       '<text x="'+(sx(p.handover_tick)+(p.handover_tick>maxT*0.75?-3:3)).toFixed(1)+'" y="'+(qY+20)+'" text-anchor="'+(p.handover_tick>maxT*0.75?'end':'start')+'" font-size="8.5" font-weight="600" fill="#6d28d9">handover '+Math.round(p.handover_ms)+' ms</text>'
       :''
     const limLines=p.primary_u_range?p.primary_u_range.map(lv=>
       '<line x1="'+padL+'" y1="'+syU(lv)+'" x2="'+(W-padR)+'" y2="'+syU(lv)+'" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,2"/>'
@@ -680,20 +787,56 @@ class NativePanel{
       '<text x="'+(padL-4)+'" y="'+(qY+7)+'" text-anchor="end" font-size="8" fill="#94a3b8">'+qHi.toFixed(1)+'</text>'+
       '<text x="'+(padL-4)+'" y="'+(qY+qH)+'" text-anchor="end" font-size="8" fill="#94a3b8">'+qLo.toFixed(1)+'</text>'+
       '<line x1="'+padL+'" y1="'+(qY+qH)+'" x2="'+(W-padR)+'" y2="'+(qY+qH)+'" stroke="#e2e8f0" stroke-width="1"/>'+
-      reactMarker+
+      reactMarker+hoMarker+
       '<polyline fill="none" stroke="#334155" stroke-width="1.5" opacity="0.65" points="'+mkPoly(p.state_ticks,p.original_q,qLo,qHi,qY,qH)+'"/>'+
       '<polyline fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,2" points="'+mkPoly(p.state_ticks,p.fixed_q,qLo,qHi,qY,qH)+'"/>'+
-      '<polyline fill="none" stroke="#0f766e" stroke-width="2.1" points="'+mkPoly(p.state_ticks,p.reactive_q,qLo,qHi,qY,qH)+'"/>'+
+      '<polyline fill="none" stroke="#0f766e" stroke-width="2.0" points="'+mkPoly(p.state_ticks,p.reactive_q,qLo,qHi,qY,qH)+'"/>'+
+      (p.handover_q?'<polyline fill="none" stroke="#7c3aed" stroke-width="2.4" points="'+mkPoly(p.state_ticks,p.handover_q,qLo,qHi,qY,qH)+'"/>':'')+
       '<text x="'+(padL+2)+'" y="'+(uY-4)+'" font-size="8.5" font-weight="600" fill="#334155">u: '+escape(p.primary_u_label)+'</text>'+
       '<text x="'+(padL-4)+'" y="'+(uY+7)+'" text-anchor="end" font-size="8" fill="#94a3b8">'+uHi.toFixed(1)+'</text>'+
       '<text x="'+(padL-4)+'" y="'+(uY+uH)+'" text-anchor="end" font-size="8" fill="#94a3b8">'+uLo.toFixed(1)+'</text>'+
       '<line x1="'+padL+'" y1="'+(uY+uH)+'" x2="'+(W-padR)+'" y2="'+(uY+uH)+'" stroke="#e2e8f0" stroke-width="1"/>'+
       limLines+
       (p.ctrl_ticks.length?'<polyline fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3,2" points="'+mkPoly(p.ctrl_ticks,p.original_u,uLo,uHi,uY,uH)+'"/>'+
-      '<polyline fill="none" stroke="#0f766e" stroke-width="1.9" points="'+mkPoly(p.ctrl_ticks,p.reactive_u,uLo,uHi,uY,uH)+'"/>':'')+
+      '<polyline fill="none" stroke="#0f766e" stroke-width="1.7" points="'+mkPoly(p.ctrl_ticks,p.reactive_u,uLo,uHi,uY,uH)+'"/>'+
+      (p.handover_u?'<polyline fill="none" stroke="#7c3aed" stroke-width="2.1" points="'+mkPoly(p.ctrl_ticks,p.handover_u,uLo,uHi,uY,uH)+'"/>':''):'')+
       '<line id="mjAuditCursor" x1="'+curX+'" y1="2" x2="'+curX+'" y2="'+(H1+H2-4)+'" stroke="#315dea" stroke-width="1.5"/>'+
       '</svg>'
-    box.innerHTML='<div class="auditPlotLegend"><span><i style="background:#334155"></i>Original</span><span><i style="background:#dc2626"></i>Fixed replay</span><span><i style="background:#0f766e"></i>'+(a.controller_spec.reactive?'Reactive':'Direct rerun')+'</span></div>'+svg
+    box.innerHTML='<div class="auditPlotLegend"><span><i style="background:#334155"></i>Original</span><span><i style="background:#dc2626"></i>Fixed replay</span><span><i style="background:#0f766e"></i>'+(a.controller_spec.reactive?'Full feedback':'Direct rerun')+'</span>'+(p.handover_q?'<span><i style="background:#7c3aed"></i>Handover @ '+Math.round(p.handover_ms)+' ms</span>':'')+'</div>'+svg
+  }
+  renderHandoverSweep(res){
+    const meta=$('mjAuditHoMeta'),box=$('mjAuditHoOut'),coh=$('mjAuditHoCohort')
+    const nPass=res.rows.filter(r=>r.goal_ok===true).length
+    const nFail=res.rows.filter(r=>r.goal_ok===false).length
+    meta.innerHTML='<span class="auditBadge pass">Pass: '+nPass+'</span>'+
+      '<span class="auditBadge fail">Fail: '+nFail+'</span>'+
+      (res.non_monotonic?'<span class="auditBadge warn">Non-monotonic</span>':'')+
+      '<span class="note">'+escape(res.note)+'</span>'
+    const badge=ok=>ok===null?'—':(ok?'<span class="auditBadge pass">PASS</span>':'<span class="auditBadge fail">FAIL</span>')
+    const rowsHtml=res.rows.map(r=>'<tr class="pick" data-ho-tick="'+r.handover_tick+'">'+
+      '<td><b>'+Math.round(r.handover_ms)+' ms</b> ('+r.decisions+' steps)</td>'+
+      '<td>'+badge(r.goal_ok)+'</td>'+
+      '<td>'+r.primary_value.toFixed(3)+'</td>'+
+      '<td>'+(r.first_ctrl_tick_vs_fixed!==null?'t'+r.first_ctrl_tick_vs_fixed:'—')+'</td>'+
+      '<td>'+(r.replay_ok?'✓':'×')+'</td></tr>').join('')
+    box.innerHTML='<table><thead><tr><th>Handover delay</th><th>Goal</th><th>Final value</th><th>First diff vs fixed</th><th>Replay</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    for(const tr of box.querySelectorAll('tr.pick'))
+      tr.onclick=()=>this.runAudit(null,Number(tr.dataset.hoTick))
+    // Exploratory 32-start multi-rate context for HalfCheetah-v3 SAC at 1.5x torso mass (explicitly labeled non-preregistered)
+    const isHc15=this.policyProvenance?.recipe?.policy_id==='sb3-sac-halfcheetah-v3'&&res.intervention?.body_id===1&&Math.abs((res.intervention?.scale||0)-1.5)<1e-3
+    if(coh){
+      coh.hidden=!isHc15
+      if(isHc15){
+        coh.innerHTML='<b>32-start exploratory cohort context (HalfCheetah-v3 SAC · 1.5× torso · 8 m in 2.5 s)</b>'+
+          '<div class="note">Seeds 0–31 (paired starts, fresh nominal log at each physics rate, frozen 20 Hz policy). Seed 21 (750 ms PASS / 1000 ms FAIL across all 3 rates) was selected after inspection for visual clarity; Seed 0 flips across rates at 750 ms. No universal recovery cutoff is claimed.</div>'+
+          '<table><thead><tr><th>Handover</th><th>100 Hz</th><th>200 Hz</th><th>400 Hz</th><th>Pass all 3 rates</th></tr></thead><tbody>'+
+          '<tr><td>0 ms / 350 ms</td><td>32/32</td><td>32/32</td><td>32/32</td><td>32/32</td></tr>'+
+          '<tr><td>750 ms</td><td>22/32</td><td>19/32</td><td>22/32</td><td>12/32</td></tr>'+
+          '<tr><td>1000 ms</td><td>11/32</td><td>7/32</td><td>10/32</td><td>2/32</td></tr>'+
+          '<tr><td>1250 ms / 2500 ms</td><td>0/32</td><td>0/32</td><td>0/32</td><td>0/32</td></tr>'+
+          '</tbody></table>'
+      }
+    }
   }
   renderAuditSweep(res){
     const meta=$('mjAuditSweepMeta'),box=$('mjAuditSweepOut')
@@ -740,15 +883,25 @@ class NativePanel{
         ?' (same-log '+res.same_log_agreement_count+'/'+res.total_settings+')':''
       banner='<div class="auditWarnBox"><b>Numerical stability: '+escape(res.status)+' ('+(res.agreement_count??0)+'/'+res.total_settings+' settings agree'+sameTxt+')</b>'+warnTxt+'</div>'
     }
-    const rows=res.settings.map(s=>'<tr>'+
-      '<td><b>'+s.physics_hz+' Hz</b> ('+s.substeps+'× sub)</td>'+
-      '<td>'+b(s.baseline.ok)+' <span class="muted">('+s.baseline.primary_value+')</span></td>'+
-      '<td>'+b(s.fixed_same_log.ok)+' <span class="muted">('+s.fixed_same_log.primary_value+')</span></td>'+
-      '<td>'+b(s.fixed_rematched.ok)+' <span class="muted">('+s.fixed_rematched.primary_value+')</span></td>'+
-      '<td>'+b(s.reactive.ok)+' <span class="muted">('+s.reactive.primary_value+')</span></td>'+
-      '<td>'+(s.baseline.replay_ok&&s.fixed_same_log.replay_ok&&s.fixed_rematched.replay_ok&&s.reactive.replay_ok?'✓':'×')+'</td></tr>').join('')
+    const hasHo=res.handover_tick!==undefined&&res.handover_tick!==null
+    const hoLbl=hasHo?'Handover @ '+Math.round(res.handover_ms)+' ms':''
+    const rows=res.settings.map(s=>{
+      const allRep=s.baseline.replay_ok&&s.fixed_same_log.replay_ok&&s.fixed_rematched.replay_ok&&s.reactive.replay_ok&&
+        (!hasHo||(s.handover_rematched?.replay_ok&&s.handover_same_log?.replay_ok))
+      return '<tr>'+
+        '<td><b>'+s.physics_hz+' Hz</b> ('+s.substeps+'× sub)</td>'+
+        '<td>'+b(s.baseline.ok)+' <span class="muted">('+s.baseline.primary_value+')</span></td>'+
+        '<td>'+b(s.fixed_same_log.ok)+' <span class="muted">('+s.fixed_same_log.primary_value+')</span></td>'+
+        '<td>'+b(s.fixed_rematched.ok)+' <span class="muted">('+s.fixed_rematched.primary_value+')</span></td>'+
+        '<td>'+b(s.reactive.ok)+' <span class="muted">('+s.reactive.primary_value+')</span></td>'+
+        (hasHo?'<td>'+b(s.handover_rematched.ok)+' <span class="muted">('+s.handover_rematched.primary_value+')</span></td>'+
+               '<td>'+b(s.handover_same_log.ok)+' <span class="muted">('+s.handover_same_log.primary_value+')</span></td>':'')+
+        '<td>'+(allRep?'✓':'×')+'</td></tr>'
+    }).join('')
     box.innerHTML=banner+
-      '<table><thead><tr><th>Physics rate</th><th>Unmodified (1.0×)</th><th>Fixed (1× log)</th><th>Fixed (rematched)</th><th>Reactive</th><th>Replay</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<table><thead><tr><th>Physics rate</th><th>Unmodified (1.0×)</th><th>Fixed (1× log)</th><th>Fixed (rematched)</th><th>Full feedback</th>'+
+      (hasHo?'<th>'+escape(hoLbl)+' (matched)</th><th>'+escape(hoLbl)+' (1× log)</th>':'')+
+      '<th>Replay</th></tr></thead><tbody>'+rows+'</tbody></table>'+
       '<div class="note" style="padding:6px 8px">'+escape(res.disclaimer)+'</div>'
   }
   exportAuditJson(){
@@ -756,12 +909,14 @@ class NativePanel{
     const curKey=this.activeAudit.audit_identity?.key||null
     const matchedStab=(this.activeStability&&curKey&&this.activeStability.audit_identity?.key===curKey)?this.activeStability:null
     const matchedSweep=(this.activeSweep&&this.activeSweep.branch===this.activeAudit.branch&&this.activeSweep.model_version===this.activeAudit.model_version&&this.activeSweep.body_id===this.activeAudit.intervention?.body_id)?this.activeSweep:null
+    const matchedHoSweep=(this.activeHandoverSweep&&this.activeHandoverSweep.branch===this.activeAudit.branch&&this.activeHandoverSweep.model_version===this.activeAudit.model_version&&this.activeHandoverSweep.intervention?.body_id===this.activeAudit.intervention?.body_id&&Math.abs((this.activeHandoverSweep.intervention?.scale||0)-(this.activeAudit.intervention?.scale||0))<1e-6)?this.activeHandoverSweep:null
     const payload={
       ...this.activeAudit,
       export_scope:matchedStab?'comparison_and_stability':'comparison_only',
       stability:matchedStab,
       stability_warnings:matchedStab?(matchedStab.warnings||[]):[],
       sweep:matchedSweep,
+      handover_sweep:matchedHoSweep,
     }
     this.downloadJson(this.info.name.replace(/[^a-zA-Z0-9-_]+/g,'-')+'-counterfactual-audit.json',payload)
     this.status(matchedStab
@@ -1042,10 +1197,13 @@ class NativePanel{
   reset(){
     this.task(async()=>{
       this.exitAuditView(true)
+      const seedStr=$('mjStartSeed')?.value??''
+      const noise_seed=seedStr!==''?Number(seedStr):null
       let result
-      try{result=await this.request('reset',{key:+$('mjKey').value})}
+      try{result=await this.request('reset',{key:+$('mjKey').value,...(noise_seed!==null?{noise_seed}:{})})}
       catch(e){$('mjKey').value=String(this.key);throw e}
       if(this.closed)return
+      this.noiseSeed=noise_seed
       this.acceptedPlan=null
       this.policyProvenance=null
       if(result.branches)this.updateBranches(result.branches)
@@ -1053,7 +1211,7 @@ class NativePanel{
       this.invalidateAuditDerived()
       this.update(result)
       this.syncAuditPolicyUI()
-      this.status('Reset to the selected native state. Controller settings retained.')
+      this.status(noise_seed!==null?'Reset to paired start Seed '+noise_seed+'. Controller settings retained.':'Reset to the selected native state. Controller settings retained.')
     })
   }
   simulate(single){
@@ -1116,7 +1274,7 @@ class NativePanel{
     $('mjTime').textContent=f.time.toFixed(3)+' s'
     const isReact=Boolean(this.activeAudit?.controller_spec?.reactive)
     const modeTag=this.activeAudit
-      ?' · '+(this.auditViewMode==='original'?'Original (1.00×)':this.auditViewMode==='fixed_replay'?'Fixed replay ('+this.activeAudit.intervention.scale.toFixed(2)+'×)':(isReact?'Reactive':'Direct rerun')+' ('+this.activeAudit.intervention.scale.toFixed(2)+'×)')
+      ?' · '+(this.auditViewMode==='original'?'Original (1.00×)':this.auditViewMode==='fixed_replay'?'Fixed replay ('+this.activeAudit.intervention.scale.toFixed(2)+'×)':this.auditViewMode==='handover'?'Handover @ '+Math.round(this.activeAudit.handover.ms)+' ms ('+this.activeAudit.intervention.scale.toFixed(2)+'×)':(isReact?'Full feedback':'Direct rerun')+' ('+this.activeAudit.intervention.scale.toFixed(2)+'×)')
       :''
     $('mjBadge').textContent='Step '+f.tick+' · '+f.contacts+' contacts'+modeTag
     if(this.activeAudit){
@@ -1176,6 +1334,7 @@ class NativePanel{
     this.closeSession()
     this.view.free()
     if($('mjAuditDock'))$('mjAuditDock').hidden=true
+    document.body.classList.remove('audit-open')
     document.body.classList.remove('native')
   }
 }

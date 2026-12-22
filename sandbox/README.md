@@ -75,6 +75,8 @@ Use the local server after [setting up MuJoCo](#set-up-mujoco). The [bundled SAC
 
 On the default start the original reaches about 10.26 m. Replaying its commands with the heavier torso reaches 4.85 m. Letting the frozen agent respond to its new observations reaches 9.15 m. Replay verification checks whether MuJoCo reproduces the recorded motion. A verified replay can still miss the goal. Agreement across physics rates only describes the tested simulation.
 
+To explore delayed feedback, use **Sweep handover**. It plays the original commands until the selected time, then returns control to the agent. Compare 750 ms and 1,000 ms on start 21, an illustrative example selected from the [32-start study](../docs/evidence/afterimage-feedback/README.md).
+
 ## Things to try
 
 These links work while the server is running.
