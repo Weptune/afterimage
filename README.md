@@ -4,7 +4,7 @@
 
 [![Three goals typed in English and solved: a ball arcs over a wall into a gold block, a ball topples a line of dominoes, and a cue ball bounces off a rail into the red ball](docs/media/afterimage-studies.gif)](docs/media/afterimage-studies.mp4)
 
-*Three goals, 256 simulated launches each. [Watch the full quality video](docs/media/afterimage-studies.mp4). It shows a newer demo page that isn't in this repository yet. The sandbox below runs the same kind of search.*
+*Three goals, 256 simulated launches each. [Watch the full quality video](docs/media/afterimage-studies.mp4). To run these scenes yourself, follow the steps below and open <http://127.0.0.1:4176/#showcase/arc>.*
 
 ## Try it
 
