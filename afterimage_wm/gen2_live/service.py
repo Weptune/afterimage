@@ -64,12 +64,43 @@ def predict(net,q):
                 peakMiB=round(torch.cuda.max_memory_allocated()/2**20,1))
 
 
+def frozen_launch_scorer():
+    """Use the first mixed-source seed. No client-selected paths or weights."""
+    from ..gen2.planning import ProposalEngine
+    log=json.loads((ROOT/'docs/evidence/afterimage-cross-engine/training.json').read_bytes())
+    run,=[r for r in log['runs'] if r['lineage']['source']=='mixed' and r['lineage']['seed']==12071]
+    state=torch.load(ROOT/'artifacts/cross-engine/mixed-12071.pt',map_location='cpu',weights_only=True)
+    if digest(state)!=run['weights']:
+        raise ValueError('Frozen launch scorer checkpoint mismatch.')
+    engine=ProposalEngine(device='cuda' if torch.cuda.is_available() else 'cpu')
+    engine.net.load_state_dict(state,strict=True)
+    engine.net.requires_grad_(False)
+    return engine
+
+
 def main():
     torch.set_num_threads(2)
     net=None
+    planner=None
+    scorer=None
     for line in sys.stdin:
         try:
             request=json.loads(line)
+            if request.get('op')=='scoreLaunches':
+                from ..gen2.planning import score_launches
+                if scorer is None:
+                    scorer=frozen_launch_scorer()
+                result=score_launches(scorer,request)
+                print(json.dumps(result,allow_nan=False,separators=(',',':')),flush=True)
+                continue
+            if request.get('op')=='propose':
+                from ..gen2.planning import ProposalEngine, propose_packet
+                if planner is None:
+                    planner=ProposalEngine(device='cuda' if torch.cuda.is_available() else 'cpu')
+                result=propose_packet(planner,request)
+                result.update(device=str(planner.device))
+                print(json.dumps(result,allow_nan=False,separators=(',',':')),flush=True)
+                continue
             if net is None:
                 net=load()
             result={} if request.get('op')=='status' else predict(net,request)

@@ -10,8 +10,9 @@
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 36 32" width="33" height="31" fill="currentColor"><path d="M1 27 14 4h6L7 27zM10 27 23 4h6L16 27zM19 27l9-16 7 16h-7l-1-4-2.2 4z"/></svg>Afterimage</div>
+  <div class="brand"><svg viewBox="0 0 42 30" width="38" height="29" fill="currentColor" aria-hidden="true"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</div>
   <button id="worldMenu" title="Open a sample scene or start fresh"><span id="title"></span><i data-icon="ChevronDown"></i></button>
+  <a id="openShowcase" href="#showcase" target="_blank" rel="noopener" title="Open the High arc demo in a new tab"><i data-icon="Play"></i>Live demo</a>
   <div id="transport"><button id="reset" title="Reset to start (Backspace)"><i data-icon="RotateCcw"></i></button>
    <button id="play" class="primary" title="Play or pause (Space)">Play</button>
    <button id="step" title="Step one frame (.)"><i data-icon="StepForward"></i></button>
@@ -55,6 +56,8 @@
       </div>
       <label id="strategyLabel" hidden>Search method<select id="strategy">
         <option value="guided">Guided physics</option>
+        <option value="proposal">Action proposals · experimental</option>
+        <option value="guidedFrozen">Guided + frozen scorer · experimental</option>
         <option value="geometry">Geometry + physics</option>
         <option value="scene">Scene-aware geometry</option>
         <option value="sceneHybrid">Scene-aware + neural · beta</option>
@@ -201,6 +204,7 @@
       <div id="mjOptions">
         <label>Search <select id="mjStrategy" aria-label="Scenario search method">
           <option value="native">Native physics</option>
+          <option value="proposal">Action proposals · experimental</option>
           <option value="coarse">Fast physics</option>
           <option value="v2">V2 + physics</option>
         </select></label>

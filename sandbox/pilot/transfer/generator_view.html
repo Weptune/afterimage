@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Action generator evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#192c32;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 22px}header,.filters,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #ccd5d5;padding-bottom:18px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;font-size:12px}
+mark{background:#124c44;color:white;padding:6px 9px;border-radius:5px}h1{font-size:clamp(26px,4vw,39px);line-height:1.15;letter-spacing:-.04em;margin:26px 0 10px}
+p{color:#4c6065;margin:6px 0 16px}label{flex:1;font-size:13px;font-weight:600}select{display:block;width:100%;min-width:130px;font:15px system-ui;border:1px solid #c6cecc;background:white;color:inherit;border-radius:6px;padding:9px;margin-top:6px}
+.filters label:first-child{flex:1.25}.line{margin:20px 0;gap:8px}
+.line div{background:#e3ece9;flex:1;min-width:145px;padding:14px 17px;border-radius:8px;color:#405854;font-size:13px}
+.line strong{display:block;font-size:26px;font-weight:650;color:#11483f}
+article{padding:20px;background:white;border:1px solid #d2dcda;border-radius:12px;margin-bottom:18px}
+h2{font-size:21px;letter-spacing:-.02em;margin:0 0 6px}section{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{border-bottom:1px solid #e5e9e9;padding:12px 8px}th{color:#54686a;font-size:13px;font-weight:600}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border:none}.focus{background:#eaf5ef;font-weight:650;color:#104b40}
+.bar{width:22%}.bar div{border-radius:4px;background:#edf1f1;overflow:hidden}.bar i{display:block;background:#618396;height:13px}.focus i{background:#117664}
+small{display:block;margin-top:14px;color:#53686a;font-size:13px}a{color:#12695d}
+@media(max-width:750px){.bar{display:none}main{padding:18px 10px}article{padding:12px}th,td{font-size:13px;padding:9px 5px}.line div{padding:10px}}
+details{margin:1em 0;background:#fff;border:1px solid #d2dcda;border-radius:10px;padding:15px}
+summary{cursor:pointer;font-weight:650}summary:hover{color:#12695d}.legend{font-size:14px}
+#compare{width:auto;display:inline-block;margin:0 0 0 8px}
+</style>
+<main>
+<header><span><mark>Afterimage</mark> &nbsp; Imported worlds</span><span>Rapier · RTX 3050 laptop</span></header>
+<h1>Does learning improve the launch?</h1>
+<p>First verified solution within 23 launches. All methods pay for replay. The last three methods use identical scorer weights for each seed.</p>
+<div class="filters">
+<label>World set<select id="panel"><option value="all">All 23 imports</option><option value="prior">Original 18 imports</option><option value="additional">5 additional imports</option></select></label>
+<label>World<select id="world"></select></label>
+<label>Objective<select id="goal"><option value="">All objectives</option><option value="hit">Hit target</option><option value="near">Finish near</option><option value="push">Hit and displace</option></select></label>
+<label>Run seed<select id="seed"><option value="">All three seeds</option></select></label>
+</div>
+<div class="line">
+<div><strong id="prefix"></strong>Early wins before generation</div>
+<div><strong id="hard"></strong>Trials reaching generation</div>
+<div><strong id="rescued"></strong>Generator wins in last five</div>
+<div><strong id="novel"></strong><span id="novellabel">Wins outside guided set</span></div>
+</div>
+<article>
+<label><span id="comparelabel">Compare the learned generator with</span><select id="compare"></select></label>
+<h2 id="headline" style="margin-top:15px"></h2>
+<p id="interval"></p>
+<section><table><thead><tr><th>Planner</th><th class="bar">Success rate</th><th>Solved</th><th>Rate</th><th>Mean ms</th><th>Solves/s</th></tr></thead><tbody id="results"></tbody></table></section>
+<small id="paired"></small>
+</article>
+<details open>
+<summary>Which solutions were available?</summary>
+<p class="legend">After timing, all 96 actions from each set were tested. A late win counted only if the planner selected a passing launch within five checks and verified it.</p>
+<section><table><thead><tr><th>Candidate source</th><th>Trials with a winner</th><th>Late wins</th><th>Missed by scorer</th></tr></thead><tbody id="banks"></tbody></table></section>
+<p class="legend" id="note"></p>
+</details>
+<details open hidden id="spacing">
+<summary>How quickly did the shortlist produce a solution?</summary>
+<p class="legend">Cumulative solves among trials where the first 18 launches failed. Only the full five-check budget was timed.</p>
+<section><table><thead><tr><th>Source</th><th>Check 1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody id="curve"></tbody></table></section>
+<h2 style="margin-top:22px">How far apart were the proposed actions?</h2>
+<p class="legend">Mean distance to the closest other action in normalized speed, heading and lift. The full set has 96 launches. The shortlist contains the five chosen by the same frozen scorer and selection rule. Larger distances mean less repetition.</p>
+<section><table><thead><tr><th>Source</th><th>Full set</th><th>Shortlist</th><th>Passing launches in shortlist</th></tr></thead><tbody id="distances"></tbody></table></section>
+</details>
+<details>
+<summary id="list"></summary>
+<p class="legend" id="explanation">Each launch below passed replay when none of the 96 guided refinements met the goal. Velocity is in metres per second with Y up. The last columns show whether any raw intercept worked and whether conventional guided search solved the request.</p>
+<section><table><thead><tr><th>World / placement / direction / goal</th><th>Seed</th><th>Launch [X, Y, Z]</th><th id="alternative">Intercept</th><th>Guided</th></tr></thead><tbody id="examples"></tbody></table></section>
+</details>
+<p class="legend">The four refinement planners share 11 guided launches and seven probes, leaving five checks. Conventional guided physics has its own 23-launch strategy. The same request is repeated for three scorer seeds. Intervals resample entire worlds. Warm timings include failures and exclude loading, rendering and offline audits.</p>
+<a href="generator.md">Experiment notes</a> &nbsp; · &nbsp; <a href="generator-evaluation.json">Audited results</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const names={guided:'Conventional guided physics',physical:'Guided · physical order',trained:'Guided · frozen scorer',intercept:'Intercepts · frozen scorer',generator:'Learned generator',diversity:'Diversity-aware generator'}
+const target=data.methods.at(-1),diverse=target==='diversity'
+const el=id=>document.getElementById(id)
+const val=id=>el(id).value
+const write=(id,text)=>el(id).textContent=text
+const include=i=>val('panel')==='all'||(val('panel')==='prior'?i<18:i>=18)
+const signed=x=>(x>0?'+':'')+x.toFixed(2)
+function draw(){
+ const rows=data.rows.filter(r=>include(r.w)&&(!val('world')||String(r.w)===val('world'))&&(!val('goal')||r.g===val('goal'))&&(!val('seed')||String(r.s)===val('seed')))
+ const n=rows.length
+ const i=data.methods.indexOf(target),j=data.methods.indexOf(val('compare'))
+ const hard=rows.filter(r=>r.hard)
+ const wins=hard.filter(r=>r.trials[i][0])
+ const novel=wins.filter(r=>diverse?!r.counts.intercept:!r.available)
+ write('prefix',n-hard.length)
+ write('hard',hard.length)
+ write('rescued',wins.length)
+ write('novel',novel.length)
+ const results=data.methods.map((m,k)=>{
+   const solved=rows.filter(r=>r.trials[k][0]).length
+   const ms=rows.reduce((a,r)=>a+r.trials[k][1],0)
+   return {m,solved,rate:100*solved/n,mean:ms/n,speed:1000*solved/ms}
+ })
+ const c=data.intervals[val('panel')][target+'-'+val('compare')]
+ const bounds=k=>c[k].interval95.map(signed).join(' to ')
+ write('headline',signed(results[i].rate-results[j].rate)+' percentage points  ·  '+signed(results[i].speed-results[j].speed)+' verified solves/s')
+ write('interval',val('goal')||val('seed')||val('world')?'Filtered subset · '+n+' trials per method':'95% intervals  ·  '+bounds('points')+' points  ·  '+bounds('solvesPerSecond')+' solves/s')
+ el('results').innerHTML=results.map(({m,solved,rate,mean,speed})=>
+  '<tr class="'+(m===target?'focus':'')+'"><td>'+names[m]+'</td><td class="bar"><div><i style="width:'+rate+'%"></i></div></td><td>'+solved+' / '+n+'</td><td>'+rate.toFixed(1)+'%</td><td>'+mean.toFixed(2)+'</td><td>'+speed.toFixed(2)+'</td></tr>').join('')
+ const gained=rows.filter(r=>r.trials[i][0]&&!r.trials[j][0]).length
+ const lost=rows.filter(r=>!r.trials[i][0]&&r.trials[j][0]).length
+ write('paired','The generator gained '+gained+' trials and lost '+lost+' against '+names[val('compare')]+'.')
+ el('banks').innerHTML=data.methods.slice(2).map(m=>{
+  const have=hard.filter(r=>m==='trained'?r.available:r.counts[m==='intercept'?m:m+'-'+r.s]).length
+  const pass=hard.filter(r=>r.trials[data.methods.indexOf(m)][0]).length
+  return '<tr><td>'+names[m]+'</td><td>'+have+' / '+hard.length+'</td><td>'+pass+'</td><td>'+(have-pass)+'</td></tr>'
+ }).join('')
+ if(diverse){
+   el('curve').innerHTML=data.methods.slice(2).map(m=>{
+     const idx=data.methods.indexOf(m)
+     const counts=[1,2,3,4,5].map(k=>hard.filter(r=>(r.trials[idx][2]??6)<=k).length)
+     return '<tr><td>'+names[m]+'</td>'+counts.map(n=>'<td>'+n+'</td>').join('')+'</tr>'
+   }).join('')
+   const mean=(m,k)=>hard.length?(hard.reduce((s,r)=>s+r.spread[m][k].nearest,0)/hard.length).toFixed(4):'—'
+   el('distances').innerHTML=data.methods.slice(2).map(m=>
+     '<tr><td>'+names[m]+'</td><td>'+mean(m,'all')+'</td><td>'+mean(m,'five')+'</td><td>'+hard.reduce((s,r)=>s+r.spread[m].hits,0)+' / '+5*hard.length+'</td></tr>').join('')
+   write('note','The diversity-aware generator solved '+novel.length+' trials where no analytic intercept worked. In the opposite direction, intercepts solved '+hard.filter(r=>r.trials[2][0]&&!r.counts['diversity-'+r.s]).length+' trials where all diversity-aware launches failed.')
+ }else write('note','Of '+novel.length+' verified wins outside the guided set, '+novel.filter(r=>!r.counts.intercept).length+' also lacked any successful raw intercept.')
+ write('list','Inspect '+novel.length+' verified launches outside the '+(diverse?'intercept':'guided')+' set')
+ el('examples').replaceChildren()
+ for(const r of novel){
+   const tr=el('examples').insertRow()
+   for(const v of [r.key,r.s,r.action.map(x=>x.toFixed(3)).join(', '),(diverse?r.counts['generator-'+r.s]:r.counts.intercept)?'Yes':'No',r.trials[0][0]?'Yes':'No'])tr.insertCell().textContent=v
+ }
+}
+function reset(){
+ el('world').replaceChildren(new Option('All worlds',''),...data.worlds.flatMap((w,i)=>include(i)?[new Option(w,i)]:[]))
+ draw()
+}
+for(const s of data.seeds)el('seed').add(new Option(s,s))
+if(diverse){
+ document.title='Afterimage · Diversity-aware generator'
+ document.querySelector('h1').textContent='Do more diverse launches solve more tasks?'
+ write('comparelabel','Compare the diversity-aware generator with')
+ el('spacing').hidden=false
+ write('alternative','Prior set')
+ write('novellabel','Wins outside intercept set')
+ write('explanation','All 96 analytic intercepts failed in each of these trials. Launch velocities are in metres per second with Y up. The last columns indicate a winner anywhere in the prior generator’s set and a solve by conventional guided physics.')
+ for(const a of document.querySelectorAll('a'))a.href=a.getAttribute('href').replace('generator','diversity')
+}
+for(const m of ['intercept',diverse?'generator':'trained','physical','guided'])el('compare').add(new Option(names[m],m))
+el('panel').onchange=reset
+for(const k of ['world','seed','goal','compare'])el(k).onchange=draw
+reset()
+</script>
+</html>

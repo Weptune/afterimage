@@ -1,0 +1,2029 @@
+{
+  "meta": {
+    "version": "selection-imports-v1",
+    "sources": [
+      "intercept",
+      "generator",
+      "diversity"
+    ],
+    "strategies": [
+      "score",
+      "command",
+      "outcome",
+      "fusedCommand",
+      "fusedOutcome"
+    ],
+    "seeds": [
+      12071,
+      22147,
+      33113
+    ],
+    "status": {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "mujoco": "3.17.0",
+      "torch": "2.6.0+cu124",
+      "weights": {
+        "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+        "mujoco-12071": "ab513ac563570aeebc7af8dd224c42da0414d77ed9d369033e39aa805fad063a",
+        "rapier-12071": "3e21276f782687d90ba38106a12cc8ffea9223500509f3c9d781fe860fc28282",
+        "mixed-12071": "2070ae39f0872001f936f6b7e3b49273178d5434bffaf82bb126e88b5ee69225",
+        "mujoco-22147": "0b7a0b36be8685ab837e161add3aaa2d37342c68cf88d4f71942d2add54cceb3",
+        "rapier-22147": "75022b1bae514afa9f7ed4f20202125ca0c863ea18e94f7111c3d804c81d54e6",
+        "mixed-22147": "ac6d467f5fd7b7eec0c23f99219e759cb0852d4e3fdbf8397da300a40eb6138b",
+        "mujoco-33113": "ab06185f5abd3ce16cbb0a078f07f5eba806a3bbd11b632e68f6c731c5a9e26f",
+        "rapier-33113": "05e9c7aaadf3695a438cf6aaf98fca0038995ec4c3479300a5000b28eac11e6e",
+        "mixed-33113": "4c00a2186be6822a4e75df6e07bb442175b97ae82c4b74c81ffe37b0adf0c368",
+        "miss-12071": "8ac53badaf55349f40e5e57abe3cbba82c2f15622ae4fdac5e2bae0d76721ece",
+        "miss-22147": "71d2bed49342ac92492d1e7da3ca5b72c1ca505fc0d32ae3dea20fb21c424fce",
+        "miss-33113": "06b5f0d30b96a3d03f728a8fdb510bac59f88e54633cd28191a355825e2c7a00",
+        "launch-12071": "83ccc971a809beeb149e5ac2578e551e4e5ea6188da4dfe1c5dbfa74d9b73165",
+        "launch-22147": "7692d1d11b2ddf75eb816da3fe9d4ae254708a1470adafb1391670ed0e208732",
+        "launch-33113": "a2d90c527daf26c1367530b6be69734b0246fc46b222d511a0efb75f19b40954",
+        "diversity-12071": "e0688118a1f94a500ddcaa6a0e2b5933dc46f322746fbc093f62e4a4501513e9",
+        "diversity-22147": "25a11e075e9691355e9a4483001ba64f1bdf23b597720e8640057f96ae5089c9",
+        "diversity-33113": "91f21d38cb16364712bc89fc890df520c64ec118e775ffacdb9e4a32763eb953"
+      }
+    },
+    "worlds": [
+      [
+        "quarters",
+        "6b31b52c893e9660e299943d7e8e4ebdae568df5141ae49363ca358686422aa2"
+      ],
+      [
+        "town",
+        "381cd5e58c9f2aead7d8d43f1374f52b67f719551117e6434b514752ff9887b9"
+      ],
+      [
+        "courtyard",
+        "a40784c3a5b1f9e689e7dda5e6bd59d675e2798e0836d89cc198c9e6903ce1b5"
+      ],
+      [
+        "hall",
+        "0c7bbf45046b29353d10e07a38720b659e6c30fb73fa6b9e2efebf8633c22682"
+      ],
+      [
+        "ruins",
+        "fd4859357bb72256512c0260eafb5fa73ca361f0794915e6ad7e0ec51cb5fe3c"
+      ],
+      [
+        "valley",
+        "1a2c1768d52c4c08c1f41e95ed4fab3d7018927740216c3a084cb901bfec1360"
+      ],
+      [
+        "city",
+        "82c691fccab6066b3dde00f65c22ac94a142081f78e1afc4441ed566f2f7685d"
+      ],
+      [
+        "house",
+        "808ae971e9f0ea24f2eca29c45dd1f4ae2d8d0043b509308d4c3a326aafd6fa9"
+      ],
+      [
+        "apartment",
+        "71f1debd9254e8af6d58c5a6cea2625f611faafe4c74f8efd46fbc4467ec87ee"
+      ],
+      [
+        "area-lights-room",
+        "624db228063dfa1aee6805459953564dc40122676ad3bcb9fad530d968e08624"
+      ],
+      [
+        "car-showroom",
+        "15000ae5989ea7bd25348c11e83fcaacbc9e15bcc9346e5b2beb0d38974deed1"
+      ],
+      [
+        "fps-map",
+        "3276b2bf35a9f4d13d6a76388fb4db95dae95b39c412446a1ed3c77b92d068ec"
+      ],
+      [
+        "terrain",
+        "4c32953aedc158f7fa18b6cc3ec9b3519da95425bacc880b5de1a2b703710f39"
+      ],
+      [
+        "vr-gallery",
+        "868ddd86707396015d01b234e1ad352b45e42e3bf5f9a8f295b20c27eb00f990"
+      ],
+      [
+        "snowfield",
+        "4d829aa5ba13ffdcbc5b7c1d45b22ec8a64973548d1d40a36555a9451a453ccc"
+      ],
+      [
+        "underwater",
+        "69d90da9c0b8f7dab5201d42783582c0cb5c5f7ceee23b2fe03e3836f386a085"
+      ],
+      [
+        "village",
+        "b7b0da9eebd9f8703a575a2dbe8786fcaa9fd61a903bddd5e8094600265c2038"
+      ],
+      [
+        "virtual-city",
+        "95188cef902a9a03539fcde2235957f4f9e5023aeeec9dd45904660ead6cce2a"
+      ],
+      [
+        "road-gap",
+        "c6b834022cf440a486f733a5aa70e0f117a0916774a053f08e0fd785ea8fee81"
+      ],
+      [
+        "marine",
+        "6f37bdfccf903729dab4665428aac428ad487f2b23090de917753970516f1d91"
+      ],
+      [
+        "graveyard",
+        "34a53b6fdafb1ab95a014ebe89bf814921e797a39005b15258986a8960ebfc62"
+      ],
+      [
+        "valley-village",
+        "b54f0e252c59c260d3ad15b902dedbc9297f08b71c22d07322a57cd44cac585d"
+      ],
+      [
+        "two-houses",
+        "3623507e2fec8ee36b2e6e96d38c72e5b49ecf52e3c886500913a276841368b1"
+      ]
+    ],
+    "code": "676e23a202154ac459cb1691304a4343090e0121247541667209718d1d508fe0"
+  },
+  "archive": "9f93e6a347b180680b2fc231a166fafde48faf9f4cf3cd1b770621ce327b321c",
+  "requests": 276,
+  "prefixSolved": 189,
+  "trials": 828,
+  "lateTrials": 261,
+  "results": {
+    "intercept": {
+      "available": 138,
+      "strategies": {
+        "score": {
+          "solved": 644,
+          "late": 77,
+          "success": 0.7777777777777778,
+          "meanMs": 62.405595048308534,
+          "solvesPerSecond": 12.463269954812473,
+          "selectorMs": 0.02496934865972797,
+          "spacingMetres": 0.5219451508705625,
+          "launches": 10333,
+          "byWorld": {
+            "quarters": 34,
+            "town": 36,
+            "courtyard": 22,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 25,
+            "city": 12,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 3,
+            "terrain": 33,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 23,
+            "village": 30,
+            "virtual-city": 33,
+            "road-gap": 36,
+            "marine": 33,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 35
+          },
+          "byGoal": {
+            "hit": 225,
+            "near": 205,
+            "push": 214
+          },
+          "bySeed": {
+            "12071": 215,
+            "22147": 212,
+            "33113": 217
+          }
+        },
+        "command": {
+          "solved": 647,
+          "late": 80,
+          "success": 0.7814009661835749,
+          "meanMs": 62.51759359903298,
+          "solvesPerSecond": 12.498897049608473,
+          "selectorMs": 0.06341226053664077,
+          "spacingMetres": 0.650017167751176,
+          "launches": 10342,
+          "byWorld": {
+            "quarters": 35,
+            "town": 36,
+            "courtyard": 23,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 25,
+            "city": 12,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 20,
+            "village": 30,
+            "virtual-city": 33,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 21,
+            "valley-village": 34,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 225,
+            "near": 208,
+            "push": 214
+          },
+          "bySeed": {
+            "12071": 216,
+            "22147": 214,
+            "33113": 217
+          }
+        },
+        "outcome": {
+          "solved": 653,
+          "late": 86,
+          "success": 0.788647342995169,
+          "meanMs": 62.79769963768047,
+          "solvesPerSecond": 12.558538729051746,
+          "selectorMs": 0.8771153256704105,
+          "spacingMetres": 0.6775917029737343,
+          "launches": 10326,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 23,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 26,
+            "city": 13,
+            "house": 35,
+            "apartment": 0,
+            "area-lights-room": 35,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 34,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 23,
+            "village": 31,
+            "virtual-city": 33,
+            "road-gap": 36,
+            "marine": 36,
+            "graveyard": 22,
+            "valley-village": 35,
+            "two-houses": 35
+          },
+          "byGoal": {
+            "hit": 225,
+            "near": 214,
+            "push": 214
+          },
+          "bySeed": {
+            "12071": 218,
+            "22147": 215,
+            "33113": 220
+          }
+        },
+        "fusedCommand": {
+          "solved": 666,
+          "late": 99,
+          "success": 0.8043478260869565,
+          "meanMs": 62.07470024154509,
+          "solvesPerSecond": 12.957739996441031,
+          "selectorMs": 0.7383229885051161,
+          "spacingMetres": 0.6560898826147538,
+          "launches": 10192,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 24,
+            "hall": 36,
+            "ruins": 13,
+            "valley": 24,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 34,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 24,
+            "village": 30,
+            "virtual-city": 36,
+            "road-gap": 36,
+            "marine": 36,
+            "graveyard": 27,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 229,
+            "near": 219,
+            "push": 218
+          },
+          "bySeed": {
+            "12071": 221,
+            "22147": 222,
+            "33113": 223
+          }
+        },
+        "fusedOutcome": {
+          "solved": 672,
+          "late": 105,
+          "success": 0.8115942028985508,
+          "meanMs": 62.06007282608626,
+          "solvesPerSecond": 13.077558016615896,
+          "selectorMs": 0.753020306513888,
+          "spacingMetres": 0.6438153519473272,
+          "launches": 10184,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 24,
+            "hall": 36,
+            "ruins": 14,
+            "valley": 27,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 3,
+            "terrain": 34,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 27,
+            "village": 30,
+            "virtual-city": 36,
+            "road-gap": 36,
+            "marine": 36,
+            "graveyard": 27,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 231,
+            "near": 222,
+            "push": 219
+          },
+          "bySeed": {
+            "12071": 223,
+            "22147": 224,
+            "33113": 225
+          }
+        }
+      },
+      "ranks": {
+        "net": {
+          "median": 4.0,
+          "topFive": 77,
+          "beyondCap": 10
+        },
+        "physics": {
+          "median": 1.0,
+          "topFive": 105,
+          "beyondCap": 6
+        },
+        "fused": {
+          "median": 1.0,
+          "topFive": 99,
+          "beyondCap": 8
+        }
+      }
+    },
+    "generator": {
+      "available": 132,
+      "strategies": {
+        "score": {
+          "solved": 660,
+          "late": 93,
+          "success": 0.7971014492753623,
+          "meanMs": 62.32477137681079,
+          "solvesPerSecond": 12.789480517403716,
+          "selectorMs": 0.02542375478948311,
+          "spacingMetres": 0.4325125617532699,
+          "launches": 10242,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 24,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 5,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 24,
+            "village": 33,
+            "virtual-city": 31,
+            "road-gap": 36,
+            "marine": 33,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 230,
+            "near": 207,
+            "push": 223
+          },
+          "bySeed": {
+            "12071": 222,
+            "22147": 218,
+            "33113": 220
+          }
+        },
+        "command": {
+          "solved": 661,
+          "late": 94,
+          "success": 0.7983091787439613,
+          "meanMs": 62.40311884057889,
+          "solvesPerSecond": 12.792776924874541,
+          "selectorMs": 0.05609578544058719,
+          "spacingMetres": 0.4882014041692378,
+          "launches": 10253,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 24,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 5,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 23,
+            "village": 33,
+            "virtual-city": 31,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 230,
+            "near": 209,
+            "push": 222
+          },
+          "bySeed": {
+            "12071": 224,
+            "22147": 219,
+            "33113": 218
+          }
+        },
+        "outcome": {
+          "solved": 660,
+          "late": 93,
+          "success": 0.7971014492753623,
+          "meanMs": 62.511454710143916,
+          "solvesPerSecond": 12.751286191809168,
+          "selectorMs": 0.9022076628348207,
+          "spacingMetres": 0.5059557925470863,
+          "launches": 10236,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 25,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 22,
+            "village": 32,
+            "virtual-city": 32,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 229,
+            "near": 208,
+            "push": 223
+          },
+          "bySeed": {
+            "12071": 221,
+            "22147": 219,
+            "33113": 220
+          }
+        },
+        "fusedCommand": {
+          "solved": 669,
+          "late": 102,
+          "success": 0.8079710144927537,
+          "meanMs": 62.20260736714876,
+          "solvesPerSecond": 12.989343191415312,
+          "selectorMs": 0.7141938697314517,
+          "spacingMetres": 0.5273756307466904,
+          "launches": 10178,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 27,
+            "hall": 36,
+            "ruins": 15,
+            "valley": 24,
+            "city": 18,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 7,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 22,
+            "village": 33,
+            "virtual-city": 33,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 24,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 228,
+            "near": 215,
+            "push": 226
+          },
+          "bySeed": {
+            "12071": 226,
+            "22147": 222,
+            "33113": 221
+          }
+        },
+        "fusedOutcome": {
+          "solved": 668,
+          "late": 101,
+          "success": 0.8067632850241546,
+          "meanMs": 62.22004987922653,
+          "solvesPerSecond": 12.966291196971694,
+          "selectorMs": 0.7243003831422409,
+          "spacingMetres": 0.5369139167831043,
+          "launches": 10178,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 27,
+            "hall": 36,
+            "ruins": 14,
+            "valley": 24,
+            "city": 19,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 5,
+            "terrain": 35,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 23,
+            "village": 33,
+            "virtual-city": 33,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 24,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 227,
+            "near": 216,
+            "push": 225
+          },
+          "bySeed": {
+            "12071": 226,
+            "22147": 222,
+            "33113": 220
+          }
+        }
+      },
+      "ranks": {
+        "net": {
+          "median": 2.0,
+          "topFive": 93,
+          "beyondCap": 10
+        },
+        "physics": {
+          "median": 1.0,
+          "topFive": 94,
+          "beyondCap": 8
+        },
+        "fused": {
+          "median": 1.0,
+          "topFive": 103,
+          "beyondCap": 7
+        }
+      }
+    },
+    "diversity": {
+      "available": 136,
+      "strategies": {
+        "score": {
+          "solved": 656,
+          "late": 89,
+          "success": 0.7922705314009661,
+          "meanMs": 62.40861268115863,
+          "solvesPerSecond": 12.694890935144203,
+          "selectorMs": 0.0251624521076278,
+          "spacingMetres": 0.43871098794251706,
+          "launches": 10274,
+          "byWorld": {
+            "quarters": 35,
+            "town": 36,
+            "courtyard": 25,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 16,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 36,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 23,
+            "village": 32,
+            "virtual-city": 31,
+            "road-gap": 36,
+            "marine": 33,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 229,
+            "near": 206,
+            "push": 221
+          },
+          "bySeed": {
+            "12071": 219,
+            "22147": 217,
+            "33113": 220
+          }
+        },
+        "command": {
+          "solved": 657,
+          "late": 90,
+          "success": 0.7934782608695652,
+          "meanMs": 62.39679009661735,
+          "solvesPerSecond": 12.716651924576825,
+          "selectorMs": 0.06390881226005121,
+          "spacingMetres": 0.5266004084116999,
+          "launches": 10272,
+          "byWorld": {
+            "quarters": 35,
+            "town": 36,
+            "courtyard": 25,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 16,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 36,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 21,
+            "village": 32,
+            "virtual-city": 32,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 229,
+            "near": 208,
+            "push": 220
+          },
+          "bySeed": {
+            "12071": 220,
+            "22147": 218,
+            "33113": 219
+          }
+        },
+        "outcome": {
+          "solved": 660,
+          "late": 93,
+          "success": 0.7971014492753623,
+          "meanMs": 62.61268333333242,
+          "solvesPerSecond": 12.730670637957122,
+          "selectorMs": 0.887149808429483,
+          "spacingMetres": 0.5394634799361355,
+          "launches": 10260,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 26,
+            "hall": 36,
+            "ruins": 16,
+            "valley": 24,
+            "city": 16,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 4,
+            "terrain": 36,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 22,
+            "village": 32,
+            "virtual-city": 32,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 21,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 230,
+            "near": 209,
+            "push": 221
+          },
+          "bySeed": {
+            "12071": 221,
+            "22147": 219,
+            "33113": 220
+          }
+        },
+        "fusedCommand": {
+          "solved": 672,
+          "late": 105,
+          "success": 0.8115942028985508,
+          "meanMs": 62.2907642512068,
+          "solvesPerSecond": 13.02912578862487,
+          "selectorMs": 0.8396053639846941,
+          "spacingMetres": 0.5612686146769064,
+          "launches": 10173,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 27,
+            "hall": 36,
+            "ruins": 14,
+            "valley": 24,
+            "city": 17,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 5,
+            "terrain": 36,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 24,
+            "village": 33,
+            "virtual-city": 34,
+            "road-gap": 36,
+            "marine": 36,
+            "graveyard": 26,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 226,
+            "near": 219,
+            "push": 227
+          },
+          "bySeed": {
+            "12071": 226,
+            "22147": 221,
+            "33113": 225
+          }
+        },
+        "fusedOutcome": {
+          "solved": 671,
+          "late": 104,
+          "success": 0.8103864734299517,
+          "meanMs": 62.1716223429945,
+          "solvesPerSecond": 13.034668276132994,
+          "selectorMs": 0.7641800766285826,
+          "spacingMetres": 0.560670247566595,
+          "launches": 10177,
+          "byWorld": {
+            "quarters": 36,
+            "town": 36,
+            "courtyard": 27,
+            "hall": 36,
+            "ruins": 14,
+            "valley": 24,
+            "city": 17,
+            "house": 36,
+            "apartment": 0,
+            "area-lights-room": 36,
+            "car-showroom": 36,
+            "fps-map": 5,
+            "terrain": 36,
+            "vr-gallery": 36,
+            "snowfield": 36,
+            "underwater": 24,
+            "village": 33,
+            "virtual-city": 34,
+            "road-gap": 36,
+            "marine": 35,
+            "graveyard": 26,
+            "valley-village": 36,
+            "two-houses": 36
+          },
+          "byGoal": {
+            "hit": 227,
+            "near": 218,
+            "push": 226
+          },
+          "bySeed": {
+            "12071": 225,
+            "22147": 221,
+            "33113": 225
+          }
+        }
+      },
+      "ranks": {
+        "net": {
+          "median": 3.0,
+          "topFive": 89,
+          "beyondCap": 10
+        },
+        "physics": {
+          "median": 1.0,
+          "topFive": 99,
+          "beyondCap": 4
+        },
+        "fused": {
+          "median": 1.0,
+          "topFive": 105,
+          "beyondCap": 5
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "intercept/command vs intercept/score": {
+      "gained": 8,
+      "lost": 5,
+      "points": {
+        "delta": 0.36231884057971797,
+        "interval95": [
+          -0.845410628019323,
+          1.4492753623188435
+        ]
+      },
+      "meanMs": {
+        "delta": 0.11199855072444365,
+        "interval95": [
+          -0.050317669082489046,
+          0.29707344806745806
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.035627094796000236,
+        "interval95": [
+          -0.17241194335262788,
+          0.27294745243074164
+        ]
+      }
+    },
+    "intercept/outcome vs intercept/command": {
+      "gained": 11,
+      "lost": 5,
+      "points": {
+        "delta": 0.7246376811594217,
+        "interval95": [
+          -0.2415458937198025,
+          1.8115942028985472
+        ]
+      },
+      "meanMs": {
+        "delta": 0.28010603864749584,
+        "interval95": [
+          0.07323066425130823,
+          0.4999515458939444
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.059641679443272366,
+        "interval95": [
+          -0.14088688410144812,
+          0.25220551655897877
+        ]
+      }
+    },
+    "intercept/fusedOutcome vs intercept/fusedCommand": {
+      "gained": 8,
+      "lost": 2,
+      "points": {
+        "delta": 0.7246376811594217,
+        "interval95": [
+          -0.12077294685990125,
+          1.8115942028985614
+        ]
+      },
+      "meanMs": {
+        "delta": -0.01462741545882551,
+        "interval95": [
+          -0.09383148852652141,
+          0.059242572463811156
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.11981802017486487,
+        "interval95": [
+          -0.01610675864961095,
+          0.320086086588676
+        ]
+      }
+    },
+    "intercept/fusedCommand vs intercept/command": {
+      "gained": 25,
+      "lost": 6,
+      "points": {
+        "delta": 2.2946859903381664,
+        "interval95": [
+          0.12077294685990125,
+          4.710144927536234
+        ]
+      },
+      "meanMs": {
+        "delta": -0.4428933574878897,
+        "interval95": [
+          -0.9255227385265258,
+          -0.05870950181164593
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.4588429468325579,
+        "interval95": [
+          0.0844897437623271,
+          0.9749026355566806
+        ]
+      }
+    },
+    "intercept/fusedOutcome vs intercept/outcome": {
+      "gained": 26,
+      "lost": 7,
+      "points": {
+        "delta": 2.2946859903381664,
+        "interval95": [
+          0.36231884057971797,
+          4.34782608695653
+        ]
+      },
+      "meanMs": {
+        "delta": -0.7376268115942111,
+        "interval95": [
+          -1.186933321255863,
+          -0.3164486986714777
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.5190192875641504,
+        "interval95": [
+          0.19137538929507283,
+          1.017492364100715
+        ]
+      }
+    },
+    "intercept/fusedOutcome vs intercept/command": {
+      "gained": 29,
+      "lost": 4,
+      "points": {
+        "delta": 3.019323671497588,
+        "interval95": [
+          0.6038647342995205,
+          5.676328502415458
+        ]
+      },
+      "meanMs": {
+        "delta": -0.4575207729467152,
+        "interval95": [
+          -0.9502220138889236,
+          -0.03801471316399705
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.5786609670074228,
+        "interval95": [
+          0.1743704601585257,
+          1.1313034424945267
+        ]
+      }
+    },
+    "generator/command vs generator/score": {
+      "gained": 3,
+      "lost": 2,
+      "points": {
+        "delta": 0.12077294685990125,
+        "interval95": [
+          -0.36231884057970376,
+          0.7246376811594217
+        ]
+      },
+      "meanMs": {
+        "delta": 0.07834746376810386,
+        "interval95": [
+          -0.060448115942179824,
+          0.24153193538651488
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.003296407470825713,
+        "interval95": [
+          -0.09335070924385143,
+          0.12994417658647847
+        ]
+      }
+    },
+    "generator/outcome vs generator/command": {
+      "gained": 3,
+      "lost": 4,
+      "points": {
+        "delta": -0.12077294685990125,
+        "interval95": [
+          -0.6038647342995205,
+          0.36231884057971797
+        ]
+      },
+      "meanMs": {
+        "delta": 0.10833586956502472,
+        "interval95": [
+          -0.019996778381754156,
+          0.23975196859879122
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": -0.04149073306537332,
+        "interval95": [
+          -0.14121367726344164,
+          0.05059622952996782
+        ]
+      }
+    },
+    "generator/fusedOutcome vs generator/fusedCommand": {
+      "gained": 2,
+      "lost": 3,
+      "points": {
+        "delta": -0.12077294685990125,
+        "interval95": [
+          -0.7246376811594217,
+          0.483091787439605
+        ]
+      },
+      "meanMs": {
+        "delta": 0.017442512077771255,
+        "interval95": [
+          -0.05536129528951345,
+          0.08517452898590853
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": -0.02305199444361783,
+        "interval95": [
+          -0.15070303704485813,
+          0.07205871567434925
+        ]
+      }
+    },
+    "generator/fusedCommand vs generator/command": {
+      "gained": 13,
+      "lost": 5,
+      "points": {
+        "delta": 0.9661835748792242,
+        "interval95": [
+          -0.12077294685990125,
+          2.2946859903381664
+        ]
+      },
+      "meanMs": {
+        "delta": -0.20051147343013298,
+        "interval95": [
+          -0.4711110567634586,
+          0.039733300120566084
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.19656626654077058,
+        "interval95": [
+          0.017542206226022254,
+          0.5061407076626102
+        ]
+      }
+    },
+    "generator/fusedOutcome vs generator/outcome": {
+      "gained": 13,
+      "lost": 5,
+      "points": {
+        "delta": 0.9661835748792242,
+        "interval95": [
+          0.0,
+          2.0531400966183497
+        ]
+      },
+      "meanMs": {
+        "delta": -0.29140483091738645,
+        "interval95": [
+          -0.4680356340573127,
+          -0.12897712862267832
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.21500500516252607,
+        "interval95": [
+          0.0474870076385411,
+          0.4780328975602263
+        ]
+      }
+    },
+    "generator/fusedOutcome vs generator/command": {
+      "gained": 11,
+      "lost": 4,
+      "points": {
+        "delta": 0.845410628019323,
+        "interval95": [
+          -0.2415458937198025,
+          2.053140096618364
+        ]
+      },
+      "meanMs": {
+        "delta": -0.18306896135236173,
+        "interval95": [
+          -0.44118576388857067,
+          0.06113560084581372
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.17351427209715276,
+        "interval95": [
+          -0.016761578549862804,
+          0.47253376963398863
+        ]
+      }
+    },
+    "generator/score vs intercept/command": {
+      "gained": 26,
+      "lost": 13,
+      "points": {
+        "delta": 1.5700483091787447,
+        "interval95": [
+          -0.2415458937198025,
+          3.6231884057971087
+        ]
+      },
+      "meanMs": {
+        "delta": -0.19282222222219048,
+        "interval95": [
+          -0.6830351630437779,
+          0.1906335718597243
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.29058346779524236,
+        "interval95": [
+          -0.06674213937885147,
+          0.7311834069467052
+        ]
+      }
+    },
+    "generator/command vs intercept/command": {
+      "gained": 25,
+      "lost": 11,
+      "points": {
+        "delta": 1.690821256038646,
+        "interval95": [
+          0.12077294685990125,
+          3.6231884057970944
+        ]
+      },
+      "meanMs": {
+        "delta": -0.11447475845408661,
+        "interval95": [
+          -0.5117263315216543,
+          0.20648352355106972
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.29387987526606807,
+        "interval95": [
+          -0.011628098522835587,
+          0.6937454152456848
+        ]
+      }
+    },
+    "generator/outcome vs intercept/command": {
+      "gained": 22,
+      "lost": 9,
+      "points": {
+        "delta": 1.5700483091787447,
+        "interval95": [
+          0.12077294685990125,
+          3.381642512077292
+        ]
+      },
+      "meanMs": {
+        "delta": -0.006138888889061889,
+        "interval95": [
+          -0.4874626841789734,
+          0.4086821829708762
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.25238914220069475,
+        "interval95": [
+          -0.03932960269536272,
+          0.6464283509505739
+        ]
+      }
+    },
+    "generator/fusedCommand vs intercept/command": {
+      "gained": 30,
+      "lost": 8,
+      "points": {
+        "delta": 2.65700483091787,
+        "interval95": [
+          0.845410628019323,
+          4.710144927536234
+        ]
+      },
+      "meanMs": {
+        "delta": -0.3149862318842196,
+        "interval95": [
+          -0.8392565428743044,
+          0.15500135265685397
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.49044614180683865,
+        "interval95": [
+          0.15191678335404787,
+          0.9747422768260532
+        ]
+      }
+    },
+    "generator/fusedOutcome vs intercept/command": {
+      "gained": 29,
+      "lost": 8,
+      "points": {
+        "delta": 2.536231884057969,
+        "interval95": [
+          0.4830917874396192,
+          4.830917874396135
+        ]
+      },
+      "meanMs": {
+        "delta": -0.29754371980644834,
+        "interval95": [
+          -0.8465638254828469,
+          0.19076835748825524
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.4673941473632208,
+        "interval95": [
+          0.0954815922152354,
+          0.9939714234812799
+        ]
+      }
+    },
+    "diversity/command vs diversity/score": {
+      "gained": 3,
+      "lost": 2,
+      "points": {
+        "delta": 0.12077294685990125,
+        "interval95": [
+          -0.6038647342995205,
+          0.845410628019323
+        ]
+      },
+      "meanMs": {
+        "delta": -0.011822584541278047,
+        "interval95": [
+          -0.10373546799536655,
+          0.07700412741543512
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.021760989432621614,
+        "interval95": [
+          -0.08485656267198785,
+          0.158564237345932
+        ]
+      }
+    },
+    "diversity/outcome vs diversity/command": {
+      "gained": 3,
+      "lost": 0,
+      "points": {
+        "delta": 0.36231884057971797,
+        "interval95": [
+          0.0,
+          0.7246376811594217
+        ]
+      },
+      "meanMs": {
+        "delta": 0.21589323671506833,
+        "interval95": [
+          0.07279941727062642,
+          0.36497132850249797
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.014018713380297143,
+        "interval95": [
+          -0.0764883344272489,
+          0.08675018385909801
+        ]
+      }
+    },
+    "diversity/fusedOutcome vs diversity/fusedCommand": {
+      "gained": 2,
+      "lost": 3,
+      "points": {
+        "delta": -0.12077294685991546,
+        "interval95": [
+          -0.36231884057971797,
+          0.0
+        ]
+      },
+      "meanMs": {
+        "delta": -0.11914190821229909,
+        "interval95": [
+          -0.2145134571253351,
+          -0.03463233393691834
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.0055424875081229175,
+        "interval95": [
+          -0.046015798422251605,
+          0.04239420907511499
+        ]
+      }
+    },
+    "diversity/fusedCommand vs diversity/command": {
+      "gained": 20,
+      "lost": 5,
+      "points": {
+        "delta": 1.8115942028985614,
+        "interval95": [
+          0.36231884057971797,
+          3.381642512077306
+        ]
+      },
+      "meanMs": {
+        "delta": -0.10602584541054938,
+        "interval95": [
+          -0.3144160748792187,
+          0.10975146135270104
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.3124738640480462,
+        "interval95": [
+          0.07674649439384582,
+          0.6802837386147882
+        ]
+      }
+    },
+    "diversity/fusedOutcome vs diversity/outcome": {
+      "gained": 15,
+      "lost": 4,
+      "points": {
+        "delta": 1.328502415458928,
+        "interval95": [
+          0.0,
+          2.8985507246376727
+        ]
+      },
+      "meanMs": {
+        "delta": -0.4410609903379168,
+        "interval95": [
+          -0.7178104649756646,
+          -0.21563259963747133
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.303997638175872,
+        "interval95": [
+          0.07278910961043944,
+          0.7158199357745735
+        ]
+      }
+    },
+    "diversity/fusedOutcome vs diversity/command": {
+      "gained": 18,
+      "lost": 4,
+      "points": {
+        "delta": 1.690821256038646,
+        "interval95": [
+          0.24154589371981672,
+          3.381642512077292
+        ]
+      },
+      "meanMs": {
+        "delta": -0.22516775362284847,
+        "interval95": [
+          -0.4392397101444523,
+          -0.014265027173770456
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.31801635155616914,
+        "interval95": [
+          0.07650084377888842,
+          0.6946698258499867
+        ]
+      }
+    },
+    "diversity/score vs intercept/command": {
+      "gained": 20,
+      "lost": 11,
+      "points": {
+        "delta": 1.0869565217391255,
+        "interval95": [
+          -0.36231884057971797,
+          2.6570048309178844
+        ]
+      },
+      "meanMs": {
+        "delta": -0.10898091787434794,
+        "interval95": [
+          -0.5132295410630003,
+          0.18825512681150527
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.19599388553572972,
+        "interval95": [
+          -0.08339470602256722,
+          0.5301907136518128
+        ]
+      }
+    },
+    "diversity/command vs intercept/command": {
+      "gained": 18,
+      "lost": 8,
+      "points": {
+        "delta": 1.2077294685990267,
+        "interval95": [
+          0.12077294685990125,
+          2.536231884057969
+        ]
+      },
+      "meanMs": {
+        "delta": -0.12080350241562599,
+        "interval95": [
+          -0.49037062801935927,
+          0.16557317028945728
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.21775487496835133,
+        "interval95": [
+          0.002034015456948171,
+          0.5230235796247448
+        ]
+      }
+    },
+    "diversity/outcome vs intercept/command": {
+      "gained": 20,
+      "lost": 7,
+      "points": {
+        "delta": 1.5700483091787447,
+        "interval95": [
+          0.36231884057970376,
+          3.019323671497588
+        ]
+      },
+      "meanMs": {
+        "delta": 0.09508973429944234,
+        "interval95": [
+          -0.3418294716182693,
+          0.45463473429943374
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.23177358834864847,
+        "interval95": [
+          -0.026332221934026016,
+          0.5544869380760471
+        ]
+      }
+    },
+    "diversity/fusedCommand vs intercept/command": {
+      "gained": 31,
+      "lost": 6,
+      "points": {
+        "delta": 3.019323671497588,
+        "interval95": [
+          1.0869565217391255,
+          5.193236714975839
+        ]
+      },
+      "meanMs": {
+        "delta": -0.22682934782617536,
+        "interval95": [
+          -0.6395802264494928,
+          0.10751349335746452
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.5302287390163976,
+        "interval95": [
+          0.18574709631118203,
+          1.0275209423611291
+        ]
+      }
+    },
+    "diversity/fusedOutcome vs intercept/command": {
+      "gained": 30,
+      "lost": 6,
+      "points": {
+        "delta": 2.8985507246376727,
+        "interval95": [
+          0.9661835748792242,
+          5.072463768115938
+        ]
+      },
+      "meanMs": {
+        "delta": -0.34597125603847445,
+        "interval95": [
+          -0.7529704528985868,
+          -0.012368170289589309
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.5357712265245205,
+        "interval95": [
+          0.1847173990036983,
+          1.0385417294128394
+        ]
+      }
+    }
+  },
+  "scenes": {
+    "quarters/0/-1/hit": "4bedf2aca3bb1da69b0f3285f851a6413ac889559dfb7fa9687cbbaf98ce133a",
+    "quarters/0/-1/near": "825b63a8ed2307085f8fbb8f6264579bc71a0d482df891ae45d9c1299648b4b2",
+    "quarters/0/-1/push": "8b2562854e1f473845e68ad5b3aa4fb9ceb03d95b0be784fb53a0a2200054963",
+    "quarters/0/1/hit": "61fb622b12f86f948a2565c2abc53b5d95b9c14de0771dc371de30dd22589c37",
+    "quarters/0/1/near": "0cc14f6ea2e0668cc1b55d4b3e6909d1936030e20d536527f84b5aab38705968",
+    "quarters/0/1/push": "e6bec3de410dbb749dcebb0246cf3a6f2e808268fc975dc48ac06031f62c15b5",
+    "quarters/1/-1/hit": "3f5ff549151a62c25b702a76059ba48a38fd3cd6bf7aef63d56bcd3286441257",
+    "quarters/1/-1/near": "a18b4d0730b80a724fc7314202ac1f47874d96197b8b355dc44f90765bfd85bb",
+    "quarters/1/-1/push": "7366e0e060a08710b976f5ce2052d6411f4d69122a9ee148c0e80d4273cd1fc3",
+    "quarters/1/1/hit": "3aaa5a79f9a52e69ee5b2ac06289519870c65a8b3d1f8335c184153b8a5aac32",
+    "quarters/1/1/near": "37ec4ca9e55cfec026729475dea38d9be7077bfbe528e5161dbe211ac081bac9",
+    "quarters/1/1/push": "3c234437682add5fb4a048b0929ff15e4d2c9192ec1e115ccda5380627413489",
+    "town/0/-1/hit": "bcada113fffb8c5cb5099931160059f734da061c5335bc3d72ca7d52f54eaed6",
+    "town/0/-1/near": "e3b278f9a651965af7f7c1434bbcb009415b5bbdab30d5956acfbf7e62621bdd",
+    "town/0/-1/push": "3b7a8456aa32866251f7a5aaa542f48cc7e570547aeeac249328ba4fbe8aa9a1",
+    "town/0/1/hit": "0221847029253d226b01d3eaf56094a16d901c284745a81a0271540340499234",
+    "town/0/1/near": "d89ebce2da70d0ad010cccbab8ab75e6381c1080cedbcf4026e962a3f71c3bd8",
+    "town/0/1/push": "6dd9e12e07ca27a805b81901cd773031827a63d0ae2c3aeb8b04d2350225f8dc",
+    "town/1/-1/hit": "e302d7c85eb52d998318105bedbb909282f603ed025601b0b62049ac0c00672a",
+    "town/1/-1/near": "c4d5037147d966576707f4de405ef07aa9e2b0508cca16e9c13cc57b080278df",
+    "town/1/-1/push": "60bb6ef79d7922f84f37667f1ad6947903e043bc646e10048892e8f2d85c4045",
+    "town/1/1/hit": "4ba39a767e11e16e07a619cba89931f1527fdcef30e5bbbe4ac509ac5cd26745",
+    "town/1/1/near": "6201bd79561394d420ed0d62dc23dad1886d08e3200d67c107c0ac25e1defef3",
+    "town/1/1/push": "cfa70db656c92a9229e6a7305f803039ab68eee422ec7a7db878835998ff24b5",
+    "courtyard/0/-1/hit": "4858285945c901df21983e3881b15cf60bb06bf843d19c630468f8f3e4f73ecf",
+    "courtyard/0/-1/near": "3cd72fe0554db46be22eaa759c64bf3682ef32916b981a352a58c0fea34da6e3",
+    "courtyard/0/-1/push": "45c8f11a12e0ebfa64647fa2967431206088e8b8cef31fa26a3831beab634e4d",
+    "courtyard/0/1/hit": "5a6acf5f80c844012f6a70d7214d748f6c25716196037fe8a8ca4bce9529c23d",
+    "courtyard/0/1/near": "7b576382f1dc3f95bf8b24f64a9bec8d19c48942f285d6533ec08e996dc7a1f8",
+    "courtyard/0/1/push": "86865704a94948cdb24c8ea9b889ad4844bd0b2f97820eb2712466bfda7eacd8",
+    "courtyard/1/-1/hit": "1f7c2948cd2a8f622c73ee09ab3f882ae0df968d4056646b11b852f8eec5c077",
+    "courtyard/1/-1/near": "5c41d37e59d120bbadc8316fc9e0090f54749f3ac6ae5e4ba92256a7dbf86edc",
+    "courtyard/1/-1/push": "86972078e78986a73320df34daaf8e9e545ba50ae0afbcc25ecb7bebdc604120",
+    "courtyard/1/1/hit": "e67bec21a19f8de96c74b21d323d3fd95a58a4c9b9d3a812a2774349c1b755e2",
+    "courtyard/1/1/near": "570a039e91ca0f84942efc83e57a934141e9f19d27f30a2c37f51e8c7a05a8fc",
+    "courtyard/1/1/push": "ec512130954c868313f34a6a81bd8fc49cf35258941f7b3e1b65a9a9c71c9cf5",
+    "hall/0/-1/hit": "3196ef2a03cec34b1f467041630400d7a3a2c7f20d45736d6191417104417d60",
+    "hall/0/-1/near": "c1a6af2e9f94ccb0e4d593686a5fbd245ec449c7faef7d67d940b17e1fc0dec5",
+    "hall/0/-1/push": "55241fe4debf8322b08a3b8c1f5ee45ace9d24215aa15c651679a693d528e2b3",
+    "hall/0/1/hit": "0d2a22f20e417d7756e83331ae9834277d20bae4eb663fa10f00ffbda00e6800",
+    "hall/0/1/near": "27e286c70b038bc01a34172052a51d38cd56d2e25c2cbad927fbf18f355dbe19",
+    "hall/0/1/push": "8d302ae3465937c7814790df41e23621fef531f963579ea86e28c4d47ab93b20",
+    "hall/1/-1/hit": "f60a3929b58f72279c7366bf160d4b02cef7864a9f123ab96e50990889f772c6",
+    "hall/1/-1/near": "a2cd24e46da82baf2b66e073e82856c70d8f94a33fae4c0e508fcbb166510826",
+    "hall/1/-1/push": "0e6d983462333c959b05f13ce33668dd52d86b437eb643ead55968b21ad6c1e4",
+    "hall/1/1/hit": "50a855e58b6951b239b92db1844017f2b4f3ba2577525260c317dd3358b3d565",
+    "hall/1/1/near": "ff7f7a77b58125ea2fa1cdde77620267633e195f7876c51d00681f4468082555",
+    "hall/1/1/push": "531f63688c7d2183a03b7c1b3369bd471582a86b74e20fca65e196a5e5cc53d9",
+    "ruins/0/-1/hit": "4d772638675baabbf9fc4f1021b5d212d33cda8dd01d9e5df2c7ef0f956c9026",
+    "ruins/0/-1/near": "e0a44f03a2dd7451faf84aa27329935dab5dbf5e376aec0cd4bf5883c15ad3b1",
+    "ruins/0/-1/push": "2a4b9f9c52195f0bf89cbf445717ee6ce076993c06505a2cf62fe1c6bd3ad509",
+    "ruins/0/1/hit": "ee35442e810fba652777bb5641e395c2a152b747ca74491cc655a001e8cfb973",
+    "ruins/0/1/near": "1a03740cc7807c427e32b76968336b1c6c99d76baac8838863655371e8c4f4b0",
+    "ruins/0/1/push": "b377ca593ce4b8786a0e7e0fe9a2633330a2c7bc6ca399ccc6d103e6e98ec9af",
+    "ruins/1/-1/hit": "825f9c4d6d31563e136efe28e2467628c03d2bd2183e841dfae4988ae9675d16",
+    "ruins/1/-1/near": "84ac0670441c34252b4a3949ab0eaa79e04155bf68a121838a90ebd733819d5c",
+    "ruins/1/-1/push": "988a4fbe090d186ecf5813c63d3e01f0175b0b8fc66971dbe3d9471d31a7659d",
+    "ruins/1/1/hit": "a35b5baa574998f288e6dffb7174782457992050583763c8a12c39b1b241c6ec",
+    "ruins/1/1/near": "79c284712a99abf72f0a61a5805107ae526749444325f70a352eac696401e0c9",
+    "ruins/1/1/push": "0cb10e10bb6d1ebe43402e4b217be6857f12acc3f2e60e09d85e356b8763c019",
+    "valley/0/-1/hit": "d0bce48101dcd2cfddd75f8da61a13a48665973afb1727c53c2cf99c69e633bd",
+    "valley/0/-1/near": "1b74d8403ffb7f4e3bd6e50ff9c9deda6a671559e50772879a2ce2efb3e193db",
+    "valley/0/-1/push": "777b2d60afed97594e49a8b23b61312b183b1bdffe8fafd7d95c0b2172c46d7c",
+    "valley/0/1/hit": "5549120ffc376a761001f9d8c2b4a36bf6981d765d182ea32f437c0f588cdc54",
+    "valley/0/1/near": "99ec98bc5009b077d545da85323d4c53fe95bcdf6ff5b003358ba5ed7aac8bf0",
+    "valley/0/1/push": "4b596e8034f256f60296e5f59643762dbf6f1ff8246ed7b5d54db5e04854e328",
+    "valley/1/-1/hit": "101e5559f4774ae2ecf184d021e89b0419c9ace4ec5cd7f4be3f15c95c59f5f7",
+    "valley/1/-1/near": "a731b67f750bdc34c40d1be615c51cc10484a6808748b4df9a63196519a956aa",
+    "valley/1/-1/push": "4c2e25b7cfc4b426581b1a58093982cc64548de5083f96d54eec163ba835ed5c",
+    "valley/1/1/hit": "9dd394d93a27c2b91e31114541483460be3cfa89e3442e94c5cc1ebb03ab4655",
+    "valley/1/1/near": "6ddbea2555ad53b3f53ee8d95eb2837c04cb4096da209f7843b526a88d2f933e",
+    "valley/1/1/push": "d3dae84f1d33cb6d8e10e0c307b22f9fc01e5c039b319a1f8afc7277a36c0bfd",
+    "city/0/-1/hit": "94358a06af73d92e35dcdc2128abcf23375778f916177c98938434c6569822e9",
+    "city/0/-1/near": "a30dcdd86b6d9c8266058bab66977f5055b9bd719bec48b4754007814a0f01d1",
+    "city/0/-1/push": "591f258a3a93789fc9a3a510a6f7f915aead0ec880d3f22ecae5e79e403e14b6",
+    "city/0/1/hit": "eab127997cdd5a03fab887fedf709f8a2b55616c8a03f6162b295a0f3cd8cc98",
+    "city/0/1/near": "1270e6eeba82a55f3e3a6e5dd152020386240fb27101f49de55fed4bb118839c",
+    "city/0/1/push": "63f0ff5031bcea16e90e52ded77d65f57fa95890299e16ef9e0f472f27e2cb53",
+    "city/1/-1/hit": "7c197286ad9dc1ebeaec9d475cdc3e757e1a56ff5beefc59d4c84abedeeacd24",
+    "city/1/-1/near": "8ebba846850790247a44f1a6d750626690cb30d2ee7e13e7afd200a3f82411f9",
+    "city/1/-1/push": "bce6f3a53c700fead37ee9b455bf2c69108b9060ecf6bee3c4b60b023c06ca06",
+    "city/1/1/hit": "093909d39424be2405cdcb3e918ed6c51ac7edb3bf9a1b1aebc6e0ffc8a163a2",
+    "city/1/1/near": "a4b0ec8da94938f385ebb3c5f892d9b8b4598c4671403601ec1499a3033af149",
+    "city/1/1/push": "32585056987f8d3a1be0715e4f0c95bfa644a30b1633254718fb5fc0b93569a9",
+    "house/0/-1/hit": "7f2af8f995666f5d3a64c92547bfdbb19729fe69fb637588ad5f3ed5e5e0c191",
+    "house/0/-1/near": "255da6d34900d903898375b57160c66295c11825cdc3784201caa28214072702",
+    "house/0/-1/push": "d3adc65bfd16ce55a05f8a6679079f4cefce264cf4e4c2dccfd61165d41b07e3",
+    "house/0/1/hit": "3b0fd7c4fac58dd30385d3e8d26c1d2321cf50e4e88907407fc0c6bd60c33acb",
+    "house/0/1/near": "1fe1cea6c33f85ef46315d009265ff9a92a89aab8302b1a386d67b00b97c59ea",
+    "house/0/1/push": "6c85883ec79fcffa79075716ce515adb39afaf40988e4ac4ce5b23e5e679a2d0",
+    "house/1/-1/hit": "124ade7329d3f31945722d5f0d4bcbd3be53bc175a96221d0566903910b260c5",
+    "house/1/-1/near": "7dee334b28f146f5082b29930b6c317fd1376b861e670eb0b7c6fb20e3e27060",
+    "house/1/-1/push": "05a2b89275d1d0fe559ec5804cd30425aed1fb8f03241acae9201786503ccff9",
+    "house/1/1/hit": "67c9de1dd31e36943bd6760e219d0de4212f413cccec1903e6f051e28ea2da91",
+    "house/1/1/near": "ba450e15923c88611c91118c80caffb710e17d45edc4046e9a8a232fbdec24dc",
+    "house/1/1/push": "a82126137f066e40d7969af852bc70b165e04ef69e802a625b5a0b4507d5ef13",
+    "apartment/0/-1/hit": "6ac9a701fb14ae5ddfb18dbe4a34afd9a48e3096a47d1dcac130712c75bf405f",
+    "apartment/0/-1/near": "f4aa4d2641ea5051552cd3b449864db0491df8da32091bf701f64860779b313c",
+    "apartment/0/-1/push": "7b5a09a4f758d274049e73e2f9e53aceb3732a7612a96cae7954ec0770c9fcf5",
+    "apartment/0/1/hit": "e206966171f5f9c65f89b1fae265e194f18e78511635d369541746c0ba831403",
+    "apartment/0/1/near": "7e3bc8d0b54002b09d37929c92833071b597a1ca81c4cd473079a9746152341a",
+    "apartment/0/1/push": "0380d9a7995a5184837acdbc2ae22cf15158e839c67b10856f1d51419652d72f",
+    "apartment/1/-1/hit": "c46a0be862ed72710fd150609ac6b5027f66060e7d851f52262120e339dab88a",
+    "apartment/1/-1/near": "5b564f0587af313034e0a124bf83c5216c2d4cfae6ee9b9f27011cd12bdb5920",
+    "apartment/1/-1/push": "6a287c25c7c132e8ca50c55e13108d271c5fafe333ece0c3013ebb2afc1b3174",
+    "apartment/1/1/hit": "d20c8daa294dc14b89b8354508b9843d5a74410e8a1f797334da8e59a04e1f73",
+    "apartment/1/1/near": "599ac24e12e5ed31880d77fdee96b717ab431d52fe60ddd6198a572ff8df74f0",
+    "apartment/1/1/push": "b5c457b1db630c5b82e41c74da7451e6cb93b0f778333242f1840b7988ef9fba",
+    "area-lights-room/0/-1/hit": "3020b65574f8dbe2fb721806ad8c401773365f5a61c7df1cb4bf5d6449705caf",
+    "area-lights-room/0/-1/near": "f5c71f4635d941c8b7a15021fb552a6830243ada900b8579e9ceda3377862a91",
+    "area-lights-room/0/-1/push": "0cca39ba1bc43bc700d8e2a50e0f5f285b93ed91d7e4e4acd8d6128c43ca81c5",
+    "area-lights-room/0/1/hit": "4e0d07b0ec9a85c4bf45fa182d65f55a8105a7ce4c8bb29ab27956ba1daea5d2",
+    "area-lights-room/0/1/near": "b6b355a5f638c269cfedb400e20aab96568bb81edbe4232344fc3991ab643092",
+    "area-lights-room/0/1/push": "6b46ae9bcdd20d2a781d38c06c8b083d1f06ea23b3e84d49c6e053add3903418",
+    "area-lights-room/1/-1/hit": "c25fbce758616bc924e925e35aa6ef24768961ed3728e55207164e3bebee169f",
+    "area-lights-room/1/-1/near": "3a6937e537f8d343a956168a57089c9dbacee9bbf44f5346570d5dc6368de649",
+    "area-lights-room/1/-1/push": "8473ac09d4762715b77dae34ba884c75fa5f8dcf6217d5d4715cd7e86801c25b",
+    "area-lights-room/1/1/hit": "e3b5dfe6dd62b78f4c8bab588377f6ec33152d9d4045aa341ab73d08f47fa8e3",
+    "area-lights-room/1/1/near": "d218e215db3b6d39b722204ea79a54bf36d30d23cd1ed30cbc35d38bae4a6897",
+    "area-lights-room/1/1/push": "6aa3a1cfdbe7063224a257b9046adfcda4c82f7ccf46b2876115c9397acfe7cb",
+    "car-showroom/0/-1/hit": "703d415ebf76cb5f1b73085d2f60a9d3f4704cc7bb32e0837760cb03da596757",
+    "car-showroom/0/-1/near": "6530887ff559333cab599940b53b00f84fc77cd5af11d0131367e97494a8d2cd",
+    "car-showroom/0/-1/push": "8833d704ebdb07a4c57f5b1185b005de96876bba9fd86ebdc4fd2ce1c5bc5a33",
+    "car-showroom/0/1/hit": "fa30b830a07a92a98f2d871a6000706af88b403d05cea539915d20d7494508c2",
+    "car-showroom/0/1/near": "e271ba24e4caf3c623a6d4bf4a889c627845095358e08f0ec68bd0d82012dba3",
+    "car-showroom/0/1/push": "72bda4bf04475cf36a926f89b1b271a8a430434453581bb01b0e40f4704f8d7a",
+    "car-showroom/1/-1/hit": "a2e4e53fa9e5e0eb283363305c5e3b0c3ddf93b241e1d113d98192f68961c008",
+    "car-showroom/1/-1/near": "6468fb11bcd3bb7fb5181af08da42b2e0f2cf7c2d232937a2c392fa4bd4c9abe",
+    "car-showroom/1/-1/push": "586a4c81b566d1b3cdf50c69e39dfce28803f06675919382e19167051c331a12",
+    "car-showroom/1/1/hit": "898e3abc2e99566edf9b128ce3ec3ded4cb3bb61065a35da8a6b07c6849c8723",
+    "car-showroom/1/1/near": "6c50c37d6e936708714ef614727bb22f910f42a25c2b16fbb4fe11236668d193",
+    "car-showroom/1/1/push": "5c76010de55b98b2fccfb1a9da113efd73aac66925e03e07cd8c7c528f22c408",
+    "fps-map/0/-1/hit": "75ddc98e65195ce80d0995f5858af369de1bd28b8ae17d294cf40c00e32e94c4",
+    "fps-map/0/-1/near": "67057dc39b4f365a1685eb86d77b13bc1d7d385ebf6aa35677a9ee5a6c4145ea",
+    "fps-map/0/-1/push": "5514259b5bfb2206465e15afac8daab9fece323c0d44e7559afe2f48883bbdfd",
+    "fps-map/0/1/hit": "8caf5d4fe27247c37766248fabde70735a4bc65ec04113c1df885f3e42ed32d8",
+    "fps-map/0/1/near": "83b54631d6810c8d61b8eb1ab7c990b01a5c63a163b3c324dd00f5c5d014e848",
+    "fps-map/0/1/push": "6c25655f7babd34dd752f93943d592e67307f1ea1064346fc161ea7a1b0f1984",
+    "fps-map/1/-1/hit": "6b12c426c8e10118f21be1068ed5d835cdd5d45f0442e6816bd4229cbf4976c6",
+    "fps-map/1/-1/near": "aedb28423d0a6cc376f1ea1ec6566b736fdd5acfc8927a269086e71b1075f121",
+    "fps-map/1/-1/push": "2e759aa25d0cc59b86e594e0173e5d1c4626b802e317c7959c79813e7f574045",
+    "fps-map/1/1/hit": "dd09e4bc2b045f89a34f5b15d0be5adb87543645d62028c07d779c7b59c7d95e",
+    "fps-map/1/1/near": "1a527e6d3fc94f8664e41d2f580d12ebb65c73126f2bc7902b44402bb79077ed",
+    "fps-map/1/1/push": "fa27723f0276bf44d1710d6fd22c73a40440a10407418bf60c11c9926a3d15bf",
+    "terrain/0/-1/hit": "5a9e7b8663ab95e14b778981965ba7d0d5934070dc56de7c88c5bc69cdaf5963",
+    "terrain/0/-1/near": "fe5632dd897e8e2e601865ce619be40b84b8e4a84c05be115381004e0ec14ba4",
+    "terrain/0/-1/push": "0336a8a280b43e85a32d76e1461cba666321e2eb02714362705f9bb16d513222",
+    "terrain/0/1/hit": "e40c1aab8a0993b9fc9dde3f1fc7e6cff2cfd06c009cc686ec69e13884de0964",
+    "terrain/0/1/near": "8e00a31e216704932af257515a081c9eebf05e270e18c839ecd9238ecdff4b1a",
+    "terrain/0/1/push": "46b3ef2eaad61613f9c25f5c765c2278ea4bab7a9cfa5e83a77cc4339ff22528",
+    "terrain/1/-1/hit": "7da52d1c6f1ba19160393a74f7e6945da0ea8f01bcc8c9ee74f8b46eb3ce712d",
+    "terrain/1/-1/near": "e5dfd1d792284abcab840ef3224019698821848560cad09ddf931dc79cc25cc6",
+    "terrain/1/-1/push": "39d44e2566993bf0566645c8b309f71e93f2769dc46729699acf671fb6bacb71",
+    "terrain/1/1/hit": "81e9747fa594b3f6f67698d6f4f8ce5f6c15e3ef087f0d830c17a619ffd93829",
+    "terrain/1/1/near": "1af1f0c5db8e50f1352a2378c1ba4557698b7ceb84ba9d9fa8a2b5cbe3f2d89e",
+    "terrain/1/1/push": "92d2a59684d32ce0259e43ef0682d2d4a283babb89b43d2539270d1e7bee7f13",
+    "vr-gallery/0/-1/hit": "e21b98908d35b367b37da507a9707be5a1145d30fcb799b51c9e23561c720710",
+    "vr-gallery/0/-1/near": "4b69281b754b5e2a2f8d150e9ee43115b3ab8f1a7122dad69d01b7852960ef83",
+    "vr-gallery/0/-1/push": "2ca4ea21729288d2301480105eb1a2d9c8e3dcd4fd2b5fc9bdf66f1b376016b6",
+    "vr-gallery/0/1/hit": "f452d32aa792217707bf208113e82edda58bae0185bac98fc40ac399240224d5",
+    "vr-gallery/0/1/near": "342344f8a036d8c53ea185ac9f078a1eb642f0b4ce76868b0c150bc74a3c60fe",
+    "vr-gallery/0/1/push": "09f72dee93a35259a1b33b2ec858e1276eae42552c05b4582134abc323309977",
+    "vr-gallery/1/-1/hit": "8d5af82c59aefab9914ba405b5f74b6f6713c8658bf209f4c8b9b0af126a4588",
+    "vr-gallery/1/-1/near": "e5509634adc84763e13e2ef9fc14de2da8cbccc922e5fbab0b9f60c1014db270",
+    "vr-gallery/1/-1/push": "08d92857ecf5790fe9cd93e64e2284b66adaf7f17b61687373e69b4e3d498063",
+    "vr-gallery/1/1/hit": "9d1b96c3560d8add6d396236c4f2ab4d68d1fd624cea60b7e6077dba6b681851",
+    "vr-gallery/1/1/near": "47c43969d3287b8751efa3caf82d28173d52750f7037666d37575bcb66db5b76",
+    "vr-gallery/1/1/push": "ef065d5095f8a1c8fb0e3b8ee9ef340c93940bc94815f5309030899a667dcf4e",
+    "snowfield/0/-1/hit": "1769f48b7f3c04956c8e1996f0675d1db76bb1b60906f3c6025bc796ed05cace",
+    "snowfield/0/-1/near": "f5b6d4f1027ca83fb56446cdae14d7a10fbbbe7880fa668517cdd90a13a9fd66",
+    "snowfield/0/-1/push": "7d39756395e312269f377d0615e3ace5a45cf45f5220400eea2840b4a7e5cf17",
+    "snowfield/0/1/hit": "38f9d05e06656134fbc841bdbc55ae2b3c59d25a11b4e4c14367781eb10bcf74",
+    "snowfield/0/1/near": "2570e2436a0131933e7a1d7a8bf0094c2d11d3e5f2682d9dc94db1062ae8b6e0",
+    "snowfield/0/1/push": "1c3861cdac62063c53fa59498586c91bda8f76a39b6b3fa1a111c6cc5dc5c9bd",
+    "snowfield/1/-1/hit": "1afa779fce2106d180564f299fc2276332c4b479061105d7b7275fdc6583a365",
+    "snowfield/1/-1/near": "447bd5142f18a7a6503203987dd96da6045a1d540f2cb70629af37d6dadafe57",
+    "snowfield/1/-1/push": "45c35bef379c441e11130d31d1dbd4494087b176ffc4821be15fc632659050e8",
+    "snowfield/1/1/hit": "70b0a97d95b625fdf0b06ab831dd7ca151ba1f40f0e75f2f00c84f098f158d2e",
+    "snowfield/1/1/near": "9146f85a28698da81367efa6e9d760e0bb279c769736f19e3d6c6d14a04e1bef",
+    "snowfield/1/1/push": "ec0ec8d0757f9e9ffd819fe91ce859b729640cf2fc7156fba73db21c14989249",
+    "underwater/0/-1/hit": "9d94c235623e365b70bfaa84ddba54180943e98def48516f2e788e7413aef253",
+    "underwater/0/-1/near": "127b60e3f4fbc6a3ff32fd567583e79343f6faacd0298fcb21d008150c08311c",
+    "underwater/0/-1/push": "3bf411fdd48dcdc0e7c9dba2a910293e73e9a706214ed5e1c2683d03beeafdf0",
+    "underwater/0/1/hit": "48a850141463f5814b3acbefca85fac7591bc31186a975cc857677a0cbbc903c",
+    "underwater/0/1/near": "e165c402250568d64d0e226f1587299093f8d80785a12b666f33a5117c3c58e7",
+    "underwater/0/1/push": "f6181db756c2ae235ac46d495cb50727b602aaa2c01b90b1b1096ede7dd31050",
+    "underwater/1/-1/hit": "1a451ebb0fe83ada144d2505cb81ad68675f75b422431d9506127671b6ed3de8",
+    "underwater/1/-1/near": "91f50af244160beb7f7ee56746f3be2ff11bbef4df57a9d323c4ce6a756773b5",
+    "underwater/1/-1/push": "edce72b33f877d2385ae92581c85ac5afd9ac8b4ba1ce45a9276387ccacab400",
+    "underwater/1/1/hit": "25861c5111a17a71677465ce156b97295c39ad3a39bd34d3922dac868fc407ca",
+    "underwater/1/1/near": "d1633bbcb75f11f2aa712069215111f2bcb97f5b34a70c11e8e0d300eadb4749",
+    "underwater/1/1/push": "f49e9910b1576553caa8c6e0f4a7f135ec11ff2a97a10d66e34863c6a7bce8d9",
+    "village/0/-1/hit": "f184d2fab5b678c8be97328cd495c8b0eba035ecaf90f1d3c64d5869e4a08aed",
+    "village/0/-1/near": "f531936ffd52dd314122ae643a70aea967bb40d43ff6f57a389a9a4b8734d9b3",
+    "village/0/-1/push": "d5d6b605ea9f530a62312b74c617513859bc0cdcc33e90a04f2b9c2a489bdb2a",
+    "village/0/1/hit": "1d3d5afac8fbf48448f72efe576498697f608095914de59406a787e86233077b",
+    "village/0/1/near": "f085416447d2269c3edc939a8d5a6110831740b5eff39a31ffb62749572cea7a",
+    "village/0/1/push": "cb89c78ad4c1ef81985d365dbbed23014b5458e0cfed221952f4ab0ff2a8c58c",
+    "village/1/-1/hit": "ae607703bf1c8eb650970aa439cea18ebf94ecf817e81249adb2213157b49450",
+    "village/1/-1/near": "6f9902c4b1c79ec5e4e029b6381e1bdb229391b08f71ce87c0d614b128cfb37b",
+    "village/1/-1/push": "419f6ad842dd26ec904c49b0e8c308fc6021ce5e5a48f27c43bfec9284e152cf",
+    "village/1/1/hit": "4718010bd350089512c4bfb88e44818e702a702f485afc19cfeb4e7b28920d09",
+    "village/1/1/near": "881923cb1defe2f80eb9c82bebe15059b1c825f4ede782f1a906fc17ad7dc483",
+    "village/1/1/push": "7b8a755e876916c688bd32c84404932f818682a4a86d9a9b7a23ff9ad4233d2a",
+    "virtual-city/0/-1/hit": "7d5a39dbe837c93567e007833241cb2c0b44eaf29d7694fcfe5b79da032e7968",
+    "virtual-city/0/-1/near": "241bd387d1bd98bec0b100136408aff08cb8edae2edeb0ef7bdea61928e31485",
+    "virtual-city/0/-1/push": "056c200bd41387704bedcfaa605715e07ffb4e98bf94034189a650c3fdfb94ee",
+    "virtual-city/0/1/hit": "61b5b5516b0b684f9510254c441ddc7b22e78a6d8d3e4c9c080757a64fb962fa",
+    "virtual-city/0/1/near": "480984397d2af0c93a468b7b2c9c25f3d5b2b343c22b24ca95567d38fdf571bf",
+    "virtual-city/0/1/push": "82c892871bb594fbac5c0d7346389962ab21d0f27093817f339a70a54ef86c8f",
+    "virtual-city/1/-1/hit": "fce6cd4267f439a689d89bb128842cc3f6f7316ee39288439b097550fdad3c7c",
+    "virtual-city/1/-1/near": "79519f4d38344e6354e1893a644a294010bff92ab363ece453f51c24286c6a29",
+    "virtual-city/1/-1/push": "59c1062993a00447601f5fb3bb9d05472de06971334abf02eb9a13fd66fa0775",
+    "virtual-city/1/1/hit": "308eee741b8d6183f3cf4e27de8f2969776770b9abf700ef390cf66fcbdd9e26",
+    "virtual-city/1/1/near": "7416de5413c5bf879263019609b120cd7089aea543c1101e60a4284419f608da",
+    "virtual-city/1/1/push": "fb50d971fdf6d64ea62b68d566f77e0526da348590978a7a3a72598a03370810",
+    "road-gap/0/-1/hit": "7a8b91d5ce42063f756b1852af23bb605d7a91782573d8f0a027cb07d9170b74",
+    "road-gap/0/-1/near": "0369616c6ad0214af483bb01915bf1c70c6cd54897f350d43648e968a00134b8",
+    "road-gap/0/-1/push": "3e6ee46958675b57c578af4affb39aa7ab690b5c3513ec10477eaa7f58dd8fad",
+    "road-gap/0/1/hit": "0ecd799676cbb3a82cf2177d951b980f2f79cc2b37ac78df00e629229848a0e2",
+    "road-gap/0/1/near": "2699a5df16192cbbd03bfecabffa43e50a12647d5ea4692dca88cdde9970197e",
+    "road-gap/0/1/push": "72e145c79a5dd5abf52261d67818cae2c4d0e0c1e227fcb562e5f2bdbf74311e",
+    "road-gap/1/-1/hit": "34787600777c1f65f707a3feac3413bfae8c40c8252127d1eb18b273ef9d73cd",
+    "road-gap/1/-1/near": "5426231e067ba13053a2aa8354ab6d1a2eeff5abf96ecc5007d36aa1e9733373",
+    "road-gap/1/-1/push": "ce8d4e73dc706bb27f964f70a1a217b97cdfcc31662afac5728f3e4dd9834c7e",
+    "road-gap/1/1/hit": "440665f596bb20cb7aeee7101bf11a11e9613adf5e3fa425d9945c9d1ee79843",
+    "road-gap/1/1/near": "8255bc04b2dfbb2969830ee7b85dca8ce9cd799a3ae0b053c504f4d1320eb218",
+    "road-gap/1/1/push": "a9e1350a4fbfd5785c5142a2c42a941e314e6380b9af1f1e93c103a8e1d90ee8",
+    "marine/0/-1/hit": "4cb4d19487721e2516c81ebe479c4a934559fd6c3eb16837e34124e4d161a5ec",
+    "marine/0/-1/near": "b5a69bf015de168512424af83e6c1820c2d18a8b35b12e4aec922f308c0f2eb1",
+    "marine/0/-1/push": "3754320207bbcd1e49f9ee46f6e966ed49ea5a2fdb5798ebe34f6d784f508ee2",
+    "marine/0/1/hit": "a76109c4e698d816011bdeb5907a3e97ee4703dd0d37a645cd9eae488ca3874f",
+    "marine/0/1/near": "6e3cdb4a15cba45c243a3277d102fa7d30346c17f9e59296e013875fe66a49d8",
+    "marine/0/1/push": "0b895f98ea4765bc6ba12d514a91e4f201ee4b9753b5cb369dd333ebd63a4c45",
+    "marine/1/-1/hit": "e2ccbdcd6a016f74a46ab1bde62b1a5192985601d91d5ff26dee7c7858ce5bfa",
+    "marine/1/-1/near": "0759ac9c951b374d69554b6e3e0805b588408d8fe8198c1536eb336e7bd02bf1",
+    "marine/1/-1/push": "e52201694fc021888c03ee1694da2630a35c6ff8014c5b2d4733b48562c01bdd",
+    "marine/1/1/hit": "6e13c578083c7df0b927202a35a5f282eb2bed5974a5e46d2780750325da964b",
+    "marine/1/1/near": "a43262c7a9c0f0ac2bfd9d3547c854a7902cb85cbd3ccab70959d6c9f0d1e93c",
+    "marine/1/1/push": "8a02bfe76b05a66012ef5e32bc34785a5ec4e130387570d42b18676ef7ceb0ef",
+    "graveyard/0/-1/hit": "a21d82b9b3ba19eae2c1d9ae8f362ee1ab0c2ea0eb60cc5011d1411cb78820c2",
+    "graveyard/0/-1/near": "318ac2f62b9b21424ea25ed1840eb99cd422a3424cbedfe46e519609761dc55a",
+    "graveyard/0/-1/push": "a7d6b5bb2c1c54304a466d2a92110465326b3e5e6d124a4ab8b14eeea69d1728",
+    "graveyard/0/1/hit": "28bca7634f444527e0d2677702c45dc4f45aaa835ef18548b0a04e68a809abea",
+    "graveyard/0/1/near": "acf24064d916da48e65ecfdc7346381182f9549f83afc1d7edd2985eb431f216",
+    "graveyard/0/1/push": "83313e2ee0130044e19663ecf8e7f963f6b9255a887bc1da4d252f47b54dbdd3",
+    "graveyard/1/-1/hit": "5aae18864836791c6338fc765b49e08709927bfec3c192be597ce5907caff634",
+    "graveyard/1/-1/near": "6c96bc7a5ac316584a33b5e02ac554784543a6290eb60e8fb1dac6df8a9e90c8",
+    "graveyard/1/-1/push": "9f93df285b6ef2fb487818eecfe5a753c0054200d335ae2ed6757e2d802c6120",
+    "graveyard/1/1/hit": "1a4990bb4adad16b7a7a968a105407ae928bfafe428da175a05d4bcd442f439b",
+    "graveyard/1/1/near": "db0ab6f7a3c06763ae41a1fd583edbb196049c95d630b559d1934f37ba32bd5c",
+    "graveyard/1/1/push": "a181b7338ff59ba8caf62e7d02f99fab7ec61c76ff57689ce56d156d51b57976",
+    "valley-village/0/-1/hit": "aed2ad75f0511133dade0501b9def43d21ae2cacfd118d4ec2440f4c9034fc99",
+    "valley-village/0/-1/near": "ae8317d39f7b125f5486737e4576b814a1a11596173cf4b73f497f45478147ea",
+    "valley-village/0/-1/push": "a2c660a66450fc6dba9593cad325b312660c6e679984f7d31ef101afc1c324ae",
+    "valley-village/0/1/hit": "8ab348ad169ba6b4e9d79260893bee08a6fd75408a30ccaba4bc774bb6a47985",
+    "valley-village/0/1/near": "54e51d6139c0f9ef22d14f91f45e291993e72d18e00f779b4702eed3bf30788d",
+    "valley-village/0/1/push": "833a170faddb76ba039e4e86511eaa4c159175a3dba33d2156792336f31a7df8",
+    "valley-village/1/-1/hit": "c5d2db588038b3cd591acb625d2ea3517fa86339fb849d4d95ec9e2797fe63d6",
+    "valley-village/1/-1/near": "c020fa983819ec83382b666fc9239ce23e1a32c57d4d8d7c5ab547265292b734",
+    "valley-village/1/-1/push": "6a5b6319a69f41c75b2f6c3dc64b56b23f381e84f79fe4c5869c4a914c576d3c",
+    "valley-village/1/1/hit": "3755cadb312b225b39e0a1dea775143882e9dc1e0710d4410536337db03e25a2",
+    "valley-village/1/1/near": "e300ca14614c2bfe17fb8f91e2e7a25bce42c15aa93a7acef00ded1ad488a400",
+    "valley-village/1/1/push": "13ab51b11b7d85742bdec32c32cc501fd9f26620bef9379569c13c95b0777109",
+    "two-houses/0/-1/hit": "51ea712ee670c8a7f5c5f2999f503da3877c195ac1003843cae074b6d27d5860",
+    "two-houses/0/-1/near": "901e309fe4cba9292cc7358e0368c83f0f4885f3048c1714308e6c6b96c30c93",
+    "two-houses/0/-1/push": "db37b2d712c03d35548f8bb42deaa4e3e30a8446aa69e15282b356eed487fcc2",
+    "two-houses/0/1/hit": "813902468cd75238ef18eced0dde7a956162770926ac93c8bd79fb645d7aadda",
+    "two-houses/0/1/near": "513230d625e180b6216f3a8a1f4be95c763810d1fb0fc8c35bed13d06f0bea6c",
+    "two-houses/0/1/push": "a3b1c44e474cff0bb7563c14d725fd03ba3d96c05b299c8e304eb1609ee9129b",
+    "two-houses/1/-1/hit": "4d47b359e03db5cd6bbfcb59e20698de3167c3292c2aca21748d80d23ecf25a2",
+    "two-houses/1/-1/near": "202e311831a56f96b4e603f2129b0010f0e462ea2ab77859ffc69a2db5824577",
+    "two-houses/1/-1/push": "30abb0486a8d7a7e012db610d8ab5fbacf07a6638184623cc894b15d413846d4",
+    "two-houses/1/1/hit": "31fb0317a95a072b70d317eeff315fd4c1ee7bdd17549f8bf5fef3d881885caf",
+    "two-houses/1/1/near": "b01c15ec7cb3fbd6786b34b6007ca4495a402e1d43c8c4c13360a0954a412095",
+    "two-houses/1/1/push": "8663b5988ddc92d63827c7e1786ce484e7b4fc86bb8796dd54881357afb15793"
+  },
+  "control": {
+    "hash": "6172d83e0bb83ce5d346f7c5aad692ad64612d7376ccf5358d89ee0d965854e7",
+    "results": {
+      "command": {
+        "solved": 647,
+        "meanMs": 62.362429468599224,
+        "solvesPerSecond": 12.529995589364049
+      },
+      "physical": {
+        "solved": 672,
+        "meanMs": 59.87142282608714,
+        "solvesPerSecond": 13.555619101554463
+      },
+      "physicalCommand": {
+        "solved": 675,
+        "meanMs": 59.787573671497725,
+        "solvesPerSecond": 13.635231223524011
+      },
+      "physicalOutcome": {
+        "solved": 675,
+        "meanMs": 59.943516304348066,
+        "solvesPerSecond": 13.599759266127922
+      },
+      "fusedOutcome": {
+        "solved": 672,
+        "meanMs": 62.19562669082148,
+        "solvesPerSecond": 13.049055795080875
+      }
+    },
+    "comparisons": {
+      "physical vs command": {
+        "gained": 33,
+        "lost": 8,
+        "points": {
+          "delta": 3.019323671497588,
+          "interval95": [
+            0.12077294685990125,
+            6.521739130434781
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": 1.025623512190414,
+          "interval95": [
+            0.4020930458648591,
+            2.0390142102110835
+          ]
+        }
+      },
+      "physicalCommand vs command": {
+        "gained": 34,
+        "lost": 6,
+        "points": {
+          "delta": 3.381642512077292,
+          "interval95": [
+            0.4830917874396192,
+            6.763285024154598
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": 1.1052356341599623,
+          "interval95": [
+            0.4737800477049847,
+            2.1969039707898337
+          ]
+        }
+      },
+      "physicalOutcome vs command": {
+        "gained": 36,
+        "lost": 8,
+        "points": {
+          "delta": 3.381642512077292,
+          "interval95": [
+            0.483091787439605,
+            6.642512077294683
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": 1.0697636767638734,
+          "interval95": [
+            0.47697414671134614,
+            2.04208535362126
+          ]
+        }
+      },
+      "physicalOutcome vs physical": {
+        "gained": 6,
+        "lost": 3,
+        "points": {
+          "delta": 0.36231884057970376,
+          "interval95": [
+            -0.7246376811594217,
+            1.4492753623188435
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": 0.04414016457345937,
+          "interval95": [
+            -0.22834076168718145,
+            0.28240827370687827
+          ]
+        }
+      },
+      "physicalOutcome vs physicalCommand": {
+        "gained": 6,
+        "lost": 6,
+        "points": {
+          "delta": 0.0,
+          "interval95": [
+            -1.4492753623188435,
+            1.4492753623188435
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": -0.03547195739608888,
+          "interval95": [
+            -0.38624472808293775,
+            0.22588172488641764
+          ]
+        }
+      },
+      "fusedOutcome vs physical": {
+        "gained": 6,
+        "lost": 6,
+        "points": {
+          "delta": 0.0,
+          "interval95": [
+            -1.4492753623188435,
+            1.3285024154589422
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": -0.5065633064735877,
+          "interval95": [
+            -1.1219161221649618,
+            -0.19557718844082916
+          ]
+        }
+      },
+      "fusedOutcome vs physicalOutcome": {
+        "gained": 6,
+        "lost": 9,
+        "points": {
+          "delta": -0.36231884057970376,
+          "interval95": [
+            -1.5700483091787447,
+            0.6038647342995205
+          ]
+        },
+        "solvesPerSecond": {
+          "delta": -0.5507034710470471,
+          "interval95": [
+            -1.104238189802308,
+            -0.2745051639154596
+          ]
+        }
+      }
+    }
+  }
+}

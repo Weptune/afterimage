@@ -140,7 +140,7 @@ class Monitor:
                     x=max(prev,x)
             self.values[i]=float(x)
 
-    def result(self):
+    def result(self, *, margins=False):
         rows=[]
         penalty=0.
         for i,r in enumerate(self.rules):
@@ -169,6 +169,16 @@ class Monitor:
                     loss=(target-x)*r.get('sign',1)/max(.05,abs(target))
                 ok=loss<0 if k in ('height','sensor') else loss<=0
             rows.append(dict(ok=bool(ok),value=x,tick=t))
+            if margins:
+                # Event predicates have no signed geometric tolerance. Preserve
+                # their exact boolean semantics, including ordering and deadlines.
+                if k in ('touch','avoid'):
+                    margin = 1. if ok else -1.
+                else:
+                    margin = -float(loss)
+                    if not ok and margin == 0:
+                        margin = -1e-12
+                rows[-1]['margin'] = margin
             if not ok:
                 # Preserve the ranking of misses even far outside a narrow tolerance.
                 penalty+=1+math.log1p(max(0.,float(loss)))
@@ -260,7 +270,7 @@ class Search:
         self.winner=self.best=self.baseline=None
         self.hold=dict(mode='direct',values=self.d.ctrl.tolist(),schedule=[])
         self.strategy=q.get('strategy','native')
-        require(self.strategy in ('native','coarse','v2','properties'),'Unknown search strategy.')
+        require(self.strategy in ('native','coarse','v2','properties','proposal'),'Unknown search strategy.')
         seed=q.get('seed',3181)
         require(type(seed) is int and 0<=seed<2**32,'Invalid seed.')
         self.stages=min(self.steps,q['stages'])
@@ -273,9 +283,13 @@ class Search:
             self.clip_ticks=np.rint(np.linspace(0,self.steps,min(self.steps,18)+1)[1:]).astype(int).tolist()
         # Generator initialization reads the starting joint targets before the hold rollout.
         self.first=next(self.generator)
+        self.proposal=None
+        if self.strategy=='proposal':
+            from proposal_planner import cursor_candidates
+            self.queue,self.proposal=cursor_candidates(self,seed)
         self.finished=False
 
-    def assess(self,recipe):
+    def assess(self,recipe,*,contact_trace=None):
         d,m=self.d,self.m
         apply=self.controller(m,recipe,self.steps)
         mj.mj_resetData(m,d)
@@ -289,7 +303,7 @@ class Search:
             view.mocap_quat[:]=d.mocap_quat
             mj.mj_fwdPosition(m,view)
             self.clip.append(view.xipos.copy())
-        if recipe['mode']=='direct' and not self.monitor.continuous:
+        if recipe['mode']=='direct' and not self.monitor.continuous and contact_trace is None:
             # Only endpoint predicates, so let the native loop advance whole stages.
             changes=[0,*capture] if capture else [0,*[row['tick'] for row in recipe['schedule']],self.steps]
             for a,b in zip(changes,changes[1:]):
@@ -302,14 +316,18 @@ class Search:
             for t in range(self.steps):
                 apply(d,t)
                 mj.mj_step(m,d)
+                if contact_trace is not None:
+                    contact_trace[t] = bool(d.ncon and d.contact.dist.min() <= 0)
                 self.monitor.observe(d,t+1,t+1==self.steps)
                 if t+1 in capture:
                     record()
         if np.any(d.warning.number) or not np.isfinite(d.qpos).all():
             return None
-        return self.monitor.result()
+        return self.monitor.result(margins=contact_trace is not None)
 
     def candidate(self):
+        if self.proposal is not None:
+            return self.queue.pop(0) if self.queue else None
         if not self.queue:
             left=self.budget-1-len(self.seen)
             if left<=0:
@@ -372,6 +390,7 @@ class Search:
                 break
         self.elapsed+=time.perf_counter()-begin
         return dict(tried=self.tried,unstable=self.unstable,done=self.finished,found=bool(self.winner),
-                    strategy=self.strategy,proposed=1+len(self.seen),screen=self.screen.info if self.screen else None,
+                    strategy=self.strategy,proposed=self.tried if self.proposal else 1+len(self.seen),
+                    proposal=self.proposal,screen=self.screen.info if self.screen else None,
                     best=self.best,baseline=self.baseline,ms=round(self.elapsed*1000))
 

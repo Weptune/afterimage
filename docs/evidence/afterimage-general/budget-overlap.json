@@ -1,0 +1,4213 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "seed": 21955,
+  "split": "development",
+  "repeats": 1,
+  "submissions": {
+    "adaptive": "6dd78f274aa1f42ca22f6b93ee0e51ebc0b2b978e9bbc38d4a4ac29d5ef19719",
+    "hybrid": "745482a3a2d4bb3b6ce0f7f05fd6ef09a4bf5b0311d28a9d6565b1a20c15cbe3",
+    "two": "e84d52854dca7345c4f0a0e59f56f2aecaab5db32a4b2b59470d51b85337d8b5"
+  },
+  "summary": {
+    "rapier": {
+      "hybrid": {
+        "medianMs": 164.23970000323607,
+        "meanMs": 200.5555017858569,
+        "p90Ms": 410.2903499988315,
+        "second": 0,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 74.40919999862672,
+          "3": 137.2389500029385,
+          "5": 206.48660000006203,
+          "10": 407.1351499987941
+        },
+        "hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 2.0191039263064106,
+          "pairedMedianMs": 82.58835000015097,
+          "interval95": [
+            1.9431623684157435,
+            2.0832760014054705
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.4364073198584506,
+          "pairedMedianMs": 48.99380000279052,
+          "interval95": [
+            1.3743864270457848,
+            1.4968218151151242
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 1.2194902592827448,
+          "pairedMedianMs": 28.985800003283657,
+          "interval95": [
+            1.1647387915272907,
+            1.2735276019878994
+          ]
+        }
+      },
+      "parallel_adaptive": {
+        "medianMs": 124.97730000177398,
+        "meanMs": 164.45846964273056,
+        "p90Ms": 319.08725000175764,
+        "second": 29,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 71.12435000090045,
+          "3": 108.13984999913373,
+          "5": 178.5732000025746,
+          "10": 313.7815000009141
+        },
+        "hybrid": {
+          "meanRatio": 0.820014749923595,
+          "pairedMedianMs": -28.985800003283657,
+          "interval95": [
+            0.7852205154151067,
+            0.8585615996945577
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.6556950011999,
+          "pairedMedianMs": 44.968849997530924,
+          "interval95": [
+            1.5669784771721136,
+            1.7453045218333954
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.1778751891821486,
+          "pairedMedianMs": 16.258099996775854,
+          "interval95": [
+            1.1238019964249186,
+            1.2329146920616998
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "overlap_hybrid": {
+        "medianMs": 84.57060000000638,
+        "meanMs": 99.32896428602233,
+        "p90Ms": 180.5892500015034,
+        "second": 0,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 47.10555000201566,
+          "3": 66.88949999806937,
+          "5": 101.46879999956582,
+          "10": 178.7661999987904
+        },
+        "hybrid": {
+          "meanRatio": 0.4952692067858642,
+          "pairedMedianMs": -82.58835000015097,
+          "interval95": [
+            0.4800132096592123,
+            0.5146250340597504
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 0.711408313927704,
+          "pairedMedianMs": -27.633249999780674,
+          "interval95": [
+            0.6723825107472736,
+            0.7554556122877735
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.6039759733980529,
+          "pairedMedianMs": -44.968849997530924,
+          "interval95": [
+            0.5729659136788008,
+            0.6381708597840133
+          ]
+        }
+      },
+      "overlap_adaptive": {
+        "medianMs": 83.65404999858583,
+        "meanMs": 118.07120714300774,
+        "p90Ms": 241.70675000277697,
+        "second": 29,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 54.240049998043105,
+          "3": 74.80729999952018,
+          "5": 132.60975000230246,
+          "10": 235.37565000151517
+        },
+        "hybrid": {
+          "meanRatio": 0.5887208582743257,
+          "pairedMedianMs": -71.92440000289935,
+          "interval95": [
+            0.5577597501541848,
+            0.6189017082886238
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.1886885964401708,
+          "pairedMedianMs": 8.364050001546275,
+          "interval95": [
+            1.110143302780797,
+            1.2645484941992524
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 0.8456429501785909,
+          "pairedMedianMs": -9.921950004354585,
+          "interval95": [
+            0.7953141446193661,
+            0.898478718919881
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.7179393521021175,
+          "pairedMedianMs": -38.75080000216258,
+          "interval95": [
+            0.6966566185545464,
+            0.7396477325286434
+          ]
+        }
+      },
+      "overlap_two": {
+        "medianMs": 108.12380000061239,
+        "meanMs": 139.62300178588652,
+        "p90Ms": 263.0494000004546,
+        "second": 56,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 58.114699997531716,
+          "3": 92.18745000180206,
+          "5": 136.66469999952824,
+          "10": 257.2044500011543
+        },
+        "hybrid": {
+          "meanRatio": 0.6961813589884408,
+          "pairedMedianMs": -48.99380000279052,
+          "interval95": [
+            0.668082192497713,
+            0.7275974066168029
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.4056625153548934,
+          "pairedMedianMs": 27.633249999780674,
+          "interval95": [
+            1.3237045089169606,
+            1.4872486778098275
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.8489863859806273,
+          "pairedMedianMs": -16.258099996775854,
+          "interval95": [
+            0.8110861252277588,
+            0.8898364688517588
+          ]
+        }
+      }
+    },
+    "mujoco": {
+      "hybrid": {
+        "medianMs": 97.04889999920852,
+        "meanMs": 143.26050250056142,
+        "p90Ms": 222.12396999602805,
+        "second": 0,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 63.77060000158963,
+          "3": 77.57470000069588,
+          "5": 97.04889999920852,
+          "10": 143.34100000269245
+        },
+        "hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.7607409847255027,
+          "pairedMedianMs": 35.18810000241501,
+          "interval95": [
+            1.6238777813377483,
+            1.8535663812377068
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.3846534379634015,
+          "pairedMedianMs": 20.354750002297806,
+          "interval95": [
+            1.3168544826012492,
+            1.4281305009344152
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 1.2184402926141076,
+          "pairedMedianMs": 15.00339999984135,
+          "interval95": [
+            1.1685797093179244,
+            1.2630718989843635
+          ]
+        }
+      },
+      "parallel_adaptive": {
+        "medianMs": 83.21000000069034,
+        "meanMs": 117.57695749965933,
+        "p90Ms": 164.90005000450776,
+        "second": 7,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 61.37384999965434,
+          "3": 77.21439999659196,
+          "5": 82.95910000379081,
+          "10": 115.86240000178805
+        },
+        "hybrid": {
+          "meanRatio": 0.8207213813116324,
+          "pairedMedianMs": -15.00339999984135,
+          "interval95": [
+            0.7917205669878267,
+            0.8557396574754272
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.4450777731159183,
+          "pairedMedianMs": 21.58775000134483,
+          "interval95": [
+            1.3680091481623373,
+            1.4953527583093829
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.1364146822432235,
+          "pairedMedianMs": 6.843850005679997,
+          "interval95": [
+            1.1027711336670865,
+            1.1715534781204318
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "overlap_hybrid": {
+        "medianMs": 61.16499999916414,
+        "meanMs": 81.36375749945728,
+        "p90Ms": 122.08404999692,
+        "second": 0,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 48.22375000003376,
+          "3": 53.798300003109034,
+          "5": 62.609999997221166,
+          "10": 78.99619999807328
+        },
+        "hybrid": {
+          "meanRatio": 0.5679427063236667,
+          "pairedMedianMs": -35.18810000241501,
+          "interval95": [
+            0.5395005057163298,
+            0.615809891381196
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 0.7864038208773035,
+          "pairedMedianMs": -13.45585000308347,
+          "interval95": [
+            0.7590187528210526,
+            0.8196727527412416
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.6920042772810567,
+          "pairedMedianMs": -21.58775000134483,
+          "interval95": [
+            0.6687385263733073,
+            0.7309892640219784
+          ]
+        }
+      },
+      "overlap_adaptive": {
+        "medianMs": 63.389950002601836,
+        "meanMs": 88.81546750017151,
+        "p90Ms": 136.21317000288406,
+        "second": 7,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 52.36164999951143,
+          "3": 61.233200001879595,
+          "5": 62.651000003825175,
+          "10": 83.98249999663676
+        },
+        "hybrid": {
+          "meanRatio": 0.6199578107707912,
+          "pairedMedianMs": -33.12019999793847,
+          "interval95": [
+            0.5860169773021879,
+            0.6793993486916893
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.0915851262248297,
+          "pairedMedianMs": 3.102200000284938,
+          "interval95": [
+            1.0523836766077714,
+            1.1350664585820451
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 0.8584267140760398,
+          "pairedMedianMs": -8.752599995204946,
+          "interval95": [
+            0.8254520257483283,
+            0.9063859890331234
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.7553815763639644,
+          "pairedMedianMs": -18.661199996131472,
+          "interval95": [
+            0.7263648830395434,
+            0.8078320364862637
+          ]
+        }
+      },
+      "overlap_two": {
+        "medianMs": 77.78179999877466,
+        "meanMs": 103.46307499967224,
+        "p90Ms": 148.44689999881678,
+        "second": 40,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 55.10729999514297,
+          "3": 63.967399997636676,
+          "5": 78.41574999838485,
+          "10": 101.96325000288198
+        },
+        "hybrid": {
+          "meanRatio": 0.7222023739534683,
+          "pairedMedianMs": -20.354750002297806,
+          "interval95": [
+            0.7002161212587446,
+            0.7593853485652322
+          ]
+        },
+        "overlap_hybrid": {
+          "meanRatio": 1.2716113190859257,
+          "pairedMedianMs": 13.45585000308347,
+          "interval95": [
+            1.2199990748249476,
+            1.3174905050549357
+          ]
+        },
+        "overlap_two": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_adaptive": {
+          "meanRatio": 0.8799604718464672,
+          "pairedMedianMs": -6.843850005679997,
+          "interval95": [
+            0.8535675226904434,
+            0.906806470966927
+          ]
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "9b5205207e5269908fab8bbcaeafac45f34de9b23927894ba3e0a284fd3cd7dc",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          50.92280000098981
+        ],
+        "parallel_adaptive": [
+          56.95229999400908
+        ],
+        "overlap_hybrid": [
+          39.18829999747686
+        ],
+        "overlap_adaptive": [
+          46.870800004398916
+        ],
+        "overlap_two": [
+          52.87719999614637
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "e751b6830c3cada9599924c623ef784c0a19da3bf8996682f8e3010729f15ecc",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          91.22380000189878
+        ],
+        "parallel_adaptive": [
+          94.0898000044399
+        ],
+        "overlap_hybrid": [
+          47.65909999696305
+        ],
+        "overlap_adaptive": [
+          70.43240000348305
+        ],
+        "overlap_two": [
+          65.20150000142166
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "d70a75df22ef539614587df277aaeb04250a0f43d2672db32a547326212e2b4c",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          134.8223999957554
+        ],
+        "parallel_adaptive": [
+          94.36529999948107
+        ],
+        "overlap_hybrid": [
+          63.57669999852078
+        ],
+        "overlap_adaptive": [
+          70.85749999532709
+        ],
+        "overlap_two": [
+          77.80080000520684
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "54d3d45053dfb818c40f5b27665e5ad40c3c81a1331cfb2cde4af0a927ac554f",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          180.91109999659238
+        ],
+        "parallel_adaptive": [
+          124.74700000166195
+        ],
+        "overlap_hybrid": [
+          84.54270000220276
+        ],
+        "overlap_adaptive": [
+          85.40509999875212
+        ],
+        "overlap_two": [
+          150.84719999867957
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "99cc367bb1a15169624f3313b3cbf9ae64d2ac1dab45452e9daf4db47258f39f",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          51.6459999998915
+        ],
+        "parallel_adaptive": [
+          36.31070000119507
+        ],
+        "overlap_hybrid": [
+          84.59849999781
+        ],
+        "overlap_adaptive": [
+          32.371200002671685
+        ],
+        "overlap_two": [
+          38.86149999743793
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "fb66bf6e1bc86e1ef9c337fff6510b16cebcdd4c34619ede0e725344fa922438",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          84.05450000282144
+        ],
+        "parallel_adaptive": [
+          61.94879999384284
+        ],
+        "overlap_hybrid": [
+          45.44919999898411
+        ],
+        "overlap_adaptive": [
+          41.71340000175405
+        ],
+        "overlap_two": [
+          59.63809999957448
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "12fc8c9e574a0b0cdcc22b75433510261fc52475fad0e8a975c2748944c330f3",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "parallel_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          119.48150000534952
+        ],
+        "parallel_adaptive": [
+          94.54940000432543
+        ],
+        "overlap_hybrid": [
+          59.711599998991005
+        ],
+        "overlap_adaptive": [
+          60.775800004194025
+        ],
+        "overlap_two": [
+          79.16390000173124
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "a1e0e73b549b03193d066a0cd5ab172acab32579b27fd31e4c254352b267ee7f",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          198.74349999736296
+        ],
+        "parallel_adaptive": [
+          135.62159999855794
+        ],
+        "overlap_hybrid": [
+          93.49349999683909
+        ],
+        "overlap_adaptive": [
+          90.7325999942259
+        ],
+        "overlap_two": [
+          132.6647000023513
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "a9b793050d6b72608988555cd434d807a7f551dc5a1328a009fcd32d25cb43cf",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          66.36939999589231
+        ],
+        "parallel_adaptive": [
+          53.21620000177063
+        ],
+        "overlap_hybrid": [
+          41.80880000058096
+        ],
+        "overlap_adaptive": [
+          50.854399996751454
+        ],
+        "overlap_two": [
+          61.721600002783816
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "156ac8dd21f041407d3921d1d208d933f1946d4c0308f330fceacd67f4c57d94",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          155.1519000058761
+        ],
+        "parallel_adaptive": [
+          127.21369999781018
+        ],
+        "overlap_hybrid": [
+          65.23359999846434
+        ],
+        "overlap_adaptive": [
+          100.3809000030742
+        ],
+        "overlap_two": [
+          107.21100000228034
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "88d62d936cd5dd8aef71bfa7a0cac79eeb33f7ea308cddc75a025cfe3223389a",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          212.52520000416553
+        ],
+        "parallel_adaptive": [
+          173.4945999996853
+        ],
+        "overlap_hybrid": [
+          99.76080000342336
+        ],
+        "overlap_adaptive": [
+          130.87620000442257
+        ],
+        "overlap_two": [
+          130.00939999619732
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "4cdad10ff08ca8050597da6b394b252dc687d777ded789bc71b618bdf24b8ae4",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          376.59720000374364
+        ],
+        "parallel_adaptive": [
+          319.4895000051474
+        ],
+        "overlap_hybrid": [
+          168.07870000047842
+        ],
+        "overlap_adaptive": [
+          242.4146000048495
+        ],
+        "overlap_two": [
+          269.5774000021629
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "434d5e6bbb8ca945129d4055bf487b6618fa3a3a32eed6bb746542603844a5b3",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          74.31029999861494
+        ],
+        "parallel_adaptive": [
+          73.750999996264
+        ],
+        "overlap_hybrid": [
+          40.12700000021141
+        ],
+        "overlap_adaptive": [
+          59.573500002443325
+        ],
+        "overlap_two": [
+          52.094999999098945
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "3734a0625b77b016261eb47bf0ec262265f00c6f0ebdb85d76c7d37997741a8b",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          132.80140000279061
+        ],
+        "parallel_adaptive": [
+          112.54059999919264
+        ],
+        "overlap_hybrid": [
+          62.118699999700766
+        ],
+        "overlap_adaptive": [
+          81.77380000415724
+        ],
+        "overlap_two": [
+          87.42740000161575
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "55a912ab6d363d5a0afb683201d14ec57e80acc43cb48013a0ce9150d8975217",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          208.82580000034068
+        ],
+        "parallel_adaptive": [
+          185.5241000012029
+        ],
+        "overlap_hybrid": [
+          127.54670000140322
+        ],
+        "overlap_adaptive": [
+          142.63349999964703
+        ],
+        "overlap_two": [
+          146.6828999982681
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "5d11a19f461ad9f883dcf5080511be1192aa7c63c6c2d6f7bd490d323c72e7ee",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_two",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          401.2825000027078
+        ],
+        "parallel_adaptive": [
+          340.7072000045446
+        ],
+        "overlap_hybrid": [
+          180.2280999982031
+        ],
+        "overlap_adaptive": [
+          260.22650000231806
+        ],
+        "overlap_two": [
+          258.5126999983913
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "0248b10dc988385be28a594d18c8b987f12bdd75de28649b1ca978f04cfe8520",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          99.95089999574702
+        ],
+        "parallel_adaptive": [
+          95.24819999933243
+        ],
+        "overlap_hybrid": [
+          58.45789999875706
+        ],
+        "overlap_adaptive": [
+          75.51940000121249
+        ],
+        "overlap_two": [
+          71.53820000530686
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "7da618642adca12da045fcb01fa44718310a96fdd0ad0d767c0b1802696494e0",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_two",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          154.91900000051828
+        ],
+        "parallel_adaptive": [
+          167.25819999555824
+        ],
+        "overlap_hybrid": [
+          82.7761999971699
+        ],
+        "overlap_adaptive": [
+          77.7996000033454
+        ],
+        "overlap_two": [
+          104.55099999671802
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "459f76c834e050159dff75c9754fbe3820e3b147616ac92ce0c7b724d500a0aa",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          249.80109999887645
+        ],
+        "parallel_adaptive": [
+          185.9578000003239
+        ],
+        "overlap_hybrid": [
+          123.5372000010102
+        ],
+        "overlap_adaptive": [
+          121.82079999911366
+        ],
+        "overlap_two": [
+          158.12390000064624
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "a0f44920d895041ad10935027337534d673405384e0008fe8919e7fc762acf2a",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          411.0813000006601
+        ],
+        "parallel_adaptive": [
+          354.8351999997976
+        ],
+        "overlap_hybrid": [
+          247.51260000630282
+        ],
+        "overlap_adaptive": [
+          263.5110999981407
+        ],
+        "overlap_two": [
+          265.9641999998712
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "fc1060bf1b394088ec1fc0d307b76e43f4b27dbd07297d1845d3deb380be91e0",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          105.94220000348287
+        ],
+        "parallel_adaptive": [
+          77.82660000520991
+        ],
+        "overlap_hybrid": [
+          59.102399995026644
+        ],
+        "overlap_adaptive": [
+          55.12489999819081
+        ],
+        "overlap_two": [
+          85.0120999966748
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "a6d31bf674057c099df44ba57b3223eff3502619d87b6a8b195337835a4ec0f8",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          173.32750000059605
+        ],
+        "parallel_adaptive": [
+          125.20760000188602
+        ],
+        "overlap_hybrid": [
+          89.42989999923157
+        ],
+        "overlap_adaptive": [
+          84.13109999673907
+        ],
+        "overlap_two": [
+          120.61040000116918
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "91989b0843e634b9e891dc40c067bcf63e175136730b32b27ad835219bd15555",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          307.4821999980486
+        ],
+        "parallel_adaptive": [
+          299.272900003416
+        ],
+        "overlap_hybrid": [
+          139.90059999923687
+        ],
+        "overlap_adaptive": [
+          187.91630000487203
+        ],
+        "overlap_two": [
+          176.69999999634456
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "48af26ca607607c3f66d12b148be74c6a272d3e6cd4264784a373571415597cf",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          420.0720000008005
+        ],
+        "parallel_adaptive": [
+          301.2433999974746
+        ],
+        "overlap_hybrid": [
+          197.21969999955036
+        ],
+        "overlap_adaptive": [
+          193.93610000406625
+        ],
+        "overlap_two": [
+          333.17689999967115
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "e0fd8f83a6426bbb4a426bc9d05cb629c91d24634a8dccb423feae8e04817495",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          69.91179999749875
+        ],
+        "parallel_adaptive": [
+          72.12220000656089
+        ],
+        "overlap_hybrid": [
+          40.12940000393428
+        ],
+        "overlap_adaptive": [
+          52.71490000450285
+        ],
+        "overlap_two": [
+          53.9686000047368
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "c4632bd2c8fa83abbb25ec46b4c306269b777fb43f012f8f766c9b1888367e69",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          130.88529999367893
+        ],
+        "parallel_adaptive": [
+          93.88749999925494
+        ],
+        "overlap_hybrid": [
+          64.79360000230372
+        ],
+        "overlap_adaptive": [
+          63.34529999730876
+        ],
+        "overlap_two": [
+          92.74510000250302
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "a1339f6a0bb28be9203b62994bd30fa099a219530984227aceae667d9002c865",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          204.14739999978337
+        ],
+        "parallel_adaptive": [
+          181.25610000424786
+        ],
+        "overlap_hybrid": [
+          98.34300000511575
+        ],
+        "overlap_adaptive": [
+          134.34330000018235
+        ],
+        "overlap_two": [
+          143.32000000285916
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "2258062cfbcb7e175c5031a40e7fe2ea2f37e0fee34edbed4da4011f8f333722",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          360.15880000195466
+        ],
+        "parallel_adaptive": [
+          248.00930000492372
+        ],
+        "overlap_hybrid": [
+          168.06210000504507
+        ],
+        "overlap_adaptive": [
+          165.6243999968865
+        ],
+        "overlap_two": [
+          232.346900003904
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "7ba356c897516dce6e3cf9e5ae274f7536d4ce23dfde7cdba15a7252d951dbb6",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          74.5080999986385
+        ],
+        "parallel_adaptive": [
+          70.12649999524001
+        ],
+        "overlap_hybrid": [
+          41.817199999059085
+        ],
+        "overlap_adaptive": [
+          56.74960000033025
+        ],
+        "overlap_two": [
+          57.640300001366995
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "02dc8ef3f31db464e49f5a1fea3b5e4a4cd493d1b5fe7dfc9427be0eebaafefa",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          123.07780000264756
+        ],
+        "parallel_adaptive": [
+          94.81239999877289
+        ],
+        "overlap_hybrid": [
+          60.81580000318354
+        ],
+        "overlap_adaptive": [
+          61.963899999682326
+        ],
+        "overlap_two": [
+          88.13080000254558
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "fede052b20a6359e20d80c3745b41ac6f2e82f6adaeaf9512a27b883b18a2244",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          194.71090000297409
+        ],
+        "parallel_adaptive": [
+          175.89030000090133
+        ],
+        "overlap_hybrid": [
+          108.20690000400646
+        ],
+        "overlap_adaptive": [
+          137.730599999486
+        ],
+        "overlap_two": [
+          127.16689999797381
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "91bf86bced2aacbe2b81dccf502611221e4706c88001fb43468c47e59b874e1b",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          324.6173999941675
+        ],
+        "parallel_adaptive": [
+          293.9755999977933
+        ],
+        "overlap_hybrid": [
+          155.1513000013074
+        ],
+        "overlap_adaptive": [
+          229.75240000232588
+        ],
+        "overlap_two": [
+          226.1625000028289
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "7884cb5866ada77ec43ea5a168929479260b56c33f4a550e1b91c9e75d209ff2",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          78.90600000246195
+        ],
+        "parallel_adaptive": [
+          61.9485999995959
+        ],
+        "overlap_hybrid": [
+          47.17040000105044
+        ],
+        "overlap_adaptive": [
+          46.881399997801054
+        ],
+        "overlap_two": [
+          58.589099993696436
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "758377f7ac7d9323a0191991a19f84f67310b8f1115112b1067e39531dfba3cb",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          145.3110000002198
+        ],
+        "parallel_adaptive": [
+          106.20599999674596
+        ],
+        "overlap_hybrid": [
+          71.60870000370778
+        ],
+        "overlap_adaptive": [
+          71.81499999569496
+        ],
+        "overlap_two": [
+          105.09660000388976
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "fd3bf1f01713e38f02aa655c7110e090d538f0635c029cfcd9827af09ed21954",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          215.8904000025359
+        ],
+        "parallel_adaptive": [
+          186.18419999984326
+        ],
+        "overlap_hybrid": [
+          102.57450000062818
+        ],
+        "overlap_adaptive": [
+          134.53600000502774
+        ],
+        "overlap_two": [
+          146.39290000195615
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "1af4db40f10900362b49551df99092a1e8355c88a21e9554ecf37dab05ccbd15",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          428.66009999852395
+        ],
+        "parallel_adaptive": [
+          336.6764999955194
+        ],
+        "overlap_hybrid": [
+          184.21739999757847
+        ],
+        "overlap_adaptive": [
+          256.58649999968475
+        ],
+        "overlap_two": [
+          252.99590000213357
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "5f883553d55e11258089c1fda11cabe30e2d01569a29cf2f47099656f94f5973",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          83.42950000223937
+        ],
+        "parallel_adaptive": [
+          84.8069999992731
+        ],
+        "overlap_hybrid": [
+          53.048000001581386
+        ],
+        "overlap_adaptive": [
+          77.7005999989342
+        ],
+        "overlap_two": [
+          67.44109999999637
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "9694b5fef1c3cdc64351499e35d25e90df8a6e211bebf99aaf5e366f3dab6602",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          141.6765000030864
+        ],
+        "parallel_adaptive": [
+          107.58150000037858
+        ],
+        "overlap_hybrid": [
+          72.34890000108862
+        ],
+        "overlap_adaptive": [
+          70.56839999859221
+        ],
+        "overlap_two": [
+          91.6298000011011
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "6e4eb0b44077c42cc5958bd401a59e11119b85433286ff3efa1ee22bcb8ccd52",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          198.3096999974805
+        ],
+        "parallel_adaptive": [
+          145.30769999691984
+        ],
+        "overlap_hybrid": [
+          100.36309999850346
+        ],
+        "overlap_adaptive": [
+          95.87479999754578
+        ],
+        "overlap_two": [
+          128.51219999720342
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "c3930a68a65a8eaba24cb30adfca85f54b068034a2a707c997cc0edc2579ddc4",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          409.4993999970029
+        ],
+        "parallel_adaptive": [
+          257.59399999515153
+        ],
+        "overlap_hybrid": [
+          180.95040000480367
+        ],
+        "overlap_adaptive": [
+          184.85689999943133
+        ],
+        "overlap_two": [
+          260.13460000103805
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "c89de157f48b1a9b3ecfa31211d7ef6872684602ae431492b36495da0e8ae4de",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          106.95890000351937
+        ],
+        "parallel_adaptive": [
+          82.70590000029188
+        ],
+        "overlap_hybrid": [
+          54.76790000102483
+        ],
+        "overlap_adaptive": [
+          58.9244000002509
+        ],
+        "overlap_two": [
+          77.80169999750797
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "8e34557872c30d8f1e7ba7b07dc1b7b918c121c73e6a67126d2c31b48cd2ad98",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          190.50330000027316
+        ],
+        "parallel_adaptive": [
+          136.41939999797614
+        ],
+        "overlap_hybrid": [
+          90.56109999801265
+        ],
+        "overlap_adaptive": [
+          94.423899994581
+        ],
+        "overlap_two": [
+          133.94829999742797
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "e94fc76191eef9996a2ab4e31553512e64735a134d8f06c53c8653549ce1e9dd",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          272.804799998994
+        ],
+        "parallel_adaptive": [
+          249.45689999731258
+        ],
+        "overlap_hybrid": [
+          130.74119999510003
+        ],
+        "overlap_adaptive": [
+          177.65910000161966
+        ],
+        "overlap_two": [
+          269.9594999940018
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "b5c21cb59e378c2dfd8c37981a113240ec416807e7e52b079fcfd77e4dcabaf5",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          448.18710000254214
+        ],
+        "parallel_adaptive": [
+          513.6364999998477
+        ],
+        "overlap_hybrid": [
+          214.94270000403048
+        ],
+        "overlap_adaptive": [
+          343.81410000059986
+        ],
+        "overlap_two": [
+          348.79889999865554
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "ee2c01ce0533c04f616412724aea7c5f2e1cfed1e02817e24a74e1c9d6b3d74e",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          122.6429999951506
+        ],
+        "parallel_adaptive": [
+          96.96980000444455
+        ],
+        "overlap_hybrid": [
+          59.725600003730506
+        ],
+        "overlap_adaptive": [
+          75.973699997121
+        ],
+        "overlap_two": [
+          78.88670000102138
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "7c7e3dbdbaf30a91e3e06836b9e48c0c7b487743a7878070122c4e1d3c99660e",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          176.72669999592472
+        ],
+        "parallel_adaptive": [
+          129.64239999564597
+        ],
+        "overlap_hybrid": [
+          87.45359999738866
+        ],
+        "overlap_adaptive": [
+          87.24159999837866
+        ],
+        "overlap_two": [
+          125.16599999798927
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "1aab0f3c873f2012da112213bfecb5209099ad07134475c05c3446efcb68e197",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          315.74949999776436
+        ],
+        "parallel_adaptive": [
+          256.45210000220686
+        ],
+        "overlap_hybrid": [
+          141.95579999795882
+        ],
+        "overlap_adaptive": [
+          183.65839999751188
+        ],
+        "overlap_two": [
+          185.30070000269916
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "9ef7b11a4c7fe9f2ee803190165a636d0556e3c5fbe4f39da8df53390588d373",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          424.1993999967235
+        ],
+        "parallel_adaptive": [
+          308.87800000346033
+        ],
+        "overlap_hybrid": [
+          215.19809999881545
+        ],
+        "overlap_adaptive": [
+          210.63249999861
+        ],
+        "overlap_two": [
+          405.2984000009019
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "fcb39836d52d77b824767ceb3630fb9c11022d05d5ddf360ee0a5687e527767b",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          68.51330000063172
+        ],
+        "parallel_adaptive": [
+          69.00640000094427
+        ],
+        "overlap_hybrid": [
+          47.040700002980884
+        ],
+        "overlap_adaptive": [
+          52.47560000134399
+        ],
+        "overlap_two": [
+          53.18279999482911
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "4a3f414740d1e4642ad559a410e949b6a0302c96bd7305641da2414a5d7c0cfa",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          120.09430000034627
+        ],
+        "parallel_adaptive": [
+          108.69819999788888
+        ],
+        "overlap_hybrid": [
+          60.57320000400068
+        ],
+        "overlap_adaptive": [
+          82.60059999884106
+        ],
+        "overlap_two": [
+          83.15149999543792
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "overlap_two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "48c8efec6719a53816178af432cc548f8f130bcb53c395df7326b15129a530cf",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          147.78459999797633
+        ],
+        "parallel_adaptive": [
+          116.41509999753907
+        ],
+        "overlap_hybrid": [
+          71.4220000008936
+        ],
+        "overlap_adaptive": [
+          75.04389999667183
+        ],
+        "overlap_two": [
+          108.71880000195233
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "9a8eda5bf98f7e9805083197888b225feef12d6e9ece9d5579986ff46eb0c352",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          416.80900000210386
+        ],
+        "parallel_adaptive": [
+          318.68499999836786
+        ],
+        "overlap_hybrid": [
+          166.99910000170348
+        ],
+        "overlap_adaptive": [
+          240.99890000070445
+        ],
+        "overlap_two": [
+          231.97800000343705
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "c4dacc7dbb6c9ee473bcae749b1e95fdea2c8e88f7b9f8a2d505a4f66f36ab36",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_two",
+          "hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          67.87570000597043
+        ],
+        "parallel_adaptive": [
+          66.30650000442984
+        ],
+        "overlap_hybrid": [
+          38.86380000039935
+        ],
+        "overlap_adaptive": [
+          53.3551999978954
+        ],
+        "overlap_two": [
+          51.340400001208764
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "eee08866d93eb7985b0e701fe7d51caa2a6bd07cd9539e33d3470d68f42f7347",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          122.72310000116704
+        ],
+        "parallel_adaptive": [
+          88.71229999931529
+        ],
+        "overlap_hybrid": [
+          68.5453999976744
+        ],
+        "overlap_adaptive": [
+          59.62880000151927
+        ],
+        "overlap_two": [
+          83.68909999990137
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "369ede0eb9036ae866d52cae99da268b1427dd679e1ea89b73a1b2cb77b46eb9",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          178.81889999989653
+        ],
+        "parallel_adaptive": [
+          118.96510000224225
+        ],
+        "overlap_hybrid": [
+          85.66829999472247
+        ],
+        "overlap_adaptive": [
+          83.1770000004326
+        ],
+        "overlap_two": [
+          107.52879999927245
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "dd1c0418cfd3add7185ccd67f86af0af95689e099f07b3877c119dc77ca73142",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          404.77090000058524
+        ],
+        "parallel_adaptive": [
+          340.96759999374626
+        ],
+        "overlap_hybrid": [
+          177.3042999993777
+        ],
+        "overlap_adaptive": [
+          263.6844000007841
+        ],
+        "overlap_two": [
+          255.89620000391733
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "c2005191ba2219a63f31a115845cd8ff7d7a6250cce6862acad7e7c2bf5709b7",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          100.64019999845186
+        ],
+        "parallel_adaptive": [
+          102.73139999480918
+        ],
+        "overlap_hybrid": [
+          63.12859999889042
+        ],
+        "overlap_adaptive": [
+          73.87309999467107
+        ],
+        "overlap_two": [
+          108.86410000239266
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "4a922f5ea86a1417bcb5d512bca7f7a08b2c11ae16f8654d68d444169cc666c2",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          209.53129999543307
+        ],
+        "parallel_adaptive": [
+          157.10110000509303
+        ],
+        "overlap_hybrid": [
+          116.65389999689069
+        ],
+        "overlap_adaptive": [
+          102.2475999998278
+        ],
+        "overlap_two": [
+          141.10169999912614
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "f5668e8428fb22d7951eb35841050406cf772ab3f2953c3f01351f4888b8a89a",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          335.45800000138115
+        ],
+        "parallel_adaptive": [
+          235.0905999992392
+        ],
+        "overlap_hybrid": [
+          170.95539999718312
+        ],
+        "overlap_adaptive": [
+          166.05060000438243
+        ],
+        "overlap_two": [
+          214.55369999603136
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "c5f19d37af69a8a630d000256e446b41d8761865afb938453e736e5a1178f017",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          666.9715999960317
+        ],
+        "parallel_adaptive": [
+          596.6159000017797
+        ],
+        "overlap_hybrid": [
+          352.7832999970997
+        ],
+        "overlap_adaptive": [
+          426.53430000063963
+        ],
+        "overlap_two": [
+          441.0550000029616
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "3cb13d8424827fd2a524f15543b2b5e527aaf4042448b0f7d74432254ddfc0a4",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          105.51910000503995
+        ],
+        "parallel_adaptive": [
+          85.31029999721795
+        ],
+        "overlap_hybrid": [
+          71.18449999688892
+        ],
+        "overlap_adaptive": [
+          62.04689999867696
+        ],
+        "overlap_two": [
+          128.14489999436773
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "fe9aae674ebe04fb233a667ac20eb199ccb734f9647e6e0405c328227811dd36",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_two",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          184.20899999910034
+        ],
+        "parallel_adaptive": [
+          144.73569999972824
+        ],
+        "overlap_hybrid": [
+          96.18030000274302
+        ],
+        "overlap_adaptive": [
+          101.15200000291225
+        ],
+        "overlap_two": [
+          125.1713000019663
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "d12cab3fce0e03a127dce10ecc5939369268daba1f50de2ee3eb372e82388862",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          375.36440000258153
+        ],
+        "parallel_adaptive": [
+          318.346100000781
+        ],
+        "overlap_hybrid": [
+          177.31279999861727
+        ],
+        "overlap_adaptive": [
+          238.06530000001658
+        ],
+        "overlap_two": [
+          219.96950000175275
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 1,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "5a82213a105e5c6b569eb848ecb0a866462a087585def6c17841e0f713b24fb8",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          641.1783999938052
+        ],
+        "parallel_adaptive": [
+          458.24209999409504
+        ],
+        "overlap_hybrid": [
+          315.1424000025145
+        ],
+        "overlap_adaptive": [
+          326.26950000121724
+        ],
+        "overlap_two": [
+          441.24050000391435
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "9f2003e15176648f9ea31b14fad7aceb557647f955988268a88a9cfcf866fd98",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_two",
+          "hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          63.66050000360701
+        ],
+        "parallel_adaptive": [
+          60.86719999439083
+        ],
+        "overlap_hybrid": [
+          49.35780000232626
+        ],
+        "overlap_adaptive": [
+          53.59090000274591
+        ],
+        "overlap_two": [
+          56.401499998173676
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "53ff91a6fc6da31d058ffbec2f53a7fe0bb8b86a2983cdefa1818340e134a514",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_two",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          76.73500000237254
+        ],
+        "parallel_adaptive": [
+          71.22810000146274
+        ],
+        "overlap_hybrid": [
+          52.66670000128215
+        ],
+        "overlap_adaptive": [
+          59.19010000070557
+        ],
+        "overlap_two": [
+          66.2776000026497
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "681b3872aaeb988fd3b43cba385bfac9aacfe869cbc13e7e0c469eaddf6ff201",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          96.73359999578679
+        ],
+        "parallel_adaptive": [
+          82.47449999907985
+        ],
+        "overlap_hybrid": [
+          60.69199999910779
+        ],
+        "overlap_adaptive": [
+          68.94530000136001
+        ],
+        "overlap_two": [
+          82.82100000360515
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "46b87ea0328f041f5f8c897043b69b253e9297b45b0a70d218abc2624630246e",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          143.48320000135573
+        ],
+        "parallel_adaptive": [
+          116.21849999937695
+        ],
+        "overlap_hybrid": [
+          79.36999999947147
+        ],
+        "overlap_adaptive": [
+          132.8979000027175
+        ],
+        "overlap_two": [
+          102.46740000002319
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "ee3b6c9db7bd1835fcb825ffc9828e173796e69fa958c975b4f15d32803e8c72",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          62.921700002334546
+        ],
+        "parallel_adaptive": [
+          61.88050000491785
+        ],
+        "overlap_hybrid": [
+          47.234400000888854
+        ],
+        "overlap_adaptive": [
+          48.73070000030566
+        ],
+        "overlap_two": [
+          54.91819999588188
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "95944f944fed2cb2f971bc55ee1e58b77b910a1680fd9b53d4d64ed5391b36e0",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_two",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          77.42029999644728
+        ],
+        "parallel_adaptive": [
+          70.1411999980337
+        ],
+        "overlap_hybrid": [
+          52.2320000018226
+        ],
+        "overlap_adaptive": [
+          52.83920000510989
+        ],
+        "overlap_two": [
+          61.07660000270698
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "bda80dae942ceea76d865e32d2ac25bdde453d8943a35b63a3e864f07b9fb0f3",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          95.93730000051437
+        ],
+        "parallel_adaptive": [
+          85.63679999497253
+        ],
+        "overlap_hybrid": [
+          59.70089999755146
+        ],
+        "overlap_adaptive": [
+          61.7984000055003
+        ],
+        "overlap_two": [
+          79.7999999995227
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "a46127c0c61334de1f274d6980a2a1ca9ab32793d391691f4d994c1a8ca01cd0",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          143.19880000402918
+        ],
+        "parallel_adaptive": [
+          114.23539999668719
+        ],
+        "overlap_hybrid": [
+          78.96980000077747
+        ],
+        "overlap_adaptive": [
+          80.04950000031386
+        ],
+        "overlap_two": [
+          102.33560000051511
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "770d31d92bf65322f19e81d8cbec2d65dfd1e79e8d02d5e3a438e80075aea181",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_two",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          113.54469999787398
+        ],
+        "parallel_adaptive": [
+          60.347799997543916
+        ],
+        "overlap_hybrid": [
+          49.029599998902995
+        ],
+        "overlap_adaptive": [
+          49.65709999669343
+        ],
+        "overlap_two": [
+          54.82839999604039
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "a09883724c71a1d7e865cc9f4df9b59b252ae1b5fab089c87d1c49335223330a",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_two",
+          "hybrid",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          94.78900000249268
+        ],
+        "parallel_adaptive": [
+          73.94509999721777
+        ],
+        "overlap_hybrid": [
+          61.02149999787798
+        ],
+        "overlap_adaptive": [
+          55.820600005972665
+        ],
+        "overlap_two": [
+          64.21709999995073
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "91b8c0bc7f55f92ecbeb67bc55bae987f2e1b6b4e1dd349d1c6d5bb464acb40b",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          97.36420000263024
+        ],
+        "parallel_adaptive": [
+          81.61649999965448
+        ],
+        "overlap_hybrid": [
+          64.22129999555182
+        ],
+        "overlap_adaptive": [
+          60.628799998085015
+        ],
+        "overlap_two": [
+          74.89109999733046
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "743b03505bd026dee4d1a0a8a8f7b332e2ae607e2efe211082459de4662c39cc",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          140.0541000039084
+        ],
+        "parallel_adaptive": [
+          116.1532999976771
+        ],
+        "overlap_hybrid": [
+          78.56600000377512
+        ],
+        "overlap_adaptive": [
+          85.81919999414822
+        ],
+        "overlap_two": [
+          101.59090000524884
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "6fa5974a7d2311e12c7184c5d663d68b17f7ef61ec0e08301e776557131ff18c",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "overlap_two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          69.90899999800604
+        ],
+        "parallel_adaptive": [
+          61.92190000001574
+        ],
+        "overlap_hybrid": [
+          48.235800000838935
+        ],
+        "overlap_adaptive": [
+          52.382800000486895
+        ],
+        "overlap_two": [
+          55.296399994404055
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "overlap_two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "66c59d906f9a392166fde3b398d67460b42a33cdf18b6c02c4559f71e1d5c5cd",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          77.72910000494448
+        ],
+        "parallel_adaptive": [
+          80.48369999596616
+        ],
+        "overlap_hybrid": [
+          55.1599999962491
+        ],
+        "overlap_adaptive": [
+          63.27630000305362
+        ],
+        "overlap_two": [
+          63.497700000880286
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "820e774cf63019d121fcee718bf7df601ea1c924e96fd9cad216ff2f9c98fc3b",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          95.60510000301292
+        ],
+        "parallel_adaptive": [
+          82.7015000031679
+        ],
+        "overlap_hybrid": [
+          61.308500000450294
+        ],
+        "overlap_adaptive": [
+          63.50360000215005
+        ],
+        "overlap_two": [
+          78.3512999987579
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "78afc6c19cff1ee687acb2059c603eb69857645757d970ff2716e8a279801a64",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          190.12240000301972
+        ],
+        "parallel_adaptive": [
+          135.43360000039684
+        ],
+        "overlap_hybrid": [
+          79.83940000121947
+        ],
+        "overlap_adaptive": [
+          102.8052999972715
+        ],
+        "overlap_two": [
+          101.39390000404092
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_adaptive": 1,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "53603bb0f399e0e57005cada7bcf7f957f02badfc3dfc5f0258aec24229d8717",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          55.501300004834775
+        ],
+        "parallel_adaptive": [
+          54.707700001017656
+        ],
+        "overlap_hybrid": [
+          42.31710000021849
+        ],
+        "overlap_adaptive": [
+          43.2269999946584
+        ],
+        "overlap_two": [
+          48.508700005186256
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "2e7cb8f8a34736cd7a73ce7adee8482c1dd581b67d6f987545112b3ac0062cb2",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          65.44479999865871
+        ],
+        "parallel_adaptive": [
+          61.68989999423502
+        ],
+        "overlap_hybrid": [
+          46.49100000096951
+        ],
+        "overlap_adaptive": [
+          46.709499998542015
+        ],
+        "overlap_two": [
+          55.81819999497384
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "7601d31671bfa59d30288fafc54e1762f5b361aa25f9f463c8b5eadfae6c947b",
+      "seconds": 5,
+      "orders": [
+        [
+          "overlap_two",
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          82.04069999919739
+        ],
+        "parallel_adaptive": [
+          72.0080000028247
+        ],
+        "overlap_hybrid": [
+          53.762399998959154
+        ],
+        "overlap_adaptive": [
+          58.8729000010062
+        ],
+        "overlap_two": [
+          65.71819999953732
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "6eb173784e1fe790a6e5eda56a1611f24489d87ec9db4321a968bbc7b3a3b6d4",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          119.79660000361037
+        ],
+        "parallel_adaptive": [
+          94.9694000009913
+        ],
+        "overlap_hybrid": [
+          68.61550000030547
+        ],
+        "overlap_adaptive": [
+          68.35760000103619
+        ],
+        "overlap_two": [
+          89.4957999989856
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "44957fca72a62f6e51fb34cd2f84f9aca454c9daa2b30a7ff10e717ab3015a93",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          57.48470000253292
+        ],
+        "parallel_adaptive": [
+          54.63230000168551
+        ],
+        "overlap_hybrid": [
+          43.788700000732206
+        ],
+        "overlap_adaptive": [
+          53.34880000009434
+        ],
+        "overlap_two": [
+          55.9064999979455
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "225f4fa41eb37ace79030013bc7a1f9de7935130027b10361d25eabc2e5c6134",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          66.27600000501843
+        ],
+        "parallel_adaptive": [
+          60.19600000581704
+        ],
+        "overlap_hybrid": [
+          47.952799999620765
+        ],
+        "overlap_adaptive": [
+          47.93449999851873
+        ],
+        "overlap_two": [
+          54.3487000031746
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "b4e859f50caad06b36ccc087db0a45b41c072184992fa6dd23ababb944cd47f8",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          131.03899999987334
+        ],
+        "parallel_adaptive": [
+          70.86639999761246
+        ],
+        "overlap_hybrid": [
+          53.96189999737544
+        ],
+        "overlap_adaptive": [
+          59.68690000008792
+        ],
+        "overlap_two": [
+          64.72439999924973
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "0a2b69e268e1d7ba0b75beda52ed765709f8ee1949c3546d35af83786ae38287",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_hybrid",
+          "overlap_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          122.14939999830676
+        ],
+        "parallel_adaptive": [
+          97.55130000121426
+        ],
+        "overlap_hybrid": [
+          68.37269999959972
+        ],
+        "overlap_adaptive": [
+          70.28630000422709
+        ],
+        "overlap_two": [
+          88.34990000468679
+        ]
+      },
+      "second": {
+        "overlap_adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "8e1046ec192a2d00bde9dffe26c3f20ba2eb1fa97d8d11464cf0f573a137b3f7",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          62.80790000164416
+        ],
+        "parallel_adaptive": [
+          60.54230000154348
+        ],
+        "overlap_hybrid": [
+          46.8646000008448
+        ],
+        "overlap_adaptive": [
+          46.84679999627406
+        ],
+        "overlap_two": [
+          54.091699996206444
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "1c0a6b40c5045c9f1e117c3781ebf3eff15c99d051255b366a991a64e0456ffd",
+      "seconds": 3,
+      "orders": [
+        [
+          "overlap_two",
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          76.78560000204016
+        ],
+        "parallel_adaptive": [
+          83.20329999696696
+        ],
+        "overlap_hybrid": [
+          51.64589999913005
+        ],
+        "overlap_adaptive": [
+          63.80329999956302
+        ],
+        "overlap_two": [
+          63.71769999532262
+        ]
+      },
+      "second": {
+        "overlap_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "2690a5bccce888feeb35a5be625d1bc39ba16caea9efae77826056d6e267b550",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "overlap_hybrid",
+          "overlap_two",
+          "overlap_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          100.35709999647224
+        ],
+        "parallel_adaptive": [
+          83.21670000441372
+        ],
+        "overlap_hybrid": [
+          63.91149999399204
+        ],
+        "overlap_adaptive": [
+          61.70519999432145
+        ],
+        "overlap_two": [
+          77.21229999879142
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "overlap_adaptive": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "5b7b373296317b5648187f4075d6a61ecbb39c6d7650640aa25deb06339e910e",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_hybrid",
+          "overlap_two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          143.9570000002277
+        ],
+        "parallel_adaptive": [
+          115.571500005899
+        ],
+        "overlap_hybrid": [
+          79.02259999536909
+        ],
+        "overlap_adaptive": [
+          77.2242999955779
+        ],
+        "overlap_two": [
+          102.5632000018959
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "f4fee1190cbdf47eaefd9cc41e1b7a565a563215eb2c586a07c8d399d8e6e9f3",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          63.88069999957224
+        ],
+        "parallel_adaptive": [
+          62.564299994846806
+        ],
+        "overlap_hybrid": [
+          48.211699999228586
+        ],
+        "overlap_adaptive": [
+          52.34049999853596
+        ],
+        "overlap_two": [
+          53.98389999754727
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "overlap_two": 1,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "620e4a54ea8a7c42f663660e251a7b6698f1ba8e4e57133830950b8fbb0b2bfb",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_adaptive",
+          "overlap_two",
+          "overlap_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          87.34969999932218
+        ],
+        "parallel_adaptive": [
+          83.55500000470784
+        ],
+        "overlap_hybrid": [
+          54.92990000493592
+        ],
+        "overlap_adaptive": [
+          65.95650000235764
+        ],
+        "overlap_two": [
+          64.5747999951709
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_adaptive": 1,
+        "overlap_two": 1,
+        "overlap_hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "e8cc23e37ddf41a919e26299b0f1758daacc123b5443206e5c6f6849a54bbfe9",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "overlap_two",
+          "parallel_adaptive",
+          "overlap_adaptive",
+          "overlap_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          96.71659999730764
+        ],
+        "parallel_adaptive": [
+          83.81920000101672
+        ],
+        "overlap_hybrid": [
+          65.61859999783337
+        ],
+        "overlap_adaptive": [
+          65.99780000397004
+        ],
+        "overlap_two": [
+          78.48019999801181
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0,
+        "overlap_adaptive": 0,
+        "overlap_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "357bf0db621ab9d7575c63a27e5797175ab5881a79df82e0abef3a24e949335a",
+      "seconds": 10,
+      "orders": [
+        [
+          "overlap_hybrid",
+          "overlap_adaptive",
+          "hybrid",
+          "overlap_two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          140.75299999967683
+        ],
+        "parallel_adaptive": [
+          110.52619999827584
+        ],
+        "overlap_hybrid": [
+          78.13650000025518
+        ],
+        "overlap_adaptive": [
+          82.1457999991253
+        ],
+        "overlap_two": [
+          100.76339999795891
+        ]
+      },
+      "second": {
+        "overlap_hybrid": 0,
+        "overlap_adaptive": 0,
+        "hybrid": 0,
+        "overlap_two": 1,
+        "parallel_adaptive": 0
+      }
+    }
+  ]
+}

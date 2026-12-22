@@ -1,0 +1,4650 @@
+{
+  "status": {
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "mujoco": "3.17.0",
+    "torch": "2.6.0+cu124",
+    "weights": {
+      "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+      "mujoco-12071": "ab513ac563570aeebc7af8dd224c42da0414d77ed9d369033e39aa805fad063a",
+      "rapier-12071": "3e21276f782687d90ba38106a12cc8ffea9223500509f3c9d781fe860fc28282",
+      "mixed-12071": "2070ae39f0872001f936f6b7e3b49273178d5434bffaf82bb126e88b5ee69225",
+      "mujoco-22147": "0b7a0b36be8685ab837e161add3aaa2d37342c68cf88d4f71942d2add54cceb3",
+      "rapier-22147": "75022b1bae514afa9f7ed4f20202125ca0c863ea18e94f7111c3d804c81d54e6",
+      "mixed-22147": "ac6d467f5fd7b7eec0c23f99219e759cb0852d4e3fdbf8397da300a40eb6138b",
+      "mujoco-33113": "ab06185f5abd3ce16cbb0a078f07f5eba806a3bbd11b632e68f6c731c5a9e26f",
+      "rapier-33113": "05e9c7aaadf3695a438cf6aaf98fca0038995ec4c3479300a5000b28eac11e6e",
+      "mixed-33113": "4c00a2186be6822a4e75df6e07bb442175b97ae82c4b74c81ffe37b0adf0c368"
+    }
+  },
+  "manifest": "664a10766ca7a41bed6867c58aacb8b6820fd67a4d40af02ce953ad3eb5bc7ff",
+  "audit": {
+    "trials": 16848,
+    "requests": 936,
+    "verified": 5050,
+    "controls": 5050,
+    "geometry": {
+      "mujoco": {
+        "total": 3456,
+        "changed": 67,
+        "shifted": 1905
+      },
+      "rapier": {
+        "total": 3456,
+        "changed": 106,
+        "shifted": 2091
+      },
+      "triangles": {
+        "total": 3456,
+        "changed": 155,
+        "shifted": 2217
+      }
+    },
+    "winnersOnFlat": {
+      "mujoco-guided": {
+        "winners": 468,
+        "failedOnFlat": 69
+      },
+      "mujoco-mujoco": {
+        "winners": 101,
+        "failedOnFlat": 50
+      },
+      "rapier-uniform": {
+        "winners": 326,
+        "failedOnFlat": 70
+      },
+      "rapier-guided": {
+        "winners": 492,
+        "failedOnFlat": 96
+      },
+      "triangles-guided": {
+        "winners": 438,
+        "failedOnFlat": 141
+      },
+      "mujoco-uniform": {
+        "winners": 262,
+        "failedOnFlat": 55
+      },
+      "triangles-uniform": {
+        "winners": 281,
+        "failedOnFlat": 87
+      },
+      "mujoco-initial": {
+        "winners": 155,
+        "failedOnFlat": 68
+      },
+      "rapier-rapier": {
+        "winners": 136,
+        "failedOnFlat": 45
+      },
+      "rapier-mixed": {
+        "winners": 159,
+        "failedOnFlat": 52
+      },
+      "rapier-initial": {
+        "winners": 206,
+        "failedOnFlat": 75
+      },
+      "rapier-mujoco": {
+        "winners": 129,
+        "failedOnFlat": 60
+      },
+      "triangles-mixed": {
+        "winners": 154,
+        "failedOnFlat": 77
+      },
+      "triangles-mujoco": {
+        "winners": 135,
+        "failedOnFlat": 86
+      },
+      "triangles-initial": {
+        "winners": 204,
+        "failedOnFlat": 104
+      },
+      "triangles-rapier": {
+        "winners": 125,
+        "failedOnFlat": 65
+      },
+      "mujoco-rapier": {
+        "winners": 75,
+        "failedOnFlat": 38
+      },
+      "mujoco-mixed": {
+        "winners": 95,
+        "failedOnFlat": 45
+      }
+    },
+    "archive": "56c879ec17541ad32c4e2e75faa16def79c8edc4e780f1baebc0914d6d45d720"
+  },
+  "blocks": {
+    "imported-mujoco": {
+      "target": "mujoco",
+      "otherSource": "rapier",
+      "methods": {
+        "guided": {
+          "requests": 648,
+          "solved": 468,
+          "success": 0.7222222222222222,
+          "meanMs": 22.77931188271355,
+          "medianMs": 21.71899999998277,
+          "p95Ms": 33.30995000003022,
+          "solvesPerSecond": 31.70518169911411,
+          "calls": 23.72222222222222,
+          "solvedByTotalSearchCalls": {
+            "8": 255,
+            "11": 396,
+            "15": 444,
+            "23": 468
+          }
+        },
+        "initial": {
+          "requests": 648,
+          "solved": 155,
+          "success": 0.23919753086419754,
+          "meanMs": 53.41647345679011,
+          "medianMs": 53.92425000001094,
+          "p95Ms": 72.38119499995372,
+          "solvesPerSecond": 4.477973093032626,
+          "calls": 23.239197530864196,
+          "solvedByTotalSearchCalls": {
+            "8": 25,
+            "11": 52,
+            "15": 91,
+            "23": 155
+          }
+        },
+        "mixed": {
+          "requests": 648,
+          "solved": 95,
+          "success": 0.14660493827160495,
+          "meanMs": 54.08773765432066,
+          "medianMs": 54.342000000033295,
+          "p95Ms": 73.30104499998849,
+          "solvesPerSecond": 2.7105023177077507,
+          "calls": 23.146604938271604,
+          "solvedByTotalSearchCalls": {
+            "8": 7,
+            "11": 27,
+            "15": 45,
+            "23": 95
+          }
+        },
+        "mujoco": {
+          "requests": 648,
+          "solved": 101,
+          "success": 0.1558641975308642,
+          "meanMs": 54.18377592592654,
+          "medianMs": 54.51110000000335,
+          "p95Ms": 73.25261999997309,
+          "solvesPerSecond": 2.876584270242494,
+          "calls": 23.155864197530864,
+          "solvedByTotalSearchCalls": {
+            "8": 6,
+            "11": 35,
+            "15": 52,
+            "23": 101
+          }
+        },
+        "rapier": {
+          "requests": 648,
+          "solved": 75,
+          "success": 0.11574074074074074,
+          "meanMs": 54.504236728395036,
+          "medianMs": 55.61215000002994,
+          "p95Ms": 72.70976500005345,
+          "solvesPerSecond": 2.123518237994944,
+          "calls": 23.11574074074074,
+          "solvedByTotalSearchCalls": {
+            "8": 5,
+            "11": 22,
+            "15": 35,
+            "23": 75
+          }
+        },
+        "uniform": {
+          "requests": 648,
+          "solved": 262,
+          "success": 0.404320987654321,
+          "meanMs": 22.002645061732448,
+          "medianMs": 20.890300000086427,
+          "p95Ms": 32.69353499995195,
+          "solvesPerSecond": 18.3760173615456,
+          "calls": 23.40432098765432,
+          "solvedByTotalSearchCalls": {
+            "8": 21,
+            "11": 96,
+            "15": 166,
+            "23": 262
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 216,
+            "solved": 156,
+            "success": 0.7222222222222222,
+            "meanMs": 22.725890277775086,
+            "medianMs": 21.528149999998277,
+            "p95Ms": 34.31912499997998,
+            "solvesPerSecond": 31.779710866971996,
+            "calls": 23.72222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 85,
+              "11": 132,
+              "15": 148,
+              "23": 156
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 156,
+            "success": 0.7222222222222222,
+            "meanMs": 22.66248796296161,
+            "medianMs": 21.801650000037625,
+            "p95Ms": 33.04505000007339,
+            "solvesPerSecond": 31.868620223983555,
+            "calls": 23.72222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 85,
+              "11": 132,
+              "15": 148,
+              "23": 156
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 156,
+            "success": 0.7222222222222222,
+            "meanMs": 22.949557407403955,
+            "medianMs": 21.710199999972247,
+            "p95Ms": 33.24887499993201,
+            "solvesPerSecond": 31.469984775794405,
+            "calls": 23.72222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 85,
+              "11": 132,
+              "15": 148,
+              "23": 156
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 216,
+            "solved": 62,
+            "success": 0.28703703703703703,
+            "meanMs": 56.82686759259377,
+            "medianMs": 56.896650000009686,
+            "p95Ms": 75.13005000000703,
+            "solvesPerSecond": 5.051079695169517,
+            "calls": 23.287037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 19,
+              "15": 30,
+              "23": 62
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 50,
+            "success": 0.23148148148148148,
+            "meanMs": 53.16946481481001,
+            "medianMs": 53.22015000000829,
+            "p95Ms": 71.73855000000913,
+            "solvesPerSecond": 4.3536545324978295,
+            "calls": 23.23148148148148,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 17,
+              "15": 36,
+              "23": 50
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 43,
+            "success": 0.19907407407407407,
+            "meanMs": 50.25308796296654,
+            "medianMs": 50.386599999998,
+            "p95Ms": 66.89647500000137,
+            "solvesPerSecond": 3.961429678128029,
+            "calls": 23.199074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 16,
+              "15": 25,
+              "23": 43
+            }
+          }
+        ],
+        "mixed": [
+          {
+            "requests": 216,
+            "solved": 34,
+            "success": 0.1574074074074074,
+            "meanMs": 56.93516666667037,
+            "medianMs": 57.73355000000447,
+            "p95Ms": 74.62337499999558,
+            "solvesPerSecond": 2.7646780825101738,
+            "calls": 23.15740740740741,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 5,
+              "15": 9,
+              "23": 34
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 31,
+            "success": 0.14351851851851852,
+            "meanMs": 53.89034027777422,
+            "medianMs": 53.587299999955576,
+            "p95Ms": 73.67852499999572,
+            "solvesPerSecond": 2.6631585137292086,
+            "calls": 23.14351851851852,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 10,
+              "15": 17,
+              "23": 31
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 30,
+            "success": 0.1388888888888889,
+            "meanMs": 51.43770601851739,
+            "medianMs": 51.50054999999702,
+            "p95Ms": 68.43899999998393,
+            "solvesPerSecond": 2.7001376935217403,
+            "calls": 23.13888888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 12,
+              "15": 19,
+              "23": 30
+            }
+          }
+        ],
+        "mujoco": [
+          {
+            "requests": 216,
+            "solved": 37,
+            "success": 0.1712962962962963,
+            "meanMs": 57.54651574074106,
+            "medianMs": 58.26975000000675,
+            "p95Ms": 75.804925000004,
+            "solvesPerSecond": 2.976657997297725,
+            "calls": 23.171296296296298,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 10,
+              "15": 12,
+              "23": 37
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 29,
+            "success": 0.13425925925925927,
+            "meanMs": 53.35415046295923,
+            "medianMs": 53.587799999979325,
+            "p95Ms": 72.10884999993141,
+            "solvesPerSecond": 2.5163789151224116,
+            "calls": 23.13425925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 12,
+              "15": 20,
+              "23": 29
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 35,
+            "success": 0.16203703703703703,
+            "meanMs": 51.65066157407933,
+            "medianMs": 51.510499999974854,
+            "p95Ms": 69.59185000002617,
+            "solvesPerSecond": 3.137172537560577,
+            "calls": 23.162037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 13,
+              "15": 20,
+              "23": 35
+            }
+          }
+        ],
+        "rapier": [
+          {
+            "requests": 216,
+            "solved": 26,
+            "success": 0.12037037037037036,
+            "meanMs": 57.33413888888862,
+            "medianMs": 58.469199999963166,
+            "p95Ms": 74.1722749999899,
+            "solvesPerSecond": 2.099453705996066,
+            "calls": 23.12037037037037,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 6,
+              "15": 9,
+              "23": 26
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 25,
+            "success": 0.11574074074074074,
+            "meanMs": 54.55872175925685,
+            "medianMs": 55.24315000002389,
+            "p95Ms": 74.3673500000441,
+            "solvesPerSecond": 2.1213975879320026,
+            "calls": 23.11574074074074,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 7,
+              "15": 13,
+              "23": 25
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 24,
+            "success": 0.1111111111111111,
+            "meanMs": 51.61984953703965,
+            "medianMs": 52.093699999910314,
+            "p95Ms": 69.67257500000414,
+            "solvesPerSecond": 2.1524880856420108,
+            "calls": 23.11111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 9,
+              "15": 13,
+              "23": 24
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 216,
+            "solved": 79,
+            "success": 0.36574074074074076,
+            "meanMs": 22.01657361111561,
+            "medianMs": 20.837100000033388,
+            "p95Ms": 32.05689999999595,
+            "solvesPerSecond": 16.612064492909447,
+            "calls": 23.36574074074074,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 29,
+              "15": 48,
+              "23": 79
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 92,
+            "success": 0.42592592592592593,
+            "meanMs": 21.94849768519055,
+            "medianMs": 20.838400000007823,
+            "p95Ms": 32.18525000003865,
+            "solvesPerSecond": 19.405698377858165,
+            "calls": 23.425925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 37,
+              "15": 58,
+              "23": 92
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 91,
+            "success": 0.4212962962962963,
+            "meanMs": 22.042863888891183,
+            "medianMs": 21.102849999966566,
+            "p95Ms": 32.9780000000319,
+            "solvesPerSecond": 19.11259346425555,
+            "calls": 23.421296296296298,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 30,
+              "15": 60,
+              "23": 91
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 24,
+          "lost": 337,
+          "worlds": 18,
+          "difference": [
+            -48.30246913580247,
+            30.637161574076558
+          ],
+          "interval95": [
+            [
+              -59.8804012345679,
+              -36.882716049382715
+            ],
+            [
+              28.134600381946786,
+              32.865548668986534
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 67,
+          "lost": 174,
+          "worlds": 18,
+          "difference": [
+            -16.512345679012345,
+            31.41382839505766
+          ],
+          "interval95": [
+            [
+              -23.14814814814815,
+              -9.722222222222221
+            ],
+            [
+              29.01494822530701,
+              33.53689543595066
+            ]
+          ]
+        },
+        "rapier-initial": {
+          "gained": 15,
+          "lost": 95,
+          "worlds": 18,
+          "difference": [
+            -12.345679012345679,
+            1.0877632716049301
+          ],
+          "interval95": [
+            [
+              -16.203703703703702,
+              -8.641975308641975
+            ],
+            [
+              0.6297658294766274,
+              1.5457148726899401
+            ]
+          ]
+        },
+        "rapier-mujoco": {
+          "gained": 33,
+          "lost": 59,
+          "worlds": 18,
+          "difference": [
+            -4.012345679012346,
+            0.3204608024684996
+          ],
+          "interval95": [
+            [
+              -7.407407407407407,
+              -0.9259259259259259
+            ],
+            [
+              -0.08249574845831825,
+              0.7309263503020803
+            ]
+          ]
+        },
+        "rapier-guided": {
+          "gained": 14,
+          "lost": 407,
+          "worlds": 18,
+          "difference": [
+            -60.648148148148145,
+            31.72492484568149
+          ],
+          "interval95": [
+            [
+              -70.83333333333333,
+              -51.230709876543266
+            ],
+            [
+              29.169499664353925,
+              34.0017111882737
+            ]
+          ]
+        },
+        "rapier-mixed": {
+          "gained": 13,
+          "lost": 33,
+          "worlds": 18,
+          "difference": [
+            -3.0864197530864197,
+            0.4164990740743779
+          ],
+          "interval95": [
+            [
+              -6.944444444444445,
+              0.15432098765432098
+            ],
+            [
+              0.09326488426194834,
+              0.7505337962967841
+            ]
+          ]
+        },
+        "mujoco-initial": {
+          "gained": 35,
+          "lost": 89,
+          "worlds": 18,
+          "difference": [
+            -8.333333333333334,
+            0.7673024691364305
+          ],
+          "interval95": [
+            [
+              -12.808641975308642,
+              -4.166666666666667
+            ],
+            [
+              0.33397660493526954,
+              1.2099137924405108
+            ]
+          ]
+        },
+        "mixed-initial": {
+          "gained": 19,
+          "lost": 79,
+          "worlds": 18,
+          "difference": [
+            -9.25925925925926,
+            0.6712641975305522
+          ],
+          "interval95": [
+            [
+              -14.04320987654321,
+              -4.166666666666667
+            ],
+            [
+              0.3858666512324985,
+              0.9408758526241108
+            ]
+          ]
+        },
+        "mixed-mujoco": {
+          "gained": 39,
+          "lost": 45,
+          "worlds": 18,
+          "difference": [
+            -0.9259259259259259,
+            -0.09603827160587829
+          ],
+          "interval95": [
+            [
+              -5.246913580246914,
+              3.8580246913580245
+            ],
+            [
+              -0.5533028819459834,
+              0.3377064969075131
+            ]
+          ]
+        },
+        "mixed-guided": {
+          "gained": 17,
+          "lost": 390,
+          "worlds": 18,
+          "difference": [
+            -57.56172839506173,
+            31.30842577160711
+          ],
+          "interval95": [
+            [
+              -68.3641975308642,
+              -47.22222222222222
+            ],
+            [
+              28.752130057871153,
+              33.600530848766354
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 216,
+            "solved": 183,
+            "success": 0.8472222222222222,
+            "meanMs": 22.379752314808247,
+            "medianMs": 21.29485000000568,
+            "p95Ms": 32.22672500000044,
+            "solvesPerSecond": 37.85663980122031,
+            "calls": 23.84722222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 114,
+              "11": 171,
+              "15": 174,
+              "23": 183
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 39,
+            "success": 0.18055555555555555,
+            "meanMs": 51.12458148147858,
+            "medianMs": 52.360699999990175,
+            "p95Ms": 70.07587500000955,
+            "solvesPerSecond": 3.5316779193775356,
+            "calls": 23.180555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 12,
+              "15": 19,
+              "23": 39
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 34,
+            "success": 0.1574074074074074,
+            "meanMs": 51.50006250000607,
+            "medianMs": 52.12739999999758,
+            "p95Ms": 71.40679999986605,
+            "solvesPerSecond": 3.0564508034798767,
+            "calls": 23.15740740740741,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 11,
+              "15": 20,
+              "23": 34
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 39,
+            "success": 0.18055555555555555,
+            "meanMs": 51.4539499999989,
+            "medianMs": 51.902849999896716,
+            "p95Ms": 69.75205000001006,
+            "solvesPerSecond": 3.5090708401504536,
+            "calls": 23.180555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 13,
+              "15": 21,
+              "23": 39
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 28,
+            "success": 0.12962962962962962,
+            "meanMs": 51.91604027777295,
+            "medianMs": 52.83895000000484,
+            "p95Ms": 70.94637500002864,
+            "solvesPerSecond": 2.496909027268949,
+            "calls": 23.12962962962963,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 5,
+              "15": 10,
+              "23": 28
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 110,
+            "success": 0.5092592592592593,
+            "meanMs": 21.784926851857396,
+            "medianMs": 21.036549999960698,
+            "p95Ms": 31.014199999975972,
+            "solvesPerSecond": 23.376679789762047,
+            "calls": 23.50925925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 12,
+              "11": 43,
+              "15": 74,
+              "23": 110
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 216,
+            "solved": 129,
+            "success": 0.5972222222222222,
+            "meanMs": 23.097211574071682,
+            "medianMs": 22.07070000001113,
+            "p95Ms": 34.45837500001653,
+            "solvesPerSecond": 25.856897067724315,
+            "calls": 23.59722222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 21,
+              "11": 81,
+              "15": 120,
+              "23": 129
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 78,
+            "success": 0.3611111111111111,
+            "meanMs": 53.23143148148517,
+            "medianMs": 53.280700000032084,
+            "p95Ms": 71.2844000000041,
+            "solvesPerSecond": 6.783794856929818,
+            "calls": 23.36111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 14,
+              "11": 29,
+              "15": 54,
+              "23": 78
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 43,
+            "success": 0.19907407407407407,
+            "meanMs": 53.859200925925606,
+            "medianMs": 54.16895000002114,
+            "p95Ms": 70.7128499999817,
+            "solvesPerSecond": 3.6961943484432203,
+            "calls": 23.199074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 13,
+              "15": 21,
+              "23": 43
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 31,
+            "success": 0.14351851851851852,
+            "meanMs": 53.956434722220834,
+            "medianMs": 54.187650000007125,
+            "p95Ms": 70.1769750000094,
+            "solvesPerSecond": 2.6598962525486027,
+            "calls": 23.14351851851852,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 13,
+              "15": 20,
+              "23": 31
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 39,
+            "success": 0.18055555555555555,
+            "meanMs": 54.474339814819594,
+            "medianMs": 55.65530000004219,
+            "p95Ms": 71.79142500000307,
+            "solvesPerSecond": 3.314506539580603,
+            "calls": 23.180555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 17,
+              "15": 23,
+              "23": 39
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 55,
+            "success": 0.25462962962962965,
+            "meanMs": 21.972757407409652,
+            "medianMs": 20.797850000031758,
+            "p95Ms": 34.37997500001802,
+            "solvesPerSecond": 11.58842401562962,
+            "calls": 23.25462962962963,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 21,
+              "15": 38,
+              "23": 55
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 216,
+            "solved": 156,
+            "success": 0.7222222222222222,
+            "meanMs": 22.860971759260725,
+            "medianMs": 21.70849999994971,
+            "p95Ms": 33.41897500003688,
+            "solvesPerSecond": 31.591930116866447,
+            "calls": 23.72222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 120,
+              "11": 144,
+              "15": 150,
+              "23": 156
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 38,
+            "success": 0.17592592592592593,
+            "meanMs": 55.89340740740658,
+            "medianMs": 56.80184999998892,
+            "p95Ms": 74.9271750000189,
+            "solvesPerSecond": 3.1475255148358254,
+            "calls": 23.175925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 11,
+              "15": 18,
+              "23": 38
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 18,
+            "success": 0.08333333333333333,
+            "meanMs": 56.90394953703031,
+            "medianMs": 57.760049999982584,
+            "p95Ms": 74.660275000002,
+            "solvesPerSecond": 1.4644560528984736,
+            "calls": 23.083333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 4,
+              "23": 18
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 31,
+            "success": 0.14351851851851852,
+            "meanMs": 57.14094305555988,
+            "medianMs": 58.17250000004424,
+            "p95Ms": 76.62967500003288,
+            "solvesPerSecond": 2.511658205902746,
+            "calls": 23.14351851851852,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 9,
+              "15": 11,
+              "23": 31
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 8,
+            "success": 0.037037037037037035,
+            "meanMs": 57.12233009259257,
+            "medianMs": 58.20119999995222,
+            "p95Ms": 75.48809999998775,
+            "solvesPerSecond": 0.6483810617844504,
+            "calls": 23.037037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 2,
+              "23": 8
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 97,
+            "success": 0.44907407407407407,
+            "meanMs": 22.2502509259303,
+            "medianMs": 20.932700000033947,
+            "p95Ms": 34.321274999994785,
+            "solvesPerSecond": 20.18287683896302,
+            "calls": 23.449074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 32,
+              "15": 54,
+              "23": 97
+            }
+          }
+        }
+      }
+    },
+    "imported-rapier": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 648,
+          "solved": 492,
+          "success": 0.7592592592592593,
+          "meanMs": 70.2998450617296,
+          "medianMs": 61.903650000022026,
+          "p95Ms": 150.9030249999894,
+          "solvesPerSecond": 10.800297761574882,
+          "calls": 23.75925925925926,
+          "solvedByTotalSearchCalls": {
+            "8": 153,
+            "11": 420,
+            "15": 465,
+            "23": 492
+          }
+        },
+        "initial": {
+          "requests": 648,
+          "solved": 206,
+          "success": 0.31790123456790126,
+          "meanMs": 97.49149645061904,
+          "medianMs": 86.74775000000955,
+          "p95Ms": 190.79285499999528,
+          "solvesPerSecond": 3.260809877186808,
+          "calls": 23.317901234567902,
+          "solvedByTotalSearchCalls": {
+            "8": 52,
+            "11": 104,
+            "15": 165,
+            "23": 206
+          }
+        },
+        "mixed": {
+          "requests": 648,
+          "solved": 159,
+          "success": 0.24537037037037038,
+          "meanMs": 97.4788158950606,
+          "medianMs": 86.58340000003227,
+          "p95Ms": 186.55464499998487,
+          "solvesPerSecond": 2.517166095190572,
+          "calls": 23.24537037037037,
+          "solvedByTotalSearchCalls": {
+            "8": 19,
+            "11": 87,
+            "15": 116,
+            "23": 159
+          }
+        },
+        "mujoco": {
+          "requests": 648,
+          "solved": 129,
+          "success": 0.19907407407407407,
+          "meanMs": 96.32228765431923,
+          "medianMs": 86.61350000003586,
+          "p95Ms": 186.80012500004378,
+          "solvesPerSecond": 2.0667498553243435,
+          "calls": 23.199074074074073,
+          "solvedByTotalSearchCalls": {
+            "8": 9,
+            "11": 49,
+            "15": 80,
+            "23": 129
+          }
+        },
+        "rapier": {
+          "requests": 648,
+          "solved": 136,
+          "success": 0.20987654320987653,
+          "meanMs": 97.04088333333308,
+          "medianMs": 86.898199999996,
+          "p95Ms": 176.21661500004697,
+          "solvesPerSecond": 2.1627641464160594,
+          "calls": 23.209876543209877,
+          "solvedByTotalSearchCalls": {
+            "8": 15,
+            "11": 57,
+            "15": 86,
+            "23": 136
+          }
+        },
+        "uniform": {
+          "requests": 648,
+          "solved": 326,
+          "success": 0.5030864197530864,
+          "meanMs": 70.29137283950344,
+          "medianMs": 62.36585000006016,
+          "p95Ms": 149.86965499999928,
+          "solvesPerSecond": 7.157157406809873,
+          "calls": 23.503086419753085,
+          "solvedByTotalSearchCalls": {
+            "8": 30,
+            "11": 125,
+            "15": 217,
+            "23": 326
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 216,
+            "solved": 164,
+            "success": 0.7592592592592593,
+            "meanMs": 70.32224351852064,
+            "medianMs": 63.365400000009686,
+            "p95Ms": 141.79064999998081,
+            "solvesPerSecond": 10.79685774045725,
+            "calls": 23.75925925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 51,
+              "11": 140,
+              "15": 155,
+              "23": 164
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 164,
+            "success": 0.7592592592592593,
+            "meanMs": 70.09047453704032,
+            "medianMs": 60.99360000004526,
+            "p95Ms": 161.24882499998785,
+            "solvesPerSecond": 10.832559834618008,
+            "calls": 23.75925925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 51,
+              "11": 140,
+              "15": 155,
+              "23": 164
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 164,
+            "success": 0.7592592592592593,
+            "meanMs": 70.48681712962787,
+            "medianMs": 61.903650000022026,
+            "p95Ms": 150.88665000000037,
+            "solvesPerSecond": 10.771649085288578,
+            "calls": 23.75925925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 51,
+              "11": 140,
+              "15": 155,
+              "23": 164
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 216,
+            "solved": 61,
+            "success": 0.2824074074074074,
+            "meanMs": 97.06818888888759,
+            "medianMs": 88.60774999996647,
+            "p95Ms": 184.75232500000857,
+            "solvesPerSecond": 2.9093713464735047,
+            "calls": 23.28240740740741,
+            "solvedByTotalSearchCalls": {
+              "8": 16,
+              "11": 35,
+              "15": 51,
+              "23": 61
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 81,
+            "success": 0.375,
+            "meanMs": 97.722949999999,
+            "medianMs": 86.73884999999427,
+            "p95Ms": 191.4276499999978,
+            "solvesPerSecond": 3.8373790394170855,
+            "calls": 23.375,
+            "solvedByTotalSearchCalls": {
+              "8": 16,
+              "11": 38,
+              "15": 69,
+              "23": 81
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 64,
+            "success": 0.2962962962962963,
+            "meanMs": 97.68335046297054,
+            "medianMs": 85.64624999999069,
+            "p95Ms": 186.04672499999288,
+            "solvesPerSecond": 3.03323232559079,
+            "calls": 23.296296296296298,
+            "solvedByTotalSearchCalls": {
+              "8": 20,
+              "11": 31,
+              "15": 45,
+              "23": 64
+            }
+          }
+        ],
+        "mixed": [
+          {
+            "requests": 216,
+            "solved": 57,
+            "success": 0.2638888888888889,
+            "meanMs": 97.14127685185196,
+            "medianMs": 86.29140000001644,
+            "p95Ms": 180.95195000001695,
+            "solvesPerSecond": 2.7165474599571104,
+            "calls": 23.26388888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 29,
+              "15": 40,
+              "23": 57
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 56,
+            "success": 0.25925925925925924,
+            "meanMs": 96.7293657407409,
+            "medianMs": 88.23394999996526,
+            "p95Ms": 188.95422500002314,
+            "solvesPerSecond": 2.68025389470804,
+            "calls": 23.25925925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 30,
+              "15": 39,
+              "23": 56
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 46,
+            "success": 0.21296296296296297,
+            "meanMs": 98.56580509258896,
+            "medianMs": 87.29449999998906,
+            "p95Ms": 184.82244999997783,
+            "solvesPerSecond": 2.1606170899016517,
+            "calls": 23.212962962962962,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 28,
+              "15": 37,
+              "23": 46
+            }
+          }
+        ],
+        "mujoco": [
+          {
+            "requests": 216,
+            "solved": 24,
+            "success": 0.1111111111111111,
+            "meanMs": 96.08328564815221,
+            "medianMs": 88.39164999994682,
+            "p95Ms": 190.5000000000291,
+            "solvesPerSecond": 1.1564041587627358,
+            "calls": 23.11111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 8,
+              "15": 12,
+              "23": 24
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 59,
+            "success": 0.27314814814814814,
+            "meanMs": 96.3634101851839,
+            "medianMs": 85.07679999998072,
+            "p95Ms": 185.92719999997644,
+            "solvesPerSecond": 2.8345629074690564,
+            "calls": 23.27314814814815,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 24,
+              "15": 38,
+              "23": 59
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 46,
+            "success": 0.21296296296296297,
+            "meanMs": 96.52016712962157,
+            "medianMs": 86.35124999997788,
+            "p95Ms": 184.43460000000778,
+            "solvesPerSecond": 2.206408974374907,
+            "calls": 23.212962962962962,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 17,
+              "15": 30,
+              "23": 46
+            }
+          }
+        ],
+        "rapier": [
+          {
+            "requests": 216,
+            "solved": 42,
+            "success": 0.19444444444444445,
+            "meanMs": 97.59274999999616,
+            "medianMs": 88.22540000008303,
+            "p95Ms": 174.08447499998147,
+            "solvesPerSecond": 1.9924066536136351,
+            "calls": 23.194444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 11,
+              "15": 19,
+              "23": 42
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 46,
+            "success": 0.21296296296296297,
+            "meanMs": 96.1378972222208,
+            "medianMs": 84.26934999995865,
+            "p95Ms": 172.01712500001304,
+            "solvesPerSecond": 2.215182244632451,
+            "calls": 23.212962962962962,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 16,
+              "15": 29,
+              "23": 46
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 48,
+            "success": 0.2222222222222222,
+            "meanMs": 97.39200277778231,
+            "medianMs": 87.86485000007087,
+            "p95Ms": 178.52445000005537,
+            "solvesPerSecond": 2.2817296685977686,
+            "calls": 23.22222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 30,
+              "15": 38,
+              "23": 48
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 216,
+            "solved": 107,
+            "success": 0.49537037037037035,
+            "meanMs": 70.82360416666187,
+            "medianMs": 62.49575000006007,
+            "p95Ms": 146.0149499999534,
+            "solvesPerSecond": 6.9944247571002816,
+            "calls": 23.49537037037037,
+            "solvedByTotalSearchCalls": {
+              "8": 13,
+              "11": 42,
+              "15": 72,
+              "23": 107
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 103,
+            "success": 0.47685185185185186,
+            "meanMs": 69.99882638888677,
+            "medianMs": 62.41800000000512,
+            "p95Ms": 147.7337749999424,
+            "solvesPerSecond": 6.812283526050064,
+            "calls": 23.47685185185185,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 46,
+              "15": 70,
+              "23": 103
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 116,
+            "success": 0.5370370370370371,
+            "meanMs": 70.0516879629617,
+            "medianMs": 62.01570000004722,
+            "p95Ms": 151.12422500000685,
+            "solvesPerSecond": 7.66629688239609,
+            "calls": 23.537037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 37,
+              "15": 75,
+              "23": 116
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 4,
+          "lost": 290,
+          "worlds": 18,
+          "difference": [
+            -44.135802469135804,
+            27.19165138888944
+          ],
+          "interval95": [
+            [
+              -52.31867283950617,
+              -35.339506172839506
+            ],
+            [
+              24.633599166667317,
+              29.943826304008862
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 73,
+          "lost": 193,
+          "worlds": 18,
+          "difference": [
+            -18.51851851851852,
+            27.2001236111156
+          ],
+          "interval95": [
+            [
+              -24.228395061728396,
+              -12.808641975308642
+            ],
+            [
+              24.777530162037422,
+              29.811200200620675
+            ]
+          ]
+        },
+        "mujoco-initial": {
+          "gained": 29,
+          "lost": 106,
+          "worlds": 18,
+          "difference": [
+            -11.882716049382717,
+            -1.1692087962998172
+          ],
+          "interval95": [
+            [
+              -16.820987654320987,
+              -6.944444444444445
+            ],
+            [
+              -1.9098603317931957,
+              -0.461496223002097
+            ]
+          ]
+        },
+        "mujoco-rapier": {
+          "gained": 47,
+          "lost": 54,
+          "worlds": 18,
+          "difference": [
+            -1.0802469135802468,
+            -0.7185956790138638
+          ],
+          "interval95": [
+            [
+              -5.405092592592591,
+              3.8580246913580245
+            ],
+            [
+              -1.4992686419794625,
+              0.20620324074184207
+            ]
+          ]
+        },
+        "mujoco-guided": {
+          "gained": 8,
+          "lost": 371,
+          "worlds": 18,
+          "difference": [
+            -56.01851851851852,
+            26.02244259258962
+          ],
+          "interval95": [
+            [
+              -63.58024691358025,
+              -47.376543209876544
+            ],
+            [
+              23.752957681328684,
+              28.356309170520056
+            ]
+          ]
+        },
+        "mujoco-mixed": {
+          "gained": 35,
+          "lost": 65,
+          "worlds": 18,
+          "difference": [
+            -4.62962962962963,
+            -1.1565282407413808
+          ],
+          "interval95": [
+            [
+              -9.25925925925926,
+              0.15432098765432098
+            ],
+            [
+              -1.6632067669768122,
+              -0.6510542129614123
+            ]
+          ]
+        },
+        "rapier-initial": {
+          "gained": 29,
+          "lost": 99,
+          "worlds": 18,
+          "difference": [
+            -10.802469135802468,
+            -0.4506131172859535
+          ],
+          "interval95": [
+            [
+              -16.05324074074074,
+              -5.555555555555555
+            ],
+            [
+              -1.6556768865779112,
+              0.5472667554006022
+            ]
+          ]
+        },
+        "mixed-initial": {
+          "gained": 38,
+          "lost": 85,
+          "worlds": 18,
+          "difference": [
+            -7.253086419753086,
+            -0.012680555558436475
+          ],
+          "interval95": [
+            [
+              -13.425925925925926,
+              -1.5432098765432098
+            ],
+            [
+              -0.4653736034058494,
+              0.436511026235483
+            ]
+          ]
+        },
+        "mixed-rapier": {
+          "gained": 49,
+          "lost": 26,
+          "worlds": 18,
+          "difference": [
+            3.549382716049383,
+            0.437932561727517
+          ],
+          "interval95": [
+            [
+              0.0,
+              6.944444444444445
+            ],
+            [
+              -0.32562526620496873,
+              1.3604586921303992
+            ]
+          ]
+        },
+        "mixed-guided": {
+          "gained": 8,
+          "lost": 341,
+          "worlds": 18,
+          "difference": [
+            -51.388888888888886,
+            27.178970833331004
+          ],
+          "interval95": [
+            [
+              -59.25925925925926,
+              -43.51851851851852
+            ],
+            [
+              24.77049025848491,
+              29.736328491506832
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 216,
+            "solved": 180,
+            "success": 0.8333333333333334,
+            "meanMs": 68.25047777777702,
+            "medianMs": 61.14049999997951,
+            "p95Ms": 133.27262500001234,
+            "solvesPerSecond": 12.20992673555575,
+            "calls": 23.833333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 42,
+              "11": 168,
+              "15": 171,
+              "23": 180
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 42,
+            "success": 0.19444444444444445,
+            "meanMs": 95.54289305555655,
+            "medianMs": 84.16719999999623,
+            "p95Ms": 170.179925000004,
+            "solvesPerSecond": 2.035153408337534,
+            "calls": 23.194444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 11,
+              "11": 20,
+              "15": 36,
+              "23": 42
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 51,
+            "success": 0.2361111111111111,
+            "meanMs": 95.84490740740647,
+            "medianMs": 83.98519999999553,
+            "p95Ms": 171.37374999996973,
+            "solvesPerSecond": 2.4634705953387512,
+            "calls": 23.23611111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 32,
+              "15": 39,
+              "23": 51
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 45,
+            "success": 0.20833333333333334,
+            "meanMs": 94.78457037036989,
+            "medianMs": 85.15409999998519,
+            "p95Ms": 172.75702499999898,
+            "solvesPerSecond": 2.1979667420474938,
+            "calls": 23.208333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 17,
+              "15": 28,
+              "23": 45
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 44,
+            "success": 0.2037037037037037,
+            "meanMs": 94.96719953704181,
+            "medianMs": 84.99965000004158,
+            "p95Ms": 167.5600999999442,
+            "solvesPerSecond": 2.144990109182375,
+            "calls": 23.203703703703702,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 20,
+              "15": 26,
+              "23": 44
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 123,
+            "success": 0.5694444444444444,
+            "meanMs": 68.88404768518524,
+            "medianMs": 61.79425000003539,
+            "p95Ms": 134.26584999996703,
+            "solvesPerSecond": 8.266709979746352,
+            "calls": 23.569444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 16,
+              "11": 49,
+              "15": 84,
+              "23": 123
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 216,
+            "solved": 177,
+            "success": 0.8194444444444444,
+            "meanMs": 70.94000555555505,
+            "medianMs": 61.31004999997094,
+            "p95Ms": 145.56844999999157,
+            "solvesPerSecond": 11.551231748956027,
+            "calls": 23.819444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 27,
+              "11": 147,
+              "15": 168,
+              "23": 177
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 122,
+            "success": 0.5648148148148148,
+            "meanMs": 99.3312995370392,
+            "medianMs": 89.02499999999418,
+            "p95Ms": 192.97032500000205,
+            "solvesPerSecond": 5.686171603988766,
+            "calls": 23.564814814814813,
+            "solvedByTotalSearchCalls": {
+              "8": 32,
+              "11": 65,
+              "15": 94,
+              "23": 122
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 86,
+            "success": 0.39814814814814814,
+            "meanMs": 98.67462731481457,
+            "medianMs": 85.9288499999966,
+            "p95Ms": 187.48579999999492,
+            "solvesPerSecond": 4.034959735676366,
+            "calls": 23.39814814814815,
+            "solvedByTotalSearchCalls": {
+              "8": 12,
+              "11": 47,
+              "15": 68,
+              "23": 86
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 66,
+            "success": 0.3055555555555556,
+            "meanMs": 97.62684861110823,
+            "medianMs": 86.22914999999921,
+            "p95Ms": 181.22697499999776,
+            "solvesPerSecond": 3.129831187860228,
+            "calls": 23.305555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 28,
+              "15": 46,
+              "23": 66
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 78,
+            "success": 0.3611111111111111,
+            "meanMs": 99.04555370369943,
+            "medianMs": 87.65789999999106,
+            "p95Ms": 184.12015000000247,
+            "solvesPerSecond": 3.6459093579444883,
+            "calls": 23.36111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 11,
+              "11": 32,
+              "15": 54,
+              "23": 78
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 90,
+            "success": 0.4166666666666667,
+            "meanMs": 70.61115324073344,
+            "medianMs": 61.733849999989616,
+            "p95Ms": 150.79495000001043,
+            "solvesPerSecond": 5.900861939559772,
+            "calls": 23.416666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 39,
+              "15": 64,
+              "23": 90
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 216,
+            "solved": 135,
+            "success": 0.625,
+            "meanMs": 71.70905185185674,
+            "medianMs": 65.39629999999306,
+            "p95Ms": 155.51417500001844,
+            "solvesPerSecond": 8.71577553822889,
+            "calls": 23.625,
+            "solvedByTotalSearchCalls": {
+              "8": 84,
+              "11": 105,
+              "15": 126,
+              "23": 135
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 42,
+            "success": 0.19444444444444445,
+            "meanMs": 97.60029675926138,
+            "medianMs": 88.12705000001006,
+            "p95Ms": 192.74057500000345,
+            "solvesPerSecond": 1.9922525945188114,
+            "calls": 23.194444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 9,
+              "11": 19,
+              "15": 35,
+              "23": 42
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 22,
+            "success": 0.10185185185185185,
+            "meanMs": 97.91691296296078,
+            "medianMs": 89.62735000002431,
+            "p95Ms": 198.99502500001108,
+            "solvesPerSecond": 1.040186508845306,
+            "calls": 23.10185185185185,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 8,
+              "15": 9,
+              "23": 22
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 18,
+            "success": 0.08333333333333333,
+            "meanMs": 96.55544398147956,
+            "medianMs": 87.47565000000759,
+            "p95Ms": 198.20722500002012,
+            "solvesPerSecond": 0.863061986948324,
+            "calls": 23.083333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 6,
+              "23": 18
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 14,
+            "success": 0.06481481481481481,
+            "meanMs": 97.10989675925804,
+            "medianMs": 86.42089999996824,
+            "p95Ms": 179.95239999998012,
+            "solvesPerSecond": 0.6674377893274369,
+            "calls": 23.064814814814813,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 5,
+              "15": 6,
+              "23": 14
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 113,
+            "success": 0.5231481481481481,
+            "meanMs": 71.37891759259165,
+            "medianMs": 64.39049999997951,
+            "p95Ms": 158.69109999993816,
+            "solvesPerSecond": 7.329168973030844,
+            "calls": 23.52314814814815,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 37,
+              "15": 69,
+              "23": 113
+            }
+          }
+        }
+      }
+    },
+    "imported-triangles": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 648,
+          "solved": 438,
+          "success": 0.6759259259259259,
+          "meanMs": 102.99265216049645,
+          "medianMs": 71.49634999997215,
+          "p95Ms": 305.86025500005917,
+          "solvesPerSecond": 6.562855812981793,
+          "calls": 23.675925925925927,
+          "solvedByTotalSearchCalls": {
+            "8": 186,
+            "11": 378,
+            "15": 426,
+            "23": 438
+          }
+        },
+        "initial": {
+          "requests": 648,
+          "solved": 204,
+          "success": 0.3148148148148148,
+          "meanMs": 134.92681435185017,
+          "medianMs": 101.77984999999171,
+          "p95Ms": 341.5460500000568,
+          "solvesPerSecond": 2.3332264704172787,
+          "calls": 23.314814814814813,
+          "solvedByTotalSearchCalls": {
+            "8": 68,
+            "11": 124,
+            "15": 167,
+            "23": 204
+          }
+        },
+        "mixed": {
+          "requests": 648,
+          "solved": 154,
+          "success": 0.23765432098765432,
+          "meanMs": 135.93308364197622,
+          "medianMs": 101.56519999999728,
+          "p95Ms": 331.40324999997966,
+          "solvesPerSecond": 1.748318471267774,
+          "calls": 23.237654320987655,
+          "solvedByTotalSearchCalls": {
+            "8": 32,
+            "11": 98,
+            "15": 110,
+            "23": 154
+          }
+        },
+        "mujoco": {
+          "requests": 648,
+          "solved": 135,
+          "success": 0.20833333333333334,
+          "meanMs": 134.05829953703372,
+          "medianMs": 101.89600000000792,
+          "p95Ms": 334.6189100000309,
+          "solvesPerSecond": 1.5540502456976273,
+          "calls": 23.208333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 28,
+            "11": 76,
+            "15": 94,
+            "23": 135
+          }
+        },
+        "rapier": {
+          "requests": 648,
+          "solved": 125,
+          "success": 0.19290123456790123,
+          "meanMs": 136.72093179012137,
+          "medianMs": 102.13064999994822,
+          "p95Ms": 334.2213100000343,
+          "solvesPerSecond": 1.4109122285973121,
+          "calls": 23.192901234567902,
+          "solvedByTotalSearchCalls": {
+            "8": 22,
+            "11": 70,
+            "15": 91,
+            "23": 125
+          }
+        },
+        "uniform": {
+          "requests": 648,
+          "solved": 281,
+          "success": 0.43364197530864196,
+          "meanMs": 102.57539999999777,
+          "medianMs": 72.01694999997562,
+          "p95Ms": 298.13113500001486,
+          "solvesPerSecond": 4.2275435953323255,
+          "calls": 23.433641975308642,
+          "solvedByTotalSearchCalls": {
+            "8": 27,
+            "11": 118,
+            "15": 195,
+            "23": 281
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 216,
+            "solved": 146,
+            "success": 0.6759259259259259,
+            "meanMs": 103.3482750000042,
+            "medianMs": 71.05210000004445,
+            "p95Ms": 301.84954999998445,
+            "solvesPerSecond": 6.5402729356237295,
+            "calls": 23.675925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 62,
+              "11": 126,
+              "15": 142,
+              "23": 146
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 146,
+            "success": 0.6759259259259259,
+            "meanMs": 103.19747546296666,
+            "medianMs": 71.22550000000047,
+            "p95Ms": 304.29837499998393,
+            "solvesPerSecond": 6.549830050527621,
+            "calls": 23.675925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 62,
+              "11": 126,
+              "15": 142,
+              "23": 146
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 146,
+            "success": 0.6759259259259259,
+            "meanMs": 102.4322060185185,
+            "medianMs": 71.49634999997215,
+            "p95Ms": 300.83185000004596,
+            "solvesPerSecond": 6.598763730654466,
+            "calls": 23.675925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 62,
+              "11": 126,
+              "15": 142,
+              "23": 146
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 216,
+            "solved": 65,
+            "success": 0.30092592592592593,
+            "meanMs": 132.808806481482,
+            "medianMs": 99.06300000002375,
+            "p95Ms": 338.0743000000075,
+            "solvesPerSecond": 2.2658582205381466,
+            "calls": 23.300925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 14,
+              "11": 42,
+              "15": 56,
+              "23": 65
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 77,
+            "success": 0.35648148148148145,
+            "meanMs": 136.2029287037011,
+            "medianMs": 101.4863500000065,
+            "p95Ms": 344.046624999959,
+            "solvesPerSecond": 2.6172820575464955,
+            "calls": 23.35648148148148,
+            "solvedByTotalSearchCalls": {
+              "8": 27,
+              "11": 46,
+              "15": 63,
+              "23": 77
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 62,
+            "success": 0.28703703703703703,
+            "meanMs": 135.76870787036736,
+            "medianMs": 109.67540000000736,
+            "p95Ms": 340.1383250000363,
+            "solvesPerSecond": 2.114161956311033,
+            "calls": 23.287037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 27,
+              "11": 36,
+              "15": 48,
+              "23": 62
+            }
+          }
+        ],
+        "mixed": [
+          {
+            "requests": 216,
+            "solved": 50,
+            "success": 0.23148148148148148,
+            "meanMs": 134.1176092592561,
+            "medianMs": 97.5535499999969,
+            "p95Ms": 330.71917500006384,
+            "solvesPerSecond": 1.7259589009972292,
+            "calls": 23.23148148148148,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 28,
+              "15": 33,
+              "23": 50
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 54,
+            "success": 0.25,
+            "meanMs": 136.1776162037084,
+            "medianMs": 100.21439999999711,
+            "p95Ms": 332.41662499995437,
+            "solvesPerSecond": 1.8358376873481501,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 17,
+              "11": 36,
+              "15": 38,
+              "23": 54
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 50,
+            "success": 0.23148148148148148,
+            "meanMs": 137.50402546296417,
+            "medianMs": 108.99779999999737,
+            "p95Ms": 327.28617500004475,
+            "solvesPerSecond": 1.683452398590538,
+            "calls": 23.23148148148148,
+            "solvedByTotalSearchCalls": {
+              "8": 9,
+              "11": 34,
+              "15": 39,
+              "23": 50
+            }
+          }
+        ],
+        "mujoco": [
+          {
+            "requests": 216,
+            "solved": 31,
+            "success": 0.14351851851851852,
+            "meanMs": 132.8479624999911,
+            "medianMs": 99.40224999999919,
+            "p95Ms": 333.7874749999319,
+            "solvesPerSecond": 1.0803215632195198,
+            "calls": 23.14351851851852,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 16,
+              "15": 17,
+              "23": 31
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 51,
+            "success": 0.2361111111111111,
+            "meanMs": 133.13402037037196,
+            "medianMs": 97.76589999999851,
+            "p95Ms": 333.9610250001133,
+            "solvesPerSecond": 1.7734844215945873,
+            "calls": 23.23611111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 35,
+              "15": 44,
+              "23": 51
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 53,
+            "success": 0.24537037037037038,
+            "meanMs": 136.19291574073807,
+            "medianMs": 107.39554999998654,
+            "p95Ms": 337.68452499996056,
+            "solvesPerSecond": 1.8016382793174543,
+            "calls": 23.24537037037037,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 25,
+              "15": 33,
+              "23": 53
+            }
+          }
+        ],
+        "rapier": [
+          {
+            "requests": 216,
+            "solved": 35,
+            "success": 0.16203703703703703,
+            "meanMs": 134.65606759258878,
+            "medianMs": 98.62785000001895,
+            "p95Ms": 329.6791999999259,
+            "solvesPerSecond": 1.203340034607956,
+            "calls": 23.162037037037038,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 20,
+              "15": 23,
+              "23": 35
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 46,
+            "success": 0.21296296296296297,
+            "meanMs": 137.0210268518504,
+            "medianMs": 100.04870000002848,
+            "p95Ms": 334.0255500000494,
+            "solvesPerSecond": 1.5542356370838057,
+            "calls": 23.212962962962962,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 23,
+              "15": 34,
+              "23": 46
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 44,
+            "success": 0.2037037037037037,
+            "meanMs": 138.4857009259249,
+            "medianMs": 107.46144999995886,
+            "p95Ms": 332.19007499996223,
+            "solvesPerSecond": 1.4709367273424387,
+            "calls": 23.203703703703702,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 27,
+              "15": 34,
+              "23": 44
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 216,
+            "solved": 93,
+            "success": 0.4305555555555556,
+            "meanMs": 102.68239212962659,
+            "medianMs": 73.83610000005865,
+            "p95Ms": 298.0993999999482,
+            "solvesPerSecond": 4.1930806891606185,
+            "calls": 23.430555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 12,
+              "11": 38,
+              "15": 67,
+              "23": 93
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 90,
+            "success": 0.4166666666666667,
+            "meanMs": 102.92754351851558,
+            "medianMs": 67.84874999994645,
+            "p95Ms": 298.9540000000561,
+            "solvesPerSecond": 4.048155162584957,
+            "calls": 23.416666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 39,
+              "15": 60,
+              "23": 90
+            }
+          },
+          {
+            "requests": 216,
+            "solved": 98,
+            "success": 0.4537037037037037,
+            "meanMs": 102.11626435185111,
+            "medianMs": 74.74769999996352,
+            "p95Ms": 288.4629749999731,
+            "solvesPerSecond": 4.443011175383631,
+            "calls": 23.453703703703702,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 41,
+              "15": 68,
+              "23": 98
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 5,
+          "lost": 239,
+          "worlds": 18,
+          "difference": [
+            -36.111111111111114,
+            31.93416219135372
+          ],
+          "interval95": [
+            [
+              -47.839506172839506,
+              -25.0
+            ],
+            [
+              28.960591165117492,
+              35.01535208332995
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 73,
+          "lost": 150,
+          "worlds": 18,
+          "difference": [
+            -11.882716049382717,
+            32.351414351852405
+          ],
+          "interval95": [
+            [
+              -17.28395061728395,
+              -6.481481481481482
+            ],
+            [
+              29.436628202159056,
+              35.268985667445385
+            ]
+          ]
+        },
+        "mujoco-initial": {
+          "gained": 22,
+          "lost": 91,
+          "worlds": 18,
+          "difference": [
+            -10.648148148148149,
+            -0.8685148148164624
+          ],
+          "interval95": [
+            [
+              -13.88888888888889,
+              -7.407407407407407
+            ],
+            [
+              -2.1369369212971105,
+              0.15854118055825595
+            ]
+          ]
+        },
+        "mujoco-rapier": {
+          "gained": 53,
+          "lost": 43,
+          "worlds": 18,
+          "difference": [
+            1.5432098765432098,
+            -2.6626322530876534
+          ],
+          "interval95": [
+            [
+              -2.006172839506173,
+              5.401234567901234
+            ],
+            [
+              -4.0490318171236925,
+              -1.4310504050976294
+            ]
+          ]
+        },
+        "mujoco-guided": {
+          "gained": 5,
+          "lost": 308,
+          "worlds": 18,
+          "difference": [
+            -46.75925925925926,
+            31.065647376537257
+          ],
+          "interval95": [
+            [
+              -59.10493827160494,
+              -34.876543209876544
+            ],
+            [
+              28.339909895829273,
+              33.82674780478067
+            ]
+          ]
+        },
+        "mujoco-mixed": {
+          "gained": 37,
+          "lost": 56,
+          "worlds": 18,
+          "difference": [
+            -2.932098765432099,
+            -1.8747841049425242
+          ],
+          "interval95": [
+            [
+              -5.555555555555555,
+              0.0
+            ],
+            [
+              -3.317063842593234,
+              -0.6628915007756031
+            ]
+          ]
+        },
+        "rapier-initial": {
+          "gained": 16,
+          "lost": 95,
+          "worlds": 18,
+          "difference": [
+            -12.191358024691358,
+            1.7941174382711909
+          ],
+          "interval95": [
+            [
+              -16.666666666666668,
+              -7.716049382716049
+            ],
+            [
+              0.3374479050933329,
+              3.3183236689791733
+            ]
+          ]
+        },
+        "mixed-initial": {
+          "gained": 28,
+          "lost": 78,
+          "worlds": 18,
+          "difference": [
+            -7.716049382716049,
+            1.0062692901260617
+          ],
+          "interval95": [
+            [
+              -11.882716049382717,
+              -4.012345679012346
+            ],
+            [
+              -0.924350135028652,
+              2.6129216435191247
+            ]
+          ]
+        },
+        "mixed-rapier": {
+          "gained": 49,
+          "lost": 20,
+          "worlds": 18,
+          "difference": [
+            4.4753086419753085,
+            -0.787848148145129
+          ],
+          "interval95": [
+            [
+              1.6975308641975309,
+              7.407407407407407
+            ],
+            [
+              -1.8693151774688257,
+              0.1976363850342379
+            ]
+          ]
+        },
+        "mixed-guided": {
+          "gained": 8,
+          "lost": 292,
+          "worlds": 18,
+          "difference": [
+            -43.82716049382716,
+            32.940431481479784
+          ],
+          "interval95": [
+            [
+              -55.24691358024691,
+              -32.56172839506173
+            ],
+            [
+              30.054371215275175,
+              35.82786791280803
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 216,
+            "solved": 153,
+            "success": 0.7083333333333334,
+            "meanMs": 104.00257546296146,
+            "medianMs": 73.82230000001437,
+            "p95Ms": 309.63287500001024,
+            "solvesPerSecond": 6.810728774554172,
+            "calls": 23.708333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 54,
+              "11": 147,
+              "15": 153,
+              "23": 153
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 43,
+            "success": 0.19907407407407407,
+            "meanMs": 134.86228009259744,
+            "medianMs": 103.09369999999763,
+            "p95Ms": 353.65614999999525,
+            "solvesPerSecond": 1.4761286398049056,
+            "calls": 23.199074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 17,
+              "11": 27,
+              "15": 37,
+              "23": 43
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 48,
+            "success": 0.2222222222222222,
+            "meanMs": 136.79002361111472,
+            "medianMs": 102.4966499999864,
+            "p95Ms": 340.1900499999756,
+            "solvesPerSecond": 1.6245499222515363,
+            "calls": 23.22222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 9,
+              "11": 34,
+              "15": 37,
+              "23": 48
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 40,
+            "success": 0.18518518518518517,
+            "meanMs": 134.42195231480798,
+            "medianMs": 101.89600000000792,
+            "p95Ms": 337.71187500006636,
+            "solvesPerSecond": 1.3776409432850136,
+            "calls": 23.185185185185187,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 24,
+              "15": 30,
+              "23": 40
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 33,
+            "success": 0.1527777777777778,
+            "meanMs": 137.4840925925894,
+            "medianMs": 102.70914999998058,
+            "p95Ms": 335.23360000000685,
+            "solvesPerSecond": 1.1112396706905472,
+            "calls": 23.15277777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 21,
+              "15": 23,
+              "23": 33
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 106,
+            "success": 0.49074074074074076,
+            "meanMs": 103.82696111110648,
+            "medianMs": 72.99319999996806,
+            "p95Ms": 305.4359000000404,
+            "solvesPerSecond": 4.726525128820761,
+            "calls": 23.49074074074074,
+            "solvedByTotalSearchCalls": {
+              "8": 15,
+              "11": 48,
+              "15": 75,
+              "23": 106
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 216,
+            "solved": 156,
+            "success": 0.7222222222222222,
+            "meanMs": 99.10765324074384,
+            "medianMs": 67.41474999999627,
+            "p95Ms": 299.4178500000271,
+            "solvesPerSecond": 7.287249759288132,
+            "calls": 23.72222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 48,
+              "11": 135,
+              "15": 150,
+              "23": 156
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 118,
+            "success": 0.5462962962962963,
+            "meanMs": 132.85119212962024,
+            "medianMs": 105.21579999996175,
+            "p95Ms": 338.88155000002007,
+            "solvesPerSecond": 4.112091788858664,
+            "calls": 23.546296296296298,
+            "solvedByTotalSearchCalls": {
+              "8": 34,
+              "11": 70,
+              "15": 93,
+              "23": 118
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 86,
+            "success": 0.39814814814814814,
+            "meanMs": 132.8599689814837,
+            "medianMs": 99.69659999999567,
+            "p95Ms": 322.5017250000092,
+            "solvesPerSecond": 2.996750271736379,
+            "calls": 23.39814814814815,
+            "solvedByTotalSearchCalls": {
+              "8": 18,
+              "11": 51,
+              "15": 58,
+              "23": 86
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 66,
+            "success": 0.3055555555555556,
+            "meanMs": 131.02329768518015,
+            "medianMs": 101.55969999998342,
+            "p95Ms": 327.07902499998454,
+            "solvesPerSecond": 2.33207041002538,
+            "calls": 23.305555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 17,
+              "11": 37,
+              "15": 44,
+              "23": 66
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 76,
+            "success": 0.35185185185185186,
+            "meanMs": 133.80561759258947,
+            "medianMs": 100.521250000078,
+            "p95Ms": 325.3894750000036,
+            "solvesPerSecond": 2.6295745887378827,
+            "calls": 23.35185185185185,
+            "solvedByTotalSearchCalls": {
+              "8": 15,
+              "11": 38,
+              "15": 54,
+              "23": 76
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 83,
+            "success": 0.38425925925925924,
+            "meanMs": 99.65039490740499,
+            "medianMs": 72.11490000004414,
+            "p95Ms": 298.3038499999675,
+            "solvesPerSecond": 3.8560736223505434,
+            "calls": 23.38425925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 37,
+              "15": 59,
+              "23": 83
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 216,
+            "solved": 129,
+            "success": 0.5972222222222222,
+            "meanMs": 105.86772777778404,
+            "medianMs": 71.5309500000003,
+            "p95Ms": 301.1924000000581,
+            "solvesPerSecond": 5.641211299781454,
+            "calls": 23.59722222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 84,
+              "11": 96,
+              "15": 123,
+              "23": 129
+            }
+          },
+          "initial": {
+            "requests": 216,
+            "solved": 43,
+            "success": 0.19907407407407407,
+            "meanMs": 137.0669708333328,
+            "medianMs": 101.099549999999,
+            "p95Ms": 342.0599500000244,
+            "solvesPerSecond": 1.4523854497093913,
+            "calls": 23.199074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 17,
+              "11": 27,
+              "15": 37,
+              "23": 43
+            }
+          },
+          "mixed": {
+            "requests": 216,
+            "solved": 20,
+            "success": 0.09259259259259259,
+            "meanMs": 138.1492583333303,
+            "medianMs": 101.25054999993881,
+            "p95Ms": 332.41662499995437,
+            "solvesPerSecond": 0.6702359007182122,
+            "calls": 23.09259259259259,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 13,
+              "15": 15,
+              "23": 20
+            }
+          },
+          "mujoco": {
+            "requests": 216,
+            "solved": 29,
+            "success": 0.13425925925925927,
+            "meanMs": 136.729648611113,
+            "medianMs": 101.43205000000307,
+            "p95Ms": 336.12590000013006,
+            "solvesPerSecond": 0.9819323067312196,
+            "calls": 23.13425925925926,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 15,
+              "15": 20,
+              "23": 29
+            }
+          },
+          "rapier": {
+            "requests": 216,
+            "solved": 16,
+            "success": 0.07407407407407407,
+            "meanMs": 138.87308518518518,
+            "medianMs": 103.71884999994654,
+            "p95Ms": 339.64194999996107,
+            "solvesPerSecond": 0.5333940264616243,
+            "calls": 23.074074074074073,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 11,
+              "15": 14,
+              "23": 16
+            }
+          },
+          "uniform": {
+            "requests": 216,
+            "solved": 92,
+            "success": 0.42592592592592593,
+            "meanMs": 104.24884398148181,
+            "medianMs": 69.88474999991013,
+            "p95Ms": 291.23212500000955,
+            "solvesPerSecond": 4.085665698140356,
+            "calls": 23.425925925925927,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 33,
+              "15": 61,
+              "23": 92
+            }
+          }
+        }
+      }
+    },
+    "paired-mujoco": {
+      "target": "mujoco",
+      "otherSource": "rapier",
+      "methods": {
+        "guided": {
+          "requests": 432,
+          "solved": 294,
+          "success": 0.6805555555555556,
+          "meanMs": 17.289047685185167,
+          "medianMs": 16.3038499999966,
+          "p95Ms": 23.569295000000235,
+          "solvesPerSecond": 39.363391665506114,
+          "calls": 23.680555555555557,
+          "solvedByTotalSearchCalls": {
+            "8": 129,
+            "11": 216,
+            "15": 264,
+            "23": 294
+          }
+        },
+        "initial": {
+          "requests": 432,
+          "solved": 54,
+          "success": 0.125,
+          "meanMs": 35.052733333332995,
+          "medianMs": 34.37549999999828,
+          "p95Ms": 44.50431500000031,
+          "solvesPerSecond": 3.566055714152616,
+          "calls": 23.125,
+          "solvedByTotalSearchCalls": {
+            "8": 15,
+            "11": 21,
+            "15": 32,
+            "23": 54
+          }
+        },
+        "mixed": {
+          "requests": 432,
+          "solved": 33,
+          "success": 0.0763888888888889,
+          "meanMs": 35.30077685185209,
+          "medianMs": 34.34874999999556,
+          "p95Ms": 45.52787999999763,
+          "solvesPerSecond": 2.163943564456743,
+          "calls": 23.07638888888889,
+          "solvedByTotalSearchCalls": {
+            "8": 5,
+            "11": 16,
+            "15": 20,
+            "23": 33
+          }
+        },
+        "mujoco": {
+          "requests": 432,
+          "solved": 29,
+          "success": 0.06712962962962964,
+          "meanMs": 35.17823564814841,
+          "medianMs": 34.356149999999616,
+          "p95Ms": 45.41160500000369,
+          "solvesPerSecond": 1.9082716456009348,
+          "calls": 23.06712962962963,
+          "solvedByTotalSearchCalls": {
+            "8": 2,
+            "11": 12,
+            "15": 18,
+            "23": 29
+          }
+        },
+        "rapier": {
+          "requests": 432,
+          "solved": 27,
+          "success": 0.0625,
+          "meanMs": 35.43924537037071,
+          "medianMs": 34.228350000004866,
+          "p95Ms": 45.73012000000162,
+          "solvesPerSecond": 1.7635815702851747,
+          "calls": 23.0625,
+          "solvedByTotalSearchCalls": {
+            "8": 6,
+            "11": 17,
+            "15": 18,
+            "23": 27
+          }
+        },
+        "uniform": {
+          "requests": 432,
+          "solved": 87,
+          "success": 0.2013888888888889,
+          "meanMs": 16.1713324074069,
+          "medianMs": 15.081650000000081,
+          "p95Ms": 22.21902499999942,
+          "solvesPerSecond": 12.453450576320318,
+          "calls": 23.20138888888889,
+          "solvedByTotalSearchCalls": {
+            "8": 7,
+            "11": 27,
+            "15": 52,
+            "23": 87
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 144,
+            "solved": 98,
+            "success": 0.6805555555555556,
+            "meanMs": 17.383505555555708,
+            "medianMs": 16.19945000000007,
+            "p95Ms": 23.675754999982566,
+            "solvesPerSecond": 39.149500276602865,
+            "calls": 23.680555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 43,
+              "11": 72,
+              "15": 88,
+              "23": 98
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 98,
+            "success": 0.6805555555555556,
+            "meanMs": 17.191956249999592,
+            "medianMs": 16.343800000002375,
+            "p95Ms": 23.331815000001004,
+            "solvesPerSecond": 39.585696104570516,
+            "calls": 23.680555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 43,
+              "11": 72,
+              "15": 88,
+              "23": 98
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 98,
+            "success": 0.6805555555555556,
+            "meanMs": 17.2916812500002,
+            "medianMs": 16.363850000005186,
+            "p95Ms": 22.930429999996704,
+            "solvesPerSecond": 39.357396525890024,
+            "calls": 23.680555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 43,
+              "11": 72,
+              "15": 88,
+              "23": 98
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 144,
+            "solved": 17,
+            "success": 0.11805555555555555,
+            "meanMs": 35.4784305555546,
+            "medianMs": 34.69125000000167,
+            "p95Ms": 46.318025000003395,
+            "solvesPerSecond": 3.3275303813311563,
+            "calls": 23.118055555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 8,
+              "15": 12,
+              "23": 17
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 18,
+            "success": 0.125,
+            "meanMs": 34.911376388889,
+            "medianMs": 34.334200000004785,
+            "p95Ms": 43.9908499999974,
+            "solvesPerSecond": 3.5804947535607012,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 7,
+              "15": 10,
+              "23": 18
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 19,
+            "success": 0.13194444444444445,
+            "meanMs": 34.76839305555538,
+            "medianMs": 34.23970000000554,
+            "p95Ms": 43.21260500001809,
+            "solvesPerSecond": 3.7949537740675665,
+            "calls": 23.131944444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 6,
+              "15": 10,
+              "23": 19
+            }
+          }
+        ],
+        "mixed": [
+          {
+            "requests": 144,
+            "solved": 10,
+            "success": 0.06944444444444445,
+            "meanMs": 35.38348750000008,
+            "medianMs": 34.23744999998962,
+            "p95Ms": 45.819280000001704,
+            "solvesPerSecond": 1.9626229450798,
+            "calls": 23.069444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 3,
+              "23": 10
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 12,
+            "success": 0.08333333333333333,
+            "meanMs": 35.249516666667304,
+            "medianMs": 34.40935000000172,
+            "p95Ms": 46.055989999997834,
+            "solvesPerSecond": 2.364098609389873,
+            "calls": 23.083333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 6,
+              "15": 9,
+              "23": 12
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 11,
+            "success": 0.0763888888888889,
+            "meanMs": 35.26932638888889,
+            "medianMs": 34.29419999998936,
+            "p95Ms": 44.66865500000094,
+            "solvesPerSecond": 2.16587320230063,
+            "calls": 23.07638888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 7,
+              "15": 8,
+              "23": 11
+            }
+          }
+        ],
+        "mujoco": [
+          {
+            "requests": 144,
+            "solved": 5,
+            "success": 0.034722222222222224,
+            "meanMs": 35.3968180555556,
+            "medianMs": 34.467049999992014,
+            "p95Ms": 46.12952999999688,
+            "solvesPerSecond": 0.980941907482345,
+            "calls": 23.03472222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 3,
+              "23": 5
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 15,
+            "success": 0.10416666666666667,
+            "meanMs": 34.993163194445366,
+            "medianMs": 34.4188000000031,
+            "p95Ms": 44.62131500000196,
+            "solvesPerSecond": 2.9767719507907064,
+            "calls": 23.104166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 6,
+              "15": 9,
+              "23": 15
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 9,
+            "success": 0.0625,
+            "meanMs": 35.144725694444254,
+            "medianMs": 34.19755000001169,
+            "p95Ms": 43.22074499999853,
+            "solvesPerSecond": 1.7783607288157073,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 6,
+              "23": 9
+            }
+          }
+        ],
+        "rapier": [
+          {
+            "requests": 144,
+            "solved": 7,
+            "success": 0.04861111111111111,
+            "meanMs": 35.46348194444468,
+            "medianMs": 34.14199999999619,
+            "p95Ms": 46.34873000000406,
+            "solvesPerSecond": 1.37073712015258,
+            "calls": 23.04861111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 4,
+              "23": 7
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 11,
+            "success": 0.0763888888888889,
+            "meanMs": 35.28922430555605,
+            "medianMs": 34.139100000000326,
+            "p95Ms": 45.38906500000084,
+            "solvesPerSecond": 2.164651969322601,
+            "calls": 23.07638888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 6,
+              "15": 6,
+              "23": 11
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 9,
+            "success": 0.0625,
+            "meanMs": 35.56502986111142,
+            "medianMs": 34.50479999999516,
+            "p95Ms": 44.992534999999584,
+            "solvesPerSecond": 1.7573442295444441,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 8,
+              "15": 8,
+              "23": 9
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 144,
+            "solved": 32,
+            "success": 0.2222222222222222,
+            "meanMs": 16.233397222221654,
+            "medianMs": 15.086199999997916,
+            "p95Ms": 22.467770000000744,
+            "solvesPerSecond": 13.689200059616946,
+            "calls": 23.22222222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 9,
+              "15": 17,
+              "23": 32
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 25,
+            "success": 0.1736111111111111,
+            "meanMs": 16.066870833332498,
+            "medianMs": 14.901050000000396,
+            "p95Ms": 22.126814999999986,
+            "solvesPerSecond": 10.805533505064078,
+            "calls": 23.17361111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 9,
+              "15": 18,
+              "23": 25
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 30,
+            "success": 0.20833333333333334,
+            "meanMs": 16.213729166666546,
+            "medianMs": 15.15940000000046,
+            "p95Ms": 22.034609999998793,
+            "solvesPerSecond": 12.849192877949466,
+            "calls": 23.208333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 9,
+              "15": 17,
+              "23": 30
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 16,
+          "lost": 256,
+          "worlds": 24,
+          "difference": [
+            -55.55555555555556,
+            17.763685648147828
+          ],
+          "interval95": [
+            [
+              -68.28703703703704,
+              -40.27777777777778
+            ],
+            [
+              16.199429739582794,
+              18.980696168981662
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 41,
+          "lost": 74,
+          "worlds": 24,
+          "difference": [
+            -7.638888888888889,
+            18.881400925926094
+          ],
+          "interval95": [
+            [
+              -16.203703703703702,
+              2.314814814814815
+            ],
+            [
+              17.28699615740726,
+              20.16053190393651
+            ]
+          ]
+        },
+        "rapier-initial": {
+          "gained": 2,
+          "lost": 29,
+          "worlds": 24,
+          "difference": [
+            -6.25,
+            0.3865120370377221
+          ],
+          "interval95": [
+            [
+              -10.416666666666666,
+              -2.5462962962962963
+            ],
+            [
+              0.04528767939855264,
+              0.759343449074147
+            ]
+          ]
+        },
+        "rapier-mujoco": {
+          "gained": 12,
+          "lost": 14,
+          "worlds": 24,
+          "difference": [
+            -0.46296296296296297,
+            0.2610097222223081
+          ],
+          "interval95": [
+            [
+              -3.935185185185185,
+              3.240740740740741
+            ],
+            [
+              -0.018902054398080174,
+              0.5685698032408243
+            ]
+          ]
+        },
+        "rapier-guided": {
+          "gained": 13,
+          "lost": 280,
+          "worlds": 24,
+          "difference": [
+            -61.80555555555556,
+            18.15019768518555
+          ],
+          "interval95": [
+            [
+              -75.69444444444444,
+              -45.5960648148149
+            ],
+            [
+              16.432119739584795,
+              19.525559988426835
+            ]
+          ]
+        },
+        "rapier-mixed": {
+          "gained": 9,
+          "lost": 15,
+          "worlds": 24,
+          "difference": [
+            -1.3888888888888888,
+            0.13846851851862405
+          ],
+          "interval95": [
+            [
+              -4.861111111111111,
+              2.0833333333333335
+            ],
+            [
+              -0.07369812499923366,
+              0.3534350057874276
+            ]
+          ]
+        },
+        "mujoco-initial": {
+          "gained": 5,
+          "lost": 30,
+          "worlds": 24,
+          "difference": [
+            -5.787037037037037,
+            0.125502314815414
+          ],
+          "interval95": [
+            [
+              -10.648148148148149,
+              -1.1574074074074074
+            ],
+            [
+              -0.05844389467530307,
+              0.3315140393522979
+            ]
+          ]
+        },
+        "mixed-initial": {
+          "gained": 3,
+          "lost": 24,
+          "worlds": 24,
+          "difference": [
+            -4.861111111111111,
+            0.24804351851909806
+          ],
+          "interval95": [
+            [
+              -9.728009259259256,
+              -0.6944444444444444
+            ],
+            [
+              -0.047233744212274775,
+              0.5563302025474148
+            ]
+          ]
+        },
+        "mixed-mujoco": {
+          "gained": 14,
+          "lost": 10,
+          "worlds": 24,
+          "difference": [
+            0.9259259259259259,
+            0.12254120370368406
+          ],
+          "interval95": [
+            [
+              -2.0833333333333335,
+              3.7037037037037037
+            ],
+            [
+              -0.07510060185189275,
+              0.32766968750000397
+            ]
+          ]
+        },
+        "mixed-guided": {
+          "gained": 17,
+          "lost": 278,
+          "worlds": 24,
+          "difference": [
+            -60.416666666666664,
+            18.011729166666925
+          ],
+          "interval95": [
+            [
+              -74.53703703703704,
+              -43.98148148148148
+            ],
+            [
+              16.36440310185183,
+              19.310091469907636
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 144,
+            "solved": 114,
+            "success": 0.7916666666666666,
+            "meanMs": 17.23738819444425,
+            "medianMs": 16.281449999994948,
+            "p95Ms": 23.419440000001305,
+            "solvesPerSecond": 45.927298134518274,
+            "calls": 23.791666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 63,
+              "11": 108,
+              "15": 111,
+              "23": 114
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 10,
+            "success": 0.06944444444444445,
+            "meanMs": 33.74292847222196,
+            "medianMs": 33.30510000000322,
+            "p95Ms": 42.985359999996945,
+            "solvesPerSecond": 2.0580443840733293,
+            "calls": 23.069444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 2,
+              "15": 4,
+              "23": 10
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 9,
+            "success": 0.0625,
+            "meanMs": 34.36187361111088,
+            "medianMs": 33.48939999999857,
+            "p95Ms": 42.3841000000004,
+            "solvesPerSecond": 1.818876371740995,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 5,
+              "15": 6,
+              "23": 9
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 8,
+            "success": 0.05555555555555555,
+            "meanMs": 33.99866805555527,
+            "medianMs": 33.29179999999542,
+            "p95Ms": 43.3595399999831,
+            "solvesPerSecond": 1.6340509417832316,
+            "calls": 23.055555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 6,
+              "23": 8
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 6,
+            "success": 0.041666666666666664,
+            "meanMs": 34.48450833333444,
+            "medianMs": 33.33870000000388,
+            "p95Ms": 44.10642500000249,
+            "solvesPerSecond": 1.2082720235970306,
+            "calls": 23.041666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 5,
+              "15": 5,
+              "23": 6
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 38,
+            "success": 0.2638888888888889,
+            "meanMs": 16.179774305555075,
+            "medianMs": 15.24330000000191,
+            "p95Ms": 22.370950000000448,
+            "solvesPerSecond": 16.30980036589798,
+            "calls": 23.26388888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 9,
+              "15": 21,
+              "23": 38
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 144,
+            "solved": 93,
+            "success": 0.6458333333333334,
+            "meanMs": 17.47462152777823,
+            "medianMs": 16.268950000005134,
+            "p95Ms": 24.60907000000443,
+            "solvesPerSecond": 36.95835885811292,
+            "calls": 23.645833333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 36,
+              "15": 75,
+              "23": 93
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 31,
+            "success": 0.2152777777777778,
+            "meanMs": 34.58674652777765,
+            "medianMs": 33.99040000000241,
+            "p95Ms": 42.86963500000056,
+            "solvesPerSecond": 6.224285293931356,
+            "calls": 23.21527777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 11,
+              "11": 14,
+              "15": 21,
+              "23": 31
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 15,
+            "success": 0.10416666666666667,
+            "meanMs": 34.21903125000072,
+            "medianMs": 33.3434500000003,
+            "p95Ms": 42.193740000000616,
+            "solvesPerSecond": 3.044115010317964,
+            "calls": 23.104166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 6,
+              "15": 8,
+              "23": 15
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 14,
+            "success": 0.09722222222222222,
+            "meanMs": 34.40194861111179,
+            "medianMs": 33.457299999994575,
+            "p95Ms": 43.44848499999898,
+            "solvesPerSecond": 2.8260673056996417,
+            "calls": 23.09722222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 4,
+              "15": 6,
+              "23": 14
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 11,
+            "success": 0.0763888888888889,
+            "meanMs": 34.457779166667564,
+            "medianMs": 33.517300000014075,
+            "p95Ms": 43.804319999996004,
+            "solvesPerSecond": 2.216883697565252,
+            "calls": 23.07638888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 5,
+              "23": 11
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 21,
+            "success": 0.14583333333333334,
+            "meanMs": 16.005620833332657,
+            "medianMs": 14.836850000006962,
+            "p95Ms": 22.167320000000835,
+            "solvesPerSecond": 9.11138248568445,
+            "calls": 23.145833333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 8,
+              "15": 12,
+              "23": 21
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 144,
+            "solved": 87,
+            "success": 0.6041666666666666,
+            "meanMs": 17.15513333333302,
+            "medianMs": 16.350899999997637,
+            "p95Ms": 23.233725000001503,
+            "solvesPerSecond": 35.217835672122106,
+            "calls": 23.604166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 63,
+              "11": 72,
+              "15": 78,
+              "23": 87
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 13,
+            "success": 0.09027777777777778,
+            "meanMs": 36.828524999999374,
+            "medianMs": 36.12810000000172,
+            "p95Ms": 51.19074500000059,
+            "solvesPerSecond": 2.4513003922307317,
+            "calls": 23.09027777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 5,
+              "15": 7,
+              "23": 13
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 9,
+            "success": 0.0625,
+            "meanMs": 37.32142569444468,
+            "medianMs": 35.968650000002526,
+            "p95Ms": 52.10748499999936,
+            "solvesPerSecond": 1.6746412774178447,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 5,
+              "15": 6,
+              "23": 9
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 7,
+            "success": 0.04861111111111111,
+            "meanMs": 37.134090277778164,
+            "medianMs": 36.33160000000498,
+            "p95Ms": 50.69752499999994,
+            "solvesPerSecond": 1.309069664760336,
+            "calls": 23.04861111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 6,
+              "23": 7
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 10,
+            "success": 0.06944444444444445,
+            "meanMs": 37.37544861111015,
+            "medianMs": 35.99844999999186,
+            "p95Ms": 52.4375999999982,
+            "solvesPerSecond": 1.858023034506174,
+            "calls": 23.069444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 8,
+              "15": 8,
+              "23": 10
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 28,
+            "success": 0.19444444444444445,
+            "meanMs": 16.328602083332967,
+            "medianMs": 15.318650000001071,
+            "p95Ms": 22.200229999998918,
+            "solvesPerSecond": 11.908211336898155,
+            "calls": 23.194444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 10,
+              "15": 19,
+              "23": 28
+            }
+          }
+        }
+      }
+    },
+    "paired-rapier": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 432,
+          "solved": 324,
+          "success": 0.75,
+          "meanMs": 22.026655555555394,
+          "medianMs": 21.65784999999596,
+          "p95Ms": 28.19587499998888,
+          "solvesPerSecond": 34.04965397984992,
+          "calls": 23.75,
+          "solvedByTotalSearchCalls": {
+            "8": 111,
+            "11": 255,
+            "15": 306,
+            "23": 324
+          }
+        },
+        "initial": {
+          "requests": 432,
+          "solved": 53,
+          "success": 0.12268518518518519,
+          "meanMs": 39.862186574074286,
+          "medianMs": 39.34875000000466,
+          "p95Ms": 50.43930999999738,
+          "solvesPerSecond": 3.07773345441561,
+          "calls": 23.122685185185187,
+          "solvedByTotalSearchCalls": {
+            "8": 12,
+            "11": 21,
+            "15": 42,
+            "23": 53
+          }
+        },
+        "mixed": {
+          "requests": 432,
+          "solved": 28,
+          "success": 0.06481481481481481,
+          "meanMs": 40.576594675926124,
+          "medianMs": 40.347750000000815,
+          "p95Ms": 49.69107000000258,
+          "solvesPerSecond": 1.5973448568681665,
+          "calls": 23.064814814814813,
+          "solvedByTotalSearchCalls": {
+            "8": 1,
+            "11": 10,
+            "15": 17,
+            "23": 28
+          }
+        },
+        "mujoco": {
+          "requests": 432,
+          "solved": 28,
+          "success": 0.06481481481481481,
+          "meanMs": 40.351549999999996,
+          "medianMs": 39.987600000000384,
+          "p95Ms": 50.146900000000095,
+          "solvesPerSecond": 1.6062534107070192,
+          "calls": 23.064814814814813,
+          "solvedByTotalSearchCalls": {
+            "8": 4,
+            "11": 15,
+            "15": 16,
+            "23": 28
+          }
+        },
+        "rapier": {
+          "requests": 432,
+          "solved": 24,
+          "success": 0.05555555555555555,
+          "meanMs": 40.69687245370316,
+          "medianMs": 40.469349999999395,
+          "p95Ms": 49.22499499999613,
+          "solvesPerSecond": 1.3651062650761594,
+          "calls": 23.055555555555557,
+          "solvedByTotalSearchCalls": {
+            "8": 3,
+            "11": 9,
+            "15": 12,
+            "23": 24
+          }
+        },
+        "uniform": {
+          "requests": 432,
+          "solved": 128,
+          "success": 0.2962962962962963,
+          "meanMs": 21.287672453703117,
+          "medianMs": 21.27324999999837,
+          "p95Ms": 26.327130000000214,
+          "solvesPerSecond": 13.918679787125052,
+          "calls": 23.296296296296298,
+          "solvedByTotalSearchCalls": {
+            "8": 12,
+            "11": 44,
+            "15": 83,
+            "23": 128
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 144,
+            "solved": 108,
+            "success": 0.75,
+            "meanMs": 22.213706250000232,
+            "medianMs": 21.735899999992398,
+            "p95Ms": 28.24998000000114,
+            "solvesPerSecond": 33.76293859112287,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 37,
+              "11": 85,
+              "15": 102,
+              "23": 108
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 108,
+            "success": 0.75,
+            "meanMs": 21.967606249999918,
+            "medianMs": 21.549749999998312,
+            "p95Ms": 28.096004999981957,
+            "solvesPerSecond": 34.141180038676396,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 37,
+              "11": 85,
+              "15": 102,
+              "23": 108
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 108,
+            "success": 0.75,
+            "meanMs": 21.89865416666603,
+            "medianMs": 21.687299999997776,
+            "p95Ms": 27.62800999999799,
+            "solvesPerSecond": 34.24868004635849,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 37,
+              "11": 85,
+              "15": 102,
+              "23": 108
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 144,
+            "solved": 18,
+            "success": 0.125,
+            "meanMs": 39.789992361110734,
+            "medianMs": 39.30454999999347,
+            "p95Ms": 48.289005000000174,
+            "solvesPerSecond": 3.141493440500642,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 8,
+              "15": 14,
+              "23": 18
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 17,
+            "success": 0.11805555555555555,
+            "meanMs": 39.94638958333362,
+            "medianMs": 39.332149999994726,
+            "p95Ms": 50.63741499999813,
+            "solvesPerSecond": 2.9553498272797736,
+            "calls": 23.118055555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 3,
+              "15": 12,
+              "23": 17
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 18,
+            "success": 0.125,
+            "meanMs": 39.850177777778505,
+            "medianMs": 39.37755000000834,
+            "p95Ms": 51.36110000000717,
+            "solvesPerSecond": 3.1367488671456627,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 10,
+              "15": 16,
+              "23": 18
+            }
+          }
+        ],
+        "mixed": [
+          {
+            "requests": 144,
+            "solved": 7,
+            "success": 0.04861111111111111,
+            "meanMs": 40.83958819444467,
+            "medianMs": 40.22490000000835,
+            "p95Ms": 51.638410000000285,
+            "solvesPerSecond": 1.1902938609386757,
+            "calls": 23.04861111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 3,
+              "23": 7
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 10,
+            "success": 0.06944444444444445,
+            "meanMs": 40.35083333333335,
+            "medianMs": 40.29975000000559,
+            "p95Ms": 47.9962349999907,
+            "solvesPerSecond": 1.7210163634235827,
+            "calls": 23.069444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 7,
+              "23": 10
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 11,
+            "success": 0.0763888888888889,
+            "meanMs": 40.539362500000344,
+            "medianMs": 40.55144999999902,
+            "p95Ms": 49.68207500000317,
+            "solvesPerSecond": 1.8843140142839752,
+            "calls": 23.07638888888889,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 7,
+              "23": 11
+            }
+          }
+        ],
+        "mujoco": [
+          {
+            "requests": 144,
+            "solved": 3,
+            "success": 0.020833333333333332,
+            "meanMs": 40.70423333333357,
+            "medianMs": 40.22330000000511,
+            "p95Ms": 50.119659999998476,
+            "solvesPerSecond": 0.5118222756519153,
+            "calls": 23.020833333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 2,
+              "23": 3
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 15,
+            "success": 0.10416666666666667,
+            "meanMs": 40.19019722222159,
+            "medianMs": 39.663699999997334,
+            "p95Ms": 51.029384999998356,
+            "solvesPerSecond": 2.591842634926703,
+            "calls": 23.104166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 8,
+              "15": 8,
+              "23": 15
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 10,
+            "success": 0.06944444444444445,
+            "meanMs": 40.160219444444834,
+            "medianMs": 39.80760000000009,
+            "p95Ms": 49.58302500000063,
+            "solvesPerSecond": 1.7291848850704017,
+            "calls": 23.069444444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 6,
+              "15": 6,
+              "23": 10
+            }
+          }
+        ],
+        "rapier": [
+          {
+            "requests": 144,
+            "solved": 7,
+            "success": 0.04861111111111111,
+            "meanMs": 40.69353055555493,
+            "medianMs": 40.56354999999894,
+            "p95Ms": 49.134844999997945,
+            "solvesPerSecond": 1.1945660759207677,
+            "calls": 23.04861111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 2,
+              "15": 3,
+              "23": 7
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 9,
+            "success": 0.0625,
+            "meanMs": 40.72259374999994,
+            "medianMs": 40.44124999999622,
+            "p95Ms": 48.633735000011804,
+            "solvesPerSecond": 1.5347745377834656,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 5,
+              "23": 9
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 8,
+            "success": 0.05555555555555555,
+            "meanMs": 40.674493055554606,
+            "medianMs": 40.54005000000325,
+            "p95Ms": 51.138819999997935,
+            "solvesPerSecond": 1.3658573563455576,
+            "calls": 23.055555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 4,
+              "15": 4,
+              "23": 8
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 144,
+            "solved": 48,
+            "success": 0.3333333333333333,
+            "meanMs": 21.3198701388892,
+            "medianMs": 21.279549999992014,
+            "p95Ms": 26.351420000001234,
+            "solvesPerSecond": 15.634866965033988,
+            "calls": 23.333333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 5,
+              "11": 20,
+              "15": 30,
+              "23": 48
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 37,
+            "success": 0.2569444444444444,
+            "meanMs": 21.216959722221095,
+            "medianMs": 21.031999999991967,
+            "p95Ms": 26.262659999998867,
+            "solvesPerSecond": 12.110332856754193,
+            "calls": 23.256944444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 11,
+              "15": 25,
+              "23": 37
+            }
+          },
+          {
+            "requests": 144,
+            "solved": 43,
+            "success": 0.2986111111111111,
+            "meanMs": 21.32618749999905,
+            "medianMs": 21.591150000003836,
+            "p95Ms": 25.964600000002065,
+            "solvesPerSecond": 14.002085985182509,
+            "calls": 23.29861111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 13,
+              "15": 28,
+              "23": 43
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 0,
+          "lost": 271,
+          "worlds": 24,
+          "difference": [
+            -62.73148148148148,
+            17.835531018518893
+          ],
+          "interval95": [
+            [
+              -69.67592592592592,
+              -55.78703703703704
+            ],
+            [
+              16.27287396990795,
+              19.097242905092582
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 36,
+          "lost": 111,
+          "worlds": 24,
+          "difference": [
+            -17.36111111111111,
+            18.57451412037117
+          ],
+          "interval95": [
+            [
+              -25.462962962962962,
+              -9.722222222222221
+            ],
+            [
+              17.021820434028086,
+              19.88475938657487
+            ]
+          ]
+        },
+        "mujoco-initial": {
+          "gained": 9,
+          "lost": 34,
+          "worlds": 24,
+          "difference": [
+            -5.787037037037037,
+            0.4893634259257106
+          ],
+          "interval95": [
+            [
+              -10.416666666666666,
+              -2.0833333333333335
+            ],
+            [
+              0.18082928819444444,
+              0.8088785011562722
+            ]
+          ]
+        },
+        "mujoco-rapier": {
+          "gained": 21,
+          "lost": 17,
+          "worlds": 24,
+          "difference": [
+            0.9259259259259259,
+            -0.3453224537031621
+          ],
+          "interval95": [
+            [
+              -3.7037037037037037,
+              5.324074074074074
+            ],
+            [
+              -0.6563628240739134,
+              -0.02293913194342424
+            ]
+          ]
+        },
+        "mujoco-guided": {
+          "gained": 0,
+          "lost": 296,
+          "worlds": 24,
+          "difference": [
+            -68.51851851851852,
+            18.324894444444602
+          ],
+          "interval95": [
+            [
+              -76.1574074074074,
+              -61.111111111111114
+            ],
+            [
+              16.755713755787706,
+              19.562524675926237
+            ]
+          ]
+        },
+        "mujoco-mixed": {
+          "gained": 16,
+          "lost": 16,
+          "worlds": 24,
+          "difference": [
+            0.0,
+            -0.22504467592612534
+          ],
+          "interval95": [
+            [
+              -3.7037037037037037,
+              3.7037037037037037
+            ],
+            [
+              -0.47358967013890374,
+              0.025843530091645917
+            ]
+          ]
+        },
+        "rapier-initial": {
+          "gained": 4,
+          "lost": 33,
+          "worlds": 24,
+          "difference": [
+            -6.712962962962963,
+            0.8346858796288728
+          ],
+          "interval95": [
+            [
+              -10.648148148148149,
+              -3.009259259259259
+            ],
+            [
+              0.4527696759245755,
+              1.2124319618052564
+            ]
+          ]
+        },
+        "mixed-initial": {
+          "gained": 6,
+          "lost": 31,
+          "worlds": 24,
+          "difference": [
+            -5.787037037037037,
+            0.7144081018518359
+          ],
+          "interval95": [
+            [
+              -10.416666666666666,
+              -1.6145833333334176
+            ],
+            [
+              0.37044518518458597,
+              1.0455071701391543
+            ]
+          ]
+        },
+        "mixed-rapier": {
+          "gained": 13,
+          "lost": 9,
+          "worlds": 24,
+          "difference": [
+            0.9259259259259259,
+            -0.1202777777770368
+          ],
+          "interval95": [
+            [
+              -2.314814814814815,
+              4.62962962962963
+            ],
+            [
+              -0.39071262731456424,
+              0.1175898668986824
+            ]
+          ]
+        },
+        "mixed-guided": {
+          "gained": 1,
+          "lost": 297,
+          "worlds": 24,
+          "difference": [
+            -68.51851851851852,
+            18.549939120370727
+          ],
+          "interval95": [
+            [
+              -76.1574074074074,
+              -60.879629629629626
+            ],
+            [
+              16.9993995775466,
+              19.77612223958287
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 144,
+            "solved": 120,
+            "success": 0.8333333333333334,
+            "meanMs": 22.15861111111062,
+            "medianMs": 21.763799999993353,
+            "p95Ms": 28.81700499999906,
+            "solvesPerSecond": 37.60765190357481,
+            "calls": 23.833333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 45,
+              "11": 111,
+              "15": 114,
+              "23": 120
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 4,
+            "success": 0.027777777777777776,
+            "meanMs": 38.86004097222295,
+            "medianMs": 38.552700000000186,
+            "p95Ms": 47.08600499999847,
+            "solvesPerSecond": 0.7148159673231755,
+            "calls": 23.02777777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 2,
+              "23": 4
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 1,
+            "success": 0.006944444444444444,
+            "meanMs": 39.38998125000078,
+            "medianMs": 39.20615000000544,
+            "p95Ms": 47.429070000001595,
+            "solvesPerSecond": 0.1762997651704723,
+            "calls": 23.006944444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 1
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 4,
+            "success": 0.027777777777777776,
+            "meanMs": 39.186500694445186,
+            "medianMs": 38.99154999999155,
+            "p95Ms": 48.44997499999826,
+            "solvesPerSecond": 0.7088608904983283,
+            "calls": 23.02777777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 1,
+              "23": 4
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 1,
+            "success": 0.006944444444444444,
+            "meanMs": 39.454570138888776,
+            "medianMs": 39.0766500000027,
+            "p95Ms": 47.0199499999835,
+            "solvesPerSecond": 0.17601115460131667,
+            "calls": 23.006944444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 1
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 52,
+            "success": 0.3611111111111111,
+            "meanMs": 21.284295833333513,
+            "medianMs": 21.860799999999927,
+            "p95Ms": 26.173109999999358,
+            "solvesPerSecond": 16.966082126408523,
+            "calls": 23.36111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 16,
+              "15": 30,
+              "23": 52
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 144,
+            "solved": 123,
+            "success": 0.8541666666666666,
+            "meanMs": 21.873141666666072,
+            "medianMs": 21.582399999999325,
+            "p95Ms": 27.659644999996818,
+            "solvesPerSecond": 39.05093651765571,
+            "calls": 23.854166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 81,
+              "15": 117,
+              "23": 123
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 44,
+            "success": 0.3055555555555556,
+            "meanMs": 38.985052777778044,
+            "medianMs": 38.68575000000419,
+            "p95Ms": 50.00714499999594,
+            "solvesPerSecond": 7.837761751850852,
+            "calls": 23.305555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 12,
+              "11": 19,
+              "15": 38,
+              "23": 44
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 24,
+            "success": 0.16666666666666666,
+            "meanMs": 39.69746180555583,
+            "medianMs": 39.683399999994435,
+            "p95Ms": 49.38859499999962,
+            "solvesPerSecond": 4.198421236174372,
+            "calls": 23.166666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 10,
+              "15": 15,
+              "23": 24
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 16,
+            "success": 0.1111111111111111,
+            "meanMs": 39.751021527776444,
+            "medianMs": 39.649349999999686,
+            "p95Ms": 50.05308000000149,
+            "solvesPerSecond": 2.7951762455581437,
+            "calls": 23.11111111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 14,
+              "15": 15,
+              "23": 16
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 19,
+            "success": 0.13194444444444445,
+            "meanMs": 40.32929305555488,
+            "medianMs": 40.4343000000008,
+            "p95Ms": 49.012349999991415,
+            "solvesPerSecond": 3.271677593323711,
+            "calls": 23.131944444444443,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 6,
+              "15": 9,
+              "23": 19
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 34,
+            "success": 0.2361111111111111,
+            "meanMs": 21.086015972220917,
+            "medianMs": 20.893049999998766,
+            "p95Ms": 26.00333000000155,
+            "solvesPerSecond": 11.197521211316921,
+            "calls": 23.23611111111111,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 15,
+              "15": 23,
+              "23": 34
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 144,
+            "solved": 81,
+            "success": 0.5625,
+            "meanMs": 22.04821388888949,
+            "medianMs": 21.566600000005565,
+            "p95Ms": 28.297605000000203,
+            "solvesPerSecond": 25.51227064626103,
+            "calls": 23.5625,
+            "solvedByTotalSearchCalls": {
+              "8": 60,
+              "11": 63,
+              "15": 75,
+              "23": 81
+            }
+          },
+          "initial": {
+            "requests": 144,
+            "solved": 5,
+            "success": 0.034722222222222224,
+            "meanMs": 41.74146597222187,
+            "medianMs": 40.96045000000049,
+            "p95Ms": 54.84805499999981,
+            "solvesPerSecond": 0.8318400279791127,
+            "calls": 23.03472222222222,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 2,
+              "23": 5
+            }
+          },
+          "mixed": {
+            "requests": 144,
+            "solved": 3,
+            "success": 0.020833333333333332,
+            "meanMs": 42.642340972221746,
+            "medianMs": 42.114849999998114,
+            "p95Ms": 52.85110500001319,
+            "solvesPerSecond": 0.4885597942876699,
+            "calls": 23.020833333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 3
+            }
+          },
+          "mujoco": {
+            "requests": 144,
+            "solved": 8,
+            "success": 0.05555555555555555,
+            "meanMs": 42.11712777777835,
+            "medianMs": 41.47444999999425,
+            "p95Ms": 52.42847500000097,
+            "solvesPerSecond": 1.3190727498960062,
+            "calls": 23.055555555555557,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 8
+            }
+          },
+          "rapier": {
+            "requests": 144,
+            "solved": 4,
+            "success": 0.027777777777777776,
+            "meanMs": 42.30675416666582,
+            "medianMs": 41.85934999999881,
+            "p95Ms": 52.80369999999565,
+            "solvesPerSecond": 0.6565802157345444,
+            "calls": 23.02777777777778,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 3,
+              "15": 3,
+              "23": 4
+            }
+          },
+          "uniform": {
+            "requests": 144,
+            "solved": 42,
+            "success": 0.2916666666666667,
+            "meanMs": 21.492705555554917,
+            "medianMs": 21.5028500000044,
+            "p95Ms": 26.828484999999088,
+            "solvesPerSecond": 13.570495622933972,
+            "calls": 23.291666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 13,
+              "15": 30,
+              "23": 42
+            }
+          }
+        }
+      }
+    }
+  },
+  "labels": {
+    "validation": {
+      "disagreements": 66,
+      "mujoco": {
+        "requests": 48,
+        "actions": 1536,
+        "hits": 57,
+        "mixed": 26,
+        "sha256": "50baecd5a34246a6cc222f30e551bf294bf3fb46fc2aa8aec54c793886c0c5ac"
+      },
+      "rapier": {
+        "requests": 48,
+        "actions": 1536,
+        "hits": 113,
+        "mixed": 36,
+        "sha256": "95846f109a50db0ab97ad18d7518a563ee01a542a590cffab1db1ce0ac58dcff"
+      }
+    },
+    "train": {
+      "disagreements": 367,
+      "mujoco": {
+        "requests": 384,
+        "actions": 12288,
+        "hits": 440,
+        "mixed": 185,
+        "sha256": "de8a30f37cbd3ce00d9a9e1de91876cf9db6a8539f3525cb3ab22528e67bdaae"
+      },
+      "rapier": {
+        "requests": 384,
+        "actions": 12288,
+        "hits": 651,
+        "mixed": 234,
+        "sha256": "906d578ed1ffcbd8e1240bc6aa91e77016b084705cb9e203e34b49e2853cb59c"
+      }
+    }
+  },
+  "agreement": {
+    "train": {
+      "neither": 11559,
+      "rapierOnly": 289,
+      "both": 362,
+      "mujocoOnly": 78,
+      "mujoco": {
+        "hit": 182,
+        "near": 87,
+        "push": 171
+      },
+      "rapier": {
+        "hit": 259,
+        "near": 163,
+        "push": 229
+      }
+    },
+    "validation": {
+      "neither": 1418,
+      "rapierOnly": 61,
+      "both": 52,
+      "mujocoOnly": 5,
+      "mujoco": {
+        "hit": 21,
+        "near": 13,
+        "push": 23
+      },
+      "rapier": {
+        "hit": 41,
+        "near": 27,
+        "push": 45
+      }
+    }
+  }
+}

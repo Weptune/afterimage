@@ -108,8 +108,20 @@ export class GoalPanel{
     $('budgetTitle').textContent=this.first&&this.goal?'Max futures':'Futures'
     if(this.first&&this.goal)$('runBatch').innerHTML=icon('Waypoints')+'Find one launch'
     const available=!extended(this.world)&&eligible(this.world,this.goal,Number($('horizon').value))
-    $('strategyLabel').hidden=!available
-    this.method=available?$('strategy').value:'guided'
+    const local=!!this.goal&&location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)
+    $('strategyLabel').hidden=!available&&!local
+    for(const o of $('strategy').options){
+      o.disabled=['proposal','guidedFrozen'].includes(o.value)?!local:o.value!=='guided'&&!available
+      o.hidden=o.disabled
+    }
+    if(this.goal&&$('strategy').selectedOptions[0]?.disabled)$('strategy').value='guided'
+    this.method=this.goal?$('strategy').value:'guided'
+    const proposal=['proposal','guidedFrozen'].includes(this.method)
+    for(const o of $('amount').options)o.disabled=proposal&&+o.value>128
+    if(proposal){
+      if(+$('amount').value>128)$('amount').value='32'
+      $('budgetTitle').textContent='Physics trials'
+    }
     $('forecastLabel').hidden=true
     this.frame=null
     $('filters').hidden=!!this.goal
@@ -159,7 +171,7 @@ export class GoalPanel{
     const horizontal=Math.hypot(x,z)
     $('direction').textContent=horizontal.toFixed(2)+' m/s horizontal · '+Math.round(Math.atan2(z,x)*180/Math.PI)+'° · '+y.toFixed(2)+' m/s vertical'
     const title=document.createElement('strong')
-    title.textContent=(!row.id?'Original · ':'')+(row.score.pass?(checked?'Goal met · replay verified':'Goal met · checking replay'):'Goal unmet')
+    title.textContent=(!row.id?'Original · ':row.probe?'Probe · ':'')+(row.score.pass?(checked?'Goal met · replay verified':'Goal met · checking replay'):'Goal unmet')
     title.className=row.score.pass?'met':'miss'
     box.append(title)
     this.goal.rules.forEach((r,i)=>{

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · 256 candidate futures</title>
+<style>/*THEME*/
+h1{margin-bottom:8px}#stats{margin-top:16px}
+label{min-width:190px}.viewer{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr);gap:20px}
+canvas{display:block;width:100%;height:auto;background:#10282f;border-radius:10px;cursor:crosshair}
+#legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:13px}
+#legend span:before{content:"";display:inline-block;width:13px;height:4px;background:var(--color);margin-right:4px;vertical-align:middle}
+aside{display:flex;flex-direction:column;gap:10px}aside label{flex:0}aside p{margin:0}
+button{background:#19594f;color:#fff;border:none;border-radius:7px;padding:10px;cursor:pointer;font-weight:600}
+input{width:100%;accent-color:#137361}#caption{font-size:13px}#status{font-weight:600;color:#175448}
+tr.active{background:#dff0e9}td,th{white-space:nowrap}
+@media(max-width:760px){.viewer{display:block}aside{margin-top:13px}}
+</style>
+<main>
+<header><span>Afterimage / Candidate search</span><mark>RTX 3050 Laptop · 120 Hz</mark></header>
+<h1>256 futures in an imported world</h1>
+<p>CUDA predicts every path. Rapier independently checks a shortlist, then chooses an action for each of 11 objectives. Explore measured results from 16 imported meshes.</p>
+<div class="grid">
+<label>Imported mesh<select id="file"></select></label>
+<label>Native checks per request<select id="budget"><option>24</option><option>48</option><option>96</option><option value="256">256 · Exhaustive Rapier</option></select></label>
+</div>
+<div class="grid" id="stats"></div>
+<p id="summary"></p>
+<article>
+<h2>Follow a reach action</h2>
+<div class="viewer">
+<div>
+<canvas id="plot" width="1120" height="720" aria-label="Top-down paths of 256 simulated actions and the selected native replay"></canvas>
+<div id="legend"><span style="--color:#8da3a7">GPU previews</span><span style="--color:#00a281">Checked previews</span><span style="--color:#458ccb">Selected GPU</span><span style="--color:#ce7018">Selected Rapier</span></div>
+<small>Top-down view in meters. The ring marks the target and the dot marks the start. Click near a GPU endpoint or use the slider. Costs include height. The display omits mesh surfaces.</small>
+</div>
+<aside>
+<p id="caption"></p>
+<label>Candidate <output id="number"></output> of 256<input id="action" type="range" min="1" max="256" value="1"></label>
+<label>Time <output id="seconds"></output><input id="frame" type="range" min="0" value="18" max="18"></label>
+<button id="pick">Show verified winner</button>
+<button id="optimal">Show exhaustive winner</button>
+<p id="status"></p><p id="distance"></p>
+<small>The exhaustive comparison supplies the orange replay for any action you inspect, including actions outside the shortlist. Every line comes from a recorded rollout.</small>
+</aside>
+</div>
+</article>
+<article>
+<h2>All 128 requests</h2>
+<div class="scroll"><table><thead><tr><th>Native checks</th><th>Median</th><th>Mean</th><th>p90</th><th>Native agreement</th><th>Hidden physics</th></tr></thead><tbody id="table"></tbody></table></div>
+<small>Native agreement counts choices within 0.01 of the best cost under the estimated physics. Hidden physics measures the same criterion against the true withheld settings. Both use all 256 candidates, omit uninformative ties and give each world equal weight. Timing includes calibration and verification with warm workers.</small>
+</article>
+<a href="batched-futures.json">Recorded measurements</a> · <a href="scene-cache.html">Persistent scene study</a>
+</main>
+<script>
+const {files,comparisons,time}=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const canvas=el('plot'),ctx=canvas.getContext('2d')
+const budgets=[24,48,96,256],key=n=>n===256?'full':'budget'+n,clock=n=>n===256?'native':n===24?'ms':'ms'+n
+const pct=x=>(100*x).toFixed(2)+'%',ms=x=>Math.round(x)+' ms'
+const tile=(x,y)=>'<section><strong>'+x+'</strong>'+y+'</section>'
+const current=()=>files[Number(el('file').value)]
+const budget=()=>Number(el('budget').value)
+let ends=[]
+function draw(){
+ const f=current(),n=budget(),i=Number(el('action').value)-1,t=Number(el('frame').value)
+ const checked=new Set(f.order.slice(0,n))
+ let x0=0,x1=0,y0=0,y1=0
+ const extend=([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ f.gpu.forEach(path=>path.forEach(extend));f.native[i].forEach(extend);extend(f.target)
+ const scale=Math.min(1010/Math.max(.01,x1-x0),630/Math.max(.01,y1-y0))
+ const xy=([x,y])=>[560+(x-(x0+x1)/2)*scale,360+(y-(y0+y1)/2)*scale]
+ const stroke=(points,color,width)=>{
+   ctx.beginPath()
+   points.forEach((p,j)=>{const v=xy(p);if(j)ctx.lineTo(...v);else ctx.moveTo(...v)})
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ const dot=(point,color,r,ring=false)=>{
+   ctx.beginPath();ctx.arc(...xy(point),r,0,Math.PI*2)
+   ctx.fillStyle=ctx.strokeStyle=color;ctx.lineWidth=4
+   if(ring)ctx.stroke();else ctx.fill()
+ }
+ ctx.clearRect(0,0,1120,720)
+ const step=scale>70?1:scale>20?5:Math.max(10,Math.ceil(80/scale))
+ for(let j=-16;j<=16;j++){
+   stroke([[step*j,-16*step],[step*j,16*step]],'#234049',1.4)
+   stroke([[-16*step,step*j],[16*step,step*j]],'#234049',1.4)
+ }
+ ctx.lineJoin='round'
+ ends=f.gpu.map(path=>xy(path.at(-1)))
+ for(const j of f.order.slice(n))stroke(f.gpu[j].slice(0,t+1),'#9db6bf43',1.7)
+ for(const j of checked)stroke(f.gpu[j].slice(0,t+1),'#53dfb875',2)
+ for(const [path,color,width] of [[f.gpu[i],'#65bbff',8],[f.native[i],'#ffb355',4]]){
+   stroke(path.slice(0,t+1),color,width);dot(path[t],color,8)
+ }
+ dot([0,0],'white',6);dot(f.target,'#fff',13,true)
+ ctx.fillStyle='#bed7de';ctx.font='22px system-ui';ctx.fillText(step+' m grid',22,34)
+ el('number').textContent=i+1
+ el('seconds').textContent=(t/12).toFixed(2)+' s'
+ el('status').textContent=i===f.winners[n]?'Verified winner':checked.has(i)?'Checked by Rapier':'Outside this shortlist'
+ el('distance').textContent='Final native distance '+f.costs[i].toFixed(3)+' m. The best of all 256 finished '+f.costs[f.winners[256]].toFixed(3)+' m from the target.'
+}
+function select(best){
+ const f=current()
+ el('action').value=1+f.winners[best]
+ el('frame').max=f.gpu[0].length-1
+ el('frame').value=el('frame').max
+ draw()
+}
+function update(){
+ const f=current(),n=budget(),k=key(n)
+ el('stats').innerHTML=tile(ms(f.times[clock(n)]),'Mean time in this world')+tile(pct(f.matched[k]),'Native agreement')+tile(pct(f.hidden[k]),'Hidden physics')
+ el('summary').textContent='Across this file’s eight requests with '+f.triangles.toLocaleString('en-US')+' triangles. The replay below shows episode '+f.episode+' of eight.'
+ el('caption').textContent=f.name+' · '+f.seconds+' seconds · '+n+' native checks. The verified winner minimizes the final distance to the target.'
+ el('table').innerHTML=budgets.map(b=>{
+   const v=time[clock(b)]
+   return '<tr class="'+(b===n?'active':'')+'">'+[b,ms(v.median),ms(v.mean),ms(v.p90),pct(comparisons.matched[key(b)].top),pct(comparisons.hidden[key(b)].top)].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')
+ select(n)
+}
+canvas.onclick=e=>{
+ const r=canvas.getBoundingClientRect(),x=1120*(e.clientX-r.left)/r.width,y=720*(e.clientY-r.top)/r.height
+ const d=ends.map(([a,b])=>Math.hypot(a-x,b-y))
+ el('action').value=d.indexOf(Math.min(...d))+1;el('frame').value=el('frame').max;draw()
+}
+el('file').replaceChildren(...files.map((f,i)=>new Option(f.name,i)))
+el('file').onchange=el('budget').onchange=update
+el('action').oninput=el('frame').oninput=draw
+el('pick').onclick=()=>select(budget())
+el('optimal').onclick=()=>select(256)
+update()
+</script></html>

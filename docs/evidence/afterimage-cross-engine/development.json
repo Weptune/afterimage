@@ -1,0 +1,1595 @@
+{
+  "status": {
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "mujoco": "3.17.0",
+    "torch": "2.6.0+cu124",
+    "weights": {
+      "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b"
+    }
+  },
+  "manifest": "664a10766ca7a41bed6867c58aacb8b6820fd67a4d40af02ce953ad3eb5bc7ff",
+  "audit": {
+    "trials": 504,
+    "requests": 168,
+    "verified": 200,
+    "controls": 9240,
+    "geometry": {
+      "mujoco": {
+        "total": 384,
+        "changed": 9,
+        "shifted": 259
+      },
+      "rapier": {
+        "total": 384,
+        "changed": 9,
+        "shifted": 276
+      },
+      "triangles": {
+        "total": 384,
+        "changed": 13,
+        "shifted": 272
+      }
+    },
+    "winnersOnFlat": {
+      "mujoco-guided": {
+        "winners": 19,
+        "failedOnFlat": 0
+      },
+      "rapier-guided": {
+        "winners": 20,
+        "failedOnFlat": 4
+      },
+      "triangles-guided": {
+        "winners": 20,
+        "failedOnFlat": 3
+      },
+      "mujoco-initial": {
+        "winners": 5,
+        "failedOnFlat": 0
+      },
+      "rapier-initial": {
+        "winners": 6,
+        "failedOnFlat": 0
+      },
+      "triangles-initial": {
+        "winners": 3,
+        "failedOnFlat": 2
+      },
+      "triangles-uniform": {
+        "winners": 8,
+        "failedOnFlat": 4
+      },
+      "mujoco-uniform": {
+        "winners": 5,
+        "failedOnFlat": 2
+      },
+      "rapier-uniform": {
+        "winners": 7,
+        "failedOnFlat": 2
+      }
+    },
+    "archive": "6d22d146b6048b2bb127ca791b300ac44e63e4776ec27a10a65f786c69b65084"
+  },
+  "blocks": {
+    "preview-mujoco": {
+      "target": "mujoco",
+      "otherSource": "rapier",
+      "methods": {
+        "guided": {
+          "requests": 24,
+          "solved": 19,
+          "success": 0.7916666666666666,
+          "meanMs": 18.38520416666658,
+          "medianMs": 18.201100000000224,
+          "p95Ms": 20.917789999999602,
+          "solvesPerSecond": 43.05998777549631,
+          "calls": 23.791666666666668,
+          "solvedByTotalSearchCalls": {
+            "8": 7,
+            "11": 14,
+            "15": 18,
+            "23": 19
+          }
+        },
+        "initial": {
+          "requests": 24,
+          "solved": 5,
+          "success": 0.20833333333333334,
+          "meanMs": 37.59053750000013,
+          "medianMs": 28.29805000000033,
+          "p95Ms": 57.21717499999822,
+          "solvesPerSecond": 5.542174897960227,
+          "calls": 23.208333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 1,
+            "15": 2,
+            "23": 5
+          }
+        },
+        "uniform": {
+          "requests": 24,
+          "solved": 5,
+          "success": 0.20833333333333334,
+          "meanMs": 17.739466666666733,
+          "medianMs": 17.495200000000295,
+          "p95Ms": 20.68366500000038,
+          "solvesPerSecond": 11.74405844595098,
+          "calls": 23.208333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 2,
+            "15": 4,
+            "23": 5
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 24,
+            "solved": 19,
+            "success": 0.7916666666666666,
+            "meanMs": 18.38520416666658,
+            "medianMs": 18.201100000000224,
+            "p95Ms": 20.917789999999602,
+            "solvesPerSecond": 43.05998777549631,
+            "calls": 23.791666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 7,
+              "11": 14,
+              "15": 18,
+              "23": 19
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 24,
+            "solved": 5,
+            "success": 0.20833333333333334,
+            "meanMs": 37.59053750000013,
+            "medianMs": 28.29805000000033,
+            "p95Ms": 57.21717499999822,
+            "solvesPerSecond": 5.542174897960227,
+            "calls": 23.208333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 2,
+              "23": 5
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 24,
+            "solved": 5,
+            "success": 0.20833333333333334,
+            "meanMs": 17.739466666666733,
+            "medianMs": 17.495200000000295,
+            "p95Ms": 20.68366500000038,
+            "solvesPerSecond": 11.74405844595098,
+            "calls": 23.208333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 4,
+              "23": 5
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 0,
+          "lost": 14,
+          "worlds": 2,
+          "difference": [
+            -58.333333333333336,
+            19.205333333333556
+          ]
+        },
+        "initial-uniform": {
+          "gained": 4,
+          "lost": 4,
+          "worlds": 2,
+          "difference": [
+            0.0,
+            19.8510708333334
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 8,
+            "solved": 8,
+            "success": 1.0,
+            "meanMs": 18.418612499999654,
+            "medianMs": 18.32130000000052,
+            "p95Ms": 20.860309999999025,
+            "solvesPerSecond": 54.292906156748714,
+            "calls": 24.0,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 7,
+              "15": 8,
+              "23": 8
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 34.60281250000071,
+            "medianMs": 26.225800000001072,
+            "p95Ms": 54.24307500000141,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 1,
+            "success": 0.125,
+            "meanMs": 17.752862499999992,
+            "medianMs": 17.814900000000307,
+            "p95Ms": 20.254019999999674,
+            "solvesPerSecond": 7.041118016883196,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 1,
+              "23": 1
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 8,
+            "solved": 5,
+            "success": 0.625,
+            "meanMs": 18.381837499999847,
+            "medianMs": 18.488349999999627,
+            "p95Ms": 19.362369999998737,
+            "solvesPerSecond": 34.00095338673325,
+            "calls": 23.625,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 5,
+              "23": 5
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 5,
+            "success": 0.625,
+            "meanMs": 37.885737500000005,
+            "medianMs": 34.8411500000002,
+            "p95Ms": 54.07947499999955,
+            "solvesPerSecond": 16.49697330030859,
+            "calls": 23.625,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 2,
+              "23": 5
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 1,
+            "success": 0.125,
+            "meanMs": 17.218025000000125,
+            "medianMs": 17.193450000000666,
+            "p95Ms": 19.498944999999,
+            "solvesPerSecond": 7.259833807884418,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 1
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 8,
+            "solved": 6,
+            "success": 0.75,
+            "meanMs": 18.355162500000233,
+            "medianMs": 17.901150000000598,
+            "p95Ms": 21.262760000000707,
+            "solvesPerSecond": 40.86043912713878,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 5,
+              "15": 5,
+              "23": 6
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 40.28306249999969,
+            "medianMs": 38.66545000000042,
+            "p95Ms": 58.55259999999962,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 3,
+            "success": 0.375,
+            "meanMs": 18.247512500000084,
+            "medianMs": 17.538949999999204,
+            "p95Ms": 22.375315000000043,
+            "solvesPerSecond": 20.5507463003518,
+            "calls": 23.375,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 3,
+              "23": 3
+            }
+          }
+        }
+      }
+    },
+    "preview-rapier": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 24,
+          "solved": 20,
+          "success": 0.8333333333333334,
+          "meanMs": 45.38934166666635,
+          "medianMs": 44.171299999999974,
+          "p95Ms": 59.86914000000024,
+          "solvesPerSecond": 18.359669973916546,
+          "calls": 23.833333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 8,
+            "11": 16,
+            "15": 20,
+            "23": 20
+          }
+        },
+        "initial": {
+          "requests": 24,
+          "solved": 6,
+          "success": 0.25,
+          "meanMs": 65.74748333333362,
+          "medianMs": 62.559150000001864,
+          "p95Ms": 93.22912500000083,
+          "solvesPerSecond": 3.802426911651101,
+          "calls": 23.25,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 3,
+            "15": 6,
+            "23": 6
+          }
+        },
+        "uniform": {
+          "requests": 24,
+          "solved": 7,
+          "success": 0.2916666666666667,
+          "meanMs": 46.1021541666665,
+          "medianMs": 45.10769999999866,
+          "p95Ms": 64.64812999999958,
+          "solvesPerSecond": 6.326530114238177,
+          "calls": 23.291666666666668,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 2,
+            "15": 5,
+            "23": 7
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 24,
+            "solved": 20,
+            "success": 0.8333333333333334,
+            "meanMs": 45.38934166666635,
+            "medianMs": 44.171299999999974,
+            "p95Ms": 59.86914000000024,
+            "solvesPerSecond": 18.359669973916546,
+            "calls": 23.833333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 16,
+              "15": 20,
+              "23": 20
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 24,
+            "solved": 6,
+            "success": 0.25,
+            "meanMs": 65.74748333333362,
+            "medianMs": 62.559150000001864,
+            "p95Ms": 93.22912500000083,
+            "solvesPerSecond": 3.802426911651101,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 6,
+              "23": 6
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 24,
+            "solved": 7,
+            "success": 0.2916666666666667,
+            "meanMs": 46.1021541666665,
+            "medianMs": 45.10769999999866,
+            "p95Ms": 64.64812999999958,
+            "solvesPerSecond": 6.326530114238177,
+            "calls": 23.291666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 5,
+              "23": 7
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 0,
+          "lost": 14,
+          "worlds": 2,
+          "difference": [
+            -58.333333333333336,
+            20.35814166666728
+          ]
+        },
+        "initial-uniform": {
+          "gained": 2,
+          "lost": 3,
+          "worlds": 2,
+          "difference": [
+            -4.166666666666667,
+            19.645329166667125
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 8,
+            "solved": 8,
+            "success": 1.0,
+            "meanMs": 45.41782499999999,
+            "medianMs": 44.63605000000007,
+            "p95Ms": 59.834659999999985,
+            "solvesPerSecond": 22.017787069283923,
+            "calls": 24.0,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 6,
+              "15": 8,
+              "23": 8
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 1,
+            "success": 0.125,
+            "meanMs": 64.1609875000006,
+            "medianMs": 62.559150000001864,
+            "p95Ms": 86.26313500000032,
+            "solvesPerSecond": 1.94822437856024,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 1
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 3,
+            "success": 0.375,
+            "meanMs": 45.04943750000007,
+            "medianMs": 42.03160000000025,
+            "p95Ms": 63.22311499999978,
+            "solvesPerSecond": 8.324188287589594,
+            "calls": 23.375,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 2,
+              "23": 3
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 8,
+            "solved": 7,
+            "success": 0.875,
+            "meanMs": 44.77343749999932,
+            "medianMs": 44.09954999999991,
+            "p95Ms": 58.86387499999928,
+            "solvesPerSecond": 19.542837201186828,
+            "calls": 23.875,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 5,
+              "15": 7,
+              "23": 7
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 4,
+            "success": 0.5,
+            "meanMs": 64.22757500000034,
+            "medianMs": 61.08104999999978,
+            "p95Ms": 89.61082500000074,
+            "solvesPerSecond": 7.784818280933031,
+            "calls": 23.5,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 4,
+              "23": 4
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 2,
+            "success": 0.25,
+            "meanMs": 46.43856249999931,
+            "medianMs": 46.07954999999856,
+            "p95Ms": 63.45705500000003,
+            "solvesPerSecond": 5.383456906100479,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 1,
+              "23": 2
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 8,
+            "solved": 5,
+            "success": 0.625,
+            "meanMs": 45.97676249999972,
+            "medianMs": 45.61505000000034,
+            "p95Ms": 61.890605000000136,
+            "solvesPerSecond": 13.593823619051118,
+            "calls": 23.625,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 5,
+              "15": 5,
+              "23": 5
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 1,
+            "success": 0.125,
+            "meanMs": 68.85388749999993,
+            "medianMs": 68.50064999999904,
+            "p95Ms": 95.8711650000002,
+            "solvesPerSecond": 1.8154385255298784,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 1
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 2,
+            "success": 0.25,
+            "meanMs": 46.81846250000012,
+            "medianMs": 43.33629999999994,
+            "p95Ms": 68.5891000000005,
+            "solvesPerSecond": 5.339773812521061,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 2,
+              "23": 2
+            }
+          }
+        }
+      }
+    },
+    "preview-triangles": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 24,
+          "solved": 20,
+          "success": 0.8333333333333334,
+          "meanMs": 24.702399999999745,
+          "medianMs": 24.47519999999986,
+          "p95Ms": 32.78128500000075,
+          "solvesPerSecond": 33.73491374657288,
+          "calls": 23.833333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 8,
+            "11": 15,
+            "15": 18,
+            "23": 20
+          }
+        },
+        "initial": {
+          "requests": 24,
+          "solved": 3,
+          "success": 0.125,
+          "meanMs": 45.318141666666634,
+          "medianMs": 39.17749999999978,
+          "p95Ms": 70.11864999999979,
+          "solvesPerSecond": 2.758277268283105,
+          "calls": 23.125,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 2,
+            "15": 3,
+            "23": 3
+          }
+        },
+        "uniform": {
+          "requests": 24,
+          "solved": 8,
+          "success": 0.3333333333333333,
+          "meanMs": 24.82368749999993,
+          "medianMs": 25.239050000000134,
+          "p95Ms": 32.035530000000286,
+          "solvesPerSecond": 13.428034546975919,
+          "calls": 23.333333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 2,
+            "11": 4,
+            "15": 6,
+            "23": 8
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 24,
+            "solved": 20,
+            "success": 0.8333333333333334,
+            "meanMs": 24.702399999999745,
+            "medianMs": 24.47519999999986,
+            "p95Ms": 32.78128500000075,
+            "solvesPerSecond": 33.73491374657288,
+            "calls": 23.833333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 8,
+              "11": 15,
+              "15": 18,
+              "23": 20
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 24,
+            "solved": 3,
+            "success": 0.125,
+            "meanMs": 45.318141666666634,
+            "medianMs": 39.17749999999978,
+            "p95Ms": 70.11864999999979,
+            "solvesPerSecond": 2.758277268283105,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 3,
+              "23": 3
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 24,
+            "solved": 8,
+            "success": 0.3333333333333333,
+            "meanMs": 24.82368749999993,
+            "medianMs": 25.239050000000134,
+            "p95Ms": 32.035530000000286,
+            "solvesPerSecond": 13.428034546975919,
+            "calls": 23.333333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 4,
+              "15": 6,
+              "23": 8
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 0,
+          "lost": 17,
+          "worlds": 2,
+          "difference": [
+            -70.83333333333333,
+            20.61574166666689
+          ]
+        },
+        "initial-uniform": {
+          "gained": 1,
+          "lost": 6,
+          "worlds": 2,
+          "difference": [
+            -20.833333333333332,
+            20.494454166666703
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 8,
+            "solved": 6,
+            "success": 0.75,
+            "meanMs": 24.499962499999583,
+            "medianMs": 23.801950000000033,
+            "p95Ms": 31.028015000000412,
+            "solvesPerSecond": 30.612291753508305,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 3,
+              "11": 5,
+              "15": 5,
+              "23": 6
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 43.00212499999998,
+            "medianMs": 39.17749999999978,
+            "p95Ms": 65.28456500000121,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 2,
+            "success": 0.25,
+            "meanMs": 24.33127499999955,
+            "medianMs": 24.944949999999153,
+            "p95Ms": 31.002529999998842,
+            "solvesPerSecond": 10.274841741750263,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 2,
+              "15": 2,
+              "23": 2
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 8,
+            "solved": 8,
+            "success": 1.0,
+            "meanMs": 24.61099999999965,
+            "medianMs": 24.842349999999897,
+            "p95Ms": 31.245045000000296,
+            "solvesPerSecond": 40.63223761732617,
+            "calls": 24.0,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 5,
+              "15": 8,
+              "23": 8
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 3,
+            "success": 0.375,
+            "meanMs": 45.221062500000016,
+            "medianMs": 42.84044999999969,
+            "p95Ms": 67.75225000000009,
+            "solvesPerSecond": 8.29259595570095,
+            "calls": 23.375,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 3,
+              "23": 3
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 2,
+            "success": 0.25,
+            "meanMs": 24.73738749999984,
+            "medianMs": 25.090049999999792,
+            "p95Ms": 31.177749999999286,
+            "solvesPerSecond": 10.106160159394424,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 2,
+              "15": 2,
+              "23": 2
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 8,
+            "solved": 6,
+            "success": 0.75,
+            "meanMs": 24.996237500000007,
+            "medianMs": 24.199349999999868,
+            "p95Ms": 32.133110000000485,
+            "solvesPerSecond": 30.004515679609774,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 4,
+              "11": 5,
+              "15": 5,
+              "23": 6
+            }
+          },
+          "initial": {
+            "requests": 8,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 47.73123749999991,
+            "medianMs": 45.22225000000071,
+            "p95Ms": 72.30748000000075,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 8,
+            "solved": 4,
+            "success": 0.5,
+            "meanMs": 25.402400000000398,
+            "medianMs": 25.302450000001045,
+            "p95Ms": 34.06942500000059,
+            "solvesPerSecond": 19.6831795420902,
+            "calls": 23.5,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 2,
+              "23": 4
+            }
+          }
+        }
+      }
+    },
+    "validation-mujoco": {
+      "target": "mujoco",
+      "otherSource": "rapier",
+      "methods": {
+        "guided": {
+          "requests": 48,
+          "solved": 31,
+          "success": 0.6458333333333334,
+          "meanMs": 19.037933333333484,
+          "medianMs": 16.298649999999725,
+          "p95Ms": 33.06698500000001,
+          "solvesPerSecond": 33.92350009980048,
+          "calls": 23.645833333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 22,
+            "11": 26,
+            "15": 30,
+            "23": 31
+          }
+        },
+        "initial": {
+          "requests": 48,
+          "solved": 2,
+          "success": 0.041666666666666664,
+          "meanMs": 25.662004166666645,
+          "medianMs": 23.601599999999962,
+          "p95Ms": 37.572140000000395,
+          "solvesPerSecond": 1.623671572806815,
+          "calls": 23.041666666666668,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 0,
+            "15": 1,
+            "23": 2
+          }
+        },
+        "uniform": {
+          "requests": 48,
+          "solved": 8,
+          "success": 0.16666666666666666,
+          "meanMs": 17.641277083333375,
+          "medianMs": 15.043149999999514,
+          "p95Ms": 26.847104999999917,
+          "solvesPerSecond": 9.447539760266295,
+          "calls": 23.166666666666668,
+          "solvedByTotalSearchCalls": {
+            "8": 0,
+            "11": 4,
+            "15": 6,
+            "23": 8
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 48,
+            "solved": 31,
+            "success": 0.6458333333333334,
+            "meanMs": 19.037933333333484,
+            "medianMs": 16.298649999999725,
+            "p95Ms": 33.06698500000001,
+            "solvesPerSecond": 33.92350009980048,
+            "calls": 23.645833333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 22,
+              "11": 26,
+              "15": 30,
+              "23": 31
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 48,
+            "solved": 2,
+            "success": 0.041666666666666664,
+            "meanMs": 25.662004166666645,
+            "medianMs": 23.601599999999962,
+            "p95Ms": 37.572140000000395,
+            "solvesPerSecond": 1.623671572806815,
+            "calls": 23.041666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 2
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 48,
+            "solved": 8,
+            "success": 0.16666666666666666,
+            "meanMs": 17.641277083333375,
+            "medianMs": 15.043149999999514,
+            "p95Ms": 26.847104999999917,
+            "solvesPerSecond": 9.447539760266295,
+            "calls": 23.166666666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 4,
+              "15": 6,
+              "23": 8
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 1,
+          "lost": 30,
+          "worlds": 8,
+          "difference": [
+            -60.416666666666664,
+            6.6240708333331595
+          ],
+          "interval95": [
+            [
+              -85.41666666666667,
+              -31.25
+            ],
+            [
+              5.362524531249757,
+              7.600370833333234
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 2,
+          "lost": 8,
+          "worlds": 8,
+          "difference": [
+            -12.5,
+            8.02072708333327
+          ],
+          "interval95": [
+            [
+              -27.083333333333332,
+              0.0
+            ],
+            [
+              7.355457395833405,
+              8.689373958333377
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 16,
+            "solved": 12,
+            "success": 0.75,
+            "meanMs": 19.365500000000168,
+            "medianMs": 16.051300000000538,
+            "p95Ms": 33.842899999999645,
+            "solvesPerSecond": 38.728666959282926,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 12,
+              "11": 12,
+              "15": 12,
+              "23": 12
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 25.995993750000025,
+            "medianMs": 23.807100000000446,
+            "p95Ms": 38.006399999999985,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 5,
+            "success": 0.3125,
+            "meanMs": 18.55215000000001,
+            "medianMs": 15.268099999999322,
+            "p95Ms": 33.588149999999814,
+            "solvesPerSecond": 16.844408869052902,
+            "calls": 23.3125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 1,
+              "15": 3,
+              "23": 5
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 16,
+            "solved": 7,
+            "success": 0.4375,
+            "meanMs": 19.296593750000056,
+            "medianMs": 16.603399999999056,
+            "p95Ms": 32.306350000000066,
+            "solvesPerSecond": 22.6723952251935,
+            "calls": 23.4375,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 2,
+              "15": 6,
+              "23": 7
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 2,
+            "success": 0.125,
+            "meanMs": 25.57134375000004,
+            "medianMs": 23.071500000000015,
+            "p95Ms": 34.21227500000009,
+            "solvesPerSecond": 4.888284371054994,
+            "calls": 23.125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 2
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 17.604881249999977,
+            "medianMs": 14.672699999999622,
+            "p95Ms": 27.38512499999979,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 16,
+            "solved": 12,
+            "success": 0.75,
+            "meanMs": 18.45170625000023,
+            "medianMs": 16.567550000000665,
+            "p95Ms": 28.495150000000194,
+            "solvesPerSecond": 40.646647515320744,
+            "calls": 23.75,
+            "solvedByTotalSearchCalls": {
+              "8": 10,
+              "11": 12,
+              "15": 12,
+              "23": 12
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 0,
+            "success": 0.0,
+            "meanMs": 25.418674999999865,
+            "medianMs": 23.548749999999927,
+            "p95Ms": 36.48989999999981,
+            "solvesPerSecond": 0.0,
+            "calls": 23.0,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 0,
+              "23": 0
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 3,
+            "success": 0.1875,
+            "meanMs": 16.76680000000013,
+            "medianMs": 14.939550000000054,
+            "p95Ms": 25.086574999999584,
+            "solvesPerSecond": 11.182813655557323,
+            "calls": 23.1875,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 3,
+              "15": 3,
+              "23": 3
+            }
+          }
+        }
+      }
+    },
+    "validation-rapier": {
+      "target": "rapier",
+      "otherSource": "mujoco",
+      "methods": {
+        "guided": {
+          "requests": 48,
+          "solved": 40,
+          "success": 0.8333333333333334,
+          "meanMs": 23.75292500000005,
+          "medianMs": 22.085500000000593,
+          "p95Ms": 35.59795500000022,
+          "solvesPerSecond": 35.08339850074597,
+          "calls": 23.833333333333332,
+          "solvedByTotalSearchCalls": {
+            "8": 15,
+            "11": 33,
+            "15": 39,
+            "23": 40
+          }
+        },
+        "initial": {
+          "requests": 48,
+          "solved": 9,
+          "success": 0.1875,
+          "meanMs": 31.11838333333324,
+          "medianMs": 28.844749999999294,
+          "p95Ms": 43.55406999999963,
+          "solvesPerSecond": 6.025377282345984,
+          "calls": 23.1875,
+          "solvedByTotalSearchCalls": {
+            "8": 1,
+            "11": 3,
+            "15": 8,
+            "23": 9
+          }
+        },
+        "uniform": {
+          "requests": 48,
+          "solved": 17,
+          "success": 0.3541666666666667,
+          "meanMs": 23.944831249999993,
+          "medianMs": 21.205950000000485,
+          "p95Ms": 41.887044999999745,
+          "solvesPerSecond": 14.790944357424394,
+          "calls": 23.354166666666668,
+          "solvedByTotalSearchCalls": {
+            "8": 2,
+            "11": 8,
+            "15": 14,
+            "23": 17
+          }
+        }
+      },
+      "bySeed": {
+        "guided": [
+          {
+            "requests": 48,
+            "solved": 40,
+            "success": 0.8333333333333334,
+            "meanMs": 23.75292500000005,
+            "medianMs": 22.085500000000593,
+            "p95Ms": 35.59795500000022,
+            "solvesPerSecond": 35.08339850074597,
+            "calls": 23.833333333333332,
+            "solvedByTotalSearchCalls": {
+              "8": 15,
+              "11": 33,
+              "15": 39,
+              "23": 40
+            }
+          }
+        ],
+        "initial": [
+          {
+            "requests": 48,
+            "solved": 9,
+            "success": 0.1875,
+            "meanMs": 31.11838333333324,
+            "medianMs": 28.844749999999294,
+            "p95Ms": 43.55406999999963,
+            "solvesPerSecond": 6.025377282345984,
+            "calls": 23.1875,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 8,
+              "23": 9
+            }
+          }
+        ],
+        "uniform": [
+          {
+            "requests": 48,
+            "solved": 17,
+            "success": 0.3541666666666667,
+            "meanMs": 23.944831249999993,
+            "medianMs": 21.205950000000485,
+            "p95Ms": 41.887044999999745,
+            "solvesPerSecond": 14.790944357424394,
+            "calls": 23.354166666666668,
+            "solvedByTotalSearchCalls": {
+              "8": 2,
+              "11": 8,
+              "15": 14,
+              "23": 17
+            }
+          }
+        ]
+      },
+      "comparisons": {
+        "initial-guided": {
+          "gained": 1,
+          "lost": 32,
+          "worlds": 8,
+          "difference": [
+            -64.58333333333333,
+            7.36545833333319
+          ],
+          "interval95": [
+            [
+              -79.16666666666667,
+              -52.083333333333336
+            ],
+            [
+              6.86379343749996,
+              7.856841666666507
+            ]
+          ]
+        },
+        "initial-uniform": {
+          "gained": 4,
+          "lost": 12,
+          "worlds": 8,
+          "difference": [
+            -16.666666666666668,
+            7.173552083333249
+          ],
+          "interval95": [
+            [
+              -29.166666666666668,
+              -6.25
+            ],
+            [
+              4.605573333333423,
+              8.74887499999995
+            ]
+          ]
+        }
+      },
+      "goals": {
+        "hit": {
+          "guided": {
+            "requests": 16,
+            "solved": 15,
+            "success": 0.9375,
+            "meanMs": 25.037618749999865,
+            "medianMs": 22.63924999999972,
+            "p95Ms": 39.17809999999986,
+            "solvesPerSecond": 37.44365665764461,
+            "calls": 23.9375,
+            "solvedByTotalSearchCalls": {
+              "8": 6,
+              "11": 14,
+              "15": 15,
+              "23": 15
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 1,
+            "success": 0.0625,
+            "meanMs": 32.020350000000036,
+            "medianMs": 29.39390000000003,
+            "p95Ms": 46.986275000000205,
+            "solvesPerSecond": 1.9518837239443019,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 1
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 8,
+            "success": 0.5,
+            "meanMs": 26.76196250000004,
+            "medianMs": 20.923800000000483,
+            "p95Ms": 51.749700000000075,
+            "solvesPerSecond": 18.683233712774214,
+            "calls": 23.5,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 6,
+              "23": 8
+            }
+          }
+        },
+        "near": {
+          "guided": {
+            "requests": 16,
+            "solved": 14,
+            "success": 0.875,
+            "meanMs": 22.791962500000267,
+            "medianMs": 22.111700000000837,
+            "p95Ms": 32.65047500000037,
+            "solvesPerSecond": 38.39072655546839,
+            "calls": 23.875,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 10,
+              "15": 14,
+              "23": 14
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 7,
+            "success": 0.4375,
+            "meanMs": 30.57748124999972,
+            "medianMs": 27.85319999999956,
+            "p95Ms": 39.75697500000024,
+            "solvesPerSecond": 14.307914913691722,
+            "calls": 23.4375,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 3,
+              "15": 6,
+              "23": 7
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 4,
+            "success": 0.25,
+            "meanMs": 22.45030625000004,
+            "medianMs": 21.667550000000574,
+            "p95Ms": 31.6148749999993,
+            "solvesPerSecond": 11.135705554128,
+            "calls": 23.25,
+            "solvedByTotalSearchCalls": {
+              "8": 1,
+              "11": 1,
+              "15": 3,
+              "23": 4
+            }
+          }
+        },
+        "push": {
+          "guided": {
+            "requests": 16,
+            "solved": 11,
+            "success": 0.6875,
+            "meanMs": 23.429193750000024,
+            "medianMs": 22.00290000000041,
+            "p95Ms": 35.47060000000056,
+            "solvesPerSecond": 29.34373275222069,
+            "calls": 23.6875,
+            "solvedByTotalSearchCalls": {
+              "8": 9,
+              "11": 9,
+              "15": 10,
+              "23": 11
+            }
+          },
+          "initial": {
+            "requests": 16,
+            "solved": 1,
+            "success": 0.0625,
+            "meanMs": 30.757318749999968,
+            "medianMs": 29.278049999999894,
+            "p95Ms": 40.24285000000032,
+            "solvesPerSecond": 2.03203668395185,
+            "calls": 23.0625,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 0,
+              "15": 1,
+              "23": 1
+            }
+          },
+          "uniform": {
+            "requests": 16,
+            "solved": 5,
+            "success": 0.3125,
+            "meanMs": 22.6222249999999,
+            "medianMs": 20.730249999999614,
+            "p95Ms": 31.77455000000009,
+            "solvesPerSecond": 13.813848991423319,
+            "calls": 23.3125,
+            "solvedByTotalSearchCalls": {
+              "8": 0,
+              "11": 4,
+              "15": 5,
+              "23": 5
+            }
+          }
+        }
+      }
+    }
+  },
+  "labels": {
+    "validation": {
+      "disagreements": 66,
+      "mujoco": {
+        "requests": 48,
+        "actions": 1536,
+        "hits": 57,
+        "mixed": 26,
+        "sha256": "50baecd5a34246a6cc222f30e551bf294bf3fb46fc2aa8aec54c793886c0c5ac"
+      },
+      "rapier": {
+        "requests": 48,
+        "actions": 1536,
+        "hits": 113,
+        "mixed": 36,
+        "sha256": "95846f109a50db0ab97ad18d7518a563ee01a542a590cffab1db1ce0ac58dcff"
+      }
+    },
+    "train": {
+      "disagreements": 367,
+      "mujoco": {
+        "requests": 384,
+        "actions": 12288,
+        "hits": 440,
+        "mixed": 185,
+        "sha256": "de8a30f37cbd3ce00d9a9e1de91876cf9db6a8539f3525cb3ab22528e67bdaae"
+      },
+      "rapier": {
+        "requests": 384,
+        "actions": 12288,
+        "hits": 651,
+        "mixed": 234,
+        "sha256": "906d578ed1ffcbd8e1240bc6aa91e77016b084705cb9e203e34b49e2853cb59c"
+      }
+    }
+  },
+  "agreement": {
+    "train": {
+      "neither": 11559,
+      "rapierOnly": 289,
+      "both": 362,
+      "mujocoOnly": 78,
+      "mujoco": {
+        "hit": 182,
+        "near": 87,
+        "push": 171
+      },
+      "rapier": {
+        "hit": 259,
+        "near": 163,
+        "push": 229
+      }
+    },
+    "validation": {
+      "neither": 1418,
+      "rapierOnly": 61,
+      "both": 52,
+      "mujocoOnly": 5,
+      "mujoco": {
+        "hit": 21,
+        "near": 13,
+        "push": 23
+      },
+      "rapier": {
+        "hit": 41,
+        "near": 27,
+        "push": 45
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Choosing a model by objective</title>
+<style>/*THEME*/
+header a{text-transform:none;letter-spacing:0}.pos{color:#086b58}.neg{color:#a43c21}
+#summary{margin:18px 0}#engine{max-width:310px}small{display:block}
+.highlight{background:#e1ede8}.best{background:#daf2e9}
+#detail{border-bottom:1px solid #cad8d5;padding-bottom:16px}
+#options{background:#f2f5f4;border-radius:8px;padding:12px}
+#options label:last-child{flex:2}#bars b{background:#688a95}#bars .best b{background:#1d796b}
+#bars .new b{background:#b77339}#bars i{width:75px}
+em{font-size:12px;font-style:normal;background:#edf0ee;border-radius:4px;padding:4px}
+#cases{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button{border:none;font:inherit;cursor:pointer;background:#154b46;color:white;padding:6px 14px;border-radius:7px}
+</style>
+<main>
+<header><span>Afterimage / Development</span><a href="development.html">Original baselines ↗</a></header>
+<h1>When should the model change?</h1>
+<p>Each scenario starts with two demonstrations. The hybrid uses average position error to pick one model. The goal-aware rule also weighs final position, velocity or contact timing, depending on the objective.</p>
+<label>Simulator<select id="engine"><option value="rapier">Rapier · Impulse control</option><option value="mujoco">MuJoCo · Motor control</option></select></label>
+<div class="grid" id="summary" aria-live="polite"></div>
+<article>
+<h2>Did model changes help?</h2>
+<p id="headline"></p>
+<div class="scroll"><table><thead><tr><th>Objective</th><th>Requests</th><th>Hybrid</th><th>Goal-aware</th><th>Δ points</th><th>Model changes</th><th>Action changes</th><th>Wins / losses</th></tr></thead><tbody id="signals"></tbody></table></div>
+<small>Wins count new best choices. Losses count previously correct choices that became wrong. Average rates give each world equal weight, while counts are raw. Goal-aware scoring leaves rise, waypoint, midpoint and avoid unchanged.</small>
+</article>
+<article>
+<h2>Inspect every changed action</h2>
+<p>The tables below include every informative request where the primary rule changed the chosen action. The native simulator’s results were hidden until after selection.</p>
+<div id="options" class="grid">
+<label>Objective<select id="objective"></select></label>
+<label>Outcome<select id="outcome"><option value="all">Any change</option><option value="win">Became correct</option><option value="loss">Became wrong</option><option value="other">Same correctness</option></select></label>
+<label>Episode<select id="case"></select></label></div>
+<p id="cases"><button id="prev">← Previous</button><button id="next">Next →</button><span id="counter"></span></p>
+<div id="inspect">
+<p id="detail"></p>
+<div class="scroll"><table><thead><tr><th>Selector</th><th>Selected model</th><th>Mean path error</th><th id="metric">Signal</th><th>Action</th><th>Native regret</th></tr></thead><tbody id="models"></tbody></table></div>
+<h3>Cost of each action</h3>
+<small>Lower is better. Bars show relative cost within each column. Values show the raw objective cost, which may be negative for maximization. Rows in green are within 0.01 of the true minimum.</small>
+<div class="scroll"><table><thead><tr><th>Action</th><th>Hybrid forecast</th><th>Goal-aware forecast</th><th>Native outcome</th></tr></thead><tbody id="bars"></tbody></table></div>
+</div>
+</article>
+<article>
+<h2>What changes with more simulations?</h2>
+<div class="scroll"><table><thead><tr><th>Selection rule</th><th>Rollouts / episode</th><th>Best first ↑</th><th>Best in top 3 ↑</th><th>Regret ↓</th><th>95% interval for Δ best first</th></tr></thead><tbody id="budget"></tbody></table></div>
+<p>Each menu has 12 actions. Counts assume every goal is served and identical forecasts are reused. They exclude demonstration calibration. Extra rollouts use the same actions under additional models. Weighted methods favor models with smaller demonstration errors and choose the model whose recommended action has the lowest weighted predicted regret.</p>
+<small>Intervals are paired world bootstrap estimates in percentage points vs the hybrid. Additional rules are exploratory. The held-out final panel remains untouched.</small>
+</article>
+<a href="goal-selection.json">Selector metrics</a> · <a href="goal-risk.json">Forecast comparison</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const el=id=>document.getElementById(id), fmt=x=>x.toFixed(3), pct=x=>(100*x).toFixed(2)+'%'
+const delta=x=>(x>0?'+':'')+(100*x).toFixed(2)
+const interval=x=>x.interval95.map(delta).join(' to ')
+const mean=xs=>(xs[0]+xs[1])/2
+const current=()=>data[el('engine').value]
+const tile=(text,label)=>'<section><strong>'+text+'</strong>'+label+'</section>'
+const tr=(cells,style='')=>'<tr class="'+style+'"><td>'+cells.join('</td><td>')+'</td></tr>'
+const loss=(xs,i)=>(xs[i]-Math.min(...xs))/Math.max(1e-12,Math.max(...xs)-Math.min(...xs))
+const status=r=>{
+ const best=Math.min(...r.actual)+.01, [a,b]=r.actions.map(i=>r.actual[i]<=best)
+ return a===b?'other':a?'loss':'win'
+}
+const labels={hybrid:'Current hybrid',goal:'Goal-aware',veto:'Two-model veto on changes',physics:'Nominal + analytic',two:'Best two by replay',twoGoal:'Best two + goal errors',equal:'Three · equal weights',trust:'Three · replay weights',trustGoal:'Three · replay + goal errors'}
+let filtered=[]
+function update(){
+ const d=current(),g=d.group,a=g.arms.goal,b=g.arms.hybrid
+ el('summary').innerHTML=tile(g.worlds,'Worlds')+tile(g.count.toLocaleString('en-US'),'Informative requests')+tile(pct(b.top1),'Current hybrid')+tile(pct(a.top1),'Goal-aware')
+ el('headline').textContent='The new rule changed models on '+a.modelChanges+' requests. It changed the action on '+a.actionChanges+' of those, with '+a.wins+' wins and '+a.losses+' losses. The 95% interval for the best-action change is '+interval(a.top1Diff)+' percentage points.'
+ el('signals').innerHTML=d.signals.map(([key,n,old,m])=>tr([key,n,pct(old.top1),pct(m.top1),'<span class="'+(m.top1>=old.top1?'pos':'neg')+'">'+delta(m.top1Diff.delta)+'</span>',m.modelChanges,m.actionChanges,m.wins+' / '+m.losses])).join('')
+ el('budget').innerHTML=Object.entries(labels).map(([key,label])=>{
+  const m=d.risk[key]
+  return tr([label,(12*d.menus[key]/d.episodes).toFixed(2),pct(m.top1),pct(m.top3),pct(m.regret),key==='hybrid'?'—':interval(m.diff)],key==='hybrid'?'highlight':'')
+ }).join('')
+ el('objective').replaceChildren(new Option('All objectives','all'),...[...new Set(d.cases.map(x=>x.goal))].sort().map(k=>new Option(k,k)))
+ el('outcome').value='all'
+ filter()
+}
+function filter(){
+ filtered=current().cases.filter(c=>(el('objective').value==='all'||el('objective').value===c.goal)&&(el('outcome').value==='all'||el('outcome').value===status(c)))
+ el('case').replaceChildren(...filtered.map((c,i)=>new Option((i+1)+' · '+c.family+' · '+c.goal+' · '+c.seconds+' s',i)))
+ render()
+}
+function render(){
+ const idx=el('case').selectedIndex, c=filtered[idx]
+ el('inspect').hidden=!c
+ el('counter').textContent=c?(idx+1)+' of '+filtered.length:'No matching action changes.'
+ if(!c)return
+ const signal={contact:'First contact error',endpoint:'Final position error',settle:'Late velocity error',brake:'Final velocity error'}[c.signal]
+ const units=c.signal==='endpoint'?' m':c.signal==='contact'?' of horizon':' m/s'
+ el('detail').textContent=({win:'Became correct',loss:'Became wrong',other:'Unchanged correctness'})[status(c)]+' · '+c.family+' · '+c.goal+' · '+c.seconds+' seconds · '+c.id.slice(0,10)
+ el('metric').textContent=signal
+ el('models').innerHTML=c.models.map((model,i)=>tr([i?'Goal-aware':'Hybrid',model,mean(c.overall[i]).toPrecision(4)+' m',mean(c.errors[i]).toPrecision(4)+units,'#'+(1+c.actions[i]),pct(loss(c.actual,c.actions[i]))])).join('')
+ const bar=(xs,i)=>'<i><b style="width:'+pct(loss(xs,i))+'"></b></i>'+fmt(xs[i])
+ el('bars').innerHTML=c.actual.map((v,i)=>tr(['#'+(i+1)+(i===c.actions[0]?' <em>Hybrid</em>':i===c.actions[1]?' <em>Goal-aware</em>':''),bar(c.predicted[0],i),bar(c.predicted[1],i),bar(c.actual,i)],v<=Math.min(...c.actual)+.01?'best':i===c.actions[1]?'new':'')).join('')
+}
+el('engine').onchange=update
+el('objective').onchange=el('outcome').onchange=filter
+el('case').onchange=render
+for(const [id,step] of [['prev',-1],['next',1]])el(id).onclick=()=>{
+ if(!filtered.length)return
+ el('case').selectedIndex=(el('case').selectedIndex+step+filtered.length)%filtered.length
+ render()
+}
+update()
+</script></html>

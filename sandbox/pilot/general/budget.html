@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Adaptive simulation budgeting</title>
+<style>/*THEME*/
+header a{text-transform:none;letter-spacing:0}
+#summary{margin:20px 0}h2{font-size:23px}.active{background:#e3f3ed}
+section small{display:block}#bar{height:26px;background:#b6d6cf;border-radius:5px;overflow:hidden}
+#bar b{background:#145348}#outcome{margin-top:10px}
+#times i{width:92px}#times b{background:#68859b}#times .active b{background:#145348}
+#axis{display:flex;justify-content:space-between;font-size:13px;padding:8px 0}
+td{font-variant-numeric:tabular-nums}#detail{max-width:300px}
+</style>
+<main>
+<header><span>Afterimage / Development</span><a href="goal-selection.html">Model selection ↗</a></header>
+<h1>Is a second forecast worth it?</h1>
+<p>The hybrid simulates 12 candidate actions with its best model. An adaptive policy can run the same actions again with a second model. Change the budget to compare how often each rule spends those extra simulations.</p>
+<div class="grid">
+<label>Simulator<select id="engine"><option value="rapier">Rapier · Impulses</option><option value="mujoco">MuJoCo · Motor commands</option></select></label>
+<label>Simulation policy<select id="policy">
+<option value="hybrid">Hybrid · Always one model</option>
+<option value="tight">Tight · 75% threshold</option>
+<option value="adaptive" selected>Adaptive · 50% threshold</option>
+<option value="conservative">Conservative · 25% threshold</option>
+<option value="certified">Skip only with a guarantee</option>
+<option value="two">Always two models</option>
+</select></label></div>
+<div class="grid" id="summary" aria-live="polite"></div>
+<article>
+<h2>Second forecasts</h2>
+<div id="bar"><b></b></div><div id="axis"></div>
+<p id="rule"></p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Extra menus</th><th>Mean rollouts</th><th>Best first ↑</th><th>Best in top 3 ↑</th><th>Regret ↓</th></tr></thead><tbody id="rules"></tbody></table></div>
+<small>One menu is 12 simulations. Multiple goals can share the same forecasts. Ranking rates average informative requests within each world and then weight each world equally. The best action in a menu may still miss the goal.</small>
+</article>
+<article>
+<h2>Latency on the RTX 3050 laptop</h2>
+<div class="grid">
+<label>Timing study<select id="study"><option value="overlap">Follow-up · Parallel calibration</option><option value="timing">Original · Parallel candidates</option></select></label>
+<label>Forecast horizon<select id="horizon"><option value="all">Balanced sample</option><option value="1.5">1.5 seconds</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>CPU execution</th><th>Median</th><th>Mean</th><th>p90</th></tr></thead><tbody id="times"></tbody></table></div>
+<small id="timingNote"></small>
+</article>
+<article>
+<h2>What did the 50% rule change?</h2>
+<p id="outcome"></p>
+<label>Break down by<select id="detail">
+<option value="family">World family</option><option value="goal">Objective</option><option value="horizon">Horizon in seconds</option><option value="environment">Environment familiarity</option><option value="mechanism">Mechanism familiarity</option>
+</select></label>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Requests</th><th>Hybrid</th><th>Adaptive</th><th>Two models</th><th>Corrected</th><th>Made wrong</th><th>Missed gains</th></tr></thead><tbody id="groups"></tbody></table></div>
+<small>Counts compare first choices against native outcomes. A missed gain means that running both models would have fixed a hybrid error. This panel always shows the primary 50% rule. Subgroups are exploratory.</small>
+</article>
+<a href="adaptive-budget.json">All scores</a> · <a href="budget-timing.json">Raw measurements</a> · <a href="development.html">Original baselines</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const names={hybrid:'Hybrid',tight:'Tight',adaptive:'Adaptive',conservative:'Conservative',certified:'Guaranteed skip',two:'Two models'}
+const pct=x=>(100*x).toFixed(2)+'%'
+const ms=x=>Math.round(x)+' ms'
+const tile=(x,desc)=>'<section><strong>'+x+'</strong>'+desc+'</section>'
+const row=(cells,active=false)=>'<tr class="'+(active?'active':'')+'"><td>'+cells.join('</td><td>')+'</td></tr>'
+function render(){
+ const d=data[el('engine').value], selected=el('policy').value, g=d.groups.all
+ const {episodes,extraMenus}=d.budget[selected], a=g.arms[selected]
+ el('summary').innerHTML=tile(episodes,'Episodes')+tile((12*(1+extraMenus/episodes)).toFixed(2),'Rollouts per episode')+tile(pct(a.top1),'Best action first')+tile(pct(a.regret),'Normalized regret')
+ el('bar').firstElementChild.style.width=pct(extraMenus/episodes)
+ el('axis').innerHTML='<span>'+extraMenus+' ran both</span><span>'+(episodes-extraMenus)+' skipped the second</span>'
+ el('rule').textContent=({two:'Always evaluate the two best models from demonstration replay.',hybrid:'Trust the model with the lowest mean demonstration error.',certified:'Skip the second forecast only when its maximum possible influence cannot change the chosen model.'})[selected]||'Run both if the best demonstration error is at least '+({adaptive:50,tight:75,conservative:25})[selected]+'% of the runner-up’s error, the two replays differ by at least 1 cm on average, and at least one goal could change its first choice.'
+ el('rules').innerHTML=Object.entries(names).map(([k,v])=>{
+  const b=d.budget[k],x=g.arms[k]
+  return row([v,b.extraMenus,(12*(1+b.extraMenus/episodes)).toFixed(2),pct(x.top1),pct(x.top3),pct(x.regret)],k===selected)
+ }).join('')
+ const h=el('horizon').value
+ const center=t=>h==='all'?t.medianMs:t.horizons[h]
+ const study=el('study').value, timings=d[study]
+ const widest=Math.max(...Object.values(timings).map(center))
+ el('times').innerHTML=Object.entries(timings).map(([key,t])=>{
+  const k=key.replace(/^(parallel|overlap)_/,'')
+  const mode=key===k?'Serial':key.startsWith('overlap_')?'Replays + candidates':'Candidates only'
+  return row([names[k],mode,'<i><b style="width:'+pct(center(t)/widest)+'"></b></i>'+ms(center(t)),h==='all'?ms(t.meanMs):'—',h==='all'?ms(t.p90Ms):'—'],k===selected)
+ }).join('')
+ el('timingNote').textContent='Only measured configurations are shown. Warm calibration, simulation and ranking for all goals, with '+timings.hybrid.episodes+' episodes and '+(study==='timing'?'two runs':'one run')+' per method. Parallel modes use three CPU workers. Mean and p90 weight all horizons equally. Compare within a study because machine load varied.'
+ const changes=g.changes
+ el('outcome').textContent='Running the second model fixed '+changes['ran/gain']+' mistakes and introduced '+changes['ran/loss']+'. Skipping it missed '+changes['skipped/gain']+' potential fixes and avoided '+changes['skipped/loss']+' errors.'
+ const detail=el('detail').value+'/'
+ el('groups').innerHTML=Object.entries(d.groups).filter(([k])=>k.startsWith(detail)).map(([k,v])=>{
+  const x=v.arms,c=v.changes
+  return row([k.slice(detail.length),v.count,pct(x.hybrid.top1),pct(x.adaptive.top1),pct(x.two.top1),c['ran/gain']||0,c['ran/loss']||0,c['skipped/gain']||0])
+ }).join('')
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render)
+render()
+</script></html>

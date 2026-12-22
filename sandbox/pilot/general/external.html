@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Frozen import test</title>
+<style>/*THEME*/
+header span{align-self:center}article small{display:block;margin-top:8px}
+h1{margin-bottom:10px}h2{font-size:22px}.green{background:#e1f2eb}.bad{color:#95351b}
+#summary{margin-top:15px}#inspect{background:#edf4f1;border-radius:10px;padding:16px;margin-top:16px}
+#source{overflow-wrap:anywhere}tr.sel{background:#e9f1ef}td button{font:inherit;border:none;background:none;color:#0f6557;cursor:pointer;text-decoration:underline;padding:0}
+table i{height:8px;width:76px}.legend{display:flex;flex-wrap:wrap;gap:16px;color:#486266;font-size:13px}
+.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:5px}
+#timeplot{overflow:auto}#timeplot svg{min-width:620px;display:block;max-width:100%}
+#timeplot text{font:13px system-ui;fill:#365154}#timeplot .small{font-size:11px}
+details{padding:12px 0}summary{font-weight:600;cursor:pointer}
+</style>
+<main>
+<header><span>Afterimage / Imported worlds</span><mark>Frozen test · 120 Hz</mark></header>
+<h1>When does a second forecast pay off?</h1>
+<p>The same three planners ran in 16 external triangle scenes and five external robot or control models. The hybrid checks 12 actions with one model. Adaptive can run a second model on the same actions. Always two checks both every time.</p>
+<div class="grid">
+<label>Imported inputs<select id="engine"><option value="rapier">Rapier · OBJ and GLB scenes</option><option value="mujoco">MuJoCo · Gymnasium MJCF</option></select></label>
+<label>Time comparison<select id="horizon"><option value="both">Average per world</option><option value="1.5">1.5 s episode</option><option value="3">3 s episode</option></select></label>
+</div>
+<div id="summary" class="grid"></div>
+<article>
+<h2>Ranking quality and speed</h2>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Best first ↑</th><th>Best in top 3 ↑</th><th>Regret ↓</th><th>Rollouts</th><th>Median</th><th>Mean</th><th>p90</th></tr></thead><tbody id="overall"></tbody></table></div>
+<p id="difference"></p>
+<p id="random"></p>
+<small id="note"></small>
+</article>
+<article>
+<h2>Time per world</h2>
+<div class="legend"><span style="--c:#4669ad">Hybrid</span><span style="--c:#14785f">Adaptive</span><span style="--c:#be702c">Always two</span></div>
+<div id="timeplot"></div>
+<small>The horizontal axis is logarithmic. Farther right takes longer. The horizon switch above affects this chart and the world table below. Each horizon averages four episodes per world.</small>
+</article>
+<article>
+<h2>Inspect a world</h2>
+<div class="scroll"><table><thead><tr><th>File</th><th id="size"></th><th>Run twice</th><th>Hybrid</th><th>Adaptive</th><th>Always two</th><th>Adaptive time</th></tr></thead><tbody id="worlds"></tbody></table></div>
+<div id="inspect"><label>Selected file<select id="pick"></select></label><p id="source"></p><p id="description"></p>
+<div class="scroll"><table><thead><tr><th>Episode</th><th>Extra menu</th><th>Fixes available</th><th>Errors introduced by two</th><th>Hybrid time</th><th>Adaptive time</th><th>Two time</th></tr></thead><tbody id="episodes"></tbody></table></div>
+<small>A fix is a request where two models picked a best action after the hybrid missed. Adaptive gets these fixes and incurs the extra errors only if it runs both.</small></div>
+</article>
+<article>
+<h2>Where the rule helped</h2>
+<label>Group requests by<select id="group"><option value="goal">Objective</option><option value="horizon">Horizon</option><option value="decision">Budget decision</option><option value="variation">Hidden physics</option></select></label>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Worlds</th><th>Requests</th><th>Hybrid</th><th>Adaptive</th><th>Always two</th><th>Δ vs two</th></tr></thead><tbody id="groups"></tbody></table></div>
+<small>Group results are exploratory. Each file counts once after averaging its informative requests. Request counts share action forecasts, so they are not independent tests. Δ is the best-first rate difference in percentage points.</small>
+</article>
+<details><summary>Files excluded before evaluation</summary><ul id="excluded"></ul></details>
+<a href="external-budget.json">Detailed results</a> · <a href="external-sources.json">Source fingerprints</a> · <a href="external-freeze.json">Frozen files</a> · <a href="adaptive-budget.html">Development study</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const label={hybrid:'Hybrid',adaptive:'Adaptive',two:'Always two'}
+const names=Object.keys(label),cols=['#4669ad','#14785f','#be702c']
+const pct=x=>(x*100).toFixed(2)+'%'
+const delta=x=>(x>0?'+':'')+(x*100).toFixed(2)
+const time=x=>x>=1000?(x/1000).toFixed(2)+' s':x.toFixed(0)+' ms'
+const fmt=x=>x.toLocaleString('en-US')
+const tile=(v,s)=>'<section><strong>'+v+'</strong>'+s+'</section>'
+const tr=(arr,cls='')=>'<tr class="'+cls+'"><td>'+arr.join('</td><td>')+'</td></tr>'
+const rap=()=>el('engine').value==='rapier'
+const get=()=>data.runs[el('engine').value]
+const title=f=>f.id.replace(/^.*?-/,'').replaceAll('_',' ')
+const files=()=>[...get().files].sort((a,b)=>rap()?a.triangles-b.triangles:a.id.localeCompare(b.id))
+const duration=(f,m)=>{
+ const group=f.timed.filter(t=>el('horizon').value==='both'||String(t.seconds)===el('horizon').value)
+ return group.reduce((a,t)=>a+t.ms[m],0)/group.length
+}
+function figure(items){
+ const nums=items.flatMap(f=>names.map(m=>duration(f,m)))
+ const lo=Math.log10(Math.min(...nums))-.08, hi=Math.log10(Math.max(...nums))+.08
+ const x=n=>236+(Math.log10(n)-lo)*605/(hi-lo)
+ const height=items.length*36+52
+ let body='<svg viewBox="0 0 935 '+height+'" role="img" aria-label="Paired timings in milliseconds by world">'
+ for(let k=Math.floor(lo);k<=Math.ceil(hi);k++)for(const mult of [1,2,5]){
+  const value=10**k*mult, pos=x(value)
+  if(pos<225||pos>860)continue
+  body+='<path stroke="#dbe7e3" d="M'+pos+' 26V'+(height-8)+'"/><text x="'+pos+'" y="17" text-anchor="middle">'+time(value)+'</text>'
+ }
+ items.forEach((f,i)=>{
+  const y=46+i*36
+  body+='<text x="0" y="'+(y+4)+'">'+title(f)+'</text>'
+  const ordered=names.map(m=>duration(f,m))
+  body+='<path stroke="#aec3c4" d="M'+x(Math.min(...ordered))+' '+y+'H'+x(Math.max(...ordered))+'"/>'
+  names.forEach((m,j)=>{body+='<circle cx="'+x(ordered[j])+'" cy="'+(y+7*(j-1))+'" r="4.2" fill="'+cols[j]+'"><title>'+label[m]+' · '+time(ordered[j])+'</title></circle>'})
+  body+='<text x="930" y="'+(y+4)+'" text-anchor="end" class="small">'+time(ordered[1])+'</text>'
+ })
+ el('timeplot').innerHTML=body+'</svg>'
+}
+function inspect(){
+ const list=files(),f=list.find(x=>x.id===el('pick').value)
+ el('size').textContent=rap()?'Triangles':'Requests'
+ el('worlds').innerHTML=list.map((w,i)=>tr(['<button type="button" data-i="'+i+'">'+title(w)+'</button>',fmt(rap()?w.triangles:w.informative),w.extra+'/8',...names.map(m=>w.informative?pct(w.top[m].top1):'—'),time(duration(w,'adaptive'))],w.id===f.id?'sel':'')).join('')
+ for(const b of el('worlds').querySelectorAll('button'))b.onclick=()=>{el('pick').selectedIndex=Number(b.dataset.i);inspect()}
+ el('source').innerHTML='<a href="'+encodeURI(f.source)+'" target="_blank" rel="noopener">'+f.id+' ↗</a> · '+f.informative+' informative requests'
+ el('description').textContent=rap()?f.contactRollouts+' of 96 native actions contacted the imported mesh. Geometry alone occupies '+(f.meshBytes/1e6).toFixed(2)+' MB in each worker message. The hybrid sends it eight times, always two sends it eleven times.':'Each trial changes one link’s mass and inertia. The control file was imported at a standardized 120 Hz. The actuator and joint definitions come from the original model.'
+ el('episodes').innerHTML=f.episodes.map((e,i)=>{
+  const timing=f.timed.find(t=>t.index===i)
+  const name=rap()?['Mass','Quadratic drag','Bounce + friction','Shear'][Math.floor(i/2)]:('Start '+(Math.floor(i/2)+1))
+  return tr([name+' · '+(i%2?'B':'A'),e.second?'Yes':'No',e.changes.gain||0,e.changes.loss||0,...names.map(m=>timing?time(timing.ms[m]):'—')],e.second?'green':'')
+ }).join('')
+}
+function group(){
+ const k=el('group').value, prefix=(k==='variation'?(rap()?'mechanism':'payload'):k)+'/'
+ el('groups').innerHTML=Object.entries(get().groups).filter(([k])=>k.startsWith(prefix)).map(([n,g])=>tr([n.slice(prefix.length),g.worlds,g.count,...names.map(m=>pct(g.arms[m].top1)),delta(g.delta.delta)])).join('')
+}
+function update(){
+ const d=get(),g=d.groups.all,a=g.arms.adaptive,items=files(),t=d.timing
+ el('summary').innerHTML=tile(items.length,'External worlds')+tile(fmt(g.count),'Informative requests')+tile(pct(a.top1),'Adaptive best first')+tile(d.second+' / '+d.episodes,'Second forecasts')
+ el('overall').innerHTML=names.map(m=>tr([label[m],pct(g.arms[m].top1),pct(g.arms[m].top3),pct(g.arms[m].regret),fmt(d.rollouts[m]),time(t[m].median),time(t[m].mean),time(t[m].p90)],m==='adaptive'?'green':'')).join('')
+ const rel=g.delta
+ el('difference').textContent='Adaptive minus always two was '+delta(rel.delta)+' percentage points in best-first rate. The paired 95% interval across worlds was '+rel.interval95.map(delta).join(' to ')+'.'
+ el('random').textContent='Spending the same number of extra forecasts randomly within each world and horizon would average '+pct(d.random.top1)+'. Adaptive differed by '+delta(d.vsRandom.delta)+' percentage points (95% interval '+d.vsRandom.interval95.map(delta).join(' to ')+').'
+ el('note').textContent='Best first accepts an action within 0.01 of the minimum native cost. Regret is the fraction of the available cost range lost. Timing covers '+t.episodes+' paired episodes with warm workers, calibration, simulation and ranking on the RTX 3050 laptop. '+(rap()?'Imported scenes supply collision geometry. Moving bodies and hidden forces come from the benchmark.':'Five files give limited evidence of transfer. Their original task rewards were replaced by the same goals used for development.')
+ const keep=el('pick').value
+ el('pick').replaceChildren(...items.map(w=>new Option(w.id,w.id)))
+ if(items.some(w=>w.id===keep))el('pick').value=keep
+ figure(items)
+ inspect()
+ group()
+}
+el('engine').onchange=el('horizon').onchange=update
+el('pick').onchange=inspect
+el('group').onchange=group
+el('excluded').innerHTML=data.excluded.map(e=>'<li>'+e.id+' · '+e.excluded+'</li>').join('')
+update()
+</script></html>

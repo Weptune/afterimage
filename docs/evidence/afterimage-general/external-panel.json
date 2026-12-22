@@ -1,0 +1,280 @@
+{
+  "version": "external-budget-v1",
+  "sources": "4ae7e39d2fe19ac5c9f433591b2ac77fc072903b12ff21d00c7e02b4501ab1dc",
+  "freeze": "6f9be7eabc2b64ac212f64da26986226a8d7c7bc509f271a74857d5283ad1fcd",
+  "panel": [
+    {
+      "id": "recastnavigation-dungeon",
+      "geometry": "17fc0c7848321747af9c88aa1e0e87263ea9ccad8c960cff1c82fa6d3df9490d",
+      "original": "17fc0c7848321747af9c88aa1e0e87263ea9ccad8c960cff1c82fa6d3df9490d",
+      "zUp": false,
+      "triangles": 10133,
+      "engine": "rapier",
+      "mesh": "069f3b6d31d48a22ab77e8b804d87359f958399db99751340c7be92d7ca9b7f4",
+      "public": "304606ef34e1bee0c6155959650dc63ab460e905422c6569ae971d196baf9279",
+      "private": "05172ff47329f9fadcf36b87d27731618241d71e456fb0a5f62aa92598e15ad2"
+    },
+    {
+      "id": "recastnavigation-nav_test",
+      "geometry": "4092225fc964d72d1803bc8c5588c1021fc25d8d6f75533d0920ba1f2fff0c43",
+      "original": "4092225fc964d72d1803bc8c5588c1021fc25d8d6f75533d0920ba1f2fff0c43",
+      "zUp": false,
+      "triangles": 1612,
+      "engine": "rapier",
+      "mesh": "63e1e6ab0e46691b58bd144f2876663c187e3f9c87a9a8d341d1e2e4b03f4988",
+      "public": "1aada03d836dc759e04cac5829004d3dd962608ede123ce0364b1017eb6d516c",
+      "private": "a900c60371209ee947abfbb37a0c44d7983435f8e4d40ac11848f0571019340d"
+    },
+    {
+      "id": "recastnavigation-undulating",
+      "geometry": "292426aa35427309a3efe004f9fb37a0ca606bbe9f2945243fb2251ccfd96c0b",
+      "original": "292426aa35427309a3efe004f9fb37a0ca606bbe9f2945243fb2251ccfd96c0b",
+      "zUp": false,
+      "triangles": 5202,
+      "engine": "rapier",
+      "mesh": "0c5f1f76901f9726077756f01bc19f292bbbe6ae9655904362a852e781227bc5",
+      "public": "217ce95c6235cc8f31c40604136acf51855345a5e56d70b2b35f6b645cdbfe23",
+      "private": "7220555d49dbc605fdf28f66c842d2a7157537c63b31640030e44cf8c04389e8"
+    },
+    {
+      "id": "recast4j-bridge",
+      "geometry": "ac21416a93b9af5d89ff03c94db7bcc39fddaf4aebfeb8e518619b7746a2a923",
+      "original": "ac21416a93b9af5d89ff03c94db7bcc39fddaf4aebfeb8e518619b7746a2a923",
+      "zUp": false,
+      "triangles": 54,
+      "engine": "rapier",
+      "mesh": "baf8e434205c7c9bbe492cdec9c6fa36bfeacbb6044edbb889300748e6fb041b",
+      "public": "79562df0586df6bba0ef55c708717e87e2824a096e07aad96908c31557805290",
+      "private": "cd8470c78a0e5aefca7b3484be104868ec75ca30c47e9d874931f954bc06261c"
+    },
+    {
+      "id": "recast4j-convex",
+      "excluded": "No visible triangle meshes found.",
+      "engine": "rapier"
+    },
+    {
+      "id": "recast4j-house",
+      "geometry": "d46238600abf1b4dfbbdf82364f092c266f73575c5db374cae857679cecc33bd",
+      "original": "d46238600abf1b4dfbbdf82364f092c266f73575c5db374cae857679cecc33bd",
+      "zUp": false,
+      "triangles": 4494,
+      "engine": "rapier",
+      "mesh": "cd574328112bd3b38f452e22366543ecb8f9376908e21b1f9367d0a7e9b8be18",
+      "public": "b79a0df59b9ddcb7395a0e89b31c9b68b77bd10ff8398dcfa8a7c167f3d5dcc5",
+      "private": "e6f2fbb151fb9ff4b6734f113fc0580ceac8bbed3fbbbb0190cb0e61019557d7"
+    },
+    {
+      "id": "godot-demo-projects-zdm2",
+      "geometry": "a06b7f7ae99778083a629603f7534f24a0c59540a65e0a046c8d2e5cb4af7d0a",
+      "original": "a06b7f7ae99778083a629603f7534f24a0c59540a65e0a046c8d2e5cb4af7d0a",
+      "zUp": false,
+      "triangles": 58772,
+      "engine": "rapier",
+      "mesh": "e47a81aa53fb731be6fad193a4cae02226717f6a7b36679020260fa8317858ff",
+      "public": "4f20621df869832d3797a2566cebfdfc32869a190a816479f26950220a351798",
+      "private": "3c7f288df9ecc8d855663a071f3197588ca22295b87277d206fc7760a0f434be"
+    },
+    {
+      "id": "bullet3-terrain",
+      "geometry": "3ed84301b169f482bba4cc9b25e8a1573cbd90f63086d259da08feaa7616444c",
+      "original": "e1253c64479485e914cf44249772e46ede298d2d78679ff48b158fabbe23703b",
+      "zUp": true,
+      "triangles": 1682,
+      "engine": "rapier",
+      "mesh": "b7523ced1984f8bad102c9ebefddf3d050a3feb9f93a16ba3f79a0e9fe8ef364",
+      "public": "3d2a42c971d2c1550d88687fde73e723a86e324b3784229bc1ea2b8c371cb059",
+      "private": "37a637489eff95493ce0f70c5ef0b394ef4fc34707b30251533c49683e00d6b4"
+    },
+    {
+      "id": "bullet3-stadium",
+      "geometry": "1f726d8b38da7ac214719c85e5fb4dc8ad9d14319b1d8b12898e19d3b0c075c0",
+      "original": "404095dc50aa3528c3f5b57ce55b7bbe1ea42e663906bc98e4c00a3292869405",
+      "zUp": true,
+      "triangles": 11978,
+      "engine": "rapier",
+      "mesh": "50f93097363a1864027c2d7326aabab72ae4894af1c3852227682939dc8f97b7",
+      "public": "472efaf76f7777cabe8628d5ba99559df8ef744caad70ef5c70a81d5ca51d043",
+      "private": "2c3bddeea462f5966f8fe4a70b4d7b4d82b9ee8d8c7d00671414977becde5931"
+    },
+    {
+      "id": "bullet3-torus_with_plane",
+      "geometry": "c28704001d9f4cb853a29ef420bb3489b74f2b51ac310e756b004de9e0bc7a42",
+      "original": "349150997646b409968e08ba5585f687cfb724878be729b8e45d9410c9b5eb8e",
+      "zUp": true,
+      "triangles": 6354,
+      "engine": "rapier",
+      "mesh": "7f7abe815fbe89780a3e0f2f446fe93fa896c128d0623e4b04819967f8cfc47b",
+      "public": "4ca0e29903ac831b062333b188f31a7502e052271bb0a43ebc0ea9060fc56987",
+      "private": "32b85fdbc7bd40d0081997fcf9002c1d993c8f828449191b1e0984ed31d12391"
+    },
+    {
+      "id": "bullet3-samurai_monastry",
+      "geometry": "19ad68b93d8f5e6ef759cb567ba45dc14ae622e049e4eb7273bdd63d9a5f6697",
+      "original": "19ad68b93d8f5e6ef759cb567ba45dc14ae622e049e4eb7273bdd63d9a5f6697",
+      "zUp": false,
+      "triangles": 124789,
+      "engine": "rapier",
+      "mesh": "104a59367a7c345b8e4e2d754495e2702e935fbd7b7bb495fbb004ac58694580",
+      "public": "52a32e4c8895949341e4f6a9dbcc64b93a5001d8ee3f6d64ba6693264fb3861f",
+      "private": "985dee9e52cdf84e7474ec3823e3b879f5c751cecd3f293a14108b70a9eb1b5d"
+    },
+    {
+      "id": "bullet3-sponza_closed",
+      "geometry": "4f9498ef66f44170622a5a641a56f2c92ccba082046d309c1e0c974d4ee9d8d7",
+      "original": "4f9498ef66f44170622a5a641a56f2c92ccba082046d309c1e0c974d4ee9d8d7",
+      "zUp": false,
+      "triangles": 67462,
+      "engine": "rapier",
+      "mesh": "45308f2bd6b6fc5cfb7273d1c5c677b6b0441a40db566f53f0ba256aa9a33e07",
+      "public": "4644f7d1c08c48c271b045be0d43828028490ab0bf537ed0c727db94d6663044",
+      "private": "a1791ac808757d7cd8a5ac90915f9fb0d0fa8e8a5a5e2c591702dcb1724f035c"
+    },
+    {
+      "id": "three.js-dungeon_warkarma",
+      "geometry": "615784ee0041a683e8e83693b62107760120a8cea7603c0f0854db6981879693",
+      "original": "615784ee0041a683e8e83693b62107760120a8cea7603c0f0854db6981879693",
+      "zUp": false,
+      "triangles": 72137,
+      "engine": "rapier",
+      "mesh": "b9e39d7e0148acbcf8933d0a6b0fb49559c774a855dd918822809bf0b555b1ef",
+      "public": "89f89dff75ef67e761a224aaa00abfe33326700412d767366f1b2e69d739270e",
+      "private": "184d7947a12fb1066747e1300c54777f02c339cfb82db21d38edb14a5511835c"
+    },
+    {
+      "id": "three.js-pool",
+      "excluded": "KHR_draco_mesh_compression",
+      "engine": "rapier"
+    },
+    {
+      "id": "engine-cave",
+      "excluded": "KHR_draco_mesh_compression",
+      "engine": "rapier"
+    },
+    {
+      "id": "engine-dry-sand-terrain",
+      "geometry": "68f8bd468b10b9cad6cdb974978dbe4b8dadb4c5c9819ea971b1bd849e897f58",
+      "original": "68f8bd468b10b9cad6cdb974978dbe4b8dadb4c5c9819ea971b1bd849e897f58",
+      "zUp": false,
+      "triangles": 277536,
+      "engine": "rapier",
+      "mesh": "3a1df3fd14ed44581966309ed99f127e4ece5638a005143fceb5fceb1f122a22",
+      "public": "0f5ce22926005d6778db38fbe46056ceedbaeb27c7e30ffd08ec779c5f34ab1e",
+      "private": "f5bb28b415bc9fb717d057e3b45d618b36ded79bd9f47b2dfa85c3995e3dbb97"
+    },
+    {
+      "id": "engine-house",
+      "geometry": "bc0ba797d9235ee25a449a0ffe94926e99875ccad8a79d22d5f0241eb70001aa",
+      "original": "bc0ba797d9235ee25a449a0ffe94926e99875ccad8a79d22d5f0241eb70001aa",
+      "zUp": false,
+      "triangles": 10497,
+      "engine": "rapier",
+      "mesh": "17b6bb9638740d19abe6f455ecdaac017a6e565a8bfe35b8869bc0e75a169f5d",
+      "public": "33c07ea6add9ad708344aaf94e3c5c8c9d24639474e18138a563dcd4fecdae11",
+      "private": "635f0c28a895734be4bfbe5a09c50f306a6698c39a219388acb921af7bc79b14"
+    },
+    {
+      "id": "engine-xr-studio",
+      "excluded": "EXT_meshopt_compression",
+      "engine": "rapier"
+    },
+    {
+      "id": "engine-xr-terrace",
+      "excluded": "EXT_meshopt_compression",
+      "engine": "rapier"
+    },
+    {
+      "id": "three-pathfinding-level",
+      "geometry": "ea12ac74dd65afcfe1635356be6aa08ae036a3ff03f72b9b18bd58c031b3835b",
+      "original": "ea12ac74dd65afcfe1635356be6aa08ae036a3ff03f72b9b18bd58c031b3835b",
+      "zUp": false,
+      "triangles": 1612,
+      "excluded": "Same normalized vertex set as recastnavigation-nav_test",
+      "engine": "rapier"
+    },
+    {
+      "id": "three-pathfinding-tower-big",
+      "excluded": "EXT_meshopt_compression",
+      "engine": "rapier"
+    },
+    {
+      "id": "habitat-sim-simple_room",
+      "geometry": "21d8e2d0c3709e58cd909756ae63ee8753597c25bffcd47ddb48d13255805d07",
+      "original": "21d8e2d0c3709e58cd909756ae63ee8753597c25bffcd47ddb48d13255805d07",
+      "zUp": false,
+      "triangles": 84,
+      "engine": "rapier",
+      "mesh": "a4c4bd9f063ca64c0cbdab30e7714eff42b760b02f3295a72997fe5e9009dcf2",
+      "public": "26be0f563f0aaf7953db49d574810dd1fd3978f56d65d4f5343d28069a07824a",
+      "private": "e1fd071a08a4b047730f9c67eefd653c2dd736b3c3a1fd60d069dc572d27e416"
+    },
+    {
+      "id": "habitat-sim-stage_floor1",
+      "geometry": "0c20c0cb8b40b65759e2cf760c71fa5758d1dbabea138f8b907559fffa7df339",
+      "original": "0c20c0cb8b40b65759e2cf760c71fa5758d1dbabea138f8b907559fffa7df339",
+      "zUp": false,
+      "triangles": 2048,
+      "engine": "rapier",
+      "mesh": "f0329a6bfb41e26f3e7fe8e04286ae99a51059bca081a9c03ac8c1ae1f8413d9",
+      "public": "ee41d281ae9bebf8e300e9e5bdc2070ed35ce1da26ef4eeb3ff34d9750fe593a",
+      "private": "e44ae4c4c1ee3736ba1f03679e07e9afcf0a3f80857e296ea0f3b4e49ef21bb6"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-hopper",
+      "sourceDt": 0.002,
+      "nu": 3,
+      "nv": 6,
+      "payloadLink": 4,
+      "public": "11d45fd4269c99ecd14daa67a2bfb9885c79a46b861317f7b367357ccb23facc",
+      "private": "3356aabb2a746cdd3f0e47c78b2f1318586323105a58dbebbf656459b3943eca"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-inverted_double_pendulum",
+      "sourceDt": 0.01,
+      "nu": 1,
+      "nv": 3,
+      "payloadLink": 3,
+      "public": "eb194a934b405118c8926dbf4aaeb74e286acdde46f5048181e4c294ca17722b",
+      "private": "a428ff4ab348d81113799cab2b58717acec82f1c02e71d277729e0d892f971cd"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-inverted_pendulum",
+      "sourceDt": 0.02,
+      "nu": 1,
+      "nv": 2,
+      "payloadLink": 2,
+      "public": "1ad0348524dc7e12533d2c25ac2f132978466d8890b049bf127a85888f41622f",
+      "private": "57da2b9f47152e52e5b362a5ec3eebaa19e19f254a304537dc1db5e1d1763365"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-point",
+      "sourceDt": 0.02,
+      "nu": 2,
+      "nv": 3,
+      "excluded": "Adapter requires one observable geometry per moving link"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-reacher",
+      "sourceDt": 0.01,
+      "nu": 2,
+      "nv": 4,
+      "payloadLink": 2,
+      "public": "d81514699266ba01cdedac73912371c5b2fa7299c66a90e02a1de516b4c27e9a",
+      "private": "be952ee69980dcc4bab22bcd6b033f23c6956836f765efc6e94ccc9f01a54c32"
+    },
+    {
+      "engine": "mujoco",
+      "id": "Gymnasium-swimmer",
+      "sourceDt": 0.01,
+      "nu": 2,
+      "nv": 5,
+      "payloadLink": 3,
+      "public": "929e530ca71e3b179ffc826b3cdaf4f7d776a95c32a5ca9d8869948094ebd641",
+      "private": "0b954591b27749e4b066bde232a217e71adb35b1dd09b07bf8017f729784a301"
+    }
+  ]
+}

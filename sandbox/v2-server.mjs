@@ -42,7 +42,7 @@ export async function serveModel(req,res){
       chunks.push(chunk)
     }
     const q=JSON.parse(Buffer.concat(chunks).toString())
-    if(!['status','predict'].includes(q.op))return fail(400,'Unknown V2 operation.')
+    if(!['status','predict','propose','scoreLaunches'].includes(q.op))return fail(400,'Unknown V2 operation.')
     if(pending)return fail(429,'V2 is busy. Retry in a moment.')
     if(!worker)launch()
     const result=await new Promise(resolve=>{

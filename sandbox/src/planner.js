@@ -39,12 +39,12 @@ export function automaticLimits(world,goal,seconds){
 
 // First explore full bounds and ballistic intercepts. After each barrier, refine
 // around several good launches. IDs and samples are independent of worker timing.
-export function planner(world,goal,p,proposals=[]){
+export function planner(world,goal,p,proposals=[],refinements=0){
   const {min,max,down,up,heading,spread,count,seconds}=p
   const original=world.items[goal.actor].vel
-  const broad=launches(p,original)
+  const broad=launches(refinements?{...p,count:Math.ceil(count/2)+refinements}:p,original)
   const points=aimPoints(world,goal)
-  const budget=[Math.ceil(count/2),Math.ceil(count/4),Math.floor(count/4)]
+  const budget=[Math.ceil(count/2),refinements||Math.ceil(count/4),Math.floor(count/4)]
   const used=new Set()
   let cursor=0
   const key=v=>v.map(x=>Math.fround(x)||0).join('/')

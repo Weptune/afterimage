@@ -1,0 +1,86 @@
+{
+  "mujoco": {
+    "source": "rapier",
+    "requests": 144,
+    "stats": {
+      "initial": {
+        "solved": 10,
+        "passes": 14,
+        "bySeed": {
+          "12071": 2,
+          "22147": 5,
+          "33113": 3
+        }
+      },
+      "trainedScorer": {
+        "solved": 11,
+        "passes": 12,
+        "bySeed": {
+          "12071": 4,
+          "22147": 3,
+          "33113": 4
+        }
+      },
+      "trainedGenerator": {
+        "solved": 7,
+        "passes": 10,
+        "bySeed": {
+          "12071": 1,
+          "22147": 3,
+          "33113": 3
+        }
+      },
+      "bothTrained": {
+        "solved": 9,
+        "passes": 10,
+        "bySeed": {
+          "12071": 3,
+          "22147": 3,
+          "33113": 3
+        }
+      }
+    }
+  },
+  "rapier": {
+    "source": "mujoco",
+    "requests": 144,
+    "stats": {
+      "initial": {
+        "solved": 32,
+        "passes": 69,
+        "bySeed": {
+          "12071": 9,
+          "22147": 11,
+          "33113": 12
+        }
+      },
+      "trainedScorer": {
+        "solved": 17,
+        "passes": 34,
+        "bySeed": {
+          "12071": 3,
+          "22147": 7,
+          "33113": 7
+        }
+      },
+      "trainedGenerator": {
+        "solved": 29,
+        "passes": 55,
+        "bySeed": {
+          "12071": 12,
+          "22147": 7,
+          "33113": 10
+        }
+      },
+      "bothTrained": {
+        "solved": 14,
+        "passes": 26,
+        "bySeed": {
+          "12071": 2,
+          "22147": 5,
+          "33113": 7
+        }
+      }
+    }
+  }
+}

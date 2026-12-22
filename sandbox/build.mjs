@@ -16,10 +16,13 @@ const bundle = await build({
 })
 const font = readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64')
 const css = read('src/style.css').replace('LOCAL_FONT',font)+'\n'+read('src/explore.css')+'\n'+read('src/compare.css')+'\n'+read('src/mujoco.css')
-const html = read('src/index.html').replace('<!--style-->',()=>'<style>'+css+'</style>')
+const html = read('src/index.html').replace('<!--style-->',()=>'<style>'+css+'\n'+read('src/studio.css')+'</style>')
   .replace('<!--script-->',()=>'<script>'+bundle.outputFiles[0].text+'</script>')
 const notices = ['three','@dimforge/rapier3d-compat','lucide','@fontsource-variable/inter'].map(name=>
   name+'\n'+read('node_modules/'+name+'/LICENSE')).join('\n\n')
 mkdirSync('dist',{recursive:true})
-writeFileSync('dist/Afterimage.html',html+'\n<!--\n'+notices.replaceAll('--','- -')+'\n-->')
-console.log('Built dist/Afterimage.html')
+const standalone=html+'\n<!--\n'+notices.replaceAll('--','- -')+'\n-->'
+writeFileSync('dist/Afterimage.html',standalone)
+writeFileSync('dist/High-arc.html',standalone.replace('<body>','<body data-start="showcase">'))
+writeFileSync('dist/Afterimage-Studies.html',standalone.replace('<body>','<body data-start="studies">'))
+console.log('Built dist/Afterimage.html, dist/Afterimage-Studies.html and dist/High-arc.html')

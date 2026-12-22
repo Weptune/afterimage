@@ -1,0 +1,205 @@
+[
+  {
+    "id": "recastnavigation-dungeon",
+    "file": "files/recastnavigation/dungeon.obj",
+    "url": "https://raw.githubusercontent.com/recastnavigation/recastnavigation/9f4ce64458dfae86e1239c525ddc219c4e9e06f1/RecastDemo/Bin/Meshes/dungeon.obj",
+    "sha256": "6b157db01f8eaa4b0290d18bd8d6515e969f674213de6f3a3e014f82ae1facc4",
+    "size": 390446
+  },
+  {
+    "id": "recastnavigation-nav_test",
+    "file": "files/recastnavigation/nav_test.obj",
+    "url": "https://raw.githubusercontent.com/recastnavigation/recastnavigation/9f4ce64458dfae86e1239c525ddc219c4e9e06f1/RecastDemo/Bin/Meshes/nav_test.obj",
+    "sha256": "ed27fc1a85ef73faa4d0621d640b67842e9081606e732267c662327c35fabc0f",
+    "size": 115059
+  },
+  {
+    "id": "recastnavigation-undulating",
+    "file": "files/recastnavigation/undulating.obj",
+    "url": "https://raw.githubusercontent.com/recastnavigation/recastnavigation/9f4ce64458dfae86e1239c525ddc219c4e9e06f1/RecastDemo/Bin/Meshes/undulating.obj",
+    "sha256": "3207fee6720faa45f9a677e2a64e1be516318efee94cb0c7ef15a55c288fa2ff",
+    "size": 149833
+  },
+  {
+    "id": "recast4j-bridge",
+    "file": "files/recast4j/bridge.obj",
+    "url": "https://raw.githubusercontent.com/recast4j/recast4j/1fbab80fd14cc4e8207068f60702ba31490b8728/recast-demo/src/main/resources/bridge.obj",
+    "sha256": "2beefbb9887349752453a6e673761fee1dcacb8aac1732fe8995e5a355f42207",
+    "size": 1500
+  },
+  {
+    "id": "recast4j-convex",
+    "file": "files/recast4j/convex.obj",
+    "url": "https://raw.githubusercontent.com/recast4j/recast4j/1fbab80fd14cc4e8207068f60702ba31490b8728/recast-demo/src/main/resources/convex.obj",
+    "sha256": "0d0cb98e95950c3c9f077968c922e6fbc7b441aec123e17ad118f194941f04c4",
+    "size": 7574
+  },
+  {
+    "id": "recast4j-house",
+    "file": "files/recast4j/house.obj",
+    "url": "https://raw.githubusercontent.com/recast4j/recast4j/1fbab80fd14cc4e8207068f60702ba31490b8728/recast-demo/src/main/resources/house.obj",
+    "sha256": "618477bc74edc90a97513e427dbc1e300d3b8a53df2cdc46b83a7c02ab47176e",
+    "size": 156062
+  },
+  {
+    "id": "godot-demo-projects-zdm2",
+    "file": "files/godot-demo-projects/zdm2.glb",
+    "url": "https://raw.githubusercontent.com/godotengine/godot-demo-projects/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e/3d/global_illumination/zdm2.glb",
+    "sha256": "d099555ac483c420f4bc7112e43f829f4394cef0152af35921c3f0e5ec998239",
+    "size": 3516596
+  },
+  {
+    "id": "bullet3-terrain",
+    "file": "files/bullet3/terrain.obj",
+    "url": "https://raw.githubusercontent.com/bulletphysics/bullet3/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/data/terrain.obj",
+    "sha256": "13ca221f9c67bf7c40769582b4f5129a2eb7bf23361c59afe1e648a0362aa169",
+    "size": 64449
+  },
+  {
+    "id": "bullet3-stadium",
+    "file": "files/bullet3/stadium.obj",
+    "url": "https://raw.githubusercontent.com/bulletphysics/bullet3/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/data/roboschool/models_outdoor/stadium/stadium.obj",
+    "sha256": "14711a61359c26ad9477a501fa5888fded59fb3c213a45d39d699e91aae85ee6",
+    "size": 1061753
+  },
+  {
+    "id": "bullet3-torus_with_plane",
+    "file": "files/bullet3/torus_with_plane.obj",
+    "url": "https://raw.githubusercontent.com/bulletphysics/bullet3/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/data/torus/torus_with_plane.obj",
+    "sha256": "64424aeb535494fba9694b3e43dec685452a3a53cebfe4b0baf782c181f11dfd",
+    "size": 259983
+  },
+  {
+    "id": "bullet3-samurai_monastry",
+    "file": "files/bullet3/samurai_monastry.obj",
+    "url": "https://raw.githubusercontent.com/bulletphysics/bullet3/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/data/samurai_monastry.obj",
+    "sha256": "8f21dbdea152a1616d9417707f416363149d0d36f42b3623515ca0c5a2f493bd",
+    "size": 10020214
+  },
+  {
+    "id": "bullet3-sponza_closed",
+    "file": "files/bullet3/sponza_closed.obj",
+    "url": "https://raw.githubusercontent.com/bulletphysics/bullet3/d3afe76132fc76b0f9b2359cbaef47a3766e7fbb/data/sponza_closed.obj",
+    "sha256": "56b2395b8811536ec9a39a6428ac0a085f13d22808002025db2543a3365307cd",
+    "size": 6601699
+  },
+  {
+    "id": "Gymnasium-hopper",
+    "file": "files/Gymnasium/hopper.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/hopper.xml",
+    "sha256": "3ce93a055ffdcd83c0c701d2400768e40d2cbb9532f3c4ae33377c27f8b39f9e",
+    "size": 3228
+  },
+  {
+    "id": "Gymnasium-inverted_double_pendulum",
+    "file": "files/Gymnasium/inverted_double_pendulum.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/inverted_double_pendulum.xml",
+    "sha256": "2b4eadf03bd79a8772abd4c1a626b5755747f841801a694ea9528cc49211ba46",
+    "size": 1954
+  },
+  {
+    "id": "Gymnasium-inverted_pendulum",
+    "file": "files/Gymnasium/inverted_pendulum.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/inverted_pendulum.xml",
+    "sha256": "80910a9af85cd47072be82d6f92c5e6a115d0eecc3eb464e58542b285c89fb7f",
+    "size": 1353
+  },
+  {
+    "id": "Gymnasium-point",
+    "file": "files/Gymnasium/point.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/point.xml",
+    "sha256": "d0f71754a08c82fb4421801c56abeab45f7c186aa55f88809909a8ae2ff5c24f",
+    "size": 1815
+  },
+  {
+    "id": "Gymnasium-reacher",
+    "file": "files/Gymnasium/reacher.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/reacher.xml",
+    "sha256": "3fabc64fc738326485a8231a9a649f784090a0c3d8215f8d2ccd6038b8e60cc4",
+    "size": 2323
+  },
+  {
+    "id": "Gymnasium-swimmer",
+    "file": "files/Gymnasium/swimmer.xml",
+    "url": "https://raw.githubusercontent.com/Farama-Foundation/Gymnasium/dba3a9f4e20d054995baa785748260a6f61ae9ff/gymnasium/envs/mujoco/assets/swimmer.xml",
+    "sha256": "25b0d46bf5522920fea6a579353aee39d391ad9e2a0574b53f83704c11b21b12",
+    "size": 2322
+  },
+  {
+    "id": "three.js-dungeon_warkarma",
+    "file": "files/three.js/dungeon_warkarma.glb",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/dc6e1634f733545c368362193f0be0725b603b1d/examples/models/gltf/dungeon_warkarma.glb",
+    "sha256": "cac0fc8c16d107e7ac4e69efde89c2cb6ef4bc66c34456a4dd0923218e5aafb1",
+    "size": 7990584
+  },
+  {
+    "id": "three.js-pool",
+    "file": "files/three.js/pool.glb",
+    "url": "https://raw.githubusercontent.com/mrdoob/three.js/dc6e1634f733545c368362193f0be0725b603b1d/examples/models/gltf/pool.glb",
+    "sha256": "bf194fe1d36575da37ee015c307750afd7f7c6ae8254609dbbd7d05dcb1989a9",
+    "size": 786304
+  },
+  {
+    "id": "engine-cave",
+    "file": "files/engine/cave.glb",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/cave.glb",
+    "sha256": "f7fd940d4f6e6d886f6e957d49fa3dd6283a37084de623115745be1c7f0b7023",
+    "size": 690816
+  },
+  {
+    "id": "engine-dry-sand-terrain",
+    "file": "files/engine/dry-sand-terrain.glb",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/dry-sand-terrain.glb",
+    "sha256": "877a13e26fdedf5abd0115be4064232c9949d48ddbcc8b209838e29ea531228c",
+    "size": 12793488
+  },
+  {
+    "id": "engine-house",
+    "file": "files/engine/house.glb",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/house.glb",
+    "sha256": "40904f54492bd2386dfe900778b824c06816c007222f6ee043e03c0a2f843681",
+    "size": 825860
+  },
+  {
+    "id": "engine-xr-studio",
+    "file": "files/engine/xr-studio.glb",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/xr-studio.glb",
+    "sha256": "b972f18375dc2ae0f4e1bd52e1fae10c464c161347f595a2fae538651f493ee3",
+    "size": 665840
+  },
+  {
+    "id": "engine-xr-terrace",
+    "file": "files/engine/xr-terrace.glb",
+    "url": "https://raw.githubusercontent.com/playcanvas/engine/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/models/xr-terrace.glb",
+    "sha256": "95e1b5920d8b72a724e8fc67109297f14c5447ebeab2c99aa5c24b6c15eec262",
+    "size": 1306832
+  },
+  {
+    "id": "three-pathfinding-level",
+    "file": "files/three-pathfinding/level.glb",
+    "url": "https://raw.githubusercontent.com/donmccurdy/three-pathfinding/b55cd7e825c5bd01965083f2543b13048a7d4127/demo/assets/level.glb",
+    "sha256": "924b670ad61b6c1b827a73b044e346d02f2d8939c96ab4ca1fdcfdf34b82719f",
+    "size": 28748
+  },
+  {
+    "id": "three-pathfinding-tower-big",
+    "file": "files/three-pathfinding/tower-big.glb",
+    "url": "https://raw.githubusercontent.com/donmccurdy/three-pathfinding/b55cd7e825c5bd01965083f2543b13048a7d4127/demo/assets/tower-big.glb",
+    "sha256": "810e102239158590daf3bd252c3c6be5f93fdfef77303365a8a2e496d6a8dc42",
+    "size": 87424
+  },
+  {
+    "id": "habitat-sim-simple_room",
+    "file": "files/habitat-sim/simple_room.glb",
+    "url": "https://raw.githubusercontent.com/facebookresearch/habitat-sim/57ee4941dc4765240f0f91f70b2c97a919bf9038/data/test_assets/scenes/simple_room.glb",
+    "sha256": "8ff7ad895a5cd62780f2950955966804e0acf00de1d469f51e91de3a5aefce20",
+    "size": 10828
+  },
+  {
+    "id": "habitat-sim-stage_floor1",
+    "file": "files/habitat-sim/stage_floor1.glb",
+    "url": "https://raw.githubusercontent.com/facebookresearch/habitat-sim/57ee4941dc4765240f0f91f70b2c97a919bf9038/data/test_assets/scenes/stage_floor1.glb",
+    "sha256": "80f10f8863fb908bb117cec8cf3a459404f11845f5aee60024e1da54f57a516e",
+    "size": 48724
+  }
+]

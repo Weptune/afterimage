@@ -1,0 +1,2838 @@
+{
+  "meta": {
+    "version": "guided-imports-v1",
+    "methods": [
+      "guided",
+      "discarded",
+      "retained",
+      "physical",
+      "initial",
+      "frozen"
+    ],
+    "seeds": [
+      12071,
+      22147,
+      33113
+    ],
+    "status": {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "mujoco": "3.17.0",
+      "torch": "2.6.0+cu124",
+      "weights": {
+        "initial": "319722e93002d14c8c3c26a88cfed33f309c076aa6ea285c3848c67b72262e2b",
+        "mujoco-12071": "ab513ac563570aeebc7af8dd224c42da0414d77ed9d369033e39aa805fad063a",
+        "rapier-12071": "3e21276f782687d90ba38106a12cc8ffea9223500509f3c9d781fe860fc28282",
+        "mixed-12071": "2070ae39f0872001f936f6b7e3b49273178d5434bffaf82bb126e88b5ee69225",
+        "mujoco-22147": "0b7a0b36be8685ab837e161add3aaa2d37342c68cf88d4f71942d2add54cceb3",
+        "rapier-22147": "75022b1bae514afa9f7ed4f20202125ca0c863ea18e94f7111c3d804c81d54e6",
+        "mixed-22147": "ac6d467f5fd7b7eec0c23f99219e759cb0852d4e3fdbf8397da300a40eb6138b",
+        "mujoco-33113": "ab06185f5abd3ce16cbb0a078f07f5eba806a3bbd11b632e68f6c731c5a9e26f",
+        "rapier-33113": "05e9c7aaadf3695a438cf6aaf98fca0038995ec4c3479300a5000b28eac11e6e",
+        "mixed-33113": "4c00a2186be6822a4e75df6e07bb442175b97ae82c4b74c81ffe37b0adf0c368"
+      }
+    },
+    "worlds": [
+      [
+        "quarters",
+        "6b31b52c893e9660e299943d7e8e4ebdae568df5141ae49363ca358686422aa2"
+      ],
+      [
+        "town",
+        "381cd5e58c9f2aead7d8d43f1374f52b67f719551117e6434b514752ff9887b9"
+      ],
+      [
+        "courtyard",
+        "a40784c3a5b1f9e689e7dda5e6bd59d675e2798e0836d89cc198c9e6903ce1b5"
+      ],
+      [
+        "hall",
+        "0c7bbf45046b29353d10e07a38720b659e6c30fb73fa6b9e2efebf8633c22682"
+      ],
+      [
+        "ruins",
+        "fd4859357bb72256512c0260eafb5fa73ca361f0794915e6ad7e0ec51cb5fe3c"
+      ],
+      [
+        "valley",
+        "1a2c1768d52c4c08c1f41e95ed4fab3d7018927740216c3a084cb901bfec1360"
+      ],
+      [
+        "city",
+        "82c691fccab6066b3dde00f65c22ac94a142081f78e1afc4441ed566f2f7685d"
+      ],
+      [
+        "house",
+        "808ae971e9f0ea24f2eca29c45dd1f4ae2d8d0043b509308d4c3a326aafd6fa9"
+      ],
+      [
+        "apartment",
+        "71f1debd9254e8af6d58c5a6cea2625f611faafe4c74f8efd46fbc4467ec87ee"
+      ],
+      [
+        "area-lights-room",
+        "624db228063dfa1aee6805459953564dc40122676ad3bcb9fad530d968e08624"
+      ],
+      [
+        "car-showroom",
+        "15000ae5989ea7bd25348c11e83fcaacbc9e15bcc9346e5b2beb0d38974deed1"
+      ],
+      [
+        "fps-map",
+        "3276b2bf35a9f4d13d6a76388fb4db95dae95b39c412446a1ed3c77b92d068ec"
+      ],
+      [
+        "terrain",
+        "4c32953aedc158f7fa18b6cc3ec9b3519da95425bacc880b5de1a2b703710f39"
+      ],
+      [
+        "vr-gallery",
+        "868ddd86707396015d01b234e1ad352b45e42e3bf5f9a8f295b20c27eb00f990"
+      ],
+      [
+        "snowfield",
+        "4d829aa5ba13ffdcbc5b7c1d45b22ec8a64973548d1d40a36555a9451a453ccc"
+      ],
+      [
+        "underwater",
+        "69d90da9c0b8f7dab5201d42783582c0cb5c5f7ceee23b2fe03e3836f386a085"
+      ],
+      [
+        "village",
+        "b7b0da9eebd9f8703a575a2dbe8786fcaa9fd61a903bddd5e8094600265c2038"
+      ],
+      [
+        "virtual-city",
+        "95188cef902a9a03539fcde2235957f4f9e5023aeeec9dd45904660ead6cce2a"
+      ]
+    ]
+  },
+  "audit": {
+    "verified": 2278,
+    "archive": "7bc7aeecfb63d61e58775d6b2489fc18b6e4625c98ab05730f8995f1a9adc7ad"
+  },
+  "requests": 216,
+  "methods": {
+    "guided": {
+      "trials": 648,
+      "solved": 444,
+      "success": 0.6851851851851852,
+      "meanMs": 56.2063395061734,
+      "medianMs": 31.51274999999805,
+      "p95Ms": 188.32267999999846,
+      "solvesPerSecond": 12.19053208597454,
+      "meanCallsIncludingReplay": 13.712962962962964,
+      "inferenceCalls": 0,
+      "inferenceMs": 0,
+      "winsByStage": {
+        "guided": 444
+      }
+    },
+    "discarded": {
+      "trials": 648,
+      "solved": 127,
+      "success": 0.19598765432098766,
+      "meanMs": 121.96376929012447,
+      "medianMs": 94.81405000000086,
+      "p95Ms": 269.79475500000405,
+      "solvesPerSecond": 1.6069333988422163,
+      "meanCallsIncludingReplay": 21.064814814814813,
+      "inferenceCalls": 648,
+      "inferenceMs": 24784.648399999485,
+      "winsByStage": {
+        "proposal": 127
+      }
+    },
+    "retained": {
+      "trials": 648,
+      "solved": 317,
+      "success": 0.48919753086419754,
+      "meanMs": 83.43507978395165,
+      "medianMs": 55.009799999999814,
+      "p95Ms": 265.1397249999987,
+      "solvesPerSecond": 5.863211638688843,
+      "meanCallsIncludingReplay": 14.375,
+      "inferenceCalls": 351,
+      "inferenceMs": 13507.757299999657,
+      "winsByStage": {
+        "probe": 297,
+        "proposal": 20
+      }
+    },
+    "physical": {
+      "trials": 648,
+      "solved": 462,
+      "success": 0.7129629629629629,
+      "meanMs": 58.17520416666713,
+      "medianMs": 31.5367499999993,
+      "p95Ms": 201.6780800000022,
+      "solvesPerSecond": 12.255444105024253,
+      "meanCallsIncludingReplay": 13.768518518518519,
+      "inferenceCalls": 0,
+      "inferenceMs": 0,
+      "winsByStage": {
+        "guided": 378,
+        "refinement": 27,
+        "probe": 57
+      }
+    },
+    "initial": {
+      "trials": 648,
+      "solved": 465,
+      "success": 0.7175925925925926,
+      "meanMs": 58.67568148148081,
+      "medianMs": 32.357550000007905,
+      "p95Ms": 199.86070999998938,
+      "solvesPerSecond": 12.229812666412386,
+      "meanCallsIncludingReplay": 13.75462962962963,
+      "inferenceCalls": 213,
+      "inferenceMs": 1089.957700000159,
+      "winsByStage": {
+        "guided": 378,
+        "refinement": 30,
+        "probe": 57
+      }
+    },
+    "frozen": {
+      "trials": 648,
+      "solved": 463,
+      "success": 0.7145061728395061,
+      "meanMs": 58.67947793209831,
+      "medianMs": 32.609000000007654,
+      "p95Ms": 204.15098999999825,
+      "solvesPerSecond": 12.176423479198398,
+      "meanCallsIncludingReplay": 13.746913580246913,
+      "inferenceCalls": 213,
+      "inferenceMs": 1098.2243000000326,
+      "winsByStage": {
+        "guided": 378,
+        "refinement": 28,
+        "probe": 57
+      }
+    }
+  },
+  "comparisons": {
+    "retained-discarded": {
+      "gained": 190,
+      "lost": 0,
+      "points": {
+        "delta": 29.320987654320987,
+        "interval95": [
+          18.20987654320988,
+          41.20370370370371
+        ]
+      },
+      "meanMs": {
+        "delta": -38.528689506172825,
+        "interval95": [
+          -53.86009886959932,
+          -24.304913383487957
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 4.256278239846626,
+        "interval95": [
+          1.9081118884439465,
+          9.490708527517898
+        ]
+      }
+    },
+    "physical-guided": {
+      "gained": 27,
+      "lost": 9,
+      "points": {
+        "delta": 2.7777777777777715,
+        "interval95": [
+          0.4629629629629619,
+          5.092592592592595
+        ]
+      },
+      "meanMs": {
+        "delta": 1.968864660493729,
+        "interval95": [
+          0.21961774691338914,
+          4.224969351851492
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 0.06491201904971255,
+        "interval95": [
+          -0.3812419293403449,
+          0.6817493616792701
+        ]
+      }
+    },
+    "frozen-guided": {
+      "gained": 30,
+      "lost": 11,
+      "points": {
+        "delta": 2.9320987654321016,
+        "interval95": [
+          -0.308641975308646,
+          5.709876543209887
+        ]
+      },
+      "meanMs": {
+        "delta": 2.4731384259249083,
+        "interval95": [
+          0.7392381404320925,
+          4.5034963464490065
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": -0.014108606776142452,
+        "interval95": [
+          -0.6713970948512955,
+          0.6914331353563858
+        ]
+      }
+    },
+    "frozen-physical": {
+      "gained": 10,
+      "lost": 9,
+      "points": {
+        "delta": 0.1543209876543301,
+        "interval95": [
+          -2.3186728395061778,
+          2.1604938271604937
+        ]
+      },
+      "meanMs": {
+        "delta": 0.5042737654311793,
+        "interval95": [
+          -0.5045858217588755,
+          1.4514877469140095
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": -0.079020625825855,
+        "interval95": [
+          -0.6158183919772775,
+          0.33005450170794176
+        ]
+      }
+    },
+    "frozen-initial": {
+      "gained": 2,
+      "lost": 4,
+      "points": {
+        "delta": -0.3086419753086318,
+        "interval95": [
+          -1.2345679012345698,
+          0.617283950617292
+        ]
+      },
+      "meanMs": {
+        "delta": 0.0037964506175001134,
+        "interval95": [
+          -0.3148690663586322,
+          0.34239768132836895
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": -0.053389187213987555,
+        "interval95": [
+          -0.26724664371549844,
+          0.11627877551051008
+        ]
+      }
+    },
+    "frozen-retained": {
+      "gained": 147,
+      "lost": 1,
+      "points": {
+        "delta": 22.530864197530867,
+        "interval95": [
+          11.574074074074076,
+          35.648148148148145
+        ]
+      },
+      "meanMs": {
+        "delta": -24.755601851853342,
+        "interval95": [
+          -41.054426824847525,
+          -10.787386423613166
+        ]
+      },
+      "solvesPerSecond": {
+        "delta": 6.313211840509555,
+        "interval95": [
+          3.324529007412051,
+          11.831569678479795
+        ]
+      }
+    }
+  },
+  "bySeed": {
+    "12071": {
+      "guided": {
+        "trials": 216,
+        "solved": 148,
+        "success": 0.6851851851851852,
+        "meanMs": 56.3043782407418,
+        "medianMs": 31.1593000000139,
+        "p95Ms": 175.9168750000208,
+        "solvesPerSecond": 12.169305595659447,
+        "meanCallsIncludingReplay": 13.712962962962964,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 148
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 44,
+        "success": 0.2037037037037037,
+        "meanMs": 122.36176759259342,
+        "medianMs": 93.92225000001781,
+        "p95Ms": 263.9585499999839,
+        "solvesPerSecond": 1.664765945372253,
+        "meanCallsIncludingReplay": 20.958333333333332,
+        "inferenceCalls": 216,
+        "inferenceMs": 8262.793499999974,
+        "winsByStage": {
+          "proposal": 44
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 105,
+        "success": 0.4861111111111111,
+        "meanMs": 83.33895277777967,
+        "medianMs": 55.3605000000025,
+        "p95Ms": 258.43452499998966,
+        "solvesPerSecond": 5.832939998745952,
+        "meanCallsIncludingReplay": 14.347222222222221,
+        "inferenceCalls": 117,
+        "inferenceMs": 4503.172499999952,
+        "winsByStage": {
+          "probe": 99,
+          "proposal": 6
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 154,
+        "success": 0.7129629629629629,
+        "meanMs": 58.49393796296258,
+        "medianMs": 30.062350000007427,
+        "p95Ms": 199.12840000001597,
+        "solvesPerSecond": 12.188664121304324,
+        "meanCallsIncludingReplay": 13.768518518518519,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 9,
+          "probe": 19
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 155,
+        "success": 0.7175925925925926,
+        "meanMs": 58.93317592592534,
+        "medianMs": 32.5564999999915,
+        "p95Ms": 192.01487500000712,
+        "solvesPerSecond": 12.176377419308839,
+        "meanCallsIncludingReplay": 13.75462962962963,
+        "inferenceCalls": 71,
+        "inferenceMs": 373.70660000007956,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 10,
+          "probe": 19
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 155,
+        "success": 0.7175925925925926,
+        "meanMs": 58.929213425926406,
+        "medianMs": 32.57739999999467,
+        "p95Ms": 199.71257499999865,
+        "solvesPerSecond": 12.1771961795248,
+        "meanCallsIncludingReplay": 13.74074074074074,
+        "inferenceCalls": 71,
+        "inferenceMs": 379.33889999999883,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 10,
+          "probe": 19
+        }
+      }
+    },
+    "22147": {
+      "guided": {
+        "trials": 216,
+        "solved": 148,
+        "success": 0.6851851851851852,
+        "meanMs": 55.960707407407625,
+        "medianMs": 32.01439999998547,
+        "p95Ms": 160.02347499999814,
+        "solvesPerSecond": 12.244040808792311,
+        "meanCallsIncludingReplay": 13.712962962962964,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 148
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 44,
+        "success": 0.2037037037037037,
+        "meanMs": 121.60189583333418,
+        "medianMs": 93.0711500000034,
+        "p95Ms": 277.0176250000013,
+        "solvesPerSecond": 1.6751688146613857,
+        "meanCallsIncludingReplay": 21.03240740740741,
+        "inferenceCalls": 216,
+        "inferenceMs": 8238.129099999722,
+        "winsByStage": {
+          "proposal": 44
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 106,
+        "success": 0.49074074074074076,
+        "meanMs": 83.86861064814856,
+        "medianMs": 54.774149999993824,
+        "p95Ms": 273.14702500001295,
+        "solvesPerSecond": 5.851304045079875,
+        "meanCallsIncludingReplay": 14.351851851851851,
+        "inferenceCalls": 117,
+        "inferenceMs": 4515.460499999752,
+        "winsByStage": {
+          "probe": 99,
+          "proposal": 7
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 154,
+        "success": 0.7129629629629629,
+        "meanMs": 57.41361157407486,
+        "medianMs": 31.31424999999581,
+        "p95Ms": 202.79662500000995,
+        "solvesPerSecond": 12.41801279202059,
+        "meanCallsIncludingReplay": 13.768518518518519,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 9,
+          "probe": 19
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 155,
+        "success": 0.7175925925925926,
+        "meanMs": 58.404854629629476,
+        "medianMs": 32.74515000000247,
+        "p95Ms": 198.32007500000145,
+        "solvesPerSecond": 12.286523049208128,
+        "meanCallsIncludingReplay": 13.75462962962963,
+        "inferenceCalls": 71,
+        "inferenceMs": 360.5460000001076,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 10,
+          "probe": 19
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 153,
+        "success": 0.7083333333333334,
+        "meanMs": 58.02289629629576,
+        "medianMs": 33.52245000001494,
+        "p95Ms": 206.71959999999672,
+        "solvesPerSecond": 12.20782447184654,
+        "meanCallsIncludingReplay": 13.75,
+        "inferenceCalls": 71,
+        "inferenceMs": 354.010299999929,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 8,
+          "probe": 19
+        }
+      }
+    },
+    "33113": {
+      "guided": {
+        "trials": 216,
+        "solved": 148,
+        "success": 0.6851851851851852,
+        "meanMs": 56.353932870370784,
+        "medianMs": 31.412649999994755,
+        "p95Ms": 188.0662499999994,
+        "solvesPerSecond": 12.15860456024064,
+        "meanCallsIncludingReplay": 13.712962962962964,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 148
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 39,
+        "success": 0.18055555555555555,
+        "meanMs": 121.92764444444583,
+        "medianMs": 97.72505000002275,
+        "p95Ms": 273.76252499999464,
+        "solvesPerSecond": 1.4808418253156894,
+        "meanCallsIncludingReplay": 21.203703703703702,
+        "inferenceCalls": 216,
+        "inferenceMs": 8283.72579999979,
+        "winsByStage": {
+          "proposal": 39
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 106,
+        "success": 0.49074074074074076,
+        "meanMs": 83.09767592592672,
+        "medianMs": 55.087549999996554,
+        "p95Ms": 263.28370000000723,
+        "solvesPerSecond": 5.90558923908037,
+        "meanCallsIncludingReplay": 14.425925925925926,
+        "inferenceCalls": 117,
+        "inferenceMs": 4489.124299999953,
+        "winsByStage": {
+          "probe": 99,
+          "proposal": 7
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 154,
+        "success": 0.7129629629629629,
+        "meanMs": 58.61806296296392,
+        "medianMs": 32.27024999999776,
+        "p95Ms": 197.4609749999945,
+        "solvesPerSecond": 12.162854364761719,
+        "meanCallsIncludingReplay": 13.768518518518519,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 9,
+          "probe": 19
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 155,
+        "success": 0.7175925925925926,
+        "meanMs": 58.689013888887594,
+        "medianMs": 31.64835000000312,
+        "p95Ms": 200.25607499998296,
+        "solvesPerSecond": 12.227034414842405,
+        "meanCallsIncludingReplay": 13.75462962962963,
+        "inferenceCalls": 71,
+        "inferenceMs": 355.70509999997194,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 10,
+          "probe": 19
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 155,
+        "success": 0.7175925925925926,
+        "meanMs": 59.08632407407277,
+        "medianMs": 32.46244999999544,
+        "p95Ms": 202.66892500000176,
+        "solvesPerSecond": 12.144816991711862,
+        "meanCallsIncludingReplay": 13.75,
+        "inferenceCalls": 71,
+        "inferenceMs": 364.8751000001048,
+        "winsByStage": {
+          "guided": 126,
+          "refinement": 10,
+          "probe": 19
+        }
+      }
+    }
+  },
+  "goals": {
+    "hit": {
+      "guided": {
+        "trials": 216,
+        "solved": 156,
+        "success": 0.7222222222222222,
+        "meanMs": 53.155471296297314,
+        "medianMs": 32.66384999999718,
+        "p95Ms": 146.5653250000105,
+        "solvesPerSecond": 13.58697805906822,
+        "meanCallsIncludingReplay": 13.333333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 156
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 46,
+        "success": 0.21296296296296297,
+        "meanMs": 118.96750509259309,
+        "medianMs": 91.52370000000155,
+        "p95Ms": 269.2296750000096,
+        "solvesPerSecond": 1.7900935452686233,
+        "meanCallsIncludingReplay": 20.89351851851852,
+        "inferenceCalls": 216,
+        "inferenceMs": 7854.871899999846,
+        "winsByStage": {
+          "proposal": 46
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 99,
+        "success": 0.4583333333333333,
+        "meanMs": 84.27537638889049,
+        "medianMs": 53.94020000000455,
+        "p95Ms": 269.57270000000017,
+        "solvesPerSecond": 5.438520158229191,
+        "meanCallsIncludingReplay": 14.73611111111111,
+        "inferenceCalls": 117,
+        "inferenceMs": 4239.473399999753,
+        "winsByStage": {
+          "probe": 99
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 153,
+        "success": 0.7083333333333334,
+        "meanMs": 55.776396296296674,
+        "medianMs": 33.709949999989476,
+        "p95Ms": 151.13967500000217,
+        "solvesPerSecond": 12.699517723778863,
+        "meanCallsIncludingReplay": 13.541666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 138,
+          "refinement": 6,
+          "probe": 9
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 159,
+        "success": 0.7361111111111112,
+        "meanMs": 55.896666666664295,
+        "medianMs": 34.6040499999981,
+        "p95Ms": 153.1396749999967,
+        "solvesPerSecond": 13.169141471366373,
+        "meanCallsIncludingReplay": 13.527777777777779,
+        "inferenceCalls": 69,
+        "inferenceMs": 346.77849999993487,
+        "winsByStage": {
+          "guided": 138,
+          "refinement": 12,
+          "probe": 9
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 157,
+        "success": 0.7268518518518519,
+        "meanMs": 56.29066851851809,
+        "medianMs": 34.421499999989464,
+        "p95Ms": 161.27827499998966,
+        "solvesPerSecond": 12.912475033277273,
+        "meanCallsIncludingReplay": 13.527777777777779,
+        "inferenceCalls": 69,
+        "inferenceMs": 354.8740000000471,
+        "winsByStage": {
+          "guided": 138,
+          "refinement": 10,
+          "probe": 9
+        }
+      }
+    },
+    "near": {
+      "guided": {
+        "trials": 216,
+        "solved": 156,
+        "success": 0.7222222222222222,
+        "meanMs": 51.96399074074135,
+        "medianMs": 26.307050000003073,
+        "p95Ms": 152.1566499999899,
+        "solvesPerSecond": 13.898513411441627,
+        "meanCallsIncludingReplay": 12.86111111111111,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 156
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 64,
+        "success": 0.2962962962962963,
+        "meanMs": 119.50485092592764,
+        "medianMs": 91.54964999999356,
+        "p95Ms": 277.30395000000954,
+        "solvesPerSecond": 2.4793662684031865,
+        "meanCallsIncludingReplay": 20.083333333333332,
+        "inferenceCalls": 216,
+        "inferenceMs": 7939.007099999981,
+        "winsByStage": {
+          "proposal": 64
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 119,
+        "success": 0.5509259259259259,
+        "meanMs": 80.098456018519,
+        "medianMs": 54.300649999997404,
+        "p95Ms": 254.56739999998535,
+        "solvesPerSecond": 6.878109183509733,
+        "meanCallsIncludingReplay": 13.652777777777779,
+        "inferenceCalls": 117,
+        "inferenceMs": 4416.193100000004,
+        "winsByStage": {
+          "probe": 99,
+          "proposal": 20
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 162,
+        "success": 0.75,
+        "meanMs": 53.72219953703749,
+        "medianMs": 25.66004999999859,
+        "p95Ms": 177.04267500000242,
+        "solvesPerSecond": 13.96070910095426,
+        "meanCallsIncludingReplay": 12.791666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 141,
+          "probe": 15,
+          "refinement": 6
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 162,
+        "success": 0.75,
+        "meanMs": 54.534774537037315,
+        "medianMs": 29.462400000000343,
+        "p95Ms": 159.87077499999577,
+        "solvesPerSecond": 13.75269277936846,
+        "meanCallsIncludingReplay": 12.791666666666666,
+        "inferenceCalls": 60,
+        "inferenceMs": 303.8958000000421,
+        "winsByStage": {
+          "guided": 141,
+          "probe": 15,
+          "refinement": 6
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 162,
+        "success": 0.75,
+        "meanMs": 54.02312916666532,
+        "medianMs": 28.024350000003324,
+        "p95Ms": 156.45032500000525,
+        "solvesPerSecond": 13.882942576062096,
+        "meanCallsIncludingReplay": 12.791666666666666,
+        "inferenceCalls": 60,
+        "inferenceMs": 292.96730000001844,
+        "winsByStage": {
+          "guided": 141,
+          "probe": 15,
+          "refinement": 6
+        }
+      }
+    },
+    "push": {
+      "guided": {
+        "trials": 216,
+        "solved": 132,
+        "success": 0.6111111111111112,
+        "meanMs": 63.49955648148154,
+        "medianMs": 33.80900000000838,
+        "p95Ms": 229.34257499998785,
+        "solvesPerSecond": 9.623864243671218,
+        "meanCallsIncludingReplay": 14.944444444444445,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 132
+        }
+      },
+      "discarded": {
+        "trials": 216,
+        "solved": 17,
+        "success": 0.0787037037037037,
+        "meanMs": 127.4189518518527,
+        "medianMs": 104.49834999997984,
+        "p95Ms": 263.9585499999839,
+        "solvesPerSecond": 0.6176765901764034,
+        "meanCallsIncludingReplay": 22.21759259259259,
+        "inferenceCalls": 216,
+        "inferenceMs": 8990.769399999659,
+        "winsByStage": {
+          "proposal": 17
+        }
+      },
+      "retained": {
+        "trials": 216,
+        "solved": 99,
+        "success": 0.4583333333333333,
+        "meanMs": 85.93140694444547,
+        "medianMs": 59.2184999999954,
+        "p95Ms": 272.89385000001494,
+        "solvesPerSecond": 5.333711498866126,
+        "meanCallsIncludingReplay": 14.73611111111111,
+        "inferenceCalls": 117,
+        "inferenceMs": 4852.0907999999,
+        "winsByStage": {
+          "probe": 99
+        }
+      },
+      "physical": {
+        "trials": 216,
+        "solved": 147,
+        "success": 0.6805555555555556,
+        "meanMs": 65.0270166666672,
+        "medianMs": 32.077549999998155,
+        "p95Ms": 223.6952749999964,
+        "solvesPerSecond": 10.465735481055951,
+        "meanCallsIncludingReplay": 14.972222222222221,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "refinement": 15,
+          "guided": 99,
+          "probe": 33
+        }
+      },
+      "initial": {
+        "trials": 216,
+        "solved": 144,
+        "success": 0.6666666666666666,
+        "meanMs": 65.5956032407408,
+        "medianMs": 34.180500000013126,
+        "p95Ms": 229.8443000000043,
+        "solvesPerSecond": 10.163282807537417,
+        "meanCallsIncludingReplay": 14.944444444444445,
+        "inferenceCalls": 84,
+        "inferenceMs": 439.28340000018216,
+        "winsByStage": {
+          "refinement": 12,
+          "guided": 99,
+          "probe": 33
+        }
+      },
+      "frozen": {
+        "trials": 216,
+        "solved": 144,
+        "success": 0.6666666666666666,
+        "meanMs": 65.72463611111154,
+        "medianMs": 34.39560000000347,
+        "p95Ms": 230.4266500000026,
+        "solvesPerSecond": 10.143329900520495,
+        "meanCallsIncludingReplay": 14.921296296296296,
+        "inferenceCalls": 84,
+        "inferenceMs": 450.38299999996707,
+        "winsByStage": {
+          "refinement": 12,
+          "guided": 99,
+          "probe": 33
+        }
+      }
+    }
+  },
+  "byWorld": {
+    "guided": {
+      "quarters": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 105.02262222222261,
+        "medianMs": 89.96635000000242,
+        "p95Ms": 173.13892499999974,
+        "solvesPerSecond": 8.728278224924207,
+        "meanCallsIncludingReplay": 11.5,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 44.51477777777856,
+        "medianMs": 45.127550000001065,
+        "p95Ms": 72.43672500000139,
+        "solvesPerSecond": 22.464450007862162,
+        "meanCallsIncludingReplay": 10.5,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 27.718280555556298,
+        "medianMs": 24.478149999995367,
+        "p95Ms": 47.985075000000506,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 94.73143333333185,
+        "medianMs": 91.39289999999892,
+        "p95Ms": 189.31080000000657,
+        "solvesPerSecond": 7.9171186754978375,
+        "meanCallsIncludingReplay": 12.666666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 27
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 18,
+        "success": 0.5,
+        "meanMs": 15.084013888888876,
+        "medianMs": 20.41645000000426,
+        "p95Ms": 23.66687499999898,
+        "solvesPerSecond": 33.14767565735987,
+        "meanCallsIncludingReplay": 15.166666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 18
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 16.02425555555682,
+        "medianMs": 15.313200000004144,
+        "p95Ms": 29.343050000010408,
+        "solvesPerSecond": 57.20494555822215,
+        "meanCallsIncludingReplay": 12.25,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 103.7387111111105,
+        "medianMs": 102.50104999999894,
+        "p95Ms": 121.0958750000027,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 9.633108333332428,
+        "medianMs": 9.193050000001676,
+        "p95Ms": 14.733000000000175,
+        "solvesPerSecond": 103.80865297027809,
+        "meanCallsIncludingReplay": 7.583333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 21,
+        "success": 0.5833333333333334,
+        "meanMs": 159.37395277777978,
+        "medianMs": 117.56955000000744,
+        "p95Ms": 300.49512500000856,
+        "solvesPerSecond": 3.6601547691214873,
+        "meanCallsIncludingReplay": 15.583333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 21
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 34.91470555555457,
+        "medianMs": 33.738400000002,
+        "p95Ms": 63.92087499999616,
+        "solvesPerSecond": 28.641226786485394,
+        "meanCallsIncludingReplay": 8.416666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 9.400322222221197,
+        "medianMs": 8.311349999989034,
+        "p95Ms": 22.460349999993923,
+        "solvesPerSecond": 97.514387804684,
+        "meanCallsIncludingReplay": 9.5,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 12,
+        "success": 0.3333333333333333,
+        "meanMs": 47.5467000000022,
+        "medianMs": 50.688200000004144,
+        "p95Ms": 73.0969999999943,
+        "solvesPerSecond": 7.010651282493169,
+        "meanCallsIncludingReplay": 20.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 12
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 19.949727777776488,
+        "medianMs": 18.038400000004913,
+        "p95Ms": 43.97092500000144,
+        "solvesPerSecond": 45.94883082504068,
+        "meanCallsIncludingReplay": 9.916666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 16.643019444446608,
+        "medianMs": 13.030850000010105,
+        "p95Ms": 37.01767500000278,
+        "solvesPerSecond": 55.0781467104839,
+        "meanCallsIncludingReplay": 11.333333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 146.9904305555578,
+        "medianMs": 122.87750000001688,
+        "p95Ms": 266.97632500001055,
+        "solvesPerSecond": 4.535442641721411,
+        "meanCallsIncludingReplay": 14.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 24
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 9,
+        "success": 0.25,
+        "meanMs": 117.6498527777787,
+        "medianMs": 120.0026499999949,
+        "p95Ms": 182.4860250000129,
+        "solvesPerSecond": 2.1249495353998364,
+        "meanCallsIncludingReplay": 20.166666666666668,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 9
+        }
+      },
+      "village": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 19.628925000006955,
+        "medianMs": 17.00085000001127,
+        "p95Ms": 34.721850000016275,
+        "solvesPerSecond": 33.96348331181817,
+        "meanCallsIncludingReplay": 13.583333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 24
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 23.14927222221902,
+        "medianMs": 22.703750000044238,
+        "p95Ms": 39.76747500000056,
+        "solvesPerSecond": 43.197902309869804,
+        "meanCallsIncludingReplay": 7.833333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      }
+    },
+    "discarded": {
+      "quarters": {
+        "trials": 36,
+        "solved": 2,
+        "success": 0.05555555555555555,
+        "meanMs": 239.8069194444445,
+        "medianMs": 240.5857500000002,
+        "p95Ms": 292.1647749999979,
+        "solvesPerSecond": 0.23166785881016239,
+        "meanCallsIncludingReplay": 22.52777777777778,
+        "inferenceCalls": 36,
+        "inferenceMs": 1119.0186000000003,
+        "winsByStage": {
+          "proposal": 2
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 19,
+        "success": 0.5277777777777778,
+        "meanMs": 119.92374722222303,
+        "medianMs": 116.64800000000105,
+        "p95Ms": 165.4457250000014,
+        "solvesPerSecond": 4.40094468362289,
+        "meanCallsIncludingReplay": 18.416666666666668,
+        "inferenceCalls": 36,
+        "inferenceMs": 1456.5415999999896,
+        "winsByStage": {
+          "proposal": 19
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 68.1618472222223,
+        "medianMs": 64.81800000000294,
+        "p95Ms": 95.35912500000086,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1401.709399999978,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 19,
+        "success": 0.5277777777777778,
+        "meanMs": 163.97605000000092,
+        "medianMs": 170.2957000000024,
+        "p95Ms": 255.97089999999298,
+        "solvesPerSecond": 3.2186272189004113,
+        "meanCallsIncludingReplay": 16.555555555555557,
+        "inferenceCalls": 36,
+        "inferenceMs": 1455.1409999999814,
+        "winsByStage": {
+          "proposal": 19
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 4,
+        "success": 0.1111111111111111,
+        "meanMs": 55.792966666668185,
+        "medianMs": 55.775650000003225,
+        "p95Ms": 63.261124999997264,
+        "solvesPerSecond": 1.9914895684780116,
+        "meanCallsIncludingReplay": 21.833333333333332,
+        "inferenceCalls": 36,
+        "inferenceMs": 1207.739299999972,
+        "winsByStage": {
+          "proposal": 4
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 8,
+        "success": 0.2222222222222222,
+        "meanMs": 63.87679166666648,
+        "medianMs": 65.39635000000271,
+        "p95Ms": 73.81977500000357,
+        "solvesPerSecond": 3.478919595427753,
+        "meanCallsIncludingReplay": 21.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1320.2994999999646,
+        "winsByStage": {
+          "proposal": 8
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 143.68072222222327,
+        "medianMs": 143.77665000000707,
+        "p95Ms": 153.87932499999806,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1435.9922999999544,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 8,
+        "success": 0.2222222222222222,
+        "meanMs": 62.15122777777853,
+        "medianMs": 56.4262499999968,
+        "p95Ms": 83.18692499999815,
+        "solvesPerSecond": 3.575508162393459,
+        "meanCallsIncludingReplay": 20.416666666666668,
+        "inferenceCalls": 36,
+        "inferenceMs": 1252.7944000000716,
+        "winsByStage": {
+          "proposal": 8
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 7,
+        "success": 0.19444444444444445,
+        "meanMs": 255.83404444444426,
+        "medianMs": 247.8005000000121,
+        "p95Ms": 382.849175000003,
+        "solvesPerSecond": 0.7600413184519276,
+        "meanCallsIncludingReplay": 21.36111111111111,
+        "inferenceCalls": 36,
+        "inferenceMs": 1425.7656000001152,
+        "winsByStage": {
+          "proposal": 7
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 12,
+        "success": 0.3333333333333333,
+        "meanMs": 126.49212222222559,
+        "medianMs": 123.79975000000559,
+        "p95Ms": 210.06072499999573,
+        "solvesPerSecond": 2.635210220820884,
+        "meanCallsIncludingReplay": 19.61111111111111,
+        "inferenceCalls": 36,
+        "inferenceMs": 1452.277199999924,
+        "winsByStage": {
+          "proposal": 12
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 10,
+        "success": 0.2777777777777778,
+        "meanMs": 54.624927777775966,
+        "medianMs": 53.27629999999772,
+        "p95Ms": 64.22812500001601,
+        "solvesPerSecond": 5.085183433245491,
+        "meanCallsIncludingReplay": 20.47222222222222,
+        "inferenceCalls": 36,
+        "inferenceMs": 1198.6440999999759,
+        "winsByStage": {
+          "proposal": 10
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 2,
+        "success": 0.05555555555555555,
+        "meanMs": 92.26554166666756,
+        "medianMs": 100.12150000000838,
+        "p95Ms": 126.29669999999169,
+        "solvesPerSecond": 0.6021268021843296,
+        "meanCallsIncludingReplay": 22.47222222222222,
+        "inferenceCalls": 36,
+        "inferenceMs": 1391.664099999849,
+        "winsByStage": {
+          "proposal": 2
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 4,
+        "success": 0.1111111111111111,
+        "meanMs": 83.58342499999789,
+        "medianMs": 84.16164999999455,
+        "p95Ms": 98.5420499999891,
+        "solvesPerSecond": 1.329343839536534,
+        "meanCallsIncludingReplay": 22.194444444444443,
+        "inferenceCalls": 36,
+        "inferenceMs": 1454.8780999999726,
+        "winsByStage": {
+          "proposal": 4
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 6,
+        "success": 0.16666666666666666,
+        "meanMs": 70.81140000000192,
+        "medianMs": 71.48445000001811,
+        "p95Ms": 84.2371750000093,
+        "solvesPerSecond": 2.3536699834583437,
+        "meanCallsIncludingReplay": 21.27777777777778,
+        "inferenceCalls": 36,
+        "inferenceMs": 1419.6955999999773,
+        "winsByStage": {
+          "proposal": 6
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 3,
+        "success": 0.08333333333333333,
+        "meanMs": 251.9935083333306,
+        "medianMs": 255.22990000002028,
+        "p95Ms": 306.5842749999938,
+        "solvesPerSecond": 0.3306963496182692,
+        "meanCallsIncludingReplay": 22.02777777777778,
+        "inferenceCalls": 36,
+        "inferenceMs": 1477.4684000000707,
+        "winsByStage": {
+          "proposal": 3
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 173.45158611111563,
+        "medianMs": 172.9168500000087,
+        "p95Ms": 247.0756499999843,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1471.9251000000513,
+        "winsByStage": {}
+      },
+      "village": {
+        "trials": 36,
+        "solved": 13,
+        "success": 0.3611111111111111,
+        "meanMs": 65.2451750000069,
+        "medianMs": 68.36884999999893,
+        "p95Ms": 76.77137500002573,
+        "solvesPerSecond": 5.534679171464756,
+        "meanCallsIncludingReplay": 19.47222222222222,
+        "inferenceCalls": 36,
+        "inferenceMs": 1387.0975999999791,
+        "winsByStage": {
+          "proposal": 13
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 10,
+        "success": 0.2777777777777778,
+        "meanMs": 103.67584444444704,
+        "medianMs": 98.14030000002822,
+        "p95Ms": 149.13732499995967,
+        "solvesPerSecond": 2.6792912010147196,
+        "meanCallsIncludingReplay": 20.52777777777778,
+        "inferenceCalls": 36,
+        "inferenceMs": 1455.9964999996591,
+        "winsByStage": {
+          "proposal": 10
+        }
+      }
+    },
+    "retained": {
+      "quarters": {
+        "trials": 36,
+        "solved": 6,
+        "success": 0.16666666666666666,
+        "meanMs": 211.9580888888894,
+        "medianMs": 238.74665000000095,
+        "p95Ms": 296.26470000000245,
+        "solvesPerSecond": 0.786318972492883,
+        "meanCallsIncludingReplay": 20.083333333333332,
+        "inferenceCalls": 30,
+        "inferenceMs": 999.5548999999974,
+        "winsByStage": {
+          "probe": 6
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 36.666213888888805,
+        "medianMs": 23.64979999999923,
+        "p95Ms": 103.16712500000176,
+        "solvesPerSecond": 27.273064053745575,
+        "meanCallsIncludingReplay": 6.75,
+        "inferenceCalls": 6,
+        "inferenceMs": 231.21979999999894,
+        "winsByStage": {
+          "probe": 30,
+          "proposal": 6
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 66.94009166666628,
+        "medianMs": 63.83024999999907,
+        "p95Ms": 87.97125000000051,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1394.4062999999878,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 70.11098888888652,
+        "medianMs": 31.89045000000624,
+        "p95Ms": 200.42834999999832,
+        "solvesPerSecond": 10.69732451197653,
+        "meanCallsIncludingReplay": 8.416666666666666,
+        "inferenceCalls": 9,
+        "inferenceMs": 366.06660000001284,
+        "winsByStage": {
+          "probe": 27
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 16,
+        "success": 0.4444444444444444,
+        "meanMs": 34.0168944444437,
+        "medianMs": 52.419300000001385,
+        "p95Ms": 60.54000000000087,
+        "solvesPerSecond": 13.065403285720567,
+        "meanCallsIncludingReplay": 14.583333333333334,
+        "inferenceCalls": 21,
+        "inferenceMs": 697.9619999999995,
+        "winsByStage": {
+          "probe": 15,
+          "proposal": 1
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 28,
+        "success": 0.7777777777777778,
+        "meanMs": 21.868591666665857,
+        "medianMs": 7.822900000006484,
+        "p95Ms": 66.75219999999536,
+        "solvesPerSecond": 35.56597469252394,
+        "meanCallsIncludingReplay": 10.0,
+        "inferenceCalls": 9,
+        "inferenceMs": 331.0420999999769,
+        "winsByStage": {
+          "probe": 27,
+          "proposal": 1
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 144.04081666666752,
+        "medianMs": 142.79565000000002,
+        "p95Ms": 156.54565000000002,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1441.7698999999702,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 18,
+        "success": 0.5,
+        "meanMs": 39.23249444444405,
+        "medianMs": 52.46229999999923,
+        "p95Ms": 58.5183500000021,
+        "solvesPerSecond": 12.744537584986723,
+        "meanCallsIncludingReplay": 15.194444444444445,
+        "inferenceCalls": 24,
+        "inferenceMs": 779.0504000000219,
+        "winsByStage": {
+          "probe": 12,
+          "proposal": 6
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 15,
+        "success": 0.4166666666666667,
+        "meanMs": 184.00269722222382,
+        "medianMs": 242.38580000000366,
+        "p95Ms": 368.28904999998485,
+        "solvesPerSecond": 2.2644595593261867,
+        "meanCallsIncludingReplay": 15.75,
+        "inferenceCalls": 21,
+        "inferenceMs": 848.8523000000278,
+        "winsByStage": {
+          "probe": 15
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 18.373088888891086,
+        "medianMs": 19.64890000000014,
+        "p95Ms": 22.172549999988405,
+        "solvesPerSecond": 54.427429489258586,
+        "meanCallsIncludingReplay": 4.5,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "probe": 36
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 35,
+        "success": 0.9722222222222222,
+        "meanMs": 12.854325000001053,
+        "medianMs": 5.940599999987171,
+        "p95Ms": 52.681674999999814,
+        "solvesPerSecond": 75.63386037167588,
+        "meanCallsIncludingReplay": 7.083333333333333,
+        "inferenceCalls": 6,
+        "inferenceMs": 204.63380000001052,
+        "winsByStage": {
+          "probe": 30,
+          "proposal": 5
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 9,
+        "success": 0.25,
+        "meanMs": 75.1154972222236,
+        "medianMs": 99.50250000000233,
+        "p95Ms": 123.69880000000558,
+        "solvesPerSecond": 3.328208016255203,
+        "meanCallsIncludingReplay": 17.75,
+        "inferenceCalls": 27,
+        "inferenceMs": 1093.2883000000147,
+        "winsByStage": {
+          "probe": 9
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 13,
+        "success": 0.3611111111111111,
+        "meanMs": 59.29078888889085,
+        "medianMs": 79.29505000001518,
+        "p95Ms": 94.8271499999828,
+        "solvesPerSecond": 6.090509468305818,
+        "meanCallsIncludingReplay": 16.63888888888889,
+        "inferenceCalls": 24,
+        "inferenceMs": 973.9560000000056,
+        "winsByStage": {
+          "probe": 12,
+          "proposal": 1
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 7.961427777780045,
+        "medianMs": 7.94945000000007,
+        "p95Ms": 9.619625000013912,
+        "solvesPerSecond": 125.6056109421668,
+        "meanCallsIncludingReplay": 5.5,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "probe": 36
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 3,
+        "success": 0.08333333333333333,
+        "meanMs": 248.03158888889206,
+        "medianMs": 254.9812999999849,
+        "p95Ms": 315.4623750000028,
+        "solvesPerSecond": 0.3359787102386512,
+        "meanCallsIncludingReplay": 21.5,
+        "inferenceCalls": 33,
+        "inferenceMs": 1361.165500000061,
+        "winsByStage": {
+          "probe": 3
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 172.07698888889556,
+        "medianMs": 165.89835000000312,
+        "p95Ms": 229.97102499999892,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 1468.6157999998832,
+        "winsByStage": {}
+      },
+      "village": {
+        "trials": 36,
+        "solved": 21,
+        "success": 0.5833333333333334,
+        "meanMs": 31.754525000001497,
+        "medianMs": 6.869750000012573,
+        "p95Ms": 76.854949999979,
+        "solvesPerSecond": 18.370085313299626,
+        "meanCallsIncludingReplay": 11.75,
+        "inferenceCalls": 15,
+        "inferenceMs": 575.3517999998294,
+        "winsByStage": {
+          "probe": 21
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 18,
+        "success": 0.5,
+        "meanMs": 67.53632777777804,
+        "medianMs": 62.0056999999797,
+        "p95Ms": 142.59687500001746,
+        "solvesPerSecond": 7.4034229643815275,
+        "meanCallsIncludingReplay": 14.25,
+        "inferenceCalls": 18,
+        "inferenceMs": 740.8217999998596,
+        "winsByStage": {
+          "probe": 18
+        }
+      }
+    },
+    "physical": {
+      "quarters": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 105.56943611111107,
+        "medianMs": 93.07514999999967,
+        "p95Ms": 213.2217500000006,
+        "solvesPerSecond": 9.472438584852412,
+        "meanCallsIncludingReplay": 11.666666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "refinement": 6
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 46.60422777777785,
+        "medianMs": 44.539049999999406,
+        "p95Ms": 80.30304999999862,
+        "solvesPerSecond": 21.457280759339753,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 29.85428333333382,
+        "medianMs": 25.01089999999749,
+        "p95Ms": 55.74397499999941,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 93.85240000000077,
+        "medianMs": 96.75314999999682,
+        "p95Ms": 154.62299999999777,
+        "solvesPerSecond": 7.991271400624745,
+        "meanCallsIncludingReplay": 12.333333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 6
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 21,
+        "success": 0.5833333333333334,
+        "meanMs": 15.18852499999937,
+        "medianMs": 22.226749999994354,
+        "p95Ms": 24.135775000002468,
+        "solvesPerSecond": 38.40618712701579,
+        "meanCallsIncludingReplay": 14.916666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 15,
+          "refinement": 3,
+          "probe": 3
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 15.398113888889688,
+        "medianMs": 14.492899999997462,
+        "p95Ms": 22.504299999996874,
+        "solvesPerSecond": 64.94301881489118,
+        "meanCallsIncludingReplay": 11.75,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 15
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 104.80469999999858,
+        "medianMs": 104.06519999999728,
+        "p95Ms": 116.11000000000058,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 9.583041666666556,
+        "medianMs": 9.759249999995518,
+        "p95Ms": 14.976325000003271,
+        "solvesPerSecond": 104.3510019870182,
+        "meanCallsIncludingReplay": 7.583333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 169.7508583333349,
+        "medianMs": 143.09704999999667,
+        "p95Ms": 351.0189749999845,
+        "solvesPerSecond": 3.9273242751889503,
+        "meanCallsIncludingReplay": 16.083333333333332,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 6
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 33.8752250000026,
+        "medianMs": 34.12820000000647,
+        "p95Ms": 56.1291749999873,
+        "solvesPerSecond": 29.520099128490607,
+        "meanCallsIncludingReplay": 8.25,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 9.280880555555793,
+        "medianMs": 8.381150000001071,
+        "p95Ms": 17.84362500000134,
+        "solvesPerSecond": 107.74839671881912,
+        "meanCallsIncludingReplay": 9.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 12,
+        "success": 0.3333333333333333,
+        "meanMs": 47.48494722222353,
+        "medianMs": 49.78640000001178,
+        "p95Ms": 84.64277499997843,
+        "solvesPerSecond": 7.019768428369007,
+        "meanCallsIncludingReplay": 19.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "probe": 6,
+          "guided": 6
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 30,
+        "success": 0.8333333333333334,
+        "meanMs": 21.045286111111636,
+        "medianMs": 17.867150000005495,
+        "p95Ms": 51.0396499999988,
+        "solvesPerSecond": 39.59714916364783,
+        "meanCallsIncludingReplay": 10.25,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 15.014980555558092,
+        "medianMs": 13.02585000002,
+        "p95Ms": 25.32279999999446,
+        "solvesPerSecond": 66.60015284733953,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 162.71698888888852,
+        "medianMs": 137.26470000001427,
+        "p95Ms": 303.25607499999023,
+        "solvesPerSecond": 4.609229835933963,
+        "meanCallsIncludingReplay": 15.666666666666666,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 6,
+          "probe": 3
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 9,
+        "success": 0.25,
+        "meanMs": 124.15395277777458,
+        "medianMs": 121.97269999999844,
+        "p95Ms": 199.32870000002004,
+        "solvesPerSecond": 2.0136290017884453,
+        "meanCallsIncludingReplay": 21.75,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "refinement": 6,
+          "guided": 3
+        }
+      },
+      "village": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 19.828802777780865,
+        "medianMs": 18.444049999990966,
+        "p95Ms": 38.02437500000815,
+        "solvesPerSecond": 33.62112549799017,
+        "meanCallsIncludingReplay": 14.083333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 18,
+          "probe": 6
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 23.14702500000001,
+        "medianMs": 22.812899999989895,
+        "p95Ms": 36.862524999989546,
+        "solvesPerSecond": 43.20209616570594,
+        "meanCallsIncludingReplay": 7.833333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      }
+    },
+    "initial": {
+      "quarters": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 104.13028611111135,
+        "medianMs": 91.67990000000009,
+        "p95Ms": 189.57850000000008,
+        "solvesPerSecond": 9.603354003396845,
+        "meanCallsIncludingReplay": 11.5,
+        "inferenceCalls": 6,
+        "inferenceMs": 27.74949999999808,
+        "winsByStage": {
+          "guided": 30,
+          "refinement": 6
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 46.207527777777514,
+        "medianMs": 45.36935000000085,
+        "p95Ms": 77.08310000000165,
+        "solvesPerSecond": 21.641495403286385,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 34.3860944444447,
+        "medianMs": 29.68355000000156,
+        "p95Ms": 59.13162500000362,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 186.7583999999988,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 90.78418888888801,
+        "medianMs": 94.34365000000253,
+        "p95Ms": 152.06732499999816,
+        "solvesPerSecond": 8.261350452972986,
+        "meanCallsIncludingReplay": 12.333333333333334,
+        "inferenceCalls": 9,
+        "inferenceMs": 47.34900000000198,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 6
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 17.57388055555566,
+        "medianMs": 21.62449999999808,
+        "p95Ms": 30.575775000008434,
+        "solvesPerSecond": 37.935085797309135,
+        "meanCallsIncludingReplay": 15.0,
+        "inferenceCalls": 18,
+        "inferenceMs": 81.31680000000051,
+        "winsByStage": {
+          "guided": 15,
+          "refinement": 6,
+          "probe": 3
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 15.351005555556185,
+        "medianMs": 15.046900000001187,
+        "p95Ms": 22.663250000005064,
+        "solvesPerSecond": 65.14231242904197,
+        "meanCallsIncludingReplay": 11.75,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 15
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 108.7189527777765,
+        "medianMs": 108.3376500000013,
+        "p95Ms": 115.80529999999999,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 176.02150000003166,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 9.513055555554375,
+        "medianMs": 9.251649999998335,
+        "p95Ms": 14.864574999999604,
+        "solvesPerSecond": 105.11869652817609,
+        "meanCallsIncludingReplay": 7.583333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 21,
+        "success": 0.5833333333333334,
+        "meanMs": 165.61703333333006,
+        "medianMs": 149.09609999998793,
+        "p95Ms": 310.82564999999886,
+        "solvesPerSecond": 3.522181997785724,
+        "meanCallsIncludingReplay": 16.166666666666668,
+        "inferenceCalls": 18,
+        "inferenceMs": 88.5747000000556,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 3
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 33.643997222222325,
+        "medianMs": 33.76195000000007,
+        "p95Ms": 56.64702499998384,
+        "solvesPerSecond": 29.722984263578713,
+        "meanCallsIncludingReplay": 8.25,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 8.9571472222249,
+        "medianMs": 8.48410000000149,
+        "p95Ms": 17.428300000014133,
+        "solvesPerSecond": 111.64268881488877,
+        "meanCallsIncludingReplay": 9.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 15,
+        "success": 0.4166666666666667,
+        "meanMs": 49.716438888888256,
+        "medianMs": 53.10330000000249,
+        "p95Ms": 82.29169999998703,
+        "solvesPerSecond": 8.380863070218664,
+        "meanCallsIncludingReplay": 18.916666666666668,
+        "inferenceCalls": 24,
+        "inferenceMs": 119.77739999996265,
+        "winsByStage": {
+          "probe": 6,
+          "guided": 6,
+          "refinement": 3
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 21.160738888887863,
+        "medianMs": 16.727900000012596,
+        "p95Ms": 52.179999999993015,
+        "solvesPerSecond": 43.319218269265434,
+        "meanCallsIncludingReplay": 10.166666666666666,
+        "inferenceCalls": 6,
+        "inferenceMs": 30.333900000026915,
+        "winsByStage": {
+          "guided": 30,
+          "refinement": 3
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 15.775213888885142,
+        "medianMs": 13.31174999999348,
+        "p95Ms": 25.09152499999618,
+        "solvesPerSecond": 63.39058265983812,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 30,
+        "success": 0.8333333333333334,
+        "meanMs": 161.80258055555493,
+        "medianMs": 131.79055000000517,
+        "p95Ms": 278.2411499999944,
+        "solvesPerSecond": 5.150309287231722,
+        "meanCallsIncludingReplay": 15.666666666666666,
+        "inferenceCalls": 15,
+        "inferenceMs": 97.02270000003045,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 9,
+          "probe": 3
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 3,
+        "success": 0.08333333333333333,
+        "meanMs": 127.27884444445064,
+        "medianMs": 130.07550000002084,
+        "p95Ms": 195.08082500001183,
+        "solvesPerSecond": 0.6547304361307522,
+        "meanCallsIncludingReplay": 21.666666666666668,
+        "inferenceCalls": 33,
+        "inferenceMs": 174.6759000000311,
+        "winsByStage": {
+          "guided": 3
+        }
+      },
+      "village": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 21.893741666667566,
+        "medianMs": 18.628700000001118,
+        "p95Ms": 42.174749999991036,
+        "solvesPerSecond": 30.4501019888091,
+        "meanCallsIncludingReplay": 14.083333333333334,
+        "inferenceCalls": 12,
+        "inferenceMs": 60.37790000002133,
+        "winsByStage": {
+          "guided": 18,
+          "probe": 6
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 23.65153888887855,
+        "medianMs": 23.302949999982957,
+        "p95Ms": 40.85509999997157,
+        "solvesPerSecond": 42.28054693177791,
+        "meanCallsIncludingReplay": 7.833333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      }
+    },
+    "frozen": {
+      "quarters": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 103.53847777777774,
+        "medianMs": 90.02959999999985,
+        "p95Ms": 198.8300500000014,
+        "solvesPerSecond": 9.658245141929525,
+        "meanCallsIncludingReplay": 11.555555555555555,
+        "inferenceCalls": 6,
+        "inferenceMs": 33.305099999999584,
+        "winsByStage": {
+          "guided": 30,
+          "refinement": 6
+        }
+      },
+      "town": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 45.3349194444448,
+        "medianMs": 43.97779999999693,
+        "p95Ms": 76.96334999999817,
+        "solvesPerSecond": 22.05805176791898,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "courtyard": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 33.38646944444534,
+        "medianMs": 29.799700000003213,
+        "p95Ms": 52.202124999999796,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 183.4645000000237,
+        "winsByStage": {}
+      },
+      "hall": {
+        "trials": 36,
+        "solved": 27,
+        "success": 0.75,
+        "meanMs": 92.99942777777748,
+        "medianMs": 93.06499999999505,
+        "p95Ms": 148.95279999999912,
+        "solvesPerSecond": 8.064565749717602,
+        "meanCallsIncludingReplay": 12.333333333333334,
+        "inferenceCalls": 9,
+        "inferenceMs": 54.377400000004855,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 6
+        }
+      },
+      "ruins": {
+        "trials": 36,
+        "solved": 22,
+        "success": 0.6111111111111112,
+        "meanMs": 17.649141666666967,
+        "medianMs": 21.783150000002934,
+        "p95Ms": 30.30052500000602,
+        "solvesPerSecond": 34.62554285375166,
+        "meanCallsIncludingReplay": 15.0,
+        "inferenceCalls": 18,
+        "inferenceMs": 84.26700000005076,
+        "winsByStage": {
+          "guided": 15,
+          "refinement": 4,
+          "probe": 3
+        }
+      },
+      "valley": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 15.329086111109872,
+        "medianMs": 14.465150000003632,
+        "p95Ms": 22.276799999996,
+        "solvesPerSecond": 65.23546105434441,
+        "meanCallsIncludingReplay": 11.75,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 21,
+          "probe": 15
+        }
+      },
+      "city": {
+        "trials": 36,
+        "solved": 0,
+        "success": 0.0,
+        "meanMs": 108.84794722222351,
+        "medianMs": 108.47119999999995,
+        "p95Ms": 117.86780000000726,
+        "solvesPerSecond": 0.0,
+        "meanCallsIncludingReplay": 23.0,
+        "inferenceCalls": 36,
+        "inferenceMs": 170.89910000000964,
+        "winsByStage": {}
+      },
+      "house": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 9.561025000001084,
+        "medianMs": 9.070999999996275,
+        "p95Ms": 14.834124999993946,
+        "solvesPerSecond": 104.59129643525529,
+        "meanCallsIncludingReplay": 7.583333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      },
+      "apartment": {
+        "trials": 36,
+        "solved": 23,
+        "success": 0.6388888888888888,
+        "meanMs": 165.63951111110953,
+        "medianMs": 143.6198499999955,
+        "p95Ms": 305.69062500001746,
+        "solvesPerSecond": 3.8571044106760723,
+        "meanCallsIncludingReplay": 16.055555555555557,
+        "inferenceCalls": 18,
+        "inferenceMs": 99.44220000001951,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 5
+        }
+      },
+      "area-lights-room": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 34.029641666666265,
+        "medianMs": 34.39560000000347,
+        "p95Ms": 56.7086749999944,
+        "solvesPerSecond": 29.386145460930607,
+        "meanCallsIncludingReplay": 8.25,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "car-showroom": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 8.874372222221508,
+        "medianMs": 8.549950000000536,
+        "p95Ms": 17.358250000004773,
+        "solvesPerSecond": 112.68402710176963,
+        "meanCallsIncludingReplay": 9.0,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 33,
+          "probe": 3
+        }
+      },
+      "fps-map": {
+        "trials": 36,
+        "solved": 15,
+        "success": 0.4166666666666667,
+        "meanMs": 49.675897222221664,
+        "medianMs": 54.39925000000221,
+        "p95Ms": 79.75535000000673,
+        "solvesPerSecond": 8.387702889446311,
+        "meanCallsIncludingReplay": 18.916666666666668,
+        "inferenceCalls": 24,
+        "inferenceMs": 116.30370000007679,
+        "winsByStage": {
+          "probe": 6,
+          "guided": 6,
+          "refinement": 3
+        }
+      },
+      "terrain": {
+        "trials": 36,
+        "solved": 33,
+        "success": 0.9166666666666666,
+        "meanMs": 20.95295277778334,
+        "medianMs": 17.868900000015856,
+        "p95Ms": 50.596550000002026,
+        "solvesPerSecond": 43.74880602215736,
+        "meanCallsIncludingReplay": 10.166666666666666,
+        "inferenceCalls": 6,
+        "inferenceMs": 32.03280000001541,
+        "winsByStage": {
+          "guided": 30,
+          "refinement": 3
+        }
+      },
+      "vr-gallery": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 16.02048611110917,
+        "medianMs": 13.314500000007683,
+        "p95Ms": 29.941624999984924,
+        "solvesPerSecond": 62.4200784585784,
+        "meanCallsIncludingReplay": 10.833333333333334,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 30,
+          "probe": 6
+        }
+      },
+      "snowfield": {
+        "trials": 36,
+        "solved": 28,
+        "success": 0.7777777777777778,
+        "meanMs": 160.58311666666688,
+        "medianMs": 130.95260000000417,
+        "p95Ms": 279.1389250000211,
+        "solvesPerSecond": 4.843459224871461,
+        "meanCallsIncludingReplay": 15.583333333333334,
+        "inferenceCalls": 15,
+        "inferenceMs": 89.2489999999234,
+        "winsByStage": {
+          "guided": 18,
+          "refinement": 7,
+          "probe": 3
+        }
+      },
+      "underwater": {
+        "trials": 36,
+        "solved": 3,
+        "success": 0.08333333333333333,
+        "meanMs": 127.3256250000001,
+        "medianMs": 121.44485000001441,
+        "p95Ms": 217.56504999999743,
+        "solvesPerSecond": 0.6544898824045299,
+        "meanCallsIncludingReplay": 21.666666666666668,
+        "inferenceCalls": 33,
+        "inferenceMs": 173.12669999999343,
+        "winsByStage": {
+          "guided": 3
+        }
+      },
+      "village": {
+        "trials": 36,
+        "solved": 24,
+        "success": 0.6666666666666666,
+        "meanMs": 22.06184166665965,
+        "medianMs": 19.428249999968102,
+        "p95Ms": 44.39117499999702,
+        "solvesPerSecond": 30.21808771631918,
+        "meanCallsIncludingReplay": 14.083333333333334,
+        "inferenceCalls": 12,
+        "inferenceMs": 61.75679999991553,
+        "winsByStage": {
+          "guided": 18,
+          "probe": 6
+        }
+      },
+      "virtual-city": {
+        "trials": 36,
+        "solved": 36,
+        "success": 1.0,
+        "meanMs": 24.42066388888472,
+        "medianMs": 22.779699999955483,
+        "p95Ms": 46.727100000018254,
+        "solvesPerSecond": 40.948927701148975,
+        "meanCallsIncludingReplay": 7.833333333333333,
+        "inferenceCalls": 0,
+        "inferenceMs": 0,
+        "winsByStage": {
+          "guided": 36
+        }
+      }
+    }
+  },
+  "scenes": {
+    "quarters/0/-1/hit": "ee9e977bba6e0705bc3cea25d2364668ab58ee5014d065ec8b9f802aadc1cf06",
+    "quarters/0/-1/near": "45bc6aa874e82289c7a297d39dd42c4cd4a006365ded2050b4526f053b24fd6d",
+    "quarters/0/-1/push": "d63646a3867155b222412ef21a26f77e3016923dbcc6c760e7d11200d2f92a10",
+    "quarters/0/1/hit": "e4f93a4b783f5f24c98b1d01422db7c2b4b5fd3e78cc32ce66a6f843a9f35608",
+    "quarters/0/1/near": "edc4deadb8ca21285768ce009cd8feea220d3f2dfa9ca682510be6ca7ed598ae",
+    "quarters/0/1/push": "843e0bbea938eb2ce72221dfacf03e283fe72339bbccf92c5264e411d4d89f2e",
+    "quarters/1/-1/hit": "54615193f306280bfbd98b62aa42e7076a89f22ef63d5b4b25bd46c9c6dedb69",
+    "quarters/1/-1/near": "aac5c49aa7d10c3091ddd3dbd4a3c2626004b0e3409cadf1d592aea2f92e2c85",
+    "quarters/1/-1/push": "97c5097e888fd77a047fa2b06080cc158d4ff4962813c7f09330343e3941341e",
+    "quarters/1/1/hit": "bb241292182edb378c805eb23dfae3be143c88ad0c914e57398183919905862a",
+    "quarters/1/1/near": "a6428c6d347dc230b82c4be2c6cbfe3605830689f4801ff7df7b7a2843b02396",
+    "quarters/1/1/push": "c3464442ff040fd076d2d5a3b4c1010c0bde24e2fe784dad33f6cb289ed7e54c",
+    "town/0/-1/hit": "ce3b3f45e2caef1f1ec2dc6524eddc40719fa27478e83c15f38313eefe2358ba",
+    "town/0/-1/near": "e79b36e94196af64faa73b692741054952450b710493bbd737b0b5b7b3b48ae8",
+    "town/0/-1/push": "37bd0558dd57a0a969bf28dbcafafb610529ff5ef9b6d4154fd75f2b67e7589e",
+    "town/0/1/hit": "ae09cc9690563a33af2c26d30420967c87f6191461f33e7bd95c56a26df10548",
+    "town/0/1/near": "e2501ce1645b26c538d73b64a5f16ca7c06e9132c6cca07e52921841adc19b94",
+    "town/0/1/push": "5ef9bac2a5ecaec3a40b8139350738e831e84282f7b0e2b835977df53fde6f88",
+    "town/1/-1/hit": "092e266235743838234afc139169cc624d497ed66ab34cd427628ab3e71749fb",
+    "town/1/-1/near": "8f2598d799332129ae3d58bd3941657172c32030c64de873c919d3755cdc5f69",
+    "town/1/-1/push": "9aba6f2903de9d3f2dc816af367fa92aad47110c3705e80017e75f8f0cdc2ab6",
+    "town/1/1/hit": "589573228a5ce1e55b546fa0b3942fce3c0d02ed4d2b93e25c1050a9e81fba79",
+    "town/1/1/near": "562f1abc0a8f2b82bdcf329e24db46e30e79fd5970371d6a28ccb9d59be5f01d",
+    "town/1/1/push": "4f2ca9c7df2926cd323d71bf394dbefe0cbac9d51f49df9e15c209d698070d37",
+    "courtyard/0/-1/hit": "0e33bc8463487d3cbf34d6668f6ce62cb82538da69dab123041da7dad7d60715",
+    "courtyard/0/-1/near": "f887667fdd42587c6be7d1bdb4fdd46f7b711690cce637577648d87d5438a180",
+    "courtyard/0/-1/push": "4228d988dd00a3c0a823737f15f2301c3884beac98023fd4b1fc57c288c81100",
+    "courtyard/0/1/hit": "14bcb3794a3eaee8ddc1b38e4a6972fa374d778b755f7e3fd7eb31af06f287c0",
+    "courtyard/0/1/near": "a5efb53989ba23f2d385b045af20ec26297293fe7e8e203b46cee7605c024a1a",
+    "courtyard/0/1/push": "08d1daec7ce5958817da6aed1592c4fd43dd108d6dcabd374cd0994d6d440f1f",
+    "courtyard/1/-1/hit": "fb4947d15fff5955835b0049c67526fdd93bfb5607e36ecbe57e1da195473f89",
+    "courtyard/1/-1/near": "702a7c8fc5e38c9d4cbc54a81567fc7b7ba50e3624fb6bc485e0b8af5051d3f7",
+    "courtyard/1/-1/push": "176f83c4bcb78b8117d96294eac2ac164edbacc8c87845d889c2f0a63ab33e7b",
+    "courtyard/1/1/hit": "26d0fbd46e550ed116725749c785b821dcc537d301b42b397f6949fa00c9bb8c",
+    "courtyard/1/1/near": "bc3638639ac2f8c453ba1d0d60b9c010a3cd49f59273c92a863ab626158860c6",
+    "courtyard/1/1/push": "63ee74c9d8182642e0168150e80c9da54f687d08a2134c65f1f59c513d0d8169",
+    "hall/0/-1/hit": "2c56d4c91a2d9fc6edfe79c9ffda977bc63f271cac5f6a28dcbad7e4871db462",
+    "hall/0/-1/near": "4e0734a8d158345c0d18bb34011fac262f404bd7b1a43ff40d8ebf1d82994dc1",
+    "hall/0/-1/push": "82565dc9c6160f6e3fab9dc15b742f05743b2cc415edfae64be7da237e5a59c0",
+    "hall/0/1/hit": "8cb697a7d2a0e0dcc7ade710d16a57e8dac31cb1985b61f0e8aadcd961619715",
+    "hall/0/1/near": "4614473b17527653debafb39f6a06f45eea90b00d8576b7fd85608c601cbc6da",
+    "hall/0/1/push": "b298483aad8a4755593f6ecb1f922ad9e2ee0d8d632718ab6bfcbc91520f4922",
+    "hall/1/-1/hit": "2189c697dd63785f0770279de1157b575d281a791b6077b68e2575c1ad0ce24c",
+    "hall/1/-1/near": "5166361eebcc574b711767c8b739230d195f6cc1a6b938807ca8dc2437c860eb",
+    "hall/1/-1/push": "cc12e6a39e666d7c67c63dbe1f3a739cf315f1d941b7520b694c2382963c7047",
+    "hall/1/1/hit": "3c2fddbdc997cbbee947192bb6527c0aaa9ce5570011f9d01d9e873fd2b6d944",
+    "hall/1/1/near": "a5cd4532b84b66b736a9272cb21f758961cf48a2c62f9bae8c466a589ca5e5b6",
+    "hall/1/1/push": "8b7edf57da9c92183ca0bf5e1c51de0ec7390d646a4391630fe1d32c85056856",
+    "ruins/0/-1/hit": "43339c982da71b8eda621265241ee86079e8633d905545e6f3151350813256bd",
+    "ruins/0/-1/near": "df123b00155f37568b351d9b38ccd6122fc8c39486132e4b2d1a92bb37c55303",
+    "ruins/0/-1/push": "1ec0d2f5426ef1176b1a24b69f195a11b3b180f36fc78719c9dd4536d1b57ff8",
+    "ruins/0/1/hit": "bbe9ba58f6c129f9aa4999cf60df9c5a0b68fb8998ebb63e4b0b3ffe3b74b8a9",
+    "ruins/0/1/near": "321217aa73f11498c7120db4e24bcc0de50a37c1ce68ba4d628505b47d71714f",
+    "ruins/0/1/push": "71a446129e25c3f7144d859a1cf413ba82bb9e4ae9aedca541bde76b3a648ef5",
+    "ruins/1/-1/hit": "19d496afe9bdcf6c2588f9e46b9802dcfb579056f082bb238559524193fff971",
+    "ruins/1/-1/near": "c509f49d402e0c64ef9bc846aed25ec3670e5d48fa740335ac7bb881788487a6",
+    "ruins/1/-1/push": "15e698d5689c11a63d82ca3bd81ffd98b228e51c670c7659ffe2d5ab40890057",
+    "ruins/1/1/hit": "946cab3eb39d731aa45584054f432d24c0158d46ce4254fa7ace4f92229b3300",
+    "ruins/1/1/near": "800ca97496cc419ea79251506e77efb9c63c822777753198c45d0113a3a53b61",
+    "ruins/1/1/push": "b5840f9bb686d8bd538b3a4c372268dc82e1c63f9af4164a72ea986a2f0014c9",
+    "valley/0/-1/hit": "a07d9b86048a0103083655130da608b8e2e11578cd6d5288f6292287177c271f",
+    "valley/0/-1/near": "830f78e2c66366861e386a2ead2f01ba6944cd2fd82567b3c5a914f913d0f77e",
+    "valley/0/-1/push": "2e232d3fbf89f3269a899588303bfac76a2a492ce75aa09acd9c0b8a2b7587f3",
+    "valley/0/1/hit": "ac1d116e71bc6c279eba509b495554a33f5aa51fc11a51689ad81d2b323db58b",
+    "valley/0/1/near": "2c0e2467f799e215318577bd0d8142d230d32fc39f3e21b3975dad38271ce4cd",
+    "valley/0/1/push": "4d9c4f8505d5400446169d0b0afbe6ffaec0266698f77795b58b3dc130dc3caa",
+    "valley/1/-1/hit": "01a505376049625783e6da764ff117da86694fb874e5b384ca6216e98169b920",
+    "valley/1/-1/near": "65e007a8ceb64cf7dd5d4c1495aaf32be3b46a779fb0855e9e861b34a4902607",
+    "valley/1/-1/push": "53d2a1c5dbd41dc4eb66f42bb9439211ce97a967c5ff1f839197e1a4b930e1b3",
+    "valley/1/1/hit": "809804b0725d6c03e69df8179052ed38647f2f200923b021273d3a84b6f91f31",
+    "valley/1/1/near": "4e8e7823463d69291c606ac29e84e746ad148abe5f803f43221f89fbbf6bcad8",
+    "valley/1/1/push": "a7fce94e615ba28101d9f2a9aa5a2f558f886494b58d173008d61eb2def4ec3a",
+    "city/0/-1/hit": "ad570a77e940624f86364fb5e6c82d25f42fee812d9103c6d7f84ab6a0219689",
+    "city/0/-1/near": "b5242ca571df97e1d10fecdfb9aa38aaec21bd4e7ad2c7416f0481509780e085",
+    "city/0/-1/push": "15fff7ddd9d171283fc4753c509e5ea17aa5323f3977cb1ed868722896ad6e3b",
+    "city/0/1/hit": "5f84f19ff6305313de0323038a8030d971510e6fdebfe169ffafe5e70dbde379",
+    "city/0/1/near": "00c62aa62c909dea4b78eb303995e72a745909d3f37ed62ce6e7c78d49344184",
+    "city/0/1/push": "22ee9cdad1afa031ac786409702fda0a1356227d36bfb802b8cf33fcd5f41b01",
+    "city/1/-1/hit": "f8a5aac95f7adacf59b8eaf961c510c530be20693ecb09bac22921e0b557d948",
+    "city/1/-1/near": "a97c7417bae392338f1b9ace4126137602ce2fbef668587037cbc26bfeb430ff",
+    "city/1/-1/push": "11ee2036570493eda488abad1de276468e407daf7808d7623740bac420402b73",
+    "city/1/1/hit": "22598167d39e4cd19a6cd2b6db1c65ecaf47fd5b8afd9f227935489589ea976a",
+    "city/1/1/near": "986168b0bdcf3d66263a00a039548a10bd9519ad60483afd24b79d5aa860c5e1",
+    "city/1/1/push": "13ce811eb889ede97dbb8fc92fc701fd0d4221a0b06f079ead50cc5ba81e1775",
+    "house/0/-1/hit": "a434945fe3f68e5c94fb9797b7fcc3fa055d9eb6506e7fdcc4c35996e4db6c0b",
+    "house/0/-1/near": "4cbda08615df51659034ec66e9426675b8ec8b5bac55eaf6f573c45a9f614685",
+    "house/0/-1/push": "cbc96ce8927f6557b052176d86af7b8bde93f9188fa23d80b3ab9340483065f7",
+    "house/0/1/hit": "b3df00f3072ce57bace691dca4e2069f324fceee7079c5a5b2df694f20785e39",
+    "house/0/1/near": "f51ccdf1fb141a2b80014ec592ca730837caf7bc813829f7641ec9437596f6d8",
+    "house/0/1/push": "3adad076ae32bd1bb755d2a8e7cbb958963ddf29151ffe17b252463e8f66413e",
+    "house/1/-1/hit": "e6681d7f6c6af26c5ad1fc550da811e1c71ad60b8a29adc2a2db614cecee9961",
+    "house/1/-1/near": "df89e10ff505988ea28ea0471891a3aba61f15756cc7f94f3dad2c0b20d45f20",
+    "house/1/-1/push": "45f8c5ef19d522033364bb2b322d9ccdfd461145e2265b6ecbe7ddaa3c27430c",
+    "house/1/1/hit": "05966ffa17f2aa9979d2906b4024eda2db40daac42183715e358ec9c87bb877d",
+    "house/1/1/near": "7bd19de9c5a7de7c5782b8b8478c056c508b9191211e2cc86722086e121a3c2a",
+    "house/1/1/push": "32106daf5d161912e061001d69ffc3214cac702523b1163eeffd163accc24311",
+    "apartment/0/-1/hit": "90bbcc7b931b0ddfd085e1f52c647e81fe68205431eef72541b474c4f432af92",
+    "apartment/0/-1/near": "99fdc5bccf426b534c56dcf2146a8a4343efed4118dba888de902ed81149fde9",
+    "apartment/0/-1/push": "ac12ae5d77d484f84286f5de5ddbd8e23b3a6c28c9b85216e811706a91fb8ee5",
+    "apartment/0/1/hit": "ba47d3c996deb4df25d9904550ed463a7898a412018a12d411797958d0b424c3",
+    "apartment/0/1/near": "bc2cefdecc9344507957245b555bbbdab823a437d21897eaa345b306e8834c70",
+    "apartment/0/1/push": "7ea51e61830af7201a63ac8ac44dbb7ee946e056e4bc7ef6ef7d8be63145efad",
+    "apartment/1/-1/hit": "f9bf9bf408f6ee88005f661e992ed0facb9cd5ddfad0af4623dde5e063a425ca",
+    "apartment/1/-1/near": "756e56abcc563cc7227b076869cf8a759e25164194f8ee47c54bcee241003a8d",
+    "apartment/1/-1/push": "4f9c716ea7128379f85a8d06925fcf8d9a93fe9f7d69e86d84b07029c916f8c8",
+    "apartment/1/1/hit": "81abf1f866ff8a358efcd2db9476634fcd18bd2e8bc7e41239544d5722c0d96b",
+    "apartment/1/1/near": "3a3f1afa7f640c5164331f30034257f6532ef971eb971b509b10d8fd22a82519",
+    "apartment/1/1/push": "12eea92f90fcd9d116cd6fca171fcb9a2a682e87aea8c2385030582f12d79a3e",
+    "area-lights-room/0/-1/hit": "8d603e3d1f84286c3aca409f1616eaffb259e5f4d0b16b74eabcd1cb8744ef9d",
+    "area-lights-room/0/-1/near": "c7bd61ecb3af504f03cc8f0ca5e66804bbd579a67d7eedea86931e6dd81ab7f4",
+    "area-lights-room/0/-1/push": "e9227bfd9155d4a6ec37f43fa79409cce4ecf0bed4f0203c692aaacecd5d5fe9",
+    "area-lights-room/0/1/hit": "695faed0f87d4df81e6e2c15eb00d95baf026a9c1c72b02a32795676aaf0be1e",
+    "area-lights-room/0/1/near": "48ff491dc0ed47a7346a064c3fca3f6cc2e884b25084ac5f97515c67b1c7ba81",
+    "area-lights-room/0/1/push": "5220406fe78e11935291aa4f308713283b8f41182c1b913edbd7f96a823af0b7",
+    "area-lights-room/1/-1/hit": "af29e1942352fdbd6d1c76e817038cb3306af804514b07c39a4c59d1514c23a9",
+    "area-lights-room/1/-1/near": "35dfbff3b4485d7c2f74b0b2271be0b0bd466d178eb4a9cb81ded80dfcdbd09e",
+    "area-lights-room/1/-1/push": "dc4bbe208d0d6c67a912acef5682b9c9f5fdea03d8c22a88175c0fdd79d5fc7f",
+    "area-lights-room/1/1/hit": "a03cf0875816902d25fa09e4d3d5e4210f733e99465cd657b6942afde1d59eea",
+    "area-lights-room/1/1/near": "4ac6175ec28a270b06e6416f3d66c083088e349818dd8e29ea66fcc42a190296",
+    "area-lights-room/1/1/push": "4c9729ac4bc9c4a5aa83091dec500684ee40368149b9676e290eff4901b8b16a",
+    "car-showroom/0/-1/hit": "e8846cceb4bf22f5361f7ac6c211a9e778acd242c724d483d5d515f1b7b91940",
+    "car-showroom/0/-1/near": "bcd5a7e17bbfce41cbde8c8de44cfdfa05e1bbe12006748f5eafc23b816d472b",
+    "car-showroom/0/-1/push": "0111b8b9f2128382478e920d8d438ca7637238e591132dfd2568e67fdba92aec",
+    "car-showroom/0/1/hit": "1957551ad3da18ff876c9198cfd8197e1174751453119537f7e108a376c65428",
+    "car-showroom/0/1/near": "738ac4fd45d1aae1ee54c692572d8c3d8ca33128bd49a2a1e6070ed58a7da3f1",
+    "car-showroom/0/1/push": "8d942d9b02aec13441cda7f1e647693d8bb348b8679c3dc66e427d112d83234b",
+    "car-showroom/1/-1/hit": "aa7bc2bd8de686a810f1b06fd3e1de3e0dc170e7a1eec0197f0d4392b357490d",
+    "car-showroom/1/-1/near": "22b3b5fca56a18e8bf0e5c61eabb0176866b34d0b7f9c25515cd62878305ee90",
+    "car-showroom/1/-1/push": "5fc38b2f66027235218c7e90110a3aa64ef13ce3d633fddde3e0471edffabcc3",
+    "car-showroom/1/1/hit": "ffb0efe13111a82e73ef77fe4add4a0bdecadaee37b115d11f94bf27a533518f",
+    "car-showroom/1/1/near": "062d358c349bfbfad6098ab5990ae7646dab6d3c8ed935cd4985afb71a2c96a7",
+    "car-showroom/1/1/push": "02d789ee030a2cdf994a287b243d946365284e1d678d6f1658e007187f8481c5",
+    "fps-map/0/-1/hit": "d960810a92e7d385c73203bf90a991ab1ef72f9da159b252a9fc1080f18ac2e5",
+    "fps-map/0/-1/near": "08d47afe7b608f91f3df6d5691ee035023a0950be90fbd29e0897fcd7412f75f",
+    "fps-map/0/-1/push": "0f5450a66b83a25ee565a54aef627699eb94b515fc46b64163728e711af61fe0",
+    "fps-map/0/1/hit": "aee4f9f937edce0d694667c524416152c39688dfe998c166a6eff9d83307c298",
+    "fps-map/0/1/near": "d992e9ca8b3530fc03f451cf9c58059b5825cffe1935e4401f136e597d1e9601",
+    "fps-map/0/1/push": "af7f9ec8125166c81a606930607e3baedf8fbb8d369cdc319be23131eebacf3f",
+    "fps-map/1/-1/hit": "72a9b7b2c48eae3d74a37c690b69f21157fa313d5ed7e99343f7baf8414a6bf7",
+    "fps-map/1/-1/near": "587e111fc329690684a4b66214061257c1c1db90ea4f9ff33e72d3332b3dd0db",
+    "fps-map/1/-1/push": "d0307753988f0c50911df685e83677256f901129a2e7089ce4d0297a6e123865",
+    "fps-map/1/1/hit": "2cfad708d25ae1ca4bcb21367a4c52c1afdee1dc8f4e9ee060d07a83e6609c4a",
+    "fps-map/1/1/near": "b749ceab0f5e2631d6c388ea65e6a48a29da63b27d775da4cf68d3b55c3cca6e",
+    "fps-map/1/1/push": "5e84cbd4311de65fc9421957084e97976e1aa911668d3c95d964e4c8c71b146a",
+    "terrain/0/-1/hit": "8d427d42c67a24167a3853ee5b3f226e3ff3028e15404034bab689500a82763b",
+    "terrain/0/-1/near": "7808c0ade6005b7526b0cfe54cb19631a2635ade230986b4a4e5902a0bfb1cef",
+    "terrain/0/-1/push": "2388f90d756b750b8e127366085d2ddd88c328722d70199faa848275c4fbc64a",
+    "terrain/0/1/hit": "667198439ef198e5cc4525d83db7e949efc881fc850873c3f5912bef0c1c3590",
+    "terrain/0/1/near": "06ef006cd9a102e0a98cb67a3c5be069e4f6a7fdb4f48434c697b38b79df14af",
+    "terrain/0/1/push": "5f2a05154eea24ee14ce2ce626f031ff59abbdde4872836e3126e0d292b4ada9",
+    "terrain/1/-1/hit": "23c35e10ca719837f8d0b3020c3df0734c407c51ef702fbe8c9b1a1cc08818cb",
+    "terrain/1/-1/near": "3aab21e9df9cb67ae7f68a5c3aac7205d5787dcf9ea11c8700ad1b56591646c7",
+    "terrain/1/-1/push": "f9910890c4d722186c3049f92dea1836518e6f3f6017dc29f4ed92e54c6170b8",
+    "terrain/1/1/hit": "082ce02fe7864db8e4f010ffb4d32642f65e705465aeb16040928b8a64ddef20",
+    "terrain/1/1/near": "d7266d0e5a50f64482c1307e481e59e0dbb18f86063e3a653ca1b2972b097cc6",
+    "terrain/1/1/push": "aea44368a2ca2db0106d6d91f5674f9b846f8d16603032b3d33760d333534837",
+    "vr-gallery/0/-1/hit": "6b4af8a8562b391fcc413a71fcabc92dd35b54532a5e97c50c4bdbc1769c7858",
+    "vr-gallery/0/-1/near": "75f3104978d9d8fb8834870cff647bbe00a3fe051cf18819a20b3037437ba5f6",
+    "vr-gallery/0/-1/push": "11dd9964624f58e35220f10debb7be558cf84bebb31e094e783bb0e7d3bdb862",
+    "vr-gallery/0/1/hit": "9935148fc0320401fa76cd1f0c4f4acf279456ce19f9d304f9eaabdc5cc1df47",
+    "vr-gallery/0/1/near": "5e1dc05b5f7e277cc35eeb8195d22240a0089f0665e3e8e8b9700bc489434b91",
+    "vr-gallery/0/1/push": "17ecd170f267bcefcaffe6cf4f54f12627208672878d4c00928076dadce7919a",
+    "vr-gallery/1/-1/hit": "f9376c619ad71339cf8f032b26fc7cf817251826409106d6433f3f8f11fabfad",
+    "vr-gallery/1/-1/near": "cc963487048c79ed153fc9563b8629f6f7871be4f105ab45fd2ad3f409612c66",
+    "vr-gallery/1/-1/push": "f4ddb157b615da9571e953f34c730d40c25b3cf45df3e2c18f1965d551bcfbbc",
+    "vr-gallery/1/1/hit": "3cecb5d4d3d9f12bc2c16c1a2ff2d4903514c46de9ba9c7590a36ae9991ffb29",
+    "vr-gallery/1/1/near": "d4075e12a946e9654b31b7d3339b34681c8a6e4aaeab551544c6a673ee39067d",
+    "vr-gallery/1/1/push": "80d9740a2882bff2206a79452ce5a39e2507ff3c20729d3d3b1588a407a06f86",
+    "snowfield/0/-1/hit": "3f2c1f0fbb86711cfe2c16fb62f2d697eeaa275e192c2f4ce70d35b6fc2ee7cb",
+    "snowfield/0/-1/near": "99a6996076fb56ba9e2bb072592ade3b374d07373cb6c46a6f28bd7b8b5cdc8c",
+    "snowfield/0/-1/push": "05cc185761ae7e805d2150f8576f558932dc8aa2ed3f97ccf88d2ea10eff72f9",
+    "snowfield/0/1/hit": "e70af4b72d45c2d79d25665503acd75baaf49979afb21aadc868a8dd8b1743e2",
+    "snowfield/0/1/near": "d95c347ded82703f45b6912c5b799e91ed247c2f0eba552e35946c28cf1504b0",
+    "snowfield/0/1/push": "82923618c3e8db81dd59b98a6688faefc98f4d9e7f4d6d7ed1a50d6a8e919dc8",
+    "snowfield/1/-1/hit": "33f443774a4cc23c6ec39c20cb8a63e9f626a292bfe5e12c95ab32d1d9050c29",
+    "snowfield/1/-1/near": "a5ab3459775d23c71d65bc0fe02eda3d17d6050da5b903c5290657859316d062",
+    "snowfield/1/-1/push": "a60f230b840169529b9c326103aa7bd2aa87bfb9ecd0718462a89494c1d4c856",
+    "snowfield/1/1/hit": "507c99700ebd85726635189e1e50b7d7f3ef6536ad1676bc7174dbec5b76a6ea",
+    "snowfield/1/1/near": "d59ac596aabeae28e9f017e616bf745cbe468010ab98d9d073389c0e8d435a7f",
+    "snowfield/1/1/push": "ac25a4b9452efff90f5007022d133b3814f21e3bff2c97e5c1360e9572c14e9b",
+    "underwater/0/-1/hit": "965b2f8f5aefb47df7a9b94619a72b61d51100f825365c71d578acf83adbeb4f",
+    "underwater/0/-1/near": "a6987135397a64e36d767f382612e17539b5df2d17d3a31c4bd5d7ce925d6e3f",
+    "underwater/0/-1/push": "2f4c1918f8b63ed0e42901db72e2b68fe728f6a2154639ccdb13844df57df607",
+    "underwater/0/1/hit": "d2ae8b5e6740ed93af915d65b77f907ae3cda717c0f5d10007b580323286ba31",
+    "underwater/0/1/near": "72bdfe1a548be806924b9d15f119fb41124286735ec2bd8337fb61fb2d957e32",
+    "underwater/0/1/push": "353c596d34a788b8af27c8d87adc615744cc0f9d6396713259e4b4c2c209f254",
+    "underwater/1/-1/hit": "682acbfebfaaecf01d7eb59588305c44c3236a01e5028bb3287699b7c03f737e",
+    "underwater/1/-1/near": "4022fe4404504ad7b7ba61f0861e3234f1edec4a929f68cca18e5290251e144a",
+    "underwater/1/-1/push": "6d2ed52c3a97e21adea88e180343f3793b2a390011737baa17c8155985a32e7a",
+    "underwater/1/1/hit": "779ffd150acb1afc29335fbfbb4d66f96c38a602e9dbb993955f3bae01758795",
+    "underwater/1/1/near": "1fef6ac462652513f4c42d9a79fb447b9263efc7cfd630576d56a1b55e6a73fa",
+    "underwater/1/1/push": "c1dece253a55b503aa5aad3577edd293cf3bd6c47ad29d4aa47bd0fc19bb2f9f",
+    "village/0/-1/hit": "ca19459db9bdf2ad7be27eeccae82dd396d3679f7f30b422d9add208c77223b9",
+    "village/0/-1/near": "6f2a797aa53dab0316e80ddfa491585b5bdefa27be8ff9f6af3acd9b126cf388",
+    "village/0/-1/push": "912a036b1971328e9a5171fc1e1d88ef5ae731ada6f71feb2c66da91e26b46b0",
+    "village/0/1/hit": "eec89bc65090ccb32463a8d3b62eb1a46b92f0c2c9e2387cbe7fe98addb5daae",
+    "village/0/1/near": "2555965716b5423d20d7848655a6f23a1435c4c4409933f1b7d07a62317ed54e",
+    "village/0/1/push": "5567d44835093fdfa7bca054a4030cb15d490b8eed9565d3de887a346a64afa3",
+    "village/1/-1/hit": "4f4a1d792deeea8c39569aef8960bf6c9cccb717745a49367b3d2e249c07c35f",
+    "village/1/-1/near": "6a13556759c9452636cea9dbf5272d5c3f87356a002726cc8a59017505793b66",
+    "village/1/-1/push": "de8ad89edb3839fa1b2ffed2235922d1a2d6e7f270a4dc121cf2cdebd3cdfead",
+    "village/1/1/hit": "011d545ed4010ff5acadf8e9c99e513fe84c750de1b531db1bb32352a2cd5a8a",
+    "village/1/1/near": "5a14e5ae3e1758e7babd6b62b63bc49364882217820b5d3532bbe0a3862d66b4",
+    "village/1/1/push": "435b1e9592ea9128180d47f00075243d1ced87d261fdd831db8eb153272068cf",
+    "virtual-city/0/-1/hit": "67d71f59763922f862571f6f049445a4eb2a4d0228e23370031299a79e2517f0",
+    "virtual-city/0/-1/near": "212e9ad41c1357e23a543844eedb20089ddfb5c31b094ac3567846ba10fee859",
+    "virtual-city/0/-1/push": "b53eb3aec311f1d186beb548a6251e37edf28345fc553b9f897b2584fa7753d1",
+    "virtual-city/0/1/hit": "6782eb7d1886cfed4036aa69f97ef82525660614d3acb8aa647ce761bd233b0b",
+    "virtual-city/0/1/near": "a2a0b6afaa83c65e086c9e586c6b50b43f30bc2174b66b40277dc0096dbe5dec",
+    "virtual-city/0/1/push": "b62e067c4b302e6b918cf1f62afbaa2623ad94442ef87f527afd7c26ad3b6d52",
+    "virtual-city/1/-1/hit": "4e2110dd1f87fd700b5fc4b1ea154a629bb19129e26554b315ce0de48cb8453e",
+    "virtual-city/1/-1/near": "8474c49e01273622943f7c974ff1012cf9d95bd13ee4ba3cad08fea94945897a",
+    "virtual-city/1/-1/push": "b45312364abb0da318b45738c1bd2c2400e76858cf307c1d45b5059131e57635",
+    "virtual-city/1/1/hit": "96ac6dfe0bee1d02805a32989145d5e34a47372868bb96d1926918346ee2e9de",
+    "virtual-city/1/1/near": "a7c98fb83a83c4e139ae280c66aa8996bd285c55dd7880fb6d1bc02af7864d5e",
+    "virtual-city/1/1/push": "c54a6ef116aee0d85c281a7502c3416c7b0b8569442a2f2fa316ca7b36204622"
+  }
+}

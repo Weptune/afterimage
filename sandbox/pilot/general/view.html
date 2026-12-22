@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Benchmark coverage</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f3;color:#193439;font:15px/1.5 system-ui;margin:0}
+main{max-width:1080px;margin:auto;padding:32px 18px}header,.grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header{font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #bbccca;padding-bottom:16px;font-weight:bold}
+mark{background:#134c45;color:white;padding:6px 10px;border-radius:6px}h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.04em}
+h2{font-size:21px;margin:0 0 10px;letter-spacing:-.02em}p,small{color:#4e666a}article{border:1px solid #d2dcda;background:white;border-radius:12px;padding:20px;margin:18px 0}
+label,section{flex:1;min-width:145px;font-size:13px}section{padding:14px;background:#e1ede8;border-radius:9px}strong{display:block;font-size:26px;color:#145348}
+select{display:block;border:1px solid #bccac7;background:white;width:100%;font:15px system-ui;padding:9px;color:inherit;margin-top:4px;border-radius:6px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;margin:12px 0}
+td,th{padding:9px 11px;border-bottom:1px solid #e5e9e9}th{font-size:12px;color:#52696a}td:first-child,th:first-child{text-align:left}
+i{display:inline-block;vertical-align:middle;width:88px;background:#dfe8e7;height:9px;margin-right:8px;border-radius:4px}b{display:block;background:#1d796b;height:100%;border-radius:4px}
+a{color:#0f6557}@media(max-width:600px){article{padding:11px}main{padding:24px 10px}td,th{padding:8px 6px;font-size:13px}}
+</style>
+<main>
+<header><span><mark>Afterimage</mark> &nbsp; Generalization benchmark</span><span>v1 · Design audit</span></header>
+<h1>What can the benchmark distinguish?</h1>
+<p>Each episode has two demonstrations and 12 actions. Several goals share those same trajectories. Count worlds when judging how broadly a result applies.</p>
+<div class="grid">
+<label>Panel<select id="split"><option value="final">Final</option><option value="development">Development</option><option value="reference">Reference</option></select></label>
+<label>Group by<select id="mode"><option value="cell">Generalization test</option><option value="family">Environment family</option><option value="goal">Objective</option></select></label>
+</div>
+<div class="grid" id="summary" style="margin-top:16px"></div>
+<article>
+<h2 id="title"></h2>
+<small id="legend"></small>
+<div class="scroll"><table><thead><tr><th id="column"></th><th>Worlds</th><th>Requests</th><th>Informative</th><th>Share informative</th><th>Unique best</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Informative requests have a cost range above 0.01. Counts of worlds include only those with an informative request in that row. A unique best has no other action within 0.01 of its cost.</small>
+</article>
+<article>
+<h2>Separate imported-world checks</h2>
+<p>46 placements on 23 previously used meshes. Each pair has identical commands. A fixed physical estimate reads the recorded trajectories and contacts.</p>
+<div class="scroll"><table><thead><tr><th>Change</th><th>Scores changed</th><th>Order changed</th><th>Top action changed</th><th>Actual pass set changed</th></tr></thead><tbody id="tests"></tbody></table></div>
+<small>Sensitivity is a prerequisite for adaptation. These counts do not measure whether rankings improved.</small>
+</article>
+<a href="README.md">Protocol</a> · <a href="coverage.json">Coverage data</a> · <a href="manifest.json">Split fingerprints</a>
+</main>
+<script>
+const data=/*DATA*/{}
+const el=id=>document.getElementById(id),num=n=>n.toLocaleString('en-US')
+function draw(){
+ const mode=el('mode').value,s=el('split').value,p=data.panels[s],c=data.coverage[s]
+ el('summary').innerHTML=[[p.worlds,'Worlds'],[p.starts,'Starting states'],[p.episodes,'Episodes'],[p.requests,'Goal comparisons'],[c.pairs.conflictingOptimum,'Pairs requiring a switch']].map(([n,l])=>'<section><strong>'+num(n)+'</strong>'+l+'</section>').join('')
+ el('title').textContent=el('split').selectedOptions[0].text+' panel'
+ el('column').textContent=mode==='cell'?'Engine / family / mechanism / goal':el('mode').selectedOptions[0].text
+ el('legend').textContent=mode==='cell'?'Known uses new instances of a reference family or rule. Novel and new are held out. Combination joins two familiar mechanisms in a new pair.':'Rows reuse layouts and conditions. The number of independent worlds stays fixed.'
+ el('rows').innerHTML=Object.entries(c.cells).filter(([k])=>mode==='cell'?k.split('/').length===4:k.startsWith(mode+'/')).map(([k,v])=>{
+ const share=(100*v.informative/v.total).toFixed(1)
+ return '<tr><td>'+(mode==='cell'?k.split('/').join(' / '):k.split('/')[1])+'</td><td>'+v.worlds+'</td><td>'+num(v.total)+'</td><td>'+num(v.informative)+'</td><td><i><b style="width:'+share+'%"></b></i>'+share+'%</td><td>'+num(v.uniqueBest)+'</td></tr>'
+ }).join('')
+}
+el('tests').innerHTML=['motion','surface'].map(k=>'<tr><td>'+(k==='motion'?'Reverse target motion':'Change surface bounce')+'</td>'+['score','ranked','top1','labels'].map(v=>'<td>'+data.checks[k+'/'+v]+' / 46</td>').join('')+'</tr>').join('')
+el('mode').onchange=el('split').onchange=draw
+draw()
+</script></html>

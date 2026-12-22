@@ -15,8 +15,10 @@ def check(code):
 
 
 @lru_cache(maxsize=4)
-def kernel(device, filename="surface_lookup.cu", entry="interpolate"):
+def kernel(device, filename="surface_lookup.cu", entry="interpolate", *, prelude=None):
     src = Path(__file__).with_name(filename).read_bytes()
+    if prelude is not None:
+        src = Path(__file__).with_name(prelude).read_bytes() + b"\n" + src
     nv = ct.CDLL(str(Path(torch.__file__).parent/"lib"/"nvrtc64_120_0.dll"))
     driver = ct.CDLL("nvcuda.dll")
     program = P()

@@ -1,0 +1,46 @@
+{
+  "files": {
+    "adaptive_budget.py": "616f3833dee10b3f8de95c266ffea7599846bf882aff3c9c6bf7ef7bb82e6126",
+    "budget_live.py": "529e5d458cd38287e99c2652eecc5203f516fa3084d097a8e7a4ff1627d48257",
+    "budget_profile.py": "3d3d7dd1d6500b6451779d06746f8c56b262b41d517402c37d10e33370d1d0f7",
+    "baselines.py": "e71698132b747f557d9155d20db75fe04102b1805aeab526da55f10bf6a7673b",
+    "baseline_solver.mjs": "e802c0fd72988fcc9f9c25cc56a265a6e7bf1731d5b6ae790fcc22626c936a5f",
+    "objectives.py": "64c91d96560634c935e67cdb3004ef7760d76bdeb9ca17656a163f2630c75bdf",
+    "motors.py": "48f256d360c9f7e91e58861dd6e69a9a085fadc201b5b9f82b05f26285ef0545",
+    "rapier.mjs": "232323294ae0a9e891b1f22f6f39e1dacce068ab4e85321d9c28cffff6500474",
+    "build.py": "502fc70f7b19bc33dc4f6c3fbf74c89fe57105ab9bf7506169164ad0dae2a8f6",
+    "evaluate.py": "786464ac5792288706e62bf671dd4ee84f745ce11a1d23e7ea65a0c561449149",
+    "protocol.py": "5161a490e64aef93cb12300d25884f67ff6998ac1b00690e93f6cbf33cb2edda",
+    "goal_profile.py": "2ec01942fd3575e5371ffe4ba2674affbbd5364cf03335bec8b2e8332f566d2e",
+    "goal_select.py": "a8366fea470d91aad27efd94de4c91b57dbff3f7052b383ae17d4310fbe7730a",
+    "../gen2/solver.mjs": "463e6d5f2cb107f25fd5c2e0afd79418f13303681c80e5f5f595714c64320d9c",
+    "../gen2-data/physics.mjs": "bd682025caffc2b8f7c1781989f6bca24d9412cce88e67760fafb4f6b00a2707",
+    "../gen2-data/design.mjs": "cb868e6312a7e4d3c05283477104f84d5b7711c7f0e73dfd6bbbb6f373c43325",
+    "../diverse/arenas.mjs": "631e063be80da22cf2efb628ebf0bf8db45cf49b32637aaf2dc9b88a0fc06faa",
+    "../../src/physics.js": "23b7ccc71d90333da5083656a7cefbfbb4cd3e878a47567f7025d1f21e57eeb3",
+    "../../src/import.js": "f412e5239a169491a5a2aa290b11cd18c4ed33ca7d8ef6f032d8bc80a29a5acc",
+    "../../src/runtime.js": "0df45bc3cb6873f4a8688e428a7ff90054209cb3253ab43f339fd49ce186bb41",
+    "../../mujoco_native/motor_adapter.py": "7521664753b4e0766e0860f99cc5cd81884cdbad6c91e8380b0381ca8891f7df",
+    "../../mujoco_native/motor_replay.py": "1dea4a7fbb9c5707eea4f91d208599c6ae259bfd713e690b9b8cead7e2daea31",
+    "../../../afterimage_wm/gen2/scene.py": "02de28192dc6c9ffd7ebffbb91e813ed3e0e0b019c36f74cd12a6601e71586e2",
+    "../../../afterimage_wm/gen2/model.py": "ad6f3ba6825f30bd5b6cb67b58b75a83f6165f4f911395057a81212e167c00ea",
+    "../../../afterimage_wm/gen2/physical.py": "12f518b3f0085538d3b446d9051d786d2e7fbf6ba15adeaf740b7d7d80fee1fe"
+  },
+  "weights": {
+    "rapier": {
+      "backbone": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c"
+    },
+    "mujoco": {
+      "backbone": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+      "residual": "ab0e050884de48a87a7f5c3a4c81dc38c490f531f745ac62a1d3f7b47bbb84ae"
+    }
+  },
+  "policies": [
+    "hybrid",
+    "adaptive",
+    "two"
+  ],
+  "execution": "overlap",
+  "workers": 3,
+  "split": "external-budget-v1"
+}

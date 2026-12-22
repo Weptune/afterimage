@@ -1,0 +1,1613 @@
+{
+  "checks": {
+    "replayed": 3870,
+    "maxError": 0.0
+  },
+  "blocks": {
+    "all": {
+      "configurations": 160,
+      "methods": {
+        "linear": {
+          "cases": 480,
+          "solves": 573,
+          "attempts": 960,
+          "submitted": 836,
+          "medianMM": 6.586396803646739,
+          "meanMM": 30.487165102555853,
+          "meanMassLogMAE": 0.14946863254624593,
+          "medianCalMs": 12.021000031381845,
+          "medianFirstMs": 24.05884995823726,
+          "meanMsPerRequest": 23.27135478978259,
+          "solvesPerSecond": 25.648485246852115
+        },
+        "analytic": {
+          "cases": 480,
+          "solves": 560,
+          "attempts": 960,
+          "submitted": 820,
+          "medianMM": 6.358947812293741,
+          "meanMM": 18.68757425657436,
+          "meanMassLogMAE": 0.14629639697767105,
+          "medianCalMs": 15.795950021129102,
+          "medianFirstMs": 27.904200018383563,
+          "meanMsPerRequest": 25.5026310410661,
+          "solvesPerSecond": 22.873456954069155
+        },
+        "residual": {
+          "cases": 480,
+          "solves": 524,
+          "attempts": 960,
+          "submitted": 826,
+          "medianMM": 9.180506128084744,
+          "meanMM": 23.8961637384293,
+          "meanMassLogMAE": 0.14360488458358348,
+          "medianCalMs": 31.409649993292987,
+          "medianFirstMs": 44.12849998334423,
+          "meanMsPerRequest": 33.80482875096883,
+          "solvesPerSecond": 16.146608443259456
+        },
+        "direct": {
+          "cases": 480,
+          "solves": 429,
+          "attempts": 960,
+          "submitted": 811,
+          "medianMM": 15.473086224549709,
+          "meanMM": 29.54412908177894,
+          "meanMassLogMAE": 0.1781957010336279,
+          "medianCalMs": 31.350299948826432,
+          "medianFirstMs": 44.083749991841614,
+          "meanMsPerRequest": 33.32071000028615,
+          "solvesPerSecond": 13.411328870127988
+        }
+      },
+      "seeds": {
+        "linear": [
+          {
+            "cases": 160,
+            "solves": 206,
+            "attempts": 320,
+            "submitted": 302,
+            "medianMM": 6.586396803646739,
+            "meanMM": 30.487165102555853,
+            "meanMassLogMAE": 0.14946863254624593,
+            "medianCalMs": 12.004950025584549,
+            "medianFirstMs": 22.685049974825233,
+            "meanMsPerRequest": 20.08655124955112,
+            "solvesPerSecond": 32.04880678630116
+          },
+          {
+            "cases": 160,
+            "solves": 176,
+            "attempts": 320,
+            "submitted": 247,
+            "medianMM": 6.586396803646739,
+            "meanMM": 30.487165102555853,
+            "meanMassLogMAE": 0.14946863254624593,
+            "medianCalMs": 11.994850006885827,
+            "medianFirstMs": 26.53829997871071,
+            "meanMsPerRequest": 26.215206557753845,
+            "solvesPerSecond": 20.98018944799513
+          },
+          {
+            "cases": 160,
+            "solves": 191,
+            "attempts": 320,
+            "submitted": 287,
+            "medianMM": 6.586396803646739,
+            "meanMM": 30.487165102555853,
+            "meanMassLogMAE": 0.14946863254624593,
+            "medianCalMs": 12.059049971867353,
+            "medianFirstMs": 24.134800012689084,
+            "meanMsPerRequest": 23.512306562042795,
+            "solvesPerSecond": 25.385642128516988
+          }
+        ],
+        "analytic": [
+          {
+            "cases": 160,
+            "solves": 190,
+            "attempts": 320,
+            "submitted": 293,
+            "medianMM": 6.358947812293741,
+            "meanMM": 18.68757425657436,
+            "meanMassLogMAE": 0.14629639697767105,
+            "medianCalMs": 16.117250022944063,
+            "medianFirstMs": 25.952400057576597,
+            "meanMsPerRequest": 22.400010934870807,
+            "solvesPerSecond": 26.506683488966097
+          },
+          {
+            "cases": 160,
+            "solves": 176,
+            "attempts": 320,
+            "submitted": 243,
+            "medianMM": 6.358947812293741,
+            "meanMM": 18.68757425657436,
+            "meanMassLogMAE": 0.14629639697767105,
+            "medianCalMs": 15.848749957513064,
+            "medianFirstMs": 30.5806000251323,
+            "meanMsPerRequest": 28.556851249959436,
+            "solvesPerSecond": 19.259826483873333
+          },
+          {
+            "cases": 160,
+            "solves": 194,
+            "attempts": 320,
+            "submitted": 284,
+            "medianMM": 6.358947812293741,
+            "meanMM": 18.68757425657436,
+            "meanMassLogMAE": 0.14629639697767105,
+            "medianCalMs": 15.636549971532077,
+            "medianFirstMs": 27.58910006377846,
+            "meanMsPerRequest": 25.551030938368058,
+            "solvesPerSecond": 23.727026962721887
+          }
+        ],
+        "residual": [
+          {
+            "cases": 160,
+            "solves": 176,
+            "attempts": 320,
+            "submitted": 294,
+            "medianMM": 8.459732334540716,
+            "meanMM": 26.751327642602277,
+            "meanMassLogMAE": 0.14442124886235516,
+            "medianCalMs": 31.317399989347905,
+            "medianFirstMs": 42.58794995257631,
+            "meanMsPerRequest": 30.721365623685415,
+            "solvesPerSecond": 17.902849981901962
+          },
+          {
+            "cases": 160,
+            "solves": 171,
+            "attempts": 320,
+            "submitted": 246,
+            "medianMM": 8.821360087784385,
+            "meanMM": 21.415787378608574,
+            "meanMassLogMAE": 0.14257495456044764,
+            "medianCalMs": 31.602000002749264,
+            "medianFirstMs": 45.507349947001785,
+            "meanMsPerRequest": 36.390067810498294,
+            "solvesPerSecond": 14.684638753155506
+          },
+          {
+            "cases": 160,
+            "solves": 177,
+            "attempts": 320,
+            "submitted": 286,
+            "medianMM": 10.277289822771069,
+            "meanMM": 23.521376194077053,
+            "meanMassLogMAE": 0.14381845032794763,
+            "medianCalMs": 31.368349969852716,
+            "medianFirstMs": 44.56529999151826,
+            "meanMsPerRequest": 34.30305281872279,
+            "solvesPerSecond": 16.124658144073447
+          }
+        ],
+        "direct": [
+          {
+            "cases": 160,
+            "solves": 157,
+            "attempts": 320,
+            "submitted": 290,
+            "medianMM": 14.878184560343808,
+            "meanMM": 26.262972454563975,
+            "meanMassLogMAE": 0.17514922814060996,
+            "medianCalMs": 31.0709000332281,
+            "medianFirstMs": 42.832600069232285,
+            "meanMsPerRequest": 30.93109750188887,
+            "solvesPerSecond": 15.861868463284853
+          },
+          {
+            "cases": 160,
+            "solves": 135,
+            "attempts": 320,
+            "submitted": 235,
+            "medianMM": 14.919727767430086,
+            "meanMM": 30.74412698232935,
+            "meanMassLogMAE": 0.1774014954282825,
+            "medianCalMs": 31.417699996381998,
+            "medianFirstMs": 45.06630002288148,
+            "meanMsPerRequest": 36.19663281388057,
+            "solvesPerSecond": 11.655089636907352
+          },
+          {
+            "cases": 160,
+            "solves": 137,
+            "attempts": 320,
+            "submitted": 286,
+            "medianMM": 16.44765437707453,
+            "meanMM": 31.625287808443495,
+            "meanMassLogMAE": 0.18203637953199117,
+            "medianCalMs": 31.542350072413683,
+            "medianFirstMs": 43.80894993664697,
+            "meanMsPerRequest": 32.83439968508901,
+            "solvesPerSecond": 13.038916627259768
+          }
+        ]
+      },
+      "paired": {
+        "residual-linear": {
+          "gains": 57,
+          "losses": 106,
+          "clusters": 56,
+          "mean": [
+            -6.591001364126552,
+            -5.104166666666667,
+            10.533473961186246
+          ],
+          "interval": [
+            [
+              -18.336132685125488,
+              1.9741188675454395
+            ],
+            [
+              -9.01179383030689,
+              -1.371308016877637
+            ],
+            [
+              9.811177699808168,
+              11.29106059475795
+            ]
+          ]
+        },
+        "residual-analytic": {
+          "gains": 70,
+          "losses": 106,
+          "clusters": 56,
+          "mean": [
+            5.20858948185494,
+            -3.75,
+            8.302197709902734
+          ],
+          "interval": [
+            [
+              1.6809479642185345,
+              9.39982412341554
+            ],
+            [
+              -8.333333333333334,
+              0.617476851851849
+            ],
+            [
+              7.646125457085509,
+              8.988095335598311
+            ]
+          ]
+        },
+        "direct-linear": {
+          "gains": 53,
+          "losses": 197,
+          "clusters": 56,
+          "mean": [
+            -0.9430360207769134,
+            -15.0,
+            10.049355210503563
+          ],
+          "interval": [
+            [
+              -19.5624411738078,
+              13.26131120825681
+            ],
+            [
+              -20.238095238095237,
+              -9.810126582278482
+            ],
+            [
+              9.340128446342728,
+              10.802219040716222
+            ]
+          ]
+        },
+        "direct-analytic": {
+          "gains": 68,
+          "losses": 199,
+          "clusters": 56,
+          "mean": [
+            10.856554825204581,
+            -13.645833333333334,
+            7.81807895922005
+          ],
+          "interval": [
+            [
+              1.1960378888458947,
+              18.484165332077385
+            ],
+            [
+              -19.846728124323153,
+              -7.489451476793249
+            ],
+            [
+              7.150793334246335,
+              8.530624445275262
+            ]
+          ]
+        }
+      }
+    },
+    "family": {
+      "configurations": 48,
+      "methods": {
+        "linear": {
+          "cases": 144,
+          "solves": 166,
+          "attempts": 288,
+          "submitted": 247,
+          "medianMM": 8.972074706515247,
+          "meanMM": 31.656755385358192,
+          "meanMassLogMAE": 0.1613249480402102,
+          "medianCalMs": 11.83220004895702,
+          "medianFirstMs": 20.889449981041253,
+          "meanMsPerRequest": 23.35951527776261,
+          "solvesPerSecond": 24.674693889628337
+        },
+        "analytic": {
+          "cases": 144,
+          "solves": 169,
+          "attempts": 288,
+          "submitted": 246,
+          "medianMM": 8.87132578515652,
+          "meanMM": 26.086679607995322,
+          "meanMassLogMAE": 0.15236574965920782,
+          "medianCalMs": 15.309499925933778,
+          "medianFirstMs": 26.02719998685643,
+          "meanMsPerRequest": 25.443226386414608,
+          "solvesPerSecond": 23.063331145333045
+        },
+        "residual": {
+          "cases": 144,
+          "solves": 151,
+          "attempts": 288,
+          "submitted": 244,
+          "medianMM": 15.04160248286265,
+          "meanMM": 34.809893289295886,
+          "meanMassLogMAE": 0.1589528303840749,
+          "medianCalMs": 30.211700010113418,
+          "medianFirstMs": 40.90485000051558,
+          "meanMsPerRequest": 32.84705485970739,
+          "solvesPerSecond": 15.96202636111243
+        },
+        "direct": {
+          "cases": 144,
+          "solves": 125,
+          "attempts": 288,
+          "submitted": 244,
+          "medianMM": 28.247819525536205,
+          "meanMM": 37.58513709075278,
+          "meanMassLogMAE": 0.18975541038241617,
+          "medianCalMs": 30.646449944470078,
+          "medianFirstMs": 40.65529996296391,
+          "meanMsPerRequest": 32.71539722401131,
+          "solvesPerSecond": 13.266773892606906
+        }
+      },
+      "seeds": {
+        "linear": [
+          {
+            "cases": 48,
+            "solves": 60,
+            "attempts": 96,
+            "submitted": 91,
+            "medianMM": 8.972074706515247,
+            "meanMM": 31.656755385358192,
+            "meanMassLogMAE": 0.1613249480402102,
+            "medianCalMs": 11.775100021623075,
+            "medianFirstMs": 19.223399984184653,
+            "meanMsPerRequest": 20.167843755189097,
+            "solvesPerSecond": 30.98992671634469
+          },
+          {
+            "cases": 48,
+            "solves": 50,
+            "attempts": 96,
+            "submitted": 72,
+            "medianMM": 8.972074706515247,
+            "meanMM": 31.656755385358192,
+            "meanMassLogMAE": 0.1613249480402102,
+            "medianCalMs": 12.033650011289865,
+            "medianFirstMs": 23.991349968127906,
+            "meanMsPerRequest": 26.89093124111726,
+            "solvesPerSecond": 19.368363581881436
+          },
+          {
+            "cases": 48,
+            "solves": 56,
+            "attempts": 96,
+            "submitted": 84,
+            "medianMM": 8.972074706515247,
+            "meanMM": 31.656755385358192,
+            "meanMassLogMAE": 0.1613249480402102,
+            "medianCalMs": 11.79949997458607,
+            "medianFirstMs": 21.55375009169802,
+            "meanMsPerRequest": 23.01977083698148,
+            "solvesPerSecond": 25.340536075024815
+          }
+        ],
+        "analytic": [
+          {
+            "cases": 48,
+            "solves": 55,
+            "attempts": 96,
+            "submitted": 87,
+            "medianMM": 8.87132578515652,
+            "meanMM": 26.086679607995322,
+            "meanMassLogMAE": 0.15236574965920782,
+            "medianCalMs": 15.287899936083704,
+            "medianFirstMs": 24.017199932131916,
+            "meanMsPerRequest": 22.190505202161148,
+            "solvesPerSecond": 25.818099292794376
+          },
+          {
+            "cases": 48,
+            "solves": 51,
+            "attempts": 96,
+            "submitted": 71,
+            "medianMM": 8.87132578515652,
+            "meanMM": 26.086679607995322,
+            "meanMassLogMAE": 0.15236574965920782,
+            "medianCalMs": 15.455650049261749,
+            "medianFirstMs": 32.005349930841476,
+            "meanMsPerRequest": 29.41361979173962,
+            "solvesPerSecond": 18.061360817249486
+          },
+          {
+            "cases": 48,
+            "solves": 63,
+            "attempts": 96,
+            "submitted": 88,
+            "medianMM": 8.87132578515652,
+            "meanMM": 26.086679607995322,
+            "meanMassLogMAE": 0.15236574965920782,
+            "medianCalMs": 15.291500021703541,
+            "medianFirstMs": 25.6214999826625,
+            "meanMsPerRequest": 24.725554165343056,
+            "solvesPerSecond": 26.541366701493093
+          }
+        ],
+        "residual": [
+          {
+            "cases": 48,
+            "solves": 47,
+            "attempts": 96,
+            "submitted": 87,
+            "medianMM": 10.915308332244773,
+            "meanMM": 39.51573965598195,
+            "meanMassLogMAE": 0.16404053361332457,
+            "medianCalMs": 29.816049966029823,
+            "medianFirstMs": 37.440049927681684,
+            "meanMsPerRequest": 29.729322908679023,
+            "solvesPerSecond": 16.468028378487116
+          },
+          {
+            "cases": 48,
+            "solves": 51,
+            "attempts": 96,
+            "submitted": 72,
+            "medianMM": 13.955995247042583,
+            "meanMM": 33.50596968143239,
+            "meanMassLogMAE": 0.15252549866375298,
+            "medianCalMs": 30.44840000802651,
+            "medianFirstMs": 44.26029999740422,
+            "meanMsPerRequest": 35.60599166303291,
+            "solvesPerSecond": 14.920241655607585
+          },
+          {
+            "cases": 48,
+            "solves": 53,
+            "attempts": 96,
+            "submitted": 85,
+            "medianMM": 17.35245857695012,
+            "meanMM": 31.407970530473317,
+            "meanMassLogMAE": 0.16029245887514712,
+            "medianCalMs": 30.784000002313405,
+            "medianFirstMs": 42.744449980091304,
+            "meanMsPerRequest": 33.20585000741024,
+            "solvesPerSecond": 16.626086463985413
+          }
+        ],
+        "direct": [
+          {
+            "cases": 48,
+            "solves": 48,
+            "attempts": 96,
+            "submitted": 89,
+            "medianMM": 29.802946476024896,
+            "meanMM": 34.21337346030771,
+            "meanMassLogMAE": 0.18651931673832764,
+            "medianCalMs": 30.54009994957596,
+            "medianFirstMs": 39.57005002303049,
+            "meanMsPerRequest": 30.29773646267131,
+            "solvesPerSecond": 16.5028829997261
+          },
+          {
+            "cases": 48,
+            "solves": 38,
+            "attempts": 96,
+            "submitted": 68,
+            "medianMM": 25.86628276083483,
+            "meanMM": 39.516424258949634,
+            "meanMassLogMAE": 0.18644930028492337,
+            "medianCalMs": 30.533150013070554,
+            "medianFirstMs": 46.61180003313348,
+            "meanMsPerRequest": 35.545585421156524,
+            "solvesPerSecond": 11.13593512790299
+          },
+          {
+            "cases": 48,
+            "solves": 39,
+            "attempts": 96,
+            "submitted": 87,
+            "medianMM": 30.77917157260983,
+            "meanMM": 39.02561355300101,
+            "meanMassLogMAE": 0.19629761412399746,
+            "medianCalMs": 31.074200000148267,
+            "medianFirstMs": 40.474350040312856,
+            "meanMsPerRequest": 32.3028697882061,
+            "solvesPerSecond": 12.57628200415566
+          }
+        ]
+      },
+      "paired": {
+        "residual-linear": {
+          "gains": 13,
+          "losses": 28,
+          "clusters": 24,
+          "mean": [
+            3.1531379039376946,
+            -5.208333333333333,
+            9.487539581944779
+          ],
+          "interval": [
+            [
+              -6.266126038575657,
+              12.631088040926413
+            ],
+            [
+              -10.069444444444445,
+              -0.6944444444444444
+            ],
+            [
+              8.455263409683136,
+              10.52412045910387
+            ]
+          ]
+        },
+        "residual-analytic": {
+          "gains": 18,
+          "losses": 36,
+          "clusters": 24,
+          "mean": [
+            8.723213681300562,
+            -6.25,
+            7.403828473292783
+          ],
+          "interval": [
+            [
+              5.040121475394143,
+              13.062876455911466
+            ],
+            [
+              -12.847222222222221,
+              0.0
+            ],
+            [
+              6.42072856639465,
+              8.402956288551245
+            ]
+          ]
+        },
+        "direct-linear": {
+          "gains": 13,
+          "losses": 54,
+          "clusters": 24,
+          "mean": [
+            5.928381705394585,
+            -14.23611111111111,
+            9.3558819462487
+          ],
+          "interval": [
+            [
+              -16.3351841258477,
+              22.733859893224604
+            ],
+            [
+              -22.22222222222222,
+              -6.597222222222222
+            ],
+            [
+              8.150390060129414,
+              10.625123026996635
+            ]
+          ]
+        },
+        "direct-analytic": {
+          "gains": 18,
+          "losses": 62,
+          "clusters": 24,
+          "mean": [
+            11.498457482757466,
+            -15.277777777777779,
+            7.272170837596706
+          ],
+          "interval": [
+            [
+              -17.022051849701977,
+              30.641763671581614
+            ],
+            [
+              -25.34722222222222,
+              -5.555555555555555
+            ],
+            [
+              6.198773433839556,
+              8.45895394973518
+            ]
+          ]
+        }
+      }
+    },
+    "actuator": {
+      "configurations": 64,
+      "methods": {
+        "linear": {
+          "cases": 192,
+          "solves": 231,
+          "attempts": 384,
+          "submitted": 336,
+          "medianMM": 5.35529081319522,
+          "meanMM": 31.4418357719475,
+          "meanMassLogMAE": 0.12418890343917548,
+          "medianCalMs": 11.940499942284077,
+          "medianFirstMs": 24.521499988622963,
+          "meanMsPerRequest": 22.511397392918298,
+          "solvesPerSecond": 26.722574769580557
+        },
+        "analytic": {
+          "cases": 192,
+          "solves": 221,
+          "attempts": 384,
+          "submitted": 329,
+          "medianMM": 5.729208277395111,
+          "meanMM": 16.45134199217135,
+          "meanMassLogMAE": 0.12906641679302297,
+          "medianCalMs": 15.900250000413507,
+          "medianFirstMs": 28.059900039806962,
+          "meanMsPerRequest": 24.35628411270348,
+          "solvesPerSecond": 23.62925439160728
+        },
+        "residual": {
+          "cases": 192,
+          "solves": 216,
+          "attempts": 384,
+          "submitted": 336,
+          "medianMM": 7.541475134925443,
+          "meanMM": 18.784616317674555,
+          "meanMassLogMAE": 0.11611901311768942,
+          "medianCalMs": 31.050999998115003,
+          "medianFirstMs": 43.622899975162,
+          "meanMsPerRequest": 32.99779114907627,
+          "solvesPerSecond": 17.046595557222517
+        },
+        "direct": {
+          "cases": 192,
+          "solves": 182,
+          "attempts": 384,
+          "submitted": 324,
+          "medianMM": 11.776142715551469,
+          "meanMM": 22.75849403122698,
+          "meanMassLogMAE": 0.15724587246817187,
+          "medianCalMs": 31.115650024730712,
+          "medianFirstMs": 43.76904998207465,
+          "meanMsPerRequest": 32.09812525741048,
+          "solvesPerSecond": 14.765919490077097
+        }
+      },
+      "seeds": {
+        "linear": [
+          {
+            "cases": 64,
+            "solves": 81,
+            "attempts": 128,
+            "submitted": 118,
+            "medianMM": 5.35529081319522,
+            "meanMM": 31.4418357719475,
+            "meanMassLogMAE": 0.12418890343917548,
+            "medianCalMs": 11.921899975277483,
+            "medianFirstMs": 22.91030006017536,
+            "meanMsPerRequest": 19.51742109031329,
+            "solvesPerSecond": 32.42295675600665
+          },
+          {
+            "cases": 64,
+            "solves": 73,
+            "attempts": 128,
+            "submitted": 99,
+            "medianMM": 5.35529081319522,
+            "meanMM": 31.4418357719475,
+            "meanMassLogMAE": 0.12418890343917548,
+            "medianCalMs": 11.894850060343742,
+            "medianFirstMs": 26.53829997871071,
+            "meanMsPerRequest": 24.571032031417417,
+            "solvesPerSecond": 23.21076702316686
+          },
+          {
+            "cases": 64,
+            "solves": 77,
+            "attempts": 128,
+            "submitted": 119,
+            "medianMM": 5.35529081319522,
+            "meanMM": 31.4418357719475,
+            "meanMassLogMAE": 0.12418890343917548,
+            "medianCalMs": 12.056249950546771,
+            "medianFirstMs": 26.428200013469905,
+            "meanMsPerRequest": 23.445739057024184,
+            "solvesPerSecond": 25.657647154431498
+          }
+        ],
+        "analytic": [
+          {
+            "cases": 64,
+            "solves": 73,
+            "attempts": 128,
+            "submitted": 118,
+            "medianMM": 5.729208277395111,
+            "meanMM": 16.45134199217135,
+            "meanMassLogMAE": 0.12906641679302297,
+            "medianCalMs": 16.148550028447062,
+            "medianFirstMs": 26.56360005494207,
+            "meanMsPerRequest": 21.170132812585507,
+            "solvesPerSecond": 26.93948616425084
+          },
+          {
+            "cases": 64,
+            "solves": 73,
+            "attempts": 128,
+            "submitted": 98,
+            "medianMM": 5.729208277395111,
+            "meanMM": 16.45134199217135,
+            "meanMassLogMAE": 0.12906641679302297,
+            "medianCalMs": 15.850699972361326,
+            "medianFirstMs": 30.343399906996638,
+            "meanMsPerRequest": 26.876156245634775,
+            "solvesPerSecond": 21.220017281772954
+          },
+          {
+            "cases": 64,
+            "solves": 75,
+            "attempts": 128,
+            "submitted": 113,
+            "medianMM": 5.729208277395111,
+            "meanMM": 16.45134199217135,
+            "meanMassLogMAE": 0.12906641679302297,
+            "medianCalMs": 15.636549971532077,
+            "medianFirstMs": 28.62579992506653,
+            "meanMsPerRequest": 25.022563279890164,
+            "solvesPerSecond": 23.416365999197982
+          }
+        ],
+        "residual": [
+          {
+            "cases": 64,
+            "solves": 75,
+            "attempts": 128,
+            "submitted": 118,
+            "medianMM": 7.4310643569106425,
+            "meanMM": 19.398422491875287,
+            "meanMassLogMAE": 0.11238403090737169,
+            "medianCalMs": 31.12935001263395,
+            "medianFirstMs": 42.69939998630434,
+            "meanMsPerRequest": 29.23185078361712,
+            "solvesPerSecond": 20.04448860721424
+          },
+          {
+            "cases": 64,
+            "solves": 66,
+            "attempts": 128,
+            "submitted": 99,
+            "medianMM": 7.347746516762092,
+            "meanMM": 15.650507890240226,
+            "meanMassLogMAE": 0.11775647307026448,
+            "medianCalMs": 31.635449966415763,
+            "medianFirstMs": 45.4798000282608,
+            "meanMsPerRequest": 36.1925429697294,
+            "solvesPerSecond": 14.246719287762032
+          },
+          {
+            "cases": 64,
+            "solves": 75,
+            "attempts": 128,
+            "submitted": 119,
+            "medianMM": 7.7750526571639975,
+            "meanMM": 21.304918570908146,
+            "meanMassLogMAE": 0.1182165353754321,
+            "medianCalMs": 30.8062499971129,
+            "medianFirstMs": 43.77484996803105,
+            "meanMsPerRequest": 33.568979693882284,
+            "solvesPerSecond": 17.454730687176145
+          }
+        ],
+        "direct": [
+          {
+            "cases": 64,
+            "solves": 71,
+            "attempts": 128,
+            "submitted": 115,
+            "medianMM": 11.431152666006879,
+            "meanMM": 19.141014756270103,
+            "meanMassLogMAE": 0.15474553739555913,
+            "medianCalMs": 31.115650024730712,
+            "medianFirstMs": 42.69435000605881,
+            "meanMsPerRequest": 30.009866403815977,
+            "solvesPerSecond": 18.48350447603017
+          },
+          {
+            "cases": 64,
+            "solves": 55,
+            "attempts": 128,
+            "submitted": 99,
+            "medianMM": 11.38608323936215,
+            "meanMM": 22.878826120653045,
+            "meanMassLogMAE": 0.16005616598160802,
+            "medianCalMs": 31.445649976376444,
+            "medianFirstMs": 44.378750026226044,
+            "meanMsPerRequest": 33.797786716604605,
+            "solvesPerSecond": 12.713480430033535
+          },
+          {
+            "cases": 64,
+            "solves": 56,
+            "attempts": 128,
+            "submitted": 110,
+            "medianMM": 13.267394297911686,
+            "meanMM": 26.25564121675779,
+            "meanMassLogMAE": 0.15693591402734844,
+            "medianCalMs": 30.864750035107136,
+            "medianFirstMs": 43.10549999354407,
+            "meanMsPerRequest": 32.48672265181085,
+            "solvesPerSecond": 13.467040202518342
+          }
+        ]
+      },
+      "paired": {
+        "residual-linear": {
+          "gains": 29,
+          "losses": 44,
+          "clusters": 32,
+          "mean": [
+            -12.657219454272946,
+            -3.90625,
+            10.486393756157971
+          ],
+          "interval": [
+            [
+              -36.192167330076906,
+              0.8210116417068253
+            ],
+            [
+              -9.121093749999998,
+              1.3020833333333333
+            ],
+            [
+              9.340268037991942,
+              11.693852926638707
+            ]
+          ]
+        },
+        "residual-analytic": {
+          "gains": 26,
+          "losses": 31,
+          "clusters": 32,
+          "mean": [
+            2.333274325503207,
+            -1.3020833333333333,
+            8.641507036372786
+          ],
+          "interval": [
+            [
+              -2.3143463553983112,
+              9.329180201111875
+            ],
+            [
+              -6.25,
+              3.3854166666666665
+            ],
+            [
+              7.7810971088638325,
+              9.647464341431562
+            ]
+          ]
+        },
+        "direct-linear": {
+          "gains": 26,
+          "losses": 75,
+          "clusters": 32,
+          "mean": [
+            -8.68334174072052,
+            -12.760416666666666,
+            9.58672786449218
+          ],
+          "interval": [
+            [
+              -39.55443273397892,
+              9.779862623956149
+            ],
+            [
+              -19.791666666666668,
+              -5.989583333333333
+            ],
+            [
+              8.670296880192533,
+              10.424720541444305
+            ]
+          ]
+        },
+        "direct-analytic": {
+          "gains": 30,
+          "losses": 69,
+          "clusters": 32,
+          "mean": [
+            6.307152039055633,
+            -10.15625,
+            7.741841144706996
+          ],
+          "interval": [
+            [
+              1.6065242547554612,
+              11.824556260957836
+            ],
+            [
+              -17.96875,
+              -2.34375
+            ],
+            [
+              6.696589345536571,
+              8.794097059679492
+            ]
+          ]
+        }
+      }
+    },
+    "both": {
+      "configurations": 48,
+      "methods": {
+        "linear": {
+          "cases": 144,
+          "solves": 176,
+          "attempts": 288,
+          "submitted": 253,
+          "medianMM": 5.786083785009761,
+          "meanMM": 28.044680593897986,
+          "meanMassLogMAE": 0.17131862252837557,
+          "medianCalMs": 12.37579999724403,
+          "medianFirstMs": 24.66590004041791,
+          "meanMsPerRequest": 24.196470830954947,
+          "solvesPerSecond": 25.25620845207337
+        },
+        "analytic": {
+          "cases": 144,
+          "solves": 170,
+          "attempts": 288,
+          "submitted": 245,
+          "medianMM": 6.540786724773657,
+          "meanMM": 14.270111924357419,
+          "meanMassLogMAE": 0.16320035120899837,
+          "medianCalMs": 16.212899994570762,
+          "medianFirstMs": 28.991650033276528,
+          "meanMsPerRequest": 27.09049826686775,
+          "solvesPerSecond": 21.78910745616296
+        },
+        "residual": {
+          "cases": 144,
+          "solves": 157,
+          "attempts": 288,
+          "submitted": 246,
+          "medianMM": 8.699235602835833,
+          "meanMM": 19.79783074856904,
+          "meanMassLogMAE": 0.16490476740428414,
+          "medianCalMs": 33.503100101370364,
+          "medianFirstMs": 46.84294993057847,
+          "meanMsPerRequest": 35.83865277808703,
+          "solvesPerSecond": 15.210920239228562
+        },
+        "direct": {
+          "cases": 144,
+          "solves": 122,
+          "attempts": 288,
+          "submitted": 243,
+          "medianMM": 18.42098600045018,
+          "meanMM": 30.55063447354105,
+          "meanMassLogMAE": 0.19456909643878095,
+          "medianCalMs": 32.17575000599027,
+          "medianFirstMs": 45.92420003609732,
+          "meanMsPerRequest": 35.55613576706188,
+          "solvesPerSecond": 11.913868084155856
+        }
+      },
+      "seeds": {
+        "linear": [
+          {
+            "cases": 48,
+            "solves": 65,
+            "attempts": 96,
+            "submitted": 93,
+            "medianMM": 5.786083785009761,
+            "meanMM": 28.044680593897986,
+            "meanMassLogMAE": 0.17131862252837557,
+            "medianCalMs": 12.31294998433441,
+            "medianFirstMs": 23.002450063358992,
+            "meanMsPerRequest": 20.764098956230253,
+            "solvesPerSecond": 32.60836575478634
+          },
+          {
+            "cases": 48,
+            "solves": 53,
+            "attempts": 96,
+            "submitted": 76,
+            "medianMM": 5.786083785009761,
+            "meanMM": 28.044680593897986,
+            "meanMassLogMAE": 0.17131862252837557,
+            "medianCalMs": 12.013800034765154,
+            "medianFirstMs": 27.789949963334948,
+            "meanMsPerRequest": 27.731714576172333,
+            "solvesPerSecond": 19.908012965332293
+          },
+          {
+            "cases": 48,
+            "solves": 58,
+            "attempts": 96,
+            "submitted": 84,
+            "medianMM": 5.786083785009761,
+            "meanMM": 28.044680593897986,
+            "meanMassLogMAE": 0.17131862252837557,
+            "medianCalMs": 12.485350016504526,
+            "medianFirstMs": 24.117100052535534,
+            "meanMsPerRequest": 24.09359896046226,
+            "solvesPerSecond": 25.075816512846743
+          }
+        ],
+        "analytic": [
+          {
+            "cases": 48,
+            "solves": 62,
+            "attempts": 96,
+            "submitted": 88,
+            "medianMM": 6.540786724773657,
+            "meanMM": 14.270111924357419,
+            "meanMassLogMAE": 0.16320035120899837,
+            "medianCalMs": 16.67849998921156,
+            "medianFirstMs": 26.204950059764087,
+            "meanMsPerRequest": 24.249354163960863,
+            "solvesPerSecond": 26.633011706891725
+          },
+          {
+            "cases": 48,
+            "solves": 52,
+            "attempts": 96,
+            "submitted": 74,
+            "medianMM": 6.540786724773657,
+            "meanMM": 14.270111924357419,
+            "meanMassLogMAE": 0.16320035120899837,
+            "medianCalMs": 15.996999980416149,
+            "medianFirstMs": 31.93974995519966,
+            "meanMsPerRequest": 29.941009380612133,
+            "solvesPerSecond": 18.091129119294656
+          },
+          {
+            "cases": 48,
+            "solves": 56,
+            "attempts": 96,
+            "submitted": 83,
+            "medianMM": 6.540786724773657,
+            "meanMM": 14.270111924357419,
+            "meanMassLogMAE": 0.16320035120899837,
+            "medianCalMs": 16.163849970325828,
+            "medianFirstMs": 27.91790006449446,
+            "meanMsPerRequest": 27.08113125603025,
+            "solvesPerSecond": 21.540212918669727
+          }
+        ],
+        "residual": [
+          {
+            "cases": 48,
+            "solves": 54,
+            "attempts": 96,
+            "submitted": 89,
+            "medianMM": 7.913683254008909,
+            "meanMM": 23.790789163525247,
+            "meanMassLogMAE": 0.16751825471803042,
+            "medianCalMs": 34.093699941877276,
+            "medianFirstMs": 44.772649940568954,
+            "meanMsPerRequest": 33.699428125449536,
+            "solvesPerSecond": 16.69167790937095
+          },
+          {
+            "cases": 48,
+            "solves": 54,
+            "attempts": 96,
+            "submitted": 75,
+            "medianMM": 9.356792333677921,
+            "meanMM": 17.01264439360922,
+            "meanMassLogMAE": 0.16571571911071986,
+            "medianCalMs": 32.190450001508,
+            "medianFirstMs": 47.32184991007671,
+            "meanMsPerRequest": 37.437510412322204,
+            "solvesPerSecond": 15.025037557381445
+          },
+          {
+            "cases": 48,
+            "solves": 49,
+            "attempts": 96,
+            "submitted": 82,
+            "medianMM": 10.277289822771069,
+            "meanMM": 18.59005868857266,
+            "meanMassLogMAE": 0.16148032838410217,
+            "medianCalMs": 33.537200069986284,
+            "medianFirstMs": 48.14890003763139,
+            "meanMsPerRequest": 36.37901979648935,
+            "solvesPerSecond": 14.03052279918556
+          }
+        ],
+        "direct": [
+          {
+            "cases": 48,
+            "solves": 38,
+            "attempts": 96,
+            "submitted": 86,
+            "medianMM": 17.401949682750477,
+            "meanMM": 27.808515046545413,
+            "meanMassLogMAE": 0.19098406053629333,
+            "medianCalMs": 32.527350005693734,
+            "medianFirstMs": 45.293400005903095,
+            "meanMsPerRequest": 32.79276667187029,
+            "solvesPerSecond": 12.07075137313376
+          },
+          {
+            "cases": 48,
+            "solves": 42,
+            "attempts": 96,
+            "submitted": 68,
+            "medianMM": 18.28605902498042,
+            "meanMM": 32.45889752127748,
+            "meanMassLogMAE": 0.191480796500541,
+            "medianCalMs": 31.8923500017263,
+            "medianFirstMs": 48.621950030792505,
+            "meanMsPerRequest": 40.04614166963923,
+            "solvesPerSecond": 10.924897674516501
+          },
+          {
+            "cases": 48,
+            "solves": 42,
+            "attempts": 96,
+            "submitted": 89,
+            "medianMM": 19.649478576778733,
+            "meanMM": 31.384490852800255,
+            "meanMassLogMAE": 0.20124243227950853,
+            "medianCalMs": 32.89105003932491,
+            "medianFirstMs": 46.156750060617924,
+            "meanMsPerRequest": 33.82949895967613,
+            "solvesPerSecond": 12.9325001390499
+          }
+        ]
+      },
+      "paired": {
+        "residual-linear": {
+          "gains": 15,
+          "losses": 34,
+          "clusters": 24,
+          "mean": [
+            -8.24684984532894,
+            -6.597222222222222,
+            11.64218194713208
+          ],
+          "interval": [
+            [
+              -35.95141698152881,
+              9.541780529721962
+            ],
+            [
+              -13.88888888888889,
+              0.3472222222222222
+            ],
+            [
+              10.317570422173757,
+              13.056020031247801
+            ]
+          ]
+        },
+        "residual-analytic": {
+          "gains": 26,
+          "losses": 39,
+          "clusters": 24,
+          "mean": [
+            5.527718824211627,
+            -4.513888888888889,
+            8.748154511219278
+          ],
+          "interval": [
+            [
+              0.4650037733741088,
+              11.895570511480681
+            ],
+            [
+              -13.541666666666666,
+              4.861111111111111
+            ],
+            [
+              7.346405292628333,
+              10.107281235953755
+            ]
+          ]
+        },
+        "direct-linear": {
+          "gains": 14,
+          "losses": 68,
+          "clusters": 24,
+          "mean": [
+            2.5059538796430645,
+            -18.75,
+            11.359664936106936
+          ],
+          "interval": [
+            [
+              -23.769436315405446,
+              19.25717080809046
+            ],
+            [
+              -28.125,
+              -9.722222222222221
+            ],
+            [
+              10.148112281108801,
+              12.546182092389952
+            ]
+          ]
+        },
+        "direct-analytic": {
+          "gains": 20,
+          "losses": 68,
+          "clusters": 24,
+          "mean": [
+            16.28052254918363,
+            -16.666666666666668,
+            8.465637500194134
+          ],
+          "interval": [
+            [
+              9.818193152195155,
+              23.301772501341976
+            ],
+            [
+              -27.77777777777778,
+              -6.25
+            ],
+            [
+              7.194738176450402,
+              9.75130568333245
+            ]
+          ]
+        }
+      }
+    },
+    "imported": {
+      "configurations": 30,
+      "methods": {
+        "linear": {
+          "cases": 90,
+          "solves": 102,
+          "attempts": 180,
+          "submitted": 144,
+          "medianMM": 40.528637000390646,
+          "meanMM": 71.76882738841189,
+          "meanMassLogMAE": 0.19540208177159007,
+          "medianCalMs": 13.845650013536215,
+          "medianFirstMs": 42.63525002170354,
+          "meanMsPerRequest": 112.19924722487728,
+          "solvesPerSecond": 5.05053893571064
+        },
+        "analytic": {
+          "cases": 90,
+          "solves": 100,
+          "attempts": 180,
+          "submitted": 148,
+          "medianMM": 43.376149288368886,
+          "meanMM": 69.33462742242718,
+          "meanMassLogMAE": 0.2318242092210537,
+          "medianCalMs": 16.984949936158955,
+          "medianFirstMs": 44.84260006574914,
+          "meanMsPerRequest": 104.70602778692006,
+          "solvesPerSecond": 5.305860295704541
+        },
+        "residual": {
+          "cases": 90,
+          "solves": 90,
+          "attempts": 180,
+          "submitted": 143,
+          "medianMM": 42.48185465562049,
+          "meanMM": 69.26191126753413,
+          "meanMassLogMAE": 0.22384113985506912,
+          "medianCalMs": 30.5921999970451,
+          "medianFirstMs": 56.572899979073554,
+          "meanMsPerRequest": 116.46727278970906,
+          "solvesPerSecond": 4.293051498705476
+        },
+        "direct": {
+          "cases": 90,
+          "solves": 88,
+          "attempts": 180,
+          "submitted": 142,
+          "medianMM": 40.91723070262544,
+          "meanMM": 79.28492185082979,
+          "meanMassLogMAE": 0.24720180803176878,
+          "medianCalMs": 30.561049992684275,
+          "medianFirstMs": 54.32834994280711,
+          "meanMsPerRequest": 120.86841611178696,
+          "solvesPerSecond": 4.044802642542554
+        }
+      },
+      "seeds": {
+        "linear": [
+          {
+            "cases": 30,
+            "solves": 35,
+            "attempts": 60,
+            "submitted": 51,
+            "medianMM": 40.528637000390646,
+            "meanMM": 71.76882738841189,
+            "meanMassLogMAE": 0.19540208177159007,
+            "medianCalMs": 13.479250017553568,
+            "medianFirstMs": 42.62809990905225,
+            "meanMsPerRequest": 105.46972999776092,
+            "solvesPerSecond": 5.530812806155066
+          },
+          {
+            "cases": 30,
+            "solves": 28,
+            "attempts": 60,
+            "submitted": 41,
+            "medianMM": 40.528637000390646,
+            "meanMM": 71.76882738841189,
+            "meanMassLogMAE": 0.19540208177159007,
+            "medianCalMs": 14.174050011206418,
+            "medianFirstMs": 42.63525002170354,
+            "meanMsPerRequest": 117.89595333199638,
+            "solvesPerSecond": 3.9582924899256544
+          },
+          {
+            "cases": 30,
+            "solves": 39,
+            "attempts": 60,
+            "submitted": 52,
+            "medianMM": 40.528637000390646,
+            "meanMM": 71.76882738841189,
+            "meanMassLogMAE": 0.19540208177159007,
+            "medianCalMs": 13.811749988235533,
+            "medianFirstMs": 41.25114995986223,
+            "meanMsPerRequest": 113.23205834487453,
+            "solvesPerSecond": 5.740423776632887
+          }
+        ],
+        "analytic": [
+          {
+            "cases": 30,
+            "solves": 37,
+            "attempts": 60,
+            "submitted": 55,
+            "medianMM": 43.376149288368886,
+            "meanMM": 69.33462742242718,
+            "meanMassLogMAE": 0.2318242092210537,
+            "medianCalMs": 17.17940001981333,
+            "medianFirstMs": 42.36714995931834,
+            "meanMsPerRequest": 99.41356000296462,
+            "solvesPerSecond": 6.203043796523101
+          },
+          {
+            "cases": 30,
+            "solves": 27,
+            "attempts": 60,
+            "submitted": 39,
+            "medianMM": 43.376149288368886,
+            "meanMM": 69.33462742242718,
+            "meanMassLogMAE": 0.2318242092210537,
+            "medianCalMs": 16.81749999988824,
+            "medianFirstMs": 44.84260006574914,
+            "meanMsPerRequest": 113.91042834341836,
+            "solvesPerSecond": 3.950472371531562
+          },
+          {
+            "cases": 30,
+            "solves": 36,
+            "attempts": 60,
+            "submitted": 54,
+            "medianMM": 43.376149288368886,
+            "meanMM": 69.33462742242718,
+            "meanMassLogMAE": 0.2318242092210537,
+            "medianCalMs": 17.294899909757078,
+            "medianFirstMs": 43.20220003137365,
+            "meanMsPerRequest": 100.79409501437719,
+            "solvesPerSecond": 5.952729670467466
+          }
+        ],
+        "residual": [
+          {
+            "cases": 30,
+            "solves": 33,
+            "attempts": 60,
+            "submitted": 51,
+            "medianMM": 44.16250588624647,
+            "meanMM": 73.19770036692327,
+            "meanMassLogMAE": 0.22422519458823092,
+            "medianCalMs": 30.5804000236094,
+            "medianFirstMs": 56.335149973165244,
+            "meanMsPerRequest": 120.16059168381616,
+            "solvesPerSecond": 4.577207820740756
+          },
+          {
+            "cases": 30,
+            "solves": 23,
+            "attempts": 60,
+            "submitted": 38,
+            "medianMM": 43.07759470849403,
+            "meanMM": 67.41498119124483,
+            "meanMassLogMAE": 0.2273444511287289,
+            "medianCalMs": 31.19250002782792,
+            "medianFirstMs": 56.58435000805184,
+            "meanMsPerRequest": 123.92950000745866,
+            "solvesPerSecond": 3.0931564583917677
+          },
+          {
+            "cases": 30,
+            "solves": 34,
+            "attempts": 60,
+            "submitted": 54,
+            "medianMM": 41.52228746939194,
+            "meanMM": 67.17305224443426,
+            "meanMassLogMAE": 0.21995377384824755,
+            "medianCalMs": 29.957150050904602,
+            "medianFirstMs": 54.25390001619235,
+            "meanMsPerRequest": 105.31172667785238,
+            "solvesPerSecond": 5.3808505903629795
+          }
+        ],
+        "direct": [
+          {
+            "cases": 30,
+            "solves": 33,
+            "attempts": 60,
+            "submitted": 53,
+            "medianMM": 39.96680130133656,
+            "meanMM": 74.50419734384784,
+            "meanMassLogMAE": 0.22449033485824504,
+            "medianCalMs": 31.04334999807179,
+            "medianFirstMs": 50.42169993976131,
+            "meanMsPerRequest": 113.58256834015872,
+            "solvesPerSecond": 4.842292334443892
+          },
+          {
+            "cases": 30,
+            "solves": 22,
+            "attempts": 60,
+            "submitted": 38,
+            "medianMM": 39.40947942561137,
+            "meanMM": 80.80215242591919,
+            "meanMassLogMAE": 0.23432417267190211,
+            "medianCalMs": 30.377599992789328,
+            "medianFirstMs": 54.32834994280711,
+            "meanMsPerRequest": 127.95521833274204,
+            "solvesPerSecond": 2.8655858779683827
+          },
+          {
+            "cases": 30,
+            "solves": 33,
+            "attempts": 60,
+            "submitted": 51,
+            "medianMM": 58.965048450007885,
+            "meanMM": 82.54841578272234,
+            "meanMassLogMAE": 0.2827909165651592,
+            "medianCalMs": 30.20924999145791,
+            "medianFirstMs": 54.16310002328828,
+            "meanMsPerRequest": 121.06746166246012,
+            "solvesPerSecond": 4.542921710322277
+          }
+        ]
+      },
+      "paired": {
+        "residual-linear": {
+          "gains": 10,
+          "losses": 22,
+          "clusters": 10,
+          "mean": [
+            -2.5069161208777717,
+            -6.666666666666667,
+            4.268025564831785
+          ],
+          "interval": [
+            [
+              -24.578219215069353,
+              15.589623202631952
+            ],
+            [
+              -13.88888888888889,
+              0.5555555555555556
+            ],
+            [
+              -6.82909439076967,
+              13.523124225854797
+            ]
+          ]
+        },
+        "residual-analytic": {
+          "gains": 7,
+          "losses": 17,
+          "clusters": 10,
+          "mean": [
+            -0.07271615489305414,
+            -5.555555555555555,
+            11.761245002789009
+          ],
+          "interval": [
+            [
+              -12.924415928354238,
+              13.579803810822142
+            ],
+            [
+              -10.555555555555555,
+              -0.5555555555555556
+            ],
+            [
+              6.218916942630636,
+              18.86541347863385
+            ]
+          ]
+        },
+        "direct-linear": {
+          "gains": 7,
+          "losses": 21,
+          "clusters": 10,
+          "mean": [
+            7.516094462417892,
+            -7.777777777777778,
+            8.669168886909675
+          ],
+          "interval": [
+            [
+              -1.8822735569746538,
+              16.873750850818478
+            ],
+            [
+              -14.444444444444445,
+              -1.6666666666666667
+            ],
+            [
+              -6.350888691118193,
+              22.732438704196177
+            ]
+          ]
+        },
+        "direct-analytic": {
+          "gains": 11,
+          "losses": 23,
+          "clusters": 10,
+          "mean": [
+            9.950294428402609,
+            -6.666666666666667,
+            16.1623883248669
+          ],
+          "interval": [
+            [
+              -6.977197829177521,
+              30.94497692006436
+            ],
+            [
+              -15.555555555555555,
+              1.6666666666666667
+            ],
+            [
+              6.6334545923907875,
+              27.39239697642105
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

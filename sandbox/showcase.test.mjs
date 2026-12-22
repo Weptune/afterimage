@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {chromium} from 'playwright'
+import {mission,studies} from './src/vault.js'
+mkdirSync('test-output',{recursive:true})
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const errors=[]
+try{
+  const page=await browser.newPage({viewport:{width:1280,height:720}})
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(pathToFileURL('dist/High-arc.html').href)
+  const verdict=ok=>page.waitForSelector('#verdict[data-ok="'+ok+'"]')
+  await verdict(true)
+  assert.equal(await page.inputValue('#request'),mission)
+  assert.equal(await page.textContent('#tried'),'256')
+  assert.equal(await page.textContent('#matchCount'),'26')
+  assert.equal(await page.textContent('#movingCount'),'13')
+  for(const id of ['pathsGoal','pathsSolo','pathsAll']){
+    await page.click('#'+id)
+    assert.equal(await page.getAttribute('#'+id,'aria-pressed'),'true')
+  }
+  await page.click('#nextShot')
+  await verdict(true)
+  assert.equal(await page.textContent('#shotNumber'),'2 / 26')
+  await page.click('#originalShot')
+  await verdict(false)
+  assert.equal(await page.textContent('#movingCount'),'0')
+  await page.click('#bestShot')
+  await verdict(true)
+  await page.waitForFunction(()=>Number(document.querySelector('#timeline').value)>0)
+  await page.click('#playShot')
+  await page.setViewportSize({width:390,height:844})
+  await page.screenshot({path:'test-output/studio-mobile.png'})
+  await page.fill('#request','nonsense')
+  await page.click('#solve')
+  assert(await page.isVisible('#studioAlert'))
+  await page.fill('#request','Hit the wall')
+  await page.click('#solve')
+  await verdict(true)
+  assert.equal(await page.isVisible('#studioAlert'),false)
+  assert.notEqual(await page.textContent('#matchCount'),'26')
+  await page.setViewportSize({width:1280,height:720})
+  const tab=page.waitForEvent('popup')
+  await page.click('#studioTop a')
+  const editor=await tab
+  await editor.waitForSelector('#boot',{state:'hidden'})
+  assert.equal(await editor.textContent('#title'),'High arc')
+  assert.equal(await editor.inputValue('#editorGoal'),mission)
+  await editor.screenshot({path:'test-output/studio-editor.png'})
+  await editor.locator('#title').evaluate(el=>el.textContent='Long name on an imported environment')
+  for(const width of [1440,1280,1191,1150,1024,900]){
+    await editor.setViewportSize({width,height:720})
+    const link=await editor.locator('#openShowcase').boundingBox()
+    const play=await editor.locator('#transport').boundingBox()
+    assert(link.y>=play.y+play.height||link.x+link.width<=play.x,'Live demo overlaps transport at '+width)
+  }
+  await editor.close()
+  await page.goto(pathToFileURL('dist/Afterimage.html').href+'#showcase')
+  await verdict(true)
+  await page.goto(pathToFileURL('dist/Afterimage-Studies.html').href)
+  await page.waitForFunction(()=>document.querySelector('#request')?.value.length>1)
+  await page.fill('#request','Hit the wall')
+  await page.waitForTimeout(220)
+  assert.equal(await page.inputValue('#request'),'Hit the wall')
+  for(const study of studies.slice(1)){
+    await page.click('nav a[href="#showcase/'+study.id+'"]')
+    await page.waitForFunction(name=>document.title.startsWith(name),study.create().name)
+    await verdict(true)
+    assert.equal(await page.inputValue('#request'),study.mission)
+    assert.equal(await page.textContent('#matchCount'),study.id==='chain'?'10':'49')
+    await page.waitForFunction(()=>Number(document.querySelector('#timeline').value)>0)
+    assert.equal(await page.getAttribute('#pathsSolo','aria-pressed'),'true')
+    await page.click('#examples')
+    await page.click('#suggestions button:nth-child(2)')
+    assert.equal(await page.inputValue('#request'),study.examples[0])
+    await page.click('#solve')
+    await verdict(true)
+  }
+  assert.deepEqual(errors,[])
+  console.log('High arc passed offline launches, replay checks, goal changes and editor handoff.')
+}finally{await browser.close()}

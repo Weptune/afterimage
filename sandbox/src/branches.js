@@ -117,7 +117,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
     let checksum=2166136261
     for(const word of new Uint32Array(end.buffer))checksum=Math.imul(checksum^word,16777619)
     const row={...action,checksum,hits,moved,shifted:moved.length,height,distance,path,poses}
-    if(replay||substeps>1)row.end=end
+    if(replay||substeps>1||frozen.includeEnd)row.end=end
     if(metrics)row.score=metrics.evaluate(row,last,relayTick)
     return row
   } finally {events.free();world.free()}

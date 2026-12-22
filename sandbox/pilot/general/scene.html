@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterimage · Persistent Rapier scenes</title>
+<style>/*THEME*/
+h1{margin-bottom:10px}#tiles{margin-top:18px}
+.line{display:grid;grid-template-columns:188px 1fr 80px;align-items:center;gap:9px;padding:7px;border:0;background:white;width:100%;font:14px system-ui;color:inherit;text-align:left;cursor:pointer}
+.line:hover,.line.active{background:#e6f0ec}.line span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:24px;position:relative}.track:before{content:"";height:2px;background:#a9bfbe;position:absolute;left:var(--x);right:var(--y);top:11px}
+.dot{position:absolute;border-radius:50%;height:9px;width:9px;background:#9c5428;top:3px;transform:translateX(-50%)}
+.dot.new{background:#137361;top:12px}.axis{height:25px;position:relative;margin:0 96px 0 204px}
+.axis span{position:absolute;transform:translateX(-50%);font-size:12px;color:#506668;white-space:nowrap}
+#plot{min-width:670px}#detail{background:#edf4f1;padding:14px;border-radius:9px;margin-top:14px}h3{margin:0}#detail p{margin-bottom:0}
+label{min-width:200px}small{display:block;margin-top:9px}.old{color:#984b19}.now{color:#126c59}
+</style>
+<main>
+<header><span>Afterimage / Performance</span><mark>Rapier · RTX 3050 Laptop</mark></header>
+<h1>What does reusing a scene save?</h1>
+<p>Each worker keeps a snapshot of the imported geometry. Every action still starts in a fresh physics world. All planner scores matched the frozen run across 16 meshes and 5 MuJoCo controls.</p>
+<div class="grid">
+<label>Planner<select id="policy"><option value="adaptive">Adaptive</option><option value="hybrid">Optimized hybrid</option><option value="two">Always two</option></select></label>
+<label>Scene registration<select id="cost"><option value="0">Already loaded</option><option value="8">Once across eight requests</option><option value="1">First request only</option></select></label>
+</div>
+<div class="grid" id="tiles"></div>
+<article>
+<h2>Time per request by mesh</h2>
+<p><span class="old">● Original</span> &nbsp; <span class="now">● Cached</span> &nbsp; Select a row to inspect the world. The time axis is logarithmic.</p>
+<div class="scroll"><div id="plot"></div></div>
+<div id="detail"></div>
+<small id="note"></small>
+</article>
+<article>
+<h2>Inside one physics worker</h2>
+<p>Each row shows a separate four-action test with one worker, nominal physics and a 1.5-second horizon. The median of three runs is shown for each stage. Times are in milliseconds.</p>
+<div class="scroll"><table><thead><tr><th>Mesh</th><th>Original JSON encode</th><th>Repack</th><th>Build</th><th>Original total</th><th>Cached resets</th><th>Stepping</th><th>Cached total</th></tr></thead><tbody id="profile"></tbody></table></div>
+<small>Repacking converts geometry and builds the arena data. Building creates colliders and a snapshot. Totals also include transport and other overhead. Registration is excluded from the cached worker times.</small>
+</article>
+<a href="scene-cache.json">All measurements</a> · <a href="external-budget.html">Frozen accuracy and imports</a>
+</main>
+<script>
+const {rapier,isolated,paired}=/*DATA*/{}
+const el=id=>document.getElementById(id)
+const files=rapier.files.sort((a,b)=>a.triangles-b.triangles)
+const title=f=>f.id.endsWith('-house')?f.id.replace('-',' '):f.id.replace(/^.*?-/,'').replace(/^sim-|^demo-projects-/,'').replaceAll('_',' ')
+const ms=x=>x>=1000?(x/1000).toFixed(2)+' s':Math.round(x)+' ms'
+const mean=a=>a.reduce((n,x)=>n+x,0)/a.length
+const tile=(x,y)=>'<section><strong>'+x+'</strong>'+y+'</section>'
+const pos=t=>100*Math.log(t/35)/Math.log(22000/35)
+let selected=files.findIndex(f=>f.id.includes('samurai'))
+function update(){
+ const policy=el('policy').value,n=Number(el('cost').value)
+ const rows=files.map(f=>{
+  const episodes=n===1?f.episodes.slice(0,1):f.episodes
+  const old=mean(episodes.map(e=>e.before[policy]))
+  const now=mean(episodes.map(e=>e.after[policy]))+(n?f.registration.wall/n:0)
+  return {f,old,now}
+ })
+ const before=mean(rows.map(r=>r.old)),after=mean(rows.map(r=>r.now))
+ el('tiles').innerHTML=tile(ms(before),'Original mean')+tile(ms(after),'Cached mean')+tile((before/after).toFixed(2)+'×','Mean speedup')+tile(rows.filter(r=>r.now<r.old).length+' / 16','Faster on average')
+ el('plot').innerHTML='<div class="axis">'+[50,100,250,500,1000,2500,5000,10000].map(t=>'<span style="left:'+pos(t)+'%">'+ms(t)+'</span>').join('')+'</div>'+
+ rows.map(({f,old,now},i)=>{
+  const a=pos(old),b=pos(now)
+  return '<button class="line'+(i===selected?' active':'')+'" aria-pressed="'+(i===selected)+'"><span>'+title(f)+'</span><span class="track" style="--x:'+Math.min(a,b)+'%;--y:'+(100-Math.max(a,b))+'%"><span class="dot" style="left:'+a+'%"></span><span class="dot new" style="left:'+b+'%"></span></span><span>'+(old/now).toFixed(2)+'×</span></button>'
+ }).join('')
+ el('plot').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{selected=i;update();el('plot').querySelectorAll('button')[i].focus({preventScroll:true})})
+ const {f,old,now}=rows[selected]
+ el('detail').innerHTML='<h3>'+f.id+'</h3><p>'+f.triangles.toLocaleString('en-US')+' triangles · '+ms(f.registration.wall)+' to register with three workers · '+(f.registration.workers[0].snapshotBytes/1e6).toFixed(2)+' MB per snapshot</p><p>Original '+ms(old)+' → cached '+ms(now)+' · '+(old/now).toFixed(2)+'×</p>'
+ el('note').textContent=(n===1?'First episode of each file, including registration. All first episodes use a 1.5-second horizon.':'Eight paired episodes per file with 1.5- and 3-second horizons.')+' Both runs exclude model startup, reading the source file and rendering. A separate back-to-back adaptive test favored caching in '+paired.faster+' of 16 worlds.'
+}
+el('profile').innerHTML=isolated.map(x=>{
+ const median=(group,k)=>group.map(t=>t[k]).sort((a,b)=>a-b)[1].toFixed(1)
+ return '<tr><td>'+title(x)+'</td>'+['encode','pack','construct','total'].map(k=>'<td>'+median(x.before,k)+'</td>').join('')+['reset','run','total'].map(k=>'<td>'+median(x.after,k)+'</td>').join('')+'</tr>'
+}).join('')
+el('cost').onchange=el('policy').onchange=update
+update()
+</script></html>

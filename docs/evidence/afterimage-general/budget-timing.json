@@ -1,0 +1,6778 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "seed": 21955,
+  "split": "development",
+  "repeats": 2,
+  "submissions": {
+    "adaptive": "6dd78f274aa1f42ca22f6b93ee0e51ebc0b2b978e9bbc38d4a4ac29d5ef19719",
+    "hybrid": "745482a3a2d4bb3b6ce0f7f05fd6ef09a4bf5b0311d28a9d6565b1a20c15cbe3",
+    "tight": "5ccc139f402203c8666703fa4fb2372ba122a8c2511e60967d1dae6dfed6f5d3",
+    "two": "e84d52854dca7345c4f0a0e59f56f2aecaab5db32a4b2b59470d51b85337d8b5"
+  },
+  "summary": {
+    "rapier": {
+      "hybrid": {
+        "medianMs": 232.26839999915683,
+        "meanMs": 289.92939642830606,
+        "p90Ms": 572.2783299999719,
+        "second": 0,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 106.06935000032536,
+          "3": 189.84534999981406,
+          "5": 303.4353499970166,
+          "10": 558.7368499982404
+        },
+        "hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.3291117754877244,
+          "pairedMedianMs": 49.584950000280514,
+          "interval95": [
+            1.290660485175414,
+            1.3698371628810662
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.9936984148007464,
+          "pairedMedianMs": -3.6915999990014825,
+          "interval95": [
+            0.9664540693060997,
+            1.0251553213985773
+          ]
+        }
+      },
+      "two": {
+        "medianMs": 370.96084999939194,
+        "meanMs": 446.8609178575207,
+        "p90Ms": 887.2143100001268,
+        "second": 56,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 158.3789500000421,
+          "3": 277.0553500013193,
+          "5": 427.4571999994805,
+          "10": 864.0996499998437
+        },
+        "hybrid": {
+          "meanRatio": 1.541274956463481,
+          "pairedMedianMs": 118.87315000058152,
+          "interval95": [
+            1.4901804449569638,
+            1.5896510786764264
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 2.0485266938999422,
+          "pairedMedianMs": 182.0949999964796,
+          "interval95": [
+            1.987505581026794,
+            2.103501832052783
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.5315624810098503,
+          "pairedMedianMs": 119.2437499994412,
+          "interval95": [
+            1.4946277388826579,
+            1.5699123975489344
+          ]
+        }
+      },
+      "adaptive": {
+        "medianMs": 244.34730000211857,
+        "meanMs": 367.64471696421555,
+        "p90Ms": 803.0510100026731,
+        "second": 29,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 134.4168499999796,
+          "3": 222.86094999799388,
+          "5": 419.4240499964508,
+          "10": 786.3308999985748
+        },
+        "hybrid": {
+          "meanRatio": 1.2680491233151896,
+          "pairedMedianMs": 36.562299999786774,
+          "interval95": [
+            1.164851745020013,
+            1.3719159204947464
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.6853790216951041,
+          "pairedMedianMs": 79.70675000251504,
+          "interval95": [
+            1.5345928372393975,
+            1.8412900405018728
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.26005840372778,
+          "pairedMedianMs": 31.5840000002936,
+          "interval95": [
+            1.1525775949974664,
+            1.3661210032404503
+          ]
+        }
+      },
+      "parallel_hybrid": {
+        "medianMs": 190.66830000156187,
+        "meanMs": 218.13770803581585,
+        "p90Ms": 401.2421900035406,
+        "second": 0,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 85.06879999913508,
+          "3": 148.3923000014329,
+          "5": 215.7283999986248,
+          "10": 392.258750001929
+        },
+        "hybrid": {
+          "meanRatio": 0.7523821686351735,
+          "pairedMedianMs": -49.584950000280514,
+          "interval95": [
+            0.7300137764090834,
+            0.7747970992378695
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.7476409682971198,
+          "pairedMedianMs": -52.26694999873871,
+          "interval95": [
+            0.7274507891858124,
+            0.7717002532936941
+          ]
+        }
+      },
+      "parallel_adaptive": {
+        "medianMs": 188.01069999972242,
+        "meanMs": 259.3477821428028,
+        "p90Ms": 525.9443100017961,
+        "second": 29,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 106.6964999990887,
+          "3": 163.1219000009878,
+          "5": 284.3425999999454,
+          "10": 500.3198999984306
+        },
+        "hybrid": {
+          "meanRatio": 0.894520477529206,
+          "pairedMedianMs": -18.901749997894512,
+          "interval95": [
+            0.8493452662693906,
+            0.9395235324108829
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.1889177000989701,
+          "pairedMedianMs": 23.71715000117547,
+          "interval95": [
+            1.1234755524044024,
+            1.257802239229814
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.8888835805275788,
+          "pairedMedianMs": -21.569149997958448,
+          "interval95": [
+            0.8405140177988457,
+            0.9354643601491589
+          ]
+        }
+      },
+      "parallel_two": {
+        "medianMs": 228.64580000168644,
+        "meanMs": 291.76799732184526,
+        "p90Ms": 586.2089600021136,
+        "second": 56,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 112.42200000197045,
+          "3": 189.55930000083754,
+          "5": 297.45475000163424,
+          "10": 573.7424000035389
+        },
+        "hybrid": {
+          "meanRatio": 1.0063415469979562,
+          "pairedMedianMs": 3.6915999990014825,
+          "interval95": [
+            0.975461941381123,
+            1.0347103209268746
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.3375404002775169,
+          "pairedMedianMs": 52.26694999873871,
+          "interval95": [
+            1.2958399271436916,
+            1.3746634341008028
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "parallel_tight": {
+        "medianMs": 184.5520500028215,
+        "meanMs": 233.5816464290344,
+        "p90Ms": 452.5735100003658,
+        "second": 18,
+        "episodes": 56,
+        "horizons": {
+          "1.5": 103.33680000258028,
+          "3": 160.01334999964456,
+          "5": 271.2759999994887,
+          "10": 434.43254999874625
+        },
+        "hybrid": {
+          "meanRatio": 0.8056500972532278,
+          "pairedMedianMs": -39.65724999943632,
+          "interval95": [
+            0.7682698457562696,
+            0.846191240605116
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.0707990311820954,
+          "pairedMedianMs": 7.67690000066068,
+          "interval95": [
+            1.0237289142020545,
+            1.1222912849186157
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.8005732245245997,
+          "pairedMedianMs": -43.57345000244095,
+          "interval95": [
+            0.7726006494218876,
+            0.8324528569728804
+          ]
+        }
+      }
+    },
+    "mujoco": {
+      "hybrid": {
+        "medianMs": 137.97669999985374,
+        "meanMs": 204.45284750012434,
+        "p90Ms": 346.51241000028796,
+        "second": 0,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 88.20874999946682,
+          "3": 110.75164999783738,
+          "5": 137.61914999849978,
+          "10": 197.3618499978329
+        },
+        "hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.2062482464441846,
+          "pairedMedianMs": 11.493149999296293,
+          "interval95": [
+            1.0943665190261083,
+            1.2882277809562863
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.9651945860293607,
+          "pairedMedianMs": -12.244949997693766,
+          "interval95": [
+            0.9212651346101639,
+            0.9988614147126506
+          ]
+        }
+      },
+      "two": {
+        "medianMs": 175.2134999987902,
+        "meanMs": 280.25801249968936,
+        "p90Ms": 551.9524900017144,
+        "second": 40,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 104.14584999671206,
+          "3": 130.97220000054222,
+          "5": 175.2134999987902,
+          "10": 270.6804999979795
+        },
+        "hybrid": {
+          "meanRatio": 1.3707708937608165,
+          "pairedMedianMs": 40.19979999793577,
+          "interval95": [
+            1.2831003218282941,
+            1.43587913942533
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.6534899868757125,
+          "pairedMedianMs": 47.41604999799165,
+          "interval95": [
+            1.4147798130749238,
+            1.8193180325431382
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.3230606453445681,
+          "pairedMedianMs": 28.82974999738508,
+          "interval95": [
+            1.188784304409379,
+            1.405177171029639
+          ]
+        }
+      },
+      "adaptive": {
+        "medianMs": 135.02999999764143,
+        "meanMs": 224.2994299995189,
+        "p90Ms": 345.5571000005887,
+        "second": 7,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 88.0161999957636,
+          "3": 129.53470000138623,
+          "5": 135.02999999764143,
+          "10": 199.48174999808543
+        },
+        "hybrid": {
+          "meanRatio": 1.0970716854378,
+          "pairedMedianMs": 0.492900002427632,
+          "interval95": [
+            0.9922898027843624,
+            1.1638990919061973
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.3233407967829123,
+          "pairedMedianMs": 11.797600003774278,
+          "interval95": [
+            1.095903171119219,
+            1.4909996105394574
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.0588876512706704,
+          "pairedMedianMs": -10.661600001185434,
+          "interval95": [
+            0.9247503379523476,
+            1.1553643926048942
+          ]
+        }
+      },
+      "parallel_hybrid": {
+        "medianMs": 125.73924999742303,
+        "meanMs": 169.49483500002316,
+        "p90Ms": 262.62519000592937,
+        "second": 0,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 86.19985000041197,
+          "3": 102.90570000142907,
+          "5": 126.541300000099,
+          "10": 173.53895000269404
+        },
+        "hybrid": {
+          "meanRatio": 0.829016749203848,
+          "pairedMedianMs": -11.493149999296293,
+          "interval95": [
+            0.7762602350662102,
+            0.9137706454679089
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.8001624780592145,
+          "pairedMedianMs": -24.263150000479072,
+          "interval95": [
+            0.7717901914332129,
+            0.8491257715412777
+          ]
+        }
+      },
+      "parallel_adaptive": {
+        "medianMs": 123.79175000387477,
+        "meanMs": 183.12966375069664,
+        "p90Ms": 296.11073000196524,
+        "second": 7,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 87.41159999772208,
+          "3": 114.66030000156024,
+          "5": 124.21310000354424,
+          "10": 178.24075000316952
+        },
+        "hybrid": {
+          "meanRatio": 0.8957061052944507,
+          "pairedMedianMs": -10.090999996464234,
+          "interval95": [
+            0.8797726619843526,
+            0.9273913445623911
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.0804439188407813,
+          "pairedMedianMs": 2.038200000242796,
+          "interval95": [
+            0.9929452922231299,
+            1.144148505249489
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.8645306835036484,
+          "pairedMedianMs": -19.018049995793262,
+          "interval95": [
+            0.8370348174759716,
+            0.8882991232866569
+          ]
+        }
+      },
+      "parallel_two": {
+        "medianMs": 147.36210000046412,
+        "meanMs": 211.82552250029403,
+        "p90Ms": 393.1723100002281,
+        "second": 40,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 99.89444999882835,
+          "3": 119.40735000098357,
+          "5": 149.15024999936577,
+          "10": 216.28785000211792
+        },
+        "hybrid": {
+          "meanRatio": 1.0360605151276516,
+          "pairedMedianMs": 12.244949997693766,
+          "interval95": [
+            1.0011398831755403,
+            1.085463850199179
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.2497461795827884,
+          "pairedMedianMs": 24.263150000479072,
+          "interval95": [
+            1.1776818387999797,
+            1.2956889205220088
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 1.0,
+          "pairedMedianMs": 0.0,
+          "interval95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "parallel_tight": {
+        "medianMs": 125.49584999942454,
+        "meanMs": 173.27110374981203,
+        "p90Ms": 302.4195800026067,
+        "second": 3,
+        "episodes": 40,
+        "horizons": {
+          "1.5": 86.4428000022599,
+          "3": 110.28574999727425,
+          "5": 123.64660000093863,
+          "10": 172.48810000091908
+        },
+        "hybrid": {
+          "meanRatio": 0.847486869801149,
+          "pairedMedianMs": -9.44550000349409,
+          "interval95": [
+            0.7995173474478071,
+            0.934616075581112
+          ]
+        },
+        "parallel_hybrid": {
+          "meanRatio": 1.0222795505821067,
+          "pairedMedianMs": -0.291000003926456,
+          "interval95": [
+            0.9855244590721315,
+            1.0582008027966985
+          ]
+        },
+        "parallel_two": {
+          "meanRatio": 0.8179897384630387,
+          "pairedMedianMs": -23.37795000130427,
+          "interval95": [
+            0.7861788311184982,
+            0.8671714534323046
+          ]
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "9b5205207e5269908fab8bbcaeafac45f34de9b23927894ba3e0a284fd3cd7dc",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_two"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          88.89829999679932,
+          84.23110000148881
+        ],
+        "two": [
+          115.79229999915697,
+          127.175100002205
+        ],
+        "adaptive": [
+          112.48969999724068,
+          93.95030000450788
+        ],
+        "parallel_hybrid": [
+          75.91110000066692,
+          74.16709999961313
+        ],
+        "parallel_adaptive": [
+          92.45150000060676,
+          90.52289999817731
+        ],
+        "parallel_two": [
+          96.83290000248235,
+          99.21500000200467
+        ],
+        "parallel_tight": [
+          97.37240000686143,
+          84.71860000281595
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "two": 1,
+        "adaptive": 1,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_tight": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "e751b6830c3cada9599924c623ef784c0a19da3bf8996682f8e3010729f15ecc",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight",
+          "parallel_two"
+        ],
+        [
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "hybrid",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          129.22019999678014,
+          136.60600000002887
+        ],
+        "two": [
+          198.68410000344738,
+          191.65069999871776
+        ],
+        "adaptive": [
+          190.39530000009108,
+          286.416900002223
+        ],
+        "parallel_hybrid": [
+          101.870799997414,
+          135.30449999962002
+        ],
+        "parallel_adaptive": [
+          146.22640000015963,
+          168.08519999904092
+        ],
+        "parallel_two": [
+          137.80140000017127,
+          147.45789999869885
+        ],
+        "parallel_tight": [
+          140.55840000219177,
+          160.72849999909522
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "parallel_tight": 1,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "d70a75df22ef539614587df277aaeb04250a0f43d2672db32a547326212e2b4c",
+      "seconds": 5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "two",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "adaptive",
+          "parallel_two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          182.16669999674195,
+          231.18219999741996
+        ],
+        "two": [
+          256.69619999825954,
+          257.3140999957104
+        ],
+        "adaptive": [
+          179.6898999964469,
+          198.89189999958035
+        ],
+        "parallel_hybrid": [
+          143.0490999991889,
+          158.55330000340473
+        ],
+        "parallel_adaptive": [
+          149.60900000005495,
+          150.63440000085393
+        ],
+        "parallel_two": [
+          186.2293000012869,
+          170.43399999965914
+        ],
+        "parallel_tight": [
+          159.7634999998263,
+          150.51970000058645
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "98f6f813983e5d763dd00e833be2e8a24ddb558b45b161fdfb6a799bad20c8a8",
+      "id": "54d3d45053dfb818c40f5b27665e5ad40c3c81a1331cfb2cde4af0a927ac554f",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "two",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          313.8251999989734,
+          247.20959999831393
+        ],
+        "two": [
+          562.5195000029635,
+          461.4798000038718
+        ],
+        "adaptive": [
+          242.7529000051436,
+          243.75069999950938
+        ],
+        "parallel_hybrid": [
+          264.27590000093915,
+          197.28960000065854
+        ],
+        "parallel_adaptive": [
+          189.8432000016328,
+          186.47729999793228
+        ],
+        "parallel_two": [
+          288.16070000175387,
+          288.14710000006016
+        ],
+        "parallel_tight": [
+          199.28109999455046,
+          206.90389999799663
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "99cc367bb1a15169624f3313b3cbf9ae64d2ac1dab45452e9daf4db47258f39f",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "hybrid",
+          "two",
+          "adaptive",
+          "parallel_tight",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          65.79510000301525,
+          71.23799999681069
+        ],
+        "two": [
+          97.12289999879431,
+          86.60410000447882
+        ],
+        "adaptive": [
+          69.03049999527866,
+          72.01579999673413
+        ],
+        "parallel_hybrid": [
+          55.18310000479687,
+          67.92649999988498
+        ],
+        "parallel_adaptive": [
+          57.669599998916965,
+          68.20880000304896
+        ],
+        "parallel_two": [
+          69.64899999729823,
+          65.16800000099465
+        ],
+        "parallel_tight": [
+          53.55729999428149,
+          58.89300000126241
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "fb66bf6e1bc86e1ef9c337fff6510b16cebcdd4c34619ede0e725344fa922438",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "hybrid",
+          "two",
+          "adaptive",
+          "parallel_tight",
+          "parallel_adaptive"
+        ],
+        [
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          136.6660999992746,
+          138.30140000209212
+        ],
+        "two": [
+          169.34190000029048,
+          169.32030000316445
+        ],
+        "adaptive": [
+          119.97410000185482,
+          116.92129999573808
+        ],
+        "parallel_hybrid": [
+          105.82040000008419,
+          94.80140000232495
+        ],
+        "parallel_adaptive": [
+          98.69480000634212,
+          99.3231000029482
+        ],
+        "parallel_two": [
+          141.91070000379113,
+          125.37370000063675
+        ],
+        "parallel_tight": [
+          95.1405000014347,
+          100.17939999670489
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "12fc8c9e574a0b0cdcc22b75433510261fc52475fad0e8a975c2748944c330f3",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid",
+          "two",
+          "adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          181.01800000295043,
+          178.5699999963981
+        ],
+        "two": [
+          262.96970000112196,
+          249.02750000183005
+        ],
+        "adaptive": [
+          229.27460000209976,
+          228.05140000127722
+        ],
+        "parallel_hybrid": [
+          179.004999998142,
+          143.23609999701148
+        ],
+        "parallel_adaptive": [
+          163.1455000024289,
+          162.32989999843994
+        ],
+        "parallel_two": [
+          195.31370000186143,
+          181.12610000389395
+        ],
+        "parallel_tight": [
+          133.6096999948495,
+          148.45040000363952
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2ac92663b45a802b12ede3a445f58c6f30991ef41d27906ca5786b6a565d14b0",
+      "id": "a1e0e73b549b03193d066a0cd5ab172acab32579b27fd31e4c254352b267ee7f",
+      "seconds": 10,
+      "orders": [
+        [
+          "two",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive"
+        ],
+        [
+          "two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "adaptive",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          357.5378000023193,
+          242.49219999910565
+        ],
+        "two": [
+          522.8165000007721,
+          559.6357000031276
+        ],
+        "adaptive": [
+          314.35380000039004,
+          207.52750000247033
+        ],
+        "parallel_hybrid": [
+          282.7324999962002,
+          226.5168999947491
+        ],
+        "parallel_adaptive": [
+          247.01659999846015,
+          273.20550000149524
+        ],
+        "parallel_two": [
+          319.4528000021819,
+          188.12880000041332
+        ],
+        "parallel_tight": [
+          237.44469999655848,
+          151.73479999793926
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "a9b793050d6b72608988555cd434d807a7f551dc5a1328a009fcd32d25cb43cf",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive",
+          "two",
+          "parallel_tight"
+        ],
+        [
+          "parallel_adaptive",
+          "two",
+          "parallel_tight",
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          76.99419999698875,
+          110.8031999974628
+        ],
+        "two": [
+          97.88630000548437,
+          171.47409999597585
+        ],
+        "adaptive": [
+          73.35739999689395,
+          160.43940000236034
+        ],
+        "parallel_hybrid": [
+          63.4656999973231,
+          84.29759999853559
+        ],
+        "parallel_adaptive": [
+          61.58999999752268,
+          126.10210000275401
+        ],
+        "parallel_two": [
+          69.21629999851575,
+          109.45039999933215
+        ],
+        "parallel_tight": [
+          63.56760000198847,
+          87.56260000518523
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "156ac8dd21f041407d3921d1d208d933f1946d4c0308f330fceacd67f4c57d94",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "hybrid",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_tight",
+          "parallel_two",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          201.93380000273464,
+          231.88249999657273
+        ],
+        "two": [
+          310.71610000071814,
+          400.75059999799123
+        ],
+        "adaptive": [
+          312.4810000008438,
+          373.41880000167293
+        ],
+        "parallel_hybrid": [
+          148.8521999999648,
+          179.14810000365833
+        ],
+        "parallel_adaptive": [
+          211.85650000552414,
+          228.35729999496834
+        ],
+        "parallel_two": [
+          213.51230000436772,
+          215.4450000016368
+        ],
+        "parallel_tight": [
+          184.0416000050027,
+          159.2982000001939
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "88d62d936cd5dd8aef71bfa7a0cac79eeb33f7ea308cddc75a025cfe3223389a",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "adaptive",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          336.14099999977043,
+          447.0854999963194
+        ],
+        "two": [
+          448.83710000431165,
+          429.99179999605985
+        ],
+        "adaptive": [
+          457.6853999969899,
+          550.543799996376
+        ],
+        "parallel_hybrid": [
+          261.2807000041357,
+          231.15259999758564
+        ],
+        "parallel_adaptive": [
+          307.61019999772543,
+          283.3178000000771
+        ],
+        "parallel_two": [
+          324.69960000162246,
+          314.38779999734834
+        ],
+        "parallel_tight": [
+          300.7227999987663,
+          267.1448000037344
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_tight": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "adaptive": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "3c99b5f6dc2c717bf749d13c45d8e5500dce0e04c613db60cbe7c07556b6b76c",
+      "id": "4cdad10ff08ca8050597da6b394b252dc687d777ded789bc71b618bdf24b8ae4",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "two",
+          "parallel_tight",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          585.7421999971848,
+          550.6771000000299
+        ],
+        "two": [
+          814.0324999985751,
+          823.9243999996688
+        ],
+        "adaptive": [
+          872.0397000070079,
+          824.467000005825
+        ],
+        "parallel_hybrid": [
+          367.8211000005831,
+          389.129100003629
+        ],
+        "parallel_adaptive": [
+          517.500599999039,
+          620.3099999984261
+        ],
+        "parallel_two": [
+          539.310200001637,
+          492.7622000031988
+        ],
+        "parallel_tight": [
+          384.77640000201063,
+          365.59960000158753
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "434d5e6bbb8ca945129d4055bf487b6618fa3a3a32eed6bb746542603844a5b3",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "two"
+        ],
+        [
+          "two",
+          "hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          106.8200000008801,
+          106.10570000426378
+        ],
+        "two": [
+          156.5965999980108,
+          174.5214999973541
+        ],
+        "adaptive": [
+          145.13799999986077,
+          137.76559999678284
+        ],
+        "parallel_hybrid": [
+          88.9344000024721,
+          87.17150000302354
+        ],
+        "parallel_adaptive": [
+          110.66369999753078,
+          109.95839999668533
+        ],
+        "parallel_two": [
+          113.72680000204127,
+          109.18260000471491
+        ],
+        "parallel_tight": [
+          96.23039999860339,
+          79.34590000513708
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "adaptive": 1,
+        "parallel_tight": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "3734a0625b77b016261eb47bf0ec262265f00c6f0ebdb85d76c7d37997741a8b",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "adaptive"
+        ],
+        [
+          "two",
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          184.75220000254922,
+          180.83950000436744
+        ],
+        "two": [
+          256.35460000194144,
+          246.35660000058124
+        ],
+        "adaptive": [
+          260.3668000010657,
+          254.53169999673264
+        ],
+        "parallel_hybrid": [
+          147.93240000290098,
+          139.37330000044312
+        ],
+        "parallel_adaptive": [
+          189.54410000151256,
+          175.38319999584928
+        ],
+        "parallel_two": [
+          168.99249999551103,
+          183.53360000037355
+        ],
+        "parallel_tight": [
+          136.5866999985883,
+          140.17130000138422
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "55a912ab6d363d5a0afb683201d14ec57e80acc43cb48013a0ce9150d8975217",
+      "seconds": 5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "two",
+          "parallel_hybrid",
+          "parallel_tight"
+        ],
+        [
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          328.9280000026338,
+          360.88800000288757
+        ],
+        "two": [
+          610.8984999955283,
+          569.852799999353
+        ],
+        "adaptive": [
+          488.3172999980161,
+          564.1227000014624
+        ],
+        "parallel_hybrid": [
+          225.73879999981727,
+          281.0250999973505
+        ],
+        "parallel_adaptive": [
+          368.4357999954955,
+          367.69079999794485
+        ],
+        "parallel_two": [
+          289.766599998984,
+          329.3349000014132
+        ],
+        "parallel_tight": [
+          253.80709999444662,
+          275.407199995243
+        ]
+      },
+      "second": {
+        "adaptive": 1,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "2f716c5fb62057f03543c81008da8cb16238a2223baf233626a62c92e14ebfa1",
+      "id": "5d11a19f461ad9f883dcf5080511be1192aa7c63c6c2d6f7bd490d323c72e7ee",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive",
+          "two",
+          "parallel_two"
+        ],
+        [
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          671.3823000027332,
+          559.2420999964816
+        ],
+        "two": [
+          891.7862999951467,
+          877.5789999999688
+        ],
+        "adaptive": [
+          885.999999998603,
+          855.5166000005556
+        ],
+        "parallel_hybrid": [
+          413.91469999507535,
+          401.68200000334764
+        ],
+        "parallel_adaptive": [
+          551.5932999987854,
+          540.1016000032541
+        ],
+        "parallel_two": [
+          617.9297999988194,
+          560.3952999954345
+        ],
+        "parallel_tight": [
+          429.0409000022919,
+          421.3988000046811
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "two": 1,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "0248b10dc988385be28a594d18c8b987f12bdd75de28649b1ca978f04cfe8520",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_tight",
+          "hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two"
+        ],
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          139.494700000796,
+          164.84869999840157
+        ],
+        "two": [
+          234.145600006741,
+          301.42959999648156
+        ],
+        "adaptive": [
+          226.84149999986403,
+          219.0245000019786
+        ],
+        "parallel_hybrid": [
+          114.08020000089891,
+          118.84770000324352
+        ],
+        "parallel_adaptive": [
+          150.7181999986642,
+          173.70349999691825
+        ],
+        "parallel_two": [
+          154.7798999963561,
+          138.38530000066385
+        ],
+        "parallel_tight": [
+          185.06250000064028,
+          189.21009999758098
+        ]
+      },
+      "second": {
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "7da618642adca12da045fcb01fa44718310a96fdd0ad0d767c0b1802696494e0",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "two"
+        ],
+        [
+          "parallel_tight",
+          "parallel_adaptive",
+          "two",
+          "adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          232.65430000174092,
+          224.42469999805326
+        ],
+        "two": [
+          313.21290000050794,
+          313.3238000009442
+        ],
+        "adaptive": [
+          223.24789999402128,
+          222.4740000019665
+        ],
+        "parallel_hybrid": [
+          188.9318000030471,
+          209.22760000394192
+        ],
+        "parallel_adaptive": [
+          167.03339999367017,
+          167.62690000177827
+        ],
+        "parallel_two": [
+          209.0297999966424,
+          227.95400000177324
+        ],
+        "parallel_tight": [
+          171.48119999910705,
+          176.505300005374
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "459f76c834e050159dff75c9754fbe3820e3b147616ac92ce0c7b724d500a0aa",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "parallel_tight",
+          "hybrid"
+        ],
+        [
+          "parallel_adaptive",
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          398.02700000291225,
+          398.831299993617
+        ],
+        "two": [
+          608.6245000042254,
+          610.060600003635
+        ],
+        "adaptive": [
+          438.8064999948256,
+          422.7136000044993
+        ],
+        "parallel_hybrid": [
+          339.89659999497235,
+          311.8663999994169
+        ],
+        "parallel_adaptive": [
+          379.36400000035064,
+          290.251200000057
+        ],
+        "parallel_two": [
+          412.80799999367446,
+          427.31369999819435
+        ],
+        "parallel_tight": [
+          293.3868000036455,
+          311.9527000017115
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "two": 1,
+        "parallel_tight": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "de6e1ba4d869626e5a89208f08b623bca320ab4a02a3f9122f587fb44186c6a9",
+      "id": "a0f44920d895041ad10935027337534d673405384e0008fe8919e7fc762acf2a",
+      "seconds": 10,
+      "orders": [
+        [
+          "two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          572.2210000021732,
+          572.2846999997273
+        ],
+        "two": [
+          928.6567000017385,
+          871.9117000000551
+        ],
+        "adaptive": [
+          847.7799999964191,
+          824.2351000008057
+        ],
+        "parallel_hybrid": [
+          536.0504000054789,
+          411.3405999960378
+        ],
+        "parallel_adaptive": [
+          664.9594999980764,
+          534.8656999995001
+        ],
+        "parallel_two": [
+          652.0089999976335,
+          581.5456999989692
+        ],
+        "parallel_tight": [
+          478.04660000110744,
+          452.592800000275
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "adaptive": 1,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "fc1060bf1b394088ec1fc0d307b76e43f4b27dbd07297d1845d3deb380be91e0",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "parallel_two",
+          "adaptive",
+          "hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          152.715200005332,
+          134.69350000377744
+        ],
+        "two": [
+          223.35300000122515,
+          215.50500000012107
+        ],
+        "adaptive": [
+          134.26620000245748,
+          132.12779999594204
+        ],
+        "parallel_hybrid": [
+          134.5048000002862,
+          116.50279999594204
+        ],
+        "parallel_adaptive": [
+          107.26260000228649,
+          106.13079999893671
+        ],
+        "parallel_two": [
+          148.57719999417895,
+          149.365500001295
+        ],
+        "parallel_tight": [
+          98.91639999841573,
+          104.61930000019493
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "a6d31bf674057c099df44ba57b3223eff3502619d87b6a8b195337835a4ec0f8",
+      "seconds": 3,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid",
+          "two"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "two",
+          "parallel_tight",
+          "hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          299.875400000019,
+          220.20029999839608
+        ],
+        "two": [
+          442.289400001755,
+          375.40609999996377
+        ],
+        "adaptive": [
+          233.9429999992717,
+          220.53949999826727
+        ],
+        "parallel_hybrid": [
+          236.18120000173803,
+          202.13259999582078
+        ],
+        "parallel_adaptive": [
+          222.3327000028803,
+          179.29449999792268
+        ],
+        "parallel_two": [
+          316.5108000030159,
+          252.45439999707742
+        ],
+        "parallel_tight": [
+          222.15649999998277,
+          185.87010000192095
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "91989b0843e634b9e891dc40c067bcf63e175136730b32b27ad835219bd15555",
+      "seconds": 5,
+      "orders": [
+        [
+          "two",
+          "hybrid",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_two"
+        ],
+        [
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "adaptive",
+          "hybrid",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          415.86069999902975,
+          437.2377999970922
+        ],
+        "two": [
+          554.0695999952732,
+          784.2300000047544
+        ],
+        "adaptive": [
+          552.471399998467,
+          559.2419000022346
+        ],
+        "parallel_hybrid": [
+          308.9334999967832,
+          303.5489999965648
+        ],
+        "parallel_adaptive": [
+          347.13940000074217,
+          365.9728999991785
+        ],
+        "parallel_two": [
+          380.77570000314154,
+          384.9209999971208
+        ],
+        "parallel_tight": [
+          344.4783000013558,
+          360.758300004818
+        ]
+      },
+      "second": {
+        "two": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "parallel_tight": 1,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "86d31f0ac7b9656812cf902d597516a7666fa81e75e780de18d3ec664c1bf04c",
+      "id": "48af26ca607607c3f66d12b148be74c6a272d3e6cd4264784a373571415597cf",
+      "seconds": 10,
+      "orders": [
+        [
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          585.9748000002583,
+          677.4934999994002
+        ],
+        "two": [
+          1068.464900003164,
+          1068.5775999954785
+        ],
+        "adaptive": [
+          610.1285999975516,
+          572.2410999951535
+        ],
+        "parallel_hybrid": [
+          421.8549999932293,
+          444.91369999741437
+        ],
+        "parallel_adaptive": [
+          427.78610000095796,
+          436.07450000126846
+        ],
+        "parallel_two": [
+          735.1561999967089,
+          683.4971000062069
+        ],
+        "parallel_tight": [
+          439.8241999952006,
+          452.3999000011827
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "e0fd8f83a6426bbb4a426bc9d05cb629c91d24634a8dccb423feae8e04817495",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid",
+          "two"
+        ],
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "hybrid",
+          "two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          102.6276000047801,
+          99.41260000050534
+        ],
+        "two": [
+          130.01129999611294,
+          160.1613000020734
+        ],
+        "adaptive": [
+          131.81820000318112,
+          130.84169999638107
+        ],
+        "parallel_hybrid": [
+          80.75810000445927,
+          70.89239999913843
+        ],
+        "parallel_adaptive": [
+          90.58679999725427,
+          93.11750000051688
+        ],
+        "parallel_two": [
+          100.39429999596905,
+          101.46549999626586
+        ],
+        "parallel_tight": [
+          108.00639999797568,
+          117.20629999763332
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "adaptive": 1,
+        "hybrid": 0,
+        "parallel_tight": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "c4632bd2c8fa83abbb25ec46b4c306269b777fb43f012f8f766c9b1888367e69",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_two",
+          "two",
+          "parallel_tight"
+        ],
+        [
+          "adaptive",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "two",
+          "parallel_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          188.72839999676216,
+          171.84439999982715
+        ],
+        "two": [
+          263.43980000092415,
+          257.065000005241
+        ],
+        "adaptive": [
+          177.47720000625122,
+          174.10439999366645
+        ],
+        "parallel_hybrid": [
+          197.8947000025073,
+          126.28480000421405
+        ],
+        "parallel_adaptive": [
+          137.9034000055981,
+          137.15049999882467
+        ],
+        "parallel_two": [
+          159.23209999891696,
+          187.1409000013955
+        ],
+        "parallel_tight": [
+          132.20420000288868,
+          135.24219999817433
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "a1339f6a0bb28be9203b62994bd30fa099a219530984227aceae667d9002c865",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight",
+          "hybrid",
+          "adaptive"
+        ],
+        [
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "hybrid",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          273.2811999958358,
+          272.8179000041564
+        ],
+        "two": [
+          421.18810000101803,
+          424.92260000290116
+        ],
+        "adaptive": [
+          416.1385000043083,
+          419.57189999811817
+        ],
+        "parallel_hybrid": [
+          212.66489999834448,
+          209.2594000059762
+        ],
+        "parallel_adaptive": [
+          281.1828999983845,
+          285.36739999981364
+        ],
+        "parallel_two": [
+          295.57930000009947,
+          299.330200003169
+        ],
+        "parallel_tight": [
+          281.207700005325,
+          292.47830000531394
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "e89343863cc07cbb3e208702140381440cb517e004f4b1884a7c355a1f43ff0b",
+      "id": "2258062cfbcb7e175c5031a40e7fe2ea2f37e0fee34edbed4da4011f8f333722",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_two",
+          "parallel_tight"
+        ],
+        [
+          "two",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_tight",
+          "adaptive",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          742.2149999983958,
+          510.0617000061902
+        ],
+        "two": [
+          900.9729000026709,
+          762.141100000008
+        ],
+        "adaptive": [
+          689.2170999999507,
+          496.9908999992185
+        ],
+        "parallel_hybrid": [
+          374.41849999595433,
+          365.9597000005306
+        ],
+        "parallel_adaptive": [
+          462.7884000001359,
+          433.7322999999742
+        ],
+        "parallel_two": [
+          572.3128000026918,
+          495.60509999719216
+        ],
+        "parallel_tight": [
+          387.16439999552676,
+          369.0255000037723
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "7ba356c897516dce6e3cf9e5ae274f7536d4ce23dfde7cdba15a7252d951dbb6",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "two",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight"
+        ],
+        [
+          "two",
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          93.62790000159293,
+          95.24210000381572
+        ],
+        "two": [
+          136.2795000022743,
+          135.634400001436
+        ],
+        "adaptive": [
+          130.55270000040764,
+          134.56749999750173
+        ],
+        "parallel_hybrid": [
+          80.33309999882476,
+          75.60150000063004
+        ],
+        "parallel_adaptive": [
+          104.27029999846127,
+          100.14640000008512
+        ],
+        "parallel_two": [
+          104.02560000511585,
+          118.68990000220947
+        ],
+        "parallel_tight": [
+          93.44830000190996,
+          106.9497999997111
+        ]
+      },
+      "second": {
+        "two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "parallel_tight": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "02dc8ef3f31db464e49f5a1fea3b5e4a4cd493d1b5fe7dfc9427be0eebaafefa",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "adaptive",
+          "two",
+          "hybrid"
+        ],
+        [
+          "two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          163.89289999642642,
+          166.15509999974165
+        ],
+        "two": [
+          244.82030000217492,
+          258.8419000021531
+        ],
+        "adaptive": [
+          164.83449999941513,
+          172.07369999960065
+        ],
+        "parallel_hybrid": [
+          115.20899999595713,
+          143.54840000305558
+        ],
+        "parallel_adaptive": [
+          128.18059999699472,
+          141.1420000004
+        ],
+        "parallel_two": [
+          183.8599000038812,
+          181.30419999943115
+        ],
+        "parallel_tight": [
+          124.88409999787109,
+          131.47290000051726
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "fede052b20a6359e20d80c3745b41ac6f2e82f6adaeaf9512a27b883b18a2244",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight"
+        ],
+        [
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "two",
+          "parallel_two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          262.3479000030784,
+          258.0697000012151
+        ],
+        "two": [
+          375.6703000035486,
+          483.71449999831384
+        ],
+        "adaptive": [
+          369.9975999988965,
+          375.5497000020114
+        ],
+        "parallel_hybrid": [
+          194.67660000373144,
+          196.32950000232086
+        ],
+        "parallel_adaptive": [
+          280.52589999424526,
+          278.5663999966346
+        ],
+        "parallel_two": [
+          246.98879999778,
+          308.6276000030921
+        ],
+        "parallel_tight": [
+          190.5509999996866,
+          204.1970999998739
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "322dde0f121f2e23005af39a029899aee858a6224e83693723813dd36e4e73fd",
+      "id": "91bf86bced2aacbe2b81dccf502611221e4706c88001fb43468c47e59b874e1b",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "two",
+          "parallel_two",
+          "adaptive"
+        ],
+        [
+          "two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          460.57130000554025,
+          472.06809999624966
+        ],
+        "two": [
+          748.7665000007837,
+          705.5022999993525
+        ],
+        "adaptive": [
+          803.4839000029024,
+          799.15500000061
+        ],
+        "parallel_hybrid": [
+          341.2614000044414,
+          329.70599999680417
+        ],
+        "parallel_adaptive": [
+          471.0572000039974,
+          463.30460000172025
+        ],
+        "parallel_two": [
+          573.2231000001775,
+          460.4609000016353
+        ],
+        "parallel_tight": [
+          497.5907000043662,
+          535.41640000185
+        ]
+      },
+      "second": {
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 1,
+        "two": 1,
+        "parallel_two": 1,
+        "adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "7884cb5866ada77ec43ea5a168929479260b56c33f4a550e1b91c9e75d209ff2",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive",
+          "hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          108.7993999972241,
+          106.03299999638693
+        ],
+        "two": [
+          139.93739999568788,
+          148.07650000147987
+        ],
+        "adaptive": [
+          103.53849999955855,
+          102.5249000012991
+        ],
+        "parallel_hybrid": [
+          88.42179999919608,
+          115.96970000391593
+        ],
+        "parallel_adaptive": [
+          103.38020000199322,
+          101.61230000085197
+        ],
+        "parallel_two": [
+          106.71040000306675,
+          121.13760000647744
+        ],
+        "parallel_tight": [
+          86.4755000002333,
+          119.98100000346312
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "758377f7ac7d9323a0191991a19f84f67310b8f1115112b1067e39531dfba3cb",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_tight",
+          "hybrid",
+          "parallel_two",
+          "two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          192.18060000275727,
+          192.1299000023282
+        ],
+        "two": [
+          325.6976999982726,
+          310.336800001096
+        ],
+        "adaptive": [
+          202.78369999869028,
+          196.0244000001694
+        ],
+        "parallel_hybrid": [
+          161.85000000405125,
+          158.1445000047097
+        ],
+        "parallel_adaptive": [
+          149.06140000675805,
+          145.09309999994002
+        ],
+        "parallel_two": [
+          228.44740000437014,
+          244.02269999700366
+        ],
+        "parallel_tight": [
+          161.68759999709437,
+          156.75789999659173
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "fd3bf1f01713e38f02aa655c7110e090d538f0635c029cfcd9827af09ed21954",
+      "seconds": 5,
+      "orders": [
+        [
+          "two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "two",
+          "adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          305.96439999499125,
+          298.2034999949974
+        ],
+        "two": [
+          484.5322999972268,
+          423.8599000018439
+        ],
+        "adaptive": [
+          428.1025000018417,
+          419.2761999947834
+        ],
+        "parallel_hybrid": [
+          236.04879999766126,
+          218.79189999890514
+        ],
+        "parallel_adaptive": [
+          303.03960000310326,
+          289.9937000038335
+        ],
+        "parallel_two": [
+          310.4920999976457,
+          268.46529999602353
+        ],
+        "parallel_tight": [
+          302.22890000004554,
+          306.88000000372995
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "f4998277dd0183b0df74b27ba62df3bd7ddeb4a4bdb722d05f16e92198ff6276",
+      "id": "1af4db40f10900362b49551df99092a1e8355c88a21e9554ecf37dab05ccbd15",
+      "seconds": 10,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_tight"
+        ],
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "hybrid",
+          "parallel_adaptive",
+          "two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          640.4546999983722,
+          508.7751999963075
+        ],
+        "two": [
+          825.2949000016088,
+          826.5708000035374
+        ],
+        "adaptive": [
+          796.6940999976941,
+          807.9283999977633
+        ],
+        "parallel_hybrid": [
+          386.0350999966613,
+          395.388400000229
+        ],
+        "parallel_adaptive": [
+          566.1825999995926,
+          527.9767000029096
+        ],
+        "parallel_two": [
+          546.1152999996557,
+          589.4875000012689
+        ],
+        "parallel_tight": [
+          520.76279999892,
+          521.265700001095
+        ]
+      },
+      "second": {
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "parallel_tight": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "5f883553d55e11258089c1fda11cabe30e2d01569a29cf2f47099656f94f5973",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "two"
+        ],
+        [
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_adaptive",
+          "two",
+          "adaptive",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          131.06580000021495,
+          106.9807999956538
+        ],
+        "two": [
+          175.00040000595618,
+          166.56069999589818
+        ],
+        "adaptive": [
+          167.2656000009738,
+          165.14720000122907
+        ],
+        "parallel_hybrid": [
+          115.68199999601347,
+          82.76060000207508
+        ],
+        "parallel_adaptive": [
+          217.215100004978,
+          130.9190999963903
+        ],
+        "parallel_two": [
+          144.10420000058366,
+          132.22339999629185
+        ],
+        "parallel_tight": [
+          146.03450000140583,
+          130.09179999789922
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_tight": 1,
+        "parallel_two": 1,
+        "adaptive": 1,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "9694b5fef1c3cdc64351499e35d25e90df8a6e211bebf99aaf5e366f3dab6602",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "two",
+          "hybrid",
+          "adaptive"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          190.96230000286596,
+          221.401099996001
+        ],
+        "two": [
+          275.3272999980254,
+          294.58290000184206
+        ],
+        "adaptive": [
+          193.13010000041686,
+          233.5659000018495
+        ],
+        "parallel_hybrid": [
+          139.75599999685073,
+          184.520100003283
+        ],
+        "parallel_adaptive": [
+          147.60269999533193,
+          161.25550000288058
+        ],
+        "parallel_two": [
+          191.97770000027958,
+          193.16059999982826
+        ],
+        "parallel_tight": [
+          145.34740000090096,
+          162.9534000021522
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "hybrid": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "6e4eb0b44077c42cc5958bd401a59e11119b85433286ff3efa1ee22bcb8ccd52",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_tight",
+          "two",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          300.90629999904195,
+          349.3372000011732
+        ],
+        "two": [
+          402.9632000019774,
+          391.4511999973911
+        ],
+        "adaptive": [
+          301.7905000015162,
+          274.0680999995675
+        ],
+        "parallel_hybrid": [
+          200.76320000225678,
+          207.6944000000367
+        ],
+        "parallel_adaptive": [
+          212.0236999980989,
+          214.02850000595208
+        ],
+        "parallel_two": [
+          282.0560999971349,
+          271.0559999977704
+        ],
+        "parallel_tight": [
+          232.7852999951574,
+          205.50920000096085
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "9f83cb517d52d05ba13708fe9d189f37d6255681e5fe186ce4da4a69c194edbb",
+      "id": "c3930a68a65a8eaba24cb30adfca85f54b068034a2a707c997cc0edc2579ddc4",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_tight"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          487.453200003074,
+          557.0916999931796
+        ],
+        "two": [
+          888.2849000001443,
+          856.2875999996322
+        ],
+        "adaptive": [
+          493.2078999991063,
+          487.36440000357106
+        ],
+        "parallel_hybrid": [
+          365.5180999994627,
+          424.0325999999186
+        ],
+        "parallel_adaptive": [
+          395.70530000492,
+          449.98199999827193
+        ],
+        "parallel_two": [
+          574.2617000069004,
+          642.0379999981378
+        ],
+        "parallel_tight": [
+          397.43040000030305,
+          414.8096999997506
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "c89de157f48b1a9b3ecfa31211d7ef6872684602ae431492b36495da0e8ae4de",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "adaptive",
+          "two",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_tight"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          131.16040000022622,
+          154.3461999972351
+        ],
+        "two": [
+          201.47780000115745,
+          219.2815000016708
+        ],
+        "adaptive": [
+          139.84690000506816,
+          139.96330000372836
+        ],
+        "parallel_hybrid": [
+          117.91770000127144,
+          118.13309999706689
+        ],
+        "parallel_adaptive": [
+          114.7698000058881,
+          107.26219999924069
+        ],
+        "parallel_two": [
+          136.8304999996326,
+          155.50810000422643
+        ],
+        "parallel_tight": [
+          109.92100000294158,
+          123.49460000405088
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "8e34557872c30d8f1e7ba7b07dc1b7b918c121c73e6a67126d2c31b48cd2ad98",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "hybrid"
+        ],
+        [
+          "parallel_hybrid",
+          "hybrid",
+          "two",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          261.6610999975819,
+          262.2151000032318
+        ],
+        "two": [
+          410.3899999972782,
+          405.6360999966273
+        ],
+        "adaptive": [
+          292.03250000136904,
+          260.3464999992866
+        ],
+        "parallel_hybrid": [
+          198.27440000517527,
+          192.40480000007665
+        ],
+        "parallel_adaptive": [
+          204.2959000027622,
+          197.48249999975087
+        ],
+        "parallel_two": [
+          278.4324000022025,
+          259.27360000059707
+        ],
+        "parallel_tight": [
+          203.38730000366922,
+          215.4889999947045
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "e94fc76191eef9996a2ab4e31553512e64735a134d8f06c53c8653549ce1e9dd",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "hybrid",
+          "adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          386.2836999978754,
+          370.4271000024164
+        ],
+        "two": [
+          558.2053999969503,
+          551.5235999992001
+        ],
+        "adaptive": [
+          559.1750999956275,
+          626.1754000006476
+        ],
+        "parallel_hybrid": [
+          301.65210000268416,
+          266.30930000101216
+        ],
+        "parallel_adaptive": [
+          425.25469999964116,
+          368.90809999749763
+        ],
+        "parallel_two": [
+          390.23070000257576,
+          430.95119999634335
+        ],
+        "parallel_tight": [
+          368.0300999985775,
+          396.23630000278354
+        ]
+      },
+      "second": {
+        "parallel_tight": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_adaptive": 1,
+        "hybrid": 0,
+        "adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "02139609121994081a39b3f863f2c9f470c35b8d32b376166ead4cb191559677",
+      "id": "b5c21cb59e378c2dfd8c37981a113240ec416807e7e52b079fcfd77e4dcabaf5",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "two",
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "adaptive",
+          "two",
+          "parallel_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          651.7352000009851,
+          642.2753999941051
+        ],
+        "two": [
+          1163.3766000013566,
+          1294.174100003147
+        ],
+        "adaptive": [
+          1128.567200001271,
+          1404.6337999971001
+        ],
+        "parallel_hybrid": [
+          522.8919000001042,
+          454.2920000021695
+        ],
+        "parallel_adaptive": [
+          687.7212999970652,
+          807.0732999985921
+        ],
+        "parallel_two": [
+          726.0662999979104,
+          699.9090000026627
+        ],
+        "parallel_tight": [
+          484.70909999741707,
+          472.6539999974193
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "two": 1,
+        "adaptive": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "ee2c01ce0533c04f616412724aea7c5f2e1cfed1e02817e24a74e1c9d6b3d74e",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          155.82200000062585,
+          153.14170000056038
+        ],
+        "two": [
+          251.54990000010002,
+          219.88640000199666
+        ],
+        "adaptive": [
+          198.84580000507412,
+          225.75250000227243
+        ],
+        "parallel_hybrid": [
+          121.81889999919804,
+          121.19899999379413
+        ],
+        "parallel_adaptive": [
+          143.217699995148,
+          133.56979999662144
+        ],
+        "parallel_two": [
+          147.89030000247294,
+          139.72519999515498
+        ],
+        "parallel_tight": [
+          139.89460000448162,
+          152.47590000217315
+        ]
+      },
+      "second": {
+        "two": 1,
+        "adaptive": 1,
+        "hybrid": 0,
+        "parallel_tight": 1,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "7c7e3dbdbaf30a91e3e06836b9e48c0c7b487743a7878070122c4e1d3c99660e",
+      "seconds": 3,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_tight"
+        ],
+        [
+          "two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          240.2905999988434,
+          249.89569999888772
+        ],
+        "two": [
+          478.7630999999237,
+          396.8966000029468
+        ],
+        "adaptive": [
+          308.0078999992111,
+          243.84020000434248
+        ],
+        "parallel_hybrid": [
+          248.4796999997343,
+          181.4920000033453
+        ],
+        "parallel_adaptive": [
+          215.76780000032159,
+          197.01139999961015
+        ],
+        "parallel_two": [
+          248.96159999480005,
+          244.34040000051027
+        ],
+        "parallel_tight": [
+          201.5769000063301,
+          195.13269999879412
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "1aab0f3c873f2012da112213bfecb5209099ad07134475c05c3446efcb68e197",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid",
+          "two",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive"
+        ],
+        [
+          "hybrid",
+          "parallel_hybrid",
+          "adaptive",
+          "two",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          472.63650000240887,
+          468.7216000020271
+        ],
+        "two": [
+          650.7486999980756,
+          635.4752000042936
+        ],
+        "adaptive": [
+          628.1818000061321,
+          589.0381999997771
+        ],
+        "parallel_hybrid": [
+          322.56289999349974,
+          306.79930000042077
+        ],
+        "parallel_adaptive": [
+          394.4714999961434,
+          437.20659999962663
+        ],
+        "parallel_two": [
+          457.13200000318466,
+          386.01910000579664
+        ],
+        "parallel_tight": [
+          325.40809999773046,
+          332.02479999454226
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_two": 1,
+        "adaptive": 1,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "b752d156d110351406dd979284b7c7705f439e1b49d241c4d04cd1489b091fce",
+      "id": "9ef7b11a4c7fe9f2ee803190165a636d0556e3c5fbe4f39da8df53390588d373",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "adaptive",
+          "two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          638.85759999539,
+          672.5154999949154
+        ],
+        "two": [
+          1133.3993000007467,
+          1309.3794000014896
+        ],
+        "adaptive": [
+          581.3759000011487,
+          646.2356999982148
+        ],
+        "parallel_hybrid": [
+          486.82049999479204,
+          597.1902000019327
+        ],
+        "parallel_adaptive": [
+          470.8662999983062,
+          528.5402000008617
+        ],
+        "parallel_two": [
+          666.0610000035376,
+          770.3637000013259
+        ],
+        "parallel_tight": [
+          483.1294999967213,
+          552.7875000043423
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "fcb39836d52d77b824767ceb3630fb9c11022d05d5ddf360ee0a5687e527767b",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight"
+        ],
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          92.9997999992338,
+          95.7669999988866
+        ],
+        "two": [
+          167.42599999997765,
+          136.64019999851007
+        ],
+        "adaptive": [
+          156.1641000007512,
+          142.86129999527475
+        ],
+        "parallel_hybrid": [
+          80.91069999500178,
+          85.83999999973457
+        ],
+        "parallel_adaptive": [
+          112.02410000259988,
+          108.409100001154
+        ],
+        "parallel_two": [
+          119.77289999776985,
+          111.11720000189962
+        ],
+        "parallel_tight": [
+          106.67560000001686,
+          102.05430000496563
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "adaptive": 1,
+        "parallel_tight": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "4a3f414740d1e4642ad559a410e949b6a0302c96bd7305641da2414a5d7c0cfa",
+      "seconds": 3,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid",
+          "two",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_hybrid",
+          "two",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          175.44420000194805,
+          156.76890000031563
+        ],
+        "two": [
+          238.61099999339785,
+          248.212099999364
+        ],
+        "adaptive": [
+          268.259800002852,
+          236.9366999992053
+        ],
+        "parallel_hybrid": [
+          125.82359999942128,
+          128.1382000015583
+        ],
+        "parallel_adaptive": [
+          149.3207000021357,
+          160.84540000156267
+        ],
+        "parallel_two": [
+          169.64800000278046,
+          163.99860000092303
+        ],
+        "parallel_tight": [
+          178.31969999679131,
+          180.5187999998452
+        ]
+      },
+      "second": {
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "two": 1,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "48c8efec6719a53816178af432cc548f8f130bcb53c395df7326b15129a530cf",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "two",
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight"
+        ],
+        [
+          "parallel_hybrid",
+          "adaptive",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_two",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          187.38950000260957,
+          188.94420000287937
+        ],
+        "two": [
+          317.0089999985066,
+          338.3860999965691
+        ],
+        "adaptive": [
+          188.12700000125915,
+          189.85809999867342
+        ],
+        "parallel_hybrid": [
+          152.96379999927012,
+          137.1666000050027
+        ],
+        "parallel_adaptive": [
+          150.3904999990482,
+          171.4468000063789
+        ],
+        "parallel_two": [
+          207.5626999940141,
+          228.84419999900274
+        ],
+        "parallel_tight": [
+          140.01790000475012,
+          153.88240000174847
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "8de2245e0916db353a3eb924d1d5b4b7cd37c513e557a992587c3ed60339e032",
+      "id": "9a8eda5bf98f7e9805083197888b225feef12d6e9ece9d5579986ff46eb0c352",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_two",
+          "hybrid",
+          "adaptive"
+        ],
+        [
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          487.34849999891594,
+          488.9774999974179
+        ],
+        "two": [
+          755.1340999998502,
+          779.3182999957935
+        ],
+        "adaptive": [
+          775.9676999994554,
+          770.9622999973362
+        ],
+        "parallel_hybrid": [
+          361.42439999821363,
+          383.1367000020691
+        ],
+        "parallel_adaptive": [
+          526.8825000021025,
+          492.49869999766815
+        ],
+        "parallel_two": [
+          463.61090000573313,
+          448.31900000281166
+        ],
+        "parallel_tight": [
+          455.2811000030488,
+          474.90319999633357
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 1,
+        "two": 1,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "adaptive": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "c4dacc7dbb6c9ee473bcae749b1e95fdea2c8e88f7b9f8a2d505a4f66f36ab36",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "two"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          99.55400000035297,
+          88.67879999888828
+        ],
+        "two": [
+          131.808700003603,
+          129.74450000183424
+        ],
+        "adaptive": [
+          129.0783000004012,
+          130.86419999308418
+        ],
+        "parallel_hybrid": [
+          75.84489999862853,
+          65.43059999967227
+        ],
+        "parallel_adaptive": [
+          82.92789999541128,
+          104.2057999948156
+        ],
+        "parallel_two": [
+          92.35089999856427,
+          94.05790000164416
+        ],
+        "parallel_tight": [
+          101.69089999544667,
+          100.89850000076694
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "parallel_tight": 1,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "adaptive": 1,
+        "two": 1
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "eee08866d93eb7985b0e701fe7d51caa2a6bd07cd9539e33d3470d68f42f7347",
+      "seconds": 3,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_two",
+          "two",
+          "parallel_tight",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          159.24400000221794,
+          180.18609999853652
+        ],
+        "two": [
+          278.7834000046132,
+          251.1882999970112
+        ],
+        "adaptive": [
+          163.3441000012681,
+          167.78389999672072
+        ],
+        "parallel_hybrid": [
+          132.73689999914495,
+          139.16790000075707
+        ],
+        "parallel_adaptive": [
+          164.98829999909503,
+          153.50739999848884
+        ],
+        "parallel_two": [
+          185.2184000017587,
+          176.2075000006007
+        ],
+        "parallel_tight": [
+          126.2085999987903,
+          131.55490000644932
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "369ede0eb9036ae866d52cae99da268b1427dd679e1ea89b73a1b2cb77b46eb9",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "two",
+          "adaptive"
+        ],
+        [
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "hybrid",
+          "two",
+          "parallel_tight",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          266.09929999540327,
+          247.6336000036099
+        ],
+        "two": [
+          366.5155999988201,
+          385.3753000003053
+        ],
+        "adaptive": [
+          294.5940999998129,
+          244.85439999989467
+        ],
+        "parallel_hybrid": [
+          184.90749999909895,
+          200.1250999965123
+        ],
+        "parallel_adaptive": [
+          168.80459999811137,
+          182.44319999939762
+        ],
+        "parallel_two": [
+          248.42329999955837,
+          215.37570000509731
+        ],
+        "parallel_tight": [
+          183.39800000103423,
+          191.79880000592675
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "rapier",
+      "world": "4713f532e873ab8dae6eb1f141b23314e9d900e05cdd6a2ec3a1ee20de716912",
+      "id": "dd1c0418cfd3add7185ccd67f86af0af95689e099f07b3877c119dc77ca73142",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "two",
+          "parallel_tight",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "hybrid",
+          "two",
+          "parallel_hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          558.2315999999992,
+          604.1242999999668
+        ],
+        "two": [
+          891.553000001295,
+          925.6870000026538
+        ],
+        "adaptive": [
+          946.0308999987319,
+          877.9553999993368
+        ],
+        "parallel_hybrid": [
+          410.7330000042566,
+          397.28390000527725
+        ],
+        "parallel_adaptive": [
+          508.1410999991931,
+          538.6273000040092
+        ],
+        "parallel_two": [
+          586.727100002463,
+          587.9598000028636
+        ],
+        "parallel_tight": [
+          397.9386999999406,
+          370.78639999526786
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "two": 1,
+        "parallel_tight": 0,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "c2005191ba2219a63f31a115845cd8ff7d7a6250cce6862acad7e7c2bf5709b7",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "adaptive",
+          "two",
+          "parallel_tight",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_hybrid"
+        ],
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          137.22630000120262,
+          138.72709999850485
+        ],
+        "two": [
+          179.0787999998429,
+          182.7248999979929
+        ],
+        "adaptive": [
+          190.29690000024857,
+          190.50769999739714
+        ],
+        "parallel_hybrid": [
+          123.51109999872278,
+          126.79210000351304
+        ],
+        "parallel_adaptive": [
+          139.63330000115093,
+          148.1740000017453
+        ],
+        "parallel_two": [
+          145.75889999832725,
+          152.31219999986934
+        ],
+        "parallel_tight": [
+          153.16669999447186,
+          149.3521000011242
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "two": 1,
+        "adaptive": 1,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_tight": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "4a922f5ea86a1417bcb5d512bca7f7a08b2c11ae16f8654d68d444169cc666c2",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "two",
+          "adaptive"
+        ],
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "hybrid",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          297.55589999695076,
+          292.95770000317134
+        ],
+        "two": [
+          422.68699999840464,
+          416.91029999492457
+        ],
+        "adaptive": [
+          296.46139999385923,
+          331.8144000004395
+        ],
+        "parallel_hybrid": [
+          255.11780000670115,
+          254.40970000636298
+        ],
+        "parallel_adaptive": [
+          287.8478999991785,
+          255.47740000183694
+        ],
+        "parallel_two": [
+          384.0240999998059,
+          354.80680000182474
+        ],
+        "parallel_tight": [
+          280.5034000048181,
+          280.1860999970813
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "two": 1,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "f5668e8428fb22d7951eb35841050406cf772ab3f2953c3f01351f4888b8a89a",
+      "seconds": 5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "hybrid",
+          "two"
+        ],
+        [
+          "parallel_tight",
+          "adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_two",
+          "parallel_adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          490.57750000065425,
+          542.2502000001259
+        ],
+        "two": [
+          718.83859999798,
+          717.0274000018253
+        ],
+        "adaptive": [
+          484.1385999970953,
+          469.2414000019198
+        ],
+        "parallel_hybrid": [
+          370.2717999985907,
+          330.1916999989771
+        ],
+        "parallel_adaptive": [
+          447.7463000002899,
+          340.21819999907166
+        ],
+        "parallel_two": [
+          490.53660000208765,
+          512.3555000027409
+        ],
+        "parallel_tight": [
+          397.6649999967776,
+          337.5086000014562
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "6f6b111479347ad1e2c99364eab39aee707bfa17bf75eec0c6940bb43dbc97ea",
+      "id": "c5f19d37af69a8a630d000256e446b41d8761865afb938453e736e5a1178f017",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_two",
+          "two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid"
+        ],
+        [
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          1122.5162999980967,
+          979.2725000006612
+        ],
+        "two": [
+          1548.507300001802,
+          1393.4093000061694
+        ],
+        "adaptive": [
+          1403.2012000025134,
+          1584.6413999970537
+        ],
+        "parallel_hybrid": [
+          663.5009000019636,
+          738.0579999953625
+        ],
+        "parallel_adaptive": [
+          932.4015000020154,
+          962.8897000002326
+        ],
+        "parallel_two": [
+          904.0437000003294,
+          891.5678999983356
+        ],
+        "parallel_tight": [
+          723.779400002968,
+          725.9249999988242
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "two": 1,
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "3cb13d8424827fd2a524f15543b2b5e527aaf4042448b0f7d74432254ddfc0a4",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_two"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_tight",
+          "adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_two",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          144.73709999583662,
+          140.799100001459
+        ],
+        "two": [
+          193.18890000431566,
+          194.54839999525575
+        ],
+        "adaptive": [
+          142.67679999466054,
+          147.0121999955154
+        ],
+        "parallel_hybrid": [
+          127.14789999881759,
+          137.89859999815235
+        ],
+        "parallel_adaptive": [
+          131.1481000011554,
+          134.36190000356873
+        ],
+        "parallel_two": [
+          162.58470000320813,
+          163.76560000207974
+        ],
+        "parallel_tight": [
+          126.96699999651173,
+          135.90989999647718
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "fe9aae674ebe04fb233a667ac20eb199ccb734f9647e6e0405c328227811dd36",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "two"
+        ],
+        [
+          "hybrid",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          259.27450000017416,
+          332.609400000365
+        ],
+        "two": [
+          412.73959999671206,
+          536.7513000019244
+        ],
+        "adaptive": [
+          266.8679999987944,
+          304.65859999821987
+        ],
+        "parallel_hybrid": [
+          210.38640000188025,
+          223.32420000020647
+        ],
+        "parallel_adaptive": [
+          232.46620000281837,
+          291.2099000022863
+        ],
+        "parallel_two": [
+          279.471800000465,
+          272.94220000476344
+        ],
+        "parallel_tight": [
+          255.55850000091596,
+          218.6714999988908
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "d12cab3fce0e03a127dce10ecc5939369268daba1f50de2ee3eb372e82388862",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_tight",
+          "two",
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "hybrid"
+        ],
+        [
+          "hybrid",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "two",
+          "adaptive",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          471.63949999958277,
+          486.6152000031434
+        ],
+        "two": [
+          688.7631999998121,
+          701.1585000000196
+        ],
+        "adaptive": [
+          754.6844000025885,
+          699.8722999996971
+        ],
+        "parallel_hybrid": [
+          384.49279999622377,
+          375.57460000243736
+        ],
+        "parallel_adaptive": [
+          457.6816999979201,
+          510.039599997981
+        ],
+        "parallel_two": [
+          476.1127000019769,
+          475.5062000040198
+        ],
+        "parallel_tight": [
+          343.65210000396473,
+          371.85150000004796
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "04173e0ab032d254b8bbb0bda6dc20de836810d16adb4353eadbc7c8443379ac",
+      "id": "5a82213a105e5c6b569eb848ecb0a866462a087585def6c17841e0f713b24fb8",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "two",
+          "adaptive",
+          "parallel_two"
+        ],
+        [
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          934.0024999983143,
+          920.5740999968839
+        ],
+        "two": [
+          1516.4250000016182,
+          1377.9251000014483
+        ],
+        "adaptive": [
+          919.3455999993603,
+          1022.1560999998474
+        ],
+        "parallel_hybrid": [
+          727.7667999951518,
+          658.030399994459
+        ],
+        "parallel_adaptive": [
+          695.7890000048792,
+          785.4116000016802
+        ],
+        "parallel_two": [
+          1055.150300002424,
+          885.9261999969021
+        ],
+        "parallel_tight": [
+          687.3335999989649,
+          686.0946000015247
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "9f2003e15176648f9ea31b14fad7aceb557647f955988268a88a9cfcf866fd98",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "two",
+          "hybrid"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          114.09770000318531,
+          87.5605999972322
+        ],
+        "two": [
+          137.4327000012272,
+          108.84629999782192
+        ],
+        "adaptive": [
+          94.75349999411264,
+          90.30489999713609
+        ],
+        "parallel_hybrid": [
+          90.84150000126101,
+          125.31559999479214
+        ],
+        "parallel_adaptive": [
+          110.94880000018748,
+          104.95749999972759
+        ],
+        "parallel_two": [
+          120.13870000373572,
+          108.9538000014727
+        ],
+        "parallel_tight": [
+          84.58260000043083,
+          85.5784000013955
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "53ff91a6fc6da31d058ffbec2f53a7fe0bb8b86a2983cdefa1818340e134a514",
+      "seconds": 3,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive",
+          "adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_tight",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          105.61199999938253,
+          111.70439999841619
+        ],
+        "two": [
+          136.29149999906076,
+          145.38030000403523
+        ],
+        "adaptive": [
+          111.60249999375083,
+          108.39530000521336
+        ],
+        "parallel_hybrid": [
+          102.19639999559149,
+          102.9742000027909
+        ],
+        "parallel_adaptive": [
+          100.14249999949243,
+          97.99490000295918
+        ],
+        "parallel_two": [
+          119.44670000229962,
+          118.68500000127824
+        ],
+        "parallel_tight": [
+          96.06030000577448,
+          102.88530000252649
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "681b3872aaeb988fd3b43cba385bfac9aacfe869cbc13e7e0c469eaddf6ff201",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_hybrid",
+          "two",
+          "adaptive",
+          "parallel_tight"
+        ],
+        [
+          "parallel_tight",
+          "parallel_adaptive",
+          "two",
+          "parallel_two",
+          "hybrid",
+          "adaptive",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          213.66480000142474,
+          132.7279000033741
+        ],
+        "two": [
+          174.10250000102678,
+          171.27500000060536
+        ],
+        "adaptive": [
+          132.25420000526356,
+          133.0740000048536
+        ],
+        "parallel_hybrid": [
+          126.92770000285236,
+          125.32359999750042
+        ],
+        "parallel_adaptive": [
+          139.81149999744957,
+          123.62830000347458
+        ],
+        "parallel_two": [
+          158.86169999430422,
+          150.12600000045495
+        ],
+        "parallel_tight": [
+          120.77599999611266,
+          181.55609999666922
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "8560582462f3f0e116f7e0108e159ecd13d2960cd82cc1cc405e68dee4877958",
+      "id": "46b87ea0328f041f5f8c897043b69b253e9297b45b0a70d218abc2624630246e",
+      "seconds": 10,
+      "orders": [
+        [
+          "two",
+          "adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_tight",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          197.30759999947622,
+          197.4160999961896
+        ],
+        "two": [
+          270.0914000015473,
+          270.09890000044834
+        ],
+        "adaptive": [
+          200.62319999851752,
+          192.84809999953723
+        ],
+        "parallel_hybrid": [
+          172.63500000262866,
+          171.02519999752985
+        ],
+        "parallel_adaptive": [
+          177.62600000423845,
+          173.59980000037467
+        ],
+        "parallel_two": [
+          211.5976999994018,
+          277.9794000016409
+        ],
+        "parallel_tight": [
+          171.91739999543643,
+          161.09700000379235
+        ]
+      },
+      "second": {
+        "two": 1,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "ee3b6c9db7bd1835fcb825ffc9828e173796e69fa958c975b4f15d32803e8c72",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "parallel_adaptive"
+        ],
+        [
+          "two",
+          "parallel_tight",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          87.31170000100974,
+          88.4885999985272
+        ],
+        "two": [
+          113.04350000136765,
+          102.28730000380892
+        ],
+        "adaptive": [
+          86.68600000237348,
+          93.47779999370687
+        ],
+        "parallel_hybrid": [
+          85.7458999962546,
+          89.7220999977435
+        ],
+        "parallel_adaptive": [
+          90.04199999617413,
+          85.1667000024463
+        ],
+        "parallel_two": [
+          101.6380000000936,
+          98.46790000301553
+        ],
+        "parallel_tight": [
+          84.36710000387393,
+          87.14590000454336
+        ]
+      },
+      "second": {
+        "two": 1,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "95944f944fed2cb2f971bc55ee1e58b77b910a1680fd9b53d4d64ed5391b36e0",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "two",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_hybrid"
+        ],
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "parallel_two",
+          "two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          133.64049999654526,
+          120.91260000306647
+        ],
+        "two": [
+          176.02119999355637,
+          130.63990000227932
+        ],
+        "adaptive": [
+          145.5576000007568,
+          111.15380000410369
+        ],
+        "parallel_hybrid": [
+          110.5946000025142,
+          102.90669999812962
+        ],
+        "parallel_adaptive": [
+          146.44370000314666,
+          98.17979999934323
+        ],
+        "parallel_two": [
+          140.117700000701,
+          142.83569999679457
+        ],
+        "parallel_tight": [
+          125.72860000364017,
+          103.80099999747472
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "bda80dae942ceea76d865e32d2ac25bdde453d8943a35b63a3e864f07b9fb0f3",
+      "seconds": 5,
+      "orders": [
+        [
+          "two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          133.47240000439342,
+          132.70119999651797
+        ],
+        "two": [
+          188.65090000326745,
+          174.81879999832017
+        ],
+        "adaptive": [
+          135.12199999968288,
+          134.93799999559997
+        ],
+        "parallel_hybrid": [
+          126.15489999734564,
+          123.92560000444064
+        ],
+        "parallel_adaptive": [
+          133.58420000440674,
+          128.48289999965345
+        ],
+        "parallel_two": [
+          147.3827000008896,
+          147.64950000244426
+        ],
+        "parallel_tight": [
+          124.00219999835826,
+          123.291000003519
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_adaptive": 0,
+        "parallel_tight": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "bda005d748c29b99cc330e9be344a039c03aac832d1d97e03bd00c0fa88b6d32",
+      "id": "a46127c0c61334de1f274d6980a2a1ca9ab32793d391691f4d994c1a8ca01cd0",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_two",
+          "two",
+          "parallel_hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "hybrid",
+          "parallel_tight",
+          "two",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          196.30960000358755,
+          250.0923000043258
+        ],
+        "two": [
+          355.7163000004948,
+          324.84060000570025
+        ],
+        "adaptive": [
+          248.74060000001919,
+          220.0624000033713
+        ],
+        "parallel_hybrid": [
+          215.6440999970073,
+          174.44290000275942
+        ],
+        "parallel_adaptive": [
+          178.8555000021006,
+          171.37050000019372
+        ],
+        "parallel_two": [
+          216.0414000027231,
+          221.94009999657283
+        ],
+        "parallel_tight": [
+          298.5208000027342,
+          203.54039999801898
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_two": 1,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "770d31d92bf65322f19e81d8cbec2d65dfd1e79e8d02d5e3a438e80075aea181",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "hybrid",
+          "two",
+          "adaptive",
+          "parallel_two"
+        ],
+        [
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          89.90369999810355,
+          86.39109999785433
+        ],
+        "two": [
+          101.34889999608276,
+          100.60189999785507
+        ],
+        "adaptive": [
+          88.26069999486208,
+          89.07069999986561
+        ],
+        "parallel_hybrid": [
+          88.24849999655271,
+          83.36109999800101
+        ],
+        "parallel_adaptive": [
+          84.09029999893392,
+          86.70059999712976
+        ],
+        "parallel_two": [
+          99.79069999826606,
+          98.36100000393344
+        ],
+        "parallel_tight": [
+          87.17500000057044,
+          84.23670000047423
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "two": 1,
+        "adaptive": 0,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "a09883724c71a1d7e865cc9f4df9b59b252ae1b5fab089c87d1c49335223330a",
+      "seconds": 3,
+      "orders": [
+        [
+          "two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "hybrid",
+          "parallel_adaptive"
+        ],
+        [
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "two",
+          "parallel_two",
+          "hybrid",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          107.65649999666493,
+          109.79889999725856
+        ],
+        "two": [
+          128.32109999726526,
+          130.60540000151377
+        ],
+        "adaptive": [
+          108.06289999891305,
+          111.41869999846676
+        ],
+        "parallel_hybrid": [
+          159.94019999925513,
+          100.10180000244873
+        ],
+        "parallel_adaptive": [
+          101.18520000105491,
+          105.68329999659909
+        ],
+        "parallel_two": [
+          119.36799999966752,
+          112.94320000160951
+        ],
+        "parallel_tight": [
+          101.11440000036964,
+          100.83139999915147
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "91b8c0bc7f55f92ecbeb67bc55bae987f2e1b6b4e1dd349d1c6d5bb464acb40b",
+      "seconds": 5,
+      "orders": [
+        [
+          "two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive"
+        ],
+        [
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "two",
+          "parallel_adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          143.58690000517527,
+          133.49269999889657
+        ],
+        "two": [
+          175.60819999926025,
+          170.57349999959115
+        ],
+        "adaptive": [
+          130.84190000517992,
+          130.47509999887552
+        ],
+        "parallel_hybrid": [
+          135.871300000872,
+          124.14100000023609
+        ],
+        "parallel_adaptive": [
+          124.47100000281353,
+          120.53870000090683
+        ],
+        "parallel_two": [
+          153.44489999552025,
+          146.334899996873
+        ],
+        "parallel_tight": [
+          115.27729999943404,
+          126.78179999784334
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "1c48208c37624667e00a70c71f3a90f810f2fc0471ea97a6e5122c9386b88fde",
+      "id": "743b03505bd026dee4d1a0a8a8f7b332e2ae607e2efe211082459de4662c39cc",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight",
+          "hybrid",
+          "parallel_two",
+          "adaptive"
+        ],
+        [
+          "parallel_tight",
+          "two",
+          "parallel_hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          201.20499999757158,
+          253.43070000235457
+        ],
+        "two": [
+          271.26209999551065,
+          349.83829999691807
+        ],
+        "adaptive": [
+          193.76570000167703,
+          198.34029999765335
+        ],
+        "parallel_hybrid": [
+          169.9036000063643,
+          168.63639999792213
+        ],
+        "parallel_adaptive": [
+          169.43129999708617,
+          166.56480000528973
+        ],
+        "parallel_two": [
+          212.61360000062268,
+          207.27350000379374
+        ],
+        "parallel_tight": [
+          173.05880000640173,
+          157.5202000021818
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "6fa5974a7d2311e12c7184c5d663d68b17f7ef61ec0e08301e776557131ff18c",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_two",
+          "two"
+        ],
+        [
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_two",
+          "two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          91.73999999620719,
+          84.89360000385204
+        ],
+        "two": [
+          123.30839999776799,
+          99.10739999759244
+        ],
+        "adaptive": [
+          87.77169999666512,
+          86.83400000154506
+        ],
+        "parallel_hybrid": [
+          85.50170000671642,
+          86.0236000007717
+        ],
+        "parallel_adaptive": [
+          88.1225999983144,
+          93.42860000469955
+        ],
+        "parallel_two": [
+          141.1671000023489,
+          97.74279999692226
+        ],
+        "parallel_tight": [
+          84.02070000011008,
+          87.64779999910388
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "66c59d906f9a392166fde3b398d67460b42a33cdf18b6c02c4559f71e1d5c5cd",
+      "seconds": 3,
+      "orders": [
+        [
+          "two",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "adaptive",
+          "hybrid",
+          "parallel_tight"
+        ],
+        [
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          106.55159999441821,
+          107.54950000409735
+        ],
+        "two": [
+          128.24900000123307,
+          131.3044999988051
+        ],
+        "adaptive": [
+          131.47130000288598,
+          128.66280000162078
+        ],
+        "parallel_hybrid": [
+          101.39319999871077,
+          102.90470000472851
+        ],
+        "parallel_adaptive": [
+          117.03750000015134,
+          112.5742000003811
+        ],
+        "parallel_two": [
+          119.2317999957595,
+          119.69980000139913
+        ],
+        "parallel_tight": [
+          95.53329999471316,
+          99.94019999430748
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 1,
+        "hybrid": 0,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "820e774cf63019d121fcee718bf7df601ea1c924e96fd9cad216ff2f9c98fc3b",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "two"
+        ],
+        [
+          "parallel_tight",
+          "parallel_two",
+          "two",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          133.2669999974314,
+          130.6893000000855
+        ],
+        "two": [
+          168.65580000012415,
+          167.6138999973773
+        ],
+        "adaptive": [
+          131.68940000468865,
+          132.20449999789707
+        ],
+        "parallel_hybrid": [
+          120.99850000231527,
+          121.66960000467952
+        ],
+        "parallel_adaptive": [
+          118.62039999687113,
+          120.2153000049293
+        ],
+        "parallel_two": [
+          149.62019999802578,
+          143.02889999817125
+        ],
+        "parallel_tight": [
+          125.50520000513643,
+          121.26849999913247
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "c4a45d5baab4d6dfadf53e847e6cfdbef583030513191dd9625fc70183be9caf",
+      "id": "78afc6c19cff1ee687acb2059c603eb69857645757d970ff2716e8a279801a64",
+      "seconds": 10,
+      "orders": [
+        [
+          "two",
+          "adaptive",
+          "parallel_two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "two",
+          "hybrid",
+          "parallel_tight",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          198.65800000115996,
+          195.70159999420866
+        ],
+        "two": [
+          321.86299999739276,
+          267.04159999644617
+        ],
+        "adaptive": [
+          266.53490000171587,
+          264.5074999963981
+        ],
+        "parallel_hybrid": [
+          175.05679999885615,
+          175.354500002868
+        ],
+        "parallel_adaptive": [
+          226.63240000110818,
+          206.25689999724273
+        ],
+        "parallel_two": [
+          212.71790000173496,
+          222.6507999948808
+        ],
+        "parallel_tight": [
+          171.5433999997913,
+          215.14989999559475
+        ]
+      },
+      "second": {
+        "two": 1,
+        "adaptive": 1,
+        "parallel_two": 1,
+        "parallel_adaptive": 1,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "53603bb0f399e0e57005cada7bcf7f957f02badfc3dfc5f0258aec24229d8717",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid"
+        ],
+        [
+          "two",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "hybrid",
+          "adaptive",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          83.35230000375304,
+          73.8167000017711
+        ],
+        "two": [
+          94.55480000178795,
+          88.16529999603517
+        ],
+        "adaptive": [
+          76.56850000057602,
+          76.55159999558236
+        ],
+        "parallel_hybrid": [
+          75.06779999675928,
+          74.2616999996244
+        ],
+        "parallel_adaptive": [
+          84.739099998842,
+          75.33469999907538
+        ],
+        "parallel_two": [
+          93.60910000395961,
+          87.1393999987049
+        ],
+        "parallel_tight": [
+          84.7213000015472,
+          77.48789999459404
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "2e7cb8f8a34736cd7a73ce7adee8482c1dd581b67d6f987545112b3ac0062cb2",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_tight"
+        ],
+        [
+          "two",
+          "parallel_two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          93.10189999814611,
+          146.529500001634
+        ],
+        "two": [
+          112.9646000044886,
+          113.70869999518618
+        ],
+        "adaptive": [
+          91.26229999674251,
+          113.3585999996285
+        ],
+        "parallel_hybrid": [
+          90.19650000118418,
+          86.34100000199396
+        ],
+        "parallel_adaptive": [
+          89.34679999947548,
+          88.95550000306685
+        ],
+        "parallel_two": [
+          100.56159999658121,
+          106.09739999927115
+        ],
+        "parallel_tight": [
+          87.3998000024585,
+          120.58070000057342
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "7601d31671bfa59d30288fafc54e1762f5b361aa25f9f463c8b5eadfae6c947b",
+      "seconds": 5,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive",
+          "adaptive",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid"
+        ],
+        [
+          "parallel_adaptive",
+          "two",
+          "parallel_hybrid",
+          "parallel_two",
+          "adaptive",
+          "hybrid",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          134.13310000032652,
+          112.63920000055805
+        ],
+        "two": [
+          184.2109999997774,
+          144.51359999657143
+        ],
+        "adaptive": [
+          145.44839999871328,
+          114.22110000421526
+        ],
+        "parallel_hybrid": [
+          104.37400000228081,
+          105.32570000214037
+        ],
+        "parallel_adaptive": [
+          121.42299999686657,
+          106.82749999978114
+        ],
+        "parallel_two": [
+          153.1870999970124,
+          127.23910000204341
+        ],
+        "parallel_tight": [
+          145.6973000022117,
+          107.52800000045681
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "aed52df3a0f44249c7dade7f2bf0d9d4f3dd3a22e7144e374ff41379ebb9ccc0",
+      "id": "6eb173784e1fe790a6e5eda56a1611f24489d87ec9db4321a968bbc7b3a3b6d4",
+      "seconds": 10,
+      "orders": [
+        [
+          "hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two"
+        ],
+        [
+          "parallel_two",
+          "two",
+          "parallel_adaptive",
+          "parallel_tight",
+          "hybrid",
+          "adaptive",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          167.78399999748217,
+          173.98070000490407
+        ],
+        "two": [
+          226.83649999817135,
+          232.54309999902034
+        ],
+        "adaptive": [
+          175.09229999996023,
+          166.459300002316
+        ],
+        "parallel_hybrid": [
+          141.67129999987083,
+          147.59249999769963
+        ],
+        "parallel_adaptive": [
+          150.39860000251792,
+          187.5209999998333
+        ],
+        "parallel_two": [
+          183.37179999798536,
+          203.66850000573322
+        ],
+        "parallel_tight": [
+          146.93170000100508,
+          142.504800001916
+        ]
+      },
+      "second": {
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "44957fca72a62f6e51fb34cd2f84f9aca454c9daa2b30a7ff10e717ab3015a93",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "two",
+          "parallel_tight"
+        ],
+        [
+          "adaptive",
+          "parallel_tight",
+          "hybrid",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "two",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          78.11010000295937,
+          75.03620000352385
+        ],
+        "two": [
+          93.64610000193352,
+          86.89630000299076
+        ],
+        "adaptive": [
+          77.26220000040485,
+          76.6347999960999
+        ],
+        "parallel_hybrid": [
+          79.48409999517025,
+          80.20859999669483
+        ],
+        "parallel_adaptive": [
+          79.1084000011324,
+          74.55060000211233
+        ],
+        "parallel_two": [
+          87.78129999700468,
+          86.1845000035828
+        ],
+        "parallel_tight": [
+          73.29039999603992,
+          91.07020000374177
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "parallel_tight": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "225f4fa41eb37ace79030013bc7a1f9de7935130027b10361d25eabc2e5c6134",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_tight",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "two",
+          "adaptive"
+        ],
+        [
+          "adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_two",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          93.08860000601271,
+          91.45149999676505
+        ],
+        "two": [
+          126.84850000368897,
+          110.91350000060629
+        ],
+        "adaptive": [
+          93.8772000008612,
+          92.0308999993722
+        ],
+        "parallel_hybrid": [
+          86.88490000349702,
+          90.5815000005532
+        ],
+        "parallel_adaptive": [
+          105.16890000144485,
+          88.23149999807356
+        ],
+        "parallel_two": [
+          104.61260000010952,
+          115.90609999984736
+        ],
+        "parallel_tight": [
+          88.99039999960223,
+          89.36130000074627
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "hybrid": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 0,
+        "two": 1,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "b4e859f50caad06b36ccc087db0a45b41c072184992fa6dd23ababb944cd47f8",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_tight",
+          "adaptive",
+          "two",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "hybrid"
+        ],
+        [
+          "parallel_adaptive",
+          "hybrid",
+          "adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two",
+          "two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          118.18990000028862,
+          120.63569999736501
+        ],
+        "two": [
+          144.28429999679793,
+          143.3876999944914
+        ],
+        "adaptive": [
+          112.68479999853298,
+          113.67669999890495
+        ],
+        "parallel_hybrid": [
+          113.43979999946896,
+          102.00599999370752
+        ],
+        "parallel_adaptive": [
+          105.5218000037712,
+          101.2516000046162
+        ],
+        "parallel_two": [
+          123.62179999763612,
+          135.69940000161296
+        ],
+        "parallel_tight": [
+          100.05110000201967,
+          104.36900000058813
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "adaptive": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "a1e7f00e6f022718f3a53667d37ec26a6ec3bdb131bde988144740477f184eb8",
+      "id": "0a2b69e268e1d7ba0b75beda52ed765709f8ee1949c3546d35af83786ae38287",
+      "seconds": 10,
+      "orders": [
+        [
+          "two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_two"
+        ],
+        [
+          "two",
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          168.76000000047497,
+          196.51290000183508
+        ],
+        "two": [
+          228.24649999529356,
+          239.76730000140378
+        ],
+        "adaptive": [
+          174.27449999377131,
+          174.96229999960633
+        ],
+        "parallel_hybrid": [
+          154.52120000554714,
+          192.04119999631075
+        ],
+        "parallel_adaptive": [
+          140.04690000001574,
+          181.01800000295043
+        ],
+        "parallel_two": [
+          184.543900002609,
+          187.370200001169
+        ],
+        "parallel_tight": [
+          141.81279999320395,
+          143.93129999371013
+        ]
+      },
+      "second": {
+        "two": 1,
+        "parallel_tight": 0,
+        "parallel_hybrid": 0,
+        "parallel_adaptive": 0,
+        "adaptive": 0,
+        "hybrid": 0,
+        "parallel_two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "8e1046ec192a2d00bde9dffe26c3f20ba2eb1fa97d8d11464cf0f573a137b3f7",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_tight",
+          "parallel_two",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_adaptive",
+          "two"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "two",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          103.79029999603517,
+          87.92890000040643
+        ],
+        "two": [
+          185.1100999992923,
+          104.6684999964782
+        ],
+        "adaptive": [
+          113.45209999853978,
+          86.6299000044819
+        ],
+        "parallel_hybrid": [
+          101.52759999618866,
+          86.37610000005225
+        ],
+        "parallel_adaptive": [
+          95.05189999617869,
+          85.7047999961651
+        ],
+        "parallel_two": [
+          147.34150000003865,
+          97.40159999637399
+        ],
+        "parallel_tight": [
+          132.60050000099,
+          85.12379999592667
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_adaptive": 0,
+        "two": 1
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "1c0a6b40c5045c9f1e117c3781ebf3eff15c99d051255b366a991a64e0456ffd",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "adaptive",
+          "two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "hybrid"
+        ],
+        [
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "parallel_tight",
+          "parallel_hybrid",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          107.01040000276407,
+          139.34469999367138
+        ],
+        "two": [
+          127.94550000398885,
+          158.44310000102269
+        ],
+        "adaptive": [
+          132.48490000114543,
+          130.62129999889294
+        ],
+        "parallel_hybrid": [
+          100.8847000048263,
+          101.2581000031787
+        ],
+        "parallel_adaptive": [
+          116.74640000273939,
+          121.25750000268454
+        ],
+        "parallel_two": [
+          119.85319999803323,
+          118.91180000384338
+        ],
+        "parallel_tight": [
+          125.4996999996365,
+          120.58390000311192
+        ]
+      },
+      "second": {
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "adaptive": 1,
+        "two": 1,
+        "parallel_tight": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "2690a5bccce888feeb35a5be625d1bc39ba16caea9efae77826056d6e267b550",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_hybrid",
+          "two",
+          "hybrid",
+          "adaptive",
+          "parallel_two",
+          "parallel_tight",
+          "parallel_adaptive"
+        ],
+        [
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "adaptive",
+          "parallel_tight",
+          "two",
+          "hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          168.38030000508297,
+          156.7838000046322
+        ],
+        "two": [
+          188.4554000062053,
+          246.97039999591652
+        ],
+        "adaptive": [
+          150.9407000048668,
+          165.72769999766024
+        ],
+        "parallel_hybrid": [
+          161.5306000021519,
+          129.61860000359593
+        ],
+        "parallel_adaptive": [
+          126.517500000773,
+          132.5393000006443
+        ],
+        "parallel_two": [
+          148.68030000070576,
+          163.30919999745674
+        ],
+        "parallel_tight": [
+          115.92179999570362,
+          152.4266999986139
+        ]
+      },
+      "second": {
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0,
+        "adaptive": 0,
+        "parallel_two": 1,
+        "parallel_tight": 0,
+        "parallel_adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "ef2cb85dc847087d81564095cf410ac90c9b37666325e86570d79cc85675931e",
+      "id": "5b7b373296317b5648187f4075d6a61ecbb39c6d7650640aa25deb06339e910e",
+      "seconds": 10,
+      "orders": [
+        [
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_hybrid",
+          "parallel_tight",
+          "two",
+          "hybrid"
+        ],
+        [
+          "hybrid",
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "parallel_hybrid"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          192.85800000216113,
+          200.89459999871906
+        ],
+        "two": [
+          264.71999999921536,
+          268.3837000004132
+        ],
+        "adaptive": [
+          261.817799997516,
+          196.38519999716664
+        ],
+        "parallel_hybrid": [
+          219.7152000007918,
+          162.81960000196705
+        ],
+        "parallel_adaptive": [
+          186.78540000109933,
+          154.08410000236472
+        ],
+        "parallel_two": [
+          235.9308000013698,
+          231.52930000651395
+        ],
+        "parallel_tight": [
+          173.44669999874895,
+          230.98019999451935
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "parallel_hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "f4fee1190cbdf47eaefd9cc41e1b7a565a563215eb2c586a07c8d399d8e6e9f3",
+      "seconds": 1.5,
+      "orders": [
+        [
+          "parallel_tight",
+          "parallel_two",
+          "adaptive",
+          "parallel_adaptive",
+          "two",
+          "hybrid",
+          "parallel_hybrid"
+        ],
+        [
+          "two",
+          "parallel_hybrid",
+          "parallel_adaptive",
+          "adaptive",
+          "hybrid",
+          "parallel_two",
+          "parallel_tight"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          89.43740000540856,
+          87.33770000253571
+        ],
+        "two": [
+          103.62319999694591,
+          100.54070000478532
+        ],
+        "adaptive": [
+          87.00449999741977,
+          86.35779999895021
+        ],
+        "parallel_hybrid": [
+          85.91599999635946,
+          84.16600000055041
+        ],
+        "parallel_adaptive": [
+          83.96840000204975,
+          85.31840000068769
+        ],
+        "parallel_two": [
+          96.34080000250833,
+          99.99819999939064
+        ],
+        "parallel_tight": [
+          85.73969999997644,
+          97.52620000654133
+        ]
+      },
+      "second": {
+        "parallel_tight": 0,
+        "parallel_two": 1,
+        "adaptive": 0,
+        "parallel_adaptive": 0,
+        "two": 1,
+        "hybrid": 0,
+        "parallel_hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "620e4a54ea8a7c42f663660e251a7b6698f1ba8e4e57133830950b8fbb0b2bfb",
+      "seconds": 3,
+      "orders": [
+        [
+          "parallel_tight",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_two",
+          "parallel_hybrid",
+          "two",
+          "hybrid"
+        ],
+        [
+          "two",
+          "adaptive",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "parallel_adaptive",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          149.6393999987049,
+          106.98740000225371
+        ],
+        "two": [
+          130.42400000267662,
+          161.84519999660552
+        ],
+        "adaptive": [
+          130.40660000115167,
+          137.8550000008545
+        ],
+        "parallel_hybrid": [
+          104.32699999364559,
+          148.07809999911115
+        ],
+        "parallel_adaptive": [
+          118.37840000225697,
+          121.21019999904092
+        ],
+        "parallel_two": [
+          121.82799999573035,
+          118.75029999646358
+        ],
+        "parallel_tight": [
+          125.49199999921257,
+          116.77049999707378
+        ]
+      },
+      "second": {
+        "parallel_tight": 1,
+        "adaptive": 1,
+        "parallel_adaptive": 1,
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "two": 1,
+        "hybrid": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "e8cc23e37ddf41a919e26299b0f1758daacc123b5443206e5c6f6849a54bbfe9",
+      "seconds": 5,
+      "orders": [
+        [
+          "parallel_two",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_tight",
+          "two",
+          "parallel_adaptive",
+          "adaptive"
+        ],
+        [
+          "parallel_tight",
+          "adaptive",
+          "parallel_adaptive",
+          "hybrid",
+          "parallel_hybrid",
+          "two",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          141.10519999667304,
+          141.50189999782015
+        ],
+        "two": [
+          223.56690000015078,
+          171.81139999593142
+        ],
+        "adaptive": [
+          136.5522999985842,
+          138.8580999991973
+        ],
+        "parallel_hybrid": [
+          129.21230000210926,
+          130.40849999379134
+        ],
+        "parallel_adaptive": [
+          123.30379999912111,
+          123.95520000427496
+        ],
+        "parallel_two": [
+          145.71230000001378,
+          142.94109999900684
+        ],
+        "parallel_tight": [
+          123.03699999756645,
+          121.02890000096522
+        ]
+      },
+      "second": {
+        "parallel_two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_adaptive": 0,
+        "adaptive": 0
+      }
+    },
+    {
+      "engine": "mujoco",
+      "world": "f9b0030bec0008d326d4acbc0f94738325d1d4f6d01fb3abd6786ee276ff07d8",
+      "id": "357bf0db621ab9d7575c63a27e5797175ab5881a79df82e0abef3a24e949335a",
+      "seconds": 10,
+      "orders": [
+        [
+          "adaptive",
+          "parallel_tight",
+          "two",
+          "parallel_hybrid",
+          "hybrid",
+          "parallel_two",
+          "parallel_adaptive"
+        ],
+        [
+          "hybrid",
+          "two",
+          "adaptive",
+          "parallel_adaptive",
+          "parallel_tight",
+          "parallel_hybrid",
+          "parallel_two"
+        ]
+      ],
+      "ms": {
+        "hybrid": [
+          192.8903000007267,
+          194.34419999743113
+        ],
+        "two": [
+          266.218899996602,
+          330.9025000053225
+        ],
+        "adaptive": [
+          195.9768000015174,
+          191.43520000216085
+        ],
+        "parallel_hybrid": [
+          166.74699999566656,
+          171.04630000540055
+        ],
+        "parallel_adaptive": [
+          170.54320000170264,
+          170.68069999368163
+        ],
+        "parallel_two": [
+          216.53430000151275,
+          215.66880000318633
+        ],
+        "parallel_tight": [
+          165.2310999998008,
+          168.97189999872353
+        ]
+      },
+      "second": {
+        "adaptive": 0,
+        "parallel_tight": 0,
+        "two": 1,
+        "parallel_hybrid": 0,
+        "hybrid": 0,
+        "parallel_two": 1,
+        "parallel_adaptive": 0
+      }
+    }
+  ]
+}

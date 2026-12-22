@@ -1,0 +1,879 @@
+{
+  "version": 1,
+  "controls": {
+    "seconds": 1,
+    "count": 24,
+    "min": 0.4,
+    "max": 6.6,
+    "spread": 65,
+    "down": -0.5,
+    "up": 4.5
+  },
+  "seeds": [
+    12071,
+    22147,
+    33113
+  ],
+  "engines": [
+    "mujoco",
+    "rapier"
+  ],
+  "probes": 7,
+  "candidates": 4096,
+  "checks": 16,
+  "replay": 1,
+  "worlds": [
+    {
+      "id": "train-0",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "45b39465584d44a63e43f4bee758e50d1d21aad824eb577e1433c42b1d0dadee"
+    },
+    {
+      "id": "train-1",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "9080477d2767719553ddcc521dc0e6fc8151e18ddaad7a27e42bccd3437cda5b"
+    },
+    {
+      "id": "train-2",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "dc98fc066e50232b9343c4b33ca2ce0e188a94537f0b42e271067e0eede75752"
+    },
+    {
+      "id": "train-3",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "30c366d998a3b3b3b6f283f0498d2ef31a9dfc39f5566fd28de59d3c7bbc80f4"
+    },
+    {
+      "id": "train-4",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "f1b1c5303571323006d0eb9cebd8939607b49f6c765cc0dd641d4cfe7dbbe2ee"
+    },
+    {
+      "id": "train-5",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "fb468ef6dd4b0088d4c165bde89686ff7209d63f0f47e765cc37bb5f98a89479"
+    },
+    {
+      "id": "train-6",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "100312295b1129204ed792c94c1209f5be1f108a6e4aeab333706199065358f7"
+    },
+    {
+      "id": "train-7",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "fb8f89ae3d457ab60907ef286ed50f16ab92a285be5dddfbdfb035b5f5b55d31"
+    },
+    {
+      "id": "train-8",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "4cb3d742c1ec75fd5c499b359263e69747a97dd000ef804a926b9f531a41fa01"
+    },
+    {
+      "id": "train-9",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "4c94f93dc81ab0e40903157a7f449b119ec0400eafa16969aa209af5470641f9"
+    },
+    {
+      "id": "train-10",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "346e3095a33f2b200f41ac01892179c929c02b1c716a62f29d535ea00cde0e98"
+    },
+    {
+      "id": "train-11",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "00c728d08f7fe460982f9ab7a5b5cdb9b4ada29c8ca4e5db9ccd79dadcc64c59"
+    },
+    {
+      "id": "train-12",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "a120d27be823c5f700a8d67a218d33744c9094533d5cdde6dfaf952ccdf36c8a"
+    },
+    {
+      "id": "train-13",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "b0cf35949ea0b150f191cd5bb9cd6057fef1023d097644602fc138f8fdd0663e"
+    },
+    {
+      "id": "train-14",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "b25885bf037ced0fc130217d8419e7bb6c7160c294e92f8a0964f9c6ce057486"
+    },
+    {
+      "id": "train-15",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "5492919c24a3b53e1df5b43d42889390797e7760a42819a7e9a2fce1a2b50e8a"
+    },
+    {
+      "id": "train-16",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "a08168bb5139ec0aa31e5f0d58db446349c82c47e3065b63a7ef2eb9eb58dbde"
+    },
+    {
+      "id": "train-17",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "6a89c49205ea90fe5833650a08cbbe46505cda8f8639429ec28860764501e640"
+    },
+    {
+      "id": "train-18",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "097bc11b9bfacf70a11801cc3a677ca7b9b79f5bfdc03a0976c4ca49f432dc31"
+    },
+    {
+      "id": "train-19",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "d7bb5c4da3819338771bce544f83f0cf1f7244a4f85164aedc585d324ca44dac"
+    },
+    {
+      "id": "train-20",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "ddb18d3c47b44d4fdcc6325915bfff490b6e20a48efcfecac9dcc1011b2ae177"
+    },
+    {
+      "id": "train-21",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "b1ccdaad906923a245201cd0fbd58cf03059433821570846ab98ab1ab11a6b30"
+    },
+    {
+      "id": "train-22",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "99d4bd064bc010e84b3aa781769201d121e5794dc976b2da3fd2453796be5550"
+    },
+    {
+      "id": "train-23",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "a6cd7469491b34496d84fc762584bf3db20ba61d1fdc7405a6d4b802bb86b2a2"
+    },
+    {
+      "id": "train-24",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "239b24efe7ba162af9e0dfbce262b3063fe1fe22f95161ba45d9a8786cb2bf8d"
+    },
+    {
+      "id": "train-25",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "42d243aa7069f6d134fb11dd4e8a6a4b63b4a6eaf946c4fe12aa35b4a74aedc9"
+    },
+    {
+      "id": "train-26",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "b83899453736998c6634d74b58b566f747cdc681b6ccb4926c704229daa253a1"
+    },
+    {
+      "id": "train-27",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "3956c405d8664b18a733afbc5e2905792ddb48dc644c2884fc4a5746a0776ce5"
+    },
+    {
+      "id": "train-28",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "816acfcaaf9cf362ff1f314d54a6dd38b7bf0868365db5918f91a82b689f3308"
+    },
+    {
+      "id": "train-29",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "3de56e129c5ccb72fa49dbd915fcd38688759bffaf80b79510f7f2d584ec2caa"
+    },
+    {
+      "id": "train-30",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "613a7e4a88587c37a9a423e06e9bedb20158a646768a81dcc6bc8e4c3333a12c"
+    },
+    {
+      "id": "train-31",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "8e71cb060618a6ef4a4e77cdd7421028ed36504eedd72c5499cafc2b23b58f7a"
+    },
+    {
+      "id": "train-32",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "704ea985d10734817314245b9febf0772186a4ba74352987ced5c82bf1599101"
+    },
+    {
+      "id": "train-33",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "4c09fb13d7c2bb5f00f1c54b217c9b498bc2cd9378726c799e417912aef55581"
+    },
+    {
+      "id": "train-34",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "86cc9cd53fb5b687ecebf8db40c49d74431a08d3c53f92d3af140f679c94964f"
+    },
+    {
+      "id": "train-35",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "d88e3d5c9b62179ac310953cc3de0b4672dfb0a1b311f95ab4f4362c13255274"
+    },
+    {
+      "id": "train-36",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "22cafc9f318bdc10be7cfa07b83997d58080c4d632e8d0b648127bc8792b42ec"
+    },
+    {
+      "id": "train-37",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "af8058967f718040fb458b1ff6eab23e1d3facea70319fd5460c7fb55b43cdc3"
+    },
+    {
+      "id": "train-38",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "7c81564e9d39bd9d97426f1a49df235615fc725fab4ea9c864c796b4039c6020"
+    },
+    {
+      "id": "train-39",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "dcf1528a7809bef8112a1236ae0376e47ca10ad7a423913e192f122d5b2b3e70"
+    },
+    {
+      "id": "train-40",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "d45c76caf41f8d06fe8255d460edd58071bfb052a1e0bdf5f51f90b13bbe1ea8"
+    },
+    {
+      "id": "train-41",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "e503e627fd360e50debe80adc79fe99f50dd655cb51cadbedb3a5759305ae40b"
+    },
+    {
+      "id": "train-42",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "d94c422c8d8ad5f263c4912c32bf93b2582a87f066fc5eee68fc0aa5a50bbce0"
+    },
+    {
+      "id": "train-43",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "f5d512733ae8c6dd68dfb73923d500f21149dd2f8e688e65553c9666f4a4c235"
+    },
+    {
+      "id": "train-44",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "c931757558c463efdb5575ca9defee2b28873b9b15b67c67a379548ef49cce51"
+    },
+    {
+      "id": "train-45",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "38d6319a77e8adf67cb7685fdd06241833915815894e30469fbacfd20e83934c"
+    },
+    {
+      "id": "train-46",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "69dd72f3de04ebabaab6838a678392da543193f7d58b33bb4745c437e8b3f747"
+    },
+    {
+      "id": "train-47",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "022c00271a66db07a16ba929e0d9a6d133d3002461e94c87afed6ea82227f8b3"
+    },
+    {
+      "id": "train-48",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "716646586063700ab6c7fb2b79a3ddb1d0f6a790c0f472952ebd993a6e3dd1ad"
+    },
+    {
+      "id": "train-49",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "6f86282e3ec83c44206b209005b352962cd7e70179f28fbb5847e6745675e0c7"
+    },
+    {
+      "id": "train-50",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "7c8aa45986182eb92b761db4b711e33a039bcd14e2b79fa5fc41af76ef3937c7"
+    },
+    {
+      "id": "train-51",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "9b6452e5cf406ef64336e3f42a2f3e909a17178161af31a95dc808b8aa7cc449"
+    },
+    {
+      "id": "train-52",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "25e22abb8f5ca442bd5ec9b9fa706d8471f082056a1b1dadce21816c1d7c79a9"
+    },
+    {
+      "id": "train-53",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "fe9715a69815d3b1786aced84e3d1a3d16ec2d2c432d62c6bdb31284b4d4665f"
+    },
+    {
+      "id": "train-54",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "914812beb8ee5b886e761fee9436b367d69b4ebae6d3765d7161e98cdb47eee5"
+    },
+    {
+      "id": "train-55",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "148efea04ae362e2764b03bbc6c1522ea3c6871747eba8702f94cfd153be42da"
+    },
+    {
+      "id": "train-56",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "d56249171f54b922b670ab4996a17209fe41976544e33b0776a4d75c443bfa17"
+    },
+    {
+      "id": "train-57",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "c015831c6bee6162bf1faeceb9e77d502854c1806a08370b976a436e42dde2d0"
+    },
+    {
+      "id": "train-58",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "3bf3b66c90a484c4ea5b1996611892b19a60a7037f1fe62f83378ded4341c3cf"
+    },
+    {
+      "id": "train-59",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "dcab530d59d08ee67e87b5c945ad5e3102ba21255455a0ed37afcd9ee12012dd"
+    },
+    {
+      "id": "train-60",
+      "kind": "open",
+      "split": "train",
+      "cases": 6,
+      "sha256": "5361eb86ada7d18f82088007d979e407e03476ed83bc749373f1dbce1c31a5a7"
+    },
+    {
+      "id": "train-61",
+      "kind": "gate",
+      "split": "train",
+      "cases": 6,
+      "sha256": "15874f03f60a6d3f8535f31624c47ef3386302a9cc145069acf8b9ea13d07e79"
+    },
+    {
+      "id": "train-62",
+      "kind": "hurdle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "ca290b8efd457ccf63e81a430d340fc2d197bed340820d5dccc444284af60f24"
+    },
+    {
+      "id": "train-63",
+      "kind": "baffle",
+      "split": "train",
+      "cases": 6,
+      "sha256": "5963b7fd9437b976c3a1ecb8977a076a9edab7931b73dc10f2d2d4c8f817a5b0"
+    },
+    {
+      "id": "validation-0",
+      "kind": "open",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "c29a0f1f45b0ff2cc5053047b8dc8a47aebcc63d42ffe2b60cf4d4f7f2222730"
+    },
+    {
+      "id": "validation-1",
+      "kind": "gate",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "5006e36bbd2daa7fb43857dd960d7645428b052430f86f62e062d7628868fdf1"
+    },
+    {
+      "id": "validation-2",
+      "kind": "hurdle",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "32e7a3599539b57c57b6e547f1fec5885fac4821ae038aee868f04ef58bec6ab"
+    },
+    {
+      "id": "validation-3",
+      "kind": "baffle",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "bd3e832af84b87dfc638b6d474711809a2c127f172a238fb4e141631e67aac6c"
+    },
+    {
+      "id": "validation-4",
+      "kind": "open",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "f02009449c0909172fc06b99ff5b7e0f2d9838fa8124ab13276ab5f2dc6d34b9"
+    },
+    {
+      "id": "validation-5",
+      "kind": "gate",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "e6605d8dfa611c362fa9085851128cc33b3b37af1e6c0871a4441b02e5637f98"
+    },
+    {
+      "id": "validation-6",
+      "kind": "hurdle",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "50e10acefe433b3ee64900c7d805beac73e2059213805f96145d6cb29686018a"
+    },
+    {
+      "id": "validation-7",
+      "kind": "baffle",
+      "split": "validation",
+      "cases": 6,
+      "sha256": "ab19bb7e554215ce02f26ff30deb3d51b90b5c37bc7134e8391b2a0314c43aa3"
+    },
+    {
+      "id": "paired-0",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "cfefd5bc0e1c43f447bb6f562014717a756c0360c76c8896f17a9c3cc9fe50c2"
+    },
+    {
+      "id": "paired-1",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "953b4712d8e494314624081f9bc338d82bfd1bc0c8603ea88a16f13a0deab425"
+    },
+    {
+      "id": "paired-2",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "27593a59a5883d6a63ce9b814e3f36401d99a543e1a75f0aef155c74a1e27ee7"
+    },
+    {
+      "id": "paired-3",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "5d0a22faea7d5733a4641d088cca81edadd6347da39f7efc7dcf995ccbc93369"
+    },
+    {
+      "id": "paired-4",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "a0d57959a39e5aaa6402dfa608e22193367d5b51c1de895d0a19ba6e6c70f381"
+    },
+    {
+      "id": "paired-5",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "fb154b150b0410663585e6fa7f32d113eacd367a6e2033b9289c833f0be2b7a9"
+    },
+    {
+      "id": "paired-6",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "64a2e5740d7f8834b1867c0a1535a1c28131e580117acc8f36f19b9b388695fd"
+    },
+    {
+      "id": "paired-7",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "3062513b6938568ad207fe00b0d54139dc8cf51e742499f3aec97621d5ddac5e"
+    },
+    {
+      "id": "paired-8",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "cc494d3efa8bf0710856b1c191a2492dbf8d0a4d30ba71ec786d773a92c6e8b1"
+    },
+    {
+      "id": "paired-9",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "790cc66b0821ca76d607c111aa06758ac42eb4024e80cae84e1c86d3ec1f06ba"
+    },
+    {
+      "id": "paired-10",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "7abe0625b5248cdc2d170c0058eac7bf71817f83c89860428507121cb18663c7"
+    },
+    {
+      "id": "paired-11",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "35280d24fb746fca8f16ba96de61f05a937e7550e02263f72395c3354d814261"
+    },
+    {
+      "id": "paired-12",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "186a183bc01fd01d6c2455b0f109008aea49a33c39c037c5be5526c7e2898976"
+    },
+    {
+      "id": "paired-13",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "48c8311b0bdd7ba3770d299d4d5f9e9a07b04ea1dcfc572083596d7e71d6c892"
+    },
+    {
+      "id": "paired-14",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "503121bb1bfa815c5b1f321c5ebb43b80978c849d074954e23b7f458832c6bd0"
+    },
+    {
+      "id": "paired-15",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "3151dfd2cde57d2c963468d5ef5cfe099f5f7a3ec6c9f1d61d7c0bc9d09b47f3"
+    },
+    {
+      "id": "paired-16",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "3dcf7e006a8a66237ad64b594a6b2b9496546c89a7be0d878da8fb93ac9ffc9a"
+    },
+    {
+      "id": "paired-17",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "a54588ede07c071e9192ddf3e6bfa7e1753465fff9c5e90e24e7c1dbc9365df2"
+    },
+    {
+      "id": "paired-18",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "715c0864c99de07de31876284e6c53d832d3e092bef763562acae8add436d66b"
+    },
+    {
+      "id": "paired-19",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "30ac35b39d3192c5b1d3fc9122966ab3ecea4c5a609c617602b0d64108b7e70b"
+    },
+    {
+      "id": "paired-20",
+      "kind": "open",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "900114c3941207d02d184b0052b1f35c8538a9804b5347118474a4b98c4d0417"
+    },
+    {
+      "id": "paired-21",
+      "kind": "gate",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "bf55734b10b68f68535e8670124fadbcbbf866c916baab78aebfa7beff643fb8"
+    },
+    {
+      "id": "paired-22",
+      "kind": "hurdle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "539e907e3c1a21f5f2db30233fcef17a0a9ddc68a06cd771e1f84318f4f5e0a0"
+    },
+    {
+      "id": "paired-23",
+      "kind": "baffle",
+      "split": "paired",
+      "cases": 6,
+      "sha256": "dd389e5e8d66259a8ab1853c8eacfcde0f403c19d173e72a691a107c5a3767e4"
+    },
+    {
+      "id": "terraces",
+      "kind": "import",
+      "split": "preview",
+      "geometry": "f19f4a291d6167ddda46e74c44283b3a09df0feeaafe8e2f42b3fe6d7aefd60b",
+      "triangles": 138,
+      "cases": 12,
+      "sha256": "c4718fed8527071589508901829da7b4215274da387ae27a5bd135984bcaa83c"
+    },
+    {
+      "id": "quarters",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "6b31b52c893e9660e299943d7e8e4ebdae568df5141ae49363ca358686422aa2",
+      "triangles": 63720,
+      "cases": 12,
+      "sha256": "a664f9f30c9da065303ebae39d32926b96bebdcaebb0f73a0f9e5caaf171628f"
+    },
+    {
+      "id": "lounge",
+      "kind": "import",
+      "split": "preview",
+      "geometry": "ef8ba107540bd4f557846d264629b96cafdcb25fdb3b9926a99ca6bfda427e27",
+      "triangles": 5088,
+      "cases": 12,
+      "sha256": "8eb65df78792e20b5919e2b4f67dabe760338334145bdf7a601928983187558b"
+    },
+    {
+      "id": "town",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "381cd5e58c9f2aead7d8d43f1374f52b67f719551117e6434b514752ff9887b9",
+      "triangles": 30477,
+      "cases": 12,
+      "sha256": "48d263e7d81c116bebff75cb3c6d210b1cd9ff9930294a2fde2f364cb8be6842"
+    },
+    {
+      "id": "courtyard",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "a40784c3a5b1f9e689e7dda5e6bd59d675e2798e0836d89cc198c9e6903ce1b5",
+      "triangles": 1754,
+      "cases": 12,
+      "sha256": "2ff68e5704bbb9f9e3fbb544061b44029f94881ef4166f2b7cd0b8497fc2c1f0"
+    },
+    {
+      "id": "hall",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "0c7bbf45046b29353d10e07a38720b659e6c30fb73fa6b9e2efebf8633c22682",
+      "triangles": 53400,
+      "cases": 12,
+      "sha256": "c912437559b134b190ba0b93f1f385fcc79bbe511df2caccb3f8f45f2bddb21f"
+    },
+    {
+      "id": "ruins",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "fd4859357bb72256512c0260eafb5fa73ca361f0794915e6ad7e0ec51cb5fe3c",
+      "triangles": 1240,
+      "cases": 12,
+      "sha256": "90837bc17bf3d20f4370a9af4fcd68ff7169914d0b7853268f8c61f726d847ff"
+    },
+    {
+      "id": "valley",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "1a2c1768d52c4c08c1f41e95ed4fab3d7018927740216c3a084cb901bfec1360",
+      "triangles": 2285,
+      "cases": 12,
+      "sha256": "046621c5f607dcf7de9744af53e9d3ccdfef881f5fec7fe74086c604e1bb782a"
+    },
+    {
+      "id": "city",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "82c691fccab6066b3dde00f65c22ac94a142081f78e1afc4441ed566f2f7685d",
+      "triangles": 36930,
+      "cases": 12,
+      "sha256": "8f5108397ec8c6a835a298720c900a8e3296546d32bbaf9c7bbdaa46069903d1"
+    },
+    {
+      "id": "house",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "808ae971e9f0ea24f2eca29c45dd1f4ae2d8d0043b509308d4c3a326aafd6fa9",
+      "triangles": 538,
+      "cases": 12,
+      "sha256": "3814beb4558880f420646558390237a2dac230bd6853d1b2175a9b5f6972a586"
+    },
+    {
+      "id": "apartment",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "71f1debd9254e8af6d58c5a6cea2625f611faafe4c74f8efd46fbc4467ec87ee",
+      "triangles": 93621,
+      "cases": 12,
+      "sha256": "4695248c7eafae15a8f832fab6628446337f569d3b2bbdd20cdc12d5a2dc31a3"
+    },
+    {
+      "id": "area-lights-room",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "624db228063dfa1aee6805459953564dc40122676ad3bcb9fad530d968e08624",
+      "triangles": 30548,
+      "cases": 12,
+      "sha256": "cfe5e5023265881bc0979cc0e5d07c54c66df3d20ccab8f83c16db9cef941906"
+    },
+    {
+      "id": "car-showroom",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "15000ae5989ea7bd25348c11e83fcaacbc9e15bcc9346e5b2beb0d38974deed1",
+      "triangles": 850,
+      "cases": 12,
+      "sha256": "5cbefe0e1d66709fcf68eba9aceb41f6086539031fc770e1843ddc4815c052cb"
+    },
+    {
+      "id": "fps-map",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "3276b2bf35a9f4d13d6a76388fb4db95dae95b39c412446a1ed3c77b92d068ec",
+      "triangles": 9061,
+      "cases": 12,
+      "sha256": "9a6c6a32bae24c24b7b7f54bac55cb5cca86fb3a01121f9a2e284978b896ab2a"
+    },
+    {
+      "id": "terrain",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "4c32953aedc158f7fa18b6cc3ec9b3519da95425bacc880b5de1a2b703710f39",
+      "triangles": 3868,
+      "cases": 12,
+      "sha256": "5b68016c288d3a847395c477376d5c495c1657c82a83b7ca23ccfcd54b23af23"
+    },
+    {
+      "id": "vr-gallery",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "868ddd86707396015d01b234e1ad352b45e42e3bf5f9a8f295b20c27eb00f990",
+      "triangles": 1930,
+      "cases": 12,
+      "sha256": "f4c01410a33f0b20c35a0a3facbac97185ce10e0fa7055bbc460a0d40ecffaa9"
+    },
+    {
+      "id": "snowfield",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "4d829aa5ba13ffdcbc5b7c1d45b22ec8a64973548d1d40a36555a9451a453ccc",
+      "triangles": 44982,
+      "cases": 12,
+      "sha256": "3828b4f99eb02a7b806835d0691c86e14e9fc80fee53037f65529cb6fafa4e73"
+    },
+    {
+      "id": "underwater",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "69d90da9c0b8f7dab5201d42783582c0cb5c5f7ceee23b2fe03e3836f386a085",
+      "triangles": 30871,
+      "cases": 12,
+      "sha256": "7f00de218c2b88803a6574d056371e6b2a8fca560510274bc742c488b8e4f908"
+    },
+    {
+      "id": "village",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "b7b0da9eebd9f8703a575a2dbe8786fcaa9fd61a903bddd5e8094600265c2038",
+      "triangles": 458,
+      "cases": 12,
+      "sha256": "6c2df4f226a4b9cea74e06db5aadf396bfd87f390a196a162f656cbff23b28f4"
+    },
+    {
+      "id": "virtual-city",
+      "kind": "import",
+      "split": "imported",
+      "geometry": "95188cef902a9a03539fcde2235957f4f9e5023aeeec9dd45904660ead6cce2a",
+      "triangles": 8383,
+      "cases": 12,
+      "sha256": "95834a50eceddcbd5fbdc76d21ca0d1324752b6273e868ec793ff074d35a7ef0"
+    }
+  ]
+}

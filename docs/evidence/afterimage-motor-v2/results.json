@@ -1,0 +1,4443 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "checkpoint": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+  "encoder": "7424bd07a84514ad373c99294bb78c3506982001ab41efe1cb30240d9d1869be",
+  "extraParameters": 275236,
+  "flight": [
+    {
+      "ticks": 1,
+      "mass": 0.65,
+      "estimate": 0.6500000012550019
+    },
+    {
+      "ticks": 1,
+      "mass": 1.0,
+      "estimate": 1.0
+    },
+    {
+      "ticks": 1,
+      "mass": 1.5,
+      "estimate": 1.4999999821906664
+    },
+    {
+      "ticks": 10,
+      "mass": 0.65,
+      "estimate": 0.6500000012550019
+    },
+    {
+      "ticks": 10,
+      "mass": 1.0,
+      "estimate": 1.0
+    },
+    {
+      "ticks": 10,
+      "mass": 1.5,
+      "estimate": 1.4999999821906664
+    },
+    {
+      "ticks": 180,
+      "mass": 0.65,
+      "estimate": 0.6500000012550019
+    },
+    {
+      "ticks": 180,
+      "mass": 1.0,
+      "estimate": 1.0
+    },
+    {
+      "ticks": 180,
+      "mass": 1.5,
+      "estimate": 1.4999999821906664
+    }
+  ],
+  "torqueMass": 1.2774679199706662,
+  "independentSliders": [
+    0.8000000028326788,
+    1.6000000087128046
+  ],
+  "friction": [
+    {
+      "ratio": 0.8,
+      "estimate": 0.831123960945187
+    },
+    {
+      "ratio": 1.2,
+      "estimate": 1.1438239801535088
+    }
+  ],
+  "fresh": {
+    "rows": [
+      {
+        "world": 0,
+        "shift": "mass",
+        "links": 2,
+        "demo": "da3e57414d595f9d63b66a84e111d9faf64975ece1e5adf554af4c9c746b290b",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.35065687161316944,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.006103044434215362
+          },
+          "linear": {
+            "massLogMAE": 0.04103918825832864,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0006173466070435902,
+            "simulations": 5,
+            "ms": 19.03590001165867
+          },
+          "motor_v2": {
+            "massLogMAE": 0.014455611888264983,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0002119480803682836,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.3651124835014343,
+              0.3651124835014343,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.03880650584800263,
+            "after": 0.00136819960899079,
+            "ms": 46.68229992967099
+          },
+          "v2": {
+            "massLogMAE": 0.35074484500874253,
+            "gravityError": 0.1496887356042862,
+            "frictionMAE": 0.004911541938781738,
+            "probeRMSE": 0.006105745794003046,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.558,
+            "modelMs": 8.554,
+            "maxMassChange": 0.00019110334803773554,
+            "gravity": -0.1496887356042862,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 14.225499937310815
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.024460579339360588,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.00031755953413282263,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.38298267126083374,
+              0.3672522306442261,
+              0.0,
+              0.0
+            ],
+            "simulations": 6,
+            "before": 0.03880650584800263,
+            "after": 0.0018190341860154617,
+            "ms": 47.70600004121661
+          }
+        }
+      },
+      {
+        "world": 0,
+        "shift": "payload",
+        "links": 2,
+        "demo": "bf9e36779c3df99ed513d805bae13c8f5538fcadc0b90f1edaa6d0fd0905af44",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.25038764395624463,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0033843553502916467
+          },
+          "linear": {
+            "massLogMAE": 0.25038764395624463,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.001458726303076374,
+            "simulations": 5,
+            "ms": 22.21369999460876
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2503876439562446,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0013861972473626387,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.10687757283449173,
+              0.10687757283449173,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.013876547644927956,
+            "after": 0.0052186388847899915,
+            "ms": 50.44659995473921
+          },
+          "v2": {
+            "massLogMAE": 0.2504768947056286,
+            "gravityError": 0.1500517874956131,
+            "frictionMAE": 0.0049156248569488525,
+            "probeRMSE": 0.0033870109878595925,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.7,
+            "modelMs": 9.485,
+            "maxMassChange": 0.00019242126912244473,
+            "gravity": -0.1500517874956131,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 14.632100006565452
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.25038764395624463,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0033843553502916467,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.9055970907211304,
+              0.0018932298989966512,
+              0.0,
+              0.0
+            ],
+            "simulations": 6,
+            "before": 0.013876547644927956,
+            "after": 0.014111978404268236,
+            "ms": 53.53330005891621
+          }
+        }
+      },
+      {
+        "world": 1,
+        "shift": "mass",
+        "links": 3,
+        "demo": "90a12daa5aa306b67a0df00ab65739cebceb5ba7590b62d8af54214bb098ef64",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.3285040669720361,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0035246851677347537
+          },
+          "linear": {
+            "massLogMAE": 0.01906109528103123,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0002287243958966322,
+            "simulations": 5,
+            "ms": 20.97980002872646
+          },
+          "motor_v2": {
+            "massLogMAE": 0.028122793940801277,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0003323971312075292,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.30038127303123474,
+              -0.30038127303123474,
+              -0.30038127303123474,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.07775266726648124,
+            "after": 0.007039533237900226,
+            "ms": 59.620500076562166
+          },
+          "v2": {
+            "massLogMAE": 0.3283188883456503,
+            "gravityError": 0.19610582292079926,
+            "frictionMAE": 0.006434897581736247,
+            "probeRMSE": 0.003521917795318156,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.08,
+            "loadMs": 0.622,
+            "modelMs": 13.114,
+            "maxMassChange": 0.0003132649249050212,
+            "gravity": -0.19610582292079926,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 20.403399947099388
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.21038001401288678,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0007849793975098095,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.20975783467292786,
+              -0.4190922975540161,
+              -0.33079397678375244,
+              0.0,
+              0.0
+            ],
+            "simulations": 7,
+            "before": 0.07775266726648124,
+            "after": 0.017689976995458424,
+            "ms": 62.717200024053454
+          }
+        }
+      },
+      {
+        "world": 1,
+        "shift": "payload",
+        "links": 3,
+        "demo": "a70ed1244b76b0a43df024ec852e0d4ba4793957831cfec437f72ac6cb79f316",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.16692509597082975,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0015044639081849762
+          },
+          "linear": {
+            "massLogMAE": 0.21462828251593757,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016335920929603483,
+            "simulations": 5,
+            "ms": 12.180399964563549
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2174145265970632,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016697030622103409,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.15146829187870026,
+              0.15146829187870026,
+              0.15146829187870026,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.04972882440157211,
+            "after": 0.03757407786998912,
+            "ms": 40.25660001207143
+          },
+          "v2": {
+            "massLogMAE": 0.16710673149611469,
+            "gravityError": 0.19536691904067993,
+            "frictionMAE": 0.006428619225819905,
+            "probeRMSE": 0.0015046796819249916,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.08,
+            "loadMs": 0.582,
+            "modelMs": 9.315,
+            "maxMassChange": 0.0003091538439423669,
+            "gravity": -0.19536691904067993,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 14.337799977511168
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.16865987111588274,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0006993494468388814,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.41114604473114014,
+              0.5578517317771912,
+              -0.03775712475180626,
+              0.0,
+              0.0
+            ],
+            "simulations": 7,
+            "before": 0.04972882440157211,
+            "after": 0.019360633984023233,
+            "ms": 46.50169995147735
+          }
+        }
+      },
+      {
+        "world": 2,
+        "shift": "mass",
+        "links": 4,
+        "demo": "7912dbbfccd27ecb90a07baa5a6732cdf55ea4dece14e45a2a7a0c0134e5af0d",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.35065687161316933,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.004297815470734226
+          },
+          "linear": {
+            "massLogMAE": 0.009989984182601774,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.00011047688369346976,
+            "simulations": 5,
+            "ms": 12.113200034946203
+          },
+          "motor_v2": {
+            "massLogMAE": 0.07327362436423247,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0007883399329151884,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.42393049597740173,
+              0.42393049597740173,
+              0.42393049597740173,
+              0.42393049597740173,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.04704110592982755,
+            "after": 0.00935952488149296,
+            "ms": 35.25459999218583
+          },
+          "v2": {
+            "massLogMAE": 0.3508765877094241,
+            "gravityError": 0.1910877823829651,
+            "frictionMAE": 0.006201893091201782,
+            "probeRMSE": 0.004301506889553138,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.29,
+            "loadMs": 0.627,
+            "modelMs": 7.923,
+            "maxMassChange": 0.0004966547604884353,
+            "gravity": -0.1910877823829651,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 11.479199980385602
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.18186055410275398,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0008818423845922806,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.9673466086387634,
+              0.38450902700424194,
+              0.3699176013469696,
+              0.40829646587371826,
+              0.0,
+              0.0
+            ],
+            "simulations": 8,
+            "before": 0.04704110592982755,
+            "after": 0.015527336520882755,
+            "ms": 68.91019991599023
+          }
+        }
+      },
+      {
+        "world": 2,
+        "shift": "payload",
+        "links": 4,
+        "demo": "474d1643157a6f4b0a54870908bfa2f71ab06142a39b9794eda283b8a3f936b9",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.12519382197812232,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.002173205380563432
+          },
+          "linear": {
+            "massLogMAE": 0.1960671978060458,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0014742563725130987,
+            "simulations": 5,
+            "ms": 12.259300099685788
+          },
+          "motor_v2": {
+            "massLogMAE": 0.20350025106623795,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0015136450736649364,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.15661285817623138,
+              0.15661285817623138,
+              0.15661285817623138,
+              0.15661285817623138,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.028705368383214233,
+            "after": 0.021308882183948746,
+            "ms": 30.963600031100214
+          },
+          "v2": {
+            "massLogMAE": 0.12541862648270896,
+            "gravityError": 0.1904175877571106,
+            "frictionMAE": 0.006199374794960022,
+            "probeRMSE": 0.0021748935223958655,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.29,
+            "loadMs": 0.704,
+            "modelMs": 9.706,
+            "maxMassChange": 0.0004899030168125096,
+            "gravity": -0.1904175877571106,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 13.780599925667048
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.12342738684795769,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0020760686963426324,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.08112967014312744,
+              -0.010093413293361664,
+              0.9019200205802917,
+              0.0013417312875390053,
+              0.0,
+              0.0
+            ],
+            "simulations": 8,
+            "before": 0.028705368383214233,
+            "after": 0.02816234827190384,
+            "ms": 42.82149998471141
+          }
+        }
+      },
+      {
+        "world": 3,
+        "shift": "mass",
+        "links": 2,
+        "demo": "b9cb3ad0a69c8fc41ec20c15129330c377c0979ed755535f6ccb914ecc59dbc0",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.32850406697203605,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.013277557992354262
+          },
+          "linear": {
+            "massLogMAE": 0.023008344424983798,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0009668065465952728,
+            "simulations": 5,
+            "ms": 17.263100016862154
+          },
+          "motor_v2": {
+            "massLogMAE": 0.02657325199057552,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.001108533368570594,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.30193081498146057,
+              -0.30193081498146057,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.06725847576498394,
+            "after": 0.005711198085874164,
+            "ms": 28.8989000255242
+          },
+          "v2": {
+            "massLogMAE": 0.32859446121372926,
+            "gravityError": 0.10411685705184937,
+            "frictionMAE": 0.0035442709922790527,
+            "probeRMSE": 0.013281097755572718,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.541,
+            "modelMs": 6.72,
+            "maxMassChange": 9.132994767768743e-05,
+            "gravity": -0.10411685705184937,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 10.223399964161217
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.10830803215503687,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0017894963233705658,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.47374650835990906,
+              -0.2571304440498352,
+              0.0,
+              0.0
+            ],
+            "simulations": 6,
+            "before": 0.06725847576498394,
+            "after": 0.00737247320298983,
+            "ms": 35.75020004063845
+          }
+        }
+      },
+      {
+        "world": 3,
+        "shift": "payload",
+        "links": 2,
+        "demo": "7c60787514476c9cea6bb2ff775378a65dd1b3c5468dff7f71766a6eb00581f2",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.25038764395624463,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.018011417435939987
+          },
+          "linear": {
+            "massLogMAE": 0.2503876439562446,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0032265573252134587,
+            "simulations": 5,
+            "ms": 11.381300049833953
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2503876439562446,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0007444562823668661,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.4571860134601593,
+              0.4571860134601593,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.07022359325198047,
+            "after": 0.008049638158158718,
+            "ms": 29.21569999307394
+          },
+          "v2": {
+            "massLogMAE": 0.2503902244259873,
+            "gravityError": 0.10410178452730179,
+            "frictionMAE": 0.0035362541675567627,
+            "probeRMSE": 0.0180080566455444,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.593,
+            "modelMs": 7.108,
+            "maxMassChange": 9.013929428758338e-05,
+            "gravity": -0.10410178452730179,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 10.60260005760938
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.19822292260020913,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.007317090266976388,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.18220572173595428,
+              0.7150154113769531,
+              0.0,
+              0.0
+            ],
+            "simulations": 6,
+            "before": 0.07022359325198047,
+            "after": 0.02244440300649911,
+            "ms": 47.178099979646504
+          }
+        }
+      },
+      {
+        "world": 4,
+        "shift": "mass",
+        "links": 3,
+        "demo": "f69b5542ba7165657510bda81713f8ac827f325b2a29425c83babb3a99d5fab3",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.35065687161316944,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.014708593257738057
+          },
+          "linear": {
+            "massLogMAE": 0.04057068225921325,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0015075488587251765,
+            "simulations": 5,
+            "ms": 18.59250001143664
+          },
+          "motor_v2": {
+            "massLogMAE": 0.015016044560765556,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0005463279106483165,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.36567291617393494,
+              0.36567291617393494,
+              0.36567291617393494,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.13065609599956524,
+            "after": 0.004809013346238956,
+            "ms": 41.507899994030595
+          },
+          "v2": {
+            "massLogMAE": 0.35096201027786833,
+            "gravityError": 0.19913126528263092,
+            "frictionMAE": 0.006454646587371826,
+            "probeRMSE": 0.014726795555737488,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.08,
+            "loadMs": 0.537,
+            "modelMs": 10.101,
+            "maxMassChange": 0.0005781300019794822,
+            "gravity": -0.19913126528263092,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.005699940957129
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.06885906213399597,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0022912982990855885,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.3467261791229248,
+              0.5222986936569214,
+              0.3196521997451782,
+              0.0,
+              0.0
+            ],
+            "simulations": 7,
+            "before": 0.13065609599956524,
+            "after": 0.01295630821925136,
+            "ms": 52.01520002447069
+          }
+        }
+      },
+      {
+        "world": 4,
+        "shift": "payload",
+        "links": 3,
+        "demo": "15f9af54653412ff23515a9d0ef4d27f2102207ab5b9243a441f5596c5701d7f",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.16692509597082975,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.009458731346738438
+          },
+          "linear": {
+            "massLogMAE": 0.21975018237205401,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0032328839118823853,
+            "simulations": 5,
+            "ms": 12.302099959924817
+          },
+          "motor_v2": {
+            "massLogMAE": 0.22364987279514503,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0029583260063517497,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.17017433047294617,
+              0.17017433047294617,
+              0.17017433047294617,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.06743988306378286,
+            "after": 0.009310731891109585,
+            "ms": 38.17900002468377
+          },
+          "v2": {
+            "massLogMAE": 0.16722925367523198,
+            "gravityError": 0.19925643503665924,
+            "frictionMAE": 0.006459752718607585,
+            "probeRMSE": 0.009475358503534433,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.08,
+            "loadMs": 0.667,
+            "modelMs": 9.79,
+            "maxMassChange": 0.000577143176181627,
+            "gravity": -0.19925643503665924,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.37909999024123
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.16692509597082975,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.009458731346738438,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.030442774295806885,
+              0.9220431447029114,
+              0.005449637770652771,
+              0.0,
+              0.0
+            ],
+            "simulations": 7,
+            "before": 0.06743988306378286,
+            "after": 0.06980918053169614,
+            "ms": 41.88240005169064
+          }
+        }
+      },
+      {
+        "world": 5,
+        "shift": "mass",
+        "links": 4,
+        "demo": "c6bdc3a5cd598d7af539bdd4167fd53c8f1bd2726c8a57916f313f8d486d128f",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.32850406697203616,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.005754103130560286
+          },
+          "linear": {
+            "massLogMAE": 0.034071952432589946,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.000700329816642896,
+            "simulations": 5,
+            "ms": 14.035000000149012
+          },
+          "motor_v2": {
+            "massLogMAE": 0.019291322736043687,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.00038704068442085935,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.30921274423599243,
+              -0.30921274423599243,
+              -0.30921274423599243,
+              -0.30921274423599243,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.029848258661035142,
+            "after": 0.0019138689641156445,
+            "ms": 34.75300001446158
+          },
+          "v2": {
+            "massLogMAE": 0.32816760286664703,
+            "gravityError": 0.2168143391609192,
+            "frictionMAE": 0.006856739521026611,
+            "probeRMSE": 0.00574397908868996,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.29,
+            "loadMs": 0.547,
+            "modelMs": 9.37,
+            "maxMassChange": 0.0007096207441577018,
+            "gravity": -0.2168143391609192,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 12.951499898917973
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.06174581870436667,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0004979306422926474,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.4187936782836914,
+              -0.216818705201149,
+              -0.3479127883911133,
+              -0.30290448665618896,
+              0.0,
+              0.0
+            ],
+            "simulations": 8,
+            "before": 0.029848258661035142,
+            "after": 0.0023777963311983246,
+            "ms": 49.36860001180321
+          }
+        }
+      },
+      {
+        "world": 5,
+        "shift": "payload",
+        "links": 4,
+        "demo": "aaee593f860db61f2dae0b448544d625a6cc67f39e6d4ce05920811b67c88970",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.12519382197812226,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0015702554118707018
+          },
+          "linear": {
+            "massLogMAE": 0.15895844636909456,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016270490640412796,
+            "simulations": 5,
+            "ms": 12.414199998602271
+          },
+          "motor_v2": {
+            "massLogMAE": 0.1587424713785949,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016248906873328564,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.06709729880094528,
+              0.06709729880094528,
+              0.06709729880094528,
+              0.06709729880094528,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.01318251141959276,
+            "after": 0.011935290101214241,
+            "ms": 36.85340005904436
+          },
+          "v2": {
+            "massLogMAE": 0.12553170554843354,
+            "gravityError": 0.2167174518108368,
+            "frictionMAE": 0.006854593753814697,
+            "probeRMSE": 0.0015708118766573265,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.29,
+            "loadMs": 0.46,
+            "modelMs": 7.861,
+            "maxMassChange": 0.0007103752873011127,
+            "gravity": -0.2167174518108368,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 11.333200032822788
+          },
+          "motor_v2_local": {
+            "massLogMAE": 0.13681196129012826,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0014948221097233652,
+            "estimator": "motor-v2",
+            "localMass": true,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.14557649195194244,
+              0.8751034140586853,
+              -0.025143498554825783,
+              -0.0021997285075485706,
+              0.0,
+              0.0
+            ],
+            "simulations": 8,
+            "before": 0.01318251141959276,
+            "after": 0.01026429228988088,
+            "ms": 41.82980000041425
+          }
+        }
+      }
+    ],
+    "summary": {
+      "nominal": {
+        "massLogMAE": 0.28944585546414037,
+        "probeRMSE": 0.005025959300647255,
+        "gravityError": 0.0,
+        "frictionMAE": 0.0,
+        "medianMs": 0.0,
+        "betterThanNominal": 0
+      },
+      "linear": {
+        "massLogMAE": 0.0999988173137116,
+        "probeRMSE": 0.0014664913377947363,
+        "gravityError": 0.0,
+        "frictionMAE": 0.0,
+        "medianMs": 13.224599999375641,
+        "betterThanNominal": 10
+      },
+      "motor_v2": {
+        "massLogMAE": 0.1160080478714137,
+        "probeRMSE": 0.0009484366507428912,
+        "gravityError": 0.0,
+        "frictionMAE": 0.0,
+        "medianMs": 37.51620004186407,
+        "betterThanNominal": 10
+      },
+      "v2": {
+        "massLogMAE": 0.2893222487861378,
+        "probeRMSE": 0.005022742989121549,
+        "gravityError": 0.1932273507118225,
+        "frictionMAE": 0.006315256158510843,
+        "medianMs": 14.003049931488931,
+        "betterThanNominal": 3
+      },
+      "motor_v2_local": {
+        "massLogMAE": 0.151868528630479,
+        "probeRMSE": 0.0016421592165469655,
+        "gravityError": 0.0,
+        "frictionMAE": 0.0,
+        "medianMs": 47.44205001043156,
+        "betterThanNominal": 10
+      }
+    }
+  },
+  "imported": {
+    "rows": [
+      {
+        "world": "inverted_pendulum",
+        "shift": "mass",
+        "demo": "51d5654d7e10ff68e2bde8b863248e7e5b76513c1a3f0e133d5efddd40e44ccc",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.43291276995651184,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.09201922577115214
+          },
+          "linear": {
+            "massLogMAE": 0.17327586521022484,
+            "gravityError": 0.09359803519724963,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.04097440742492984,
+            "simulations": 5,
+            "ms": 27.271300088614225
+          },
+          "motor_v2": {
+            "massLogMAE": 0.19672006670944148,
+            "gravityError": 0.9175129113231932,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.047929037267306754,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.2361927032470703,
+              -0.2361927032470703,
+              -0.09819550067186356,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.7997169656920827,
+            "after": 0.38135405815723683,
+            "ms": 57.97039996832609
+          },
+          "v2": {
+            "massLogMAE": 0.43375481107183356,
+            "gravityError": 0.07374042510986278,
+            "frictionMAE": 0.00021088123321533203,
+            "probeRMSE": 0.09204841662812062,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.75,
+            "modelMs": 12.181,
+            "maxMassChange": 0.0011712869873203857,
+            "gravity": 9.883740425109863,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 20.680499961599708
+          }
+        }
+      },
+      {
+        "world": "inverted_pendulum",
+        "shift": "payload",
+        "demo": "e7706e0a08955614e45106fea7cea0045dcb13910d5af50e202c7336eb9ebc6e",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.3928616696570839,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.11982754247654291
+          },
+          "linear": {
+            "massLogMAE": 0.3928616696570839,
+            "gravityError": 2.5921810418205586,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.04046502909691274,
+            "simulations": 5,
+            "ms": 31.423800042830408
+          },
+          "motor_v2": {
+            "massLogMAE": 0.3928616696570838,
+            "gravityError": 1.9594928704814905,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.025523281428931566,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.6876790523529053,
+              0.6876790523529053,
+              -0.22282414138317108,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 1.5132985431290793,
+            "after": 0.09492865269742773,
+            "ms": 44.21260009985417
+          },
+          "v2": {
+            "massLogMAE": 0.39271232863182787,
+            "gravityError": 0.031128463745117685,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.11953783943352618,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.538,
+            "modelMs": 8.428,
+            "maxMassChange": 0.0009393609767895938,
+            "gravity": 9.778871536254883,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.901500009931624
+          }
+        }
+      },
+      {
+        "world": "inverted_pendulum",
+        "shift": "mixed",
+        "demo": "51142716723ce495b6b07aaee085d298dfc5b81ad2186f43ec1964d9e8fc1112",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.22772292778320602,
+            "gravityError": 5.232689076545894,
+            "frictionMAE": 0.5375149817288521,
+            "probeRMSE": 0.03566684616104541
+          },
+          "linear": {
+            "massLogMAE": 0.22772292778320602,
+            "gravityError": 3.850529413765125,
+            "frictionMAE": 0.5375149817288521,
+            "probeRMSE": 0.017400156094622147,
+            "simulations": 5,
+            "ms": 19.685099949128926
+          },
+          "motor_v2": {
+            "massLogMAE": 0.227722927783206,
+            "gravityError": 3.7242648661348774,
+            "frictionMAE": 0.5375149817288521,
+            "probeRMSE": 0.016637748222994558,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.10034783184528351,
+              0.10034783184528351,
+              0.14302958548069,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.2334311408594837,
+            "after": 0.03663895100081245,
+            "ms": 36.52329999022186
+          },
+          "v2": {
+            "massLogMAE": 0.22793707749530867,
+            "gravityError": 5.148476353767574,
+            "frictionMAE": 0.5375149817288521,
+            "probeRMSE": 0.035250272703705406,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 50.86,
+            "loadMs": 0.817,
+            "modelMs": 13.104,
+            "maxMassChange": 0.0005746932155377138,
+            "gravity": 9.89421272277832,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 19.43280000705272
+          }
+        }
+      },
+      {
+        "world": "inverted_double_pendulum",
+        "shift": "mass",
+        "demo": "eca8414613d9254699dd6848eeee7db596f4e4d64f7483197d8a9252a043fcb0",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.4280376576359723,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.16622650758745103
+          },
+          "linear": {
+            "massLogMAE": 0.23309269756049464,
+            "gravityError": 0.11384231838385261,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0740956743201601,
+            "simulations": 5,
+            "ms": 21.793500054627657
+          },
+          "motor_v2": {
+            "massLogMAE": 0.22400395502404893,
+            "gravityError": 0.12897666927232926,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.06974372109841462,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.20403370261192322,
+              0.20403370261192322,
+              0.20403370261192322,
+              -0.013234661892056465,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 1.4319612162171118,
+            "after": 0.5660194915785226,
+            "ms": 55.40440010372549
+          },
+          "v2": {
+            "massLogMAE": 0.42773500104482914,
+            "gravityError": 0.006028594970702628,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.1664152356956038,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.655,
+            "modelMs": 11.281,
+            "maxMassChange": 0.0004354134195272419,
+            "gravity": 9.816028594970703,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 20.292899920605123
+          }
+        }
+      },
+      {
+        "world": "inverted_double_pendulum",
+        "shift": "payload",
+        "demo": "b34d1d4eb6e546c608e800062ddb0016b6aa74fb7422159decae5f6e2ea1236d",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.2586514701891299,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.20521030705961057
+          },
+          "linear": {
+            "massLogMAE": 0.3031153006700847,
+            "gravityError": 0.9479526195277934,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.21356961822691778,
+            "simulations": 5,
+            "ms": 18.571300082840025
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2586514701891299,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.20521030705961057,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.2782031297683716,
+              -0.2782031297683716,
+              -0.2782031297683716,
+              0.04571773111820221,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 2.759786202307204,
+            "after": 3.483942471269635,
+            "ms": 43.14299998804927
+          },
+          "v2": {
+            "massLogMAE": 0.2589678316835693,
+            "gravityError": 0.20734458923339893,
+            "frictionMAE": 0.0001661539077758789,
+            "probeRMSE": 0.21058745635612675,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.543,
+            "modelMs": 7.806,
+            "maxMassChange": 0.0004661900128692942,
+            "gravity": 9.602655410766602,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 12.474299990572035
+          }
+        }
+      },
+      {
+        "world": "inverted_double_pendulum",
+        "shift": "mixed",
+        "demo": "6a34a47866a33e4e3d67f8fab2b2c899decd654287e349f1cff370cd6e62fc2c",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.22827951010577094,
+            "gravityError": 2.5013630799436823,
+            "frictionMAE": 0.8023499530423706,
+            "probeRMSE": 0.2252011589388202
+          },
+          "linear": {
+            "massLogMAE": 0.06901502236498684,
+            "gravityError": 2.144155207451427,
+            "frictionMAE": 0.8023499530423706,
+            "probeRMSE": 0.14950529337096993,
+            "simulations": 5,
+            "ms": 28.813300072215497
+          },
+          "motor_v2": {
+            "massLogMAE": 0.5242433637034117,
+            "gravityError": 1.6055691323416013,
+            "frictionMAE": 0.8023499530423706,
+            "probeRMSE": 0.276137066624377,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ],
+              [
+                true,
+                true,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.295963853597641,
+              -0.295963853597641,
+              -0.295963853597641,
+              -0.09575608372688293,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 3.303618280634633,
+            "after": 2.593166691318041,
+            "ms": 46.481499914079905
+          },
+          "v2": {
+            "massLogMAE": 0.22822866677544576,
+            "gravityError": 2.4632193879270803,
+            "frictionMAE": 0.8023499530423706,
+            "probeRMSE": 0.22258372406396668,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.528,
+            "modelMs": 7.655,
+            "maxMassChange": 0.00018321350107464163,
+            "gravity": 9.771856307983398,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 12.226599967107177
+          }
+        }
+      },
+      {
+        "world": "reacher",
+        "shift": "mass",
+        "demo": "b43ab52dcfcbc5272eec833ff81db34b5e92ff9f8758e3ff0e9a95581d060d4b",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.4688250041232135,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 9.665371077953931e-05
+          },
+          "linear": {
+            "massLogMAE": 0.10184083324069215,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 1.7326652060808397e-05,
+            "simulations": 5,
+            "ms": 20.016100024804473
+          },
+          "motor_v2": {
+            "massLogMAE": 0.13997610571241653,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 2.4282277745998075e-05,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.3288488984107971,
+              -0.3288488984107971,
+              -0.3288488984107971,
+              -0.3288488984107971,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.0014987793057193782,
+            "after": 0.00037660147040778516,
+            "ms": 38.33240002859384
+          },
+          "v2": {
+            "massLogMAE": 0.4677455013369139,
+            "gravityError": 0.3467250442504888,
+            "frictionMAE": 0.004251855611801148,
+            "probeRMSE": 9.645197294060153e-05,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.522,
+            "modelMs": 11.176,
+            "maxMassChange": 0.0015339147489120686,
+            "gravity": 9.463274955749512,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 17.03700004145503
+          }
+        }
+      },
+      {
+        "world": "reacher",
+        "shift": "payload",
+        "demo": "c91ea7594786a086ee7b09c87e2bae8e70bcfd69df729eba3c6cc16f32558de0",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.21372182472615747,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 6.100343266594692e-05
+          },
+          "linear": {
+            "massLogMAE": 0.3257409194836357,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 2.4522286133796727e-05,
+            "simulations": 5,
+            "ms": 25.55309992749244
+          },
+          "motor_v2": {
+            "massLogMAE": 0.34943143828778767,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 3.3300071272108105e-05,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.2714192271232605,
+              0.2714192271232605,
+              0.2714192271232605,
+              0.2714192271232605,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.0009158451312787926,
+            "after": 0.00033524824509112536,
+            "ms": 49.573800060898066
+          },
+          "v2": {
+            "massLogMAE": 0.2148014791338062,
+            "gravityError": 0.34673839569091847,
+            "frictionMAE": 0.0042518675327301025,
+            "probeRMSE": 6.119574653218543e-05,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.597,
+            "modelMs": 10.497,
+            "maxMassChange": 0.0015339909961298304,
+            "gravity": 9.463261604309082,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.976800001226366
+          }
+        }
+      },
+      {
+        "world": "reacher",
+        "shift": "mixed",
+        "demo": "1950d17e4531603c492c0da55b023ae5fa25d368ace1c6275c7f1ff1e952862a",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.21901730240873707,
+            "gravityError": 4.4295426970816365,
+            "frictionMAE": 0.5174095895246185,
+            "probeRMSE": 2.6126566053811927e-05
+          },
+          "linear": {
+            "massLogMAE": 0.19129139701229375,
+            "gravityError": 4.4295426970816365,
+            "frictionMAE": 0.5174095895246185,
+            "probeRMSE": 1.824047932753697e-05,
+            "simulations": 5,
+            "ms": 26.65829996112734
+          },
+          "motor_v2": {
+            "massLogMAE": 0.1886994613110246,
+            "gravityError": 4.4295426970816365,
+            "frictionMAE": 0.5174095895246185,
+            "probeRMSE": 1.794152259499775e-05,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.060635682195425034,
+              0.060635682195425034,
+              0.060635682195425034,
+              0.060635682195425034,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.00022787082631127795,
+            "after": 3.4668115833172495e-05,
+            "ms": 45.16969993710518
+          },
+          "v2": {
+            "massLogMAE": 0.21935004708147113,
+            "gravityError": 4.776278231749606,
+            "frictionMAE": 0.5131577219918884,
+            "probeRMSE": 2.6265865087667052e-05,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.543,
+            "modelMs": 10.089,
+            "maxMassChange": 0.0015339909961298304,
+            "gravity": 9.463264465332031,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.532799996435642
+          }
+        }
+      },
+      {
+        "world": "pusher_v5",
+        "shift": "mass",
+        "demo": "b04bcea6d8bd74f1985c653cedab1f440a53d7df79aa9da1291336b84875d697",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.3985105100618443,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.03162914243934443
+          },
+          "linear": {
+            "massLogMAE": 8.021645627313088e-05,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 6.189700683433671e-06,
+            "simulations": 5,
+            "ms": 21.77660004235804
+          },
+          "motor_v2": {
+            "massLogMAE": 0.13140470352305555,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.009974679611420907,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.5299152135848999,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.325646045485474,
+            "after": 0.10440572713384857,
+            "ms": 48.16450004000217
+          },
+          "v2": {
+            "massLogMAE": 0.39923131633634606,
+            "gravityError": 0.2853963077068329,
+            "frictionMAE": 0.008695827722549454,
+            "probeRMSE": 0.09305884047357788,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.03,
+            "loadMs": 0.425,
+            "modelMs": 13.476,
+            "maxMassChange": 0.00209887537129827,
+            "gravity": -0.2853963077068329,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 19.276399980299175
+          }
+        }
+      },
+      {
+        "world": "pusher_v5",
+        "shift": "payload",
+        "demo": "99e003518b26ff0acdf02da605abedd6b4aeb3ee209ee88eeba1167c9129475e",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.059554661713692204,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0013096190051498798
+          },
+          "linear": {
+            "massLogMAE": 0.07245959543711315,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016578776820557544,
+            "simulations": 5,
+            "ms": 25.83060006145388
+          },
+          "motor_v2": {
+            "massLogMAE": 0.07299674466515849,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0016908175054359382,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.01613049954175949,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.024817278886328176,
+            "after": 0.021343460915401204,
+            "ms": 53.64709999412298
+          },
+          "v2": {
+            "massLogMAE": 0.06026806416299987,
+            "gravityError": 0.28403031826019287,
+            "frictionMAE": 0.008686213493347184,
+            "probeRMSE": 0.06270507618893975,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.03,
+            "loadMs": 0.496,
+            "modelMs": 13.241,
+            "maxMassChange": 0.002078309209246676,
+            "gravity": -0.28403031826019287,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 18.159699975512922
+          }
+        }
+      },
+      {
+        "world": "pusher_v5",
+        "shift": "mixed",
+        "demo": "86ad0fc979d3c351632d96159a5eac51e29ab23bc22cf0c5d62557311ec6c9d7",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.23308308376990872,
+            "gravityError": 0.0,
+            "frictionMAE": 0.6243390357023498,
+            "probeRMSE": 0.01614257434442868
+          },
+          "linear": {
+            "massLogMAE": 0.21051774845711593,
+            "gravityError": 0.0,
+            "frictionMAE": 0.6243390357023498,
+            "probeRMSE": 0.002996119237388578,
+            "simulations": 5,
+            "ms": 18.18690006621182
+          },
+          "motor_v2": {
+            "massLogMAE": 0.210517748457116,
+            "gravityError": 0.0,
+            "frictionMAE": 0.6243390357023498,
+            "probeRMSE": 0.003379559122439071,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              -0.17459483444690704,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.15597186385893966,
+            "after": 0.04362116803604631,
+            "ms": 41.04529996402562
+          },
+          "v2": {
+            "massLogMAE": 0.23305326956951986,
+            "gravityError": 0.2832321524620056,
+            "frictionMAE": 0.6310985368019362,
+            "probeRMSE": 0.048441464827625846,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.03,
+            "loadMs": 0.51,
+            "modelMs": 13.552,
+            "maxMassChange": 0.0020678408474816834,
+            "gravity": -0.2832321524620056,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 18.42380000744015
+          }
+        }
+      },
+      {
+        "world": "swimmer",
+        "shift": "mass",
+        "demo": "6a36bc6f7504e3b7928e8bc6c7bac598f423222b3652eb7ebc8c77ff5edc1d52",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.34929391950811034,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.015437387412062997
+          },
+          "linear": {
+            "massLogMAE": 0.012276848528592621,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0005454931245157632,
+            "simulations": 5,
+            "ms": 20.304700010456145
+          },
+          "motor_v2": {
+            "massLogMAE": 0.05011409730161313,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.0022312771138293446,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.2991798222064972,
+              -0.2991798222064972,
+              -0.2991798222064972,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.11832796034876793,
+            "after": 0.017023690872126386,
+            "ms": 41.608700063079596
+          },
+          "v2": {
+            "massLogMAE": 0.3483700763677744,
+            "gravityError": 0.09630722045898388,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.015382491661598134,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.537,
+            "modelMs": 9.728,
+            "maxMassChange": 0.0028888073781856427,
+            "gravity": 9.906307220458984,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.347099979408085
+          }
+        }
+      },
+      {
+        "world": "swimmer",
+        "shift": "payload",
+        "demo": "7c16bb00d3fd62700a3611389dac7cd2387efb0c3a05a5b51f9a1abd95d69843",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.20110349589165258,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.015377913134171882
+          },
+          "linear": {
+            "massLogMAE": 0.27942194109476876,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.012817406578870835,
+            "simulations": 5,
+            "ms": 20.98809997551143
+          },
+          "motor_v2": {
+            "massLogMAE": 0.28574343257721474,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.012942665240022501,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              0.2539198100566864,
+              0.2539198100566864,
+              0.2539198100566864,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.13502535343382877,
+            "after": 0.10357224314696166,
+            "ms": 41.60330002196133
+          },
+          "v2": {
+            "massLogMAE": 0.20241198037924477,
+            "gravityError": 0.09509128570556591,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.015401698062025303,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.493,
+            "modelMs": 10.604,
+            "maxMassChange": 0.0027507036316735123,
+            "gravity": 9.905091285705566,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.588900074362755
+          }
+        }
+      },
+      {
+        "world": "swimmer",
+        "shift": "mixed",
+        "demo": "98b7da25ed66da88974eec655578efb75cf17bdd0ea3b6581a5ef1d0aee13f55",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.2837347399573111,
+            "gravityError": 5.074944884234231,
+            "frictionMAE": 0.45144737300652715,
+            "probeRMSE": 0.012992273576365222
+          },
+          "linear": {
+            "massLogMAE": 0.2687456381755746,
+            "gravityError": 5.074944884234231,
+            "frictionMAE": 0.45144737300652715,
+            "probeRMSE": 0.012615694023707026,
+            "simulations": 5,
+            "ms": 19.49209999293089
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2664917855342808,
+            "gravityError": 5.074944884234231,
+            "frictionMAE": 0.45144737300652715,
+            "probeRMSE": 0.012583690279928656,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                false,
+                false
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.05172886326909065,
+              -0.05172886326909065,
+              -0.05172886326909065,
+              0.0,
+              0.0
+            ],
+            "simulations": 5,
+            "before": 0.09196981608608185,
+            "after": 0.090234497219447,
+            "ms": 41.49070009589195
+          },
+          "v2": {
+            "massLogMAE": 0.2831973434587277,
+            "gravityError": 4.979414908343118,
+            "frictionMAE": 0.45144737300652715,
+            "probeRMSE": 0.012963425670247728,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.09,
+            "loadMs": 0.551,
+            "modelMs": 10.551,
+            "maxMassChange": 0.002807595089701409,
+            "gravity": 9.905529975891113,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 15.890500042587519
+          }
+        }
+      },
+      {
+        "world": "half_cheetah",
+        "shift": "mass",
+        "demo": "d5331f2c8f0a3e8a02f551f1a32435d532d9a61fc7fa83dd9f3df016417466e4",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.37575761450441664,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.024671524708967784
+          },
+          "linear": {
+            "massLogMAE": 0.04384450265565282,
+            "gravityError": 0.24280297088375669,
+            "frictionMAE": 0.08221685202567547,
+            "probeRMSE": 0.02055386029282915,
+            "simulations": 5,
+            "ms": 17.369500012136996
+          },
+          "motor_v2": {
+            "massLogMAE": 0.37575761450441664,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.024671524708967784,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.5585221648216248,
+              0.5585221648216248,
+              0.5585221648216248,
+              0.5585221648216248,
+              0.5585221648216248,
+              0.5585221648216248,
+              0.5585221648216248,
+              0.02813255973160267,
+              -0.31787243485450745
+            ],
+            "simulations": 5,
+            "before": 0.3254469297926347,
+            "after": 0.4201973530959086,
+            "ms": 39.00739992968738
+          },
+          "v2": {
+            "massLogMAE": 0.37562674057880624,
+            "gravityError": 0.02394908905029247,
+            "frictionMAE": 0.003220801220999819,
+            "probeRMSE": 0.02457526170518329,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.557,
+            "modelMs": 12.493,
+            "maxMassChange": 0.0004097433120728855,
+            "gravity": 9.833949089050293,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 17.601200030185282
+          }
+        }
+      },
+      {
+        "world": "half_cheetah",
+        "shift": "payload",
+        "demo": "9460076b0cf309c79f3c39d4af43a2c38209dbbc8b4479adc0b0f1d0feae0ac3",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.09495951668545766,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.019776986848590482
+          },
+          "linear": {
+            "massLogMAE": 0.18224759305846885,
+            "gravityError": 0.34498331510959446,
+            "frictionMAE": 0.033268406825123664,
+            "probeRMSE": 0.017479999115090097,
+            "simulations": 5,
+            "ms": 17.377100070007145
+          },
+          "motor_v2": {
+            "massLogMAE": 0.19285639915136515,
+            "gravityError": 0.3516821714332803,
+            "frictionMAE": 0.040150638796499105,
+            "probeRMSE": 0.018084464801615446,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.1370556354522705,
+              0.1370556354522705,
+              0.1370556354522705,
+              0.1370556354522705,
+              0.1370556354522705,
+              0.1370556354522705,
+              0.1370556354522705,
+              -0.03650772571563721,
+              -0.10577904433012009
+            ],
+            "simulations": 5,
+            "before": 0.1421346281088375,
+            "after": 0.06639116900733794,
+            "ms": 41.60160000901669
+          },
+          "v2": {
+            "massLogMAE": 0.09514522025307479,
+            "gravityError": 0.019238891601562003,
+            "frictionMAE": 0.003299403190612788,
+            "probeRMSE": 0.01887297583087148,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.725,
+            "modelMs": 15.714,
+            "maxMassChange": 0.00035982514092314233,
+            "gravity": 9.829238891601562,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 22.590900072827935
+          }
+        }
+      },
+      {
+        "world": "half_cheetah",
+        "shift": "mixed",
+        "demo": "23875779fea4e43fc3f8aae90d958be98ec0e5a547e2505bd5fd32524157c3a9",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.18031874080756086,
+            "gravityError": 2.5467960885261096,
+            "frictionMAE": 0.25774594810242046,
+            "probeRMSE": 0.026407577636005347
+          },
+          "linear": {
+            "massLogMAE": 0.21456942513013594,
+            "gravityError": 2.072739572592045,
+            "frictionMAE": 0.026392163513360822,
+            "probeRMSE": 0.01212038192046243,
+            "simulations": 5,
+            "ms": 17.30810001026839
+          },
+          "motor_v2": {
+            "massLogMAE": 0.2089195586132074,
+            "gravityError": 2.03931836358057,
+            "frictionMAE": 0.06253213756707443,
+            "probeRMSE": 0.011618141903769672,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.21564310789108276,
+              -0.05311669781804085,
+              0.3974561393260956
+            ],
+            "simulations": 5,
+            "before": 0.22468075591498604,
+            "after": 0.09579638258054661,
+            "ms": 38.81469997577369
+          },
+          "v2": {
+            "massLogMAE": 0.18039901895074323,
+            "gravityError": 2.570883460352281,
+            "frictionMAE": 0.2563582407100458,
+            "probeRMSE": 0.026085557394812338,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.523,
+            "modelMs": 12.663,
+            "maxMassChange": 0.0004010229575923674,
+            "gravity": 9.834087371826172,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 17.26950006559491
+          }
+        }
+      },
+      {
+        "world": "ant",
+        "shift": "mass",
+        "demo": "7fb1664806dd84d1144aaaa0324e59a1e63099b8f56fc8fe07a0485569d0d9c8",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.47879084777680625,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.03197029037508968
+          },
+          "linear": {
+            "massLogMAE": 0.47879084777680625,
+            "gravityError": 0.40035369482732897,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.04035077393267354,
+            "simulations": 5,
+            "ms": 73.24150006752461
+          },
+          "motor_v2": {
+            "massLogMAE": 0.43741607126442195,
+            "gravityError": 0.007410276395500404,
+            "frictionMAE": 0.00825684536706639,
+            "probeRMSE": 0.07267750778235883,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.041374776512384415,
+              -0.0007556652999483049,
+              0.008222944103181362
+            ],
+            "simulations": 5,
+            "before": 1.483865529127737,
+            "after": 1.3931874280477257,
+            "ms": 103.32660004496574
+          },
+          "v2": {
+            "massLogMAE": 0.4785433258569593,
+            "gravityError": 0.16637187957763722,
+            "frictionMAE": 0.004844235522406442,
+            "probeRMSE": 0.03670461551786753,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.604,
+            "modelMs": 17.636,
+            "maxMassChange": 0.0006720761040098777,
+            "gravity": 9.643628120422363,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 31.613500090315938
+          }
+        }
+      },
+      {
+        "world": "ant",
+        "shift": "payload",
+        "demo": "7054a19af4f6dac40570b9fb8876db5fcdaadc9e9a93bafc4bf91d698aac7788",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.06717400929424538,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.07911859094647943
+          },
+          "linear": {
+            "massLogMAE": 0.06717400929424538,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.07911859094647943,
+            "simulations": 5,
+            "ms": 60.5463000247255
+          },
+          "motor_v2": {
+            "massLogMAE": 0.06717400929424538,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.07911859094647943,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.0041291541419923306,
+              0.009383700788021088,
+              0.0011023016413673759
+            ],
+            "simulations": 5,
+            "before": 1.0143082937138412,
+            "after": 1.8955676815257034,
+            "ms": 73.38340010028332
+          },
+          "v2": {
+            "massLogMAE": 0.06785343404165636,
+            "gravityError": 0.23098140716552784,
+            "frictionMAE": 0.005230792931147984,
+            "probeRMSE": 0.08205673953876592,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.541,
+            "modelMs": 16.492,
+            "maxMassChange": 0.0011218079783527068,
+            "gravity": 9.579018592834473,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 27.62000006623566
+          }
+        }
+      },
+      {
+        "world": "ant",
+        "shift": "mixed",
+        "demo": "2a40b3bb9310be8bc7a8bb16aaba69e510e5ccebb380651ba545c0f0a7e0bba8",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.22179117265850518,
+            "gravityError": 4.557603191689029,
+            "frictionMAE": 0.3704297143765694,
+            "probeRMSE": 0.13130959831704683
+          },
+          "linear": {
+            "massLogMAE": 0.23870582379776678,
+            "gravityError": 4.382917221365863,
+            "frictionMAE": 0.42558483387323504,
+            "probeRMSE": 0.1487443979202944,
+            "simulations": 5,
+            "ms": 49.83709997031838
+          },
+          "motor_v2": {
+            "massLogMAE": 0.22179117265850518,
+            "gravityError": 4.557603191689029,
+            "frictionMAE": 0.3704297143765694,
+            "probeRMSE": 0.13130959831704683,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": false,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              -0.12469784170389175,
+              0.027840182185173035,
+              -0.10807276517152786
+            ],
+            "simulations": 5,
+            "before": 3.2980317721617034,
+            "after": 4.965690719688488,
+            "ms": 79.1564000537619
+          },
+          "v2": {
+            "massLogMAE": 0.22184787164950986,
+            "gravityError": 4.804664501503483,
+            "frictionMAE": 0.36500469545294617,
+            "probeRMSE": 0.1661946053465038,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.594,
+            "modelMs": 16.632,
+            "maxMassChange": 0.0011606083753548102,
+            "gravity": 9.562938690185547,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 27.51459996215999
+          }
+        }
+      },
+      {
+        "world": "hopper",
+        "shift": "mass",
+        "demo": "dd3607aee8ed967f953d2d917d6dbdbffd84ebba50a410ce74973290df730606",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.34107145421205143,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.10228845947821044
+          },
+          "linear": {
+            "massLogMAE": 0.03393125989754888,
+            "gravityError": 2.091935483550367,
+            "frictionMAE": 0.34689510972168325,
+            "probeRMSE": 0.09662046734228627,
+            "simulations": 5,
+            "ms": 108.48489997442812
+          },
+          "motor_v2": {
+            "massLogMAE": 0.19849888734517676,
+            "gravityError": 0.14806293574443252,
+            "frictionMAE": 0.4876991858862634,
+            "probeRMSE": 0.09748857755759638,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.1425725668668747,
+              0.1425725668668747,
+              0.1425725668668747,
+              0.1425725668668747,
+              0.014980294741690159,
+              0.356139212846756
+            ],
+            "simulations": 5,
+            "before": 2.2335703688949957,
+            "after": 1.3013674125625083,
+            "ms": 148.05079996585846
+          },
+          "v2": {
+            "massLogMAE": 0.34098850459825175,
+            "gravityError": 0.005062522888183096,
+            "frictionMAE": 0.20219195842742915,
+            "probeRMSE": 0.0879867907255791,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.551,
+            "modelMs": 11.369,
+            "maxMassChange": 0.00012358920209165625,
+            "gravity": 9.815062522888184,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 33.41480006929487
+          }
+        }
+      },
+      {
+        "world": "hopper",
+        "shift": "payload",
+        "demo": "7b5770d3a1d20b719d56a2ddec160767e96ad4f34f0343cfa57f0f90169bca50",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.1458592508420697,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.13693837283720087
+          },
+          "linear": {
+            "massLogMAE": 0.2180668008912801,
+            "gravityError": 1.2035597030157472,
+            "frictionMAE": 0.24489026232146846,
+            "probeRMSE": 0.10911907839037344,
+            "simulations": 5,
+            "ms": 118.7181998975575
+          },
+          "motor_v2": {
+            "massLogMAE": 0.20291315209720043,
+            "gravityError": 0.3324708632927127,
+            "frictionMAE": 0.2716054977916239,
+            "probeRMSE": 0.12266379909170515,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.11410780251026154,
+              0.11410780251026154,
+              0.11410780251026154,
+              0.11410780251026154,
+              -0.03447863087058067,
+              0.21369944512844086
+            ],
+            "simulations": 5,
+            "before": 1.2953706853360991,
+            "after": 0.5505548309369358,
+            "ms": 165.95920000690967
+          },
+          "v2": {
+            "massLogMAE": 0.1459694044258172,
+            "gravityError": 0.05362552642822216,
+            "frictionMAE": 0.2022278523445129,
+            "probeRMSE": 0.11715175449325303,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.546,
+            "modelMs": 12.858,
+            "maxMassChange": 0.00023080044394996335,
+            "gravity": 9.863625526428223,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 35.43960000388324
+          }
+        }
+      },
+      {
+        "world": "hopper",
+        "shift": "mixed",
+        "demo": "e46464be586b8ec74259ce0245e91149c15da0da56ed679e414161abe5b432e7",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.17142701890388418,
+            "gravityError": 2.850260604503001,
+            "frictionMAE": 0.8789984533170697,
+            "probeRMSE": 0.09320420538706631
+          },
+          "linear": {
+            "massLogMAE": 0.17142701890388418,
+            "gravityError": 0.549544266779816,
+            "frictionMAE": 0.28849455800802715,
+            "probeRMSE": 0.08664840916389698,
+            "simulations": 5,
+            "ms": 110.65829999279231
+          },
+          "motor_v2": {
+            "massLogMAE": 0.35937379265113323,
+            "gravityError": 3.1053507393864113,
+            "frictionMAE": 0.1078773350150783,
+            "probeRMSE": 0.1438381686596133,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.41007354855537415,
+              -0.41007354855537415,
+              -0.41007354855537415,
+              -0.41007354855537415,
+              0.025670740753412247,
+              0.6236258745193481
+            ],
+            "simulations": 5,
+            "before": 2.5352685503328924,
+            "after": 1.719269391563011,
+            "ms": 149.90530000068247
+          },
+          "v2": {
+            "massLogMAE": 0.17138537987764388,
+            "gravityError": 2.878863624217356,
+            "frictionMAE": 1.0766770455221173,
+            "probeRMSE": 0.10018091655357494,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.3,
+            "loadMs": 0.548,
+            "modelMs": 11.356,
+            "maxMassChange": 0.00011130142291415623,
+            "gravity": 9.838603019714355,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 33.26230007223785
+          }
+        }
+      },
+      {
+        "world": "walker2d_v5",
+        "shift": "mass",
+        "demo": "fcc4fccf77bcf686d4ce5d251f15473a76b6560748eb88d75aea979b8daa4d19",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.4073258811823411,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.21063727388841524
+          },
+          "linear": {
+            "massLogMAE": 0.4117841336079116,
+            "gravityError": 2.4207686215545783,
+            "frictionMAE": 0.06298815515633534,
+            "probeRMSE": 0.26970632989399534,
+            "simulations": 5,
+            "ms": 148.5740999924019
+          },
+          "motor_v2": {
+            "massLogMAE": 0.3018528619996591,
+            "gravityError": 1.8298661947335466,
+            "frictionMAE": 0.102371619459683,
+            "probeRMSE": 0.1961033332263601,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.10547301918268204,
+              -0.20644709467887878,
+              0.08709195256233215
+            ],
+            "simulations": 5,
+            "before": 1.3847165911479076,
+            "after": 1.0703759142107243,
+            "ms": 199.08599997870624
+          },
+          "v2": {
+            "massLogMAE": 0.40766666609009017,
+            "gravityError": 0.027190628051757315,
+            "frictionMAE": 0.22706729024648664,
+            "probeRMSE": 0.27804493901563004,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.556,
+            "modelMs": 14.981,
+            "maxMassChange": 0.0007831903276529495,
+            "gravity": 9.837190628051758,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 45.76529993209988
+          }
+        }
+      },
+      {
+        "world": "walker2d_v5",
+        "shift": "payload",
+        "demo": "9eecc7ad668e88086d91e600f3269fbb599aca61df8935ef436f7d398138b852",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.10476476228187644,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.226553142187853
+          },
+          "linear": {
+            "massLogMAE": 0.1751732105392734,
+            "gravityError": 0.6598962459263316,
+            "frictionMAE": 0.06239056449841608,
+            "probeRMSE": 0.09150220264996899,
+            "simulations": 5,
+            "ms": 165.4809000901878
+          },
+          "motor_v2": {
+            "massLogMAE": 0.1947220506152243,
+            "gravityError": 0.09026724234001371,
+            "frictionMAE": 0.048992954044968465,
+            "probeRMSE": 0.0612273350952876,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.125940203666687,
+              0.125940203666687,
+              0.125940203666687,
+              0.125940203666687,
+              0.125940203666687,
+              0.125940203666687,
+              0.125940203666687,
+              -0.009244149550795555,
+              -0.04452602565288544
+            ],
+            "simulations": 5,
+            "before": 0.6924779052453005,
+            "after": 0.5527310039509906,
+            "ms": 192.94319988694042
+          },
+          "v2": {
+            "massLogMAE": 0.10490920065152642,
+            "gravityError": 0.04889434814453075,
+            "frictionMAE": 0.2276791989803314,
+            "probeRMSE": 0.149336149369314,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.538,
+            "modelMs": 12.908,
+            "maxMassChange": 0.00031139470957963766,
+            "gravity": 9.858894348144531,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 44.6403999812901
+          }
+        }
+      },
+      {
+        "world": "walker2d_v5",
+        "shift": "mixed",
+        "demo": "6a84e22c34a7d353c2f0f84f98fde7b96c20351d678f1d70659e9458fc5daa1c",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.14389270800285933,
+            "gravityError": 4.659365544941243,
+            "frictionMAE": 0.5961758235446615,
+            "probeRMSE": 0.27808729426538425
+          },
+          "linear": {
+            "massLogMAE": 0.1623504027400673,
+            "gravityError": 3.4074160688346424,
+            "frictionMAE": 0.7646147001495168,
+            "probeRMSE": 0.2605845482761776,
+            "simulations": 5,
+            "ms": 149.1471000481397
+          },
+          "motor_v2": {
+            "massLogMAE": 0.20490144893068682,
+            "gravityError": 2.9681512691061425,
+            "frictionMAE": 0.5731620894526548,
+            "probeRMSE": 0.05295738916987082,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.16603399813175201,
+              0.16603399813175201,
+              0.16603399813175201,
+              0.16603399813175201,
+              0.16603399813175201,
+              0.16603399813175201,
+              0.16603399813175201,
+              0.1590503454208374,
+              -0.020668787881731987
+            ],
+            "simulations": 5,
+            "before": 1.1243095504411065,
+            "after": 0.659946083070385,
+            "ms": 208.0845000455156
+          },
+          "v2": {
+            "massLogMAE": 0.14391556663177654,
+            "gravityError": 4.636540837909994,
+            "frictionMAE": 0.3738148713461562,
+            "probeRMSE": 0.1600424077950063,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 51.95,
+            "loadMs": 0.663,
+            "modelMs": 13.123,
+            "maxMassChange": 0.00029302427133570674,
+            "gravity": 9.83282470703125,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 44.07970001921058
+          }
+        }
+      },
+      {
+        "world": "humanoid",
+        "shift": "mass",
+        "demo": "615894bf4416e9ed1df41b52cec9f5493359da9efe389e2ad25a05d97a1c7a6d",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.38757618269413147,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.2297456906313873
+          },
+          "linear": {
+            "massLogMAE": 0.34757618269413165,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.22235520441877288,
+            "simulations": 5,
+            "ms": 253.37859999854118
+          },
+          "motor_v2": {
+            "massLogMAE": 0.3077285786578005,
+            "gravityError": 0.5036551079192861,
+            "frictionMAE": 0.05346799096894561,
+            "probeRMSE": 0.2516845588148849,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.07984760403633118,
+              0.05006648227572441,
+              -0.05495049059391022
+            ],
+            "simulations": 5,
+            "before": 1.0948975532980205,
+            "after": 0.6690179972684203,
+            "ms": 305.9831999707967
+          },
+          "v2": {
+            "massLogMAE": 0.3872742350021754,
+            "gravityError": 0.07388347625732372,
+            "frictionMAE": 0.00014256768756442599,
+            "probeRMSE": 0.22668297373113996,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.545,
+            "modelMs": 15.997,
+            "maxMassChange": 0.0016096656695490097,
+            "gravity": 9.883883476257324,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 67.42530001793057
+          }
+        }
+      },
+      {
+        "world": "humanoid",
+        "shift": "payload",
+        "demo": "b3fdafb80b57b027f6a727b10e6fc0dd00acc528c59c12e014d9db0790e05b3f",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.05315136206731552,
+            "gravityError": 0.0,
+            "frictionMAE": 0.0,
+            "probeRMSE": 0.039771324243785905
+          },
+          "linear": {
+            "massLogMAE": 0.09652147279855455,
+            "gravityError": 0.13826265522458847,
+            "frictionMAE": 0.06381472620334505,
+            "probeRMSE": 0.04059224490386855,
+            "simulations": 5,
+            "ms": 270.29270003549755
+          },
+          "motor_v2": {
+            "massLogMAE": 0.07070213942467363,
+            "gravityError": 0.07429861585613651,
+            "frictionMAE": 0.03760849499933472,
+            "probeRMSE": 0.03882326275350722,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              0.02074182778596878,
+              -0.007602589670568705,
+              -0.038333941251039505
+            ],
+            "simulations": 5,
+            "before": 0.6941617193433541,
+            "after": 0.6289813550824775,
+            "ms": 300.218699965626
+          },
+          "v2": {
+            "massLogMAE": 0.05358516245845552,
+            "gravityError": 0.07063526153564403,
+            "frictionMAE": 7.765822940402561e-05,
+            "probeRMSE": 0.04245563128419691,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.547,
+            "modelMs": 16.723,
+            "maxMassChange": 0.00122669592486635,
+            "gravity": 9.880635261535645,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 67.84589996095747
+          }
+        }
+      },
+      {
+        "world": "humanoid",
+        "shift": "mixed",
+        "demo": "25ffd9727dc7f826b68afcc4009030462a9d18930cc969e8e9631c11840f7ef9",
+        "results": {
+          "nominal": {
+            "massLogMAE": 0.0941266512360372,
+            "gravityError": 2.3931791302726086,
+            "frictionMAE": 0.5438871287264327,
+            "probeRMSE": 0.13043755711870125
+          },
+          "linear": {
+            "massLogMAE": 0.15844114822983357,
+            "gravityError": 1.0388375739111417,
+            "frictionMAE": 0.5795975494643051,
+            "probeRMSE": 0.09085928418593174,
+            "simulations": 5,
+            "ms": 252.30219995137304
+          },
+          "motor_v2": {
+            "massLogMAE": 0.09053959212859565,
+            "gravityError": 1.7375467255411223,
+            "frictionMAE": 0.7736441144924402,
+            "probeRMSE": 0.0937132356018973,
+            "estimator": "motor-v2",
+            "localMass": false,
+            "accepted": true,
+            "supported": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ],
+            "proposedLogRatios": [
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06678391993045807,
+              -0.06917117536067963,
+              -0.26104921102523804
+            ],
+            "simulations": 5,
+            "before": 1.7612935828614682,
+            "after": 1.4615351044629639,
+            "ms": 337.60550001170486
+          },
+          "v2": {
+            "massLogMAE": 0.09418274933394206,
+            "gravityError": 2.452758445458155,
+            "frictionMAE": 0.5440945793812043,
+            "probeRMSE": 0.1299373772247448,
+            "weights": "0e575dbe8ae535bf3290bfe8143f93a29eea577a6a1e8fff03df8cfbf08ac64c",
+            "parameters": 5240848,
+            "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+            "peakMiB": 53.25,
+            "loadMs": 0.562,
+            "modelMs": 15.943,
+            "maxMassChange": 0.0015528504112238828,
+            "gravity": 9.869579315185547,
+            "maxForce": null,
+            "simulations": 1,
+            "ms": 70.26830001268536
+          }
+        }
+      }
+    ],
+    "summary": {
+      "nominal": {
+        "massLogMAE": 0.2280012189444885,
+        "probeRMSE": 0.059444957595132665,
+        "gravityError": 0.0,
+        "frictionMAE": 0.0,
+        "medianMs": 0.0,
+        "betterThanNominal": 0
+      },
+      "linear": {
+        "massLogMAE": 0.18676949503538132,
+        "probeRMSE": 0.040528637000390645,
+        "gravityError": 0.4749489808035725,
+        "frictionMAE": 0.04782948566176987,
+        "medianMs": 26.964800024870783,
+        "betterThanNominal": 23
+      },
+      "motor_v2": {
+        "massLogMAE": 0.2097186535351617,
+        "probeRMSE": 0.04337615001040698,
+        "gravityError": 0.2402668995185726,
+        "frictionMAE": 0.044571796420733785,
+        "medianMs": 51.610450027510524,
+        "betterThanNominal": 21
+      },
+      "v2": {
+        "massLogMAE": 0.2280828721353772,
+        "probeRMSE": 0.08502176513217252,
+        "gravityError": 0.2191629981994634,
+        "frictionMAE": 0.008691020607948319,
+        "medianMs": 19.86284996382892,
+        "betterThanNominal": 15
+      }
+    }
+  },
+  "peakAllocatedMiB": 53.24658203125
+}

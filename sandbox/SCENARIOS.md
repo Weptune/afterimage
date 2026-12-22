@@ -37,12 +37,13 @@ Combine up to six conditions with **and**. Use **then** or **before** between co
 
 ## Choose a search method
 
-Use **Search** under the prompt. Start with **Native physics** for reliability. All three methods first try holding the current controls. If holding works, no model loads. The trial budget includes the hold and counts distinct action proposals. The total time includes planning and the final native replay or cleanup, ending before playback.
+Use **Search** under the prompt. Start with **Native physics** for reliability. The trial budget includes holding the current controls. The proposal method prepares its shortlist before checking the hold and counts probes separately. The total time includes planning and the final native replay or cleanup, ending before playback.
 
 | Search | How it chooses what to test |
 |---|---|
 | Native physics | Runs each proposal at the model's authored timestep and uses the results to refine later commands. |
 | Fast physics | Simulates up to 12 candidates at a time on a separate copy with roughly four times the timestep. Sends the top quarter to the native solver. |
+| [Action proposals](PLANNING.md) | Tests an untrained shortlist from 4,096 approximate futures. Use direct actuator controls, 3 stages and 2–129 trials. Native probes are extra. |
 | V2 + physics | Uses the same shortlist with mass, inertia scaling, sliding friction and gravity estimated from the held motion by frozen V2. Requires CUDA, the project PyTorch environment and the [bundled checkpoint](../artifacts/gen2-live/v2-5m.pt). |
 
 Fast and V2 search can discard valid solutions. Both rank by the prompt's loss. They use full native results for subsequent refinement and acceptance. Direct actuator drafts run across four CPU threads. PD drafts recompute feedback on the coarser clock. The authored model remains unchanged. The draft supports up to 160 non-world bodies and 1,500 geoms, with an additional memory limit. Select native physics for larger scenes. Saving a solved timeline records actual controls and the prompt. Replaying the result requires no GPU.
