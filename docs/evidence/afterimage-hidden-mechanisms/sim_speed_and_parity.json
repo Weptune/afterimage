@@ -1,0 +1,439 @@
+{
+  "speed": {
+    "cpu_backends": {
+      "inverted_pendulum": {
+        "nq": 2,
+        "nv": 2,
+        "nu": 1,
+        "dt": 0.02,
+        "py_cb_steps_per_s": 20626.8,
+        "native_rollout": {
+          "1": {
+            "wall_s": 0.1037,
+            "steps_per_s": 92607.3,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.033,
+            "steps_per_s": 291011.4,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0314,
+            "steps_per_s": 305396.9,
+            "valid": 64
+          }
+        },
+        "c_passive_rollout": {
+          "1": {
+            "wall_s": 0.1172,
+            "steps_per_s": 81886.1,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0394,
+            "steps_per_s": 243820.1,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0398,
+            "steps_per_s": 241500.9,
+            "valid": 64
+          }
+        },
+        "speedup_c12_vs_py": 11.71
+      },
+      "half_cheetah": {
+        "nq": 9,
+        "nv": 9,
+        "nu": 6,
+        "dt": 0.01,
+        "py_cb_steps_per_s": 9908.9,
+        "native_rollout": {
+          "1": {
+            "wall_s": 0.0834,
+            "steps_per_s": 115081.1,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0315,
+            "steps_per_s": 304662.3,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0291,
+            "steps_per_s": 330277.1,
+            "valid": 64
+          }
+        },
+        "c_passive_rollout": {
+          "1": {
+            "wall_s": 0.0861,
+            "steps_per_s": 111453.3,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.036,
+            "steps_per_s": 266670.4,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0332,
+            "steps_per_s": 289385.0,
+            "valid": 64
+          }
+        },
+        "speedup_c12_vs_py": 29.2
+      },
+      "hopper": {
+        "nq": 6,
+        "nv": 6,
+        "nu": 3,
+        "dt": 0.002,
+        "py_cb_steps_per_s": 4853.2,
+        "native_rollout": {
+          "1": {
+            "wall_s": 0.1801,
+            "steps_per_s": 53299.5,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0487,
+            "steps_per_s": 197076.7,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0475,
+            "steps_per_s": 202107.4,
+            "valid": 64
+          }
+        },
+        "c_passive_rollout": {
+          "1": {
+            "wall_s": 0.1855,
+            "steps_per_s": 51746.9,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0522,
+            "steps_per_s": 184051.9,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0544,
+            "steps_per_s": 176546.2,
+            "valid": 64
+          }
+        },
+        "speedup_c12_vs_py": 36.38
+      },
+      "humanoid": {
+        "nq": 24,
+        "nv": 23,
+        "nu": 17,
+        "dt": 0.003,
+        "py_cb_steps_per_s": 4239.9,
+        "native_rollout": {
+          "1": {
+            "wall_s": 0.4275,
+            "steps_per_s": 22454.1,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.1253,
+            "steps_per_s": 76603.3,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.1143,
+            "steps_per_s": 84010.7,
+            "valid": 64
+          }
+        },
+        "c_passive_rollout": {
+          "1": {
+            "wall_s": 0.4151,
+            "steps_per_s": 23128.9,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.1315,
+            "steps_per_s": 72980.8,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.1299,
+            "steps_per_s": 73900.4,
+            "valid": 64
+          }
+        },
+        "speedup_c12_vs_py": 17.43
+      },
+      "proc_serial_arm": {
+        "nq": 4,
+        "nv": 4,
+        "nu": 4,
+        "dt": 0.01,
+        "py_cb_steps_per_s": 4325.4,
+        "native_rollout": {
+          "1": {
+            "wall_s": 0.2165,
+            "steps_per_s": 44346.3,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0612,
+            "steps_per_s": 156961.0,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0528,
+            "steps_per_s": 181989.5,
+            "valid": 64
+          }
+        },
+        "c_passive_rollout": {
+          "1": {
+            "wall_s": 0.2229,
+            "steps_per_s": 43071.3,
+            "valid": 64
+          },
+          "6": {
+            "wall_s": 0.0637,
+            "steps_per_s": 150797.1,
+            "valid": 64
+          },
+          "12": {
+            "wall_s": 0.0592,
+            "steps_per_s": 162034.6,
+            "valid": 64
+          }
+        },
+        "speedup_c12_vs_py": 37.46
+      }
+    },
+    "mujoco_warp_gpu": {
+      "available": true,
+      "device": "cuda:0",
+      "warp_version": "1.20.1",
+      "machines": {
+        "inverted_pendulum": {
+          "64": {
+            "ok": true,
+            "compile_warmup_s": 24.372,
+            "wall_s_with_transfers": 3.5189,
+            "steps_per_s_with_transfers": 2728.1,
+            "wall_s_gpu_resident": 4.0633,
+            "steps_per_s_gpu_resident": 2362.6,
+            "finite": true
+          },
+          "256": {
+            "ok": true,
+            "compile_warmup_s": 0.061,
+            "wall_s_with_transfers": 4.3759,
+            "steps_per_s_with_transfers": 8775.3,
+            "wall_s_gpu_resident": 5.8874,
+            "steps_per_s_gpu_resident": 6522.4,
+            "finite": true
+          },
+          "1024": {
+            "ok": true,
+            "compile_warmup_s": 0.094,
+            "wall_s_with_transfers": 6.0364,
+            "steps_per_s_with_transfers": 25445.6,
+            "wall_s_gpu_resident": 5.8587,
+            "steps_per_s_gpu_resident": 26217.5,
+            "finite": true
+          }
+        },
+        "half_cheetah": {
+          "64": {
+            "ok": true,
+            "compile_warmup_s": 8.014,
+            "wall_s_with_transfers": 1.8093,
+            "steps_per_s_with_transfers": 5306.1,
+            "wall_s_gpu_resident": 1.8963,
+            "steps_per_s_gpu_resident": 5062.5,
+            "finite": true
+          },
+          "256": {
+            "ok": true,
+            "compile_warmup_s": 0.034,
+            "wall_s_with_transfers": 1.9701,
+            "steps_per_s_with_transfers": 19491.2,
+            "wall_s_gpu_resident": 1.5201,
+            "steps_per_s_gpu_resident": 25261.1,
+            "finite": true
+          },
+          "1024": {
+            "ok": true,
+            "compile_warmup_s": 0.028,
+            "wall_s_with_transfers": 1.6155,
+            "steps_per_s_with_transfers": 95078.7,
+            "wall_s_gpu_resident": 1.5295,
+            "steps_per_s_gpu_resident": 100423.2,
+            "finite": true
+          }
+        },
+        "hopper": {
+          "64": {
+            "ok": true,
+            "compile_warmup_s": 5.618,
+            "wall_s_with_transfers": 6.9249,
+            "steps_per_s_with_transfers": 1386.3,
+            "wall_s_gpu_resident": 6.1621,
+            "steps_per_s_gpu_resident": 1557.9,
+            "finite": true
+          },
+          "256": {
+            "ok": true,
+            "compile_warmup_s": 0.173,
+            "wall_s_with_transfers": 5.4367,
+            "steps_per_s_with_transfers": 7063.0,
+            "wall_s_gpu_resident": 4.5489,
+            "steps_per_s_gpu_resident": 8441.5,
+            "finite": true
+          },
+          "1024": {
+            "ok": true,
+            "compile_warmup_s": 0.104,
+            "wall_s_with_transfers": 5.0936,
+            "steps_per_s_with_transfers": 30155.2,
+            "wall_s_gpu_resident": 5.0087,
+            "steps_per_s_gpu_resident": 30666.9,
+            "finite": true
+          }
+        },
+        "humanoid": {
+          "64": {
+            "ok": false,
+            "error": "NotImplementedError: mjSOL_PGS is unsupported."
+          },
+          "256": {
+            "ok": false,
+            "error": "NotImplementedError: mjSOL_PGS is unsupported."
+          },
+          "1024": {
+            "ok": false,
+            "error": "NotImplementedError: mjSOL_PGS is unsupported."
+          }
+        },
+        "proc_serial_arm": {
+          "64": {
+            "ok": true,
+            "compile_warmup_s": 30.04,
+            "wall_s_with_transfers": 7.0419,
+            "steps_per_s_with_transfers": 1363.3,
+            "wall_s_gpu_resident": 8.9307,
+            "steps_per_s_gpu_resident": 1074.9,
+            "finite": true
+          },
+          "256": {
+            "ok": true,
+            "compile_warmup_s": 0.23,
+            "wall_s_with_transfers": 8.9878,
+            "steps_per_s_with_transfers": 4272.5,
+            "wall_s_gpu_resident": 9.7564,
+            "steps_per_s_gpu_resident": 3935.9,
+            "finite": true
+          },
+          "1024": {
+            "ok": true,
+            "compile_warmup_s": 0.376,
+            "wall_s_with_transfers": 11.7313,
+            "steps_per_s_with_transfers": 13093.2,
+            "wall_s_gpu_resident": 10.676,
+            "steps_per_s_gpu_resident": 14387.4,
+            "finite": true
+          }
+        }
+      }
+    }
+  },
+  "parity_1000_clips": {
+    "total_clips": 1000,
+    "total_steps": 89000,
+    "both_valid": 1000,
+    "py_invalid": 0,
+    "c_invalid": 0,
+    "max_abs_err_m": 8.18789480661053e-15,
+    "mean_rms_m": 2.6357034783951186e-18,
+    "py_wall_s": 19.852,
+    "c_wall_s": 1.127,
+    "py_steps_per_s": 4483.2,
+    "c_steps_per_s": 78958.4,
+    "parity_speedup": 17.61,
+    "per_machine": {
+      "inverted_pendulum": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "reacher": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "swimmer": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "half_cheetah": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 6.661338147750939e-16
+      },
+      "hopper": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "proc_serial_arm_0": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "proc_cart_chain_1": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "proc_branch_arm_2": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      },
+      "proc_planar_walker_3": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 8.18789480661053e-15
+      },
+      "proc_serial_arm_4": {
+        "clips": 100,
+        "both_valid": 100,
+        "py_invalid": 0,
+        "c_invalid": 0,
+        "max_abs_err_m": 0.0
+      }
+    }
+  }
+}

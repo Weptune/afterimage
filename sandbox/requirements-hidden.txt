@@ -1,0 +1,6 @@
+# Optional dependencies for Afterimage hidden-mechanism discovery (Rung 2 SBI + Rung 3 GP).
+# Core Native MuJoCo (sandbox/requirements.txt) runs without PyTorch or a C compiler.
+# On Windows, fast batched C passive hooks also require MSVC Build Tools (cl.exe);
+# without cl.exe, hidden-effect rollouts fall back cleanly to Python mjcb_passive.
+-r requirements.txt
+torch>=2.6.0

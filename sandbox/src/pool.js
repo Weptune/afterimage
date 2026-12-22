@@ -26,7 +26,8 @@ export class Pool {
       if(data.error)return this.onError(data.error)
       w.busy=false
       if(data.probes){
-        this.remove(w)
+        // First-solution searches probe in small steps and keep their worker.
+        if(!this.slot)this.remove(w)
         this.probed(data.probes)
         return
       }
@@ -60,7 +61,7 @@ export class Pool {
   }
   probe(actions,done){
     this.probed=done
-    const w=this.create()
+    const w=[...this.workers].find(w=>!w.busy)||this.create()
     w.busy=true
     w.postMessage({probes:actions,first:!!this.slot})
   }
@@ -68,7 +69,8 @@ export class Pool {
     this.refine=refine
     this.queue=actions.slice()
     this.left=actions.length
-    for(let i=0;i<this.count;i++)this.dispatch(this.create())
+    for(const w of this.workers)this.dispatch(w)
+    while(this.workers.size<this.count)this.dispatch(this.create())
   }
   // Start the reference while the main thread ranks the new launches.
   // One worker checks candidates in order and never dispatches speculative

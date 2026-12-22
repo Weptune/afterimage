@@ -56,6 +56,14 @@ Half the budget goes to an initial set of aimed, ballistic and broad samples, in
 
 If no launch succeeds, the closest attempts remain available with unmet conditions marked. Increase the search budget, duration or bounds, or change the layout. A miss does not establish impossibility. The fractions reflect targeted samples, not probabilities. A goal can already hold in the unchanged world, and movement alone cannot establish which object caused it. The planner cannot currently change materials, plan a sequence of timed actions, or evaluate arbitrary prose.
 
+## GPU previews
+
+This is experimental and needs the local server, Windows, an NVIDIA GPU and CUDA-enabled PyTorch in the project's `.venv`. Without them the editor uses guided physics and says so.
+
+Type a goal, choose **GPU preview · experimental** under **Search method** and pick how many **Rapier checks** to allow. The GPU tries about 4,600 approximate launches. Dashed grey paths are previews that nothing has checked. Rapier then runs the most promising ones, and only those appear as results. The status line shows how many promising previews Rapier confirmed. For a selected launch, the dashed teal line is its preview and the panel gives the average gap to Rapier.
+
+Previews support moving balls among fixed meshes, boxes and ramps. They help most when few launches work. **Find one** also runs guided physics from the start, so easy goals do not wait for the GPU. See the [measurements and limits](../docs/evidence/afterimage-launch-preview/README.md).
+
 ## Explore futures
 
 **Quick demo** — Click the scene name and choose **Slide challenge · 512 launches**, or [launch the challenge on the local server](http://127.0.0.1:4176/#slide). This loads the example through the world importer and runs a four-second search. The goal is to hit `End_bumper` while avoiding `Obstacle_1`. It varies horizontal speed from 0 to 10 m/s and vertical speed from 0 to 5 m/s within ±32° of +X. Set **Must hit** to **Any** and **Avoid** to **None** to reveal all 512 paths.

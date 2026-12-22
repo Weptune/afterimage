@@ -1,0 +1,13 @@
+{
+  "machine": "inverted_pendulum",
+  "tether_threshold_m": 0.2,
+  "clip1_u": 0.1,
+  "clip1_steps": 30,
+  "clip1_max_diff_m": 0.0,
+  "clip1_end_free_m": 0.16067,
+  "goal_u": 0.55,
+  "goal_steps": 45,
+  "goal_end_free_m": 1.0046,
+  "goal_end_tether_m": 0.7633,
+  "goal_end_diff_m": 0.2413
+}

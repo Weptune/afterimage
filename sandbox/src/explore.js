@@ -6,6 +6,7 @@ import { Pool,releaseSlot } from './pool.js'
 import { Trails } from './trails.js'
 import { GoalPanel } from './goal-panel.js'
 import { RapierBackend,localProposals } from './proposal.js'
+import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.js'
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
 
 const val=id=>Number($(id).value)
@@ -216,6 +217,8 @@ export class Explorer {
     this.proposalRequest=null
     this.probes=0
     this.proposalLabel=''
+    this.previewed=null
+    this.prompt.previews=null
     clearTimeout(this.pendingDraw)
     this.pendingDraw=null
     this.pool?.free()
@@ -239,6 +242,7 @@ export class Explorer {
     $('runStatus').textContent=this.prompt.goal?'Three rounds of physics search, including the original.':'Leave the goal blank for a manual sweep. Runs locally.'
     delete $('runStatus').dataset.success
     if(this.adaptive)$('runStatus').textContent='Stops on the first solution. The limit includes the original launch.'
+    if(this.prompt.method==='gpu')$('runStatus').textContent='Previews are approximate and stay unchecked until Rapier replays them.'
     if(this.prompt.method==='proposal')$('runStatus').textContent='Untrained · 4,096 proposals. Trials include probes and the original. Only native results are shown.'
     if(this.prompt.method==='guidedFrozen')$('runStatus').textContent='Guided launches and probes first. The frozen scorer ranks refinements for native checks.'
     $('pathHint').textContent=this.prompt.goal?'Search for a launch that meets your goal':'Describe a goal or set launch ranges'
@@ -269,6 +273,10 @@ export class Explorer {
         this.runProposals({...params,...this.prompt.limits})
         return
       }
+      if(this.prompt.method==='gpu'){
+        this.runPreview({...params,...this.prompt.limits})
+        return
+      }
       if(this.adaptive){
         $('pathHint').textContent='Searching for a solution'
         this.pool.runFirst(this.actor.vel,()=>this.prompt.plan(params),this.rows)
@@ -279,6 +287,67 @@ export class Explorer {
       this.pool.run(actions,()=>plan&&this.round<2?plan(++this.round,this.rows):null)
     }catch(e){this.error(e.message)}
     finally{base?.free()}
+  }
+  // Preview thousands of launches on the GPU, then let Rapier decide about a few.
+  // Any problem with the preview leaves an ordinary guided search.
+  async runPreview(params){
+    const {pool,world}=this,{goal}=this.prompt,request=this.proposalRequest=new AbortController()
+    const active=()=>!request.signal.aborted&&this.pool===pool
+    let found=null,reason=screenReason(world,goal,this.app.assets)
+    if(this.adaptive){
+      $('pathHint').textContent='Trying guided launches while the GPU previews more'
+      try{
+        const result=await findFirst(world,goal,this.app.assets,params,{reason,signal:request.signal,
+          check:actions=>new Promise(resolve=>pool.probe(actions,rows=>{
+            this.batch(rows)
+            resolve(rows)
+          })),
+          onPreview:(found,previews)=>{
+            this.showPreviews(found,previews)
+            $('pathHint').textContent='Unchecked previews · dashed. Checking the best in Rapier'
+          }})
+        if(!active())return
+        if(!result.previews)this.previewed=result.reason?{reason:result.reason}:{early:true}
+        this.finish(false)
+      }catch(e){if(active())this.error(e.message)}
+      return
+    }
+    if(!reason){
+      $('runStatus').textContent='Previewing launches on the GPU…'
+      $('pathHint').textContent='Previewing launches'
+      try{found=await previewLaunches(world,goal,this.app.assets,params,request.signal)}
+      catch(e){reason=e.message}
+      if(!active())return
+    }
+    try{
+      let plan
+      if(found){
+        const checks=checkPlan(world,goal,params,found.rows)
+        plan=checks.plan
+        this.showPreviews(found,checks.previews)
+        $('pathHint').textContent='Unchecked previews · dashed. Checking '+params.count+' in Rapier'
+      }else{
+        this.previewed={reason}
+        plan=this.prompt.plan(params)
+        $('pathHint').textContent='Searching with guided physics'
+      }
+      pool.run(plan(0,[]),()=>this.round<2?plan(++this.round,this.rows):null)
+    }catch(e){this.error(e.message)}
+  }
+  showPreviews(found,previews){
+    const likely=found.rows.filter(r=>r.id&&r.score.pass)
+    this.previewed={count:found.rows.length,likely:likely.length,device:found.device}
+    this.prompt.previews=previews
+    this.trails.preview(likely.length?likely.slice(0,200):[...previews.values()].slice(0,40))
+  }
+  previewSummary(){
+    const {count,likely,device,reason,early}=this.previewed
+    if(early)return 'Guided physics found it before the GPU preview was needed'
+    if(reason)return 'Guided physics, no GPU preview ('+reason.replace(/\.$/,'')+')'
+    // Only launches the preview called successful count towards its hit rate.
+    const checked=this.rows.filter(r=>this.prompt.previews?.get(r.id)?.score.pass)
+    const confirmed=checked.filter(r=>r.score.pass).length
+    return count.toLocaleString('en')+' previews on '+device+' · '+likely+' promising · Rapier confirmed '+confirmed+' of '+checked.length+' checked'
   }
   runProposals(params){
     const backend=new RapierBackend(this.world,this.prompt.goal,params)
@@ -344,6 +413,7 @@ export class Explorer {
     this.elapsed=(performance.now()-this.startTime)/1000
     this.progress(false)
     $('runStatus').textContent=(stopped?'Stopped · ':'')+this.rows.length+' futures in '+this.elapsed.toFixed(2)+' s · '+this.pool.count+' local worker'+(this.pool.count===1?'':'s')
+    if(this.previewed)$('runStatus').textContent=(stopped?'Stopped · ':'')+this.previewSummary()+' · '+this.elapsed.toFixed(2)+' s'
     if(this.proposalLabel)$('runStatus').textContent=(stopped?'Stopped · ':'')+this.proposalLabel+' · '+this.rows.length+' checked including '+probeCount(this.probes)+' · '+this.elapsed.toFixed(2)+' s'
     if(stopped&&!this.rows.length){
       this.clear()
@@ -463,7 +533,7 @@ export class Explorer {
         this.awaitingReplay=false
         const ms=performance.now()-this.startTime
         $('runStatus').dataset.success=String(row.score.pass)
-        $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+(this.proposalLabel?this.proposalLabel+' · '+probeCount(this.probes)+' · ':'')+this.rows.length+' / '+val('amount')+
+        $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+(this.previewed?this.previewSummary()+' · ':this.proposalLabel?this.proposalLabel+' · '+probeCount(this.probes)+' · ':'')+this.rows.length+' / '+val('amount')+
           ' futures · '+Math.round(ms)+' ms incl. replay'
       }
     })
