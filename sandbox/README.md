@@ -76,6 +76,7 @@ These links work while the server is running.
 | [Relay](http://127.0.0.1:4176/#relay) | Hits one ball into another |
 | [Narrow opening](http://127.0.0.1:4176/#window) | Gets a ball through a gap |
 | [Typed demos](http://127.0.0.1:4176/#showcase/arc) | The three scenes from the video, 256 launches each. [How they work](GUIDE.md#interactive-examples) |
+| [GPU preview](http://127.0.0.1:4176/#gpu) | Previews thousands of launches on an NVIDIA GPU, then checks a few in Rapier. Experimental, Windows only. [Details](GUIDE.md#gpu-previews) |
 | [Sweep arm](http://127.0.0.1:4176/#mujoco) | The robot arm in the clip above (needs MuJoCo) |
 
 On the arm, try **Tool touches orange parcel then orange parcel touches gold parcel**.

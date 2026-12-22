@@ -56,6 +56,7 @@
       </div>
       <label id="strategyLabel" hidden>Search method<select id="strategy">
         <option value="guided">Guided physics</option>
+        <option value="gpu">GPU preview · experimental</option>
         <option value="proposal">Action proposals · experimental</option>
         <option value="guidedFrozen">Guided + frozen scorer · experimental</option>
         <option value="geometry">Geometry + physics</option>
@@ -263,7 +264,7 @@
       <option value="all">All attempts</option>
     </select>
     <div id="evidence"></div>
-    <label id="forecastLabel" hidden><input type="checkbox" id="showForecast" checked> Neural path · first 2 s
+    <label id="forecastLabel" hidden><input type="checkbox" id="showForecast" checked> <b id="forecastName">Neural path · first 2 s</b>
       <span id="modelError"></span>
     </label>
   </div>

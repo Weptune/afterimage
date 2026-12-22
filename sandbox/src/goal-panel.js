@@ -5,6 +5,7 @@ import { automaticLimits,planner,bestFirst } from './planner.js'
 import { eligible,shortlist,forecast } from './learned.js'
 import { shotFrame } from './shot-features.js'
 import { extended } from './systems.js'
+import { screenReason } from './gpu-screen.js'
 
 const name=(items,i)=>items[i].name.replaceAll('_',' ')
 const input=$('goalText')
@@ -12,6 +13,7 @@ const input=$('goalText')
 export class GoalPanel{
   constructor(world,assets,change){
     this.world=world
+    this.assets=assets
     this.first=false
     for(const key of ['allMode','firstMode'])$(key).onclick=()=>{
       if(this.first===(key==='firstMode'))return
@@ -111,7 +113,7 @@ export class GoalPanel{
     const local=!!this.goal&&location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)
     $('strategyLabel').hidden=!available&&!local
     for(const o of $('strategy').options){
-      o.disabled=['proposal','guidedFrozen'].includes(o.value)?!local:o.value!=='guided'&&!available
+      o.disabled=['proposal','guidedFrozen','gpu'].includes(o.value)?!local:o.value!=='guided'&&!available
       o.hidden=o.disabled
     }
     if(this.goal&&$('strategy').selectedOptions[0]?.disabled)$('strategy').value='guided'
@@ -122,6 +124,12 @@ export class GoalPanel{
       if(+$('amount').value>128)$('amount').value='32'
       $('budgetTitle').textContent='Physics trials'
     }
+    if(this.method==='gpu'){
+      $('budgetTitle').textContent='Rapier checks'
+      const reason=screenReason(this.world,this.goal,this.assets)
+      if(reason)$('interpretation').textContent+='\nNo GPU preview: '+reason+'. Guided physics will run instead.'
+    }
+    this.previews=null
     $('forecastLabel').hidden=true
     this.frame=null
     $('filters').hidden=!!this.goal
@@ -131,12 +139,25 @@ export class GoalPanel{
   }
   plan(params){
     const p={...params,...this.limits}
-    if(this.method==='guided')return planner(this.world,this.goal,p)
+    if(['guided','gpu'].includes(this.method))return planner(this.world,this.goal,p)
     if(['learned','hybrid','sceneHybrid'].includes(this.method))this.frame=shotFrame(this.world,this.goal)
     const proposed=shortlist(this.world,this.goal,p,this.method,this.first)
     return planner(this.world,this.goal,p,proposed)
   }
   prediction(row){
+    if(this.previews){
+      const preview=row&&this.previews.get(row.id)
+      $('forecastLabel').hidden=!preview
+      if(!preview)return null
+      $('forecastName').textContent='GPU preview · unchecked'
+      // Compare every sixth of a second, where the 12 and 30 Hz samples coincide.
+      let error=0,n=0
+      for(let a=6,b=15;a<preview.path.length;a+=6,b+=15,n++)
+        error+=Math.hypot(...[0,1,2].map(k=>preview.path[a+k]-row.path[b+k]))
+      $('modelError').textContent='Mean gap to Rapier '+(error/n).toFixed(2)+' m'
+      return $('showForecast').checked?preview.path:null
+    }
+    $('forecastName').textContent='Neural path · first 2 s'
     $('forecastLabel').hidden=!row||!this.frame
     if(!row||!this.frame)return null
     const {path}=forecast(this.frame.features(row.vel))

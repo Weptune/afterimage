@@ -58,6 +58,25 @@ export class Trails {
     this.bounds.makeEmpty()
     this.app.dirty=true
   }
+  // Unchecked paths. Dashed, grey and impossible to pick until Rapier has run them.
+  preview(rows){
+    this.clear()
+    const coords=new Float32Array(rows.reduce((s,r)=>s+2*(r.path.length-3),0))
+    let j=0
+    for(const {path} of rows)for(let i=3;i<path.length;i+=3){
+      coords.set(path.subarray(i-3,i+3),j)
+      j+=6
+    }
+    if(!j)return
+    const geometry=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(coords,3))
+    const lines=new T.LineSegments(geometry,new T.LineDashedMaterial({color:0x66717c,dashSize:.1,gapSize:.08,
+      transparent:true,opacity:.5,fog:false,depthWrite:false}))
+    lines.computeLineDistances()
+    lines.renderOrder=2
+    geometry.computeBoundingBox()
+    this.bounds.union(geometry.boundingBox)
+    this.root.add(lines)
+  }
   draw(rows,selected,mode,original,prediction){
     this.clear()
     this.rows=mode==='one'?[]:mode==='top'?rows.slice(0,12):rows.slice()

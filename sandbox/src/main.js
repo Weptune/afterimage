@@ -623,6 +623,10 @@ async function slideChallenge(guided=false){
       $('amount').value=guided==='adaptive'?'16':'32'
       $('strategy').value=guided==='adaptive'?'hybrid':'learned'
     }
+    if(guided==='gpu'){
+      $('amount').value='32'
+      $('strategy').value='gpu'
+    }
     $('goalText').dispatchEvent(new Event('input'))
     if(guided==='adaptive')$('firstMode').click()
     $('experiment').requestSubmit()
@@ -854,6 +858,7 @@ async function boot(){
   if(location.hash==='#goal')await slideChallenge(true)
   if(location.hash==='#hybrid')await slideChallenge('learned')
   if(location.hash==='#adaptive')await slideChallenge('adaptive')
+  if(location.hash==='#gpu')await slideChallenge('gpu')
   if(Object.hasOwn(challenges,location.hash.slice(1)))await sceneChallenge(location.hash.slice(1))
 }
 boot().catch(e=>{
