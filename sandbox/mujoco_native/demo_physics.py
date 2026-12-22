@@ -20,7 +20,8 @@ class Demo:
 
     def digest(self):
         h=hashlib.sha256()
-        for a in (self.ticks,self.commands,self.positions):
+        # Fixed width, so Windows (32-bit default) and Linux (64-bit) give the same hash.
+        for a in (self.ticks.astype('<i4'),self.commands,self.positions):
             h.update(a.tobytes())
         return h.hexdigest()
 

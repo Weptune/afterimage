@@ -100,7 +100,7 @@ def compile_files(root, files):
 def motor_joint(m, i):
     j = int(m.actuator_trnid[i,0])
     if (m.actuator_trntype[i] == mj.mjtTrn.mjTRN_JOINT and
-            m.jnt_type[j] in (mj.mjtJoint.mjJNT_HINGE, mj.mjtJoint.mjJNT_SLIDE) and
+            int(m.jnt_type[j]) in (mj.mjtJoint.mjJNT_HINGE, mj.mjtJoint.mjJNT_SLIDE) and
             m.actuator_dyntype[i] == mj.mjtDyn.mjDYN_NONE and
             m.actuator_gaintype[i] == mj.mjtGain.mjGAIN_FIXED and
             m.actuator_biastype[i] == mj.mjtBias.mjBIAS_NONE and
@@ -113,7 +113,7 @@ def driven_bodies(m):
     # Include descendants such as a fingertip without its own actuator.
     roots = set()
     for i, (kind, (a, _)) in enumerate(zip(m.actuator_trntype, m.actuator_trnid)):
-        if kind in (mj.mjtTrn.mjTRN_JOINT, mj.mjtTrn.mjTRN_JOINTINPARENT):
+        if int(kind) in (mj.mjtTrn.mjTRN_JOINT, mj.mjtTrn.mjTRN_JOINTINPARENT):
             roots.add(int(m.jnt_bodyid[a]))
         elif kind == mj.mjtTrn.mjTRN_SITE:
             roots.add(int(m.site_bodyid[a]))

@@ -45,7 +45,7 @@ def validate(m,rules,steps):
             continue
         require(number(r.get('value')),'Invalid numeric target.')
         if k=='joint':
-            require(0<=a<m.njnt and m.jnt_type[a] in (mj.mjtJoint.mjJNT_HINGE,mj.mjtJoint.mjJNT_SLIDE),
+            require(0<=a<m.njnt and int(m.jnt_type[a]) in (mj.mjtJoint.mjJNT_HINGE,mj.mjtJoint.mjJNT_SLIDE),
                     'Choose a hinge or slide.')
             tol=math.pi/36 if m.jnt_type[a]==mj.mjtJoint.mjJNT_HINGE else .01
             require(number(r['tolerance']) and abs(r['tolerance']-tol)<1e-9,'Invalid tolerance.')

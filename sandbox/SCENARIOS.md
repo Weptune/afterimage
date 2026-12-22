@@ -2,7 +2,7 @@
 
 [Open the sweep arm](http://127.0.0.1:4176/#mujoco) · [Saved contact sequence](examples/Contact-relay.aiworld) · [External model tests](../docs/evidence/afterimage-scenarios/README.md)
 
-Run `npm start` in `sandbox` with the [native dependencies](MUJOCO.md). Use the port printed by the server. For your own model, choose **Import**, select the MJCF and its assets or model folder, then pick the root XML if prompted. Use trusted files. Native search runs on the CPU locally and needs actuators. In the ordinary Rapier editor, the same **What should happen?** interface uses [launch search](README.md#find-an-action-from-an-english-goal) with its own vocabulary, constraints and replay.
+Run `npm start` in `sandbox` after the [MuJoCo setup](README.md#set-up-mujoco). Use the port printed by the server. For your own model, choose **Import**, select the MJCF and its assets or model folder, then pick the root XML if prompted. Use trusted files. Native search runs on the CPU locally and needs actuators. In the ordinary Rapier editor, the same **What should happen?** interface uses [launch search](GUIDE.md#find-an-action-from-an-english-goal) with its own vocabulary, constraints and replay.
 
 ## Try a contact sequence
 
@@ -59,4 +59,3 @@ Direct commands follow model limits, with an exploratory range of −1 to 1 for 
 The [worker](mujoco_native/worker.py) restores a full native snapshot for every trial. Endpoint-only goals can advance whole segments. Contact and continuous conditions inspect the initial state and every solver tick, even between displayed frames. Contact means a MuJoCo contact record with nonpositive distance. This cannot detect an event that the solver itself missed between ticks.
 
 Before committing a solution, the worker runs the selected controller, records actual inputs and replays the full timeline from its initial state with fresh data. It checks sampled integration state, poses and sensor readings to absolute tolerance 1e-9, checks contact counts, and evaluates the prompt again. Verification applies to this model, starting state, timestep and control log. It supplies no guarantee of real-world safety, robustness to parameter changes or optimality. The planner has no learned control policy, task scripts or open-ended language model.
-

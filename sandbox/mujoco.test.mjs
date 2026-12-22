@@ -1,9 +1,10 @@
 import {chromium} from 'playwright'
 import {once} from 'node:events'
-import {spawn} from 'node:child_process'
+import {spawn,execFileSync} from 'node:child_process'
 import {readFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
+const python=process.platform==='win32'?'../.venv/Scripts/python.exe':'../.venv/bin/python'
 const port=process.env.MJ_TEST_PORT||'4289'
 const url='http://127.0.0.1:'+port
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
@@ -131,7 +132,8 @@ try{
   await upload(file('altered.aiworld',JSON.stringify(altered)))
   await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Saved run differs'))
   assert(await el('mjPanel').isHidden())
-  await upload('../.venv/Lib/site-packages/gymnasium/envs/mujoco/assets/humanoid.xml')
+  const gym=execFileSync(python,['-c','import gymnasium;print(gymnasium.__path__[0])'],{encoding:'utf8'}).trim()
+  await upload(gym+'/envs/mujoco/assets/humanoid.xml')
   await opened()
   assert.equal(await page.locator('#mjControls input[type=number]').count(),17)
   await el('mjDuration').fill('.6')

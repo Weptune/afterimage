@@ -1,6 +1,6 @@
 # V2 comparison in the Afterimage sandbox
 
-[Try the bank shot](http://127.0.0.1:4176/#v2) · [Editor instructions](../../../sandbox/README.md) · [Measured runs](measured.json) · [Browser test](../../../sandbox/v2.test.mjs)
+[Try the bank shot](http://127.0.0.1:4176/#v2) · [Editor instructions](../../../sandbox/GUIDE.md#compare-v2-in-the-editor) · [Measured runs](measured.json) · [Browser test](../../../sandbox/v2.test.mjs)
 
 ![Bank shot with three synchronized branches](demo.png)
 
