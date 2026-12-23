@@ -102,6 +102,7 @@
   </div>
 </aside>
 <aside id="left">
+  <button id="buildWorld"><i data-icon="Shapes"></i>Build from prompt</button>
   <section class="library">
     <div class="heading"><h2>Objects</h2><span class="muted">Drag to add</span></div>
     <div id="shapes"></div>
@@ -483,6 +484,38 @@
   <div id="inspector"></div>
 </aside>
 </main>
+<dialog id="builder" aria-labelledby="builderTitle">
+  <div class="buildHead">
+    <i data-icon="Shapes"></i><h2 id="builderTitle">Build a world</h2>
+    <button id="buildClose" aria-label="Close world builder"><i data-icon="X"></i></button>
+  </div>
+  <div class="buildBody">
+    <div class="buildInput">
+      <label for="worldText">Describe the scene and a goal</label>
+      <textarea id="worldText" rows="5" maxlength="640" spellcheck="false" placeholder="A ball facing 6 dominoes. Knock over all the dominoes."></textarea>
+      <div id="buildExamples" aria-label="Example prompts"></div>
+      <details>
+        <summary>What can I describe?</summary>
+        <p>List objects in launch order with commas or “and”. Use balls, boxes, dominoes, cylinders, cones, walls, targets or ramps. Walls, ramps and targets start fixed.</p>
+        <p>Try “a 2 kg red ball”, “a row of 6 dominoes spaced 50 cm apart”, “a stack of 4 boxes” or “a target 3 m ahead offset 1 m left”. Distances are centre to centre from the last object. End the scene with “in moon gravity” or “with gravity 5”.</p>
+        <p>End with a separate goal sentence, like “Hit the target” or “Move 2 blocks”. Leave it out for a suggested goal. The local parser only accepts supported phrases.</p>
+      </details>
+    </div>
+    <div class="buildReview">
+      <div id="buildStage">
+        <canvas id="buildCanvas" aria-label="Orbit the proposed scene"></canvas>
+        <span id="buildStats"></span><span id="orbitHint"><i data-icon="Rotate3d"></i>Drag to orbit</span>
+        <div id="buildError" role="alert" hidden></div>
+      </div>
+      <div class="buildCheck" aria-live="polite"><span id="buildActor"></span><strong id="buildRules"></strong></div>
+    </div>
+  </div>
+  <div class="buildActions">
+    <span>New scene · Undo to restore the current world</span>
+    <button id="buildEdit" class="outline">Open in editor</button>
+    <button id="buildRun" class="primary"><i data-icon="Waypoints"></i>Build &amp; search</button>
+  </div>
+</dialog>
 <dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" title="Close"><i data-icon="X"></i></button></div><div id="dialogContent"></div></dialog>
 <input type="file" multiple id="picker" hidden>
 <input type="file" multiple webkitdirectory id="mjFolder" hidden>

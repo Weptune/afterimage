@@ -6,6 +6,7 @@ import { emptySystems, removeBody } from './systems.js'
 import { shapes, make, sample, thumbnail } from './world.js'
 import { Viewport } from './viewport.js'
 import { Explorer } from './explore.js'
+import { setupBuilder } from './builder.js'
 import { showcase } from './showcase.js'
 import { studies } from './vault.js'
 import { Comparison } from './compare.js'
@@ -29,6 +30,7 @@ const canvas=$('viewport')
 let app, world=sample(), selected=world.items[0].id, mode='select', tab='object'
 let sim, explorer, comparison, nativePanel, hiddenPanel, running=false, grab, drag, accumulator=0, last=0, busy=false
 const past=[],future=[]
+const historyGoals=new WeakMap()
 const item=()=>world.items.find(i=>i.id===selected)
 const clone=structuredClone
 function select(id){
@@ -92,6 +94,7 @@ function clock(){
 function refresh(){
   app.update(world,selected,mode,sim)
   $('editorPrompt').hidden=!!sim
+  $('buildWorld').disabled=!!sim||busy
   $('editorGoal').placeholder=exampleGoal()
   $('title').textContent=world.name
   $('play').innerHTML=icon(running?'Pause':'Play')+(running?'Pause':'Play')
@@ -127,7 +130,8 @@ function prune(){
     app.assets.delete(id)
   }
 }
-function commit(before){
+function commit(before,goal=$('editorGoal').value){
+  historyGoals.set(before,goal)
   past.push(before)
   if(past.length>55)past.shift()
   future.length=0
@@ -147,23 +151,31 @@ function change(fn){
 }
 function travel(from,to){
   if(!editable()||!from.length)return
+  historyGoals.set(world,$('editorGoal').value)
   to.push(world)
   const previous=world
   world=from.pop()
-  if(!item())selected=world.items[0]?.id
+  $('editorGoal').value=historyGoals.get(world)??''
+  if(!item())selected=initialActor(world)
   refresh()
   if(previous.name!==world.name||!previous.items.some(i=>i.id===selected))app.fit()
 }
+function initialActor(scene){
+  const id=scene.context?.extensions?.builder?.actor
+  return scene.items.find(o=>o.dynamic&&o.id===id)?.id??scene.items[0]?.id
+}
 function replace(next){
   if(sim)reset()
-  $('editorGoal').value=''
+  const previousGoal=$('editorGoal').value
+  const goal=next.context?.extensions?.builder?.goal
+  $('editorGoal').value=typeof goal==='string'&&goal.length<=320?goal:''
   $('filter').value=''
   const before=world
   world=next
-  selected=next.items[0]?.id
+  selected=initialActor(next)
   mode='select'
   tab=selected?'object':'world'
-  commit(before)
+  commit(before,previousGoal)
   app.fit()
 }
 function add(kind,point){
@@ -588,6 +600,11 @@ function openFiles(files,point){
 async function save(scene=world,portable=false){
   if(busy)return
   const snapshot=clone(scene)
+  const builder=snapshot.context?.extensions?.builder
+  if(typeof builder?.source==='string'&&typeof builder.goal==='string'){
+    builder.goal=$(explorer?'goalText':'editorGoal').value
+    builder.actor=explorer?explorer.actor.id:item()?.dynamic?selected:builder.actor
+  }
   try{
     const blob=new Blob([await (portable?serializeWorld:serialize)(snapshot,app.assets)],{type:'application/json'})
     const a=document.createElement('a')
@@ -715,6 +732,19 @@ function actions(){
     if(run&&text&&!$('runBatch').disabled)$('experiment').requestSubmit()
     else $('goalText').focus()
   }
+  const build=setupBuilder((plan,search)=>{
+    replace(plan.world)
+    if(search){
+      $('amount').value='256'
+      $('horizon').value=String(plan.seconds)
+      openPrompt(true)
+    }
+  })
+  $('buildWorld').onclick=()=>{
+    if(!editable()||drag||app.gizmo.dragging)return
+    const source=world.context?.extensions?.builder?.source
+    build(typeof source==='string'&&source.length<=640?source:null)
+  }
   $('editorPrompt').onsubmit=e=>{e.preventDefault();openPrompt(true)}
   $('tryPrompt').onclick=()=>{
     if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an object dynamic before exploring.')
@@ -807,7 +837,7 @@ function actions(){
     ['Orbit / zoom','Drag background / scroll'],['Pan','Right drag'],['Move on ground','Drag an object'],['Move in camera plane','Alt + drag'],['Select / move / rotate / scale','Q / W / E / R'],['Focus / frame scene','F / H'],['Play or pause','Space'],['Reset / step','Backspace / .'],['Throw during play','Drag and release'],['Duplicate / delete','Ctrl D / Delete'],['Undo / redo','Ctrl Z / Ctrl Shift Z'],['Save world','Ctrl S']
   ].map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'<p class="note">Scrub recent motion and press Play to branch. Save world stores the starting layout. Use pose as start to keep a paused arrangement. All files stay on this device.</p>')
   document.addEventListener('keydown',e=>{
-    if($('modal').open||busy||drag||e.target.matches('input,select,textarea'))return
+    if($('modal').open||$('builder').open||busy||drag||e.target.matches('input,select,textarea'))return
     const k=e.key.toLowerCase()
     if(hiddenPanel){
       if(k==='escape')$('hidExit').click()
@@ -849,7 +879,8 @@ async function boot(){
   await initPhysics()
   const [route,example]=location.hash.split('/')
   const study=studies.find(s=>s.id===example)||studies[0]
-  if(route==='#showcase'||(!route&&document.body.dataset.start))return showcase(study)
+  const builder=route==='#build'||(!route&&document.body.dataset.start==='build')
+  if(!builder&&(route==='#showcase'||(!route&&document.body.dataset.start)))return showcase(study)
   if(route==='#vault'){
     world=study.create()
     selected=world.items[0].id
@@ -863,6 +894,7 @@ async function boot(){
   app.fit()
   $('boot').hidden=true
   requestAnimationFrame(frame)
+  if(builder)$('buildWorld').click()
   if(location.hash==='#mujoco')await nativeDemo()
   if(location.hash==='#parcel'&&await restore(new File([parcel],'Parcel.aiworld'))){
     $('worldTab').click()

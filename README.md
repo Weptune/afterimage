@@ -24,7 +24,9 @@ Open <http://127.0.0.1:4176/#goal> and it starts looking for a launch that hits 
 - `Hit the end bumper within 2 seconds`
 - `Travel at least 5 m and rise 1 m`
 
-You can also build a scene from blocks and balls, or import a GLB, OBJ, FBX or STL file. Stop it at any moment, change something, and play it again from there.
+To [build a world from text](sandbox/README.md#build-a-world-from-a-prompt), open <http://127.0.0.1:4176/#build>. Try “A heavy orange ball facing a row of 10 teal dominoes spaced 55 cm apart. Knock over all the dominoes.” Inspect the 3D preview, then choose **Build & search** to compare launches and replay the ones that work. The builder understands a limited vocabulary of shapes, measurements and goals.
+
+You can also drag in objects or import a GLB, OBJ, FBX or STL file. Stop at any moment, change something, and play it again from there.
 
 These commands download only the sandbox and its dependencies. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
 

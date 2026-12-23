@@ -1,0 +1,45 @@
+#buildWorld{margin:14px 12px 0;border:1px solid #c5c5be;border-radius:4px;background:#fff;flex:none;font-size:12px}
+#buildWorld svg,.buildHead>svg{color:#c23d10}
+#buildWorld:hover{background:#ffede4;border-color:#dd875e}
+#builder{width:min(930px,96vw);max-width:96vw;max-height:94dvh;background:#fafaf7;padding:0;border:1px solid #d6d6cf;border-radius:9px;box-shadow:0 28px 98px #17191342}
+#builder::backdrop{background:#1b211b55;backdrop-filter:blur(5px)}
+#builder button{border-radius:4px}
+.buildHead,.buildActions{display:flex;align-items:center;gap:10px;padding:15px 22px}
+.buildHead{border-bottom:1px solid var(--border)}
+.buildHead h2{font-size:18px;letter-spacing:-.045em}
+.buildHead>svg{width:21px;height:21px}
+#buildClose{margin-left:auto}
+.buildBody{display:grid;grid-template-columns:42% 58%}
+.buildInput,.buildReview{min-width:0}
+.buildInput{padding:26px 22px;border-right:1px solid var(--border)}
+.buildInput label{display:block;font-weight:620;margin-bottom:11px}
+#worldText{font:450 16px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.022em;border:1px solid #c3c3ba;border-radius:5px;padding:13px 15px;width:100%;color:var(--ink);resize:vertical;min-height:115px;display:block}
+#worldText:focus{outline:2px solid #d24e1a33;border-color:#c6653a}
+#buildExamples{display:grid;gap:6px;grid-template-columns:1fr 1.25fr 1.15fr;margin:15px 0 21px}
+#buildExamples button{font-size:12px;border:1px solid var(--border);padding:0 10px;height:30px;background:white}
+#buildExamples button:hover,#buildExamples button[aria-pressed=true]{background:#ffede4;color:#9a330c;border-color:#eaa483}
+.buildInput details{color:#5c5c56;font-size:12px;line-height:1.55}
+.buildInput summary{cursor:pointer;font-weight:560}
+.buildInput p:last-child{margin-bottom:0}
+.buildReview{display:flex;flex-direction:column}
+#buildStage{background:linear-gradient(145deg,#f6f6f2,#e7e8e3);position:relative;min-height:260px;flex:1;overflow:hidden}
+#buildCanvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#buildCanvas:active{cursor:grabbing}
+#buildStats,#orbitHint{position:absolute;pointer-events:none;display:flex;align-items:center;gap:5px;color:#555650;font-size:11px;padding:5px 8px;background:#fafaf7ea;border-radius:3px}
+#buildStats{top:14px;left:14px;font:12px Consolas,monospace;white-space:pre}
+#orbitHint{bottom:12px;right:14px}
+#buildError{position:absolute;inset:0;display:grid;place-content:center;padding:26px;color:#932c11;font-size:15px;line-height:1.5;overflow-wrap:anywhere;overflow:auto}
+.buildCheck{background:#fff;border-top:1px solid var(--border);padding:17px 22px;line-height:1.55;overflow-wrap:anywhere}
+#buildActor{display:block;font-weight:550;font-size:12px;color:#686863;margin-bottom:3px;white-space:pre-wrap}
+#buildRules{font-size:14px;font-weight:590}
+.buildActions{border-top:1px solid var(--border);justify-content:flex-end;padding-block:18px}
+.buildActions span{color:var(--muted);font-size:12px;margin-right:auto}
+@media(max-width:815px){
+  .buildBody{display:flex;flex-direction:column}
+  .buildInput{padding:14px;border:0}
+  #worldText{font-size:14px;height:115px}
+  #buildStage{min-height:200px}
+  .buildActions span{display:none}
+  .buildActions{padding:12px;flex-wrap:wrap}
+  #buildExamples{margin:10px 0;display:flex;flex-wrap:wrap}
+}

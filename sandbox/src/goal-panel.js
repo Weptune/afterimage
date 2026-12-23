@@ -179,12 +179,13 @@ export class GoalPanel{
     const view=$('goalShow').value
     $('goalStats').textContent=!rows.length?'Waiting for search':count?count+' of '+attempts.length+' launches succeeded':'No solution in '+attempts.length+' launches'
     if(this.first&&rows.length)$('goalStats').textContent=count?'Solution on attempt '+attempts.length:'No match in '+attempts.length+' attempts'
+    if(rows.length&&this.world.context?.extensions?.builder?.source)$('goalStats').textContent+=' at 120 Hz'
     $('referenceStatus').textContent=original?(original.score.pass?'Original already meets the goal':'Original misses the goal'):
       'The original is checked separately.'
     $('goalShow').options[0].text=attempts.length&&!count?'Closest attempts':this.first?'First solution':'Solutions · lowest speed first'
     return attempts.filter(r=>view==='all'||(view==='miss'?!r.score.pass:!count||r.score.pass)).sort(bestFirst)
   }
-  evidence(row,checked=false){
+  evidence(row,checked=false,review=0){
     const box=$('evidence')
     box.replaceChildren()
     if(!row||!this.goal)return
@@ -204,5 +205,19 @@ export class GoalPanel{
       line.append(dot,describe(r,this.world.items)+' · '+t.detail)
       box.append(line)
     })
+    if(checked&&row.score.pass&&(row.trials||review)){
+      const line=document.createElement('div')
+      const sensitive=row.trials?.some(t=>t.goalChanged)
+      line.className=!row.trials||sensitive?'miss':'met'
+      line.textContent=(!row.trials?'Timestep check unavailable':sensitive?'Goal changes at finer timesteps':'Goal met at 120, 240 and 480 Hz')+
+        (review>1?' · '+(review-1)+' slower '+(review===2?'launch failed':'launches failed')+' the check':'')
+      box.append(line)
+      if(!sensitive&&row.trials?.some(t=>t.contactsChanged||t.movedChanged)){
+        const warning=document.createElement('div')
+        warning.className='miss'
+        warning.textContent='Contact or motion details vary by timestep.'
+        box.append(warning)
+      }
+    }
   }
 }
