@@ -68,7 +68,9 @@ export function launches(params,initial){
 }
 
 // Search keeps one 30 Hz path. Replay regenerates every moving pose at 60 Hz.
-export function simulate(frozen,action,seconds,replay=false,substeps=1){
+// Optional extraGoals (sharing the same actor and requiring no relay/chain events)
+// are evaluated against the exact live Rapier world in the same physics pass.
+export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoals=null){
   if(![1,2,4].includes(substeps))throw Error('Unsupported replay rate')
   const world=R.World.restoreSnapshot(frozen.bytes)
   const events=new R.EventQueue(true)
@@ -106,6 +108,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
       return {ap,xMin,xMax,side,lastSide:side(start.x,prevH[0]),active:null}
     })
     const metrics=frozen.goal?measurements(frozen,world):null
+    const multiMetrics=extraGoals?extraGoals.map(g=>measurements({...frozen,goal:g},world)):null
     const path=new Float32Array((seconds*30+1)*3)
     const poses=replay?new Float32Array((seconds*60+1)*7*moving.length):null
     const hits=[],seen=new Set()
@@ -271,6 +274,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
       if(tick%4===0){
         const p=source.translation()
         metrics?.sample(p)
+        if(multiMetrics)for(const m of multiMetrics)m.sample(p)
         path[pi++]=p.x;path[pi++]=p.y;path[pi++]=p.z
         height=Math.max(height,p.y-start.y)
       }
@@ -309,6 +313,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
       ...(chainRule?{chain:chainEvents}:{})}
     if(replay||substeps>1||frozen.includeEnd)row.end=end
     if(metrics)row.score=metrics.evaluate(row,last,relayTick,crossings,chainEvents)
+    if(multiMetrics)row.multiScores=multiMetrics.map(m=>m.evaluate(row,last,null,crossings,null))
     return row
   } finally {events.free();world.free()}
 }

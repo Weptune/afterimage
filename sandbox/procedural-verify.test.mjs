@@ -487,4 +487,21 @@ assert.equal(blkRep.results[0].rates, null)
 // (e) Invalidated doorway is NOT a physics failure -> rates: null
 assert.equal(rmDoor.rates, null, 'Invalidated doorway intervention must report rates: null (not physics false/false/false)')
 
-console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMITS 1-2 TESTS PASSED!')
+// 14. Review-3 Commit 3 parity & cache check: single-pass multi-goal matches independent single-goal simulate bit-for-bit!
+const cache = new Map()
+const cached1 = compareObjectivesFixedPool(roomPlan.world, roomPlan.actor, roomUnconstrained.rows, cfObjs, roomPlan.seconds, assets, { cache })
+const cached2 = compareObjectivesFixedPool(roomPlan.world, roomPlan.actor, roomUnconstrained.rows, cfObjs, roomPlan.seconds, assets, { cache })
+assert.deepEqual(cached1.comparisons, cached2.comparisons, 'Cached fixed-pool comparison must match uncached bit-for-bit')
+// Compare multi-goal pass against independent single-goal simulate for every single objective on 255 velocities!
+for (const c of cached1.comparisons) {
+  const views = new Map(roomPlan.world.items.map(o => [o.id, createView(o, assets)]))
+  const sim = new Simulation(roomPlan.world, assets, views)
+  try {
+    const f = freeze(sim, roomPlan.world, roomPlan.actor)
+    f.goal = compileScenario(c.goal, { engine: 'rapier', world: roomPlan.world, actor: roomPlan.actor }).goal
+    const indepIds = roomUnconstrained.rows.slice(1).filter(a => simulate(f, { id: a.id, vel: a.vel }, roomPlan.seconds, false, 1).score.pass).map(a => a.id)
+    assert.deepEqual(c.passIds, indepIds, `Single-pass multi-goal must match independent single-goal replay for "${c.goal}"`)
+  } finally { sim.free() }
+}
+
+console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMITS 1-3 TESTS PASSED!')

@@ -8,7 +8,8 @@ import { GoalPanel } from './goal-panel.js'
 import { RapierBackend,localProposals } from './proposal.js'
 import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.js'
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
-import { defaultAlternativeObjectives,compareObjectivesFixedPool,buildInterventions,compareWorldInterventions,remapGoalText } from './counterfactual.js'
+import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText } from './counterfactual.js'
+import { compileScenario } from './scenario.js'
 
 const val=id=>Number($(id).value)
 const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
@@ -39,6 +40,9 @@ export class Explorer {
     this.trails=new Trails(app,r=>this.pick(r,true))
     this.slot={}
     this.rows=[]
+    this.cfGoalCache=new Map()
+    this.cfWorkers=new Set()
+    this.cfJobId=0
     const dynamic=world.items.map((o,i)=>o.dynamic?option(o.name+' · #'+(i+1),i):null).filter(Boolean)
     $('actor').replaceChildren(...dynamic)
     const i=world.items.findIndex(o=>o.id===selected&&o.dynamic)
@@ -98,17 +102,18 @@ export class Explorer {
       else this.pick(original,true)
     }
     $('openCf').onclick=()=>this.openCounterfactual()
-    $('cfClose').onclick=()=>$('cfDialog').close()
+    $('cfClose').onclick=()=>{this.cancelCf();$('cfDialog').close()}
+    $('cfDialog').oncancel=()=>this.cancelCf()
     $('cfTabGoals').onclick=()=>this.setCfTab('goals')
     $('cfTabWorld').onclick=()=>this.setCfTab('world')
-    $('cfAllowSwap').onchange=()=>this.renderCfGoals()
+    $('cfAllowSwap').onchange=()=>this.scheduleCfGoals()
     $('cfAddGoalForm').onsubmit=e=>{
       e.preventDefault()
       const extra=$('cfExtraGoal').value.trim()
       if(!extra||!this.cfObjectives)return
       if(!this.cfObjectives.some(g=>g.toLowerCase()===extra.toLowerCase()))this.cfObjectives.push(extra)
       $('cfExtraGoal').value=''
-      this.renderCfGoals()
+      this.scheduleCfGoals()
     }
     const exportCf=()=>{
       const payload=this.cfExportPayload?.()||this.cfReport
@@ -257,6 +262,8 @@ export class Explorer {
     this.awaitingReplay=false
     this.rows=[]
     this.ranked=[]
+    this.cfGoalCache.clear()
+    this.cancelCf()
     this.ghost=false
     $('ghost').setAttribute('aria-pressed','false')
     this.stars=new Set()
@@ -616,34 +623,84 @@ export class Explorer {
     this.last=time
     if(this.frame>=end)this.play(false)
   }
+  cancelCf(){
+    this.cfJobId++
+    clearTimeout(this.cfTimer)
+    this.cfTimer=null
+    for(const w of this.cfWorkers)w.terminate()
+    this.cfWorkers.clear()
+  }
+  cfWorker(){
+    if(!this.cfWorkerUrl){
+      this.cfWorkerUrl=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))
+    }
+    const w=new Worker(this.cfWorkerUrl)
+    this.cfWorkers.add(w)
+    return w
+  }
   setCfTab(which){
     const isGoals=which==='goals'
     $('cfTabGoals').setAttribute('aria-pressed',String(isGoals))
     $('cfTabWorld').setAttribute('aria-pressed',String(!isGoals))
     $('cfGoalsPane').hidden=!isGoals
     $('cfWorldPane').hidden=isGoals
-    if(!isGoals&&!this.cfWorldDone)this.renderCfInterventions()
+    if(!isGoals&&!this.cfWorldDone){
+      $('cfWorldProgress').hidden=false
+      $('cfWorldProgress').textContent='Preparing counterfactual interventions…'
+      $('cfWorldTable').innerHTML=''
+      clearTimeout(this.cfTimer)
+      this.cfTimer=setTimeout(()=>this.renderCfInterventions(),0)
+    }
   }
   openCounterfactual(){
     if(!this.rows.length||!this.prompt.goal)return
+    this.cancelCf()
     this.cfObjectives=defaultAlternativeObjectives(this.world,val('actor'),$('goalText').value.trim())
     this.cfWorldDone=false
     this.cfReport=null
     this.cfInterventions=null
     $('cfAllowSwap').checked=false
     $('cfSub').textContent=this.world.name+' · '+($('goalText').value.trim()||'Current goal')
+    $('cfPoolLabel').textContent='Preparing '+this.rows.filter(r=>r.id!==0).length+' velocities…'
+    $('cfGoalProgress').hidden=false
+    $('cfGoalProgress').textContent='Starting local worker pool…'
+    $('cfGoalTable').innerHTML=''
     $('cfDialog').showModal()
     this.setCfTab('goals')
-    this.renderCfGoals()
+    this.scheduleCfGoals()
+  }
+  scheduleCfGoals(){
+    $('cfGoalProgress').hidden=false
+    $('cfGoalProgress').textContent='Updating comparison…'
+    clearTimeout(this.cfTimer)
+    this.cfTimer=setTimeout(()=>this.renderCfGoals(),0)
   }
   cfExportPayload(){
     if(!this.cfReport&&!this.cfInterventions)return null
+    const base=this.cfReport||{}
     return {
-      ...(this.cfReport||{}),
+      format:'afterimage-counterfactual-comparison',
+      version:1,
+      worldFingerprint:base.worldFingerprint||this.cfInterventions?.worldFingerprint||worldFingerprint(this.world),
+      worldName:this.world.name,
+      actorId:this.actor.id,
+      actorName:this.actor.name,
+      horizon:val('horizon'),
+      items:this.world.items.map(o=>({id:o.id,name:o.name,dynamic:o.dynamic,mass:o.mass})),
+      ...(this.cfReport?{
+        mode:this.cfReport.mode,
+        allowActorSwap:this.cfReport.allowActorSwap,
+        poolSize:this.cfReport.poolSize,
+        seconds:this.cfReport.seconds,
+        comparisons:this.cfReport.comparisons,
+        velocities:this.cfReport.velocities,
+      }:{}),
       ...(this.cfInterventions?{interventions:{
         goal:this.cfInterventions.goal,
         selectedId:this.cfInterventions.selectedId,
         selectedVel:this.cfInterventions.selectedVel,
+        selectedRatesHz:this.cfInterventions.selectedRatesHz,
+        poolRateHz:this.cfInterventions.poolRateHz,
         originalRates:this.cfInterventions.originalRates,
         testedPoolSize:this.cfInterventions.testedPoolSize,
         testedPoolIds:this.cfInterventions.testedPoolIds,
@@ -651,12 +708,13 @@ export class Explorer {
       }}:{}),
     }
   }
-  renderCfGoals(){
-    const seconds=val('horizon'), actorIdx=val('actor'), allowActorSwap=$('cfAllowSwap').checked
-    const rep=compareObjectivesFixedPool(this.world,actorIdx,this.rows,this.cfObjectives,seconds,this.app.assets,{allowActorSwap})
+  paintCfGoals(rep,pendingGoals=new Set()){
     this.cfReport=rep
     $('cfPoolLabel').textContent=rep.note
     const rowsHtml=rep.comparisons.map((c,idx)=>{
+      if(pendingGoals.has(c.goal)){
+        return '<tr><td><b>'+escape(c.goal)+'</b></td><td class="cfNum">…</td><td class="cfNum">…</td><td class="cfDetail">Simulating in background worker…</td><td class="cfAct"></td></tr>'
+      }
       const delta=idx===0?'Base goal':c.error?'—':(c.droppedFromBase?'−'+c.droppedFromBase+' dropped':'0 dropped')+(c.gainedOverBase?', +'+c.gainedOverBase:'')
       const actorBadge=c.actorSwapped&&!c.error?'<div class="cfRates">Actor swapped → '+escape(c.actorName)+' (same velocity)</div>':''
       const detail=c.error?escape(c.error):
@@ -670,6 +728,7 @@ export class Explorer {
     $('cfGoalTable').innerHTML='<table class="cfTable"><thead><tr><th>Objective</th><th>Same-pool pass</th><th>Vs base</th><th>Evidence</th><th>Fresh search</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
     for(const b of $('cfGoalTable').querySelectorAll('[data-fresh-goal]')){
       b.onclick=()=>{
+        this.cancelCf()
         $('cfDialog').close()
         $('goalText').value=b.dataset.freshGoal
         $('goalText').dispatchEvent(new Event('input'))
@@ -677,21 +736,101 @@ export class Explorer {
       }
     }
   }
-  renderCfInterventions(){
-    this.cfWorldDone=true
-    const seconds=val('horizon'), actorIdx=val('actor')
-    const goalText=$('goalText').value.trim()
-    const passing=this.rows.filter(r=>r.id!==0&&r.score?.pass)
-    // Preserve selected launch including Original (id === 0)!
-    const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
-    const ivs=buildInterventions(this.world,actorIdx)
-    const rep=compareWorldInterventions(this.world,actorIdx,goalText,sel,passing,ivs,seconds,this.app.assets)
+  renderCfGoals(){
+    this.cancelCf()
+    const jobId=this.cfJobId
+    const seconds=val('horizon'), actorIdx=val('actor'), allowActorSwap=$('cfAllowSwap').checked
+    const prep=prepareObjectiveComparison(this.world,actorIdx,this.rows,this.cfObjectives,seconds,this.app.assets,{
+      allowActorSwap,cache:this.cfGoalCache,
+    })
+    const {baseMeta,pool,entries,tasks}=prep
+    if(!tasks.length){
+      $('cfGoalProgress').hidden=true
+      this.paintCfGoals(finalizeObjectiveComparison(baseMeta,entries))
+      return
+    }
+    const pendingSet=new Set(tasks.flatMap(t=>t.slots.map(s=>s.goal)))
+    const placeholder=entries.map((e,i)=>e||{goal:this.cfObjectives[i],error:null,passCount:null,passIds:[],rows:[]})
+    this.paintCfGoals(finalizeObjectiveComparison(baseMeta,placeholder),pendingSet)
+    const workerCount=Math.max(1,Math.min(4,navigator.hardwareConcurrency||4))
+    const chunkSize=Math.max(8,Math.ceil(pool.length/(workerCount*2)))
+    const queue=[]
+    const accum=tasks.map(t=>({task:t,done:0,buckets:t.slots.map(()=>[])}))
+    for(let ti=0;ti<tasks.length;ti++){
+      for(let off=0;off<pool.length;off+=chunkSize){
+        queue.push({ti,chunk:pool.slice(off,off+chunkSize)})
+      }
+    }
+    const totalChunks=queue.length
+    let finishedChunks=0
+    $('cfGoalProgress').hidden=false
+    $('cfGoalProgress').textContent='Scoring '+pendingSet.size+' objective'+(pendingSet.size===1?'':'s')+' across '+pool.length+' velocities in '+workerCount+' local workers… (0%)'
+    const nextChunk=w=>{
+      if(jobId!==this.cfJobId)return
+      const item=queue.shift()
+      if(!item){
+        w.terminate()
+        this.cfWorkers.delete(w)
+        return
+      }
+      const {task}=accum[item.ti]
+      w.postMessage({
+        cfScoreBatch:{
+          jobId,frozen:task.frozen,goals:task.slots.map(s=>s.comp.goal),
+          actions:item.chunk,seconds,singleGoal:task.singleGoal,
+        },
+      })
+      w._ti=item.ti
+    }
+    for(let k=0;k<Math.min(workerCount,queue.length);k++){
+      const w=this.cfWorker()
+      w.onmessage=({data})=>{
+        if(jobId!==this.cfJobId)return
+        if(data.error){
+          $('cfGoalProgress').textContent='Worker error: '+data.error
+          this.cancelCf()
+          return
+        }
+        if(!data.cfScoreDone)return
+        const acc=accum[w._ti]
+        for(let gi=0;gi<acc.buckets.length;gi++)acc.buckets[gi].push(...data.resultsByGoal[gi])
+        acc.done+=data.resultsByGoal[0].length
+        finishedChunks++
+        const pct=Math.round((finishedChunks/totalChunks)*100)
+        $('cfGoalProgress').textContent='Scoring '+pendingSet.size+' objective'+(pendingSet.size===1?'':'s')+' across '+pool.length+' velocities… ('+pct+'%)'
+        if(acc.done>=pool.length){
+          for(let gi=0;gi<acc.task.slots.length;gi++){
+            const slot=acc.task.slots[gi]
+            acc.buckets[gi].sort((a,b)=>a.id-b.id)
+            const entry=buildObjectiveEntry(slot,acc.buckets[gi])
+            entries[slot.idx]=entry
+            this.cfGoalCache.set(slot.cacheKey,entry)
+            pendingSet.delete(slot.goal)
+          }
+          const cur=entries.map((e,i)=>e||{goal:this.cfObjectives[i],error:null,passCount:null,passIds:[],rows:[]})
+          this.paintCfGoals(finalizeObjectiveComparison(baseMeta,cur),pendingSet)
+        }
+        if(finishedChunks>=totalChunks){
+          $('cfGoalProgress').hidden=true
+          this.cancelCf()
+          return
+        }
+        nextChunk(w)
+      }
+      nextChunk(w)
+    }
+  }
+  paintCfInterventions(rep){
     this.cfInterventions=rep
-    $('cfWorldLabel').textContent='Selected '+label(rep.selectedId)+' ('+speed(sel)+' m/s) · Original 120/240/480 Hz: '+rep.originalRates.map(ok=>ok?'✓':'×').join(' / ')
+    const selObj=this.chosen??this.rows.find(r=>r.id===rep.selectedId)??{vel:rep.selectedVel}
+    $('cfWorldLabel').textContent='Selected '+label(rep.selectedId)+' ('+speed(selObj)+' m/s) · Original 120/240/480 Hz: '+rep.originalRates.map(ok=>ok?'✓':'×').join(' / ')
     const rowsHtml=rep.results.map((r,idx)=>{
+      if(r.pending){
+        return '<tr><td><b>'+escape(r.label)+'</b><div class="cfRates">'+escape(r.summary)+'</div></td><td colspan="4" class="cfDetail">Simulating at 120 / 240 / 480 Hz in background worker…</td></tr>'
+      }
       const rateStr=r.rates?r.rates.map((ok,k)=>([120,240,480][k]+'Hz '+(ok?'✓':'×'))).join(' · '):'Not simulated'
       const shift=r.pathShiftCm!=null?r.pathShiftCm.toFixed(1)+' cm':'—'
-      const poolSurv=r.rates&&r.testedCount?r.survivedCount+' / '+r.testedCount+' (120 Hz)':'—'
+      const poolSurv=r.rates&&r.testedCount?r.survivedCount+' / '+r.testedCount+' (120 Hz)':r.testedCount===0&&r.rates?'0 nominal passes':'—'
       const blocked=Boolean(r.compileWarning)||r.status==='INVALIDATED'||r.status==='UNAVAILABLE'
       const replanBtn=!this.replan?'':
         r.status==='UNAVAILABLE'?'<button type="button" class="outline" disabled title="No legal placement for this intervention">Unavailable</button>':
@@ -703,6 +842,7 @@ export class Explorer {
         '<td class="cfDetail">'+escape(r.reason)+'</td><td class="cfAct">'+replanBtn+'</td></tr>'
     }).join('')
     $('cfWorldTable').innerHTML='<table class="cfTable"><thead><tr><th>Intervention</th><th>Selected launch</th><th>Pool subset</th><th>Why</th><th>Alternative</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    const goalText=$('goalText').value.trim()
     const replanOpts=autoRun=>({
       actorId:this.actor.id,
       horizon:val('horizon'),
@@ -718,6 +858,7 @@ export class Explorer {
     for(const b of $('cfWorldTable').querySelectorAll('[data-replan-iv]')){
       b.onclick=()=>{
         const entry=rep.results[Number(b.dataset.replanIv)]
+        this.cancelCf()
         $('cfDialog').close()
         if(this.replan&&entry?.modifiedWorld){
           const nextGoal=remapGoalText(goalText,this.world,entry.modifiedWorld)
@@ -728,15 +869,105 @@ export class Explorer {
     for(const b of $('cfWorldTable').querySelectorAll('[data-open-edit-iv]')){
       b.onclick=()=>{
         const entry=rep.results[Number(b.dataset.openEditIv)]
+        this.cancelCf()
         $('cfDialog').close()
         if(this.replan&&entry?.modifiedWorld){
-          // Never silently relax the goal: preserve original goal text and focus input so user explicitly edits it.
           this.replan(entry.modifiedWorld,goalText,replanOpts(false))
         }
       }
     }
   }
+  renderCfInterventions(){
+    this.cancelCf()
+    this.cfWorldDone=true
+    const jobId=this.cfJobId
+    const seconds=val('horizon'), actorIdx=val('actor')
+    const goalText=$('goalText').value.trim()
+    const passing=this.rows.filter(r=>r.id!==0&&r.score?.pass).sort((a,b)=>a.id-b.id).slice(0,24)
+    const testedPool=passing.map(a=>({id:a.id,vel:[...a.vel]}))
+    const testedPoolIds=testedPool.map(a=>a.id)
+    const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
+    const ivs=buildInterventions(this.world,actorIdx)
+    const origComp=compileScenario(goalText,{engine:'rapier',world:this.world,actor:actorIdx})
+    const sim=new Simulation(this.world,this.app.assets,this.app.views)
+    let origFrozen
+    try{
+      origFrozen=freeze(sim,this.world,actorIdx)
+      origFrozen.goal=origComp.goal
+    }finally{sim.free()}
+    $('cfWorldProgress').hidden=false
+    $('cfWorldProgress').textContent='Checking baseline launch '+label(sel.id)+' at 120 / 240 / 480 Hz…'
+    const w=this.cfWorker()
+    const rep={
+      mode:'counterfactual-interventions',
+      worldFingerprint:worldFingerprint(this.world),
+      worldName:this.world.name,
+      actorId:this.actor.id,
+      actorName:this.actor.name,
+      goal:goalText,
+      selectedId:sel.id,
+      selectedVel:[...sel.vel],
+      originalRates:[false,false,false],
+      selectedRatesHz:[120,240,480],
+      poolRateHz:120,
+      testedPoolSize:testedPool.length,
+      testedPoolIds,
+      seconds,
+      results:ivs.map(iv=>({id:iv.id,label:iv.label,summary:iv.summary,pending:true})),
+    }
+    let origRatePass=null, origPath=null, idx=0, curSpec=null
+    const stepNext=()=>{
+      if(jobId!==this.cfJobId)return
+      while(idx<ivs.length){
+        const iv=ivs[idx]
+        const prep=prepareSingleIntervention(this.world,actorIdx,goalText,origComp,iv,testedPoolIds,this.app.assets)
+        if(prep.done){
+          rep.results[idx]={...prep.result,originalRates:origRatePass}
+          idx++
+          this.paintCfInterventions(rep)
+          continue
+        }
+        curSpec=prep
+        $('cfWorldProgress').textContent='Testing intervention '+(idx+1)+' of '+ivs.length+': '+iv.label+'…'
+        w.postMessage({
+          cfInterventionRun:{
+            jobId,ivId:iv.id,origPath,modFrozen:prep.modFrozen,
+            sel:{id:sel.id,vel:[...sel.vel]},testedPool,seconds,
+          },
+        })
+        return
+      }
+      $('cfWorldProgress').hidden=true
+      this.cancelCf()
+    }
+    w.onmessage=({data})=>{
+      if(jobId!==this.cfJobId)return
+      if(data.error){
+        $('cfWorldProgress').textContent='Worker error: '+data.error
+        this.cancelCf()
+        return
+      }
+      if(data.cfOrigDone){
+        origRatePass=data.origRatePass
+        origPath=data.origPath
+        rep.originalRates=origRatePass
+        this.paintCfInterventions(rep)
+        this.cfTimer=setTimeout(stepNext,0)
+        return
+      }
+      if(data.cfIvDone&&curSpec){
+        rep.results[idx]=finalizeInterventionRun(curSpec,origRatePass,data)
+        idx++
+        curSpec=null
+        this.paintCfInterventions(rep)
+        this.cfTimer=setTimeout(stepNext,0)
+      }
+    }
+    w.postMessage({cfOrigRates:{jobId,frozen:origFrozen,sel:{id:sel.id,vel:[...sel.vel]},seconds}})
+  }
   free(){
+    this.cancelCf()
+    if(this.cfWorkerUrl){URL.revokeObjectURL(this.cfWorkerUrl);this.cfWorkerUrl=null}
     this.proposalRequest?.abort()
     clearTimeout(this.pendingDraw)
     this.pool?.free()

@@ -64,10 +64,11 @@
 .cfTabs button{height:28px;padding:0 11px;font-size:12px;border:0;background:transparent;color:#555650;font-weight:540;border-radius:4px}
 .cfTabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #17191318;font-weight:620}
 .cfBody{padding:16px 20px 20px;overflow:auto;max-height:74dvh}
-.cfBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cfBar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:12px}
 .cfBadge{font:560 11.5px Consolas,monospace;background:#eef3ec;color:#1f5e39;border:1px solid #c7dec9;padding:4px 9px;border-radius:4px}
-.cfAdd{display:flex;gap:6px;flex:1;min-width:240px}
+.cfAdd{display:flex;gap:6px;flex:1 1 100%;min-width:240px;order:3}
 .cfAdd input{flex:1;height:30px;padding:0 10px;border:1px solid #c3c3ba;border-radius:4px;font-size:12.5px;background:#fff}
+#cfExportJson,#cfExportAll{margin-left:auto}
 .cfTable{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:12.5px}
 .cfTable th{text-align:left;padding:9px 11px;background:#f3f2ed;color:#555650;font-weight:620;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
 .cfTable td{padding:9px 11px;border-bottom:1px solid #ecebe6;vertical-align:top;line-height:1.45}
