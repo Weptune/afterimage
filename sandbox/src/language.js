@@ -313,7 +313,13 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
       rr.boundKind='hit'
       rr.boundTarget=bound.target
       rr.boundName=items[bound.target].name
-      rr.expectedDir=Math.sign(items[bound.target].pos[0]-actorX)||1
+      if(bound.after!=null){
+        rr.afterTarget=bound.after
+        rr.afterName=items[bound.after].name
+        rr.expectedDir=Math.sign(items[bound.target].pos[0]-items[bound.after].pos[0])||Math.sign(items[bound.target].pos[0]-actorX)||1
+      }else{
+        rr.expectedDir=Math.sign(items[bound.target].pos[0]-actorX)||1
+      }
     }else if(bound&&(bound.kind==='near'||bound.kind==='on')){
       rr.boundKind='finish'
       rr.boundTarget=bound.target

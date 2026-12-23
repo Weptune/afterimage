@@ -37,6 +37,8 @@ export function measurements(frozen,world){
           const expDir=r.expectedDir??1
           const hitTick=r.boundKind==='hit'?hits.get(r.boundTarget):null
           const hitLabel=r.boundName||(r.boundTarget!=null?(names[r.boundTarget]||('#'+(r.boundTarget+1))):'target')
+          const afterTick=r.afterTarget!=null?hits.get(r.afterTarget):null
+          const afterLabel=r.afterName||(r.afterTarget!=null?(names[r.afterTarget]||('#'+(r.afterTarget+1))):null)
           // Check live aperture validity first — deleted/modified openings never pass!
           for(const apId of r.apertures){
             const ap=apById.get(apId)
@@ -44,13 +46,16 @@ export function measurements(frozen,world){
               return {pass:false,loss:1,detail:ap?.invalidReason||'Opening geometry was deleted or modified — rebuild before verifying.'}
             }
           }
-          let lastExit=-1,passedCount=0,failDetail=''
+          if(r.afterTarget!=null&&afterTick==null){
+            return {pass:false,loss:1,detail:'Must hit '+afterLabel+' before passing through '+r.label}
+          }
+          let lastExit=afterTick!=null?afterTick:-1,passedCount=0,failDetail=''
           const spans=[]
           for(const apId of r.apertures){
             const ap=apById.get(apId)
             const events=crossings.filter(c=>c.id===apId)
-            // Require completed full-passage crossing in expectedDir, ordered after previous aperture,
-            // and strictly BEFORE the qualifying target hit when bound to a hit!
+            // Require completed full-passage crossing in expectedDir, strictly AFTER any preceding "then" hit
+            // (c.enterTick > afterTick) and previous aperture, and strictly BEFORE the qualifying hit (c.exitTick < hitTick)!
             const good=events.find(c=>
               c.complete&&c.inside&&c.dir===expDir&&c.enterTick>lastExit&&
               (hitTick==null||c.exitTick<hitTick)
@@ -60,33 +65,37 @@ export function measurements(frozen,world){
               passedCount++
               spans.push(ap.name+' ('+dirLabel(good.dir)+', '+short(good.enterTick/120)+'–'+short(good.exitTick/120)+' s)')
             }else if(!failDetail){
+              const earlyBeforeAfter=afterTick!=null&&events.find(c=>c.complete&&c.inside&&c.dir===expDir&&c.enterTick<=afterTick)
               const tiedHit=hitTick!=null&&events.find(c=>c.complete&&c.inside&&c.dir===expDir&&Math.abs(c.exitTick-hitTick)<1e-6)
               const lateHit=hitTick!=null&&events.find(c=>c.complete&&c.inside&&c.exitTick>=hitTick)
               const wrongDir=events.find(c=>c.complete&&c.inside&&c.dir!==expDir)
               const turned=events.find(c=>c.turnedBack)
               const over=events.find(c=>c.overTop&&(hitTick==null||c.tick<=hitTick))||events.find(c=>c.overTop)
               const miss=events[0]
-              failDetail=tiedHit
-                ?'Unresolved order: '+ap.name+' cleared at same tick as '+hitLabel+' hit ('+short(hitTick/120)+' s)'
-                :lateHit
-                  ?ap.name+' crossed ('+dirLabel(lateHit.dir)+', '+short(lateHit.exitTick/120)+' s) after '+hitLabel+' hit ('+short(hitTick/120)+' s)'
-                  :wrongDir
-                    ?'Crossed '+ap.name+' in wrong direction ('+dirLabel(wrongDir.dir)+' at '+short(wrongDir.exitTick/120)+' s, expected '+dirLabel(expDir)+')'
-                    :turned
-                      ?'Entered '+ap.name+' at '+short(turned.enterTick/120)+' s but turned back without clearing far face'
-                      :over
-                        ?'Went over '+ap.name+' ('+dirLabel(over.dir)+', bottom '+over.yBottom+' m > '+ap.yMax+' m at '+short(over.tick/120)+' s)'
-                        :miss
-                          ?'Outside '+ap.name+' (y '+miss.yBottom+'–'+miss.yTop+' m, z '+miss.z+' m)'
-                          :'Never crossed '+ap.name
+              failDetail=earlyBeforeAfter
+                ?ap.name+' crossed ('+dirLabel(earlyBeforeAfter.dir)+', '+short(earlyBeforeAfter.enterTick/120)+'–'+short(earlyBeforeAfter.exitTick/120)+' s) before '+afterLabel+' hit ('+short(afterTick/120)+' s)'
+                :tiedHit
+                  ?'Unresolved order: '+ap.name+' cleared at same tick as '+hitLabel+' hit ('+short(hitTick/120)+' s)'
+                  :lateHit
+                    ?ap.name+' crossed ('+dirLabel(lateHit.dir)+', '+short(lateHit.exitTick/120)+' s) after '+hitLabel+' hit ('+short(hitTick/120)+' s)'
+                    :wrongDir
+                      ?'Crossed '+ap.name+' in wrong direction ('+dirLabel(wrongDir.dir)+' at '+short(wrongDir.exitTick/120)+' s, expected '+dirLabel(expDir)+')'
+                      :turned
+                        ?'Entered '+ap.name+' at '+short(turned.enterTick/120)+' s but turned back without clearing far face'
+                        :over
+                          ?'Went over '+ap.name+' ('+dirLabel(over.dir)+', bottom '+over.yBottom+' m > '+ap.yMax+' m at '+short(over.tick/120)+' s)'
+                          :miss
+                            ?'Outside '+ap.name+' (y '+miss.yBottom+'–'+miss.yTop+' m, z '+miss.z+' m)'
+                            :'Never crossed '+ap.name
             }
           }
           const pass=passedCount===r.apertures.length&&(r.boundKind!=='hit'||hitTick!=null)
+          const prefix=afterTick!=null?'after '+afterLabel+' ('+short(afterTick/120)+' s) → ':''
           const suffix=hitTick!=null?' < hit '+short(hitTick/120)+' s':''
           return {
             pass,
             loss:pass?0:1-passedCount/r.apertures.length,
-            detail:pass?(spans.join(' → ')+suffix):(failDetail||(r.boundKind==='hit'&&hitTick==null?'Target never hit':failDetail))
+            detail:pass?(prefix+spans.join(' → ')+suffix):(failDetail||(r.boundKind==='hit'&&hitTick==null?'Target never hit':failDetail))
           }
         }
         if(r.kind==='avoidAperture'){

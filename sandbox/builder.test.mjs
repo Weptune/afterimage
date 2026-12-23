@@ -217,6 +217,12 @@ try{
   assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
 
   // Open Counterfactual Comparison UI on the exact 255-launch unconstrained Room pool (worker-backed, non-blocking!)
+  // Measure actual main-thread long tasks over the ENTIRE comparison job via PerformanceObserver!
+  await page.evaluate(()=>{
+    window.__longTasks=[]
+    window.__ltObs=new PerformanceObserver(list=>{for(const e of list.getEntries())window.__longTasks.push(e.duration)})
+    try{window.__ltObs.observe({type:'longtask',buffered:false})}catch{}
+  })
   const cfOpenMs=await page.locator('#openCf').evaluate(el=>{const t=performance.now();el.click();return performance.now()-t})
   assert(cfOpenMs<500,'Opening #cfDialog must not block main thread (took '+cfOpenMs.toFixed(1)+' ms)')
   await page.waitForSelector('#cfDialog[open]')
@@ -231,6 +237,11 @@ try{
   const cfTabMs=await page.locator('#cfTabWorld').evaluate(el=>{const t=performance.now();el.click();return performance.now()-t})
   assert(cfTabMs<500,'Switching to World interventions tab must not block main thread (took '+cfTabMs.toFixed(1)+' ms)')
   await page.waitForSelector('#cfWorldProgress',{state:'hidden',timeout:90000})
+  const maxLongTask=await page.evaluate(()=>{
+    window.__ltObs?.disconnect()
+    return window.__longTasks.length?Math.max(...window.__longTasks):0
+  })
+  assert(maxLongTask<400,'Longest main-thread task during counterfactual comparison must stay below 400 ms (got '+maxLongTask.toFixed(1)+' ms)')
   const cfWorldText=await page.innerText('#cfWorldTable')
   assert.match(cfWorldText,/Double Launch ball mass/)
   assert.match(cfWorldText,/Remove Doorway partition/)
@@ -270,6 +281,25 @@ try{
   assert.match(bypassEv,/Bypass the doorway.*Bypassed over Doorway/)
   assert.match(bypassEv,/Goal met at 120, 240 and 480 Hz/)
   await page.screenshot({path:'test-output/room-bypass-shortcut.png'})
+  await page.click('#exitLab')
+
+  // Review-4 Commit 1 browser check: numbered goal "Hit #10 through the doorway" with dominoes -> remove doorway -> Edit goal remaps #10 to Target's new index (NOT Domino 4)!
+  await page.click('#buildWorld')
+  await page.fill('#worldText','A room with a doorway, a red ball, a target and a row of 6 dominoes. Hit #10 through the doorway.')
+  await page.fill('#buildSeed','1')
+  await page.click('#buildRun')
+  await page.waitForSelector('#openCf:enabled',{timeout:90000})
+  await page.waitForSelector('#watch:enabled')
+  await page.click('#openCf')
+  await page.waitForSelector('#cfGoalProgress',{state:'hidden',timeout:90000})
+  await page.click('#cfTabWorld')
+  await page.waitForSelector('#cfWorldProgress',{state:'hidden',timeout:90000})
+  await page.locator('#cfWorldTable tr').filter({hasText:'Remove Doorway'}).getByRole('button',{name:'Edit goal…'}).click()
+  await page.waitForSelector('#cfDialog[open]',{state:'hidden'})
+  const remappedGoalVal=await page.inputValue('#goalText')
+  assert.equal(remappedGoalVal,'Hit #6 through the doorway','Edit goal must remap #10 to Target (#6), never leaving stale #10 pointing at Domino 4')
+  await page.fill('#goalText','Hit #6')
+  assert.match(await page.innerText('#interpretation'),/Hit Target #6/)
   await page.click('#exitLab')
 
   // Verify two-ball actor-swap guard, explicit swap parity, complete export, and Original (id 0) selection!

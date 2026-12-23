@@ -7,7 +7,8 @@ import { freeze, launches, simulate, checkSensitivity } from './src/branches.js'
 import { bestFirst, automaticLimits, planner } from './src/planner.js'
 import { createView, make, sample as emptyWorld } from './src/world.js'
 import { preflightGeometry, preflightRapier } from './src/preflight.js'
-import { defaultAlternativeObjectives, compareObjectivesFixedPool, buildInterventions, compareWorldInterventions } from './src/counterfactual.js'
+import { defaultAlternativeObjectives, compareObjectivesFixedPool, buildInterventions, compareWorldInterventions, remapGoalText, worldFingerprint } from './src/counterfactual.js'
+import { readFileSync } from 'node:fs'
 import { compileScenario } from './src/scenario.js'
 import { serializeWorld, readWorld, project } from './src/interchange.js'
 import { removeBody } from './src/systems.js'
@@ -504,4 +505,66 @@ for (const c of cached1.comparisons) {
   } finally { sim.free() }
 }
 
-console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMITS 1-3 TESTS PASSED!')
+// 15. Review-4 Commit 1 regressions:
+// (a) remapGoalText replaces deleted bodies with [removed: Name] and remaps surviving bodies cleanly
+const rmDom = buildPrompt('A room with a doorway, a red ball, a target and a row of 6 dominoes. Hit the target.', 1)
+const rmMod = structuredClone(rmDom.world)
+const tgtOrigIdx = rmDom.world.items.findIndex(o => o.name === 'Target')
+const doorOrigIdx = rmDom.world.items.findIndex(o => o.name === 'Doorway wall 1')
+for (const wObj of rmMod.items.filter(o => /Doorway|Threshold/.test(o.name))) removeBody(rmMod, wObj.id)
+const tgtNewIdx = rmMod.items.findIndex(o => o.name === 'Target')
+assert.equal(remapGoalText(`Hit #${tgtOrigIdx + 1} through the doorway`, rmDom.world, rmMod), `Hit #${tgtNewIdx + 1} through the doorway`)
+assert.equal(remapGoalText(`Hit #${doorOrigIdx + 1}`, rmDom.world, rmMod), 'Hit [removed: Doorway wall 1]')
+
+// (b) Pre-existing 1 cm overlap 4 m away MUST NOT block unrelated interventions (and reports note), + imported Slide.afterimage!
+const crateWorld = buildPrompt('A red ball and a blue target 6 m ahead. Hit the target.').world
+crateWorld.items.push(
+  make('Box', [0, 0.5, 4.0], { name: 'Crate A', size: [1, 1, 1], dynamic: true }),
+  make('Box', [0.99, 0.5, 4.0], { name: 'Crate B', size: [1, 1, 1], dynamic: true }),
+)
+assert(preflightRapier(crateWorld).length >= 1, 'Setup must contain pre-existing 1 cm crate overlap')
+const crateIvs = buildInterventions(crateWorld, 0).filter(i => ['mass-2x', 'gravity-moon'].includes(i.id))
+const crateRep = compareWorldInterventions(crateWorld, 0, 'Hit the target', { id: 1, vel: [8, 0, 0] }, [], crateIvs, 4)
+assert(crateRep.results.every(r => r.status !== 'UNAVAILABLE'), 'Pre-existing unrelated 1 cm overlap must NOT make interventions UNAVAILABLE')
+assert(crateRep.results.every(r => /pre-existing overlap/i.test(r.reason)), 'Pre-existing overlap must be disclosed as a note')
+
+const slideScene = JSON.parse(readFileSync('examples/Slide.afterimage', 'utf8')).scene
+const slideActor = slideScene.items.findIndex(o => o.dynamic)
+const slideIvs = buildInterventions(slideScene, slideActor).filter(i => ['mass-2x', 'gravity-moon'].includes(i.id))
+const slideRep = compareWorldInterventions(slideScene, slideActor, 'Hit the end bumper', { id: 1, vel: [6, 0, 0] }, [], slideIvs, 4)
+assert(slideRep.results.every(r => r.status !== 'UNAVAILABLE'), 'Imported Slide.afterimage interventions must run cleanly')
+
+// (c) Route order in "then" goals: "Hit Beacon then hit Target through the doorway" requires beacon < doorway < target!
+const thenRoom = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'room' }, features: [{ kind: 'target', offsetZ: lateAz }], actor: { offsetZ: lateAz } })
+const doorX = thenRoom.world.context.extensions.apertures[0].plane
+// Case 1 (valid order): Beacon BEFORE doorway -> ball hits Beacon, then passes doorway, then hits Target -> PASS!
+const wBefore = structuredClone(thenRoom.world)
+wBefore.items.push(make('Box', [doorX - 2.2, 0.015, lateAz], { name: 'Beacon', size: [0.5, 0.03, 1.2], dynamic: false }))
+const rGood = replayAtAllRates(wBefore, thenRoom.actor, 'Hit Beacon then hit Target through the doorway', { id: 1, vel: [9, 0, 0] }, 4)
+assert(rGood.every(r => r.score.pass), 'beacon < doorway < target must PASS at 120/240/480 Hz')
+// Case 2 (invalid order): Beacon AFTER doorway -> ball crosses doorway BEFORE Beacon -> FAIL at all 3 rates!
+const wAfter = structuredClone(thenRoom.world)
+wAfter.items.push(make('Box', [doorX + 2.0, 0.015, lateAz], { name: 'Beacon', size: [0.5, 0.03, 1.2], dynamic: false }))
+const rBad = replayAtAllRates(wAfter, thenRoom.actor, 'Hit Beacon then hit Target through the doorway', { id: 1, vel: [9, 0, 0] }, 4)
+assert(rBad.every(r => !r.score.pass), 'doorway < beacon < target must FAIL "Hit Beacon then hit Target through the doorway" at all 3 rates')
+assert.match(rBad[0].score.tests.at(-1).detail, /before Beacon hit/i)
+
+// (d) Content-based worldFingerprint is deterministic across rebuilds (even with random UUIDs!) & cache keys distinguish different velocity pools!
+const classicA = buildPrompt('A red ball, a 2 m tall wall 4 m away and a blue target 4 m beyond the wall. Hit the target.')
+const classicB = buildPrompt('A red ball, a 2 m tall wall 4 m away and a blue target 4 m beyond the wall. Hit the target.')
+assert.notEqual(classicA.world.items[0].id, classicB.world.items[0].id)
+assert.equal(worldFingerprint(classicA.world), worldFingerprint(classicB.world), 'Identical classic prompt built twice must produce identical worldFingerprint')
+const poolA = [{ id: 1, vel: [8, 0, 0] }], poolB = [{ id: 1, vel: [-8, 0, 0] }]
+const sharedCache = new Map()
+const resPoolA = compareObjectivesFixedPool(crateWorld, 0, poolA, ['Hit the target'], 4, assets, { cache: sharedCache })
+const resPoolB = compareObjectivesFixedPool(crateWorld, 0, poolB, ['Hit the target'], 4, assets, { cache: sharedCache })
+assert.equal(resPoolA.comparisons[0].passCount, 1)
+assert.equal(resPoolB.comparisons[0].passCount, 0, 'Cache must key on actual velocities, not just pool length')
+
+// (e) Exported baselineWorld can be reloaded via project() and re-run with identical passIds & fingerprint!
+const reloaded = project(resPoolA.baselineWorld, new Map())
+assert.equal(worldFingerprint(reloaded), resPoolA.worldFingerprint)
+const rerunA = compareObjectivesFixedPool(reloaded, resPoolA.actorIndex, resPoolA.velocities, ['Hit the target'], resPoolA.seconds)
+assert.deepEqual(rerunA.comparisons[0].passIds, resPoolA.comparisons[0].passIds)
+
+console.log('ALL PRIORITY 1-4 + REVIEW-3 + REVIEW-4 COMMIT 1 TESTS PASSED!')

@@ -41,6 +41,8 @@ For your own world, import it, add a moving object if needed and select it. In e
 | Hit the end bumper without touching obstacle 1 | Direct contact with the bumper and no direct contact with the obstacle over the entire search duration |
 | Hit Goal via Relay | The selected object touches the movable Relay before Relay first touches the fixed Goal. A direct hit on Goal fails. Use this as a standalone request. |
 | Make the ball hit obstacle 2 then hit the bumper | Launch the named ball. The first contact with obstacle 2 must precede the first contact with the bumper |
+| Hit the target through the doorway | Cross the live doorway opening cleanly in the actor→target direction before first hitting the target |
+| Hit the beacon then hit the target through the doorway | A route modifier attached to a `then` hit must be crossed strictly **after** the first hit and strictly **before** the second hit (`beacon < doorway < target`) |
 | Hit #4 within 2 seconds | First contact at or before 2 s |
 | Move Target 2 by at least 20 cm | The target's center ends at least 20 cm from its start. The default movement threshold is 5 cm |
 | Knock over at least six dominoes | At least six other dynamic dominoes finish tilted by 60° or more from their starting orientation |
