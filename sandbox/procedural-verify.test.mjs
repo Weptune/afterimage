@@ -418,4 +418,35 @@ const lockIv = pendIvRep.results.find(r => r.id === 'lock-pendulum')
 assert(lockIv && lockIv.status === 'BROKEN' && lockIv.rates.every(ok => !ok), 'Locking pendulum paddle must break relay at 120/240/480 Hz')
 console.log('Counterfactual comparison verified:', { fixedPool: cfCounts, removeDoorway: rmDoor.status, lockPendulum: lockIv.status })
 
-console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON TESTS PASSED!')
+// 12. Review-3 Commit 1 regressions: actor-swap guard + re-freezing + null error deltas + compound route binding + Original id:0 preservation!
+const twoBalls = buildPrompt('A red ball, a blue ball 3 m ahead offset 3 m right, a target 4 m ahead. Shoot the red ball at the target.')
+const twoGoals = ['Shoot the red ball at the target', 'Shoot the blue ball at the target', 'Hit an unknown planet']
+const singleAction = [{ id: 1, vel: [8, 0, 0] }]
+// Default mode (allowActorSwap: false): rejects actor swap AND sets null deltas on invalid/unsupported rows!
+const strictActorRep = compareObjectivesFixedPool(twoBalls.world, 0, singleAction, twoGoals, 4)
+assert.equal(strictActorRep.comparisons[0].passCount, 0)
+assert.match(strictActorRep.comparisons[1].error, /Changes launch object/i)
+assert.equal(strictActorRep.comparisons[1].passCount, null)
+assert.equal(strictActorRep.comparisons[1].droppedFromBase, null)
+assert(strictActorRep.comparisons[2].error)
+assert.equal(strictActorRep.comparisons[2].passCount, null)
+assert.equal(strictActorRep.comparisons[2].droppedFromBase, null)
+// Explicit actor-swap mode (allowActorSwap: true): re-freezes on Blue ball and reproduces exact [8,0,0] pass (red=0, blue=1)!
+const swapActorRep = compareObjectivesFixedPool(twoBalls.world, 0, singleAction, twoGoals, 4, new Map(), { allowActorSwap: true })
+assert.equal(swapActorRep.comparisons[0].passCount, 0, 'Red ball at [8,0,0] misses')
+assert.equal(swapActorRep.comparisons[1].passCount, 1, 'Blue ball re-frozen at [8,0,0] hits')
+assert.equal(swapActorRep.comparisons[1].actorSwapped, true)
+assert.equal(swapActorRep.comparisons[1].actorId, twoBalls.world.items[1].id)
+
+// Compound route binding: "Hit the threshold 1 then hit the target through the doorway" must bind doorway to Target, NOT Threshold 1!
+const compoundGoal = compileScenario('Hit the threshold 1 then hit the target through the doorway', { engine: 'rapier', world: roomPlan.world, actor: roomPlan.actor }).goal
+const compoundRoute = compoundGoal.rules.find(r => r.kind === 'through')
+const targetIdx = roomPlan.world.items.findIndex(o => o.name === 'Target')
+assert.equal(compoundRoute.boundTarget, targetIdx, 'Route on second hit clause must bind to Target, not Threshold 1')
+assert.equal(compoundRoute.boundName, 'Target')
+
+// Preserving Original (id: 0) selected launch in compareWorldInterventions
+const origZeroRep = compareWorldInterventions(roomPlan.world, roomPlan.actor, 'Hit the target', { id: 0, vel: [0, 0, 0] }, [], roomIvs.slice(0, 1), 4)
+assert.equal(origZeroRep.selectedId, 0, 'Selected Original launch (id: 0) must be preserved, not replaced')
+
+console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMIT 1 TESTS PASSED!')

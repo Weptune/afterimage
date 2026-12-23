@@ -698,16 +698,24 @@ function explore(){
       toast('Launch applied. Press Space to play or Undo to restore.')
     }else refresh()
     app.fit()
-  },save,(modWorld,goalText)=>{
+  },save,(modWorld,goalText,opts={})=>{
     explorer.free()
     explorer=null
     replace(modWorld)
-    if(goalText)$('editorGoal').value=goalText
+    if(opts.actorId&&world.items.some(i=>i.id===opts.actorId&&i.dynamic))selected=opts.actorId
+    if(goalText!=null)$('editorGoal').value=goalText
     explore()
     if(!explorer)return
+    if(opts.horizon)$('horizon').value=String(opts.horizon)
+    if(opts.amount)$('amount').value=String(opts.amount)
+    if(opts.customLimits){
+      $('customLimits').checked=true
+      for(const [k,v] of Object.entries(opts.limits||{}))$(k).value=String(v)
+    }
     $('goalText').value=$('editorGoal').value
     $('goalText').dispatchEvent(new Event('input'))
-    if(!$('runBatch').disabled)$('experiment').requestSubmit()
+    if(opts.autoRun&&!$('runBatch').disabled)$('experiment').requestSubmit()
+    else $('goalText').focus()
   })
 }
 function openPendulum(){
