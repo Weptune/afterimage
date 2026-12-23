@@ -93,13 +93,47 @@ const VALID_ACTOR_KINDS = new Set(['Ball', 'Box', 'Cylinder', 'Cone', 'Domino'])
 const RGB_RE = /^#[0-9a-f]{6}$/i
 
 const ROOT_KEYS = new Set(['format', 'version', 'seed', 'gravity', 'name', 'environment', 'actor', 'features', 'goal', '_source', '_defaults'])
-const ENV_KEYS = new Set(['kind', 'length', 'width', 'wallHeight', 'doorWidth', 'curve', 'hillHeight', 'deckHeight', 'baffles'])
+const ENV_BASE_KEYS = ['kind', 'length', 'width']
+const ENV_KEYS_BY_KIND = {
+  open: new Set(ENV_BASE_KEYS),
+  room: new Set([...ENV_BASE_KEYS, 'wallHeight', 'doorWidth']),
+  rooms: new Set([...ENV_BASE_KEYS, 'wallHeight', 'doorWidth']),
+  corridor: new Set([...ENV_BASE_KEYS, 'wallHeight', 'baffles']),
+  maze: new Set([...ENV_BASE_KEYS, 'wallHeight', 'baffles']),
+  hills: new Set([...ENV_BASE_KEYS, 'hillHeight']),
+  valley: new Set([...ENV_BASE_KEYS, 'hillHeight']),
+  terrain: new Set([...ENV_BASE_KEYS, 'hillHeight']),
+  road: new Set(ENV_BASE_KEYS),
+  curved_road: new Set([...ENV_BASE_KEYS, 'curve']),
+  bridge: new Set([...ENV_BASE_KEYS, 'deckHeight']),
+  tunnel: new Set([...ENV_BASE_KEYS, 'wallHeight']),
+}
 const ACTOR_KEYS = new Set(['kind', 'name', 'color', 'mass', 'scale', 'bounce', 'friction', 'offsetZ'])
-const FEAT_KEYS = new Set([
-  'kind', 'name', 'color', 'dynamic', 'mass', 'scale', 'bounce', 'friction',
-  'x', 'gap', 'offsetZ', 'width', 'height', 'depth', 'length', 'radius',
-  'count', 'spacing', 'amplitude', 'frequency', 'phase', 'limit', 'strength', 'dir',
-])
+const FEAT_BASE = ['kind', 'name', 'x', 'gap', 'offsetZ']
+const FEATURE_KEYS_BY_KIND = {
+  target: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'width', 'height', 'depth', 'friction', 'bounce']),
+  wall: new Set([...FEAT_BASE, 'color', 'scale', 'width', 'height', 'depth', 'friction', 'bounce']),
+  pillar: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'height', 'radius', 'friction', 'bounce']),
+  ramp: new Set([...FEAT_BASE, 'color', 'scale', 'length', 'height', 'width', 'friction', 'bounce']),
+  arch: new Set([...FEAT_BASE, 'color', 'width', 'height']),
+  tunnel: new Set([...FEAT_BASE, 'color', 'width', 'height', 'length']),
+  bridge: new Set([...FEAT_BASE, 'color', 'width', 'length', 'friction']),
+  dominoes: new Set([...FEAT_BASE, 'color', 'count', 'spacing', 'mass', 'scale', 'friction', 'bounce']),
+  tower: new Set([...FEAT_BASE, 'color', 'count', 'mass', 'scale', 'friction', 'bounce']),
+  pendulum: new Set([...FEAT_BASE, 'color', 'mass', 'friction', 'bounce']),
+  gate: new Set([...FEAT_BASE, 'color', 'width', 'mass', 'friction', 'bounce']),
+  seesaw: new Set([...FEAT_BASE, 'color', 'length', 'mass', 'friction', 'bounce']),
+  windmill: new Set([...FEAT_BASE, 'color', 'length', 'mass', 'bounce']),
+  patrol: new Set([...FEAT_BASE, 'color', 'mass', 'amplitude', 'frequency', 'phase', 'limit', 'allowStaticContact', 'friction', 'bounce']),
+  goalie: new Set([...FEAT_BASE, 'color', 'mass', 'limit', 'friction', 'bounce']),
+  wind: new Set([...FEAT_BASE, 'length', 'strength', 'dir']),
+  updraft: new Set([...FEAT_BASE, 'length', 'strength']),
+  boost: new Set([...FEAT_BASE, 'length', 'strength']),
+  ball: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'radius', 'count', 'spacing', 'friction', 'bounce']),
+  box: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'width', 'height', 'depth', 'count', 'spacing', 'friction', 'bounce']),
+  cylinder: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'radius', 'height', 'count', 'spacing', 'friction', 'bounce']),
+  cone: new Set([...FEAT_BASE, 'color', 'dynamic', 'mass', 'scale', 'radius', 'height', 'count', 'spacing', 'friction', 'bounce']),
+}
 
 function checkKeys(obj, allowed, ctx) {
   for (const k of Object.keys(obj)) {
@@ -140,9 +174,9 @@ export function validateBlueprint(bp) {
   if (bp.environment !== undefined) {
     const env = bp.environment
     if (!env || typeof env !== 'object' || Array.isArray(env)) fail('environment must be an object.')
-    checkKeys(env, ENV_KEYS, 'environment')
     if (typeof env.kind !== 'string' || !VALID_ENVS.has(env.kind))
       fail(`Unknown environment kind "${env.kind}". Use one of: ${[...VALID_ENVS].join(', ')}.`)
+    checkKeys(env, ENV_KEYS_BY_KIND[env.kind], `environment (${env.kind})`)
     const len = env.length !== undefined ? checkNum(env.length, 6, 40, 'environment.length') : 14
     const wid = env.width !== undefined ? checkNum(env.width, 3.2, 20, 'environment.width') : 6.4
     if (env.wallHeight !== undefined) checkNum(env.wallHeight, 0.8, 6.0, 'environment.wallHeight')
@@ -179,9 +213,10 @@ export function validateBlueprint(bp) {
     for (const [i, f] of bp.features.entries()) {
       const ctx = `features[${i}]`
       if (!f || typeof f !== 'object' || Array.isArray(f)) fail(`${ctx} must be an object.`)
-      checkKeys(f, FEAT_KEYS, ctx)
       if (typeof f.kind !== 'string' || !VALID_FEATURES.has(f.kind))
         fail(`Unknown ${ctx}.kind "${f.kind}".`)
+      checkKeys(f, FEATURE_KEYS_BY_KIND[f.kind], `${ctx} (${f.kind})`)
+      if (f.allowStaticContact !== undefined) checkBool(f.allowStaticContact, `${ctx}.allowStaticContact`)
       if (f.name !== undefined && (typeof f.name !== 'string' || !f.name.trim() || f.name.length > 60))
         fail(`${ctx}.name must be a non-empty string up to 60 characters.`)
       if (f.color !== undefined) checkColor(f.color, `${ctx}.color`)
@@ -310,15 +345,16 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     if (lifted > 0.015) warnings.push(`Adjusted ${body.name} height +${(lifted * 100).toFixed(1)} cm for slope clearance.`)
   }
 
-  // Compute maximum safe lateral sweep amplitude inside fixed walls/guardrails at body's x/y
-  function safePatrolAmplitude(body, originZ, requestedAmp, isExplicit) {
+  // Compute maximum safe lateral sweep amplitude inside fixed walls/guardrails at body's x/y using continuous swept box
+  function safePatrolAmplitude(body, originZ, requestedAmp, isExplicit, allowStaticContact = false) {
+    if (allowStaticContact) return requestedAmp
     const checkClear = amp => {
-      for (const zTest of [originZ - amp, originZ, originZ + amp]) {
-        const probe = { ...body, pos: [body.pos[0], body.pos[1], zTest] }
-        for (const other of items) {
-          if (other.id === body.id || other.dynamic) continue
-          if (pairPenetration(probe, other) > 0.002) return false
-        }
+      const swept = { ...body, pos: [body.pos[0], body.pos[1], originZ], size: [body.size[0], body.size[1], body.size[2] + 2 * amp] }
+      const bMinY = body.pos[1] - body.size[1] / 2
+      for (const other of items) {
+        if (other.id === body.id || other.dynamic) continue
+        if (other.pos[1] + other.size[1] / 2 <= bMinY + 0.005) continue
+        if (pairPenetration(swept, other) > 0.002) return false
       }
       return true
     }
@@ -698,41 +734,59 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
 
     if (f.kind === 'target') {
       hasTarget = true
-      const th = f.height ?? 1.55
-      const tw = f.width ?? 0.72
-      const td = f.depth ?? 1.55
+      const sc = f.scale ?? 1
+      const th = round4((f.height ?? 1.55) * sc)
+      const tw = round4((f.width ?? 0.72) * sc)
+      const td = round4((f.depth ?? 1.55) * sc)
       add('Box', [fx, gy + th / 2, fz], {
         name: f.name ?? 'Target',
         size: [tw, th, td],
         color: f.color ?? COLORS.blue,
         dynamic: f.dynamic ?? false,
         mass: f.mass ?? 1.5,
+        friction: f.friction ?? 0.55,
+        bounce: f.bounce ?? 0.12,
       })
     } else if (f.kind === 'wall') {
-      const wh = f.height ?? 1.85
-      const wd = f.depth ?? Math.min(3.4, spine.width * 0.56)
+      const sc = f.scale ?? 1
+      const ww = round4((f.width ?? 0.32) * sc)
+      const wh = round4((f.height ?? 1.85) * sc)
+      const wd = round4((f.depth ?? Math.min(3.4, spine.width * 0.56)) * sc)
       const wObj = add('Box', [fx, gy + wh / 2, fz], {
         name: f.name ?? 'Wall',
-        size: [0.32, wh, wd],
+        size: [ww, wh, wd],
         color: f.color ?? ARCH.trim,
+        friction: f.friction ?? 0.55,
+        bounce: f.bounce ?? 0.12,
       })
       avoidName ??= wObj.name
     } else if (f.kind === 'pillar') {
-      const ph = f.height ?? 2.1
-      const pr = f.radius ?? 0.75
+      const sc = f.scale ?? 1
+      const ph = round4((f.height ?? 2.1) * sc)
+      // Pillar radius is in metres -> Cylinder collider size uses full diameter = 2 * radius!
+      const diam = round4((f.radius ?? 0.375) * 2 * sc)
       const pObj = add('Cylinder', [fx, gy + ph / 2, fz], {
         name: f.name ?? 'Pillar',
-        size: [pr, ph, pr],
+        size: [diam, ph, diam],
         color: f.color ?? ARCH.trim,
+        dynamic: f.dynamic ?? false,
+        mass: f.mass ?? 2.5,
+        friction: f.friction ?? 0.55,
+        bounce: f.bounce ?? 0.12,
       })
       avoidName ??= pObj.name
     } else if (f.kind === 'ramp') {
-      add('Ramp', [fx, gy + 0.45, fz], {
+      const sc = f.scale ?? 1
+      const rLen = round4((f.length ?? 2.3) * sc)
+      const rH = round4((f.height ?? 0.9) * sc)
+      const rW = round4((f.width ?? 1.8) * sc)
+      add('Ramp', [fx, gy + rH / 2, fz], {
         name: f.name ?? 'Ramp',
-        size: [2.3, 0.9, 1.8],
+        size: [rLen, rH, rW],
         rot: [0, 180, 0],
         color: f.color ?? COLORS.yellow,
-        friction: 0.25,
+        friction: f.friction ?? 0.25,
+        bounce: f.bounce ?? 0.12,
       })
     } else if (f.kind === 'arch' || f.kind === 'tunnel') {
       const aW = f.width ?? 2.4
@@ -776,6 +830,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: 'Bridge span',
         size: [bLen, 0.22, bW],
         color: ARCH.bridge,
+        friction: f.friction ?? 0.5,
         detail: 'track',
       })
       for (const side of [-1, 1]) {
@@ -791,16 +846,18 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const spacing = f._resolvedSpacing ?? f.spacing ?? 0.56
       const domColors = ['#1565c0', '#1885c4', '#16a3b8', '#22b59c', '#6ec47e', '#e3ba46', '#f28b3c', '#e65545']
       const startDomX = fx - ((count - 1) * spacing) / 2
+      const domSc = f.scale ?? 1
+      const domSz = [0.18, 1.42, 0.86].map(v => round4(v * domSc))
       for (let d = 0; d < count; d++) {
         const dxPos = startDomX + d * spacing
         const dgy = spine.groundY(dxPos)
-        const dom = add('Domino', [dxPos, dgy + 0.72, fz], {
+        const dom = add('Domino', [dxPos, dgy + domSz[1] / 2 + 0.01, fz], {
           name: `Domino ${d + 1}`,
-          size: [0.18, 1.42, 0.86],
+          size: domSz,
           dynamic: true,
-          mass: 0.48,
-          friction: 0.72,
-          bounce: 0.05,
+          mass: f.mass ?? 0.48,
+          friction: f.friction ?? 0.72,
+          bounce: f.bounce ?? 0.05,
           color: f.color ?? domColors[d % domColors.length],
         })
         settleOnSupport(dom)
@@ -808,13 +865,15 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     } else if (f.kind === 'tower') {
       hasTower = true
       const layers = f.count ?? 4
+      const bs = round4(0.86 * (f.scale ?? 1))
       for (let ly = 0; ly < layers; ly++) {
-        add('Box', [fx, gy + 0.43 + ly * 0.865, fz], {
+        add('Box', [fx, gy + bs / 2 + ly * (bs + 0.005), fz], {
           name: `Block ${ly + 1}`,
-          size: [0.86, 0.86, 0.86],
+          size: [bs, bs, bs],
           dynamic: true,
-          mass: 0.55,
-          friction: 0.52,
+          mass: f.mass ?? 0.55,
+          friction: f.friction ?? 0.52,
+          bounce: f.bounce ?? 0.12,
           color: f.color ?? (ly % 2 === 0 ? COLORS.blue : COLORS.teal),
         })
       }
@@ -833,9 +892,9 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: 'Pendulum paddle',
         size: [0.30, paddleH, 1.15],
         dynamic: true,
-        mass: 2.2,
-        friction: 0.25,
-        bounce: 0.25,
+        mass: f.mass ?? 2.2,
+        friction: f.friction ?? 0.25,
+        bounce: f.bounce ?? 0.25,
         color: f.color ?? ARCH.paddle,
       })
       world.systems.joints.push(makeHinge(nextId('j'), paddle, axle, [fx, axleY, fz], [0, 0, 1]))
@@ -854,9 +913,9 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: 'Swinging gate',
         size: [0.22, gateH - 0.08, gateW],
         dynamic: true,
-        mass: 1.4,
-        friction: 0.15,
-        bounce: 0.3,
+        mass: f.mass ?? 1.4,
+        friction: f.friction ?? 0.15,
+        bounce: f.bounce ?? 0.3,
         color: f.color ?? ARCH.gate,
       })
       world.systems.joints.push(makeHinge(nextId('j'), panel, post, [fx, gy + gateH / 2, postZ], [0, 1, 0]))
@@ -865,11 +924,11 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const base = add('Box', [fx, gy + 0.31, fz], { name: 'Seesaw fulcrum', size: [0.42, 0.62, 1.55], color: ARCH.dark })
       const plank = add('Box', [fx, pivotY, fz], {
         name: 'Seesaw beam',
-        size: [3.4, 0.18, 1.25],
+        size: [f.length ?? 3.4, 0.18, 1.25],
         dynamic: true,
-        mass: 2.2,
-        friction: 0.45,
-        bounce: 0.12,
+        mass: f.mass ?? 2.2,
+        friction: f.friction ?? 0.45,
+        bounce: f.bounce ?? 0.12,
         color: f.color ?? COLORS.yellow,
       })
       world.systems.joints.push(makeHinge(nextId('j'), plank, base, [fx, pivotY, fz], [0, 0, 1]))
@@ -886,10 +945,10 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const hub = add('Cylinder', [fx, gy + hubH / 2, fz], { name: 'Windmill hub', size: [0.34, hubH, 0.34], color: ARCH.dark })
       const blade = add('Box', [fx, gy + 0.72, fz], {
         name: 'Spinning blade',
-        size: [0.24, 0.42, 3.0],
+        size: [0.24, 0.42, f.length ?? 3.0],
         dynamic: true,
-        mass: 3.2,
-        bounce: 0.45,
+        mass: f.mass ?? 3.2,
+        bounce: f.bounce ?? 0.45,
         spin: [0, (rand() < 0.5 ? 1 : -1) * 2.6, 0],
         color: f.color ?? COLORS.purple,
       })
@@ -904,13 +963,13 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: f.name ?? 'Moving barrier',
         size: [0.44, bH, 1.25],
         dynamic: true,
-        mass: 8.0,
-        friction: 0.02,
-        bounce: 0.25,
+        mass: f.mass ?? 8.0,
+        friction: f.friction ?? 0.02,
+        bounce: f.bounce ?? 0.25,
         color: f.color ?? ARCH.patrol,
       })
       settleOnSupport(blocker)
-      const amp = safePatrolAmplitude(blocker, fz, reqAmp, f.amplitude !== undefined)
+      const amp = safePatrolAmplitude(blocker, fz, reqAmp, f.amplitude !== undefined, Boolean(f.allowStaticContact))
       blocker.pos[2] = round4(fz + amp * Math.sin(phase))
       settleOnSupport(blocker)
       world.systems.agents.push({
@@ -923,6 +982,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         frequency: round4(freq),
         phase,
         limit: f.limit ?? 48,
+        ...(f.allowStaticContact ? { allowStaticContact: true } : {}),
       })
       avoidName ??= blocker.name
     } else if (f.kind === 'goalie') {
@@ -931,9 +991,9 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: f.name ?? 'Defender',
         size: [0.42, bH, 1.15],
         dynamic: true,
-        mass: 7.0,
-        friction: 0.02,
-        bounce: 0.25,
+        mass: f.mass ?? 7.0,
+        friction: f.friction ?? 0.02,
+        bounce: f.bounce ?? 0.25,
         color: f.color ?? ARCH.goalie,
       })
       world.systems.agents.push({
@@ -972,7 +1032,15 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     } else if (f.kind === 'ball' || f.kind === 'box' || f.kind === 'cylinder' || f.kind === 'cone') {
       const k = f.kind[0].toUpperCase() + f.kind.slice(1)
       const sc = f.scale ?? 1
-      const baseSz = k === 'Ball' ? [1, 1, 1] : k === 'Cylinder' ? [0.8, 1.08, 0.8] : k === 'Cone' ? [0.94, 1.12, 0.94] : [0.86, 0.86, 0.86]
+      let baseSz = k === 'Ball' ? [1, 1, 1] : k === 'Cylinder' ? [0.8, 1.08, 0.8] : k === 'Cone' ? [0.94, 1.12, 0.94] : [0.86, 0.86, 0.86]
+      if (f.radius !== undefined) {
+        const d = f.radius * 2
+        baseSz = k === 'Ball' ? [d, d, d] : [d, f.height ?? baseSz[1], d]
+      } else if (k === 'Box') {
+        baseSz = [f.width ?? baseSz[0], f.height ?? baseSz[1], f.depth ?? baseSz[2]]
+      } else if (f.height !== undefined) {
+        baseSz = [baseSz[0], f.height, baseSz[2]]
+      }
       const sz = baseSz.map(v => round4(v * sc))
       const cnt = f.count ?? 1
       const sp = f.spacing ?? (sz[0] + 0.45)
@@ -1009,6 +1077,9 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   const issues = preflightGeometry(world, { tol: 0.005 })
   if (issues.length) {
     const top = issues[0]
+    if (top.kind === 'patrol_sweep_clearance') {
+      fail(`Patrol sweep conflict: ${top.a} sweep intersects ${top.b} by ${(top.depth * 100).toFixed(1)} cm (${top.kind}). Adjust positions, amplitude, or set allowStaticContact: true.`)
+    }
     fail(`Initial physical conflict: ${top.a} overlaps ${top.b} by ${(top.depth * 100).toFixed(1)} cm (${top.kind}). Adjust positions or dimensions.`)
   }
 

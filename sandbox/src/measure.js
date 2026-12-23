@@ -121,18 +121,21 @@ export function measurements(frozen,world){
           const tName=e.viaTargetIdx!=null?(names[e.viaTargetIdx]||('#'+(e.viaTargetIdx+1))):'target'
           const dName=e.directIdx!=null?(names[e.directIdx]||('#'+(e.directIdx+1))):'target'
           const noDirect=e.directHit===null||e.directHit===undefined
-          const ordered=e.actorToVia!=null&&e.viaToTarget!=null&&e.actorToVia<=e.viaToTarget
-          const pass=noDirect&&ordered
+          const strictOrdered=e.actorToVia!=null&&e.viaToTarget!=null&&e.actorToVia<e.viaToTarget
+          const tied=e.actorToVia!=null&&e.viaToTarget!=null&&e.actorToVia===e.viaToTarget
+          const pass=noDirect&&strictOrdered
           const detail=!noDirect
             ?'Direct hit on '+dName+' at '+short(e.directHit/120)+' s'
             :e.actorToVia==null
               ?'Missed '+viaName
               :e.viaToTarget==null
                 ?viaName+' missed target'
-                :!ordered
-                  ?'Wrong contact order'
-                  :viaName+' ('+short(e.actorToVia/120)+' s) → '+tName+' ('+short(e.viaToTarget/120)+' s) · no direct hit'
-          return {pass,loss:pass?0:!noDirect?2:e.actorToVia==null?1:.5,detail}
+                :tied
+                  ?'Unresolved order: simultaneous contacts at '+short(e.actorToVia/120)+' s ('+viaName+' and '+tName+' tied)'
+                  :!strictOrdered
+                    ?'Wrong contact order: '+viaName+' → '+tName+' ('+short(e.viaToTarget/120)+' s) before actor → '+viaName+' ('+short(e.actorToVia/120)+' s)'
+                    :'Contact order: '+viaName+' ('+short(e.actorToVia/120)+' s) → '+tName+' ('+short(e.viaToTarget/120)+' s) · no direct hit'
+          return {pass,loss:pass?0:!noDirect?2:e.actorToVia==null?1:tied?.75:.5,detail,unresolved:tied}
         }
         if(r.kind==='hitAll'||r.kind==='avoidAll'){
           const n=r.targets.filter(i=>hits.has(i)).length
@@ -143,10 +146,14 @@ export function measurements(frozen,world){
         if(r.kind==='hit'){
           if(r.via!=null){
             const first=hits.get(r.via)
-            const pass=!tick&&first!=null&&relayTick!=null&&first<relayTick
+            const tied=first!=null&&relayTick!=null&&first===relayTick
+            const onTime=r.deadline==null||(relayTick!=null&&relayTick/120<=r.deadline)
+            const pass=!tick&&first!=null&&relayTick!=null&&first<relayTick&&onTime
             const detail=tick?'Direct hit':!first?'Missed relay':!relayTick?'Relay missed target':
-              !pass?'Wrong order':short(first/120)+' s → '+short(relayTick/120)+' s'
-            return {pass,loss:pass?0:(tick?2:!first?1:0)+x.closest/(1+x.closest),detail,first,relayTick}
+              tied?'Unresolved order: simultaneous contacts at '+short(first/120)+' s':
+              !(first<relayTick)?'Wrong order':!onTime?'Late · '+short(relayTick/120)+' s':
+              short(first/120)+' s → '+short(relayTick/120)+' s'
+            return {pass,loss:pass?0:(tick?2:!first?1:tied?.75:0)+x.closest/(1+x.closest),detail,first,relayTick,unresolved:tied}
           }
           const order=r.after==null||hits.get(r.after)<tick
           const onTime=r.deadline==null||tick/120<=r.deadline

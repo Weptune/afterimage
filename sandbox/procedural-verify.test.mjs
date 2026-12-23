@@ -5,7 +5,8 @@ import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
 import { freeze, launches, simulate, checkSensitivity } from './src/branches.js'
 import { bestFirst, automaticLimits, planner } from './src/planner.js'
-import { createView } from './src/world.js'
+import { createView, make, sample as emptyWorld } from './src/world.js'
+import { preflightGeometry, preflightRapier } from './src/preflight.js'
 import { compileScenario } from './src/scenario.js'
 import { serializeWorld, readWorld, project } from './src/interchange.js'
 import { removeBody } from './src/systems.js'
@@ -335,4 +336,54 @@ const mixArch = compileScenario('Hit the target through the arch', { engine: 'ra
 assert.notEqual(mixDoor.goal.rules.at(-1).apertures[0], mixArch.goal.rules.at(-1).apertures[0], 'Mixed room+arch must distinguish doorway vs arch')
 assert.throws(() => compileScenario('Hit the target through the maze', { engine: 'rapier', world: mixedArch.world, actor: mixedArch.actor }), /No maze/i)
 
-console.log('ALL COMMIT 3 CAUSAL ROUTE, SWEPT APERTURE, AND INTERVENTION VERIFICATION TESTS PASSED!')
+// 9. Priority 3 regressions: Simultaneous-contact tie rejection + composable per-clause relay grammar!
+for (const sep of [1.0001, 1.2]) {
+  const w = emptyWorld('empty')
+  w.gravity = 0
+  w.items = ['Cue', 'Relay', 'Target'].map((name, i) => make('Ball', [(i - 2) * sep, 1, 0], { name, vel: [i === 1 ? 1 : 0, 0, 0] }))
+  const tieRates = replayAtAllRates(w, 0, 'Move Target via Relay', { id: 1, vel: [2, 0, 0] }, 4)
+  assert(tieRates.every(r => !r.score.pass), `Simultaneous contact tie (sep=${sep}) must NOT pass as ordered relay at 120/240/480 Hz`)
+  assert(tieRates.every(r => /Unresolved order: simultaneous contacts/i.test(r.score.tests[1].detail)), `Tie (sep=${sep}) must be explicitly labeled unresolved at all 3 rates`)
+}
+const mixedRelay = buildPrompt('A red ball, a blue ball, a wall and a target. Hit the target via the blue ball.')
+const gAvoidFirst = compileScenario('Avoid the wall and hit the target via the blue ball', { engine: 'rapier', world: mixedRelay.world, actor: mixedRelay.actor }).goal
+const gHitFirst = compileScenario('Hit the target via the blue ball and avoid the wall', { engine: 'rapier', world: mixedRelay.world, actor: mixedRelay.actor }).goal
+const gWithout = compileScenario('Hit the target via the blue ball without touching the wall', { engine: 'rapier', world: mixedRelay.world, actor: mixedRelay.actor }).goal
+const gDeadline = compileScenario('Hit the target via the blue ball within 4 s', { engine: 'rapier', world: mixedRelay.world, actor: mixedRelay.actor }).goal
+assert.equal(gAvoidFirst.rules.length, 2, 'Avoid + hit via must produce 2 non-contradictory rules (no duplicate chain)')
+assert.equal(gAvoidFirst.rules.filter(r => r.kind === 'hit' && r.via != null).length, 1)
+assert.equal(gHitFirst.rules.length, 2, 'Reversed hit via + avoid must parse cleanly without lookup error')
+assert.equal(gHitFirst.rules.filter(r => r.kind === 'hit' && r.via != null).length, 1)
+assert.equal(gWithout.rules.length, 2)
+assert.equal(gDeadline.rules[0].deadline, 4)
+
+// 10. Priority 4 regressions: Continuous patrol sweep preflight + per-kind schema + exact collider units!
+assert.throws(
+  () => compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'open' }, features: [{ kind: 'patrol', x: 0, phase: 0, amplitude: 4 }, { kind: 'pillar', x: 0, offsetZ: 2 }, { kind: 'target' }] }),
+  /patrol_sweep_clearance/i,
+  'Continuous patrol sweep intersecting intermediate pillar must be rejected by compileBlueprint'
+)
+// Explicit allowStaticContact permits intentional contact in compileBlueprint, while clearing the flag triggers BOTH preflights!
+const allowPatrol = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'open' }, features: [{ kind: 'patrol', x: 0, phase: 0, amplitude: 4, allowStaticContact: true }, { kind: 'pillar', x: 0, offsetZ: 2 }, { kind: 'target' }] })
+assert.equal(preflightGeometry(allowPatrol.world).length, 0)
+assert.equal(preflightRapier(allowPatrol.world).length, 0)
+delete allowPatrol.world.systems.agents[0].allowStaticContact
+assert(preflightGeometry(allowPatrol.world).some(i => i.kind === 'patrol_sweep_clearance'), 'preflightGeometry must flag intermediate patrol sweep collision')
+assert(preflightRapier(allowPatrol.world).some(i => i.kind === 'patrol_sweep_clearance'), 'preflightRapier must flag intermediate patrol sweep collision')
+
+// Collider unit & parameter fidelity
+const pilPlan = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'open' }, features: [{ kind: 'pillar', radius: 1 }, { kind: 'target' }] })
+const pilItem = pilPlan.world.items.find(o => o.name === 'Pillar')
+assert.deepEqual(pilItem.size, [2, 2.1, 2], 'Pillar radius: 1 m must produce Cylinder diameter 2 m')
+const tgtPlan = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'open' }, features: [{ kind: 'target', scale: 2, friction: 0.1, bounce: 0.88 }] })
+const tgtItem = tgtPlan.world.items.find(o => o.name === 'Target')
+assert.deepEqual(tgtItem.size, [1.44, 3.1, 3.1], 'Target scale: 2 must double all dimensions')
+assert.equal(tgtItem.friction, 0.1)
+assert.equal(tgtItem.bounce, 0.88)
+assert.throws(
+  () => compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'open' }, features: [{ kind: 'target', amplitude: 2 }] }),
+  /Unknown features\[0\] \(target\) field "amplitude"/,
+  'Per-kind schema must reject keys unused by that feature kind'
+)
+
+console.log('ALL PRIORITY 1-4 ROUTE, GEOMETRY, CONTACT ORDER, PREFLIGHT & SCHEMA TESTS PASSED!')
