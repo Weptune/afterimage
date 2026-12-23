@@ -53,3 +53,32 @@
   .buildActions{padding:12px;flex-wrap:wrap}
   #buildExamples{margin:10px 0;display:flex;flex-wrap:wrap}
 }
+#openCf{margin:8px 12px 0;font-size:12px}
+#cfDialog{width:min(940px,96vw);max-width:96vw;max-height:90dvh;background:#fafaf7;padding:0;border:1px solid #d6d6cf;border-radius:9px;box-shadow:0 28px 98px #17191342}
+#cfDialog::backdrop{background:#1b211b55;backdrop-filter:blur(5px)}
+.cfHead{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border);background:#fff}
+.cfHead>svg{width:20px;height:20px;color:#c23d10;flex:none}
+.cfHead h2{font-size:17px;letter-spacing:-.04em;margin:0}
+#cfSub{margin:2px 0 0;font-size:12px;color:#5c5c56}
+.cfTabs{margin-left:auto;display:inline-flex;background:#ecebe5;padding:2px;border-radius:5px;gap:2px}
+.cfTabs button{height:28px;padding:0 11px;font-size:12px;border:0;background:transparent;color:#555650;font-weight:540;border-radius:4px}
+.cfTabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #17191318;font-weight:620}
+.cfBody{padding:16px 20px 20px;overflow:auto;max-height:74dvh}
+.cfBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cfBadge{font:560 11.5px Consolas,monospace;background:#eef3ec;color:#1f5e39;border:1px solid #c7dec9;padding:4px 9px;border-radius:4px}
+.cfAdd{display:flex;gap:6px;flex:1;min-width:240px}
+.cfAdd input{flex:1;height:30px;padding:0 10px;border:1px solid #c3c3ba;border-radius:4px;font-size:12.5px;background:#fff}
+.cfTable{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:12.5px}
+.cfTable th{text-align:left;padding:9px 11px;background:#f3f2ed;color:#555650;font-weight:620;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+.cfTable td{padding:9px 11px;border-bottom:1px solid #ecebe6;vertical-align:top;line-height:1.45}
+.cfTable tr:last-child td{border-bottom:0}
+.cfNum{font:600 12.5px Consolas,monospace;white-space:nowrap}
+.cfTag{display:inline-block;font:620 10.5px Consolas,monospace;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.03em}
+.cfTag.SURVIVED{background:#e7f4ea;color:#1c6434}
+.cfTag.BROKEN{background:#fdecea;color:#a52617}
+.cfTag.INVALIDATED{background:#f5efe0;color:#8a5600}
+.cfTag.TIMESTEP_SENSITIVE{background:#fff3d6;color:#8a5600}
+.cfRates{font:500 11px Consolas,monospace;color:#5c5c56;margin-top:2px}
+.cfDetail{color:#4d4e48;font-size:12px;max-width:340px}
+.cfAct{white-space:nowrap}
+.cfAct button{height:26px;padding:0 9px;font-size:11.5px}

@@ -698,7 +698,17 @@ function explore(){
       toast('Launch applied. Press Space to play or Undo to restore.')
     }else refresh()
     app.fit()
-  },save)
+  },save,(modWorld,goalText)=>{
+    explorer.free()
+    explorer=null
+    replace(modWorld)
+    if(goalText)$('editorGoal').value=goalText
+    explore()
+    if(!explorer)return
+    $('goalText').value=$('editorGoal').value
+    $('goalText').dispatchEvent(new Event('input'))
+    if(!$('runBatch').disabled)$('experiment').requestSubmit()
+  })
 }
 function openPendulum(){
   replace(pendulum())
@@ -846,7 +856,7 @@ function actions(){
     ['Orbit / zoom','Drag background / scroll'],['Pan','Right drag'],['Move on ground','Drag an object'],['Move in camera plane','Alt + drag'],['Select / move / rotate / scale','Q / W / E / R'],['Focus / frame scene','F / H'],['Play or pause','Space'],['Reset / step','Backspace / .'],['Throw during play','Drag and release'],['Duplicate / delete','Ctrl D / Delete'],['Undo / redo','Ctrl Z / Ctrl Shift Z'],['Save world','Ctrl S']
   ].map(([k,v])=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'<p class="note">Scrub recent motion and press Play to branch. Save world stores the starting layout. Use pose as start to keep a paused arrangement. All files stay on this device.</p>')
   document.addEventListener('keydown',e=>{
-    if($('modal').open||$('builder').open||busy||drag||e.target.matches('input,select,textarea'))return
+    if($('modal').open||$('builder').open||$('cfDialog').open||busy||drag||e.target.matches('input,select,textarea'))return
     const k=e.key.toLowerCase()
     if(hiddenPanel){
       if(k==='escape')$('hidExit').click()
