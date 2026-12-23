@@ -32,6 +32,33 @@ This downloads the sandbox and its npm dependencies. The full repository is arou
 
 `npm start` also builds `sandbox/dist/Afterimage.html`. That one file is the whole browser editor. It works offline, without the server, and you can copy it to another computer.
 
+## Build a world from a prompt
+
+Open <http://127.0.0.1:4176/#build>, open `sandbox/dist/Build-a-world.html` offline, or click **Build from prompt** above the object library. Try typing this into the builder.
+
+> A heavy blue ball, a red ball 2 m away and a yellow target 3 m ahead. Hit the target via the red ball.
+
+Drag the preview to inspect it. Read the checks underneath. For this goal the blue ball has to hit the red ball, the red ball has to hit the target afterward, and a direct hit by the blue ball disqualifies the launch.
+
+**Build & search** tries 255 launch velocities alongside the original stationary scene. The count shows how many alternatives met the goal at 120 Hz. The explorer replays the selected launch and checks its outcome against the simulation. Click another result to replay it, scrub the timeline, or switch to **Unmet goals** to see misses.
+
+In a generated world, **Explore all** also checks the first solution at 240 and 480 Hz. If the goal changes, it tries the next launch in speed order, up to five solutions total. These extra replays are separate from the search count and time. The nominal ranking stays visible. Check the selected result for any timestep warnings. You can run **Check timestep sensitivity** on other launches. Agreement on the goal can still hide different contacts or positions, and replay agreement alone cannot establish accuracy in the real world.
+
+**Open in editor** lets you move and resize the objects before searching. Both choices start a new scene. Go back to the editor and use Undo to recover the previous one. Save a world or a launch to retain its geometry, original builder prompt and current goal. Reopening loads the saved state. Building again from the original text regenerates the layout and discards later manual edits unless you undo.
+
+### Prompt vocabulary
+
+Use one sentence for the scene and an optional second sentence for the goal. With no second sentence the builder suggests a goal and displays its checks. Six examples are included. They use the same local parser and physics search as your text.
+
+| Property | Examples and defaults |
+| --- | --- |
+| Objects | Balls, boxes, cylinders, cones and dominoes move. Walls, targets and ramps start fixed. Use `fixed` or `dynamic` to override. |
+| Appearance and physics | `a large blue ball`, `a 2 kg red ball`, `a 1.5 m tall wall`, `a bouncy ball`, `a slippery box`. Heavy is 5 kg and light is 0.25 kg. |
+| Layout | List objects in order along +X, separated by commas or “and”. `a target 4 m ahead offset 1 m right` is measured from the preceding object’s centre in the ground plane. Right adds to Z. `a ball and a target 8 m apart with a wall between them` puts the wall halfway. |
+| Groups | `a row of 8 dominoes spaced 55 cm apart`, `a stack of four cubes`. Spacing is centre to centre. Up to 40 objects per row, 12 per stack and 64 total. |
+| Gravity | Earth by default. End the scene with `in moon gravity`, `in Mars gravity` or `with gravity 5` (m/s²). |
+| Goal | `Hit the target without touching the wall.` or `Knock over all the dominoes.` The first movable object launches by default. To choose another, try `Shoot the red ball at the target.` |
+
 ## Set up MuJoCo
 
 Do this in a second terminal, from the `afterimage` folder. The virtual environment has to be called `.venv` and sit in that folder, because the server looks for it there.
@@ -113,7 +140,7 @@ If none of that helps, [open an issue](https://github.com/Weptune/afterimage/iss
 - In the browser editor the search changes one object's launch velocity. It can't plan a series of moves there.
 - If it finds nothing, that means nothing worked within the attempts you allowed. It doesn't prove the goal is impossible.
 - A plan is checked against the model you loaded. If the real masses or friction are different, the plan may not hold.
-- You need a finished 3D scene or model to start from. It can't build one from a video yet.
+- The builder creates arrangements of rigid shapes on a floor. It cannot generate arbitrary scenery or reconstruct a scene from video.
 
 ## Tests
 
@@ -122,6 +149,7 @@ Install the test browser once, from inside `sandbox`, with `npx playwright insta
 | Command | Covers | Needs |
 | --- | --- | --- |
 | `npm test` | The browser editor | Full repository |
+| `npm run test:builder` | Prompt parsing, offline preview, search, replay, undo and saved worlds | Sandbox and Chromium |
 | `npm run test:audit` | Recording import, calibration, feedback, stability and saved-world verification | Full checkout and [hidden study dependencies](requirements-hidden.txt) |
 | `npm run test:mujoco` | The arm example, replay, saving and importing | MuJoCo setup |
 | `npm run test:scenarios` | 12 prompts on DeepMind Control models, which it downloads | MuJoCo setup |
