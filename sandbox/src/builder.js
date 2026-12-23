@@ -2,6 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
 import {buildPrompt,starters,proceduralStarters,extractInlineSeed,MAX_SEED} from './world-prompt.js'
+import {preflightRapier} from './preflight.js'
 import {$} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
@@ -139,8 +140,20 @@ export function setupBuilder(apply){
     }
     try{
       const next=buildPrompt(input.value,effectiveSeed)
+      // Run exact Rapier collider preflight before enabling Build!
+      const rapierIssues=preflightRapier(next.world,{tol:0.006})
+      if(rapierIssues.length){
+        const top=rapierIssues[0]
+        throw Error('Physics preflight conflict: '+top.a+' overlaps '+top.b+' by '+(top.depth*100).toFixed(1)+' cm ('+top.kind+').')
+      }
       if(Number.isInteger(next.seed))setSeedVal(next.seed)
       setModeUi(isJson,Boolean(next.blueprint||lastJsonText))
+      const isFixed=!next.blueprint||Boolean(next.variation?.fixed)
+      if(reroll){
+        reroll.disabled=isFixed
+        reroll.title=isFixed?'Fixed layout — no seeded parameters vary':'Reroll seed ('+(next.variation?.parameters?.join(', ')||'layout')+')'
+      }
+      if(seedInput)seedInput.disabled=isFixed
       canvasVisible(true)
       view.show(next.world)
       const {items,gravity,systems}=next.world
@@ -150,12 +163,13 @@ export function setupBuilder(apply){
       if(systems?.agents.length)parts.push(systems.agents.length+' '+(systems.agents.length===1?'mover':'movers'))
       parts.push(gravity+' m/s²')
       $('buildStats').textContent=parts.join('  /  ')
-      const defNote=next.defaults?.length?'   /   '+next.defaults.join(', '):''
-      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+defNote
+      const notes=[...(next.defaults??[]),...(next.warnings??[])]
+      const noteStr=notes.length?'   /   '+notes.join(' · '):''
+      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+noteStr
       $('buildRules').textContent=next.lines.join('  ·  ')
       plan=next
     }catch(e){
-      setModeUi(isJson,false)
+      setModeUi(isJson,Boolean(lastJsonText))
       view.clear()
       $('buildError').textContent=e.message
       $('buildActor').textContent='Preview paused'

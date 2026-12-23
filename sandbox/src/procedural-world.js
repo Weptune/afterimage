@@ -8,6 +8,7 @@ import { emptySystems } from './systems.js'
 import { validate } from './document.js'
 import { compileScenario } from './scenario.js'
 import { emptyContext } from './context.js'
+import { pairPenetration, preflightGeometry } from './preflight.js'
 
 export const BLUEPRINT_FORMAT = 'afterimage-blueprint'
 export const BLUEPRINT_VERSION = 1
@@ -211,15 +212,27 @@ export function validateBlueprint(bp) {
 }
 
 // Compute the continuous ground profile (y, z) along the world spine x in [-L/2, +L/2].
-function createSpine(env, rand) {
+function createSpine(env, rand, varied) {
   const length = env.length ?? 14
-  const width = env.width ?? 6.4
+  let width = env.width
+  if (width === undefined) {
+    if (env.kind === 'corridor') {
+      width = round4(5.2 + rand() * 1.2)
+      varied.push('corridor width')
+    } else {
+      width = 6.4
+    }
+  }
   const halfL = length / 2
-  const hillH = env.hillHeight ?? 1.15
+  const hillH = env.hillHeight ?? (['hills', 'valley', 'terrain'].includes(env.kind) ? round4(0.95 + rand() * 0.45) : 1.15)
+  if (env.hillHeight === undefined && ['hills', 'valley', 'terrain'].includes(env.kind)) varied.push('hill height')
   const phase = (rand() - 0.5) * 0.65
+  if (['hills', 'terrain'].includes(env.kind)) varied.push('terrain phase')
   const curveSign = env.curve !== undefined ? (env.curve >= 0 ? 1 : -1) : (rand() < 0.5 ? 1 : -1)
-  const curveAmp = (env.curve !== undefined ? Math.abs(env.curve) : 1.75) * curveSign
-  const deckH = env.deckHeight ?? 1.35
+  const curveAmp = (env.curve !== undefined ? Math.abs(env.curve) : round4(1.35 + rand() * 0.8)) * curveSign
+  if (env.kind === 'curved_road' && env.curve === undefined) varied.push('road curve')
+  const deckH = env.deckHeight ?? (env.kind === 'bridge' ? round4(1.05 + rand() * 0.55) : 1.35)
+  if (env.kind === 'bridge' && env.deckHeight === undefined) varied.push('bridge height')
 
   function groundY(x) {
     const u = clamp((x + halfL) / length, 0, 1)
@@ -258,10 +271,13 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   validateBlueprint(bp)
 
   const defaults = [...(bp._defaults ?? [])]
+  const warnings = []
+  const varied = []
+  const explicitIds = new Set()
   const seed = bp.seed ?? 1
   const rand = rng(seed)
   const env = bp.environment ?? { kind: 'open' }
-  const spine = createSpine(env, rand)
+  const spine = createSpine(env, rand, varied)
   const world = { ...sample('empty'), gravity: bp.gravity ?? 9.81, floor: true, systems: emptySystems() }
   const items = world.items
   let idSeq = 0
@@ -272,11 +288,53 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     return o
   }
 
+  // Lift a dynamic body just above any overlapping static support surface (terrain slope/seam/road/deck)
+  function settleOnSupport(body) {
+    if (!body.dynamic) return
+    let lifted = 0
+    for (let iter = 0; iter < 60; iter++) {
+      let maxPen = 0
+      for (const other of items) {
+        if (other.id === body.id || other.dynamic) continue
+        if (world.systems.joints.some(j => (j.a === body.id && j.b === other.id) || (j.a === other.id && j.b === body.id))) continue
+        const pen = pairPenetration(body, other)
+        if (pen > maxPen) maxPen = pen
+      }
+      if (maxPen <= 0.0005) break
+      const step = Math.min(0.08, maxPen + 0.004)
+      body.pos[1] = round4(body.pos[1] + step)
+      lifted += step
+    }
+    if (lifted > 0.015) warnings.push(`Adjusted ${body.name} height +${(lifted * 100).toFixed(1)} cm for slope clearance.`)
+  }
+
+  // Compute maximum safe lateral sweep amplitude inside fixed walls/guardrails at body's x/y
+  function safePatrolAmplitude(body, originZ, requestedAmp, isExplicit) {
+    const checkClear = amp => {
+      for (const zTest of [originZ - amp, originZ, originZ + amp]) {
+        const probe = { ...body, pos: [body.pos[0], body.pos[1], zTest] }
+        for (const other of items) {
+          if (other.id === body.id || other.dynamic) continue
+          if (pairPenetration(probe, other) > 0.002) return false
+        }
+      }
+      return true
+    }
+    if (checkClear(requestedAmp)) return requestedAmp
+    if (isExplicit) fail(`Moving barrier sweep (±${requestedAmp.toFixed(2)} m) collides with surrounding walls or guardrails.`)
+    let amp = requestedAmp
+    while (amp > 0.25 && !checkClear(amp)) amp = round4(amp - 0.12)
+    if (!checkClear(amp)) amp = 0.2
+    if (amp < requestedAmp) warnings.push(`Reduced moving barrier sweep to ±${amp.toFixed(2)} m to clear road guardrails.`)
+    return amp
+  }
+
   const wallH = env.wallHeight ?? 2.5
   const wallT = 0.28
   const halfW = spine.width / 2
   const halfL = spine.halfL
 
+  const partitionXs = []
   // --- 1. Build base architectural / terrain / road environment ---
   if (env.kind === 'room' || env.kind === 'rooms') {
     const nPartitions = env.kind === 'rooms' ? 2 : 1
@@ -293,8 +351,10 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     const doorH = clamp(wallH * 0.72, 1.5, wallH - 0.35)
     for (let p = 0; p < nPartitions; p++) {
       const px = nPartitions === 1 ? (rand() - 0.5) * 1.2 : (-halfL + spine.length * ((p + 1) / (nPartitions + 1)))
+      partitionXs.push(px)
       const maxShift = Math.max(0, halfW - doorW / 2 - 0.55)
       const doorZ = round4((rand() * 2 - 1) * maxShift * (p % 2 === 0 ? 1 : -1))
+      if (p === 0) varied.push('doorway position')
       const leftSpan = (doorZ - doorW / 2) - (-halfW + wallT / 2)
       const rightSpan = (halfW - wallT / 2) - (doorZ + doorW / 2)
       if (leftSpan > 0.2) {
@@ -343,9 +403,11 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       bounce: 0.72,
     })
     const nBaffles = env.baffles !== undefined ? env.baffles : (env.kind === 'maze' ? 3 : 2)
+    if (nBaffles > 0) varied.push('baffle openings')
     const startSide = rand() < 0.5 ? -1 : 1
     for (let i = 0; i < nBaffles; i++) {
       const bx = -halfL + spine.length * (0.28 + (i + 0.5) * (0.50 / nBaffles))
+      partitionXs.push(bx)
       const side = i % 2 === 0 ? startSide : -startSide
       const gapW = clamp(2.55 + rand() * 0.55, 2.55, spine.width * 0.62)
       const bLen = Math.max(0.8, spine.width - wallT - gapW)
@@ -501,6 +563,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     bounce: actorSpec.bounce ?? 0.52,
     friction: actorSpec.friction ?? 0.35,
   })
+  settleOnSupport(actorBody)
   const actorIndex = items.indexOf(actorBody)
 
   // --- 3. Place procedural features & articulated mechanisms along the spine ---
@@ -514,6 +577,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   const featEnd = halfL - Math.min(1.8, spine.length * 0.14)
   const nFeat = rawFeatures.length
   const placedX = []
+  const placedZ = []
   const featureX = (f, idx) => {
     if (f.x !== undefined) return f.x
     if (f.gap !== undefined) {
@@ -524,11 +588,31 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     }
     if (f.kind === 'dominoes' && idx > 0 && rawFeatures[idx - 1].kind === 'pendulum' && placedX[idx - 1] !== undefined) {
       const cnt = f.count ?? 6
-      const sp = f.spacing ?? 0.56
+      const sp = f.spacing ?? round4(0.50 + rand() * 0.12)
+      f._resolvedSpacing = sp
+      if (f.spacing === undefined) varied.push('domino spacing')
       return clamp(placedX[idx - 1] + 1.38 + ((cnt - 1) * sp) / 2, -halfL + 1.5, halfL - 1.0)
     }
     if (nFeat === 1) return featEnd
-    return featStart + (featEnd - featStart) * (idx / (nFeat - 1))
+    let base = featStart + (featEnd - featStart) * (idx / (nFeat - 1))
+    if (f.kind === 'pendulum') {
+      base = round4(base + (rand() - 0.5) * 0.8)
+      varied.push('pendulum offset')
+    } else if (f.kind === 'gate') {
+      base = round4(base + (rand() - 0.5) * 0.9)
+      varied.push('gate position')
+    }
+    // Deterministically nudge implicit placements clear of partition/baffle walls
+    if (partitionXs.length) {
+      for (const px of partitionXs) {
+        if (Math.abs(base - px) < 0.72) {
+          const shifted = round4(px + (base >= px ? 0.85 : -0.85))
+          warnings.push(`Shifted implicit ${f.kind} clear of partition wall (${base.toFixed(2)} → ${shifted.toFixed(2)} m).`)
+          base = shifted
+        }
+      }
+    }
+    return clamp(base, -halfL + 2.2, halfL - 1.5)
   }
 
   let hasTarget = false
@@ -539,8 +623,15 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   for (const [idx, f] of rawFeatures.entries()) {
     const fx = featureX(f, idx)
     placedX[idx] = fx
-    const fz = spine.centerZ(fx) + (f.offsetZ ?? 0)
+    let fz = spine.centerZ(fx) + (f.offsetZ ?? 0)
+    if (f.offsetZ === undefined && f.kind === 'pendulum') {
+      fz = round4(fz + (rand() - 0.5) * 0.8)
+    } else if (f.offsetZ === undefined && f.kind === 'dominoes' && idx > 0 && rawFeatures[idx - 1].kind === 'pendulum') {
+      fz = placedZ[idx - 1] ?? fz
+    }
+    placedZ[idx] = fz
     const gy = spine.groundY(fx)
+    const isExplicitPos = f.x !== undefined || f.gap !== undefined || f.offsetZ !== undefined
 
     if (f.kind === 'target') {
       hasTarget = true
@@ -614,13 +705,13 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     } else if (f.kind === 'dominoes') {
       hasDominoes = true
       const count = f.count ?? 6
-      const spacing = f.spacing ?? 0.56
+      const spacing = f._resolvedSpacing ?? f.spacing ?? 0.56
       const domColors = ['#1565c0', '#1885c4', '#16a3b8', '#22b59c', '#6ec47e', '#e3ba46', '#f28b3c', '#e65545']
       const startDomX = fx - ((count - 1) * spacing) / 2
       for (let d = 0; d < count; d++) {
         const dxPos = startDomX + d * spacing
         const dgy = spine.groundY(dxPos)
-        add('Domino', [dxPos, dgy + 0.72, fz], {
+        const dom = add('Domino', [dxPos, dgy + 0.72, fz], {
           name: `Domino ${d + 1}`,
           size: [0.18, 1.42, 0.86],
           dynamic: true,
@@ -629,6 +720,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
           bounce: 0.05,
           color: f.color ?? domColors[d % domColors.length],
         })
+        settleOnSupport(dom)
       }
     } else if (f.kind === 'tower') {
       hasTower = true
@@ -668,6 +760,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const gateH = 1.65
       const gateW = f.width ?? 1.9
       const side = rand() < 0.5 ? -1 : 1
+      varied.push('gate side')
       const postZ = fz + side * (gateW / 2 + 0.16)
       const post = add('Cylinder', [fx, gy + gateH / 2, postZ], {
         name: 'Gate post',
@@ -719,12 +812,12 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       })
       world.systems.joints.push(makeHinge(nextId('j'), blade, hub, [fx, gy + 0.72, fz], [0, 1, 0]))
     } else if (f.kind === 'patrol') {
-      const amp = f.amplitude ?? Math.min(2.1, spine.width * 0.33)
+      const reqAmp = f.amplitude ?? Math.min(2.0, spine.width * 0.30)
       const freq = f.frequency ?? 0.45
       const phase = round4(f.phase ?? (rand() * Math.PI * 2))
-      const startPatrolZ = fz + amp * Math.sin(phase)
+      if (f.phase === undefined) varied.push('patrol phase')
       const bH = 1.25
-      const blocker = add('Box', [fx, gy + bH / 2 + 0.01, startPatrolZ], {
+      const blocker = add('Box', [fx, gy + bH / 2 + 0.01, fz], {
         name: f.name ?? 'Moving barrier',
         size: [0.44, bH, 1.25],
         dynamic: true,
@@ -733,6 +826,10 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         bounce: 0.25,
         color: f.color ?? ARCH.patrol,
       })
+      settleOnSupport(blocker)
+      const amp = safePatrolAmplitude(blocker, fz, reqAmp, f.amplitude !== undefined)
+      blocker.pos[2] = round4(fz + amp * Math.sin(phase))
+      settleOnSupport(blocker)
       world.systems.agents.push({
         id: nextId('a'),
         type: 'patrol',
@@ -769,7 +866,9 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const isUp = f.kind === 'updraft'
       const isBoost = f.kind === 'boost'
       const dirSign = f.dir === 'left' ? -1 : f.dir === 'right' ? 1 : (rand() < 0.5 ? 1 : -1)
-      const strength = f.strength ?? (isBoost ? 14 : isUp ? 11.5 : 6.5)
+      const strength = f.strength ?? (isBoost ? round4(12 + rand() * 4) : isUp ? round4(10 + rand() * 3) : round4(5.2 + rand() * 3.2))
+      if (f.dir === undefined && !isUp && !isBoost) varied.push('wind direction')
+      if (f.strength === undefined) varied.push('field strength')
       const acc = isBoost ? [strength, 0, 0] : isUp ? [0, strength, 0] : [0, 0, dirSign * strength]
       const zW = clamp(spine.width * 0.9, 3.0, 10.0)
       const xW = f.length ?? 3.4
@@ -797,7 +896,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       for (let j = 0; j < cnt; j++) {
         const px = fx + (cnt > 1 ? (j - (cnt - 1) / 2) * sp : 0)
         const pgy = spine.groundY(px)
-        add(k, [px, pgy + sz[1] / 2 + 0.01, fz], {
+        const obj = add(k, [px, pgy + sz[1] / 2 + 0.01, fz], {
           name: f.name ?? k,
           size: sz,
           dynamic: f.dynamic ?? true,
@@ -806,6 +905,8 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
           friction: f.friction ?? 0.4,
           color: f.color ?? COLORS.orange,
         })
+        if (isExplicitPos) explicitIds.add(obj.id)
+        else settleOnSupport(obj)
       }
     }
   }
@@ -819,6 +920,13 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   for (const o of items) {
     const key = o.name
     if (counts[key] > 1) o.name += ' ' + (seen[key] = (seen[key] ?? 0) + 1)
+  }
+
+  // Synchronous physical layout preflight: reject overlapping explicit placements and verify floor/sweep clearance!
+  const issues = preflightGeometry(world, { tol: 0.005 })
+  if (issues.length) {
+    const top = issues[0]
+    fail(`Initial physical conflict: ${top.a} overlaps ${top.b} by ${(top.depth * 100).toFixed(1)} cm (${top.kind}). Adjust positions or dimensions.`)
   }
 
   const suggested = !bp.goal?.trim()
@@ -845,10 +953,14 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   delete cleanBp._defaults
   cleanBp.seed = seed
 
+  const uniqueVaried = [...new Set(varied)]
+  const variation = { fixed: uniqueVaried.length === 0, parameters: uniqueVaried }
   const builderMeta = {
     source: bp._source || JSON.stringify(cleanBp, null, 2),
     seed,
     blueprint: cleanBp,
+    variation,
+    ...(warnings.length ? { warnings } : {}),
     goal,
     actor: items[compiled.goal.actor].id,
   }
@@ -863,6 +975,8 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     seconds,
     seed,
     defaults,
+    warnings,
+    variation,
     blueprint: cleanBp,
   }
 }
