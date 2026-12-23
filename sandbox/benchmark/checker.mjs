@@ -1,6 +1,6 @@
 // Machine-checkable requirement verifier & 4-metric evaluator for text-to-scene writers.
 import { createView } from '../src/world.js'
-import { Simulation } from '../src/physics.js'
+import { Simulation } from '../src/runtime.js'
 import { freeze, simulate, checkSensitivity } from '../src/branches.js'
 import { planner, bestFirst, automaticLimits } from '../src/planner.js'
 import { compileScenario } from '../src/scenario.js'

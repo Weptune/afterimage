@@ -26,13 +26,43 @@ self.onmessage=async({data})=>{
       return
     }
     if(data.cfOrigRates){
-      const {jobId,frozen:origFrozen,sel,seconds:cfSec}=data.cfOrigRates
+      const {jobId,frozen:origFrozen,sel,seconds:cfSec,actorIndex,dynamicIndices}=data.cfOrigRates
       const rows=[1,2,4].map(sub=>simulate(origFrozen,sel,cfSec,false,sub))
+      const dynSet=new Set(dynamicIndices||[])
+      const origTouchedMovable=(rows[0].hits||[]).some(([idx])=>idx!==actorIndex&&dynSet.has(idx))
       self.postMessage({
         cfOrigDone:true,jobId,
         origRatePass:rows.map(r=>r.score.pass),
+        origTouchedMovable,
+        origHits:rows[0].hits||[],
         origPath:rows[0].path,
       },[rows[0].path.buffer])
+      return
+    }
+    if(data.cfFlipEval){
+      const {jobId,reqId,frozen:evFrozen,sel,seconds:cfSec,substeps}=data.cfFlipEval
+      const subs=substeps||[1]
+      const runs=subs.map(sub=>simulate(evFrozen,sel,cfSec,false,sub))
+      self.postMessage({
+        cfFlipEvalDone:true,jobId,reqId,
+        pass:runs[0].score.pass,
+        rates:runs.map(r=>r.score.pass),
+        path:runs[0].path,
+        hits:runs[0].hits||[],
+      },[runs[0].path.buffer])
+      return
+    }
+    if(data.cfReplayPair){
+      const {jobId,origFrozen,modFrozen,sel,seconds:cfSec}=data.cfReplayPair
+      const origFull=simulate(origFrozen,sel,cfSec,true,1)
+      const sensitivity=checkSensitivity(origFrozen,origFull,cfSec)
+      const modFull=simulate(modFrozen,sel,cfSec,true,1)
+      self.postMessage({
+        cfReplayPairDone:true,jobId,
+        sensitivity,
+        orig:{pass:Boolean(origFull.score?.pass),tests:origFull.score?.tests||[],hits:origFull.hits||[],path:origFull.path,poses:origFull.poses},
+        mod:{pass:modFrozen.goal?Boolean(modFull.score?.pass):null,tests:modFull.score?.tests||[],hits:modFull.hits||[],path:modFull.path,poses:modFull.poses},
+      },[origFull.path.buffer,origFull.poses.buffer,modFull.path.buffer,modFull.poses.buffer])
       return
     }
     if(data.cfInterventionRun){

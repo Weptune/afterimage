@@ -541,6 +541,7 @@
     <div class="cfTabs" role="tablist" aria-label="Comparison view">
       <button type="button" id="cfTabGoals" aria-pressed="true">Same pool · objectives</button>
       <button type="button" id="cfTabWorld" aria-pressed="false">World interventions</button>
+      <button type="button" id="cfTabFlips" aria-pressed="false">Flip points</button>
     </div>
     <button id="cfClose" aria-label="Close counterfactual comparison"><i data-icon="X"></i></button>
   </div>
@@ -566,6 +567,38 @@
       </div>
       <div id="cfWorldProgress" class="cfProg" hidden></div>
       <div id="cfWorldTable"></div>
+    </div>
+    <div id="cfFlipsPane" hidden>
+      <div class="cfBar">
+        <span id="cfFlipsLabel" class="cfBadge"></span>
+        <span class="note">Coarse sweep (multi-flip) → binary search → 120 / 240 / 480 Hz confirmation on both sides.</span>
+        <button type="button" id="cfExportFlips" class="outline">Export JSON</button>
+      </div>
+      <div id="cfFlipsProgress" class="cfProg" hidden></div>
+      <div id="cfFlipsTable"></div>
+    </div>
+    <div id="cfReplayPane" hidden>
+      <div class="cfBar">
+        <button type="button" id="cfReplayBack" class="outline">← Back</button>
+        <span id="cfReplayTitle" class="cfBadge"></span>
+        <span id="cfReplayMeta" class="note"></span>
+      </div>
+      <div class="cfReplayStage">
+        <div class="cfReplayCol"><div class="cfReplayHead"><b>Original world</b><span id="cfReplayOrigTag"></span></div><canvas id="cfCanvasOrig" width="420" height="250"></canvas></div>
+        <div class="cfReplayCol"><div class="cfReplayHead"><b id="cfReplayModTitle">Modified world</b><span id="cfReplayModTag"></span></div><canvas id="cfCanvasMod" width="420" height="250"></canvas></div>
+      </div>
+      <div class="cfReplayCtrl">
+        <button type="button" id="cfReplayPlay" class="primary">Play</button>
+        <div class="cfScrubWrap">
+          <input type="range" id="cfReplaySeek" min="0" max="100" value="0" step="1" aria-label="Synchronized replay time">
+          <div id="cfReplayMarkers" class="cfMarkers"></div>
+        </div>
+        <span id="cfReplayClock" class="cfNum">0.00 s</span>
+      </div>
+      <div class="cfReplayNotes">
+        <div id="cfDivNote" class="cfEventCard"></div>
+        <div id="cfContactNote" class="cfEventCard"></div>
+      </div>
     </div>
   </div>
 </dialog>

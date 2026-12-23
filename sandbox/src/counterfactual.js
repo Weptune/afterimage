@@ -642,20 +642,23 @@ export function prepareSingleIntervention(world, actorIndex, goalText, origComp,
   }
 }
 
-export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShiftCm, survivedIds, tests0 }) {
+export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShiftCm, survivedIds, tests0, origTouchedMovable }) {
   const fmtRates = arr => arr.map(ok => (ok ? '✓' : '×')).join('/')
+  const isMassNoEffect = /^mass-/.test(spec.id) && pathShiftCm != null && pathShiftCm < 0.05 && origTouchedMovable === false
   const status = classifyPairedRates(origRatePass, ratePass)
   const failedTests = tests0.filter(t => !t.pass).map(t => t.detail)
   const passTests = tests0.map(t => t.detail).join(' · ')
-  const baseReason = status === 'SURVIVED'
-    ? passTests
-    : status === 'RESCUED'
-      ? `Rescued (failed original → passed modified): ${passTests}`
-      : status === 'STILL_UNSOLVED'
-        ? `Failed both original and modified: ${failedTests.join(' · ') || 'Unmet'}`
-        : status === 'TIMESTEP_SENSITIVE'
-          ? `Rate mismatch (orig ${fmtRates(origRatePass)} → mod ${fmtRates(ratePass)}): ${failedTests.join(' · ') || passTests}`
-          : (failedTests.join(' · ') || 'Failed at finer physics rate (240/480 Hz)')
+  const baseReason = isMassNoEffect
+    ? `no effect: never touches a movable body (path shift ${pathShiftCm.toFixed(1)} cm) · ${passTests || failedTests.join(' · ')}`
+    : status === 'SURVIVED'
+      ? passTests
+      : status === 'RESCUED'
+        ? `Rescued (failed original → passed modified): ${passTests}`
+        : status === 'STILL_UNSOLVED'
+          ? `Failed both original and modified: ${failedTests.join(' · ') || 'Unmet'}`
+          : status === 'TIMESTEP_SENSITIVE'
+            ? `Rate mismatch (orig ${fmtRates(origRatePass)} → mod ${fmtRates(ratePass)}): ${failedTests.join(' · ') || passTests}`
+            : (failedTests.join(' · ') || 'Failed at finer physics rate (240/480 Hz)')
   const preNote = spec.existingConflicts?.length
     ? ` [Note: ${spec.existingConflicts.length} pre-existing overlap${spec.existingConflicts.length === 1 ? '' : 's'} unchanged (${spec.existingConflicts[0].a}/${spec.existingConflicts[0].b})]`
     : ''
@@ -665,6 +668,8 @@ export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShif
     summary: spec.summary,
     effective: spec.effective,
     noOp: spec.noOp,
+    noEffect: isMassNoEffect,
+    noEffectReason: isMassNoEffect ? 'no effect: never touches a movable body' : null,
     status,
     originalRates: origRatePass,
     selectedPass120: ratePass[0],
@@ -710,6 +715,7 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
     origSim.free()
   }
 
+  const origTouchedMovable = (origRates[0].hits || []).some(([idx]) => idx !== actorIndex && Boolean(world.items[idx]?.dynamic))
   const basePreflightIssues = preflightRapier(world, { tol: 0.005, assets })
   const results = []
   for (const iv of interventions) {
@@ -726,7 +732,7 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
       if (simulate(prep.modFrozen, cand, seconds, false, 1).score.pass) survivedIds.push(cand.id)
     }
     results.push(finalizeInterventionRun(prep, origRatePass, {
-      ratePass, pathShiftCm, survivedIds,
+      ratePass, pathShiftCm, survivedIds, origTouchedMovable,
       tests0: modRates[0].score.tests.map(t => ({ pass: t.pass, detail: t.detail })),
     }))
   }
