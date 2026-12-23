@@ -387,6 +387,47 @@ try{
   assert.match(await page.locator('#mjAuditStabOut').textContent(),/100 Hz.*200 Hz.*400 Hz/s)
   await page.locator('#mjAuditTabCompare').click()
 
+  // Editing mass and checking stability must keep the chosen delay, including in the export.
+  const hoPreset=page.locator('#mjAuditHandoverBar button[data-ho-ms="750"]')
+  const hoCard=page.locator('#mjAuditCards [data-run="handover"]')
+  await hoPreset.click()
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards [data-run="handover"]')?.textContent.includes('750 ms'))
+  await page.locator('#mjAuditScaleNum').fill('2.0')
+  await page.locator('#mjAuditDockStab').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneStab').hidden)
+  assert.match(await page.locator('#mjAuditStabOut').textContent(),/Handover @ 750 ms/)
+  assert.match(await hoCard.textContent(),/6\.87 m.*FAIL/s)
+  const hoExport=page.waitForEvent('download')
+  await page.locator('#mjAuditExport').click()
+  const savedHo=JSON.parse(readFileSync(await (await hoExport).path(),'utf8'))
+  assert.equal(savedHo.handover.tick,75)
+  assert.equal(savedHo.stability.handover_tick,75)
+  assert.equal(savedHo.stability.audit_identity.key,savedHo.audit_identity.key)
+
+  // Restart at tick 102. Absolute decision ticks 175 and 180 are 730 and 780 ms away.
+  await page.locator('#mjAuditExit').click()
+  await page.locator('#mjSeek').evaluate(el=>{
+    el.value='51'
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+  })
+  assert.match(await page.locator('#mjBadge').textContent(),/Step 102/)
+  await page.locator('#mjDuration').fill('1.48')
+  await page.locator('#mjRun').click()
+  await page.waitForFunction(()=>document.querySelector('#mjAuditPolicy').textContent.includes('steps 102'))
+  await page.locator('#mjAuditRun').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditDock').hidden)
+  assert.equal(await hoPreset.textContent(),'730 ms')
+  await hoPreset.click()
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards [data-run="handover"]')?.textContent.includes('730 ms'))
+  const hoSlider=page.locator('#mjHandoverSlider')
+  await hoSlider.press('ArrowRight')
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards [data-run="handover"]')?.textContent.includes('780 ms'))
+  await hoSlider.press('End')
+  await page.waitForFunction(()=>document.querySelector('#mjAuditCards [data-run="handover"]')?.textContent.includes('1480 ms'))
+  assert.equal(await page.locator('#mjHandoverVal').textContent(),'1480 ms (fixed replay)')
+  await page.locator('#mjAuditScaleNum').fill('1.5')
+  await page.locator('#mjDuration').fill('2.5')
+
   // Switch to Seed 21 (illustrative paired start) -> test interactive Feedback Handover (750 ms PASS / 1000 ms FAIL), sweep, stability, and .aiworld reopen!
   await page.locator('#mjStartSeed').selectOption('21')
   await page.waitForFunction(()=>document.querySelector('#mjAuditDock').hidden&&Number(document.querySelector('#mjSeek').max)===0)
