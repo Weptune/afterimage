@@ -3,6 +3,7 @@ import {validate} from './document.js'
 import {compileScenario} from './scenario.js'
 import {emptyContext} from './context.js'
 import {compileBlueprint, tryParseProceduralPrompt, proceduralStarters, extractInlineSeed, MAX_SEED} from './procedural-world.js'
+import {compileScene, SCENE_FORMAT} from './scene-ir.js'
 
 // Examples go through exactly the same compiler and planner as typed prompts.
 export const classicStarters=[
@@ -14,7 +15,7 @@ export const classicStarters=[
   ['Moon shot','A purple ball and a green target 12 m apart with a 3 m tall wall between them in moon gravity. Hit the target without touching the wall.']
 ]
 export const starters=[...classicStarters]
-export {proceduralStarters, compileBlueprint, extractInlineSeed, MAX_SEED}
+export {proceduralStarters, compileBlueprint, compileScene, extractInlineSeed, MAX_SEED}
 const colors={red:'#df3e36',orange:'#fb782d',yellow:'#efbf36',green:'#43aa5b',teal:'#15a79c',
   blue:'#4168e0',purple:'#9453d4',pink:'#e9539d',black:'#292b31',gray:'#797c86',white:'#f6f6f3'}
 const nouns={ball:'Ball',sphere:'Ball',box:'Box',block:'Box',cube:'Box',wall:'Wall',barrier:'Wall',
@@ -129,7 +130,10 @@ export function buildPrompt(input, seed){
   if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
   if(source.startsWith('{')){
     let parsed
-    try{parsed=JSON.parse(source)}catch{fail('Invalid blueprint JSON. Check braces, commas and quotes.')}
+    try{parsed=JSON.parse(source)}catch{fail('Invalid scene/blueprint JSON. Check braces, commas and quotes.')}
+    if(parsed?.format===SCENE_FORMAT){
+      return compileScene({...parsed,_source:source},{runSettle:false,runRapierPreflight:false})
+    }
     // Preserve the blueprint's own seed unless caller explicitly passes a seed override
     return compileBlueprint(parsed, seed!==undefined&&parsed.seed===undefined?seed:undefined)
   }
