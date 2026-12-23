@@ -1318,6 +1318,14 @@ class TestReviewRegressions(unittest.TestCase):
                 a_15 = re.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), stride=2))
                 self.assertEqual(a_15["divergence"]["first_observation_tick_vs_original"], 3)
                 self.assertEqual(a_15["divergence"]["first_control_tick_vs_original"], 3)
+                # Only commands issued inside the new clip count toward its delay.
+                opts = dict(intervention=dict(body_id=1, scale=1.5))
+                sweep = re.audit_handover_sweep(dict(opts, handover_ticks=[0, 3, 73, 78, 148]))
+                self.assertEqual([row["decisions"] for row in sweep["rows"]], [0, 0, 14, 15, 29])
+                for row in sweep["rows"]:
+                    audit = re.audit_counterfactual(dict(opts, handover_tick=row["handover_tick"], stride=2))
+                    self.assertEqual(audit["handover"]["decisions"], row["decisions"])
+                    self.assertTrue(audit["handover"]["replay_ok"])
 
         # Explicit reset_phase=True intentionally restarts phase at cut=102
         seg_rst = _load_session(xml_bytes)

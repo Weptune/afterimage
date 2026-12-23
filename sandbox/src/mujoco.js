@@ -20,6 +20,16 @@ function options(id,entries){
 const choices=list=>list.map((s,i)=>[s,i])
 const interval=m=>Math.max(1,Math.round(1/(60*m.dt)))
 
+// A resumed clip can start midway through a held action. Both endpoints
+// remain selectable even if neither falls on a policy decision.
+function handoverTicks(audit){
+  const {frame_skip:skip=1,phase_offset:phase=0}=audit.controller_spec
+  const ticks=[0]
+  for(let t=skip-phase;t<audit.steps;t+=skip)ticks.push(t)
+  ticks.push(audit.steps)
+  return ticks
+}
+
 export async function openNative(app,packet,exit,demo){
   const pkg=nativePackage(packet)
   const info=await nativeRequest({op:'open',root:pkg.root,files:pkg.files,...(pkg.calibration?{calibration:pkg.calibration}:{})})
@@ -198,22 +208,13 @@ class NativePanel{
     if($('mjHandoverSlider')){
       on('mjHandoverSlider','input',()=>this.syncHandoverReadout())
       on('mjHandoverSlider','change',()=>{
-        const fskip=this.activeAudit?.controller_spec?.frame_skip||1
-        const maxSteps=this.activeAudit?.steps||0
-        const dec=+$('mjHandoverSlider').value
-        const tk=Math.min(maxSteps,dec*fskip)
-        this.runAudit(null,tk)
+        if(this.activeAudit)this.runAudit(null,this.handoverTicks[+$('mjHandoverSlider').value])
       })
     }
     for(const btn of document.querySelectorAll('#mjAuditHandoverBar .auditHoPresets button')){
       btn.addEventListener('click',()=>{
         if(!this.activeAudit)return
-        const ms=Number(btn.dataset.hoMs)
-        const dt=this.activeAudit.dt||this.model.dt
-        const fskip=this.activeAudit.controller_spec?.frame_skip||1
-        const raw=Math.round(ms/(dt*1000))
-        const aligned=raw>=this.activeAudit.steps?this.activeAudit.steps:Math.round(raw/fskip)*fskip
-        this.runAudit(null,Math.max(0,Math.min(this.activeAudit.steps,aligned)))
+        this.runAudit(null,Number(btn.dataset.tick))
       },{signal:this.abort.signal})
     }
     for(const btn of document.querySelectorAll('#mjAuditDock .auditDockTabs button')){
@@ -396,13 +397,13 @@ class NativePanel{
   syncHandoverReadout(){
     const a=this.activeAudit
     if(!a||!$('mjHandoverSlider'))return
-    const fskip=a.controller_spec?.frame_skip||1
-    const dec=+$('mjHandoverSlider').value
-    const tk=Math.min(a.steps,dec*fskip)
+    const tk=this.handoverTicks[+$('mjHandoverSlider').value]
     const ms=Math.round(tk*a.dt*1000)
-    $('mjHandoverVal').textContent=tk===0?'0 ms (full feedback)':tk>=a.steps?ms+' ms (fixed replay)':ms+' ms ('+dec+' steps)'
+    const label=tk===0?'0 ms (full feedback)':tk>=a.steps?ms+' ms (fixed replay)':ms+' ms'
+    $('mjHandoverVal').textContent=label
+    $('mjHandoverSlider').setAttribute('aria-valuetext',label)
     for(const btn of document.querySelectorAll('#mjAuditHandoverBar .auditHoPresets button'))
-      btn.classList.toggle('active',Math.abs(Number(btn.dataset.hoMs)-ms)<1)
+      btn.classList.toggle('active',Number(btn.dataset.tick)===tk)
   }
   syncAuditPolicyUI(){
     const el=$('mjAuditPolicy')
@@ -549,11 +550,12 @@ class NativePanel{
         const audRes=await this.request('audit_counterfactual',{
           intervention:{kind:'body_mass_scale',body_id:bodyId,scale},
           stride:interval(this.model),
+          ...(this.activeHandoverTick!=null?{handover_tick:this.activeHandoverTick}:{}),
           ...(rules?{rules,prompt}:{})
         })
         if(this.closed||nonce!==this.auditNonce)return
         this.activeStability=null
-        this.applyAuditResult(audRes,'reactive')
+        this.applyAuditResult(audRes,audRes.runs.handover?'handover':'reactive')
       }
       const bound=this.activeAudit
       const iv=bound.intervention
@@ -593,10 +595,18 @@ class NativePanel{
       const showHo=Boolean(res.controller_spec?.reactive)
       $('mjAuditHandoverBar').hidden=!showHo
       if(showHo){
-        const fskip=res.controller_spec.frame_skip||1
-        const maxDec=Math.max(1,Math.floor(res.steps/fskip))
-        $('mjHandoverSlider').max=String(maxDec)
-        $('mjHandoverSlider').value=String(Math.round((res.handover?.tick??0)/fskip))
+        const ticks=this.handoverTicks=handoverTicks(res)
+        $('mjHandoverSlider').max=String(ticks.length-1)
+        $('mjHandoverSlider').value=String(ticks.indexOf(res.handover?.tick??0))
+        const seen=new Set()
+        for(const btn of document.querySelectorAll('#mjAuditHandoverBar .auditHoPresets button')){
+          const target=Number(btn.dataset.hoMs)/(res.dt*1000)
+          const tick=ticks.reduce((best,t)=>Math.abs(t-target)<Math.abs(best-target)?t:best)
+          btn.hidden=seen.has(tick)
+          seen.add(tick)
+          btn.dataset.tick=String(tick)
+          btn.textContent=Math.round(tick*res.dt*1000)+' ms'
+        }
         this.syncHandoverReadout()
       }
     }
