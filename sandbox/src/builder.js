@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
 import {buildPrompt,starters,proceduralStarters,extractInlineSeed,MAX_SEED} from './world-prompt.js'
 import {preflightRapier} from './preflight.js'
+import {runSettleTest} from './scene-ir.js'
 import {$} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
@@ -146,8 +147,15 @@ export function setupBuilder(apply){
         const top=rapierIssues[0]
         throw Error('Physics preflight conflict: '+top.a+' overlaps '+top.b+' by '+(top.depth*100).toFixed(1)+' cm ('+top.kind+').')
       }
+      if(next.scene){
+        const settle=runSettleTest(next.world,{expectMotionIds:next.expectMotionIds})
+        if(!settle.ok){
+          const top=settle.issues[0]
+          throw Error('2 s settle test failed: '+top.fix)
+        }
+      }
       if(Number.isInteger(next.seed))setSeedVal(next.seed)
-      setModeUi(isJson,Boolean(next.blueprint||lastJsonText))
+      setModeUi(isJson,Boolean(next.blueprint||next.scene||lastJsonText))
       const isFixed=!next.blueprint||Boolean(next.variation?.fixed)
       if(reroll){
         reroll.disabled=isFixed
@@ -163,7 +171,7 @@ export function setupBuilder(apply){
       if(systems?.agents.length)parts.push(systems.agents.length+' '+(systems.agents.length===1?'mover':'movers'))
       parts.push(gravity+' m/s²')
       $('buildStats').textContent=parts.join('  /  ')
-      const notes=[...(next.defaults??[]),...(next.warnings??[])]
+      const notes=[...(next.defaults??[]),...(next.assumptions??[]),...(next.warnings??[])]
       const noteStr=notes.length?'   /   '+notes.join(' · '):''
       $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+noteStr
       $('buildRules').textContent=next.lines.join('  ·  ')
@@ -238,8 +246,9 @@ export function setupBuilder(apply){
         update()
         return
       }
-      if(!plan?.blueprint)return
-      input.value=JSON.stringify(plan.blueprint,null,2)
+      const jsonSrc=plan?.blueprint||plan?.scene
+      if(!jsonSrc)return
+      input.value=JSON.stringify(jsonSrc,null,2)
       lastJsonText=input.value
       update()
     }

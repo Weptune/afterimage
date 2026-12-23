@@ -33,8 +33,11 @@ export function measurements(frozen,world){
       const tests=rules.map(r=>{
         const x=bodies.get(r.target),tick=hits.get(r.target)
         if(r.kind==='through'){
-          const dirLabel=d=>d>0?'+X':d<0?'-X':'0'
-          const expDir=r.expectedDir??1
+          const axisName=a=>a===1?'Y':a===2?'Z':'X'
+          const dirLabel=(d,a=0)=>d>0?'+'+axisName(a):d<0?'-'+axisName(a):'0'
+          const firstAp=apById.get(r.apertures[0])
+          const apAxis=firstAp?.axis??0
+          const expDir=r.expectedDir??firstAp?.expectedDir??(apAxis===1?-1:1)
           const hitTick=r.boundKind==='hit'?hits.get(r.boundTarget):null
           const hitLabel=r.boundName||(r.boundTarget!=null?(names[r.boundTarget]||('#'+(r.boundTarget+1))):'target')
           const afterTick=r.afterTarget!=null?hits.get(r.afterTarget):null
@@ -63,7 +66,7 @@ export function measurements(frozen,world){
             if(good){
               lastExit=good.exitTick
               passedCount++
-              spans.push(ap.name+' ('+dirLabel(good.dir)+', '+short(good.enterTick/120)+'–'+short(good.exitTick/120)+' s)')
+              spans.push(ap.name+' ('+dirLabel(good.dir,ap.axis??0)+', '+short(good.enterTick/120)+'–'+short(good.exitTick/120)+' s)')
             }else if(!failDetail){
               const earlyBeforeAfter=afterTick!=null&&events.find(c=>c.complete&&c.inside&&c.dir===expDir&&c.enterTick<=afterTick)
               const tiedHit=hitTick!=null&&events.find(c=>c.complete&&c.inside&&c.dir===expDir&&Math.abs(c.exitTick-hitTick)<1e-6)

@@ -6,7 +6,7 @@
 const round4 = x => Math.round(x * 1e4) / 1e4
 const maxDiff = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])))
 
-export function buildAperture({ id, name, kind, axis = 0, plane, xMin, xMax, yMin, yMax, zMin, zMax, wallTop, wallIds = [], items = [] }) {
+export function buildAperture({ id, name, kind, axis = 0, plane, xMin, xMax, yMin, yMax, zMin, zMax, wallTop, expectedDir = null, wallIds = [], items = [] }) {
   const byId = new Map(items.map(o => [o.id, o]))
   const required = wallIds.filter(wid => byId.has(wid))
   const refPos = {}, refSize = {}, refRot = {}
@@ -31,6 +31,7 @@ export function buildAperture({ id, name, kind, axis = 0, plane, xMin, xMax, yMi
     name,
     kind,
     axis,
+    ...(expectedDir != null ? { expectedDir } : {}),
     ...baseBox,
     valid: true,
     deps: { required, refPos, refSize, refRot, baseBox },
@@ -87,10 +88,11 @@ export function resolveLiveAperture(ap, world) {
     }
   }
   const [dx, dy, dz] = refDelta || [0, 0, 0]
+  const dPlane = ap.axis === 1 ? dy : ap.axis === 2 ? dz : dx
   const b = deps.baseBox
   return {
     ...ap,
-    plane: round4(b.plane + dx),
+    plane: round4(b.plane + dPlane),
     xMin: round4(b.xMin + dx),
     xMax: round4(b.xMax + dx),
     yMin: round4(b.yMin + dy),

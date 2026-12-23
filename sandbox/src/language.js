@@ -117,8 +117,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
       if(arches.length<2)fail('“'+raw+'” requires multiple arches. Available: '+avail+'.')
       return checkValid(arches)
     }
-    // Documented singular aliases
-    const aliasKind={door:'doorway',doorway:'doorway',arch:'arch',archway:'arch',tunnel:'tunnel',opening:'opening'}[q]
+    // Documented singular aliases (doorway, arch, tunnel, opening, hoop, pocket, goal)
+    const aliasKind={door:'doorway',doorway:'doorway',arch:'arch',archway:'arch',tunnel:'tunnel',opening:'opening',hoop:'hoop',basket:'hoop',rim:'hoop',pocket:'pocket',goal:'goal',net:'goal'}[q]
     if(aliasKind){
       const byKind=apertures.filter(a=>a.kind===aliasKind)
       if(byKind.length===1)return checkValid(byKind)
@@ -139,7 +139,13 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
       found.push({kind:'avoidAperture',scope:'beforeHit',apertures:resolveApertures(ap),label:ap.trim()})
       return ''
     })
-    out=out.replace(/\s+(?:going |passing )?through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|within|by|$)|$)/g,(_,ap)=>{
+    out=out.replace(/\s+(?:going |passing |falling |dropping )?(?:through|into) ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|within|by|$)|$)/g,(m,ap)=>{
+      // Only consume "into <ap>" if <ap> actually matches a known aperture name/alias (otherwise leave e.g. "bump into wall")!
+      if(/\binto\b/.test(m)){
+        const q=bare(ap).replace(/\s+opening$/,'')
+        const isAp=apertures.some(a=>bare(a.name)===q||a.kind===q)||['hoop','basket','pocket','goal','net','doorway','tunnel','arch'].includes(q)
+        if(!isAp)return m
+      }
       found.push({kind:'through',apertures:resolveApertures(ap),label:ap.trim()})
       return ''
     })
@@ -171,6 +177,23 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
   }
   if(!items[actor]?.dynamic)fail('Select a dynamic launch object.')
   const rules=[]
+  // Support standalone or compound route goals like "Throw the ball through the hoop" or "Score a goal without touching Goalkeeper"
+  if(/^score (?:a |the )?goal\b/.test(text)&&apertures.some(a=>a.kind==='goal')){
+    text=text.replace(/^score (?:a |the )?goal\b/,'go through the goal')
+  }
+  const pureRoute=text.match(/^(?:go|pass|throw|shoot|launch|send|drop|fall|roll|fly) (?:.+? )?(?:through|into) (.+)$/)
+  if(pureRoute&&!hitPattern.test(text)&&!/\b(?:without|avoid|avoiding|never hit|do not hit|don't hit|and|then)\b/.test(text)&&!/^(?:knock|move|topple|avoid|finish|land|stop|travel|rise) /.test(text)){
+    const apTry=extractClauseRoutes(' '+text)
+    if(apTry.routes.length){
+      for(const rr of apTry.routes){
+        const apObj=apertures.find(a=>a.id===rr.apertures[0])
+        rr.boundKind='rollout'
+        rr.expectedDir=apObj?.expectedDir??(apObj?.axis===1?-1:(Math.sign((apObj?.plane??0)-items[actor].pos[apObj?.axis??0])||1))
+        rules.push(rr)
+      }
+      return {actor,rules}
+    }
+  }
   const pendingRoutes=[]
   let previous=-1,lastVerb='',hasRelay=false
   const pieces=text.replace(/[,;]\s*(?:and )?/g,' and ')
@@ -183,8 +206,17 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     const extracted=extractClauseRoutes(pieces[k].trim())
     let part=extracted.text
     const clauseRoutes=extracted.routes
-    if(!part&&clauseRoutes.length){
-      for(const rr of clauseRoutes)pendingRoutes.push({rr,ownerRule:null})
+    if((!part||/^(?:go|pass|throw|shoot|launch|send|drop|fall|roll|fly)(?: (?:the |a )?.+)?$/.test(part)&&!hitPattern.test(part))&&clauseRoutes.length){
+      for(const rr of clauseRoutes){
+        const apObj=apertures.find(a=>a.id===rr.apertures[0])
+        if(part){
+          rr.boundKind='rollout'
+          rr.expectedDir=apObj?.expectedDir??(apObj?.axis===1?-1:(Math.sign((apObj?.plane??0)-items[actor].pos[apObj?.axis??0])||1))
+          rules.push(rr)
+        }else{
+          pendingRoutes.push({rr,ownerRule:null})
+        }
+      }
       continue
     }
     let deadline
@@ -215,12 +247,17 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
       let value=kind==='topple'?60:.05
       const amount=kind==='move'&&movePattern.exec(name)
       if(amount){name=amount[1];value=meters(amount[2],amount[3])}
-      const group=name.match(/^(?:at least )?(all|\d+) (?:the )?(objects|bodies|dominos|dominoes|blocks|boxes|targets)$/)
+      const group=name.match(/^(?:at least )?(all|\d+) (?:the )?(objects|bodies|dominos|dominoes|blocks|boxes|targets|pins|cups|bumpers|cones)$/)
       if(group){
         const type=group[2]
         const targets=items.flatMap((o,i)=>{
           const fits=/^domino/.test(type)?o.kind==='Domino'||/\bdomino\b/.test(norm(o.name)):
-            type==='targets'?/\btarget\b/.test(norm(o.name)):/^(boxes|blocks)$/.test(type)?o.kind==='Box':true
+            type==='targets'?/\btarget\b/.test(norm(o.name)):
+            type==='pins'?/\bpin\b/.test(norm(o.name)):
+            type==='cups'?/\bcup\b/.test(norm(o.name)):
+            type==='bumpers'?/\bbumper\b/.test(norm(o.name)):
+            type==='cones'?o.kind==='Cone'||/\bcone\b/.test(norm(o.name)):
+            /^(boxes|blocks)$/.test(type)?o.kind==='Box':true
           return fits&&o.dynamic&&i!==actor?[i]:[]
         })
         const count=group[1]==='all'?targets.length:Number(group[1])
@@ -254,7 +291,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
           hasRelay=true
           rule=deadline!==undefined?{kind:'hit',target:tgt,via,deadline}:{kind:'hit',target:tgt,via}
         }else{
-          const group=target.match(/^(?:(?:(?:all|any|both) )(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:either )(?:the )?(?:(doorway) )?(wall|rail|obstacle))$/)
+          const group=target.match(/^(?:(?:(?:all|any|both) )(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos|bumpers|pins|blocks|boxes|balls|cups|cones)|(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos|bumpers|pins|blocks|boxes|balls|cups|cones)|(?:either )(?:the )?(?:(doorway) )?(wall|rail|obstacle|bumper))$/)
           if(group){
             const prefixWord=group[1]||group[3]||group[5]||''
             const rawType=group[2]||group[4]||group[6]

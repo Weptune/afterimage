@@ -16,7 +16,11 @@ function aimPoints(world,goal){
       const list=resolveLiveApertures(world)
       const ap=list.find(a=>a.id===r.apertures[0]&&a.valid!==false)
       if(ap){
-        const x=ap.plane-origin[0], y=(ap.yMin+ap.yMax)*.5-origin[1], z=(ap.zMin+ap.zMax)*.5-origin[2]
+        const ax=ap.axis??0
+        const cx=ax===0?ap.plane:(ap.xMin+ap.xMax)*.5
+        const cy=ax===1?(ap.plane+.55):(ap.yMin+ap.yMax)*.5
+        const cz=ax===2?ap.plane:(ap.zMin+ap.zMax)*.5
+        const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
         result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
       }
       continue
