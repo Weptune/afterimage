@@ -10,8 +10,17 @@ function aimPoints(world,goal){
   const origin=world.items[goal.actor].pos
   const result=[]
   for(const r of goal.rules){
-    if(r.kind==='avoid'||r.kind==='avoidAll')continue
-    const ids=r.targets||(r.target==null?[]:[r.target])
+    if(r.kind==='avoid'||r.kind==='avoidAll'||r.kind==='avoidAperture')continue
+    if(r.kind==='through'&&r.apertures?.length){
+      const list=world.context?.extensions?.apertures??[]
+      const ap=list.find(a=>a.id===r.apertures[0])
+      if(ap){
+        const x=ap.plane-origin[0], y=(ap.yMin+ap.yMax)*.5-origin[1], z=(ap.zMin+ap.zMax)*.5-origin[2]
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      }
+      continue
+    }
+    const ids=r.kind==='chain'&&r.via!=null?[r.via,...(r.targets||[])]:(r.targets||(r.target==null?[]:[r.target]))
     const points=ids.map(i=>{
       const item=world.items[i]
       const [x,y,z]=item.pos.map((v,j)=>v-origin[j])

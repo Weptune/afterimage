@@ -273,6 +273,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   const defaults = [...(bp._defaults ?? [])]
   const warnings = []
   const varied = []
+  const apertures = []
   const explicitIds = new Set()
   const seed = bp.seed ?? 1
   const rand = rng(seed)
@@ -384,6 +385,18 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         size: [0.34, 0.03, doorW - 0.06],
         color: ARCH.rail,
       })
+      apertures.push({
+        id: nextId('ap'),
+        name: nPartitions === 1 ? 'Doorway' : `Doorway ${p + 1}`,
+        kind: 'doorway',
+        axis: 0,
+        plane: round4(px),
+        yMin: 0,
+        yMax: round4(doorH),
+        zMin: round4(doorZ - doorW / 2),
+        zMax: round4(doorZ + doorW / 2),
+        wallTop: round4(wallH),
+      })
     }
   } else if (env.kind === 'corridor' || env.kind === 'maze') {
     const cWallH = env.wallHeight ?? 2.0
@@ -418,6 +431,21 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         color: ARCH.trim,
         bounce: 0.75,
         friction: 0.1,
+      })
+      // Register exact navigable baffle opening (below baffle top cWallH)
+      const openZMin = side < 0 ? (-halfW + wallT / 2 + bLen) : (-halfW + wallT / 2)
+      const openZMax = side < 0 ? (halfW - wallT / 2) : (halfW - wallT / 2 - bLen)
+      apertures.push({
+        id: nextId('ap'),
+        name: `Opening ${i + 1}`,
+        kind: 'opening',
+        axis: 0,
+        plane: round4(bx),
+        yMin: 0,
+        yMax: round4(cWallH),
+        zMin: round4(openZMin),
+        zMax: round4(openZMax),
+        wallTop: round4(cWallH),
       })
       if (env.kind === 'maze') {
         add('Box', [bx, cWallH * 0.42, -side * (halfW - 0.52)], {
@@ -542,6 +570,18 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         color: i % 2 === 0 ? ARCH.dark : ARCH.rail,
       })
     }
+    apertures.push({
+      id: nextId('ap'),
+      name: 'Tunnel',
+      kind: 'tunnel',
+      axis: 0,
+      plane: 0,
+      yMin: 0,
+      yMax: round4(tH),
+      zMin: round4(-tW / 2),
+      zMax: round4(tW / 2),
+      wallTop: round4(tH + 0.28),
+    })
   }
 
   // --- 2. Place launch actor cleanly at the start zone ---
@@ -685,6 +725,18 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         name: `Arch beam ${idx + 1}`,
         size: [0.38, 0.32, aW + 0.64],
         color: ARCH.rail,
+      })
+      apertures.push({
+        id: nextId('ap'),
+        name: f.kind === 'tunnel' ? 'Tunnel' : 'Arch',
+        kind: f.kind,
+        axis: 0,
+        plane: round4(fx),
+        yMin: round4(gy),
+        yMax: round4(gy + aH),
+        zMin: round4(fz - aW / 2),
+        zMax: round4(fz + aW / 2),
+        wallTop: round4(gy + aH + 0.32),
       })
     } else if (f.kind === 'bridge') {
       const bLen = f.length ?? 3.4
@@ -939,6 +991,20 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   }
   if (goal.length > 320) fail('Use at most 320 characters for the goal.')
 
+  const cleanBp = structuredClone(bp)
+  delete cleanBp._source
+  delete cleanBp._defaults
+  cleanBp.seed = seed
+
+  const uniqueVaried = [...new Set(varied)]
+  const variation = { fixed: uniqueVaried.length === 0, parameters: uniqueVaried }
+  apertures.sort((a, b) => a.plane - b.plane)
+  // Attach apertures to world.context BEFORE compileScenario so route goals ("through the doorway") can validate against them!
+  const prelimExt = {
+    ...(apertures.length ? { apertures } : {}),
+  }
+  world.context = { ...emptyContext(), extensions: prelimExt }
+
   const compiled = compileScenario(goal, { engine: 'rapier', world, actor: actorIndex })
   const deadline = Math.max(0, ...compiled.goal.rules.map(r => r.deadline ?? 0))
   const minHorizon = Math.max(deadline, env.kind === 'maze' || env.kind === 'curved_road' ? 5 : 4)
@@ -948,13 +1014,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   const envLabel = env.kind.replace('_', ' ')
   world.name = bp.name || (envLabel[0].toUpperCase() + envLabel.slice(1) + ' · Seed ' + seed)
 
-  const cleanBp = structuredClone(bp)
-  delete cleanBp._source
-  delete cleanBp._defaults
-  cleanBp.seed = seed
-
-  const uniqueVaried = [...new Set(varied)]
-  const variation = { fixed: uniqueVaried.length === 0, parameters: uniqueVaried }
   const builderMeta = {
     source: bp._source || JSON.stringify(cleanBp, null, 2),
     seed,
@@ -964,7 +1023,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     goal,
     actor: items[compiled.goal.actor].id,
   }
-  world.context = { ...emptyContext(), extensions: { builder: builderMeta } }
+  world.context = { ...emptyContext(), extensions: { builder: builderMeta, ...prelimExt } }
   validate(world, new Map())
   return {
     world,

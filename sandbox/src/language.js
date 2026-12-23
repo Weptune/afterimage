@@ -64,11 +64,39 @@ export function vocabulary(world,assets){
 
 export function parseGoal(input,world,selected,resolve=vocabulary(world)){
   const items=world.items
+  const apertures=world.context?.extensions?.apertures??[]
   let text=norm(input.trim().replace(/[.?!]+$/,'').replace(/[’]/g,"'"))
-    .replace(/^(?:please |can you |could you |i want (?:you to |to )?|find a way to )+/,'')
+    .replace(/^(?:please |can you |could you |i want (?:you to |to )?|find (?:a|every) way to )+/,'')
     .replace(/^(?:send|shoot|throw|launch) (.+?) at (.+)$/, 'make $1 hit $2')
   if(!text)fail('Describe an outcome first.')
   if(/-\s*\d+(?:\.\d+)?\s*(?:cm|m|s)\b/i.test(input))fail('Use a positive distance or time.')
+
+  // Resolve named aperture or ordered opening list ("doorway", "maze", "all openings", "arch", "tunnel")
+  function resolveApertures(phrase){
+    const q=bare(phrase).replace(/\s+opening$/,'')
+    if(!apertures.length)fail('No named doorway, opening or arch exists in this world for “'+phrase+'”.')
+    if(/^(?:the )?(?:maze|corridor|all openings|openings|all doorways|doorways)$/.test(q)){
+      return apertures.map(a=>a.id)
+    }
+    const exact=apertures.filter(a=>bare(a.name)===q)
+    if(exact.length===1)return [exact[0].id]
+    const byKind=apertures.filter(a=>a.kind===q||bare(a.name).startsWith(q))
+    if(byKind.length)return byKind.map(a=>a.id)
+    fail('No aperture matching “'+phrase+'”. Available: '+apertures.map(a=>a.name).join(', ')+'.')
+  }
+
+  const routeRules=[]
+  // Extract explicit inverse route clause ("without going/passing through <aperture>")
+  text=text.replace(/\s+(?:and |while |but )?without (?:going|passing|traveling|travelling) through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|$)|$)/g,(_,ap)=>{
+    routeRules.push({kind:'avoidAperture',apertures:resolveApertures(ap),label:ap.trim()})
+    return ''
+  })
+  // Extract explicit positive route clause ("through <aperture>")
+  text=text.replace(/\s+(?:going |passing )?through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|within|by|$)|$)/g,(_,ap)=>{
+    routeRules.push({kind:'through',apertures:resolveApertures(ap),label:ap.trim()})
+    return ''
+  })
+  text=text.replace(/\s+/g,' ').trim()
   let actor=selected
   const setActor=s=>{
     actor=resolve(s)
@@ -99,7 +127,16 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     const target=resolve(relay[1]),via=resolve(relay[2])
     if(new Set([actor,via,target]).size!==3||!items[via].dynamic||items[target].dynamic)
       fail('Use a different movable relay and a fixed target.')
-    return {actor,rules:[{kind:'hit',target,via}]}
+    return {actor,rules:[{kind:'hit',target,via},...routeRules]}
+  }
+  // Extract explicit causal relay modifier on topple/move goals ("knock over all the dominoes via Pendulum paddle")
+  let chainVia=null
+  const viaMod=text.match(/ via ([^,;]+?)(?=\s+(?:without|avoid|avoiding|and|then|$)|$)/)
+  if(viaMod){
+    chainVia=resolve(viaMod[1])
+    if(chainVia===actor)
+      fail('Choose a different mechanism or body for “via '+viaMod[1]+'”.')
+    text=(text.slice(0,viaMod.index)+text.slice(viaMod.index+viaMod[0].length)).replace(/\s+/g,' ').trim()
   }
   const rules=[]
   let previous=-1,lastVerb=''
@@ -149,13 +186,21 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
         const kind=avoid?'avoid':hit?'hit':lastVerb
         if(deadline!==undefined&&(kind!=='hit'||deadline<=0))fail('Use a positive time limit with a hit.')
         const target=avoid?.[1]||hit?.[1]||part
-        const group=target.match(/^(?:(?:all|any) )?(?:the )?(obstacles|walls|rails|targets|dominoes|dominos)$/)
+        const group=target.match(/^(?:(?:(?:all|any|both) )(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:either )(?:the )?(?:(doorway) )?(wall|rail|obstacle))$/)
         if(group){
-          const type=group[1],word=type.startsWith('domino')?'domino':type.slice(0,-1)
-          const targets=items.flatMap((o,i)=>i!==actor&&(norm(o.name).split(' ').includes(word)||o.kind.toLowerCase()===word)?[i]:[])
-          if(!targets.length)fail('No '+type+' found by name or type.')
+          const prefixWord=group[1]||group[3]||group[5]||''
+          const rawType=group[2]||group[4]||group[6]
+          const word=rawType.startsWith('domino')?'domino':rawType.endsWith('s')?rawType.slice(0,-1):rawType
+          const type=rawType.endsWith('s')?rawType:rawType+'s'
+          const targets=items.flatMap((o,i)=>{
+            if(i===actor)return []
+            const toks=norm(o.name).split(' ')
+            if(prefixWord&&!toks.includes(prefixWord))return []
+            return (toks.includes(word)||o.kind.toLowerCase()===word)?[i]:[]
+          })
+          if(!targets.length)fail('No '+(prefixWord?prefixWord+' ':'')+type+' found by name or type.')
           if(ordered||deadline!==undefined||kind==='hit'&&target.startsWith('any '))fail('Use a single object for this contact condition.')
-          rule={kind:kind==='hit'?'hitAll':'avoidAll',targets,type}
+          rule={kind:kind==='hit'?'hitAll':'avoidAll',targets,type:(prefixWord?prefixWord+' ':'')+type}
         }else rule={kind,target:resolve(target),deadline}
       }else fail('Try “hit”, “avoid”, “knock over”, “move”, “finish near”, “travel” or “rise”.')
     }
@@ -176,6 +221,14 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     previous=rule.kind==='hit'?rule.target:-1
     rules.push(rule)
   }
+  if(chainVia!==null){
+    const primary=rules.find(r=>r.kind==='topple'||r.kind==='move'||r.kind==='hit')
+    if(!primary)fail('Use “via” with a hit, knock over or move goal.')
+    const tgts=primary.targets||[primary.target]
+    if(tgts.includes(chainVia))fail('Choose a relay body separate from the target.')
+    rules.push({kind:'chain',via:chainVia,targets:tgts,type:primary.type||null})
+  }
+  rules.push(...routeRules)
   return {actor,rules}
 }
 
@@ -187,6 +240,9 @@ export function describe(rule,items){
     case 'avoid':return 'Avoid '+name(rule.target)
     case 'avoidAll':return 'Avoid all '+rule.targets.length+' '+rule.type
     case 'hitAll':return 'Hit all '+rule.targets.length+' '+rule.type
+    case 'through':return 'Pass through '+rule.label+' ('+rule.apertures.length+(rule.apertures.length===1?' opening)':' ordered openings)')
+    case 'avoidAperture':return 'Bypass '+rule.label+' (do not pass through opening)'
+    case 'chain':return 'Causal relay via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
     case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
     case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'

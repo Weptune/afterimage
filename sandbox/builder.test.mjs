@@ -207,6 +207,34 @@ try{
   assert.equal(await page.inputValue('#buildSeed'),'2','Fresh-page reimport must preserve seed 2')
   await page.keyboard.press('Escape')
 
+  // Browser E2E Commit 3 contrast demo: SAME Room scene with 3 distinct goals
+  // (a) unconstrained "Hit the target" -> (b) "through the doorway without touching doorway walls" -> (c) "without going through the doorway"
+  await page.click('#buildWorld')
+  await page.getByRole('button',{name:'Room & doorway',exact:true}).click()
+  await page.fill('#buildSeed','1')
+  await page.click('#buildRun')
+  await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
+  assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
+
+  await page.fill('#goalText','Hit the target through the doorway without touching doorway walls')
+  await page.click('#runBatch')
+  await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
+  const throughEv=await page.innerText('#evidence')
+  assert.match(throughEv,/Goal met · replay verified/)
+  assert.match(throughEv,/Pass through the doorway.*Doorway:/)
+  assert.match(throughEv,/Goal met at 120, 240 and 480 Hz/)
+  await page.screenshot({path:'test-output/room-through-doorway.png'})
+
+  await page.fill('#goalText','Find every way to hit the target without going through the doorway')
+  await page.click('#runBatch')
+  await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
+  const bypassEv=await page.innerText('#evidence')
+  assert.match(bypassEv,/Goal met · replay verified/)
+  assert.match(bypassEv,/Bypass the doorway.*Bypassed over Doorway/)
+  assert.match(bypassEv,/Goal met at 120, 240 and 480 Hz/)
+  await page.screenshot({path:'test-output/room-bypass-shortcut.png'})
+  await page.click('#exitLab')
+
   const previous=await page.inputValue('#editorGoal')
   const oldTitle=await page.innerText('#title')
   await page.click('#buildWorld')
