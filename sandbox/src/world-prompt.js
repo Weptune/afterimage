@@ -4,7 +4,9 @@ import {compileScenario} from './scenario.js'
 import {emptyContext} from './context.js'
 import {compileBlueprint, tryParseProceduralPrompt, proceduralStarters, extractInlineSeed, MAX_SEED} from './procedural-world.js'
 import {compileScene, SCENE_FORMAT} from './scene-ir.js'
-import {detectUnsupportedPhysics, tryWriteLocalScene} from './scene-writers.js'
+import {detectUnsupportedPhysics} from './scene-writers.js'
+import {HANDWRITTEN_SCENES} from './scene-examples-15.js'
+import {buildCoverageReport, splitPromptSentences} from './coverage.js'
 
 // Examples go through exactly the same compiler and planner as typed prompts.
 export const classicStarters=[
@@ -16,6 +18,7 @@ export const classicStarters=[
   ['Moon shot','A purple ball and a green target 12 m apart with a 3 m tall wall between them in moon gravity. Hit the target without touching the wall.']
 ]
 export const starters=[...classicStarters]
+export const sceneExamples=HANDWRITTEN_SCENES.map(s=>({id:s.id,name:s.spec.name,prompt:s.prompt,spec:s.spec}))
 export {proceduralStarters, compileBlueprint, compileScene, extractInlineSeed, MAX_SEED}
 const colors={red:'#df3e36',orange:'#fb782d',yellow:'#efbf36',green:'#43aa5b',teal:'#15a79c',
   blue:'#4168e0',purple:'#9453d4',pink:'#e9539d',black:'#292b31',gray:'#797c86',white:'#f6f6f3'}
@@ -126,14 +129,14 @@ function midpoint(phrases){
   return [phrases[0],middle+' '+half+' m ahead',phrases[1].slice(0,m.index)+' '+half+' m ahead']
 }
 
-export function buildLegacyPrompt(input, seed){
+export function buildLegacyPrompt(input, seed, opts={}){
   const source=input.trim()
   if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
   if(source.startsWith('{')){
     let parsed
     try{parsed=JSON.parse(source)}catch{fail('Invalid scene/blueprint JSON. Check braces, commas and quotes.')}
     if(parsed?.format===SCENE_FORMAT){
-      return compileScene({...parsed,_source:source},{runSettle:false,runRapierPreflight:false})
+      return compileScene({...parsed,_source:source},{runSettle:Boolean(opts.runSettle),runRapierPreflight:Boolean(opts.runRapierPreflight)})
     }
     // Preserve the blueprint's own seed unless caller explicitly passes a seed override
     return compileBlueprint(parsed, seed!==undefined&&parsed.seed===undefined?seed:undefined)
@@ -144,7 +147,8 @@ export function buildLegacyPrompt(input, seed){
   // Only sentence boundaries split off a goal. Decimal points belong to quantities.
   const sentences=source.replace(/[.?!]+$/,'').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i)
   if(sentences.length>2)fail('Use one sentence for the world and one for the goal.')
-  let [scene,goal]=sentences
+  const split=splitPromptSentences(source)
+  let scene=split.sceneText, goal=split.goalText
   scene=scene.toLowerCase().replace(/\s+/g,' ').trim()
     .replace(/^(?:please )?(?:make|build|create|place|add|put|set up) /,'')
     .replace(/^(?:a )?(?:scene|world) with /,'')
@@ -201,25 +205,26 @@ export function buildLegacyPrompt(input, seed){
   return {world,actor:result.goal.actor,goal,lines:result.lines,suggested,seconds}
 }
 
-export function buildPrompt(input, seed){
+export function buildPrompt(input, seed, opts={}){
   const source=String(input??'').trim()
-  if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
-  if(source.startsWith('{'))return buildLegacyPrompt(source,seed)
-  const unsupported=detectUnsupportedPhysics(source)
-  if(unsupported)fail(unsupported.reason)
-  try{
-    return buildLegacyPrompt(source,seed)
-  }catch(legacyErr){
-    const local=tryWriteLocalScene(source)
-    if(local.refused)fail(local.reason)
-    if(local.ok){
-      const compiled=compileScene(
-        {...local.spec,assumptions:[...(local.spec.assumptions||[]),...(local.assumptions||[])],_source:source},
-        {runSettle:false,runRapierPreflight:false},
-      )
-      return {...compiled,assumptions:local.assumptions}
-    }
-    if(local.reason&&!/^Could not map prompt/.test(local.reason))throw Error(local.reason)
-    throw legacyErr
+  if(!source)fail('Describe a world in up to 640 characters, or paste a JSON scene/blueprint.')
+  let res
+  if(source.startsWith('{')){
+    res=buildLegacyPrompt(source,seed,opts)
+  }else{
+    const unsupported=detectUnsupportedPhysics(source)
+    if(unsupported)fail(unsupported.reason)
+    // Free-text prompts NEVER fall back to fixed keyword templates or silently replace the user's goal.
+    res=buildLegacyPrompt(source,seed,opts)
   }
+  const coverage=buildCoverageReport(source,res)
+  if(coverage.goalChanged){
+    fail('Could not keep your goal sentence verbatim (“'+coverage.userGoal+'”). Edit the scene or goal so every referenced object exists.')
+  }
+  res.world.context??=emptyContext()
+  res.world.context.extensions??={}
+  res.world.context.extensions.builder??={source,goal:res.goal,actor:res.world.items[res.actor]?.id}
+  res.world.context.extensions.builder.coverage=coverage
+  res.coverage=coverage
+  return res
 }

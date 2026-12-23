@@ -56,9 +56,19 @@ export class Explorer {
     app.showCollider(null)
     app.resize()
     this.prompt=new GoalPanel(world,app.assets,()=>this.goalChanged())
+    this.showCoverageBanner()
     this.connect()
     this.sourceChanged()
     app.fit()
+  }
+  showCoverageBanner(){
+    const el=$('exploreCoverage')
+    if(!el)return
+    const cov=this.world?.context?.extensions?.builder?.coverage
+    const notable=(cov?.items||[]).filter(c=>c.status==='not_understood'||c.status==='assumed')
+    if(!notable.length){el.hidden=true;return}
+    el.hidden=false
+    el.innerHTML='<b>Build notes ('+escape(cov.summary)+'):</b> '+notable.map(c=>'<span class="covChip '+c.status+'">'+escape((c.status==='not_understood'?'Not built: ':'Assumed: ')+c.text)+'</span>').join(' ')
   }
   get actor(){return this.world.items[val('actor')]}
   restore(){
@@ -1377,6 +1387,7 @@ export class Explorer {
     this.preview=this.pool=this.frozen=this.chosen=this.previous=null
     $('events').replaceChildren()
     $('resultList').replaceChildren()
+    if($('exploreCoverage'))$('exploreCoverage').hidden=true
     document.body.classList.remove('exploring')
     $('worldMenu').disabled=false
     this.app.resize()

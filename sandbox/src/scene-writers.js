@@ -20,39 +20,46 @@ const NUM_WORDS = {
   seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
 }
 
-// Unsupported physics & actuated systems — NEVER silently dropped.
+// Context-aware unsupported physics & actuated systems detector.
+// Refuses from what the physical object/effect actually IS, never from bare ambiguous words:
+//   - "Fire the ball at the target" -> launch verb, NOT thermal/fire
+//   - "a pool of light"             -> lighting, NOT water
+//   - "a drone-shaped box"          -> rigid box, NOT actuated drone
+//   - "a ball floating above floor" -> mid-air placement (caught by 2s settle check), NOT buoyancy
 export const UNSUPPORTED_RULES = [
   {
     category: 'water_buoyancy',
-    re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|puddle|liquid|boat|kayak|submarine|floating|buoyancy|fluid)\b/i,
+    re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|puddle|liquid|boat|kayak|submarine|buoyancy|fluid)\b|\bfloating\s+(?:on|in)\s+(?:the\s+|a\s+)?(?:water|lake|ocean|river|pond|pool|sea)\b/i,
     reason: 'Unsupported: water, fluid dynamics, and buoyancy are not supported in rigid-body Rapier scenes.',
   },
   {
     category: 'cloth_softbody',
-    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|flag|waving|balloon|inflating|pillow|memory-?foam|foam|soft-?body|deformable)\b/i,
+    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|waving\s+flag|flag\s+waving|balloon|inflating|pillow|memory-?foam|foam\s+pillow|soft-?body|deformable)\b/i,
     reason: 'Unsupported: cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
   },
   {
     category: 'breakage_destruction',
-    re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|pops?\b|smash\s+into\s+pieces)\b/i,
+    re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|until\s+it\s+pops|smash\s+into\s+pieces)\b/i,
     reason: 'Unsupported: fracture, breakage, and structural destruction (destroying/shattering/crumbling/popping) are not supported.',
   },
   {
     category: 'thermal_phase',
-    re: /\b(?:melt|melting|campfire|fire|flame|candle|wax|boil|boiling|thermal)\b/i,
+    re: /\b(?:melt|melting|campfire|on\s+fire|burning|flame|candle|wax|boil|boiling|thermal)\b/i,
     reason: 'Unsupported: thermal simulation, fire, and melting/phase changes are not supported.',
   },
   {
     category: 'actuated_machinery',
-    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|forks\b|drone|quadcopter|hovering|propeller)\b/i,
+    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|with\s+its\s+forks|quadcopter|hovering|propeller)\b|\bdrone\b(?!-?shaped\b)/i,
     reason: 'Unsupported: actuated multi-DOF machinery and powered vehicles (robot arms, grippers, conveyors, forklifts, drones) are not supported; only passive rigid bodies, hinges, force fields, and 1-axis linear movers are available.',
   },
 ]
 
 export function detectUnsupportedPhysics(text) {
   const s = String(text || '')
+  // Strip explicitly rigid "<word>-shaped <primitive>" phrases so e.g. "a drone-shaped box" is not falsely refused.
+  const cleaned = s.replace(/\b[a-z]+-shaped\s+(?:box|block|cube|ball|cylinder|cone|target|wall)\b/gi, 'rigid box')
   for (const rule of UNSUPPORTED_RULES) {
-    if (rule.re.test(s)) return { category: rule.category, reason: rule.reason }
+    if (rule.re.test(cleaned)) return { category: rule.category, reason: rule.reason }
   }
   return null
 }

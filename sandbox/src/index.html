@@ -47,6 +47,7 @@
         </div>
       </div>
       <div id="interpretation" class="note" aria-live="polite" hidden></div>
+      <div id="exploreCoverage" class="note covBanner" aria-live="polite" hidden></div>
       <div id="searchMode" hidden>
         <button type="button" id="allMode" aria-pressed="true">Explore all</button>
         <button type="button" id="firstMode" aria-pressed="false" title="Stop at the first successful changed launch">Find one</button>
@@ -505,6 +506,10 @@
         </div>
       </div>
       <textarea id="worldText" rows="5" maxlength="16000" spellcheck="false" placeholder="A room with a doorway, a moving barrier, a red ball and a blue target. Hit the target."></textarea>
+      <div class="buildGroupTitle">Start from an example (editable scene JSON)</div>
+      <div class="buildExampleBar">
+        <select id="buildSceneExamples" aria-label="Start from a scene JSON example"><option value="">Choose an editable scene example…</option></select>
+      </div>
       <div class="buildGroupTitle">Procedural worlds</div>
       <div id="buildProcExamples" class="buildGrid" aria-label="Procedural world examples"></div>
       <div class="buildGroupTitle">Classic setups</div>
@@ -522,7 +527,13 @@
         <span id="buildStats"></span><span id="orbitHint"><i data-icon="Rotate3d"></i>Drag to orbit</span>
         <div id="buildError" role="alert" hidden></div>
       </div>
-      <div class="buildCheck" aria-live="polite"><span id="buildActor"></span><strong id="buildRules"></strong></div>
+      <div class="buildCheck" aria-live="polite">
+        <div class="buildMetaRow"><span id="buildActor"></span><span id="buildSettleStatus" class="settlePill"></span></div>
+        <strong id="buildRules"></strong>
+        <div id="buildSettleWarn" class="covBanner" role="alert" hidden></div>
+        <div id="buildCoverage" class="covList" hidden></div>
+        <label id="buildAcceptWrap" class="covAccept" hidden><input type="checkbox" id="buildAcceptPartial"> Allow automatic search despite settle or unbuilt-part warnings</label>
+      </div>
     </div>
   </div>
   <div class="buildActions">

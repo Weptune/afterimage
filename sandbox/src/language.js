@@ -167,8 +167,9 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(withActor)fail('Use a single launch object.')
     setActor(prefix[1])
     text=prefix[2]
-  }else if(/^get .+? to .+$/.test(text)){
-    const [,subject,destination]=text.match(/^get (.+?) to (.+)$/)
+  }else if(/^(?:get|fire|shoot|throw|launch|send|roll) .+? (?:to|at) .+$/.test(text)){
+    const [,subject,destination]=text.match(/^(?:get|fire|shoot|throw|launch|send|roll) (.+?) (?:to|at) (.+)$/)
+    if(withActor)fail('Use a single launch object.')
     setActor(subject)
     text='hit '+destination
   }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go) /.test(text)){

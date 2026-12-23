@@ -39,9 +39,23 @@
 #buildStats{top:14px;left:14px;font:12px Consolas,monospace;white-space:pre}
 #orbitHint{bottom:12px;right:14px}
 #buildError{position:absolute;inset:0;display:grid;place-content:center;padding:26px;color:#932c11;font-size:15px;line-height:1.5;overflow-wrap:anywhere;overflow:auto}
-.buildCheck{background:#fff;border-top:1px solid var(--border);padding:17px 22px;line-height:1.55;overflow-wrap:anywhere}
-#buildActor{display:block;font-weight:550;font-size:12px;color:#686863;margin-bottom:3px;white-space:pre-wrap}
-#buildRules{font-size:14px;font-weight:590}
+.buildCheck{background:#fff;border-top:1px solid var(--border);padding:14px 20px;line-height:1.5;overflow-wrap:anywhere}
+.buildMetaRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+#buildActor{display:block;font-weight:550;font-size:12px;color:#686863;white-space:pre-wrap}
+#buildRules{font-size:14px;font-weight:590;display:block}
+.buildExampleBar{margin:4px 0 10px}
+.buildExampleBar select{width:100%;height:30px;padding:0 8px;border:1px solid #c3c3ba;border-radius:4px;background:#fff;font-size:12.5px}
+.settlePill{font:600 10.5px Consolas,monospace;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.settlePill.checking{background:#f1f0ec;color:#555650}
+.settlePill.ok{background:#e7f4ea;color:#1c6434}
+.settlePill.fail{background:#fdecea;color:#a52617}
+.covList{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
+.covChip{font:540 11px/1.35 system-ui,sans-serif;padding:2px 7px;border-radius:4px;border:1px solid transparent}
+.covChip.built{background:#eef5f0;color:#1f5e39;border-color:#cde2d2}
+.covChip.assumed{background:#f5f0e2;color:#7a5208;border-color:#e5d5ad}
+.covChip.not_understood{background:#fdecea;color:#a52617;border-color:#f2c1bc;font-weight:620}
+.covAccept{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#8a2c17;font-weight:560}
+.covBanner{margin-top:4px;padding:6px 8px;border-radius:4px;background:#f7f4eb;border:1px solid #e4d9bc;color:#5e4512;font-size:11.5px;line-height:1.45}
 .buildActions{border-top:1px solid var(--border);justify-content:flex-end;padding-block:18px}
 .buildActions span{color:var(--muted);font-size:12px;margin-right:auto}
 @media(max-width:815px){
