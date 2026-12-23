@@ -55,7 +55,7 @@ console.log('[flip-test] Room double_mass:', massIv.reason)
 
 // 2. Full 6-parameter flip search on High arc (ball, 2m tall wall, target behind it)
 // Gravity should flip MULTIPLE TIMES (non-monotonic: too low overshoots -> FAIL, middle -> PASS, too high hits wall/falls short -> FAIL)!
-const arcBuilt = buildPrompt('A red ball, a wall 2 m tall and a target behind it. Hit the target without touching the wall.', 1)
+const arcBuilt = buildPrompt('A red ball, a 2 m tall wall 4 m away and a blue target 4 m beyond the wall. Hit the target without touching the wall.', 1)
 const { action: arcAct } = findVerifiedLaunch(arcBuilt.world, arcBuilt.actor, arcBuilt.goal, arcBuilt.seconds)
 assert(arcAct, 'High arc must have a 3-rate verified launch')
 
@@ -85,7 +85,7 @@ assert(wArc.flips.length >= 1, 'Crosswind sweep on High arc should find a flip p
 console.log('[flip-test] High arc wind smallest flip:', wArc.smallestFlip)
 
 // 3. Mass DOES flip when the launched ball hits a movable body (stack of heavy boxes!)
-const stackBuilt = buildPrompt('A heavy ball and a stack of 4 boxes on the ground. Knock over the boxes.', 1)
+const stackBuilt = buildPrompt('A heavy ball and a stack of 4 boxes. Move at least 3 blocks.', 1)
 const { action: stackAct } = findVerifiedLaunch(stackBuilt.world, stackBuilt.actor, stackBuilt.goal, stackBuilt.seconds)
 assert(stackAct, 'Stack of boxes must have a verified launch')
 const massParam = defaultFlipParams(stackBuilt.world, stackBuilt.actor).find(p => p.id === 'mass')

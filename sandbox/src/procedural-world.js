@@ -664,6 +664,12 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   })
   settleOnSupport(actorBody)
   const actorIndex = items.indexOf(actorBody)
+  const expectMotionIds = new Set()
+  const startSlope = Math.abs(spine.groundY(startX + 0.25) - spine.groundY(startX - 0.25)) / 0.5
+  if (startSlope > 0.08) {
+    expectMotionIds.add(actorBody.id)
+    warnings.push(`Launch object starts on sloped terrain (${(Math.atan(startSlope) * 180 / Math.PI).toFixed(1)}°; rolls if unlaunched).`)
+  }
 
   // --- 3. Place procedural features & articulated mechanisms along the spine ---
   let rawFeatures = Array.isArray(bp.features) ? bp.features : []
@@ -1139,6 +1145,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     warnings,
     variation,
     blueprint: cleanBp,
+    expectMotionIds,
   }
 }
 

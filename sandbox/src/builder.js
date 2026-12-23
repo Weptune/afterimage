@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
-import {buildPrompt,starters,proceduralStarters,extractInlineSeed,MAX_SEED} from './world-prompt.js'
+import {Simulation} from './runtime.js'
+import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,MAX_SEED} from './world-prompt.js'
 import {preflightRapier} from './preflight.js'
-import {runSettleTest} from './scene-ir.js'
-import {$} from './ui.js'
+import {$,escape} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
 // mutation of the live editor happens while the dialog is open.
@@ -78,10 +78,85 @@ export function setupBuilder(apply){
   const dialog=$('builder'),input=$('worldText'),run=$('buildRun'),edit=$('buildEdit')
   const seedInput=$('buildSeed'),reroll=$('buildReroll')
   const modePrompt=$('buildModePrompt'),modeJson=$('buildModeJson')
-  const procBox=$('buildProcExamples'),classicBox=$('buildExamples')
+  const procBox=$('buildProcExamples'),classicBox=$('buildExamples'),sceneExSel=$('buildSceneExamples')
+  const covBox=$('buildCoverage'),acceptWrap=$('buildAcceptWrap'),acceptChk=$('buildAcceptPartial'),settlePill=$('buildSettleStatus'),settleWarn=$('buildSettleWarn')
   let view,plan,timer,lastPromptText='',lastJsonText=''
+  let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
   const getSeed=()=>Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(seedInput?.value)||1)))
   const setSeedVal=n=>{if(seedInput)seedInput.value=String(Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(n)||1))))}
+  function stopSettleWorker(){
+    settleJobId++
+    if(settleWorker){settleWorker.terminate();settleWorker=null}
+  }
+  function syncBuildButtons(){
+    const needsAccept=Boolean(plan?.coverage?.hasUnbuilt)||settleState==='fail'
+    if(acceptWrap){
+      acceptWrap.hidden=!plan||!needsAccept
+      if(!needsAccept&&acceptChk)acceptChk.checked=false
+    }
+    const ready=Boolean(plan)&&(settleState==='ok'||settleState==='fail')
+    edit.disabled=!ready
+    run.disabled=!ready||(needsAccept&&!acceptChk?.checked)
+  }
+  function paintCoverage(cov){
+    if(!covBox)return
+    if(!cov||!cov.items?.length){
+      covBox.hidden=true
+      return
+    }
+    covBox.hidden=false
+    covBox.innerHTML=cov.items.map(c=>{
+      const label=c.status==='built'?'built':c.status==='assumed'?'assumed':'not understood'
+      return '<span class="covChip '+c.status+'" title="'+escape(c.detail||'')+'"><b>'+label+':</b> '+escape(c.text)+'</span>'
+    }).join('')
+  }
+  function runWorkerSettle(next){
+    stopSettleWorker()
+    const jobId=settleJobId
+    settleState='checking'
+    if(settlePill){settlePill.textContent='Checking 2 s settle…';settlePill.className='settlePill checking'}
+    if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
+    syncBuildButtons()
+    const assets=new Map()
+    const views=new Map(next.world.items.map(o=>[o.id,createView(o,assets)]))
+    const sim=new Simulation(next.world,assets,views)
+    let bytes,allHandles,dynamic,rules
+    try{
+      bytes=sim.world.takeSnapshot()
+      allHandles=next.world.items.map(o=>sim.bodies.get(o.id).handle)
+      dynamic=next.world.items.flatMap((o,index)=>{
+        if(!o.dynamic)return []
+        const b=sim.bodies.get(o.id),p=b.translation(),q=b.rotation()
+        return [{index,id:o.id,name:o.name,handle:b.handle,pos:[p.x,p.y,p.z],rot:[q.x,q.y,q.z,q.w]}]
+      })
+      rules=sim.rules
+    }finally{sim.free()}
+    if(!settleWorkerUrl)settleWorkerUrl=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))
+    settleWorker=new Worker(settleWorkerUrl)
+    settleWorker.onmessage=({data})=>{
+      if(jobId!==settleJobId||!data.settleDone)return
+      stopSettleWorker()
+      if(data.issues?.length){
+        settleState='fail'
+        const msg='2 s settle test failed: '+data.issues[0].fix
+        if(settlePill){settlePill.textContent='2 s settle failed';settlePill.className='settlePill fail'}
+        if(settleWarn){settleWarn.textContent=msg;settleWarn.hidden=false}
+        syncBuildButtons()
+      }else{
+        settleState='ok'
+        if(settlePill){settlePill.textContent='✓ Preflight & 2 s settle';settlePill.className='settlePill ok'}
+        if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
+        syncBuildButtons()
+      }
+    }
+    settleWorker.postMessage({
+      settleCheck:{
+        jobId,bytes,allHandles,dynamic,rules,
+        expectMotionIds:next.expectMotionIds?[...next.expectMotionIds]:[],
+        seconds:2,
+      },
+    })
+  }
   const setModeUi=(isJson,canJson)=>{
     input.classList.toggle('json',isJson)
     if(modePrompt)modePrompt.setAttribute('aria-pressed',String(!isJson))
@@ -108,7 +183,14 @@ export function setupBuilder(apply){
   }
   function update(){
     clearTimeout(timer)
+    stopSettleWorker()
     plan=null
+    settleState='idle'
+    if(acceptChk)acceptChk.checked=false
+    if(covBox)covBox.hidden=true
+    if(acceptWrap)acceptWrap.hidden=true
+    if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
+    if(settlePill){settlePill.textContent='';settlePill.className='settlePill'}
     const txt=input.value.trim()
     const isJson=txt.startsWith('{')
     if(isJson)lastJsonText=input.value
@@ -135,7 +217,22 @@ export function setupBuilder(apply){
     }
     for(const [i,button] of Array.from(classicBox.children).entries())
       button.setAttribute('aria-pressed',String(input.value===starters[i][1]))
-    if(procBox){
+    if(sceneExSel){
+    for(const ex of sceneExamples){
+      const opt=document.createElement('option')
+      opt.value=ex.id
+      opt.textContent=ex.name
+      sceneExSel.append(opt)
+    }
+    sceneExSel.onchange=()=>{
+      const ex=sceneExamples.find(x=>x.id===sceneExSel.value)
+      if(!ex)return
+      sceneExSel.value=''
+      fill(JSON.stringify(ex.spec,null,2))
+    }
+  }
+  if(acceptChk)acceptChk.onchange=()=>syncBuildButtons()
+  if(procBox){
       for(const [i,button] of Array.from(procBox.children).entries())
         button.setAttribute('aria-pressed',String(input.value===proceduralStarters[i][1]))
     }
@@ -146,12 +243,6 @@ export function setupBuilder(apply){
       if(rapierIssues.length){
         const top=rapierIssues[0]
         throw Error('Physics preflight conflict: '+top.a+' overlaps '+top.b+' by '+(top.depth*100).toFixed(1)+' cm ('+top.kind+').')
-      }
-      if(next.scene){
-        const settleIssues=runSettleTest(next.world,{expectMotionIds:next.expectMotionIds})
-        if(settleIssues.length){
-          throw Error('2 s settle test failed: '+settleIssues[0].fix)
-        }
       }
       if(Number.isInteger(next.seed))setSeedVal(next.seed)
       setModeUi(isJson,Boolean(next.blueprint||next.scene||lastJsonText))
@@ -174,17 +265,21 @@ export function setupBuilder(apply){
       const noteStr=notes.length?'   /   '+notes.join(' · '):''
       $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+noteStr
       $('buildRules').textContent=next.lines.join('  ·  ')
+      paintCoverage(next.coverage)
       plan=next
+      $('buildError').hidden=true
+      runWorkerSettle(next)
     }catch(e){
       setModeUi(isJson,Boolean(lastJsonText))
       view.clear()
       $('buildError').textContent=e.message
+      $('buildError').hidden=false
       $('buildActor').textContent='Preview paused'
-      $('buildRules').textContent='Edit the description, blueprint JSON or choose an example.'
+      $('buildRules').textContent='Edit the description, paste afterimage-scene JSON, or start from an example.'
+      if(settlePill){settlePill.textContent='Invalid';settlePill.className='settlePill fail'}
+      canvasVisible(false)
+      syncBuildButtons()
     }
-    $('buildError').hidden=!!plan
-    canvasVisible(!!plan)
-    run.disabled=edit.disabled=!plan
   }
   function canvasVisible(on){
     for(const id of ['buildCanvas','buildStats','orbitHint'])$(id).hidden=!on
@@ -196,6 +291,21 @@ export function setupBuilder(apply){
     input.focus()
     input.setSelectionRange(0,0)
   }
+  if(sceneExSel){
+    for(const ex of sceneExamples){
+      const opt=document.createElement('option')
+      opt.value=ex.id
+      opt.textContent=ex.name
+      sceneExSel.append(opt)
+    }
+    sceneExSel.onchange=()=>{
+      const ex=sceneExamples.find(x=>x.id===sceneExSel.value)
+      if(!ex)return
+      sceneExSel.value=''
+      fill(JSON.stringify(ex.spec,null,2))
+    }
+  }
+  if(acceptChk)acceptChk.onchange=()=>syncBuildButtons()
   if(procBox){
     for(const [name,text] of proceduralStarters){
       const button=document.createElement('button')
@@ -277,6 +387,7 @@ export function setupBuilder(apply){
   dialog.onclose=()=>{
     if(dialog.open)return
     clearTimeout(timer)
+    stopSettleWorker()
     view?.clear()
     plan=null
   }

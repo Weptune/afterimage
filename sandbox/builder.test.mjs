@@ -363,9 +363,22 @@ try{
   const oldTitle=await page.innerText('#title')
   await page.click('#buildWorld')
   await page.fill('#worldText','A robot on a boat')
-  await page.waitForSelector('#buildError')
+  await page.waitForSelector('#buildError:not([hidden])')
   assert(await page.isDisabled('#buildRun'))
   assert(await page.isDisabled('#buildEdit'))
+  // Review-5 Commit 1 live checks:
+  // 1) Floating box in pasted JSON must fail live off-thread 2 s settle check and block building!
+  await page.fill('#worldText',JSON.stringify({
+    format:'afterimage-scene',version:1,name:'Floating mid-air box',actor:'box',goal:'Travel 2 m',
+    parts:[{id:'box',kind:'box',name:'Floating box',pos:[0,2.5,0],size:[0.7,0.7,0.7],dynamic:true,mass:1}],
+  }))
+  await page.waitForFunction(()=>document.querySelector('#buildSettleWarn')?.textContent.includes('2 s settle test failed'),null,{timeout:15000})
+  assert(await page.isDisabled('#buildRun'),'Floating box must block Build & search until fixed or accepted')
+  // 2) "Start from an example" dropdown loads editable afterimage-scene JSON and passes live 2 s settle!
+  await page.selectOption('#buildSceneExamples','basketball_hoop')
+  await page.waitForFunction(()=>document.querySelector('#buildSettleStatus')?.textContent.includes('Preflight & 2 s settle'),null,{timeout:15000})
+  assert.equal(await page.isDisabled('#buildRun'),false,'Example JSON passing 2 s settle must enable Build & search')
+  assert.match(await page.innerText('#buildCoverage'),/built:/i,'Coverage chips must be visible in Builder')
   await page.keyboard.press('Escape')
   assert.equal(await page.innerText('#title'),oldTitle)
   assert.equal(await page.inputValue('#editorGoal'),previous)
@@ -389,6 +402,8 @@ try{
   assert.equal(await page.inputValue('#editorGoal'),goal)
   await page.click('#buildWorld')
   assert.equal(await page.inputValue('#worldText'),prompt)
+  await page.waitForSelector('#buildAcceptPartial:visible',{timeout:10000})
+  await page.check('#buildAcceptPartial')
   await page.click('#buildRun')
   await page.waitForSelector('#watch:enabled')
   assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
