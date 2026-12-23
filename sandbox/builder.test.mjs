@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
 import {starters,proceduralStarters,buildPrompt,compileBlueprint} from './src/world-prompt.js'
+import {preflightRapier} from './src/preflight.js'
+import {initPhysics} from './src/physics.js'
 import {serializeWorld,project,readWorld} from './src/interchange.js'
 
 const prompt='Build a world with a 2.5 kg red ball, a small box 3 metres away and a stack of four blue cylinders 2 m ahead offset 50 cm left in Mars gravity. Hit the box.'
@@ -76,7 +78,24 @@ for(const badBp of [
   {format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'target',dynamic:'false'}]},
   {format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'wind',strength:0},{kind:'target'}]},
   {format:'afterimage-blueprint',version:1,environment:{kind:'room',doorWdith:5},features:[{kind:'target'}]},
+  {format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'box',x:0},{kind:'box',x:0},{kind:'target'}]},
 ])assert.throws(()=>compileBlueprint(badBp),undefined,JSON.stringify(badBp))
+
+// Commit 2 regression checks: exact Rapier collision preflight across 16 seeds + 32 distinct physical layouts!
+await initPhysics()
+assert.equal(compileBlueprint({format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'target'}]}).variation.fixed,true)
+for(const [name,text] of [...proceduralStarters,['Composed','A corridor with a swinging pendulum, a hinged gate, a bridge and 6 dominoes. Knock over all the dominoes.']]){
+  const distinct=new Set()
+  for(let s=1;s<=32;s++){
+    const p=buildPrompt(text,s)
+    distinct.add(JSON.stringify([p.world.gravity,p.world.items.map(o=>[o.kind,o.pos,o.rot,o.size,o.dynamic,o.mass,o.spin]),p.world.systems??null]))
+    if(s<=16){
+      const clashes=preflightRapier(p.world,{tol:0.008})
+      assert.deepEqual(clashes,[],name+' seed '+s+' had initial penetration: '+JSON.stringify(clashes))
+    }
+  }
+  assert.equal(distinct.size,32,name+' must produce 32 distinct layouts across seeds 1..32, got '+distinct.size)
+}
 
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
@@ -121,8 +140,8 @@ try{
   // Test all 6 procedural worlds end-to-end offline (including joints, wind fields, moving patrol obstacle, terrain, roads, rooms & maze)!
   for(const [i,[name,text]] of proceduralStarters.entries()){
     await page.click('#buildWorld')
-    await page.fill('#buildSeed','1')
     await page.getByRole('button',{name,exact:true}).click()
+    await page.fill('#buildSeed','1')
     assert.equal(await page.inputValue('#worldText'),text)
     await page.screenshot({path:'test-output/proc-build-'+i+'.png'})
     await page.click('#buildRun')
@@ -136,14 +155,16 @@ try{
     await page.click('#exitLab')
   }
   // Verify Commit 1 browser contracts:
-  // 1) Classic High arc disables Blueprint JSON toggle (no silent room substitution!)
+  // 1) Classic High arc disables Blueprint JSON toggle & Reroll (fixed layout!)
   await page.click('#buildWorld')
   await page.getByRole('button',{name:'High arc',exact:true}).click()
   assert.equal(await page.isDisabled('#buildModeJson'),true,'Classic prompt must disable Blueprint JSON instead of substituting a room')
+  assert.equal(await page.isDisabled('#buildReroll'),true,'Fixed classic layout must disable Reroll')
 
   // 2) Single effective seed: JSON seed 42 syncs UI and is NOT overwritten by stale seed 7; inline seed 57 updates on reroll!
-  const bp42=JSON.stringify({format:'afterimage-blueprint',version:1,seed:42,environment:{kind:'room'},features:[{kind:'target'}]})
+  await page.getByRole('button',{name:'Room & doorway',exact:true}).click()
   await page.fill('#buildSeed','7')
+  const bp42=JSON.stringify({format:'afterimage-blueprint',version:1,seed:42,environment:{kind:'room'},features:[{kind:'target'}]})
   await page.fill('#worldText',bp42)
   await page.waitForFunction(()=>document.querySelector('#buildSeed').value==='42'&&!document.querySelector('#buildEdit').disabled)
   await page.click('#buildEdit')
