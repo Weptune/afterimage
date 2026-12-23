@@ -742,8 +742,11 @@ function actions(){
   })
   $('buildWorld').onclick=()=>{
     if(!editable()||drag||app.gizmo.dragging)return
-    const source=world.context?.extensions?.builder?.source
-    build(typeof source==='string'&&source.length<=640?source:null)
+    const meta=world.context?.extensions?.builder
+    const source=meta?.source
+    if(typeof source==='string'&&source.length<=16000){
+      build(Number.isInteger(meta.seed)?{source,seed:meta.seed}:source)
+    }else build(null)
   }
   $('editorPrompt').onsubmit=e=>{e.preventDefault();openPrompt(true)}
   $('tryPrompt').onclick=()=>{

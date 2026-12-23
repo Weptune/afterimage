@@ -487,18 +487,32 @@
 <dialog id="builder" aria-labelledby="builderTitle">
   <div class="buildHead">
     <i data-icon="Shapes"></i><h2 id="builderTitle">Build a world</h2>
+    <div class="buildSeed" title="Deterministic layout seed for procedural environments">
+      <label for="buildSeed">Seed</label>
+      <input type="number" id="buildSeed" min="1" max="999999" value="1" aria-label="Procedural seed">
+      <button type="button" id="buildReroll" class="outline" title="Generate a fresh seeded layout">Reroll</button>
+    </div>
     <button id="buildClose" aria-label="Close world builder"><i data-icon="X"></i></button>
   </div>
   <div class="buildBody">
     <div class="buildInput">
-      <label for="worldText">Describe the scene and a goal</label>
-      <textarea id="worldText" rows="5" maxlength="640" spellcheck="false" placeholder="A ball facing 6 dominoes. Knock over all the dominoes."></textarea>
-      <div id="buildExamples" aria-label="Example prompts"></div>
+      <div class="buildLabelRow">
+        <label for="worldText">Describe the scene and a goal</label>
+        <div class="buildModes" role="tablist" aria-label="Input mode">
+          <button type="button" id="buildModePrompt" aria-pressed="true">Prompt</button>
+          <button type="button" id="buildModeJson" aria-pressed="false">Blueprint JSON</button>
+        </div>
+      </div>
+      <textarea id="worldText" rows="5" maxlength="16000" spellcheck="false" placeholder="A room with a doorway, a moving barrier, a red ball and a blue target. Hit the target."></textarea>
+      <div class="buildGroupTitle">Procedural worlds</div>
+      <div id="buildProcExamples" class="buildGrid" aria-label="Procedural world examples"></div>
+      <div class="buildGroupTitle">Classic setups</div>
+      <div id="buildExamples" class="buildGrid" aria-label="Example prompts"></div>
       <details>
         <summary>What can I describe?</summary>
-        <p>List objects in launch order with commas or “and”. Use balls, boxes, dominoes, cylinders, cones, walls, targets or ramps. Walls, ramps and targets start fixed.</p>
-        <p>Try “a 2 kg red ball”, “a row of 6 dominoes spaced 50 cm apart”, “a stack of 4 boxes” or “a target 3 m ahead offset 1 m left”. Distances are centre to centre from the last object. End the scene with “in moon gravity” or “with gravity 5”.</p>
-        <p>End with a separate goal sentence, like “Hit the target” or “Move 2 blocks”. Leave it out for a suggested goal. The local parser only accepts supported phrases.</p>
+        <p><b>Environments:</b> rooms with doorways, two rooms, corridors, mazes, hilly terrain, valleys, straight or curved roads, bridges and tunnels. Use <b>Seed / Reroll</b> for fresh layouts.</p>
+        <p><b>Mechanisms &amp; obstacles:</b> swinging pendulums, hinged gates, seesaws, spinning windmills, moving barriers, defenders, crosswinds, updrafts, boost pads, arches, ramps, dominoes and towers.</p>
+        <p><b>Classic lists &amp; Blueprint JSON:</b> list objects with distances (“a 2 kg red ball, a 2 m tall wall 4 m away and a target 4 m beyond the wall”), or switch to <b>Blueprint JSON</b> to inspect, edit or paste a structured blueprint.</p>
       </details>
     </div>
     <div class="buildReview">
