@@ -5,6 +5,10 @@ import {
   detectUnsupportedPhysics,
   jsonSceneWriter,
   createLocalModelWriter,
+  buildAiAssistantPrompt,
+  buildAiRepairPrompt,
+  REQUIREMENTS_JSON_SCHEMA,
+  SCENE_JSON_SCHEMA,
 } from './src/scene-writers.js'
 
 await initPhysics()
@@ -86,12 +90,41 @@ const pjBad = await jsonSceneWriter.generate('{ bad json')
 assert.strictEqual(pjBad.ok, false)
 assert.match(pjBad.reason, /Invalid JSON/i)
 
-// 8. Local model JSON writer: verify up-to-3 compiler/preflight/settle repair loop using mock backend (NO download)
+// 8. Copy-for-AI prompt & repair prompt builders (works today, zero download!)
+const aiPrompt = buildAiAssistantPrompt('A shelf with four books and a marble. Knock the last book over.')
+assert.match(aiPrompt, /afterimage-scene/)
+assert.match(aiPrompt, /attached_by_hinge/)
+assert.match(aiPrompt, /Example 1:/)
+assert.match(aiPrompt, /Example 3:/)
+assert.match(aiPrompt, /A shelf with four books and a marble/)
+const repPrompt = buildAiRepairPrompt('A ball and a target.', '{"bad":1}', 'Settle test failed: fell 200 cm')
+assert.match(repPrompt, /Settle test failed: fell 200 cm/)
+assert.match(repPrompt, /A ball and a target/)
+
+// 9. Two-step schema-constrained local model writer:
+//    Step 1 lists requirements (REQUIREMENTS_JSON_SCHEMA)
+//    Step 2 writes scene (SCENE_JSON_SCHEMA)
+//    Repair loop catches overlap, 2 s settle failure, AND requirement misses (excluded object / missing item)!
+const seenStages = []
 const seenErrors = []
-const mockRepairBackend = async (messages, { attempt }) => {
-  if (attempt === 0) {
+const mockTwoStepBackend = async (messages, { stage, attempt, schema }) => {
+  seenStages.push({ stage, attempt, hasSchema: Boolean(schema) })
+  if (stage === 'requirements') {
+    assert.strictEqual(schema, REQUIREMENTS_JSON_SCHEMA, 'Step 1 must pass REQUIREMENTS_JSON_SCHEMA')
     return JSON.stringify({
-      format: 'afterimage-scene', version: 1, name: 'Overlap draft', actor: 'ball', goal: 'Hit Target',
+      refused: false, reason: '',
+      objects: [{ name: 'Ball', count: 1, kind: 'ball', dynamic: true }, { name: 'Target', count: 1, kind: 'box', dynamic: false }],
+      excluded: ['goalkeeper'],
+      gravity: 9.81,
+      relations: [],
+      user_goal: 'Hit Target',
+    })
+  }
+  assert.strictEqual(schema, SCENE_JSON_SCHEMA, 'Step 2 must pass SCENE_JSON_SCHEMA')
+  if (attempt === 0) {
+    // Attempt 0: overlapping boxes (preflight catches it!)
+    return JSON.stringify({
+      format: 'afterimage-scene', version: 1, name: 'Overlap draft', gravity: 9.81, actor: 'ball', goal: 'Hit Target', assumptions: [],
       parts: [
         { id: 'ball', kind: 'ball', name: 'Ball', pos: [0, 0.4, 0], radius: 0.4, dynamic: true, mass: 2 },
         { id: 'target', kind: 'box', name: 'Target', pos: [0.1, 0.7, 0], size: [0.8, 1.4, 1.4] },
@@ -100,21 +133,26 @@ const mockRepairBackend = async (messages, { attempt }) => {
   }
   seenErrors.push(messages.at(-1).content)
   if (attempt === 1) {
+    // Attempt 1: settled & non-overlapping, BUT wrongly included an excluded "Goalkeeper"!
     return JSON.stringify({
-      format: 'afterimage-scene', version: 1, name: 'Floating draft', actor: 'ball', goal: 'Hit Target',
+      format: 'afterimage-scene', version: 1, name: 'Excluded object draft', gravity: 9.81, actor: 'ball', goal: 'Hit Target', assumptions: [],
       parts: [
-        { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3, 2.5, 0], radius: 0.4, dynamic: true, mass: 2 },
+        { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3, 0.4, 0], radius: 0.4, dynamic: true, mass: 2 },
+        { id: 'gk', kind: 'box', name: 'Goalkeeper', pos: [1, 0.7, 0], size: [0.5, 1.4, 0.8] },
         { id: 'target', kind: 'box', name: 'Target', pos: [3, 0.7, 0], size: [0.8, 1.4, 1.4] },
       ],
     })
   }
+  // Attempt 2: repaired clean scene matching Step 1 requirements!
   return validJson
 }
-const mockModelWriter = createLocalModelWriter(mockRepairBackend, { maxRepairs: 3 })
-const repaired = await mockModelWriter.generate('A ball and a target. Hit the target.')
-assert.strictEqual(repaired.ok, true, 'Model writer should succeed after 2 compiler-guided repairs')
+const mockModelWriter = createLocalModelWriter(mockTwoStepBackend, { maxRepairs: 3 })
+const repaired = await mockModelWriter.generate('A ball and a target with no goalkeeper. Hit Target.')
+assert.strictEqual(repaired.ok, true, 'Two-step model writer should succeed after 2 guided repairs')
 assert.strictEqual(repaired.repairs, 2)
+assert.strictEqual(seenStages[0].stage, 'requirements')
+assert.strictEqual(seenStages[1].stage, 'scene')
 assert.match(seenErrors[0], /overlap/i)
-assert.match(seenErrors[1], /settle|fell/i)
+assert.match(seenErrors[1], /Excluded "goalkeeper"/i, 'Attempt 2 must receive requirement-miss repair feedback for excluded goalkeeper')
 
-console.log('ALL COMMIT 1 HONEST PARSER, COVERAGE, CONTEXT REFUSAL, SETTLE, AND EXAMPLE-MENU TESTS PASSED!')
+console.log('ALL COMMIT 1 & COMMIT 3 WRITER, COPY-FOR-AI, TWO-STEP SCHEMA LLM REPAIR TESTS PASSED!')

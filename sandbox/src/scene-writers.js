@@ -9,6 +9,8 @@
 
 import { compileScene, runSettleTest, SCENE_FORMAT, SCENE_VERSION } from './scene-ir.js'
 import { preflightRapier } from './preflight.js'
+import { HANDWRITTEN_SCENES } from './scene-examples-15.js'
+import { splitPromptSentences, goalsMatch } from './coverage.js'
 
 const COLORS = {
   red: '#df3e36', orange: '#fb782d', yellow: '#efbf36', green: '#43aa5b',
@@ -940,13 +942,72 @@ export const jsonSceneWriter = {
   },
 }
 
-// Compact schema prompt for local small-model JSON generation
+// Formal JSON Schemas for Ollama structured output (`format: schema`, not just `format: 'json'`).
+export const REQUIREMENTS_JSON_SCHEMA = {
+  type: 'object',
+  required: ['refused', 'reason', 'objects', 'excluded', 'gravity', 'relations', 'user_goal'],
+  properties: {
+    refused: { type: 'boolean' },
+    reason: { type: 'string' },
+    objects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['name', 'count', 'kind', 'dynamic'],
+        properties: {
+          name: { type: 'string' },
+          count: { type: 'integer', minimum: 1 },
+          kind: { type: 'string', enum: ['ball', 'box', 'cylinder', 'cone', 'ramp', 'domino', 'group', 'opening'] },
+          dynamic: { type: 'boolean' },
+          size_m: { type: 'number' },
+        },
+      },
+    },
+    excluded: { type: 'array', items: { type: 'string' } },
+    gravity: { type: 'number' },
+    relations: { type: 'array', items: { type: 'string' } },
+    user_goal: { type: 'string' },
+  },
+}
+
+export const SCENE_JSON_SCHEMA = {
+  type: 'object',
+  required: ['format', 'version', 'name', 'gravity', 'actor', 'goal', 'parts', 'assumptions'],
+  properties: {
+    refused: { type: 'boolean' },
+    reason: { type: 'string' },
+    format: { type: 'string', enum: ['afterimage-scene'] },
+    version: { type: 'integer', enum: [1] },
+    name: { type: 'string' },
+    gravity: { type: 'number' },
+    actor: { type: 'string' },
+    goal: { type: 'string' },
+    assumptions: { type: 'array', items: { type: 'string' } },
+    parts: { type: 'array', items: { type: 'object' } },
+    repeats: { type: 'array', items: { type: 'object' } },
+    groups: { type: 'array', items: { type: 'object' } },
+    openings: { type: 'array', items: { type: 'object' } },
+    fields: { type: 'array', items: { type: 'object' } },
+    movers: { type: 'array', items: { type: 'object' } },
+  },
+}
+
+export const REQUIREMENTS_SYSTEM_PROMPT = `You extract an exact checklist of physical requirements from a user's 3D physics scene description.
+Rules:
+1. If the user asks for unsupported physics (water/fluid/buoyancy, cloth/fabric/soft-body, fracture/shattering/destroying, melting/fire/thermal, or actuated multi-DOF robot arms/conveyors/forklifts/drones), set "refused": true and name the unsupported feature in "reason".
+   Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
+2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
+
 export const LOCAL_MODEL_SYSTEM_PROMPT = `You write valid afterimage-scene v1 JSON for a 3D rigid-body physics simulator (Rapier3D).
 Output ONLY a single JSON object.
-If the prompt asks for unsupported physics (water/buoyancy, cloth/soft bodies, fracture/breakage/shattering, fire/melting, or actuated robot arms/forklifts/conveyors/drones), output:
-{"refused": true, "reason": "<name the unsupported feature clearly>"}
+CRITICAL RULES:
+- Include EVERY requested object with its EXACT requested count and size.
+- NEVER add an explicitly excluded object (e.g. if "no goalkeeper", include ZERO goalkeepers).
+- Keep the user's goal sentence VERBATIM in "goal" when provided (or use valid object names matching the user's goal). NEVER silently substitute a different goal.
+- Declare every assumed size or default in "assumptions".
+- All dynamic parts must be non-overlapping and settled at rest on a support (passes Rapier preflight and a 2-second zero-launch settle check).
 
-Otherwise output an afterimage-scene v1 object:
+Schema:
 {
   "format": "afterimage-scene",
   "version": 1,
@@ -964,10 +1025,50 @@ Otherwise output an afterimage-scene v1 object:
   "fields": [],
   "movers": []
 }
-Available spatial relations on parts via "place": on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint.
-Available repeats: row, stack, ring, grid, triangle, staircase.
-Available groups: room, seesaw, pendulum, windmill, table, hoop, goal_frame, trampoline.
-All dynamic parts must be settled and non-overlapping at t=0 (passes collision preflight and 2 s zero-launch settle check).`
+Spatial relations via "place": on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint.
+Repeats: row, stack, ring, grid, triangle, staircase.
+Groups: room, seesaw, pendulum, windmill, table, hoop, goal_frame, trampoline.
+Openings: {id, name, kind:"doorway|opening|arch|tunnel|hoop|pocket|goal", axis:0|1|2, plane, xMin, xMax, yMin, yMax, zMin, zMax, expectedDir?, deps:[]}.`
+
+const THREE_EXAMPLES = ['ramp_stack', 'basketball_hoop', 'pendulum_dominoes']
+  .map(id => HANDWRITTEN_SCENES.find(s => s.id === id))
+  .filter(Boolean)
+
+// Ready-to-copy prompt for ANY external AI assistant (works today, zero download!)
+export function buildAiAssistantPrompt(userPrompt) {
+  const examplesBlock = THREE_EXAMPLES.map((ex, i) =>
+    `### Example ${i + 1}: "${ex.prompt}"\n\`\`\`json\n${JSON.stringify(ex.spec, null, 2)}\n\`\`\``,
+  ).join('\n\n')
+  const trimmed = String(userPrompt || '').trim()
+  return `${LOCAL_MODEL_SYSTEM_PROMPT}
+
+If the request requires unsupported physics (water/buoyancy, cloth/soft-body, breakage/shattering, fire/melting, or actuated robot arms/forklifts/conveyors/drones), reply ONLY with:
+{"refused": true, "reason": "<explain which physics feature is unsupported>"}
+
+${examplesBlock}
+
+---
+Now write the \`afterimage-scene\` v1 JSON for this user request (keep every requested object, count, exclusion, and goal faithful; reply with JSON only so it can be pasted directly into Afterimage):
+
+"${trimmed || 'Describe your scene and goal here.'}"`
+}
+
+export function buildAiRepairPrompt(userPrompt, currentJson, errorMessage) {
+  return `The \`afterimage-scene\` v1 JSON below failed Afterimage's compiler / physics / coverage check.
+
+Original user request:
+"${String(userPrompt || '').trim()}"
+
+Error to fix:
+${String(errorMessage || 'Unknown error').trim()}
+
+Current JSON:
+\`\`\`json
+${String(currentJson || '').trim()}
+\`\`\`
+
+Fix the named part(s), overlap, settle failure, or missing requirement while keeping every requested object, count, exclusion, and the user's goal faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
+}
 
 function extractJsonObject(raw) {
   const txt = String(raw || '').trim()
@@ -979,35 +1080,108 @@ function extractJsonObject(raw) {
   return JSON.parse(body.slice(start, end + 1))
 }
 
-// Writer 4: Optional local small-model JSON writer with up to 3 repair rounds fed compiler/preflight/settle errors.
-export function createLocalModelWriter(completeFn, { name = 'local-llm-json', maxRepairs = 3 } = {}) {
+export function checkCompiledAgainstRequirements(reqs, compiled, rawPrompt) {
+  const misses = []
+  const items = compiled.world?.items || []
+  const openings = compiled.world?.context?.extensions?.apertures || []
+  const sys = compiled.world?.systems || { joints: [], fields: [], agents: [] }
+
+  // 1. Check required objects & counts from Step 1
+  for (const obj of reqs.objects || []) {
+    const nm = String(obj.name || '').trim()
+    if (!nm) continue
+    const want = Math.max(1, Number(obj.count) || 1)
+    const tok = nm.toLowerCase().replace(/s$/, '')
+    const re = new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+    if (obj.kind === 'opening') {
+      const found = openings.filter(a => re.test(a.name || '') || re.test(a.kind || '')).length
+      if (found < want) misses.push(`Missing opening "${nm}": needed ${want}, found ${found}.`)
+    } else if (obj.kind === 'group') {
+      const found = items.filter(o => re.test(o.name || '')).length + openings.filter(a => re.test(a.name || '') || re.test(a.kind || '')).length
+      if (found < 1 && !(sys.joints?.length)) misses.push(`Missing group/mechanism "${nm}".`)
+    } else {
+      const found = items.filter(o => re.test(o.name || '') || (obj.kind && o.kind.toLowerCase() === obj.kind.toLowerCase())).length
+      if (found < want) misses.push(`Missing "${nm}": needed ${want}, found ${found}.`)
+    }
+  }
+
+  // 2. Check excluded objects from Step 1 ("no goalkeeper")
+  for (const ex of reqs.excluded || []) {
+    const tok = String(ex || '').trim().toLowerCase().replace(/s$/, '')
+    if (!tok) continue
+    const re = new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+    const present = items.filter(o => re.test(o.name || ''))
+    if (present.length) misses.push(`Excluded "${ex}" must NOT be present, but found: ${present.map(o => o.name).join(', ')}.`)
+  }
+
+  // 3. Check gravity
+  if (Number.isFinite(reqs.gravity) && Math.abs((compiled.world?.gravity ?? 9.81) - reqs.gravity) > 0.35) {
+    misses.push(`Gravity mismatch: requested ${reqs.gravity} m/s², built ${compiled.world?.gravity} m/s².`)
+  }
+
+  // 4. Check verbatim user goal
+  const { goalText } = splitPromptSentences(rawPrompt)
+  const expectedGoal = (reqs.user_goal || goalText || '').trim()
+  if (expectedGoal && !goalsMatch(expectedGoal, compiled.goal)) {
+    misses.push(`Goal changed: user asked "${expectedGoal}", but scene used "${compiled.goal}". Keep the user's goal verbatim or make every referenced object exist.`)
+  }
+
+  return misses
+}
+
+// Writer 4: Two-step schema-constrained local small-model writer.
+//   Step 1: List structured requirements (using REQUIREMENTS_JSON_SCHEMA)
+//   Step 2: Write afterimage-scene v1 JSON (using SCENE_JSON_SCHEMA)
+//   Verify: compile + Rapier preflight + 2 s settle + requirement checklist, with up to 3 repair rounds!
+export function createLocalModelWriter(completeFn, { name = 'local-llm-2step', maxRepairs = 3 } = {}) {
   return {
     name,
     async generate(prompt, opts = {}) {
-      const messages = [
-        { role: 'system', content: LOCAL_MODEL_SYSTEM_PROMPT },
+      // --- Step 1: Extract structured requirements from the sentence ---
+      const reqMessages = [
+        { role: 'system', content: REQUIREMENTS_SYSTEM_PROMPT },
         { role: 'user', content: String(prompt) },
+      ]
+      let reqs = { refused: false, reason: '', objects: [], excluded: [], gravity: 9.81, relations: [], user_goal: splitPromptSentences(prompt).goalText }
+      try {
+        const rawReq = await completeFn(reqMessages, { stage: 'requirements', attempt: 0, prompt, schema: REQUIREMENTS_JSON_SCHEMA })
+        const parsedReq = typeof rawReq === 'string' ? extractJsonObject(rawReq) : rawReq
+        if (parsedReq?.refused) {
+          return { ok: false, refused: true, reason: String(parsedReq.reason || 'Unsupported physics.'), requirements: parsedReq, repairs: 0, assumptions: [] }
+        }
+        if (parsedReq && typeof parsedReq === 'object') reqs = { ...reqs, ...parsedReq }
+      } catch (err) {
+        return { ok: false, refused: false, reason: 'Requirement-extraction error: ' + err.message, repairs: 0, assumptions: [] }
+      }
+
+      // --- Step 2: Generate afterimage-scene v1 JSON & run up to maxRepairs rounds ---
+      const sceneMessages = [
+        { role: 'system', content: LOCAL_MODEL_SYSTEM_PROMPT },
+        {
+          role: 'user',
+          content: `User request:\n"${String(prompt)}"\n\nVerified requirement checklist from Step 1 (satisfy EVERY item):\n${JSON.stringify(reqs, null, 2)}\n\nReturn ONLY the complete afterimage-scene v1 JSON object.`,
+        },
       ]
       let lastError = ''
       let lastSpec = null
       for (let attempt = 0; attempt <= maxRepairs; attempt++) {
         let raw
         try {
-          raw = await completeFn(messages, { attempt, prompt })
+          raw = await completeFn(sceneMessages, { stage: 'scene', attempt, prompt, requirements: reqs, schema: SCENE_JSON_SCHEMA })
         } catch (err) {
-          return { ok: false, refused: false, reason: 'Model backend error: ' + err.message, repairs: attempt, assumptions: [] }
+          return { ok: false, refused: false, reason: 'Model backend error: ' + err.message, requirements: reqs, repairs: attempt, assumptions: [] }
         }
-        messages.push({ role: 'assistant', content: typeof raw === 'string' ? raw : JSON.stringify(raw) })
+        sceneMessages.push({ role: 'assistant', content: typeof raw === 'string' ? raw : JSON.stringify(raw) })
         let parsed
         try {
           parsed = typeof raw === 'string' ? extractJsonObject(raw) : raw
         } catch (err) {
           lastError = 'JSON parse error: ' + err.message
-          messages.push({ role: 'user', content: `Repair needed (attempt ${attempt + 1}/${maxRepairs}): ${lastError}. Return ONLY valid JSON.` })
+          sceneMessages.push({ role: 'user', content: `Repair needed (attempt ${attempt + 1}/${maxRepairs}): ${lastError}. Return ONLY valid JSON.` })
           continue
         }
         if (parsed?.refused) {
-          return { ok: false, refused: true, reason: String(parsed.reason || 'Unsupported physics.'), repairs: attempt, assumptions: [] }
+          return { ok: false, refused: true, reason: String(parsed.reason || 'Unsupported physics.'), requirements: reqs, repairs: attempt, assumptions: [] }
         }
         lastSpec = parsed
         try {
@@ -1021,8 +1195,12 @@ export function createLocalModelWriter(completeFn, { name = 'local-llm-json', ma
           if (settleIssues.length) {
             throw Error(`2 s settle check failed: ${settleIssues.map(i => i.fix).join(' | ')}`)
           }
+          const reqMisses = checkCompiledAgainstRequirements(reqs, compiled, prompt)
+          if (reqMisses.length) {
+            throw Error(`Requirement checklist misses: ${reqMisses.join(' | ')}`)
+          }
           return {
-            ok: true, refused: false, spec: parsed,
+            ok: true, refused: false, spec: parsed, requirements: reqs,
             ...compiled,
             assumptions: compiled.assumptions || [],
             repairs: attempt,
@@ -1030,22 +1208,29 @@ export function createLocalModelWriter(completeFn, { name = 'local-llm-json', ma
         } catch (err) {
           lastError = err.message
           if (attempt < maxRepairs) {
-            messages.push({ role: 'user', content: `Compiler/physics check failed: ${lastError}\nFix the named part(s) and return the complete repaired afterimage-scene v1 JSON.` })
+            sceneMessages.push({ role: 'user', content: `Verification failed: ${lastError}\nFix the named part(s) or requirement miss and return the complete repaired afterimage-scene v1 JSON.` })
           }
         }
       }
-      return { ok: false, refused: false, reason: `Failed after ${maxRepairs} repair rounds: ${lastError}`, spec: lastSpec, repairs: maxRepairs, assumptions: [] }
+      return { ok: false, refused: false, reason: `Failed after ${maxRepairs} repair rounds: ${lastError}`, spec: lastSpec, requirements: reqs, repairs: maxRepairs, assumptions: [] }
     },
   }
 }
 
-// Helper to connect createLocalModelWriter to an existing local Ollama server (only called when user explicitly runs Ollama — never downloads anything).
-export function createOllamaCompleteFn({ model = 'qwen2.5-coder:3b', url = 'http://127.0.0.1:11434/api/chat' } = {}) {
-  return async messages => {
+// Helper to connect createLocalModelWriter to an existing local Ollama server using Ollama's JSON Schema structured output (`format: schema`).
+// Default model is Apache-2.0 `qwen3.5:2b` (or `qwen3.5:4b`). Never downloads anything automatically.
+export function createOllamaCompleteFn({ model = 'qwen3.5:2b', url = 'http://127.0.0.1:11434/api/chat' } = {}) {
+  return async (messages, opts = {}) => {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, stream: false, format: 'json', options: { temperature: 0.1 } }),
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: false,
+        format: opts.schema || 'json',
+        options: { temperature: 0.1 },
+      }),
     })
     if (!res.ok) throw Error(`Ollama HTTP ${res.status}`)
     const data = await res.json()
