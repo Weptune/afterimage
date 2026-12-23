@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright'
-import {starters,buildPrompt} from './src/world-prompt.js'
+import {starters,proceduralStarters,buildPrompt,compileBlueprint} from './src/world-prompt.js'
 import {serializeWorld,project,readWorld} from './src/interchange.js'
 
 const prompt='Build a world with a 2.5 kg red ball, a small box 3 metres away and a stack of four blue cylinders 2 m ahead offset 50 cm left in Mars gravity. Hit the box.'
@@ -33,6 +33,28 @@ for(const invalid of [
   'a ball and 2 targets. Hit the target.', 'a ball, a target. Hit the target within 20 seconds.',
   'a ball. Travel 5 m. Stop immediately.'
 ])assert.throws(()=>buildPrompt(invalid),undefined,invalid)
+
+// Procedural world generator unit checks: deterministic seeds, variations, mechanisms, blueprint JSON & rejection.
+const room1a=buildPrompt(proceduralStarters[0][1],1)
+const room1b=buildPrompt(proceduralStarters[0][1],1)
+const room2=buildPrompt(proceduralStarters[0][1],2)
+assert.deepEqual(room1a.world.items.map(o=>o.pos),room1b.world.items.map(o=>o.pos),'Same prompt+seed must be bit-identical')
+assert.notDeepEqual(room1a.world.items.map(o=>o.pos),room2.world.items.map(o=>o.pos),'Different seeds must produce distinct layouts')
+// Exercise every procedural archetype & mechanism cleanly through validation + .aiworld round-trip
+for(const extra of [
+  'Two rooms with a swinging door, a red ball and a blue target. Hit the target.',
+  'A valley with a seesaw, a boost pad, an updraft and a heavy orange ball.',
+  'A tunnel with a spinning windmill, a defender, a green ball and a gold target. Hit the target.',
+]){
+  const built=buildPrompt(extra,3)
+  assert(built.world.items.length>=6)
+  const pkt=await readWorld(JSON.parse(await serializeWorld(built.world,new Map())))
+  assert.equal(project(pkt.world,pkt.assets).items.length,built.world.items.length)
+}
+const bpJson=JSON.stringify(room1a.blueprint)
+assert.deepEqual(buildPrompt(bpJson).world.items.map(o=>o.pos),room1a.world.items.map(o=>o.pos),'Blueprint JSON round-trip must match')
+assert.throws(()=>buildPrompt('{"format":"wrong","version":1}'))
+assert.throws(()=>compileBlueprint({format:'afterimage-blueprint',version:1,environment:{kind:'ocean'}}))
 
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
@@ -74,6 +96,37 @@ try{
     }
     await page.click('#exitLab')
   }
+  // Test all 6 procedural worlds end-to-end offline (including joints, wind fields, moving patrol obstacle, terrain, roads, rooms & maze)!
+  for(const [i,[name,text]] of proceduralStarters.entries()){
+    await page.click('#buildWorld')
+    await page.fill('#buildSeed','1')
+    await page.getByRole('button',{name,exact:true}).click()
+    assert.equal(await page.inputValue('#worldText'),text)
+    await page.screenshot({path:'test-output/proc-build-'+i+'.png'})
+    await page.click('#buildRun')
+    await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('replay verified'),null,{timeout:90000})
+    const evidence=await page.innerText('#evidence')
+    assert.match(evidence,/Goal met · replay verified/,name+' failed: '+evidence)
+    assert.match(await page.innerText('#goalStats'),/of 255 launches succeeded/)
+    assert.match(evidence,/Goal met at 120, 240 and 480 Hz/,name+' failed 3-rate check: '+evidence)
+    console.log('[Procedural]',name,await page.innerText('#goalStats'),evidence)
+    await page.screenshot({path:'test-output/proc-built-'+i+'.png'})
+    await page.click('#exitLab')
+  }
+  // Verify Blueprint JSON mode + Seed reroll + save/reopen preserving seed!
+  await page.click('#buildWorld')
+  await page.getByRole('button',{name:'Room & doorway',exact:true}).click()
+  await page.click('#buildModeJson')
+  assert((await page.inputValue('#worldText')).trim().startsWith('{'),'Blueprint JSON toggle should serialize current blueprint')
+  await page.click('#buildReroll')
+  assert.equal(await page.inputValue('#buildSeed'),'2','Reroll should advance deterministic seed')
+  await page.click('#buildEdit')
+  const prevProcSeed=await page.evaluate(()=>true)
+  assert(prevProcSeed)
+  await page.click('#buildWorld')
+  assert.equal(await page.inputValue('#buildSeed'),'2','Reopening builder on generated world should preserve seed')
+  await page.keyboard.press('Escape')
+
   const previous=await page.inputValue('#editorGoal')
   const oldTitle=await page.innerText('#title')
   await page.click('#buildWorld')

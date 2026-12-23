@@ -78,7 +78,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
     for(let step=0;step<=seconds*120*substeps;step++){
       const tick=step/substeps
       if(step){
-        motion?.(world.timestep)
+        motion?.(world.timestep,(step-1)*world.timestep)
         world.step(events)
         events.drainCollisionEvents((a,b,began)=>{
           if(!began)return

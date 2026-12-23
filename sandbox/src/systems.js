@@ -33,9 +33,21 @@ export function validateSystems(scene){
   }
   const controlled=new Set()
   for(const c of s.agents){
-    if(c.type!=='follow'||!bodies.get(c.body)?.dynamic||!bodies.has(c.target)||c.body===c.target||
-        ![0,1,2].includes(c.axis)||!Number.isFinite(c.limit)||c.limit<=0||c.limit>10000||controlled.has(c.body))
-      throw Error('A follower needs one dynamic body, a different target, an axis and a positive acceleration limit.')
+    if(c.type==='follow'){
+      if(!bodies.get(c.body)?.dynamic||!bodies.has(c.target)||c.body===c.target||
+          ![0,1,2].includes(c.axis)||!Number.isFinite(c.limit)||c.limit<=0||c.limit>10000||controlled.has(c.body))
+        throw Error('A follower needs one dynamic body, a different target, an axis and a positive acceleration limit.')
+    }else if(c.type==='patrol'){
+      if(!bodies.get(c.body)?.dynamic||![0,1,2].includes(c.axis)||
+          !Number.isFinite(c.origin)||Math.abs(c.origin)>10000||
+          !Number.isFinite(c.amplitude)||c.amplitude<=0||c.amplitude>50||
+          !Number.isFinite(c.frequency)||c.frequency<=0||c.frequency>5||
+          !Number.isFinite(c.phase)||Math.abs(c.phase)>100||
+          !Number.isFinite(c.limit)||c.limit<=0||c.limit>10000||controlled.has(c.body))
+        throw Error('A patrolling obstacle needs one dynamic body, an axis, origin, positive amplitude/frequency and acceleration limit.')
+    }else{
+      throw Error('Unknown agent rule type. Use follow or patrol.')
+    }
     controlled.add(c.body)
   }
 }
@@ -55,24 +67,47 @@ export function motionRules(scene){
   const agents=scene.systems?.agents??[]
   if(!fields.length&&!agents.length)return null
   const index=new Map(scene.items.map((o,i)=>[o.id,i]))
-  return {fields,agents:agents.map(c=>({...c,body:index.get(c.body),target:index.get(c.target)}))}
+  return {
+    gravity:scene.gravity,
+    fields,
+    agents:agents.map(c=>c.type==='follow'
+      ?{...c,body:index.get(c.body),target:index.get(c.target)}
+      :{...c,body:index.get(c.body)})
+  }
 }
 
 export function bindMotion(rules,bodies){
   if(!rules)return null
+  const gravity=Number.isFinite(rules.gravity)?rules.gravity:9.81
   const fields=rules.fields.map(f=>({
     min:f.center.map((n,i)=>n-f.size[i]/2),max:f.center.map((n,i)=>n+f.size[i]/2),a:f.acceleration
   }))
-  const agents=rules.agents.map(c=>({...c,body:bodies[c.body],target:bodies[c.target],key:'xyz'[c.axis]}))
+  const agents=rules.agents.map(c=>c.type==='follow'
+    ?{...c,body:bodies[c.body],target:bodies[c.target],key:'xyz'[c.axis]}
+    :{...c,body:bodies[c.body],key:'xyz'[c.axis]})
   const moving=fields.length?bodies.filter(b=>b.isDynamic()):[]
   // All controllers read the same pre-step state. Applying impulses avoids persistent
   // forces leaking into later ticks, rewind branches or alternate integration rates.
   const commands=new Float64Array(agents.length)
-  return dt=>{
+  let elapsed=0
+  return (dt,time)=>{
+    const t=time!==undefined?time:elapsed
+    elapsed=t+dt
     for(const [i,c] of agents.entries()){
-      const gap=c.target.translation()[c.key]-c.body.translation()[c.key]
-      const speed=c.body.linvel()[c.key]
-      commands[i]=Math.max(-c.limit,Math.min(c.limit,16*gap-8*speed))
+      if(c.type==='follow'){
+        const gap=c.target.translation()[c.key]-c.body.translation()[c.key]
+        const speed=c.body.linvel()[c.key]
+        commands[i]=Math.max(-c.limit,Math.min(c.limit,16*gap-8*speed))
+      }else{
+        const w=2*Math.PI*c.frequency
+        const theta=w*t+c.phase
+        const goal=c.origin+c.amplitude*Math.sin(theta)
+        const goalVel=c.amplitude*w*Math.cos(theta)
+        const pos=c.body.translation()[c.key]
+        const speed=c.body.linvel()[c.key]
+        const ff=c.axis===1?gravity:0
+        commands[i]=Math.max(-c.limit,Math.min(c.limit,28*(goal-pos)+10*(goalVel-speed)+ff))
+      }
     }
     for(const b of moving){
       const {x,y,z}=b.translation()
