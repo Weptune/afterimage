@@ -87,115 +87,93 @@ export function worldFingerprint(world) {
   return 'wf-' + (h >>> 0).toString(16).padStart(8, '0')
 }
 
-// Re-score the EXACT same candidate velocities against alternative objectives without replanning!
-export function compareObjectivesFixedPool(world, actorIndex, actions, objectives, seconds, assets = new Map(), { allowActorSwap = false } = {}) {
+export function needsDedicatedPass(goal) {
+  return Boolean(goal?.rules?.some(r => (r.kind === 'hit' && r.via != null) || r.kind === 'chain'))
+}
+
+// Prepare fixed-pool objective comparison: compiles objectives, enforces actor-swap guard,
+// reuses cached rows, and groups uncached goals by actor for single-pass physics execution.
+export function prepareObjectiveComparison(world, actorIndex, actions, objectives, seconds, assets = new Map(), { allowActorSwap = false, cache = null } = {}) {
   const baseActor = world.items[actorIndex]
   if (!baseActor?.dynamic) throw Error('Select a dynamic launch object before comparing objectives.')
   const pool = actions.filter(a => a.id !== 0).map(a => ({ id: a.id, vel: [...a.vel] }))
-  const sim = createSim(world, assets)
-  try {
-    const frozenByActor = new Map([[actorIndex, freeze(sim, world, actorIndex)]])
-    const rowsByGoal = []
-    for (const goalText of objectives) {
-      let comp
-      try {
-        comp = compileScenario(goalText, { engine: 'rapier', world, actor: actorIndex })
-      } catch (e) {
-        rowsByGoal.push({
-          goal: goalText, error: e.message,
-          actorId: baseActor.id, actorName: baseActor.name, actorSwapped: false,
-          passCount: null, passIds: [], rows: [],
-        })
-        continue
-      }
-      const targetActorIdx = comp.goal.actor
-      const targetActor = world.items[targetActorIdx]
-      const actorSwapped = targetActorIdx !== actorIndex
-      if (actorSwapped && !allowActorSwap) {
-        rowsByGoal.push({
-          goal: goalText,
-          error: `Changes launch object from “${baseActor.name}” to “${targetActor.name}”. Enable “Allow actor swap” to replay the same velocities on a different body.`,
-          actorId: targetActor.id, actorName: targetActor.name, actorSwapped: true,
-          passCount: null, passIds: [], rows: [],
-        })
-        continue
-      }
-      if (!frozenByActor.has(targetActorIdx)) {
-        frozenByActor.set(targetActorIdx, freeze(sim, world, targetActorIdx))
-      }
-      const f = { ...frozenByActor.get(targetActorIdx), goal: comp.goal }
-      const scored = pool.map(a => {
-        const r = simulate(f, a, seconds, false, 1)
-        return {
-          id: a.id,
-          vel: a.vel,
-          pass: r.score.pass,
-          tests: r.score.tests.map(t => ({ pass: t.pass, detail: t.detail })),
-        }
-      })
-      const passRows = scored.filter(s => s.pass)
-      const failRows = scored.filter(s => !s.pass)
-      rowsByGoal.push({
-        goal: goalText,
-        error: null,
-        actorId: targetActor.id,
-        actorName: targetActor.name,
-        actorSwapped,
-        passCount: passRows.length,
-        passIds: passRows.map(s => s.id),
-        samplePass: passRows[0] ?? null,
-        sampleFail: failRows[0] ?? null,
-        rows: scored,
-      })
+  const fp = worldFingerprint(world)
+  const cacheKey = (g, swap) => `${fp}|${baseActor.id}|${seconds}|${pool.length}|${swap ? 1 : 0}|${g}`
+  const entries = []
+  const uncached = []
+  for (let i = 0; i < objectives.length; i++) {
+    const goalText = objectives[i]
+    const key = cacheKey(goalText, allowActorSwap)
+    if (cache?.has(key)) {
+      entries.push(cache.get(key))
+      continue
     }
-    const base = rowsByGoal[0]
-    const baseValid = Boolean(base && !base.error)
-    const basePassSet = new Set(baseValid ? base.passIds : [])
-    const comparisons = rowsByGoal.map((entry, idx) => {
-      if (entry.error) {
-        return {
-          goal: entry.goal,
-          error: entry.error,
-          actorId: entry.actorId,
-          actorName: entry.actorName,
-          actorSwapped: entry.actorSwapped,
-          passCount: null,
-          total: pool.length,
-          passIds: [],
-          droppedFromBase: null,
-          gainedOverBase: null,
-          samplePassDetail: null,
-          sampleDropId: null,
-          sampleDropDetail: null,
+    let comp
+    try {
+      comp = compileScenario(goalText, { engine: 'rapier', world, actor: actorIndex })
+    } catch (e) {
+      const errEntry = {
+        goal: goalText, error: e.message, cacheKey: key,
+        actorId: baseActor.id, actorName: baseActor.name, actorSwapped: false,
+        passCount: null, passIds: [], rows: [],
+      }
+      entries.push(errEntry)
+      continue
+    }
+    const targetActorIdx = comp.goal.actor
+    const targetActor = world.items[targetActorIdx]
+    const actorSwapped = targetActorIdx !== actorIndex
+    if (actorSwapped && !allowActorSwap) {
+      const errEntry = {
+        goal: goalText, cacheKey: key,
+        error: `Changes launch object from “${baseActor.name}” to “${targetActor.name}”. Enable “Allow actor swap” to replay the same velocities on a different body.`,
+        actorId: targetActor.id, actorName: targetActor.name, actorSwapped: true,
+        passCount: null, passIds: [], rows: [],
+      }
+      entries.push(errEntry)
+      continue
+    }
+    const slot = {
+      idx: i, goal: goalText, cacheKey: key, comp,
+      actorIdx: targetActorIdx, actorId: targetActor.id, actorName: targetActor.name, actorSwapped,
+      dedicated: needsDedicatedPass(comp.goal),
+    }
+    entries.push(null)
+    uncached.push(slot)
+  }
+  // Freeze only the actors needed for uncached jobs
+  const tasks = []
+  if (uncached.length) {
+    const sim = createSim(world, assets)
+    try {
+      const frozenByActor = new Map()
+      const getFrozen = idx => {
+        if (!frozenByActor.has(idx)) frozenByActor.set(idx, freeze(sim, world, idx))
+        return frozenByActor.get(idx)
+      }
+      const grouped = new Map()
+      for (const slot of uncached) {
+        if (slot.dedicated) {
+          tasks.push({ frozen: getFrozen(slot.actorIdx), slots: [slot], singleGoal: true })
+        } else {
+          if (!grouped.has(slot.actorIdx)) grouped.set(slot.actorIdx, [])
+          grouped.get(slot.actorIdx).push(slot)
         }
       }
-      const set = new Set(entry.passIds)
-      const comparable = idx > 0 && baseValid
-      const dropped = comparable ? [...basePassSet].filter(id => !set.has(id)) : []
-      const gained = comparable ? [...set].filter(id => !basePassSet.has(id)) : []
-      const dropSample = dropped.length ? entry.rows.find(r => r.id === dropped[0]) : null
-      return {
-        goal: entry.goal,
-        error: null,
-        actorId: entry.actorId,
-        actorName: entry.actorName,
-        actorSwapped: entry.actorSwapped,
-        passCount: entry.passCount,
-        total: pool.length,
-        passIds: entry.passIds,
-        droppedFromBase: comparable ? dropped.length : null,
-        gainedOverBase: comparable ? gained.length : null,
-        samplePassDetail: entry.samplePass?.tests.map(t => t.detail).join(' · ') ?? null,
-        sampleDropId: dropSample?.id ?? null,
-        sampleDropDetail: dropSample?.tests.map(t => t.detail).join(' · ') ?? null,
+      for (const [idx, slots] of grouped.entries()) {
+        tasks.push({ frozen: getFrozen(idx), slots, singleGoal: false })
       }
-    })
-    return {
+    } finally {
+      sim.free()
+    }
+  }
+  return {
+    baseMeta: {
       mode: allowActorSwap ? 'fixed-pool-actor-swap' : 'fixed-pool',
       note: allowActorSwap
         ? `Same ${pool.length} velocities re-scored without replanning (120 Hz · actor swap enabled).`
         : `Same ${pool.length} velocities re-scored on ${baseActor.name} without replanning (120 Hz).`,
-      worldFingerprint: worldFingerprint(world),
+      worldFingerprint: fp,
       worldName: world.name,
       actorId: baseActor.id,
       actorName: baseActor.name,
@@ -203,12 +181,105 @@ export function compareObjectivesFixedPool(world, actorIndex, actions, objective
       poolSize: pool.length,
       seconds,
       items: world.items.map(o => ({ id: o.id, name: o.name, dynamic: o.dynamic, mass: o.mass })),
-      comparisons,
       velocities: pool,
-    }
-  } finally {
-    sim.free()
+    },
+    pool,
+    entries,
+    tasks,
   }
+}
+
+export function buildObjectiveEntry(slot, scored) {
+  const passRows = scored.filter(s => s.pass)
+  const failRows = scored.filter(s => !s.pass)
+  return {
+    goal: slot.goal,
+    cacheKey: slot.cacheKey,
+    error: null,
+    actorId: slot.actorId,
+    actorName: slot.actorName,
+    actorSwapped: slot.actorSwapped,
+    passCount: passRows.length,
+    passIds: passRows.map(s => s.id),
+    samplePass: passRows[0] ?? null,
+    sampleFail: failRows[0] ?? null,
+    rows: scored,
+  }
+}
+
+export function finalizeObjectiveComparison(baseMeta, entries) {
+  const base = entries[0]
+  const baseValid = Boolean(base && !base.error)
+  const basePassSet = new Set(baseValid ? base.passIds : [])
+  const comparisons = entries.map((entry, idx) => {
+    if (entry.error) {
+      return {
+        goal: entry.goal,
+        error: entry.error,
+        actorId: entry.actorId,
+        actorName: entry.actorName,
+        actorSwapped: entry.actorSwapped,
+        passCount: null,
+        total: baseMeta.poolSize,
+        passIds: [],
+        droppedFromBase: null,
+        gainedOverBase: null,
+        samplePassDetail: null,
+        sampleDropId: null,
+        sampleDropDetail: null,
+      }
+    }
+    const set = new Set(entry.passIds)
+    const comparable = idx > 0 && baseValid
+    const dropped = comparable ? [...basePassSet].filter(id => !set.has(id)) : []
+    const gained = comparable ? [...set].filter(id => !basePassSet.has(id)) : []
+    const dropSample = dropped.length ? entry.rows.find(r => r.id === dropped[0]) : null
+    return {
+      goal: entry.goal,
+      error: null,
+      actorId: entry.actorId,
+      actorName: entry.actorName,
+      actorSwapped: entry.actorSwapped,
+      passCount: entry.passCount,
+      total: baseMeta.poolSize,
+      passIds: entry.passIds,
+      droppedFromBase: comparable ? dropped.length : null,
+      gainedOverBase: comparable ? gained.length : null,
+      samplePassDetail: entry.samplePass?.tests.map(t => t.detail).join(' · ') ?? null,
+      sampleDropId: dropSample?.id ?? null,
+      sampleDropDetail: dropSample?.tests.map(t => t.detail).join(' · ') ?? null,
+    }
+  })
+  return { ...baseMeta, comparisons }
+}
+
+// Re-score the EXACT same candidate velocities against alternative objectives without replanning!
+export function compareObjectivesFixedPool(world, actorIndex, actions, objectives, seconds, assets = new Map(), { allowActorSwap = false, cache = null } = {}) {
+  const prep = prepareObjectiveComparison(world, actorIndex, actions, objectives, seconds, assets, { allowActorSwap, cache })
+  const { baseMeta, pool, entries, tasks } = prep
+  for (const task of tasks) {
+    const goals = task.slots.map(s => s.comp.goal)
+    const buckets = task.slots.map(() => [])
+    for (const a of pool) {
+      if (task.singleGoal) {
+        const r = simulate({ ...task.frozen, goal: goals[0] }, a, seconds, false, 1)
+        buckets[0].push({ id: a.id, vel: a.vel, pass: r.score.pass, tests: r.score.tests.map(t => ({ pass: t.pass, detail: t.detail })) })
+      } else {
+        const r = simulate({ ...task.frozen, goal: null }, a, seconds, false, 1, goals)
+        for (let gi = 0; gi < goals.length; gi++) {
+          const sc = r.multiScores[gi]
+          buckets[gi].push({ id: a.id, vel: a.vel, pass: sc.pass, tests: sc.tests.map(t => ({ pass: t.pass, detail: t.detail })) })
+        }
+      }
+    }
+    for (let gi = 0; gi < task.slots.length; gi++) {
+      const slot = task.slots[gi]
+      const entry = buildObjectiveEntry(slot, buckets[gi])
+      entries[slot.idx] = entry
+      cache?.set(slot.cacheKey, entry)
+    }
+  }
+  return finalizeObjectiveComparison(baseMeta, entries)
 }
 
 // Build physically grounded counterfactual world interventions available for this scene.
@@ -468,6 +539,92 @@ export function classifyPairedRates(origRates, modRates) {
   return 'STILL_UNSOLVED'
 }
 
+export function prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets = new Map()) {
+  const actorId = world.items[actorIndex].id
+  const modWorld = structuredClone(world)
+  const applied = iv.apply(modWorld, assets) || { ok: true, summary: iv.summary, noOp: false, effective: null }
+  syncLiveApertures(modWorld)
+  const effSummary = applied.summary ?? iv.summary
+  const makeStatic = (status, reason, { compileWarning = null, modifiedWorld = null, effective = applied.effective ?? null } = {}) => ({
+    done: true,
+    result: {
+      id: iv.id, label: iv.label, summary: effSummary, effective,
+      noOp: Boolean(applied.noOp), status,
+      selectedPass120: null, selectedPassAllRates: false, rates: null,
+      pathShiftCm: null, survivedCount: null, survivedIds: [],
+      testedCount: testedPoolIds.length, testedPoolIds,
+      reason, compileWarning, modifiedWorld,
+    },
+  })
+  if (applied.ok === false) return makeStatic('UNAVAILABLE', applied.reason || 'Intervention unavailable on this layout.', { effective: null })
+  const preIssues = preflightRapier(modWorld, { tol: 0.005, assets })
+  if (preIssues.length) {
+    const top = preIssues[0]
+    return makeStatic('UNAVAILABLE', `Edited world failed physical preflight: ${top.a} conflicts with ${top.b} (${(top.depth * 100).toFixed(1)} cm, ${top.kind}).`)
+  }
+  const remapped = remapGoalByIds(world, origComp.goal, modWorld, actorId)
+  if (remapped.error) return makeStatic('INVALIDATED', remapped.error, { compileWarning: remapped.error, modifiedWorld: modWorld })
+  let compileWarning = null
+  try {
+    compileScenario(remapGoalText(goalText, world, modWorld), { engine: 'rapier', world: modWorld, actor: remapped.actorIndex })
+  } catch (e) {
+    compileWarning = e.message
+  }
+  if (compileWarning) {
+    return makeStatic('INVALIDATED', `Objective invalidated (not a physics failure): ${compileWarning}`, { compileWarning, modifiedWorld: modWorld })
+  }
+  const modSim = createSim(modWorld, assets)
+  let modFrozen
+  try {
+    modFrozen = freeze(modSim, modWorld, remapped.actorIndex)
+    modFrozen.goal = remapped.goal
+  } finally {
+    modSim.free()
+  }
+  return {
+    done: false,
+    id: iv.id, label: iv.label, summary: effSummary,
+    effective: applied.effective ?? null, noOp: Boolean(applied.noOp),
+    modWorld, modFrozen, testedPoolIds,
+  }
+}
+
+export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShiftCm, survivedIds, tests0 }) {
+  const fmtRates = arr => arr.map(ok => (ok ? '✓' : '×')).join('/')
+  const status = classifyPairedRates(origRatePass, ratePass)
+  const failedTests = tests0.filter(t => !t.pass).map(t => t.detail)
+  const passTests = tests0.map(t => t.detail).join(' · ')
+  const reason = status === 'SURVIVED'
+    ? passTests
+    : status === 'RESCUED'
+      ? `Rescued (failed original → passed modified): ${passTests}`
+      : status === 'STILL_UNSOLVED'
+        ? `Failed both original and modified: ${failedTests.join(' · ') || 'Unmet'}`
+        : status === 'TIMESTEP_SENSITIVE'
+          ? `Rate mismatch (orig ${fmtRates(origRatePass)} → mod ${fmtRates(ratePass)}): ${failedTests.join(' · ') || passTests}`
+          : (failedTests.join(' · ') || 'Failed at finer physics rate (240/480 Hz)')
+  return {
+    id: spec.id,
+    label: spec.label,
+    summary: spec.summary,
+    effective: spec.effective,
+    noOp: spec.noOp,
+    status,
+    originalRates: origRatePass,
+    selectedPass120: ratePass[0],
+    selectedPassAllRates: ratePass.every(Boolean),
+    rates: ratePass,
+    pathShiftCm,
+    survivedCount: survivedIds.length,
+    survivedIds,
+    testedCount: spec.testedPoolIds.length,
+    testedPoolIds: spec.testedPoolIds,
+    reason,
+    compileWarning: null,
+    modifiedWorld: spec.modWorld,
+  }
+}
+
 export function compareWorldInterventions(world, actorIndex, goalText, selectedAction, passingPool, interventions, seconds, assets = new Map()) {
   const actorObj = world.items[actorIndex]
   if (!actorObj?.dynamic) throw Error('Select a dynamic launch object before running counterfactual comparison.')
@@ -476,7 +633,6 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
   if (origComp.goal.actor !== actorIndex) {
     throw Error(`Goal targets launch object “${world.items[origComp.goal.actor]?.name}” instead of selected actor “${actorObj.name}”.`)
   }
-  // Deterministic 120 Hz subset of up to 24 nominal passing launches (NEVER silently insert a miss!)
   const testedPool = passingPool
     .filter(a => a && a.id !== 0 && a.score?.pass !== false)
     .sort((a, b) => a.id - b.id)
@@ -486,7 +642,6 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
   const sel = selectedAction != null ? { id: selectedAction.id, vel: [...selectedAction.vel] } : testedPool[0]
   if (!sel) throw Error('Select or find at least one launch before running counterfactual comparison.')
 
-  // Baseline evaluation at 120 / 240 / 480 Hz on original world
   const origSim = createSim(world, assets)
   let origFrozen, origRates, origRatePass
   try {
@@ -498,164 +653,24 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
     origSim.free()
   }
 
-  const fmtRates = arr => arr.map(ok => (ok ? '✓' : '×')).join('/')
   const results = []
   for (const iv of interventions) {
-    const modWorld = structuredClone(world)
-    const applied = iv.apply(modWorld, assets) || { ok: true, summary: iv.summary, noOp: false, effective: null }
-    syncLiveApertures(modWorld)
-    const effSummary = applied.summary ?? iv.summary
-    if (applied.ok === false) {
-      results.push({
-        id: iv.id,
-        label: iv.label,
-        summary: effSummary,
-        effective: null,
-        noOp: false,
-        status: 'UNAVAILABLE',
-        originalRates: origRatePass,
-        selectedPass120: null,
-        selectedPassAllRates: false,
-        rates: null,
-        pathShiftCm: null,
-        survivedCount: null,
-        survivedIds: [],
-        testedCount: testedPool.length,
-        testedPoolIds,
-        reason: applied.reason || 'Intervention unavailable on this layout.',
-        compileWarning: null,
-        modifiedWorld: null,
-      })
+    const prep = prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets)
+    if (prep.done) {
+      results.push({ ...prep.result, originalRates: origRatePass })
       continue
     }
-    // Preflight the edited world before simulating or replanning!
-    const preIssues = preflightRapier(modWorld, { tol: 0.005, assets })
-    if (preIssues.length) {
-      const top = preIssues[0]
-      results.push({
-        id: iv.id,
-        label: iv.label,
-        summary: effSummary,
-        effective: applied.effective ?? null,
-        noOp: Boolean(applied.noOp),
-        status: 'UNAVAILABLE',
-        originalRates: origRatePass,
-        selectedPass120: null,
-        selectedPassAllRates: false,
-        rates: null,
-        pathShiftCm: null,
-        survivedCount: null,
-        survivedIds: [],
-        testedCount: testedPool.length,
-        testedPoolIds,
-        reason: `Edited world failed physical preflight: ${top.a} conflicts with ${top.b} (${(top.depth * 100).toFixed(1)} cm, ${top.kind}).`,
-        compileWarning: null,
-        modifiedWorld: null,
-      })
-      continue
+    const modRates = [1, 2, 4].map(sub => simulate(prep.modFrozen, sel, seconds, false, sub))
+    const ratePass = modRates.map(r => r.score.pass)
+    const pathShiftCm = round3(deviation(origRates[0].path, modRates[0].path) * 100)
+    const survivedIds = []
+    for (const cand of testedPool) {
+      if (simulate(prep.modFrozen, cand, seconds, false, 1).score.pass) survivedIds.push(cand.id)
     }
-    const remapped = remapGoalByIds(world, origComp.goal, modWorld, actorId)
-    if (remapped.error) {
-      results.push({
-        id: iv.id,
-        label: iv.label,
-        summary: effSummary,
-        effective: applied.effective ?? null,
-        noOp: Boolean(applied.noOp),
-        status: 'INVALIDATED',
-        originalRates: origRatePass,
-        selectedPass120: null,
-        selectedPassAllRates: false,
-        rates: null,
-        pathShiftCm: null,
-        survivedCount: null,
-        survivedIds: [],
-        testedCount: testedPool.length,
-        testedPoolIds,
-        reason: remapped.error,
-        compileWarning: remapped.error,
-        modifiedWorld: modWorld,
-      })
-      continue
-    }
-    // Check whether the original goal still resolves cleanly on the modified world (e.g. deleted doorway -> INVALIDATED, not physics failure!)
-    let compileWarning = null
-    try {
-      const reGoalText = remapGoalText(goalText, world, modWorld)
-      compileScenario(reGoalText, { engine: 'rapier', world: modWorld, actor: remapped.actorIndex })
-    } catch (e) {
-      compileWarning = e.message
-    }
-    if (compileWarning) {
-      results.push({
-        id: iv.id,
-        label: iv.label,
-        summary: effSummary,
-        effective: applied.effective ?? null,
-        noOp: Boolean(applied.noOp),
-        status: 'INVALIDATED',
-        originalRates: origRatePass,
-        selectedPass120: null,
-        selectedPassAllRates: false,
-        rates: null,
-        pathShiftCm: null,
-        survivedCount: null,
-        survivedIds: [],
-        testedCount: testedPool.length,
-        testedPoolIds,
-        reason: `Objective invalidated (not a physics failure): ${compileWarning}`,
-        compileWarning,
-        modifiedWorld: modWorld,
-      })
-      continue
-    }
-    const modSim = createSim(modWorld, assets)
-    try {
-      const modFrozen = freeze(modSim, modWorld, remapped.actorIndex)
-      modFrozen.goal = remapped.goal
-      const modRates = [1, 2, 4].map(sub => simulate(modFrozen, sel, seconds, false, sub))
-      const ratePass = modRates.map(r => r.score.pass)
-      const pathShiftCm = round3(deviation(origRates[0].path, modRates[0].path) * 100)
-      const survivedIds = []
-      for (const cand of testedPool) {
-        const r = simulate(modFrozen, cand, seconds, false, 1)
-        if (r.score.pass) survivedIds.push(cand.id)
-      }
-      const status = classifyPairedRates(origRatePass, ratePass)
-      const failedTests = modRates[0].score.tests.filter(t => !t.pass).map(t => t.detail)
-      const passTests = modRates[0].score.tests.map(t => t.detail).join(' · ')
-      const reason = status === 'SURVIVED'
-        ? passTests
-        : status === 'RESCUED'
-          ? `Rescued (failed original → passed modified): ${passTests}`
-          : status === 'STILL_UNSOLVED'
-            ? `Failed both original and modified: ${failedTests.join(' · ') || 'Unmet'}`
-            : status === 'TIMESTEP_SENSITIVE'
-              ? `Rate mismatch (orig ${fmtRates(origRatePass)} → mod ${fmtRates(ratePass)}): ${failedTests.join(' · ') || passTests}`
-              : (failedTests.join(' · ') || 'Failed at finer physics rate (240/480 Hz)')
-      results.push({
-        id: iv.id,
-        label: iv.label,
-        summary: effSummary,
-        effective: applied.effective ?? null,
-        noOp: Boolean(applied.noOp),
-        status,
-        originalRates: origRatePass,
-        selectedPass120: ratePass[0],
-        selectedPassAllRates: ratePass.every(Boolean),
-        rates: ratePass,
-        pathShiftCm,
-        survivedCount: survivedIds.length,
-        survivedIds,
-        testedCount: testedPool.length,
-        testedPoolIds,
-        reason,
-        compileWarning: null,
-        modifiedWorld: modWorld,
-      })
-    } finally {
-      modSim.free()
-    }
+    results.push(finalizeInterventionRun(prep, origRatePass, {
+      ratePass, pathShiftCm, survivedIds,
+      tests0: modRates[0].score.tests.map(t => ({ pass: t.pass, detail: t.detail })),
+    }))
   }
   return {
     mode: 'counterfactual-interventions',
