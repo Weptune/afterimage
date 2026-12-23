@@ -45,6 +45,8 @@
 #buildRules{font-size:14px;font-weight:590;display:block}
 .buildExampleBar{margin:4px 0 10px}
 .buildExampleBar select{width:100%;height:30px;padding:0 8px;border:1px solid #c3c3ba;border-radius:4px;background:#fff;font-size:12.5px}
+.buildAiBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 8px}
+.buildAiBar button{height:27px;padding:0 9px;font-size:11.5px}
 .settlePill{font:600 10.5px Consolas,monospace;padding:2px 7px;border-radius:4px;white-space:nowrap}
 .settlePill.checking{background:#f1f0ec;color:#555650}
 .settlePill.ok{background:#e7f4ea;color:#1c6434}

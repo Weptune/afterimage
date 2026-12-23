@@ -506,6 +506,11 @@
         </div>
       </div>
       <textarea id="worldText" rows="5" maxlength="16000" spellcheck="false" placeholder="A room with a doorway, a moving barrier, a red ball and a blue target. Hit the target."></textarea>
+      <div class="buildAiBar">
+        <button type="button" id="buildCopyAi" class="outline" title="Copy the afterimage-scene schema, relations, 3 example scenes, and your sentence to paste into ChatGPT, Claude, Gemini, or any local assistant">Copy instructions for any AI assistant</button>
+        <button type="button" id="buildCopyRepair" class="outline" hidden title="Copy the current JSON and exact compiler/settle error to paste back for a repair round">Copy repair prompt</button>
+        <span id="buildCopyNote" class="note" aria-live="polite"></span>
+      </div>
       <div class="buildGroupTitle">Start from an example (editable scene JSON)</div>
       <div class="buildExampleBar">
         <select id="buildSceneExamples" aria-label="Start from a scene JSON example"><option value="">Choose an editable scene example…</option></select>

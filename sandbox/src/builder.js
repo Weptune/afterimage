@@ -3,6 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
 import {Simulation} from './runtime.js'
 import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,MAX_SEED} from './world-prompt.js'
+import {buildAiAssistantPrompt,buildAiRepairPrompt} from './scene-writers.js'
 import {preflightRapier} from './preflight.js'
 import {$,escape} from './ui.js'
 
@@ -80,8 +81,28 @@ export function setupBuilder(apply){
   const modePrompt=$('buildModePrompt'),modeJson=$('buildModeJson')
   const procBox=$('buildProcExamples'),classicBox=$('buildExamples'),sceneExSel=$('buildSceneExamples')
   const covBox=$('buildCoverage'),acceptWrap=$('buildAcceptWrap'),acceptChk=$('buildAcceptPartial'),settlePill=$('buildSettleStatus'),settleWarn=$('buildSettleWarn')
-  let view,plan,timer,lastPromptText='',lastJsonText=''
+  const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
+  let view,plan,timer,lastPromptText='',lastJsonText='',lastErrorMsg=''
   let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
+  function showCopyStatus(msg){
+    if(!copyNote)return
+    copyNote.textContent=msg
+    clearTimeout(copyNote._t)
+    copyNote._t=setTimeout(()=>{copyNote.textContent=''},2600)
+  }
+  function copyText(txt,label){
+    if(navigator.clipboard?.writeText){
+      navigator.clipboard.writeText(txt).then(()=>showCopyStatus(label),()=>showCopyStatus('Copy failed — select text manually'))
+    }else{
+      showCopyStatus(label)
+    }
+    if(copyAiBtn)copyAiBtn.dataset.lastCopied=txt
+  }
+  function syncRepairButton(){
+    if(!copyRepairBtn)return
+    const hasErr=Boolean(lastErrorMsg)||settleState==='fail'||Boolean(plan?.coverage?.hasUnbuilt)
+    copyRepairBtn.hidden=!hasErr
+  }
   const getSeed=()=>Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(seedInput?.value)||1)))
   const setSeedVal=n=>{if(seedInput)seedInput.value=String(Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(n)||1))))}
   function stopSettleWorker(){
@@ -139,13 +160,17 @@ export function setupBuilder(apply){
       if(data.issues?.length){
         settleState='fail'
         const msg='2 s settle test failed: '+data.issues[0].fix
+        lastErrorMsg=msg
         if(settlePill){settlePill.textContent='2 s settle failed';settlePill.className='settlePill fail'}
         if(settleWarn){settleWarn.textContent=msg;settleWarn.hidden=false}
+        syncRepairButton()
         syncBuildButtons()
       }else{
         settleState='ok'
+        lastErrorMsg=''
         if(settlePill){settlePill.textContent='✓ Preflight & 2 s settle';settlePill.className='settlePill ok'}
         if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
+        syncRepairButton()
         syncBuildButtons()
       }
     }
@@ -185,12 +210,14 @@ export function setupBuilder(apply){
     clearTimeout(timer)
     stopSettleWorker()
     plan=null
+    lastErrorMsg=''
     settleState='idle'
     if(acceptChk)acceptChk.checked=false
     if(covBox)covBox.hidden=true
     if(acceptWrap)acceptWrap.hidden=true
     if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
     if(settlePill){settlePill.textContent='';settlePill.className='settlePill'}
+    syncRepairButton()
     const txt=input.value.trim()
     const isJson=txt.startsWith('{')
     if(isJson)lastJsonText=input.value
@@ -217,7 +244,21 @@ export function setupBuilder(apply){
     }
     for(const [i,button] of Array.from(classicBox.children).entries())
       button.setAttribute('aria-pressed',String(input.value===starters[i][1]))
-    if(sceneExSel){
+    if(copyAiBtn){
+    copyAiBtn.onclick=()=>{
+      const promptSrc=input.value.trim().startsWith('{')?(lastPromptText||''):input.value.trim()
+      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant!')
+    }
+  }
+  if(copyRepairBtn){
+    copyRepairBtn.onclick=()=>{
+      const promptSrc=lastPromptText||''
+      const jsonSrc=input.value.trim().startsWith('{')?input.value.trim():(plan?.scene?JSON.stringify(plan.scene,null,2):'')
+      const errTxt=lastErrorMsg||(plan?.coverage?.items?.filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail).join(' | ')||'')
+      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,errTxt),'Copied repair prompt — paste back into your AI assistant!')
+    }
+  }
+  if(sceneExSel){
     for(const ex of sceneExamples){
       const opt=document.createElement('option')
       opt.value=ex.id
@@ -268,16 +309,19 @@ export function setupBuilder(apply){
       paintCoverage(next.coverage)
       plan=next
       $('buildError').hidden=true
+      syncRepairButton()
       runWorkerSettle(next)
     }catch(e){
       setModeUi(isJson,Boolean(lastJsonText))
       view.clear()
+      lastErrorMsg=e.message
       $('buildError').textContent=e.message
       $('buildError').hidden=false
       $('buildActor').textContent='Preview paused'
       $('buildRules').textContent='Edit the description, paste afterimage-scene JSON, or start from an example.'
       if(settlePill){settlePill.textContent='Invalid';settlePill.className='settlePill fail'}
       canvasVisible(false)
+      syncRepairButton()
       syncBuildButtons()
     }
   }
@@ -290,6 +334,20 @@ export function setupBuilder(apply){
     update()
     input.focus()
     input.setSelectionRange(0,0)
+  }
+  if(copyAiBtn){
+    copyAiBtn.onclick=()=>{
+      const promptSrc=input.value.trim().startsWith('{')?(lastPromptText||''):input.value.trim()
+      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant!')
+    }
+  }
+  if(copyRepairBtn){
+    copyRepairBtn.onclick=()=>{
+      const promptSrc=lastPromptText||''
+      const jsonSrc=input.value.trim().startsWith('{')?input.value.trim():(plan?.scene?JSON.stringify(plan.scene,null,2):'')
+      const errTxt=lastErrorMsg||(plan?.coverage?.items?.filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail).join(' | ')||'')
+      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,errTxt),'Copied repair prompt — paste back into your AI assistant!')
+    }
   }
   if(sceneExSel){
     for(const ex of sceneExamples){

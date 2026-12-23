@@ -8,7 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { initPhysics } from '../src/physics.js'
 import { buildPrompt } from '../src/world-prompt.js'
-import { localSceneWriter, detectUnsupportedPhysics } from '../src/scene-writers.js'
+import { localSceneWriter, detectUnsupportedPhysics, createLocalModelWriter, createOllamaCompleteFn } from '../src/scene-writers.js'
 import { evaluateWriterHonest } from './checker.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -16,6 +16,10 @@ const args = process.argv.slice(2)
 const noSolve = args.includes('--no-solve')
 const fileIdx = args.indexOf('--file')
 const benchFile = fileIdx >= 0 ? args[fileIdx + 1] : path.join(__dirname, 'dev-honest.json')
+const ollamaModels = []
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--ollama' && args[i + 1]) ollamaModels.push(args[i + 1])
+}
 
 await initPhysics()
 const prompts = JSON.parse(fs.readFileSync(benchFile, 'utf8'))
@@ -39,7 +43,11 @@ const deprecatedKeywordWriter = {
   generate: localSceneWriter.generate,
 }
 
-const writers = [honestGrammarWriter, deprecatedKeywordWriter]
+const writers = [
+  honestGrammarWriter,
+  deprecatedKeywordWriter,
+  ...ollamaModels.map(m => createLocalModelWriter(createOllamaCompleteFn({ model: m }), { name: `ollama-2step (${m})`, maxRepairs: 3 })),
+]
 
 const summary = []
 for (const w of writers) {
