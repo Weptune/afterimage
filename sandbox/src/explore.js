@@ -8,7 +8,7 @@ import { GoalPanel } from './goal-panel.js'
 import { RapierBackend,localProposals } from './proposal.js'
 import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.js'
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
-import { defaultAlternativeObjectives,compareObjectivesFixedPool,buildInterventions,compareWorldInterventions } from './counterfactual.js'
+import { defaultAlternativeObjectives,compareObjectivesFixedPool,buildInterventions,compareWorldInterventions,remapGoalText } from './counterfactual.js'
 
 const val=id=>Number($(id).value)
 const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
@@ -101,6 +101,7 @@ export class Explorer {
     $('cfClose').onclick=()=>$('cfDialog').close()
     $('cfTabGoals').onclick=()=>this.setCfTab('goals')
     $('cfTabWorld').onclick=()=>this.setCfTab('world')
+    $('cfAllowSwap').onchange=()=>this.renderCfGoals()
     $('cfAddGoalForm').onsubmit=e=>{
       e.preventDefault()
       const extra=$('cfExtraGoal').value.trim()
@@ -109,15 +110,18 @@ export class Explorer {
       $('cfExtraGoal').value=''
       this.renderCfGoals()
     }
-    $('cfExportJson').onclick=()=>{
-      if(!this.cfReport)return
-      const blob=new Blob([JSON.stringify(this.cfReport,null,2)],{type:'application/json'})
+    const exportCf=()=>{
+      const payload=this.cfExportPayload?.()||this.cfReport
+      if(!payload)return
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})
       const a=document.createElement('a')
       a.href=URL.createObjectURL(blob)
-      a.download='afterimage-fixed-pool-comparison.json'
+      a.download='afterimage-counterfactual-comparison.json'
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),1500)
     }
+    $('cfExportJson').onclick=exportCf
+    $('cfExportAll').onclick=exportCf
     $('fitPaths').onclick=()=>this.trails.fit()
     $('ghost').onclick=()=>{
       this.ghost=!this.ghost
@@ -625,22 +629,40 @@ export class Explorer {
     this.cfObjectives=defaultAlternativeObjectives(this.world,val('actor'),$('goalText').value.trim())
     this.cfWorldDone=false
     this.cfReport=null
+    this.cfInterventions=null
+    $('cfAllowSwap').checked=false
     $('cfSub').textContent=this.world.name+' · '+($('goalText').value.trim()||'Current goal')
     $('cfDialog').showModal()
     this.setCfTab('goals')
     this.renderCfGoals()
   }
+  cfExportPayload(){
+    if(!this.cfReport&&!this.cfInterventions)return null
+    return {
+      ...(this.cfReport||{}),
+      ...(this.cfInterventions?{interventions:{
+        goal:this.cfInterventions.goal,
+        selectedId:this.cfInterventions.selectedId,
+        selectedVel:this.cfInterventions.selectedVel,
+        originalRates:this.cfInterventions.originalRates,
+        testedPoolSize:this.cfInterventions.testedPoolSize,
+        testedPoolIds:this.cfInterventions.testedPoolIds,
+        results:this.cfInterventions.results.map(({modifiedWorld,...rest})=>rest),
+      }}:{}),
+    }
+  }
   renderCfGoals(){
-    const seconds=val('horizon'), actorIdx=val('actor')
-    const rep=compareObjectivesFixedPool(this.world,actorIdx,this.rows,this.cfObjectives,seconds,this.app.assets)
+    const seconds=val('horizon'), actorIdx=val('actor'), allowActorSwap=$('cfAllowSwap').checked
+    const rep=compareObjectivesFixedPool(this.world,actorIdx,this.rows,this.cfObjectives,seconds,this.app.assets,{allowActorSwap})
     this.cfReport=rep
     $('cfPoolLabel').textContent=rep.note
     const rowsHtml=rep.comparisons.map((c,idx)=>{
-      const delta=idx===0?'Base goal':c.error?'Invalid':(c.droppedFromBase?'−'+c.droppedFromBase+' dropped':'0 dropped')+(c.gainedOverBase?', +'+c.gainedOverBase:'')
+      const delta=idx===0?'Base goal':c.error?'—':(c.droppedFromBase?'−'+c.droppedFromBase+' dropped':'0 dropped')+(c.gainedOverBase?', +'+c.gainedOverBase:'')
+      const actorBadge=c.actorSwapped&&!c.error?'<div class="cfRates">Actor swapped → '+escape(c.actorName)+' (same velocity)</div>':''
       const detail=c.error?escape(c.error):
         (c.samplePassDetail?'Pass: '+escape(c.samplePassDetail):'0 passing in this pool')+
         (c.sampleDropId?'<br><b>Dropped #'+c.sampleDropId+':</b> '+escape(c.sampleDropDetail):'')
-      return '<tr><td><b>'+escape(c.goal)+'</b></td><td class="cfNum">'+(c.error?'—':c.passCount+' / '+c.total)+
+      return '<tr><td><b>'+escape(c.goal)+'</b>'+actorBadge+'</td><td class="cfNum">'+(c.error?'—':c.passCount+' / '+c.total)+
         '</td><td class="cfNum">'+escape(delta)+'</td><td class="cfDetail">'+detail+'</td><td class="cfAct">'+
         (!c.error&&idx>0?'<button type="button" class="outline" data-fresh-goal="'+escape(c.goal)+'">Fresh search</button>':'')+
         '</td></tr>'
@@ -651,7 +673,7 @@ export class Explorer {
         $('cfDialog').close()
         $('goalText').value=b.dataset.freshGoal
         $('goalText').dispatchEvent(new Event('input'))
-        $('experiment').requestSubmit()
+        if(!$('runBatch').disabled)$('experiment').requestSubmit()
       }
     }
   }
@@ -659,30 +681,57 @@ export class Explorer {
     this.cfWorldDone=true
     const seconds=val('horizon'), actorIdx=val('actor')
     const goalText=$('goalText').value.trim()
-    const passing=this.rows.filter(r=>r.id&&r.score?.pass)
-    const sel=this.chosen?.id?this.chosen:(passing[0]??this.rows.find(r=>r.id))
+    const passing=this.rows.filter(r=>r.id!==0&&r.score?.pass)
+    // Preserve selected launch including Original (id === 0)!
+    const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
     const ivs=buildInterventions(this.world,actorIdx)
-    const rep=compareWorldInterventions(this.world,actorIdx,goalText,sel,passing.length?passing:[sel],ivs,seconds,this.app.assets)
+    const rep=compareWorldInterventions(this.world,actorIdx,goalText,sel,passing,ivs,seconds,this.app.assets)
     this.cfInterventions=rep
-    $('cfWorldLabel').textContent='Selected '+label(rep.selectedId)+' · Original 120/240/480 Hz: '+rep.originalRates.map(ok=>ok?'✓':'×').join(' / ')
+    $('cfWorldLabel').textContent='Selected '+label(rep.selectedId)+' ('+speed(sel)+' m/s) · Original 120/240/480 Hz: '+rep.originalRates.map(ok=>ok?'✓':'×').join(' / ')
     const rowsHtml=rep.results.map((r,idx)=>{
-      const rateStr=r.rates.map((ok,k)=>([120,240,480][k]+'Hz '+(ok?'✓':'×'))).join(' · ')
+      const rateStr=r.rates?r.rates.map((ok,k)=>([120,240,480][k]+'Hz '+(ok?'✓':'×'))).join(' · '):'Not simulated'
       const shift=r.pathShiftCm!=null?r.pathShiftCm.toFixed(1)+' cm':'—'
-      const poolSurv=r.testedCount?r.survivedCount+' / '+r.testedCount:'—'
-      const replanBtn=this.replan?'<button type="button" class="outline" data-replan-iv="'+idx+'">Replan here</button>':''
+      const poolSurv=r.rates&&r.testedCount?r.survivedCount+' / '+r.testedCount+' (120 Hz)':'—'
+      const blocked=Boolean(r.compileWarning)||r.status==='INVALIDATED'||r.status==='UNAVAILABLE'
+      const replanBtn=!this.replan?'':
+        r.status==='UNAVAILABLE'?'<button type="button" class="outline" disabled title="No legal placement for this intervention">Unavailable</button>':
+        blocked?'<button type="button" class="outline" data-open-edit-iv="'+idx+'" title="Original objective no longer resolves; open modified world to choose a new goal">Edit goal…</button>':
+        '<button type="button" class="outline" data-replan-iv="'+idx+'">Replan here</button>'
       return '<tr><td><b>'+escape(r.label)+'</b><div class="cfRates">'+escape(r.summary)+'</div></td>'+
-        '<td><span class="cfTag '+r.status+'">'+r.status.replace('_',' ')+'</span><div class="cfRates">'+rateStr+'</div></td>'+
+        '<td><span class="cfTag '+r.status+'">'+r.status.replaceAll('_',' ')+'</span><div class="cfRates">'+rateStr+'</div></td>'+
         '<td class="cfNum">'+poolSurv+'<div class="cfRates">Δ '+shift+'</div></td>'+
         '<td class="cfDetail">'+escape(r.reason)+'</td><td class="cfAct">'+replanBtn+'</td></tr>'
     }).join('')
-    $('cfWorldTable').innerHTML='<table class="cfTable"><thead><tr><th>Intervention</th><th>Selected launch</th><th>Pool survived</th><th>Why</th><th>Alternative</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    $('cfWorldTable').innerHTML='<table class="cfTable"><thead><tr><th>Intervention</th><th>Selected launch</th><th>Pool subset</th><th>Why</th><th>Alternative</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    const replanOpts=autoRun=>({
+      actorId:this.actor.id,
+      horizon:val('horizon'),
+      amount:$('amount').value,
+      customLimits:$('customLimits').checked,
+      limits:{
+        minSpeed:$('minSpeed').value,maxSpeed:$('maxSpeed').value,
+        heading:$('heading').value,spread:$('spread').value,
+        lowY:$('lowY').value,highY:$('highY').value,
+      },
+      autoRun,
+    })
     for(const b of $('cfWorldTable').querySelectorAll('[data-replan-iv]')){
       b.onclick=()=>{
         const entry=rep.results[Number(b.dataset.replanIv)]
         $('cfDialog').close()
         if(this.replan&&entry?.modifiedWorld){
-          const nextGoal=entry.compileWarning?'Hit the target':goalText
-          this.replan(entry.modifiedWorld,nextGoal)
+          const nextGoal=remapGoalText(goalText,this.world,entry.modifiedWorld)
+          this.replan(entry.modifiedWorld,nextGoal,replanOpts(true))
+        }
+      }
+    }
+    for(const b of $('cfWorldTable').querySelectorAll('[data-open-edit-iv]')){
+      b.onclick=()=>{
+        const entry=rep.results[Number(b.dataset.openEditIv)]
+        $('cfDialog').close()
+        if(this.replan&&entry?.modifiedWorld){
+          // Never silently relax the goal: preserve original goal text and focus input so user explicitly edits it.
+          this.replan(entry.modifiedWorld,goalText,replanOpts(false))
         }
       }
     }

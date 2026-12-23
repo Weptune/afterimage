@@ -128,22 +128,24 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     fail('No opening matching “'+raw+'”. Available: '+avail+'.')
   }
 
-  const routeRules=[]
-  // Extract explicit "never enter / never go through" (entire rollout) vs "without going through" (on way to target)
-  text=text.replace(/\s+(?:and |while |but )?(?:never (?:enter(?:ing)?|go(?:ing)?|pass(?:ing)?|travel(?:ing|ling)?) (?:through |into )?|without ever (?:entering|going|passing|traveling|travelling) (?:through |into )?)([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|$)|$)/g,(_,ap)=>{
-    routeRules.push({kind:'avoidAperture',scope:'always',apertures:resolveApertures(ap),label:ap.trim()})
-    return ''
-  })
-  text=text.replace(/\s+(?:and |while |but )?without (?:going|passing|traveling|travelling) through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|$)|$)/g,(_,ap)=>{
-    routeRules.push({kind:'avoidAperture',scope:'beforeHit',apertures:resolveApertures(ap),label:ap.trim()})
-    return ''
-  })
-  // Extract explicit positive route clause ("through <aperture>")
-  text=text.replace(/\s+(?:going |passing )?through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|within|by|$)|$)/g,(_,ap)=>{
-    routeRules.push({kind:'through',apertures:resolveApertures(ap),label:ap.trim()})
-    return ''
-  })
-  text=text.replace(/\s+/g,' ').trim()
+  function extractClauseRoutes(clauseText){
+    const found=[]
+    let out=clauseText
+    out=out.replace(/\s+(?:and |while |but )?(?:never (?:enter(?:ing)?|go(?:ing)?|pass(?:ing)?|travel(?:ing|ling)?) (?:through |into )?|without ever (?:entering|going|passing|traveling|travelling) (?:through |into )?)([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|within|by|$)|$)/g,(_,ap)=>{
+      found.push({kind:'avoidAperture',scope:'always',apertures:resolveApertures(ap),label:ap.trim()})
+      return ''
+    })
+    out=out.replace(/\s+(?:and |while |but )?without (?:going|passing|traveling|travelling) through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|within|by|$)|$)/g,(_,ap)=>{
+      found.push({kind:'avoidAperture',scope:'beforeHit',apertures:resolveApertures(ap),label:ap.trim()})
+      return ''
+    })
+    out=out.replace(/\s+(?:going |passing )?through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|within|by|$)|$)/g,(_,ap)=>{
+      found.push({kind:'through',apertures:resolveApertures(ap),label:ap.trim()})
+      return ''
+    })
+    return {text:out.replace(/\s+/g,' ').trim(),routes:found}
+  }
+
   let actor=selected
   const setActor=s=>{
     actor=resolve(s)
@@ -169,14 +171,22 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
   }
   if(!items[actor]?.dynamic)fail('Select a dynamic launch object.')
   const rules=[]
+  const pendingRoutes=[]
   let previous=-1,lastVerb='',hasRelay=false
-  const pieces=text.replace(/[,;]\s*(?:and )?/g,' and ').replace(/\s+(?:and |while |but )?(without |avoiding |avoid |never hit |do not hit |don't hit )/g,' and $1')
+  const pieces=text.replace(/[,;]\s*(?:and )?/g,' and ')
+    .replace(/\s+(?:and |while |but )?(without (?!going |passing |traveling |travelling |ever )|avoiding |avoid |never hit |do not hit |don't hit )/g,' and $1')
     .replace(/ and while /g,' ')
     .replace(/ and and /g,' and ').replace(/ and then /g,' then ').split(/ (then|and|before) /)
   if(pieces.length>11)fail('Use up to six conditions at a time.')
   for(let k=0;k<pieces.length;k+=2){
     const ordered=['then','before'].includes(pieces[k-1])
-    let part=pieces[k].trim()
+    const extracted=extractClauseRoutes(pieces[k].trim())
+    let part=extracted.text
+    const clauseRoutes=extracted.routes
+    if(!part&&clauseRoutes.length){
+      for(const rr of clauseRoutes)pendingRoutes.push({rr,ownerRule:null})
+      continue
+    }
     let deadline
     const timing=part.match(/ (?:within|in under|by) (\d*\.?\d+)\s*(s|sec|seconds?|secs)$/)
     if(timing){deadline=Number(timing[1]);part=part.slice(0,timing.index)}
@@ -280,28 +290,39 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     previous=rule.kind==='hit'&&rule.via==null?rule.target:-1
     rules.push(rule)
     if(pendingChain)rules.push(pendingChain)
+    if(clauseRoutes.length){
+      const owner=['hit','near','on','topple','move'].includes(rule.kind)?rule:null
+      for(const rr of clauseRoutes)pendingRoutes.push({rr,ownerRule:owner})
+    }
   }
-  // Bind route rules to the qualifying target event and preserve actor->target direction!
-  const primaryHit=rules.find(r=>r.kind==='hit')
+  // Bind each route rule to its exact clause owner (or reject ambiguous multi-hit binding)!
+  const hitRules=rules.filter(r=>r.kind==='hit')
   const primaryEnd=rules.find(r=>r.kind==='near'||r.kind==='on')
   const primaryGroup=rules.find(r=>r.kind==='topple'||r.kind==='move')
   const actorX=items[actor].pos[0]
   const apMap=new Map(apertures.map(a=>[a.id,a]))
-  for(const rr of routeRules){
-    if(primaryHit){
+  for(const {rr,ownerRule} of pendingRoutes){
+    let bound=ownerRule
+    if(!bound){
+      if(hitRules.length>1){
+        fail('Ambiguous route “'+rr.label+'” across multiple hits. Place “through …” or “without going through …” directly on the hit it modifies.')
+      }
+      bound=hitRules[0]||primaryEnd||primaryGroup||null
+    }
+    if(bound?.kind==='hit'){
       rr.boundKind='hit'
-      rr.boundTarget=primaryHit.target
-      rr.boundName=items[primaryHit.target].name
-      rr.expectedDir=Math.sign(items[primaryHit.target].pos[0]-actorX)||1
-    }else if(primaryEnd){
+      rr.boundTarget=bound.target
+      rr.boundName=items[bound.target].name
+      rr.expectedDir=Math.sign(items[bound.target].pos[0]-actorX)||1
+    }else if(bound&&(bound.kind==='near'||bound.kind==='on')){
       rr.boundKind='finish'
-      rr.boundTarget=primaryEnd.target
-      rr.boundName=items[primaryEnd.target].name
-      rr.expectedDir=Math.sign(items[primaryEnd.target].pos[0]-actorX)||1
-    }else if(primaryGroup){
-      const meanX=primaryGroup.targets.reduce((s,i)=>s+items[i].pos[0],0)/primaryGroup.targets.length
+      rr.boundTarget=bound.target
+      rr.boundName=items[bound.target].name
+      rr.expectedDir=Math.sign(items[bound.target].pos[0]-actorX)||1
+    }else if(bound&&(bound.kind==='topple'||bound.kind==='move')){
+      const meanX=bound.targets.reduce((s,i)=>s+items[i].pos[0],0)/bound.targets.length
       rr.boundKind='group'
-      rr.boundTargets=primaryGroup.targets
+      rr.boundTargets=bound.targets
       rr.expectedDir=Math.sign(meanX-actorX)||1
     }else{
       const lastAp=apMap.get(rr.apertures.at(-1))
@@ -314,8 +335,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
         return rr.expectedDir>=0?pa-pb:pb-pa
       })
     }
+    rules.push(rr)
   }
-  rules.push(...routeRules)
   return {actor,rules}
 }
 

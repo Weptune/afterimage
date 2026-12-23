@@ -548,19 +548,23 @@
     <div id="cfGoalsPane">
       <div class="cfBar">
         <span id="cfPoolLabel" class="cfBadge"></span>
+        <label class="cfCheck" title="When checked, objectives naming another dynamic body re-freeze and launch that body with the same velocities"><input type="checkbox" id="cfAllowSwap"> Allow actor swap</label>
         <form id="cfAddGoalForm" class="cfAdd">
           <input id="cfExtraGoal" type="text" maxlength="200" placeholder="Add another objective to score on the same velocities…">
           <button type="submit" class="outline">Score on same pool</button>
         </form>
         <button type="button" id="cfExportJson" class="outline">Export JSON</button>
       </div>
+      <div id="cfGoalProgress" class="cfProg" hidden></div>
       <div id="cfGoalTable"></div>
     </div>
     <div id="cfWorldPane" hidden>
       <div class="cfBar">
         <span id="cfWorldLabel" class="cfBadge"></span>
-        <span class="note">Replays the exact saved velocities without replanning (120 / 240 / 480 Hz on the selected launch).</span>
+        <span class="note">Replays the exact saved velocities without replanning (120 / 240 / 480 Hz on selected launch; up to 24 nominal 120 Hz passes in pool).</span>
+        <button type="button" id="cfExportAll" class="outline">Export JSON</button>
       </div>
+      <div id="cfWorldProgress" class="cfProg" hidden></div>
       <div id="cfWorldTable"></div>
     </div>
   </div>

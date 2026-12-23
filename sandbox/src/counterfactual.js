@@ -62,22 +62,68 @@ export function defaultAlternativeObjectives(world, actorIndex, baseGoal = '') {
   })
 }
 
+export function remapGoalText(goalText, origWorld, modWorld) {
+  if (!goalText) return goalText
+  const idToNewNum = new Map(modWorld.items.map((o, i) => [o.id, i + 1]))
+  return goalText.replace(/#(\d+)\b/g, (match, digits) => {
+    const oldItem = origWorld.items[Number(digits) - 1]
+    if (!oldItem) return match
+    const newNum = idToNewNum.get(oldItem.id)
+    return newNum != null ? '#' + newNum : match
+  })
+}
+
+export function worldFingerprint(world) {
+  const text = JSON.stringify({
+    name: world.name,
+    gravity: world.gravity,
+    floor: world.floor,
+    items: world.items.map(o => [o.id, o.kind, o.name, o.pos, o.size, o.rot, o.dynamic, o.mass, o.friction, o.bounce, o.vel, o.spin]),
+    systems: world.systems ?? null,
+    apertures: resolveLiveApertures(world).map(a => [a.id, a.valid, a.plane, a.xMin, a.xMax, a.yMin, a.yMax, a.zMin, a.zMax]),
+  })
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return 'wf-' + (h >>> 0).toString(16).padStart(8, '0')
+}
+
 // Re-score the EXACT same candidate velocities against alternative objectives without replanning!
-export function compareObjectivesFixedPool(world, actorIndex, actions, objectives, seconds, assets = new Map()) {
+export function compareObjectivesFixedPool(world, actorIndex, actions, objectives, seconds, assets = new Map(), { allowActorSwap = false } = {}) {
+  const baseActor = world.items[actorIndex]
+  if (!baseActor?.dynamic) throw Error('Select a dynamic launch object before comparing objectives.')
   const pool = actions.filter(a => a.id !== 0).map(a => ({ id: a.id, vel: [...a.vel] }))
   const sim = createSim(world, assets)
   try {
-    const baseFrozen = freeze(sim, world, actorIndex)
+    const frozenByActor = new Map([[actorIndex, freeze(sim, world, actorIndex)]])
     const rowsByGoal = []
     for (const goalText of objectives) {
       let comp
       try {
         comp = compileScenario(goalText, { engine: 'rapier', world, actor: actorIndex })
       } catch (e) {
-        rowsByGoal.push({ goal: goalText, error: e.message, passCount: 0, passIds: [], rows: [] })
+        rowsByGoal.push({
+          goal: goalText, error: e.message,
+          actorId: baseActor.id, actorName: baseActor.name, actorSwapped: false,
+          passCount: null, passIds: [], rows: [],
+        })
         continue
       }
-      const f = { ...baseFrozen, goal: comp.goal }
+      const targetActorIdx = comp.goal.actor
+      const targetActor = world.items[targetActorIdx]
+      const actorSwapped = targetActorIdx !== actorIndex
+      if (actorSwapped && !allowActorSwap) {
+        rowsByGoal.push({
+          goal: goalText,
+          error: `Changes launch object from “${baseActor.name}” to “${targetActor.name}”. Enable “Allow actor swap” to replay the same velocities on a different body.`,
+          actorId: targetActor.id, actorName: targetActor.name, actorSwapped: true,
+          passCount: null, passIds: [], rows: [],
+        })
+        continue
+      }
+      if (!frozenByActor.has(targetActorIdx)) {
+        frozenByActor.set(targetActorIdx, freeze(sim, world, targetActorIdx))
+      }
+      const f = { ...frozenByActor.get(targetActorIdx), goal: comp.goal }
       const scored = pool.map(a => {
         const r = simulate(f, a, seconds, false, 1)
         return {
@@ -92,6 +138,9 @@ export function compareObjectivesFixedPool(world, actorIndex, actions, objective
       rowsByGoal.push({
         goal: goalText,
         error: null,
+        actorId: targetActor.id,
+        actorName: targetActor.name,
+        actorSwapped,
         passCount: passRows.length,
         passIds: passRows.map(s => s.id),
         samplePass: passRows[0] ?? null,
@@ -100,30 +149,60 @@ export function compareObjectivesFixedPool(world, actorIndex, actions, objective
       })
     }
     const base = rowsByGoal[0]
-    const basePassSet = new Set(base?.passIds ?? [])
+    const baseValid = Boolean(base && !base.error)
+    const basePassSet = new Set(baseValid ? base.passIds : [])
     const comparisons = rowsByGoal.map((entry, idx) => {
+      if (entry.error) {
+        return {
+          goal: entry.goal,
+          error: entry.error,
+          actorId: entry.actorId,
+          actorName: entry.actorName,
+          actorSwapped: entry.actorSwapped,
+          passCount: null,
+          total: pool.length,
+          passIds: [],
+          droppedFromBase: null,
+          gainedOverBase: null,
+          samplePassDetail: null,
+          sampleDropId: null,
+          sampleDropDetail: null,
+        }
+      }
       const set = new Set(entry.passIds)
-      const dropped = idx === 0 ? [] : [...basePassSet].filter(id => !set.has(id))
-      const gained = idx === 0 ? [] : [...set].filter(id => !basePassSet.has(id))
+      const comparable = idx > 0 && baseValid
+      const dropped = comparable ? [...basePassSet].filter(id => !set.has(id)) : []
+      const gained = comparable ? [...set].filter(id => !basePassSet.has(id)) : []
       const dropSample = dropped.length ? entry.rows.find(r => r.id === dropped[0]) : null
       return {
         goal: entry.goal,
-        error: entry.error,
+        error: null,
+        actorId: entry.actorId,
+        actorName: entry.actorName,
+        actorSwapped: entry.actorSwapped,
         passCount: entry.passCount,
         total: pool.length,
         passIds: entry.passIds,
-        droppedFromBase: dropped.length,
-        gainedOverBase: gained.length,
+        droppedFromBase: comparable ? dropped.length : null,
+        gainedOverBase: comparable ? gained.length : null,
         samplePassDetail: entry.samplePass?.tests.map(t => t.detail).join(' · ') ?? null,
         sampleDropId: dropSample?.id ?? null,
         sampleDropDetail: dropSample?.tests.map(t => t.detail).join(' · ') ?? null,
       }
     })
     return {
-      mode: 'fixed-pool',
-      note: `Same ${pool.length} velocities re-scored without replanning (120 Hz).`,
+      mode: allowActorSwap ? 'fixed-pool-actor-swap' : 'fixed-pool',
+      note: allowActorSwap
+        ? `Same ${pool.length} velocities re-scored without replanning (120 Hz · actor swap enabled).`
+        : `Same ${pool.length} velocities re-scored on ${baseActor.name} without replanning (120 Hz).`,
+      worldFingerprint: worldFingerprint(world),
+      worldName: world.name,
+      actorId: baseActor.id,
+      actorName: baseActor.name,
+      allowActorSwap,
       poolSize: pool.length,
       seconds,
+      items: world.items.map(o => ({ id: o.id, name: o.name, dynamic: o.dynamic, mass: o.mass })),
       comparisons,
       velocities: pool,
     }
@@ -286,10 +365,15 @@ function remapGoalByIds(origWorld, origGoal, modWorld, actorId) {
 }
 
 export function compareWorldInterventions(world, actorIndex, goalText, selectedAction, passingPool, interventions, seconds, assets = new Map()) {
-  const actorId = world.items[actorIndex].id
+  const actorObj = world.items[actorIndex]
+  if (!actorObj?.dynamic) throw Error('Select a dynamic launch object before running counterfactual comparison.')
+  const actorId = actorObj.id
   const origComp = compileScenario(goalText, { engine: 'rapier', world, actor: actorIndex })
-  const testedPool = passingPool.slice(0, 24).map(a => ({ id: a.id, vel: [...a.vel] }))
-  const sel = selectedAction ? { id: selectedAction.id, vel: [...selectedAction.vel] } : testedPool[0]
+  if (origComp.goal.actor !== actorIndex) {
+    throw Error(`Goal targets launch object “${world.items[origComp.goal.actor]?.name}” instead of selected actor “${actorObj.name}”.`)
+  }
+  const testedPool = passingPool.filter(a => a && a.id !== 0).slice(0, 24).map(a => ({ id: a.id, vel: [...a.vel] }))
+  const sel = selectedAction != null ? { id: selectedAction.id, vel: [...selectedAction.vel] } : testedPool[0]
   if (!sel) throw Error('Select or find at least one launch before running counterfactual comparison.')
 
   // Baseline evaluation at 120 / 240 / 480 Hz on original world

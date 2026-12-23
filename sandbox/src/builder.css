@@ -75,9 +75,13 @@
 .cfNum{font:600 12.5px Consolas,monospace;white-space:nowrap}
 .cfTag{display:inline-block;font:620 10.5px Consolas,monospace;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.03em}
 .cfTag.SURVIVED{background:#e7f4ea;color:#1c6434}
+.cfTag.RESCUED{background:#e2f1fb;color:#135589}
 .cfTag.BROKEN{background:#fdecea;color:#a52617}
-.cfTag.INVALIDATED{background:#f5efe0;color:#8a5600}
+.cfTag.STILL_UNSOLVED{background:#f1f0ec;color:#555650}
+.cfTag.INVALIDATED,.cfTag.UNAVAILABLE{background:#f5efe0;color:#8a5600}
 .cfTag.TIMESTEP_SENSITIVE{background:#fff3d6;color:#8a5600}
+.cfCheck{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#44453f;user-select:none;white-space:nowrap}
+.cfProg{font:520 12px Consolas,monospace;color:#555650;padding:8px 11px;background:#f3f2ed;border:1px solid var(--border);border-radius:5px;margin-bottom:10px}
 .cfRates{font:500 11px Consolas,monospace;color:#5c5c56;margin-top:2px}
 .cfDetail{color:#4d4e48;font-size:12px;max-width:340px}
 .cfAct{white-space:nowrap}
