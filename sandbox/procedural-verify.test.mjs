@@ -448,5 +448,43 @@ assert.equal(compoundRoute.boundName, 'Target')
 // Preserving Original (id: 0) selected launch in compareWorldInterventions
 const origZeroRep = compareWorldInterventions(roomPlan.world, roomPlan.actor, 'Hit the target', { id: 0, vel: [0, 0, 0] }, [], roomIvs.slice(0, 1), 4)
 assert.equal(origZeroRep.selectedId, 0, 'Selected Original launch (id: 0) must be preserved, not replaced')
+assert.deepEqual(origZeroRep.testedPoolIds, [], 'Empty passing pool must NOT silently insert a miss')
 
-console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMIT 1 TESTS PASSED!')
+// 13. Review-3 Commit 2 regressions: paired before/after status, honest capped mass summary, preflight-gated pillar, invalidated rates:null!
+// (a) RESCUED: Earth fail at all 3 rates -> Moon pass at all 3 rates
+const highArcPlan = buildPrompt('A ball, a 2 m tall wall 4 m away and a target 4 m ahead. Hit the target without touching the wall.')
+const highArcIvs = buildInterventions(highArcPlan.world, highArcPlan.actor).filter(i => i.id === 'gravity-moon')
+const rescueRep = compareWorldInterventions(highArcPlan.world, highArcPlan.actor, highArcPlan.goal, { id: 55, vel: [2.55, 2.7, 0] }, [], highArcIvs, highArcPlan.seconds)
+assert.deepEqual(rescueRep.originalRates, [false, false, false])
+assert.deepEqual(rescueRep.results[0].rates, [true, true, true])
+assert.equal(rescueRep.results[0].status, 'RESCUED', 'Failed launch rescued by Moon gravity must be labeled RESCUED, not SURVIVED')
+
+// (b) STILL_UNSOLVED: launch away from target fails before and after mass 2x
+const missPlan = buildPrompt('A ball and a target 6 m ahead. Hit the target.')
+const missIvs = buildInterventions(missPlan.world, missPlan.actor).filter(i => i.id === 'mass-2x')
+const stillRep = compareWorldInterventions(missPlan.world, missPlan.actor, missPlan.goal, { id: 42, vel: [-1, 0, 0] }, [], missIvs, missPlan.seconds)
+assert.deepEqual(stillRep.originalRates, [false, false, false])
+assert.deepEqual(stillRep.results[0].rates, [false, false, false])
+assert.equal(stillRep.results[0].status, 'STILL_UNSOLVED', 'Launch failing before and after must be STILL_UNSOLVED, not BROKEN')
+
+// (c) Honest capped mass summary: 75 kg ball -> 100 kg cap disclosed (NOT claiming 150 kg!)
+const heavyPlan = buildPrompt('A 75 kg ball and a target 6 m ahead. Hit the target.')
+const heavyIvs = buildInterventions(heavyPlan.world, heavyPlan.actor).filter(i => i.id === 'mass-2x')
+const heavyRep = compareWorldInterventions(heavyPlan.world, heavyPlan.actor, heavyPlan.goal, { id: 1, vel: [8, 0, 0] }, [], heavyIvs, heavyPlan.seconds)
+assert.match(heavyRep.results[0].summary, /75 kg → 100 kg.*capped/i, 'Capped mass edit must disclose actual 100 kg value and cap')
+assert.equal(heavyRep.results[0].modifiedWorld.items[0].mass, 100)
+
+// (d) Legal obstacle placement: blocked ball + divider + dynamic target 4 m ahead -> UNAVAILABLE (0 overlaps!)
+const blockedPlan = buildPrompt('A ball and a dynamic target 4 m ahead. Hit the target.')
+blockedPlan.world.items.push({ ...structuredClone(blockedPlan.world.items[1]), dynamic: false, name: 'Divider', id: 'extra-divider', pos: [0, 1, 0], size: [2, 2, 2] })
+assert.equal(preflightRapier(blockedPlan.world).length, 0)
+const blkIvs = buildInterventions(blockedPlan.world, blockedPlan.actor).filter(i => i.id === 'add-obstacle')
+const blkRep = compareWorldInterventions(blockedPlan.world, blockedPlan.actor, blockedPlan.goal, { id: 1, vel: [8, 0, 0] }, [], blkIvs, blockedPlan.seconds)
+assert.equal(blkRep.results[0].status, 'UNAVAILABLE', 'Overlapping pillar fallback must be rejected as UNAVAILABLE')
+assert.equal(blkRep.results[0].modifiedWorld, null)
+assert.equal(blkRep.results[0].rates, null)
+
+// (e) Invalidated doorway is NOT a physics failure -> rates: null
+assert.equal(rmDoor.rates, null, 'Invalidated doorway intervention must report rates: null (not physics false/false/false)')
+
+console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON + REVIEW-3 COMMITS 1-2 TESTS PASSED!')

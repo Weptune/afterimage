@@ -160,8 +160,7 @@ export function preflightGeometry(world, { tol = 0.004 } = {}) {
 }
 
 // Exact Rapier collider preflight (requires initPhysics() already called).
-export function preflightRapier(world, { tol = 0.005 } = {}) {
-  const assets = new Map()
+export function preflightRapier(world, { tol = 0.005, assets = new Map() } = {}) {
   const views = new Map(world.items.map(o => [o.id, createView(o, assets)]))
   const sim = new Simulation(world, assets, views)
   const issues = []
