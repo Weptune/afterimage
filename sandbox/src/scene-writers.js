@@ -25,27 +25,27 @@ export const UNSUPPORTED_RULES = [
   {
     category: 'water_buoyancy',
     re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|puddle|liquid|boat|kayak|submarine|floating|buoyancy|fluid)\b/i,
-    reason: 'Water, fluid dynamics, and buoyancy are not supported in rigid-body Rapier scenes.',
+    reason: 'Unsupported: water, fluid dynamics, and buoyancy are not supported in rigid-body Rapier scenes.',
   },
   {
     category: 'cloth_softbody',
     re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|flag|waving|balloon|inflating|pillow|memory-?foam|foam|soft-?body|deformable)\b/i,
-    reason: 'Cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
+    reason: 'Unsupported: cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
   },
   {
     category: 'breakage_destruction',
     re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|pops?\b|smash\s+into\s+pieces)\b/i,
-    reason: 'Fracture, breakage, and structural destruction (destroying/shattering/crumbling/popping) are not supported.',
+    reason: 'Unsupported: fracture, breakage, and structural destruction (destroying/shattering/crumbling/popping) are not supported.',
   },
   {
     category: 'thermal_phase',
     re: /\b(?:melt|melting|campfire|fire|flame|candle|wax|boil|boiling|thermal)\b/i,
-    reason: 'Thermal simulation, fire, and melting/phase changes are not supported.',
+    reason: 'Unsupported: thermal simulation, fire, and melting/phase changes are not supported.',
   },
   {
     category: 'actuated_machinery',
     re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|forks\b|drone|quadcopter|hovering|propeller)\b/i,
-    reason: 'Actuated multi-DOF machinery and powered vehicles (robot arms, grippers, conveyors, forklifts, drones) are not supported; only passive rigid bodies, hinges, force fields, and 1-axis linear movers are available.',
+    reason: 'Unsupported: actuated multi-DOF machinery and powered vehicles (robot arms, grippers, conveyors, forklifts, drones) are not supported; only passive rigid bodies, hinges, force fields, and 1-axis linear movers are available.',
   },
 ]
 
@@ -66,7 +66,7 @@ function normalizeText(raw) {
 
 function splitSentences(raw) {
   const parts = String(raw || '').trim().replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i)
-  return { sceneText: parts[0] || '', goalText: parts.slice(1).join('. ').trim() }
+  return { count: parts.length, sceneText: parts[0] || '', goalText: parts.slice(1).join('. ').trim() }
 }
 
 function parseGravity(s, assumptions) {
@@ -134,9 +134,39 @@ function buildSceneSpecFromPrompt(rawPrompt) {
   if (unsupported) return { ok: false, refused: true, reason: unsupported.reason, category: unsupported.category, assumptions: [] }
 
   const norm = normalizeText(rawPrompt)
-  const { sceneText, goalText } = splitSentences(norm)
+  const { count: sentenceCount, sceneText, goalText } = splitSentences(norm)
+  if (sentenceCount > 2) return { ok: false, refused: false, reason: 'Use one sentence for the world and one for the goal.', assumptions: [] }
   const s = sceneText.toLowerCase()
   const full = norm.toLowerCase()
+
+  // Reject invalid physical/numeric constraints instead of silently clamping or ignoring them
+  const gMatch = full.match(/\bgravity\s+(?:of\s+)?(\d*\.?\d+)\b/)
+  if (gMatch && (Number(gMatch[1]) < 0 || Number(gMatch[1]) > 30)) {
+    return { ok: false, refused: false, reason: 'Gravity must be between 0 and 30 m/s².', assumptions: [] }
+  }
+  const deadMatch = goalText.match(/\b(?:within|in under|by)\s+(\d*\.?\d+)\s*(?:s|sec|seconds?)\b/i)
+  if (deadMatch && Number(deadMatch[1]) > 10) {
+    return { ok: false, refused: false, reason: 'Use a deadline of 10 seconds or less.', assumptions: [] }
+  }
+  const spMatch = s.match(/\bspaced\s+(\d*\.?\d+)\s*(cm|m)\s+apart\b/)
+  if (spMatch) {
+    const spM = Number(spMatch[1]) / (spMatch[2] === 'cm' ? 100 : 1)
+    if (spM < 0.2) return { ok: false, refused: false, reason: 'Increase the spacing between objects to at least 20 cm.', assumptions: [] }
+  }
+  if (/\b\d+\s+kg\s+fixed\b/.test(s)) {
+    return { ok: false, refused: false, reason: 'Cannot assign mass to a fixed body.', assumptions: [] }
+  }
+  const distCheck = s.match(/(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead|apart)\b/)
+  if (distCheck) {
+    const dm = Number(distCheck[1]) / (distCheck[2] === 'cm' ? 100 : 1)
+    if (dm < 1.0 || dm > 40) return { ok: false, refused: false, reason: `Distance ${dm} m is out of valid range (1 m to 40 m).`, assumptions: [] }
+  }
+  if (/\b(?:2|3|4|5|6|7|8|9|\d{2,})\s+targets\b/.test(s)) {
+    return { ok: false, refused: false, reason: 'Ambiguous multiple targets; name which target to hit.', assumptions: [] }
+  }
+  if (goalText && /\bhit\s+(?:the\s+)?wall\b/i.test(goalText) && !/\bwall\b/.test(s)) {
+    return { ok: false, refused: false, reason: 'Goal mentions a wall, but the scene has no wall.', assumptions: [] }
+  }
 
   const complexReason = hasComplexUnsupportedComposition(full)
   if (complexReason) return { ok: false, refused: false, reason: complexReason, assumptions: [] }
@@ -707,7 +737,7 @@ function buildSceneSpecFromPrompt(rawPrompt) {
   }
 
   // 22. Wall H m tall + target (or dominoes behind wall)
-  if (/\bwall\b/.test(s) && /\b(?:target|domino)/.test(s)) {
+  if (/\bball\b/.test(s) && /\bwall\b/.test(s) && /\b(?:target|domino)/.test(s)) {
     const wallH = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:tall|high)/i, 2.0, 0.4, 6.0)
     const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead|apart)/i, 8.0, 4.0, 18.0)
     const mass = parseBallMass(s, 2.0)

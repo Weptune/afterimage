@@ -8,7 +8,9 @@ import { GoalPanel } from './goal-panel.js'
 import { RapierBackend,localProposals } from './proposal.js'
 import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.js'
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
-import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText } from './counterfactual.js'
+import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText,diffPreflightIssues } from './counterfactual.js'
+import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
+import { findFirstContactDifference } from './compare-replay.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
 import { preflightRapier } from './preflight.js'
@@ -108,6 +110,10 @@ export class Explorer {
     $('cfDialog').oncancel=()=>this.cancelCf()
     $('cfTabGoals').onclick=()=>this.setCfTab('goals')
     $('cfTabWorld').onclick=()=>this.setCfTab('world')
+    $('cfTabFlips').onclick=()=>this.setCfTab('flips')
+    $('cfReplayBack').onclick=()=>{this.stopCfReplay();this.setCfTab(this.cfReplayReturnTab||'world')}
+    $('cfReplayPlay').onclick=()=>this.toggleCfReplayPlay()
+    $('cfReplaySeek').oninput=()=>{this.stopCfReplay();this.drawCfReplayFrame(Number($('cfReplaySeek').value))}
     $('cfAllowSwap').onchange=()=>this.scheduleCfGoals()
     $('cfAddGoalForm').onsubmit=e=>{
       e.preventDefault()
@@ -129,6 +135,7 @@ export class Explorer {
     }
     $('cfExportJson').onclick=exportCf
     $('cfExportAll').onclick=exportCf
+    $('cfExportFlips').onclick=exportCf
     $('fitPaths').onclick=()=>this.trails.fit()
     $('ghost').onclick=()=>{
       this.ghost=!this.ghost
@@ -629,6 +636,7 @@ export class Explorer {
     this.cfJobId++
     clearTimeout(this.cfTimer)
     this.cfTimer=null
+    this.stopCfReplay?.()
     for(const w of this.cfWorkers)w.terminate()
     this.cfWorkers.clear()
   }
@@ -641,17 +649,27 @@ export class Explorer {
     return w
   }
   setCfTab(which){
-    const isGoals=which==='goals'
-    $('cfTabGoals').setAttribute('aria-pressed',String(isGoals))
-    $('cfTabWorld').setAttribute('aria-pressed',String(!isGoals))
-    $('cfGoalsPane').hidden=!isGoals
-    $('cfWorldPane').hidden=isGoals
-    if(!isGoals&&!this.cfWorldDone){
+    this.cfActiveTab=which
+    this.stopCfReplay?.()
+    $('cfTabGoals').setAttribute('aria-pressed',String(which==='goals'))
+    $('cfTabWorld').setAttribute('aria-pressed',String(which==='world'))
+    $('cfTabFlips').setAttribute('aria-pressed',String(which==='flips'))
+    $('cfGoalsPane').hidden=which!=='goals'
+    $('cfWorldPane').hidden=which!=='world'
+    $('cfFlipsPane').hidden=which!=='flips'
+    $('cfReplayPane').hidden=which!=='replay'
+    if(which==='world'&&!this.cfWorldDone){
       $('cfWorldProgress').hidden=false
       $('cfWorldProgress').textContent='Preparing counterfactual interventions…'
       $('cfWorldTable').innerHTML=''
       clearTimeout(this.cfTimer)
       this.cfTimer=setTimeout(()=>this.renderCfInterventions(),0)
+    }else if(which==='flips'&&!this.cfFlipsDone){
+      $('cfFlipsProgress').hidden=false
+      $('cfFlipsProgress').textContent='Preparing continuous flip-point search…'
+      $('cfFlipsTable').innerHTML=''
+      clearTimeout(this.cfTimer)
+      this.cfTimer=setTimeout(()=>this.renderCfFlips(),0)
     }
   }
   openCounterfactual(){
@@ -659,8 +677,10 @@ export class Explorer {
     this.cancelCf()
     this.cfObjectives=defaultAlternativeObjectives(this.world,val('actor'),$('goalText').value.trim())
     this.cfWorldDone=false
+    this.cfFlipsDone=false
     this.cfReport=null
     this.cfInterventions=null
+    this.cfFlips=null
     $('cfAllowSwap').checked=false
     $('cfSub').textContent=this.world.name+' · '+($('goalText').value.trim()||'Current goal')
     $('cfPoolLabel').textContent='Preparing '+this.rows.filter(r=>r.id!==0).length+' velocities…'
@@ -710,6 +730,13 @@ export class Explorer {
         testedPoolSize:this.cfInterventions.testedPoolSize,
         testedPoolIds:this.cfInterventions.testedPoolIds,
         results:this.cfInterventions.results.map(({modifiedWorld,...rest})=>rest),
+      }}:{}),
+      ...(this.cfFlips?{flipPoints:{
+        goal:this.cfFlips.goal,
+        selectedId:this.cfFlips.selectedId,
+        selectedVel:this.cfFlips.selectedVel,
+        baselineRates:this.cfFlips.baselineRates,
+        results:this.cfFlips.results.map(({flipWorld,...rest})=>rest),
       }}:{}),
     }
   }
@@ -837,16 +864,25 @@ export class Explorer {
       const shift=r.pathShiftCm!=null?r.pathShiftCm.toFixed(1)+' cm':'—'
       const poolSurv=r.rates&&r.testedCount?r.survivedCount+' / '+r.testedCount+' (120 Hz)':r.testedCount===0&&r.rates?'0 nominal passes':'—'
       const blocked=Boolean(r.compileWarning)||r.status==='INVALIDATED'||r.status==='UNAVAILABLE'
+      const sideBtn=r.modifiedWorld&&r.status!=='UNAVAILABLE'?'<button type="button" class="outline" data-replay-iv="'+idx+'" title="Compare original and modified worlds on one synchronized clock">Side-by-side</button>':''
       const replanBtn=!this.replan?'':
         r.status==='UNAVAILABLE'?'<button type="button" class="outline" disabled title="No legal placement for this intervention">Unavailable</button>':
         blocked?'<button type="button" class="outline" data-open-edit-iv="'+idx+'" title="Original objective no longer resolves; open modified world to choose a new goal">Edit goal…</button>':
         '<button type="button" class="outline" data-replan-iv="'+idx+'">Replan here</button>'
+      const tagClass=r.noEffect?'NO_EFFECT':r.status
+      const tagText=r.noEffect?'NO EFFECT':r.status.replaceAll('_',' ')
       return '<tr><td><b>'+escape(r.label)+'</b><div class="cfRates">'+escape(r.summary)+'</div></td>'+
-        '<td><span class="cfTag '+r.status+'">'+r.status.replaceAll('_',' ')+'</span><div class="cfRates">'+rateStr+'</div></td>'+
+        '<td><span class="cfTag '+tagClass+'">'+tagText+'</span><div class="cfRates">'+rateStr+'</div></td>'+
         '<td class="cfNum">'+poolSurv+'<div class="cfRates">Δ '+shift+'</div></td>'+
-        '<td class="cfDetail">'+escape(r.reason)+'</td><td class="cfAct">'+replanBtn+'</td></tr>'
+        '<td class="cfDetail">'+escape(r.reason)+'</td><td class="cfAct">'+sideBtn+replanBtn+'</td></tr>'
     }).join('')
     $('cfWorldTable').innerHTML='<table class="cfTable"><thead><tr><th>Intervention</th><th>Selected launch</th><th>Pool subset</th><th>Why</th><th>Alternative</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    for(const b of $('cfWorldTable').querySelectorAll('[data-replay-iv]')){
+      b.onclick=()=>{
+        const entry=rep.results[Number(b.dataset.replayIv)]
+        if(entry?.modifiedWorld)this.openSideBySideReplay(entry.modifiedWorld,entry.label,'world')
+      }
+    }
     const goalText=$('goalText').value.trim()
     const replanOpts=autoRun=>({
       actorId:this.actor.id,
@@ -922,7 +958,7 @@ export class Explorer {
       seconds,
       results:ivs.map(iv=>({id:iv.id,label:iv.label,summary:iv.summary,pending:true})),
     }
-    let origRatePass=null, origPath=null, idx=0, curSpec=null
+    let origRatePass=null, origPath=null, origTouchedMovable=true, idx=0, curSpec=null
     let basePreflightIssues=null
     const stepNext=()=>{
       if(jobId!==this.cfJobId)return
@@ -959,20 +995,374 @@ export class Explorer {
       if(data.cfOrigDone){
         origRatePass=data.origRatePass
         origPath=data.origPath
+        origTouchedMovable=Boolean(data.origTouchedMovable)
         rep.originalRates=origRatePass
         this.paintCfInterventions(rep)
         this.cfTimer=setTimeout(stepNext,0)
         return
       }
       if(data.cfIvDone&&curSpec){
-        rep.results[idx]=finalizeInterventionRun(curSpec,origRatePass,data)
+        rep.results[idx]=finalizeInterventionRun(curSpec,origRatePass,{...data,origTouchedMovable})
         idx++
         curSpec=null
         this.paintCfInterventions(rep)
         this.cfTimer=setTimeout(stepNext,0)
       }
     }
-    w.postMessage({cfOrigRates:{jobId,frozen:origFrozen,sel:{id:sel.id,vel:[...sel.vel]},seconds}})
+    const dynamicIndices=this.world.items.flatMap((o,i)=>o.dynamic?[i]:[])
+    w.postMessage({cfOrigRates:{jobId,frozen:origFrozen,sel:{id:sel.id,vel:[...sel.vel]},seconds,actorIndex:actorIdx,dynamicIndices}})
+  }
+  paintCfFlips(rep){
+    this.cfFlips=rep
+    const selObj=this.chosen??this.rows.find(r=>r.id===rep.selectedId)??{vel:rep.selectedVel}
+    $('cfFlipsLabel').textContent='Selected '+label(rep.selectedId)+' ('+speed(selObj)+' m/s) · Baseline 120/240/480 Hz: '+rep.baselineRates.map(ok=>ok?'✓':'×').join(' / ')
+    const fmtRates=arr=>arr.map((ok,k)=>([120,240,480][k]+'Hz '+(ok?'✓':'×'))).join(' · ')
+    const rowsHtml=rep.results.map((r,idx)=>{
+      if(r.pending){
+        return '<tr><td><b>'+escape(r.label)+'</b><div class="cfRates">Baseline '+r.baseline+' '+escape(r.unit)+'</div></td><td colspan="4" class="cfDetail">Coarse sweep &amp; binary search in background worker…</td></tr>'
+      }
+      const tagText=r.status==='NO_EFFECT'?'NO EFFECT':r.status==='FLIP_FOUND'?'FLIP FOUND':r.status==='FLIP_BAND'?'RATE BAND':'NO FLIP'
+      let flipSummary='No flip in ['+r.range[0]+', '+r.range[1]+'] '+r.unit
+      let detail='Coarse sweep across '+r.range[0]+'..'+r.range[1]+' '+r.unit+' kept outcome unchanged.'
+      if(r.status==='NO_EFFECT'){
+        flipSummary='Δ path 0.0 cm'
+        detail=r.noEffectReason
+      }else if(r.smallestFlip){
+        const sf=r.smallestFlip
+        const sign=sf.delta>=0?'+':''
+        flipSummary=sf.rateDisagreementBand
+          ?'Band ['+sf.rateDisagreementBand[0]+', '+sf.rateDisagreementBand[1]+'] '+r.unit
+          :sf.flipValue+' '+r.unit+' ('+sign+sf.delta+' '+r.unit+')'
+        const multi=r.flips.length>1?' ('+r.flips.length+' flips found: '+r.flips.map(f=>f.midpoint+' '+r.unit).join(', ')+')':''
+        detail=sf.direction+multi+' · Left: '+fmtRates(sf.leftRates)+' · Right: '+fmtRates(sf.rightRates)
+      }
+      const sideBtn=r.flipWorld?'<button type="button" class="outline" data-replay-flip="'+idx+'">Side-by-side</button>':''
+      return '<tr><td><b>'+escape(r.label)+'</b><div class="cfRates">Base: '+r.baseline+' '+escape(r.unit)+'</div></td>'+
+        '<td><span class="cfTag '+r.status+'">'+tagText+'</span></td>'+
+        '<td class="cfNum">'+escape(flipSummary)+'</td>'+
+        '<td class="cfDetail">'+escape(detail)+'</td>'+
+        '<td class="cfAct">'+sideBtn+'</td></tr>'
+    }).join('')
+    $('cfFlipsTable').innerHTML='<table class="cfTable"><thead><tr><th>Parameter</th><th>Status</th><th>Smallest flip</th><th>120 / 240 / 480 Hz confirmation</th><th>Replay</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'
+    for(const b of $('cfFlipsTable').querySelectorAll('[data-replay-flip]')){
+      b.onclick=()=>{
+        const entry=rep.results[Number(b.dataset.replayFlip)]
+        if(entry?.flipWorld)this.openSideBySideReplay(entry.flipWorld,entry.label+' → '+entry.smallestFlip.flipValue+' '+entry.unit,'flips')
+      }
+    }
+  }
+  renderCfFlips(){
+    this.cancelCf()
+    this.cfFlipsDone=true
+    const jobId=this.cfJobId
+    const seconds=val('horizon'), actorIdx=val('actor'), goalText=$('goalText').value.trim()
+    const passing=this.rows.filter(r=>r.id!==0&&r.score?.pass).sort((a,b)=>a.id-b.id)
+    const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
+    const params=defaultFlipParams(this.world,actorIdx)
+    const rep={
+      mode:'flip-point-search',
+      worldName:this.world.name,
+      goal:goalText,
+      selectedId:sel.id,
+      selectedVel:[...sel.vel],
+      baselineRates:[false,false,false],
+      results:params.map(p=>({param:p.id,label:p.label,unit:p.unit,baseline:p.baseline,range:[p.min,p.max],pending:true})),
+    }
+    this.paintCfFlips(rep)
+    const w=this.cfWorker()
+    let reqSeq=0
+    const pendingReqs=new Map()
+    w.onmessage=({data})=>{
+      if(jobId!==this.cfJobId)return
+      if(data.cfFlipEvalDone){
+        const res=pendingReqs.get(data.reqId)
+        pendingReqs.delete(data.reqId)
+        res?.(data)
+      }else if(data.error){
+        $('cfFlipsProgress').textContent='Worker error: '+data.error
+      }
+    }
+    const basePreflightIssues=preflightRapier(this.world,{tol:.006,assets:this.app.assets})
+    const evalRemote=async(paramSpec,value,substeps=[1])=>{
+      if(jobId!==this.cfJobId)return null
+      await new Promise(r=>setTimeout(r,0))
+      if(jobId!==this.cfJobId)return null
+      const mod=applyParamValue(this.world,actorIdx,paramSpec,value)
+      if(paramSpec.id==='obstacle_pos'){
+        const modIssues=preflightRapier(mod,{tol:.006,assets:this.app.assets})
+        if(diffPreflightIssues(basePreflightIssues,modIssues).introduced.length)return {value,unavailable:true}
+      }
+      let comp
+      try{comp=compileScenario(goalText,{engine:'rapier',world:mod,actor:actorIdx})}
+      catch{return {value,unavailable:true}}
+      const sim=new Simulation(mod,this.app.assets,this.app.views)
+      let f
+      try{f=freeze(sim,mod,actorIdx);f.goal=comp.goal}finally{sim.free()}
+      const reqId=++reqSeq
+      const ans=await new Promise(resolve=>{
+        pendingReqs.set(reqId,resolve)
+        w.postMessage({cfFlipEval:{jobId,reqId,frozen:f,sel:{id:sel.id,vel:[...sel.vel]},seconds,substeps}})
+      })
+      return {value:Number(value.toFixed(3)),unavailable:false,pass:ans.pass,rates:ans.rates,path:ans.path,hits:ans.hits,world:mod}
+    }
+    ;(async()=>{
+      $('cfFlipsProgress').hidden=false
+      $('cfFlipsProgress').textContent='Measuring baseline at 120 / 240 / 480 Hz…'
+      const baseEval=await evalRemote(params[0],params[0].baseline,[1,2,4])
+      if(!baseEval||jobId!==this.cfJobId)return
+      rep.baselineRates=baseEval.rates
+      this.paintCfFlips(rep)
+      const round3=x=>Number(x.toFixed(3))
+      for(let pi=0;pi<params.length;pi++){
+        if(jobId!==this.cfJobId)return
+        const p=params[pi]
+        $('cfFlipsProgress').textContent='Searching parameter '+(pi+1)+' of '+params.length+': '+p.label+'…'
+        if(p.id==='mass'){
+          const probe=await evalRemote(p,Math.min(p.max,Math.max(p.min,p.baseline*2)),[1])
+          if(!probe||jobId!==this.cfJobId)return
+          const mc=checkMassNoEffect(this.world,actorIdx,baseEval,probe)
+          if(mc.noEffect){
+            rep.results[pi]={param:p.id,label:p.label,unit:p.unit,baseline:p.baseline,range:[p.min,p.max],status:'NO_EFFECT',noEffectReason:mc.reason,flips:[],smallestFlip:null,flipWorld:null}
+            this.paintCfFlips(rep)
+            continue
+          }
+        }
+        const gridSet=new Set([p.baseline])
+        for(let i=0;i<15;i++)gridSet.add(round3(p.min+(p.max-p.min)*(i/14)))
+        const grid=[...gridSet].sort((a,b)=>a-b)
+        const samples=[]
+        for(const v of grid){
+          if(Math.abs(v-p.baseline)<1e-6){samples.push({value:p.baseline,unavailable:false,pass:baseEval.pass});continue}
+          const ev=await evalRemote(p,v,[1])
+          if(!ev||jobId!==this.cfJobId)return
+          samples.push({value:v,unavailable:ev.unavailable,pass:ev.pass})
+        }
+        const brackets=[]
+        for(let i=0;i<samples.length-1;i++){
+          const a=samples[i],b=samples[i+1]
+          if(!a.unavailable&&!b.unavailable&&a.pass!==b.pass)brackets.push({lo:a.value,hi:b.value,passLo:a.pass,passHi:b.pass})
+        }
+        const flips=[]
+        const span=Math.max(1e-3,p.max-p.min)
+        for(const br of brackets){
+          let lo=br.lo,hi=br.hi
+          for(let it=0;it<7;it++){
+            if(hi-lo<=p.tol)break
+            const mid=(lo+hi)/2
+            const ev=await evalRemote(p,mid,[1])
+            if(!ev||jobId!==this.cfJobId)return
+            if(ev.unavailable)break
+            if(ev.pass===br.passLo)lo=mid;else hi=mid
+          }
+          let lEv=await evalRemote(p,lo,[1,2,4]), rEv=await evalRemote(p,hi,[1,2,4])
+          if(!lEv||!rEv||jobId!==this.cfJobId)return
+          const agree=(ev,tgt)=>!ev.unavailable&&ev.rates.every(ok=>ok===tgt)
+          let lOk=agree(lEv,br.passLo), rOk=agree(rEv,br.passHi), bLo=lo, bHi=hi
+          const isBand=!(lOk&&rOk)
+          if(isBand){
+            const step=Math.max(p.tol*1.5,(hi-lo)*2,span*0.015)
+            for(let k=1;k<=4&&!lOk;k++){const c=Math.max(p.min,lo-k*step);const ev=await evalRemote(p,c,[1,2,4]);if(ev&&!ev.unavailable){bLo=c;lEv=ev;lOk=agree(ev,br.passLo)}}
+            for(let k=1;k<=4&&!rOk;k++){const c=Math.min(p.max,hi+k*step);const ev=await evalRemote(p,c,[1,2,4]);if(ev&&!ev.unavailable){bHi=c;rEv=ev;rOk=agree(ev,br.passHi)}}
+          }
+          const flipVal=br.passLo!==baseEval.pass?round3(bLo):round3(bHi)
+          const delta=round3(flipVal-p.baseline)
+          flips.push({
+            lo:round3(bLo),hi:round3(bHi),midpoint:round3((bLo+bHi)/2),flipValue:flipVal,delta,absDelta:round3(Math.abs(delta)),
+            direction:(br.passLo?'PASS':'FAIL')+' → '+(br.passHi?'PASS':'FAIL'),
+            leftRates:lEv.rates,rightRates:rEv.rates,confirmed3Rate:!isBand,
+            rateDisagreementBand:isBand?[round3(bLo),round3(bHi)]:null,
+          })
+        }
+        flips.sort((a,b)=>a.absDelta-b.absDelta)
+        const sf=flips[0]||null
+        const flipWorld=sf?applyParamValue(this.world,actorIdx,p,sf.flipValue):null
+        rep.results[pi]={
+          param:p.id,label:p.label,unit:p.unit,baseline:p.baseline,range:[p.min,p.max],
+          status:sf?(sf.confirmed3Rate?'FLIP_FOUND':'FLIP_BAND'):'NO_FLIP_IN_RANGE',
+          noEffectReason:null,flips,smallestFlip:sf,flipWorld,
+        }
+        this.paintCfFlips(rep)
+      }
+      if(jobId===this.cfJobId){
+        $('cfFlipsProgress').hidden=true
+        this.cancelCf()
+      }
+    })()
+  }
+  stopCfReplay(){
+    if(this.cfReplayRaf){cancelAnimationFrame(this.cfReplayRaf);this.cfReplayRaf=null}
+    if($('cfReplayPlay'))$('cfReplayPlay').textContent='Play'
+  }
+  toggleCfReplayPlay(){
+    if(!this.cfReplayData)return
+    if(this.cfReplayRaf){this.stopCfReplay();return}
+    $('cfReplayPlay').textContent='Pause'
+    if(this.cfReplayFrame>=this.cfReplayData.frames-1)this.cfReplayFrame=0
+    let last=performance.now()
+    const tick=now=>{
+      if(!this.cfReplayData){this.stopCfReplay();return}
+      const step=Math.max(0,(now-last)/1000*60)
+      last=now
+      this.cfReplayFrame=Math.min(this.cfReplayData.frames-1,this.cfReplayFrame+step)
+      this.drawCfReplayFrame(Math.round(this.cfReplayFrame))
+      if(this.cfReplayFrame>=this.cfReplayData.frames-1){this.stopCfReplay();return}
+      this.cfReplayRaf=requestAnimationFrame(tick)
+    }
+    this.cfReplayRaf=requestAnimationFrame(tick)
+  }
+  openSideBySideReplay(modWorld,modLabel,returnTab='world'){
+    this.cancelCf()
+    this.cfReplayReturnTab=returnTab
+    this.setCfTab('replay')
+    const jobId=this.cfJobId
+    const seconds=val('horizon'), actorIdx=val('actor'), goalText=$('goalText').value.trim()
+    const passing=this.rows.filter(r=>r.id!==0&&r.score?.pass).sort((a,b)=>a.id-b.id)
+    const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
+    $('cfReplayTitle').textContent='Side-by-side · '+label(sel.id)+' ('+speed(sel)+' m/s)'
+    $('cfReplayModTitle').textContent=modLabel
+    $('cfReplayMeta').textContent='Simulating original & modified worlds on shared 60 Hz clock…'
+    $('cfDivNote').textContent='Computing divergence & timestep error…'
+    $('cfContactNote').textContent='Comparing contact timelines…'
+    const origComp=compileScenario(goalText,{engine:'rapier',world:this.world,actor:actorIdx})
+    const origSim=new Simulation(this.world,this.app.assets,this.app.views)
+    let origFrozen
+    try{origFrozen=freeze(origSim,this.world,actorIdx);origFrozen.goal=origComp.goal}finally{origSim.free()}
+    const actorId=this.world.items[actorIdx].id
+    const modActorIdx=Math.max(0,modWorld.items.findIndex(o=>o.id===actorId))
+    const modSim=new Simulation(modWorld,this.app.assets,this.app.views)
+    let modFrozen
+    try{
+      modFrozen=freeze(modSim,modWorld,modActorIdx)
+      try{modFrozen.goal=compileScenario(remapGoalText(goalText,this.world,modWorld),{engine:'rapier',world:modWorld,actor:modActorIdx}).goal}
+      catch{modFrozen.goal=null}
+    }finally{modSim.free()}
+    const w=this.cfWorker()
+    w.onmessage=({data})=>{
+      if(jobId!==this.cfJobId||!data.cfReplayPairDone)return
+      this.cancelCf()
+      const timestepErrorM=Math.max(0,...(data.sensitivity||[]).map(t=>Number(t.drift)||0))
+      const thresholdM=Math.max(0.015,timestepErrorM*1.5)
+      const origDynIds=origFrozen.dynamic.map(([idx])=>this.world.items[idx]?.id), modDynIds=modFrozen.dynamic.map(([idx])=>modWorld.items[idx]?.id)
+      const origMap=new Map(origDynIds.map((id,s)=>[id,s])), modMap=new Map(modDynIds.map((id,s)=>[id,s]))
+      const sharedDyn=origDynIds.filter(id=>modMap.has(id))
+      const nameById=new Map(this.world.items.map(o=>[o.id,o.name]))
+      const frames=Math.min(Math.floor(data.orig.poses.length/(7*Math.max(1,origDynIds.length))),Math.floor(data.mod.poses.length/(7*Math.max(1,modDynIds.length))))
+      let firstDiv=null, maxSep=0
+      const sepSeries=new Float32Array(frames)
+      for(let f=0;f<frames;f++){
+        let fm=0, fb=actorId
+        for(const id of sharedDyn){
+          const oa=(f*origDynIds.length+origMap.get(id))*7, ob=(f*modDynIds.length+modMap.get(id))*7
+          const d=Math.hypot(data.orig.poses[oa]-data.mod.poses[ob],data.orig.poses[oa+1]-data.mod.poses[ob+1],data.orig.poses[oa+2]-data.mod.poses[ob+2])
+          if(d>fm){fm=d;fb=id}
+        }
+        sepSeries[f]=fm
+        if(fm>maxSep)maxSep=fm
+        if(!firstDiv&&fm>thresholdM)firstDiv={frame:f,time:Number((f/60).toFixed(3)),distM:fm,bodyId:fb,bodyName:nameById.get(fb)||fb}
+      }
+      const normHits=(hits,items,aIdx)=>{const out=[],seen=new Map();for(const [i,tick] of hits){if(i===aIdx||!items[i])continue;const t=tick/120;const p=seen.get(items[i].id);if(p!==undefined&&t-p<0.12)continue;seen.set(items[i].id,t);out.push({id:items[i].id,name:items[i].name,time:Number(t.toFixed(4))})}return out}
+      const firstContactDiff=findFirstContactDifference(normHits(data.orig.hits,this.world.items,actorIdx),normHits(data.mod.hits,modWorld.items,modActorIdx))
+      this.cfReplayData={
+        frames,seconds,timestepErrorM,thresholdM,maxSep,sepSeries,firstDiv,firstContactDiff,
+        orig:{...data.orig,dynamicIds:origDynIds,items:this.world.items},
+        mod:{...data.mod,dynamicIds:modDynIds,items:modWorld.items},
+      }
+      $('cfReplaySeek').max=String(Math.max(0,frames-1))
+      $('cfReplayOrigTag').innerHTML='<span class="cfTag '+(data.orig.pass?'SURVIVED':'BROKEN')+'">'+(data.orig.pass?'PASS':'FAIL')+'</span>'
+      $('cfReplayModTag').innerHTML='<span class="cfTag '+(data.mod.pass===null?'INVALIDATED':data.mod.pass?'SURVIVED':'BROKEN')+'">'+(data.mod.pass===null?'INVALID':data.mod.pass?'PASS':'FAIL')+'</span>'
+      $('cfReplayMeta').textContent='Timestep error: '+(timestepErrorM*100).toFixed(2)+' cm · Divergence threshold: '+(thresholdM*100).toFixed(2)+' cm · Max sep: '+(maxSep*100).toFixed(1)+' cm'
+      const markers=[]
+      if(firstDiv){
+        const pct=((firstDiv.frame/Math.max(1,frames-1))*100).toFixed(1)
+        markers.push('<button type="button" class="cfPin div" style="left:'+pct+'%" data-jump-frame="'+firstDiv.frame+'">Div '+firstDiv.time.toFixed(2)+'s</button>')
+        $('cfDivNote').innerHTML='<b>First divergence:</b> '+firstDiv.time.toFixed(3)+' s on <b>'+escape(firstDiv.bodyName)+'</b> ('+(firstDiv.distM*100).toFixed(1)+' cm &gt; '+(thresholdM*100).toFixed(2)+' cm threshold)<br><button type="button" class="outline" id="cfJumpDiv">Jump to '+firstDiv.time.toFixed(2)+' s</button>'
+        $('cfJumpDiv').onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(firstDiv.frame)}
+      }else{
+        $('cfDivNote').innerHTML='<b>First divergence:</b> None above '+(thresholdM*100).toFixed(2)+' cm threshold (max separation '+(maxSep*100).toFixed(2)+' cm).'
+      }
+      if(firstContactDiff){
+        const cFrame=Math.max(0,Math.min(frames-1,Math.round(firstContactDiff.time*60)))
+        const pct=((cFrame/Math.max(1,frames-1))*100).toFixed(1)
+        markers.push('<button type="button" class="cfPin con" style="left:'+pct+'%" data-jump-frame="'+cFrame+'">Hit Δ '+firstContactDiff.time.toFixed(2)+'s</button>')
+        $('cfContactNote').innerHTML='<b>First contact difference:</b> '+escape(firstContactDiff.detail)+'<br><button type="button" class="outline" id="cfJumpCon">Jump to '+firstContactDiff.time.toFixed(2)+' s</button>'
+        $('cfJumpCon').onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(cFrame)}
+      }else{
+        $('cfContactNote').innerHTML='<b>First contact difference:</b> Identical contact sequence.'
+      }
+      $('cfReplayMarkers').innerHTML=markers.join('')
+      for(const btn of $('cfReplayMarkers').querySelectorAll('[data-jump-frame]')){
+        btn.onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(Number(btn.dataset.jumpFrame))}
+      }
+      this.cfReplayFrame=firstDiv?firstDiv.frame:0
+      this.drawCfReplayFrame(this.cfReplayFrame)
+    }
+    w.postMessage({cfReplayPair:{jobId,origFrozen,modFrozen,sel:{id:sel.id,vel:[...sel.vel]},seconds}})
+  }
+  drawCfReplayFrame(frame){
+    const d=this.cfReplayData
+    if(!d)return
+    const f=Math.max(0,Math.min(d.frames-1,frame))
+    this.cfReplayFrame=f
+    $('cfReplaySeek').value=String(f)
+    const sepCm=(d.sepSeries[f]*100).toFixed(1)
+    $('cfReplayClock').textContent=(f/60).toFixed(2)+' s · Δ '+sepCm+' cm'
+    // Shared orthographic projection bounds across both worlds
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+    const proj=(x,y,z)=>[x+z*0.32, y+z*0.22]
+    for(const side of [d.orig,d.mod]){
+      for(const o of side.items){const [u,v]=proj(o.pos[0],o.pos[1],o.pos[2]);minX=Math.min(minX,u-1);maxX=Math.max(maxX,u+1);minY=Math.min(minY,v-1);maxY=Math.max(maxY,v+1)}
+      for(let i=0;i<side.path.length;i+=3){const [u,v]=proj(side.path[i],side.path[i+1],side.path[i+2]);minX=Math.min(minX,u-0.5);maxX=Math.max(maxX,u+0.5);minY=Math.min(minY,v-0.5);maxY=Math.max(maxY,v+0.5)}
+    }
+    const drawSide=(canvas,side,accent,otherPath)=>{
+      const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height
+      ctx.clearRect(0,0,W,H)
+      const pad=22, sc=Math.min((W-2*pad)/Math.max(1,maxX-minX),(H-2*pad)/Math.max(1,maxY-minY))
+      const toXY=(x,y,z)=>{const [u,v]=proj(x,y,z);return [pad+(u-minX)*sc, H-pad-(v-minY)*sc]}
+      // Floor line
+      const [fx0,fy0]=toXY(minX,0,0), [fx1,fy1]=toXY(maxX,0,0)
+      ctx.strokeStyle='#d6d6cf';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx0,fy0);ctx.lineTo(fx1,fy1);ctx.stroke()
+      // Static items
+      const dynSlot=new Map(side.dynamicIds.map((id,s)=>[id,s]))
+      for(const o of side.items){
+        if(o.dynamic)continue
+        const [cx,cy]=toXY(o.pos[0],o.pos[1],o.pos[2])
+        const sw=Math.max(4,(o.size?.[0]||0.6)*sc), sh=Math.max(4,(o.size?.[1]||0.6)*sc)
+        ctx.fillStyle=(o.color||'#797c86')+'55';ctx.strokeStyle=o.color||'#5d6775';ctx.lineWidth=1.2
+        ctx.fillRect(cx-sw/2,cy-sh/2,sw,sh);ctx.strokeRect(cx-sw/2,cy-sh/2,sw,sh)
+      }
+      // Ghost trajectory of the other timeline for direct visual comparison
+      if(otherPath?.length>=6){
+        ctx.strokeStyle='#9a9aa466';ctx.setLineDash([4,4]);ctx.lineWidth=1.4;ctx.beginPath()
+        for(let i=0;i<otherPath.length;i+=3){const [px,py]=toXY(otherPath[i],otherPath[i+1],otherPath[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
+        ctx.stroke();ctx.setLineDash([])
+      }
+      // Full dashed path + live trail up to frame f
+      if(side.path.length>=6){
+        ctx.strokeStyle=accent+'55';ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.beginPath()
+        for(let i=0;i<side.path.length;i+=3){const [px,py]=toXY(side.path[i],side.path[i+1],side.path[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
+        ctx.stroke();ctx.setLineDash([])
+        const endI=Math.min(side.path.length-3,f*3)
+        ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath()
+        for(let i=0;i<=endI;i+=3){const [px,py]=toXY(side.path[i],side.path[i+1],side.path[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
+        ctx.stroke()
+      }
+      // Dynamic bodies at frame f
+      const nDyn=side.dynamicIds.length
+      for(const o of side.items){
+        const slot=dynSlot.get(o.id)
+        if(slot===undefined)continue
+        const off=(f*nDyn+slot)*7
+        const [cx,cy]=toXY(side.poses[off],side.poses[off+1],side.poses[off+2])
+        const r=Math.max(4,((o.size?.[0]||0.5)/2)*sc)
+        ctx.fillStyle=o.color||accent;ctx.strokeStyle='#171913';ctx.lineWidth=1.2
+        ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke()
+        if(d.firstDiv&&f>=d.firstDiv.frame&&o.id===d.firstDiv.bodyId){
+          ctx.strokeStyle='#d9381e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r+5,0,Math.PI*2);ctx.stroke()
+        }
+      }
+    }
+    drawSide($('cfCanvasOrig'),d.orig,'#2c5cc5',d.mod.path)
+    drawSide($('cfCanvasMod'),d.mod,'#d95f18',d.orig.path)
   }
   free(){
     this.cancelCf()

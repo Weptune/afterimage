@@ -219,6 +219,7 @@ export function buildPrompt(input, seed){
       )
       return {...compiled,assumptions:local.assumptions}
     }
-    throw Error(local.reason||legacyErr.message)
+    if(local.reason&&!/^Could not map prompt/.test(local.reason))throw Error(local.reason)
+    throw legacyErr
   }
 }
