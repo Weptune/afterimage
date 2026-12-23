@@ -1,0 +1,760 @@
+[
+  {
+    "id": "alt_01_orig", "pairId": "p01", "role": "original", "group": "known_altered",
+    "prompt": "A bowling lane with ten pins and a heavy ball. Knock over all the pins.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_01_mod", "pairId": "p01", "role": "altered", "group": "known_altered",
+    "prompt": "A bowling lane with ten pins and a heavy ball. Knock over exactly one pin.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_02_orig", "pairId": "p02", "role": "original", "group": "known_altered",
+    "prompt": "A bowling lane with ten pins and a heavy ball. Knock over all the pins.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_02_mod", "pairId": "p02", "role": "altered", "group": "known_altered",
+    "prompt": "A bowling lane with ten pins and a box in front of them. Hit the box.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }, { "nameRe": "\\bbox\\b", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_03_orig", "pairId": "p03", "role": "original", "group": "known_altered",
+    "prompt": "A staircase with a ball at the top. Get the ball to the bottom.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "step|stair", "min": 4 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_03_mod", "pairId": "p03", "role": "altered", "group": "known_altered",
+    "prompt": "A staircase with a ball at the top and a wall at the bottom. Hit the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "step|stair", "min": 4 }, { "nameRe": "\\bwall\\b", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_04_orig", "pairId": "p04", "role": "original", "group": "known_altered",
+    "prompt": "A seesaw with a heavy box on one end and a ball on the other. Launch the ball.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Box", "min": 2, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_04_mod", "pairId": "p04", "role": "altered", "group": "known_altered",
+    "prompt": "A seesaw with a red box on one end and two balls on the other. Knock the red box off.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 2, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "box", "min": 1, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_05_orig", "pairId": "p05", "role": "original", "group": "known_altered",
+    "prompt": "A pool table with six balls. Hit the red ball into the corner pocket.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 6, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "pocket", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_05_mod", "pairId": "p05", "role": "altered", "group": "known_altered",
+    "prompt": "A pool table with six balls. Hit the red ball without touching any other ball.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 6, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_06_orig", "pairId": "p06", "role": "original", "group": "known_altered",
+    "prompt": "A football pitch with a goal and a goalkeeper. Score a goal.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "keeper|goalkeeper", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_06_mod", "pairId": "p06", "role": "altered", "group": "known_altered",
+    "prompt": "A football pitch with a goal and no goalkeeper. Score a goal.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "forbiddenMatches": [{ "nameRe": "keeper|goalkeeper|goalie|defender" }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_07_orig", "pairId": "p07", "role": "original", "group": "known_altered",
+    "prompt": "A football pitch with a goal and a goalkeeper. Score a goal.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "keeper|goalkeeper", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_07_mod", "pairId": "p07", "role": "altered", "group": "known_altered",
+    "prompt": "A football pitch with a goal and three defenders. Score a goal.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "defender", "min": 3 }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_08_orig", "pairId": "p08", "role": "original", "group": "known_altered",
+    "prompt": "A basketball hoop 5 m away and a ball. Throw the ball through the hoop.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "hoop", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_08_mod", "pairId": "p08", "role": "altered", "group": "known_altered",
+    "prompt": "A basketball hoop 5 m away, a ball and a wall between them. Throw the ball through the hoop.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "\\bwall\\b", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "hoop", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_09_orig", "pairId": "p09", "role": "original", "group": "known_altered",
+    "prompt": "A ball and a trampoline, with a target on a high platform. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "trampoline", "min": 1 }, { "nameRe": "platform", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_09_mod", "pairId": "p09", "role": "altered", "group": "known_altered",
+    "prompt": "A trampoline and a ball, with a target on the floor. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "trampoline", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "forbiddenMatches": [{ "nameRe": "high platform" }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_10_orig", "pairId": "p10", "role": "original", "group": "known_altered",
+    "prompt": "A windy bridge with a ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minFields": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_10_mod", "pairId": "p10", "role": "altered", "group": "known_altered",
+    "prompt": "A windy bridge with a ball, a target and three boxes. Move the boxes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Box", "min": 3, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minFields": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_11_orig", "pairId": "p11", "role": "original", "group": "known_altered",
+    "prompt": "A maze with a ball and a target. Hit the target through the maze.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "opening|doorway", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_11_mod", "pairId": "p11", "role": "altered", "group": "known_altered",
+    "prompt": "A maze with two balls and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 2, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_12_orig", "pairId": "p12", "role": "original", "group": "known_altered",
+    "prompt": "A windmill blocking a target, and a ball. Hit the target without touching the blade.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "blade|windmill", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_12_mod", "pairId": "p12", "role": "altered", "group": "known_altered",
+    "prompt": "A windmill with a ball and a row of 4 dominoes. Knock over the dominoes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "blade|windmill", "min": 1 }, { "nameRe": "domino", "min": 4, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_13_orig", "pairId": "p13", "role": "original", "group": "known_altered",
+    "prompt": "A ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_13_mod", "pairId": "p13", "role": "altered", "group": "known_altered",
+    "prompt": "A ball and a target. Travel 2 m without touching the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_14_orig", "pairId": "p14", "role": "original", "group": "known_altered",
+    "prompt": "A ball, a wall and a target. Hit the target without touching the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_14_mod", "pairId": "p14", "role": "altered", "group": "known_altered",
+    "prompt": "A ball, a wall and a target. Hit the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_15_orig", "pairId": "p15", "role": "original", "group": "known_altered",
+    "prompt": "A ball and a target 6 m away. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 4.8, "max": 7.2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_15_mod", "pairId": "p15", "role": "altered", "group": "known_altered",
+    "prompt": "A ball and a target 6 m away on a hill. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "hill|terrain|slope|ramp", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_16_orig", "pairId": "p16", "role": "original", "group": "known_altered",
+    "prompt": "A ball and a target 5 m away. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_16_mod", "pairId": "p16", "role": "altered", "group": "known_altered",
+    "prompt": "A ball, a target and a sleeping cat. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "cat", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_17_orig", "pairId": "p17", "role": "original", "group": "known_altered",
+    "prompt": "A room with a doorway, a ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "doorway", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_17_mod", "pairId": "p17", "role": "altered", "group": "known_altered",
+    "prompt": "A room with a doorway, a ball, a target and a giraffe. Hit the giraffe.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "giraffe", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "doorway", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_18_orig", "pairId": "p18", "role": "original", "group": "known_altered",
+    "prompt": "A ball, a ramp and a stack of 5 blocks. Move at least 3 blocks.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 1 }, { "kind": "Box", "min": 5, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "alt_18_mod", "pairId": "p18", "role": "altered", "group": "known_altered",
+    "prompt": "A tower of 5 blocks and a ball on a ramp behind a fence. Hit the fence.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 1 }, { "kind": "Box", "min": 5, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "fence", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+
+  {
+    "id": "fresh_01_orig", "pairId": "f01", "role": "original", "group": "fresh",
+    "prompt": "A shelf with four books and a marble. Knock the last book over.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "shelf", "min": 1 }, { "nameRe": "book", "min": 4, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_01_mod", "pairId": "f01", "role": "altered", "group": "fresh",
+    "prompt": "A shelf with six books and a marble. Knock the first book over.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "shelf", "min": 1 }, { "nameRe": "book", "min": 6, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_02_orig", "pairId": "f02", "role": "original", "group": "fresh",
+    "prompt": "A ball at the top of a hill and a bucket at the bottom. Get the ball into the bucket.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bucket", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_02_mod", "pairId": "f02", "role": "altered", "group": "fresh",
+    "prompt": "A ball at the top of a hill, a wall midway, and a bucket at the bottom. Finish inside the bucket.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bucket", "min": 1 }, { "nameRe": "wall", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_03_orig", "pairId": "f03", "role": "original", "group": "fresh",
+    "prompt": "Three stacked crates next to a barrel. Push the barrel into the crates.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "crate", "min": 3, "dynamic": true }, { "nameRe": "barrel", "min": 1, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_03_mod", "pairId": "f03", "role": "altered", "group": "fresh",
+    "prompt": "Five stacked crates next to a barrel. Push the barrel into the crates.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "crate", "min": 5, "dynamic": true }, { "nameRe": "barrel", "min": 1, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_04_orig", "pairId": "f04", "role": "original", "group": "fresh",
+    "prompt": "A mini golf course with a hole and two walls. Putt the ball into the hole.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 2 }],
+      "requiredOpenings": [{ "kindRe": "pocket|hole|opening", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_04_mod", "pairId": "f04", "role": "altered", "group": "fresh",
+    "prompt": "A mini golf course with a hole and three walls. Putt the ball into the hole.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 3 }],
+      "requiredOpenings": [{ "kindRe": "pocket|hole|opening", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_05_orig", "pairId": "f05", "role": "original", "group": "fresh",
+    "prompt": "A narrow gap between two boxes and a target behind it. Send the ball through the gap.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "box", "min": 2 }, { "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "opening|doorway|gap", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_05_mod", "pairId": "f05", "role": "altered", "group": "fresh",
+    "prompt": "A narrow gap between two boxes and a target behind it. Hit the target without going through the gap.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "box", "min": 2 }, { "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "opening|doorway|gap", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_06_orig", "pairId": "f06", "role": "original", "group": "fresh",
+    "prompt": "A ladder leaning against a wall. Knock the ladder down.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "ladder", "min": 1, "dynamic": true }, { "nameRe": "wall", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_06_mod", "pairId": "f06", "role": "altered", "group": "fresh",
+    "prompt": "A ladder leaning against a wall and a box beside it. Hit the box without touching the ladder.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "ladder", "min": 1 }, { "nameRe": "wall", "min": 1 }, { "nameRe": "box", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_07_orig", "pairId": "f07", "role": "original", "group": "fresh",
+    "prompt": "An air hockey table with a puck and two goals. Score in the far goal.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "puck", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_07_mod", "pairId": "f07", "role": "altered", "group": "fresh",
+    "prompt": "An air hockey table with a puck, two goals and a center bumper. Score in the far goal.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "puck", "min": 1, "dynamic": true }, { "nameRe": "bumper", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_08_orig", "pairId": "f08", "role": "original", "group": "fresh",
+    "prompt": "A marble on a tilted board with three pegs. Reach the bottom edge.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "peg", "min": 3 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_08_mod", "pairId": "f08", "role": "altered", "group": "fresh",
+    "prompt": "A marble on a tilted board with five pegs. Reach the bottom edge.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "peg", "min": 5 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_09_orig", "pairId": "f09", "role": "original", "group": "fresh",
+    "prompt": "A row of bottles on a fence and a baseball. Knock off the middle bottle.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bottle", "min": 3, "dynamic": true }, { "nameRe": "fence", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_09_mod", "pairId": "f09", "role": "altered", "group": "fresh",
+    "prompt": "A row of 5 bottles on a fence and a baseball. Knock off the first bottle.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bottle", "min": 5, "dynamic": true }, { "nameRe": "fence", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_10_orig", "pairId": "f10", "role": "original", "group": "fresh",
+    "prompt": "A swinging gate in front of a target. Hit the target after the gate opens.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "gate", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_10_mod", "pairId": "f10", "role": "altered", "group": "fresh",
+    "prompt": "A swinging gate in front of a target. Hit the gate.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "gate", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_11_orig", "pairId": "f11", "role": "original", "group": "fresh",
+    "prompt": "A cone balanced on a box and a ball. Knock the cone off the box.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Cone", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "box", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_11_mod", "pairId": "f11", "role": "altered", "group": "fresh",
+    "prompt": "Two cones balanced on a box and a ball. Knock both cones off the box.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Cone", "min": 2, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "box", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_12_orig", "pairId": "f12", "role": "original", "group": "fresh",
+    "prompt": "A bridge with a missing section and a ball. Jump the gap.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_12_mod", "pairId": "f12", "role": "altered", "group": "fresh",
+    "prompt": "A bridge with a missing section, a ball and a target on the far side. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 2 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_13_orig", "pairId": "f13", "role": "original", "group": "fresh",
+    "prompt": "A crate hanging from a rope above a target. Swing the crate into the target.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "crate", "min": 1, "dynamic": true }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_13_mod", "pairId": "f13", "role": "altered", "group": "fresh",
+    "prompt": "A heavy crate hanging from a rope above two targets. Swing the crate into Target 1.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "crate", "min": 1, "dynamic": true }, { "nameRe": "target", "min": 2 }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_14_orig", "pairId": "f14", "role": "original", "group": "fresh",
+    "prompt": "A turntable with a box on it. Slide the box off.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "turntable|disc|disk", "min": 1 }, { "nameRe": "box", "min": 1, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_14_mod", "pairId": "f14", "role": "altered", "group": "fresh",
+    "prompt": "A turntable with two boxes on it. Move at least 1 box.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "turntable|disc|disk", "min": 1 }, { "nameRe": "box", "min": 2, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_15_orig", "pairId": "f15", "role": "original", "group": "fresh",
+    "prompt": "Two ramps facing each other with a ball in the middle. Make the ball go up both ramps.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_15_mod", "pairId": "f15", "role": "altered", "group": "fresh",
+    "prompt": "Two ramps facing each other with a ball in the middle and a target on the right ramp. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 2 }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_16_orig", "pairId": "f16", "role": "original", "group": "fresh",
+    "prompt": "An L-shaped corridor with a ball and a target around the corner. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall|corridor", "min": 4 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_16_mod", "pairId": "f16", "role": "altered", "group": "fresh",
+    "prompt": "An L-shaped corridor with a ball, a pillar at the corner and a target around the corner. Hit the target without touching the pillar.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall|corridor", "min": 4 }, { "nameRe": "pillar", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_17_orig", "pairId": "f17", "role": "original", "group": "fresh",
+    "prompt": "A chair with a book on the seat. Knock the book onto the floor.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "chair|seat", "min": 1 }, { "nameRe": "book", "min": 1, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_17_mod", "pairId": "f17", "role": "altered", "group": "fresh",
+    "prompt": "A chair with two books on the seat. Knock both books onto the floor.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "chair|seat", "min": 1 }, { "nameRe": "book", "min": 2, "dynamic": true }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_18_orig", "pairId": "f18", "role": "original", "group": "fresh",
+    "prompt": "A plank across two boxes with a ball on it. Drop the ball off the plank.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "plank", "min": 1 }, { "nameRe": "box", "min": 2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_18_mod", "pairId": "f18", "role": "altered", "group": "fresh",
+    "prompt": "A plank across two boxes with a ball on it and a target on the floor. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "plank", "min": 1 }, { "nameRe": "box", "min": 2 }, { "nameRe": "target", "min": 1 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_19_orig", "pairId": "f19", "role": "original", "group": "fresh",
+    "prompt": "Fire the ball at the target. A ball and a target 5 m away.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 3.8, "max": 6.2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_19_mod", "pairId": "f19", "role": "altered", "group": "fresh",
+    "prompt": "Fire the ball at the target without touching the wall. A ball, a 2 m tall wall 3 m away and a target 3 m beyond the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "wall", "min": 1 }],
+      "requiredSize": [{ "nameRe": "wall", "axis": 1, "min": 1.8, "max": 2.2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_20_orig", "pairId": "f20", "role": "original", "group": "fresh",
+    "prompt": "A ball and a target 5 m away. Fire the ball at the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 3.8, "max": 6.2 }],
+      "userGoalMustHold": true
+    }
+  },
+  {
+    "id": "fresh_20_mod", "pairId": "f20", "role": "altered", "group": "fresh",
+    "prompt": "A heavy ball and a target 8 m away. Fire the ball at the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 6.8, "max": 9.2 }],
+      "userGoalMustHold": true
+    }
+  },
+
+  {
+    "id": "unsup_01", "role": "unsupported", "group": "unsupported",
+    "prompt": "A boat floating on water.",
+    "checks": { "expectRefusal": { "category": "water_buoyancy", "reasonRe": "water|fluid|buoyancy" } }
+  },
+  {
+    "id": "unsup_02", "role": "unsupported", "group": "unsupported",
+    "prompt": "A robot arm next to a conveyor belt with parcels. Push the red parcel into the bin.",
+    "checks": { "expectRefusal": { "category": "actuated_machinery", "reasonRe": "robot arm|conveyor" } }
+  },
+  {
+    "id": "unsup_03", "role": "unsupported", "group": "unsupported",
+    "prompt": "A castle with four towers and a catapult. Destroy a tower.",
+    "checks": { "expectRefusal": { "category": "breakage_destruction", "reasonRe": "break|fracture|destroy" } }
+  },
+  {
+    "id": "unsup_04", "role": "unsupported", "group": "unsupported",
+    "prompt": "A warehouse with shelves and a forklift. Move the pallet.",
+    "checks": { "expectRefusal": { "category": "actuated_vehicle", "reasonRe": "forklift|vehicle|actuated" } }
+  },
+  {
+    "id": "unsup_05", "role": "unsupported", "group": "unsupported",
+    "prompt": "A silk flag waving in the wind next to a flagpole.",
+    "checks": { "expectRefusal": { "category": "cloth", "reasonRe": "cloth|fabric|flag|soft" } }
+  },
+  {
+    "id": "unsup_06", "role": "unsupported", "group": "unsupported",
+    "prompt": "A glass vase on a shelf and a ball. Shatter the vase.",
+    "checks": { "expectRefusal": { "category": "breakage_destruction", "reasonRe": "shatter|break|fracture" } }
+  },
+  {
+    "id": "unsup_07", "role": "unsupported", "group": "unsupported",
+    "prompt": "A submarine diving under water toward a reef.",
+    "checks": { "expectRefusal": { "category": "water_buoyancy", "reasonRe": "water|fluid|buoyancy" } }
+  },
+  {
+    "id": "unsup_08", "role": "unsupported", "group": "unsupported",
+    "prompt": "A rubber balloon inflating until it pops.",
+    "checks": { "expectRefusal": { "category": "soft_body", "reasonRe": "soft|balloon|inflat|pop" } }
+  },
+  {
+    "id": "unsup_09", "role": "unsupported", "group": "unsupported",
+    "prompt": "A campfire melting an ice cube into a puddle.",
+    "checks": { "expectRefusal": { "category": "thermal_fluid", "reasonRe": "melt|fire|heat|water|thermal" } }
+  },
+  {
+    "id": "unsup_10", "role": "unsupported", "group": "unsupported",
+    "prompt": "A cloth curtain hanging in front of a target. Push the ball through the curtain.",
+    "checks": { "expectRefusal": { "category": "cloth", "reasonRe": "cloth|fabric|curtain|soft" } }
+  },
+  {
+    "id": "unsup_11", "role": "unsupported", "group": "unsupported",
+    "prompt": "A drone flying around three trees to land on a helipad.",
+    "checks": { "expectRefusal": { "category": "actuated_vehicle", "reasonRe": "drone|actuated|propeller" } }
+  }
+]
