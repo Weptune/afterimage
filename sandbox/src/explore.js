@@ -10,6 +10,8 @@ import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.j
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
 import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText } from './counterfactual.js'
 import { compileScenario } from './scenario.js'
+import { describe as describeWorld } from './interchange.js'
+import { preflightRapier } from './preflight.js'
 
 const val=id=>Number($(id).value)
 const label=id=>id===0?'Original':'#'+String(id).padStart(3,'0')
@@ -682,8 +684,11 @@ export class Explorer {
       format:'afterimage-counterfactual-comparison',
       version:1,
       worldFingerprint:base.worldFingerprint||this.cfInterventions?.worldFingerprint||worldFingerprint(this.world),
+      poolFingerprint:base.poolFingerprint||null,
       worldName:this.world.name,
+      baselineWorld:describeWorld(this.world),
       actorId:this.actor.id,
+      actorIndex:val('actor'),
       actorName:this.actor.name,
       horizon:val('horizon'),
       items:this.world.items.map(o=>({id:o.id,name:o.name,dynamic:o.dynamic,mass:o.mass})),
@@ -872,7 +877,9 @@ export class Explorer {
         this.cancelCf()
         $('cfDialog').close()
         if(this.replan&&entry?.modifiedWorld){
-          this.replan(entry.modifiedWorld,goalText,replanOpts(false))
+          // Remap #N references by stable body ID (replacing deleted ones with [removed: Name]) so numbers never shift silently!
+          const remappedGoal=remapGoalText(goalText,this.world,entry.modifiedWorld)
+          this.replan(entry.modifiedWorld,remappedGoal,replanOpts(false))
         }
       }
     }
@@ -916,11 +923,13 @@ export class Explorer {
       results:ivs.map(iv=>({id:iv.id,label:iv.label,summary:iv.summary,pending:true})),
     }
     let origRatePass=null, origPath=null, idx=0, curSpec=null
+    let basePreflightIssues=null
     const stepNext=()=>{
       if(jobId!==this.cfJobId)return
+      if(basePreflightIssues===null)basePreflightIssues=preflightRapier(this.world,{tol:.005,assets:this.app.assets})
       while(idx<ivs.length){
         const iv=ivs[idx]
-        const prep=prepareSingleIntervention(this.world,actorIdx,goalText,origComp,iv,testedPoolIds,this.app.assets)
+        const prep=prepareSingleIntervention(this.world,actorIdx,goalText,origComp,iv,testedPoolIds,this.app.assets,basePreflightIssues)
         if(prep.done){
           rep.results[idx]={...prep.result,originalRates:origRatePass}
           idx++

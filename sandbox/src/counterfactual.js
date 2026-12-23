@@ -13,6 +13,7 @@ import { compileScenario } from './scenario.js'
 import { removeBody } from './systems.js'
 import { resolveLiveApertures, syncLiveApertures } from './apertures.js'
 import { preflightGeometry, preflightRapier } from './preflight.js'
+import { describe } from './interchange.js'
 
 const round3 = x => Number(x.toFixed(3))
 
@@ -67,24 +68,68 @@ export function remapGoalText(goalText, origWorld, modWorld) {
   const idToNewNum = new Map(modWorld.items.map((o, i) => [o.id, i + 1]))
   return goalText.replace(/#(\d+)\b/g, (match, digits) => {
     const oldItem = origWorld.items[Number(digits) - 1]
-    if (!oldItem) return match
+    if (!oldItem) return `[missing: #${digits}]`
     const newNum = idToNewNum.get(oldItem.id)
-    return newNum != null ? '#' + newNum : match
+    // Never return an old #N that now points at a different body!
+    return newNum != null ? '#' + newNum : `[removed: ${oldItem.name}]`
   })
 }
 
+function fnv1a(text) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+// Content- and item-order-based deterministic fingerprint (ignores random body UUIDs!)
 export function worldFingerprint(world) {
+  const idToIdx = new Map(world.items.map((o, i) => [o.id, i]))
+  const mapId = id => idToIdx.get(id) ?? -1
+  const systems = world.systems
+    ? {
+        joints: (world.systems.joints ?? []).map(j => [j.type, mapId(j.a), mapId(j.b), j.anchorA, j.anchorB, j.axis ?? null]),
+        fields: (world.systems.fields ?? []).map(f => [f.type, f.enabled, f.center, f.size, f.acceleration]),
+        agents: (world.systems.agents ?? []).map(a =>
+          a.type === 'follow'
+            ? [a.type, mapId(a.body), mapId(a.target), a.axis, a.limit]
+            : [a.type, mapId(a.body), a.axis, a.origin, a.amplitude, a.frequency, a.phase, a.limit, Boolean(a.allowStaticContact)]
+        ),
+      }
+    : null
   const text = JSON.stringify({
     name: world.name,
     gravity: world.gravity,
     floor: world.floor,
-    items: world.items.map(o => [o.id, o.kind, o.name, o.pos, o.size, o.rot, o.dynamic, o.mass, o.friction, o.bounce, o.vel, o.spin]),
-    systems: world.systems ?? null,
-    apertures: resolveLiveApertures(world).map(a => [a.id, a.valid, a.plane, a.xMin, a.xMax, a.yMin, a.yMax, a.zMin, a.zMax]),
+    items: world.items.map(o => [o.kind, o.name, o.pos, o.size, o.rot, o.dynamic, o.mass, o.friction, o.bounce, o.vel, o.spin ?? null, o.color ?? null, o.asset ?? null, o.box ?? null]),
+    systems,
+    apertures: resolveLiveApertures(world).map(a => [a.name, a.kind, a.valid, a.plane, a.xMin, a.xMax, a.yMin, a.yMax, a.zMin, a.zMax]),
   })
-  let h = 2166136261
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
-  return 'wf-' + (h >>> 0).toString(16).padStart(8, '0')
+  return 'wf-' + fnv1a(text)
+}
+
+export function poolFingerprint(pool) {
+  return 'pf-' + fnv1a(JSON.stringify(pool.map(a => [a.id, a.vel])))
+}
+
+function issueKey(issue) {
+  const pair = [issue.a, issue.b].sort().join('|')
+  return `${issue.kind}|${pair}`
+}
+
+export function diffPreflightIssues(baseIssues, modIssues, tolDelta = 0.002) {
+  const baseMap = new Map()
+  for (const iss of baseIssues) {
+    const k = issueKey(iss)
+    baseMap.set(k, Math.max(baseMap.get(k) ?? 0, iss.depth ?? 0))
+  }
+  const introduced = []
+  const preExisting = []
+  for (const iss of modIssues) {
+    const k = issueKey(iss)
+    if (!baseMap.has(k) || (iss.depth ?? 0) > baseMap.get(k) + tolDelta) introduced.push(iss)
+    else preExisting.push(iss)
+  }
+  return { introduced, preExisting }
 }
 
 export function needsDedicatedPass(goal) {
@@ -98,7 +143,8 @@ export function prepareObjectiveComparison(world, actorIndex, actions, objective
   if (!baseActor?.dynamic) throw Error('Select a dynamic launch object before comparing objectives.')
   const pool = actions.filter(a => a.id !== 0).map(a => ({ id: a.id, vel: [...a.vel] }))
   const fp = worldFingerprint(world)
-  const cacheKey = (g, swap) => `${fp}|${baseActor.id}|${seconds}|${pool.length}|${swap ? 1 : 0}|${g}`
+  const pfp = poolFingerprint(pool)
+  const cacheKey = (g, swap) => `${fp}|${pfp}|${actorIndex}|${seconds}|${swap ? 1 : 0}|${g}`
   const entries = []
   const uncached = []
   for (let i = 0; i < objectives.length; i++) {
@@ -174,8 +220,11 @@ export function prepareObjectiveComparison(world, actorIndex, actions, objective
         ? `Same ${pool.length} velocities re-scored without replanning (120 Hz · actor swap enabled).`
         : `Same ${pool.length} velocities re-scored on ${baseActor.name} without replanning (120 Hz).`,
       worldFingerprint: fp,
+      poolFingerprint: pfp,
       worldName: world.name,
+      baselineWorld: describe(world),
       actorId: baseActor.id,
+      actorIndex,
       actorName: baseActor.name,
       allowActorSwap,
       poolSize: pool.length,
@@ -430,6 +479,8 @@ export function buildInterventions(world, actorIndex) {
         const mx = round3((a.pos[0] + t.pos[0]) * 0.5)
         const mz = round3((a.pos[2] + t.pos[2]) * 0.5)
         const candidates = [[0, 0], [-1.2, 0], [1.2, 0], [-2.0, 0], [2.0, 0]]
+        const baseGeomIssues = preflightGeometry(w, { tol: 0.004 })
+        const baseRapIssues = preflightRapier(w, { tol: 0.005, assets })
         for (const [dx, dz] of candidates) {
           const px = round3(mx + dx), pz = round3(mz + dz)
           const pillar = make('Cylinder', [px, 1.05, pz], {
@@ -438,18 +489,17 @@ export function buildInterventions(world, actorIndex) {
             color: '#c84b28',
             dynamic: false,
           })
-          // Ensure pillar stays clear of every existing body (including static dividers and dynamic targets!)
+          // Ensure pillar stays clear of every existing body (only blocking conflicts involving the new pillar!)
           const probeWorld = structuredClone(w)
           probeWorld.items.push(pillar)
-          // Treat pillar as dynamic temporarily in preflightGeometry so static-static overlap with walls/dividers is ALSO checked!
           const staticConflict = probeWorld.items.slice(0, -1).some(o => {
             const pDyn = { ...pillar, dynamic: true }
             const testW = { ...probeWorld, items: [o, pDyn] }
             return preflightGeometry(testW, { tol: 0.004 }).length > 0
           })
           if (staticConflict) continue
-          if (preflightGeometry(probeWorld, { tol: 0.004 }).length > 0) continue
-          if (preflightRapier(probeWorld, { tol: 0.005, assets }).length > 0) continue
+          if (diffPreflightIssues(baseGeomIssues, preflightGeometry(probeWorld, { tol: 0.004 })).introduced.length > 0) continue
+          if (diffPreflightIssues(baseRapIssues, preflightRapier(probeWorld, { tol: 0.005, assets })).introduced.length > 0) continue
           w.items.push(pillar)
           return {
             ok: true,
@@ -539,13 +589,14 @@ export function classifyPairedRates(origRates, modRates) {
   return 'STILL_UNSOLVED'
 }
 
-export function prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets = new Map()) {
+export function prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets = new Map(), basePreflightIssues = null) {
   const actorId = world.items[actorIndex].id
+  const baseIssues = basePreflightIssues ?? preflightRapier(world, { tol: 0.005, assets })
   const modWorld = structuredClone(world)
   const applied = iv.apply(modWorld, assets) || { ok: true, summary: iv.summary, noOp: false, effective: null }
   syncLiveApertures(modWorld)
   const effSummary = applied.summary ?? iv.summary
-  const makeStatic = (status, reason, { compileWarning = null, modifiedWorld = null, effective = applied.effective ?? null } = {}) => ({
+  const makeStatic = (status, reason, { compileWarning = null, modifiedWorld = null, effective = applied.effective ?? null, existingConflicts = [] } = {}) => ({
     done: true,
     result: {
       id: iv.id, label: iv.label, summary: effSummary, effective,
@@ -553,17 +604,18 @@ export function prepareSingleIntervention(world, actorIndex, goalText, origComp,
       selectedPass120: null, selectedPassAllRates: false, rates: null,
       pathShiftCm: null, survivedCount: null, survivedIds: [],
       testedCount: testedPoolIds.length, testedPoolIds,
-      reason, compileWarning, modifiedWorld,
+      reason, compileWarning, existingConflicts, modifiedWorld,
     },
   })
   if (applied.ok === false) return makeStatic('UNAVAILABLE', applied.reason || 'Intervention unavailable on this layout.', { effective: null })
-  const preIssues = preflightRapier(modWorld, { tol: 0.005, assets })
-  if (preIssues.length) {
-    const top = preIssues[0]
-    return makeStatic('UNAVAILABLE', `Edited world failed physical preflight: ${top.a} conflicts with ${top.b} (${(top.depth * 100).toFixed(1)} cm, ${top.kind}).`)
+  const modIssues = preflightRapier(modWorld, { tol: 0.005, assets })
+  const { introduced, preExisting } = diffPreflightIssues(baseIssues, modIssues)
+  if (introduced.length) {
+    const top = introduced[0]
+    return makeStatic('UNAVAILABLE', `Edit introduced physical conflict: ${top.a} conflicts with ${top.b} (${(top.depth * 100).toFixed(1)} cm, ${top.kind}).`, { existingConflicts: preExisting })
   }
   const remapped = remapGoalByIds(world, origComp.goal, modWorld, actorId)
-  if (remapped.error) return makeStatic('INVALIDATED', remapped.error, { compileWarning: remapped.error, modifiedWorld: modWorld })
+  if (remapped.error) return makeStatic('INVALIDATED', remapped.error, { compileWarning: remapped.error, modifiedWorld: modWorld, existingConflicts: preExisting })
   let compileWarning = null
   try {
     compileScenario(remapGoalText(goalText, world, modWorld), { engine: 'rapier', world: modWorld, actor: remapped.actorIndex })
@@ -571,7 +623,7 @@ export function prepareSingleIntervention(world, actorIndex, goalText, origComp,
     compileWarning = e.message
   }
   if (compileWarning) {
-    return makeStatic('INVALIDATED', `Objective invalidated (not a physics failure): ${compileWarning}`, { compileWarning, modifiedWorld: modWorld })
+    return makeStatic('INVALIDATED', `Objective invalidated (not a physics failure): ${compileWarning}`, { compileWarning, modifiedWorld: modWorld, existingConflicts: preExisting })
   }
   const modSim = createSim(modWorld, assets)
   let modFrozen
@@ -585,6 +637,7 @@ export function prepareSingleIntervention(world, actorIndex, goalText, origComp,
     done: false,
     id: iv.id, label: iv.label, summary: effSummary,
     effective: applied.effective ?? null, noOp: Boolean(applied.noOp),
+    existingConflicts: preExisting,
     modWorld, modFrozen, testedPoolIds,
   }
 }
@@ -594,7 +647,7 @@ export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShif
   const status = classifyPairedRates(origRatePass, ratePass)
   const failedTests = tests0.filter(t => !t.pass).map(t => t.detail)
   const passTests = tests0.map(t => t.detail).join(' · ')
-  const reason = status === 'SURVIVED'
+  const baseReason = status === 'SURVIVED'
     ? passTests
     : status === 'RESCUED'
       ? `Rescued (failed original → passed modified): ${passTests}`
@@ -603,6 +656,9 @@ export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShif
         : status === 'TIMESTEP_SENSITIVE'
           ? `Rate mismatch (orig ${fmtRates(origRatePass)} → mod ${fmtRates(ratePass)}): ${failedTests.join(' · ') || passTests}`
           : (failedTests.join(' · ') || 'Failed at finer physics rate (240/480 Hz)')
+  const preNote = spec.existingConflicts?.length
+    ? ` [Note: ${spec.existingConflicts.length} pre-existing overlap${spec.existingConflicts.length === 1 ? '' : 's'} unchanged (${spec.existingConflicts[0].a}/${spec.existingConflicts[0].b})]`
+    : ''
   return {
     id: spec.id,
     label: spec.label,
@@ -619,7 +675,8 @@ export function finalizeInterventionRun(spec, origRatePass, { ratePass, pathShif
     survivedIds,
     testedCount: spec.testedPoolIds.length,
     testedPoolIds: spec.testedPoolIds,
-    reason,
+    reason: baseReason + preNote,
+    existingConflicts: spec.existingConflicts ?? [],
     compileWarning: null,
     modifiedWorld: spec.modWorld,
   }
@@ -653,9 +710,10 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
     origSim.free()
   }
 
+  const basePreflightIssues = preflightRapier(world, { tol: 0.005, assets })
   const results = []
   for (const iv of interventions) {
-    const prep = prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets)
+    const prep = prepareSingleIntervention(world, actorIndex, goalText, origComp, iv, testedPoolIds, assets, basePreflightIssues)
     if (prep.done) {
       results.push({ ...prep.result, originalRates: origRatePass })
       continue
@@ -676,8 +734,11 @@ export function compareWorldInterventions(world, actorIndex, goalText, selectedA
     mode: 'counterfactual-interventions',
     worldFingerprint: worldFingerprint(world),
     worldName: world.name,
+    baselineWorld: describe(world),
     actorId,
+    actorIndex,
     actorName: actorObj.name,
+    existingConflicts: basePreflightIssues,
     goal: goalText,
     selectedId: sel.id,
     selectedVel: sel.vel,
