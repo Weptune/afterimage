@@ -30,8 +30,6 @@ export function defaultFlipParams(world, actorIndex) {
   const actor = world.items[actorIndex]
   const baseG = world.gravity ?? 9.81
   const baseM = actor?.mass ?? 2.0
-  const baseF = actor?.friction ?? 0.4
-  const baseB = actor?.bounce ?? 0.4
   const fields = world.systems?.fields || []
   const windIdx = fields.findIndex(f => Array.isArray(f.acceleration) || Array.isArray(f.force))
   const windVec = windIdx >= 0 ? (fields[windIdx].acceleration || fields[windIdx].force) : null
@@ -59,21 +57,21 @@ export function defaultFlipParams(world, actorIndex) {
     },
     {
       id: 'friction',
-      label: 'Surface friction',
-      unit: 'μ',
-      baseline: round3(baseF),
+      label: 'Friction scale (all surfaces)',
+      unit: '×',
+      baseline: 1.0,
       min: 0.0,
-      max: 1.5,
-      tol: 0.015,
+      max: 3.0,
+      tol: 0.025,
     },
     {
       id: 'bounce',
-      label: 'Bounce (restitution)',
-      unit: 'e',
-      baseline: round3(baseB),
+      label: 'Bounce scale (all surfaces)',
+      unit: '×',
+      baseline: 1.0,
       min: 0.0,
-      max: 1.0,
-      tol: 0.015,
+      max: 2.5,
+      tol: 0.025,
     },
     {
       id: 'wind',
@@ -109,16 +107,20 @@ export function applyParamValue(world, actorIndex, paramSpec, value) {
   } else if (paramSpec.id === 'mass') {
     if (actor) actor.mass = Math.max(0.05, Number(value))
   } else if (paramSpec.id === 'friction') {
-    const f = Math.max(0, Number(value))
-    if (actor) actor.friction = f
-    for (const o of next.items) {
-      if (!o.dynamic || /road|lane|deck|pitch|bed|playfield|ramp/i.test(o.name || '')) o.friction = f
+    const scale = Math.max(0, Number(value))
+    // Identity at baseline (1.0×): preserves every body's own exact friction!
+    if (Math.abs(scale - 1.0) > 1e-9) {
+      for (const o of next.items) {
+        if (Number.isFinite(o.friction)) o.friction = Math.min(3.0, Math.max(0, o.friction * scale))
+      }
     }
   } else if (paramSpec.id === 'bounce') {
-    const b = Math.max(0, Math.min(1, Number(value)))
-    if (actor) actor.bounce = b
-    for (const o of next.items) {
-      if (!o.dynamic || /bumper|trampoline|wall|cushion|rail|ramp/i.test(o.name || '')) o.bounce = b
+    const scale = Math.max(0, Number(value))
+    // Identity at baseline (1.0×): preserves every body's own exact restitution!
+    if (Math.abs(scale - 1.0) > 1e-9) {
+      for (const o of next.items) {
+        if (Number.isFinite(o.bounce)) o.bounce = Math.min(1.0, Math.max(0, o.bounce * scale))
+      }
     }
   } else if (paramSpec.id === 'wind') {
     const mag = Number(value)

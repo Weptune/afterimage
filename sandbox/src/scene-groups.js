@@ -234,4 +234,42 @@ export const BUILTIN_GROUPS = {
       ],
     }
   },
+
+  // Open-top rigid bucket / bin container with 4 walls, bottom, and a first-class container volume.
+  bucket(p = {}) {
+    const width = p.width ?? 0.9
+    const depth = p.depth ?? 0.9
+    const height = p.height ?? 0.7
+    const wallT = p.wallT ?? 0.08
+    const color = p.color ?? '#4168e0'
+    const label = p.name ?? 'Bucket'
+    const halfW = width / 2, halfD = depth / 2
+    return {
+      parts: [
+        { id: 'bottom', kind: 'box', name: `${label} bottom`, pos: [0, wallT / 2, 0], size: [width, wallT, depth], friction: 0.65, bounce: 0.12, color },
+        { id: 'wall_l', kind: 'box', name: `${label} wall L`, pos: [r4(-halfW - wallT / 2), r4(height / 2), 0], size: [wallT, height, r4(depth + 2 * wallT)], friction: 0.45, bounce: 0.15, color },
+        { id: 'wall_r', kind: 'box', name: `${label} wall R`, pos: [r4(halfW + wallT / 2), r4(height / 2), 0], size: [wallT, height, r4(depth + 2 * wallT)], friction: 0.45, bounce: 0.15, color },
+        { id: 'wall_f', kind: 'box', name: `${label} wall F`, pos: [0, r4(height / 2), r4(-halfD - wallT / 2)], size: [width, height, wallT], friction: 0.45, bounce: 0.15, color },
+        { id: 'wall_b', kind: 'box', name: `${label} wall B`, pos: [0, r4(height / 2), r4(halfD + wallT / 2)], size: [width, height, wallT], friction: 0.45, bounce: 0.15, color },
+      ],
+      openings: [
+        {
+          id: 'cavity',
+          name: label,
+          kind: 'container',
+          axis: 1,
+          plane: r4(height),
+          expectedDir: -1,
+          xMin: r4(-halfW),
+          xMax: r4(halfW),
+          yMin: r4(wallT),
+          yMax: r4(height),
+          zMin: r4(-halfD),
+          zMax: r4(halfD),
+          wallTop: r4(height),
+          deps: ['bottom', 'wall_l', 'wall_r', 'wall_f', 'wall_b'],
+        },
+      ],
+    }
+  },
 }

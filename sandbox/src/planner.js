@@ -12,6 +12,13 @@ function aimPoints(world,goal){
   const result=[]
   for(const r of goal.rules){
     if(r.kind==='avoid'||r.kind==='avoidAll'||r.kind==='avoidAperture')continue
+    if(r.kind==='inside'&&r.bounds){
+      const b=r.bounds
+      const cx=(b.xMin+b.xMax)*.5, cy=b.yMax+.45, cz=(b.zMin+b.zMax)*.5
+      const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
+      result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      continue
+    }
     if(r.kind==='through'&&r.apertures?.length){
       const list=resolveLiveApertures(world)
       const ap=list.find(a=>a.id===r.apertures[0]&&a.valid!==false)
