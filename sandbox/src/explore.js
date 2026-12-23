@@ -11,6 +11,7 @@ import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
 import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText,diffPreflightIssues } from './counterfactual.js'
 import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
 import { findFirstContactDifference } from './compare-replay.js'
+import { ParallelStage3D } from './parallel-view3d.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
 import { preflightRapier } from './preflight.js'
@@ -1282,8 +1283,9 @@ export class Explorer {
       $('cfReplayModTag').innerHTML='<span class="cfTag '+(data.mod.pass===null?'INVALIDATED':data.mod.pass?'SURVIVED':'BROKEN')+'">'+(data.mod.pass===null?'INVALID':data.mod.pass?'PASS':'FAIL')+'</span>'
       $('cfReplayMeta').textContent='Timestep error: '+(timestepErrorM*100).toFixed(2)+' cm · Divergence threshold: '+(thresholdM*100).toFixed(2)+' cm · Max sep: '+(maxSep*100).toFixed(1)+' cm'
       const markers=[]
+      const clampPct=p=>Math.max(8,Math.min(92,p)).toFixed(1)
       if(firstDiv){
-        const pct=((firstDiv.frame/Math.max(1,frames-1))*100).toFixed(1)
+        const pct=clampPct((firstDiv.frame/Math.max(1,frames-1))*100)
         markers.push('<button type="button" class="cfPin div" style="left:'+pct+'%" data-jump-frame="'+firstDiv.frame+'">Div '+firstDiv.time.toFixed(2)+'s</button>')
         $('cfDivNote').innerHTML='<b>First divergence:</b> '+firstDiv.time.toFixed(3)+' s on <b>'+escape(firstDiv.bodyName)+'</b> ('+(firstDiv.distM*100).toFixed(1)+' cm &gt; '+(thresholdM*100).toFixed(2)+' cm threshold)<br><button type="button" class="outline" id="cfJumpDiv">Jump to '+firstDiv.time.toFixed(2)+' s</button>'
         $('cfJumpDiv').onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(firstDiv.frame)}
@@ -1292,7 +1294,7 @@ export class Explorer {
       }
       if(firstContactDiff){
         const cFrame=Math.max(0,Math.min(frames-1,Math.round(firstContactDiff.time*60)))
-        const pct=((cFrame/Math.max(1,frames-1))*100).toFixed(1)
+        const pct=clampPct((cFrame/Math.max(1,frames-1))*100)
         markers.push('<button type="button" class="cfPin con" style="left:'+pct+'%" data-jump-frame="'+cFrame+'">Hit Δ '+firstContactDiff.time.toFixed(2)+'s</button>')
         $('cfContactNote').innerHTML='<b>First contact difference:</b> '+escape(firstContactDiff.detail)+'<br><button type="button" class="outline" id="cfJumpCon">Jump to '+firstContactDiff.time.toFixed(2)+' s</button>'
         $('cfJumpCon').onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(cFrame)}
@@ -1303,6 +1305,10 @@ export class Explorer {
       for(const btn of $('cfReplayMarkers').querySelectorAll('[data-jump-frame]')){
         btn.onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(Number(btn.dataset.jumpFrame))}
       }
+      if(!this.cfStage3d){
+        this.cfStage3d=new ParallelStage3D($('cfCanvasOrig'),$('cfCanvasMod'))
+      }
+      this.cfStage3d.load(this.cfReplayData,this.app.assets)
       this.cfReplayFrame=firstDiv?firstDiv.frame:0
       this.drawCfReplayFrame(this.cfReplayFrame)
     }
@@ -1316,66 +1322,11 @@ export class Explorer {
     $('cfReplaySeek').value=String(f)
     const sepCm=(d.sepSeries[f]*100).toFixed(1)
     $('cfReplayClock').textContent=(f/60).toFixed(2)+' s · Δ '+sepCm+' cm'
-    // Shared orthographic projection bounds across both worlds
-    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
-    const proj=(x,y,z)=>[x+z*0.32, y+z*0.22]
-    for(const side of [d.orig,d.mod]){
-      for(const o of side.items){const [u,v]=proj(o.pos[0],o.pos[1],o.pos[2]);minX=Math.min(minX,u-1);maxX=Math.max(maxX,u+1);minY=Math.min(minY,v-1);maxY=Math.max(maxY,v+1)}
-      for(let i=0;i<side.path.length;i+=3){const [u,v]=proj(side.path[i],side.path[i+1],side.path[i+2]);minX=Math.min(minX,u-0.5);maxX=Math.max(maxX,u+0.5);minY=Math.min(minY,v-0.5);maxY=Math.max(maxY,v+0.5)}
-    }
-    const drawSide=(canvas,side,accent,otherPath)=>{
-      const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height
-      ctx.clearRect(0,0,W,H)
-      const pad=22, sc=Math.min((W-2*pad)/Math.max(1,maxX-minX),(H-2*pad)/Math.max(1,maxY-minY))
-      const toXY=(x,y,z)=>{const [u,v]=proj(x,y,z);return [pad+(u-minX)*sc, H-pad-(v-minY)*sc]}
-      // Floor line
-      const [fx0,fy0]=toXY(minX,0,0), [fx1,fy1]=toXY(maxX,0,0)
-      ctx.strokeStyle='#d6d6cf';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx0,fy0);ctx.lineTo(fx1,fy1);ctx.stroke()
-      // Static items
-      const dynSlot=new Map(side.dynamicIds.map((id,s)=>[id,s]))
-      for(const o of side.items){
-        if(o.dynamic)continue
-        const [cx,cy]=toXY(o.pos[0],o.pos[1],o.pos[2])
-        const sw=Math.max(4,(o.size?.[0]||0.6)*sc), sh=Math.max(4,(o.size?.[1]||0.6)*sc)
-        ctx.fillStyle=(o.color||'#797c86')+'55';ctx.strokeStyle=o.color||'#5d6775';ctx.lineWidth=1.2
-        ctx.fillRect(cx-sw/2,cy-sh/2,sw,sh);ctx.strokeRect(cx-sw/2,cy-sh/2,sw,sh)
-      }
-      // Ghost trajectory of the other timeline for direct visual comparison
-      if(otherPath?.length>=6){
-        ctx.strokeStyle='#9a9aa466';ctx.setLineDash([4,4]);ctx.lineWidth=1.4;ctx.beginPath()
-        for(let i=0;i<otherPath.length;i+=3){const [px,py]=toXY(otherPath[i],otherPath[i+1],otherPath[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
-        ctx.stroke();ctx.setLineDash([])
-      }
-      // Full dashed path + live trail up to frame f
-      if(side.path.length>=6){
-        ctx.strokeStyle=accent+'55';ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.beginPath()
-        for(let i=0;i<side.path.length;i+=3){const [px,py]=toXY(side.path[i],side.path[i+1],side.path[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
-        ctx.stroke();ctx.setLineDash([])
-        const endI=Math.min(side.path.length-3,f*3)
-        ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath()
-        for(let i=0;i<=endI;i+=3){const [px,py]=toXY(side.path[i],side.path[i+1],side.path[i+2]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
-        ctx.stroke()
-      }
-      // Dynamic bodies at frame f
-      const nDyn=side.dynamicIds.length
-      for(const o of side.items){
-        const slot=dynSlot.get(o.id)
-        if(slot===undefined)continue
-        const off=(f*nDyn+slot)*7
-        const [cx,cy]=toXY(side.poses[off],side.poses[off+1],side.poses[off+2])
-        const r=Math.max(4,((o.size?.[0]||0.5)/2)*sc)
-        ctx.fillStyle=o.color||accent;ctx.strokeStyle='#171913';ctx.lineWidth=1.2
-        ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke()
-        if(d.firstDiv&&f>=d.firstDiv.frame&&o.id===d.firstDiv.bodyId){
-          ctx.strokeStyle='#d9381e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r+5,0,Math.PI*2);ctx.stroke()
-        }
-      }
-    }
-    drawSide($('cfCanvasOrig'),d.orig,'#2c5cc5',d.mod.path)
-    drawSide($('cfCanvasMod'),d.mod,'#d95f18',d.orig.path)
+    this.cfStage3d?.setFrame(f)
   }
   free(){
     this.cancelCf()
+    if(this.cfStage3d){this.cfStage3d.dispose();this.cfStage3d=null}
     if(this.cfWorkerUrl){URL.revokeObjectURL(this.cfWorkerUrl);this.cfWorkerUrl=null}
     this.proposalRequest?.abort()
     clearTimeout(this.pendingDraw)

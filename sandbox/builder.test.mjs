@@ -280,6 +280,16 @@ try{
   const conTxt=await page.innerText('#cfContactNote')
   assert.match(divTxt,/First divergence:/i)
   assert.match(conTxt,/First contact difference:/i)
+  // Verify Div and Hit Δ marker pins do NOT overlap vertically!
+  const pinBoxes=await page.evaluate(()=>{
+    const d=document.querySelector('.cfPin.div')?.getBoundingClientRect()
+    const c=document.querySelector('.cfPin.con')?.getBoundingClientRect()
+    return {div:d?{top:d.top,bottom:d.bottom,left:d.left,right:d.right}:null,con:c?{top:c.top,bottom:c.bottom,left:c.left,right:c.right}:null}
+  })
+  if(pinBoxes.div&&pinBoxes.con){
+    const vertOverlap=Math.min(pinBoxes.div.bottom,pinBoxes.con.bottom)-Math.max(pinBoxes.div.top,pinBoxes.con.top)
+    assert(vertOverlap<=1,'Div and Hit Δ timeline markers must be on separate non-overlapping rows (overlap='+vertOverlap+'px)')
+  }
   await page.screenshot({path:'test-output/cf-side-by-side-replay.png'})
   await page.click('#cfReplayBack')
   await page.click('#cfTabWorld')
@@ -374,6 +384,14 @@ try{
   }))
   await page.waitForFunction(()=>document.querySelector('#buildSettleWarn')?.textContent.includes('2 s settle test failed'),null,{timeout:15000})
   assert(await page.isDisabled('#buildRun'),'Floating box must block Build & search until fixed or accepted')
+  // Verify Copy instructions for any AI assistant + Copy repair prompt buttons work cleanly!
+  await page.waitForSelector('#buildCopyRepair:not([hidden])')
+  await page.click('#buildCopyRepair')
+  const copiedRep=await page.getAttribute('#buildCopyAi','data-last-copied')
+  assert.match(copiedRep||'',/2 s settle test failed/i,'Copy repair prompt must include the exact settle error')
+  await page.click('#buildCopyAi')
+  const copiedAi=await page.getAttribute('#buildCopyAi','data-last-copied')
+  assert.match(copiedAi||'',/afterimage-scene/i,'Copy instructions for any AI assistant must include the schema and examples')
   // 2) "Start from an example" dropdown loads editable afterimage-scene JSON and passes live 2 s settle!
   await page.selectOption('#buildSceneExamples','basketball_hoop')
   await page.waitForFunction(()=>document.querySelector('#buildSettleStatus')?.textContent.includes('Preflight & 2 s settle'),null,{timeout:15000})
