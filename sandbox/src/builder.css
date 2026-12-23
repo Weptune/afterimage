@@ -109,14 +109,20 @@
 .cfReplayStage{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
 .cfReplayCol{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
 .cfReplayHead{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:#f3f2ed;border-bottom:1px solid var(--border);font-size:12px}
-.cfReplayCol canvas{display:block;width:100%;height:auto;background:#fafaf7}
-.cfReplayCtrl{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:9px 12px;margin-bottom:10px}
-.cfScrubWrap{position:relative;flex:1;display:flex;flex-direction:column;gap:3px}
+.cfCanvasWrap{position:relative;height:270px;background:#f6f5f0}
+.cfReplayCol canvas{display:block;width:100%;height:100%;cursor:grab}
+.cfReplayCol canvas:active{cursor:grabbing}
+.cfOrbitHint{position:absolute;bottom:8px;left:9px;font:540 10.5px system-ui,sans-serif;color:#5c5c56;background:#ffffffcc;padding:2px 7px;border-radius:4px;border:1px solid #d6d6cf;pointer-events:none}
+.cfReplayCtrl{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.cfScrubWrap{position:relative;flex:1;display:flex;flex-direction:column;gap:4px}
 .cfScrubWrap input{width:100%;margin:0}
-.cfMarkers{position:relative;height:14px}
-.cfPin{position:absolute;top:0;transform:translateX(-50%);font:600 9.5px Consolas,monospace;padding:1px 4px;border-radius:3px;cursor:pointer;border:0;white-space:nowrap}
-.cfPin.div{background:#d9381e;color:#fff}
-.cfPin.con{background:#1d63b8;color:#fff}
+.cfMarkers{position:relative;height:46px}
+.cfPin{position:absolute;transform:translateX(-50%);height:20px;min-height:20px;line-height:16px;font:600 10px/16px Consolas,monospace;padding:2px 7px;border-radius:4px;cursor:pointer;border:0;white-space:nowrap;box-shadow:0 1px 2px #17191322}
+.cfPin.div{top:0;background:#d9381e;color:#fff}
+.cfPin.con{top:24px;background:#1d63b8;color:#fff}
+.cfPin::before{content:'';position:absolute;left:50%;width:1px;background:currentColor;opacity:.55;pointer-events:none}
+.cfPin.div::before{top:-4px;height:4px}
+.cfPin.con::before{top:-28px;height:28px}
 .cfReplayNotes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cfEventCard{background:#fff;border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:12px;line-height:1.45}
 .cfEventCard button{margin-top:6px;height:24px;padding:0 8px;font-size:11px}
