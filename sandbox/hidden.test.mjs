@@ -447,12 +447,16 @@ try{
   await page.waitForFunction(()=>document.querySelector('#mjAuditCards .auditCard[data-run="handover"]')?.textContent.includes('1000 ms'))
   assert.match(await page.locator('#mjAuditCards .auditCard[data-run="handover"]').textContent(),/7\.74 m.*FAIL/s,'Seed 21 at 1000 ms handover must FAIL (~7.74 m)')
 
-  // Sweep handover -> verify sweep rows and 32-start exploratory cohort context!
+  // Sweep handover -> verify sweep rows and 32-start exploratory cohort context (both protocols visible)!
   await page.locator('#mjAuditHoSweep').click()
   await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneHandover').hidden&&document.querySelectorAll('#mjAuditHoOut tbody tr').length>=11)
   assert.equal(await page.locator('#mjAuditHoCohort').isHidden(),false,'32-start exploratory cohort context should display for HalfCheetah 1.5x')
+  const cohTxt=await page.locator('#mjAuditHoCohort').textContent()
+  assert.match(cohTxt,/22, 19, 22.*22, 19, 14.*5\/32/s,'Cohort context must show both rematched and same-100Hz-log protocols and 5/32 intersection')
+  assert.match(cohTxt,/11, 7, 10.*11, 3, 3.*0\/32/s,'Cohort context must show 1000 ms both-protocol numbers and 0/32 intersection')
   await page.locator('#mjAuditHoOut tbody tr[data-ho-tick="75"]').click()
   await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneCompare').hidden&&document.querySelector('#mjAuditCards .auditCard[data-run="handover"]')?.textContent.includes('750 ms'))
+  assert.match(await page.locator('#mjAuditGlossary').textContent(),/Replay ✓.*Fixed vs\. Feedback.*Stability/s,'Inline plain-English glossary should distinguish replay, feedback, and stability')
 
   // Stability check with handover_tick=75 on Seed 21 -> STABLE (3/3) across 100/200/400 Hz!
   await page.locator('#mjAuditDockStab').click()
@@ -484,6 +488,68 @@ try{
   await page.waitForFunction(()=>document.body.classList.contains('native')&&document.querySelector('#mjCheck').textContent.includes('Replay verified'))
   assert.match(await page.locator('#mjAuditPolicy').textContent(),/Replay only:.*SHA-256/)
   assert.equal(await page.locator('#mjAuditRun').isDisabled(),true,'Audit must stay disabled when saved policy SHA-256 mismatches')
+  await page.locator('#mjClose').click()
+  await page.waitForFunction(()=>!document.body.classList.contains('native'))
+
+  // --- PART 2J: Independently Supplied External Feedforward Agent (No Repo Edits!) ---
+  const extDir=resolve('examples/external_agents/cartpole_mlp')
+  await page.locator('#picker').setInputFiles(resolve(extDir,'cart_pole.xml'))
+  await page.waitForFunction(()=>document.body.classList.contains('native')&&document.querySelector('#mjTitle').textContent.includes('ExternalCartPole'))
+  // Starts with zero compatible bundled policies, yet Frozen AI policy mode is selectable to load external files!
+  assert.equal(await page.locator('#mjLearnedPolicy').inputValue(),'','External model must start with zero bundled policies')
+  await page.locator('#mjMode').selectOption('learned')
+  await page.waitForFunction(()=>!document.querySelector('#mjLearnedBox').hidden)
+
+  // 1. Upload wrong-channel external bundle -> MUST show explicit incompatibility error and keep audit disabled!
+  await page.locator('#mjPolicyFile').setInputFiles(resolve(extDir,'cart_pole_wrong_channel.aipolicy.json'))
+  await page.waitForFunction(()=>!document.querySelector('#mjLearnedErr').hidden)
+  const errTxt=await page.locator('#mjLearnedErr').textContent()
+  assert.match(errTxt,/Joint channel order mismatch.*hinge.*slider/s,'Wrong-channel upload must show explicit channel mismatch, got: '+errTxt)
+  assert.equal(await page.locator('#mjAuditRun').isDisabled(),true)
+
+  // 2. Upload valid external policy as a paired 2-file upload (policy_spec.json + .npz) -> accepted cleanly!
+  await page.locator('#mjPolicyFile').setInputFiles([
+    resolve(extDir,'cart_pole_policy_spec.json'),
+    resolve(extDir,'cart_pole_mlp_weights.npz')
+  ])
+  await page.waitForFunction(()=>document.querySelector('#mjLearnedErr').hidden&&document.querySelector('#mjLearnedPolicy').value==='external-cartpole-mlp-v1')
+  assert.match(await page.locator('#mjLearnedMeta').textContent(),/External ·.*50 Hz/)
+
+  // 3. Simulate on Tilted start (key 0), set compound goal, run 2.0x cart counterfactual audit & stability!
+  await page.locator('#mjKey').selectOption('0')
+  await page.waitForFunction(()=>Number(document.querySelector('#mjSeek').max)===0)
+  await page.locator('#mjDuration').fill('2.5')
+  await page.locator('#mjRun').click()
+  await page.waitForFunction(()=>document.querySelector('#mjCheck').textContent.includes('Replay verified')&&document.querySelector('#mjAuditPolicy').textContent.includes('Verified frozen AI policy'))
+  await page.locator('#mjPrompt').fill('Move cart by at least 0.45 m along +X and keep tip above 0.75 m')
+  await page.locator('#mjPrompt').dispatchEvent('input')
+  await page.locator('#mjAuditBody').selectOption('1')
+  await page.locator('#mjAuditBox .auditPresets button[data-scale="2.0"]').click()
+  await page.locator('#mjAuditRun').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditDock').hidden&&document.querySelector('#mjAuditDockSub').textContent.includes('2.00×'))
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="original"]').textContent(),/PASS/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="fixed_replay"]').textContent(),/FAIL/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="reactive"]').textContent(),/PASS/)
+  await page.locator('#mjAuditDockStab').click()
+  await page.waitForFunction(()=>!document.querySelector('#mjAuditPaneStab').hidden&&document.querySelector('#mjAuditStabBadge').textContent.includes('STABLE (3/3)'))
+  await page.locator('#mjAuditTabCompare').click()
+  await page.waitForTimeout(250)
+  await page.screenshot({path:resolve(evidenceDir,'editor_external_agent_audit.png')})
+
+  // 4. Save .aiworld and reopen standalone -> Replay verified + trajectory-consistent policy + restored comparison!
+  const extDlP=page.waitForEvent('download')
+  await page.locator('#mjSave').click()
+  const extWorldBytes=readFileSync(await (await extDlP).path())
+  const extWorldJson=JSON.parse(extWorldBytes.toString('utf8'))
+  assert.equal(extWorldJson.world.context.extensions['mujoco.native'].external_policy?.spec?.policy_id,'external-cartpole-mlp-v1','Saved .aiworld must embed external_policy for portable reopen')
+  await page.locator('#mjClose').click()
+  await page.waitForFunction(()=>!document.body.classList.contains('native'))
+  await page.locator('#picker').setInputFiles({name:'external-cartpole-audit.aiworld',mimeType:'application/json',buffer:extWorldBytes})
+  await page.waitForFunction(()=>document.body.classList.contains('native')&&document.querySelector('#mjCheck').textContent.includes('Replay verified')&&!document.querySelector('#mjAuditDock').hidden)
+  assert.match(await page.locator('#mjAuditPolicy').textContent(),/Verified frozen AI policy.*trajectory-consistent/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="original"]').textContent(),/PASS/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="fixed_replay"]').textContent(),/FAIL/)
+  assert.match(await page.locator('#mjAuditCards .auditCard[data-run="reactive"]').textContent(),/PASS/)
   await page.locator('#mjClose').click()
   await page.waitForFunction(()=>!document.body.classList.contains('native'))
 

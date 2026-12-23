@@ -813,7 +813,7 @@ def _extract_observed_matrix(
     if spec.get("mode") == "learned":
         from hidden.learned_policy import load_frozen_policy
         pol = load_frozen_policy(recipe, m)
-        return pol.extract_obs_arrays(qpos, qvel), pol.frame_skip
+        return pol.extract_obs_trajectory(m, qpos, qvel), pol.frame_skip
     obs_list = spec["observations_used"]
     if not obs_list:
         return None, 1
