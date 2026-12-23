@@ -2,7 +2,7 @@ import {make, shapes, sample} from './world.js'
 import {validate} from './document.js'
 import {compileScenario} from './scenario.js'
 import {emptyContext} from './context.js'
-import {compileBlueprint, tryParseProceduralPrompt, proceduralStarters} from './procedural-world.js'
+import {compileBlueprint, tryParseProceduralPrompt, proceduralStarters, extractInlineSeed, MAX_SEED} from './procedural-world.js'
 
 // Examples go through exactly the same compiler and planner as typed prompts.
 export const classicStarters=[
@@ -14,7 +14,7 @@ export const classicStarters=[
   ['Moon shot','A purple ball and a green target 12 m apart with a 3 m tall wall between them in moon gravity. Hit the target without touching the wall.']
 ]
 export const starters=[...classicStarters]
-export {proceduralStarters, compileBlueprint}
+export {proceduralStarters, compileBlueprint, extractInlineSeed, MAX_SEED}
 const colors={red:'#df3e36',orange:'#fb782d',yellow:'#efbf36',green:'#43aa5b',teal:'#15a79c',
   blue:'#4168e0',purple:'#9453d4',pink:'#e9539d',black:'#292b31',gray:'#797c86',white:'#f6f6f3'}
 const nouns={ball:'Ball',sphere:'Ball',box:'Box',block:'Box',cube:'Box',wall:'Wall',barrier:'Wall',
@@ -124,16 +124,17 @@ function midpoint(phrases){
   return [phrases[0],middle+' '+half+' m ahead',phrases[1].slice(0,m.index)+' '+half+' m ahead']
 }
 
-export function buildPrompt(input, seed = 1){
+export function buildPrompt(input, seed){
   const source=input.trim()
   if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
   if(source.startsWith('{')){
     let parsed
     try{parsed=JSON.parse(source)}catch{fail('Invalid blueprint JSON. Check braces, commas and quotes.')}
-    return compileBlueprint(parsed, seed !== 1 ? seed : undefined)
+    // Preserve the blueprint's own seed unless caller explicitly passes a seed override
+    return compileBlueprint(parsed, seed!==undefined&&parsed.seed===undefined?seed:undefined)
   }
   if(source.length>640)fail('Describe a world in up to 640 characters.')
-  const procBp=tryParseProceduralPrompt(source, seed)
+  const procBp=tryParseProceduralPrompt(source, seed??1)
   if(procBp)return compileBlueprint(procBp)
   // Only sentence boundaries split off a goal. Decimal points belong to quantities.
   const sentences=source.replace(/[.?!]+$/,'').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i)

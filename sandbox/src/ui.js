@@ -45,8 +45,21 @@ function systemsPanel(world,sim){
   const names=new Map(world.items.map((o,i)=>[o.id,'#'+(i+1)+' '+escape(o.name)]))
   const drop=(group,i)=>sim?'':'<button title="Remove" aria-label="Remove '+group+' '+(i+1)+'" data-drop="'+group+'" data-index="'+i+'">'+icon('Trash2',14)+'</button>'
   const row=(text,key,i)=>'<div class="line"><span style="overflow-wrap:anywhere">'+text+'</span>'+drop(key,i)+'</div>'
+  const patrolField=(idx,prop,label,val,unit,lo,hi,step)=>
+    '<label class="line">'+label+'<span class="value"><input aria-label="'+label+'" type="number" data-patrol="'+idx+'" data-prop="'+prop+'" value="'+num(val)+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>'
   const links=s?s.joints.map((j,i)=>row('<b>'+(j.type==='hinge'?'Hinge':'Pivot')+'</b> · '+names.get(j.a)+' / '+names.get(j.b),'joints',i)).join('')+
-    s.agents.map((c,i)=>row('<b>Follow '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' → '+names.get(c.target)+' · '+c.limit+' m/s²','agents',i)).join(''):''
+    s.agents.map((c,i)=>c.type==='patrol'
+      ?row('<b>Patrol '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' · ±'+num(c.amplitude)+' m @ '+num(c.frequency)+' Hz · φ='+num(c.phase)+' rad · '+num(c.limit)+' m/s²','agents',i)
+      :row('<b>Follow '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' → '+names.get(c.target)+' · '+c.limit+' m/s²','agents',i)).join(''):''
+  const patrols=(s?.agents??[]).map((c,i)=>c.type!=='patrol'?'':
+    '<section><div class="heading"><h3>Patrol '+(i+1)+' · '+names.get(c.body)+'</h3>'+drop('agents',i)+'</div>'+
+    '<div class="line">Clock <b>t = step · dt ('+'XYZ'[c.axis]+' axis)</b></div>'+
+    patrolField(i,'origin','Origin',c.origin,'m',-1000,1000,.1)+
+    patrolField(i,'amplitude','Amplitude',c.amplitude,'m',.05,50,.1)+
+    patrolField(i,'frequency','Frequency',c.frequency,'Hz',.05,5,.05)+
+    patrolField(i,'phase','Phase',c.phase,'rad',-100,100,.1)+
+    patrolField(i,'limit','Max accel',c.limit,'m/s²',1,10000,1)+
+    '<p class="note">Sinusoidal drive: origin + amplitude · sin(2π · frequency · t + phase).</p></section>').join('')
   const fields=(s?.fields??[]).map((f,i)=>
     '<section><div class="heading"><h3>Acceleration zone '+(i+1)+'</h3>'+drop('fields',i)+'</div>'+
     '<label class="line">Enabled<input type="checkbox" data-zone="'+i+'" '+(f.enabled?'checked':'')+'></label>'+
@@ -54,7 +67,7 @@ function systemsPanel(world,sim){
   return '<section><h3>Mechanisms</h3>'+links+
     (sim?'':'<button class="outline" id="connectBodies">'+icon('Waypoints')+'Connect bodies</button>'+
     '<button class="outline" id="addZone">'+icon('Plus')+'Acceleration zone</button>')+
-    '<p class="note">Zones accelerate moving bodies while their centers are inside the outline.</p></section>'+fields
+    '<p class="note">Zones accelerate moving bodies while their centers are inside the outline.</p></section>'+patrols+fields
 }
 function field(label,key,value,unit,lo,hi,step=.1){
   return '<label class="line">'+label+'<span class="value"><input aria-label="'+label+'" type="number" data-key="'+key+'" value="'+num(value)+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>'
