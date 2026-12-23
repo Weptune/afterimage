@@ -148,10 +148,9 @@ export function setupBuilder(apply){
         throw Error('Physics preflight conflict: '+top.a+' overlaps '+top.b+' by '+(top.depth*100).toFixed(1)+' cm ('+top.kind+').')
       }
       if(next.scene){
-        const settle=runSettleTest(next.world,{expectMotionIds:next.expectMotionIds})
-        if(!settle.ok){
-          const top=settle.issues[0]
-          throw Error('2 s settle test failed: '+top.fix)
+        const settleIssues=runSettleTest(next.world,{expectMotionIds:next.expectMotionIds})
+        if(settleIssues.length){
+          throw Error('2 s settle test failed: '+settleIssues[0].fix)
         }
       }
       if(Number.isInteger(next.seed))setSeedVal(next.seed)

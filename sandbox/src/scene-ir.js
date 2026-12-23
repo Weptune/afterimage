@@ -811,6 +811,7 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     lines: compiled.lines,
     seconds,
     scene: cleanSpec,
+    expectMotionIds,
     settleIssues,
     assumptions: spec.assumptions ?? [],
     variation: { fixed: true, parameters: [] },

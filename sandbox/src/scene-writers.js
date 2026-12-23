@@ -1,0 +1,1017 @@
+// Replaceable text-to-scene writers sharing one uniform contract:
+//   writer.generate(prompt, opts) -> Promise<{ ok, refused, reason?, spec?, world?, actor?, goal?, lines?, seconds?, expectMotionIds?, assumptions, repairs? }>
+//
+// Four writers implement this interface:
+//   1. legacyGrammarWriter  — pre-Commit-3 baseline (procedural presets + classic sentence grammar)
+//   2. localSceneWriter     — upgraded rule-based writer emitting `afterimage-scene` v1 JSON with explicit assumptions & physics refusals
+//   3. jsonSceneWriter      — pasted `afterimage-scene` v1 JSON compiler for external assistants/users
+//   4. localModelWriter     — pluggable schema-constrained local LLM JSON writer with up to 3 compiler-error repair rounds (no model bundled/downloaded)
+
+import { compileScene, runSettleTest, SCENE_FORMAT, SCENE_VERSION } from './scene-ir.js'
+import { preflightRapier } from './preflight.js'
+
+const COLORS = {
+  red: '#df3e36', orange: '#fb782d', yellow: '#efbf36', green: '#43aa5b',
+  teal: '#15a79c', blue: '#4168e0', purple: '#9453d4', pink: '#e9539d',
+  black: '#292b31', gray: '#797c86', grey: '#797c86', white: '#f6f6f3',
+}
+const NUM_WORDS = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+  seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+}
+
+// Unsupported physics & actuated systems — NEVER silently dropped.
+export const UNSUPPORTED_RULES = [
+  {
+    category: 'water_buoyancy',
+    re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|puddle|liquid|boat|kayak|submarine|floating|buoyancy|fluid)\b/i,
+    reason: 'Water, fluid dynamics, and buoyancy are not supported in rigid-body Rapier scenes.',
+  },
+  {
+    category: 'cloth_softbody',
+    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|flag|waving|balloon|inflating|pillow|memory-?foam|foam|soft-?body|deformable)\b/i,
+    reason: 'Cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
+  },
+  {
+    category: 'breakage_destruction',
+    re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|pops?\b|smash\s+into\s+pieces)\b/i,
+    reason: 'Fracture, breakage, and structural destruction (destroying/shattering/crumbling/popping) are not supported.',
+  },
+  {
+    category: 'thermal_phase',
+    re: /\b(?:melt|melting|campfire|fire|flame|candle|wax|boil|boiling|thermal)\b/i,
+    reason: 'Thermal simulation, fire, and melting/phase changes are not supported.',
+  },
+  {
+    category: 'actuated_machinery',
+    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|forks\b|drone|quadcopter|hovering|propeller)\b/i,
+    reason: 'Actuated multi-DOF machinery and powered vehicles (robot arms, grippers, conveyors, forklifts, drones) are not supported; only passive rigid bodies, hinges, force fields, and 1-axis linear movers are available.',
+  },
+]
+
+export function detectUnsupportedPhysics(text) {
+  const s = String(text || '')
+  for (const rule of UNSUPPORTED_RULES) {
+    if (rule.re.test(s)) return { category: rule.category, reason: rule.reason }
+  }
+  return null
+}
+
+function normalizeText(raw) {
+  let s = String(raw || '').trim()
+  s = s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/gi, w => String(NUM_WORDS[w.toLowerCase()]))
+  s = s.replace(/(\d)\s*met(?:er|re)s?\b/gi, '$1 m').replace(/(\d)\s*centimet(?:er|re)s?\b/gi, '$1 cm')
+  return s
+}
+
+function splitSentences(raw) {
+  const parts = String(raw || '').trim().replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i)
+  return { sceneText: parts[0] || '', goalText: parts.slice(1).join('. ').trim() }
+}
+
+function parseGravity(s, assumptions) {
+  if (/\b(?:moon|lunar)\b/i.test(s)) {
+    assumptions.push('Used lunar gravity (1.62 m/s²).')
+    return 1.62
+  }
+  if (/\bmars\b/i.test(s)) {
+    assumptions.push('Used Mars gravity (3.71 m/s²).')
+    return 3.71
+  }
+  if (/\blow gravity\b/i.test(s)) {
+    assumptions.push('No gravity value specified for "low gravity"; used 3.0 m/s².')
+    return 3.0
+  }
+  const m = s.match(/gravity (?:of )?(\d*\.?\d+)/i)
+  if (m) return Math.max(0.1, Math.min(30, Number(m[1])))
+  return 9.81
+}
+
+function parseColor(s, nounRe, fallback) {
+  const m = s.match(new RegExp(`\\b(red|orange|yellow|green|teal|blue|purple|pink|black|gray|grey|white)\\s+(?:heavy\\s+|small\\s+|large\\s+)?(?:${nounRe})`, 'i'))
+  if (m) return COLORS[m[1].toLowerCase()] || fallback
+  return fallback
+}
+
+function parseBallMass(s, fallback = 2.0) {
+  const kg = s.match(/(\d*\.?\d+)\s*kg\s+(?:[a-z]+\s+)?ball/i)
+  if (kg) return Math.max(0.1, Math.min(50, Number(kg[1])))
+  if (/\bheavy\s+(?:[a-z]+\s+)?ball\b/i.test(s)) return Math.max(fallback, 6.5)
+  if (/\bsmall\s+(?:[a-z]+\s+)?ball\b/i.test(s)) return 0.5
+  return fallback
+}
+
+function parseCountNear(s, nounRe, fallback, min = 1, max = 20) {
+  const m1 = s.match(new RegExp(`\\b(\\d+)\\s*[-\\s]*(?:[a-z]+\\s+)?(?:${nounRe})`, 'i'))
+  if (m1) return Math.max(min, Math.min(max, Number(m1[1])))
+  const m2 = s.match(new RegExp(`(?:${nounRe})\\s+(?:of\\s+)?(\\d+)\\b`, 'i'))
+  if (m2) return Math.max(min, Math.min(max, Number(m2[1])))
+  return fallback
+}
+
+function parseMetersNear(s, re, fallback, min = 0.2, max = 30) {
+  const m = s.match(re)
+  if (!m) return fallback
+  const val = Number(m[1]) / (m[2]?.toLowerCase() === 'cm' ? 100 : 1)
+  return Number.isFinite(val) ? Math.max(min, Math.min(max, val)) : fallback
+}
+
+function hasComplexUnsupportedComposition(s) {
+  // Complex multi-stage / novel mechanisms that the rule-based writer does not yet synthesize
+  // (honestly declined rather than producing a broken partial scene).
+  if (/\b(?:spiral|corkscrew|helix|helical)\b/i.test(s)) return 'Curved spiral/helical tracks are not yet synthesized by the local rule-based writer (paste an afterimage-scene JSON or use a model writer).'
+  if (/\brube\s+goldberg\b/i.test(s)) return 'Multi-stage Rube Goldberg chains are beyond the local rule-based writer (paste an afterimage-scene JSON or use a model writer).'
+  if (/\bdouble\s+pendulum\b/i.test(s)) return 'Chained double pendulums are not yet synthesized by the local rule-based writer.'
+  if (/\bstacked\s+tables\b/i.test(s)) return 'Multi-level stacked tables are not yet synthesized by the local rule-based writer.'
+  if (/\bpyramid\s+of\b.*\bcans?\b/i.test(s)) return 'Stacked 2D can pyramids are not yet synthesized by the local rule-based writer.'
+  if (/\b3\s+hanging\s+pendulums\b/i.test(s)) return 'Multi-pendulum gauntlets are not yet synthesized by the local rule-based writer.'
+  if (/\btwo\s+bowling\s+lanes\b/i.test(s)) return 'Multi-lane bowling layouts are not yet synthesized by the local rule-based writer.'
+  return null
+}
+
+function buildSceneSpecFromPrompt(rawPrompt) {
+  const unsupported = detectUnsupportedPhysics(rawPrompt)
+  if (unsupported) return { ok: false, refused: true, reason: unsupported.reason, category: unsupported.category, assumptions: [] }
+
+  const norm = normalizeText(rawPrompt)
+  const { sceneText, goalText } = splitSentences(norm)
+  const s = sceneText.toLowerCase()
+  const full = norm.toLowerCase()
+
+  const complexReason = hasComplexUnsupportedComposition(full)
+  if (complexReason) return { ok: false, refused: false, reason: complexReason, assumptions: [] }
+
+  const assumptions = []
+  const gravity = parseGravity(full, assumptions)
+  const ballColor = parseColor(full, 'ball|basketball|football|pinball', '#df3e36')
+  const targetColor = parseColor(full, 'target', '#4168e0')
+
+  // 1. Bowling lane / alley
+  if (/\bbowling\b/.test(s)) {
+    const pins = parseCountNear(s, 'pins?', 10, 3, 15)
+    const mass = parseBallMass(s, 7.0)
+    assumptions.push(`Built bowling lane with ${pins} pins and ${mass} kg ball.`)
+    const rows = pins >= 10 ? 4 : pins >= 6 ? 3 : 2
+    const repeat = (pins === 10 || pins === 6 || pins === 3)
+      ? { kind: 'triangle', id: 'pin', rows, apex: [2.8, 0, 0], onTopOf: 'lane', spacingX: 0.56, spacingZ: 0.58, template: { kind: 'domino', name: 'Domino pin', size: [0.22, 0.9, 0.22], dynamic: true, mass: 0.35, friction: 0.35, bounce: 0.25, color: '#f6f6f3' } }
+      : { kind: 'row', id: 'pin', count: pins, start: [2.6, 0.57, -0.5 * (pins - 1) * 0.3], step: [0.25, 0, 0.3], template: { kind: 'domino', name: 'Domino pin', size: [0.22, 0.9, 0.22], dynamic: true, mass: 0.35, friction: 0.35, bounce: 0.25, color: '#f6f6f3' } }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Bowling lane · ${pins} pins`, gravity,
+        actor: 'bowling_ball', goal: 'Knock over all the pins',
+        parts: [
+          { id: 'lane', kind: 'box', name: 'Lane deck', pos: [0, 0.06, 0], size: [12, 0.12, 2.6], friction: 0.08, bounce: 0.1, color: '#d8b684' },
+          { id: 'gutter_l', kind: 'box', name: 'Left rail', pos: [0, 0.22, -1.42], size: [12, 0.32, 0.2], color: '#383e48' },
+          { id: 'gutter_r', kind: 'box', name: 'Right rail', pos: [0, 0.22, 1.42], size: [12, 0.32, 0.2], color: '#383e48' },
+          { id: 'bowling_ball', kind: 'ball', name: 'Heavy ball', place: { relation: 'on_top_of', of: 'lane', offset: [-4.6, 0] }, radius: 0.38, dynamic: true, mass, friction: 0.06, bounce: 0.2, color: parseColor(full, 'ball', '#292b31') },
+        ],
+        repeats: [repeat],
+      },
+    }
+  }
+
+  // 2. Pool / billiards table
+  if (/\b(?:pool|billiards?)\s+table\b/.test(s)) {
+    const totalBalls = parseCountNear(s, 'balls?', 6, 2, 10)
+    const extraCount = Math.max(1, totalBalls - 1)
+    assumptions.push(`Built pool table with ${totalBalls} balls and a corner pocket opening.`)
+    const extraParts = []
+    for (let i = 0; i < extraCount; i++) {
+      const row = Math.floor(i / 3)
+      const col = i % 3
+      extraParts.push({
+        id: `pool_${i + 1}`, kind: 'ball', name: `Pool ball ${i + 1}`,
+        place: { relation: 'on_top_of', of: 'bed_main', offset: [0.35 + row * 0.55, -0.6 + col * 0.55] },
+        radius: 0.22, dynamic: true, mass: 0.8, friction: 0.06, bounce: 0.85, color: '#efbf36',
+      })
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Pool table · ${totalBalls} balls`, gravity,
+        actor: 'red_ball', goal: 'Go through the corner pocket',
+        parts: [
+          { id: 'bed_main', kind: 'box', name: 'Table bed', pos: [-0.35, 0.90, 0], size: [5.5, 0.16, 3.6], friction: 0.08, bounce: 0.15, color: '#2b7a4b' },
+          { id: 'bed_front_r', kind: 'box', name: 'Table bed corner', pos: [2.85, 0.90, -0.45], size: [0.9, 0.16, 2.7], friction: 0.08, bounce: 0.15, color: '#2b7a4b' },
+          { id: 'rail_back', kind: 'box', name: 'Back cushion', pos: [-3.22, 1.10, 0], size: [0.24, 0.32, 3.9], bounce: 0.8, color: '#5b3a29' },
+          { id: 'rail_left', kind: 'box', name: 'Left cushion', pos: [0.1, 1.10, -1.92], size: [6.8, 0.32, 0.24], bounce: 0.8, color: '#5b3a29' },
+          { id: 'rail_right', kind: 'box', name: 'Right cushion', pos: [-0.35, 1.10, 1.92], size: [5.5, 0.32, 0.24], bounce: 0.8, color: '#5b3a29' },
+          { id: 'rail_end', kind: 'box', name: 'End cushion', pos: [3.42, 1.10, -0.45], size: [0.24, 0.32, 2.9], bounce: 0.8, color: '#5b3a29' },
+          { id: 'red_ball', kind: 'ball', name: 'Red ball', place: { relation: 'on_top_of', of: 'bed_main', offset: [-1.8, 0] }, radius: 0.22, dynamic: true, mass: 0.8, friction: 0.06, bounce: 0.85, color: '#df3e36' },
+          ...extraParts,
+        ],
+        openings: [
+          { id: 'corner_pocket', name: 'Corner pocket', kind: 'pocket', axis: 1, plane: 0.90, expectedDir: -1, xMin: 2.4, xMax: 3.3, yMin: 0.82, yMax: 0.98, zMin: 0.9, zMax: 1.8, deps: ['bed_main', 'bed_front_r', 'rail_right', 'rail_end'] },
+        ],
+      },
+    }
+  }
+
+  // 3. Staircase
+  if (/\bstaircase\b|\bstairs\b/.test(s)) {
+    const steps = parseCountNear(s, 'steps?', 6, 3, 10)
+    assumptions.push(`Built ${steps}-step descending staircase with ball at top and target pad at bottom.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Staircase · ${steps} steps`, gravity,
+        actor: 'ball', goal: 'Hit Target pad',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Top ball', place: { relation: 'at_edge_of', of: 'stairs_step_1', side: '-x', inset: 0.45 }, radius: 0.32, dynamic: true, mass: 1.5, bounce: 0.35, color: ballColor },
+          { id: 'bottom_pad', kind: 'box', name: 'Target pad', place: { relation: 'next_to', of: `stairs_step_${steps}`, side: '+x', gap: 0.4, alignY: 'ground' }, size: [1.6, 0.14, 2.4], color: '#43aa5b' },
+        ],
+        repeats: [
+          { kind: 'staircase', id: 'stairs', name: 'Step', steps, start: [-3.0, 0, 0], stepWidth: 2.4, stepDepth: 0.95, stepHeight: 0.34, dir: '+x', descending: true },
+        ],
+      },
+    }
+  }
+
+  // 4. Seesaw
+  if (/\bseesaw\b/.test(s)) {
+    assumptions.push('Placed heavy box on a launch ledge beside the seesaw so the scene settles cleanly before launch.')
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Seesaw launch', gravity,
+        actor: 'heavy_box', goal: 'Move Payload ball by at least 50 cm',
+        parts: [
+          { id: 'stop_l', kind: 'box', name: 'Left stop', pos: [-1.5, 0.14, 0], size: [0.3, 0.28, 1.1], color: '#5d6775' },
+          { id: 'stop_r', kind: 'box', name: 'Right rest', pos: [1.45, 0.319, 0], size: [0.3, 0.638, 1.1], color: '#5d6775' },
+          { id: 'shelf', kind: 'box', name: 'Drop ledge', pos: [-2.85, 1.65, 0], size: [1.1, 0.16, 1.2], color: '#5d6775' },
+          { id: 'payload_ball', kind: 'ball', name: 'Payload ball', place: { relation: 'at_edge_of', of: 'ss.beam', side: '+x', inset: 0.4 }, radius: 0.3, dynamic: true, mass: 0.4, friction: 0.6, bounce: 0.45, color: '#4168e0' },
+          { id: 'heavy_box', kind: 'box', name: 'Heavy box', place: { relation: 'on_top_of', of: 'shelf' }, size: [0.75, 0.75, 0.75], dynamic: true, mass: 8.0, color: '#df3e36' },
+        ],
+        groups: [{ id: 'ss', use: 'seesaw', pos: [0, 0, 0], params: { length: 3.8, width: 1.2, height: 0.62 } }],
+      },
+    }
+  }
+
+  // 5. Wrecking ball + tower of blocks
+  if (/\bwrecking\s+ball\b/.test(s)) {
+    const blocks = parseCountNear(s, 'blocks?|boxes?|cubes?', 10, 3, 14)
+    const minMove = Math.max(2, Math.min(blocks - 1, Math.round(blocks * 0.75)))
+    const blockMass = /\bheavy\s+blocks?\b/i.test(s) ? 1.2 : 0.4
+    assumptions.push(`Built hanging wrecking ball (12 kg) on a ball joint beside a ${blocks}-block tower.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Wrecking ball & ${blocks}-block tower`, gravity,
+        actor: 'wrecking_ball', goal: `Move at least ${minMove} blocks`,
+        parts: [
+          { id: 'gantry', kind: 'box', name: 'Crane beam', pos: [-1.2, 5.2, 0], size: [0.4, 0.35, 3.2], color: '#383e48' },
+          { id: 'post_l', kind: 'box', name: 'Crane post L', pos: [-1.2, 2.6, -1.5], size: [0.3, 5.2, 0.3], color: '#5d6775' },
+          { id: 'post_r', kind: 'box', name: 'Crane post R', pos: [-1.2, 2.6, 1.5], size: [0.3, 5.2, 0.3], color: '#5d6775' },
+          { id: 'wrecking_ball', kind: 'ball', name: 'Wrecking ball', place: { relation: 'attached_by_ball_joint', to: 'gantry', pivot: [-1.2, 5.0, 0], offset: [0, -3.1, 0] }, radius: 0.6, dynamic: true, mass: 12.0, bounce: 0.3, color: '#292b31' },
+        ],
+        repeats: [
+          { kind: 'stack', id: 'blk', count: blocks, base: [1.4, 0, 0], gap: 0.002, template: { kind: 'box', name: 'Block', size: [0.95, 0.48, 0.95], dynamic: true, mass: blockMass, friction: 0.6, color: '#4168e0' } },
+        ],
+      },
+    }
+  }
+
+  // 6. Table / desk with cup(s)/mug(s) OR boxes on top
+  if (/\b(?:table|desk)\b/.test(s) && /\b(?:cup|cups|mug|mugs|box|boxes|blocks?)\b/.test(s)) {
+    const isCup = /\b(?:cup|cups|mug|mugs)\b/.test(s)
+    if (isCup) {
+      const cups = parseCountNear(s, 'cups?|mugs?', 1, 1, 6)
+      const label = /\bmug/i.test(s) ? 'Mug' : 'Cup'
+      assumptions.push(`No size given for ${label.toLowerCase()}; used 12 cm diameter × 18 cm tall cylinder on a 90 cm high table.`)
+      const cupParts = []
+      for (let i = 0; i < cups; i++) {
+        const zOff = cups === 1 ? 0 : (i - (cups - 1) / 2) * 0.28
+        cupParts.push({
+          id: `cup_${i + 1}`, kind: 'cylinder', name: cups === 1 ? label : `${label} ${i + 1}`,
+          place: { relation: 'on_top_of', of: 'tbl.top', offset: [0.92, zOff] },
+          radius: 0.06, height: 0.18, dynamic: true, mass: 0.25, friction: 0.4, color: '#f6f6f3',
+        })
+      }
+      return {
+        ok: true, refused: false, assumptions,
+        spec: {
+          format: SCENE_FORMAT, version: SCENE_VERSION, name: `Table & ${cups} ${label.toLowerCase()}${cups > 1 ? 's' : ''}`, gravity,
+          actor: 'striker', goal: cups === 1 ? `Move ${label} by at least 40 cm` : `Move ${label} 1 by at least 30 cm`,
+          parts: [
+            ...cupParts,
+            { id: 'striker', kind: 'ball', name: 'Launch ball', place: { relation: 'at_edge_of', of: 'tbl.top', side: '-x', inset: 0.25 }, radius: 0.14, dynamic: true, mass: 0.9, bounce: 0.4, color: ballColor },
+          ],
+          groups: [{ id: 'tbl', use: 'table', pos: [0, 0, 0], params: { length: 2.2, width: 1.2, height: 0.9 } }],
+        },
+      }
+    }
+    const boxCount = parseCountNear(s, 'boxes?|blocks?', 3, 2, 8)
+    assumptions.push(`Built 90 cm high table with a stack of ${boxCount} boxes on top and a launch ball.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Table & ${boxCount} boxes`, gravity,
+        actor: 'ball', goal: `Move at least ${Math.max(2, boxCount - 1)} boxes`,
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.4, 0.36, 0], radius: 0.36, dynamic: true, mass: 2.5, bounce: 0.4, color: ballColor },
+        ],
+        groups: [{ id: 'tbl', use: 'table', pos: [1.0, 0, 0], params: { length: 2.2, width: 1.4, height: 0.9 } }],
+        repeats: [
+          { kind: 'stack', id: 'tbox', count: boxCount, base: [1.0, 0.9, 0], gap: 0.004, template: { kind: 'box', name: 'Box', size: [0.55, 0.45, 0.55], dynamic: true, mass: 0.4, friction: 0.55, color: '#4168e0' } },
+        ],
+      },
+    }
+  }
+
+  // 7. Car / truck on icy road approaching a wall
+  if (/\b(?:car|truck)\b/.test(s) && /\b(?:icy|ice)\b/.test(s)) {
+    const label = /\btruck\b/.test(s) ? 'Truck' : 'Car'
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:from|before|to)\s+(?:a |the )?wall/i, 10.0, 4, 18)
+    assumptions.push(`Modeled ${label.toLowerCase()} as a sliding rigid box on a low-friction (μ = 0.05) icy road.`)
+    const roadLen = Math.max(14, dist + 5)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `${label} on icy road`, gravity,
+        actor: 'car', goal: 'Finish within 1.5 m of Stop line without touching Wall',
+        parts: [
+          { id: 'road', kind: 'box', name: 'Icy road', pos: [0, 0.05, 0], size: [roadLen, 0.1, 3.6], friction: 0.05, bounce: 0.05, color: '#cde4f2' },
+          { id: 'car', kind: 'box', name: label, place: { relation: 'on_top_of', of: 'road', offset: [-dist / 2, 0] }, size: [1.5, 0.65, 0.95], dynamic: true, mass: 10.0, friction: 0.05, bounce: 0.1, color: '#df3e36' },
+          { id: 'stop_line', kind: 'box', name: 'Stop line', place: { relation: 'on_top_of', of: 'road', offset: [dist / 2 - 1.6, 0], gap: 0.001 }, size: [0.35, 0.02, 3.2], color: '#efbf36' },
+          { id: 'wall', kind: 'box', name: 'Wall', place: { relation: 'next_to', of: 'stop_line', side: '+x', gap: 1.4, alignY: 'ground' }, size: [0.45, 2.0, 3.6], color: '#5d6775' },
+        ],
+      },
+    }
+  }
+
+  // 8. Basketball hoop / rim (+ optional moving walls)
+  if (/\b(?:basketball|hoop|rim)\b/.test(s)) {
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead|far)/i, 5.0, 2.5, 14)
+    const hasMovingWalls = /\bmoving\s+walls?\b/.test(s)
+    assumptions.push(`Placed basketball hoop at ${dist} m distance (2.7 m rim height) with a horizontal hoop opening.`)
+    const parts = [
+      { id: 'basketball', kind: 'ball', name: 'Basketball', pos: [-dist / 2, 0.25, 0], radius: 0.24, dynamic: true, mass: 0.62, bounce: 0.78, color: parseColor(full, 'ball', '#fb782d') },
+    ]
+    const movers = []
+    if (hasMovingWalls) {
+      parts.push(
+        { id: 'wall_1', kind: 'box', name: 'Moving wall 1', pos: [-0.9, 0.72, 0], size: [0.4, 1.4, 1.4], dynamic: true, mass: 8, friction: 0.02, color: '#df3e36' },
+        { id: 'wall_2', kind: 'box', name: 'Moving wall 2', pos: [0.9, 0.72, 0], size: [0.4, 1.4, 1.4], dynamic: true, mass: 8, friction: 0.02, color: '#fb782d' },
+      )
+      movers.push(
+        { type: 'patrol', body: 'wall_1', axis: 'z', origin: 0, amplitude: 1.8, frequency: 0.45, phase: 0, limit: 45 },
+        { type: 'patrol', body: 'wall_2', axis: 'z', origin: 0, amplitude: 1.8, frequency: 0.45, phase: 3.1416, limit: 45 },
+      )
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Basketball hoop · ${dist} m`, gravity,
+        actor: 'basketball', goal: 'Throw the ball through the hoop',
+        parts, movers,
+        groups: [{ id: 'basket', use: 'hoop', pos: [dist / 2, 0, 0], params: { height: 2.7, rimSize: 0.95 } }],
+      },
+    }
+  }
+
+  // 9. Football / soccer / hockey pitch + goal + goalkeeper/goalie
+  if (/\b(?:football|soccer|hockey)\b/.test(s) && /\bgoal\b/.test(s)) {
+    const isHockey = /\bhockey\b|\bicy\b/.test(s)
+    const keeperName = /\bgoalie\b/.test(s) ? 'Goalie' : 'Goalkeeper'
+    assumptions.push(`Built ${isHockey ? 'icy hockey rink (μ = 0.05)' : 'football pitch'} with a goal opening and a patrolling ${keeperName.toLowerCase()}.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: isHockey ? 'Hockey rink & goalie' : 'Football pitch & goalkeeper', gravity,
+        actor: 'football', goal: `Score a goal without touching ${keeperName}`,
+        parts: [
+          { id: 'pitch', kind: 'box', name: isHockey ? 'Icy rink' : 'Pitch', pos: [0, 0.04, 0], size: [14, 0.08, 9], friction: isHockey ? 0.05 : 0.32, bounce: 0.25, color: isHockey ? '#cde4f2' : '#4b9b57' },
+          { id: 'football', kind: 'ball', name: isHockey ? 'Puck' : 'Football', place: { relation: 'on_top_of', of: 'pitch', offset: [-4.6, 0] }, radius: 0.28, dynamic: true, mass: 0.45, bounce: 0.72, color: isHockey ? '#292b31' : '#f6f6f3' },
+          { id: 'keeper', kind: 'box', name: keeperName, place: { relation: 'on_top_of', of: 'pitch', offset: [3.2, 0] }, size: [0.45, 1.5, 0.9], dynamic: true, mass: 6.0, friction: 0.02, color: '#df3e36' },
+        ],
+        groups: [{ id: 'gf', use: 'goal_frame', pos: [4.6, 0.08, 0], params: { width: 4.4, height: 2.2, depth: 1.2 } }],
+        movers: [{ type: 'patrol', body: 'keeper', axis: 'z', origin: 0, amplitude: 1.5, frequency: 0.5, phase: 0, limit: 45 }],
+      },
+    }
+  }
+
+  // 10. Two rooms joined by a doorway (or single room with doorway)
+  if (/\b(?:2|two)\s+(?:connected\s+)?rooms?\b/.test(s) || (/\broom\b/.test(s) && /\bdoorway\b/.test(s))) {
+    const twoRooms = /\b(?:2|two)\s+(?:connected\s+)?rooms?\b/.test(s)
+    const mass = parseBallMass(s, 2.0)
+    const hasPendulum = /\bpendulum\b/.test(s)
+    assumptions.push(`Built ${twoRooms ? 'two adjoining rooms' : 'room'} with a first-class doorway opening (2.2 m wide × 2.3 m high).`)
+    const groups = [
+      { id: 'rm', use: 'room', pos: [0, 0, 0], params: { xWall: 0, spanZ: 7.4, height: 2.8, doorWidth: 2.2, doorHeight: 2.3, sideLength: 10.0 } },
+    ]
+    if (hasPendulum) {
+      groups.push({ id: 'pend', use: 'pendulum', pos: [2.2, 0, 0] })
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: twoRooms ? 'Two rooms joined by a doorway' : 'Room with a doorway', gravity,
+        actor: 'ball', goal: 'Hit Target through the doorway',
+        parts: [
+          ...(twoRooms ? [
+            { id: 'back_l', kind: 'box', name: 'Left room wall', pos: [-5.1, 1.4, 0], size: [0.28, 2.8, 7.4], color: '#797c86' },
+            { id: 'back_r', kind: 'box', name: 'Right room wall', pos: [5.1, 1.4, 0], size: [0.28, 2.8, 7.4], color: '#797c86' },
+          ] : []),
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.4, 0.46, 0], radius: 0.44, dynamic: true, mass, bounce: 0.55, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [3.8, 0.8, 0], size: [0.7, 1.6, 1.4], color: targetColor },
+        ],
+        groups,
+      },
+    }
+  }
+
+  // 11. Trampoline(s) + high platform
+  if (/\btrampolines?\b/.test(s)) {
+    const count = /\b2\s+trampolines?\b/.test(s) ? 2 : 1
+    const platH = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:high|tall)\s+platform/i, 2.6, 1.5, 4.5)
+    assumptions.push(`Built ${count} high-bounce trampoline${count > 1 ? 's' : ''} (bounce 0.96) aiming toward a ${platH} m platform.`)
+    const groups = count === 2
+      ? [
+          { id: 'tramp1', use: 'trampoline', pos: [-1.4, 0, 0], params: { width: 2.2, depth: 2.2, bounce: 0.96 } },
+          { id: 'tramp2', use: 'trampoline', pos: [1.3, 0, 0], params: { width: 2.2, depth: 2.2, bounce: 0.96 } },
+        ]
+      : [{ id: 'tramp', use: 'trampoline', pos: [0, 0, 0], params: { width: 2.6, depth: 2.6, bounce: 0.96 } }]
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Trampoline & high platform', gravity,
+        actor: 'ball', goal: 'Hit Target',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.0, 0.42, 0], radius: 0.4, dynamic: true, mass: 1.4, bounce: 0.88, color: ballColor },
+          { id: 'platform', kind: 'box', name: 'High platform', pos: [4.2, platH / 2, 0], size: [2.2, platH, 2.4], color: '#5d6775' },
+          { id: 'target', kind: 'box', name: 'Target', place: { relation: 'on_top_of', of: 'platform' }, size: [0.9, 1.1, 1.4], color: '#43aa5b' },
+        ],
+        groups,
+      },
+    }
+  }
+
+  // 12. Pendulum + dominoes
+  if (/\bpendulum\b/.test(s) && /\bdomino(?:es|s)?\b/.test(s)) {
+    const count = parseCountNear(s, 'domino(?:es|s)?', 5, 2, 12)
+    assumptions.push(`Built hinged pendulum aimed into a row of ${count} dominoes.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Pendulum & ${count} dominoes`, gravity,
+        actor: 'ball', goal: 'Knock over all the dominoes',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.2, 0.46, 0], radius: 0.44, dynamic: true, mass: 2.2, bounce: 0.45, color: ballColor },
+        ],
+        groups: [{ id: 'pend', use: 'pendulum', pos: [-0.6, 0, 0] }],
+        repeats: [
+          { kind: 'row', id: 'dom', count, start: [0.82, 0.72, 0], step: [0.56, 0, 0], template: { kind: 'domino', name: 'Domino', size: [0.18, 1.42, 0.86], dynamic: true, mass: 0.48, friction: 0.72, bounce: 0.05, color: '#15a79c' } },
+        ],
+      },
+    }
+  }
+
+  // 13. Long tunnel (+ optional moving walls inside)
+  if (/\btunnel\b/.test(s)) {
+    const len = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+long/i, 8.4, 4, 16)
+    const hasMovers = /\bmoving\s+walls?\b/.test(s)
+    assumptions.push(`Built ${len} m tunnel with side walls, roof, and tunnel opening.`)
+    const parts = [
+      { id: 'tun_l', kind: 'box', name: 'Tunnel wall L', pos: [0, 1.2, -1.7], size: [len, 2.4, 0.28], bounce: 0.65, color: '#5d6775' },
+      { id: 'tun_r', kind: 'box', name: 'Tunnel wall R', pos: [0, 1.2, 1.7], size: [len, 2.4, 0.28], bounce: 0.65, color: '#5d6775' },
+      { id: 'tun_roof', kind: 'box', name: 'Tunnel roof', pos: [0, 2.54, 0], size: [len, 0.28, 3.68], color: '#383e48' },
+      { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-len / 2 - 1.6, 0.46, 0], radius: 0.44, dynamic: true, mass: 2.0, bounce: 0.55, color: ballColor },
+      { id: 'target', kind: 'box', name: 'Target', pos: [len / 2 + 1.6, 0.8, 0], size: [0.7, 1.6, 1.8], color: targetColor },
+    ]
+    const movers = []
+    if (hasMovers) {
+      parts.push(
+        { id: 'mw1', kind: 'box', name: 'Moving wall 1', pos: [-1.4, 0.72, 0], size: [0.35, 1.4, 0.9], dynamic: true, mass: 6, friction: 0.02, color: '#df3e36' },
+        { id: 'mw2', kind: 'box', name: 'Moving wall 2', pos: [1.4, 0.72, 0], size: [0.35, 1.4, 0.9], dynamic: true, mass: 6, friction: 0.02, color: '#fb782d' },
+      )
+      movers.push(
+        { type: 'patrol', body: 'mw1', axis: 'z', origin: 0, amplitude: 0.95, frequency: 0.5, phase: 0, limit: 40 },
+        { type: 'patrol', body: 'mw2', axis: 'z', origin: 0, amplitude: 0.95, frequency: 0.5, phase: 3.1416, limit: 40 },
+      )
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Long tunnel · ${len} m`, gravity,
+        actor: 'ball', goal: 'Hit Target through the tunnel',
+        parts, movers,
+        openings: [
+          { id: 'tunnel', name: 'Tunnel', kind: 'tunnel', axis: 0, plane: 0, xMin: -len / 2, xMax: len / 2, yMin: 0, yMax: 2.4, zMin: -1.56, zMax: 1.56, wallTop: 2.68, deps: ['tun_l', 'tun_r', 'tun_roof'] },
+        ],
+      },
+    }
+  }
+
+  // 14. Pinball table / machine + bumpers
+  if (/\bpinball\b/.test(s)) {
+    const count = parseCountNear(s, 'bumpers?', 3, 2, 7)
+    assumptions.push(`Built walled pinball playfield with ${count} high-bounce bumpers (bounce 0.95).`)
+    const bCoords = [
+      [0.4, -0.9], [0.4, 0.9], [2.1, 0], [-0.9, 0], [1.9, -1.1], [1.9, 1.1], [-0.9, 1.0],
+    ]
+    const bColors = ['#efbf36', '#e9539d', '#15a79c', '#fb782d', '#43aa5b', '#9453d4', '#4168e0']
+    const bumpers = Array.from({ length: count }, (_, i) => ({
+      id: `bumper_${i + 1}`, kind: 'cylinder', name: `Bumper ${i + 1}`,
+      place: { relation: 'on_top_of', of: 'playfield', offset: bCoords[i] },
+      radius: 0.45, height: 0.55, bounce: 0.95, color: bColors[i % bColors.length],
+    }))
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Pinball table · ${count} bumpers`, gravity,
+        actor: 'pinball', goal: 'Hit all bumpers',
+        parts: [
+          { id: 'playfield', kind: 'box', name: 'Playfield', pos: [0, 0.06, 0], size: [7.6, 0.12, 4.4], friction: 0.04, bounce: 0.2, color: '#293241' },
+          { id: 'wall_l', kind: 'box', name: 'Left rail', pos: [0, 0.4, -2.32], size: [7.8, 0.68, 0.24], bounce: 0.85, color: '#3d5a80' },
+          { id: 'wall_r', kind: 'box', name: 'Right rail', pos: [0, 0.4, 2.32], size: [7.8, 0.68, 0.24], bounce: 0.85, color: '#3d5a80' },
+          { id: 'wall_top', kind: 'box', name: 'Top rail', pos: [3.92, 0.4, 0], size: [0.24, 0.68, 4.88], bounce: 0.85, color: '#3d5a80' },
+          { id: 'wall_bot', kind: 'box', name: 'Bottom rail', pos: [-3.92, 0.4, 0], size: [0.24, 0.68, 4.88], bounce: 0.85, color: '#3d5a80' },
+          ...bumpers,
+          { id: 'pinball', kind: 'ball', name: 'Pinball', place: { relation: 'on_top_of', of: 'playfield', offset: [-2.8, 0] }, radius: 0.24, dynamic: true, mass: 0.8, friction: 0.03, bounce: 0.92, color: '#f6f6f3' },
+        ],
+      },
+    }
+  }
+
+  // 15. Windy bridge
+  if (/\bbridge\b/.test(s) && /\bwindy?\b/.test(s)) {
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead)/i, 8.6, 5, 16)
+    const mass = parseBallMass(s, 2.0)
+    const hasWall = /\bwall\b/.test(s)
+    const wallH = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:tall|high)/i, 1.5, 0.5, 4)
+    assumptions.push(`Built elevated bridge deck with lateral crosswind force field (+Z 4.5 m/s²).`)
+    const parts = [
+      { id: 'deck', kind: 'box', name: 'Bridge deck', pos: [0, 0.4, 0], size: [dist + 3.2, 0.8, 3.2], friction: 0.28, color: '#8a7a68' },
+      { id: 'ball', kind: 'ball', name: 'Launch ball', place: { relation: 'on_top_of', of: 'deck', offset: [-dist / 2, 0] }, radius: 0.42, dynamic: true, mass, bounce: 0.45, color: ballColor },
+      { id: 'target', kind: 'box', name: 'Target', place: { relation: 'on_top_of', of: 'deck', offset: [dist / 2, 0] }, size: [0.8, 1.5, 1.6], color: targetColor },
+    ]
+    if (hasWall) {
+      parts.push({ id: 'mid_wall', kind: 'box', name: 'Wall', place: { relation: 'on_top_of', of: 'deck', offset: [0, 0] }, size: [0.4, wallH, 2.6], color: '#5d6775' })
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Windy bridge', gravity,
+        actor: 'ball', goal: hasWall ? 'Hit Target without touching Wall' : 'Hit Target',
+        parts,
+        fields: [{ type: 'wind', acceleration: [0, 0, 4.5], center: [0.6, 2.0, 0], size: [Math.max(2.0, dist - 2.0), 6.0, 7.0] }],
+      },
+    }
+  }
+
+  // 16. Moving / sliding walls
+  if (/\b(?:moving|sliding)\s+walls?\b/.test(s)) {
+    assumptions.push('Built two out-of-phase patrolling walls between the launch ball and target.')
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Ball between two moving walls', gravity,
+        actor: 'ball', goal: 'Hit Target without touching Moving wall 1 and avoid Moving wall 2',
+        parts: [
+          { id: 'wall_1', kind: 'box', name: 'Moving wall 1', pos: [-0.8, 0.72, 0], size: [0.4, 1.4, 1.6], dynamic: true, mass: 8, friction: 0.02, color: '#df3e36' },
+          { id: 'wall_2', kind: 'box', name: 'Moving wall 2', pos: [1.8, 0.72, 0], size: [0.4, 1.4, 1.6], dynamic: true, mass: 8, friction: 0.02, color: '#fb782d' },
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.6, 0.46, 0], radius: 0.44, dynamic: true, mass: 2.0, bounce: 0.5, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [5.2, 0.8, 0], size: [0.7, 1.6, 1.6], color: '#43aa5b' },
+        ],
+        movers: [
+          { type: 'patrol', body: 'wall_1', axis: 'z', origin: 0, amplitude: 2.0, frequency: 0.45, phase: 0, limit: 48 },
+          { type: 'patrol', body: 'wall_2', axis: 'z', origin: 0, amplitude: 2.0, frequency: 0.45, phase: 3.1416, limit: 48 },
+        ],
+      },
+    }
+  }
+
+  // 17. Windmill blocking target
+  if (/\bwindmill\b/.test(s)) {
+    assumptions.push('Built spinning windmill blade on a motorized hinge in front of the target.')
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Windmill & target', gravity,
+        actor: 'ball', goal: /\bwithout\s+touching\b/i.test(goalText) ? 'Hit Target without touching Blade' : 'Hit Target',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.4, 0.44, 0], radius: 0.42, dynamic: true, mass: 2.0, bounce: 0.5, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [4.2, 1.1, 0], size: [0.7, 2.2, 1.6], color: targetColor },
+        ],
+        groups: [{ id: 'wm', use: 'windmill', pos: [0, 0, 0], params: { height: 2.4, bladeLength: 3.2, speed: 2.6 } }],
+      },
+    }
+  }
+
+  // 18. Maze (honest 0/255 single-launch benchmark preserved!)
+  if (/\bmaze\b/.test(s)) {
+    assumptions.push('Built 3-barrier staggered maze corridor with doorway openings (honest single-launch benchmark).')
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Maze corridor', gravity,
+        actor: 'ball', goal: 'Hit Target through the maze',
+        parts: [
+          { id: 'side_l', kind: 'box', name: 'Maze wall L', pos: [0, 1.2, -3.2], size: [12.4, 2.4, 0.3], color: '#5d6775' },
+          { id: 'side_r', kind: 'box', name: 'Maze wall R', pos: [0, 1.2, 3.2], size: [12.4, 2.4, 0.3], color: '#5d6775' },
+          { id: 'b1', kind: 'box', name: 'Maze barrier 1', pos: [-2.4, 1.2, -0.8], size: [0.35, 2.4, 4.5], color: '#797c86' },
+          { id: 'b2', kind: 'box', name: 'Maze barrier 2', pos: [0.4, 1.2, 0.8], size: [0.35, 2.4, 4.5], color: '#797c86' },
+          { id: 'b3', kind: 'box', name: 'Maze barrier 3', pos: [3.2, 1.2, -0.8], size: [0.35, 2.4, 4.5], color: '#797c86' },
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.8, 0.44, 0], radius: 0.42, dynamic: true, mass: 2.0, bounce: 0.6, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [5.2, 0.8, 0], size: [0.7, 1.6, 1.4], color: targetColor },
+        ],
+        openings: [
+          { id: 'maze_1', name: 'Maze gap 1', kind: 'opening', axis: 0, plane: -2.4, xMin: -2.58, xMax: -2.22, yMin: 0, yMax: 2.4, zMin: 1.45, zMax: 3.05, wallTop: 2.4, deps: ['b1', 'side_r'] },
+          { id: 'maze_2', name: 'Maze gap 2', kind: 'opening', axis: 0, plane: 0.4, xMin: 0.22, xMax: 0.58, yMin: 0, yMax: 2.4, zMin: -3.05, zMax: -1.45, wallTop: 2.4, deps: ['b2', 'side_l'] },
+          { id: 'maze_3', name: 'Maze gap 3', kind: 'opening', axis: 0, plane: 3.2, xMin: 3.02, xMax: 3.38, yMin: 0, yMax: 2.4, zMin: 1.45, zMax: 3.05, wallTop: 2.4, deps: ['b3', 'side_r'] },
+        ],
+      },
+    }
+  }
+
+  // 19. Ramp into stack of boxes OR ramp + target
+  if (/\bramp\b/.test(s)) {
+    const hasStack = /\b(?:stack|boxes|blocks|cubes)\b/.test(s)
+    if (hasStack) {
+      const count = parseCountNear(s, 'boxes?|blocks?|cubes?', 4, 2, 8)
+      assumptions.push(`Built ramp aimed into a stack of ${count} boxes.`)
+      return {
+        ok: true, refused: false, assumptions,
+        spec: {
+          format: SCENE_FORMAT, version: SCENE_VERSION, name: `Ramp into stack of ${count} boxes`, gravity,
+          actor: 'ball', goal: `Move at least ${Math.max(2, count - 1)} blocks`,
+          parts: [
+            { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-2.6, 0.55, 0], size: [3.2, 1.1, 1.8], rot: [0, 0, 0], friction: 0.15, color: '#efbf36' },
+            { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.9, 1.48, 0], radius: 0.36, dynamic: true, mass: 3.5, bounce: 0.35, color: ballColor, expectMotion: true },
+          ],
+          repeats: [
+            { kind: 'stack', id: 'box', count, base: [1.8, 0, 0], gap: 0.004, template: { kind: 'box', name: 'Block', size: [0.85, 0.85, 0.85], dynamic: true, mass: 0.45, friction: 0.45, color: '#4168e0' } },
+          ],
+        },
+      }
+    }
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead)/i, 7.0, 3, 16)
+    assumptions.push(`Built jump ramp aimed toward a target ${dist} m from the ball.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Ramp & target · ${dist} m`, gravity,
+        actor: 'ball', goal: 'Hit Target',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-dist / 2, 0.44, 0], radius: 0.42, dynamic: true, mass: 2.0, bounce: 0.45, color: ballColor },
+          { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-0.4, 0.5, 0], size: [2.8, 1.0, 1.8], rot: [0, 180, 0], friction: 0.12, color: '#efbf36' },
+          { id: 'target', kind: 'box', name: 'Target', pos: [dist / 2, 0.8, 0], size: [0.8, 1.6, 1.6], color: targetColor },
+        ],
+      },
+    }
+  }
+
+  // 20. Ring of dominoes around a target
+  if (/\bring\s+of\b/.test(s) && /\bdomino/.test(s)) {
+    const count = parseCountNear(s, 'domino(?:es|s)?', 6, 3, 14)
+    assumptions.push(`Built a ring of ${count} dominoes surrounding a central target.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Ring of ${count} dominoes`, gravity,
+        actor: 'ball', goal: 'Hit Target',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.6, 0.44, 0], radius: 0.42, dynamic: true, mass: 2.5, bounce: 0.5, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [1.5, 0.8, 0], size: [0.8, 1.6, 0.8], color: targetColor },
+        ],
+        repeats: [
+          { kind: 'ring', id: 'rdom', count, center: [1.5, 0.6, 0], radius: 1.7, faceCenter: true, template: { kind: 'domino', name: 'Domino', size: [0.16, 1.2, 0.6], dynamic: true, mass: 0.4, friction: 0.65, color: '#15a79c' } },
+        ],
+      },
+    }
+  }
+
+  // 21. Grid of blocks/boxes
+  if (/\bgrid\b/.test(s) && /\b(?:blocks?|boxes?)\b/.test(s)) {
+    const mGrid = s.match(/(\d+)\s*x\s*(\d+)/)
+    const count = mGrid ? Number(mGrid[1]) * Number(mGrid[2]) : parseCountNear(s, 'blocks?|boxes?', 9, 4, 16)
+    const cols = mGrid ? Number(mGrid[1]) : Math.ceil(Math.sqrt(count))
+    const rows = mGrid ? Number(mGrid[2]) : Math.ceil(count / cols)
+    const mass = parseBallMass(s, 6.0)
+    const minMove = parseCountNear(goalText.toLowerCase(), 'blocks?|boxes?', Math.max(2, Math.floor(count / 2)), 1, count)
+    assumptions.push(`Built ${rows}×${cols} grid of blocks with a ${mass} kg launch ball.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Grid of ${rows * cols} blocks`, gravity,
+        actor: 'ball', goal: `Move at least ${minMove} blocks`,
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Heavy ball', pos: [-3.8, 0.46, 0], radius: 0.44, dynamic: true, mass, bounce: 0.4, color: ballColor },
+        ],
+        repeats: [
+          { kind: 'grid', id: 'gblk', rows, cols, origin: [1.0, 0.36, -(cols - 1) * 0.48], stepX: 0.96, stepZ: 0.96, template: { kind: 'box', name: 'Block', size: [0.7, 0.72, 0.7], dynamic: true, mass: 0.45, friction: 0.5, color: '#4168e0' } },
+        ],
+      },
+    }
+  }
+
+  // 22. Wall H m tall + target (or dominoes behind wall)
+  if (/\bwall\b/.test(s) && /\b(?:target|domino)/.test(s)) {
+    const wallH = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:tall|high)/i, 2.0, 0.4, 6.0)
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead|apart)/i, 8.0, 4.0, 18.0)
+    const mass = parseBallMass(s, 2.0)
+    const hasDominoes = /\bdomino/.test(s)
+    assumptions.push(`Built ${wallH} m tall wall midway between launch ball and ${hasDominoes ? 'dominoes' : 'target'} (${dist} m span).`)
+    if (hasDominoes) {
+      const domCount = parseCountNear(s, 'domino(?:es|s)?', 4, 2, 10)
+      return {
+        ok: true, refused: false, assumptions,
+        spec: {
+          format: SCENE_FORMAT, version: SCENE_VERSION, name: `Wall (${wallH} m) & ${domCount} dominoes`, gravity,
+          actor: 'ball', goal: 'Knock over all the dominoes without touching Wall',
+          parts: [
+            { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-dist / 2, 0.44, 0], radius: 0.42, dynamic: true, mass, bounce: 0.5, color: ballColor },
+            { id: 'wall', kind: 'box', name: 'Wall', pos: [0, wallH / 2, 0], size: [0.45, wallH, 3.2], color: '#5d6775' },
+          ],
+          repeats: [
+            { kind: 'row', id: 'dom', count: domCount, start: [dist / 2 - 1.2, 0.72, 0], step: [0.56, 0, 0], template: { kind: 'domino', name: 'Domino', size: [0.18, 1.42, 0.86], dynamic: true, mass: 0.45, friction: 0.7, bounce: 0.05, color: '#15a79c' } },
+          ],
+        },
+      }
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Wall (${wallH} m) & target`, gravity,
+        actor: 'ball', goal: 'Hit Target without touching Wall',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-dist / 2, 0.44, 0], radius: 0.42, dynamic: true, mass, bounce: 0.5, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [dist / 2, 0.85, 0], size: [0.85, 1.7, 1.6], color: targetColor },
+          { id: 'wall', kind: 'box', name: 'Wall', place: { relation: 'between', a: 'ball', b: 'target', alignY: 'ground' }, size: [0.45, wallH, 3.2], color: '#5d6775' },
+        ],
+      },
+    }
+  }
+
+  // 23. Row of dominoes (+ optional target at end)
+  if (/\bdomino(?:es|s)?\b/.test(s)) {
+    const count = parseCountNear(s, 'domino(?:es|s)?', 5, 2, 14)
+    const mass = parseBallMass(s, 3.0)
+    const hasTarget = /\btarget\b/.test(s)
+    assumptions.push(`Built row of ${count} dominoes spaced 56 cm apart.`)
+    const parts = [
+      { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.2, 0.44, 0], radius: 0.42, dynamic: true, mass, bounce: 0.45, color: ballColor },
+    ]
+    if (hasTarget) {
+      parts.push({ id: 'target', kind: 'box', name: 'Target', pos: [-0.6 + count * 0.56 + 0.35, 0.8, 0], size: [0.65, 1.6, 1.2], color: targetColor })
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Row of ${count} dominoes`, gravity,
+        actor: 'ball', goal: hasTarget && /\bvia\b/i.test(goalText) ? 'Hit Target via Domino ' + count : (hasTarget ? 'Hit Target' : 'Knock over all the dominoes'),
+        parts,
+        repeats: [
+          { kind: 'row', id: 'dom', count, start: [-0.6, 0.72, 0], step: [0.56, 0, 0], template: { kind: 'domino', name: 'Domino', size: [0.18, 1.42, 0.86], dynamic: true, mass: 0.48, friction: 0.72, bounce: 0.05, color: '#15a79c' } },
+        ],
+      },
+    }
+  }
+
+  // 24. Ball on a high shelf hitting target on floor
+  if (/\bshelf\b/.test(s) && /\bball\b/.test(s) && /\btarget\b/.test(s)) {
+    const shelfH = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:high|tall)/i, 2.0, 0.8, 5.0)
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead)/i, 5.0, 2.5, 14.0)
+    assumptions.push(`Placed launch ball on a ${shelfH} m shelf aimed at a floor target ${dist} m away.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `High shelf (${shelfH} m) & target`, gravity,
+        actor: 'ball', goal: 'Hit Target',
+        parts: [
+          { id: 'shelf', kind: 'box', name: 'Shelf', pos: [-dist / 2, shelfH - 0.1, 0], size: [1.6, 0.2, 1.6], color: '#5d6775' },
+          { id: 'ball', kind: 'ball', name: 'Launch ball', place: { relation: 'on_top_of', of: 'shelf' }, radius: 0.36, dynamic: true, mass: 2.0, bounce: 0.45, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [dist / 2, 0.65, 0], size: [0.9, 1.3, 1.4], color: targetColor },
+        ],
+      },
+    }
+  }
+
+  // 25. Stack / tower of boxes or cylinders + ball
+  if (/\b(?:stack|tower)\s+of\b/.test(s) && /\b(?:boxes?|blocks?|cylinders?)\b/.test(s)) {
+    const isCyl = /\bcylinders?\b/.test(s)
+    const count = parseCountNear(s, isCyl ? 'cylinders?' : 'boxes?|blocks?', 4, 2, 10)
+    const hasPedestal = /\bpedestal\b/.test(s)
+    const baseY = hasPedestal ? 0.5 : 0
+    assumptions.push(`Built stack of ${count} ${isCyl ? 'cylinders' : 'boxes'}${hasPedestal ? ' on a pedestal' : ''}.`)
+    const parts = [
+      { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.4, 0.44, 0], radius: 0.42, dynamic: true, mass: 3.0, bounce: 0.45, color: ballColor },
+    ]
+    if (hasPedestal) {
+      parts.push({ id: 'pedestal', kind: 'cylinder', name: 'Pedestal', pos: [1.6, 0.25, 0], radius: 0.9, height: 0.5, color: '#5d6775' })
+    }
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Stack of ${count} ${isCyl ? 'cylinders' : 'boxes'}`, gravity,
+        actor: 'ball', goal: isCyl ? 'Move Cylinder 1 by at least 30 cm' : `Move at least ${Math.max(2, count - 1)} boxes`,
+        parts,
+        repeats: [
+          {
+            kind: 'stack', id: 'stk', count, base: [1.6, baseY, 0], gap: 0.004,
+            template: isCyl
+              ? { kind: 'cylinder', name: 'Cylinder', radius: 0.35, height: 0.55, dynamic: true, mass: 0.45, friction: 0.55, color: '#4168e0' }
+              : { kind: 'box', name: 'Box', size: [0.8, 0.72, 0.8], dynamic: true, mass: 0.45, friction: 0.55, color: '#4168e0' },
+          },
+        ],
+      },
+    }
+  }
+
+  // 26. Direct ball + target shot (Moon / Mars / Earth gravity, distance D m away)
+  if (/\bball\b/.test(s) && /\btarget\b/.test(s) && !/\b(?:pendulum|seesaw|table|stairs|hoop)\b/.test(s)) {
+    const dist = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:away|ahead|apart)/i, 8.0, 2.0, 22.0)
+    const mass = parseBallMass(s, 2.0)
+    assumptions.push(`Placed launch ball and target ${dist} m apart under ${gravity} m/s² gravity.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `Target shot · ${dist} m (${gravity} m/s²)`, gravity,
+        actor: 'ball', goal: 'Hit Target',
+        parts: [
+          { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-dist / 2, 0.44, 0], radius: 0.42, dynamic: true, mass, bounce: 0.5, color: ballColor },
+          { id: 'target', kind: 'box', name: 'Target', pos: [dist / 2, 0.85, 0], size: [0.9, 1.7, 1.6], color: targetColor },
+        ],
+      },
+    }
+  }
+
+  return { ok: false, refused: false, reason: 'Could not map prompt to an afterimage-scene v1 layout with the local rule-based writer.', assumptions }
+}
+
+// Writer 1: Legacy pre-Commit-3 baseline (wraps buildLegacyPrompt injected by caller)
+export function createLegacyGrammarWriter(buildLegacyFn) {
+  return {
+    name: 'legacy-grammar (b86afaf)',
+    async generate(prompt, opts = {}) {
+      try {
+        const res = buildLegacyFn(prompt, opts.seed ?? 1)
+        return { ok: true, refused: false, ...res, assumptions: res.defaults || [] }
+      } catch (err) {
+        return { ok: false, refused: false, reason: err.message, assumptions: [] }
+      }
+    },
+  }
+}
+
+// Writer 2: Upgraded local rule-based writer emitting afterimage-scene v1 JSON
+export const localSceneWriter = {
+  name: 'local-scene-v1',
+  async generate(prompt, opts = {}) {
+    const built = buildSceneSpecFromPrompt(prompt)
+    if (built.refused || !built.ok) return built
+    try {
+      const compiled = compileScene(
+        { ...built.spec, assumptions: [...(built.spec.assumptions || []), ...(built.assumptions || [])], _source: prompt },
+        { runSettle: Boolean(opts.runSettle), runRapierPreflight: Boolean(opts.runRapierPreflight) },
+      )
+      return {
+        ok: true, refused: false, spec: built.spec,
+        ...compiled,
+        assumptions: built.assumptions,
+      }
+    } catch (err) {
+      return { ok: false, refused: false, reason: err.message, spec: built.spec, assumptions: built.assumptions }
+    }
+  },
+}
+
+export function tryWriteLocalScene(prompt) {
+  return buildSceneSpecFromPrompt(prompt)
+}
+
+// Writer 3: Pasted afterimage-scene v1 JSON writer (for external assistants/users)
+export const jsonSceneWriter = {
+  name: 'pasted-scene-json',
+  async generate(jsonOrSpec, opts = {}) {
+    let parsed
+    try {
+      parsed = typeof jsonOrSpec === 'string' ? JSON.parse(jsonOrSpec) : jsonOrSpec
+    } catch (err) {
+      return { ok: false, refused: false, reason: 'Invalid JSON: ' + err.message, assumptions: [] }
+    }
+    if (parsed?.refused) {
+      return { ok: false, refused: true, reason: String(parsed.reason || 'Unsupported physics.'), assumptions: [] }
+    }
+    try {
+      const compiled = compileScene(parsed, { runSettle: Boolean(opts.runSettle), runRapierPreflight: Boolean(opts.runRapierPreflight) })
+      return { ok: true, refused: false, spec: parsed, ...compiled, assumptions: compiled.assumptions || [] }
+    } catch (err) {
+      return { ok: false, refused: false, reason: err.message, spec: parsed, assumptions: [] }
+    }
+  },
+}
+
+// Compact schema prompt for local small-model JSON generation
+export const LOCAL_MODEL_SYSTEM_PROMPT = `You write valid afterimage-scene v1 JSON for a 3D rigid-body physics simulator (Rapier3D).
+Output ONLY a single JSON object.
+If the prompt asks for unsupported physics (water/buoyancy, cloth/soft bodies, fracture/breakage/shattering, fire/melting, or actuated robot arms/forklifts/conveyors/drones), output:
+{"refused": true, "reason": "<name the unsupported feature clearly>"}
+
+Otherwise output an afterimage-scene v1 object:
+{
+  "format": "afterimage-scene",
+  "version": 1,
+  "name": "<short title>",
+  "gravity": 9.81,
+  "actor": "<part id of dynamic launch object>",
+  "goal": "<goal text>",
+  "assumptions": ["<list every assumed size or default>"],
+  "parts": [
+    {"id":"...", "kind":"ball|box|cylinder|cone|ramp|domino", "name":"...", "pos":[x,y,z], "size":[sx,sy,sz], "radius":0.4, "height":1.0, "dynamic":true, "mass":2.0, "friction":0.4, "bounce":0.4, "color":"#df3e36"}
+  ],
+  "repeats": [],
+  "groups": [],
+  "openings": [],
+  "fields": [],
+  "movers": []
+}
+Available spatial relations on parts via "place": on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint.
+Available repeats: row, stack, ring, grid, triangle, staircase.
+Available groups: room, seesaw, pendulum, windmill, table, hoop, goal_frame, trampoline.
+All dynamic parts must be settled and non-overlapping at t=0 (passes collision preflight and 2 s zero-launch settle check).`
+
+function extractJsonObject(raw) {
+  const txt = String(raw || '').trim()
+  const fenced = txt.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  const body = fenced ? fenced[1].trim() : txt
+  const start = body.indexOf('{')
+  const end = body.lastIndexOf('}')
+  if (start < 0 || end <= start) throw Error('Model response did not contain a JSON object.')
+  return JSON.parse(body.slice(start, end + 1))
+}
+
+// Writer 4: Optional local small-model JSON writer with up to 3 repair rounds fed compiler/preflight/settle errors.
+export function createLocalModelWriter(completeFn, { name = 'local-llm-json', maxRepairs = 3 } = {}) {
+  return {
+    name,
+    async generate(prompt, opts = {}) {
+      const messages = [
+        { role: 'system', content: LOCAL_MODEL_SYSTEM_PROMPT },
+        { role: 'user', content: String(prompt) },
+      ]
+      let lastError = ''
+      let lastSpec = null
+      for (let attempt = 0; attempt <= maxRepairs; attempt++) {
+        let raw
+        try {
+          raw = await completeFn(messages, { attempt, prompt })
+        } catch (err) {
+          return { ok: false, refused: false, reason: 'Model backend error: ' + err.message, repairs: attempt, assumptions: [] }
+        }
+        messages.push({ role: 'assistant', content: typeof raw === 'string' ? raw : JSON.stringify(raw) })
+        let parsed
+        try {
+          parsed = typeof raw === 'string' ? extractJsonObject(raw) : raw
+        } catch (err) {
+          lastError = 'JSON parse error: ' + err.message
+          messages.push({ role: 'user', content: `Repair needed (attempt ${attempt + 1}/${maxRepairs}): ${lastError}. Return ONLY valid JSON.` })
+          continue
+        }
+        if (parsed?.refused) {
+          return { ok: false, refused: true, reason: String(parsed.reason || 'Unsupported physics.'), repairs: attempt, assumptions: [] }
+        }
+        lastSpec = parsed
+        try {
+          const compiled = compileScene(parsed, { runSettle: false, runRapierPreflight: false })
+          const rapierIssues = preflightRapier(compiled.world, { tol: 0.008 })
+          if (rapierIssues.length) {
+            const top = rapierIssues[0]
+            throw Error(`Collision preflight overlap: "${top.a}" overlaps "${top.b}" by ${(top.depth * 100).toFixed(1)} cm. Separate them or use a spatial relation.`)
+          }
+          const settleIssues = runSettleTest(compiled.world, { expectMotionIds: compiled.expectMotionIds })
+          if (settleIssues.length) {
+            throw Error(`2 s settle check failed: ${settleIssues.map(i => i.fix).join(' | ')}`)
+          }
+          return {
+            ok: true, refused: false, spec: parsed,
+            ...compiled,
+            assumptions: compiled.assumptions || [],
+            repairs: attempt,
+          }
+        } catch (err) {
+          lastError = err.message
+          if (attempt < maxRepairs) {
+            messages.push({ role: 'user', content: `Compiler/physics check failed: ${lastError}\nFix the named part(s) and return the complete repaired afterimage-scene v1 JSON.` })
+          }
+        }
+      }
+      return { ok: false, refused: false, reason: `Failed after ${maxRepairs} repair rounds: ${lastError}`, spec: lastSpec, repairs: maxRepairs, assumptions: [] }
+    },
+  }
+}
+
+// Helper to connect createLocalModelWriter to an existing local Ollama server (only called when user explicitly runs Ollama — never downloads anything).
+export function createOllamaCompleteFn({ model = 'qwen2.5-coder:3b', url = 'http://127.0.0.1:11434/api/chat' } = {}) {
+  return async messages => {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages, stream: false, format: 'json', options: { temperature: 0.1 } }),
+    })
+    if (!res.ok) throw Error(`Ollama HTTP ${res.status}`)
+    const data = await res.json()
+    return data?.message?.content || ''
+  }
+}
