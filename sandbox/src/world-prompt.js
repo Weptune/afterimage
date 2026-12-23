@@ -4,6 +4,7 @@ import {compileScenario} from './scenario.js'
 import {emptyContext} from './context.js'
 import {compileBlueprint, tryParseProceduralPrompt, proceduralStarters, extractInlineSeed, MAX_SEED} from './procedural-world.js'
 import {compileScene, SCENE_FORMAT} from './scene-ir.js'
+import {detectUnsupportedPhysics, tryWriteLocalScene} from './scene-writers.js'
 
 // Examples go through exactly the same compiler and planner as typed prompts.
 export const classicStarters=[
@@ -125,7 +126,7 @@ function midpoint(phrases){
   return [phrases[0],middle+' '+half+' m ahead',phrases[1].slice(0,m.index)+' '+half+' m ahead']
 }
 
-export function buildPrompt(input, seed){
+export function buildLegacyPrompt(input, seed){
   const source=input.trim()
   if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
   if(source.startsWith('{')){
@@ -198,4 +199,26 @@ export function buildPrompt(input, seed){
   world.context={...emptyContext(),extensions:{builder}}
   validate(world,new Map())
   return {world,actor:result.goal.actor,goal,lines:result.lines,suggested,seconds}
+}
+
+export function buildPrompt(input, seed){
+  const source=String(input??'').trim()
+  if(!source)fail('Describe a world in up to 640 characters, or paste a JSON blueprint.')
+  if(source.startsWith('{'))return buildLegacyPrompt(source,seed)
+  const unsupported=detectUnsupportedPhysics(source)
+  if(unsupported)fail(unsupported.reason)
+  try{
+    return buildLegacyPrompt(source,seed)
+  }catch(legacyErr){
+    const local=tryWriteLocalScene(source)
+    if(local.refused)fail(local.reason)
+    if(local.ok){
+      const compiled=compileScene(
+        {...local.spec,assumptions:[...(local.spec.assumptions||[]),...(local.assumptions||[])],_source:source},
+        {runSettle:false,runRapierPreflight:false},
+      )
+      return {...compiled,assumptions:local.assumptions}
+    }
+    throw Error(local.reason||legacyErr.message)
+  }
 }
