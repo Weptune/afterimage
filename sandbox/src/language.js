@@ -1,4 +1,5 @@
 // The grammar produces a small list of inspectable tests, never executable text.
+import {resolveLiveApertures} from './apertures.js'
 const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
 const norm=s=>s.toLowerCase().replace(/[_-]+/g,' ').replace(/(^|\s)0+(\d)/g,'$1$2')
   .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g,w=>words.indexOf(w))
@@ -64,31 +65,77 @@ export function vocabulary(world,assets){
 
 export function parseGoal(input,world,selected,resolve=vocabulary(world)){
   const items=world.items
-  const apertures=world.context?.extensions?.apertures??[]
+  const apertures=resolveLiveApertures(world)
+  const envKind=world.context?.extensions?.builder?.blueprint?.environment?.kind??null
   let text=norm(input.trim().replace(/[.?!]+$/,'').replace(/[’]/g,"'"))
     .replace(/^(?:please |can you |could you |i want (?:you to |to )?|find (?:a|every) way to )+/,'')
     .replace(/^(?:send|shoot|throw|launch) (.+?) at (.+)$/, 'make $1 hit $2')
   if(!text)fail('Describe an outcome first.')
   if(/-\s*\d+(?:\.\d+)?\s*(?:cm|m|s)\b/i.test(input))fail('Use a positive distance or time.')
 
-  // Resolve named aperture or ordered opening list ("doorway", "maze", "all openings", "arch", "tunnel")
+  // Strictly resolve named aperture or kind-filtered plural list.
+  // Reject absent, mismatched-environment, ambiguous, or deleted/invalidated openings!
   function resolveApertures(phrase){
-    const q=bare(phrase).replace(/\s+opening$/,'')
-    if(!apertures.length)fail('No named doorway, opening or arch exists in this world for “'+phrase+'”.')
-    if(/^(?:the )?(?:maze|corridor|all openings|openings|all doorways|doorways)$/.test(q)){
-      return apertures.map(a=>a.id)
+    const raw=phrase.trim()
+    const q=bare(raw).replace(/\s+opening$/,'')
+    if(!apertures.length)fail('No named doorway, opening, arch or tunnel exists in this world for “'+raw+'”.')
+    const validList=apertures.filter(a=>a.valid!==false)
+    const avail=validList.length?validList.map(a=>a.name).join(', '):'none (deleted or out of alignment)'
+    const checkValid=list=>{
+      const bad=list.find(a=>a.valid===false)
+      if(bad)fail(bad.invalidReason)
+      return list.map(a=>a.id)
     }
+    // Exact name match first (e.g. "Doorway", "Doorway 1", "Opening 2", "Arch", "Tunnel")
     const exact=apertures.filter(a=>bare(a.name)===q)
-    if(exact.length===1)return [exact[0].id]
-    const byKind=apertures.filter(a=>a.kind===q||bare(a.name).startsWith(q))
-    if(byKind.length)return byKind.map(a=>a.id)
-    fail('No aperture matching “'+phrase+'”. Available: '+apertures.map(a=>a.name).join(', ')+'.')
+    if(exact.length===1)return checkValid(exact)
+    if(exact.length>1)fail('Ambiguous opening “'+raw+'”. Specify one by exact name: '+exact.map(a=>a.name).join(', ')+'.')
+
+    // Kind-filtered plurals and environment routes
+    if(/^(?:maze|corridor)$/.test(q)){
+      const openings=apertures.filter(a=>a.kind==='opening')
+      if(!openings.length||(envKind&&!['maze','corridor'].includes(envKind)))
+        fail('No maze openings exist in this world. Available: '+avail+'.')
+      return checkValid(openings)
+    }
+    if(/^(?:all openings|openings)$/.test(q)){
+      const openings=apertures.filter(a=>a.kind==='opening')
+      if(openings.length<2)
+        fail('“'+raw+'” requires multiple maze/corridor openings. Available: '+avail+'.')
+      return checkValid(openings)
+    }
+    if(/^(?:all doorways|doorways|all doors|doors)$/.test(q)){
+      const doors=apertures.filter(a=>a.kind==='doorway')
+      if(doors.length<2)
+        fail(doors.length===1
+          ?'This world has only 1 doorway ('+doors[0].name+'). Use “doorway” instead of “'+raw+'”.'
+          :'No doorways exist in this world. Available: '+avail+'.')
+      return checkValid(doors)
+    }
+    if(/^(?:all arches|arches)$/.test(q)){
+      const arches=apertures.filter(a=>a.kind==='arch')
+      if(arches.length<2)fail('“'+raw+'” requires multiple arches. Available: '+avail+'.')
+      return checkValid(arches)
+    }
+    // Documented singular aliases
+    const aliasKind={door:'doorway',doorway:'doorway',arch:'arch',archway:'arch',tunnel:'tunnel',opening:'opening'}[q]
+    if(aliasKind){
+      const byKind=apertures.filter(a=>a.kind===aliasKind)
+      if(byKind.length===1)return checkValid(byKind)
+      if(byKind.length>1)fail('Which '+q+'? Specify '+byKind.map(a=>a.name).join(', ')+' or use the plural form.')
+      fail('No '+q+' exists in this world. Available: '+avail+'.')
+    }
+    fail('No opening matching “'+raw+'”. Available: '+avail+'.')
   }
 
   const routeRules=[]
-  // Extract explicit inverse route clause ("without going/passing through <aperture>")
+  // Extract explicit "never enter / never go through" (entire rollout) vs "without going through" (on way to target)
+  text=text.replace(/\s+(?:and |while |but )?(?:never (?:enter(?:ing)?|go(?:ing)?|pass(?:ing)?|travel(?:ing|ling)?) (?:through |into )?|without ever (?:entering|going|passing|traveling|travelling) (?:through |into )?)([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|$)|$)/g,(_,ap)=>{
+    routeRules.push({kind:'avoidAperture',scope:'always',apertures:resolveApertures(ap),label:ap.trim()})
+    return ''
+  })
   text=text.replace(/\s+(?:and |while |but )?without (?:going|passing|traveling|travelling) through ([^,;]+?)(?=\s+(?:without|avoid|avoiding|never|and|then|$)|$)/g,(_,ap)=>{
-    routeRules.push({kind:'avoidAperture',apertures:resolveApertures(ap),label:ap.trim()})
+    routeRules.push({kind:'avoidAperture',scope:'beforeHit',apertures:resolveApertures(ap),label:ap.trim()})
     return ''
   })
   // Extract explicit positive route clause ("through <aperture>")
@@ -228,6 +275,40 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(tgts.includes(chainVia))fail('Choose a relay body separate from the target.')
     rules.push({kind:'chain',via:chainVia,targets:tgts,type:primary.type||null})
   }
+  // Bind route rules to the qualifying target event and preserve actor->target direction!
+  const primaryHit=rules.find(r=>r.kind==='hit')
+  const primaryEnd=rules.find(r=>r.kind==='near'||r.kind==='on')
+  const primaryGroup=rules.find(r=>r.kind==='topple'||r.kind==='move')
+  const actorX=items[actor].pos[0]
+  const apMap=new Map(apertures.map(a=>[a.id,a]))
+  for(const rr of routeRules){
+    if(primaryHit){
+      rr.boundKind='hit'
+      rr.boundTarget=primaryHit.target
+      rr.boundName=items[primaryHit.target].name
+      rr.expectedDir=Math.sign(items[primaryHit.target].pos[0]-actorX)||1
+    }else if(primaryEnd){
+      rr.boundKind='finish'
+      rr.boundTarget=primaryEnd.target
+      rr.boundName=items[primaryEnd.target].name
+      rr.expectedDir=Math.sign(items[primaryEnd.target].pos[0]-actorX)||1
+    }else if(primaryGroup){
+      const meanX=primaryGroup.targets.reduce((s,i)=>s+items[i].pos[0],0)/primaryGroup.targets.length
+      rr.boundKind='group'
+      rr.boundTargets=primaryGroup.targets
+      rr.expectedDir=Math.sign(meanX-actorX)||1
+    }else{
+      const lastAp=apMap.get(rr.apertures.at(-1))
+      rr.boundKind='rollout'
+      rr.expectedDir=lastAp?(Math.sign(lastAp.plane-actorX)||1):1
+    }
+    if(rr.apertures.length>1){
+      rr.apertures=[...rr.apertures].sort((a,b)=>{
+        const pa=apMap.get(a)?.plane??0,pb=apMap.get(b)?.plane??0
+        return rr.expectedDir>=0?pa-pb:pb-pa
+      })
+    }
+  }
   rules.push(...routeRules)
   return {actor,rules}
 }
@@ -240,8 +321,10 @@ export function describe(rule,items){
     case 'avoid':return 'Avoid '+name(rule.target)
     case 'avoidAll':return 'Avoid all '+rule.targets.length+' '+rule.type
     case 'hitAll':return 'Hit all '+rule.targets.length+' '+rule.type
-    case 'through':return 'Pass through '+rule.label+' ('+rule.apertures.length+(rule.apertures.length===1?' opening)':' ordered openings)')
-    case 'avoidAperture':return 'Bypass '+rule.label+' (do not pass through opening)'
+    case 'through':return 'Pass through '+rule.label+' ('+rule.apertures.length+(rule.apertures.length===1?' opening':' ordered openings')+(rule.boundKind==='hit'?' before hit':'')+')'
+    case 'avoidAperture':return rule.scope==='always'
+      ?'Never enter '+rule.label+' (entire rollout)'
+      :'Bypass '+rule.label+(rule.boundKind==='hit'?' (on way to target)':' (do not pass through opening)')
     case 'chain':return 'Causal relay via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
     case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
