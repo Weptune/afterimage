@@ -216,6 +216,25 @@ try{
   await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
   assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
 
+  // Open Counterfactual Comparison UI on the exact 255-launch unconstrained Room pool!
+  await page.click('#openCf')
+  await page.waitForSelector('#cfDialog[open]')
+  assert.match(await page.innerText('#cfPoolLabel'),/Same 255 velocities re-scored without replanning/)
+  const cfGoalText=await page.innerText('#cfGoalTable')
+  assert.match(cfGoalText,/62 \/ 255/)
+  assert.match(cfGoalText,/3 \/ 255/)
+  assert.match(cfGoalText,/59 \/ 255/)
+  await page.screenshot({path:'test-output/cf-fixed-pool.png'})
+
+  await page.click('#cfTabWorld')
+  await page.waitForSelector('#cfWorldTable table')
+  const cfWorldText=await page.innerText('#cfWorldTable')
+  assert.match(cfWorldText,/Double Launch ball mass/)
+  assert.match(cfWorldText,/Remove Doorway partition/)
+  assert.match(cfWorldText,/120Hz/)
+  await page.screenshot({path:'test-output/cf-interventions.png'})
+  await page.click('#cfClose')
+
   await page.fill('#goalText','Hit the target through the doorway without touching doorway walls')
   await page.click('#runBatch')
   await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})

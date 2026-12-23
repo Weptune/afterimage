@@ -7,6 +7,7 @@ import { freeze, launches, simulate, checkSensitivity } from './src/branches.js'
 import { bestFirst, automaticLimits, planner } from './src/planner.js'
 import { createView, make, sample as emptyWorld } from './src/world.js'
 import { preflightGeometry, preflightRapier } from './src/preflight.js'
+import { defaultAlternativeObjectives, compareObjectivesFixedPool, buildInterventions, compareWorldInterventions } from './src/counterfactual.js'
 import { compileScenario } from './src/scenario.js'
 import { serializeWorld, readWorld, project } from './src/interchange.js'
 import { removeBody } from './src/systems.js'
@@ -386,4 +387,35 @@ assert.throws(
   'Per-kind schema must reject keys unused by that feature kind'
 )
 
-console.log('ALL PRIORITY 1-4 ROUTE, GEOMETRY, CONTACT ORDER, PREFLIGHT & SCHEMA TESTS PASSED!')
+// 11. Counterfactual comparison engine: fixed-pool objective scorer + world intervention replay!
+const cfObjs = defaultAlternativeObjectives(roomPlan.world, roomPlan.actor, 'Hit the target')
+const cfPoolRep = compareObjectivesFixedPool(roomPlan.world, roomPlan.actor, roomUnconstrained.rows, cfObjs, roomPlan.seconds)
+assert.equal(cfPoolRep.mode, 'fixed-pool')
+assert.equal(cfPoolRep.poolSize, 255)
+const cfCounts = Object.fromEntries(cfPoolRep.comparisons.map(c => [c.goal, c.passCount]))
+assert.equal(cfCounts['Hit the target'], 62)
+assert.equal(cfCounts['Hit Target through the doorway'], 3)
+assert.equal(cfCounts['Hit Target without going through the doorway'], 59)
+assert.equal(cfCounts['Hit Target never entering the doorway'], 55)
+
+const roomIvs = buildInterventions(roomPlan.world, roomPlan.actor)
+const roomIvRep = compareWorldInterventions(
+  roomPlan.world, roomPlan.actor,
+  'Hit the target through the doorway without touching doorway walls',
+  roomThrough.threeRate.full, roomThrough.passing, roomIvs, roomPlan.seconds
+)
+const rmDoor = roomIvRep.results.find(r => r.id === 'remove-doorway')
+assert(rmDoor && rmDoor.status === 'INVALIDATED' && !rmDoor.selectedPass120, 'Removing doorway must INVALIDATE through-doorway shot')
+const moonRoom = roomIvRep.results.find(r => r.id === 'gravity-moon')
+assert(moonRoom && moonRoom.pathShiftCm > 20, 'Moon gravity intervention must visibly shift trajectory')
+
+const pendIvs = buildInterventions(pendPlan.world, pendPlan.actor)
+const pendIvRep = compareWorldInterventions(
+  pendPlan.world, pendPlan.actor, pendPlan.goal,
+  pendChain.threeRate.full, pendChain.passing, pendIvs, pendPlan.seconds
+)
+const lockIv = pendIvRep.results.find(r => r.id === 'lock-pendulum')
+assert(lockIv && lockIv.status === 'BROKEN' && lockIv.rates.every(ok => !ok), 'Locking pendulum paddle must break relay at 120/240/480 Hz')
+console.log('Counterfactual comparison verified:', { fixedPool: cfCounts, removeDoorway: rmDoor.status, lockPendulum: lockIv.status })
+
+console.log('ALL PRIORITY 1-4 + COUNTERFACTUAL COMPARISON TESTS PASSED!')

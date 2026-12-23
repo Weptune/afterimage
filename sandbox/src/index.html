@@ -399,6 +399,7 @@
   </div>
   <div id="resultSummary"></div>
   <div id="resultList"></div>
+  <button class="outline" id="openCf" disabled>Compare what-if…</button>
   <button class="outline" id="baseline" disabled>Compare original launch</button>
 </aside>
 <aside class="mj" id="mjMonitor">
@@ -528,6 +529,40 @@
     <span>New scene · Undo to restore the current world</span>
     <button id="buildEdit" class="outline">Open in editor</button>
     <button id="buildRun" class="primary"><i data-icon="Waypoints"></i>Build &amp; search</button>
+  </div>
+</dialog>
+<dialog id="cfDialog" aria-labelledby="cfTitle">
+  <div class="cfHead">
+    <i data-icon="GitCompareArrows"></i>
+    <div>
+      <h2 id="cfTitle">Counterfactual comparison</h2>
+      <p id="cfSub"></p>
+    </div>
+    <div class="cfTabs" role="tablist" aria-label="Comparison view">
+      <button type="button" id="cfTabGoals" aria-pressed="true">Same pool · objectives</button>
+      <button type="button" id="cfTabWorld" aria-pressed="false">World interventions</button>
+    </div>
+    <button id="cfClose" aria-label="Close counterfactual comparison"><i data-icon="X"></i></button>
+  </div>
+  <div class="cfBody">
+    <div id="cfGoalsPane">
+      <div class="cfBar">
+        <span id="cfPoolLabel" class="cfBadge"></span>
+        <form id="cfAddGoalForm" class="cfAdd">
+          <input id="cfExtraGoal" type="text" maxlength="200" placeholder="Add another objective to score on the same velocities…">
+          <button type="submit" class="outline">Score on same pool</button>
+        </form>
+        <button type="button" id="cfExportJson" class="outline">Export JSON</button>
+      </div>
+      <div id="cfGoalTable"></div>
+    </div>
+    <div id="cfWorldPane" hidden>
+      <div class="cfBar">
+        <span id="cfWorldLabel" class="cfBadge"></span>
+        <span class="note">Replays the exact saved velocities without replanning (120 / 240 / 480 Hz on the selected launch).</span>
+      </div>
+      <div id="cfWorldTable"></div>
+    </div>
   </div>
 </dialog>
 <dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" title="Close"><i data-icon="X"></i></button></div><div id="dialogContent"></div></dialog>
