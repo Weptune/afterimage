@@ -32,7 +32,11 @@ function handoverTicks(audit){
 
 export async function openNative(app,packet,exit,demo){
   const pkg=nativePackage(packet)
-  const info=await nativeRequest({op:'open',root:pkg.root,files:pkg.files,...(pkg.calibration?{calibration:pkg.calibration}:{})})
+  const info=await nativeRequest({
+    op:'open',root:pkg.root,files:pkg.files,
+    ...(pkg.calibration?{calibration:pkg.calibration}:{}),
+    ...(pkg.external_policy?{external_policy:pkg.external_policy}:{})
+  })
   const request=(op,params={})=>nativeRequest({op,session:info.session,...params})
   try{
     let result=info
@@ -47,7 +51,8 @@ export async function openNative(app,packet,exit,demo){
         controller:{mode:'direct',values:pkg.ctrl[0],schedule:pkg.ctrl.map((values,tick)=>({tick,values}))}})
       const restored=await request('restore_policy',{
         ...(pkg.controller_recipe?{controller_recipe:pkg.controller_recipe}:{}),
-        ...(pkg.policy_provenance?{policy_provenance:pkg.policy_provenance}:{})
+        ...(pkg.policy_provenance?{policy_provenance:pkg.policy_provenance}:{}),
+        ...(pkg.external_policy?{external_policy:pkg.external_policy}:{})
       })
       policyProv=restored.policy_provenance||null
       result={...result,...(restored.frames?.length?{frames:restored.frames}:{}),policy_provenance:policyProv}
@@ -132,7 +137,7 @@ class NativePanel{
       [settings.kp,settings.kd].every(Number.isFinite)))
     const restoredLearned=opts.policyProv?.recipe?.mode==='learned'&&availPols.some(p=>p.policy_id===opts.policyProv.recipe.policy_id)
     $('mjMode').options[1].disabled=!m.actuators.some(a=>a.motor!==null)
-    $('mjMode').options[2].disabled=!availPols.length
+    $('mjMode').options[2].disabled=!m.actuators.length
     $('mjMode').disabled=!m.actuators.length
     if(demo==='agent'&&availPols.length)$('mjMode').value='learned'
     else if(restoredLearned){$('mjMode').value='learned';$('mjLearnedPolicy').value=opts.policyProv.recipe.policy_id}
@@ -175,6 +180,17 @@ class NativePanel{
     this.scenario=new ScenarioPanel(this,demo)
     this.controls(demo===true?[.72,0,0,.012]:(stored&&settings.mode!=='learned')?settings.values:null)
     on('mjLearnedPolicy','change',()=>{this.invalidateAuditDerived();this.syncLearnedMeta()})
+    if($('mjLoadPolicy'))click('mjLoadPolicy',()=>{$('mjPolicyFile').value='';$('mjPolicyFile').click()})
+    if($('mjPolicyFile'))on('mjPolicyFile','change',e=>this.loadExternalPolicyFiles(e.target.files))
+    if($('mjLearnedErr')){
+      if(this.info.external_policy_error){
+        $('mjLearnedErr').textContent='Saved external policy incompatible: '+this.info.external_policy_error
+        $('mjLearnedErr').hidden=false
+      }else{
+        $('mjLearnedErr').hidden=true
+        $('mjLearnedErr').textContent=''
+      }
+    }
     this.fit()
     this.status(result.verification?'Replayed the saved native control log. Scrub to branch.':
       'Adjust controls, then simulate. Scrub to branch from a recorded state.')
@@ -267,10 +283,53 @@ class NativePanel{
     const el=$('mjLearnedMeta')
     if(!el)return
     const p=this.selectedLearnedPolicy()
-    if(!p){el.textContent='No compatible frozen policy installed for this model.';return}
+    if(!p){
+      el.textContent='No compatible frozen policy loaded for this model. Click "Load policy…" to attach an external .aipolicy.json bundle or policy_spec.json + .npz pair.'
+      return
+    }
     const sha=(p.weights_sha256||'').slice(0,12)
-    el.textContent=p.algorithm+' · '+p.architecture+' · '+p.obs_dim+' obs → '+p.act_dim+' act · '+
-      p.control_hz+' Hz (skip '+p.frame_skip+') · '+(p.source?.license||'')+' · SHA-256 '+sha+'…'
+    const tag=p.source_kind==='external'?'External · ':''
+    el.textContent=tag+p.algorithm+' · '+p.architecture+' · '+p.obs_dim+' obs → '+p.act_dim+' act · '+
+      p.control_hz+' Hz (skip '+p.frame_skip+') · '+(p.source?.license||'Custom')+' · SHA-256 '+sha+'…'
+  }
+  loadExternalPolicyFiles(fileList){
+    const files=[...(fileList||[])]
+    if(!files.length)return
+    const errEl=$('mjLearnedErr')
+    const showErr=msg=>{
+      if(errEl){errEl.textContent=msg;errEl.hidden=false}
+      this.status(msg,true)
+    }
+    const clearErr=()=>{if(errEl){errEl.textContent='';errEl.hidden=true}}
+    const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>rej(Error('Could not read '+f.name));r.readAsText(f)})
+    const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||'').split(',')[1]||'');r.onerror=()=>rej(Error('Could not read '+f.name));r.readAsDataURL(f)})
+    this.task(async()=>{
+      clearErr()
+      const jsonFile=files.find(f=>/\.json$/i.test(f.name))
+      const npzFile=files.find(f=>/\.npz$/i.test(f.name))
+      if(!jsonFile)return showErr('Select either a self-contained .aipolicy.json bundle or both policy_spec.json and its matching .npz weights file.')
+      let parsed
+      try{parsed=JSON.parse(await readText(jsonFile))}
+      catch{return showErr('Invalid policy JSON in '+jsonFile.name+'.')}
+      const payload=npzFile
+        ?{policy_spec:parsed.spec||parsed.policy_spec||parsed,weights_npz_b64:await readB64(npzFile)}
+        :parsed
+      let res
+      try{res=await this.request('load_policy',{policy:payload})}
+      catch(e){return showErr('Incompatible policy: '+e.message)}
+      if(this.closed)return
+      if(!res.ok||!res.compatible){
+        return showErr('Incompatible policy: '+(res.error||'Model channel or weight contract mismatch.'))
+      }
+      this.availablePolicies=res.available_policies||[]
+      options('mjLearnedPolicy',this.availablePolicies.length?this.availablePolicies.map(p=>[p.name,p.policy_id]):[['None compatible','']])
+      $('mjMode').value='learned'
+      $('mjLearnedPolicy').value=res.policy.policy_id
+      this.controls()
+      this.invalidateAuditDerived()
+      this.syncLearnedMeta()
+      this.status('Loaded external policy "'+res.policy.name+'" ('+res.policy.obs_dim+' obs → '+res.policy.act_dim+' act, '+res.policy.control_hz+' Hz, SHA-256 '+(res.policy.weights_sha256||'').slice(0,12)+'…).')
+    })
   }
   controls(preset){
     const m=this.model,mode=$('mjMode').value,pd=mode==='pd',learned=mode==='learned'
@@ -838,12 +897,12 @@ class NativePanel{
       coh.hidden=!isHc15
       if(isHc15){
         coh.innerHTML='<b>32-start exploratory cohort context (HalfCheetah-v3 SAC · 1.5× torso · 8 m in 2.5 s)</b>'+
-          '<div class="note">Seeds 0–31 (paired starts, fresh nominal log at each physics rate, frozen 20 Hz policy). Seed 21 (750 ms PASS / 1000 ms FAIL across all 3 rates) was selected after inspection for visual clarity; Seed 0 flips across rates at 750 ms. No universal recovery cutoff is claimed.</div>'+
-          '<table><thead><tr><th>Handover</th><th>100 Hz</th><th>200 Hz</th><th>400 Hz</th><th>Pass all 3 rates</th></tr></thead><tbody>'+
-          '<tr><td>0 ms / 350 ms</td><td>32/32</td><td>32/32</td><td>32/32</td><td>32/32</td></tr>'+
-          '<tr><td>750 ms</td><td>22/32</td><td>19/32</td><td>22/32</td><td>12/32</td></tr>'+
-          '<tr><td>1000 ms</td><td>11/32</td><td>7/32</td><td>10/32</td><td>2/32</td></tr>'+
-          '<tr><td>1250 ms / 2500 ms</td><td>0/32</td><td>0/32</td><td>0/32</td><td>0/32</td></tr>'+
+          '<div class="note">Seeds 0–31 across 100 / 200 / 400 Hz at the frozen 20 Hz policy clock. Both handover log protocols are shown: freshly rematched commands at each rate vs. the same 100 Hz recorded log. The full stability badge also checks the other columns (and can be STABLE on a consistently failed case). Seed 21 illustrates a stable contrast; Seed 0 illustrates sensitivity. Neither is a general cutoff.</div>'+
+          '<table><thead><tr><th>Handover</th><th>Rematched (100/200/400 Hz)</th><th>Same 100 Hz log (100/200/400 Hz)</th><th>All rates (rematched / same)</th><th>All rates (both)</th></tr></thead><tbody>'+
+          '<tr><td>0 ms / 350 ms</td><td>32, 32, 32</td><td>32, 32, 32</td><td>32/32 · 32/32</td><td>32/32</td></tr>'+
+          '<tr><td>750 ms</td><td>22, 19, 22</td><td>22, 19, 14</td><td>12/32 · 9/32</td><td><b>5/32</b></td></tr>'+
+          '<tr><td>1000 ms</td><td>11, 7, 10</td><td>11, 3, 3</td><td>2/32 · 1/32</td><td><b>0/32</b></td></tr>'+
+          '<tr><td>1250 ms / 2500 ms</td><td>0, 0, 0</td><td>0, 0, 0</td><td>0/32 · 0/32</td><td>0/32</td></tr>'+
           '</tbody></table>'
       }
     }
