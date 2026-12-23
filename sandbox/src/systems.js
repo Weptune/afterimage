@@ -44,7 +44,9 @@ export function validateSystems(scene){
           !Number.isFinite(c.amplitude)||c.amplitude<=0||c.amplitude>50||
           !Number.isFinite(c.frequency)||c.frequency<=0||c.frequency>5||
           !Number.isFinite(c.phase)||Math.abs(c.phase)>100||
-          !Number.isFinite(c.limit)||c.limit<=0||c.limit>10000||controlled.has(c.body))
+          !Number.isFinite(c.limit)||c.limit<=0||c.limit>10000||
+          (c.allowStaticContact!==undefined&&typeof c.allowStaticContact!=='boolean')||
+          controlled.has(c.body))
         throw Error('A patrolling obstacle needs one dynamic body, an axis, origin, positive amplitude/frequency and acceleration limit.')
     }else{
       throw Error('Unknown agent rule type. Use follow or patrol.')

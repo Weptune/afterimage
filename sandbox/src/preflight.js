@@ -127,22 +127,32 @@ export function preflightGeometry(world, { tol = 0.004 } = {}) {
       }
     }
   }
-  // Check patrol sweep extrema against non-supporting static obstacles
+  // Check continuous patrol sweep corridor [origin - amplitude, origin + amplitude] against prohibited static obstacles
   for (const ag of world.systems?.agents ?? []) {
-    if (ag.type !== 'patrol') continue
+    if (ag.type !== 'patrol' || ag.allowStaticContact) continue
     const body = items.find(o => o.id === ag.body)
     if (!body) continue
-    for (const sign of [-1, 0, 1]) {
-      const probe = { ...body, pos: [...body.pos] }
-      probe.pos[ag.axis] = ag.origin + sign * ag.amplitude
-      for (const other of items) {
-        if (other.id === body.id || other.dynamic) continue
-        if (isJointed(world, body.id, other.id)) continue
-        const pen = pairPenetration(probe, other)
-        if (pen > tol) {
-          issues.push({ kind: 'sweep', a: body.name, b: other.name, depth: Number(pen.toFixed(4)) })
-          break
-        }
+    const sweptPos = [...body.pos]
+    sweptPos[ag.axis] = ag.origin
+    const sweptSize = [...body.size]
+    sweptSize[ag.axis] = body.size[ag.axis] + 2 * ag.amplitude
+    const sweptProbe = { ...body, pos: sweptPos, size: sweptSize }
+    const bodyBB = worldAABB(body)
+    for (const other of items) {
+      if (other.id === body.id || other.dynamic) continue
+      if (isJointed(world, body.id, other.id)) continue
+      // Skip flat support slabs strictly underneath the patrol body (floor/road/terrain decks)
+      const oBB = worldAABB(other)
+      if (oBB.max[1] <= bodyBB.min[1] + 0.005) continue
+      const pen = pairPenetration(sweptProbe, other)
+      if (pen > tol) {
+        issues.push({
+          kind: 'patrol_sweep_clearance',
+          a: body.name,
+          b: other.name,
+          depth: Number(pen.toFixed(4)),
+          range: [Number((ag.origin - ag.amplitude).toFixed(3)), Number((ag.origin + ag.amplitude).toFixed(3))],
+        })
       }
     }
   }
@@ -177,30 +187,45 @@ export function preflightRapier(world, { tol = 0.005 } = {}) {
         }
       }
     }
-    // Check patrol sweep extrema in Rapier by translating the probe body
+    // Continuous patrol sweep clearance check in Rapier (dense sub-width stepping along entire excursion)
     for (const ag of world.systems?.agents ?? []) {
-      if (ag.type !== 'patrol') continue
+      if (ag.type !== 'patrol' || ag.allowStaticContact) continue
       const body = items.find(o => o.id === ag.body)
       if (!body) continue
       const rb = sim.bodies.get(body.id)
       const orig = rb.translation()
       const ca = rb.collider(0)
-      for (const sign of [-1, 1]) {
+      const bodyBB = worldAABB(body)
+      const span = 2 * ag.amplitude
+      const stepLen = Math.max(0.15, Math.min(0.45, body.size[ag.axis] * 0.45))
+      const steps = Math.max(4, Math.ceil(span / stepLen))
+      const flagged = new Set()
+      for (let k = 0; k <= steps; k++) {
+        const u = -1 + (2 * k) / steps
         const next = { x: orig.x, y: orig.y, z: orig.z }
-        next['xyz'[ag.axis]] = ag.origin + sign * ag.amplitude
+        next['xyz'[ag.axis]] = ag.origin + u * ag.amplitude
         rb.setTranslation(next, true)
         sim.world.propagateModifiedBodyPositionsToColliders()
         for (const other of items) {
-          if (other.id === body.id || other.dynamic) continue
+          if (other.id === body.id || other.dynamic || flagged.has(other.id)) continue
           if (isJointed(world, body.id, other.id)) continue
+          const oBB = worldAABB(other)
+          if (oBB.max[1] <= bodyBB.min[1] + 0.005) continue
           const contact = ca.contactCollider(sim.bodies.get(other.id).collider(0), 0)
           if (contact && contact.distance < -tol) {
-            issues.push({ kind: 'sweep', a: body.name, b: other.name, depth: Number((-contact.distance).toFixed(4)) })
-            break
+            flagged.add(other.id)
+            issues.push({
+              kind: 'patrol_sweep_clearance',
+              a: body.name,
+              b: other.name,
+              depth: Number((-contact.distance).toFixed(4)),
+              atAxisCoord: Number(next['xyz'[ag.axis]].toFixed(3)),
+            })
           }
         }
       }
       rb.setTranslation(orig, true)
+      sim.world.propagateModifiedBodyPositionsToColliders()
     }
   } finally {
     sim.free()

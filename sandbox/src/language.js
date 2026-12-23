@@ -168,25 +168,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(subject){setActor(subject[1]);text=subject[2]}
   }
   if(!items[actor]?.dynamic)fail('Select a dynamic launch object.')
-  // A single relay goal requires two ordered contacts and forbids a direct hit.
-  const relay=text.match(/^hit (.+?) via (.+)$/)
-  if(relay){
-    const target=resolve(relay[1]),via=resolve(relay[2])
-    if(new Set([actor,via,target]).size!==3||!items[via].dynamic||items[target].dynamic)
-      fail('Use a different movable relay and a fixed target.')
-    return {actor,rules:[{kind:'hit',target,via},...routeRules]}
-  }
-  // Extract explicit causal relay modifier on topple/move goals ("knock over all the dominoes via Pendulum paddle")
-  let chainVia=null
-  const viaMod=text.match(/ via ([^,;]+?)(?=\s+(?:without|avoid|avoiding|and|then|$)|$)/)
-  if(viaMod){
-    chainVia=resolve(viaMod[1])
-    if(chainVia===actor)
-      fail('Choose a different mechanism or body for “via '+viaMod[1]+'”.')
-    text=(text.slice(0,viaMod.index)+text.slice(viaMod.index+viaMod[0].length)).replace(/\s+/g,' ').trim()
-  }
   const rules=[]
-  let previous=-1,lastVerb=''
+  let previous=-1,lastVerb='',hasRelay=false
   const pieces=text.replace(/[,;]\s*(?:and )?/g,' and ').replace(/\s+(?:and |while |but )?(without |avoiding |avoid |never hit |do not hit |don't hit )/g,' and $1')
     .replace(/ and while /g,' ')
     .replace(/ and and /g,' and ').replace(/ and then /g,' then ').split(/ (then|and|before) /)
@@ -194,14 +177,28 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
   for(let k=0;k<pieces.length;k+=2){
     const ordered=['then','before'].includes(pieces[k-1])
     let part=pieces[k].trim()
+    let deadline
+    const timing=part.match(/ (?:within|in under|by) (\d*\.?\d+)\s*(s|sec|seconds?|secs)$/)
+    if(timing){deadline=Number(timing[1]);part=part.slice(0,timing.index)}
+    let clauseViaRaw=null
+    const viaMatch=part.match(/ via (.+)$/)
+    if(viaMatch){clauseViaRaw=viaMatch[1].trim();part=part.slice(0,viaMatch.index).trim()}
     let rule,match
+    let pendingChain=null
     if((match=/^(?:land|finish|end up|end|stop|come to rest) on (?:top of )?(.+)$/.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       rule={kind:'on',target:resolve(match[1]),stop:/^(stop|come to rest)/.test(part)}
     }else if((match=nearPattern.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       rule={kind:'near',target:resolve(match[3]),value:match[1]?meters(match[1],match[2]):1}
     }else if((match=distancePattern.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       rule={kind:/^(jump|rise|reach a height)/.test(part)||part.endsWith(' high')?'rise':'travel',value:meters(match[1],match[2])}
     }else if((match=/^(knock over|knock down|topple|tip over|move|push|displace|knock) (.+)$/.exec(part))){
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       let name=match[2],kind=/^(move|push|displace)$/.test(match[1])?'move':'topple'
       if(match[1]==='knock'&&!/ (down|over)$/.test(name))fail('Try “knock over” or “move”.')
       if(kind==='topple')name=name.replace(/ (down|over)$/,'')
@@ -224,31 +221,46 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
         if(!items[target].dynamic)fail(items[target].name+' is fixed. Make it dynamic in the editor to move it.')
         rule={kind,targets:[target],count:1,value}
       }
+      if(clauseViaRaw){
+        if(hasRelay)fail('Use a single relay condition per goal.')
+        const via=resolve(clauseViaRaw)
+        if(via===actor||rule.targets.includes(via))fail('Choose a relay body separate from the launch object and target.')
+        hasRelay=true
+        pendingChain={kind:'chain',via,targets:rule.targets,type:rule.type||null}
+      }
     }else{
-      let deadline
-      const timing=part.match(/ (?:within|in under|by) (\d*\.?\d+)\s*(s|sec|seconds?|secs)$/)
-      if(timing){deadline=Number(timing[1]);part=part.slice(0,timing.index)}
       const avoid=avoidPattern.exec(part),hit=hitPattern.exec(part)
       if(avoid||hit||lastVerb){
         const kind=avoid?'avoid':hit?'hit':lastVerb
         if(deadline!==undefined&&(kind!=='hit'||deadline<=0))fail('Use a positive time limit with a hit.')
         const target=avoid?.[1]||hit?.[1]||part
-        const group=target.match(/^(?:(?:(?:all|any|both) )(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:either )(?:the )?(?:(doorway) )?(wall|rail|obstacle))$/)
-        if(group){
-          const prefixWord=group[1]||group[3]||group[5]||''
-          const rawType=group[2]||group[4]||group[6]
-          const word=rawType.startsWith('domino')?'domino':rawType.endsWith('s')?rawType.slice(0,-1):rawType
-          const type=rawType.endsWith('s')?rawType:rawType+'s'
-          const targets=items.flatMap((o,i)=>{
-            if(i===actor)return []
-            const toks=norm(o.name).split(' ')
-            if(prefixWord&&!toks.includes(prefixWord))return []
-            return (toks.includes(word)||o.kind.toLowerCase()===word)?[i]:[]
-          })
-          if(!targets.length)fail('No '+(prefixWord?prefixWord+' ':'')+type+' found by name or type.')
-          if(ordered||deadline!==undefined||kind==='hit'&&target.startsWith('any '))fail('Use a single object for this contact condition.')
-          rule={kind:kind==='hit'?'hitAll':'avoidAll',targets,type:(prefixWord?prefixWord+' ':'')+type}
-        }else rule={kind,target:resolve(target),deadline}
+        if(clauseViaRaw){
+          if(kind!=='hit')fail('Use “via” only with a hit, knock over, or move condition.')
+          if(ordered)fail('Cannot combine “then” with a relay (“via”) hit.')
+          if(hasRelay)fail('Use a single relay condition per goal.')
+          const via=resolve(clauseViaRaw),tgt=resolve(target)
+          if(new Set([actor,via,tgt]).size!==3||!items[via].dynamic||items[tgt].dynamic)
+            fail('Use a different movable relay and a fixed target.')
+          hasRelay=true
+          rule=deadline!==undefined?{kind:'hit',target:tgt,via,deadline}:{kind:'hit',target:tgt,via}
+        }else{
+          const group=target.match(/^(?:(?:(?:all|any|both) )(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:the )?(?:(doorway) )?(obstacles|walls|rails|targets|dominoes|dominos)|(?:either )(?:the )?(?:(doorway) )?(wall|rail|obstacle))$/)
+          if(group){
+            const prefixWord=group[1]||group[3]||group[5]||''
+            const rawType=group[2]||group[4]||group[6]
+            const word=rawType.startsWith('domino')?'domino':rawType.endsWith('s')?rawType.slice(0,-1):rawType
+            const type=rawType.endsWith('s')?rawType:rawType+'s'
+            const targets=items.flatMap((o,i)=>{
+              if(i===actor)return []
+              const toks=norm(o.name).split(' ')
+              if(prefixWord&&!toks.includes(prefixWord))return []
+              return (toks.includes(word)||o.kind.toLowerCase()===word)?[i]:[]
+            })
+            if(!targets.length)fail('No '+(prefixWord?prefixWord+' ':'')+type+' found by name or type.')
+            if(ordered||deadline!==undefined||kind==='hit'&&target.startsWith('any '))fail('Use a single object for this contact condition.')
+            rule={kind:kind==='hit'?'hitAll':'avoidAll',targets,type:(prefixWord?prefixWord+' ':'')+type}
+          }else rule=deadline!==undefined?{kind,target:resolve(target),deadline}:{kind,target:resolve(target)}
+        }
       }else fail('Try “hit”, “avoid”, “knock over”, “move”, “finish near”, “travel” or “rise”.')
     }
     if(rule.value!==undefined&&(!(rule.value>0)||!Number.isFinite(rule.value)))fail('Use a positive distance.')
@@ -265,15 +277,9 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(rule.kind==='hit'||rule.kind==='avoid'){
       lastVerb=rule.kind
     }else lastVerb=''
-    previous=rule.kind==='hit'?rule.target:-1
+    previous=rule.kind==='hit'&&rule.via==null?rule.target:-1
     rules.push(rule)
-  }
-  if(chainVia!==null){
-    const primary=rules.find(r=>r.kind==='topple'||r.kind==='move'||r.kind==='hit')
-    if(!primary)fail('Use “via” with a hit, knock over or move goal.')
-    const tgts=primary.targets||[primary.target]
-    if(tgts.includes(chainVia))fail('Choose a relay body separate from the target.')
-    rules.push({kind:'chain',via:chainVia,targets:tgts,type:primary.type||null})
+    if(pendingChain)rules.push(pendingChain)
   }
   // Bind route rules to the qualifying target event and preserve actor->target direction!
   const primaryHit=rules.find(r=>r.kind==='hit')
@@ -325,7 +331,7 @@ export function describe(rule,items){
     case 'avoidAperture':return rule.scope==='always'
       ?'Never enter '+rule.label+' (entire rollout)'
       :'Bypass '+rule.label+(rule.boundKind==='hit'?' (on way to target)':' (do not pass through opening)')
-    case 'chain':return 'Causal relay via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
+    case 'chain':return 'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
     case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
     case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'
