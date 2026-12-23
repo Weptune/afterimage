@@ -37,7 +37,7 @@ const VALID_RELATIONS = new Set([
   'attached_by_hinge', 'attached_by_ball_joint',
 ])
 const VALID_REPEATS = new Set(['row', 'stack', 'ring', 'grid', 'triangle', 'staircase'])
-const VALID_OPENING_KINDS = new Set(['doorway', 'opening', 'arch', 'tunnel', 'hoop', 'pocket', 'goal'])
+const VALID_OPENING_KINDS = new Set(['doorway', 'opening', 'arch', 'tunnel', 'hoop', 'pocket', 'goal', 'container'])
 const RGB_RE = /^#[0-9a-f]{6}$/i
 
 const ROOT_KEYS = new Set([

@@ -1,5 +1,5 @@
 // The grammar produces a small list of inspectable tests, never executable text.
-import {resolveLiveApertures} from './apertures.js'
+import {resolveLiveApertures,checkOpeningClearance} from './apertures.js'
 const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
 const norm=s=>s.toLowerCase().replace(/[_-]+/g,' ').replace(/(^|\s)0+(\d)/g,'$1$2')
   .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g,w=>words.indexOf(w))
@@ -157,10 +157,54 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     actor=resolve(s)
     if(!items[actor].dynamic)fail('Choose a movable launch object. '+items[actor].name+' is fixed.')
   }
+  // Resolve a container cavity for "Finish inside <bucket/bin/container>" goals
+  function resolveContainer(raw){
+    const q=bare(raw).replace(/\s+(?:interior|inside|cavity|volume)$/,'')
+    const apMatch=apertures.find(a=>a.valid!==false&&(bare(a.name)===q||a.kind===q||(q==='bucket'&&/bucket|bin|container/i.test(a.name))||bare(a.name).includes(q)))
+    if(apMatch){
+      let yMin=apMatch.yMin, yMax=apMatch.yMax
+      if(apMatch.axis===1&&yMax-yMin<0.25&&apMatch.kind!=='hoop'){
+        yMin=Math.max(0,Math.min(yMin,0.02))
+      }
+      return {name:apMatch.name,bounds:{xMin:apMatch.xMin,xMax:apMatch.xMax,yMin,yMax,zMin:apMatch.zMin,zMax:apMatch.zMax}}
+    }
+    const members=items.filter(o=>!o.dynamic&&bare(o.name).split(' ').includes(q))
+    if(members.length>=2){
+      let xMin=Infinity,xMax=-Infinity,yMin=Infinity,yMax=-Infinity,zMin=Infinity,zMax=-Infinity
+      for(const o of members){
+        xMin=Math.min(xMin,o.pos[0]-o.size[0]/2); xMax=Math.max(xMax,o.pos[0]+o.size[0]/2)
+        yMin=Math.min(yMin,o.pos[1]-o.size[1]/2); yMax=Math.max(yMax,o.pos[1]+o.size[1]/2)
+        zMin=Math.min(zMin,o.pos[2]-o.size[2]/2); zMax=Math.max(zMax,o.pos[2]+o.size[2]/2)
+      }
+      const insetX=Math.min(0.08,(xMax-xMin)*0.12), insetZ=Math.min(0.08,(zMax-zMin)*0.12)
+      return {
+        name:raw.trim().replace(/^the /i,''),
+        bounds:{xMin:xMin+insetX,xMax:xMax-insetX,yMin,yMax,zMin:zMin+insetZ,zMax:zMax-insetZ},
+      }
+    }
+    return null
+  }
+  function checkClearanceFor(apIds){
+    const actorItem=items[actor]
+    for(const apId of apIds){
+      const ap=apertures.find(a=>a.id===apId)
+      const clr=checkOpeningClearance(ap,actorItem,world)
+      if(!clr.ok)fail(clr.reason)
+    }
+  }
   const withActor=text.match(/ (?:using|(?<!collide |collides |colliding )with) (.+)$/)
   if(withActor){
     setActor(withActor[1])
     text=text.slice(0,withActor.index)
+  }
+  const intoContainer=text.match(/^(?:get|put|drop|lob|throw|send|roll|putt) (.+?) into (?:the )?(.+)$/)
+  if(intoContainer){
+    const cont=resolveContainer(intoContainer[2])
+    if(cont){
+      if(withActor)fail('Use a single launch object.')
+      setActor(intoContainer[1])
+      text='finish inside '+intoContainer[2]
+    }
   }
   const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|finish|end|land|roll|stop) .+)$/)
   if(prefix){
@@ -187,6 +231,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     const apTry=extractClauseRoutes(' '+text)
     if(apTry.routes.length){
       for(const rr of apTry.routes){
+        if(rr.kind==='through')checkClearanceFor(rr.apertures)
         const apObj=apertures.find(a=>a.id===rr.apertures[0])
         rr.boundKind='rollout'
         rr.expectedDir=apObj?.expectedDir??(apObj?.axis===1?-1:(Math.sign((apObj?.plane??0)-items[actor].pos[apObj?.axis??0])||1))
@@ -228,7 +273,13 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(viaMatch){clauseViaRaw=viaMatch[1].trim();part=part.slice(0,viaMatch.index).trim()}
     let rule,match
     let pendingChain=null
-    if((match=/^(?:land|finish|end up|end|stop|come to rest) on (?:top of )?(.+)$/.exec(part))){
+    if((match=/^(?:finish|end up|end|land|stop|come to rest|stay) inside (?:the )?(.+)$/.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
+      const cont=resolveContainer(match[1])
+      if(!cont)fail('No container or opening matching “'+match[1]+'” found for “inside”.')
+      rule={kind:'inside',name:cont.name,bounds:cont.bounds,stop:/^(?:stop|come to rest)/.test(part)}
+    }else if((match=/^(?:land|finish|end up|end|stop|come to rest) on (?:top of )?(.+)$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       rule={kind:'on',target:resolve(match[1]),stop:/^(stop|come to rest)/.test(part)}
@@ -379,6 +430,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
         return rr.expectedDir>=0?pa-pb:pb-pa
       })
     }
+    if(rr.kind==='through')checkClearanceFor(rr.apertures)
     rules.push(rr)
   }
   return {actor,rules}
@@ -397,6 +449,7 @@ export function describe(rule,items){
       ?'Never enter '+rule.label+' (entire rollout)'
       :'Bypass '+rule.label+(rule.boundKind==='hit'?' (on way to target)':' (do not pass through opening)')
     case 'chain':return 'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
+    case 'inside':return 'Finish inside '+rule.name+(rule.stop?' at ≤ 0.25 m/s':'')
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
     case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
     case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'

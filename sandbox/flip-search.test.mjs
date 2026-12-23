@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
 import { createView } from './src/world.js'
-import { freeze, simulate, checkSensitivity } from './src/branches.js'
+import { freeze, simulate, checkSensitivity, deviation } from './src/branches.js'
 import { planner, bestFirst, automaticLimits } from './src/planner.js'
 import { compileScenario } from './src/scenario.js'
 import { buildPrompt } from './src/world-prompt.js'
+import { compileScene, SCENE_FORMAT, SCENE_VERSION } from './src/scene-ir.js'
+import { HANDWRITTEN_SCENES } from './src/scene-examples-15.js'
 import { buildInterventions, compareWorldInterventions } from './src/counterfactual.js'
 import { defaultFlipParams, applyParamValue, searchParameterFlips, searchAllParameterFlips } from './src/flip-search.js'
 import { computeParallelReplay } from './src/compare-replay.js'
@@ -115,4 +117,80 @@ console.log(
   `firstContactDiff=${diffReplay.firstContactDiff.detail}`,
 )
 
-console.log('ALL FLIP-POINT SEARCH & SIDE-BY-SIDE PARALLEL REPLAY TESTS PASSED!')
+// 5. Review-5 Commit 4 invariant: applying baseline value for EVERY parameter MUST give an IDENTICAL path (0.000 m deviation) and identical outcome!
+const poolSpec = HANDWRITTEN_SCENES.find(s => s.id === 'pool_table').spec
+const poolCompiled = compileScene(poolSpec, { runSettle: false, runRapierPreflight: false })
+const baselineWorlds = [
+  { name: 'Room', world: roomBuilt.world, actor: roomBuilt.actor, goal: roomGoal, action: roomAct, seconds: roomBuilt.seconds },
+  { name: 'High arc', world: arcBuilt.world, actor: arcBuilt.actor, goal: arcBuilt.goal, action: arcAct, seconds: arcBuilt.seconds },
+  { name: 'Pool table (mixed friction/bounce)', world: poolCompiled.world, actor: poolCompiled.actor, goal: poolCompiled.goal, action: { id: 1, vel: [4.2, 0, 1.3] }, seconds: 4 },
+]
+for (const bw of baselineWorlds) {
+  const baseViews = new Map(bw.world.items.map(o => [o.id, createView(o, assets)]))
+  const baseSim = new Simulation(bw.world, assets, baseViews)
+  let baseRes
+  try {
+    const bf = freeze(baseSim, bw.world, bw.actor)
+    bf.goal = compileScenario(bw.goal, { engine: 'rapier', world: bw.world, actor: bw.actor }).goal
+    baseRes = simulate(bf, bw.action, bw.seconds, false, 1)
+  } finally { baseSim.free() }
+
+  for (const p of defaultFlipParams(bw.world, bw.actor)) {
+    const mod = applyParamValue(bw.world, bw.actor, p, p.baseline)
+    const modViews = new Map(mod.items.map(o => [o.id, createView(o, assets)]))
+    const modSim = new Simulation(mod, assets, modViews)
+    try {
+      const mf = freeze(modSim, mod, bw.actor)
+      mf.goal = compileScenario(bw.goal, { engine: 'rapier', world: mod, actor: bw.actor }).goal
+      const modRes = simulate(mf, bw.action, bw.seconds, false, 1)
+      const diffM = deviation(baseRes.path, modRes.path)
+      assert.strictEqual(diffM, 0, `${bw.name} parameter "${p.id}" at baseline (${p.baseline}) altered path by ${diffM} m!`)
+      assert.strictEqual(modRes.score.pass, baseRes.score.pass, `${bw.name} parameter "${p.id}" at baseline altered outcome!`)
+    } finally { modSim.free() }
+  }
+}
+console.log('[flip-test] Baseline identity check: 0.000 m deviation across ALL parameters on Room, High arc, and mixed-material Pool table!')
+
+// 6. Review-5 Commit 4 container & clearance checks:
+//    a) 70 cm deep bucket with "Finish inside the bucket" (and "Get the ball into the bucket") finds 3-rate verified lobs!
+const bucketCompiled = compileScene({
+  format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Bucket lob', actor: 'ball', goal: 'Finish inside the bucket',
+  parts: [
+    { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-2.6, 0.22, 0], radius: 0.22, dynamic: true, mass: 0.8, bounce: 0.35, color: '#df3e36' },
+  ],
+  groups: [
+    { id: 'bkt', use: 'bucket', pos: [1.8, 0, 0], params: { width: 1.0, depth: 1.0, height: 0.7 } },
+  ],
+})
+const { action: bktAct, passing: bktPassing } = findVerifiedLaunch(bucketCompiled.world, bucketCompiled.actor, 'Finish inside the bucket', 5)
+assert(bktAct && bktPassing.length >= 1, `70 cm deep bucket with "Finish inside the bucket" must find verified lobs (got ${bktPassing.length})`)
+const intoComp = compileScenario('Get the ball into the bucket', { engine: 'rapier', world: bucketCompiled.world, actor: bucketCompiled.actor })
+assert.strictEqual(intoComp.goal.rules[0].kind, 'inside')
+console.log(`[flip-test] 70 cm bucket "Finish inside the bucket": ${bktPassing.length}/127 lobs passed & 3-rate verified!`)
+
+//    b) Trying to use a "through" goal on a floor-resting 70 cm deep bucket slab MUST be rejected at compile time!
+assert.throws(
+  () => compileScenario('Throw the ball through the bucket', { engine: 'rapier', world: bucketCompiled.world, actor: bucketCompiled.actor }),
+  /cannot be fully cleared downward|Finish inside/i,
+  'Floor-blocked downward opening must be rejected as unclearable for "through" goals',
+)
+
+//    c) An opening narrower than the actor MUST be rejected at compile time!
+assert.throws(
+  () => compileScene({
+    format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Too-narrow gap', actor: 'ball', goal: 'Hit Target through Narrow gap',
+    parts: [
+      { id: 'wl', kind: 'box', name: 'Wall L', pos: [0, 1, -0.7], size: [0.3, 2, 1.1] },
+      { id: 'wr', kind: 'box', name: 'Wall R', pos: [0, 1, 0.7], size: [0.3, 2, 1.1] },
+      { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3, 0.45, 0], radius: 0.45, dynamic: true, mass: 2 },
+      { id: 'target', kind: 'box', name: 'Target', pos: [3, 0.7, 0], size: [0.8, 1.4, 1.4] },
+    ],
+    openings: [
+      { id: 'gap', name: 'Narrow gap', kind: 'opening', axis: 0, plane: 0, xMin: -0.15, xMax: 0.15, yMin: 0, yMax: 2, zMin: -0.15, zMax: 0.15, deps: ['wl', 'wr'] },
+    ],
+  }),
+  /narrower than|can never be cleared/i,
+  'Opening narrower than the launch ball must be rejected',
+)
+
+console.log('ALL FLIP-POINT SEARCH, BASELINE IDENTITY, CONTAINER GOAL, CLEARANCE, & PARALLEL REPLAY TESTS PASSED!')

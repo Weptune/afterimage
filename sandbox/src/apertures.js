@@ -119,3 +119,58 @@ export function syncLiveApertures(world) {
   world.context.extensions.apertures = live
   return live
 }
+
+// Reject a "through" opening that the actor can physically NEVER fully clear:
+//  1) Opening narrower than the actor along either perpendicular axis.
+//  2) Vertical downward opening (axis=1, expectedDir=-1) whose bottom face yMin is too close
+//     to the floor or a container bottom beneath it for the actor to fully exit the slab.
+export function checkOpeningClearance(ap, actorItem, world) {
+  if (!ap || !actorItem) return { ok: true }
+  const ax = ap.axis ?? 0
+  const mins = [ap.xMin, ap.yMin, ap.zMin]
+  const maxs = [ap.xMax, ap.yMax, ap.zMax]
+  const aSize = actorItem.size || [0.6, 0.6, 0.6]
+  const axisNames = ['X', 'Y', 'Z']
+
+  for (let k = 0; k < 3; k++) {
+    if (k === ax) continue
+    const span = maxs[k] - mins[k]
+    if (span + 0.05 < aSize[k]) {
+      return {
+        ok: false,
+        reason: `Opening “${ap.name}” (${axisNames[k]} span ${span.toFixed(2)} m) is narrower than ${actorItem.name} (${aSize[k].toFixed(2)} m) and can never be cleared.`,
+      }
+    }
+  }
+
+  const expDir = ap.expectedDir ?? (ax === 1 ? -1 : 1)
+  if (ax === 1 && expDir < 0) {
+    const actorH = aSize[1]
+    // Find highest static floor/bottom directly beneath the opening's XZ footprint
+    let supportTop = world?.floor === false ? -Infinity : 0
+    for (const o of world?.items || []) {
+      if (o.dynamic) continue
+      const oxMin = o.pos[0] - o.size[0] / 2, oxMax = o.pos[0] + o.size[0] / 2
+      const ozMin = o.pos[2] - o.size[2] / 2, ozMax = o.pos[2] + o.size[2] / 2
+      const overlapX = Math.min(oxMax, ap.xMax) - Math.max(oxMin, ap.xMin)
+      const overlapZ = Math.min(ozMax, ap.zMax) - Math.max(ozMin, ap.zMin)
+      const topY = o.pos[1] + o.size[1] / 2
+      // Only consider floors/bottoms that span a substantial fraction of the opening's interior (not side walls!)
+      const apW = Math.max(0.05, ap.xMax - ap.xMin), apD = Math.max(0.05, ap.zMax - ap.zMin)
+      if (overlapX > apW * 0.45 && overlapZ > apD * 0.45 && topY <= ap.yMin + 0.05) {
+        if (topY > supportTop) supportTop = topY
+      }
+    }
+    if (Number.isFinite(supportTop)) {
+      const neededYMin = supportTop + actorH
+      if (ap.yMin < neededYMin - 0.01) {
+        return {
+          ok: false,
+          reason: `Opening “${ap.name}” (yMin ${ap.yMin.toFixed(2)} m) cannot be fully cleared downward by ${actorItem.name} (${actorH.toFixed(2)} m tall) above the floor/bottom (top ${supportTop.toFixed(2)} m; need yMin ≥ ${neededYMin.toFixed(2)} m). Thin the opening slab to the top rim or use a “Finish inside ${ap.name}” goal.`,
+        }
+      }
+    }
+  }
+
+  return { ok: true }
+}

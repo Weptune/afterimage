@@ -177,6 +177,22 @@ export function measurements(frozen,world){
           const d=distance(last,x.body.translation())
           return {pass:d<=r.value,loss:Math.max(0,1-r.value/d),detail:short(d)+' m apart'}
         }
+        if(r.kind==='inside'){
+          const {xMin,xMax,yMin,yMax,zMin,zMax}=r.bounds
+          const dx=last.x<xMin?xMin-last.x:last.x>xMax?last.x-xMax:0
+          const dy=last.y<yMin?yMin-last.y:last.y>yMax?last.y-yMax:0
+          const dz=last.z<zMin?zMin-last.z:last.z>zMax?last.z-zMax:0
+          const distOut=Math.hypot(dx,dy,dz)
+          const actor=world.getRigidBody(frozen.handle)
+          const speed=Math.hypot(...xyz(actor.linvel()))
+          const inside=distOut===0
+          const pass=inside&&(!r.stop||speed<=.25)
+          return {
+            pass,
+            loss:pass?0:inside?1-.25/Math.max(.25,speed):distOut/(1+distOut)+.2,
+            detail:inside?'Inside '+r.name+' · '+short(speed)+' m/s':short(distOut)+' m outside '+r.name,
+          }
+        }
         if(r.kind==='on'){
           const actor=world.getRigidBody(frozen.handle)
           let support=false
