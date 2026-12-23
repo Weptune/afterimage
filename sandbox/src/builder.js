@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
-import {buildPrompt,starters,proceduralStarters} from './world-prompt.js'
+import {buildPrompt,starters,proceduralStarters,extractInlineSeed,MAX_SEED} from './world-prompt.js'
 import {$} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
@@ -77,20 +77,60 @@ export function setupBuilder(apply){
   const seedInput=$('buildSeed'),reroll=$('buildReroll')
   const modePrompt=$('buildModePrompt'),modeJson=$('buildModeJson')
   const procBox=$('buildProcExamples'),classicBox=$('buildExamples')
-  let view,plan,timer,lastPromptText=''
-  const getSeed=()=>Math.max(1,Math.min(999999,Math.trunc(Number(seedInput?.value)||1)))
-  const setModeUi=isJson=>{
+  let view,plan,timer,lastPromptText='',lastJsonText=''
+  const getSeed=()=>Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(seedInput?.value)||1)))
+  const setSeedVal=n=>{if(seedInput)seedInput.value=String(Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(n)||1))))}
+  const setModeUi=(isJson,canJson)=>{
     input.classList.toggle('json',isJson)
     if(modePrompt)modePrompt.setAttribute('aria-pressed',String(!isJson))
-    if(modeJson)modeJson.setAttribute('aria-pressed',String(isJson))
+    if(modeJson){
+      modeJson.setAttribute('aria-pressed',String(isJson))
+      modeJson.disabled=!isJson&&!canJson
+      modeJson.title=!isJson&&!canJson?'Blueprint JSON is available for procedural worlds':'Inspect or edit the compiled Blueprint JSON'
+    }
+  }
+  function syncSourceSeed(nextSeed){
+    const txt=input.value.trim()
+    if(txt.startsWith('{')){
+      try{
+        const bp=JSON.parse(input.value)
+        bp.seed=nextSeed
+        input.value=JSON.stringify(bp,null,2)
+        lastJsonText=input.value
+      }catch{}
+      return
+    }
+    if(extractInlineSeed(input.value)!==null){
+      input.value=input.value.replace(/((?:,\s*|\s+)seed\s+)\d+\b/i,'$1'+nextSeed)
+    }
   }
   function update(){
     clearTimeout(timer)
     plan=null
     const txt=input.value.trim()
     const isJson=txt.startsWith('{')
-    setModeUi(isJson)
-    if(!isJson&&txt)lastPromptText=input.value
+    if(isJson)lastJsonText=input.value
+    else if(txt){
+      if(input.value!==lastPromptText)lastJsonText=''
+      lastPromptText=input.value
+    }
+    // Single effective seed: sync #buildSeed directly from JSON or inline prompt seed before compiling!
+    let effectiveSeed=getSeed()
+    if(isJson){
+      try{
+        const parsed=JSON.parse(txt)
+        if(Number.isInteger(parsed?.seed)&&parsed.seed>=1&&parsed.seed<=MAX_SEED){
+          effectiveSeed=parsed.seed
+          setSeedVal(effectiveSeed)
+        }
+      }catch{}
+    }else{
+      const inlineSeed=extractInlineSeed(txt)
+      if(inlineSeed!==null&&Number.isInteger(inlineSeed)&&inlineSeed>=1&&inlineSeed<=MAX_SEED){
+        effectiveSeed=inlineSeed
+        setSeedVal(effectiveSeed)
+      }
+    }
     for(const [i,button] of Array.from(classicBox.children).entries())
       button.setAttribute('aria-pressed',String(input.value===starters[i][1]))
     if(procBox){
@@ -98,7 +138,9 @@ export function setupBuilder(apply){
         button.setAttribute('aria-pressed',String(input.value===proceduralStarters[i][1]))
     }
     try{
-      const next=buildPrompt(input.value,getSeed())
+      const next=buildPrompt(input.value,effectiveSeed)
+      if(Number.isInteger(next.seed))setSeedVal(next.seed)
+      setModeUi(isJson,Boolean(next.blueprint||lastJsonText))
       canvasVisible(true)
       view.show(next.world)
       const {items,gravity,systems}=next.world
@@ -108,10 +150,12 @@ export function setupBuilder(apply){
       if(systems?.agents.length)parts.push(systems.agents.length+' '+(systems.agents.length===1?'mover':'movers'))
       parts.push(gravity+' m/s²')
       $('buildStats').textContent=parts.join('  /  ')
-      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')
+      const defNote=next.defaults?.length?'   /   '+next.defaults.join(', '):''
+      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+defNote
       $('buildRules').textContent=next.lines.join('  ·  ')
       plan=next
     }catch(e){
+      setModeUi(isJson,false)
       view.clear()
       $('buildError').textContent=e.message
       $('buildActor').textContent='Preview paused'
@@ -125,6 +169,7 @@ export function setupBuilder(apply){
     for(const id of ['buildCanvas','buildStats','orbitHint'])$(id).hidden=!on
   }
   function fill(text){
+    lastJsonText=''
     input.value=text
     update()
     input.focus()
@@ -147,37 +192,41 @@ export function setupBuilder(apply){
     classicBox.append(button)
   }
   if(seedInput){
-    seedInput.oninput=()=>update()
+    seedInput.oninput=()=>{
+      const nextSeed=getSeed()
+      syncSourceSeed(nextSeed)
+      update()
+    }
   }
   if(reroll){
     reroll.onclick=()=>{
-      if(seedInput)seedInput.value=String((getSeed()%999)+1)
-      if(input.value.trim().startsWith('{')){
-        try{
-          const bp=JSON.parse(input.value)
-          bp.seed=getSeed()
-          input.value=JSON.stringify(bp,null,2)
-        }catch{}
-      }
+      const cur=getSeed()
+      const nextSeed=cur>=MAX_SEED?1:cur+1
+      setSeedVal(nextSeed)
+      syncSourceSeed(nextSeed)
       update()
     }
   }
   if(modePrompt){
     modePrompt.onclick=()=>{
       if(input.value.trim().startsWith('{')){
-        fill(lastPromptText||proceduralStarters[0][1])
+        lastJsonText=input.value
+        input.value=lastPromptText||proceduralStarters[0][1]
+        update()
       }
     }
   }
   if(modeJson){
     modeJson.onclick=()=>{
       if(input.value.trim().startsWith('{'))return
-      if(plan?.blueprint){
-        input.value=JSON.stringify(plan.blueprint,null,2)
-      }else{
-        const samplePlan=buildPrompt(proceduralStarters[0][1],getSeed())
-        input.value=JSON.stringify(samplePlan.blueprint,null,2)
+      if(lastJsonText&&lastJsonText.trim().startsWith('{')){
+        input.value=lastJsonText
+        update()
+        return
       }
+      if(!plan?.blueprint)return
+      input.value=JSON.stringify(plan.blueprint,null,2)
+      lastJsonText=input.value
       update()
     }
   }

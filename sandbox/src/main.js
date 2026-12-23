@@ -423,6 +423,12 @@ function inspectorEvents(){
     change(()=>{
       const i=item()
       if(n.dataset.zone!==undefined)world.systems.fields[n.dataset.zone].enabled=n.checked
+      if(n.dataset.patrol!==undefined){
+        const ag=world.systems.agents[Number(n.dataset.patrol)]
+        if(ag&&ag.type==='patrol'&&n.dataset.prop){
+          ag[n.dataset.prop]=clamp(n.valueAsNumber,Number(n.min),Number(n.max))
+        }
+      }
       if(n.id==='sceneName')world.name=n.value.trim()||'Untitled world'
       if(n.id==='ground')world.floor=n.checked
       if(n.id==='name')i.name=n.value.trim()||i.kind

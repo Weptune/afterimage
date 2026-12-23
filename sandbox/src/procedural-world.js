@@ -1,6 +1,6 @@
 // Seeded, composable procedural world engine for Afterimage.
-// Compiles validated JSON blueprints (or structured procedural prompts) into
-// editable, deterministic 3D Rapier worlds with rooms, corridors, mazes, terrain,
+// Compiles strictly validated JSON blueprints (or phrase-verified procedural prompts)
+// into editable, deterministic 3D Rapier worlds with rooms, corridors, mazes, terrain,
 // roads, bridges, tunnels, articulated joints, wind/boost fields, and moving obstacles.
 import { Euler, Quaternion, Vector3 } from 'three'
 import { make, sample } from './world.js'
@@ -11,6 +11,7 @@ import { emptyContext } from './context.js'
 
 export const BLUEPRINT_FORMAT = 'afterimage-blueprint'
 export const BLUEPRINT_VERSION = 1
+export const MAX_SEED = 999999
 
 export const COLORS = {
   red: '#df3e36', orange: '#fb782d', yellow: '#efbf36', gold: '#e5a823',
@@ -37,6 +38,7 @@ const ARCH = {
   boost: '#2db37a',
 }
 
+const AMOUNTS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
 const fail = msg => { throw Error(msg) }
 
 // Deterministic 32-bit PRNG (Mulberry32) so identical (blueprint, seed) produces identical worlds.
@@ -82,43 +84,146 @@ const VALID_ENVS = new Set([
 const VALID_FEATURES = new Set([
   'wall', 'pillar', 'ramp', 'arch', 'bridge', 'tunnel', 'dominoes', 'tower',
   'pendulum', 'gate', 'seesaw', 'windmill', 'patrol', 'goalie', 'wind',
-  'updraft', 'boost', 'target', 'ball', 'box', 'cylinder',
+  'updraft', 'boost', 'target', 'ball', 'box', 'cylinder', 'cone',
 ])
 
+const VALID_ACTOR_KINDS = new Set(['Ball', 'Box', 'Cylinder', 'Cone', 'Domino'])
+const RGB_RE = /^#[0-9a-f]{6}$/i
+
+const ROOT_KEYS = new Set(['format', 'version', 'seed', 'gravity', 'name', 'environment', 'actor', 'features', 'goal', '_source', '_defaults'])
+const ENV_KEYS = new Set(['kind', 'length', 'width', 'wallHeight', 'doorWidth', 'curve', 'hillHeight', 'deckHeight', 'baffles'])
+const ACTOR_KEYS = new Set(['kind', 'name', 'color', 'mass', 'scale', 'bounce', 'friction', 'offsetZ'])
+const FEAT_KEYS = new Set([
+  'kind', 'name', 'color', 'dynamic', 'mass', 'scale', 'bounce', 'friction',
+  'x', 'gap', 'offsetZ', 'width', 'height', 'depth', 'length', 'radius',
+  'count', 'spacing', 'amplitude', 'frequency', 'phase', 'limit', 'strength', 'dir',
+])
+
+function checkKeys(obj, allowed, ctx) {
+  for (const k of Object.keys(obj)) {
+    if (!allowed.has(k)) fail(`Unknown ${ctx} field "${k}".`)
+  }
+}
+
+function checkNum(val, lo, hi, label, { integer = false, gtZero = false } = {}) {
+  if (typeof val !== 'number' || !Number.isFinite(val)) fail(`${label} must be a finite number.`)
+  if (integer && !Number.isInteger(val)) fail(`${label} must be an integer.`)
+  if (gtZero && val <= 0) fail(`${label} must be strictly positive (got ${val}).`)
+  if (val < lo || val > hi) fail(`${label} must be between ${lo} and ${hi} (got ${val}).`)
+  return val
+}
+
+function checkBool(val, label) {
+  if (typeof val !== 'boolean') fail(`${label} must be a boolean (true or false).`)
+  return val
+}
+
+function checkColor(val, label) {
+  if (typeof val !== 'string' || !RGB_RE.test(val)) fail(`${label} must be a 6-digit hex color like "#4168e0".`)
+  return val
+}
+
 export function validateBlueprint(bp) {
-  if (!bp || typeof bp !== 'object') fail('Blueprint must be a JSON object.')
+  if (!bp || typeof bp !== 'object' || Array.isArray(bp)) fail('Blueprint must be a JSON object.')
+  checkKeys(bp, ROOT_KEYS, 'blueprint')
   if (bp.format !== BLUEPRINT_FORMAT || bp.version !== BLUEPRINT_VERSION)
     fail(`Unsupported blueprint format. Expected format="${BLUEPRINT_FORMAT}" and version=${BLUEPRINT_VERSION}.`)
-  const seed = bp.seed ?? 1
-  if (!Number.isInteger(seed) || seed < 1 || seed > 999999) fail('Seed must be an integer between 1 and 999,999.')
-  const gravity = bp.gravity ?? 9.81
-  if (!Number.isFinite(gravity) || gravity < 0 || gravity > 30) fail('Gravity must be between 0 and 30 m/s².')
-  const env = bp.environment ?? { kind: 'open' }
-  if (!env || typeof env !== 'object' || !VALID_ENVS.has(env.kind))
-    fail(`Unknown environment kind "${env?.kind}". Use one of: ${[...VALID_ENVS].join(', ')}.`)
-  if (bp.features !== undefined && !Array.isArray(bp.features)) fail('Blueprint features must be a list.')
-  for (const f of bp.features ?? []) {
-    if (!f || typeof f !== 'object' || !VALID_FEATURES.has(f.kind))
-      fail(`Unknown feature kind "${f?.kind}".`)
+  if (bp.seed !== undefined) checkNum(bp.seed, 1, MAX_SEED, 'seed', { integer: true })
+  if (bp.gravity !== undefined) checkNum(bp.gravity, 0, 30, 'gravity')
+  if (bp.name !== undefined && (typeof bp.name !== 'string' || !bp.name.trim() || bp.name.length > 80))
+    fail('Blueprint name must be a non-empty string up to 80 characters.')
+  if (bp.goal !== undefined && (typeof bp.goal !== 'string' || bp.goal.length > 320))
+    fail('Blueprint goal must be a string up to 320 characters.')
+
+  if (bp.environment !== undefined) {
+    const env = bp.environment
+    if (!env || typeof env !== 'object' || Array.isArray(env)) fail('environment must be an object.')
+    checkKeys(env, ENV_KEYS, 'environment')
+    if (typeof env.kind !== 'string' || !VALID_ENVS.has(env.kind))
+      fail(`Unknown environment kind "${env.kind}". Use one of: ${[...VALID_ENVS].join(', ')}.`)
+    const len = env.length !== undefined ? checkNum(env.length, 6, 40, 'environment.length') : 14
+    const wid = env.width !== undefined ? checkNum(env.width, 3.2, 20, 'environment.width') : 6.4
+    if (env.wallHeight !== undefined) checkNum(env.wallHeight, 0.8, 6.0, 'environment.wallHeight')
+    if (env.doorWidth !== undefined) {
+      const dw = checkNum(env.doorWidth, 1.0, 12.0, 'environment.doorWidth')
+      if (dw >= wid - 0.6) fail(`environment.doorWidth (${dw} m) must be smaller than environment.width - 0.6 m (${(wid - 0.6).toFixed(2)} m).`)
+    }
+    if (env.curve !== undefined) checkNum(env.curve, -5, 5, 'environment.curve')
+    if (env.hillHeight !== undefined) checkNum(env.hillHeight, 0.2, 4.0, 'environment.hillHeight')
+    if (env.deckHeight !== undefined) checkNum(env.deckHeight, 0.4, 4.0, 'environment.deckHeight')
+    if (env.baffles !== undefined) checkNum(env.baffles, 0, 6, 'environment.baffles', { integer: true })
+    if (len < 6) fail('environment.length must be at least 6 m.')
+  }
+
+  if (bp.actor !== undefined) {
+    const a = bp.actor
+    if (!a || typeof a !== 'object' || Array.isArray(a)) fail('actor must be an object.')
+    checkKeys(a, ACTOR_KEYS, 'actor')
+    if (a.kind !== undefined && (typeof a.kind !== 'string' || !VALID_ACTOR_KINDS.has(a.kind)))
+      fail(`Unsupported actor.kind "${a.kind}". Use Ball, Box, Cylinder, Cone or Domino.`)
+    if (a.name !== undefined && (typeof a.name !== 'string' || !a.name.trim() || a.name.length > 60))
+      fail('actor.name must be a non-empty string up to 60 characters.')
+    if (a.color !== undefined) checkColor(a.color, 'actor.color')
+    if (a.mass !== undefined) checkNum(a.mass, 0.05, 100, 'actor.mass', { gtZero: true })
+    if (a.scale !== undefined) checkNum(a.scale, 0.4, 2.5, 'actor.scale', { gtZero: true })
+    if (a.bounce !== undefined) checkNum(a.bounce, 0, 1, 'actor.bounce')
+    if (a.friction !== undefined) checkNum(a.friction, 0, 1, 'actor.friction')
+    if (a.offsetZ !== undefined) checkNum(a.offsetZ, -10, 10, 'actor.offsetZ')
+  }
+
+  if (bp.features !== undefined) {
+    if (!Array.isArray(bp.features)) fail('Blueprint features must be a list.')
+    if (bp.features.length > 24) fail('Use at most 24 features per blueprint.')
+    for (const [i, f] of bp.features.entries()) {
+      const ctx = `features[${i}]`
+      if (!f || typeof f !== 'object' || Array.isArray(f)) fail(`${ctx} must be an object.`)
+      checkKeys(f, FEAT_KEYS, ctx)
+      if (typeof f.kind !== 'string' || !VALID_FEATURES.has(f.kind))
+        fail(`Unknown ${ctx}.kind "${f.kind}".`)
+      if (f.name !== undefined && (typeof f.name !== 'string' || !f.name.trim() || f.name.length > 60))
+        fail(`${ctx}.name must be a non-empty string up to 60 characters.`)
+      if (f.color !== undefined) checkColor(f.color, `${ctx}.color`)
+      if (f.dynamic !== undefined) checkBool(f.dynamic, `${ctx}.dynamic`)
+      if (f.mass !== undefined) checkNum(f.mass, 0.05, 100, `${ctx}.mass`, { gtZero: true })
+      if (f.scale !== undefined) checkNum(f.scale, 0.4, 2.5, `${ctx}.scale`, { gtZero: true })
+      if (f.bounce !== undefined) checkNum(f.bounce, 0, 1, `${ctx}.bounce`)
+      if (f.friction !== undefined) checkNum(f.friction, 0, 1, `${ctx}.friction`)
+      if (f.x !== undefined) checkNum(f.x, -40, 40, `${ctx}.x`)
+      if (f.gap !== undefined) checkNum(f.gap, 0.4, 30, `${ctx}.gap`, { gtZero: true })
+      if (f.offsetZ !== undefined) checkNum(f.offsetZ, -15, 15, `${ctx}.offsetZ`)
+      if (f.width !== undefined) checkNum(f.width, 0.2, 12, `${ctx}.width`, { gtZero: true })
+      if (f.height !== undefined) checkNum(f.height, 0.2, 8, `${ctx}.height`, { gtZero: true })
+      if (f.depth !== undefined) checkNum(f.depth, 0.2, 12, `${ctx}.depth`, { gtZero: true })
+      if (f.length !== undefined) checkNum(f.length, 0.5, 16, `${ctx}.length`, { gtZero: true })
+      if (f.radius !== undefined) checkNum(f.radius, 0.15, 3, `${ctx}.radius`, { gtZero: true })
+      if (f.count !== undefined) checkNum(f.count, 1, 20, `${ctx}.count`, { integer: true })
+      if (f.spacing !== undefined) checkNum(f.spacing, 0.25, 4, `${ctx}.spacing`, { gtZero: true })
+      if (f.amplitude !== undefined) checkNum(f.amplitude, 0.2, 8, `${ctx}.amplitude`, { gtZero: true })
+      if (f.frequency !== undefined) checkNum(f.frequency, 0.05, 3, `${ctx}.frequency`, { gtZero: true })
+      if (f.phase !== undefined) checkNum(f.phase, -100, 100, `${ctx}.phase`)
+      if (f.limit !== undefined) checkNum(f.limit, 1, 200, `${ctx}.limit`, { gtZero: true })
+      if (f.strength !== undefined) checkNum(f.strength, 0.5, 30, `${ctx}.strength`, { gtZero: true })
+      if (f.dir !== undefined && !['left', 'right'].includes(f.dir))
+        fail(`${ctx}.dir must be "left" or "right".`)
+    }
   }
   return bp
 }
 
-// Compute the continuous ground profile (y, z, slopeDeg, yawDeg) along the world spine x in [-L/2, +L/2].
+// Compute the continuous ground profile (y, z) along the world spine x in [-L/2, +L/2].
 function createSpine(env, rand) {
-  const length = clamp(Number(env.length) || 14, 8, 36)
-  const width = clamp(Number(env.width) || 6.4, 3.6, 16)
+  const length = env.length ?? 14
+  const width = env.width ?? 6.4
   const halfL = length / 2
-  const hillH = clamp(Number(env.hillHeight) || 1.15, 0.3, 3.5)
+  const hillH = env.hillHeight ?? 1.15
   const phase = (rand() - 0.5) * 0.65
-  const curveSign = rand() < 0.5 ? 1 : -1
-  const curveAmp = clamp(Number(env.curve) || 1.75, 0.4, 4.5) * curveSign
-  const deckH = clamp(Number(env.deckHeight) || 1.35, 0.6, 3.2)
+  const curveSign = env.curve !== undefined ? (env.curve >= 0 ? 1 : -1) : (rand() < 0.5 ? 1 : -1)
+  const curveAmp = (env.curve !== undefined ? Math.abs(env.curve) : 1.75) * curveSign
+  const deckH = env.deckHeight ?? 1.35
 
   function groundY(x) {
     const u = clamp((x + halfL) / length, 0, 1)
     if (env.kind === 'hills') {
-      // Smooth double-hump rolling terrain, flat at start & finish pads
       const envMask = Math.sin(Math.PI * u) ** 1.4
       return round4(0.18 + hillH * envMask * (0.55 + 0.45 * Math.sin(2.5 * Math.PI * u + phase)))
     }
@@ -130,20 +235,14 @@ function createSpine(env, rand) {
       const envMask = Math.sin(Math.PI * u) ** 1.2
       return round4(0.18 + hillH * envMask * (0.5 + 0.35 * Math.sin(2 * Math.PI * u + phase) + 0.2 * Math.cos(4 * Math.PI * u - phase)))
     }
-    if (env.kind === 'bridge') {
-      return round4(deckH)
-    }
-    if (env.kind === 'road' || env.kind === 'curved_road') {
-      return 0.14
-    }
+    if (env.kind === 'bridge') return round4(deckH)
+    if (env.kind === 'road' || env.kind === 'curved_road') return 0.14
     return 0
   }
 
   function centerZ(x) {
     const u = clamp((x + halfL) / length, 0, 1)
-    if (env.kind === 'curved_road') {
-      return round4(curveAmp * Math.sin(Math.PI * u))
-    }
+    if (env.kind === 'curved_road') return round4(curveAmp * Math.sin(Math.PI * u))
     return 0
   }
 
@@ -152,9 +251,13 @@ function createSpine(env, rand) {
 
 export function compileBlueprint(rawBlueprint, seedOverride) {
   const bp = structuredClone(rawBlueprint)
-  if (seedOverride !== undefined) bp.seed = Math.max(1, Math.min(999999, Math.trunc(Number(seedOverride) || 1)))
+  if (seedOverride !== undefined) {
+    checkNum(seedOverride, 1, MAX_SEED, 'seed', { integer: true })
+    bp.seed = seedOverride
+  }
   validateBlueprint(bp)
 
+  const defaults = [...(bp._defaults ?? [])]
   const seed = bp.seed ?? 1
   const rand = rng(seed)
   const env = bp.environment ?? { kind: 'open' }
@@ -169,7 +272,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     return o
   }
 
-  const wallH = clamp(Number(env.wallHeight) || 2.5, 1.2, 5.0)
+  const wallH = env.wallHeight ?? 2.5
   const wallT = 0.28
   const halfW = spine.width / 2
   const halfL = spine.halfL
@@ -177,7 +280,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   // --- 1. Build base architectural / terrain / road environment ---
   if (env.kind === 'room' || env.kind === 'rooms') {
     const nPartitions = env.kind === 'rooms' ? 2 : 1
-    // Outer perimeter walls (back, front, left, right)
     add('Box', [-halfL, wallH / 2, 0], { name: 'Back wall', size: [wallT, wallH, spine.width + wallT], color: ARCH.wall })
     add('Box', [halfL, wallH / 2, 0], { name: 'End wall', size: [wallT, wallH, spine.width + wallT], color: ARCH.wall })
     for (const side of [-1, 1]) {
@@ -187,8 +289,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         color: ARCH.wall,
       })
     }
-    // Interior doorway partitions with seeded doorway openings + header lintel
-    const doorW = clamp(Number(env.doorWidth) || 2.35, 1.4, spine.width - 1.2)
+    const doorW = env.doorWidth ?? Math.min(2.35, spine.width - 1.2)
     const doorH = clamp(wallH * 0.72, 1.5, wallH - 0.35)
     for (let p = 0; p < nPartitions; p++) {
       const px = nPartitions === 1 ? (rand() - 0.5) * 1.2 : (-halfL + spine.length * ((p + 1) / (nPartitions + 1)))
@@ -218,7 +319,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
           color: ARCH.trim,
         })
       }
-      // Subtle threshold accent strip on floor
       add('Box', [px, 0.015, doorZ], {
         name: `Threshold ${p + 1}`,
         size: [0.34, 0.03, doorW - 0.06],
@@ -226,8 +326,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       })
     }
   } else if (env.kind === 'corridor' || env.kind === 'maze') {
-    const cWallH = clamp(Number(env.wallHeight) || 2.0, 1.1, 4.0)
-    // Side walls + far end wall (angled corner banks in maze mode)
+    const cWallH = env.wallHeight ?? 2.0
     for (const side of [-1, 1]) {
       add('Box', [0, cWallH / 2, side * halfW], {
         name: side < 0 ? 'Left corridor wall' : 'Right corridor wall',
@@ -243,12 +342,11 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       color: ARCH.wall,
       bounce: 0.72,
     })
-    const nBaffles = env.baffles !== undefined ? clamp(Number(env.baffles), 0, 5) : (env.kind === 'maze' ? 3 : 2)
+    const nBaffles = env.baffles !== undefined ? env.baffles : (env.kind === 'maze' ? 3 : 2)
     const startSide = rand() < 0.5 ? -1 : 1
     for (let i = 0; i < nBaffles; i++) {
       const bx = -halfL + spine.length * (0.28 + (i + 0.5) * (0.50 / nBaffles))
       const side = i % 2 === 0 ? startSide : -startSide
-      // Guarantee >= 2.55 m clear gap so every maze/corridor has a verifiable open route
       const gapW = clamp(2.55 + rand() * 0.55, 2.55, spine.width * 0.62)
       const bLen = Math.max(0.8, spine.width - wallT - gapW)
       const bz = side * (halfW - wallT / 2 - bLen / 2)
@@ -260,7 +358,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         friction: 0.1,
       })
       if (env.kind === 'maze') {
-        // Angled corner bumper opposite the baffle opening to reward clean bank shots
         add('Box', [bx, cWallH * 0.42, -side * (halfW - 0.52)], {
           name: `Corner bank ${i + 1}`,
           size: [1.05, cWallH * 0.84, 0.22],
@@ -292,7 +389,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         friction: 0.35,
         bounce: 0.25,
       })
-      // Subtle low terrain curbs so rolling shots stay on course
       for (const side of [-1, 1]) {
         add('Box', [mx, Math.max(0.2, (y0 + y1) / 2 + 0.14), side * (halfW + 0.12)], {
           name: `Berm ${i + 1}${side < 0 ? 'L' : 'R'}`,
@@ -325,7 +421,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         bounce: 0.22,
         ...(i === 1 || i === segs - 2 ? { detail: 'track' } : {}),
       })
-      // Guardrails along both road edges (offset perpendicular to road heading)
       const radYaw = yawDeg * Math.PI / 180
       const nx = Math.sin(radYaw), nz = Math.cos(radYaw)
       const railOff = roadW / 2 + 0.14
@@ -344,10 +439,8 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     const deckLen = spine.length * 0.30
     const spanLen = spine.length - 2 * deckLen
     const bridgeW = clamp(spine.width * 0.52, 2.5, 4.6)
-    // Start deck & finish deck
     add('Box', [-halfL + deckLen / 2, dH / 2, 0], { name: 'Start deck', size: [deckLen, dH, spine.width], color: ARCH.wall, friction: 0.35 })
     add('Box', [halfL - deckLen / 2, dH / 2, 0], { name: 'Finish deck', size: [deckLen, dH, spine.width], color: ARCH.wall, friction: 0.35 })
-    // Bridge deck + support piers + side handrails
     add('Box', [0, dH - 0.14, 0], { name: 'Bridge deck', size: [spanLen + 0.16, 0.28, bridgeW], color: ARCH.bridge, friction: 0.3, detail: 'track' })
     for (const px of [-spanLen * 0.32, spanLen * 0.32]) {
       for (const side of [-1, 1]) {
@@ -368,7 +461,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     }
   } else if (env.kind === 'tunnel') {
     const tW = clamp(spine.width * 0.62, 3.0, 6.0)
-    const tH = clamp(Number(env.wallHeight) || 2.4, 1.8, 4.0)
+    const tH = env.wallHeight ?? 2.4
     const tLen = spine.length * 0.54
     for (const side of [-1, 1]) {
       add('Box', [0, tH / 2, side * (tW / 2 + 0.14)], {
@@ -391,39 +484,47 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
 
   // --- 2. Place launch actor cleanly at the start zone ---
   const actorSpec = bp.actor ?? { kind: 'Ball', color: COLORS.red, mass: 2.0 }
-  const aKind = actorSpec.kind || 'Ball'
-  const aScale = clamp(Number(actorSpec.scale) || 1, 0.55, 1.6)
-  const aSize = (aKind === 'Ball' ? [1, 1, 1] : [0.86, 0.86, 0.86]).map(v => round4(v * aScale))
+  if (!bp.actor) defaults.push('Added default red launch ball')
+  const aKind = actorSpec.kind ?? 'Ball'
+  const aScale = actorSpec.scale ?? 1
+  const baseActorSize = aKind === 'Ball' ? [1, 1, 1] : aKind === 'Cylinder' ? [0.8, 1.08, 0.8] : aKind === 'Cone' ? [0.94, 1.12, 0.94] : [0.86, 0.86, 0.86]
+  const aSize = baseActorSize.map(v => round4(v * aScale))
   const startX = -halfL + Math.min(2.1, spine.length * 0.15)
-  const startZ = spine.centerZ(startX) + (Number(actorSpec.offsetZ) || 0)
+  const startZ = spine.centerZ(startX) + (actorSpec.offsetZ ?? 0)
   const startY = spine.groundY(startX) + aSize[1] / 2 + 0.01
   const actorBody = add(aKind, [startX, startY, startZ], {
-    name: actorSpec.name || (aKind === 'Ball' ? 'Launch ball' : aKind),
+    name: actorSpec.name ?? (aKind === 'Ball' ? 'Launch ball' : aKind),
     size: aSize,
-    color: actorSpec.color || COLORS.red,
+    color: actorSpec.color ?? COLORS.red,
     dynamic: true,
-    mass: clamp(Number(actorSpec.mass) || 2.0, 0.1, 50),
-    bounce: clamp(Number(actorSpec.bounce ?? 0.52), 0, 0.95),
-    friction: clamp(Number(actorSpec.friction ?? 0.35), 0.02, 1),
+    mass: actorSpec.mass ?? 2.0,
+    bounce: actorSpec.bounce ?? 0.52,
+    friction: actorSpec.friction ?? 0.35,
   })
   const actorIndex = items.indexOf(actorBody)
 
   // --- 3. Place procedural features & articulated mechanisms along the spine ---
-  const rawFeatures = Array.isArray(bp.features) && bp.features.length
-    ? bp.features
-    : [{ kind: 'target', color: COLORS.blue }]
+  let rawFeatures = Array.isArray(bp.features) ? bp.features : []
+  if (!rawFeatures.length) {
+    rawFeatures = [{ kind: 'target', color: COLORS.blue }]
+    defaults.push('Added default blue target')
+  }
 
-  // Ensure a sensible feature layout along [startX + 2.4, halfL - 1.5]
   const featStart = startX + Math.max(2.6, spine.length * 0.20)
   const featEnd = halfL - Math.min(1.8, spine.length * 0.14)
   const nFeat = rawFeatures.length
   const placedX = []
   const featureX = (f, idx) => {
-    if (Number.isFinite(f.x)) return clamp(f.x, -halfL + 1, halfL - 1)
-    // Interconnected mechanism coupling: dominoes right after a pendulum sit in its strike arc!
+    if (f.x !== undefined) return f.x
+    if (f.gap !== undefined) {
+      const refX = idx > 0 ? placedX[idx - 1] : startX
+      const nextX = round4(refX + f.gap)
+      if (nextX > halfL - 0.6) fail(`Feature "${f.kind}" at ${nextX.toFixed(2)} m exceeds environment end (${(halfL - 0.6).toFixed(2)} m). Increase environment length or shorten the distance.`)
+      return nextX
+    }
     if (f.kind === 'dominoes' && idx > 0 && rawFeatures[idx - 1].kind === 'pendulum' && placedX[idx - 1] !== undefined) {
-      const cnt = clamp(Number(f.count) || 6, 3, 12)
-      const sp = clamp(Number(f.spacing) || 0.56, 0.36, 1.1)
+      const cnt = f.count ?? 6
+      const sp = f.spacing ?? 0.56
       return clamp(placedX[idx - 1] + 1.38 + ((cnt - 1) * sp) / 2, -halfL + 1.5, halfL - 1.0)
     }
     if (nFeat === 1) return featEnd
@@ -438,50 +539,50 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   for (const [idx, f] of rawFeatures.entries()) {
     const fx = featureX(f, idx)
     placedX[idx] = fx
-    const fz = spine.centerZ(fx) + (Number(f.offsetZ) || 0)
+    const fz = spine.centerZ(fx) + (f.offsetZ ?? 0)
     const gy = spine.groundY(fx)
 
     if (f.kind === 'target') {
       hasTarget = true
-      const th = clamp(Number(f.height) || 1.55, 0.5, 4.0)
-      const tw = clamp(Number(f.width) || 0.72, 0.35, 3.0)
-      const td = clamp(Number(f.depth) || 1.55, 0.5, 4.0)
+      const th = f.height ?? 1.55
+      const tw = f.width ?? 0.72
+      const td = f.depth ?? 1.55
       add('Box', [fx, gy + th / 2, fz], {
-        name: f.name || 'Target',
+        name: f.name ?? 'Target',
         size: [tw, th, td],
-        color: f.color || COLORS.blue,
-        dynamic: Boolean(f.dynamic),
+        color: f.color ?? COLORS.blue,
+        dynamic: f.dynamic ?? false,
         mass: f.mass ?? 1.5,
       })
     } else if (f.kind === 'wall') {
-      const wh = clamp(Number(f.height) || 1.85, 0.4, 5.0)
-      const wd = clamp(Number(f.depth) || Math.min(3.4, spine.width * 0.56), 0.6, 8.0)
+      const wh = f.height ?? 1.85
+      const wd = f.depth ?? Math.min(3.4, spine.width * 0.56)
       const wObj = add('Box', [fx, gy + wh / 2, fz], {
-        name: f.name || 'Wall',
+        name: f.name ?? 'Wall',
         size: [0.32, wh, wd],
-        color: f.color || ARCH.trim,
+        color: f.color ?? ARCH.trim,
       })
       avoidName ??= wObj.name
     } else if (f.kind === 'pillar') {
-      const ph = clamp(Number(f.height) || 2.1, 0.6, 5.0)
-      const pr = clamp(Number(f.radius) || 0.75, 0.3, 2.0)
+      const ph = f.height ?? 2.1
+      const pr = f.radius ?? 0.75
       const pObj = add('Cylinder', [fx, gy + ph / 2, fz], {
-        name: f.name || 'Pillar',
+        name: f.name ?? 'Pillar',
         size: [pr, ph, pr],
-        color: f.color || ARCH.trim,
+        color: f.color ?? ARCH.trim,
       })
       avoidName ??= pObj.name
     } else if (f.kind === 'ramp') {
       add('Ramp', [fx, gy + 0.45, fz], {
-        name: f.name || 'Ramp',
+        name: f.name ?? 'Ramp',
         size: [2.3, 0.9, 1.8],
         rot: [0, 180, 0],
-        color: f.color || COLORS.yellow,
+        color: f.color ?? COLORS.yellow,
         friction: 0.25,
       })
     } else if (f.kind === 'arch' || f.kind === 'tunnel') {
-      const aW = clamp(Number(f.width) || 2.4, 1.4, 5.0)
-      const aH = clamp(Number(f.height) || 2.1, 1.3, 4.0)
+      const aW = f.width ?? 2.4
+      const aH = f.height ?? 2.1
       for (const side of [-1, 1]) {
         add('Box', [fx, gy + aH / 2, fz + side * (aW / 2 + 0.16)], {
           name: `Arch post ${idx + 1}${side < 0 ? 'L' : 'R'}`,
@@ -495,8 +596,8 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         color: ARCH.rail,
       })
     } else if (f.kind === 'bridge') {
-      const bLen = clamp(Number(f.length) || 3.4, 1.8, 7.0)
-      const bW = clamp(Number(f.width) || 2.2, 1.4, 4.0)
+      const bLen = f.length ?? 3.4
+      const bW = f.width ?? 2.2
       add('Box', [fx, gy + 0.16, fz], {
         name: 'Bridge span',
         size: [bLen, 0.22, bW],
@@ -512,8 +613,8 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       }
     } else if (f.kind === 'dominoes') {
       hasDominoes = true
-      const count = clamp(Number(f.count) || 6, 3, 12)
-      const spacing = clamp(Number(f.spacing) || 0.56, 0.36, 1.1)
+      const count = f.count ?? 6
+      const spacing = f.spacing ?? 0.56
       const domColors = ['#1565c0', '#1885c4', '#16a3b8', '#22b59c', '#6ec47e', '#e3ba46', '#f28b3c', '#e65545']
       const startDomX = fx - ((count - 1) * spacing) / 2
       for (let d = 0; d < count; d++) {
@@ -526,12 +627,12 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
           mass: 0.48,
           friction: 0.72,
           bounce: 0.05,
-          color: f.color || domColors[d % domColors.length],
+          color: f.color ?? domColors[d % domColors.length],
         })
       }
     } else if (f.kind === 'tower') {
       hasTower = true
-      const layers = clamp(Number(f.count) || 4, 2, 7)
+      const layers = f.count ?? 4
       for (let ly = 0; ly < layers; ly++) {
         add('Box', [fx, gy + 0.43 + ly * 0.865, fz], {
           name: `Block ${ly + 1}`,
@@ -539,11 +640,10 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
           dynamic: true,
           mass: 0.55,
           friction: 0.52,
-          color: f.color || (ly % 2 === 0 ? COLORS.blue : COLORS.teal),
+          color: f.color ?? (ly % 2 === 0 ? COLORS.blue : COLORS.teal),
         })
       }
     } else if (f.kind === 'pendulum') {
-      // Full gantry frame + hinged swinging paddle on Z axis (verified alignment!)
       const frameH = 2.85
       const spanZ = 2.1
       const axleY = gy + frameH
@@ -561,13 +661,12 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         mass: 2.2,
         friction: 0.25,
         bounce: 0.25,
-        color: f.color || ARCH.paddle,
+        color: f.color ?? ARCH.paddle,
       })
       world.systems.joints.push(makeHinge(nextId('j'), paddle, axle, [fx, axleY, fz], [0, 0, 1]))
     } else if (f.kind === 'gate') {
-      // Side-hinged swinging gate on Y axis
       const gateH = 1.65
-      const gateW = clamp(Number(f.width) || 1.9, 1.1, 3.2)
+      const gateW = f.width ?? 1.9
       const side = rand() < 0.5 ? -1 : 1
       const postZ = fz + side * (gateW / 2 + 0.16)
       const post = add('Cylinder', [fx, gy + gateH / 2, postZ], {
@@ -582,11 +681,10 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         mass: 1.4,
         friction: 0.15,
         bounce: 0.3,
-        color: f.color || ARCH.gate,
+        color: f.color ?? ARCH.gate,
       })
       world.systems.joints.push(makeHinge(nextId('j'), panel, post, [fx, gy + gateH / 2, postZ], [0, 1, 0]))
     } else if (f.kind === 'seesaw') {
-      // Fulcrum + hinged balance plank on Z axis + payload block on far end
       const pivotY = gy + 0.62
       const base = add('Box', [fx, gy + 0.31, fz], { name: 'Seesaw fulcrum', size: [0.42, 0.62, 1.55], color: ARCH.dark })
       const plank = add('Box', [fx, pivotY, fz], {
@@ -596,7 +694,7 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         mass: 2.2,
         friction: 0.45,
         bounce: 0.12,
-        color: f.color || COLORS.yellow,
+        color: f.color ?? COLORS.yellow,
       })
       world.systems.joints.push(makeHinge(nextId('j'), plank, base, [fx, pivotY, fz], [0, 0, 1]))
       add('Box', [fx + 1.25, pivotY + 0.46, fz], {
@@ -608,7 +706,6 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       })
       hasTower = true
     } else if (f.kind === 'windmill') {
-      // Spinning horizontal sweeper hinged on vertical hub with initial spin
       const hubH = 1.2
       const hub = add('Cylinder', [fx, gy + hubH / 2, fz], { name: 'Windmill hub', size: [0.34, hubH, 0.34], color: ARCH.dark })
       const blade = add('Box', [fx, gy + 0.72, fz], {
@@ -618,24 +715,23 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         mass: 3.2,
         bounce: 0.45,
         spin: [0, (rand() < 0.5 ? 1 : -1) * 2.6, 0],
-        color: f.color || COLORS.purple,
+        color: f.color ?? COLORS.purple,
       })
       world.systems.joints.push(makeHinge(nextId('j'), blade, hub, [fx, gy + 0.72, fz], [0, 1, 0]))
     } else if (f.kind === 'patrol') {
-      // Deterministic sinusoidal moving obstacle sweeping across Z
-      const amp = clamp(Number(f.amplitude) || Math.min(2.1, spine.width * 0.33), 0.7, 4.5)
-      const freq = clamp(Number(f.frequency) || 0.45, 0.15, 1.5)
-      const phase = round4(Number.isFinite(f.phase) ? f.phase : (rand() * Math.PI * 2))
+      const amp = f.amplitude ?? Math.min(2.1, spine.width * 0.33)
+      const freq = f.frequency ?? 0.45
+      const phase = round4(f.phase ?? (rand() * Math.PI * 2))
       const startPatrolZ = fz + amp * Math.sin(phase)
       const bH = 1.25
       const blocker = add('Box', [fx, gy + bH / 2 + 0.01, startPatrolZ], {
-        name: f.name || 'Moving barrier',
+        name: f.name ?? 'Moving barrier',
         size: [0.44, bH, 1.25],
         dynamic: true,
         mass: 8.0,
         friction: 0.02,
         bounce: 0.25,
-        color: f.color || ARCH.patrol,
+        color: f.color ?? ARCH.patrol,
       })
       world.systems.agents.push({
         id: nextId('a'),
@@ -646,20 +742,19 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         amplitude: round4(amp),
         frequency: round4(freq),
         phase,
-        limit: 48,
+        limit: f.limit ?? 48,
       })
       avoidName ??= blocker.name
     } else if (f.kind === 'goalie') {
-      // Closed-loop active defender tracking the launch actor along Z
       const bH = 1.35
       const goalie = add('Box', [fx, gy + bH / 2 + 0.01, fz], {
-        name: f.name || 'Defender',
+        name: f.name ?? 'Defender',
         size: [0.42, bH, 1.15],
         dynamic: true,
         mass: 7.0,
         friction: 0.02,
         bounce: 0.25,
-        color: f.color || ARCH.goalie,
+        color: f.color ?? ARCH.goalie,
       })
       world.systems.agents.push({
         id: nextId('a'),
@@ -667,17 +762,17 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         body: goalie.id,
         target: actorBody.id,
         axis: 2,
-        limit: clamp(Number(f.limit) || 14, 3, 40),
+        limit: f.limit ?? 14,
       })
       avoidName ??= goalie.name
     } else if (f.kind === 'wind' || f.kind === 'updraft' || f.kind === 'boost') {
       const isUp = f.kind === 'updraft'
       const isBoost = f.kind === 'boost'
       const dirSign = f.dir === 'left' ? -1 : f.dir === 'right' ? 1 : (rand() < 0.5 ? 1 : -1)
-      const strength = clamp(Number(f.strength) || (isBoost ? 14 : isUp ? 11.5 : 6.5), 2, 24)
+      const strength = f.strength ?? (isBoost ? 14 : isUp ? 11.5 : 6.5)
       const acc = isBoost ? [strength, 0, 0] : isUp ? [0, strength, 0] : [0, 0, dirSign * strength]
       const zW = clamp(spine.width * 0.9, 3.0, 10.0)
-      const xW = clamp(Number(f.length) || 3.4, 1.6, 8.0)
+      const xW = f.length ?? 3.4
       world.systems.fields.push({
         id: nextId('f'),
         type: 'acceleration',
@@ -686,27 +781,35 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
         size: [round4(xW), 3.6, round4(zW)],
         acceleration: acc.map(round4),
       })
-      // Clean visual floor pad marking the active field zone
       add('Box', [fx, gy + 0.025, fz], {
         name: isBoost ? 'Boost pad' : isUp ? 'Updraft pad' : 'Wind zone',
         size: [xW, 0.05, Math.min(2.6, zW * 0.7)],
         color: isBoost ? ARCH.boost : ARCH.wind,
         detail: 'track',
       })
-    } else if (f.kind === 'ball' || f.kind === 'box' || f.kind === 'cylinder') {
+    } else if (f.kind === 'ball' || f.kind === 'box' || f.kind === 'cylinder' || f.kind === 'cone') {
       const k = f.kind[0].toUpperCase() + f.kind.slice(1)
-      const sz = k === 'Ball' ? [1, 1, 1] : k === 'Cylinder' ? [0.8, 1.08, 0.8] : [0.86, 0.86, 0.86]
-      add(k, [fx, gy + sz[1] / 2, fz], {
-        name: f.name || k,
-        size: sz,
-        dynamic: f.dynamic ?? true,
-        mass: f.mass ?? 1.5,
-        color: f.color || COLORS.orange,
-      })
+      const sc = f.scale ?? 1
+      const baseSz = k === 'Ball' ? [1, 1, 1] : k === 'Cylinder' ? [0.8, 1.08, 0.8] : k === 'Cone' ? [0.94, 1.12, 0.94] : [0.86, 0.86, 0.86]
+      const sz = baseSz.map(v => round4(v * sc))
+      const cnt = f.count ?? 1
+      const sp = f.spacing ?? (sz[0] + 0.45)
+      for (let j = 0; j < cnt; j++) {
+        const px = fx + (cnt > 1 ? (j - (cnt - 1) / 2) * sp : 0)
+        const pgy = spine.groundY(px)
+        add(k, [px, pgy + sz[1] / 2 + 0.01, fz], {
+          name: f.name ?? k,
+          size: sz,
+          dynamic: f.dynamic ?? true,
+          mass: f.mass ?? 1.5,
+          bounce: f.bounce ?? (k === 'Ball' ? 0.55 : 0.15),
+          friction: f.friction ?? 0.4,
+          color: f.color ?? COLORS.orange,
+        })
+      }
     }
   }
 
-  // Drop empty systems when unused so simple worlds remain minimal
   const hasSystems = world.systems.joints.length || world.systems.fields.length || world.systems.agents.length
   if (!hasSystems) delete world.systems
 
@@ -729,20 +832,26 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
   if (goal.length > 320) fail('Use at most 320 characters for the goal.')
 
   const compiled = compileScenario(goal, { engine: 'rapier', world, actor: actorIndex })
-  const deadline = Math.max(...compiled.goal.rules.map(r => r.deadline ?? 0))
-  const seconds = [4, 6, 10].find(s => s >= Math.max(deadline, env.kind === 'maze' || env.kind === 'curved_road' ? 5 : 4)) || 6
+  const deadline = Math.max(0, ...compiled.goal.rules.map(r => r.deadline ?? 0))
+  const minHorizon = Math.max(deadline, env.kind === 'maze' || env.kind === 'curved_road' ? 5 : 4)
+  const seconds = [4, 6, 10].find(s => s >= minHorizon)
+  if (!seconds) fail('Use a deadline of 10 seconds or less.')
 
   const envLabel = env.kind.replace('_', ' ')
   world.name = bp.name || (envLabel[0].toUpperCase() + envLabel.slice(1) + ' · Seed ' + seed)
 
+  const cleanBp = structuredClone(bp)
+  delete cleanBp._source
+  delete cleanBp._defaults
+  cleanBp.seed = seed
+
   const builderMeta = {
-    source: bp._source || JSON.stringify(bp),
+    source: bp._source || JSON.stringify(cleanBp, null, 2),
     seed,
-    blueprint: bp,
+    blueprint: cleanBp,
     goal,
     actor: items[compiled.goal.actor].id,
   }
-  delete builderMeta.blueprint._source
   world.context = { ...emptyContext(), extensions: { builder: builderMeta } }
   validate(world, new Map())
   return {
@@ -753,29 +862,165 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     suggested,
     seconds,
     seed,
-    blueprint: builderMeta.blueprint,
+    defaults,
+    blueprint: cleanBp,
   }
 }
 
-// High-level natural-language parser for procedural environments, terrain, roads,
-// rooms, corridors, mazes, mechanisms, and moving obstacles. Returns null when
-// the prompt uses only the classic 1D object-list grammar so world-prompt.js
-// handles all existing prompts identically!
-const ENV_PATTERNS = [
-  ['rooms', /\b(?:two|multi|connected)\s+rooms?\b/],
-  ['room', /\b(?:room|enclosure|chamber)\b/],
-  ['maze', /\bmaze\b/],
-  ['corridor', /\b(?:corridor|hallway|alley|gauntlet|chicane)\b/],
-  ['curved_road', /\b(?:curved|winding|banked|s-curve)\s+(?:road|track|highway)\b/],
-  ['road', /\b(?:road|track|lane)\b/],
-  ['hills', /\b(?:hilly|hills|rolling\s+terrain|rolling\s+hills)\b/],
-  ['valley', /\bvalley\b/],
-  ['terrain', /\bterrain\b/],
-  ['bridge', /\bbridge\b/],
-  ['tunnel', /\btunnel\b/],
+// Strict phrase-consuming procedural natural-language parser.
+// Every clause must be recognized; negations are respected, explicit distances
+// and multiple objects are preserved, and unsupported phrases fail explicitly.
+const ENV_HEADS = [
+  ['rooms', /^(?:a )?(?:two|multi|connected) rooms?(?: with(?: a)? doorways?)?$/],
+  ['room', /^(?:a )?(?:room|enclosure|chamber)(?: with(?: a)? doorways?)?$/],
+  ['maze', /^(?:a )?maze(?: corridor)?$/],
+  ['corridor', /^(?:a )?(?:corridor|hallway|alley|gauntlet|chicane)$/],
+  ['curved_road', /^(?:a )?(?:curved|winding|banked|s-curve) (?:road|track|highway)$/],
+  ['road', /^(?:a )?(?:straight )?(?:road|track|lane)$/],
+  ['hills', /^(?:a )?(?:hilly terrain|rolling hills|rolling terrain|hills)$/],
+  ['valley', /^(?:a )?valley(?: terrain)?$/],
+  ['terrain', /^(?:a )?terrain$/],
+  ['bridge', /^(?:a )?bridge$/],
+  ['tunnel', /^(?:a )?tunnel$/],
 ]
 
-const MECH_KEYWORDS = /\b(pendulum|swinging\s+gate|hinged\s+gate|hinged\s+door|swinging\s+door|seesaw|balance\s+beam|windmill|spinner|spinning\s+blade|moving\s+(?:barrier|obstacle|gate|blocker)|patrolling\s+(?:barrier|obstacle|gate|blocker)|patrol|goalie|defender|crosswind|wind\s+zone|wind|updraft|boost\s+pad|boost|doorway|archway|arch|pillar)\b/
+const PROCEDURAL_DETECT = /\b(two rooms|multi rooms|room|enclosure|chamber|maze|corridor|hallway|alley|gauntlet|chicane|curved road|winding road|banked track|road|track|hilly|hills|valley|terrain|bridge|tunnel|pendulum|swinging gate|hinged gate|hinged door|swinging door|seesaw|balance beam|windmill|spinner|spinning blade|moving barrier|moving obstacle|moving gate|moving blocker|patrolling barrier|patrolling obstacle|patrolling gate|patrolling blocker|patrol|goalie|defender|crosswind|wind zone|wind|updraft|boost pad|boost|doorway|archway|arch|pillar)\b/
+
+const COLOR_WORDS = Object.keys(COLORS).join('|')
+const LEN_RE = '(\\d*\\.?\\d+)\\s*(cm|m)'
+const LATERAL_END = new RegExp(' (?:offset )?' + LEN_RE + ' (?:to the )?(left|right)$')
+const GAP_END = new RegExp(' ' + LEN_RE + ' (?:away|ahead|beyond|after|further)$')
+const SPACING_END = new RegExp(' (?:spaced )?' + LEN_RE + ' apart$')
+
+function parseMeters(n, u) {
+  const m = Number(n) / (u === 'cm' ? 100 : 1)
+  if (!Number.isFinite(m) || m < 0.2 || m > 35) fail(`Distance ${m} m must be between 0.2 m and 35 m.`)
+  return round4(m)
+}
+
+function parseModifiers(raw) {
+  let text = raw.replace(/^(?:a|an|the) /, '').trim()
+  const mods = {}
+  let m
+  if ((m = text.match(LATERAL_END))) {
+    mods.offsetZ = parseMeters(m[1], m[2]) * (m[3] === 'right' ? 1 : -1)
+    text = text.slice(0, m.index).trim()
+  }
+  if ((m = text.match(GAP_END))) {
+    mods.gap = parseMeters(m[1], m[2])
+    text = text.slice(0, m.index).trim()
+  }
+  if ((m = text.match(SPACING_END))) {
+    mods.spacing = parseMeters(m[1], m[2])
+    text = text.slice(0, m.index).trim()
+  }
+  // Consume leading count, mass, height, and adjectives strictly from left to right
+  const colorRe = new RegExp(`^(${COLOR_WORDS}) `)
+  let changed = true
+  while (changed) {
+    changed = false
+    if ((m = text.match(/^(\d+) /))) {
+      mods.count = Number(m[1]); text = text.slice(m[0].length); changed = true
+    } else if ((m = text.match(/^(\d*\.?\d+)\s*kg /))) {
+      mods.mass = Number(m[1]); text = text.slice(m[0].length); changed = true
+    } else if ((m = text.match(new RegExp('^' + LEN_RE + ' (?:high|tall) ')))) {
+      mods.height = parseMeters(m[1], m[2]); text = text.slice(m[0].length); changed = true
+    } else if ((m = text.match(colorRe))) {
+      if (mods.color) fail(`Specify only one color in "${raw}".`)
+      mods.color = COLORS[m[1]]; text = text.slice(m[0].length); changed = true
+    } else if ((m = text.match(/^(heavy|light|bouncy|slippery|small|large|fixed|static|dynamic) /))) {
+      const w = m[1]
+      if (w === 'heavy') mods.mass = 5
+      else if (w === 'light') mods.mass = 0.4
+      else if (w === 'bouncy') mods.bounce = 0.86
+      else if (w === 'slippery') mods.friction = 0.08
+      else if (w === 'small') mods.scale = 0.72
+      else if (w === 'large') mods.scale = 1.35
+      else if (w === 'fixed' || w === 'static') mods.dynamic = false
+      else if (w === 'dynamic') mods.dynamic = true
+      text = text.slice(m[0].length); changed = true
+    }
+  }
+  return { head: text.trim(), mods }
+}
+
+function parseProceduralClause(clause, envKind) {
+  const c = clause.trim()
+  if (!c) return null
+
+  // Explicit negations: "no wind", "without wind", "no baffles", "no doorway", etc.
+  const neg = c.match(/^(?:no|without(?: a| any)?) (.+)$/)
+  if (neg) {
+    const what = neg[1].trim()
+    if (/^(?:crosswind|wind(?: zone)?|updraft|boost(?: pad)?)$/.test(what)) return { negate: 'wind' }
+    if (/^(?:baffles?|obstacles?|moving barrier|patrol)$/.test(what)) return { negate: 'baffles' }
+    fail(`Unsupported negation "${c}". You can exclude wind or baffles, or omit items you don't want.`)
+  }
+
+  // Environment head clauses
+  for (const [kind, re] of ENV_HEADS) {
+    if (re.test(c)) return { env: kind }
+  }
+  if (/^(?:a )?doorways?$/.test(c)) {
+    if (envKind === 'room' || envKind === 'rooms') return { noop: true }
+    return { feature: { kind: 'arch' } }
+  }
+
+  // Extract modifiers + canonical noun head
+  const { head, mods } = parseModifiers(c)
+  const attach = base => {
+    const out = { ...base }
+    for (const k of ['color', 'mass', 'scale', 'bounce', 'friction', 'dynamic', 'gap', 'offsetZ', 'height', 'spacing', 'count']) {
+      if (mods[k] !== undefined) out[k] = mods[k]
+    }
+    return out
+  }
+
+  if (/^(?:ball|sphere)s?$/.test(head)) {
+    const cnt = mods.count ?? 1
+    if (head.endsWith('s') && mods.count === undefined) fail(`Give a count for "${c}", like "2 balls".`)
+    if (cnt > 1) return { feature: attach({ kind: 'ball', count: cnt }) }
+    return { ball: attach({ kind: 'Ball' }) }
+  }
+  if (/^target$/.test(head)) return { feature: attach({ kind: 'target' }) }
+  if (/^(?:wall|barrier)$/.test(head)) return { feature: attach({ kind: 'wall' }) }
+  if (/^pillar$/.test(head)) return { feature: attach({ kind: 'pillar' }) }
+  if (/^ramp$/.test(head)) return { feature: attach({ kind: 'ramp' }) }
+  if (/^(?:archway|arch)$/.test(head)) return { feature: attach({ kind: 'arch' }) }
+  if (/^bridge$/.test(head)) return { feature: attach({ kind: 'bridge' }) }
+  if (/^tunnel$/.test(head)) return { feature: attach({ kind: 'tunnel' }) }
+  if (/^(?:(?:row|line) of )?(?:(\d+) )?domino(?:es)?$/.test(head)) {
+    const m = head.match(/(\d+)/)
+    const cnt = mods.count ?? (m ? Number(m[1]) : 6)
+    return { feature: attach({ kind: 'dominoes', count: cnt }) }
+  }
+  if (/^(?:(?:stack|tower) of )?(?:(\d+) )?(?:box|boxes|block|blocks|cube|cubes|tower)$/.test(head)) {
+    const m = head.match(/(\d+)/)
+    if (/(?:stack|tower)/.test(head) || m || (mods.count && mods.count > 1)) {
+      const cnt = mods.count ?? (m ? Number(m[1]) : 4)
+      return { feature: attach({ kind: 'tower', count: cnt }) }
+    }
+    return { feature: attach({ kind: 'box' }) }
+  }
+  if (/^(?:cylinder|cylinders)$/.test(head)) return { feature: attach({ kind: 'cylinder' }) }
+  if (/^(?:cone|cones)$/.test(head)) return { feature: attach({ kind: 'cone' }) }
+  if (/^(?:swinging )?pendulum$/.test(head)) return { feature: attach({ kind: 'pendulum' }) }
+  if (/^(?:hinged|swinging) (?:gate|door)$/.test(head)) return { feature: attach({ kind: 'gate' }) }
+  if (/^(?:seesaw|balance beam)$/.test(head)) return { feature: attach({ kind: 'seesaw' }) }
+  if (/^(?:(?:spinning )?windmill|spinner|spinning blade)$/.test(head)) return { feature: attach({ kind: 'windmill' }) }
+  if (/^(?:(?:moving|patrolling) (?:barrier|obstacle|gate|blocker)|patrol)$/.test(head)) return { feature: attach({ kind: 'patrol' }) }
+  if (/^(?:goalie|defender)$/.test(head)) return { feature: attach({ kind: 'goalie' }) }
+  if (/^(?:crosswind|wind(?: zone)?)$/.test(head)) return { feature: attach({ kind: 'wind' }) }
+  if (/^updraft$/.test(head)) return { feature: attach({ kind: 'updraft' }) }
+  if (/^boost(?: pad)?$/.test(head)) return { feature: attach({ kind: 'boost' }) }
+
+  fail(`I can’t build “${c}”. Use supported environments (room, corridor, maze, hills, valley, terrain, road, curved road, bridge, tunnel), mechanisms (pendulum, hinged gate, seesaw, windmill, moving barrier, defender, crosswind, updraft, boost pad) or objects (ball, box, cylinder, cone, dominoes, tower, wall, ramp, target).`)
+}
+
+export function extractInlineSeed(source) {
+  const m = String(source || '').match(/(?:,\s*|\s+)seed\s+(\d+)\b/i)
+  return m ? Number(m[1]) : null
+}
 
 export function tryParseProceduralPrompt(source, seed = 1) {
   const trimmed = source.trim()
@@ -784,93 +1029,100 @@ export function tryParseProceduralPrompt(source, seed = 1) {
   if (sentences.length > 2) return null
   let [sceneRaw, goalRaw] = sentences
   let scene = sceneRaw.toLowerCase().replace(/\s+/g, ' ').trim()
+    .replace(/^(?:please )?(?:make|build|create|place|add|put|set up) /, '')
+    .replace(/^(?:a )?(?:scene|world) with /, '')
+    .replace(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, s => {
+      // Preserve "two rooms" as a special phrase before converting numbers
+      return String(AMOUNTS.indexOf(s))
+    })
+    .replace(/\b2 rooms?\b/g, 'two rooms')
+    .replace(/\bgrey\b/g, 'gray')
+    .replace(/(cm|m)-tall\b/g, '$1 tall')
+    .replace(/(\d)\s*met(?:er|re)s?\b/g, '$1 m')
+    .replace(/(\d)\s*centimet(?:er|re)s?\b/g, '$1 cm')
 
   // Extract optional inline seed ("seed 4")
   let effSeed = seed
-  scene = scene.replace(/(?:,\s*|\s+)seed\s+(\d+)\b/, (_, n) => {
-    effSeed = clamp(Number(n), 1, 999999)
-    return ''
-  })
-
-  // Detect if this prompt asks for any procedural environment or mechanism
-  let envKind = null
-  for (const [kind, re] of ENV_PATTERNS) {
-    if (re.test(scene)) { envKind = kind; break }
-  }
-  const hasMech = MECH_KEYWORDS.test(scene)
-  if (!envKind && !hasMech) return null
-
-  // Reject clearly unsupported freeform prompts that contain none of our supported domain concepts
-  if (/\b(car|boat|airplane|human|person|city|forest|ocean|river|water|fluid|fire)\b/.test(scene)) {
-    fail('Unsupported object in procedural prompt. Supported environments: room, rooms, corridor, maze, hills, valley, terrain, road, curved road, bridge, tunnel; mechanisms: pendulum, hinged gate, seesaw, windmill, moving barrier, defender, wind, updraft, boost pad.')
+  const seedMatch = scene.match(/(?:,\s*|\s+)seed\s+(\d+)\b/)
+  if (seedMatch) {
+    effSeed = checkNum(Number(seedMatch[1]), 1, MAX_SEED, 'seed', { integer: true })
+    scene = scene.replace(seedMatch[0], '').trim()
   }
 
-  // Parse gravity
+  // Only route to procedural parser when procedural environments or mechanisms are present
+  if (!PROCEDURAL_DETECT.test(scene)) return null
+
+  // Extract trailing gravity clause
   let gravity = 9.81
-  scene = scene.replace(/(?:,?\s*(?:in|with|under)\s+|,\s*)(?:(moon|earth|mars)\s+gravity|gravity\s+(?:of\s+)?(\d*\.?\d+)(?:\s*m\/s[²2])?)/, (_, planet, n) => {
-    gravity = planet ? { moon: 1.62, earth: 9.81, mars: 3.71 }[planet] : clamp(Number(n), 0, 30)
+  scene = scene.replace(/(?:,?\s*(?:in|with|under)\s+|,\s*)(?:(moon|earth|mars)\s+gravity|gravity\s+(?:of\s+)?(\d*\.?\d+)(?:\s*m\/s[²2])?)$/, (_, planet, n) => {
+    gravity = planet ? { moon: 1.62, earth: 9.81, mars: 3.71 }[planet] : checkNum(Number(n), 0, 30, 'gravity')
     return ''
-  })
+  }).trim()
 
-  // Parse actor attributes (color, mass, bouncy, small/large)
-  const actor = { kind: 'Ball', color: COLORS.red, mass: 2.2, bounce: 0.55 }
-  const ballMatch = scene.match(/\b((?:(?:heavy|light|bouncy|small|large|\d*\.?\d+\s*kg|red|orange|yellow|gold|green|teal|blue|purple|pink|black|gray|white)\s+)*)(?:ball|sphere)\b/)
-  if (ballMatch) {
-    const mods = ballMatch[1]
-    for (const [cname, hex] of Object.entries(COLORS)) {
-      if (new RegExp(`\\b${cname}\\b`).test(mods)) actor.color = hex
+  // Split into clauses strictly (preserving "a room with a doorway" as room + doorway)
+  const clauses = scene.split(/\s*,\s*(?:and |then )?| (?:and then|and|then|with|facing|followed by) /).map(s => s.trim()).filter(Boolean)
+
+  let envKind = null
+  let actor = null
+  const features = []
+  const negations = new Set()
+  const defaults = []
+
+  for (const clause of clauses) {
+    const parsed = parseProceduralClause(clause, envKind)
+    if (!parsed || parsed.noop) continue
+    if (parsed.negate) {
+      negations.add(parsed.negate)
+      continue
     }
-    if (/\bheavy\b/.test(mods)) actor.mass = 5
-    else if (/\blight\b/.test(mods)) actor.mass = 0.4
-    const kgM = mods.match(/(\d*\.?\d+)\s*kg/)
-    if (kgM) actor.mass = clamp(Number(kgM[1]), 0.1, 50)
-    if (/\bbouncy\b/.test(mods)) actor.bounce = 0.86
-    if (/\bsmall\b/.test(mods)) actor.scale = 0.72
-    if (/\blarge\b/.test(mods)) actor.scale = 1.35
-  }
-  if (envKind === 'maze' || envKind === 'corridor') actor.bounce = Math.max(actor.bounce, 0.82)
-
-  // Parse ordered features by their appearance index in the prompt!
-  const found = []
-  const pushFeat = (regex, build) => {
-    const m = regex.exec(scene)
-    if (m) found.push([m.index, build(m)])
-  }
-
-  pushFeat(/\b(crosswind|wind(?:\s+zone)?)\b/, () => ({ kind: 'wind' }))
-  pushFeat(/\bupdraft\b/, () => ({ kind: 'updraft' }))
-  pushFeat(/\bboost(?:\s+pad)?\b/, () => ({ kind: 'boost' }))
-  pushFeat(/\b(?:swinging\s+)?pendulum\b/, () => ({ kind: 'pendulum' }))
-  pushFeat(/\b(?:hinged|swinging)\s+(?:gate|door)\b/, () => ({ kind: 'gate' }))
-  pushFeat(/\b(?:seesaw|balance\s+beam)\b/, () => ({ kind: 'seesaw' }))
-  pushFeat(/\b(?:windmill|spinner|spinning\s+blade)\b/, () => ({ kind: 'windmill' }))
-  pushFeat(/\b(?:moving|patrolling)\s+(?:barrier|obstacle|gate|blocker)\b|\bpatrol\b/, () => ({ kind: 'patrol' }))
-  pushFeat(/\b(?:goalie|defender)\b/, () => ({ kind: 'goalie' }))
-  pushFeat(/\b(?:archway|arch)\b/, () => ({ kind: 'arch' }))
-  if (envKind && envKind !== 'bridge') pushFeat(/\bbridge\b/, () => ({ kind: 'bridge' }))
-  pushFeat(/\bramp\b/, () => ({ kind: 'ramp' }))
-  pushFeat(/\bpillar\b/, () => ({ kind: 'pillar' }))
-  pushFeat(/\b(?:row\s+of\s+)?(\d+)\s+domino(?:es)?\b|\bdominoes\b/, m => ({ kind: 'dominoes', count: m[1] ? Number(m[1]) : 6 }))
-  pushFeat(/\b(?:stack|tower)\s+of\s+(\d+)\s+(?:boxes|blocks|cubes)\b|\btower\b/, m => ({ kind: 'tower', count: m[1] ? Number(m[1]) : 4 }))
-
-  const targetMatch = /\b((?:red|orange|yellow|gold|green|teal|blue|purple|pink|black|gray|white)\s+)?target\b/.exec(scene)
-  if (targetMatch) {
-    const tColor = targetMatch[1] ? COLORS[targetMatch[1].trim()] : COLORS.blue
-    found.push([targetMatch.index + 1000, { kind: 'target', color: tColor }])
+    if (parsed.env) {
+      if (!envKind) envKind = parsed.env
+      else if (parsed.env === 'bridge' || parsed.env === 'tunnel') features.push({ kind: parsed.env })
+      else fail(`Choose one primary environment (got both "${envKind}" and "${parsed.env}").`)
+      continue
+    }
+    if (parsed.ball) {
+      if (!actor) {
+        actor = { kind: 'Ball', color: COLORS.red, mass: 2.2, bounce: 0.55, ...parsed.ball }
+        delete actor.gap
+      } else {
+        // Second (or later) ball becomes an explicit ball feature — never silently dropped!
+        features.push({ ...parsed.ball, kind: 'ball' })
+      }
+      continue
+    }
+    if (parsed.feature) {
+      features.push(parsed.feature)
+    }
   }
 
-  found.sort((a, b) => a[0] - b[0])
-  const features = found.map(([, f]) => f)
-
-  // If no explicit terminal feature was named, add a clear Target at the end of the environment
-  if (!features.some(f => ['target', 'dominoes', 'tower', 'seesaw'].includes(f.kind))) {
-    features.push({ kind: 'target', color: COLORS.blue })
+  // Apply explicit negations and check contradictions
+  if (negations.has('wind') && features.some(f => ['wind', 'updraft', 'boost'].includes(f.kind))) {
+    fail('Contradictory prompt: wind was both requested and excluded.')
   }
 
-  // Choose natural environment dimensions based on feature count
+  if (!actor) {
+    actor = { kind: 'Ball', color: COLORS.red, mass: 2.2, bounce: 0.55 }
+    defaults.push('Added default red launch ball')
+  }
   const effEnv = envKind || 'open'
+  if ((effEnv === 'maze' || effEnv === 'corridor') && actor.bounce === 0.55) {
+    actor.bounce = 0.82
+  }
+
+  if (!features.length) {
+    features.push({ kind: 'target', color: COLORS.blue })
+    defaults.push('Added default blue target')
+  } else if (!features.some(f => ['target', 'dominoes', 'tower', 'seesaw', 'ball', 'box', 'cylinder', 'cone'].includes(f.kind))) {
+    features.push({ kind: 'target', color: COLORS.blue })
+    defaults.push('Added default blue target')
+  }
+
+  // Compute environment length respecting any explicit feature gaps!
+  const explicitGapSum = features.reduce((acc, f) => acc + (f.gap ?? 0), 0)
   const baseLen = effEnv === 'maze' ? 15 : effEnv === 'rooms' ? 16 : effEnv === 'hills' || effEnv === 'terrain' ? 15 : 14
-  const length = clamp(baseLen + Math.max(0, features.length - 2) * 1.8, 12, 26)
+  const neededLen = explicitGapSum > 0 ? Math.max(baseLen, explicitGapSum + 4.8) : baseLen + Math.max(0, features.length - 2) * 1.8
+  const length = clamp(round4(neededLen), 8, 36)
   const width = effEnv === 'corridor' || effEnv === 'maze' ? 5.6 : effEnv === 'curved_road' ? 7.2 : 6.6
   const hasRelayChain = features.some(f => f.kind === 'pendulum') && features.some(f => f.kind === 'dominoes')
 
@@ -883,12 +1135,13 @@ export function tryParseProceduralPrompt(source, seed = 1) {
       kind: effEnv,
       length,
       width,
-      ...(effEnv === 'corridor' && hasRelayChain ? { baffles: 0 } : {}),
+      ...(effEnv === 'corridor' && (hasRelayChain || negations.has('baffles')) ? { baffles: 0 } : {}),
     },
     actor,
     features,
     ...(goalRaw?.trim() ? { goal: goalRaw.trim() } : {}),
     _source: trimmed,
+    _defaults: defaults,
   }
 }
 

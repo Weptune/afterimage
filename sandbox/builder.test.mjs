@@ -56,6 +56,28 @@ assert.deepEqual(buildPrompt(bpJson).world.items.map(o=>o.pos),room1a.world.item
 assert.throws(()=>buildPrompt('{"format":"wrong","version":1}'))
 assert.throws(()=>compileBlueprint({format:'afterimage-blueprint',version:1,environment:{kind:'ocean'}}))
 
+// Commit 1 regression checks: prompt fidelity, negations, explicit distances, multi-ball, strict blueprint validation & deadline cap!
+const noWind=buildPrompt('A room with a ball and no wind.',1)
+assert(!noWind.world.systems?.fields?.length,'Room with no wind must not add a wind field')
+const d3=buildPrompt('A room with a ball and a target 3 m away. Hit the target.',1)
+const d10=buildPrompt('A room with a ball and a target 10 m away. Hit the target.',1)
+const gap3=d3.world.items.find(o=>o.name==='Target').pos[0]-d3.world.items[d3.actor].pos[0]
+const gap10=d10.world.items.find(o=>o.name==='Target').pos[0]-d10.world.items[d10.actor].pos[0]
+assert(Math.abs(gap3-3)<.01,'Target 3 m away should be placed at 3.0 m, got '+gap3)
+assert(Math.abs(gap10-10)<.01,'Target 10 m away should be placed at 10.0 m, got '+gap10)
+const twoBalls=buildPrompt('A room with a blue ball and a red ball and a target.',1)
+assert.equal(twoBalls.world.items.filter(o=>o.kind==='Ball').length,2,'Two balls requested must create two balls')
+assert.throws(()=>buildPrompt('A room with a robot arm and three green cones.'),/can’t build|Unsupported/i,'Unsupported robot arm must be rejected')
+assert.throws(()=>buildPrompt('A room with a red ball and a target. Hit the target within 11 seconds.'),/10 seconds/,'Deadline >10 s must be rejected')
+assert.throws(()=>buildPrompt('A room with crosswind and no wind.'),/Contradictory/i,'Contradictory wind prompt must be rejected')
+for(const badBp of [
+  {format:'afterimage-blueprint',version:1,environment:{kind:'room',length:-5},features:[{kind:'target'}]},
+  {format:'afterimage-blueprint',version:1,environment:{kind:'open'},actor:{mass:-3},features:[{kind:'target'}]},
+  {format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'target',dynamic:'false'}]},
+  {format:'afterimage-blueprint',version:1,environment:{kind:'open'},features:[{kind:'wind',strength:0},{kind:'target'}]},
+  {format:'afterimage-blueprint',version:1,environment:{kind:'room',doorWdith:5},features:[{kind:'target'}]},
+])assert.throws(()=>compileBlueprint(badBp),undefined,JSON.stringify(badBp))
+
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
   const page=await browser.newPage({viewport:{width:1366,height:768}})
@@ -113,18 +135,55 @@ try{
     await page.screenshot({path:'test-output/proc-built-'+i+'.png'})
     await page.click('#exitLab')
   }
-  // Verify Blueprint JSON mode + Seed reroll + save/reopen preserving seed!
+  // Verify Commit 1 browser contracts:
+  // 1) Classic High arc disables Blueprint JSON toggle (no silent room substitution!)
   await page.click('#buildWorld')
-  await page.getByRole('button',{name:'Room & doorway',exact:true}).click()
-  await page.click('#buildModeJson')
-  assert((await page.inputValue('#worldText')).trim().startsWith('{'),'Blueprint JSON toggle should serialize current blueprint')
-  await page.click('#buildReroll')
-  assert.equal(await page.inputValue('#buildSeed'),'2','Reroll should advance deterministic seed')
+  await page.getByRole('button',{name:'High arc',exact:true}).click()
+  assert.equal(await page.isDisabled('#buildModeJson'),true,'Classic prompt must disable Blueprint JSON instead of substituting a room')
+
+  // 2) Single effective seed: JSON seed 42 syncs UI and is NOT overwritten by stale seed 7; inline seed 57 updates on reroll!
+  const bp42=JSON.stringify({format:'afterimage-blueprint',version:1,seed:42,environment:{kind:'room'},features:[{kind:'target'}]})
+  await page.fill('#buildSeed','7')
+  await page.fill('#worldText',bp42)
+  await page.waitForFunction(()=>document.querySelector('#buildSeed').value==='42'&&!document.querySelector('#buildEdit').disabled)
   await page.click('#buildEdit')
-  const prevProcSeed=await page.evaluate(()=>true)
-  assert(prevProcSeed)
   await page.click('#buildWorld')
-  assert.equal(await page.inputValue('#buildSeed'),'2','Reopening builder on generated world should preserve seed')
+  assert.equal(await page.inputValue('#buildSeed'),'42','Exported/reopened JSON seed must remain 42')
+  // Preserve JSON edits across Prompt <-> Blueprint JSON mode switching!
+  await page.click('#buildModePrompt')
+  await page.click('#buildModeJson')
+  assert.equal(JSON.parse(await page.inputValue('#worldText')).seed,42,'JSON edits must persist across mode switches')
+  // Inline seed 57 + Reroll updates both UI and built world to 58!
+  await page.fill('#worldText','A room with a ball and target seed 57. Hit the target.')
+  await page.waitForFunction(()=>document.querySelector('#buildSeed').value==='57'&&!document.querySelector('#buildEdit').disabled)
+  await page.click('#buildReroll')
+  assert.equal(await page.inputValue('#buildSeed'),'58')
+  assert.match(await page.inputValue('#worldText'),/seed 58/,'Reroll must update inline seed in prompt')
+
+  // 3) Patrol inspector renders editable Patrol properties (never undefined) + real .aiworld download & fresh-page reimport!
+  await page.getByRole('button',{name:'Road & patrol',exact:true}).click()
+  await page.fill('#buildSeed','1')
+  await page.click('#buildReroll')
+  assert.equal(await page.inputValue('#buildSeed'),'2')
+  await page.click('#buildEdit')
+  await page.click('#worldTab')
+  const inspTxt=await page.locator('#inspector').innerText()
+  assert.match(inspTxt,/Patrol Z.*Moving barrier/,'Inspector must render Patrol Z cleanly')
+  assert(!inspTxt.includes('undefined'),'Inspector must never display undefined for patrol agents')
+  assert(await page.locator('#inspector input[data-patrol="0"][data-prop="amplitude"]').count()===1,'Patrol amplitude must be editable')
+  const expDlP=page.waitForEvent('download')
+  await page.click('#exportWorld')
+  const expBytes=readFileSync(await (await expDlP).path())
+  const expJson=JSON.parse(expBytes.toString('utf8'))
+  assert.equal(expJson.world.context.extensions.builder.seed,2,'Exported .aiworld must store seed 2')
+  // Fresh page load + reimport exported .aiworld -> seed 2 & patrol restored!
+  await page.goto(pathToFileURL('dist/Build-a-world.html').href)
+  await page.waitForSelector('#builder[open]')
+  await page.keyboard.press('Escape')
+  await page.setInputFiles('#picker',{name:'road-seed2.aiworld',mimeType:'application/json',buffer:expBytes})
+  await page.waitForFunction(()=>document.querySelector('#title').textContent.includes('Curved road · Seed 2'))
+  await page.click('#buildWorld')
+  assert.equal(await page.inputValue('#buildSeed'),'2','Fresh-page reimport must preserve seed 2')
   await page.keyboard.press('Escape')
 
   const previous=await page.inputValue('#editorGoal')
