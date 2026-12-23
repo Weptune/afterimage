@@ -60,13 +60,27 @@ export class GoalPanel{
     const target=ids.find(i=>/bumper|goal|target/i.test(items[i].name))??ids[0]
     const avoid=ids.find(i=>i!==target&&/obstacle|wall|domino/i.test(items[i].name))
     const dynamic=ids.find(i=>items[i].dynamic)
+    const apertures=this.world.context?.extensions?.apertures??[]
+    const paddle=ids.find(i=>items[i].dynamic&&/pendulum paddle/i.test(items[i].name))
     const examples=[]
     if(target!=null){
+      if(apertures.length===1){
+        const apName=apertures[0].name.toLowerCase()
+        examples.push('Hit '+ref(target)+' through the '+apName+' without touching doorway walls')
+        examples.push('Find every way to hit '+ref(target)+' without going through the '+apName)
+      }else if(apertures.length>1){
+        const multi=apertures[0].kind==='doorway'?'the doorways':'the maze'
+        examples.push('Hit '+ref(target)+' through '+multi)
+        examples.push('Find every way to hit '+ref(target)+' without going through '+multi)
+      }
       examples.push('Hit '+ref(target)+(avoid!=null?' without touching '+ref(avoid):''))
       if(avoid!=null)examples.push('Hit '+ref(avoid)+' then hit '+ref(target))
       examples.push('Finish within 2 m of '+ref(target))
     }
-    if(ids.some(i=>items[i].kind==='Domino'&&items[i].dynamic))examples.push('Knock over all the dominoes')
+    if(ids.some(i=>items[i].kind==='Domino'&&items[i].dynamic)){
+      if(paddle!=null)examples.push('Knock over all the dominoes via '+ref(paddle))
+      examples.push('Knock over all the dominoes')
+    }
     if(dynamic!=null)examples.push('Move '+ref(dynamic)+' by at least 20 cm')
     examples.push('Travel at least 5 m and rise 1 m')
     $('examples').replaceChildren(new Option('Try a goal',''),...examples.map(t=>new Option(t,t)))

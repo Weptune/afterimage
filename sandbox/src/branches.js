@@ -15,7 +15,11 @@ export function freeze(sim,scene,source){
   })
   return {
     bytes:sim.world.takeSnapshot(),source,handle:selected.handle,dynamic,colliders,
-    initial:scene.items.map(i=>i.pos),rules:sim.rules
+    initial:scene.items.map(i=>i.pos),
+    actorHalf:scene.items[source].size.map(v=>v/2),
+    names:scene.items.map(i=>i.name),
+    apertures:scene.context?.extensions?.apertures??[],
+    rules:sim.rules
   }
 }
 
@@ -55,14 +59,25 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
     const source=world.getRigidBody(frozen.handle)
     const collider=source.collider(0), index=new Map(frozen.colliders)
     collider.setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
-    const relay=frozen.goal?.rules.find(r=>r.via!=null)
+    const relay=frozen.goal?.rules.find(r=>r.kind==='hit'&&r.via!=null)
     const via=relay&&frozen.colliders[relay.via][0]
     const destination=relay&&frozen.colliders[relay.target][0]
     if(relay)world.getCollider(via).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
     let relayTick=null
+    // Track ordered causal chain contacts ("via" body -> any target in group) on physics substeps!
+    const chainRule=frozen.goal?.rules.find(r=>r.kind==='chain')
+    const chainViaHandle=chainRule?frozen.colliders[chainRule.via][0]:null
+    const chainTargetSet=chainRule?new Set(chainRule.targets.map(t=>frozen.colliders[t][0])):null
+    if(chainViaHandle!=null)world.getCollider(chainViaHandle).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
+    const chainEvents={actorToVia:null,viaToTarget:null,viaTargetIdx:null,directHit:null,directIdx:null}
+
     const [x,y,z]=action.vel
     source.setLinvel({x,y,z},true)
     const start=source.translation()
+    const [hx,hy,hz]=frozen.actorHalf??[.5,.5,.5]
+    const apertures=frozen.apertures??[]
+    const crossings=[]
+    let prevPos={x:start.x,y:start.y,z:start.z}
     const metrics=frozen.goal?measurements(frozen,world):null
     const path=new Float32Array((seconds*30+1)*3)
     const poses=replay?new Float32Array((seconds*60+1)*7*moving.length):null
@@ -82,6 +97,14 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
         world.step(events)
         events.drainCollisionEvents((a,b,began)=>{
           if(!began)return
+          if(chainRule){
+            if((a===chainViaHandle&&chainTargetSet.has(b))||(b===chainViaHandle&&chainTargetSet.has(a))){
+              if(chainEvents.viaToTarget===null){
+                chainEvents.viaToTarget=tick
+                chainEvents.viaTargetIdx=index.get(a===chainViaHandle?b:a)
+              }
+            }
+          }
           if(a!==collider.handle&&b!==collider.handle){
             if(relay&&((a===via&&b===destination)||(b===via&&a===destination)))relayTick??=tick
             return
@@ -90,8 +113,36 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
           if(other!==undefined&&!seen.has(other)){
             hits.push([other,tick])
             seen.add(other)
+            if(chainRule){
+              if(other===chainRule.via&&chainEvents.actorToVia===null)chainEvents.actorToVia=tick
+              if(chainRule.targets.includes(other)&&chainEvents.directHit===null){
+                chainEvents.directHit=tick;chainEvents.directIdx=other
+              }
+            }
           }
         })
+        // Swept crossing detection across every aperture plane on every physics substep!
+        if(apertures.length){
+          const cur=source.translation()
+          for(const ap of apertures){
+            const d0=prevPos.x-ap.plane,d1=cur.x-ap.plane
+            if((d0<0&&d1>=0)||(d0>0&&d1<=0)){
+              const span=cur.x-prevPos.x
+              const alpha=Math.abs(span)>1e-9?(ap.plane-prevPos.x)/span:1
+              const yC=prevPos.y+alpha*(cur.y-prevPos.y)
+              const zC=prevPos.z+alpha*(cur.z-prevPos.z)
+              const yBottom=yC-hy,yTop=yC+hy,zLeft=zC-hz,zRight=zC+hz
+              const inside=(yBottom>=ap.yMin-.02)&&(yTop<=ap.yMax+.02)&&(zLeft>=ap.zMin-.02)&&(zRight<=ap.zMax+.02)
+              const overTop=yBottom>=(ap.wallTop??ap.yMax)-.05
+              crossings.push({
+                id:ap.id,name:ap.name,tick:(step-1+alpha)/substeps,
+                inside,overTop,
+                yBottom:Number(yBottom.toFixed(3)),yTop:Number(yTop.toFixed(3)),z:Number(zC.toFixed(3))
+              })
+            }
+          }
+          prevPos={x:cur.x,y:cur.y,z:cur.z}
+        }
       }
       if(tick%4===0){
         const p=source.translation()
@@ -116,9 +167,11 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
     // Keep a compact checksum of all moving end poses for replay integrity.
     let checksum=2166136261
     for(const word of new Uint32Array(end.buffer))checksum=Math.imul(checksum^word,16777619)
-    const row={...action,checksum,hits,moved,shifted:moved.length,height,distance,path,poses}
+    const row={...action,checksum,hits,moved,shifted:moved.length,height,distance,path,poses,
+      ...(apertures.length?{crossings}:{}),
+      ...(chainRule?{chain:chainEvents}:{})}
     if(replay||substeps>1||frozen.includeEnd)row.end=end
-    if(metrics)row.score=metrics.evaluate(row,last,relayTick)
+    if(metrics)row.score=metrics.evaluate(row,last,relayTick,crossings,chainEvents)
     return row
   } finally {events.free();world.free()}
 }

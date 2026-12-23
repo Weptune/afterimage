@@ -26,10 +26,68 @@ export function measurements(frozen,world){
     sample(p){
       for(const x of tracked)x.closest=Math.min(x.closest,distance(p,x.body.translation()))
     },
-    evaluate(row,last,relayTick){
+    evaluate(row,last,relayTick,crossings=[],chainEvents=null){
       const hits=new Map(row.hits)
+      const names=frozen.names??[]
+      const apById=new Map((frozen.apertures??[]).map(a=>[a.id,a]))
       const tests=rules.map(r=>{
         const x=bodies.get(r.target),tick=hits.get(r.target)
+        if(r.kind==='through'){
+          let lastTick=-1,passedCount=0,failDetail=''
+          const times=[]
+          for(const apId of r.apertures){
+            const ap=apById.get(apId)
+            const events=crossings.filter(c=>c.id===apId)
+            const good=events.find(c=>c.inside&&c.tick>lastTick)
+            if(good){
+              lastTick=good.tick
+              passedCount++
+              times.push(ap?.name+': '+short(good.tick/120)+' s')
+            }else if(!failDetail){
+              const over=events.find(c=>c.overTop)
+              const miss=events[0]
+              failDetail=over
+                ?'Went over '+(ap?.name||apId)+' (bottom '+over.yBottom+' m > '+ap?.yMax+' m)'
+                :miss
+                  ?'Outside '+(ap?.name||apId)+' (y '+miss.yBottom+'–'+miss.yTop+' m, z '+miss.z+' m)'
+                  :'Never crossed '+(ap?.name||apId)
+            }
+          }
+          const pass=passedCount===r.apertures.length
+          return {pass,loss:pass?0:1-passedCount/r.apertures.length,detail:pass?times.join(' → '):failDetail}
+        }
+        if(r.kind==='avoidAperture'){
+          const entered=crossings.find(c=>r.apertures.includes(c.id)&&c.inside)
+          if(entered){
+            return {pass:false,loss:1,detail:'Passed through '+entered.name+' at '+short(entered.tick/120)+' s'}
+          }
+          const bypass=crossings.find(c=>r.apertures.includes(c.id))
+          const detail=bypass?.overTop
+            ?'Bypassed over '+bypass.name+' at '+short(bypass.tick/120)+' s (bottom '+bypass.yBottom+' m)'
+            :bypass
+              ?'Bypassed '+bypass.name+' at '+short(bypass.tick/120)+' s'
+              :'Did not enter opening'
+          return {pass:true,loss:0,detail}
+        }
+        if(r.kind==='chain'){
+          const e=chainEvents||{}
+          const viaName=names[r.via]||('#'+(r.via+1))
+          const tName=e.viaTargetIdx!=null?(names[e.viaTargetIdx]||('#'+(e.viaTargetIdx+1))):'target'
+          const dName=e.directIdx!=null?(names[e.directIdx]||('#'+(e.directIdx+1))):'target'
+          const noDirect=e.directHit===null||e.directHit===undefined
+          const ordered=e.actorToVia!=null&&e.viaToTarget!=null&&e.actorToVia<=e.viaToTarget
+          const pass=noDirect&&ordered
+          const detail=!noDirect
+            ?'Direct hit on '+dName+' at '+short(e.directHit/120)+' s'
+            :e.actorToVia==null
+              ?'Missed '+viaName
+              :e.viaToTarget==null
+                ?viaName+' missed target'
+                :!ordered
+                  ?'Wrong contact order'
+                  :viaName+' ('+short(e.actorToVia/120)+' s) → '+tName+' ('+short(e.viaToTarget/120)+' s) · no direct hit'
+          return {pass,loss:pass?0:!noDirect?2:e.actorToVia==null?1:.5,detail}
+        }
         if(r.kind==='hitAll'||r.kind==='avoidAll'){
           const n=r.targets.filter(i=>hits.has(i)).length
           const loss=r.kind==='hitAll'?1-n/r.targets.length:n/r.targets.length
