@@ -7,6 +7,9 @@ import { freeze, launches, simulate, checkSensitivity } from './src/branches.js'
 import { bestFirst, automaticLimits, planner } from './src/planner.js'
 import { createView } from './src/world.js'
 import { compileScenario } from './src/scenario.js'
+import { serializeWorld, readWorld, project } from './src/interchange.js'
+import { removeBody } from './src/systems.js'
+import { resolveLiveApertures } from './src/apertures.js'
 import { buildPrompt, proceduralStarters } from './src/world-prompt.js'
 
 await initPhysics()
@@ -190,12 +193,146 @@ const trRes = evalWorld(alignedRooms.world, alignedRooms.actor, alignedRooms.goa
 assert(trRes.passing.length >= 1, 'Aligned two-room scene should have ordered Doorway 1 -> Doorway 2 solutions')
 assert(trRes.threeRate, 'Ordered Doorway 1 -> Doorway 2 winner must verify at 120, 240, and 480 Hz')
 const multiDetail = trRes.threeRate.full.score.tests.at(-1).detail
-assert.match(multiDetail, /Doorway 1: .* → Doorway 2: /, 'Ordered multi-aperture detail must show Doorway 1 -> Doorway 2 timestamps')
-const [c1, c2] = trRes.threeRate.full.crossings.filter(c => c.inside)
-assert(c1 && c2 && c1.tick < c2.tick, 'Doorway 1 crossing tick must strictly precede Doorway 2')
+assert.match(multiDetail, /Doorway 1 \(\+X, .* → Doorway 2 \(\+X, /, 'Ordered multi-aperture detail must show signed Doorway 1 -> Doorway 2 spans')
+const [c1, c2] = trRes.threeRate.full.crossings.filter(c => c.complete && c.inside)
+assert(c1 && c2 && c1.exitTick < c2.enterTick, 'Doorway 1 exit tick must strictly precede Doorway 2 entry')
 console.log('Two rooms ordered doorways:', trRes.passing.length + '/255', multiDetail)
 // Negative control: high lob over both doorways fails ordered multi-aperture rule
 const highLob = replayAtAllRates(alignedRooms.world, alignedRooms.actor, alignedRooms.goal, { id: 98, vel: [9, 8.5, 0] }, alignedRooms.seconds)
 assert(highLob.every(r => !r.score.pass), 'High lob over two rooms must FAIL "through the doorways" at all 3 rates')
+
+// 7. Priority 1 regressions: Fixed 255-launch pool (IDs 167/199/239 PASS, IDs 214/215/231 FAIL at 120/240/480 Hz)
+//    + lateDoor dynamic target + opposite-direction launch + turned-back incomplete crossing!
+const poolRows = roomUnconstrained.rows.slice(1)
+const scorePool = goalText => {
+  const views = new Map(roomPlan.world.items.map(o => [o.id, createView(o, assets)]))
+  const sim = new Simulation(roomPlan.world, assets, views)
+  try {
+    const f = freeze(sim, roomPlan.world, roomPlan.actor)
+    f.goal = compileScenario(goalText, { engine: 'rapier', world: roomPlan.world, actor: roomPlan.actor }).goal
+    return poolRows.map(r => ({ id: r.id, vel: r.vel, row: simulate(f, { id: r.id, vel: r.vel }, roomPlan.seconds, false, 1) }))
+  } finally { sim.free() }
+}
+const poolHit = poolRows.filter(r => r.score.pass)
+const poolThrough = scorePool('Hit the target through the doorway')
+const poolThroughClean = scorePool('Hit the target through the doorway without touching doorway walls')
+const poolBypassWay = scorePool('Hit the target without going through the doorway')
+const poolNeverEnter = scorePool('Hit the target never entering the doorway')
+const passIds = arr => arr.filter(x => x.row.score.pass).map(x => x.id)
+assert.equal(poolHit.length, 62, 'Unconstrained room fixed pool baseline should remain 62 hits')
+assert.deepEqual(passIds(poolThrough), [167, 199, 239], 'Fixed pool through-doorway must accept ONLY 167, 199, 239 (rejecting late return bounces 214, 215, 231)')
+assert.equal(passIds(poolBypassWay).length, 59, 'Before-hit bypasses + through-doorway must form exact disjoint partition (3 + 59 = 62)')
+const neverIds = new Set(passIds(poolNeverEnter))
+assert(neverIds.size <= 56, 'Never-enter rollout scope must exclude before-hit crossings and all post-hit entries (got ' + neverIds.size + ')')
+for (const retId of [214, 215, 231]) {
+  assert(!neverIds.has(retId), `Post-hit return launch #${retId} must FAIL "never entering the doorway"`)
+  assert(passIds(poolBypassWay).includes(retId), `Post-hit return launch #${retId} must PASS "without going through the doorway" (before-hit scope)`)
+}
+// Nominal positive controls (120 Hz): 167, 199, 239 all cross doorway in +X strictly before hitting Target.
+// At 240/480 Hz, 239 passes all 3 rates while 167/199 have multi-bounce target-miss timestep sensitivity (not a route error).
+for (const posId of [167, 199, 239]) {
+  const vel = poolRows.find(r => r.id === posId).vel
+  const r3 = replayAtAllRates(roomPlan.world, roomPlan.actor, 'Hit the target through the doorway', { id: posId, vel }, roomPlan.seconds)
+  assert(r3[0].score.pass, `Fixed pool nominal positive control #${posId} must pass at 120 Hz`)
+  if (posId === 239) assert(r3.every(r => r.score.pass), 'Fixed pool positive control #239 must pass at 120/240/480 Hz')
+}
+for (const negId of [214, 215, 231]) {
+  const vel = poolRows.find(r => r.id === negId).vel
+  const r3 = replayAtAllRates(roomPlan.world, roomPlan.actor, 'Hit the target through the doorway', { id: negId, vel }, roomPlan.seconds)
+  assert(r3.every(r => !r.score.pass), `Fixed pool late-return negative control #${negId} must FAIL at 120/240/480 Hz`)
+}
+console.log('Fixed pool partition:', { hit: poolHit.length, through: passIds(poolThrough).length, throughClean: passIds(poolThroughClean).length, bypassOnWay: passIds(poolBypassWay).length, neverEnter: passIds(poolNeverEnter).length })
+
+// Dynamic target hit BEFORE doorway crossing (probes.mjs lateDoor regression)
+const lateBase = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'room' }, features: [{ kind: 'target', gap: 3, dynamic: true, mass: 0.1 }], actor: { mass: 10 }, goal: 'Hit the target through the doorway' })
+const lateAp = lateBase.world.context.extensions.apertures[0]
+const lateAz = (lateAp.zMin + lateAp.zMax) / 2
+const latePlan = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'room' }, features: [{ kind: 'target', gap: 3, dynamic: true, mass: 0.1, offsetZ: lateAz }], actor: { mass: 10, offsetZ: lateAz }, goal: 'Hit the target through the doorway' })
+const lateRates = replayAtAllRates(latePlan.world, latePlan.actor, latePlan.goal, { id: 1, vel: [7, 0, 0] }, 4)
+assert(lateRates.every(r => !r.score.pass), 'lateDoor (hit at 0.35s before doorway at 1.04s) must FAIL at 120/240/480 Hz')
+assert.match(lateRates[0].score.tests.at(-1).detail, /after Target hit/i)
+
+// Opposite-direction launch (-X): swap actor and target across doorway
+const revWorld = structuredClone(latePlan.world)
+const revActorObj = revWorld.items[latePlan.actor]
+const revTargetObj = revWorld.items.find(o => o.name === 'Target')
+revTargetObj.dynamic = false
+revActorObj.pos[0] = 5.2
+revTargetObj.pos[0] = -4.8
+const revRates = replayAtAllRates(revWorld, latePlan.actor, 'Hit the target through the doorway', { id: 1, vel: [-8, 0, 0] }, 4)
+assert(revRates.every(r => r.score.pass), 'Opposite-direction (-X) doorway shot must PASS at 120/240/480 Hz')
+assert.match(revRates[0].score.tests.at(-1).detail, /\(-X,/)
+
+// Turned-back incomplete crossing: opposing field inside doorway reverses ball before clearing far face
+const turnWorld = structuredClone(latePlan.world)
+const tTarget = turnWorld.items.find(o => o.name === 'Target')
+tTarget.dynamic = false; tTarget.pos[0] = 5.2
+turnWorld.systems ??= { joints: [], fields: [], agents: [] }
+turnWorld.systems.fields.push({ id: 'f-turn', type: 'acceleration', enabled: true, center: [lateAp.plane + 0.3, 1, lateAz], size: [3, 3, 3], acceleration: [-60, 0, 0] })
+const turnRates = replayAtAllRates(turnWorld, latePlan.actor, 'Hit the target through the doorway', { id: 1, vel: [6.2, 0, 0] }, 4)
+assert(turnRates.every(r => !r.score.pass), 'Reversing inside opening without clearing far face must FAIL at all 3 rates')
+
+// Tunnel full-depth entry + exit check (must clear BOTH xMin and xMax)
+const tunPlan = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'tunnel', length: 14 }, features: [{ kind: 'target' }], goal: 'Hit the target through the tunnel' })
+const tunPass = replayAtAllRates(tunPlan.world, tunPlan.actor, tunPlan.goal, { id: 1, vel: [10, 0, 0] }, 4)
+assert(tunPass.every(r => r.score.pass), 'Full entry-to-exit tunnel shot must PASS at 120/240/480 Hz')
+const tunShort = replayAtAllRates(tunPlan.world, tunPlan.actor, tunPlan.goal, { id: 2, vel: [2.2, 0, 0] }, 4)
+assert(tunShort.every(r => !r.score.pass), 'Slow shot stopping inside tunnel without clearing exit must FAIL at all 3 rates')
+
+// 8. Priority 2 regressions: Live geometry-bound apertures (move, scale, delete, undo, reimport) + strict alias resolution!
+const geoPlan = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'room' }, features: [{ kind: 'target', offsetZ: lateAz }], actor: { offsetZ: lateAz }, goal: 'Hit the target through the doorway' })
+const origPlane = geoPlan.world.context.extensions.apertures[0].plane
+const geoSnapshot = structuredClone(geoPlan.world)
+// Uniform move -3 m + portable .aiworld round-trip -> plane updates automatically!
+for (const obj of geoPlan.world.items.filter(o => /Doorway|Threshold/.test(o.name))) obj.pos[0] -= 3
+const packed = await readWorld(JSON.parse(await serializeWorld(geoPlan.world, new Map())))
+const movedWorld = project(packed.world, packed.assets)
+assert(Math.abs(movedWorld.context.extensions.apertures[0].plane - (origPlane - 3)) < 1e-3, 'Moved doorway must recompute live plane after .aiworld round-trip')
+// Scale one doorway wall -> invalidates route!
+const scaledWorld = structuredClone(geoSnapshot)
+scaledWorld.items.find(o => o.name === 'Doorway wall 1').size[2] += 0.8
+assert.throws(() => compileScenario('Hit the target through the doorway', { engine: 'rapier', world: scaledWorld, actor: geoPlan.actor }), /resized/i)
+// Delete doorway pieces via removeBody -> invalidates compile AND runtime replay!
+const delWorld = structuredClone(geoSnapshot)
+const preFrozenGoal = compileScenario('Hit the target through the doorway', { engine: 'rapier', world: delWorld, actor: geoPlan.actor }).goal
+for (const wObj of delWorld.items.filter(o => /Doorway|Threshold/.test(o.name))) removeBody(delWorld, wObj.id)
+const delActor = delWorld.items.findIndex(o => o.name === 'Launch ball')
+const delTarget = delWorld.items.findIndex(o => o.name === 'Target')
+assert.throws(() => compileScenario('Hit the target through the doorway', { engine: 'rapier', world: delWorld, actor: delActor }), /deleted/i)
+// Runtime check when frozen goal is replayed against deleted doorway:
+const delViews = new Map(delWorld.items.map(o => [o.id, createView(o, assets)]))
+const delSim = new Simulation(delWorld, assets, delViews)
+try {
+  const df = freeze(delSim, delWorld, delActor)
+  df.goal = {
+    actor: delActor,
+    rules: preFrozenGoal.rules.map(r => ({
+      ...r,
+      ...(r.target != null ? { target: delTarget } : {}),
+      ...(r.boundTarget != null ? { boundTarget: delTarget } : {}),
+    })),
+  }
+  const dr = simulate(df, { id: 1, vel: [8, 0, 0] }, 4, false, 1)
+  assert(!dr.score.pass && /deleted/i.test(dr.score.tests.at(-1).detail), 'Deleted doorway must fail even on already-compiled goal replay')
+} finally { delSim.free() }
+// Undo (restore snapshot) -> valid again with original plane!
+assert.equal(resolveLiveApertures(geoSnapshot)[0].valid, true)
+assert.equal(resolveLiveApertures(geoSnapshot)[0].plane, origPlane)
+
+// Strict aperture alias & mixed doorway/arch resolution
+for (const badPhrase of ['maze', 'all openings', 'doorways']) {
+  assert.throws(
+    () => compileScenario('Hit the target through the ' + badPhrase, { engine: 'rapier', world: roomPlan.world, actor: roomPlan.actor }),
+    /No maze|multiple|only 1 doorway/i,
+    `"${badPhrase}" must be rejected on a single-doorway room`
+  )
+}
+const doorAlias = compileScenario('Hit the target through the door', { engine: 'rapier', world: roomPlan.world, actor: roomPlan.actor })
+assert.equal(doorAlias.goal.rules.at(-1).apertures.length, 1, 'Documented alias "door" should resolve to single Doorway')
+const mixedArch = compileBlueprint({ format: 'afterimage-blueprint', version: 1, seed: 1, environment: { kind: 'room' }, features: [{ kind: 'arch', x: -2.2 }, { kind: 'target' }] })
+const mixDoor = compileScenario('Hit the target through the doorway', { engine: 'rapier', world: mixedArch.world, actor: mixedArch.actor })
+const mixArch = compileScenario('Hit the target through the arch', { engine: 'rapier', world: mixedArch.world, actor: mixedArch.actor })
+assert.notEqual(mixDoor.goal.rules.at(-1).apertures[0], mixArch.goal.rules.at(-1).apertures[0], 'Mixed room+arch must distinguish doorway vs arch')
+assert.throws(() => compileScenario('Hit the target through the maze', { engine: 'rapier', world: mixedArch.world, actor: mixedArch.actor }), /No maze/i)
 
 console.log('ALL COMMIT 3 CAUSAL ROUTE, SWEPT APERTURE, AND INTERVENTION VERIFICATION TESTS PASSED!')

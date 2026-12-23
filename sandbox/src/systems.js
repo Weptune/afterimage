@@ -1,4 +1,5 @@
 import { unlink } from './context.js'
+import { syncLiveApertures } from './apertures.js'
 // Data only. All references are stable body ids, never render nodes or solver handles.
 const vector=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000)
 const axis=v=>vector(v)&&Math.abs(Math.hypot(...v)-1)<1e-5
@@ -55,6 +56,7 @@ export function validateSystems(scene){
 export function removeBody(scene,id){
   unlink(scene,id)
   scene.items=scene.items.filter(i=>i.id!==id)
+  syncLiveApertures(scene)
   const s=scene.systems
   if(!s)return
   s.joints=s.joints.filter(j=>j.a!==id&&j.b!==id)

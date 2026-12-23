@@ -221,7 +221,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
   const throughEv=await page.innerText('#evidence')
   assert.match(throughEv,/Goal met · replay verified/)
-  assert.match(throughEv,/Pass through the doorway.*Doorway:/)
+  assert.match(throughEv,/Pass through the doorway.*Doorway \(\+X,/)
   assert.match(throughEv,/Goal met at 120, 240 and 480 Hz/)
   await page.screenshot({path:'test-output/room-through-doorway.png'})
 

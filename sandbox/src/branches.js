@@ -1,6 +1,25 @@
 import R from '@dimforge/rapier3d-compat'
 import { measurements } from './measure.js'
 import { bindMotion } from './systems.js'
+import { resolveLiveApertures } from './apertures.js'
+
+// Compute exact world-space AABB half-extents for a rigid body at live orientation q.
+function orientedHalfExtents(kind, localHalf, q) {
+  if (kind === 'Ball') return [localHalf[0], localHalf[0], localHalf[0]]
+  const { x, y, z, w } = q
+  const xx = x * x, yy = y * y, zz = z * z
+  const xy = x * y, xz = x * z, yz = y * z
+  const wx = w * x, wy = w * y, wz = w * z
+  const r00 = Math.abs(1 - 2 * (yy + zz)), r01 = Math.abs(2 * (xy - wz)), r02 = Math.abs(2 * (xz + wy))
+  const r10 = Math.abs(2 * (xy + wz)), r11 = Math.abs(1 - 2 * (xx + zz)), r12 = Math.abs(2 * (yz - wx))
+  const r20 = Math.abs(2 * (xz - wy)), r21 = Math.abs(2 * (yz + wx)), r22 = Math.abs(1 - 2 * (xx + yy))
+  const [hx, hy, hz] = localHalf
+  return [
+    r00 * hx + r01 * hy + r02 * hz,
+    r10 * hx + r11 * hy + r12 * hz,
+    r20 * hx + r21 * hy + r22 * hz,
+  ]
+}
 
 // Rapier handles are floating point values with bit-encoded indices. Preserve
 // them through structured cloning. All user-facing references use scene indices.
@@ -16,9 +35,10 @@ export function freeze(sim,scene,source){
   return {
     bytes:sim.world.takeSnapshot(),source,handle:selected.handle,dynamic,colliders,
     initial:scene.items.map(i=>i.pos),
+    actorKind:scene.items[source].kind,
     actorHalf:scene.items[source].size.map(v=>v/2),
     names:scene.items.map(i=>i.name),
-    apertures:scene.context?.extensions?.apertures??[],
+    apertures:resolveLiveApertures(scene),
     rules:sim.rules
   }
 }
@@ -74,10 +94,17 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
     const [x,y,z]=action.vel
     source.setLinvel({x,y,z},true)
     const start=source.translation()
-    const [hx,hy,hz]=frozen.actorHalf??[.5,.5,.5]
-    const apertures=frozen.apertures??[]
+    const actorKind=frozen.actorKind??'Ball'
+    const localHalf=frozen.actorHalf??[.5,.5,.5]
+    const apertures=(frozen.apertures??[]).filter(a=>a.valid!==false)
     const crossings=[]
     let prevPos={x:start.x,y:start.y,z:start.z}
+    let prevH=orientedHalfExtents(actorKind,localHalf,source.rotation())
+    const apState=apertures.map(ap=>{
+      const xMin=ap.xMin??(ap.plane-.14),xMax=ap.xMax??(ap.plane+.14)
+      const side=(px,hx)=>(px+hx<=xMin+1e-4)?-1:(px-hx>=xMax-1e-4)?1:0
+      return {ap,xMin,xMax,side,lastSide:side(start.x,prevH[0]),active:null}
+    })
     const metrics=frozen.goal?measurements(frozen,world):null
     const path=new Float32Array((seconds*30+1)*3)
     const poses=replay?new Float32Array((seconds*60+1)*7*moving.length):null
@@ -121,27 +148,124 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
             }
           }
         })
-        // Swept crossing detection across every aperture plane on every physics substep!
-        if(apertures.length){
+        // Exact oriented-body full-passage crossing detection across every live aperture slab!
+        if(apState.length){
           const cur=source.translation()
-          for(const ap of apertures){
+          const curH=orientedHalfExtents(actorKind,localHalf,source.rotation())
+          const [hx,hy,hz]=curH
+          const tPrev=(step-1)/substeps,tCur=step/substeps
+          const checkBounds=(ap,cx,cy,cz,bx,by,bz)=>{
+            let sy=by,sz=bz
+            if(actorKind==='Ball'){
+              const x0=ap.xMin??(ap.plane-.14),x1=ap.xMax??(ap.plane+.14)
+              const dx=cx<x0?x0-cx:cx>x1?cx-x1:0
+              const rSlice=dx<bx?Math.sqrt(Math.max(0,bx*bx-dx*dx)):0
+              sy=rSlice;sz=rSlice
+            }
+            return (cy-sy>=ap.yMin-.025)&&(cy+sy<=ap.yMax+.025)&&(cz-sz>=ap.zMin-.025)&&(cz+sz<=ap.zMax+.025)
+          }
+          for(const st of apState){
+            const {ap,xMin,xMax}=st
+            const prevSide=st.side(prevPos.x,prevH[0])
+            const curSide=st.side(cur.x,hx)
+            const wallTop=ap.wallTop??ap.yMax
+            // Track exact plane crossing tick & height when crossing ap.plane
             const d0=prevPos.x-ap.plane,d1=cur.x-ap.plane
+            let planeEvent=null
             if((d0<0&&d1>=0)||(d0>0&&d1<=0)){
               const span=cur.x-prevPos.x
-              const alpha=Math.abs(span)>1e-9?(ap.plane-prevPos.x)/span:1
+              const alpha=Math.abs(span)>1e-9?Math.max(0,Math.min(1,(ap.plane-prevPos.x)/span)):1
               const yC=prevPos.y+alpha*(cur.y-prevPos.y)
               const zC=prevPos.z+alpha*(cur.z-prevPos.z)
-              const yBottom=yC-hy,yTop=yC+hy,zLeft=zC-hz,zRight=zC+hz
-              const inside=(yBottom>=ap.yMin-.02)&&(yTop<=ap.yMax+.02)&&(zLeft>=ap.zMin-.02)&&(zRight<=ap.zMax+.02)
-              const overTop=yBottom>=(ap.wallTop??ap.yMax)-.05
+              const by=prevH[1]+alpha*(hy-prevH[1])
+              const bz=prevH[2]+alpha*(hz-prevH[2])
+              planeEvent={
+                tick:tPrev+alpha/substeps,
+                dir:cur.x>=prevPos.x?1:-1,
+                yBottom:yC-by,yTop:yC+by,z:zC,
+                inside:checkBounds(ap,ap.plane,yC,zC,hx,by,bz),
+                overTop:(yC-by)>=wallTop-.05
+              }
+            }
+            if(prevSide!==0&&curSide===-prevSide){
+              // Single-substep full traversal across a thin passage slab
+              const dir=curSide
+              const insideNow=planeEvent?planeEvent.inside:checkBounds(ap,(prevPos.x+cur.x)/2,(prevPos.y+cur.y)/2,(prevPos.z+cur.z)/2,hx,hy,hz)
+              const overTop=planeEvent?planeEvent.overTop:(cur.y-hy)>=wallTop-.05
+              const yB=planeEvent?planeEvent.yBottom:(cur.y-hy)
+              const yT=planeEvent?planeEvent.yTop:(cur.y+hy)
+              const zC=planeEvent?planeEvent.z:cur.z
+              const pTick=planeEvent?planeEvent.tick:tCur
               crossings.push({
-                id:ap.id,name:ap.name,tick:(step-1+alpha)/substeps,
-                inside,overTop,
-                yBottom:Number(yBottom.toFixed(3)),yTop:Number(yTop.toFixed(3)),z:Number(zC.toFixed(3))
+                id:ap.id,name:ap.name,dir,
+                enterTick:tPrev,exitTick:tCur,planeTick:pTick,tick:tCur,
+                inside:insideNow,enteredInside:insideNow,complete:true,overTop:!insideNow&&overTop,
+                yBottom:Number(yB.toFixed(3)),yTop:Number(yT.toFixed(3)),z:Number(zC.toFixed(3))
+              })
+              st.active=null
+              st.lastSide=curSide
+              continue
+            }
+            if(prevSide!==0&&curSide===0){
+              const stepIn=checkBounds(ap,cur.x,cur.y,cur.z,hx,hy,hz)
+              st.active={
+                entrySide:prevSide,enterTick:tCur,
+                inBounds:stepIn,enteredInside:stepIn,
+                minYBottom:cur.y-hy,maxYTop:cur.y+hy,z:cur.z,
+                planeEvent
+              }
+            }else if(prevSide===0&&curSide===0&&st.active){
+              const stepIn=checkBounds(ap,cur.x,cur.y,cur.z,hx,hy,hz)
+              st.active.inBounds=st.active.inBounds&&stepIn
+              st.active.enteredInside=st.active.enteredInside||stepIn
+              st.active.minYBottom=Math.min(st.active.minYBottom,cur.y-hy)
+              st.active.maxYTop=Math.max(st.active.maxYTop,cur.y+hy)
+              st.active.z=cur.z
+              if(planeEvent)st.active.planeEvent=planeEvent
+            }else if(prevSide===0&&curSide!==0){
+              const act=st.active
+              if(act){
+                if(planeEvent)act.planeEvent=planeEvent
+                // Exact clearance interpolation at far face (x - hx = xMax for +1, x + hx = xMin for -1)
+                let exitAlpha=1
+                if(curSide===1){
+                  const f0=prevPos.x-prevH[0],f1=cur.x-hx
+                  if(Math.abs(f1-f0)>1e-9)exitAlpha=Math.max(0,Math.min(1,(xMax-f0)/(f1-f0)))
+                }else{
+                  const f0=prevPos.x+prevH[0],f1=cur.x+hx
+                  if(Math.abs(f1-f0)>1e-9)exitAlpha=Math.max(0,Math.min(1,(xMin-f0)/(f1-f0)))
+                }
+                const exitTick=tPrev+exitAlpha/substeps
+                const pe=act.planeEvent
+                const completed=curSide===-act.entrySide
+                const insideFull=completed&&act.inBounds&&(pe?pe.inside:true)
+                const overTop=!insideFull&&Boolean(pe?.overTop||act.minYBottom>=wallTop-.05)
+                const yB=pe?pe.yBottom:act.minYBottom
+                const yT=pe?pe.yTop:act.maxYTop
+                const zC=pe?pe.z:act.z
+                crossings.push({
+                  id:ap.id,name:ap.name,dir:completed?curSide:0,
+                  enterTick:act.enterTick,exitTick,planeTick:pe?pe.tick:exitTick,
+                  tick:overTop&&pe?pe.tick:exitTick,
+                  inside:insideFull,enteredInside:act.enteredInside,complete:completed,
+                  turnedBack:!completed,overTop,
+                  yBottom:Number(yB.toFixed(3)),yTop:Number(yT.toFixed(3)),z:Number(zC.toFixed(3))
+                })
+                st.active=null
+              }
+              st.lastSide=curSide
+            }else if(planeEvent){
+              // Fallback if actor started inside slab and crossed plane
+              crossings.push({
+                id:ap.id,name:ap.name,dir:planeEvent.dir,
+                enterTick:planeEvent.tick,exitTick:planeEvent.tick,planeTick:planeEvent.tick,tick:planeEvent.tick,
+                inside:false,enteredInside:planeEvent.inside,complete:false,overTop:planeEvent.overTop,
+                yBottom:Number(planeEvent.yBottom.toFixed(3)),yTop:Number(planeEvent.yTop.toFixed(3)),z:Number(planeEvent.z.toFixed(3))
               })
             }
           }
           prevPos={x:cur.x,y:cur.y,z:cur.z}
+          prevH=curH
         }
       }
       if(tick%4===0){
@@ -151,6 +275,19 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1){
         height=Math.max(height,p.y-start.y)
       }
       if(poses&&tick%2===0)record()
+    }
+    // Flush any aperture traversal still inside the opening at end of rollout (incomplete, enteredInside preserved)
+    for(const st of apState){
+      if(st.active){
+        const act=st.active
+        crossings.push({
+          id:st.ap.id,name:st.ap.name,dir:0,
+          enterTick:act.enterTick,exitTick:seconds*120,planeTick:act.planeEvent?.tick??act.enterTick,
+          tick:act.enterTick,inside:false,enteredInside:act.enteredInside,complete:false,
+          incompleteAtEnd:true,overTop:false,
+          yBottom:Number(act.minYBottom.toFixed(3)),yTop:Number(act.maxYTop.toFixed(3)),z:Number(act.z.toFixed(3))
+        })
+      }
     }
     const moved=[]
     const end=new Float32Array(moving.length*7)

@@ -9,6 +9,7 @@ import { validate } from './document.js'
 import { compileScenario } from './scenario.js'
 import { emptyContext } from './context.js'
 import { pairPenetration, preflightGeometry } from './preflight.js'
+import { buildAperture, syncLiveApertures } from './apertures.js'
 
 export const BLUEPRINT_FORMAT = 'afterimage-blueprint'
 export const BLUEPRINT_VERSION = 1
@@ -358,56 +359,67 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       if (p === 0) varied.push('doorway position')
       const leftSpan = (doorZ - doorW / 2) - (-halfW + wallT / 2)
       const rightSpan = (halfW - wallT / 2) - (doorZ + doorW / 2)
+      const doorWallIds = []
       if (leftSpan > 0.2) {
-        add('Box', [px, wallH / 2, -halfW + wallT / 2 + leftSpan / 2], {
+        const w1 = add('Box', [px, wallH / 2, -halfW + wallT / 2 + leftSpan / 2], {
           name: `Doorway wall ${p * 2 + 1}`,
           size: [wallT, wallH, leftSpan],
           color: ARCH.trim,
         })
+        doorWallIds.push(w1.id)
       }
       if (rightSpan > 0.2) {
-        add('Box', [px, wallH / 2, halfW - wallT / 2 - rightSpan / 2], {
+        const w2 = add('Box', [px, wallH / 2, halfW - wallT / 2 - rightSpan / 2], {
           name: `Doorway wall ${p * 2 + 2}`,
           size: [wallT, wallH, rightSpan],
           color: ARCH.trim,
         })
+        doorWallIds.push(w2.id)
       }
       const lintelH = wallH - doorH
       if (lintelH > 0.15) {
-        add('Box', [px, doorH + lintelH / 2, doorZ], {
+        const hdr = add('Box', [px, doorH + lintelH / 2, doorZ], {
           name: `Doorway header ${p + 1}`,
           size: [wallT, lintelH, doorW],
           color: ARCH.trim,
         })
+        doorWallIds.push(hdr.id)
       }
-      add('Box', [px, 0.015, doorZ], {
+      const thr = add('Box', [px, 0.015, doorZ], {
         name: `Threshold ${p + 1}`,
         size: [0.34, 0.03, doorW - 0.06],
         color: ARCH.rail,
       })
-      apertures.push({
+      doorWallIds.push(thr.id)
+      apertures.push(buildAperture({
         id: nextId('ap'),
         name: nPartitions === 1 ? 'Doorway' : `Doorway ${p + 1}`,
         kind: 'doorway',
         axis: 0,
-        plane: round4(px),
+        plane: px,
+        xMin: px - wallT / 2,
+        xMax: px + wallT / 2,
         yMin: 0,
-        yMax: round4(doorH),
-        zMin: round4(doorZ - doorW / 2),
-        zMax: round4(doorZ + doorW / 2),
-        wallTop: round4(wallH),
-      })
+        yMax: doorH,
+        zMin: doorZ - doorW / 2,
+        zMax: doorZ + doorW / 2,
+        wallTop: wallH,
+        wallIds: doorWallIds,
+        items,
+      }))
     }
   } else if (env.kind === 'corridor' || env.kind === 'maze') {
     const cWallH = env.wallHeight ?? 2.0
+    const corrSideIds = []
     for (const side of [-1, 1]) {
-      add('Box', [0, cWallH / 2, side * halfW], {
+      const cw = add('Box', [0, cWallH / 2, side * halfW], {
         name: side < 0 ? 'Left corridor wall' : 'Right corridor wall',
         size: [spine.length, cWallH, wallT],
         color: ARCH.wall,
         bounce: 0.72,
         friction: 0.12,
       })
+      corrSideIds.push(cw.id)
     }
     add('Box', [halfL, cWallH / 2, 0], {
       name: 'End wall',
@@ -425,28 +437,32 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
       const gapW = clamp(2.55 + rand() * 0.55, 2.55, spine.width * 0.62)
       const bLen = Math.max(0.8, spine.width - wallT - gapW)
       const bz = side * (halfW - wallT / 2 - bLen / 2)
-      add('Box', [bx, cWallH / 2, bz], {
+      const baf = add('Box', [bx, cWallH / 2, bz], {
         name: `Baffle ${i + 1}`,
         size: [wallT, cWallH, bLen],
         color: ARCH.trim,
         bounce: 0.75,
         friction: 0.1,
       })
-      // Register exact navigable baffle opening (below baffle top cWallH)
+      // Register exact navigable baffle opening (below baffle top cWallH) bound to baffle + corridor walls
       const openZMin = side < 0 ? (-halfW + wallT / 2 + bLen) : (-halfW + wallT / 2)
       const openZMax = side < 0 ? (halfW - wallT / 2) : (halfW - wallT / 2 - bLen)
-      apertures.push({
+      apertures.push(buildAperture({
         id: nextId('ap'),
         name: `Opening ${i + 1}`,
         kind: 'opening',
         axis: 0,
-        plane: round4(bx),
+        plane: bx,
+        xMin: bx - wallT / 2,
+        xMax: bx + wallT / 2,
         yMin: 0,
-        yMax: round4(cWallH),
-        zMin: round4(openZMin),
-        zMax: round4(openZMax),
-        wallTop: round4(cWallH),
-      })
+        yMax: cWallH,
+        zMin: openZMin,
+        zMax: openZMax,
+        wallTop: cWallH,
+        wallIds: [baf.id, ...corrSideIds],
+        items,
+      }))
       if (env.kind === 'maze') {
         add('Box', [bx, cWallH * 0.42, -side * (halfW - 0.52)], {
           name: `Corner bank ${i + 1}`,
@@ -553,35 +569,42 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     const tW = clamp(spine.width * 0.62, 3.0, 6.0)
     const tH = env.wallHeight ?? 2.4
     const tLen = spine.length * 0.54
+    const tunIds = []
     for (const side of [-1, 1]) {
-      add('Box', [0, tH / 2, side * (tW / 2 + 0.14)], {
+      const tw = add('Box', [0, tH / 2, side * (tW / 2 + 0.14)], {
         name: side < 0 ? 'Tunnel wall L' : 'Tunnel wall R',
         size: [tLen, tH, 0.28],
         color: ARCH.trim,
         bounce: 0.68,
       })
+      tunIds.push(tw.id)
     }
     const ribs = 4
     for (let i = 0; i < ribs; i++) {
       const rx = -tLen / 2 + (i + 0.5) * (tLen / ribs)
-      add('Box', [rx, tH + 0.14, 0], {
+      const rib = add('Box', [rx, tH + 0.14, 0], {
         name: `Tunnel arch ${i + 1}`,
         size: [0.55, 0.28, tW + 0.56],
         color: i % 2 === 0 ? ARCH.dark : ARCH.rail,
       })
+      tunIds.push(rib.id)
     }
-    apertures.push({
+    apertures.push(buildAperture({
       id: nextId('ap'),
       name: 'Tunnel',
       kind: 'tunnel',
       axis: 0,
       plane: 0,
+      xMin: -tLen / 2,
+      xMax: tLen / 2,
       yMin: 0,
-      yMax: round4(tH),
-      zMin: round4(-tW / 2),
-      zMax: round4(tW / 2),
-      wallTop: round4(tH + 0.28),
-    })
+      yMax: tH,
+      zMin: -tW / 2,
+      zMax: tW / 2,
+      wallTop: tH + 0.28,
+      wallIds: tunIds,
+      items,
+    }))
   }
 
   // --- 2. Place launch actor cleanly at the start zone ---
@@ -714,30 +737,38 @@ export function compileBlueprint(rawBlueprint, seedOverride) {
     } else if (f.kind === 'arch' || f.kind === 'tunnel') {
       const aW = f.width ?? 2.4
       const aH = f.height ?? 2.1
+      const aLen = f.kind === 'tunnel' ? (f.length ?? 2.8) : 0.38
+      const archIds = []
       for (const side of [-1, 1]) {
-        add('Box', [fx, gy + aH / 2, fz + side * (aW / 2 + 0.16)], {
-          name: `Arch post ${idx + 1}${side < 0 ? 'L' : 'R'}`,
-          size: [0.34, aH, 0.32],
+        const post = add('Box', [fx, gy + aH / 2, fz + side * (aW / 2 + 0.16)], {
+          name: `${f.kind === 'tunnel' ? 'Tunnel' : 'Arch'} post ${idx + 1}${side < 0 ? 'L' : 'R'}`,
+          size: [f.kind === 'tunnel' ? aLen : 0.34, aH, 0.32],
           color: ARCH.trim,
         })
+        archIds.push(post.id)
       }
-      add('Box', [fx, gy + aH + 0.16, fz], {
-        name: `Arch beam ${idx + 1}`,
-        size: [0.38, 0.32, aW + 0.64],
+      const beam = add('Box', [fx, gy + aH + 0.16, fz], {
+        name: `${f.kind === 'tunnel' ? 'Tunnel roof' : 'Arch beam'} ${idx + 1}`,
+        size: [aLen, 0.32, aW + 0.64],
         color: ARCH.rail,
       })
-      apertures.push({
+      archIds.push(beam.id)
+      apertures.push(buildAperture({
         id: nextId('ap'),
-        name: f.kind === 'tunnel' ? 'Tunnel' : 'Arch',
+        name: f.name ?? (f.kind === 'tunnel' ? 'Tunnel' : 'Arch'),
         kind: f.kind,
         axis: 0,
-        plane: round4(fx),
-        yMin: round4(gy),
-        yMax: round4(gy + aH),
-        zMin: round4(fz - aW / 2),
-        zMax: round4(fz + aW / 2),
-        wallTop: round4(gy + aH + 0.32),
-      })
+        plane: fx,
+        xMin: fx - aLen / 2,
+        xMax: fx + aLen / 2,
+        yMin: gy,
+        yMax: gy + aH,
+        zMin: fz - aW / 2,
+        zMax: fz + aW / 2,
+        wallTop: gy + aH + 0.32,
+        wallIds: archIds,
+        items,
+      }))
     } else if (f.kind === 'bridge') {
       const bLen = f.length ?? 3.4
       const bW = f.width ?? 2.2

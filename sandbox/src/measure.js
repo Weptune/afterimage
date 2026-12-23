@@ -33,40 +33,86 @@ export function measurements(frozen,world){
       const tests=rules.map(r=>{
         const x=bodies.get(r.target),tick=hits.get(r.target)
         if(r.kind==='through'){
-          let lastTick=-1,passedCount=0,failDetail=''
-          const times=[]
+          const dirLabel=d=>d>0?'+X':d<0?'-X':'0'
+          const expDir=r.expectedDir??1
+          const hitTick=r.boundKind==='hit'?hits.get(r.boundTarget):null
+          const hitLabel=r.boundName||(r.boundTarget!=null?(names[r.boundTarget]||('#'+(r.boundTarget+1))):'target')
+          // Check live aperture validity first — deleted/modified openings never pass!
+          for(const apId of r.apertures){
+            const ap=apById.get(apId)
+            if(!ap||ap.valid===false){
+              return {pass:false,loss:1,detail:ap?.invalidReason||'Opening geometry was deleted or modified — rebuild before verifying.'}
+            }
+          }
+          let lastExit=-1,passedCount=0,failDetail=''
+          const spans=[]
           for(const apId of r.apertures){
             const ap=apById.get(apId)
             const events=crossings.filter(c=>c.id===apId)
-            const good=events.find(c=>c.inside&&c.tick>lastTick)
+            // Require completed full-passage crossing in expectedDir, ordered after previous aperture,
+            // and strictly BEFORE the qualifying target hit when bound to a hit!
+            const good=events.find(c=>
+              c.complete&&c.inside&&c.dir===expDir&&c.enterTick>lastExit&&
+              (hitTick==null||c.exitTick<hitTick)
+            )
             if(good){
-              lastTick=good.tick
+              lastExit=good.exitTick
               passedCount++
-              times.push(ap?.name+': '+short(good.tick/120)+' s')
+              spans.push(ap.name+' ('+dirLabel(good.dir)+', '+short(good.enterTick/120)+'–'+short(good.exitTick/120)+' s)')
             }else if(!failDetail){
-              const over=events.find(c=>c.overTop)
+              const tiedHit=hitTick!=null&&events.find(c=>c.complete&&c.inside&&c.dir===expDir&&Math.abs(c.exitTick-hitTick)<1e-6)
+              const lateHit=hitTick!=null&&events.find(c=>c.complete&&c.inside&&c.exitTick>=hitTick)
+              const wrongDir=events.find(c=>c.complete&&c.inside&&c.dir!==expDir)
+              const turned=events.find(c=>c.turnedBack)
+              const over=events.find(c=>c.overTop&&(hitTick==null||c.tick<=hitTick))||events.find(c=>c.overTop)
               const miss=events[0]
-              failDetail=over
-                ?'Went over '+(ap?.name||apId)+' (bottom '+over.yBottom+' m > '+ap?.yMax+' m)'
-                :miss
-                  ?'Outside '+(ap?.name||apId)+' (y '+miss.yBottom+'–'+miss.yTop+' m, z '+miss.z+' m)'
-                  :'Never crossed '+(ap?.name||apId)
+              failDetail=tiedHit
+                ?'Unresolved order: '+ap.name+' cleared at same tick as '+hitLabel+' hit ('+short(hitTick/120)+' s)'
+                :lateHit
+                  ?ap.name+' crossed ('+dirLabel(lateHit.dir)+', '+short(lateHit.exitTick/120)+' s) after '+hitLabel+' hit ('+short(hitTick/120)+' s)'
+                  :wrongDir
+                    ?'Crossed '+ap.name+' in wrong direction ('+dirLabel(wrongDir.dir)+' at '+short(wrongDir.exitTick/120)+' s, expected '+dirLabel(expDir)+')'
+                    :turned
+                      ?'Entered '+ap.name+' at '+short(turned.enterTick/120)+' s but turned back without clearing far face'
+                      :over
+                        ?'Went over '+ap.name+' ('+dirLabel(over.dir)+', bottom '+over.yBottom+' m > '+ap.yMax+' m at '+short(over.tick/120)+' s)'
+                        :miss
+                          ?'Outside '+ap.name+' (y '+miss.yBottom+'–'+miss.yTop+' m, z '+miss.z+' m)'
+                          :'Never crossed '+ap.name
             }
           }
-          const pass=passedCount===r.apertures.length
-          return {pass,loss:pass?0:1-passedCount/r.apertures.length,detail:pass?times.join(' → '):failDetail}
+          const pass=passedCount===r.apertures.length&&(r.boundKind!=='hit'||hitTick!=null)
+          const suffix=hitTick!=null?' < hit '+short(hitTick/120)+' s':''
+          return {
+            pass,
+            loss:pass?0:1-passedCount/r.apertures.length,
+            detail:pass?(spans.join(' → ')+suffix):(failDetail||(r.boundKind==='hit'&&hitTick==null?'Target never hit':failDetail))
+          }
         }
         if(r.kind==='avoidAperture'){
-          const entered=crossings.find(c=>r.apertures.includes(c.id)&&c.inside)
-          if(entered){
-            return {pass:false,loss:1,detail:'Passed through '+entered.name+' at '+short(entered.tick/120)+' s'}
+          const dirLabel=d=>d>0?'+X':d<0?'-X':'0'
+          for(const apId of r.apertures){
+            const ap=apById.get(apId)
+            if(!ap||ap.valid===false){
+              return {pass:false,loss:1,detail:ap?.invalidReason||'Opening geometry was deleted or modified — rebuild before verifying.'}
+            }
           }
-          const bypass=crossings.find(c=>r.apertures.includes(c.id))
+          const hitTick=r.boundKind==='hit'?hits.get(r.boundTarget):null
+          const always=r.scope==='always'
+          const relevant=crossings.filter(c=>r.apertures.includes(c.id))
+          const violated=relevant.find(c=>(c.inside||c.enteredInside)&&(always||hitTick==null||c.enterTick<=hitTick))
+          if(violated){
+            const when=violated.complete?short(violated.exitTick/120)+' s':short(violated.enterTick/120)+' s'
+            return {pass:false,loss:1,detail:(violated.complete?'Passed through ':'Entered ')+violated.name+' ('+dirLabel(violated.dir)+', '+when+')'+(always?'':' before target hit')}
+          }
+          const lateReturn=!always&&hitTick!=null?relevant.find(c=>(c.inside||c.enteredInside)&&c.enterTick>hitTick):null
+          const bypass=relevant.find(c=>c.overTop&&(hitTick==null||c.tick<=hitTick))||relevant.find(c=>hitTick==null||c.tick<=hitTick)
+          const note=lateReturn?'; later entered '+lateReturn.name+' at '+short(lateReturn.enterTick/120)+' s after hit':''
           const detail=bypass?.overTop
-            ?'Bypassed over '+bypass.name+' at '+short(bypass.tick/120)+' s (bottom '+bypass.yBottom+' m)'
+            ?'Bypassed over '+bypass.name+' ('+dirLabel(bypass.dir)+', '+short(bypass.tick/120)+' s, bottom '+bypass.yBottom+' m)'+(hitTick!=null?' < hit '+short(hitTick/120)+' s':'')+note
             :bypass
-              ?'Bypassed '+bypass.name+' at '+short(bypass.tick/120)+' s'
-              :'Did not enter opening'
+              ?'Bypassed '+bypass.name+' ('+dirLabel(bypass.dir)+', '+short(bypass.tick/120)+' s)'+note
+              :'Did not enter opening'+note
           return {pass:true,loss:0,detail}
         }
         if(r.kind==='chain'){
