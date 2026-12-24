@@ -90,12 +90,23 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
     const destination=relay&&frozen.colliders[relay.target][0]
     if(relay)world.getCollider(via).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
     let relayTick=null
-    // Track ordered causal chain contacts ("via" body -> any target in group) on physics substeps!
-    const chainRule=frozen.goal?.rules.find(r=>r.kind==='chain')
+    // Track ordered causal chain contacts ("via" body -> any target in group) AND sequential chains (causedBy / chain.sequence)!
+    const chainRule=frozen.goal?.rules.find(r=>r.kind==='chain'&&r.via!=null)
     const chainViaHandle=chainRule?frozen.colliders[chainRule.via][0]:null
     const chainTargetSet=chainRule?new Set(chainRule.targets.map(t=>frozen.colliders[t][0])):null
     if(chainViaHandle!=null)world.getCollider(chainViaHandle).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
     const chainEvents={actorToVia:null,viaToTarget:null,viaTargetIdx:null,directHit:null,directIdx:null}
+    const seqIndices=new Set()
+    for(const r of frozen.goal?.rules??[]){
+      if(Array.isArray(r.causedBy))for(const idx of r.causedBy)seqIndices.add(idx)
+      if(r.kind==='chain'&&Array.isArray(r.sequence))for(const idx of r.sequence)seqIndices.add(idx)
+    }
+    const seqHandles=new Set()
+    for(const idx of seqIndices){
+      const h=frozen.colliders[idx]?.[0]
+      if(h!=null){seqHandles.add(h);world.getCollider(h).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)}
+    }
+    const pairContacts=new Map()
 
     const [x,y,z]=action.vel
     source.setLinvel({x,y,z},true)
@@ -134,6 +145,13 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
         world.step(events)
         events.drainCollisionEvents((a,b,began)=>{
           if(!began)return
+          if(seqHandles.size&&seqHandles.has(a)&&seqHandles.has(b)){
+            const ia=index.get(a),ib=index.get(b)
+            if(ia!==undefined&&ib!==undefined&&ia!==ib){
+              const k=ia<ib?ia+':'+ib:ib+':'+ia
+              if(!pairContacts.has(k))pairContacts.set(k,tick)
+            }
+          }
           if(chainRule){
             if((a===chainViaHandle&&chainTargetSet.has(b))||(b===chainViaHandle&&chainTargetSet.has(a))){
               if(chainEvents.viaToTarget===null){
@@ -325,8 +343,8 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
       ...(apertures.length?{crossings}:{}),
       ...(chainRule?{chain:chainEvents}:{})}
     if(replay||substeps>1||frozen.includeEnd)row.end=end
-    if(metrics)row.score=metrics.evaluate(row,last,relayTick,crossings,chainEvents)
-    if(multiMetrics)row.multiScores=multiMetrics.map(m=>m.evaluate(row,last,null,crossings,null))
+    if(metrics)row.score=metrics.evaluate(row,last,relayTick,crossings,chainEvents,pairContacts)
+    if(multiMetrics)row.multiScores=multiMetrics.map(m=>m.evaluate(row,last,null,crossings,null,pairContacts))
     return row
   } finally {events.free();world.free()}
 }

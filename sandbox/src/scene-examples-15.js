@@ -8,7 +8,10 @@ export const HANDWRITTEN_SCENES = [
     prompt: 'A ball rolling down a ramp into a stack of boxes. Knock over the stack.',
     spec: {
       format: 'afterimage-scene', version: 1, name: 'Ramp into stack of boxes',
-      actor: 'ball', goal: 'Move at least 3 blocks',
+      actor: 'ball', goal: 'Knock over the stack',
+      goal_checks: [
+        { kind: 'move', targets: ['box_1', 'box_2', 'box_3', 'box_4'], count: 3, mode: 'at_least', value: 0.05, type: 'blocks' },
+      ],
       parts: [
         { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-2.6, 0.55, 0], size: [3.2, 1.1, 1.8], rot: [0, 0, 0], friction: 0.15, color: '#efbf36' },
         { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.9, 1.48, 0], radius: 0.36, dynamic: true, mass: 3.5, bounce: 0.35, color: '#df3e36', expectMotion: true },
@@ -189,7 +192,11 @@ export const HANDWRITTEN_SCENES = [
     prompt: 'A pendulum hitting a row of 5 dominoes. Knock over all the dominoes.',
     spec: {
       format: 'afterimage-scene', version: 1, name: 'Pendulum & 5 dominoes',
-      actor: 'ball', goal: 'Knock over all the dominoes via Pendulum paddle',
+      actor: 'ball', goal: 'Knock over all the dominoes',
+      goal_checks: [
+        { kind: 'topple', targets: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'], count: 5, mode: 'at_least', value: 60, type: 'dominoes' },
+        { kind: 'chain', via: 'pend.paddle', targets: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'], type: 'dominoes' },
+      ],
       parts: [
         { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.4, 0.52, 0], radius: 0.5, dynamic: true, mass: 2.5, bounce: 0.45, color: '#df3e36' },
       ],

@@ -193,4 +193,37 @@ const extraChecked = buildPrompt(extraPartJson, 1, { comparePrompt: 'A ball and 
 assert.strictEqual(extraChecked.coverage.hasUnbuilt, true)
 assert(extraChecked.coverage.items.some(c => c.status === 'not_understood' && /Added part: Goalkeeper/i.test(c.text)), 'Undeclared extra Goalkeeper must be flagged')
 
-console.log('ALL COMMIT 1 (REVIEW 5 + REVIEW 6) WRITER, COPY-FOR-AI, COVERAGE, AND ASSISTANT-PASTE TESTS PASSED!')
+// 11. Review-7 Commit 2: AI instructions completeness, fixed examples, repair prompt schema, and "Needs goal checks"
+const fullAiPrompt = buildAiAssistantPrompt('A ramp with a crate on it. Slide the crate off.')
+for (const checkKind of [
+  'hit:', 'avoid:', 'avoidAll:', 'through:', 'inside:', 'near:', 'on:', 'travel:',
+  'rise:', 'topple:', 'move:', 'offSupport:', 'onSurface:', 'crossGap:', 'afterEvent:', 'chain:', 'causedBy',
+]) {
+  assert(fullAiPrompt.includes(checkKind), `buildAiAssistantPrompt must document ${checkKind}`)
+}
+for (const mech of ['"joints"', '"fields"', '"center"', '"movers"', '"place"', '"repeats"', '"hinge"', '"spherical"']) {
+  assert(fullAiPrompt.includes(mech), `buildAiAssistantPrompt must document ${mech}`)
+}
+// Fixed examples must keep prompt goal verbatim (no silent goal rewrite!)
+assert(fullAiPrompt.includes('"goal": "Knock over the stack"'), 'Example 1 must keep "Knock over the stack" verbatim')
+assert(fullAiPrompt.includes('"goal": "Knock over all the dominoes"'), 'Example 3 must keep "Knock over all the dominoes" verbatim')
+assert(!fullAiPrompt.includes('via Pendulum paddle'), 'Example 3 must NOT add "via Pendulum paddle" to the verbatim goal')
+// Repair prompt must also carry the full goal_checks + mechanism reference for fresh chats
+const fullRepair = buildAiRepairPrompt('A ball and a box.', '{}', 'Needs goal_checks')
+assert(fullRepair.includes('offSupport:') && fullRepair.includes('afterEvent:') && fullRepair.includes('"center"'), 'Repair prompt must include goal_checks and fields/joints schema')
+
+// "Needs goal checks": valid scene whose English goal cannot be parsed STILL compiles and returns needsGoalChecks=true!
+const unparsedGoalJson = JSON.stringify({
+  format: 'afterimage-scene', version: 1, name: 'Valid scene unparsed goal',
+  actor: 'ball', goal: 'Send the sphere soaring gracefully past the mystery monolith',
+  parts: [
+    { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3, 0.4, 0], radius: 0.4, dynamic: true, mass: 2 },
+    { id: 'mono', kind: 'box', name: 'Monolith', pos: [3, 1.0, 0], size: [0.8, 2.0, 0.8] },
+  ],
+})
+const softBuilt = buildPrompt(unparsedGoalJson)
+assert.strictEqual(softBuilt.needsGoalChecks, true, 'Valid pasted scene with unparsed goal must return needsGoalChecks=true instead of throwing')
+assert.strictEqual(softBuilt.world.items.length, 2, 'Scene geometry must still be built and previewable')
+assert(softBuilt.goalError && softBuilt.goalError.length > 0, 'Must expose goalError explaining why parser could not read the goal')
+
+console.log('ALL COMMIT 1 (REVIEW 5 + REVIEW 6) + COMMIT 2 (REVIEW 7) WRITER, COPY-FOR-AI, COVERAGE, AND ASSISTANT-PASTE TESTS PASSED!')

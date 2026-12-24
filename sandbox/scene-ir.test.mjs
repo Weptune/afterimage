@@ -108,7 +108,7 @@ for (const entry of HANDWRITTEN_SCENES) {
   let passingCount = 0, verified3Rate = false
   try {
     const f = freeze(sim, c.world, c.actor)
-    const comp = compileScenario(c.goal, { engine: 'rapier', world: c.world, actor: c.actor })
+    const comp = compileScenario(c.goal, { engine: 'rapier', world: c.world, actor: c.actor, ...(c.goalChecks ? { goalChecks: c.goalChecks } : {}) })
     f.goal = comp.goal
     const auto = automaticLimits(c.world, comp.goal, c.seconds)
     const next = planner(c.world, comp.goal, { count: 256, seconds: c.seconds, ...auto })

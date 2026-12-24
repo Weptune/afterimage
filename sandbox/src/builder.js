@@ -108,7 +108,7 @@ export function setupBuilder(apply){
   }
   function syncRepairButton(){
     if(!copyRepairBtn)return
-    const hasErr=Boolean(lastErrorMsg)||settleState==='fail'||Boolean(plan?.coverage?.hasUnbuilt)
+    const hasErr=Boolean(lastErrorMsg)||settleState==='fail'||Boolean(plan?.coverage?.hasUnbuilt)||Boolean(plan?.needsGoalChecks)
     copyRepairBtn.hidden=!hasErr
   }
   const getSeed=()=>Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(seedInput?.value)||1)))
@@ -118,8 +118,9 @@ export function setupBuilder(apply){
     if(settleWorker){settleWorker.terminate();settleWorker=null}
   }
   function syncBuildButtons(){
-    const needsAccept=Boolean(plan?.coverage?.hasUnbuilt)||settleState==='fail'
-    const needsConfirmChecks=plan?.goalSource==='assistant_checks'
+    const needsChecks=Boolean(plan?.needsGoalChecks)
+    const needsAccept=!needsChecks&&(Boolean(plan?.coverage?.hasUnbuilt)||settleState==='fail')
+    const needsConfirmChecks=!needsChecks&&plan?.goalSource==='assistant_checks'
     if(acceptWrap){
       acceptWrap.hidden=!plan||!needsAccept
       if(!needsAccept&&acceptChk)acceptChk.checked=false
@@ -130,7 +131,7 @@ export function setupBuilder(apply){
     }
     const ready=Boolean(plan)&&(settleState==='ok'||settleState==='fail')
     edit.disabled=!ready
-    run.disabled=!ready||(needsAccept&&!acceptChk?.checked)||(needsConfirmChecks&&!confirmChecksChk?.checked)
+    run.disabled=!ready||needsChecks||(needsAccept&&!acceptChk?.checked)||(needsConfirmChecks&&!confirmChecksChk?.checked)
   }
   function clearCoverageUi(){
     if(covBox){covBox.innerHTML='';covBox.hidden=true}
@@ -297,8 +298,10 @@ export function setupBuilder(apply){
       $('buildStats').textContent=parts.join('  /  ')
       const notes=[...(next.defaults??[]),...(next.assumptions??[]),...(next.warnings??[])]
       const noteStr=notes.length?'   /   '+notes.join(' · '):''
-      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.goalSource==='assistant_checks'?'Assistant-written checks (confirm below)':next.suggested?'Suggested goal':'Goal checks')+noteStr
-      $('buildRules').textContent='You asked: '+next.goal+' · Afterimage will check: '+next.lines.join(' · ')
+      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.needsGoalChecks?'Needs goal checks':next.goalSource==='assistant_checks'?'Assistant-written checks (confirm below)':next.suggested?'Suggested goal':'Goal checks')+noteStr
+      $('buildRules').textContent=next.needsGoalChecks
+        ?('You asked: '+next.goal+' · Needs goal_checks: '+next.goalError+' (click Copy repair prompt to add goal_checks)')
+        :('You asked: '+next.goal+' · Afterimage will check: '+next.lines.join(' · '))
       paintCoverage(next.coverage)
       plan=next
       $('buildError').hidden=true
@@ -352,7 +355,8 @@ export function setupBuilder(apply){
       const ext=extractAssistantPayload(raw)
       const jsonSrc=ext?ext.jsonText:(raw.startsWith('{')?raw:(plan?.scene?JSON.stringify(plan.scene,null,2):''))
       const covMisses=(plan?.coverage?.items||[]).filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail)
-      const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...covMisses]
+      const goalErr=plan?.needsGoalChecks?['Needs goal_checks — built-in parser could not read "'+plan.goal+'": '+plan.goalError+' Add a structured goal_checks array matching the user goal while keeping "goal" verbatim.']:[]
+      const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...goalErr,...covMisses]
       copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant!')
     }
   }

@@ -614,7 +614,7 @@ export function runSettleTest(world, { seconds = 2, expectMotionIds = new Set(),
   return issues
 }
 
-export function compileScene(spec, { runSettle = true, runRapierPreflight = true } = {}) {
+export function compileScene(spec, { runSettle = true, runRapierPreflight = true, allowUnparsedGoal = false } = {}) {
   validateSceneSpec(spec)
   const { parts, joints, openings, fields, movers } = expandGroups(spec)
   expandRepeats(spec.repeats, parts)
@@ -798,20 +798,29 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     }
   }
 
-  // 4. Compile goal (either assistant-provided structured goal_checks or built-in English parser)
+  // 4. Compile goal (either assistant-provided structured goal_checks or built-in English parser).
+  // When allowUnparsedGoal is true and ONLY the goal wording fails, still return the compiled 3D world
+  // with needsGoalChecks: true so the UI previews the scene and offers the repair prompt!
   const goal = spec.goal?.trim() || 'Travel 3 m'
   const hasChecks = Array.isArray(spec.goal_checks) && spec.goal_checks.length > 0
-  const compiled = compileScenario(goal, {
-    engine: 'rapier',
-    world,
-    actor: actorIndex,
-    ...(hasChecks ? { goalChecks: spec.goal_checks } : {}),
-  })
-  const goalSource = hasChecks ? 'assistant_checks' : 'parser'
+  let compiled = null, goalError = null
+  try {
+    compiled = compileScenario(goal, {
+      engine: 'rapier',
+      world,
+      actor: actorIndex,
+      ...(hasChecks ? { goalChecks: spec.goal_checks } : {}),
+    })
+  } catch (err) {
+    if (!allowUnparsedGoal || hasChecks) throw err
+    goalError = err.message
+  }
+  const needsGoalChecks = Boolean(goalError)
+  const goalSource = needsGoalChecks ? 'needs_checks' : hasChecks ? 'assistant_checks' : 'parser'
   world.context.extensions.builder.goal = goal
   world.context.extensions.builder.goalSource = goalSource
   if (hasChecks) world.context.extensions.builder.goalChecks = structuredClone(spec.goal_checks)
-  const deadline = Math.max(0, ...compiled.goal.rules.map(r => r.deadline ?? 0))
+  const deadline = compiled ? Math.max(0, ...compiled.goal.rules.map(r => r.deadline ?? 0)) : 0
   const seconds = [4, 6, 10].find(s => s >= Math.max(4, deadline)) ?? 6
 
   return {
@@ -819,8 +828,10 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     actor: actorIndex,
     goal,
     goalSource,
+    needsGoalChecks,
+    ...(goalError ? { goalError } : {}),
     ...(hasChecks ? { goalChecks: structuredClone(spec.goal_checks) } : {}),
-    lines: compiled.lines,
+    lines: compiled ? compiled.lines : [],
     seconds,
     scene: cleanSpec,
     expectMotionIds,

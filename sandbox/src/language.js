@@ -358,10 +358,33 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     }else if((match=/^(?:knock|push|slide|drop|tip|shove|roll) (.+?) off (?:the |of (?:the )?)?(.+)$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
-      const subject=resolve(match[1]),support=resolve(match[2])
-      if(!items[subject].dynamic)fail(items[subject].name+' is fixed. Make it dynamic in the editor to knock it off.')
-      if(subject===support)fail('Choose a support different from '+items[subject].name+'.')
-      rule={kind:'offSupport',subject,support}
+      const support=resolve(match[2])
+      const grpRe=/^(?:(at least|exactly|at most)\s+)?(all|both|\d+)\s+(?:the\s+)?(objects?|bod(?:y|ies)|dominos?|dominoes|blocks?|box(?:es)?|cubes?|targets?|pins?|cups?|mugs?|bumpers?|cones?|books?|bottles?|crates?|cans?)$/
+      const gm=match[1].trim().match(grpRe)
+      if(gm){
+        const mod=gm[1]||'',qty=gm[2],rawType=gm[3]
+        const type=rawType.endsWith('s')?rawType:(rawType==='box'?'boxes':rawType==='body'?'bodies':rawType==='domino'?'dominoes':rawType+'s')
+        const t=rawType.toLowerCase()
+        const subjects=items.flatMap((o,i)=>{
+          if(!o.dynamic||i===support||i===actor)return []
+          const nm=norm(o.name)
+          const fits=/^domino/.test(t)?o.kind==='Domino'||/\bdomino\b/.test(nm):
+            /^pin/.test(t)?/\bpin\b/.test(nm):/^cup/.test(t)?/\bcup\b/.test(nm):/^mug/.test(t)?/\bmug\b/.test(nm):
+            /^cone/.test(t)?o.kind==='Cone'||/\bcone\b/.test(nm):/^book/.test(t)?/\bbook\b/.test(nm):
+            /^bottle/.test(t)?/\bbottle\b/.test(nm):/^crate/.test(t)?/\bcrate\b/.test(nm):/^can/.test(t)?/\bcan\b/.test(nm):
+            /^(?:box|block|cube)/.test(t)?o.kind==='Box':true
+          return fits?[i]:[]
+        })
+        const mode=mod==='exactly'?'exact':mod==='at most'?'at_most':'at_least'
+        const count=qty==='all'?subjects.length:qty==='both'?2:Number(qty)
+        if(count<(mode==='at_least'?1:0)||count>subjects.length)fail('Found '+subjects.length+' movable '+type+' besides the launch object.')
+        rule={kind:'offSupport',subjects,support,count,mode,type}
+      }else{
+        const subject=resolve(match[1])
+        if(!items[subject].dynamic)fail(items[subject].name+' is fixed. Make it dynamic in the editor to knock it off.')
+        if(subject===support)fail('Choose a support different from '+items[subject].name+'.')
+        rule={kind:'offSupport',subject,support}
+      }
     }else if((match=/^(?:knock|push|slide|drop|tip|shove) off (.+)$/.exec(part))||(match=/^(?:knock|push|slide|drop|tip|shove) (.+?) off$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
@@ -382,13 +405,31 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     }else if((match=/^(?:knock|push|drop|slide|put|get|send|land|finish|end up|end) (.+?) (?:onto|on top of|on) (?:the )?(.+)$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
-      const subject=resolve(match[1])
-      if(!items[subject].dynamic)fail(items[subject].name+' is fixed. Make it dynamic to move it onto a surface.')
       const surfRaw=bare(match[2])
-      if(surfRaw==='floor'||surfRaw==='ground'){
-        rule={kind:'onSurface',subject,surface:'floor',stop:false}
+      const surface=(surfRaw==='floor'||surfRaw==='ground')?'floor':resolve(match[2])
+      const grpRe=/^(?:(at least|exactly|at most)\s+)?(all|both|\d+)\s+(?:the\s+)?(objects?|bod(?:y|ies)|dominos?|dominoes|blocks?|box(?:es)?|cubes?|targets?|pins?|cups?|mugs?|bumpers?|cones?|books?|bottles?|crates?|cans?)$/
+      const gm=match[1].trim().match(grpRe)
+      if(gm){
+        const mod=gm[1]||'',qty=gm[2],rawType=gm[3]
+        const type=rawType.endsWith('s')?rawType:(rawType==='box'?'boxes':rawType==='body'?'bodies':rawType==='domino'?'dominoes':rawType+'s')
+        const t=rawType.toLowerCase()
+        const subjects=items.flatMap((o,i)=>{
+          if(!o.dynamic||i===surface||i===actor)return []
+          const nm=norm(o.name)
+          const fits=/^domino/.test(t)?o.kind==='Domino'||/\bdomino\b/.test(nm):
+            /^pin/.test(t)?/\bpin\b/.test(nm):/^cup/.test(t)?/\bcup\b/.test(nm):/^mug/.test(t)?/\bmug\b/.test(nm):
+            /^cone/.test(t)?o.kind==='Cone'||/\bcone\b/.test(nm):/^book/.test(t)?/\bbook\b/.test(nm):
+            /^bottle/.test(t)?/\bbottle\b/.test(nm):/^crate/.test(t)?/\bcrate\b/.test(nm):/^can/.test(t)?/\bcan\b/.test(nm):
+            /^(?:box|block|cube)/.test(t)?o.kind==='Box':true
+          return fits?[i]:[]
+        })
+        const mode=mod==='exactly'?'exact':mod==='at most'?'at_most':'at_least'
+        const count=qty==='all'?subjects.length:qty==='both'?2:Number(qty)
+        if(count<(mode==='at_least'?1:0)||count>subjects.length)fail('Found '+subjects.length+' movable '+type+' besides the launch object.')
+        rule={kind:'onSurface',subjects,surface,count,mode,stop:false,type}
       }else{
-        const surface=resolve(match[2])
+        const subject=resolve(match[1])
+        if(!items[subject].dynamic)fail(items[subject].name+' is fixed. Make it dynamic to move it onto a surface.')
         if(subject===surface)fail('Choose a surface different from '+items[subject].name+'.')
         rule={kind:'onSurface',subject,surface,stop:false}
       }
@@ -615,17 +656,53 @@ export function compileStructuredChecks(checks,world,actorIndex){
       return {kind:k,targets,type:String(c.type||'objects')}
     }
     if(k==='offSupport'){
-      const subject=resolveRef(c.subject),support=resolveRef(c.support)
+      const support=resolveRef(c.support)
+      if(Array.isArray(c.subjects)&&c.subjects.length){
+        const subjects=resolveList(c.subjects)
+        for(const s of subjects){
+          if(!items[s].dynamic)fail(`goal_checks[${ci}]: subject “${items[s].name}” must be dynamic.`)
+          if(s===support)fail(`goal_checks[${ci}]: subject and support must differ.`)
+        }
+        const mode=['at_least','exact','at_most'].includes(c.mode)?c.mode:'at_least'
+        const count=c.count!=null?Number(c.count):subjects.length
+        if(!Number.isInteger(count)||count<(mode==='at_least'?1:0)||count>subjects.length){
+          fail(`goal_checks[${ci}].count (${count}) out of range for ${subjects.length} subjects.`)
+        }
+        return {kind:'offSupport',subjects,support,count,mode,type:String(c.type||'objects')}
+      }
+      const subject=resolveRef(c.subject)
       if(!items[subject].dynamic)fail(`goal_checks[${ci}]: subject “${items[subject].name}” must be dynamic.`)
       if(subject===support)fail(`goal_checks[${ci}]: subject and support must differ.`)
       return {kind:'offSupport',subject,support}
     }
     if(k==='onSurface'){
-      const subject=resolveRef(c.subject)
-      if(!items[subject].dynamic)fail(`goal_checks[${ci}]: subject “${items[subject].name}” must be dynamic.`)
       const sRaw=String(c.surface??'floor').toLowerCase()
       const surface=(sRaw==='floor'||sRaw==='ground')?'floor':resolveRef(c.surface)
+      if(Array.isArray(c.subjects)&&c.subjects.length){
+        const subjects=resolveList(c.subjects)
+        for(const s of subjects){
+          if(!items[s].dynamic)fail(`goal_checks[${ci}]: subject “${items[s].name}” must be dynamic.`)
+          if(s===surface)fail(`goal_checks[${ci}]: subject and surface must differ.`)
+        }
+        const mode=['at_least','exact','at_most'].includes(c.mode)?c.mode:'at_least'
+        const count=c.count!=null?Number(c.count):subjects.length
+        if(!Number.isInteger(count)||count<(mode==='at_least'?1:0)||count>subjects.length){
+          fail(`goal_checks[${ci}].count (${count}) out of range for ${subjects.length} subjects.`)
+        }
+        return {kind:'onSurface',subjects,surface,count,mode,stop:Boolean(c.stop),type:String(c.type||'objects')}
+      }
+      const subject=resolveRef(c.subject)
+      if(!items[subject].dynamic)fail(`goal_checks[${ci}]: subject “${items[subject].name}” must be dynamic.`)
+      if(subject===surface)fail(`goal_checks[${ci}]: subject and surface must differ.`)
       return {kind:'onSurface',subject,surface,stop:Boolean(c.stop)}
+    }
+    if(k==='chain'){
+      if(Array.isArray(c.sequence)&&c.sequence.length>=2){
+        return {kind:'chain',sequence:resolveList(c.sequence),noSkip:c.noSkip!==false}
+      }
+      const via=resolveRef(c.via)
+      const targets=resolveList(c.targets)
+      return {kind:'chain',via,targets,type:c.type?String(c.type):null}
     }
     if(k==='topple'||k==='move'){
       const targets=c.targets?resolveList(c.targets):[resolveRef(c.target)]
@@ -637,7 +714,13 @@ export function compileStructuredChecks(checks,world,actorIndex){
       }
       const value=c.value!=null?Number(c.value):(k==='topple'?60:.05)
       if(!(Number.isFinite(value)&&value>0))fail(`goal_checks[${ci}].value must be positive.`)
-      return {kind:k,targets,count,mode,value,...(c.type||targets.length>1?{type:String(c.type||'objects')}:{})}
+      let causedBy=null
+      if(c.causedBy==='sequence'||c.causedBy===true){
+        causedBy=targets[0]===actorIndex?targets:[actorIndex,...targets]
+      }else if(Array.isArray(c.causedBy)&&c.causedBy.length>=2){
+        causedBy=resolveList(c.causedBy)
+      }
+      return {kind:k,targets,count,mode,value,...(c.type||targets.length>1?{type:String(c.type||'objects')}:{}),...(causedBy?{causedBy,noSkip:c.noSkip!==false}:{})}
     }
     if(k==='crossGap'){
       const gapMin=Number(c.gapMin??c.gapMinX),gapMax=Number(c.gapMax??c.gapMaxX)
@@ -707,15 +790,32 @@ export function describe(rule,items){
     case 'avoidAll':return 'Avoid all '+rule.targets.length+' '+rule.type
     case 'hitAll':return 'Hit all '+rule.targets.length+' '+rule.type
     case 'hitAny':return 'Hit at least 1 of '+rule.targets.length+' '+rule.type
-    case 'offSupport':return name(rule.subject)+' leaves '+name(rule.support)+' and ends below its top'
-    case 'onSurface':return name(rule.subject)+' ends on '+(rule.surface==='floor'?'the floor':name(rule.surface))+(rule.stop?' at ≤ 0.25 m/s':'')
+    case 'offSupport':{
+      if(Array.isArray(rule.subjects)&&rule.subjects.length){
+        const mode=rule.mode||'at_least'
+        const q=mode==='exact'?'Exactly '+rule.count+' of '+rule.subjects.length:mode==='at_most'?'At most '+rule.count+' of '+rule.subjects.length:'At least '+rule.count+' of '+rule.subjects.length
+        return q+' '+(rule.type||'objects')+' leave '+name(rule.support)+' and end below its top'
+      }
+      return name(rule.subject)+' leaves '+name(rule.support)+' and ends below its top'
+    }
+    case 'onSurface':{
+      const surfLabel=rule.surface==='floor'?'the floor':name(rule.surface)
+      if(Array.isArray(rule.subjects)&&rule.subjects.length){
+        const mode=rule.mode||'at_least'
+        const q=mode==='exact'?'Exactly '+rule.count+' of '+rule.subjects.length:mode==='at_most'?'At most '+rule.count+' of '+rule.subjects.length:'At least '+rule.count+' of '+rule.subjects.length
+        return q+' '+(rule.type||'objects')+' end on '+surfLabel+(rule.stop?' at ≤ 0.25 m/s':'')
+      }
+      return name(rule.subject)+' ends on '+surfLabel+(rule.stop?' at ≤ 0.25 m/s':'')
+    }
     case 'crossGap':return 'Cross gap ('+(rule.axis===2?'Z ':'X ')+Number(rule.gapMin.toFixed(2))+' to '+Number(rule.gapMax.toFixed(2))+' m) without touching ground'
     case 'afterEvent':return 'Hit '+name(rule.target)+' after '+name(rule.subject)+' '+(rule.event==='opens'?'opens (≥ '+rule.threshold+'°)':rule.event==='tilts'?'tilts ≥ '+rule.threshold+'°':'moves ≥ '+rule.threshold+' m')
     case 'through':return 'Pass through '+rule.label+' ('+rule.apertures.length+(rule.apertures.length===1?' opening':' ordered openings')+(rule.boundKind==='hit'?' before hit':'')+')'
     case 'avoidAperture':return rule.scope==='always'
       ?'Never enter '+rule.label+' (entire rollout)'
       :'Bypass '+rule.label+(rule.boundKind==='hit'?' (on way to target)':' (do not pass through opening)')
-    case 'chain':return 'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
+    case 'chain':return Array.isArray(rule.sequence)&&rule.sequence.length>=2
+      ?'Causal chain: '+rule.sequence.map(i=>name(i)).join(' → ')+(rule.noSkip!==false?' (no skipping)':'')
+      :'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'inside':return 'Finish inside '+rule.name+(rule.stop?' at ≤ 0.25 m/s':'')
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
     case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
@@ -726,7 +826,8 @@ export function describe(rule,items){
       const quant=rule.type
         ?(mode==='exact'?'exactly '+rule.count+' of '+rule.targets.length+' '+rule.type:mode==='at_most'?'at most '+rule.count+' of '+rule.targets.length+' '+rule.type:'≥ '+rule.count+' '+rule.type)
         :name(rule.targets[0])
-      return (rule.kind==='topple'?'Tilt ':'Move ')+quant+' by ≥ '+rule.value+(rule.kind==='topple'?'°':' m')+' at finish'
+      const chainSuffix=Array.isArray(rule.causedBy)&&rule.causedBy.length>=2?' via chain '+name(rule.causedBy[0])+' → … → '+name(rule.causedBy[rule.causedBy.length-1]):''
+      return (rule.kind==='topple'?'Tilt ':'Move ')+quant+' by ≥ '+rule.value+(rule.kind==='topple'?'°':' m')+' at finish'+chainSuffix
     }
   }
 }

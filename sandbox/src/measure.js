@@ -28,6 +28,9 @@ export function measurements(frozen,world){
   const {rules}=frozen.goal
   const indices=new Set(rules.flatMap(r=>[
     ...(r.targets||[]),
+    ...(r.subjects||[]),
+    ...(Array.isArray(r.causedBy)?r.causedBy:[]),
+    ...(Array.isArray(r.sequence)?r.sequence:[]),
     r.target,
     r.subject,
     r.support,
@@ -97,10 +100,64 @@ export function measurements(frozen,world){
     sample(p){
       for(const x of tracked)x.closest=Math.min(x.closest,distance(p,x.body.translation()))
     },
-    evaluate(row,last,relayTick,crossings=[],chainEvents=null){
+    evaluate(row,last,relayTick,crossings=[],chainEvents=null,pairContacts=null){
       const hits=new Map(row.hits)
       const names=frozen.names??[]
       const apById=new Map((frozen.apertures??[]).map(a=>[a.id,a]))
+      const pairKey=(a,b)=>a<b?a+':'+b:b+':'+a
+      const checkCausalSequence=(seq,noSkip=true)=>{
+        if(!Array.isArray(seq)||seq.length<2)return {pass:true,loss:0,detail:''}
+        const pc=pairContacts||new Map()
+        const nameOf=i=>names[i]||('#'+(i+1))
+        const linkTicks=[]
+        let reached=0
+        for(let k=0;k<seq.length-1;k++){
+          const t=pc.get(pairKey(seq[k],seq[k+1]))
+          linkTicks.push(t??null)
+          if(t!=null&&reached===k)reached=k+1
+        }
+        // Check no-skip: no earlier link directly hits a later non-adjacent body before its predecessor!
+        if(noSkip){
+          for(let i=0;i<seq.length;i++){
+            for(let j=i+2;j<seq.length;j++){
+              const skipT=pc.get(pairKey(seq[i],seq[j]))
+              if(skipT!=null){
+                const prevT=linkTicks[j-1]
+                if(prevT==null||skipT<prevT){
+                  return {
+                    pass:false,
+                    loss:1.25,
+                    detail:'Skipped chain: '+nameOf(seq[i])+' directly hit '+nameOf(seq[j])+' at '+short(skipT/120)+' s instead of via '+nameOf(seq[j-1]),
+                  }
+                }
+              }
+            }
+          }
+        }
+        for(let k=0;k<linkTicks.length;k++){
+          if(linkTicks[k]==null){
+            return {
+              pass:false,
+              loss:1-reached/linkTicks.length,
+              detail:'Chain broken: '+nameOf(seq[k])+' never hit '+nameOf(seq[k+1]),
+            }
+          }
+        }
+        for(let k=1;k<linkTicks.length;k++){
+          if(linkTicks[k]<linkTicks[k-1]){
+            return {
+              pass:false,
+              loss:.6,
+              detail:'Wrong chain order: '+nameOf(seq[k])+'→'+nameOf(seq[k+1])+' ('+short(linkTicks[k]/120)+' s) before '+nameOf(seq[k-1])+'→'+nameOf(seq[k])+' ('+short(linkTicks[k-1]/120)+' s)',
+            }
+          }
+        }
+        if(linkTicks.length>=2&&linkTicks[linkTicks.length-1]<=linkTicks[0]){
+          return {pass:false,loss:.5,detail:'Unresolved chain order: simultaneous contacts at '+short(linkTicks[0]/120)+' s'}
+        }
+        const firstT=short(linkTicks[0]/120),lastT=short(linkTicks[linkTicks.length-1]/120)
+        return {pass:true,loss:0,detail:'Chain '+nameOf(seq[0])+'→…→'+nameOf(seq[seq.length-1])+' ('+firstT+'–'+lastT+' s)'}
+      }
       const tests=rules.map(r=>{
         const x=bodies.get(r.target),tick=hits.get(r.target)
         if(r.kind==='through'){
@@ -199,6 +256,9 @@ export function measurements(frozen,world){
           return {pass:true,loss:0,detail}
         }
         if(r.kind==='chain'){
+          if(Array.isArray(r.sequence)&&r.sequence.length>=2){
+            return checkCausalSequence(r.sequence,r.noSkip!==false)
+          }
           const e=chainEvents||{}
           const viaName=names[r.via]||('#'+(r.via+1))
           const tName=e.viaTargetIdx!=null?(names[e.viaTargetIdx]||('#'+(e.viaTargetIdx+1))):'target'
@@ -231,73 +291,103 @@ export function measurements(frozen,world){
           return {pass:loss===0,loss,detail:n+' hit'}
         }
         if(r.kind==='offSupport'){
-          const subj=bodies.get(r.subject),supp=bodies.get(r.support)
-          const subjP=subj.body.translation(),subjQ=subj.body.rotation()
+          const subjList=Array.isArray(r.subjects)&&r.subjects.length?r.subjects:[r.subject]
+          const supp=bodies.get(r.support)
           const suppP=supp.body.translation(),suppQ=supp.body.rotation()
-          const subjHy=orientedHalfY(frozen.kinds?.[r.subject],frozen.sizes?.[r.subject],subjQ)
           const suppHy=orientedHalfY(frozen.kinds?.[r.support],frozen.sizes?.[r.support],suppQ)
-          const suppTopY=suppP.y+suppHy,subjBottomY=subjP.y-subjHy
-          let onSupport=false
-          world.contactPair(supp.body.collider(0),subj.body.collider(0),(m,flipped)=>{
-            if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)onSupport=true
-          })
-          const dropBelowTop=suppTopY-subjBottomY
-          const pass=!onSupport&&dropBelowTop>=.03
+          const suppTopY=suppP.y+suppHy
           const suppName=names[r.support]||('#'+(r.support+1))
-          const refDrop=Math.max(.1,suppTopY)
-          const dropLoss=Math.max(0,1-Math.max(0,dropBelowTop)/refDrop)
-          const approachLoss=r.subject!==frozen.source?.25*(1-1/(1+subj.closest)):0
           const suppHalfX=(frozen.sizes?.[r.support]?.[0]??1)/2
           const suppHalfZ=(frozen.sizes?.[r.support]?.[2]??1)/2
-          const horizRatio=Math.max(Math.abs(subjP.x-suppP.x)/Math.max(.1,suppHalfX),Math.abs(subjP.z-suppP.z)/Math.max(.1,suppHalfZ))
-          const horizLoss=Math.max(0,1-horizRatio)*.35
-          return {
-            pass,
-            loss:pass?0:(onSupport?.35:0)+dropLoss+horizLoss+approachLoss,
-            detail:pass
-              ?'Off '+suppName+' · bottom '+short(dropBelowTop)+' m below top'
-              :onSupport
-                ?'Still supported by '+suppName
-                :'Still above '+suppName+' top (bottom '+short(subjBottomY)+' m vs top '+short(suppTopY)+' m)',
+          const refDrop=Math.max(.1,suppTopY)
+          const perSubj=subjList.map(sIdx=>{
+            const subj=bodies.get(sIdx)
+            const subjP=subj.body.translation(),subjQ=subj.body.rotation()
+            const subjHy=orientedHalfY(frozen.kinds?.[sIdx],frozen.sizes?.[sIdx],subjQ)
+            const subjBottomY=subjP.y-subjHy
+            let onSupport=false
+            world.contactPair(supp.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+              if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)onSupport=true
+            })
+            const dropBelowTop=suppTopY-subjBottomY
+            const ok=!onSupport&&dropBelowTop>=.03
+            const dropLoss=Math.max(0,1-Math.max(0,dropBelowTop)/refDrop)
+            const approachLoss=sIdx!==frozen.source?.25*(1-1/(1+subj.closest)):0
+            const horizRatio=Math.max(Math.abs(subjP.x-suppP.x)/Math.max(.1,suppHalfX),Math.abs(subjP.z-suppP.z)/Math.max(.1,suppHalfZ))
+            const horizLoss=Math.max(0,1-horizRatio)*.35
+            return {ok,onSupport,dropBelowTop,subjBottomY,loss:ok?0:(onSupport?.35:0)+dropLoss+horizLoss+approachLoss}
+          })
+          if(subjList.length===1&&r.mode==null&&r.count==null){
+            const s=perSubj[0]
+            return {
+              pass:s.ok,
+              loss:s.loss,
+              detail:s.ok
+                ?'Off '+suppName+' · bottom '+short(s.dropBelowTop)+' m below top'
+                :s.onSupport
+                  ?'Still supported by '+suppName
+                  :'Still above '+suppName+' top (bottom '+short(s.subjBottomY)+' m vs top '+short(suppTopY)+' m)',
+            }
           }
+          const n=perSubj.filter(s=>s.ok).length
+          const mode=r.mode||'at_least'
+          const count=r.count??subjList.length
+          const pass=mode==='exact'?n===count:mode==='at_most'?n<=count:n>=count
+          const sortedLosses=perSubj.map(s=>s.loss).sort((a,b)=>a-b)
+          const loss=pass?0:(n<count?sortedLosses.slice(0,Math.max(1,count)).reduce((a,b)=>a+b,0)/Math.max(1,count):(n-count)/Math.max(1,subjList.length))
+          const modeSuffix=mode==='exact'?' (need exactly '+count+')':mode==='at_most'?' (max '+count+')':''
+          return {pass,loss,detail:n+' of '+subjList.length+' off '+suppName+modeSuffix}
         }
         if(r.kind==='onSurface'){
-          const subj=bodies.get(r.subject)
-          const subjP=subj.body.translation(),subjQ=subj.body.rotation()
-          const subjHy=orientedHalfY(frozen.kinds?.[r.subject],frozen.sizes?.[r.subject],subjQ)
-          const subjBottomY=subjP.y-subjHy
-          const speed=Math.hypot(...xyz(subj.body.linvel()))
-          const approachLoss=r.subject!==frozen.source?.25*(1-1/(1+subj.closest)):0
-          if(r.surface==='floor'){
-            let floorTouch=false
-            if(frozen.floorCollider!=null){
-              world.contactPair(frozen.floorCollider,subj.body.collider(0),(m,flipped)=>{
-                if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)floorTouch=true
-              })
+          const subjList=Array.isArray(r.subjects)&&r.subjects.length?r.subjects:[r.subject]
+          const surf=typeof r.surface==='number'?bodies.get(r.surface):null
+          const surfName=r.surface==='floor'?'floor':(names[r.surface]||('#'+(r.surface+1)))
+          const perSubj=subjList.map(sIdx=>{
+            const subj=bodies.get(sIdx)
+            const subjP=subj.body.translation(),subjQ=subj.body.rotation()
+            const subjHy=orientedHalfY(frozen.kinds?.[sIdx],frozen.sizes?.[sIdx],subjQ)
+            const subjBottomY=subjP.y-subjHy
+            const speed=Math.hypot(...xyz(subj.body.linvel()))
+            const approachLoss=sIdx!==frozen.source?.25*(1-1/(1+subj.closest)):0
+            if(r.surface==='floor'){
+              let floorTouch=false
+              if(frozen.floorCollider!=null){
+                world.contactPair(frozen.floorCollider,subj.body.collider(0),(m,flipped)=>{
+                  if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)floorTouch=true
+                })
+              }
+              const supported=frozen.floor!==false&&subjBottomY<=.06&&subjBottomY>=-.25&&
+                (frozen.floorCollider==null||floorTouch||(subjBottomY<=.035&&Math.abs(subj.body.linvel().y)<=.2))
+              const ok=supported&&(!r.stop||speed<=.25)
+              const yLoss=Math.max(0,subjBottomY)/(1+Math.max(0,subjBottomY))
+              return {ok,supported,speed,subjBottomY,loss:ok?0:supported?1-.25/Math.max(.25,speed):1+yLoss+approachLoss}
             }
-            const supported=frozen.floor!==false&&subjBottomY<=.06&&subjBottomY>=-.25&&
-              (frozen.floorCollider==null||floorTouch||(subjBottomY<=.035&&Math.abs(subj.body.linvel().y)<=.2))
-            const pass=supported&&(!r.stop||speed<=.25)
-            const yLoss=Math.max(0,subjBottomY)/(1+Math.max(0,subjBottomY))
-            return {
-              pass,
-              loss:pass?0:supported?1-.25/Math.max(.25,speed):1+yLoss+approachLoss,
-              detail:supported?'On floor · '+short(speed)+' m/s':'Not on floor (bottom y='+short(subjBottomY)+' m)',
-            }
-          }
-          const surf=bodies.get(r.surface)
-          const surfName=names[r.surface]||('#'+(r.surface+1))
-          let supported=false
-          world.contactPair(surf.body.collider(0),subj.body.collider(0),(m,flipped)=>{
-            if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.45)supported=true
+            let supported=false
+            world.contactPair(surf.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+              if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.45)supported=true
+            })
+            const ok=supported&&(!r.stop||speed<=.25)
+            const d=distance(subjP,surf.body.translation())
+            return {ok,supported,speed,subjBottomY,loss:ok?0:supported?1-.25/Math.max(.25,speed):1+d/(1+d)+approachLoss}
           })
-          const pass=supported&&(!r.stop||speed<=.25)
-          const d=distance(subjP,surf.body.translation())
-          return {
-            pass,
-            loss:pass?0:supported?1-.25/Math.max(.25,speed):1+d/(1+d)+approachLoss,
-            detail:supported?'On '+surfName+' · '+short(speed)+' m/s':'Not supported by '+surfName,
+          if(subjList.length===1&&r.mode==null&&r.count==null){
+            const s=perSubj[0]
+            return {
+              pass:s.ok,
+              loss:s.loss,
+              detail:r.surface==='floor'
+                ?(s.supported?'On floor · '+short(s.speed)+' m/s':'Not on floor (bottom y='+short(s.subjBottomY)+' m)')
+                :(s.supported?'On '+surfName+' · '+short(s.speed)+' m/s':'Not supported by '+surfName),
+            }
           }
+          const n=perSubj.filter(s=>s.ok).length
+          const mode=r.mode||'at_least'
+          const count=r.count??subjList.length
+          const pass=mode==='exact'?n===count:mode==='at_most'?n<=count:n>=count
+          const sortedLosses=perSubj.map(s=>s.loss).sort((a,b)=>a-b)
+          const loss=pass?0:(n<count?sortedLosses.slice(0,Math.max(1,count)).reduce((a,b)=>a+b,0)/Math.max(1,count):(n-count)/Math.max(1,subjList.length))
+          const modeSuffix=mode==='exact'?' (need exactly '+count+')':mode==='at_most'?' (max '+count+')':''
+          return {pass,loss,detail:n+' of '+subjList.length+' on '+surfName+modeSuffix}
         }
         if(r.kind==='crossGap'){
           const st=crossGapStates.get(r)
@@ -413,10 +503,16 @@ export function measurements(frozen,world){
         const needCount=Math.max(1,r.count)
         const missing=values.slice(0,needCount).reduce((s,v)=>s+deficit(v,r.value),0)/needCount
         const near=Math.min(...r.targets.map(i=>bodies.get(i).closest))
-        const pass=mode==='exact'?n===r.count:mode==='at_most'?n<=r.count:n>=r.count
-        const loss=pass?0:(n<r.count?missing+.2*(1-1/(1+near)):(n-r.count)/Math.max(1,r.targets.length))
+        const countPass=mode==='exact'?n===r.count:mode==='at_most'?n<=r.count:n>=r.count
+        const countLoss=countPass?0:(n<r.count?missing+.2*(1-1/(1+near)):(n-r.count)/Math.max(1,r.targets.length))
         const modeSuffix=mode==='exact'?' (need exactly '+r.count+')':mode==='at_most'?' (max '+r.count+')':''
-        return {pass,loss,detail:r.type?n+' of '+values.length+modeSuffix:short(values[0])+(r.kind==='move'?' m':'°')}
+        const baseDetail=r.type?n+' of '+values.length+modeSuffix:short(values[0])+(r.kind==='move'?' m':'°')
+        if(Array.isArray(r.causedBy)&&r.causedBy.length>=2){
+          const ch=checkCausalSequence(r.causedBy,r.noSkip!==false)
+          const pass=countPass&&ch.pass
+          return {pass,loss:pass?0:countLoss+ch.loss,detail:baseDetail+' · '+ch.detail}
+        }
+        return {pass:countPass,loss:countLoss,detail:baseDetail}
       })
       return {tests,pass:tests.every(t=>t.pass),passed:tests.filter(t=>t.pass).length,
         loss:tests.reduce((s,t)=>s+t.loss,0),finish:xyz(last)}
