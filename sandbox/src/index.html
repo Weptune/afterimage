@@ -414,6 +414,7 @@
   <div id="resultSummary"></div>
   <div id="resultList"></div>
   <button class="outline" id="openCf" disabled>Compare what-if…</button>
+  <button class="outline" id="openDesign" disabled>What should I change?</button>
   <button class="outline" id="baseline" disabled>Compare original launch</button>
 </aside>
 <aside class="mj" id="mjMonitor">
@@ -564,6 +565,10 @@
     <button id="buildEdit" class="outline">Open in editor</button>
     <button id="buildRun" class="primary"><i data-icon="Waypoints"></i>Build &amp; search</button>
   </div>
+</dialog>
+<dialog id="designDialog" aria-label="What should I change?">
+  <button id="designClose" aria-label="Close"><i data-icon="X"></i></button>
+  <div id="designHost"></div>
 </dialog>
 <dialog id="cfDialog" aria-labelledby="cfTitle">
   <div class="cfHead">
