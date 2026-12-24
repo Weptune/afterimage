@@ -648,6 +648,8 @@ export function setupAnswers(){
     $('answerProgress').hidden=$('whatIf').hidden=$('answerTools').hidden=true
   }
   function solved(ex,row){
+    // A manual sweep has no goal, so there is nothing to answer.
+    if(!row.score)return
     const ok=row.score.pass,shaky=row.trials?.some(t=>t.goalChanged)
     const tried=ex.rows.filter(r=>r.id),count=tried.filter(r=>r.score.pass).length
     $('answerProgress').hidden=true

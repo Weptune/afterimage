@@ -228,6 +228,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
   assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
 
+  await page.click('#answerAll')
   // Open Counterfactual Comparison UI on the exact 255-launch unconstrained Room pool (worker-backed, non-blocking!)
   // Measure actual main-thread long tasks over the ENTIRE comparison job via PerformanceObserver!
   await page.evaluate(()=>{
