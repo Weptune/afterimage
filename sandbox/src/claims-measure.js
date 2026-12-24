@@ -573,7 +573,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       const centre = d.floor ? boxOf(list).center[1] : Math.abs(boxOf(list).center[1] - boxOf(things(d.b)).center[1])
       return judge('distance', d, close(up, d.value, .06, .08) || close(centre, d.value, .06, .08), `${m2(up)} ${d.rel ?? 'above the floor'}`, `measured ${m2(up)}, wanted ${m2(d.value)}`, { ...p, measured: up, wanted: d.value })
     }
-    const pairs = []
+    if (d.apart && d.a.clusters) return row('distance', d, 'unchecked', 'Afterimage does not measure how far apart groups are', p)
     if (d.apart && list.length > 1) {
       const c = list.map(x => boxOf([x])).sort((x, y) => x.center[0] - y.center[0] || x.center[2] - y.center[2]), axis = Math.abs(c.at(-1).center[0] - c[0].center[0]) >= Math.abs(c.at(-1).center[2] - c[0].center[2]) ? 0 : 2
       c.sort((x, y) => x.center[axis] - y.center[axis])

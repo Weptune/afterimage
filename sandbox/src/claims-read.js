@@ -222,7 +222,7 @@ export function readSentence(text) {
     if (known) { known.facts.push(...m.facts); return known }
     if (m.plural && !m.count) m.count = m.noun === 'stair' ? { n: 1, min: null, said: '' } : { n: null, min: 2, said: m.said }
     m.count ??= { n: 1, min: null, said: '' }
-    if (m.arrange?.count?.n > 1) { const a = m.arrange; if (m.count?.n) m.count.n *= a.count.n; m.arrange = null; m.facts.push({ kind: 'word', word: a.text, from: a.from, to: a.to, text: a.text, start: a.start, end: a.end }) }
+    if (m.arrange?.count?.n > 1) { const a = m.arrange; if (m.count?.n) m.count.n *= a.count.n; m.arrange = null; m.clusters = a.count.n; m.facts.push({ kind: 'word', word: a.text, from: a.from, to: a.to, text: a.text, start: a.start, end: a.end }) }
     m.facts = m.facts.filter(f => {
       if (f.word === 'windy') out.winds.push({ word: 'windy', ...f })
       else if (f.word === 'stacked') m.arrange ??= { ...f, kind: 'stack' }
@@ -236,7 +236,7 @@ export function readSentence(text) {
   }
   const link = (rel, a, b, sp, more = {}) => out.relations.push({ rel, a, b, ...sp, ...more })
   // The thing a bare place word refers to: the nearest earlier object that others can be on or in.
-  const suits = (m, want) => { const n = NOUNS.get(m.noun); return want === 'slope' ? n?.slope || n?.steps : want === 'one' ? n?.flat && m.count.n === 1 : n?.flat || n?.many }
+  const suits = (m, want) => { const n = NOUNS.get(m.noun); return want === 'slope' ? n?.slope || n?.steps : want === 'one' ? n?.flat && m.count.n === 1 : want === 'long' ? n?.long || n?.joint || n?.level || n?.hollow || n?.open || n?.steps || /^(?:table|desk|platform|shelf|wall)$/.test(m.noun) : n?.flat || n?.many }
   const hostOf = (a, want = 'any') => {
     const back = out.mentions.filter(m => m !== a).reverse(), first = want === 'one' ? back : [host, root, ...back].filter(m => m && m !== a)
     return first.find(m => suits(m, want)) ?? first.find(m => suits(m, 'any')) ?? (host !== a && host) ?? back[0] ?? null
@@ -289,7 +289,7 @@ export function readSentence(text) {
     if (spot && !(t(spot.next) === 'of' || (t(spot.next) === 'side' && t(spot.next + 1) === 'of')) && !(spot.code === 'floor' && !last)) {
       let next = spot.next
       if (/^(?:end|side)$/.test(t(next) ?? '')) next++
-      if (last) link('at_' + (spot.code ?? 'unknown'), last, spot.code === 'floor' || spot.code === 'air' ? null : hostOf(last, /^(?:top|bottom)$/.test(spot.code) ? 'slope' : 'any'), span(i, next), { spot: true, alt: root !== last ? root : null })
+      if (last) link('at_' + (spot.code ?? 'unknown'), last, spot.code === 'floor' || spot.code === 'air' ? null : hostOf(last, /^(?:top|bottom)$/.test(spot.code) ? 'slope' : /^(?:end|last|far)$/.test(spot.code) ? 'long' : 'any'), span(i, next), { spot: true, alt: root !== last ? root : null })
       mark(i, i = next); continue
     }
     if (spot && t(spot.next) === 'of' && !RELATIONS.has(spot.key + ' of')) {
