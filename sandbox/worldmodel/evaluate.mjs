@@ -18,7 +18,7 @@ if(split==='heldout'){
 await ready
 const cpu=()=>process.cpuUsage().user/1e3
 const done=new Set(existsSync(out)?readFileSync(out,'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l).key):[])
-const arms={ballistic:{ballistic:true,trust:null},written:{net:null},learned:{net}}
+const arms={ballistic:{ballistic:true,trust:null},written:{net:null,trust:null},trusted:{net:null,trust:packed.trustWritten},learned:{net,trust:packed.trust}}
 const names=only?only.split(','):['planner','planned','random',...Object.keys(arms)]
 const list=[...(split==='heldout'?await examples():[]),...worlds(split,split==='heldout'?0:Number(process.env.FROM??0),Number(count))]
 const until=Date.now()+Number(process.env.SECONDS??540)*1e3
@@ -80,7 +80,7 @@ for(const w of list)for(const g of w.goals??worldGoals(w,2)){
   for(const [name,arm] of Object.entries(arms))if(names.includes(name)){
     if(reason){row.methods[name]=row.methods.planner??follow(guided(128),128);continue}
     let search
-    row.methods[name]=follow(rows=>{search??=new LaunchSearch(w.world,w.actor,goal,limits,{trust:packed.trust??null,...arm});return search.next(STEP,rows)},128)
+    row.methods[name]=follow(rows=>{search??=new LaunchSearch(w.world,w.actor,goal,limits,arm);return search.next(STEP,rows)},128)
     row.methods[name].forecasts=search.made
   }
   row.ms=ms/sims
