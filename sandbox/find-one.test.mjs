@@ -64,6 +64,7 @@ for(const [miss,words] of [[[480],/^Not verified · meets the goal at 120 and 24
 for(const scene of process.argv.includes('--quick')?[]:['wrecking_tower','bowling_lane']){
   page=await open('dist/Build-a-world.html')
   await page.waitForSelector('#builder[open]')
+  await page.click('#buildMoreWorlds')
   await page.selectOption('#buildSceneExamples',scene)
   await page.waitForFunction(()=>/✓/.test(document.querySelector('#buildSettleStatus')?.textContent))
   await page.click('#buildRun')
