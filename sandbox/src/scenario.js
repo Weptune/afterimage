@@ -50,9 +50,10 @@ function scalar(label,rows){
 
 export function compileScenario(input,source){
   if(source.engine==='rapier'){
-    if(Array.isArray(source.goalChecks)&&source.goalChecks.length){
-      return compileStructuredChecks(source.goalChecks,source.world,source.actor)
-    }
+    // A world can carry checks written with its goal. They hold until the user changes the goal's words.
+    const built=source.world.context?.extensions?.builder
+    const checks=source.goalChecks??(built?.goalChecks?.length&&String(input).trim()===String(built.goal??'').trim()?built.goalChecks:null)
+    if(Array.isArray(checks)&&checks.length)return compileStructuredChecks(checks,source.world,source.actor)
     const goal=parseGoal(input,source.world,source.actor,source.lookup)
     return {goal,lines:goal.rules.map(r=>describe(r,source.world.items))}
   }
