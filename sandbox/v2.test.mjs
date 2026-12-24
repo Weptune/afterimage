@@ -67,7 +67,7 @@ try{
   await click('v2Replay')
   assert.equal(await text('v2Observed'),'Recording')
   await click('v2Exit')
-  await page.goto(url+'/Afterimage.html')
+  await page.goto(url+'/Afterimage.html#editor')
   await el('boot').waitFor({state:'hidden'})
   for(const width of [768,910,1024,1081,1125,1221,1281,1366,1401,1440]){
     await page.setViewportSize({width,height:900})
@@ -85,7 +85,8 @@ try{
   await page.waitForFunction(()=>document.getElementById('count').textContent==='1')
   await page.locator('#shapes button').nth(1).click()
   const before=JSON.parse(await save('save')).scene
-  await click('compare')
+  await click('labsBtn')
+    await click('compare')
   await compare('Imported OBJ and ball','wind')
   const demo=await save('v2Save')
   assert.equal(JSON.parse(demo).observed.length,18)
@@ -110,6 +111,7 @@ try{
     await el('picker').setInputFiles('examples/'+name+'.afterimage')
     const scene=JSON.parse(readFileSync('examples/'+name+'.afterimage')).scene
     await page.waitForFunction(n=>document.querySelector('#title').textContent===n,scene.name)
+    await click('labsBtn')
     await click('compare')
     await compare(name,'none')
     if(name==='bank')await compare(name,'drag')
