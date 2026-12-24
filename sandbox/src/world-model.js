@@ -265,7 +265,7 @@ export class Predictor{
     this.N=new Float64Array(3*m);this.P=new Float64Array(3*POINTS*m);this.G=new Float64Array(POINTS*m);this.np=new Uint8Array(m)
     this.J=new Float64Array(3*POINTS*m);this.T=new Float64Array(6*m);this.target=new Float64Array(POINTS*m)
     this.pre=new Float64Array(3*m);this.preW=new Float64Array(6*m);this.when=new Float64Array(m);this.fresh=new Uint8Array(m);this.impact=new Uint8Array(m);this.total=new Float64Array(3*POINTS*m);this.gap0=new Float64Array(m)
-    this.x=new Float64Array(FEATURES)
+    this.x=new Float64Array(FEATURES);this.scratch=new Float64Array(4*96);this.clip=[new Float64Array(48),new Float64Array(48)]
     this.reach=Math.max(0,...[...this.radius])
     this.sticky=this.neighbours()
     this.start=null
@@ -334,7 +334,7 @@ export class Predictor{
   reset(actor,vel){
     this.c.set(this.c0);this.q.set(this.q0);this.v.set(this.v0);this.w.set(this.w0)
     this.awake.fill(0);this.still.fill(0);this.varX.fill(0);this.varV.fill(0)
-    this.active=[]
+    this.active=[];this.support=new Map()
     this.time=0
     if(actor!=null&&vel)this.v.set(vel,3*actor)
     for(const i of this.moving)this.rotate(i)
@@ -352,7 +352,7 @@ export class Predictor{
   }
   // Load an exact simulator state. Rows hold position, quaternion, velocity, spin per body.
   load(state,time){
-    this.active=[];this.awake.fill(0);this.still.fill(0);this.varX.fill(0);this.varV.fill(0)
+    this.active=[];this.support=new Map();this.awake.fill(0);this.still.fill(0);this.varX.fill(0);this.varV.fill(0)
     this.time=time
     let s=0
     for(let i=0;i<this.n;i++,s+=13)if(this.dynamic[i]){
@@ -406,9 +406,14 @@ export class Predictor{
       G[4*slot]=g;this.np[slot]=1;this.gap=g
       return true
     }
-    // Corners of each against the other. The deepest corner sets the direction.
     let best=Infinity,nx=0,ny=1,nz=0,found=0
-    const Z=this.scratch??=new Float64Array(4*96)
+    const Z=this.scratch
+    if(ka===1&&b>=0&&kind[b]===1){
+      best=this.boxes2(a,b,margin)
+      if(best>margin)return false
+      found=this.found;nx=M[0];ny=M[1];nz=M[2]
+    }else{
+    // Corners of each against the other. The deepest corner sets the direction.
     for(let side=0;side<(b<0?1:2);side++){
       const i=side?b:a,o=side?a:b,pts=this.points[i],k=9*i,j=3*i,sign=side?-1:1
       for(let q=0;q<pts.length;q+=3){
@@ -420,6 +425,7 @@ export class Predictor{
         Z[4*found]=wx;Z[4*found+1]=wy;Z[4*found+2]=wz;Z[4*found+3]=g;found++
         if(g<best-1e-6){best=g;nx=sign*S[1];ny=sign*S[2];nz=sign*S[3]}
       }
+    }
     }
     if(!found)return false
     N[s3]=nx;N[s3+1]=ny;N[s3+2]=nz
@@ -447,6 +453,84 @@ export class Predictor{
     }
     this.np[slot]=np
     return true
+  }
+  // Two boxes: least-overlap axis, then the shared patch of the two faces.
+  // Writes points to scratch and the direction towards a to M. Returns the gap.
+  boxes2(a,b,margin){
+    const {c,R,half:h}=this,ia=3*a,ib=3*b,ra=9*a,rb=9*b
+    const dx=c[ia]-c[ib],dy=c[ia+1]-c[ib+1],dz=c[ia+2]-c[ib+2]
+    let best=-Infinity,which=0,mx=0,my=1,mz=0
+    const test=(x,y,z,id,bias)=>{
+      const d=dx*x+dy*y+dz*z
+      let e=0
+      for(let j=0;j<3;j++){
+        e+=h[ia+j]*Math.abs(R[ra+j]*x+R[ra+3+j]*y+R[ra+6+j]*z)+h[ib+j]*Math.abs(R[rb+j]*x+R[rb+3+j]*y+R[rb+6+j]*z)
+      }
+      const g=Math.abs(d)-e
+      if(g>best+bias){best=g;which=id;const s=d<0?-1:1;mx=s*x;my=s*y;mz=s*z}
+    }
+    for(let j=0;j<3;j++)test(R[rb+j],R[rb+3+j],R[rb+6+j],3+j,1e-5)
+    for(let j=0;j<3;j++)test(R[ra+j],R[ra+3+j],R[ra+6+j],j,1e-4)
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+      const ax=R[ra+i],ay=R[ra+3+i],az=R[ra+6+i],bx=R[rb+j],by=R[rb+3+j],bz=R[rb+6+j]
+      const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,l=Math.sqrt(x*x+y*y+z*z)
+      if(l>.05)test(x/l,y/l,z/l,6+3*i+j,.002)
+    }
+    M[0]=mx;M[1]=my;M[2]=mz
+    this.found=0
+    if(best>margin)return best
+    const Z=this.scratch
+    if(which>=6){ // edge against edge: midpoint of the closest points
+      const i=Math.floor((which-6)/3),j=(which-6)%3,p=[0,0,0],q=[0,0,0]
+      for(let r=0;r<3;r++){p[r]=c[ia+r];q[r]=c[ib+r]}
+      for(let k=0;k<3;k++){
+        const sa=R[ra+k]*mx+R[ra+3+k]*my+R[ra+6+k]*mz>0?-1:1,sb=R[rb+k]*mx+R[rb+3+k]*my+R[rb+6+k]*mz>0?1:-1
+        for(let r=0;r<3;r++){if(k!==i)p[r]+=sa*h[ia+k]*R[ra+3*r+k];if(k!==j)q[r]+=sb*h[ib+k]*R[rb+3*r+k]}
+      }
+      const u=[R[ra+i],R[ra+3+i],R[ra+6+i]],v=[R[rb+j],R[rb+3+j],R[rb+6+j]],w=p.map((x,r)=>x-q[r])
+      const uv=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],uw=u[0]*w[0]+u[1]*w[1]+u[2]*w[2],vw=v[0]*w[0]+v[1]*w[1]+v[2]*w[2],n=1-uv*uv
+      const s=clamp((uv*vw-uw)/n,-h[ia+i],h[ia+i]),t=clamp((vw-uv*uw)/n,-h[ib+j],h[ib+j])
+      for(let r=0;r<3;r++)Z[r]=(p[r]+s*u[r]+q[r]+t*v[r])/2
+      Z[3]=best;this.found=1
+      return best
+    }
+    // Reference face on f, facing o. s points out of f.
+    const onA=which<3,f=onA?a:b,o=onA?b:a,s=onA?-1:1,k=which%3,fi=3*f,oi=3*o,fr=9*f,or=9*o
+    const nx=s*mx,ny=s*my,nz=s*mz
+    let far=0,face=0
+    for(let j=0;j<3;j++){const d=R[or+j]*nx+R[or+3+j]*ny+R[or+6+j]*nz;if(Math.abs(d)>Math.abs(far)){far=d;face=j}}
+    const sign=far>0?-1:1,j1=(face+1)%3,j2=(face+2)%3
+    let [P,Q]=this.clip,n=4
+    for(let q=0;q<4;q++){
+      const e=q===0||q===3?1:-1,g=q<2?1:-1
+      for(let r=0;r<3;r++)P[3*q+r]=c[oi+r]+sign*h[oi+face]*R[or+3*r+face]+e*h[oi+j1]*R[or+3*r+j1]+g*h[oi+j2]*R[or+3*r+j2]
+    }
+    for(let side=1;side<3&&n;side++)for(const e of ENDS){
+      const j=(k+side)%3,x=e*R[fr+j],y=e*R[fr+3+j],z=e*R[fr+6+j],lim=h[fi+j]+x*c[fi]+y*c[fi+1]+z*c[fi+2]
+      let m=0
+      for(let q=0;q<n;q++){
+        const u=3*q,v=3*((q+1)%n),du=P[u]*x+P[u+1]*y+P[u+2]*z-lim,dv=P[v]*x+P[v+1]*y+P[v+2]*z-lim
+        if(du<=0){Q[3*m]=P[u];Q[3*m+1]=P[u+1];Q[3*m+2]=P[u+2];m++}
+        if(du<0&&dv>0||du>0&&dv<0){const t=du/(du-dv);for(let r=0;r<3;r++)Q[3*m+r]=P[u+r]+t*(P[v+r]-P[u+r]);m++}
+      }
+      const swap=P;P=Q;Q=swap;n=m
+      if(!n)break
+    }
+    const top=h[fi+k]+nx*c[fi]+ny*c[fi+1]+nz*c[fi+2]
+    let low=Infinity
+    for(let q=0;q<n;q++){
+      const g=P[3*q]*nx+P[3*q+1]*ny+P[3*q+2]*nz-top
+      Z[4*q]=P[3*q]-nx*g/2;Z[4*q+1]=P[3*q+1]-ny*g/2;Z[4*q+2]=P[3*q+2]-nz*g/2;Z[4*q+3]=g
+      low=Math.min(low,g)
+    }
+    this.found=n
+    if(!n){ // corners only just miss: use the nearest corner of o
+      for(let r=0;r<3;r++)Z[r]=c[oi+r]
+      for(let j=0;j<3;j++){const e=R[or+j]*nx+R[or+3+j]*ny+R[or+6+j]*nz>0?-1:1;for(let r=0;r<3;r++)Z[r]+=e*h[oi+j]*R[or+3*r+j]}
+      Z[3]=best;this.found=1
+      return best
+    }
+    return low
   }
   // Velocity of body i at a world point, into U.
   at(i,x,y,z){
@@ -490,14 +574,15 @@ export class Predictor{
     T[t]=tx;T[t+1]=ty;T[t+2]=tz
     T[t+3]=ny*tz-nz*ty;T[t+4]=nz*tx-nx*tz;T[t+5]=nx*ty-ny*tx
     const bounce=b<0?this.rest[a]/2:(this.rest[a]+this.rest[b])/2
+    const limit=this.support.has(a*this.n+b)?-1:-.1 // lasting contacts do not bounce again
     for(let i=0;i<np;i++){
       const x=P[p+3*i],y=P[p+3*i+1],z=P[p+3*i+2]
       this.at(a,x,y,z)
       let n=U[0]*nx+U[1]*ny+U[2]*nz
       this.at(b,x,y,z)
       n-=U[0]*nx+U[1]*ny+U[2]*nz
-      this.target[4*e+i]=n< -.1?-bounce*n:0
-      if(n< -.1)this.impact[e]=1
+      this.target[4*e+i]=n<limit?-bounce*n:0
+      if(n<limit)this.impact[e]=1
       for(let d=0;d<3;d++)this.J[p+3*i+d]=this.total[p+3*i+d]=0
     }
     this.touched[a]=1
@@ -532,7 +617,7 @@ export class Predictor{
         D[r+15]=m>1e-12?1/m:0;D[r+16]=ma;D[r+17]=mb;D[r+18]=pa?0:1;D[r+19]=live&&!pb?1:0
       }
     }
-    const rounds=rows===1?1:rows<4?5:9
+    const rounds=rows===1?1:rows<4?4:6
     for(let it=0;it<rounds;it++){
       let change=0
       r=0
@@ -566,7 +651,7 @@ export class Predictor{
           }
         }
       }
-      if(change<.002)break
+      if(change<.004)break
     }
   }
   advance(h){
@@ -752,16 +837,22 @@ export class Predictor{
       this.respond(from)
     }
     this.advance(DT-this.now)
+    this.support.clear()
+    for(let e=0;e<this.count;e++){
+      let j=0
+      for(let i=0;i<this.np[e];i++)j+=this.total[12*e+3*i]
+      if(j>0)this.support.set(this.A[e]*this.n+this.B[e],this.shock||this.fresh[e]?0:j)
+    }
     if(onContact)for(let e=0;e<this.count;e++)onContact(this.A[e],this.B[e],(this.time+this.when[e])*120)
     if(this.count&&(this.net||record))this.correct(sample,record)
     for(let e=0;e<this.count;e++)if(!this.fresh[e]&&this.gap0[e]<-.001)this.part(e)
     this.time+=DT
-    // Rest: slow for a third of a second while touching something.
+    // Rest: slow for a fifth of a second while touching something.
     let keep=0
     for(const i of this.active){
       const k=3*i,s=v[k]*v[k]+v[k+1]*v[k+1]+v[k+2]*v[k+2],r=w[k]*w[k]+w[k+1]*w[k+1]+w[k+2]*w[k+2]
-      if(touched[i]&&s<.0016&&r<.0036&&!this.driven.has(i)&&!this.fields.length){
-        if(++this.still[i]>10){awake[i]=0;v[k]=v[k+1]=v[k+2]=w[k]=w[k+1]=w[k+2]=0;continue}
+      if(touched[i]&&s<.0025&&r<.0064&&!this.driven.has(i)&&!this.fields.length){
+        if(++this.still[i]>6){awake[i]=0;v[k]=v[k+1]=v[k+2]=w[k]=w[k+1]=w[k+2]=0;continue}
       }else this.still[i]=0
       this.active[keep++]=i
     }
@@ -784,8 +875,10 @@ export class Predictor{
   respond(from){
     const {a,v,J,total,touched,np}=this,left=DT-this.now
     let hit=false
+    if(!from)this.shock=false
     for(let e=from;e<this.count;e++)if(this.impact[e])hit=true
     if(hit){
+      this.shock=true
       this.solve()
       for(let e=0;e<this.count;e++){
         this.impact[e]=0
@@ -801,11 +894,32 @@ export class Predictor{
       v[k]+=h*a[k];v[k+1]+=h*a[k+1];v[k+2]+=h*a[k+2]
     }
     if(!this.count)return
+    if(!hit&&from===0)this.warm()
     this.solve()
     for(let e=0;e<this.count;e++)for(let i=12*e;i<12*e+3*np[e];i++){total[i]+=J[i];J[i]=0}
     for(const i of this.active)if(touched[i]&&!this.pin[i]){
       const k=3*i
       for(let j=0;j<3;j++)a[k+j]=(v[k+j]-this.prev[k+j])/left
+    }
+  }
+  // Start resting contacts from last step's support, so stacks settle in few rounds.
+  warm(){
+    const {A,B,J,P,N,np,v,w,K,awake,im,n}=this,old=this.support
+    if(old.size)for(let e=0;e<this.count;e++){
+      const a=A[e],b=B[e],push=old.get(a*n+b)
+      if(!push)continue
+      const live=b>=0&&awake[b],j=.95*push/np[e]
+      for(let i=0;i<np[e];i++){
+        const k=12*e+3*i
+        J[k]=j
+        for(let side=0;side<(live?2:1);side++){
+          const o=side?b:a,s=side?-j:j,q=3*o,t=9*o,p=this.pin[o],c=p?p.pivot:null
+          const rx=P[k]-(c?c[0]:this.c[q]),ry=P[k+1]-(c?c[1]:this.c[q+1]),rz=P[k+2]-(c?c[2]:this.c[q+2])
+          const x=N[3*e]*s,y=N[3*e+1]*s,z=N[3*e+2]*s,X=ry*z-rz*y,Y=rz*x-rx*z,Z=rx*y-ry*x
+          if(!p){v[q]+=im[o]*x;v[q+1]+=im[o]*y;v[q+2]+=im[o]*z}
+          w[q]+=K[t]*X+K[t+1]*Y+K[t+2]*Z;w[q+1]+=K[t+3]*X+K[t+4]*Y+K[t+5]*Z;w[q+2]+=K[t+6]*X+K[t+7]*Y+K[t+8]*Z
+        }
+      }
     }
   }
   // Overlap is pushed out within a few ticks.
@@ -916,7 +1030,7 @@ export class Predictor{
     }
   }
 }
-const U=new Float64Array(3)
+const U=new Float64Array(3),M=new Float64Array(3),ENDS=[-1,1]
 // Rapier rows as centre-of-mass state, for training.
 Predictor.State=class{
   constructor(m,rows){
