@@ -19,6 +19,7 @@ import { buildInterventions, prepareSingleIntervention, finalizeInterventionRun 
 import { defaultFlipParams, applyParamValue, searchParameterFlips } from './src/flip-search.js'
 import { computeParallelReplay } from './src/compare-replay.js'
 import { missingPhysics } from './src/claims.js'
+import { DEVICES } from './src/claims-read.js'
 import { splitPromptSentences } from './src/coverage.js'
 import { PART_KEYS } from './src/scene-ir.js'
 import { isRestingOn } from './src/placements.js'
@@ -278,6 +279,9 @@ export async function build(scene, sentence) {
   })
   if (plan.needsGoalChecks) problems.push({ kind: 'goal', measured: plan.goalError, fix: `Keep "goal" as it is and add "goal_checks" that test "${plan.goal}".` })
   const unsupported = missingPhysics(sentence)
+  // Water, ropes, belts and magnets can be built. Say so when the scene has none.
+  const absent = (claimReport.claims ?? []).filter(c => c.status === 'mismatch' && DEVICES.has(c.reasons?.[0]?.split(' ').at(-1)) && /^nothing in the scene/.test(c.reasons[0]))
+  if (absent.length && !unsupported) problems.push({ kind: 'unsupported', phrase: absent[0].phrase, fix: `The sentence asks for "${absent[0].phrase}" and the scene has none that works. Afterimage can simulate it: add it to the scene, or tell the user what is missing. Do not stand in something else without their agreement.` })
   if (unsupported) problems.push({ kind: 'unsupported', fix: unsupported.reason + ' Tell the user. Do not stand in something else without their agreement.' })
 
   const notes = [...(claimReport.remarks ?? [])]

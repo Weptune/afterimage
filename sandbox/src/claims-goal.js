@@ -167,7 +167,9 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
     try { some = compileScenario(text, { engine: 'rapier', world: clean, actor: ctx.actor, lookup }).goal } catch { continue }
     for (const want of some.rules) if (met(want, rules, ctx) === false) problems.push(`Goal contradiction: part of your goal means "${say(want, items)}", but the check is "${lines.join(' and ')}".`)
   }
-  problems.push(...contradictions(goalText, rules, { ...ctx, nouns }))
+  // A guess from single words is only a "no" when the goal opens with a verb this app knows.
+  const guess = contradictions(goalText, rules, { ...ctx, nouns }), clear = !/^\w+ none\b/i.test(goalText) && (own.wants.length || own.avoid.length || (/^(?:please |now |then )?(?:hit|strike|knock|topple|tip|touch|push|move|throw|make|use|land|go|get the|score|bounce|jump|fly|avoid|finish|stop within|stop on|stop in|roll|don['’]t|do not|never)\b/i.test(goalText) && !/\b(?:none|before|until|unless|instead)\b/i.test(goalText)))
+  if (clear) problems.push(...guess)
   return { ...base, reason, status: problems.length ? 'mismatch' : 'unchecked', detail: problems[0] ?? `The app did not confirm that this check matches your goal. It will test: ${lines.join(' · ')}` }
 }
 
@@ -288,7 +290,11 @@ function refer(text, ctx, memory) {
   const pool = out.kin ?? [...out.idx]
   if (out.order && out.idx.length > 1) {
     const from = items[actor]?.pos ?? [0, 0, 0], far = k => Math.hypot(items[k].pos[0] - from[0], items[k].pos[2] - from[2]), high = k => items[k].pos[1] + items[k].size[1] / 2
-    const s = [...out.idx].sort(/top|bottom/.test(out.order) ? (a, b) => high(a) - high(b) : (a, b) => far(a) - far(b)), at = { first: 0, second: 1, third: 2, bottom: 0, nearest: 0, nearer: 0, closer: 0, closest: 0, middle: (s.length - 1) / 2 }[out.order] ?? s.length - 1
+    const spread = a => Math.max(...out.idx.map(k => items[k].pos[a])) - Math.min(...out.idx.map(k => items[k].pos[a])), side = spread(0) >= spread(2) ? 0 : 2
+    // Side by side as seen from the launch: only the middle one is clear.
+    if (!/top|bottom/.test(out.order) && side === 2 && spread(2) > 2 * spread(0) && out.order !== 'middle') return null
+    if (out.order === 'middle' && out.idx.length % 2 === 0) return null
+    const s = [...out.idx].sort(out.order === 'middle' ? (a, b) => items[a].pos[side] - items[b].pos[side] :/top|bottom/.test(out.order) ? (a, b) => high(a) - high(b) : (a, b) => far(a) - far(b)), at = { first: 0, second: 1, third: 2, bottom: 0, nearest: 0, nearer: 0, closer: 0, closest: 0, middle: (s.length - 1) / 2 }[out.order] ?? s.length - 1
     if (s[at] === undefined) return null
     out.idx = [s[at]]
   }
@@ -422,7 +428,7 @@ function readGoal(goalText, { nouns, items, world, actor }) {
       if (/exactly|at most/.test(m[2] ?? '')) { bail(); continue }
       push({ kind: 'move', targets, count, mode: r.mode, value: amount, any, say: `Move ${count === targets.length && count === 1 ? items[targets[0]].name : `${r.mode === 'exact' ? 'exactly' : r.mode === 'at_most' ? 'at most' : 'at least'} ${count} of ${targets.length} ${r.said}`} by at least ${+amount.toFixed(2)} m` }); continue
     }
-    const w = { kind: 'topple', targets, count, mode: r.mode, value: 60, heap: /^(?:tower|stack|pile|pyramid)$/.test(r.noun), say: targets.length === 1 ? undefined : `Knock over ${count === targets.length && count === 1 ? items[targets[0]].name : `${r.mode === 'exact' ? 'exactly' : r.mode === 'at_most' ? 'at most' : 'at least'} ${count} of ${targets.length} ${r.said}`}` }
+    const w = { kind: 'topple', targets, count, mode: r.mode, value: 60, down: /\bdown\b/.test(c) && r.idx.length === 1, heap: /^(?:tower|stack|pile|pyramid)$/.test(r.noun), say: targets.length === 1 ? undefined : `Knock over ${count === targets.length && count === 1 ? items[targets[0]].name : `${r.mode === 'exact' ? 'exactly' : r.mode === 'at_most' ? 'at most' : 'at least'} ${count} of ${targets.length} ${r.said}`}` }
     if (chained) { const row = nouns.find(x => x.idx.includes(targets[0]) && x.idx.length > 1); if (row) { w.chain = row.idx.filter(i => !targets.includes(i)); w.say = (w.say ?? `Knock over ${items[targets[0]].name}`) + ' by a chain reaction' } else { bail() } }
     push(w)
   }
@@ -454,6 +460,7 @@ function holds(want, rules, ctx) {
       if (!list.length && want.any && want.mode === 'at_least' && of('topple').some(r => r.value >= 30 && counts(r))) return true
       if (!list.length && want.heap && of('topple').some(r => r.value >= floor && (r.targets ?? []).some(t => want.targets.includes(t)) && (r.mode ?? 'at_least') === 'at_least' && (r.count ?? 1) > 1)) return null
       if (!list.length && want.chain && of('chain').some(r => covers(r.targets ?? r.sequence ?? [], want.targets))) return true
+      if (!list.length && want.down && want.targets.every(t => of('offSupport').some(r => (r.subjects ?? [r.subject]).includes(t)))) return true
       if (!list.length && !single) return want.by && of('hit').length ? null : want.kind === 'topple' && want.targets[want.heap ? 'some' : 'every'](t => of('offSupport').some(r => (r.subjects ?? [r.subject]).includes(t))) ? null : false
       if (list.length && !list.some(cause)) return want.by || want.chain ? false : late(list)
       // Nothing in the check says what has to do the work, and the format may not be able to.
