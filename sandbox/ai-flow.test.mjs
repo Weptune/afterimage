@@ -113,7 +113,7 @@ const scenarios = [
         { id: 'target', kind: 'box', name: 'Target', pos: [3, 0.6, 0], size: [0.7, 1.2, 1.4], color: '#4168e0' },
       ],
     }, null, 2),
-    expectErrorRe: /0\.90 m.*expected 0\.40 m/i,
+    expectErrorRe: /0\.9 ?m.*wanted 0\.4 ?m|90 cm.*wanted 40 cm/i,
     fixedReply: JSON.stringify({
       format: SCENE_FORMAT, version: SCENE_VERSION, name: '40 cm step', actor: 'ball',
       goal: 'Hit the target',
