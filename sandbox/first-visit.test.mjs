@@ -145,6 +145,47 @@ try{
   assert.match(await page.inputValue('#answerText'),/Crate behind a hurdle/)
   await page.close()
 
+  // A sample sentence nobody typed is not held against a pasted answer. A typed one is.
+  v=await visit()
+  page=v.page
+  await page.click('#frontStart')
+  for(const box of ['#worldText','#answerText']){
+    await page.getByRole('button',{name:'High arc',exact:true}).click()
+    await page.waitForSelector('#buildRun:enabled')
+    await page.fill(box,reply(2.5))
+    await page.waitForSelector('#buildConfirmChecksWrap:not([hidden])')
+    assert.equal(await page.locator('#buildCoverage .claimRow.no').count(),0)
+    assert.equal(await page.locator('#buildCoverage .claimRow.unchecked').count(),1)
+    assert.match(await v.text('buildCoverage'),/Not compared with a description/)
+    assert.equal(await page.inputValue('#worldText'),'')
+  }
+  await page.fill('#worldText','A ball and a giraffe. Hit the giraffe.')
+  await page.waitForSelector('#buildErrorBox:not([hidden])')
+  await page.fill('#answerText',reply(2.5))
+  await page.waitForSelector('#buildCopyRepair:not([hidden])')
+  assert.match(await v.text('buildCoverage'),/giraffe/)
+  await page.close()
+
+  // The worlds with ropes, water, belts, magnets and triggers come first and all solve in one click.
+  v=await visit()
+  page=v.page
+  const first=await page.locator('#frontList b').allInnerTexts()
+  assert.match(first.slice(0,5).join('|'),/^Pool.*\|Ball on a rope.*\|Conveyor.*\|Catch.*magnet\|Button, gate/)
+  for(const name of first.slice(0,7)){
+    await page.locator('#frontList button').filter({hasText:name}).click()
+    await v.solved()
+    assert.equal(await v.text('answerTitle'),'Found a way',name)
+    const n=await page.locator('.whatIf>button').count()
+    assert(n>0,name+' needs a what-if')
+    await page.locator('.whatIf>button').first().click()
+    await page.waitForFunction(()=>!/Replaying/.test(document.querySelector('.whatIf>p').textContent))
+    const said=await page.innerText('.whatIf>p')
+    assert.doesNotMatch(said,/Could not test/,name)
+    console.log(' ',name,'|',(await v.text('answerCount')).split('.')[0],'|',await page.innerText('.whatIf>button'),said)
+    await page.click('#homeBtn')
+  }
+  await page.close()
+
   // An impossible goal says so.
   v=await visit()
   page=v.page

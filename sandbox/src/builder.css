@@ -46,7 +46,6 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 #frontList button:hover{background:none}
 #frontList button:hover b{text-decoration:underline;text-underline-offset:3px}
 #frontList b{display:block;font-size:14px;font-weight:620;color:#a5340f}
-#frontList i{font-style:normal;font-weight:500;color:#62635c}
 #frontList span{display:block;margin-top:3px;font-size:13px;color:#555650}
 @media(max-width:900px){
   .front #front{width:calc(100% - 36px)}
@@ -86,13 +85,14 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 .buildStep[data-state=current] h3 b{background:var(--ink);border-color:var(--ink);color:white}
 .buildStep[data-state=quiet] h3{color:#62635c;font-weight:560}
 .buildStep.closed .buildStepBody{display:none}
-.buildStep.skip :is(label,textarea){display:none}
+.buildStep.skip label{display:none}
 .buildStep label{display:block;margin:10px 0 6px;font-size:13px;color:#555650}
 .buildStep p{margin:8px 0;font-size:13px;line-height:1.5;color:#4d4e48;overflow-wrap:anywhere}
 .buildStep textarea{font:450 15px/1.5 Inter,system-ui,sans-serif;letter-spacing:-.02em;border:1px solid #aeafa6;border-radius:4px;padding:10px 12px;width:100%;color:var(--ink);background:white;resize:vertical;display:block}
 .buildStep textarea::placeholder{color:#70716a}
 #worldText{min-height:98px}
 #answerText{font:450 12px/1.45 Consolas,'Courier New',monospace;letter-spacing:0;min-height:64px}
+.buildStep.skip #answerText{min-height:0;height:42px}
 .buildWorlds{margin-top:14px}
 #buildWorldsTitle{font-size:13px;color:#555650}
 .buildGrid{display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0}
