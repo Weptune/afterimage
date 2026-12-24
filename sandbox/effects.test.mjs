@@ -384,6 +384,85 @@ sections.magnets = async () => {
   intervene(world, 'magnets-flip')
 }
 
+sections.triggers = async () => {
+  // A timer frees a held ball at t = 1 s: it falls ½ g (t - 1)².
+  const timer = lab([ball('b', [0, 9, 0], .3), box('spare', [5, 0, 0], [.2, .2, .2])], { triggers: [{ id: 't', when: { type: 'time', at: 1 }, mode: 'once', do: [{ action: 'release', target: 'b' }] }] })
+  show('ball released at 1 s: drop by 2 s', rates.map(r => {
+    const { at } = run(timer, 1, [0, 0, 0], 2, r)
+    near(at(1)[1], 9, 1e-6, 'held still before')
+    return 9 - near(at(2)[1], 9 - .5 * 9.81, .05, 'released fall')
+  }), .5 * 9.81)
+  // Every kind of switch, by a ball crossing two zones, in both file orders.
+  const zone = (x, id, act) => ({ id, when: { type: 'zone', body: 'b', center: [x, 0, 0], size: [.5, 2, 100] }, mode: 'once', do: act })
+  const items = [ball('b', [0, 0, 0], .3, { mass: 1 }), box('w', [0, 3, 0], [.2, .2, .2]), fixed('top', [0, 4, 0], [.2, .2, .2])]
+  const wired = lab(items, {
+    fields: [{ id: 'wind', type: 'acceleration', enabled: false, center: [0, 0, 0], size: [100, 2, 100], acceleration: [0, 0, 4] }],
+    links: [{ id: 'rope', type: 'rope', a: 'w', b: 'top', anchorA: [0, 0, 0], anchorB: [0, 0, 0], length: 1 }],
+    triggers: [zone(2, 'one', [{ action: 'on', target: 'wind' }]), zone(4, 'two', [{ action: 'off', target: 'wind' }, { action: 'break', target: 'rope' }]), zone(4, 'three', [{ action: 'on', target: 'wind' }])],
+  }, { gravity: 0 })
+  const swapped = structuredClone(wired)
+  swapped.systems.triggers.reverse()
+  const first = run(wired, 0, [2, 0, 0], 4)
+  assert.equal(first.row.checksum, run(swapped, 0, [2, 0, 0], 4).row.checksum, 'trigger order must not matter')
+  // The wind blows from x = 1.75 to 3.75, which takes 1 s.
+  show('speed after 1 s of switched wind (4 m/s²)', rates.map(r => {
+    const { at } = run(wired, 0, [2, 0, 0], 4, r)
+    return near(at(4)[2] - at(3)[2], 4, .04, 'switched wind')
+  }), 4)
+  // A toggle flips on each touch, not on every step of one.
+  const flip = structuredClone(wired)
+  flip.items[0].bounce = 1
+  flip.items[2] = fixed('top', [3, 0, 0], [1, 2, 2], { bounce: 1 })
+  flip.items.push(fixed('back', [-3, 0, 0], [1, 2, 2], { bounce: 1 }))
+  Object.assign(flip.systems, { links: [], fields: [], surfaces: [{ id: 'pad', part: 'back', type: 'icy', grip: 0, on: false }],
+    triggers: [{ id: 'one', when: { type: 'touch', body: 'b', target: 'top' }, mode: 'toggle', do: [{ action: 'toggle', target: 'pad' }] }] })
+  const sim = new Simulation(flip, none, viewsOf(flip))
+  sim.bodies.get('b').setLinvel({ x: 8, y: 0, z: 0 }, true)
+  for (let i = 0; i < 200; i++) sim.step()
+  const { fired, on } = sim.motion.effects.state
+  assert(fired.one.count >= 2 && fired.one.count <= 5 && on.pad === (fired.one.count % 2 === 1), 'toggle count ' + JSON.stringify(fired))
+  sim.free()
+  replays(wired, 0, [2, 0, 0], 4, 'switches')
+
+  const { world, actor, row, frozen } = solve('button_gate')
+  show('button pressed at s', rates.map(r => Number(simulate(frozen, row, 4, false, r).score.tests[0].detail.match(/at ([\d.]+) s/)[1])))
+  replays(world, actor, row.vel, 2, 'button world')
+  await roundTrip(world, 'button world')
+  assert(!simulate({ ...freezeWorld(intervene(world, 'triggers-off'), actor), goal: frozen.goal }, row, 4).score.tests[1].pass, 'without the button nothing opens')
+  const without = structuredClone(world)
+  removeBody(without, 'button')
+  assert.equal(without.systems.triggers.length, 0)
+  validate(without, none)
+  const parse = text => compileScenario(text, { engine: 'rapier', world, actor }).goal.rules
+  assert.equal(parse('Set off the button within 2 seconds')[0].deadline, 2)
+  assert.equal(parse('Hit the button')[0].kind, 'hit')
+  assert.deepEqual(parse('Hit the button and keep domino 1 upright for 3 seconds').map(r => r.kind), ['hit', 'stays'])
+  assert.throws(() => parse('Press the target'), /Try|No match/)
+  const stays = { actor, rules: parse('The dominoes stay up for 1 second') }
+  const still = simulate({ ...frozen, goal: stays }, { id: 0, vel: [0, 0, 0] }, 4).score.tests[0]
+  assert(still.pass && !simulate({ ...frozen, goal: { actor, rules: parse('Keep the dominoes standing for 4 seconds') } }, row, 4).score.pass, still.detail)
+  for (const [bad, why] of [
+    [t => { t.when = {} }, /needs one of/], [t => { t.do = [{ action: 'explode', target: 'heavy' }] }, /unsupported/],
+    [t => { t.do = [{ action: 'on', target: 'ramp' }] }, /not the id/], [t => { t.do = [{ action: 'release', target: 'ball' }] }, /launch object/],
+  ]) {
+    const spec = structuredClone(EFFECT_SCENES.find(s => s.id === 'button_gate').spec)
+    bad(spec.triggers[0])
+    assert.throws(() => compileScene(spec), why)
+  }
+}
+
+sections.goals = async () => {
+  const { world, actor, row, frozen } = solve('tower_guard')
+  assert.deepEqual(frozen.goal.rules.map(r => r.kind), ['hit', 'stays'])
+  await roundTrip(world, 'tower world')
+  const through = simulate(frozen, { id: 1, vel: [11, 2.6, 0] }, 4).score.tests[1]
+  assert(!through.pass && /Tower block \d (tipped|dropped) at/.test(through.detail), 'a direct shot fells the tower: ' + through.detail)
+  // Structured checks say the same thing as the sentence.
+  const checks = [{ kind: 'hit', target: 'bell' }, { kind: 'stays', subjects: [1, 2, 3, 4].map(i => 'block_' + i), seconds: 4 }]
+  const { goal } = compileScenario('', { engine: 'rapier', world, actor, goalChecks: checks })
+  assert(simulate({ ...frozen, goal }, row, 4).score.pass)
+}
+
 sections.refusals = async () => {
   for (const [text, category, closest] of [
     ['A bucket of water spills over a table.', 'fluid_motion', /water volume/], ['Waves on the beach. A splash hits the ball.', 'fluid_motion', /float/],
@@ -400,7 +479,7 @@ sections.refusals = async () => {
   }
   for (const text of ['A chain reaction of dominoes.', 'A ball and a short wall.', 'Roll the ball down the ramp.']) assert.equal(detectUnsupportedPhysics(text), null, text)
   const prompt = buildAiAssistantPrompt('A boat on a lake')
-  for (const word of ['"water"', '"links"', 'breakForce', 'hanging_from', 'chain']) assert(prompt.includes(word), 'assistant instructions explain ' + word)
+  for (const word of ['"water"', '"links"', '"surfaces"', '"magnets"', '"triggers"', 'breakForce', 'hanging_from', 'chain']) assert(prompt.includes(word), 'assistant instructions explain ' + word)
 }
 
 // Sentences the built-in writer must now turn into a working world.

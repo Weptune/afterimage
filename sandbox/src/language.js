@@ -27,6 +27,24 @@ function brokenRule(world,ids,actor,extra={}){
   const targets=[...new Set(rows.flatMap(o=>[index.get(o.a),index.get(o.b)]))].filter(i=>i!==actor&&world.items[i].dynamic)
   return {kind:'broken',links:ids,label:rows.length===1?effectLabel(rows[0]):'any of '+rows.length+' joints',count:1,targets,...extra}
 }
+function triggerRule(world,ref,actor,extra={}){
+  const list=world.systems?.triggers??[],q=bare(String(ref??'')),items=world.items
+  if(!list.length)fail('This world has no button or trigger.')
+  const part=t=>t.when.type==='touch'?items.findIndex(o=>o.id===t.when.target):-1
+  const labels=t=>[t.id,t.name,part(t)>=0?items[part(t)].name:null].filter(Boolean).map(bare)
+  let hits=list.filter(t=>labels(t).includes(q))
+  if(!hits.length&&/^(?:button|switch|plate|pressure plate|trigger|zone|lever)$/.test(q))hits=list.length===1?list:list.filter(t=>labels(t).some(l=>l.split(' ').includes(q.split(' ').at(-1))))
+  if(!hits.length)return null
+  if(hits.length>1)fail('Which “'+ref+'”? There are '+hits.length+' triggers: '+hits.slice(0,4).map(t=>t.name??t.id).join(', ')+'.')
+  const t=hits[0],on=part(t),by=t.when.body===undefined?-1:items.findIndex(o=>o.id===t.when.body)
+  return {kind:'triggered',trigger:t.id,label:t.name??(on>=0?items[on].name:t.id),targets:on>=0&&on!==actor?[on]:[],...(by>=0?{by}:{}),
+    ...(t.when.type==='zone'?{zone:{center:t.when.center,size:t.when.size}}:{}),...extra}
+}
+function staysRule(world,subjects,seconds,c={}){
+  for(const i of subjects)if(!world.items[i].dynamic)fail(world.items[i].name+' is fixed, so it always stays up.')
+  if(!(seconds>0&&seconds<=10))fail('Use between 0 and 10 seconds.')
+  return {kind:'stays',subjects,seconds,drop:c.drop??.1,lean:c.lean??30,deadline:seconds}
+}
 function waterRule(world,kind,subject,actor){
   const volumes=world.systems?.water??[]
   if(!volumes.length)fail('This world has no water, so nothing can '+(kind==='floats'?'float':'sink')+'.')
@@ -304,8 +322,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     const isPlural=/^(?:obstacles|walls|rails|targets|dominoes|dominos|bumpers|pins|blocks|boxes|balls|cups|mugs|cones|books|bottles|crates|cans)$/.test(rhs)
     text=(isPlural?'hit any ':'hit ')+rhs
   }
-  const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|cross|leap|finish|end|land|roll|stop|drop|slide|snap|break|tear|sever|float|sink) .+|float|sink)$/)
-  if(prefix&&!/^(?:make|get|have|keep) .+? (?:float|sink)/.test(text)){
+  const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|cross|leap|finish|end|land|roll|stop|drop|slide|snap|break|tear|sever|float|sink|press|trigger|activate|enter) .+|float|sink)$/)
+  if(prefix&&!/^(?:make|get|have|keep) .+? (?:float|sink|stay|stand|remain|upright)/.test(text)){
     if(withActor)fail('Use a single launch object.')
     setActor(prefix[1])
     text=prefix[2]
@@ -314,7 +332,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(withActor)fail('Use a single launch object.')
     setActor(subject)
     text='hit '+destination
-  }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|cross|leap|clear|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go|drop|slide|swing|shove|snap|break|tear|sever|float|sink|keep) /.test(text)){
+  }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|cross|leap|clear|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go|drop|slide|swing|shove|snap|break|tear|sever|float|sink|keep|press|trigger|activate|set|trip|step|enter) /.test(text)){
     const subject=text.match(/^(.+?) (?:should |must |to )?((?:hits?|touch(?:es)?|reaches|collides|knock|avoid|move|finish|travel|rise|jump|cross|end|land|stop|drop|slide) .+)$/)
     if(subject){setActor(subject[1]);text=subject[2]}
   }
@@ -369,9 +387,18 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     let clauseViaRaw=null
     const viaMatch=part.match(/ via (.+)$/)
     if(viaMatch){clauseViaRaw=viaMatch[1].trim();part=part.slice(0,viaMatch.index).trim()}
-    let rule,match
+    let rule,match,pressed
     let pendingChain=null
-    if((match=/^(?:(?:finish|end|end up|stay|be left) )?(float|afloat|floating|sink|sunk|submerged|under ?water)(?: (?:in|on|to|at|under) .+)?$/.exec(part))||
+    if(deadline===undefined&&(match=/^(?:keep )?(.+?) (?:stays?|stands?|remains?|standing)?(?: ?(?:up|upright|standing|in place))+ for (?:at least )?(\d*\.?\d+) ?(?:s|sec|seconds?)$/.exec(part))){
+      const plural=match[1].match(/^(?:all |every )?(?:the )?(?:tower|stack|pile|blocks|boxes|crates|dominoes|pins|cans|cups)$/)
+      const kind=plural&&match[1].replace(/^(?:all |every )?(?:the )?/,'').replace(/(?<=box)es$|(?<=domino)es$|s$/,'')
+      const group=!plural?[resolve(match[1])]:items.flatMap((o,i)=>i!==actor&&o.dynamic&&(/tower|stack|pile/.test(kind)||norm(o.name).split(' ').includes(kind))?[i]:[])
+      if(!group.length)fail('Nothing here matches “'+match[1]+'”.')
+      rule=staysRule(world,group,Number(match[2]))
+    }else if((match=/^(?:press|push|trigger|activate|set off|trip|step on|enter) (.+)$/.exec(part))&&world.systems?.triggers?.length&&
+        (pressed=triggerRule(world,match[1],actor,deadline!==undefined?{deadline}:{}))){
+      rule=pressed
+    }else if((match=/^(?:(?:finish|end|end up|stay|be left) )?(float|afloat|floating|sink|sunk|submerged|under ?water)(?: (?:in|on|to|at|under) .+)?$/.exec(part))||
        (match=/^(?:make |keep |get |leave )?(.+?) (?:to |should |must |end up |finish )?(floats?|floating|afloat|sinks?|sunk|submerged|under ?water)(?: (?:in|on|to|at|under) .+)?$/.exec(part))||
        (match=/^(sink|float) (.+)$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
@@ -745,6 +772,11 @@ export function compileStructuredChecks(checks,world,actorIndex){
       return {kind:'onSurface',subject,surface,stop:Boolean(c.stop)}
     }
     if(k==='floats'||k==='sinks')return waterRule(world,k,c.subject!=null||c.target!=null?resolveRef(c.subject??c.target):actorIndex,actorIndex)
+    if(k==='triggered'){
+      if(c.deadline!=null&&!(c.deadline>0&&c.deadline<=10))fail(`goal_checks[${ci}].deadline must be in (0, 10].`)
+      return triggerRule(world,c.trigger??c.target,actorIndex,c.deadline!=null?{deadline:Number(c.deadline)}:{})??fail(`goal_checks[${ci}]: no trigger “${c.trigger??c.target}”.`)
+    }
+    if(k==='stays')return staysRule(world,c.subjects?resolveList(c.subjects):[resolveRef(c.subject??c.target)],Number(c.seconds),{...(c.drop>0?{drop:Number(c.drop)}:{}),...(c.lean>0?{lean:Number(c.lean)}:{})})
     if(k==='broken'){
       const refs=c.targets??[c.target],ids=refs.flatMap(ref=>findLinks(world,String(ref??''))??
         fail(`goal_checks[${ci}]: no rope, spring or joint named “${ref}”.`))
@@ -841,6 +873,8 @@ export function compileStructuredChecks(checks,world,actorIndex){
 export function describe(rule,items){
   const name=i=>clean(items[i].name)+' #'+(i+1)
   switch(rule.kind){
+    case 'triggered':return 'Set off '+rule.label+(rule.deadline?' by '+rule.deadline+' s':'')
+    case 'stays':return (rule.subjects.length===1?name(rule.subjects[0])+' stays':'All '+rule.subjects.length+' parts stay')+' up for '+rule.seconds+' s (drops ≤ '+Math.round(rule.drop*100)+' cm, tips ≤ '+rule.lean+'°)'
     case 'floats':return name(rule.subject)+' ends up floating in the water'
     case 'sinks':return name(rule.subject)+' ends up under water'
     case 'broken':return 'Break '+rule.label+(rule.count>1?' ('+rule.count+' of '+rule.links.length+')':'')+(rule.deadline?' by '+rule.deadline+' s':'')

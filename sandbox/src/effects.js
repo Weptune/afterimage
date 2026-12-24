@@ -129,6 +129,21 @@ export function validateEffects(scene,bodies){
       ['constant','linear','inverse_square'].includes(g.falloff)&&flag(g)&&(g.only===undefined||Array.isArray(g.only)&&g.only.every(id=>bodies.get(id)?.dynamic)),
       'A magnet needs a part or a center, a strength in newtons, a range in metres and a falloff.')
   }
+  const breaks=new Set([...(s.links??[]),...(s.joints??[])].map(o=>o.id)),switched=new Set([
+    ...(s.joints??[]).filter(j=>j.motor),...(s.fields??[]),...(s.agents??[]),...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[])].map(o=>o.id))
+  for(const t of s.triggers??[]){
+    keys(t,['id','name','when','mode','do'],'trigger')
+    const w=t.when??{}
+    keys(w,['type','body','target','center','size','at'],'trigger condition')
+    const who=w.body===undefined||bodies.get(w.body)?.dynamic
+    need(w.type==='time'?num(w.at,0,3600):w.type==='touch'?who&&bodies.has(w.target)&&w.target!==w.body:
+      w.type==='zone'?who&&zone(w):w.type==='broken'&&breaks.has(w.target),
+      'A trigger waits for a touch (body, target), a zone (body, center, size), a time in seconds, or a broken joint.')
+    need(['once','toggle'].includes(t.mode)&&(t.mode==='once'||['touch','zone'].includes(w.type)),'A trigger works once, or toggles on each touch or entry.')
+    need(Array.isArray(t.do)&&t.do.length>0&&t.do.length<=64&&t.do.every(d=>d&&(['on','off','toggle'].includes(d.action)?switched.has(d.target):
+      d.action==='break'?breaks.has(d.target):d.action==='release'&&bodies.get(d.target)?.dynamic)),
+      'A trigger can switch a motor, field, mover, water, surface or magnet (on, off, toggle), break a joint or rope, or release a held part.')
+  }
 }
 
 export const effectState=()=>({time:0,on:{},released:{},wet:{},lift:{},broken:{},peak:{},load:{},warm:{},fired:{},inside:{}})
@@ -143,6 +158,10 @@ export function drawEffects(scene){
   for(const l of s.links??[])note(l.a,{k:l.type,i:l.id,p:l.anchorA,b:l.b,q:l.anchorB,l:l.length??l.restLength})
   const first=scene.items.find(o=>!o.dynamic)??scene.items[0]
   if(first)for(const w of s.water??[])if(w.on!==false)note(first.id,{k:'water',c:w.center,s:w.size,v:w.current})
+  for(const t of s.triggers??[]){
+    if(t.when.type==='touch'&&byId.has(t.when.target))note(t.when.target,{k:'button',s:byId.get(t.when.target).size})
+    if(first&&t.when.type==='zone')note(first.id,{k:'zone',c:t.when.center,s:t.when.size})
+  }
   for(const f of s.surfaces??[])if(f.on!==false&&byId.has(f.part))note(f.part,{k:f.type,s:byId.get(f.part).size,d:f.direction&&scale(f.direction,Math.sign(f.speed)||1)})
   if(first)for(const g of s.magnets??[])if(g.on!==false)note(g.part??first.id,{k:'magnet',c:g.center,r:Math.min(g.range,3),push:g.strength<0})
   for(const o of byId.values()){
@@ -209,6 +228,15 @@ export function effectInterventions(world){
       return on.length
     })
     offer('magnets-flip','Swap pull and push','Reverses '+plural(s.magnets.length,'magnet'),t=>{for(const g of t.magnets??[])g.strength*=-1;return t.magnets?.length??0})
+  }
+  if(s.triggers?.length){
+    offer('triggers-off','Disconnect '+(s.triggers.length===1?'the trigger':'every trigger'),'Removes '+plural(s.triggers.length,'trigger'),(t,w)=>{
+      const n=t.triggers?.length??0
+      // Joints only a trigger could break, and parts only a trigger could free, now stay put.
+      for(const g of t.triggers??[])for(const d of g.do)if(d.action==='release'){const o=w.items.find(x=>x.id===d.target);if(o)o.dynamic=false}
+      delete t.triggers
+      return n
+    })
   }
   return list
 }
@@ -293,6 +321,8 @@ export function compileEffects(scene,index){
       const direction=f.type==='conveyor'?turn(quat(o.rot),f.direction):undefined
       return {...f,part:index.get(f.part),pos:o.pos,friction:o.friction,bounce:o.bounce,...(direction?{velocity:scale(direction,f.speed)}:{})}
     }),
+    triggers:triggers.map(t=>({...t,when:{...t.when,...(t.when.body===undefined?{}:{body:index.get(t.when.body)}),...(t.when.type==='touch'?{target:index.get(t.when.target)}:{})},
+      do:t.do.map(d=>d.action==='release'?{...d,body:index.get(d.target)}:d)})),
     magnets:(s.magnets??[]).map(m=>({...m,part:m.part===undefined?null:index.get(m.part),only:m.only?.map(id=>index.get(id))})),
     links:(s.links??[]).map(l=>({...l,a:index.get(l.a),b:index.get(l.b)})),
     water:s.water??[],
@@ -310,6 +340,8 @@ export function bindEffects(rules,bodies,gravity){
   const cache=new Map()
   const start=(o,on)=>{state.on[o.id]??=on!==false}
   for(const o of fx.joints)start(o,o.motor?.on)
+  for(const o of [...rules.fields,...rules.agents])start(o,o.enabled)
+  const held=[...new Set(fx.triggers.flatMap(t=>t.do.flatMap(d=>d.action==='release'?[d.body]:[])))]
   for(const o of [...fx.water,...fx.surfaces,...fx.magnets])start(o,o.on)
   const shell=i=>bodies[i].collider(0)
   const moving=fx.bodies.flatMap((o,i)=>o.dynamic?[i]:[])
@@ -549,7 +581,14 @@ export function bindEffects(rules,bodies,gravity){
   // Belts are bodies that move at belt speed inside a step and are put back before
   // the next one. Rapier's own friction then carries whatever rests on them.
   function dress(){
-    const rule=R.CoefficientCombineRule
+    const rule=R.CoefficientCombineRule,{Fixed,Dynamic}=R.RigidBodyType
+    for(const i of held){
+      const kind=state.released[i]?Dynamic:Fixed
+      if(bodies[i].bodyType()===kind)continue
+      bodies[i].setBodyType(kind,true)
+      // Rapier 0.12 leaves a freed body out of its active list until it is woken again.
+      if(kind===Dynamic){bodies[i].sleep();bodies[i].wakeUp()}
+    }
     for(const f of fx.surfaces){
       const b=bodies[f.part],c=shell(f.part),on=state.on[f.id]
       if(f.type==='conveyor'){
@@ -564,16 +603,17 @@ export function bindEffects(rules,bodies,gravity){
       }
     }
   }
-  // Direction from a part to a body that rests on it or has just hit it.
-  function contact(part,i,margin=.004){
+  // Direction from a part to a body that rests on it or has just hit it. With `dt`,
+  // also one that will hit it in this step and may have bounced off by the next.
+  function contact(part,i,margin,dt=0){
     const a=bodies[part],b=bodies[i],v=sub(arr(b.linvel()),arr(a.linvel()))
     const [x,y,z]=fx.bodies[part].size,[u,w,t]=fx.bodies[i].size
     const d=sub(arr(b.translation()),arr(a.translation()))
-    if(len(d)>Math.hypot(x,y,z)/2+Math.hypot(u,w,t)/2+margin)return null
-    const c=shell(part).contactCollider(shell(i),margin)
+    if(len(d)>Math.hypot(x,y,z)/2+Math.hypot(u,w,t)/2+margin+len(v)*dt)return null
+    const c=shell(part).contactCollider(shell(i),margin+len(v)*dt)
     if(!c)return null
     const n=arr(c.normal1),closing=-dot(v,n)
-    return c.distance<=margin?{n,closing,gap:c.distance}:null
+    return c.distance<=margin||c.distance<=closing*dt?{n,closing,gap:c.distance}:null
   }
   function surfaces(dt){
     for(const f of fx.surfaces){
@@ -617,12 +657,44 @@ export function bindEffects(rules,bodies,gravity){
       if(source?.isDynamic())press(g.part,back)
     }
   }
+  // Every trigger reads the same state before anything changes, so their order in the
+  // file never matters. If two disagree in one step, off wins over on.
+  function fire(dt){
+    const due=[]
+    for(const t of fx.triggers){
+      const w=t.when,done=state.fired[t.id]
+      if(t.mode==='once'&&done)continue
+      let hit
+      if(w.type==='time')hit=state.time>=w.at-dt/2
+      else if(w.type==='broken')hit=state.broken[w.target]!==undefined
+      else hit=(w.body===undefined?moving:[w.body]).some(i=>{
+        if(w.type==='touch')return i!==w.target&&contact(w.target,i,.002,dt)!==null
+        const p=arr(bodies[i].translation())
+        return p.every((v,k)=>Math.abs(v-w.center[k])<=w.size[k]/2)
+      })
+      const before=state.inside[t.id]
+      state.inside[t.id]=hit
+      if(hit&&!before)due.push(t)
+    }
+    if(!due.length)return
+    const votes=new Map()
+    for(const t of due){
+      state.fired[t.id]={at:state.fired[t.id]?.at??state.time,count:(state.fired[t.id]?.count??0)+1}
+      for(const d of t.do){
+        if(d.action==='release')state.released[d.body]=true
+        else if(d.action==='break')state.broken[d.target]??=state.time
+        else{const v=votes.get(d.target)??{on:0,off:0,toggle:0};v[d.action]++;votes.set(d.target,v)}
+      }
+    }
+    for(const [id,v] of votes)state.on[id]=v.off?false:v.on?true:v.toggle%2?!state.on[id]:state.on[id]
+    dress()
+  }
   dress()
 
   live.set(rules,state)
   return {
     state,
-    begin(dt,time){state.time=time+offset},
+    begin(dt,time){state.time=time+offset;if(fx.triggers.length)fire(dt)},
     act(dt){
       if(pushes)release()
       if(fx.surfaces.length)surfaces(dt)
