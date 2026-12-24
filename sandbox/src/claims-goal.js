@@ -24,7 +24,7 @@ function met(want, rules, ctx) {
   const T = want.targets ?? want.subjects ?? ids(want.target, want.subject)
   switch (want.kind) {
     case 'hit': return of('hit').some(r => r.target === want.target && (want.via == null || r.via === want.via) && (want.after == null || r.after === want.after) && (want.deadline == null || r.deadline <= want.deadline))
-      || (want.via == null && want.after == null && want.deadline == null && (of('hitAll').some(r => r.targets.includes(want.target)) || of('afterEvent').some(r => r.target === want.target)))
+      || (want.via == null && want.after == null && want.deadline == null && (of('hitAll').some(r => r.targets.includes(want.target)) || of('afterEvent').some(r => r.target === want.target) || of('hit').some(r => samePart(r.target, want.target)) || of('hitAny').some(r => r.targets.every(x => samePart(x, want.target)))))
     case 'hitAll': return covers([...ids(of('hit').map(r => r.target)), ...ids(of('hitAll').map(r => r.targets))], T)
     case 'hitAny': return of('hit').some(r => T.includes(r.target)) || of('hitAll').some(r => r.targets.some(t => T.includes(t))) || of('hitAny').some(r => covers(T, r.targets))
     case 'avoid': case 'avoidAll': return covers([...ids(of('avoid').map(r => r.target)), ...ids(of('avoidAll').map(r => r.targets))], T)

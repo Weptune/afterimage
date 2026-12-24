@@ -364,6 +364,11 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       // The height of a hoop is the height of its ring, not of the pole and board.
       const ring = f.dim === 'height' && (list.flatMap(x => x.openings).find(a => a.axis === 1) ?? (info?.open && ctx.openings.find(a => a.axis === 1 && a.kind === m.noun)))
       if (ring && info?.open) return judge('size', f, close(ring.plane, f.value, .05, .05), `opening at ${m2(ring.plane)}`, `measured height ${m2(ring.plane)}, wanted ${m2(f.value)}`, { ...p, measured: ring.plane, wanted: f.value })
+      const hole = info?.open && (list.flatMap(x => x.openings)[0] ?? openingFor(m, all)), side = hole && (hole.axis === 0 ? 'z' : 'x')
+      if (hole && hole.axis !== 1 && /^(?:width|height)$/.test(f.dim ?? '')) {
+        const v = f.dim === 'width' ? hole[side + 'Max'] - hole[side + 'Min'] : hole.yMax - hole.yMin
+        return judge('size', f, close(v, f.value, .06, .05), `opening ${m2(v)} ${f.dim === 'width' ? 'wide' : 'high'}`, `measured ${f.dim} ${m2(v)}, wanted ${m2(f.value)}`, { ...p, measured: v, wanted: f.value })
+      }
       const read1 = (bb, o) => {
         const flat = [spanOf(bb, 0), spanOf(bb, 2)], own = o && !whole ? o.size : [flat[0], spanOf(bb, 1), flat[1]]
         return { height: [spanOf(bb, 1)], width: flat, length: [Math.max(...flat, ...own)], thickness: [Math.min(...own)], depth: [...flat, spanOf(bb, 1)], diameter: [Math.max(...flat)], radius: [Math.max(...flat) / 2], size: [Math.max(...own)] }[f.dim ?? 'size']
@@ -428,6 +433,10 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const height = o => gapUnder(ctx, o)
     if (w === 'tilted') { if (!m.facts.some(x => x.kind === 'angle')) judge('behaviour', f, all.some(o => (slopeOf(o) ?? 0) > 5), `${Math.max(...all.map(o => slopeOf(o) ?? 0)).toFixed(0)}°`, 'it is level', p); return }
     if (w === 'leaning') return read.relations.some(r => r.a === m && r.rel === 'against') ? null : judge('behaviour', f, all.some(o => upTilt(o) > 5), `tilted ${Math.max(...all.map(upTilt)).toFixed(0)}°`, 'it stands straight', p)
+    if (w === 'standing') { // only dominoes, bottles and the like can also lie down
+      if (/^(?:domino|bottle|pin|skittle|book|pillar|post|pole|cylinder|can|cup|mug|barrel)$/.test(m.noun)) judge('behaviour', f, all.every(o => o.size[1] >= .9 * Math.min(o.size[0], o.size[2]) && upTilt(o) < 10), 'upright', 'it is lying down', p)
+      return
+    }
     if (w === 'wrecking') { if (!joints.length) row('behaviour', f, 'unchecked', 'a wrecking ball normally hangs, and this one does not', p); return }
     if (w === 'hanging') return judge('behaviour', f, free.length > 0 && joints.some(j => { const o = all.find(q => q.id === j.a || q.id === j.b), other = ctx.items.find(q => q.id === (o.id === j.a ? j.b : j.a)); return other && other.pos[1] > o.pos[1] }) && free.some(o => height(o) > .02), 'hangs from a joint above it', !free.length ? 'it is fixed in place, not hanging' : 'nothing above holds it with a joint', p)
     if (w === 'swinging') return judge('behaviour', f, free.length > 0 && joints.length > 0, 'turns on a joint', !free.length ? 'it is fixed and cannot swing' : 'it has no joint to swing on', p)
@@ -458,7 +467,16 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   function touchesFixed(o) { const bb = worldAABB(o); return ctx.items.some(q => q !== o && !q.dynamic && aabbGap(bb, worldAABB(q)) < .02) }
 
   for (const r of read.relations) relation(r)
-  for (const d of read.distances) distance(d)
+  for (const d of read.distances) {
+    const before = rows.length
+    distance(d)
+    // "drops onto a trampoline from 3 m up" is about the ball. Try the main object before calling it wrong.
+    if (rows.slice(before).some(x => x.status === 'mismatch') && d.alt && things(d.alt).length) {
+      const first = rows.splice(before)
+      distance({ ...d, a: d.alt })
+      if (rows.length === before || rows.slice(before).some(x => x.status !== 'matches')) rows.splice(before, rows.length, ...first)
+    }
+  }
 
   function relation(r) {
     const text = read.tokens.slice(Math.min(r.a?.at ?? r.from, r.from), Math.max(r.b?.to ?? 0, r.b2?.to ?? 0, r.to)).map(x => x.t).join(' ')
@@ -577,7 +595,12 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   }
 
   function distance(d) {
-    const p = {}, a = bodies(d.a), list = things(d.a)
+    const p = {}
+    if (d.pick) {
+      const from = ctx.actor, v = things(d.a).filter(x => x.bodies.length && !x.bodies.includes(from)).map(x => distXZ(boxOf([x]).center, from.pos)), best = v.length ? v.reduce((x, y) => Math.abs(x - d.value) <= Math.abs(y - d.value) ? x : y) : 0
+      return judge('distance', d, v.some(x => close(x, d.value, .06, .15)), `one is ${m2(best)} away`, `the closest match is ${m2(best)} away, wanted ${m2(d.value)}`, { parts: ids(d.a) })
+    }
+    const a = bodies(d.a), list = things(d.a)
     const point = l => { const op = l.find(x => x.openings.length)?.openings[0]; const out = []; if (l.some(x => x.bodies.length)) out.push(boxOf(l.filter(x => x.bodies.length)).center); if (op) out.push([(op.xMin + op.xMax) / 2, (op.yMin + op.yMax) / 2, (op.zMin + op.zMax) / 2]); return out }
     if (!list.length || (d.b && !things(d.b).length)) return
     p.parts = [...ids(d.a), ...ids(d.b)]
@@ -604,6 +627,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       if (to.some(x => list.includes(x))) continue
       const values = point(list).flatMap(x => point(to).map(y => distXZ(x, y)))
       if (a.length && to.some(x => x.bodies.length)) values.push(aabbGap(boxOf(list.filter(x => x.bodies.length)), boxOf(to.filter(x => x.bodies.length))))
+      if (d.a.arrange && list.length > 1) values.push(Math.min(...list.filter(x => x.bodies.length).flatMap(x => point(to).map(y => distXZ(boxOf([x]).center, y)))))
       const v = values.reduce((x, y) => Math.abs(x - d.value) <= Math.abs(y - d.value) ? x : y)
       if (!best || Math.abs(v - d.value) < Math.abs(best.v - d.value)) best = { v, first: values[0], name: ref === 'actor' ? ctx.actor.name : ref.noun, to }
     }
