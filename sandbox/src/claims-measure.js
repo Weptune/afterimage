@@ -439,7 +439,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       return
     }
     if (w === 'wrecking') { if (!joints.length) row('behaviour', f, 'unchecked', 'a wrecking ball normally hangs, and this one does not', p); return }
-    if (w === 'hanging') return judge('behaviour', f, free.length > 0 && joints.some(j => { const o = all.find(q => q.id === j.a || q.id === j.b), other = ctx.items.find(q => q.id === (o.id === j.a ? j.b : j.a)); return other && other.pos[1] > o.pos[1] }) && free.some(o => height(o) > .02), 'hangs from a joint above it', !free.length ? 'it is fixed in place, not hanging' : 'nothing above holds it with a joint', p)
+    if (w === 'hanging') return judge('behaviour', f, free.length > 0 && joints.some(j => { const o = all.find(q => q.id === j.a || q.id === j.b), other = ctx.items.find(q => q.id === (o.id === j.a ? j.b : j.a)); return other && worldAABB(other).max[1] > o.pos[1] + .1 }) && free.some(o => height(o) > .02), 'hangs from a joint above it', !free.length ? 'it is fixed in place, not hanging' : 'nothing above holds it with a joint', p)
     if (w === 'swinging') return judge('behaviour', f, free.length > 0 && joints.length > 0, 'turns on a joint', !free.length ? 'it is fixed and cannot swing' : 'it has no joint to swing on', p)
     if (w === 'spinning') return judge('behaviour', f, free.some(o => (o.spin ?? []).some(v => Math.abs(v) > .2)) || (joints.some(j => j.type === 'hinge') && free.length > 0), 'can spin', 'nothing makes it spin', p)
     if (w === 'falling') return judge('behaviour', f, free.length > 0 && free.some(o => height(o) > .2), 'starts in the air', free.length ? 'it is already resting' : 'it is fixed and cannot fall', p)
@@ -454,7 +454,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), said = [m.text, ...m.facts.map(f => f.text), ...read.relations.filter(r => r.a === m).map(r => r.rel)].join(' ')
     if (/hang|swing|fall|float|fly|above|over|air|suspend|swung|drop|across|throw/.test(said) || info?.joint || jointsOf(ctx, [{ bodies: all }]).length) return
     if (all.length > 1 && info?.many) { if (Math.min(...all.map(o => gapUnder(ctx, o))) > .06) row('placement', m, 'mismatch', `the whole ${m.noun} floats ${m2(Math.min(...all.map(o => gapUnder(ctx, o))))} above anything`, p); return }
-    if (read.relations.some(r => (r.a === m || r.alt === m) && /slope|at_top|at_air/.test(r.rel))) return
+    if (read.relations.some(r => (r.a === m || r.alt === m) && (/slope|at_top|at_air/.test(r.rel) || (r.rel === 'on' && NOUNS.get(r.b?.noun)?.slope)))) return
     if (read.distances.some(d => d.a === m && /above|below/.test(d.rel ?? ''))) return
     const wallMounted = /^(?:shelf|ledge|platform|stage|beam|girder|rail|hoop|basket|target|bridge|deck|window|slot|opening|hole)$/.test(m.noun)
     for (const o of all) {
@@ -514,7 +514,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       return f ? [f[0] - ctx.actor.pos[0], f[2] - ctx.actor.pos[2]] : [1, 0]
     }
     switch (r.rel) {
-      case 'with': if (!info?.flat || info.wall || info.slope || info.steps || info.joint || info.springy || /^(?:crate|box|cube|block|car|truck|pillar|platform|post|bridge)$/.test(r.b.noun) || info.kinds.length === 1 && info.kinds[0] === 'Cylinder') return null
+      case 'with': if (has(m, 'hanging') || !info?.flat || info.wall || info.slope || info.steps || info.joint || info.springy || /^(?:crate|box|cube|block|car|truck|pillar|platform|post|bridge)$/.test(r.b.noun) || info.kinds.length === 1 && info.kinds[0] === 'Cylinder') return null
         return NOUNS.get(m.noun)?.many && a.length > 1 ? null : m.noun === 'leg' ? null : ownRest(a, b)
       case 'on':
         if (a.some(o => b.includes(o))) return { ok: null, detail: 'one is a part of the other' }
