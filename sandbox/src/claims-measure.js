@@ -174,7 +174,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), list = things(m), all = bodies(m), p = { parts: ids(m) }
     if (!list.length) {
       if (DEVICES.has(m.noun) && DEVICES.get(m.noun).test(devices)) row('object', m, 'matches', `the scene has a working ${m.noun}`)
-      else if ((!info && m.claimed) || /^(?:hole|gap|crack|notch)$/.test(m.noun)) row('object', m, 'unchecked', `Afterimage does not know how to measure "${m.noun}"`)
+      else if ((!info && (m.claimed || m.after)) || /^(?:hole|gap|crack|notch)$/.test(m.noun)) row('object', m, 'unchecked', `Afterimage does not know how to measure "${m.noun}"`)
       else row('object', m, 'mismatch', `nothing in the scene is a ${m.noun}`)
       continue
     }
@@ -192,6 +192,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     else if (many && n === 1) row('count', m, 'matches', solid.length ? `built from ${all.length} part${all.length === 1 ? '' : 's'}` : 'opening found', p)
     else if (!solid.length) row('count', m, n == null || list.length === n ? 'matches' : 'mismatch', `${list.length} opening${list.length === 1 ? '' : 's'}`, p)
     else if (many && n > 1 && (found > n || info?.hollow)) row('count', m, 'unchecked', `${found} parts, so Afterimage cannot tell where one ${m.noun} ends`, p)
+    else if ((!info && n == null && found) || (n === 1 && info?.flat && found > 1 && all.every(o => !o.dynamic) && m.claimed && list.length > 1 && !extra.length)) row('count', m, 'unchecked', `${found} separate part${found === 1 ? '' : 's'}, so Afterimage cannot tell if this is what "${m.text}" means`, p)
     else {
       const want = n ?? `at least ${min}`, ok = n != null ? found === n : found >= min
       const dup = solid.length - distinct.length
@@ -515,7 +516,10 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     switch (r.rel) {
       case 'with': if (!info?.flat || info.wall || info.slope || info.steps || info.joint || info.springy || /^(?:crate|box|cube|block|car|truck|pillar|platform|post|bridge)$/.test(r.b.noun) || info.kinds.length === 1 && info.kinds[0] === 'Cylinder') return null
         return NOUNS.get(m.noun)?.many && a.length > 1 ? null : m.noun === 'leg' ? null : ownRest(a, b)
-      case 'on': return info?.steps || info?.slope ? rel('on_slope') : ownRest(a, b)
+      case 'on':
+        if (a.some(o => b.includes(o))) return { ok: null, detail: 'one is a part of the other' }
+        if (info?.wall && !ownRest(a, b).ok) { const side = a.every(o => b.some(q => aabbGap(worldAABB(o), worldAABB(q)) < .05)); return { ok: side, detail: side ? 'fixed to its side' : 'it does not touch it' } }
+        return info?.steps || info?.slope ? rel('on_slope') : ownRest(a, b)
       case 'slope': return info?.slope || info?.steps || b.some(o => (slopeOf(o) ?? 0) > 5) ? rel('on_slope') : { ok: null, detail: `"${r.b.noun}" has no slope to follow` }
       case 'in_front_of': case 'behind':
         if (m && things(m).some(x => x.bodies.includes(ctx.actor))) return { ok: null, detail: 'front and behind are seen from the launch object itself' }
@@ -526,7 +530,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       case 'touching': return rel('next_to', b, { maxGap: .03 })
       case 'between': return b.length > 1 || b2.length ? rel('between', !b2.length && b.length > 1 ? [b[0]] : b, {}) && betweenAll(a, b, b2) : { ok: null, detail: 'two ends are needed' }
       case 'inside': case 'in': case 'outside':
-        if (r.rel === 'in' && info?.flat && !info.wall) return ownRest(a, b)
+        if (r.rel === 'in' && info?.flat && !info.wall) { const x = ownRest(a, b); return x.ok || info.level ? x : { ok: null, detail: `Afterimage does not measure "in" for a ${r.b.noun}` } }
         if (info?.hollow || info?.open || r.b?.arrange || b.length > 1 || r.rel !== 'in') { const res = rel(r.rel === 'in' ? 'inside' : r.rel); return res }
         return { ok: null, detail: `Afterimage does not measure "in" for a ${r.b?.noun}` }
       case 'above': case 'below': return rel(r.rel)
@@ -606,6 +610,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     p.parts = [...ids(d.a), ...ids(d.b)]
     if (d.floor || d.rel === 'above' || d.rel === 'below') {
       if (!a.length) return row('distance', d, 'unchecked', 'no solid part to measure', p)
+      if (!d.floor && !things(d.b).some(x => x.bodies.length)) return row('distance', d, 'unchecked', 'it is not clear what this is measured from', p)
       const up = d.floor ? Math.min(...a.map(lowest)) : d.rel === 'above' ? boxOf(list).min[1] - boxOf(things(d.b)).max[1] : boxOf(things(d.b)).min[1] - boxOf(list).max[1]
       const centre = d.floor ? boxOf(list).center[1] : Math.abs(boxOf(list).center[1] - boxOf(things(d.b)).center[1])
       return judge('distance', d, close(up, d.value, .06, .08) || close(centre, d.value, .06, .08), `${m2(up)} ${d.rel ?? 'above the floor'}`, `measured ${m2(up)}, wanted ${m2(d.value)}`, { ...p, measured: up, wanted: d.value })
