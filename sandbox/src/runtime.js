@@ -37,13 +37,14 @@ export class Simulation extends RigidSimulation {
   step(grab){
     if(!this.motion)return super.step(grab)
     this.frames.length=this.cursor+1
+    const baseStep=(this.offset+this.cursor)*2
     for(let k=0;k<2;k++){
       if(grab){
         const b=this.bodies.get(grab.id)
         b.setLinvel(grab.target.clone().sub(b.translation()).multiplyScalar(16).clampLength(0,24),true)
         b.setAngvel({x:0,y:0,z:0},true)
       }
-      this.motion(this.world.timestep)
+      this.motion(this.world.timestep,(baseStep+k)*this.world.timestep)
       this.world.step()
     }
     this.record()

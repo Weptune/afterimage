@@ -4,6 +4,7 @@ import {space,vector,degrees,orientation} from './coordinates.js'
 import {fields,validateContext} from './context.js'
 import {packAssets,unpackAssets} from './import.js'
 import {validate} from './document.js'
+import {syncLiveApertures} from './apertures.js'
 
 export const format='afterimage-world'
 const optional=(o,k)=>o[k]===undefined?{}:{[k]:o[k]}
@@ -40,6 +41,7 @@ export function project(world,assets){
   const scene=structuredClone({name:world.name,gravity:-world.gravity[1],floor:world.floor,items,
     ...optional(world,'systems'),...optional(world,'context')})
   validate(scene,assets)
+  syncLiveApertures(scene)
   return scene
 }
 

@@ -1,4 +1,5 @@
 import {halton,launches} from './branches.js'
+import {resolveLiveApertures} from './apertures.js'
 
 const rad=Math.PI/180
 const clip=(x,min,max)=>Math.max(min,Math.min(max,x))
@@ -10,8 +11,69 @@ function aimPoints(world,goal){
   const origin=world.items[goal.actor].pos
   const result=[]
   for(const r of goal.rules){
-    if(r.kind==='avoid'||r.kind==='avoidAll')continue
-    const ids=r.targets||(r.target==null?[]:[r.target])
+    if(r.kind==='avoid'||r.kind==='avoidAll'||r.kind==='avoidAperture')continue
+    if(r.kind==='inside'&&r.bounds){
+      const b=r.bounds
+      const cx=(b.xMin+b.xMax)*.5, cy=b.yMax+.45, cz=(b.zMin+b.zMax)*.5
+      const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
+      result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      continue
+    }
+    if(r.kind==='through'&&r.apertures?.length){
+      const list=resolveLiveApertures(world)
+      const ap=list.find(a=>a.id===r.apertures[0]&&a.valid!==false)
+      if(ap){
+        const ax=ap.axis??0
+        const cx=ax===0?ap.plane:(ap.xMin+ap.xMax)*.5
+        const cy=ax===1?(ap.plane+.55):(ap.yMin+ap.yMax)*.5
+        const cz=ax===2?ap.plane:(ap.zMin+ap.zMax)*.5
+        const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      }
+      continue
+    }
+    if(r.kind==='crossGap'){
+      const ax=r.axis??0,dir=r.dir??1
+      const farCoord=dir>=0?(Math.max(r.gapMin,r.gapMax)+.8):(Math.min(r.gapMin,r.gapMax)-.8)
+      const cx=ax===0?farCoord:origin[0], cz=ax===2?farCoord:origin[2]
+      const x=cx-origin[0], y=(r.groundY??0)+1.2-origin[1], z=cz-origin[2]
+      result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      continue
+    }
+    if(r.kind==='offSupport'||r.kind==='onSurface'){
+      const subjList=Array.isArray(r.subjects)&&r.subjects.length?r.subjects:(r.subject!=null?[r.subject]:[])
+      const focusIds=subjList.filter(idx=>idx!==goal.actor)
+      if(!focusIds.length){
+        const fallback=typeof r.surface==='number'?r.surface:r.support
+        if(fallback!=null)focusIds.push(fallback)
+      }
+      for(const idx of focusIds.slice(0,4)){
+        const item=world.items[idx]
+        if(!item)continue
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
+    if(r.kind==='chain'&&Array.isArray(r.sequence)&&r.sequence.length){
+      const nextIdx=r.sequence.find(i=>i!==goal.actor)
+      if(nextIdx!=null&&world.items[nextIdx]){
+        const item=world.items[nextIdx]
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
+    if(r.kind==='afterEvent'){
+      for(const idx of [r.subject,r.target]){
+        const item=world.items[idx]
+        if(!item)continue
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
+    const ids=r.kind==='chain'&&r.via!=null?[r.via,...(r.targets||[])]:(r.targets||(r.target==null?[]:[r.target]))
     const points=ids.map(i=>{
       const item=world.items[i]
       const [x,y,z]=item.pos.map((v,j)=>v-origin[j])

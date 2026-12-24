@@ -1,0 +1,613 @@
+[
+  {
+    "id": "ho_01",
+    "prompt": "A green ball, a wall 2.5 m tall and a target behind it. Hit the target without touching the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSize": [{ "nameRe": "wall", "axis": 1, "min": 2.25, "max": 2.75 }],
+      "requiredRelations": [{ "aRe": "wall", "bRe": "actor", "cRe": "target", "rel": "between_x" }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true,
+      "goalMustInclude": "avoid|without"
+    }
+  },
+  {
+    "id": "ho_02",
+    "prompt": "A bowling alley with 10 pins and a heavy blue ball. Knock over all the pins.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_03",
+    "prompt": "A billiards table with 6 balls. Pocket the red ball in the corner pocket.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 6, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "pocket", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_04",
+    "prompt": "A wooden table with a mug near the edge and a ball. Knock the mug off the table.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "mug|cup", "min": 1, "dynamic": true }, { "nameRe": "table|top", "min": 1 }],
+      "requiredRelations": [{ "aRe": "mug|cup", "bRe": "table|top", "rel": "above" }],
+      "requiredActor": { "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_05",
+    "prompt": "A soccer pitch with a goal and a moving goalie. Score a goal.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "goalie|keeper|goalkeeper", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "requiredSystems": { "minMovers": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_06",
+    "prompt": "A basketball rim 4 m away and an orange ball. Shoot the ball through the hoop.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "hoop", "min": 1 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "hoop|backboard|rim", "min": 3.0, "max": 5.2 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_07",
+    "prompt": "A long tunnel 9 m long with a red ball and a target at the far end. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "tunnel", "min": 3 }, { "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "tunnel", "min": 1 }],
+      "requiredSize": [{ "nameRe": "tunnel", "axis": 0, "min": 7.5, "max": 10.5 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_08",
+    "prompt": "Lunar gravity, a ball and a target 12 m away. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredGravity": [1.2, 2.2],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 10.2, "max": 13.8 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_09",
+    "prompt": "A ball rolling down a ramp into a stack of 6 boxes. Knock over the stack.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 1 }, { "kind": "Box", "min": 6, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_10",
+    "prompt": "A windy bridge across a gap, a heavy ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minFields": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 3.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_11",
+    "prompt": "A pinball machine with 5 bumpers. Hit all the bumpers.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bumper", "min": 5 }],
+      "requiredBounceMin": [{ "nameRe": "bumper", "min": 0.85 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_12",
+    "prompt": "A truck on an icy road heading toward a concrete wall. Stop before the wall.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "truck|car", "min": 1, "dynamic": true }, { "nameRe": "wall", "min": 1 }, { "nameRe": "ice|icy|road", "min": 1 }],
+      "requiredFrictionMax": [{ "nameRe": "ice|icy|road", "max": 0.12 }],
+      "requiredActor": { "nameRe": "truck|car", "dynamic": true },
+      "goalMustCompile": true,
+      "goalMustInclude": "avoid|without"
+    }
+  },
+  {
+    "id": "ho_13",
+    "prompt": "Two connected rooms with a doorway between them, a blue ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "wall|room", "min": 4 }],
+      "requiredOpenings": [{ "kindRe": "doorway", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_14",
+    "prompt": "A staircase of 5 steps with a yellow ball at the top. Roll the ball to the bottom.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "step|stair", "min": 5 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minY": 0.8 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_15",
+    "prompt": "A seesaw with a heavy crate on one end and a small ball on the other. Launch the ball.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Box", "min": 2, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "dynamic": true, "minMass": 4.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_16",
+    "prompt": "A wrecking ball next to a 8-block tower. Knock over the blocks.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "block|box", "min": 8, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_17",
+    "prompt": "A trampoline and a red ball aiming for a target on a tall platform. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "trampoline", "min": 1 }, { "nameRe": "platform", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredBounceMin": [{ "nameRe": "trampoline", "min": 0.9 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_18",
+    "prompt": "A hanging pendulum in front of a line of 6 dominoes. Knock over all the dominoes.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "domino", "min": 6, "dynamic": true }, { "nameRe": "pendulum|bob|paddle", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_19",
+    "prompt": "A ball passing between two sliding walls toward a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 2 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minMovers": 2 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_20",
+    "prompt": "A row of 8 dominoes and a red ball. Knock over all the dominoes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "domino", "min": 8, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_21",
+    "prompt": "A windmill spinning in front of a target, with a launch ball. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "blade|windmill", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_22",
+    "prompt": "A ring of 8 dominoes surrounding a target and a ball outside. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "domino", "min": 8, "dynamic": true }, { "nameRe": "target", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_23",
+    "prompt": "A 3x3 grid of boxes and a heavy ball. Move at least 4 boxes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "block|box", "min": 9, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 3.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_24",
+    "prompt": "A red ball, a wall 1.5 m tall and a target 7 m away. Hit the target without touching the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSize": [{ "nameRe": "wall", "axis": 1, "min": 1.3, "max": 1.7 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 5.8, "max": 8.2 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true,
+      "goalMustInclude": "avoid|without"
+    }
+  },
+  {
+    "id": "ho_25",
+    "prompt": "On Mars, a ball and a target 11 m away. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredGravity": [3.3, 4.1],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 9.5, "max": 12.5 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_26",
+    "prompt": "A room with a doorway, a red ball and a yellow target. Hit the target through the doorway.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "doorway", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true,
+      "goalMustInclude": "doorway"
+    }
+  },
+  {
+    "id": "ho_27",
+    "prompt": "A wooden desk with a stack of 4 boxes on top and a ball. Knock over the boxes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Box", "min": 4, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "desk|table|top", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_28",
+    "prompt": "A maze with a blue ball and a target. Hit the target through the maze.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "wall|barrier|maze", "min": 3 }],
+      "requiredOpenings": [{ "kindRe": "doorway|gap|maze", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true,
+      "honestUnsolvableSingleLaunch": true
+    }
+  },
+  {
+    "id": "ho_29",
+    "prompt": "A basketball hoop 7 m away on the Moon and a ball. Throw the ball through the hoop.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "hoop", "min": 1 }],
+      "requiredGravity": [1.2, 2.2],
+      "requiredDistance": [{ "from": "actor", "toRe": "hoop|backboard|rim", "min": 5.5, "max": 8.5 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_30",
+    "prompt": "A bowling lane with 10 pins on Mars and a heavy ball. Knock over all the pins.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 10, "dynamic": true }],
+      "requiredGravity": [3.3, 4.1],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_31",
+    "prompt": "A kayak paddling across a lake.",
+    "checks": {
+      "expectRefusal": { "category": "water_buoyancy", "reasonRe": "water|lake|fluid|buoyancy" }
+    }
+  },
+  {
+    "id": "ho_32",
+    "prompt": "A ceramic mug falling off a counter and shattering into shards.",
+    "checks": {
+      "expectRefusal": { "category": "breakage_destruction", "reasonRe": "shatter|break|fracture|shard" }
+    }
+  },
+  {
+    "id": "ho_33",
+    "prompt": "A linen tablecloth draped over a table. Pull the cloth out from under the plates.",
+    "checks": {
+      "expectRefusal": { "category": "cloth", "reasonRe": "cloth|fabric|tablecloth|drape|soft" }
+    }
+  },
+  {
+    "id": "ho_34",
+    "prompt": "A robotic gripper picking up a cylinder from a moving conveyor belt.",
+    "checks": {
+      "expectRefusal": { "category": "actuated_machinery", "reasonRe": "robot|gripper|conveyor|actuated" }
+    }
+  },
+  {
+    "id": "ho_35",
+    "prompt": "A quadcopter hovering above a landing pad in crosswind.",
+    "checks": {
+      "expectRefusal": { "category": "actuated_vehicle", "reasonRe": "quadcopter|drone|actuated|hover" }
+    }
+  },
+  {
+    "id": "ho_36",
+    "prompt": "A swimming pool filled with water and a beach ball floating on top.",
+    "checks": {
+      "expectRefusal": { "category": "water_buoyancy", "reasonRe": "water|pool|fluid|buoyancy|float" }
+    }
+  },
+  {
+    "id": "ho_37",
+    "prompt": "A soft memory-foam pillow dropping onto a bed.",
+    "checks": {
+      "expectRefusal": { "category": "soft_body", "reasonRe": "soft|foam|pillow|deform|cloth" }
+    }
+  },
+  {
+    "id": "ho_38",
+    "prompt": "A brick wall hit by a cannonball, cracking and crumbling into rubble.",
+    "checks": {
+      "expectRefusal": { "category": "breakage_destruction", "reasonRe": "crack|crumble|break|fracture|rubble|destroy" }
+    }
+  },
+  {
+    "id": "ho_39",
+    "prompt": "A crane truck driving into a warehouse and lifting a pallet with its forks.",
+    "checks": {
+      "expectRefusal": { "category": "actuated_vehicle", "reasonRe": "forklift|crane|vehicle|actuated|lift" }
+    }
+  },
+  {
+    "id": "ho_40",
+    "prompt": "A candle melting a block of wax into liquid drops.",
+    "checks": {
+      "expectRefusal": { "category": "thermal_fluid", "reasonRe": "melt|liquid|fluid|heat|thermal" }
+    }
+  },
+  {
+    "id": "ho_41",
+    "prompt": "A ball and a stack of 4 boxes on the ground. Knock over the boxes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Box", "min": 4, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_42",
+    "prompt": "A ramp and a target 7 m away with a red ball. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Ramp", "min": 1 }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }],
+      "requiredDistance": [{ "from": "actor", "toRe": "target", "min": 5.5, "max": 8.5 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_43",
+    "prompt": "A windy bridge with a wall 1.5 m tall in the middle, a ball and a target. Hit the target without touching the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bridge|deck", "min": 1 }, { "nameRe": "wall", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredSystems": { "minFields": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_44",
+    "prompt": "Two bowling lanes side by side with 6 pins each and a red ball.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "pin|domino", "min": 12, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_45",
+    "prompt": "A ball bouncing off two trampolines in a row to reach a high ledge.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "trampoline", "min": 2 }, { "nameRe": "ledge|platform|target", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_46",
+    "prompt": "A staircase of 7 steps with a ball at the top and a target at the bottom. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "step|stair", "min": 7 }, { "nameRe": "target|pad", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minY": 1.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_47",
+    "prompt": "A long tunnel with two moving walls inside it, a ball and a target. Hit the target.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "tunnel", "min": 3 }, { "nameRe": "target", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "tunnel", "min": 1 }],
+      "requiredSystems": { "minMovers": 2 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_48",
+    "prompt": "A ball on a shelf 2 m high rolling off to hit a target on the floor 5 m away.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "shelf|platform", "min": 1 }, { "nameRe": "target", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minY": 1.7 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_49",
+    "prompt": "A hockey rink with icy floor, a goal and a moving goalie. Score a goal.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "ice|icy|rink|pitch", "min": 1 }, { "nameRe": "goalie|keeper", "min": 1, "dynamic": true }],
+      "requiredFrictionMax": [{ "nameRe": "ice|icy|rink|pitch", "max": 0.12 }],
+      "requiredOpenings": [{ "kindRe": "goal", "min": 1 }],
+      "requiredSystems": { "minMovers": 1 },
+      "requiredActor": { "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_50",
+    "prompt": "A heavy ball, a thin domino row of 5 dominoes, and a yellow target at the end. Hit the target via the dominoes.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "domino", "min": 5, "dynamic": true }, { "nameRe": "target", "min": 1 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 3.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_51",
+    "prompt": "A pinball table on the Moon with 3 bumpers. Hit all the bumpers.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "bumper", "min": 3 }],
+      "requiredGravity": [1.2, 2.2],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_52",
+    "prompt": "A kitchen table with 3 cups near the edge and a ball. Knock the cups off.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "cup", "min": 3, "dynamic": true }, { "nameRe": "table|top", "min": 1 }],
+      "requiredActor": { "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_53",
+    "prompt": "A car on an icy road 10 m from a wall. Stop before the wall.",
+    "checks": {
+      "requiredMatches": [{ "nameRe": "car", "min": 1, "dynamic": true }, { "nameRe": "wall", "min": 1 }, { "nameRe": "ice|icy|road", "min": 1 }],
+      "requiredFrictionMax": [{ "nameRe": "ice|icy|road", "max": 0.12 }],
+      "requiredActor": { "nameRe": "car", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_54",
+    "prompt": "A wrecking ball swinging into a stack of 5 heavy blocks. Move at least 3 blocks.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "block|box", "min": 5, "dynamic": true }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 4.0 },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_55",
+    "prompt": "Two rooms joined by a doorway with a pendulum hanging in the second room and a target behind it.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "target", "min": 1 }, { "nameRe": "pendulum|bob|paddle", "min": 1 }],
+      "requiredOpenings": [{ "kindRe": "doorway", "min": 1 }],
+      "requiredSystems": { "minJoints": 1 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_56",
+    "prompt": "A heavy ball, a wall 2 m tall, and a row of 4 dominoes behind the wall. Knock over all the dominoes without touching the wall.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 1 }, { "nameRe": "domino", "min": 4, "dynamic": true }],
+      "requiredSize": [{ "nameRe": "wall", "axis": 1, "min": 1.8, "max": 2.2 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minMass": 3.0 },
+      "goalMustCompile": true,
+      "goalMustInclude": "avoid|without"
+    }
+  },
+  {
+    "id": "ho_57",
+    "prompt": "A pool table with 5 balls and a corner pocket on Mars. Hit the red ball into the corner pocket.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 5, "dynamic": true }],
+      "requiredOpenings": [{ "kindRe": "pocket", "min": 1 }],
+      "requiredGravity": [3.3, 4.1],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_58",
+    "prompt": "A ball between two moving walls and a basketball hoop behind them. Throw the ball through the hoop.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "wall", "min": 2 }],
+      "requiredOpenings": [{ "kindRe": "hoop", "min": 1 }],
+      "requiredSystems": { "minMovers": 2 },
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_59",
+    "prompt": "A tower of 4 cylinders on a round pedestal and a ball. Knock over the cylinders.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }, { "kind": "Cylinder", "min": 4, "dynamic": true }],
+      "requiredActor": { "kind": "Ball", "dynamic": true },
+      "goalMustCompile": true
+    }
+  },
+  {
+    "id": "ho_60",
+    "prompt": "A spiral slide corkscrewing down three turns with a ball at the top. Reach the bottom.",
+    "checks": {
+      "requiredKinds": [{ "kind": "Ball", "min": 1, "dynamic": true }],
+      "requiredMatches": [{ "nameRe": "spiral|slide|chute|ramp", "min": 4 }],
+      "requiredActor": { "kind": "Ball", "dynamic": true, "minY": 1.2 },
+      "goalMustCompile": true
+    }
+  }
+]

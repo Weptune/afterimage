@@ -363,6 +363,8 @@ def rollout_tracks_c(
 
     lib = None
     if any_fx:
+        if any(f is not None and f.sealed is not None for f in fx_list):
+            raise ValueError("Sealed stateful effects must run on reference CPU Python callback, not stateless C table.")
         try:
             lib = load_passive_dll()
         except (FileNotFoundError, OSError, RuntimeError):

@@ -7,6 +7,7 @@
     "build": "node build.mjs",
     "start": "npm run build && node serve.mjs",
     "test:showcase": "npm run build && node showcase.test.mjs",
+    "test:builder": "npm run build && node builder.test.mjs",
     "test:screen": "npm run build && node screen.test.mjs",
     "benchmark:screen": "node pilot/screen/compare.mjs",
     "check:gpu-laptop": "node pilot/screen/laptop.mjs",
@@ -80,7 +81,7 @@
     "benchmark:delivery": "node pilot/unfamiliar/delivery-v2/collect.mjs && node pilot/unfamiliar/delivery-v2/build.mjs && npm run check:delivery && node pilot/unfamiliar/delivery-v2/review.mjs",
     "check:delivery": "node pilot/unfamiliar/delivery-v2/test.mjs && node pilot/unfamiliar/delivery-v2/evaluate.mjs",
     "test:world": "node interchange.test.mjs && node interchange.browser.test.mjs",
-    "test": "npm run build && npm run test:world && node physics.test.mjs && node scene.test.mjs && node systems.test.mjs && node test.mjs && node mechanisms.test.mjs && node explore.test.mjs && node goal.test.mjs"
+    "test": "npm run build && npm run test:world && node physics.test.mjs && node ramp-preflight.test.mjs && node scene.test.mjs && node systems.test.mjs && node test.mjs && node mechanisms.test.mjs && node explore.test.mjs && node goal.test.mjs && node builder.test.mjs && node procedural-verify.test.mjs && node scene-ir.test.mjs && node scene-writers.test.mjs && node flip-search.test.mjs && node goal-checks.test.mjs && node claims.test.mjs && node ai-flow.test.mjs && node benchmark-faithfulness.test.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.12.0",
