@@ -167,7 +167,7 @@ function contradictions(goalText, rules, ctx) {
     [/\bthrough\b/, 'go through something', ['through']],
   ].find(([re]) => re.test(wanted))
   if (verbs && !has(...verbs[2])) return [...out, `Goal contradiction: something must ${verbs[1]}, but the check only tests "${kinds}".`]
-  if (/\b(?:knock|tip)\b[^.]*\bover\b(?!\s+(?:the|a)\s+(?:line|edge|wall|fence))|\btopple/.test(wanted) && !has('topple')) return [...out, `Goal contradiction: something must fall over, but the check only tests "${kinds}".`]
+  if (/\b(?:knock|tip)\b[^.]*\bover\b(?!\s+(?:the|a)\s+(?:line|edge|wall|fence))|\btopple/.test(wanted) && !has('topple') && !(has('offSupport') && /\b(?:stack|tower|pile)\b/.test(wanted))) return [...out, `Goal contradiction: something must fall over, but the check only tests "${kinds}".`]
   for (const r of act) if (r.kind === 'topple' && r.value < 45) out.push(`Goal contradiction: tilting ${r.value}° is not falling over.`)
   // How many
   const all = /\b(?:all|every|each|both)\b/.test(wanted), group = act.filter(r => (r.targets ?? r.subjects)?.length || r.count != null)

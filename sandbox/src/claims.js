@@ -36,6 +36,8 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
   if (!read.mentions.length) rows.push({ kind: 'word', text: sceneText.slice(0, 80), status: 'unchecked', detail: 'Afterimage found no object it knows in this sentence', parts: [] })
   if (sceneText.length > MAX_CHARS) rows.push({ kind: 'word', text: 'the end of a long sentence', status: 'unchecked', detail: `only the first ${MAX_CHARS} characters were read`, parts: [] })
 
+  if (world.items.length > ctx.items.length) rows.push({ kind: 'count', text: 'a very large scene', status: 'unchecked', detail: `only the first ${ctx.items.length} of ${world.items.length} parts were measured`, parts: [] })
+
   // Claims are pointers. A pointer to a part that is not there is an error; a phrase that is not yours is ignored.
   const remarks = []
   for (const c of claims) {
