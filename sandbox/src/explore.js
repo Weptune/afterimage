@@ -12,6 +12,7 @@ import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveE
 import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
 import { findFirstContactDifference } from './compare-replay.js'
 import { ParallelStage3D } from './parallel-view3d.js'
+import { stopPlan } from './plan-view.js'
 import { setupDesignPanel } from './design-panel.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
@@ -1426,6 +1427,7 @@ export class Explorer {
     this.cfStage3d?.setFrame(f)
   }
   free(){
+    stopPlan()
     this.cancelCf()
     this.design?.free()
     this.design=null
