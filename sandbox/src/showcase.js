@@ -13,6 +13,7 @@ import {buildPrompt,starters,proceduralStarters,sceneExamples} from './world-pro
 import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} from './counterfactual.js'
 import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
 import {Explorer} from './explore.js'
+import {EFFECT_SCENES} from './scene-examples-effects.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
 import {$,icon,escape} from './ui.js'
@@ -464,14 +465,15 @@ function liveExample(){
   }
 }
 
-// Ready-made worlds for the start page. A scene example with a `feature` label
-// ("Rope", "Water") joins the list by itself, ahead of the older ones.
-const scene=e=>({name:e.name.split(' · ')[0],text:e.prompt,source:JSON.stringify(e.spec),feature:e.feature})
+// Ready-made worlds for the start page. The most striking come first, and an effect
+// scene that is not named here still joins after them.
+const scene=e=>({name:e.spec.name.split(' · ')[0],text:e.prompt,source:JSON.stringify(e.spec,null,2)})
 const plain=([name,text])=>({name,text,source:text})
 const example=id=>scene(sceneExamples.find(e=>e.id===id))
-export const featured=sceneExamples.filter(e=>e.feature).map(scene)
-const picks=[...featured,plain(starters[1]),example('basketball_hoop'),example('trampoline_platform'),
-  plain(proceduralStarters[0]),plain(proceduralStarters[3]),plain(starters[5])]
+const lead=['pool_float','rope_wrecker','belt_and_pad','magnet_catch','button_gate']
+const place=e=>(lead.indexOf(e.id)+1||lead.length+1)
+export const featured=[...EFFECT_SCENES].sort((a,b)=>place(a)-place(b)).map(scene)
+const picks=[...featured,plain(starters[1]),example('basketball_hoop')]
 // The start page. Editor pages opened with a # address skip it.
 export function setupFront({describe:describeWorld,begin}){
   const body=document.body,labs=$('labs')
@@ -488,9 +490,9 @@ export function setupFront({describe:describeWorld,begin}){
   }
   $('frontStart').onclick=describeWorld
   $('frontEditor').onclick=leave
-  $('frontList').replaceChildren(...picks.map(({name,text,source,feature})=>{
+  $('frontList').replaceChildren(...picks.map(({name,text,source})=>{
     const li=document.createElement('li'),b=document.createElement('button')
-    b.innerHTML='<b>'+escape(name)+(feature?' <i>'+escape(feature)+'</i>':'')+'</b><span>'+escape(text)+'</span>'
+    b.innerHTML='<b>'+escape(name)+'</b><span>'+escape(text)+'</span>'
     b.onclick=()=>begin(source)
     li.append(b)
     return li

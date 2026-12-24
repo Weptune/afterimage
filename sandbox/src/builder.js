@@ -86,10 +86,10 @@ export function setupBuilder(apply){
   const confirmChecksWrap=$('buildConfirmChecksWrap'),confirmChecksChk=$('buildConfirmChecks')
   const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
   const reqBanner=$('buildRequestBanner'),reqTextEl=$('buildRequestText'),clearReqBtn=$('buildClearRequest')
-  let view,plan,timer,lastJsonText='',lastErrorMsg='',activeRequestPrompt='',copied=false,settleIssue=null,aside='',lastBuilt,eager=false
+  let view,plan,timer,lastJsonText='',lastErrorMsg='',activeRequestPrompt='',copied=false,settleIssue=null,aside='',lastBuilt,eager=false,mine=false
   let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
   function syncRequestBanner(showForJson){
-    const show=Boolean(showForJson&&activeRequestPrompt)
+    const show=Boolean(showForJson&&activeRequestPrompt&&mine)
     reqBanner.hidden=!show
     if(!show)return
     if(plan?.claimReport)reqTextEl.innerHTML=renderHighlightedSentenceHtml(plan.claimReport,escape)
@@ -215,7 +215,8 @@ export function setupBuilder(apply){
     }else for(const c of cov?.items??[]){
       if(c.status==='built')good.push(c.text)
       else if(c.status==='assumed')notes.push(problem('','Assumed: '+c.text,'assumed'))
-      else if(c.status==='unchecked')notes.push(problem('',c.text,'unchecked'))
+      // The goal has its own line above, so one note about the missing comparison is enough.
+      else if(c.status==='unchecked'){if(c.kind!=='goal')notes.push(problem('',c.text+'. You have not written one here.','unchecked'))}
       else bad.push(problem(c.text,c.detail||'Not in the scene.'))
     }
     const title=bad.length?'<p class="matchTitle">'+(bad.length===1?'One thing does not match what you asked':bad.length+' things do not match what you asked')+'</p>':''
@@ -323,7 +324,7 @@ export function setupBuilder(apply){
     // An answer pasted into the first box belongs in the second.
     if(looksPasted(input.value.trim())){
       answer.value=input.value
-      input.value=activeRequestPrompt
+      input.value=mine?activeRequestPrompt:''
     }
     const isJson=answering()
     const txt=(isJson?answer:input).value.trim()
@@ -355,7 +356,7 @@ export function setupBuilder(apply){
     }
     try{
       if(!txt)throw Error('')
-      const next=buildPrompt(txt,effectiveSeed,{comparePrompt:isJson?activeRequestPrompt:''})
+      const next=buildPrompt(txt,effectiveSeed,{comparePrompt:isJson&&mine?activeRequestPrompt:''})
       // Run exact Rapier collider preflight before enabling Build!
       const rapierIssues=preflightRapier(next.world,{tol:0.006})
       if(rapierIssues.length){
@@ -408,11 +409,15 @@ export function setupBuilder(apply){
   function canvasVisible(on){
     for(const id of ['buildCanvas','orbitHint'])$(id).hidden=!on
   }
-  function fill(text,{clearRequest=false}={}){
+  // Only words the person wrote, or asked an assistant about, are held against an answer.
+  const samples=new Set([...starters,...proceduralStarters].map(s=>s[1]))
+  function fill(text,{clearRequest=false,sample=''}={}){
     copied=false
+    if(clearRequest||!looksPasted(text.trim()))mine=Boolean(text)&&!looksPasted(text.trim())&&!samples.has(text)
     answer.value=aside=''
     if(clearRequest)activeRequestPrompt=''
     input.value=text
+    if(sample){answer.value=text;input.value=sample}
     update()
     input.focus()
     input.setSelectionRange(0,0)
@@ -430,7 +435,7 @@ export function setupBuilder(apply){
   }
   copyAiBtn.onclick=()=>{
     copyText(buildAiAssistantPrompt(activeRequestPrompt),'Copied. Paste it to your assistant, then paste the answer below.')
-    copied=true
+    copied=mine=true
     syncSteps()
     answer.focus()
     answer.select()
@@ -476,11 +481,11 @@ export function setupBuilder(apply){
       procBox.append(button)
     }
   }
-  for(const {name,source} of featured){
+  for(const {name,text,source} of featured){
     const button=document.createElement('button')
     button.type='button'
     button.textContent=name
-    button.onclick=()=>fill(source,{clearRequest:true})
+    button.onclick=()=>fill(source,{clearRequest:true,sample:text})
     $('buildNew').append(button)
   }
   $('buildNew').hidden=!featured.length
@@ -536,8 +541,11 @@ export function setupBuilder(apply){
       if(box===input){
         copied=false
         // An answer belongs to the sentence it was written for.
-        if(answering()&&!looksPasted(input.value.trim())){aside=answer.value;answer.value=''}
-      }
+        if(!looksPasted(input.value.trim())){
+          mine=true
+          if(answering()){aside=answer.value;answer.value=''}
+        }
+      }else if(!mine)input.value=''
       edited(box)
     }
     box.onpaste=()=>{
