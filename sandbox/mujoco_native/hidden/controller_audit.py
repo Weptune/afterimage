@@ -813,7 +813,7 @@ def _extract_observed_matrix(
     if spec.get("mode") == "learned":
         from hidden.learned_policy import load_frozen_policy
         pol = load_frozen_policy(recipe, m)
-        return pol.extract_obs_arrays(qpos, qvel), pol.frame_skip
+        return pol.extract_obs_trajectory(m, qpos, qvel), pol.frame_skip
     obs_list = spec["observations_used"]
     if not obs_list:
         return None, 1
@@ -1280,7 +1280,7 @@ def run_counterfactual_audit(
             dict(
                 tick=ht,
                 ms=_to_ms(ht),
-                decisions=ht // frame_skip if frame_skip > 0 else ht,
+                decisions=len(range((-phase_off) % frame_skip, ht, frame_skip)),
                 frame_skip=frame_skip,
                 point_mj=[round(float(c), 5) for c in run_handover["xpos_track"][ht]] if run_handover["xpos_track"] is not None else None,
                 first_control_tick_vs_fixed=_first_diff_index(run_fixed["ctrl"], run_handover["ctrl"], tol),
@@ -1448,7 +1448,7 @@ def run_handover_sweep(
         rows.append(dict(
             handover_tick=ht,
             handover_ms=round(ht * dt_base * 1000.0, 2),
-            decisions=ht // frame_skip if frame_skip > 0 else ht,
+            decisions=len(range((-phase_off) % frame_skip, ht, frame_skip)),
             goal_ok=r_ho["goal"]["ok"] if r_ho["goal"] else None,
             primary_value=round(val, 4),
             loss=round(float(r_ho["goal"]["loss"]), 5) if r_ho["goal"] else None,
