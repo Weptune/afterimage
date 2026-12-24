@@ -1007,6 +1007,12 @@ class Session:
         else:
             self.last_recipe = None
             is_asset_err = bool(chk.get('asset_error'))
+            if not is_asset_err and rec_use.get('mode') == 'learned' and 'derived_inputs' not in rec_use:
+                from hidden.learned_policy import load_frozen_policy
+                if load_frozen_policy(rec_use, self.m).uses_derived_state:
+                    chk['reason'] = ('This run was saved by an older version, which gave the policy body positions and '
+                                     'sensor values from one step earlier. It still replays, but it cannot be audited. '
+                                     'Simulate again to audit it.')
             self.policy_provenance = dict(
                 available=False, verified=False, reason=chk['reason'],
                 recipe=None, start_tick=start_tick, steps=steps, key=int(self.key),
@@ -1060,6 +1066,14 @@ class Session:
         require(type(steps) is int and 1 <= steps <= 6000, f'Audit horizon must be between 1 and 6000 steps (got {steps}).')
         return start_tick, steps, recipe, self.samples[start_tick], eff_prov
 
+    def _recorded_span(self, prov):
+        """What was recorded over a captured controller's span. None for a custom experiment."""
+        if not prov.get('verified'):
+            return None
+        a, n = int(prov['start_tick']), int(prov['steps'])
+        return dict(ctrl=np.asarray(self.controls[a:a+n]),
+                    qpos={t-a:f['qpos'] for t,f in self.frames.items() if a<=t<=a+n})
+
     def audit_counterfactual(self, q):
         """Run paired Original vs Fixed Replay vs Reactive (+ optional Feedback Handover) audit."""
         from hidden.controller_audit import build_audit_identity, run_counterfactual_audit
@@ -1077,6 +1091,7 @@ class Session:
             handover_tick=handover_tick,
             include_full_traces=bool(q.get('include_full_traces', True)),
             collect_frames=bool(q.get('collect_frames', True)),
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1107,12 +1122,13 @@ class Session:
     def audit_sweep(self, q):
         """Discrete mass sweep reporting all 4 outcome regimes across fixed replay vs reactive feedback."""
         from hidden.controller_audit import DEFAULT_SWEEP_SCALES, build_audit_identity, run_counterfactual_sweep
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         require('body_id' in q, 'Provide body_id for counterfactual sweep.')
         scales = q.get('scales') or list(DEFAULT_SWEEP_SCALES)
         rules = q.get('rules') or None
         res = run_counterfactual_sweep(
             self.m, snapshot, start_tick, steps, recipe, int(q['body_id']), scales, rules=rules,
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1129,7 +1145,7 @@ class Session:
     def audit_handover_sweep(self, q):
         """Discrete feedback-handover sweep across policy decision timestamps (command substitution)."""
         from hidden.controller_audit import build_audit_identity, run_handover_sweep
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         intervention = q.get('intervention')
         require(isinstance(intervention, dict) and 'body_id' in intervention and 'scale' in intervention,
                 'Provide an intervention with body_id and scale.')
@@ -1137,7 +1153,7 @@ class Session:
         rules = q.get('rules') or None
         res = run_handover_sweep(
             self.m, snapshot, start_tick, steps, recipe, intervention,
-            handover_ticks=handover_ticks, rules=rules,
+            handover_ticks=handover_ticks, rules=rules, recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1154,7 +1170,7 @@ class Session:
     def audit_stability(self, q):
         """Check numerical sensitivity across 1x / 2x / 4x integration frequencies at a frozen controller period."""
         from hidden.controller_audit import DEFAULT_STABILITY_FACTORS, build_audit_identity, run_counterfactual_stability
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         intervention = q.get('intervention')
         require(isinstance(intervention, dict) and 'body_id' in intervention and 'scale' in intervention,
                 'Provide an intervention with body_id and scale.')
@@ -1164,6 +1180,7 @@ class Session:
         res = run_counterfactual_stability(
             self.m, snapshot, start_tick, steps, recipe, intervention,
             factors=factors, rules=rules, handover_tick=handover_tick,
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
