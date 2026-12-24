@@ -2,7 +2,7 @@
 // 'matches' (measured and right), 'mismatch' (measured and wrong) or 'unchecked' (not measurable here).
 import { worldAABB } from './preflight.js'
 import { distXZ, aabbGap, groupAABB, evaluateRelation } from './placements.js'
-import { NOUNS, DEVICES, COLOURS, sameNoun, singularize, wordsOf, tokenize } from './claims-read.js'
+import { NOUNS, DEVICES, DEVICE_FAMILY, sameNoun, singularize, wordsOf, tokenize } from './claims-read.js'
 
 const MAX_PARTS = 400, deg = 180 / Math.PI
 const m2 = x => `${+x.toFixed(2)} m`
@@ -23,7 +23,7 @@ function logicalParts(world, spec) {
 
 export function makeContext(world, actor, spec) {
   const openings = (world.context?.extensions?.apertures ?? []).filter(a => a.valid !== false)
-  const sys = { joints: [], fields: [], agents: [], ...(world.systems ?? {}) }
+  const sys = { joints: [], fields: [], agents: [], links: [], water: [], surfaces: [], magnets: [], triggers: [], ...(world.systems ?? {}) }
   const useOf = new Map((spec?.groups ?? []).map(g => [String(g?.id ?? ''), [...wordsOf(g?.use), ...wordsOf(g?.name), ...wordsOf(g?.id)]]))
   return { world, items: world.items.slice(0, MAX_PARTS), actor, openings, sys, useOf, things: logicalParts(world, spec), spec }
 }
@@ -74,8 +74,15 @@ export function findPhrase(tokens, phrase) {
 }
 
 // Decide which built things each object in the sentence refers to.
+const waterThing = w => ({ id: w.id, openings: [], water: w, bodies: [{ id: w.id, kind: 'Box', name: w.name ?? 'Water', pos: w.center, size: w.size, rot: [0, 0, 0], dynamic: false, water: true, color: '#4168e0' }] })
 export function bindMentions(ctx, read, claims) {
   const notes = [], bound = read.mentions.map(() => null)
+  // Ropes and springs are not parts, and a pool is its water, not its walls.
+  for (const m of read.mentions) {
+    m.family = DEVICE_FAMILY.get(m.noun) ?? null
+    if (m.family === 'water' && ctx.sys.water.length) bound[m.index] = ctx.sys.water.map(waterThing)
+  }
+  const handled = m => /^(?:rope|spring|water)$/.test(m.family ?? '') || /^(?:tank|bath|tub)$/.test(m.noun) && bound[m.index]
   const sorted = claims.map(c => ({ c, spans: findPhrase(read.tokens, c.phrase), parts: resolveParts(ctx, c.parts), of: resolveParts(ctx, c.of) }))
     .filter(x => x.spans.length).sort((a, b) => (a.spans[0][1] - a.spans[0][0]) - (b.spans[0][1] - b.spans[0][0]))
   for (const m of read.mentions) if (m.tail) {
@@ -84,6 +91,7 @@ export function bindMentions(ctx, read, claims) {
     else read.unread.push(m.tail)
   }
   for (const m of read.mentions) {
+    if (handled(m)) { m.claimed = sorted.some(({ spans }) => spans.some(([a, b]) => m.at >= a && m.at < b)); continue }
     for (const { c, spans, parts, of } of sorted) {
       const span = spans.find(([a, b]) => m.at >= a && m.at < b)
       if (!span) continue
@@ -92,7 +100,13 @@ export function bindMentions(ctx, read, claims) {
       const pool = inside.length > 1 ? [...parts.things, ...of.things] : parts.things
       let pick = pool.filter(x => fits(ctx, x, m.noun))
       // A phrase about one object: every listed part counts, so an unrelated one shows up as wrong.
-      if (inside.length === 1) pick = pool
+      // "hung from a beam" may list the lamp as its part and the beam as what it is measured from.
+      if (inside.length === 1) {
+        if (!pick.length) pick = of.things.filter(x => fits(ctx, x, m.noun))
+        else pick = pool
+        if (!pick.length && pool.length && c.of !== undefined) pick = [...ctx.things.values()].filter(x => fits(ctx, x, m.noun))
+        if (!pick.length) pick = pool
+      }
       else if (!pick.length && inside[0] === m) pick = parts.things.filter(x => !inside.some(q => q !== m && fits(ctx, x, q.noun)))
       if (c.opening !== undefined && !pick.length && NOUNS.get(m.noun)?.open) pick = ctx.openings.filter(a => a.kind === m.noun || wordsOf(a.name).includes(m.noun)).map(a => ({ id: a.id, bodies: [], openings: [a] }))
       if (!pick.length) continue
@@ -105,7 +119,7 @@ export function bindMentions(ctx, read, claims) {
   // "A wall made of 9 bricks" is its bricks.
   for (const m of read.mentions) if (m.madeOf && bound[m.madeOf.index] && !(bound[m.index]?.length > 1)) bound[m.index] = bound[m.madeOf.index]
   // No claim named it: look for a part with that name.
-  for (const m of read.mentions) if (!bound[m.index]) {
+  for (const m of read.mentions) if (!bound[m.index] && !handled(m)) {
     const taken = new Set(bound.flatMap(b => (b ?? []).map(x => x.id)))
     let found = [...ctx.things.values()].filter(x => !taken.has(x.id) && fits(ctx, x, m.noun))
     const exact = found.filter(x => nameWords(ctx, x).has(m.noun))
@@ -131,7 +145,7 @@ const close = (a, b, rel = .05, abs = .02) => Math.abs(a - b) <= Math.max(abs, M
 const boxOf = things => groupAABB(things.flatMap(x => x.bodies))
 const spanOf = (bb, k) => bb.max[k] - bb.min[k]
 const lowest = o => worldAABB(o).min[1]
-function hueWord(hex) {
+export function hueWord(hex) {
   const [r, g, b] = (/^#[0-9a-f]{6}$/i.test(hex ?? '') ? hex : '#797c86').slice(1).match(/../g).map(s => parseInt(s, 16))
   const max = Math.max(r, g, b), d = max - Math.min(r, g, b)
   if (d < 30) return [max < 75 ? 'black' : max > 205 ? 'white' : 'gray']
@@ -156,6 +170,8 @@ function gapUnder(ctx, o, among = null) {
   }
   return best
 }
+// Ropes and springs hold things too.
+const linksOf = (ctx, things) => { const ids = new Set(things.flatMap(x => x.bodies.map(o => o.id))); return ctx.sys.links.filter(j => ids.has(j.a) || ids.has(j.b)) }
 const jointsOf = (ctx, things) => { const ids = new Set(things.flatMap(x => x.bodies.map(o => o.id))); return ctx.sys.joints.filter(j => ids.has(j.a) || ids.has(j.b)) }
 
 // ---- the full list of results ----
@@ -172,9 +188,11 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
 
   for (const m of read.mentions) {
     const info = NOUNS.get(m.noun), list = things(m), all = bodies(m), p = { parts: ids(m) }
+    if (m.family === 'rope' || m.family === 'spring' || (m.family === 'water' && ctx.sys.water.length)) { m.ok = true; deviceRows(m, list); continue }
+    if (info?.gap) { m.ok = true; gapRows(m, list); continue }
     if (!list.length) {
       if (DEVICES.has(m.noun) && DEVICES.get(m.noun).test(devices)) row('object', m, 'matches', `the scene has a working ${m.noun}`)
-      else if ((!info && (m.claimed || m.after)) || /^(?:hole|gap|crack|notch)$/.test(m.noun)) row('object', m, 'unchecked', `Afterimage does not know how to measure "${m.noun}"`)
+      else if ((!info && !DEVICES.has(m.noun)) || /^(?:hole|gap|crack|notch)$/.test(m.noun)) row('object', m, 'unchecked', `Afterimage does not know what "${m.noun}" should be, and no part has that name`)
       else row('object', m, 'mismatch', `nothing in the scene is a ${m.noun}`)
       continue
     }
@@ -205,7 +223,8 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const wrongName = distinct.filter(x => !right.includes(x))
     const names = [...new Set(wrongName.flatMap(x => x.bodies.map(o => o.name)))].slice(0, 3).join(', ')
     if (wrongName.length && !m.madeOf && !(many && all.length > 1)) row('object', m, 'mismatch', `the part shown is "${names}", which does not match "${m.noun}"`, p)
-    if (m.madeOf) row('shape', m, 'unchecked', `Afterimage does not check what the pieces look like together`, p)
+    if (m.madeOf && info?.steps && all.length > 2) wholeShape(m, info, [{ id: m.noun, bodies: all, openings: [] }], all, p)
+    else if (m.madeOf) row('shape', m, 'unchecked', `Afterimage does not check what the pieces look like together`, p)
     else if (info && all.length) {
       const single = !many || all.length === 1 || (m.count.n !== 1 && list.every(x => x.bodies.length < 2))
       const badKind = single ? all.filter(o => !info.kinds.includes(o.kind)) : []
@@ -214,22 +233,143 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       else if (bigs.some(v => v < info.min - .001 || v > info.max)) row('shape', m, 'mismatch', `${m2(bigs.find(v => v < info.min - .001 || v > info.max))} across is not a believable size for a ${m.noun}`, p)
       else if (info.wall && single && all.some(o => spanOf(worldAABB(o), 1) < .3)) row('shape', m, 'mismatch', `only ${m2(Math.min(...all.map(o => spanOf(worldAABB(o), 1))))} high, too low for a ${m.noun}`, p)
       else if (info.upright && single && all.some(o => o.size[1] < 1.15 * Math.min(o.size[0], o.size[2]))) row('shape', m, 'mismatch', `not taller than it is wide, so not a standing ${m.noun}`, p)
-      else if (info.long && all.length === 1 && Math.max(...all[0].size) < 2.2 * [...all[0].size].sort((a, b) => a - b)[1] && !/ledge|shelf/.test(m.noun)) row('shape', m, 'unchecked', `not much longer than it is wide`, p)
+      else if (info.long && all.length === 1 && Math.max(...all[0].size) < 2.2 * [...all[0].size].sort((a, b) => a - b)[1] && !/ledge|shelf/.test(m.noun) && !m.words.some(w => /^(?:target|sign|score|notice|black|white|back|card)$/.test(w))) row('shape', m, 'unchecked', `not much longer than it is wide`, p)
       else if (info.level && all.length === 1 && (upTilt(all[0]) > 3 || Math.max(all[0].size[0], all[0].size[2]) < 4 * all[0].size[1])) row('shape', m, 'mismatch', `not flat and level, so not a ${m.noun}`, p)
+      else if (info.stand && single) row('shape', m, 'matches', `a plain ${all[0].kind.toLowerCase()} stands in for it`, p)
+      else if (m.family === 'belt') row('shape', m, 'matches', 'a flat, level surface', p)
       else wholeShape(m, info, list, all, p)
       if (!many && all.length > 1 && !m.facts.some(f => f.kind === 'compare' || f.word === 'different') && Math.max(...bigs) > 1.8 * Math.min(...bigs)) row('shape', m, 'unchecked', `their sizes differ a lot (${m2(Math.min(...bigs))} to ${m2(Math.max(...bigs))})`, p)
     } else if (all.length && !DEVICES.has(m.noun)) row('shape', m, 'unchecked', `Afterimage cannot tell whether a ${[...new Set(all.map(o => o.kind.toLowerCase()))].join(' and ')} looks like a ${m.noun}`, p)
     if (info?.joint && !jointsOf(ctx, list).length) row('behaviour', m, 'mismatch', `nothing in this ${m.noun} can turn: it has no joint`, p)
-    if (info?.springy) judge('behaviour', m, all.some(o => Math.max(o.size[0], o.size[2]) >= .6) && (all.some(o => o.bounce >= .6) || ctx.sys.fields.some(f => f.enabled !== false && f.acceleration?.[1] > 9.81 && over(f.center, f.size, boxOf(list)))), 'bounces', `it does not bounce (bounciness ${Math.max(0, ...all.map(o => o.bounce ?? 0))})`, p)
-    if (DEVICES.has(m.noun) && all.length) {
+    if (info?.springy && all.length < 2 && !all.some(o => o.bounce >= .6 || surfacesOf([o], 'bouncy').length)) row('behaviour', m, 'unchecked', 'something throws things up here, but there is no pad', p)
+    else if (info?.springy && !surfacesOf(all, 'bouncy').length) judge('behaviour', m, all.some(o => Math.min(o.size[0], o.size[2]) >= .7 && o.size[1] < .5 * o.size[0]) && (all.some(o => o.bounce >= .6) || ctx.sys.fields.some(f => f.enabled !== false && f.acceleration?.[1] > 9.81 && over(f.center, f.size, boxOf(list)))), 'bounces', `it does not bounce (bounciness ${Math.max(0, ...all.map(o => o.bounce ?? 0))})`, p)
+    if (m.family === 'belt' || m.family === 'magnet') { partDevice(m, all, p) } else if (DEVICES.has(m.noun) && all.length) {
       if (DEVICES.get(m.noun).test(devices)) row('behaviour', m, 'matches', `the scene has a working ${m.noun}`, p)
       else row('behaviour', m, jointsOf(ctx, list).length ? 'unchecked' : 'mismatch', jointsOf(ctx, list).length ? `held by a joint, but Afterimage cannot check that it works like a ${m.noun}` : `only a plain ${all[0].kind.toLowerCase()} with this name: nothing works like a ${m.noun}`, p)
     }
-    if (m.arrange) arrangement(m, distinct.map(x => x.bodies[0]), p)
+    if (m.rows) gridRows(m, distinct.map(x => x.bodies[0]), p)
+    else if (m.arrange) arrangement(m, distinct.map(x => x.bodies[0]), p)
+    if (/^(?:goalkeeper|goalie|keeper)$/.test(m.noun) && all.length && ctx.actor && !read.relations.some(r => r.a === m)) {
+      const goal = read.mentions.find(q => /^(?:goal|net)$/.test(q.noun) && things(q).length)
+      if (goal && !evaluateRelation('in_front_of', all, bodies(goal), [], { actor: ctx.actor, items: ctx.items }).ok) row('placement', m, 'unchecked', `it does not stand in front of the ${goal.noun}`, p)
+    }
     for (const f of m.facts) fact(m, f, list, all, p)
+    if (all.length && m.words.some(w => /^(?:ice|icy)$/.test(w)) && /^(?:rink|floor|patch|sheet|surface|lane|track|road|field)$/.test(m.noun)) quality(m, { ...m, word: 'icy' }, all.map(worldAABB), [all.reduce((a, b) => a.size[0] * a.size[2] >= b.size[0] * b.size[2] ? a : b)], p)
+    { // A ball with a size everyone knows, when it is far off.
+      const known = { tennis: .067, golf: .043, pool: .057, snooker: .052, basketball: .24, beachball: .4 }[m.words.at(-1)] ?? { basketball: .24, marble: .02 }[m.noun]
+      if (known && all.length && all.every(o => o.kind === 'Ball')) { const v = Math.max(...all.map(o => o.size[0])); if (v > 5 * known && !m.facts.some(f => f.kind === 'length')) row('shape', m, m.noun === 'marble' ? 'unchecked' : 'mismatch', `${m2(v)} across, a real one is about ${m2(known)}`, p) }
+    }
     restingCheck(m, all, p)
   }
 
+  function surfacesOf(all, type) { const own = new Set(all.map(o => o.id)); return ctx.sys.surfaces.filter(f => own.has(f.part) && (!type || f.type === type)) }
+  // Values the sentence gives in words around a device: "snaps at 120 N".
+  function said(type, m) { return read.phrases.filter(p => p.type === type && !p.done && (p.of === m || p.next === m || (type !== 'magnet' && p.after[0] === m))) }
+  function values(type, m, got, unit, label, tol = .08) {
+    for (const f of m.facts.filter(f => f.kind === type).concat(said(type, m))) {
+      f.done = true
+      const list = [].concat(got).filter(v => v != null)
+      if (f.value == null) row('behaviour', f, list.length ? 'matches' : 'mismatch', list.length ? `${label} ${+list[0].toFixed(3)} ${unit}` : `no ${label} is set`)
+      else if (!list.length) row('behaviour', f, 'mismatch', `no ${label} is set, wanted ${+f.value.toFixed(3)} ${unit}`)
+      else if (new Set(list.map(v => v.toFixed(3))).size > 1) row('behaviour', f, 'unchecked', `there are several, with ${list.map(v => +v.toFixed(2)).join(' and ')} ${unit}`)
+      else {
+        const v = list[0], off = Math.abs(v - f.value) / Math.max(Math.abs(f.value), 1e-9)
+        row('behaviour', f, off <= tol ? 'matches' : off <= .2 ? 'unchecked' : 'mismatch', off <= tol ? `${label} ${+v.toFixed(3)} ${unit}` : `${label} is ${+v.toFixed(3)} ${unit}, wanted ${+f.value.toFixed(3)}`, { measured: v, wanted: f.value })
+      }
+    }
+  }
+  function deviceRows(m, list) {
+    const facts = kind => m.facts.filter(f => f.kind === kind), n = m.count.n
+    if (m.family === 'water') {
+      row('object', m, 'matches', 'water that lifts and slows things', { parts: ctx.items.filter(o => list.some(x => o.id.startsWith(x.id + '_wall'))).map(o => o.id) })
+      if (n > 1 || m.count.min > 1) judge('count', m, n ? list.length === n : list.length >= m.count.min, `${list.length} found`, `expected ${n ?? `at least ${m.count.min}`}, found ${list.length}`)
+      const first = list.length === 1 ? list[0].water : null
+      for (const f of m.facts) {
+        if (f.kind !== 'length' || !first) { if (f.kind === 'colour') continue; row('word', f, 'unchecked', `Afterimage does not measure "${f.text}" for water`); continue }
+        const [x, y, z] = first.size, dim = f.dim ?? 'size', got = /^(?:depth|height)$/.test(dim) ? [y] : dim === 'length' ? [Math.max(x, z)] : [x, z]
+        const v = got.reduce((a, b) => Math.abs(a - f.value) <= Math.abs(b - f.value) ? a : b)
+        row('size', f, close(v, f.value, .06, .03) ? 'matches' : close(v, f.value, .12, .05) || dim === 'size' ? 'unchecked' : 'mismatch', `the water is ${m2(v)} ${dim === 'depth' || dim === 'height' ? 'deep' : dim === 'length' ? 'long' : 'across'}, wanted ${m2(f.value)}`, { measured: v, wanted: f.value })
+      }
+      const flow = Math.max(0, ...list.map(x => Math.hypot(...(x.water.current ?? [0, 0, 0]))))
+      for (const s of said('still', m)) { s.done = true; judge('behaviour', s, flow < .02, 'the water does not flow', `the water flows at ${+flow.toFixed(2)} m/s`) }
+      if (/^(?:river|stream)$/.test(m.noun) && flow < .02) row('behaviour', m, 'unchecked', 'this water does not flow')
+      values('current', m, flow > .02 ? flow : null, 'm/s', 'current')
+      return
+    }
+    // A chain can also be a row of solid pinned links.
+    const links = ctx.sys.links.filter(l => l.type === m.family), other = ctx.sys.links.filter(l => l.type !== m.family)
+    const solid = m.family === 'rope' && ctx.items.some(o => /\b(?:chain|rope|link|cord)\b/i.test(o.name) && ctx.sys.joints.some(j => j.a === o.id || j.b === o.id))
+    m.links = links
+    if (!links.length) return solid ? row('object', m, 'matches', 'made of pinned links') : row('object', m, 'mismatch', other.length ? `the scene has a ${other[0].type}, not a ${m.noun}` : `nothing in the scene works like a ${m.noun}`)
+    row('object', m, 'matches', `a working ${m.family}`)
+    if (n > 1 || m.count.min > 1) judge('count', m, n ? links.length === n : links.length >= m.count.min, `${links.length} found`, `expected ${n ?? `at least ${m.count.min}`}, found ${links.length}`)
+    for (const f of facts('length')) {
+      const got = links.map(l => l.length ?? l.restLength).filter(v => v != null), bad = got.find(v => !close(v, f.value, .06, .03))
+      if (/^(?:thickness|width|diameter|radius)$/.test(f.dim ?? '') || !got.length) row('size', f, 'unchecked', `a ${m.noun} has no thickness here`)
+      else if (links.length > 1 && bad !== undefined && got.some(v => close(v, f.value, .06, .03))) row('size', f, 'unchecked', `there are several, ${got.map(m2).join(' and ')} long`)
+      else row('size', f, bad === undefined ? 'matches' : close(bad, f.value, .15, .1) ? 'unchecked' : 'mismatch', `${m2(bad ?? got[0])} long, wanted ${m2(f.value)}`, { measured: bad ?? got[0], wanted: f.value })
+    }
+    values('stiffness', m, links.map(l => l.stiffness), 'N/m', 'stiffness')
+    values('force', m, links.map(l => l.breakForce), 'N', 'breaking load')
+    values('break', m, links.map(l => l.breakForce), 'N', 'breaking load')
+    for (const f of m.facts) if (!/^(?:length|stiffness|force|break|colour)$/.test(f.kind) && !(f.kind === 'word' && /^(?:same|different|other|first|second|last)$/.test(f.word))) row('word', f, 'unchecked', `Afterimage does not measure "${f.text}" for a ${m.noun}`)
+  }
+  // Belts and magnets are parts with something added in the world's systems.
+  function partDevice(m, all, p) {
+    const own = new Set(all.map(o => o.id))
+    if (m.family === 'belt') {
+      const run = ctx.sys.surfaces.filter(f => f.type === 'conveyor' && own.has(f.part)), f = run[0]
+      if (!f) return row('behaviour', m, 'mismatch', 'only a plain part with this name: it carries nothing', p)
+      row('behaviour', m, 'matches', `carries things at ${+Math.abs(f.speed).toFixed(2)} m/s`, p)
+      values('speed', m, Math.abs(f.speed), 'm/s', 'belt speed')
+      const host = all.find(o => o.id === f.part), yaw = (host.rot?.[1] ?? 0) * RAD, [x, , z] = f.direction, s = Math.sign(f.speed) || 1, way = [s * (x * Math.cos(yaw) + z * Math.sin(yaw)), s * (z * Math.cos(yaw) - x * Math.sin(yaw))]
+      for (const q of read.phrases.filter(q => !q.done && ((q.type === 'belt' && (q.of === m || q.next === m)) || (q.type === 'speed' && read.phrases.some(b => b.type === 'belt' && b.of === m))))) {
+        q.done = true
+        const at = q
+        if (q.value != null) { const off = Math.abs(Math.abs(f.speed) - q.value) / Math.max(q.value, .01); row('behaviour', at, off <= .08 ? 'matches' : off <= .2 ? 'unchecked' : 'mismatch', `the belt runs at ${+Math.abs(f.speed).toFixed(2)} m/s, wanted ${+q.value.toFixed(2)}`, p) }
+        if (/^(?:toward|away)/.test(q.word ?? '')) {
+          const to = q.next && things(q.next).length ? boxOf(things(q.next)).center : null
+          if (!to) { row('behaviour', at, 'unchecked', 'it is not clear what the belt runs towards', p); continue }
+          const d = [to[0] - host.pos[0], to[2] - host.pos[2]], c = (way[0] * d[0] + way[1] * d[1]) / (Math.hypot(...d) || 1) * (/^away/.test(q.word) ? -1 : 1)
+          row('behaviour', at, c > .7 ? 'matches' : c < -.2 ? 'mismatch' : 'unchecked', c > .7 ? `runs ${q.word} the ${q.next.noun}` : c < -.2 ? 'it runs the other way' : 'it runs across, so the direction is not clear', p)
+        } else if (q.word) row('behaviour', at, 'unchecked', `"${q.text}" depends on where you stand`, p)
+        else if (q.value == null) row('behaviour', at, 'matches', 'the belt runs', p)
+      }
+      return
+    }
+    const pull = ctx.sys.magnets.filter(g => own.has(g.part) || (g.center && all.some(o => distXZ(o.pos, g.center) < .6 * Math.max(...o.size)))), g = pull[0]
+    if (!g) return row('behaviour', m, 'mismatch', 'only a plain part with this name: it neither pulls nor pushes', p)
+    row('behaviour', m, 'matches', g.strength > 0 ? 'it pulls' : 'it pushes', p)
+    for (const q of read.phrases) {
+      if (q.done || !/^(?:magnet|reach)$/.test(q.type)) continue
+      q.done = true
+      if (q.type === 'reach') { row('behaviour', q, close(g.range, q.value, .08, .05) ? 'matches' : close(g.range, q.value, .2, .1) ? 'unchecked' : 'mismatch', `it reaches ${m2(g.range)}, wanted ${m2(q.value)}`, p); continue }
+      if (q.value != null) { const v = Math.abs(g.strength); row('behaviour', q, close(v, q.value, .08, .1) ? 'matches' : close(v, q.value, .2, .1) ? 'unchecked' : 'mismatch', `strength ${v} N, wanted ${+q.value.toFixed(2)} N`, p); continue }
+      const push = /^(?:rep|push)/.test(q.word ?? '')
+      judge('behaviour', q, push === g.strength < 0, push ? 'pushes away' : 'pulls in', push ? 'it pulls instead of pushing' : 'it pushes instead of pulling', p)
+      if (q.next && things(q.next).length && g.only && !bodies(q.next).some(o => g.only.includes(o.id))) row('behaviour', q, 'mismatch', `it does not act on the ${q.next.noun}`, p)
+    }
+  }
+  // The free width between two parts, or the narrow side of an opening.
+  function gapRows(m, list) {
+    const hole = list.find(x => x.openings.length)?.openings[0] ?? (ctx.openings.length === 1 ? ctx.openings[0] : null)
+    const rel = read.relations.find(r => r.a === m && r.rel === 'between'), ends = rel ? [...bodies(rel.b), ...bodies(rel.b2)] : bodies(m)
+    let wide = null
+    if (ends.length === 2) { const [x, y] = ends.map(worldAABB), k = [0, 2].map(k => Math.max(x.min[k], y.min[k]) - Math.min(x.max[k], y.max[k])); wide = Math.max(...k) }
+    else if (hole) wide = hole.axis === 0 ? hole.zMax - hole.zMin : hole.axis === 2 ? hole.xMax - hole.xMin : Math.min(hole.xMax - hole.xMin, hole.zMax - hole.zMin)
+    if (wide == null) return row('object', m, 'unchecked', 'Afterimage cannot tell which gap this is')
+    judge('object', m, wide > .01, `a gap of ${m2(wide)}`, 'there is no gap here')
+    for (const f of m.facts) {
+      if (f.kind !== 'length' || !/^(?:width|length|size|diameter)$/.test(f.dim ?? 'size')) { row('word', f, 'unchecked', `Afterimage does not measure "${f.text}" for a gap`); continue }
+      row('size', f, close(wide, f.value, .07, .03) ? 'matches' : close(wide, f.value, .2, .08) ? 'unchecked' : 'mismatch', `the gap is ${m2(wide)}, wanted ${m2(f.value)}`, { measured: wide, wanted: f.value })
+    }
+  }
+  // "Two rows of three": some direction must split the parts that way.
+  function gridRows(m, list, p) {
+    const { n, each } = m.rows, split = k => { const s = list.map(o => o.pos[k]).sort((a, b) => a - b), size = Math.min(...list.map(o => o.size[k])), out = [1]; s.slice(1).forEach((v, i) => { if (v - s[i] > .5 * size) out.push(1); else out[out.length - 1]++ }); return out }
+    const good = [0, 2].some(k => { const g = split(k); return g.length === n && g.every(v => v === (each ?? g[0])) })
+    judge('placement', m.rows, good, `${n} rows${each ? ` of ${each}` : ''}`, `the parts stand in ${split(0).length} by ${split(2).length} lines, not in ${n} rows${each ? ` of ${each}` : ''}`, p)
+  }
   // Several fixed parts that all touch, such as a wall around a window.
   function oneSolid(all) {
     const rest = new Set(all.slice(1)), queue = all.slice(0, 1)
@@ -240,7 +380,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   function wholeShape(m, info, list, all, p) {
     if (all.length < 2) { if ((info.open || info.hollow) && !list.some(x => x.openings.length) && !openingFor(m, all)) row('shape', m, info.open ? 'mismatch' : 'unchecked', info.open ? `there is no opening in this ${m.noun}` : `one solid part, so Afterimage cannot check that anything fits in this ${m.noun}`, p); return }
     if (!info.many && !oneSolid(all)) return
-    if (m.count.n !== 1 && list.every(x => x.bodies.length < 2)) return
+    if (!info.steps && m.count.n !== 1 && list.every(x => x.bodies.length < 2)) return
     if (info.steps) {
       const s = all.map(o => ({ o, bb: worldAABB(o) })).sort((a, b) => a.bb.max[1] - b.bb.max[1])
       const ok = s.length > 2 && s.every((x, i) => !i || (x.bb.max[1] - s[i - 1].bb.max[1] > .03 && x.bb.max[1] - s[i - 1].bb.max[1] < 1.2 * (s[1].bb.max[1] - s[0].bb.max[1]) + .02 && aabbGap(x.bb, s[i - 1].bb) < .05)) && s.every(x => gapUnder(ctx, x.o) < .05) && Math.max(...all.map(o => o.pos[2])) - Math.min(...all.map(o => o.pos[2])) < .1 + (Math.max(...all.map(o => o.pos[0])) - Math.min(...all.map(o => o.pos[0])) < .1 ? 99 : 0)
@@ -337,6 +477,13 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       const bad = s.findIndex((o, i) => i && !evaluateRelation('on', [o], [s[i - 1]], []).ok)
       return judge('placement', at, bad < 0, `${n} levels, each on the one below`, `"${s[Math.max(0, bad)].name}" is not on top of "${s[Math.max(1, bad) - 1].name}"`, p)
     }
+    if (kind === 'pile' || kind === 'pyramid') {
+      const low = Math.min(...list.map(lowest)), size = Math.min(...list.map(o => o.size[1])), level = o => Math.round((lowest(o) - low) / size), rows = []
+      for (const o of list) rows[level(o)] = (rows[level(o)] ?? 0) + 1
+      const loose = list.find(o => level(o) > 0 && !list.some(q => q !== o && lowest(q) < lowest(o) - .3 * size && aabbGap(worldAABB(o), worldAABB(q)) < .05)), tall = rows.length > 1
+      const even = kind === 'pile' || rows.every((v, i) => v && (!i || v < rows[i - 1]))
+      return judge('placement', at, tall && even && !loose, `levels of ${rows.join(', ')}`, loose ? `"${loose.name}" rests on none of the others` : tall ? `levels of ${[...rows].map(v => v ?? 0).join(', ')} do not make a ${kind}` : 'they all stand on one level', p)
+    }
     if (kind === 'row') {
       const axis = Math.max(...xs) - Math.min(...xs) >= Math.max(...zs) - Math.min(...zs) ? 0 : 2
       const s = [...list].sort((a, b) => a.pos[axis] - b.pos[axis]), a = s[0].pos, b = s.at(-1).pos, len = distXZ(a, b)
@@ -362,6 +509,15 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), whole = all.length > 1 && m.count.n === 1 && (info?.many || oneSolid(all))
     const boxes = whole ? [boxOf(list)] : all.map(worldAABB)
     if (f.kind === 'length') {
+      if (f.each && info?.steps && f.dim !== 'width' && f.dim !== 'length') {
+        const tops = [...new Set(all.map(o => +worldAABB(o).max[1].toFixed(3)))].sort((a, b) => a - b), rise = tops.slice(1).map((v, i) => v - tops[i]).concat(tops[0])
+        const bad = rise.find(v => !close(v, f.value, .08, .015))
+        return row('size', f, bad === undefined ? 'matches' : f.dim === 'height' ? 'mismatch' : 'unchecked', `each step rises ${m2(bad ?? rise[0])}, wanted ${m2(f.value)}`, p)
+      }
+      if (m.arrange?.kind === 'ring' && all.length > 2 && /^(?:diameter|radius|width)$/.test(f.dim ?? '') && f.from > m.at) {
+        const c = boxOf(list).center, wide = 2 * all.reduce((n, o) => n + distXZ(o.pos, c), 0) / all.length / (f.dim === 'radius' ? 2 : 1), out = wide + Math.max(...all.map(o => o.size[0])) / (f.dim === 'radius' ? 2 : 1), ok = close(wide, f.value, .08, .05) || close(out, f.value, .08, .05)
+        return row('size', f, ok ? 'matches' : close(wide, f.value, .2, .1) ? 'unchecked' : 'mismatch', `the ring is ${m2(wide)} across, wanted ${m2(f.value)}`, p)
+      }
       // The height of a hoop is the height of its ring, not of the pole and board.
       const ring = f.dim === 'height' && (list.flatMap(x => x.openings).find(a => a.axis === 1) ?? (info?.open && ctx.openings.find(a => a.axis === 1 && a.kind === m.noun)))
       if (ring && info?.open) return judge('size', f, close(ring.plane, f.value, .05, .05), `opening at ${m2(ring.plane)}`, `measured height ${m2(ring.plane)}, wanted ${m2(f.value)}`, { ...p, measured: ring.plane, wanted: f.value })
@@ -377,13 +533,16 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       // "2 m wide" may be either way across, so both directions are fine unless a longer word is used.
       const got = boxes.map((bb, i) => read1(bb, all[i]).reduce((a, b) => Math.abs(a - f.value) <= Math.abs(b - f.value) ? a : b)), bad = got.find(v => !close(v, f.value))
       const label = f.dim ?? 'largest size'
+      // Without a word such as "tall", another side may be meant. A few percent more is a rounding, not a mistake.
+      if (bad !== undefined && ((!f.dim && boxes.every((bb, i) => [0, 1, 2].some(k => close(spanOf(bb, k), f.value, .08)))) || got.every(v => close(v, f.value, .1)))) return row('size', f, 'unchecked', `measured ${label} ${m2(bad)}, wanted ${m2(f.value)}`, { ...p, measured: bad, wanted: f.value })
       return judge('size', f, bad === undefined, `${label} ${m2(got[0])}`, `measured ${label} ${m2(bad ?? 0)}, wanted ${m2(f.value)}`, { ...p, measured: bad ?? got[0], wanted: f.value })
     }
     if (f.kind === 'mass') {
       const got = whole ? [all.reduce((s, o) => s + (o.mass ?? 0), 0)] : all.map(o => o.mass ?? 0), still = all.filter(o => !o.dynamic)
       if (still.length) return row('mass', f, 'unchecked', 'a fixed part, so its weight has no effect', p)
       const bad = got.find(v => !close(v, f.value, .05, .001))
-      return judge('mass', f, bad === undefined, `${+got[0].toFixed(3)} kg`, `measured ${bad} kg, wanted ${f.value} kg`, { ...p, measured: bad ?? got[0], wanted: f.value })
+      if (bad !== undefined && got.every(v => close(v, f.value, .12, .001))) return row('mass', f, 'unchecked', `measured ${+bad.toFixed(3)} kg, wanted ${+f.value.toFixed(3)} kg`, p)
+      return judge('mass', f, bad === undefined, `${+got[0].toFixed(3)} kg`, `measured ${bad} kg, wanted ${+f.value.toFixed(3)} kg`, { ...p, measured: bad ?? got[0], wanted: f.value })
     }
     if (f.kind === 'angle') {
       const got = f.turned ? all.map(o => Math.abs(((o.rot?.[1] ?? 0) % 180))) : all.map(slopeOf).filter(v => v != null)
@@ -404,6 +563,12 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     if (f.kind === 'motion') return motion(m, f, list, all, p)
     if (f.kind === 'quality') return quality(m, f, boxes, all, p)
+    if (/^(?:straight|even|neat|level|solid|plain|single|separate|loose|heavy)$/.test(f.word) && (f.word !== 'straight' || m.arrange?.kind === 'row')) return
+    { // A material is only a density here. Say yes when it fits.
+      const range = { wooden: [250, 1100], wood: [250, 1100], steel: [6500, 8600], iron: [6500, 8300], metal: [2000, 12000], stone: [1800, 3300], concrete: [1800, 2800], cork: [100, 350], rubber: [800, 1700], plastic: [700, 1700], ice: [850, 950], glass: [2100, 3000] }[f.word]
+      const per = o => o.density ?? (o.mass ?? 1) / (o.size[0] * o.size[1] * o.size[2] * ({ Ball: Math.PI / 6, Cylinder: Math.PI / 4, Cone: Math.PI / 12, Ramp: .5 }[o.kind] ?? 1))
+      if (range && all.every(o => o.dynamic && per(o) >= range[0] && per(o) <= range[1])) return row('word', f, 'matches', `${Math.round(per(all[0]))} kg/m³`, p)
+    }
     if (/^(?:wooden|metal|steel|glass|plastic|rubber|stone|concrete|brick)$/.test(f.word)) return row('word', f, 'unchecked', `materials are only a colour and a friction value, so "${f.word}" was not checked`, p)
     row('word', f, 'unchecked', `Afterimage does not measure "${f.text}"`, p)
   }
@@ -411,7 +576,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   // Everyday words get a clear yes, a clear no, and "not checked" for the values in between.
   function quality(m, f, boxes, all, p) {
     const h = Math.min(...boxes.map(b => spanOf(b, 1))), top = Math.min(...boxes.map(b => b.max[1])), big = Math.min(...boxes.map(b => Math.max(...[0, 1, 2].map(k => spanOf(b, k))))), most = Math.max(...boxes.map(b => Math.max(...[0, 1, 2].map(k => spanOf(b, k)))))
-    const flat = boxes.map(b => [spanOf(b, 0), spanOf(b, 2)].sort((x, y) => x - y)), mass = Math.min(...all.map(o => o.mass ?? 1)), rough = Math.max(...all.map(o => o.friction ?? .45)), bounce = Math.min(...all.map(o => o.bounce ?? 0))
+    const flat = boxes.map(b => [spanOf(b, 0), spanOf(b, 2)].sort((x, y) => x - y)), mass = Math.min(...all.map(o => o.mass ?? 1)), rough = Math.max(...all.map(o => surfacesOf([o], 'icy')[0]?.grip ?? o.friction ?? .45)), bounce = Math.min(...all.map(o => surfacesOf([o], 'bouncy').length ? Math.max(.95 * !surfacesOf([o], 'bouncy')[0].restitution, surfacesOf([o], 'bouncy')[0].restitution ?? 0) : o.bounce ?? 0))
     const slope = Math.max(0, ...all.map(slopeOf).filter(v => v != null)), held = NOUNS.get(m.noun)?.flat && !NOUNS.get(m.noun)?.wall
     const table = {
       tall: [h >= 1.2, h < .6, `${m2(h)} tall`], high: held ? [top >= 1, top < .5, `top at ${m2(top)}`] : [h >= 1.2, h < .6, `${m2(h)} high`], low: [top <= .8, top > 1.5, `top at ${m2(top)}`], short: [most <= 1, most > 3, `${m2(most)}`],
@@ -419,7 +584,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       thin: [all.every(o => Math.min(...o.size) <= .15 * Math.max(...o.size)), all.some(o => Math.min(...o.size) > .4 * Math.max(...o.size)), `${m2(Math.min(...all[0].size))} thick`], thick: [all.every(o => Math.min(...o.size) >= .3), all.some(o => Math.min(...o.size) < .12), `${m2(Math.min(...all[0].size))} thick`],
       heavy: [mass >= 3, mass < 1.5, `${+mass.toFixed(3)} kg`], light: [Math.max(...all.map(o => o.mass ?? 1)) <= .5, Math.max(...all.map(o => o.mass ?? 1)) > 2, `${mass} kg`],
       small: [most <= .5, most > 1.2, m2(most)], tiny: [most <= .2, most > .6, m2(most)], little: [most <= .5, most > 1.2, m2(most)], large: [big >= 1, big < .6, m2(big)], big: [big >= 1, big < .6, m2(big)], huge: [big >= 2.5, big < 1.5, m2(big)], giant: [big >= 2.5, big < 1.5, m2(big)],
-      icy: [rough <= .1, rough > .2, `friction ${rough}`], slippery: [rough <= .1, rough > .2, `friction ${rough}`], bouncy: [bounce >= .7, bounce < .5, `bounciness ${bounce}`], steep: [slope >= 30, slope < 20, `${slope.toFixed(0)}°`],
+      icy: [rough <= .1, rough > .2, `friction ${rough}`], slippery: [rough <= .1, rough > .2, `friction ${rough}`], sticky: [surfacesOf(all, 'sticky').length === all.length, !surfacesOf(all, 'sticky').length, surfacesOf(all, 'sticky').length ? 'it holds on to what touches it' : 'an ordinary surface'], bouncy: [bounce >= .7, bounce < .5, `bounciness ${bounce}`], steep: [slope >= 30, slope < 20, `${slope.toFixed(0)}°`],
       fixed: [all.every(o => !o.dynamic), all.some(o => o.dynamic), all.some(o => o.dynamic) ? 'it can move' : 'fixed'], static: [all.every(o => !o.dynamic), all.some(o => o.dynamic), all.some(o => o.dynamic) ? 'it can move' : 'fixed'],
       movable: [all.every(o => o.dynamic), all.some(o => !o.dynamic), all.some(o => !o.dynamic) ? 'it is fixed' : 'movable'], dynamic: [all.every(o => o.dynamic), all.some(o => !o.dynamic), all.some(o => !o.dynamic) ? 'it is fixed' : 'movable'],
       upright: [all.every(o => upTilt(o) < 3), all.some(o => upTilt(o) > 10), 'standing'],
@@ -430,7 +595,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   }
 
   function motion(m, f, list, all, p) {
-    const w = f.word, joints = jointsOf(ctx, list), free = all.filter(o => o.dynamic), launched = list.some(x => x.bodies.includes(ctx.actor))
+    const w = f.word, joints = [...jointsOf(ctx, list), ...linksOf(ctx, list)], free = all.filter(o => o.dynamic), launched = list.some(x => x.bodies.includes(ctx.actor))
     const height = o => gapUnder(ctx, o)
     if (w === 'tilted') { if (!m.facts.some(x => x.kind === 'angle')) judge('behaviour', f, all.some(o => (slopeOf(o) ?? 0) > 5), `${Math.max(...all.map(o => slopeOf(o) ?? 0)).toFixed(0)}°`, 'it is level', p); return }
     if (w === 'leaning') return read.relations.some(r => r.a === m && r.rel === 'against') ? null : judge('behaviour', f, all.some(o => upTilt(o) > 5), `tilted ${Math.max(...all.map(upTilt)).toFixed(0)}°`, 'it stands straight', p)
@@ -440,19 +605,43 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     if (w === 'wrecking') { if (!joints.length) row('behaviour', f, 'unchecked', 'a wrecking ball normally hangs, and this one does not', p); return }
     if (w === 'hanging') return judge('behaviour', f, free.length > 0 && joints.some(j => { const o = all.find(q => q.id === j.a || q.id === j.b), other = ctx.items.find(q => q.id === (o.id === j.a ? j.b : j.a)); return other && worldAABB(other).max[1] > o.pos[1] + .1 }) && free.some(o => height(o) > .02), 'hangs from a joint above it', !free.length ? 'it is fixed in place, not hanging' : 'nothing above holds it with a joint', p)
+    if (w === 'swinging' && read.phrases.some(q => q.type === 'path' && q.of === m)) return
     if (w === 'swinging') return judge('behaviour', f, free.length > 0 && joints.length > 0, 'turns on a joint', !free.length ? 'it is fixed and cannot swing' : 'it has no joint to swing on', p)
     if (w === 'spinning') return judge('behaviour', f, free.some(o => (o.spin ?? []).some(v => Math.abs(v) > .2)) || (joints.some(j => j.type === 'hinge') && free.length > 0), 'can spin', 'nothing makes it spin', p)
     if (w === 'falling') return judge('behaviour', f, free.length > 0 && free.some(o => height(o) > .2), 'starts in the air', free.length ? 'it is already resting' : 'it is fixed and cannot fall', p)
+    if (w === 'floating' && ctx.sys.water.length && read.mentions.some(q => q.family === 'water')) {
+      const o = free[0], pool = o && ctx.sys.water.find(v => [0, 2].every(k => Math.abs(o.pos[k] - v.center[k]) < v.size[k] / 2) && lowest(o) < v.center[1] + v.size[1] / 2 + .1)
+      if (!o) return row('behaviour', f, 'mismatch', 'it is fixed and cannot float', p)
+      if (!pool) return row('behaviour', f, 'mismatch', 'it is not in the water', p)
+      const fill = { Ball: Math.PI / 6, Cylinder: Math.PI / 4, Cone: Math.PI / 12, Ramp: .5 }[o.kind] ?? 1, per = o.density ?? (o.mass ?? 1) / (fill * o.size[0] * o.size[1] * o.size[2])
+      return judge('behaviour', f, per < .98 * pool.density, `lighter than the water (${Math.round(per)} against ${pool.density} kg/m³)`, `it is heavier than the water (${Math.round(per)} against ${pool.density} kg/m³) and sinks`, p)
+    }
     if (w === 'floating') return judge('behaviour', f, all.some(o => height(o) > .1), 'off the floor', 'it rests on something', p)
     if (w === 'rolling') return launched || free.some(mover) || read.relations.some(r => r.a === m && r.rel === 'slope') ? judge('behaviour', f, free.length > 0 && free.every(o => ['Ball', 'Cylinder'].includes(o.kind)), 'free to roll', free.length ? `a ${free[0].kind.toLowerCase()} does not roll` : 'it is fixed', p) : row('behaviour', f, 'mismatch', 'nothing makes it roll', p)
+    const path = read.phrases.find(q => q.type === 'path' && q.of === m)
     if (!free.length) return row('behaviour', f, 'mismatch', 'it is fixed and never moves', p)
+    if (path) {
+      if (path.done) return
+      path.done = true
+      const walk = ctx.sys.agents.find(a => all.some(o => o.id === a.body))
+      if (!walk) return row('behaviour', path, joints.length || all.some(mover) ? 'unchecked' : 'mismatch', joints.length || all.some(mover) ? 'it can move, but Afterimage did not check how' : 'nothing makes it move', p)
+      if (walk.type !== 'patrol') return row('behaviour', path, 'unchecked', `it moves as a "${walk.type}"`, p)
+      const axis = typeof walk.axis === 'string' ? 'xyz'.indexOf(walk.axis) : walk.axis ?? 2, up = path.word === 'up and down'
+      if (up || axis === 1) return judge('behaviour', path, up === (axis === 1), 'moves up and down', up ? 'it does not move up and down' : 'it moves up and down', p)
+      if (!/side|left/.test(path.word)) return row('behaviour', path, 'matches', 'moves back and forth', p)
+      const aim = read.mentions.filter(q => q !== m && bodies(q).length && !bodies(q).includes(ctx.actor)).map(q => boxOf(things(q)).center).at(-1), dx = aim && ctx.actor ? Math.abs(aim[0] - ctx.actor.pos[0]) : 1, dz = aim && ctx.actor ? Math.abs(aim[2] - ctx.actor.pos[2]) : 0
+      const along = axis === 0 ? dx > 3 * dz : dz > 3 * dx, over = axis === 0 ? dz > 3 * dx : dx > 3 * dz
+      return row('behaviour', path, over ? 'matches' : along ? 'mismatch' : 'unchecked', over ? 'moves across the way of the launch' : along ? 'it moves along the way of the launch, not from side to side' : 'the direction is not clear', p)
+    }
     judge('behaviour', f, launched || all.some(mover) || joints.length > 0, launched ? 'it is the object you launch' : 'moves by itself', 'nothing makes it move', p)
   }
 
   // A part in mid-air that the sentence does not explain.
   function restingCheck(m, all, p) {
     const info = NOUNS.get(m.noun), said = [m.text, ...m.facts.map(f => f.text), ...read.relations.filter(r => r.a === m).map(r => r.rel)].join(' ')
-    if (/hang|swing|fall|float|fly|above|over|air|suspend|swung|drop|across|throw/.test(said) || info?.joint || jointsOf(ctx, [{ bodies: all }]).length) return
+    if (/hang|swing|fall|float|fly|above|over|air|suspend|swung|drop|across|throw/.test(said) || info?.joint || jointsOf(ctx, [{ bodies: all }]).length || linksOf(ctx, [{ bodies: all }]).length) return
+    if (ctx.sys.water.some(v => all.every(o => [0, 2].every(k => Math.abs(o.pos[k] - v.center[k]) < v.size[k] / 2)))) return
+    if (ctx.sys.triggers.some(t => (t.do ?? []).some(d => d.action === 'release' && all.some(o => o.id === d.target)))) return // held until then
     if (all.length > 1 && info?.many) { if (Math.min(...all.map(o => gapUnder(ctx, o))) > .06) row('placement', m, 'mismatch', `the whole ${m.noun} floats ${m2(Math.min(...all.map(o => gapUnder(ctx, o))))} above anything`, p); return }
     if (read.relations.some(r => (r.a === m || r.alt === m) && (/slope|at_top|at_air/.test(r.rel) || (r.rel === 'on' && NOUNS.get(r.b?.noun)?.slope)))) return
     if (read.distances.some(d => d.a === m && /above|below/.test(d.rel ?? ''))) return
@@ -475,7 +664,10 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     if (rows.slice(before).some(x => x.status === 'mismatch') && d.alt && things(d.alt).length) {
       const first = rows.splice(before)
       distance({ ...d, a: d.alt })
-      if (rows.length === before || rows.slice(before).some(x => x.status !== 'matches')) rows.splice(before, rows.length, ...first)
+      const other = rows.splice(before)
+      if (other.some(x => x.status === 'mismatch') || !other.length) rows.push(...first)
+      else if (d.floor || d.rel === 'above') rows.push(...other)
+      else rows.push({ ...first[0], status: 'unchecked', detail: `${first[0].detail}. It fits ${d.alt.noun} instead` })
     }
   }
 
@@ -483,12 +675,25 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const text = read.tokens.slice(Math.min(r.a?.at ?? r.from, r.from), Math.max(r.b?.to ?? 0, r.b2?.to ?? 0, r.to)).map(x => x.t).join(' ')
     const at = { ...r, text: [r.a?.noun, r.text === 'with' ? 'with' : r.text, r.b && !r.spot ? r.b.noun : null, r.b2 && `and ${r.b2.noun}`].filter(Boolean).join(' ').slice(0, 90) || text }
     const b = [...bodies(r.b)], b2 = bodies(r.b2), p = { parts: [...ids(r.a), ...ids(r.b)], relation: r.rel }
+    const tied = [r.b, r.a].find(m => m && (m.family === 'rope' || m.family === 'spring'))
+    if (tied) { if (tied === r.b && tied.links?.length && !tied.heldBy) heldBy(tied, r, at); return }
+    if ([r.a, r.b].some(m => m?.family === 'water') && r.rel === 'with') return
+    if (r.b?.gap || NOUNS.get(r.a?.noun)?.gap) return
+    if (NOUNS.get(r.b?.noun)?.gap) {
+      const hole = things(r.b).find(x => x.openings.length)?.openings[0], a = bodies(r.a), wall = read.relations.find(q => q.a === r.b && q.rel === 'between')
+      const at0 = hole ? [(hole.xMin + hole.xMax) / 2, 0, (hole.zMin + hole.zMax) / 2] : wall && bodies(wall.b).length > 1 ? groupAABB(bodies(wall.b)).center : null
+      if (r.rel === 'with') return
+      if (!at0 || !a.length || !ctx.actor || !/^(?:behind|in_front_of)$/.test(r.rel)) return row('placement', at, 'unchecked', `Afterimage does not measure "${r.text}" for a gap`)
+      const f = [at0[0] - ctx.actor.pos[0], at0[2] - ctx.actor.pos[2]], len = Math.hypot(...f) || 1, along = Math.min(...a.map(o => ((o.pos[0] - ctx.actor.pos[0]) * f[0] + (o.pos[2] - ctx.actor.pos[2]) * f[1]) / len)) - len, ok = r.rel === 'behind' ? along > .05 : along < -.05
+      return judge('placement', at, ok, `${m2(Math.abs(along))} ${r.rel === 'behind' ? 'behind' : 'in front of'} it`, `it is not ${r.text} the gap`, { parts: ids(r.a) })
+    }
     if (!r.a || !things(r.a).length || (r.b && !things(r.b).length)) return // the missing object is already reported
     if (/^(?:approaching|toward|towards|into|facing|aimed at|pointing at|heading for)$/.test(r.rel) && b.length) {
       const inLine = m => { const x = boxOf(things(m)), y = groupAABB(b), k = Math.abs(x.center[0] - y.center[0]) >= Math.abs(x.center[2] - y.center[2]) ? 2 : 0; return bodies(m).length && x.min[k] < y.max[k] && x.max[k] > y.min[k] }
       const ok = [r.a, r.alt].some(m => m && m !== r.b && things(m).length && inLine(m))
       return row('placement', at, ok ? 'matches' : 'unchecked', ok ? 'straight ahead of it' : `it is not straight ahead, so "${r.text}" was not confirmed`, p)
     }
+    if (r.rel === 'to' && read.phrases.some(q => q.type === 'connect')) return
     if (r.unknown || r.rel === 'at_unknown') return row('placement', at, 'unchecked', `Afterimage does not measure "${r.text}"`, p)
     const test = m => place(r, m, b, b2)
     let res = test(r.a)
@@ -505,6 +710,15 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       if (x?.ok === false) row('placement', { ...at, text: `${o.noun} ${r.text} ${r.b?.noun ?? ''}`.trim() }, 'unchecked', `it is not clear whether this is meant too. ${x.detail}`, p)
     }
   }
+  // "hangs from a beam on a rope": the rope must join the two.
+  function heldBy(m, r, at) {
+    m.heldBy = true
+    const near = read.relations.filter(q => q !== r && /^(?:from|attached|below|joined)$/.test(q.rel) && q.a && q.b && things(q.a).length && things(q.b).length).at(-1)
+    const a = near ? near.a : r.a, own = new Set(bodies(a).map(o => o.id)), to = near ? new Set(bodies(near.b).map(o => o.id)) : null
+    if (!own.size) return
+    const hit = m.links.some(l => (own.has(l.a) && (!to || to.has(l.b))) || (own.has(l.b) && (!to || to.has(l.a))))
+    judge('placement', { ...at, text: `${a.noun} ${r.text} ${m.noun}` }, hit, `the ${m.noun} holds it`, `the ${m.noun} does not hold the ${a.noun}${near ? ` on the ${near.b.noun}` : ''}`)
+  }
   function place(r, m, b, b2) {
     const a = bodies(m), info = r.b ? NOUNS.get(r.b.noun) : null, whole = NOUNS.get(m.noun)?.many && a.length > 1
     const rel = (name, list = b, extra = {}) => evaluateRelation(name, a, list, b2, { items: ctx.items, actor: ctx.actor, openings: ctx.openings, sys: ctx.sys, mode: whole ? 'any' : 'all', openingB: (r.b && things(r.b).find(x => x.openings.length)?.openings[0]) ?? null, ...extra })
@@ -517,6 +731,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       case 'with': if (has(m, 'hanging') || !info?.flat || info.wall || info.slope || info.steps || info.joint || info.springy || /^(?:crate|box|cube|block|car|truck|pillar|platform|post|bridge)$/.test(r.b.noun) || info.kinds.length === 1 && info.kinds[0] === 'Cylinder') return null
         return NOUNS.get(m.noun)?.many && a.length > 1 ? null : m.noun === 'leg' ? null : ownRest(a, b)
       case 'on':
+        if (r.b.family === 'water') return { ok: null, detail: 'on the water was not measured' }
         if (a.some(o => b.includes(o))) return { ok: null, detail: 'one is a part of the other' }
         if (info?.wall && !ownRest(a, b).ok) { const side = a.every(o => b.some(q => aabbGap(worldAABB(o), worldAABB(q)) < .05)); return { ok: side, detail: side ? 'fixed to its side' : 'it does not touch it' } }
         return info?.steps || info?.slope ? rel('on_slope') : ownRest(a, b)
@@ -525,11 +740,13 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
         if (m && things(m).some(x => x.bodies.includes(ctx.actor))) return { ok: null, detail: 'front and behind are seen from the launch object itself' }
         if (b.includes(ctx.actor)) return { ok: null, detail: 'the launch object has no front' }
         return rel(r.rel)
-      case 'next_to': return rel('next_to', b, { maxGap: Math.max(.6, Math.min(1.2, .8 * Math.max(...a.concat(b).map(o => Math.max(o.size[0], o.size[2]))))) })
-      case 'near': return rel('near', b, { maxGap: 2 })
+      case 'next_to': case 'near': { const gap = aabbGap(groupAABB(a), groupAABB(b)); if (gap > (r.rel === 'near' ? 2 : 1.2) && gap <= (r.rel === 'near' ? 5 : 3.5)) return { ok: null, detail: `${m2(gap)} away, so "${r.text ?? r.rel}" is a matter of opinion` } }
+        if (r.rel === 'near') return rel('near', b, { maxGap: 2 })
+        return rel('next_to', b, { maxGap: Math.max(1.2, Math.min(1.2, .8 * Math.max(...a.concat(b).map(o => Math.max(o.size[0], o.size[2]))))) })
       case 'touching': return rel('next_to', b, { maxGap: .03 })
       case 'between': return b.length > 1 || b2.length ? rel('between', !b2.length && b.length > 1 ? [b[0]] : b, {}) && betweenAll(a, b, b2) : { ok: null, detail: 'two ends are needed' }
       case 'inside': case 'in': case 'outside':
+        if (r.b?.family === 'water') { const w = worldAABB(b[0]), ok = a.every(o => [0, 2].every(k => o.pos[k] > w.min[k] && o.pos[k] < w.max[k]) && lowest(o) < w.max[1] + .05); return { ok: r.rel === 'outside' ? !ok : ok, detail: ok ? 'in the water' : 'not in the water' } }
         if (r.rel === 'in' && info?.flat && !info.wall) { const x = ownRest(a, b); return x.ok || info.level ? x : { ok: null, detail: `Afterimage does not measure "in" for a ${r.b.noun}` } }
         if (info?.hollow || info?.open || r.b?.arrange || b.length > 1 || r.rel !== 'in') { const res = rel(r.rel === 'in' ? 'inside' : r.rel); return res }
         return { ok: null, detail: `Afterimage does not measure "in" for a ${r.b?.noun}` }
@@ -537,10 +754,16 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       case 'across': return b.length < 2 ? { ok: null, detail: 'two supports are needed to check this' } : rel('across')
       case 'against': return m.facts.some(f => f.word === 'leaning') ? rel('leaning_on') : rel('next_to', b, { maxGap: .06 })
       case 'around': { const c = groupAABB(b).center, turns = a.map(o => Math.atan2(o.pos[2] - c[2], o.pos[0] - c[0]) * deg).sort((x, y) => x - y); const gap = Math.max(...turns.map((x, i) => (turns[(i + 1) % turns.length] - x + 360) % 360)); return { ok: a.length > 2 && gap < 190, detail: a.length > 2 && gap < 190 ? 'on all sides' : 'not on all sides' } }
+      case 'opposite_sides': {
+        if (a.length < 2) return { ok: null, detail: 'two things are needed for two sides' }
+        const c = groupAABB(b), slim = Math.min(spanOf(c, 0), spanOf(c, 2)) < .4 * Math.max(spanOf(c, 0), spanOf(c, 2)), k = spanOf(c, 0) <= spanOf(c, 2) ? 0 : 2, side = v => v.map(o => Math.sign(o.pos[k] - c.center[k])), both = q => new Set(side(q).filter(Boolean)).size === 2, other = a.map(o => Math.sign(o.pos[2 - k] - c.center[2 - k]))
+        return { ok: both(a) ? true : new Set(other).size === 2 && !slim ? null : false, detail: both(a) ? 'one on each side' : 'they are not on opposite sides' }
+      }
+      case 'at_near_end': { const g = boxOf(things(r.b)), k = spanOf(g, 0) >= spanOf(g, 2) ? 0 : 2, s = Math.sign(g.center[k] - (ctx.actor?.pos[k] ?? 0)) || 1, along = s * (a[0].pos[k] - g.center[k]) / (spanOf(g, k) / 2); return { ok: along < -.5 ? true : along > .2 ? false : null, detail: along < -.5 ? 'at the near end' : 'not at the near end' } }
       case 'joined': case 'attached': case 'from': {
-        const mine = new Set(a.map(o => o.id)), its = new Set(b.map(o => o.id)), hop = ctx.sys.joints.some(j => (mine.has(j.a) && its.has(j.b)) || (mine.has(j.b) && its.has(j.a)))
+        const mine = new Set(a.map(o => o.id)), its = new Set(b.map(o => o.id)), hop = [...ctx.sys.joints, ...ctx.sys.links].some(j => (mine.has(j.a) && its.has(j.b)) || (mine.has(j.b) && its.has(j.a)))
         if (info?.open) return { ok: openingFor(r.b, b) || things(r.b).some(x => x.openings.length) ? null : false, detail: openingFor(r.b, b) ? 'the opening is there, but Afterimage does not check what it joins' : `no ${r.b.noun} was built` }
-        if (hop) return { ok: true, detail: 'held by a joint' }
+        if (hop) return { ok: true, detail: 'they are joined' }
         if (r.rel === 'from' && !m.facts.some(f => f.word === 'hanging')) return { ok: null, detail: 'not measured' }
         return b.some(o => a.some(q => aabbGap(worldAABB(o), worldAABB(q)) < .03)) && r.rel !== 'from' ? { ok: null, detail: 'they touch, but no joint holds them' } : { ok: false, detail: `no joint connects it to the ${r.b.noun}` }
       }
@@ -555,7 +778,8 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       }
       case 'at_floor': return rel('on_floor')
       case 'at_air': return { ok: a.every(o => gapUnder(ctx, o) > .1), detail: a.every(o => gapUnder(ctx, o) > .1) ? 'in the air' : 'it rests on something' }
-      case 'at_top': return info?.slope && b.length === 1 ? { ok: a.some(o => { const q = groupAABB(b); return lowest(o) > q.min[1] + .7 * spanOf(q, 1) && aabbGap(worldAABB(o), q) < .15 }), detail: `lowest point at ${m2(Math.min(...a.map(lowest)))}` } : rel('at_top_of')
+      case 'at_top': if (info?.slope && b.length === 1 && a.every(o => { const q = groupAABB(b), g = aabbGap(worldAABB(o), q); return g >= .15 && g < .6 && lowest(o) > q.min[1] + .7 * spanOf(q, 1) })) return { ok: null, detail: 'a little above the top, not on it' }
+        return info?.slope && b.length === 1 ? { ok: a.some(o => { const q = groupAABB(b); return lowest(o) > q.min[1] + .7 * spanOf(q, 1) && aabbGap(worldAABB(o), q) < .15 }), detail: `lowest point at ${m2(Math.min(...a.map(lowest)))}` } : rel('at_top_of')
       case 'at_bottom': return rel('at_bottom_of')
       case 'at_corner': return rel('around_corner')
       case 'at_edge': case 'at_end': case 'at_last': case 'at_far': case 'at_middle': return spotOn(r, a, b)
@@ -616,31 +840,104 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       return judge('distance', d, close(up, d.value, .06, .08) || close(centre, d.value, .06, .08), `${m2(up)} ${d.rel ?? 'above the floor'}`, `measured ${m2(up)}, wanted ${m2(d.value)}`, { ...p, measured: up, wanted: d.value })
     }
     if (d.apart && d.a.clusters) return row('distance', d, 'unchecked', 'Afterimage does not measure how far apart groups are', p)
-    if (d.apart && list.length > 1) {
-      const c = list.map(x => boxOf([x])).sort((x, y) => x.center[0] - y.center[0] || x.center[2] - y.center[2]), axis = Math.abs(c.at(-1).center[0] - c[0].center[0]) >= Math.abs(c.at(-1).center[2] - c[0].center[2]) ? 0 : 2
-      c.sort((x, y) => x.center[axis] - y.center[axis])
-      const each = c.slice(1).map((x, i) => [distXZ(x.center, c[i].center), aabbGap(x, c[i])])
-      const bad = each.find(e => !e.some(v => close(v, d.value, .08, .1)))
-      return judge('distance', d, !bad, `${m2(each[0][0])} apart`, `measured distance ${(bad ?? each[0])[0].toFixed(2)} m, wanted ${m2(d.value)}`, p)
+    const verdict = (main, other, name, more = {}) => {
+      const tight = Math.max(.05, .1 * d.value), open = list.length && NOUNS.get(d.a.noun)?.open ? .5 : 0
+      const ok = Math.abs(main - d.value) <= Math.max(tight, open), loose = Math.abs(main - d.value) <= Math.max(.1, .13 * d.value) || other.some(v => Math.abs(v - d.value) <= tight)
+      const also = other.filter(v => Math.abs(v - main) > .02).map(m2)
+      row('distance', d, ok ? 'matches' : loose ? 'unchecked' : 'mismatch', ok ? `${m2(main)} ${name}` : loose ? `${m2(main)} ${name}${also.length ? `, or ${also.join(' or ')} measured another way` : ''}. You asked for ${m2(d.value)}` : `measured distance ${main.toFixed(2)} m ${name}, wanted ${m2(d.value)}`, { ...p, ...more, measured: main, wanted: d.value })
+      return ok
     }
-    // "6 m away" means from the launch object, or from the object named just before.
-    const before = read.mentions.findLast(m => m.index < d.a.index && things(m).length)
-    const refs = d.b ? [d.b] : d.apart ? [d.a.joined ?? before] : ctx.actor && !a.includes(ctx.actor) ? ['actor', before] : [before ?? read.mentions.find(m => m !== d.a && things(m).length)]
-    let best = null
-    for (const ref of refs.filter(Boolean)) {
-      const to = ref === 'actor' ? [{ bodies: [ctx.actor], openings: [] }] : things(ref)
-      if (to.some(x => list.includes(x))) continue
-      const values = point(list).flatMap(x => point(to).map(y => distXZ(x, y)))
-      if (a.length && to.some(x => x.bodies.length)) values.push(aabbGap(boxOf(list.filter(x => x.bodies.length)), boxOf(to.filter(x => x.bodies.length))))
-      if (d.a.arrange && list.length > 1) values.push(Math.min(...list.filter(x => x.bodies.length).flatMap(x => point(to).map(y => distXZ(boxOf([x]).center, y)))))
-      const v = values.reduce((x, y) => Math.abs(x - d.value) <= Math.abs(y - d.value) ? x : y)
-      if (!best || Math.abs(v - d.value) < Math.abs(best.v - d.value)) best = { v, first: values[0], name: ref === 'actor' ? ctx.actor.name : ref.noun, to }
+    // Centre to centre, unless that number is too small for things of this size. Then the free gap is meant.
+    if (d.apart) {
+      const from = d.a.joined ?? read.mentions.findLast(m => m.index < d.a.index && things(m).length), all = list.length > 1 ? list : [...(from ? things(from) : []), ...list]
+      const c = all.filter(x => x.bodies.length).map(x => boxOf([x]))
+      if (c.length < 2) return row('distance', d, 'unchecked', 'there are not two things to measure between', p)
+      const axis = [0, 2].map(k => Math.max(...c.map(x => x.center[k])) - Math.min(...c.map(x => x.center[k]))), k = axis[0] >= axis[1] ? 0 : 2
+      c.sort((x, y) => x.center[k] - y.center[k])
+      const each = c.slice(1).map((x, i) => [distXZ(x.center, c[i].center), aabbGap(x, c[i])]), wide = Math.max(...c.map(x => spanOf(x, k)))
+      const pick = wide >= d.value || (each.length === 1 && wide > .5 * d.value) ? 1 : 0, worst = each.reduce((x, y) => Math.abs(y[pick] - d.value) > Math.abs(x[pick] - d.value) ? y : x)
+      return verdict(worst[pick], [worst[1 - pick]], 'apart')
     }
-    if (!best) return row('distance', d, 'unchecked', 'there is nothing to measure from', p)
-    // Openings such as a hoop are bulkier than the ring itself, so they get more room.
-    const ok = close(best.v, d.value, .06, list.length && NOUNS.get(d.a.noun)?.open ? .5 : .15)
-    judge('distance', d, ok, `${m2(best.v)} from ${best.name}`, `measured distance ${best.first.toFixed(2)} m from ${best.name}, wanted ${m2(d.value)}`, { ...p, measured: best.v, wanted: d.value })
+    // "6 m away" is measured from the launch object, unless the sentence names something else.
+    const before = read.mentions.findLast(m => m.index < d.a.index && things(m).length), launched = ctx.actor && list.some(x => x.bodies.includes(ctx.actor))
+    const ref = d.b ?? (ctx.actor && !launched ? 'actor' : before ?? read.mentions.find(m => m !== d.a && things(m).length))
+    if (!ref) return row('distance', d, 'unchecked', 'there is nothing to measure from', p)
+    const to = ref === 'actor' ? [{ id: ctx.actor.id, bodies: [ctx.actor], openings: [] }] : things(ref), name = `from ${ref === 'actor' ? ctx.actor.name : ref.noun}`
+    if (to.some(x => list.includes(x))) return row('distance', d, 'unchecked', 'both ends are the same part', p)
+    const centres = point(list).flatMap(x => point(to).map(y => distXZ(x, y))), solid = l => l.filter(x => x.bodies.length), other = []
+    if (!centres.length) return row('distance', d, 'unchecked', 'there is nothing to measure from', p)
+    if (solid(list).length && solid(to).length) other.push(aabbGap(boxOf(solid(list)), boxOf(solid(to))))
+    // A long row can be meant by its nearest part.
+    if (list.length > 1 && solid(list).length) other.push(Math.min(...solid(list).flatMap(x => point(to).map(y => distXZ(boxOf([x]).center, y)))))
+    const ok = verdict(centres.reduce((x, y) => Math.abs(y - d.value) < Math.abs(x - d.value) ? y : x), other, name)
+    if (ok && d.rel === 'in_front_of' && to.some(x => x.bodies.includes(ctx.actor))) return
     if (ok && d.rel && d.b) { const r = place({ rel: d.rel, b: d.b, text: d.rel }, d.a, bodies(d.b), []); if (r) row('placement', d, r.ok == null ? 'unchecked' : r.ok ? 'matches' : 'mismatch', r.detail, p) }
+  }
+
+  phraseRows()
+  // What is left of the phrases about working parts: buttons, timers, launch pads, slopes.
+  function phraseRows() {
+    const trig = ctx.sys.triggers, acts = (t, m) => { const own = new Set(bodies(m).map(o => o.id)), joint = new Set(ctx.sys.joints.filter(j => own.has(j.a) || own.has(j.b)).map(j => j.id)); return (t.do ?? []).some(d => own.has(d.target) || joint.has(d.target)) }
+    const has = m => m && things(m).length
+    for (const q of read.phrases) {
+      if (q.done || /^(?:path|form|press|connect)$/.test(q.type)) { if (q.type === 'connect' && !q.done) connect(q); if (q.type === 'path' && !q.done && !q.of) row('word', q, 'unchecked', `Afterimage does not measure "${q.text}"`); continue }
+      const not = why => row('behaviour', q, 'unchecked', why ?? `Afterimage does not measure "${q.text}"`)
+      if (q.type === 'touch' || q.type === 'does') {
+        const later = q.type === 'touch' ? q.next ?? read.mentions.filter(m => /^(?:button|switch|plate|lever|pad|target)$/.test(m.noun)).at(-1) : q.of, moved = q.type === 'touch' ? q.of : q.next
+        if (!has(later) || !has(moved)) { not(); continue }
+        const parts = new Set(bodies(later).map(o => o.id)), t = trig.filter(t => t.when?.type === 'touch' && parts.has(t.when.target))
+        row('behaviour', q, t.some(t => acts(t, moved)) ? 'matches' : 'mismatch', t.some(t => acts(t, moved)) ? `touching the ${later.noun} sets off the ${moved.noun}` : t.length ? `touching the ${later.noun} does something else, not to the ${moved.noun}` : `touching the ${later.noun} does nothing`)
+        continue
+      }
+      if (q.type === 'after') {
+        const m = [q.of, q.of && read.relations.find(r => r.b === q.of)?.a, ...read.mentions].find(m => m && trig.some(t => t.when?.type === 'time' && acts(t, m))), timers = trig.filter(t => t.when?.type === 'time')
+        if (!timers.length) { row('behaviour', q, 'mismatch', 'nothing in the scene waits for a time'); continue }
+        if (!m) { not('a timer is there, but it is not clear what it sets off'); continue }
+        const v = timers.find(t => acts(t, m)).when.at, ok = close(v, q.value, .05, .06)
+        row('behaviour', q, ok ? 'matches' : 'mismatch', `the ${m.noun} is set off at ${v} s, wanted ${q.value} s`); continue
+      }
+      if (q.type === 'launch') {
+        if (!has(q.of)) { not(); continue }
+        const v = surfacesOf(bodies(q.of), 'bouncy')[0]?.launch
+        row('behaviour', q, v == null ? 'mismatch' : close(v, q.value, .08, .1) ? 'matches' : close(v, q.value, .2, .1) ? 'unchecked' : 'mismatch', v == null ? `the ${q.of.noun} throws nothing: it is an ordinary part` : `it throws things off at ${v} m/s, wanted ${+q.value.toFixed(2)}`); continue
+      }
+      if (q.type === 'slope') { slopeWay(q, not); continue }
+      if (q.type === 'ratio') {
+        if (!has(q.of) || !has(q.next)) { not(); continue }
+        const mass = /heav/.test(q.word), of = m => mass ? bodies(m).reduce((n, o) => n + (o.mass ?? 0), 0) : /tall|high/.test(q.word) ? spanOf(boxOf(things(m)), 1) : Math.max(...bodies(m).flatMap(o => o.size)), v = of(q.of) / of(q.next)
+        if (!Number.isFinite(v) || (mass && [...bodies(q.of), ...bodies(q.next)].some(o => !o.dynamic))) { not(); continue }
+        row(mass ? 'mass' : 'size', q, close(v, q.value, .08, .01) ? 'matches' : close(v, q.value, .2, .01) ? 'unchecked' : 'mismatch', `${+v.toFixed(2)} times, wanted ${q.value}`); continue
+      }
+      if (q.type === 'further') {
+        const from = q.of && read.mentions.findLast(m => m.index < q.of.index && has(m) && !bodies(m).includes(ctx.actor))
+        if (!has(q.of) || !from || !ctx.actor) { not(); continue }
+        const d = m => distXZ(boxOf(things(m)).center, ctx.actor.pos); judge('placement', q, d(q.of) > d(from) + .05, `farther than the ${from.noun}`, `it is not farther than the ${from.noun}`); continue
+      }
+      // A spring or a rope that is not in the scene is already reported.
+      if (/^(?:break|stiffness)$/.test(q.type) && read.mentions.some(m => /^(?:rope|spring)$/.test(m.family ?? '') && !m.links?.length)) continue
+      not()
+    }
+  }
+  function connect(q) {
+    const [a, b] = q.after, m = q.of
+    if (!m?.links?.length || !a || !b) return m?.links && row('behaviour', q, 'unchecked', `Afterimage could not read what "${q.text}" joins`)
+    const x = new Set(bodies(a).map(o => o.id)), y = new Set(bodies(b).map(o => o.id))
+    judge('placement', q, m.links.some(l => (x.has(l.a) && y.has(l.b)) || (x.has(l.b) && y.has(l.a))), `joins the ${a.noun} and the ${b.noun}`, `it does not join the ${a.noun} and the ${b.noun}`)
+  }
+  // Which way a ramp or a staircase goes down, against what it should lead to.
+  function slopeWay(q, not) {
+    const m = q.of, all = bodies(m)
+    if (!all.length) return not()
+    const r = read.relations.find(r => r.a === m && /^(?:toward|towards|to|into|facing)$/.test(r.rel)), to = r && things(r.b).length ? boxOf(things(r.b)).center : null, info = NOUNS.get(m.noun), c = boxOf(things(m)).center
+    let low = null
+    if (all.length > 1 && info?.steps) { const s = [...all].sort((a, b) => worldAABB(a).max[1] - worldAABB(b).max[1]); low = [s[0].pos[0] - s.at(-1).pos[0], s[0].pos[2] - s.at(-1).pos[2]] }
+    else if (all.length === 1 && all[0].kind === 'Ramp' && upTilt(all[0]) < 1) { const yaw = (all[0].rot?.[1] ?? 0) * RAD; low = [Math.cos(yaw), -Math.sin(yaw)] }
+    if (!low) return not('Afterimage cannot tell which way this goes down')
+    const down = /^down/.test(q.word), way = to ? [to[0] - c[0], to[2] - c[2]] : ctx.actor ? [c[0] - ctx.actor.pos[0], c[2] - ctx.actor.pos[2]] : null
+    if (!way) return not()
+    const v = (low[0] * way[0] + low[1] * way[1]) / (Math.hypot(...low) * Math.hypot(...way) || 1) * (down ? 1 : -1), end = to ? r.b.noun : 'far end'
+    if (v < -.4 && !to && all.length === 1) return not('up or down depends on which end you start from')
+    row('placement', q, v > .4 ? 'matches' : v < -.4 ? 'mismatch' : 'unchecked', v > .4 ? `goes ${q.word} towards the ${end}` : v < -.4 ? `it goes ${down ? 'up' : 'down'} towards the ${end}` : 'the direction is not clear')
   }
 
   // Things that must be absent, by name, kind or id.
@@ -662,7 +959,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const fields = ctx.sys.fields.filter(f => f.enabled !== false && Math.hypot(...(f.acceleration ?? [0, 0, 0])) > .05)
     const named = read.mentions.filter(m => /trampoline|fan|magnet|rocket|conveyor/.test(m.noun)).flatMap(things)
     const loose = fields.filter(f => !named.some(x => x.bodies.length && over(f.center, f.size, boxOf([x]))))
-    if (!read.winds.length) { if (loose.length) row('wind', { text: 'wind' }, 'mismatch', 'a force field pushes things, but your sentence does not mention one'); return }
+    if (!read.winds.length) { if (loose.length && read.phrases.some(q => /^(?:launch|belt|current)$/.test(q.type))) row('wind', { text: 'force field' }, 'unchecked', 'a force field pushes things here'); else if (loose.length) row('wind', { text: 'wind' }, 'mismatch', 'a force field pushes things, but your sentence does not mention one'); return }
     // Where things are and where the launch goes.
     const area = groupAABB(read.mentions.flatMap(bodies).concat(ctx.actor ? [ctx.actor] : []).filter(Boolean).length ? read.mentions.flatMap(bodies).concat(ctx.actor ?? []) : ctx.items)
     for (const w of read.winds) {
@@ -671,6 +968,16 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       if (!live.length) { row('wind', w, 'mismatch', loose.length ? 'the wind zone does not reach the scene' : 'there is no wind in the scene'); continue }
       const f = live.reduce((a, b) => Math.hypot(...a.acceleration) >= Math.hypot(...b.acceleration) ? a : b), size = Math.hypot(...f.acceleration), [x, y, z] = f.acceleration
       if (size < (w.strong ? 2 : .4) || (w.gentle && size > 6)) { row('wind', w, 'mismatch', `the wind only pushes at ${+size.toFixed(2)} m/s², which is not ${w.strong ? 'strong' : w.gentle ? 'gentle' : 'much of a wind'}`); continue }
+      if (w.force) {
+        if (w.force.kind === 'speed') row('wind', w, 'unchecked', `the wind here is a push of ${+size.toFixed(1)} m/s², not a speed`)
+        else if (!close(size, w.force.value, .08, .1)) { row('wind', w, close(size, w.force.value, .2, .2) ? 'unchecked' : 'mismatch', `the wind pushes at ${+size.toFixed(2)} m/s², wanted ${+w.force.value.toFixed(2)}`); continue }
+      }
+      if (!w.way && /^(?:head|tail|cross)wind$/.test(w.word) && ctx.actor) {
+        const aim = read.mentions.filter(m => bodies(m).length && !bodies(m).includes(ctx.actor)).map(m => boxOf(things(m)).center).at(-1), dir = aim && [aim[0] - ctx.actor.pos[0], aim[2] - ctx.actor.pos[2]], len = dir && Math.hypot(...dir)
+        if (!len) { row('wind', w, 'unchecked', 'the direction of this wind was not checked'); continue }
+        const along = (x * dir[0] + z * dir[1]) / len / size, side = Math.abs(x * dir[1] - z * dir[0]) / len / size, fit = w.word === 'crosswind' ? side : w.word === 'tailwind' ? along : -along
+        row('wind', w, fit > .7 ? 'matches' : fit < .35 ? 'mismatch' : 'unchecked', fit > .7 ? `${+size.toFixed(1)} m/s² ${w.word === 'crosswind' ? 'across the way of the launch' : 'along it'}` : `it blows ${side > .7 ? 'across' : along > 0 ? 'with' : 'against'} the launch, which is not a clear ${w.word}`); continue
+      }
       if (!w.way && w.word !== 'headwind' && w.word !== 'tailwind' && w.word !== 'crosswind') { row('wind', w, 'matches', `${+size.toFixed(1)} m/s²`); continue }
       if (w.way === 'up' || w.way === 'down') { judge('wind', w, (w.way === 'up' ? y : -y) > .7 * size, `blows ${w.way}`, `it does not blow ${w.way}`); continue }
       const s = w.way === 'right' ? 1 : -1, right = s * x > .5 * size, across = s * z > .5 * size, against = s * x < -.2 * size || s * z < -.2 * size
@@ -693,12 +1000,29 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
 
   // Parts the sentence never asked for.
   const goalWords = new Set([...wordsOf(goalText), ...wordsOf([].concat(assumptions).slice(0, 40).join(' '))])
-  const spare = [...ctx.things.values()].filter(x => !x.bodies.some(o => owner.has(o)) && !x.bodies.includes(ctx.actor))
+  // Posts, brackets and tank walls that only hold up what was asked for need no words of their own.
+  const helpers = new Set([...owner.keys()].map(o => o.id)), ties = [...ctx.sys.joints, ...ctx.sys.links]
+  for (const w of ctx.sys.water) if (read.mentions.some(m => m.family === 'water')) for (const o of ctx.items) if (o.id.startsWith(w.id + '_wall')) helpers.add(o.id)
+  for (let grew = true, n = 0; grew && n < 6; n++) {
+    grew = false
+    for (const o of ctx.items) if (!helpers.has(o.id) && !o.dynamic && o !== ctx.actor) {
+      const x = worldAABB(o)
+      if (ties.some(j => (j.a === o.id && helpers.has(j.b)) || (j.b === o.id && helpers.has(j.a))) || ctx.items.some(q => helpers.has(q.id) && !q.water && lowest(q) > .1 && Math.abs(worldAABB(q).min[1] - x.max[1]) < .08 && aabbGap(x, worldAABB(q)) < .08)) { helpers.add(o.id); grew = true }
+    }
+  }
+  const spare = [...ctx.things.values()].filter(x => !x.bodies.some(o => helpers.has(o.id)) && !x.bodies.includes(ctx.actor))
   const me = ctx.actor
-  if (me && !owner.has(me) && gapUnder(ctx, me) > .15 && !ctx.sys.joints.some(j => j.a === me.id || j.b === me.id)) row('placement', { text: me.name }, 'unchecked', `the launch object starts ${m2(gapUnder(ctx, me))} in the air`)
-  const aloft = ctx.items.filter(o => !o.dynamic && !owner.has(o) && !standing().has(o))
+  if (me && !owner.has(me) && gapUnder(ctx, me) > .15 && ![...ctx.sys.joints, ...ctx.sys.links].some(j => j.a === me.id || j.b === me.id)) row('placement', { text: me.name }, 'unchecked', `the launch object starts ${m2(gapUnder(ctx, me))} in the air`)
+  const aloft = ctx.items.filter(o => !o.dynamic && !owner.has(o) && !helpers.has(o.id) && !standing().has(o))
   if (aloft.length && ctx.world.floor !== false) row('placement', { text: aloft[0].name }, 'unchecked', `a fixed part that hangs in the air, ${m2(gapUnder(ctx, aloft[0]))} above what is under it`)
   const extras = [...new Set(spare.map(x => x.bodies[0].name.replace(/ \d+$/, '')))]
   for (const u of read.unread) row('word', u, 'unchecked', `Afterimage does not measure "${u.text}"`)
+  // A "no" needs words that were understood. Next to a word that was not, it is only "not checked".
+  const odd = new Set(read.unread.filter(u => u.word === undefined).flatMap(u => Array.from({ length: u.to - u.from }, (_, i) => u.from + i)))
+  for (const r of rows) if (r.status === 'mismatch' && r.from != null && /^(?:placement|distance|size|behaviour|angle|object)$/.test(r.kind)) {
+    let near = false
+    for (let i = r.from - 1; i <= r.to; i++) near ||= odd.has(i)
+    if (near) Object.assign(r, { status: 'unchecked', detail: `${r.detail}. Afterimage did not understand the words next to it` })
+  }
   return { rows, bound, extras, spare, goalWords }
 }

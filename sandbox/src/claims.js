@@ -15,6 +15,14 @@ import { findPhrase, makeContext, measureSentence, resolveParts } from './claims
 const MAX_CLAIMS = 80, MAX_CHARS = 1200
 const things = n => `${n} thing${n === 1 ? '' : 's'}`
 
+// Physics the simulator does not have. What an assistant can build (ropes, water, belts) is measured instead,
+// and a candle or a lantern that only stands there is an ordinary object.
+export function missingPhysics(text) {
+  const plain = String(text ?? '').replace(/\b(?:candles?|lanterns?|torch(?:es)?|matchbox(?:es)?|stoves?)\b(?![^.]*\b(?:burn|flame|lit|light|melt|heat|fire|smoke|blow)\w*)/gi, 'cylinder')
+  const found = detectUnsupportedPhysics(plain)
+  return found?.buildable ? null : found
+}
+
 export function checkGoalContradictions(userGoal, builtGoal, compiledGoal, world) {
   return compareGoal({ goalText: String(userGoal ?? '').trim(), builtGoal, compiled: compiledGoal, world, actor: compiledGoal?.actor }).problems
 }
@@ -29,9 +37,9 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
   const read = readSentence(sceneText), ctx = makeContext(world, actor, spec)
   const listed = (Array.isArray(spec?.claims) ? spec.claims : []).filter(c => c && typeof c === 'object'), claims = listed.slice(0, MAX_CLAIMS)
   const { rows, bound, extras } = measureSentence(ctx, read, claims, { goalText, assumptions: spec?.assumptions })
-  const goalCheck = compareGoal({ goalText, builtGoal: buildResult.goal, compiled: compiledGoal, world, actor: buildResult.actor, bound, read })
+  const goalCheck = compareGoal({ goalText, builtGoal: buildResult.goal, compiled: compiledGoal, world, actor: buildResult.actor, bound, read, prompt })
 
-  const unsupported = detectUnsupportedPhysics(prompt)
+  const unsupported = missingPhysics(prompt)
   if (unsupported) rows.unshift({ kind: 'physics', text: 'physics', status: 'mismatch', detail: unsupported.reason, parts: [] })
   if (!read.mentions.length) rows.push({ kind: 'word', text: sceneText.slice(0, 80), status: 'unchecked', detail: 'Afterimage found no object it knows in this sentence', parts: [] })
   if (sceneText.length > MAX_CHARS) rows.push({ kind: 'word', text: 'the end of a long sentence', status: 'unchecked', detail: `only the first ${MAX_CHARS} characters were read`, parts: [] })

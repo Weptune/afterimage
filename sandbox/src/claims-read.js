@@ -2,7 +2,7 @@
 // Words that are not understood come back in `unread`, so the user can be told they were not checked.
 
 const S = (kinds, min, max, words, more = {}) => words.split(' ').map(w => [w, { kinds: kinds.split(' '), min, max, ...more }])
-const BOXY = 'Box Domino', ROUND = 'Cylinder'
+const BOXY = 'Box Domino', ROUND = 'Cylinder', ANY = 'Ball Box Cylinder Cone Domino'
 // noun -> shapes it may be drawn as, and the smallest and largest believable size in metres.
 // many: may be built from several parts. flat: things rest on it. open: needs an opening. joint: needs a joint.
 export const NOUNS = new Map([
@@ -37,20 +37,30 @@ export const NOUNS = new Map([
   ...S('Box Cylinder', .1, 60, 'bucket bin basket container bowl pen cage', { many: true, hollow: true }),
   ...S('Box Cylinder', .8, 200, 'room corridor maze hallway house arena', { many: true, hollow: true }),
   ...S('Box Cylinder', .3, 10, 'trampoline', { many: true, springy: true, flat: true }),
+  // Everyday things. A plain shape stands in for them, so only the name, the size and the place are measured.
+  ...S('Ball', .04, 3, 'cannonball beachball', { stand: true }),
+  ...S(ANY, .03, 8, 'lamp lantern bell gong vase candle goblet statue trophy anvil cake apple egg hat bag sack sign buoy pot jar jug kettle lid gift urn clock mirror radio television laptop piano keg toolbox gnome snowman duck flag beacon doll helmet lunchbox bucketlid cannon loaf melon pumpkin coconut lemon turnip cork iceberg wreath cushion', { stand: true }),
+  ...S(ANY, .1, 30, 'raft boat ship canoe tree', { stand: true, flat: true }),
+  ...S('Box', .1, 8, 'pallet cupboard bookcase drawer', { flat: true }),
+  ...S('Box Cylinder', .2, 40, 'pad', { flat: true }),
+  ...S('Box', .3, 80, 'belt conveyor', { flat: true, many: true, level: true }),
+  ...S('Box Cylinder', .01, 60, 'gap', { many: true, open: true, gap: true }),
 ])
 // Working parts that a plain box only pretends to be. Real ones leave an entry in the world's systems.
 export const DEVICES = new Map(Object.entries({
   rope: /rope|chain|distance/, string: /rope|chain|distance/, cord: /rope|chain|distance/, cable: /rope|chain|distance/, chain: /rope|chain|distance/,
-  spring: /spring/, bungee: /spring|rope/, magnet: /magnet/, conveyor: /conveyor|belt/, belt: /conveyor|belt/, water: /water|fluid|buoy/, pool: /water|fluid|buoy/, lake: /water|fluid|buoy/,
+  spring: /spring/, bungee: /spring|rope/, magnet: /magnet/, conveyor: /conveyor|belt/, belt: /conveyor|belt/, water: /water|fluid|buoy/, pool: /water|fluid|buoy/, lake: /water|fluid|buoy/, pond: /water/, river: /water/, sea: /water/, ocean: /water/, stream: /water/,
   motor: /motor/, engine: /motor|thrust/, fan: /acceleration|wind/, rocket: /thrust|motor/, hinge: /hinge/, joint: /hinge|spherical|slider|fixed/, pivot: /hinge|spherical/, trigger: /trigger|sensor/, portal: /portal/, explosive: /blast|explo/, bomb: /blast|explo/,
 }))
+// What a device word asks for in the world's systems.
+export const DEVICE_FAMILY = new Map(Object.entries({ rope: 'rope', string: 'rope', cord: 'rope', cable: 'rope', chain: 'rope', spring: 'spring', bungee: 'spring', water: 'water', pool: 'water', lake: 'water', pond: 'water', river: 'water', sea: 'water', ocean: 'water', stream: 'water', magnet: 'magnet', conveyor: 'belt', belt: 'belt' }))
 const SAME = [
   'ball sphere marble football basketball baseball pinball globe orb puck', 'box crate cube block brick package parcel carton chest', 'stone rock boulder',
   'cylinder barrel drum can log pipe tube', 'cup mug glass', 'pillar column post pole mast', 'pin skittle bottle', 'plate dish saucer tray', 'plank board beam girder seesaw',
   'ramp slope hill incline wedge slide', 'wall barrier fence panel divider screen barricade hurdle', 'platform shelf ledge stage table desk counter step pedestal bench plinth',
   'sofa couch settee', 'goalkeeper goalie keeper defender', 'road street track path lane deck bridge', 'staircase stair stairway step', 'car truck van bus',
   'hoop basket rim backboard', 'goal net', 'door gate flap hatch', 'arch archway', 'bucket bin container', 'room corridor maze hallway arena wall', 'bumper peg',
-  'field pitch court', 'table playfield bed', 'tunnel wall roof', 'person player', 'windmill blade', 'pendulum paddle bob', 'slot letterbox window opening hole', 'tower gantry', 'ladder',
+  'field pitch court', 'table playfield bed', 'tunnel wall roof', 'person player', 'windmill blade', 'pendulum paddle bob', 'slot letterbox window opening hole', 'tower gantry', 'ladder', 'ball cannonball beachball', 'vase pot urn jar jug', 'goblet cup', 'raft boat ship canoe', 'bell gong', 'lamp lantern', 'gap opening slot', 'pad trampoline', 'tyre tire wheel', 'pool pond lake tank water',
 ].map(s => new Set(s.split(' ')))
 export const sameNoun = (a, b) => a === b || SAME.some(g => g.has(a) && g.has(b))
 
@@ -59,22 +69,22 @@ const NUM = Object.assign(Object.create(null), Object.fromEntries('zero one two 
 export const COLOURS = new Set('red orange yellow green teal blue purple pink black gray grey white'.split(' '))
 export const QUALITIES = new Set('tall high low short long wide narrow thin thick heavy light small tiny little large big huge giant icy slippery bouncy steep fixed static movable dynamic upright'.split(' '))
 const MOTION = Object.assign(Object.create(null), {
-  hanging: 'hanging', hangs: 'hanging', hang: 'hanging', hung: 'hanging', suspended: 'hanging', dangling: 'hanging', dangles: 'hanging',
+  hanging: 'hanging', hangs: 'hanging', hang: 'hanging', hung: 'hanging', suspended: 'hanging', dangling: 'hanging', dangles: 'hanging', dangle: 'hanging', patrols: 'moving', patrol: 'moving', slides: 'moving', shuttles: 'moving', glides: 'moving', gliding: 'moving', travels: 'moving', float: 'floating', drifting: 'floating', drifts: 'floating', swing: 'swinging', spin: 'spinning', roll: 'rolling', move: 'moving', slide: null,
   swinging: 'swinging', swings: 'swinging', hinged: 'swinging', moving: 'moving', moves: 'moving', sliding: 'moving', patrolling: 'moving', oscillating: 'moving',
   spinning: 'spinning', spins: 'spinning', rotating: 'spinning', rolling: 'rolling', rolls: 'rolling', falling: 'falling', falls: 'falling', dropping: 'falling', flying: 'moving',
   floating: 'floating', floats: 'floating', leaning: 'leaning', leans: 'leaning', tilted: 'tilted', sloped: 'tilted', slanted: 'tilted', angled: 'tilted', inclined: 'tilted', stacked: 'stacked', piled: 'stacked',
 })
 // Verbs that only say something is there.
-const POSE = new Set('sitting sits standing stands resting rests lying lies balanced balancing perched placed positioned located set mounted laid parked waiting'.split(' '))
+const POSE = new Set('sitting sits standing stands resting rests lying lies balanced balancing perched placed positioned located set mounted laid parked waiting waits wait held kept riding rides seated leans rested stood stand sit rest lie'.split(' '))
 const ARRANGE = Object.assign(Object.create(null), { stack: 'stack', pile: 'stack', tower: 'stack', column: 'stack', row: 'row', line: 'row', queue: 'row', chain: 'row', ring: 'ring', circle: 'ring', grid: 'grid', triangle: 'triangle', rack: 'triangle', pyramid: 'pyramid' })
 const LOOSE = new Set('set group bunch collection cluster number series team flight pack box'.split(' '))
 const CONNECT = new Set(('a an the and or but with of in on at to from by for is are was were be been being has have had there here it its them they their this that these those which who where so as than then '
-  + 'just very also build make create place put add scene world setup each some any all every do does can could will should must want get please me i we you now').split(' '))
-const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
+  + 'just very also build make create place put add scene world setup each some any all every do does can could will should must want get please me i we you now both picture imagine suppose think say consider something thing things it\'s have see just slightly simply only either').split(' '))
+const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice conveyor launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
 // Nouns about place or measure, never objects of their own.
-const ABSTRACT = new Set('top bottom edge end side middle centre center front back foot left right distance height width length depth size radius diameter mass weight angle degree gravity air way space section gap surface launch shape corner time second kind part square pattern pair arrangement start beginning'.split(' '))
+const ABSTRACT = new Set('top bottom edge end side middle centre center front back foot left right distance height width length depth size radius diameter mass weight angle degree gravity air way space section gap surface launch shape corner time second kind part square pattern pair arrangement start beginning half rest row line meter metre foot inch pound gram kilogram newton moment time while bit lot way other one it them'.split(' '))
 const RELATIONS = new Map(Object.entries({
-  'on top of': 'on', 'on': 'on', 'onto': null, 'upon': 'on', 'in front of': 'in_front_of', 'ahead of': 'in_front_of', 'before': 'in_front_of', 'behind': 'behind', 'beyond': 'behind', 'past': 'behind', 'after': 'behind',
+  'on top of': 'on', 'on': 'on', 'onto': null, 'upon': 'on', 'in front of': 'in_front_of', 'ahead of': 'in_front_of', 'before': 'in_front_of', 'behind': 'behind', 'beyond': 'behind', 'surrounded by': 'ringed', 'encircled by': 'ringed', 'ringed by': 'ringed', 'on opposite sides of': 'opposite_sides', 'on either side of': 'opposite_sides', 'on each side of': 'opposite_sides', 'on both sides of': 'opposite_sides', 'fastened to': 'attached', 'fixed to': 'attached', 'hooked to': 'attached', 'secured to': 'attached', 'faces': 'facing', 'halfway between': 'between', 'midway between': 'between', 'past': 'behind', 'after': 'behind',
   'next to': 'next_to', 'beside': 'next_to', 'alongside': 'next_to', 'touching': 'touching', 'near': 'near', 'close to': 'near', 'by': 'near', 'between': 'between', 'in between': 'between',
   'inside': 'inside', 'inside of': 'inside', 'within': 'inside', 'outside': 'outside', 'outside of': 'outside', 'in': 'in', 'above': 'above', 'over': 'above', 'below': 'below', 'under': 'below', 'underneath': 'below', 'beneath': 'below',
   'across': 'across', 'spanning': 'across', 'against': 'against', 'around': 'around', 'surrounding': 'around', 'down': 'slope', 'up': 'slope', 'along': null, 'through': null, 'toward': null, 'towards': null, 'into': null, 'off': null,
@@ -84,7 +94,7 @@ const RELATIONS = new Map(Object.entries({
 }))
 // Places named without a second object: "at the top", "near the edge".
 const SPOTS = new Map(Object.entries({
-  'on top': 'ontop', 'at the top': 'top', 'on the top': 'top', 'at the bottom': 'bottom', 'at the foot': 'bottom', 'at the base': 'bottom', 'near the edge': 'edge', 'at the edge': 'edge', 'on the edge': 'edge', 'close to the edge': 'edge', 'by the edge': 'edge',
+  'on top': 'ontop', 'on its left': 'left', 'on its right': 'right', 'on its far end': 'far', 'at its far end': 'far', 'on its near end': 'near_end', 'at its near end': 'near_end', 'at the near end': 'near_end', 'on the near end': 'near_end', 'on its top': 'ontop', 'at its top': 'top', 'in its middle': 'middle', 'at the top': 'top', 'on the top': 'top', 'at the bottom': 'bottom', 'at the foot': 'bottom', 'at the base': 'bottom', 'near the edge': 'edge', 'at the edge': 'edge', 'on the edge': 'edge', 'close to the edge': 'edge', 'by the edge': 'edge',
   'on one end': 'end', 'at one end': 'end', 'on one side': 'side', 'on the other': 'end', 'at the other': 'end', 'on the other end': 'end', 'at the other end': 'end', 'on the other side': 'far', 'on either side': 'either', 'on each side': 'either', 'on both sides': 'either', 'at the end': 'last', 'at the far end': 'last',
   'on the far side': 'far', 'on the far end': 'far', 'around the corner': 'corner', 'in the middle': 'middle', 'in the centre': 'middle', 'in the center': 'middle', 'in the corner': null, 'on the left': 'left', 'on the right': 'right', 'to the left': 'left', 'to the right': 'right',
   'on the floor': 'floor', 'on the ground': 'floor', 'on the grass': 'floor', 'in the air': 'air', 'in midair': 'air', 'off the ground': 'air', 'off the floor': 'air', 'above the ground': 'air', 'above the floor': 'air',
@@ -107,14 +117,19 @@ export const wordsOf = text => String(text ?? '').slice(0, 200).toLowerCase().sp
 
 export function tokenize(text) {
   const out = []
-  for (const m of String(text ?? '').slice(0, 1200).matchAll(/\d*\.\d+|\d+|[a-z]+(?:['’][a-z]+)*|[°²,;:()/]/gi)) {
-    const t = m[0].toLowerCase().replace(/’/g, "'")
+  for (const m of String(text ?? '').slice(0, 1200).matchAll(/\d*\.\d+|\d+|[a-z]+(?:['’][a-z]+)*|[°²,;:()/]|[.!?](?=\s)/gi)) {
+    const t = m[0].toLowerCase().replace(/’/g, "'").replace(/^(there|here|it|that|what|which|who)'s$/, '$1').replace(/[.!?]$/, '.')
     out.push({ t, start: m.index, end: m.index + m[0].length, n: /^[\d.]/.test(t) ? Number(t) : null })
   }
   return out
 }
 
-const LENGTH = /^(?:cm|centimet(?:er|re)s?|mm|millimet(?:er|re)s?|m|met(?:er|re)s?)$/
+// Metres in one unit. "in" is an inch only where a word that needs one follows, see readMeasure.
+const UNIT = Object.assign(Object.create(null), { m: 1, meter: 1, metre: 1, cm: .01, centimeter: .01, centimetre: .01, mm: .001, millimeter: .001, millimetre: .001, km: 1000, kilometer: 1000, kilometre: 1000, ft: .3048, foot: .3048, feet: .3048, inch: .0254, inche: .0254, yard: .9144, yd: .9144 })
+const unitOf = u => UNIT[u] ?? UNIT[String(u ?? '').replace(/s$/, '')]
+const LENGTH = { test: u => unitOf(u) !== undefined }
+const KILOS = Object.assign(Object.create(null), { kg: 1, kilo: 1, kilogram: 1, kilogramme: 1, g: .001, gram: .001, gramme: .001, ton: 1000, tonne: 1000, lb: .45359, pound: .45359, oz: .02835, ounce: .02835 })
+const kilosOf = u => KILOS[u] ?? KILOS[String(u ?? '').replace(/s$/, '')]
 function readNumber(k, i) {
   const t = j => k[j]?.t
   if (k[i]?.n != null) return { n: k[i].n, next: i + 1 }
@@ -141,12 +156,20 @@ function readMeasure(k, i) {
   if (num?.n == null) return null
   let j = num.next, u = k[j]?.t ?? ''
   if (u === 'and' && k[j + 1]?.t === 'a' && k[j + 2]?.t === 'half') { num.n += .5; j += 3; u = k[j]?.t ?? '' }
-  if (u === 'm' && k[j + 1]?.t === '/' && k[j + 2]?.t === 's') {
-    const sq = k[j + 3]?.t === '²' || k[j + 3]?.n === 2
-    return { kind: sq ? 'accel' : 'speed', value: num.n, next: j + (sq ? 4 : 3) }
+  const slash = k[j + 1]?.t === '/' || k[j + 1]?.t === 'per', per = slash ? k[j + 2]?.t ?? '' : ''
+  if (unitOf(u) !== undefined && /^(?:s|sec|seconds?)$/.test(per)) {
+    const sq = k[j + 3]?.t === '²' || k[j + 3]?.n === 2 || k[j + 3]?.t === 'squared'
+    return { kind: sq ? 'accel' : 'speed', value: num.n * unitOf(u), next: j + (sq ? 4 : 3) }
   }
-  if (LENGTH.test(u)) return { kind: 'length', value: num.n / (u.startsWith('c') ? 100 : /^(?:mm|milli)/.test(u) ? 1000 : 1), next: j + 1 }
-  if (/^(?:kg|kilos?|kilograms?|g|grams?|tons?|tonnes?)$/.test(u)) return { kind: 'mass', value: num.n * (u.startsWith('g') ? .001 : u.startsWith('t') ? 1000 : 1), next: j + 1 }
+  if (u === 'mph' || (/^miles?$/.test(u) && per === 'hour')) return { kind: 'speed', value: num.n * .44704, next: j + (u === 'mph' ? 1 : 3) }
+  if (u === 'kph' || (unitOf(u) === 1000 && /^(?:h|hour)$/.test(per))) return { kind: 'speed', value: num.n / 3.6, next: j + (u === 'kph' ? 1 : 3) }
+  if (/^(?:n|newtons?)$/.test(u)) return unitOf(per) ? { kind: 'stiffness', value: num.n / unitOf(per), next: j + 3 } : { kind: 'force', value: num.n, next: j + 1 }
+  if (u === 'in' && (/^(?:tall|high|wide|long|thick|deep|across|away|apart|diameter)$/.test(k[j + 1]?.t ?? ''))) return { kind: 'length', value: num.n * .0254, next: j + 1 }
+  if (LENGTH.test(u)) {
+    const more = unitOf(u) === .3048 && k[j + 1]?.n != null && /^(?:in|inch|inches)$/.test(k[j + 2]?.t ?? '') ? k[j + 1].n * .0254 : 0 // 5 ft 6 in
+    return { kind: 'length', value: num.n * unitOf(u) + more, next: j + (more ? 3 : 1) }
+  }
+  if (kilosOf(u) !== undefined) return { kind: 'mass', value: num.n * kilosOf(u), next: j + 1 }
   if (/^(?:°|deg|degrees?)$/.test(u)) return { kind: 'angle', value: num.n, next: j + 1 }
   if (/^(?:s|sec|seconds?)$/.test(u)) return { kind: 'time', value: num.n, next: j + 1 }
   return null
@@ -160,13 +183,74 @@ function lookup(table, k, i, most = 6) {
   return null
 }
 
+// Phrases about working parts and movement. Each is read with its own small pattern over the sentence's words.
+// The words it covers are taken out of the sentence, nouns stay, so the rest is read as before.
+const NUMBER = String.raw`(?:\d*\.?\d+|(?:a |one )?half an?|${Object.keys(NUM).join('|')})`, MEASURE = String.raw`(${NUMBER} [a-z]+(?: (?:/|per) [a-z]+)?(?: (?:²|2|squared)\b)?)`
+const NAME = '(?:(?:the|a|an|its|that|this) )?(?:[a-z]+ )?[a-z]+'
+const PHRASES = [
+  ['magnet', String.raw`\b(attracts?|attracting|pulls?|pulling|draws|repels?|repelling|pushes|pushing)\b(?= )`, /\bmagnet/],
+  ['magnet', String.raw`\b(away|back|in|towards it|toward it)? ?with(?: a force of| a strength of| up to| about)? ${MEASURE}`, /\bmagnet/, 'force'],
+  ['reach', String.raw`\b(?:up to|within|from up to|over|out to)(?: a range of)? ${MEASURE}(?: (?:from|of) it| away)?`, /\bmagnet/, 'length'],
+  ['belt', String.raw`\b(?:which |that )?(?:is )?(?:runs?|running|moves?|moving|travels?|travelling|goes|going|rolls?|rolling)(?: along)?(?: at| with)?(?: a speed of)?(?: ${MEASURE})?(?: (towards?|away from|to the left|to the right|left|right|forwards?|backwards?)\b)?(?: (?:at )?${MEASURE})?`, /\b(?:belt|conveyor)\b/, 'speed', /(?:belt|conveyor)(?: of [a-z ]+)?$/],
+  ['speed', String.raw`\bat(?: a speed of)? ${MEASURE}`, /\b(?:belt|conveyor)\b/, 'speed'],
+  ['break', String.raw`\b(?:(?:that|which|and|it) )?(?:snaps?|breaks?|tears?|gives way|fails|holds?|can (?:only )?(?:hold|take|bear|carry))(?: (?:at most|up to|at|above|under|over|with|beyond|only|about|no more than|more than|a|pull|load|force|of|than))* ${MEASURE}`, null, 'force'],
+  ['break', String.raw`\b(weak|fragile|breakable|brittle|thin)\b(?= (?:rope|string|chain|cord|cable|spring|joint|thread))`, null],
+  ['stiffness', String.raw`\b(?:with |of )?(?:an? )?(?:stiffness|spring constant)(?: of)? ${MEASURE}`, null, 'stiffness'],
+  ['launch', String.raw`\b(?:that |which )?(?:throws|launches|kicks|flings|bounces|shoots|sends|tosses|hurls)(?: (?:things|objects|anything|everything|whatever lands on it|the ball|balls|it|up|upwards?|off|into the air|away))*(?: at| with)?(?: a speed of)? ${MEASURE}`, null, 'speed'],
+  ['touch', String.raw`\b(?:that |which )?(opens?|lifts?|rises?|goes up|slides? (?:up|open|down|away)|starts?|turns on|swings open|is released|drops?|falls?|lets go|breaks?) (?:when|once|if|as soon as|after) (?=${NAME} (?:is |gets |has been )?(?:pressed|touched|hit|pushed|struck|stepped on))`, null],
+  ['', String.raw`\b(?:is |gets |has been )?(?:pressed|touched|stepped on)\b`, /\b(?:when|once|if|as soon as|after)\b/],
+  ['press', String.raw`\b(?:touching|pressing|hitting|pushing)\b(?= ${NAME} (?:slides|opens|releases|lifts|starts|drops|raises|turns on|breaks))`, null],
+  ['does', String.raw`\b(?:that |which )?(slides|opens|releases|lifts|starts|drops|raises|turns on)\b(?= (?:the|a|an) )`, /\b(?:button|switch|plate|lever|pad|trigger)\b/],
+  ['', String.raw`\b(?:up|open)\b(?= \.|$| ,)`, /\b(?:touching|pressing|hitting|pushing|button|switch)\b/],
+  ['after', String.raw`\b(?:and )?(?:(?:is|gets|are) )?(let go|released|lets go|drops|dropped|falls|opens|starts|turns on|switches on|breaks|snaps)(?: by itself)? (?:after|at|in) ${MEASURE}`, null, 'time'],
+  ['path', String.raw`\b(?:from )?(side to side|left and right|left to right|back and forth|to and fro|up and down)\b`, null],
+  ['slope', String.raw`\b(?:sloping|going|leading|running|rising|descending|climbing|slopes|leads|goes)(?: (up|down|upwards?|downwards?))\b`, /\b(?:ramp|slope|hill|stair|staircase|stairs|steps|slide)\b/],
+  ['farther', String.raw`${MEASURE} (?:further|farther) (?:away )?(?:from|behind|than|along|back)\b`, null, 'length'],
+  ['still', String.raw`\b(?:still|calm|standing)(?= (?:water|pool|pond|lake))`, null],
+  ['current', String.raw`\b(?:with |that has )?(?:an? )?(?:[a-z]+ )?current(?: of ${MEASURE})?`, null, 'speed'],
+  ['ratio', String.raw`\b(${NUMBER}|twice) (?:times )?(?:as )?(heavy|heavier|tall|taller|high|higher|long|longer|wide|wider|big|bigger)(?: as| than)`, /\b(?:times|twice)\b/],
+  ['connect', String.raw`\b(connects|joins|links|ties|holds|fastens|attaches)\b(?= )`, /\b(?:rope|string|chain|cord|cable|spring|bungee|hinge)\b/],
+  ['further', String.raw`\b(?:further|farther) (?:back|away|behind|along)\b`, null],
+  ['form', String.raw`\b(?:forms?|forming|makes?|making|arranged in|placed in|standing in|set out in)(?= (?:an? )?(?:[a-z]+ )?(?:circle|ring|row|line|grid|triangle|pyramid)\b)`, null],
+  ['', String.raw`\b(?:pushes|blows|pushing|blowing)(?= (?:the |a )?(?:ball|sideways|across))|\bsideways\b|\bon its way to\b|\bblows?\b`, /\b(?:wind|crosswind|headwind|tailwind|breeze|gale|gust)\b/],
+].map(([type, source, need, unit, prev]) => ({ type, re: new RegExp(source, 'dg'), need, unit, prev }))
+
+function readPhrases(k) {
+  const starts = [], out = [], taken = new Uint8Array(k.length)
+  let line = ''
+  for (const x of k) { starts.push(line.length); line += x.t + ' ' }
+  line = line.trimEnd()
+  const at = pos => { let i = starts.length - 1; while (i > 0 && starts[i] > pos) i--; return i }
+  for (const { type, re, need, unit, prev } of PHRASES) {
+    if (need && !need.test(line)) continue
+    for (const m of line.matchAll(re)) {
+      if (prev && !prev.test(line.slice(0, m.index).trimEnd())) continue
+      const from = at(m.index), to = at(m.index + m[0].trimEnd().length - 1) + 1
+      if (taken.slice(from, to).some(Boolean)) continue
+      let value = null, bad = false, word = null
+      for (let g = 1; g < m.length; g++) if (m[g] !== undefined) {
+        const read = /^(?:\d|\.)/.test(m[g]) || readNumber(k, at(m.indices[g][0])) ? readMeasure(k, at(m.indices[g][0])) : null
+        if (read && unit) { if (read.kind === unit) value = read.value; else bad = true } else if (unit && g > 0 && readNumber(k, at(m.indices[g][0]))) bad = true
+        else word = m[g]
+      }
+      if (type === 'ratio') { value = word && m[1] === 'twice' ? 2 : readNumber(k, at(m.indices[1][0]))?.n ?? null; word = m[2] }
+      if (bad || (unit && value === null && !/belt|current/.test(type))) continue
+      taken.fill(1, from, to)
+      out.push({ type, word, value, from, to })
+    }
+  }
+  return { taken, list: out.sort((a, b) => a.from - b.from) }
+}
+
 export function readSentence(text) {
   const source = String(text ?? ''), k = tokenize(source), t = j => k[j]?.t
-  const out = { tokens: k, mentions: [], relations: [], distances: [], exclusions: [], gravity: null, winds: [], unread: [], notes: [] }
+  const out = { tokens: k, mentions: [], relations: [], distances: [], exclusions: [], gravity: null, winds: [], unread: [], notes: [], phrases: [] }
   const used = new Uint8Array(k.length)
   const mark = (a, b) => { for (let j = a; j < b; j++) used[j] = 1 }
   const slice = (a, b) => b > a ? source.slice(k[a].start, k[Math.min(b, k.length) - 1].end) : ''
   const span = (a, b) => ({ from: a, to: b, text: slice(a, b), start: k[a]?.start ?? 0, end: k[Math.min(b, k.length) - 1]?.end ?? 0 })
+  const phrases = readPhrases(k)
+  out.phrases = phrases.list.filter(p => p.type).map(p => ({ ...p, ...span(p.from, p.to) }))
   let pending = null, host = null, last = null, root = null, joined = false, posed = false
 
   // [a] [three] {2 m tall, red, heavy} noun, with "stack of" and friends in front.
@@ -175,6 +259,7 @@ export function readSentence(text) {
     let definite = false, label = null, steps = 0
     while (i < k.length && steps++ < 24) {
       const w = t(i)
+      if (phrases.taken[i] || w === '.') break
       const size = readMeasure(k, i)
       if (size && size.kind !== 'time') {
         let j = size.next
@@ -197,7 +282,7 @@ export function readSentence(text) {
       if (LOOSE.has(singularize(w)) && t(i + 1) === 'of') { if (m.count?.n > 1) { m.clusters = m.count.n; m.count = null } i += 2; continue }
       if (!w || /[^a-z']/.test(w) || CONNECT.has(w) || /^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(w) || POSE.has(w)) break
       if (COLOURS.has(w)) { m.facts.push({ kind: 'colour', word: w, ...span(i, i + 1) }); i++; continue }
-      const follows = t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && (!readNumber(k, i + 1) || /^ones?$/.test(follows))
+      const follows = phrases.taken[i + 1] ? undefined : t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && (!readNumber(k, i + 1) || /^ones?$/.test(follows))
       if (QUALITIES.has(w) && more) { m.facts.push({ kind: 'quality', word: w, ...span(i, i + 1) }); i++; continue }
       if (MOTION[w]) { if (!more) break; m.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); i++; continue }
       if (lookup(RELATIONS, k, i)) break
@@ -229,11 +314,11 @@ export function readSentence(text) {
   function add(m) {
     if (m.clusters && m.count?.n) m.count.n *= m.clusters
     // "the wall" after "a wall" is the same wall.
-    const known = m.definite && !m.count ? earlier(m.noun) : null
+    const known = m.definite && !m.count ? earlier(m.noun) ?? (ARRANGE[m.noun] ? out.mentions.findLast(x => x.arrange?.kind === ARRANGE[m.noun]) : null) : null
     if (known) { known.facts.push(...m.facts); return known }
     if (m.plural && !m.count) m.count = m.noun === 'stair' ? { n: 1, min: null, said: '' } : { n: null, min: 2, said: m.said }
     m.count ??= { n: 1, min: null, said: '' }
-    if (m.arrange?.count?.n > 1) { const a = m.arrange; if (m.count?.n) m.count.n *= a.count.n; m.arrange = null; m.clusters = a.count.n; m.facts.push({ kind: 'word', word: a.text, from: a.from, to: a.to, text: a.text, start: a.start, end: a.end }) }
+    if (m.arrange?.count?.n > 1) { const a = m.arrange; if (a.kind === 'row' && m.count?.n) m.rows = { n: a.count.n, each: m.count.n, ...span(a.from, a.to) }; if (m.count?.n) m.count.n *= a.count.n; m.arrange = null; m.clusters = a.count.n; if (!m.rows) m.facts.push({ kind: 'word', word: a.text, from: a.from, to: a.to, text: a.text, start: a.start, end: a.end }) }
     m.facts = m.facts.filter(f => {
       if (f.word === 'windy') out.winds.push({ word: 'windy', ...f })
       else if (f.word === 'stacked') m.arrange ??= { ...f, kind: 'stack' }
@@ -245,6 +330,8 @@ export function readSentence(text) {
     out.mentions.push(m)
     return m
   }
+  const WINDY = /^(?:wind|crosswind|headwind|tailwind|updraft|breeze|gust|gale)$/
+  function lookAhead(i, want, skip) { let j = i; while (j < i + 5 && skip(t(j) ?? '')) j++; return j > i && want(t(j) ?? '') ? j : i }
   const link = (rel, a, b, sp, more = {}) => out.relations.push({ rel, a, b, ...sp, ...more })
   // The thing a bare place word refers to: the nearest earlier object that others can be on or in.
   const suits = (m, want) => { const n = NOUNS.get(m.noun); return want === 'slope' ? n?.slope || n?.steps : want === 'one' ? n?.flat && m.count.n === 1 : want === 'long' ? n?.long || n?.joint || n?.level || n?.hollow || n?.open || n?.steps || /^(?:table|desk|platform|shelf|wall)$/.test(m.noun) : n?.flat || n?.many }
@@ -256,6 +343,20 @@ export function readSentence(text) {
   let i = 0, guard = 0
   while (i < k.length && guard++ < 2000) {
     const w = t(i), start = i
+    if (phrases.taken[i]) {
+      const p = out.phrases.find(p => i >= p.from && i < p.to)
+      if (p && i === p.from) p.of = last
+      if (p?.type === 'path' && last && !last.facts.some(f => f.kind === 'motion')) last.facts.push({ kind: 'motion', word: 'moving', ...span(i, p.to) })
+      if (p?.type === 'form') { mark(i, p.to); i = p.to; while (/^(?:a|an|perfect|straight|single)$/.test(t(i) ?? '')) mark(i, ++i); if (last && ARRANGE[singularize(t(i))]) { last.arrange = { kind: ARRANGE[singularize(t(i))], ...span(i, i + 1) }; mark(i, ++i) } continue }
+      while (i < k.length && phrases.taken[i] && (!p || i < p.to)) mark(i, ++i)
+      joined = false; continue
+    }
+    if (w === '.') { mark(i, ++i); joined = true; pending = host = null
+      const next = t(i) ?? ''
+      last = /^(?:it|they|its|each|both|all|every)$/.test(next) ? root : null
+      continue
+    }
+    if (/^(?:is|are|was|were|has)$/.test(w) && root && last !== root && last && !/^(?:that|which|and|,)$/.test(t(i - 1) ?? '') && out.relations.at(-1)?.a === root) { mark(i, ++i); last = root; continue }
     if (w === ',' || w === ';' || w === 'and' || w === 'then') { joined = true; if (pending?.a === null) pending = null; mark(i, ++i); continue }
     // gravity
     if (PLANETS[w] != null && (/^(?:gravity|surface)$/.test(t(i + 1) ?? '') || /^(?:on|in|under)$/.test(t(i - 1) ?? '') || (t(i - 1) === 'the' && /^(?:on|in)$/.test(t(i - 2) ?? '')))) {
@@ -277,14 +378,17 @@ export function readSentence(text) {
       const g = readMeasure(k, i)
       if (g?.kind === 'accel') { out.gravity = { value: g.value, ...span(i, g.next) }; mark(i, i = g.next); if (t(i) === 'gravity') mark(i, ++i); pending = null; continue }
     }
-    if (/^(?:a|an|the)$/.test(w) && /^(?:wind|crosswind|headwind|tailwind|updraft|breeze|gust|gale)$/.test(t(/^(?:strong|gentle|light|weak)$/.test(t(i + 1) ?? '') ? i + 2 : i + 1) ?? '')) { mark(i, ++i); if (!/wind|draft|breeze|gust|gale/.test(t(i))) mark(i, ++i); continue }
+    { // "a strong side wind"
+      const n = lookAhead(i, x => WINDY.test(x), x => /^(?:a|an|the|very|strong|gentle|light|weak|steady|constant|stiff|mild|slight|side|cross|head|tail)$/.test(x))
+      if (n > i) { mark(i, i = n); continue }
+    }
     if (/^(?:wind|windy|crosswind|headwind|tailwind|updraft|breeze|gust|gale)$/.test(w)) {
-      const before = t(i - 1), near = k.slice(i, i + 7).map(x => x.t)
+      const said = k.slice(Math.max(0, i - 3), i).map(x => x.t), before = said.find(x => /^(?:strong|gentle|light|weak|stiff|mild|slight)$/.test(x))?.replace('stiff', 'strong').replace(/mild|slight/, 'gentle')
+      const side = said.find(x => /^(?:side|cross|head|tail)$/.test(x)), force = readMeasure(k, t(i + 1) === 'of' ? i + 2 : i + 1), near = k.slice(i, i + 7).map(x => x.t)
       const way = near.find((x, n) => /^(?:left|right|up|upward|upwards|down|downward)$/.test(x) && !near.slice(0, n).includes(','))
       const from = way && near[near.indexOf(way) - 1] === 'the' && near.includes('from')
-      const till = way ? i + near.indexOf(way) + 1 : i + 1
-      out.winds.push({ word: w, strong: before === 'strong', gentle: /^(?:gentle|light|weak)$/.test(before ?? ''), way: w === 'updraft' ? 'up' : way ? (from ? { left: 'right', right: 'left' }[way] ?? way : way.replace(/wards?$/, '')) : null, ...span(i, till) })
-      if (/^(?:strong|gentle|light|weak)$/.test(before ?? '')) mark(i - 1, i)
+      const pushed = force && /^(?:accel|speed)$/.test(force.kind) ? force : null, till = Math.max(way ? i + near.indexOf(way) + 1 : i + 1, pushed ? pushed.next : 0)
+      out.winds.push({ word: side ? (side === 'side' ? 'cross' : side) + 'wind' : w, force: pushed, strong: before === 'strong', gentle: /^(?:gentle|light|weak)$/.test(before ?? ''), way: w === 'updraft' ? 'up' : way ? (from ? { left: 'right', right: 'left' }[way] ?? way : way.replace(/wards?$/, '')) : null, ...span(i, till) })
       mark(i, i = till); if (w !== 'windy') pending = null
       continue
     }
@@ -310,6 +414,10 @@ export function readSentence(text) {
     if (spot && t(spot.next) === 'of' && !RELATIONS.has(spot.key + ' of')) {
       const o = readObject(spot.next + 1)
       if (o && last) { const a = last, b = add(o); mark(i, o.next); link('at_' + (spot.code ?? 'unknown'), a, b, span(i, spot.next), { spot: true }); last = b; i = o.next; continue }
+    }
+    if (/^each$/.test(w) && last && readMeasure(k, i + 1)?.kind === 'length') {
+      const d = readMeasure(k, i + 1), dim = DIMS[t(d.next)] ?? null, next = d.next + (dim ? 1 : 0)
+      last.facts.push({ kind: 'length', value: d.value, dim, each: true, ...span(i, next) }); mark(i, i = next); joined = false; continue
     }
     // a measure after the object: "6 m from the ball", "2 m tall", "weighing 5 kg"
     let j = i
@@ -357,9 +465,12 @@ export function readSentence(text) {
     { // "in two columns of five"
       const g = last && w === 'in' ? readNumber(k, i + 1) : null
       if (g?.n > 1 && ARRANGE[singularize(t(g.next))]) {
-        let next = g.next + 1
-        if (t(next) === 'of') { const each = readNumber(k, next + 1); next = each ? each.next : next }
-        last.clusters = g.n; last.arrange = null; last.facts.push({ kind: 'word', word: 'groups', ...span(i, next) }); mark(i, i = next); continue
+        const kind = ARRANGE[singularize(t(g.next))]
+        let next = g.next + 1, per = null
+        if (t(next) === 'of') { const each = readNumber(k, next + 1); per = each?.n ?? null; next = each ? each.next : next }
+        last.clusters = g.n; last.arrange = null
+        if (kind === 'row' || t(g.next) === 'columns') last.rows = { n: g.n, each: per, ...span(i, next) }
+        else last.facts.push({ kind: 'word', word: 'groups', ...span(i, next) }); mark(i, i = next); continue
       }
     }
     if (last && (w === 'in') && (ARRANGE[t(i + 1)] || (/^(?:a|an)$/.test(t(i + 1) ?? '') && (ARRANGE[t(i + 2)] || ARRANGE[t(i + 3)])))) {
@@ -374,6 +485,7 @@ export function readSentence(text) {
       last.arrange = { kind: 'stack', ...span(i, e.next) }; mark(i, i = e.next); continue
     }
     if (MOTION[w] === 'stacked' && last && last.count.n === 1 && /^(?:on|onto)$/.test(t(i + 1) ?? '')) { mark(i, ++i); continue }
+    if (w === 'piled' && t(i + 1) === 'up' && last && !joined) { last.arrange ??= { kind: 'pile', ...span(i, i + 2) }; mark(i, i += 2); continue }
     if (MOTION[w] === 'stacked' && last && !joined) { last.arrange ??= { kind: 'stack', ...span(i, i + 1) }; mark(i, ++i); continue }
     if (MOTION[w] && last && !joined) { last.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); mark(i, ++i); continue }
     if (/^(?:that|which)$/.test(w) && last) { mark(i, ++i); continue }
@@ -392,15 +504,23 @@ export function readSentence(text) {
       let next = rel.next
       if (rel.code === 'on' && rel.key === 'on' && last?.facts.at(-1)?.word === 'leaning' && last.facts.at(-1).to === i) rel.code = 'against'
       const it = /^(?:it|them|each other|itself)$/.test(t(next) ?? '')
+      if (it && joined && subject) { // "a wall and behind it a magnet"
+        const o = readObject(next + 1)
+        if (o) { mark(i, next + 1); pending = { rel: rel.code ?? rel.key, a: null, b: subject, b2: null, sp: span(i, next + 1) }; i = next + 1; continue }
+      }
+      if (rel.code === 'between' && subject && (next >= k.length || /^[.,]$/.test(t(next)))) {
+        const others = out.mentions.filter(m => m !== subject).slice(-2)
+        if (others.length === 2) { link('between', subject, others[0], span(i, next), { b2: others[1] }); mark(i, i = next); continue }
+      }
       if (it) {
         const others = out.mentions.filter(m => m !== subject), two = t(next) === 'them' && rel.code === 'between' && !(others.at(-1)?.count.n > 1)
-        const to = two ? others.at(-2) ?? null : rel.code === 'between' ? others.at(-1) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any')
+        const to = t(next) === 'it' && subject?.host && NOUNS.get(subject.host.noun)?.flat && rel.code !== 'between' ? subject.host : two ? others.at(-2) ?? null : rel.code === 'between' ? others.at(-1) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any')
         if (subject) link(rel.code ?? rel.key, subject, to, span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two && others.length > 1 && to !== subject.host })
         mark(i, i = next + 1); continue
       }
       let o = readObject(next)
       // "on the tip of a pole": a part of the thing that matters.
-      if (o && !NOUNS.has(o.noun) && !DEVICES.has(o.noun) && !ABSTRACT.has(o.noun) && t(o.next) === 'of') { const whole = readObject(o.next + 1); if (whole) { out.unread.push(span(next, o.next)); mark(next, o.next + 1); o = whole } }
+      if (o && !NOUNS.has(o.noun) && !DEVICES.has(o.noun) && !ABSTRACT.has(o.noun) && t(o.next) === 'of') { const whole = readObject(o.next + 1); if (whole) { if (DEVICE_FAMILY.get(whole.noun) !== 'water') out.unread.push(span(next, o.next)); mark(next, o.next + 1); o = whole } }
       if (!o) { if (CONNECT.has(w)) { mark(i, rel.next) } i = rel.next; continue }
       const air = /^(?:gravity|wind|breeze|updraft|crosswind)$/.test(o.noun)
       if (!air && ABSTRACT.has(o.noun) && !NOUNS.has(o.noun)) { mark(i, rel.next); i = rel.next; if (t(i) && !used[i]) { /* the place word itself stays unread */ i = o.next } continue }
@@ -411,7 +531,8 @@ export function readSentence(text) {
       let b2 = null, end = o.next
       if (rel.code === 'between' && b.count.n === 1 && t(end) === 'and') { const p = readObject(end + 1); if (p) { b2 = add(p); end = p.next } }
       mark(i, end)
-      if (subject) link(rel.code ?? rel.key, subject, b, span(i, rel.next), { b2, unknown: rel.code === null, others: posed ? subject.with : [], alt: root !== subject ? root : null })
+      if (subject && rel.code === 'ringed') link('around', b, subject, span(i, rel.next))
+      else if (subject) link(rel.code ?? rel.key, subject, b, span(i, rel.next), { b2, unknown: rel.code === null, others: posed ? subject.with : [], alt: root !== subject ? root : null })
       else pending = { rel: rel.code ?? rel.key, a: null, b, b2, sp: span(i, rel.next) }
       last = b2 ?? b; joined = posed = false
       i = end
@@ -443,6 +564,11 @@ export function readSentence(text) {
     if (o) { if (CONNECT.has(w)) { mark(i, i + 1) } i = Math.max(i + 1, CONNECT.has(w) ? i + 1 : o.next); continue }
     if (CONNECT.has(w) || !/[a-z0-9]/.test(w)) mark(i, i + 1)
     i = Math.max(i + 1, start + 1)
+  }
+  for (const p of out.phrases) {
+    p.of ??= null
+    p.next = out.mentions.filter(m => m.from >= p.to - 1 && m.from <= p.to + 4)[0] ?? null
+    p.after = out.mentions.filter(m => m.at >= p.to)
   }
   // Facts inside an object keep their own status, so words covered by the object itself are read.
   for (let q = 0; q < k.length; q++) if (!used[q] && !CONNECT.has(k[q].t) && /[a-z0-9]/.test(k[q].t)) {

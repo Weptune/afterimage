@@ -18,7 +18,7 @@ import { compileScenario } from './src/scenario.js'
 import { buildInterventions, prepareSingleIntervention, finalizeInterventionRun } from './src/counterfactual.js'
 import { defaultFlipParams, applyParamValue, searchParameterFlips } from './src/flip-search.js'
 import { computeParallelReplay } from './src/compare-replay.js'
-import { detectUnsupportedPhysics } from './src/scene-writers.js'
+import { missingPhysics } from './src/claims.js'
 import { splitPromptSentences } from './src/coverage.js'
 import { PART_KEYS } from './src/scene-ir.js'
 import { isRestingOn } from './src/placements.js'
@@ -277,7 +277,7 @@ export async function build(scene, sentence) {
     fix: /^Goal changed/.test(text) ? `Copy the user's goal word for word: "goal": ${JSON.stringify(asked)}.` : 'Change goal_checks so they test what the goal says. Never change the goal.',
   })
   if (plan.needsGoalChecks) problems.push({ kind: 'goal', measured: plan.goalError, fix: `Keep "goal" as it is and add "goal_checks" that test "${plan.goal}".` })
-  const unsupported = detectUnsupportedPhysics(sentence)
+  const unsupported = missingPhysics(sentence)
   if (unsupported) problems.push({ kind: 'unsupported', fix: unsupported.reason + ' Tell the user. Do not stand in something else without their agreement.' })
 
   const notes = [...(claimReport.remarks ?? [])]
