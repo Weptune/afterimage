@@ -34,7 +34,7 @@ This downloads the sandbox and its npm dependencies. The full repository is arou
 
 ## Build a world from a prompt
 
-Open <http://127.0.0.1:4176/#build>, open `sandbox/dist/Build-a-world.html` offline, or click **Build from prompt** above the object library. Try typing this into the builder.
+Open <http://127.0.0.1:4176/#build>, open `sandbox/dist/Build-a-world.html` offline, or click **Build from prompt** above the object library. To build custom scenes with ChatGPT, Claude, or Gemini while Afterimage checks every claim and verifies replays at 120/240/480 Hz, see [BUILD_WITH_AI.md](BUILD_WITH_AI.md). Try typing this into the builder.
 
 > A heavy blue ball, a red ball 2 m away and a yellow target 3 m ahead. Hit the target via the red ball.
 
