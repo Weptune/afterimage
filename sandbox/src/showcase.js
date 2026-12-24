@@ -513,10 +513,12 @@ export function setupFront({describe:describeWorld,begin}){
     link.removeAttribute('href')
     link.setAttribute('aria-disabled','true')
   }
-  // Editor shortcuts must not fire behind the start page or steal Space from a focused button.
-  addEventListener('keydown',e=>{
-    if(body.classList.contains('front')||labs.open||$('tool').open||e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopPropagation()
-  },true)
+  // Editor shortcuts must not fire behind the start page or a dialog, or steal Space from a focused
+  // button. This listener is added before the editor's own, so it can stop that one alone.
+  document.addEventListener('keydown',e=>{
+    if(body.classList.contains('front')||labs.open||$('tool').open||
+      e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopImmediatePropagation()
+  })
   if(body.classList.contains('front'))enter()
   return {leave}
 }
