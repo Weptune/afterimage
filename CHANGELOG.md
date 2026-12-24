@@ -21,6 +21,12 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - **Copy repair prompt** writes the list of problems for the assistant to fix.
 - Checks written by the assistant need your tick before they are used. Nothing is sent anywhere by Afterimage. See [BUILD_WITH_AI.md](sandbox/BUILD_WITH_AI.md).
 
+- **Or connect the assistant directly.** `npm run mcp` starts a local server for Claude Desktop, Cursor and other MCP clients. The assistant builds a world, reads what is wrong, repairs it, searches, and asks what-ifs without copying. See [mcp/README.md](sandbox/mcp/README.md).
+
+### Several pushes
+
+- Some goals need more than one push. The planner looks for up to five in a row and confirms the whole plan at 120, 240 and 480 Hz. On eight development scenes that no single launch solves, including the maze, it solved 24 of 24 runs. Random pushes with the same budget solved 9.
+
 ### More goals
 
 - Hit something through a doorway, or without going through it.
@@ -52,7 +58,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 
 - The built-in builder reads a limited vocabulary. On 76 development prompts that rigid objects could satisfy, it got 13 right, built 1 wrong and turned down 62. An AI assistant covers more, and its reply still has to pass the checks.
 - The claims check compares measurements and words. It cannot tell whether a scene looks the way you pictured it, so look at the preview.
-- The search changes one object's launch velocity. It does not plan several moves. The robot part does that in MuJoCo.
+- The search changes one object's velocity, once or in up to five pushes. It does not control robots. The robot part does that in MuJoCo.
 - Finding nothing means nothing worked among the launches tried. It is not proof that the goal is impossible.
 - Agreement at three timesteps says the simulation is steady. It says nothing about the real world.
 - Moving walls made in 0.2 do not open in 0.1.
