@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
 import { meshFixtures } from './mesh-fixtures.mjs'
 import { initPhysics,Simulation } from './src/physics.js'
 import { sample, createView } from './src/world.js'
 import { validate } from './src/import.js'
+import {openBrowser,out} from './test-env.mjs'
 
 await initPhysics()
 function simulate(world){
@@ -28,8 +28,7 @@ assert.equal(sim.frames.length,62)
 sim.free()
 console.log('Cascade, rewind and branch passed')
 
-mkdirSync('test-output',{recursive:true})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try {
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
   const errors=[]
@@ -60,7 +59,7 @@ try {
   await el('#boot').waitFor({state:'hidden'})
   await count(17)
   await page.waitForTimeout(800)
-  await page.screenshot({path:'test-output/sandbox.png'})
+  await page.screenshot({path:out('sandbox.png')})
   await click('#play')
   await page.waitForFunction(()=>parseFloat(document.querySelector('#time').textContent)>.45)
   await click('#play')
