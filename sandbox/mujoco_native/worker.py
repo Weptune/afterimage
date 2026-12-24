@@ -133,6 +133,14 @@ def verify(m, key, controls, samples, frames, goal=None, noise_seed=None):
     return check
 
 
+def policy_error(exc):
+    """Our own refusals name the problem. Anything else would show a raw Python error."""
+    from hidden.learned_policy import PolicyAssetError
+    if isinstance(exc, PolicyAssetError):
+        return str(exc)
+    return 'This policy file could not be read. Compare its fields with the cart-pole example.'
+
+
 class Session:
     def __init__(self, package):
         from copy import copy as _copy
@@ -170,7 +178,7 @@ class Session:
                 pol, asset = validate_and_load_external_policy(ext_pol, self.m, register=True)
                 self.external_policies[pol.policy_id] = asset
             except Exception as exc:
-                self.external_policy_error = str(exc)
+                self.external_policy_error = policy_error(exc)
         self.reset(-1)
         self._save_branch_state()
 
@@ -856,7 +864,6 @@ class Session:
     def load_policy(self, q):
         """Load and strictly verify an independently supplied external feedforward policy without repo edits."""
         from hidden.learned_policy import (
-            PolicyAssetError,
             list_available_policies,
             validate_and_load_external_policy,
             _policy_summary_entry,
@@ -864,12 +871,12 @@ class Session:
         payload = q.get('policy') if isinstance(q.get('policy'), dict) else q
         try:
             pol, asset = validate_and_load_external_policy(payload, self.m, register=True)
-        except PolicyAssetError as exc:
+        except Exception as exc:
             spec_hint = payload.get('spec') or payload.get('policy_spec') or payload
             return dict(
                 ok=False,
                 compatible=False,
-                error=str(exc),
+                error=policy_error(exc),
                 policy_id=spec_hint.get('policy_id') if isinstance(spec_hint, dict) else None,
                 name=spec_hint.get('name') if isinstance(spec_hint, dict) else None,
                 available_policies=list_available_policies(self.m, external_policies=self.external_policies),
@@ -903,7 +910,7 @@ class Session:
                 self.external_policies[pol_ext.policy_id] = asset_ext
                 ext_err = None
             except Exception as exc:
-                ext_err = str(exc)
+                ext_err = policy_error(exc)
         if prov is None and recipe is None:
             self.policy_provenance = dict(
                 available=False, verified=False,

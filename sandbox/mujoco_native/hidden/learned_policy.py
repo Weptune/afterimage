@@ -24,12 +24,16 @@ from copy import deepcopy
 import hashlib
 import io
 import json
+import math
+import re
+import zipfile
 from pathlib import Path
 from typing import Any
 
 import mujoco as mj
 import numpy as np
 
+MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "examples"
 
 _JNT_TYPE_NAME = {
@@ -273,6 +277,168 @@ def _resolve_obs_channels(m: mj.MjModel, obs_spec: dict[str, Any]) -> list[dict[
     return resolved
 
 
+_ACTIVATIONS = ("relu", "tanh", "elu", "none", "linear", "identity")
+_SQUASHES = ("tanh", "none", "linear")
+
+
+def _bad(field: str, why: str) -> PolicyAssetError:
+    return PolicyAssetError(f"Policy file field '{field}' {why}")
+
+
+def _section(holder: dict[str, Any], key: str, field: str) -> dict[str, Any]:
+    if not isinstance(holder.get(key), dict):
+        raise _bad(field, "is missing or is not an object.")
+    return holder[key]
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and bool(np.isfinite(v))
+
+
+def _whole(v: Any, field: str, least: int = 0) -> int:
+    if not _is_number(v) or int(v) != v or v < least:
+        raise _bad(field, f"must be a whole number of {least} or more (got {v!r}).")
+    return int(v)
+
+
+def _vector(v: Any, n: int, field: str) -> list[float]:
+    if not isinstance(v, list) or len(v) != n or not all(_is_number(x) for x in v):
+        raise _bad(field, f"must be a list of {n} finite number{'' if n == 1 else 's'} (got {str(v)[:80]}).")
+    return [float(x) for x in v]
+
+
+def _bounds(v: Any, field: str) -> None:
+    lo, hi = _vector(v, 2, field)
+    if lo > hi:
+        raise _bad(field, f"has its low value above its high value ({lo:g} > {hi:g}).")
+
+
+def _check_spec(spec: dict[str, Any]) -> None:
+    """Refuse a policy file that would have to be guessed at, and name the field.
+
+    Everything here can be read from the file alone. Checks against the model come later.
+    """
+    obs, act = _section(spec, "observation", "observation"), _section(spec, "action", "action")
+    contract = _section(spec, "model_contract", "model_contract")
+    n_obs, n_act = _whole(obs.get("dim"), "observation.dim", 1), _whole(act.get("dim"), "action.dim", 1)
+
+    for part, keys in (("joints", ("name", "type")), ("actuators", ("name",))):
+        rows = contract.get(part)
+        if not isinstance(rows, list) or not rows:
+            raise _bad(f"model_contract.{part}", f"is missing. List the model's {part} in order so inputs and outputs cannot be mixed up.")
+        for i, row in enumerate(rows):
+            for key in keys:
+                if not isinstance(row, dict) or not isinstance(row.get(key), str) or not row[key]:
+                    raise _bad(f"model_contract.{part}[{i}].{key}", "is missing.")
+            if row.get("axis") is not None:
+                _vector(row["axis"], 3, f"model_contract.{part}[{i}].axis")
+            if row.get("ctrlrange") is not None:
+                _bounds(row["ctrlrange"], f"model_contract.{part}[{i}].ctrlrange")
+
+    if obs.get("kind", "qpos_qvel") == "qpos_qvel":
+        for key in ("qpos_start", "qpos_end"):
+            if obs.get(key) is not None:
+                _whole(obs[key], f"observation.{key}")
+        if obs.get("qvel_clip") is not None:
+            _bounds(obs["qvel_clip"], "observation.qvel_clip")
+        labels = obs.get("labels")
+        if labels is not None and (not isinstance(labels, list) or len(labels) != n_obs or not all(isinstance(x, str) for x in labels)):
+            raise _bad("observation.labels", f"must name all {n_obs} inputs.")
+    for i, ch in enumerate(obs.get("channels") or [] if isinstance(obs.get("channels"), list) else []):
+        if isinstance(ch, dict):
+            if ch.get("index") is not None:
+                _whole(ch["index"], f"observation.channels[{i}].index")
+            if ch.get("clip") is not None:
+                _bounds(ch["clip"], f"observation.channels[{i}].clip")
+            if ch.get("axis") is not None:
+                if ch.get("source") == "body_xpos":
+                    _whole(ch["axis"], f"observation.channels[{i}].axis")
+                else:
+                    _vector(ch["axis"], 3, f"observation.channels[{i}].axis")
+    if obs.get("normalization") is not None:
+        norm = _section(obs, "normalization", "observation.normalization")
+        name = "observation.normalization."
+        _vector(norm.get("mean"), n_obs, name + "mean")
+        if "var" not in norm and "std" in norm:
+            raise _bad(name + "std", "is not read. Give 'var', the square of each value.")
+        eps = norm.get("eps", 1e-8)
+        if not _is_number(eps) or eps < 0:
+            raise _bad(name + "eps", "must be 0 or more.")
+        for v in _vector(norm.get("var"), n_obs, name + "var"):
+            if v < 0 or v + eps <= 0:
+                raise _bad(name + "var", f"must be above 0 for every input (got {v:g}).")
+        if norm.get("clip_obs") is not None and not (_is_number(norm["clip_obs"]) and norm["clip_obs"] > 0):
+            raise _bad(name + "clip_obs", "must be above 0.")
+
+    if act.get("squash") not in _SQUASHES:
+        raise _bad("action.squash", f"must be one of {', '.join(_SQUASHES)} (got {act.get('squash')!r}).")
+    for key in ("low", "high", "scale", "bias"):
+        if act.get(key) is not None:
+            _vector(act[key], n_act, f"action.{key}")
+    if (act.get("low") is None) != (act.get("high") is None):
+        raise _bad("action.low" if act.get("low") is None else "action.high", "is missing. Give both limits.")
+    for i, (lo, hi) in enumerate(zip(act.get("low") or [], act.get("high") or [])):
+        if lo > hi:
+            raise _bad("action.low", f"is above action.high for output {i} ({lo:g} > {hi:g}).")
+    if act.get("control_period_s") is not None and not (_is_number(act["control_period_s"]) and act["control_period_s"] > 0):
+        raise _bad("action.control_period_s", "must be above 0.")
+    if act.get("frame_skip") is not None:
+        _whole(act["frame_skip"], "action.frame_skip", 1)
+    if act.get("frame_skip") is None and act.get("control_period_s") is None:
+        raise _bad("action.control_period_s", "is missing. Say how often the policy acts.")
+    if spec.get("runtime") is not None:
+        _section(spec, "runtime", "runtime")
+
+
+def _check_action_limits(m: mj.MjModel, act: dict[str, Any]) -> None:
+    if act.get("low") is not None:
+        return
+    for i in range(int(m.nu)):
+        rng = m.actuator_ctrlrange[i].tolist() if m.actuator_ctrllimited[i] else None
+        if rng != [-1.0, 1.0]:
+            name = mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) or f"act_{i}"
+            raise _bad("action.low", f"and 'action.high' are missing. Motor '{name}' "
+                       + (f"accepts {rng[0]:g} to {rng[1]:g}" if rng else "has no limits")
+                       + ", so the policy's own limits must be given.")
+
+
+def _check_labels(m: mj.MjModel, obs: dict[str, Any]) -> None:
+    """A label may not name a joint other than the one its input reads."""
+    if obs.get("kind") == "channels":
+        rows = [(f"channels[{i}].label", ch.get("label"), ch.get("joint")) for i, ch in enumerate(obs["channels"])
+                if ch.get("source") in ("qpos", "qvel")]
+    else:
+        q0 = int(obs.get("qpos_start") or 0)
+        q1 = m.nq if obs.get("qpos_end") is None else int(obs["qpos_end"])
+        owner = [max(j for j in range(m.njnt) if m.jnt_qposadr[j] <= q) for q in range(q0, q1)]
+        owner += [int(j) for j in m.dof_jntid]
+        rows = [(f"labels[{i}]", label, mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, j))
+                for i, (label, j) in enumerate(zip(obs.get("labels") or [], owner))]
+    joints = {mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, j) for j in range(m.njnt)} - {None}
+    for field, label, joint in rows:
+        words = set(re.findall(r"\w+", str(label or "")))
+        if joint not in words and words & joints:
+            raise _bad(f"observation.{field}", f"says {label!r}, but that input is joint '{joint}'.")
+
+
+def _layer_activations(spec: dict[str, Any], n_layers: int) -> list[str]:
+    rt, hidden = spec.get("runtime") or {}, max(0, n_layers - 1)
+    acts = rt.get("layer_activations")
+    if acts is None:
+        if hidden and rt.get("hidden_activation") is None:
+            raise _bad("runtime.layer_activations", f"is missing. Name the activation after each of the {hidden} hidden layers.")
+        acts, field = [rt.get("hidden_activation")] * hidden, "runtime.hidden_activation"
+    else:
+        field = "runtime.layer_activations"
+        if not isinstance(acts, list) or len(acts) != hidden:
+            raise _bad(field, f"must name {hidden} activation{'' if hidden == 1 else 's'}, one per hidden layer "
+                       f"(got {len(acts) if isinstance(acts, list) else acts!r}).")
+    for a in acts:
+        if not isinstance(a, str) or a.lower() not in _ACTIVATIONS:
+            raise _bad(field, f"has {a!r}. Use {', '.join(_ACTIVATIONS)}.")
+    return [a.lower() for a in acts]
+
+
 def _model_obs_dim(m: mj.MjModel, obs_spec: dict[str, Any]) -> int:
     kind = obs_spec.get("kind", "qpos_qvel")
     if kind == "channels":
@@ -344,9 +510,11 @@ def is_policy_compatible(
     recipe_frame_skip: int | None = None,
 ) -> tuple[bool, str | None]:
     """Strictly validate ordered joints, types, axes, obs channels, driven actuators, ctrl ranges, and clock."""
-    obs_spec = spec.get("observation") or {}
-    act_spec = spec.get("action") or {}
-    contract = spec.get("model_contract") or {}
+    try:
+        _check_spec(spec)
+    except PolicyAssetError as exc:
+        return False, str(exc)
+    obs_spec, act_spec, contract = spec["observation"], spec["action"], spec["model_contract"]
 
     try:
         resolve_effective_frame_skip(m, spec, recipe_frame_skip=recipe_frame_skip, substeps=substeps)
@@ -416,12 +584,15 @@ def is_policy_compatible(
                         f"Actuator '{actual_aname}' ctrlrange {act_rng.tolist()} does not match "
                         f"policy action range {exp_rng.tolist()}."
                     )
-    else:
-        exp_names = act_spec.get("actuator_names")
-        if isinstance(exp_names, list) and len(exp_names) == m.nu:
-            actual_names = [mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
-            if actual_names != exp_names:
-                return False, f"Actuator order/names mismatch: policy expects {exp_names}, model has {actual_names}."
+    names = act_spec.get("actuator_names")
+    actual_names = [mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
+    if names is not None and names != actual_names:
+        return False, f"Actuator order/names mismatch: policy expects {names}, model has {actual_names}."
+    try:
+        _check_action_limits(m, act_spec)
+        _check_labels(m, obs_spec)
+    except PolicyAssetError as exc:
+        return False, str(exc)
 
     return True, None
 
@@ -564,11 +735,7 @@ class FrozenMLPPolicy:
         self.control_hz = round(1.0 / self.control_period_s, 2)
         self.channel_digest = _channel_mapping_digest(spec, self.frame_skip, self.control_period_s)
         self.hidden_act = str(rt.get("hidden_activation", "relu")).lower()
-        raw_layer_acts = rt.get("layer_activations")
-        if isinstance(raw_layer_acts, list) and len(raw_layer_acts) == max(0, len(layers) - 1):
-            self.layer_acts = [str(a).lower() for a in raw_layer_acts]
-        else:
-            self.layer_acts = [self.hidden_act] * max(0, len(layers) - 1)
+        self.layer_acts = _layer_activations(spec, len(layers))
 
     def _apply_obs_norm(self, obs: np.ndarray) -> np.ndarray:
         if not self.obs_norm:
@@ -808,13 +975,55 @@ class FrozenMLPPolicy:
         )
 
 
+def _check_archive(raw_bytes: bytes, pid: str) -> set[str]:
+    """Read only the headers of an .npz file. Returns its array names, or refuses it before unpacking."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw_bytes))
+    except zipfile.BadZipFile as exc:
+        raise PolicyAssetError(f"The weights for '{pid}' are not an .npz file.") from exc
+    with archive:
+        files = archive.infolist()
+        if len(files) > 256 or len({f.filename for f in files}) != len(files):
+            raise PolicyAssetError(f"The weights for '{pid}' hold too many or repeated arrays.")
+        # The listed sizes and the array headers are both written by whoever made the file.
+        total = sum(f.file_size for f in files)
+        for f in files:
+            if not f.filename.endswith(".npy"):
+                raise PolicyAssetError(f"The weights for '{pid}' contain '{f.filename}', which is not an array.")
+            with archive.open(f) as member:
+                version = np.lib.format.read_magic(member)
+                read = np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0
+                shape, _, dtype = read(member)
+            if dtype.kind not in "fiu":
+                raise PolicyAssetError(f"Array '{f.filename[:-4]}' in the weights for '{pid}' does not hold plain numbers.")
+            total = max(total, math.prod(shape) * dtype.itemsize)
+        if total > MAX_UNPACKED_BYTES:
+            raise PolicyAssetError(
+                f"The weights for '{pid}' unpack to {total / 1024**2:,.0f} MB. The limit is {MAX_UNPACKED_BYTES // 1024**2} MB.")
+        return {f.filename[:-4] for f in files}
+
+
 def _load_layers_from_npz_bytes(raw_bytes: bytes, spec: dict[str, Any], pid: str) -> list[tuple[np.ndarray, np.ndarray]]:
     try:
-        bio = io.BytesIO(raw_bytes)
-        with np.load(bio, allow_pickle=False) as data:
+        names = _check_archive(raw_bytes, pid)
+        count = len(names) // 2
+        for i in range(count):
+            for key in (f"w{i}", f"b{i}"):
+                if key not in names:
+                    raise PolicyAssetError(
+                        f"Weights for '{pid}' have no array '{key}'. Every layer needs a weight (w0, w1, …) and a bias "
+                        "(b0, b1, …). Save zeros for a layer without a bias.")
+        extra = names - {f"{k}{i}" for i in range(count) for k in "wb"}
+        if extra:
+            name = sorted(extra)[0]
+            pair = re.fullmatch(r"([wb])(\d+)", name)
+            raise PolicyAssetError(
+                f"Weights for '{pid}' have '{name}' but no '{'b' if pair[1] == 'w' else 'w'}{pair[2]}'. "
+                "Save zeros for a layer without a bias." if pair else
+                f"Weights for '{pid}' have an array '{name}' that is not a layer (w0, b0, w1, b1, …). Remove it from the file.")
+        with np.load(io.BytesIO(raw_bytes), allow_pickle=False) as data:
             layers: list[tuple[np.ndarray, np.ndarray]] = []
-            idx = 0
-            while f"w{idx}" in data and f"b{idx}" in data:
+            for idx in range(count):
                 w = np.asarray(data[f"w{idx}"], dtype=np.float64)
                 b = np.asarray(data[f"b{idx}"], dtype=np.float64)
                 if w.ndim != 2 or b.ndim != 1 or w.shape[0] != b.shape[0]:
@@ -822,7 +1031,6 @@ def _load_layers_from_npz_bytes(raw_bytes: bytes, spec: dict[str, Any], pid: str
                 if not (np.isfinite(w).all() and np.isfinite(b).all()):
                     raise PolicyAssetError(f"Non-finite weights in layer {idx} of '{pid}'.")
                 layers.append((w.T.copy(), b.copy()))
-                idx += 1
     except PolicyAssetError:
         raise
     except Exception as exc:
