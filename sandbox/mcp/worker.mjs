@@ -1,7 +1,7 @@
 // Runs the engine off the protocol thread. The server can stop this thread at any time
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
 import { parentPort } from 'node:worker_threads'
-import { ready, build, search, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
@@ -59,6 +59,18 @@ const ops = {
       out.searched = `speeds ${s.range.speed[0]} to ${s.range.speed[1]} m/s, upward ${s.range.up[0]} to ${s.range.up[1]} m/s, every direction`
     }
     return { result: out, launches: s.works.map(w => ({ velocity: w.exact, seconds: w.seconds })) }
+  },
+
+  async plan({ world, pushes, limit }) {
+    const h = await handleOf(world), p = await plan(h, { maxPushes: pushes ?? 3, seconds: Math.min(60, limit ?? 60) })
+    if (!p.available) return { result: { found: false, reason: 'This build has no planner for several pushes.' } }
+    const show = x => x.map(k => ({ at_seconds: n(k.at), velocity: k.vel.map(v => n(v, 3)) }))
+    return { result: drop({
+      found: p.solved, reason: p.reason, pushes: p.solved ? show(p.pushes) : undefined, seconds: p.seconds && n(p.seconds),
+      result: p.solved ? rates(p.checks.map(c => c.pass)) : undefined,
+      near_copies_that_also_work: p.robustness ? `${p.robustness.passed} of ${p.robustness.tried}` : undefined,
+      closest: p.solved ? undefined : p.closest && { pushes: show(p.closest.pushes ?? []), metres_of_path_left: p.closest.remaining == null ? undefined : n(p.closest.remaining) },
+    }) }
   },
 
   async whatif({ world, launch, change }) {

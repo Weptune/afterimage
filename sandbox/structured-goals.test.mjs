@@ -33,4 +33,15 @@ assert.deepEqual(compileScenario(strict.goal,{engine:'rapier',world:strict.world
 
 // 3. Once the user edits the goal, their words win.
 assert.deepEqual(compileScenario('Hit the vase',{engine:'rapier',world:strict.world,actor:strict.actor}).goal.rules.map(r=>r.kind+r.target),['hit2'])
+// 4. Removing an earlier part shifts every index. Each field of a check must follow its body.
+const shifted=buildPrompt(JSON.stringify({format:'afterimage-scene',version:1,name:'Off',actor:'ball',goal:'Send the mug off the shelf',goal_checks:[{kind:'offSupport',subject:'mug',support:'shelf'}],parts:[
+  {id:'rock',kind:'box',name:'Rock',pos:[5,.5,5],size:[1,1,1]},
+  {id:'ball',kind:'ball',name:'Ball',pos:[-3,1.35,0],radius:.3,dynamic:true,mass:2},
+  {id:'ledge',kind:'box',name:'Ledge',pos:[-3,.5,0],size:[1.5,1,1.5]},
+  {id:'shelf',kind:'box',name:'Shelf',pos:[0,.5,0],size:[2,1,1]},
+  {id:'mug',kind:'cylinder',name:'Mug',pos:[0,1.25,0],radius:.2,height:.5,dynamic:true,mass:.5}]}),1)
+const drop=id=>({id:'drop',label:'Remove',summary:'Removed',apply:w=>{w.items=w.items.filter(o=>o.id!==id);return {ok:true}}})
+const push={id:1,vel:[9,1.5,0]},gone=compareWorldInterventions(shifted.world,shifted.actor,shifted.goal,push,[push],[drop('rock'),drop('shelf')],4)
+assert.equal(gone.results[0].status,'SURVIVED','an unrelated part can go: '+gone.results[0].status+' '+gone.results[0].reason)
+assert.match(gone.results[1].reason,/Shelf/,'a part the goal needs cannot')
 console.log('Structured goals passed: search, what-if, flip and side by side judge the same goal.')

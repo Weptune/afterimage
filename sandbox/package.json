@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "npm run build && node serve.mjs",
+    "mcp": "node mcp/server.mjs",
     "test:showcase": "npm run build && node showcase.test.mjs",
     "test:builder": "npm run build && node builder.test.mjs",
     "test:screen": "npm run build && node screen.test.mjs",

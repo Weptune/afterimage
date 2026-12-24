@@ -158,6 +158,20 @@ const TOOLS = [
     },
   },
   {
+    name: 'plan_pushes', title: 'Plan several pushes', annotations: reads('Plan several pushes'),
+    description: 'For goals one launch cannot reach, such as a maze: search for 2 to 5 pushes of the launched object, one after another. Try find_launch first. The whole plan is replayed from the start at 120, 240 and 480 Hz and counts as solved only if all three pass. If nothing is found, tell the user how close it got. That is not proof that it is impossible.',
+    inputSchema: obj({
+      world: WORLD,
+      pushes: { type: 'integer', minimum: 1, maximum: 5, description: 'Most pushes to use. Default 3.' },
+      user_accepts_mismatch: { type: 'boolean', description: 'As in find_launch.' },
+    }, ['world']),
+    async call({ world: id, pushes, user_accepts_mismatch: accepted }, ctx) {
+      const w = world(id)
+      if (!w.ready && !accepted) throw Error(`${id} is not ready: ${w.problems.length} open problem${w.problems.length === 1 ? '' : 's'}. Fix the scene with build_world first.`)
+      return (await run('plan', { world: forEngine(w), pushes, limit: SOFT }, ctx)).result
+    },
+  },
+  {
     name: 'what_if', title: 'Change one thing', annotations: reads('Change one thing'),
     description: 'Replay the same launch after changing one thing, and compare: outcome before and after, the first moment the paths differ, the first contact that differs, and whether the three timesteps agree. If they disagree, tell the user the answer depends on the timestep and is not reliable.',
     inputSchema: obj({

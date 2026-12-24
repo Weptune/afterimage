@@ -96,7 +96,7 @@ export const TOPICS = {
 export const everything = () => ['scene', 'claims', 'goal_checks', 'mechanisms'].map(k => '# ' + TOPICS[k].title + '\n' + (k === 'mechanisms' ? MECHANISMS_REFERENCE : TOPICS[k].text())).join('\n\n')
 
 export const INSTRUCTIONS = `Afterimage builds small rigid-body worlds, checks them against the user's sentence, searches for a launch that meets the goal, and shows what one change does.
-Order of work: get_format once, then build_world with the user's exact sentence and your scene, repair until ready, then find_launch, then what_if or find_flip, and open_in_app when the user wants to see it.
+Order of work: get_format once, then build_world with the user's exact sentence and your scene, repair until ready, then find_launch (plan_pushes if one launch cannot reach the goal, as in a maze), then what_if or find_flip, and open_in_app when the user wants to see it.
 Rules:
 1. Pass the user's sentence word for word. Never shorten, correct or complete it. If it has no goal, ask the user for one.
 2. Never change the goal to make it easier. Repair the scene, not the request. If it cannot be done, say so.

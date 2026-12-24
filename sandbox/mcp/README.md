@@ -62,6 +62,7 @@ Write the scene in one sentence and the goal in the next. Your assistant is told
 | `build_world` | Builds a scene and checks it against your sentence. Each problem names the part, what was measured and what is wanted |
 | `check_world` | The full report: every measured phrase, and where each part is |
 | `find_launch` | Up to 512 launches. Those it returns were replayed at 120, 240 and 480 Hz. If none works you get the closest miss |
+| `plan_pushes` | Two to five pushes in a row, for goals one launch cannot reach, such as a maze |
 | `what_if` | The same launch after one change: before, after, the first difference, and whether the three timesteps agree |
 | `find_flip` | The smallest tested change of gravity, mass, friction, bounce, wind or obstacle position that flips the outcome |
 | `open_in_app` | Writes a page and a small `.afterimage` file to the `Afterimage` folder in your home folder |
