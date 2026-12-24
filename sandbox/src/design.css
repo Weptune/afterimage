@@ -1,0 +1,46 @@
+.design{display:grid;gap:12px;color:var(--ink);font-size:13px;min-width:0}
+#designDialog{width:min(900px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:18px;box-shadow:0 12px 50px #131b2e38}
+#designDialog::backdrop{background:#131b2e52}
+#designClose{position:absolute;top:8px;right:8px;width:34px;padding:0;color:var(--muted)}
+#designHost{padding-top:26px}
+.design p{margin:0;line-height:1.5}
+.design .dsTabs{display:flex;gap:4px;background:var(--fill);border-radius:9px;padding:3px}
+.design .dsTabs button{flex:1;height:30px;font-size:12.5px;color:var(--muted)}
+.design .dsTabs [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #131b2e1c}
+.design .dsAsk{font-size:16px;font-weight:620;letter-spacing:-.02em}
+.design .dsGoal{color:#465062}
+.design .dsGoal:empty,.design .dsStatus:empty{display:none}
+.design summary{cursor:pointer;font-size:12px;color:var(--muted);width:max-content}
+.design .dsNote{font-size:12px;color:var(--muted)}
+.design .dsChips{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 0 0}
+.design .dsParts{max-height:112px;overflow:auto}
+.design .dsHeld{padding-top:8px}
+.design .dsChips label{display:flex;gap:6px;align-items:center;font-size:12.5px}
+.design .dsChips input{width:15px;height:15px;margin:0;accent-color:var(--blue)}
+.design .dsBusy{display:flex;gap:10px;align-items:center}
+.design progress{width:150px;height:6px;accent-color:var(--blue);flex-shrink:0}
+.design .dsList{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.design .dsList:empty{display:none}
+.design .dsList button{display:grid;gap:3px;justify-content:start;justify-items:start;width:100%;height:auto;padding:9px 12px;text-align:left;white-space:normal;border:1px solid var(--border);border-radius:9px}
+.design .dsList button:disabled{opacity:.6}
+.design .dsList [aria-pressed=true]{border-color:#8ba4f7;background:var(--soft)}
+.design .dsList strong{font-weight:600;line-height:1.4}
+.design .dsList span{font-size:12px;font-weight:450;color:#5b6375}
+.design .dsList em{font-style:normal;color:#964207}
+.design .dsView{display:grid;gap:10px;min-width:0}
+.design .dsPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.design figure{margin:0;min-width:0;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.design figcaption{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;font-size:12px}
+.design figcaption span{color:var(--muted)}
+.design canvas{display:block;width:100%;height:230px;cursor:grab;touch-action:pan-y}
+.design .dsPlay{display:flex;gap:10px;align-items:center}
+.design .dsPlay output{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);min-width:36px;text-align:right}
+.design .dsActions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.design .dsMore div{padding-top:8px;display:grid;gap:7px;line-height:1.5}
+@media(max-width:620px){
+  .design .dsPair{grid-template-columns:1fr}
+  .design canvas{height:180px}
+  .design .dsTabs button{padding:0 4px;height:40px}
+  .design :is(.dsGo,.dsStop,.dsApply,.dsUndo,.dsToggle){min-height:44px}
+  .design .dsAsk{font-size:15px}
+}

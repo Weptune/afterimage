@@ -258,34 +258,16 @@ export function buildPrompt(input, seed, opts={}){
         items.push({text:'Goal: "'+claimReport.goalText+'"',kind:'goal',status:'not_understood',detail:gc})
       }
     }else{
-      for(const c of claimReport.claims){
-        items.push({
-          text:c.summary,
-          kind:'claim',
-          status:c.ok?'built':'not_understood',
-          detail:c.ok?(c.notes.join(', ')||'Verified in compiled scene'):c.reasons.join('; '),
-        })
-      }
-      if(claimReport.uncoveredNumbers.length){
-        items.push({
-          text:'Uncovered numbers: '+claimReport.uncoveredNumbers.join(', '),
-          kind:'count',
-          status:'not_understood',
-          detail:'Every number in your sentence must be covered by a true claim.',
-        })
-      }
-      if(claimReport.uncoveredWords.length){
-        items.push({
-          text:'Uncovered words: '+claimReport.uncoveredWords.join(', '),
-          kind:'object',
-          status:'not_understood',
-          detail:'Words in your sentence not covered by any verified claim.',
-        })
-      }
-      for(const gc of claimReport.goalContradictions){
-        items.push({text:'Goal contradiction',kind:'goal',status:'not_understood',detail:gc})
-      }
-      for(const r of (claimReport.remarks||[]))items.push({text:r,kind:'object',status:'assumed',detail:'Check that this is what you meant'})
+      const order={mismatch:0,unchecked:1,matches:2}
+      const label={mismatch:'not_understood',unchecked:'unchecked',matches:'built'}
+      const rows=[...claimReport.claims,...claimReport.unchecked].sort((a,b)=>order[a.status]-order[b.status])
+      for(const c of rows)items.push({text:c.summary,kind:'claim',status:label[c.status],detail:[...c.reasons,...c.notes].join('; ')})
+      const goal=claimReport.goalCheck
+      for(const gc of claimReport.goalContradictions)items.push({text:'Goal contradiction',kind:'goal',status:'not_understood',detail:gc})
+      if(goal.status==='unchecked')items.push({text:'Goal not confirmed',kind:'goal',status:'unchecked',detail:goal.detail})
+      if(goal.status==='matches')items.push({text:'Goal: "'+claimReport.goalText+'"',kind:'goal',status:'built',detail:goal.detail})
+      if(goal.status==='none')items.push({text:'Your sentence has no goal',kind:'goal',status:'assumed',detail:'The answer chose: '+goal.lines.join(' · ')})
+      for(const r of claimReport.remarks)items.push({text:r,kind:'object',status:'assumed',detail:'Check that this is what you meant'})
       for(const a of (res.assumptions||[])){
         items.push({text:a,kind:'object',status:'assumed',detail:'Declared in scene assumptions'})
       }
@@ -293,7 +275,9 @@ export function buildPrompt(input, seed, opts={}){
     coverage={
       items,
       comparedWithPrompt:true,
-      hasUnbuilt:!claimReport.passed,
+      hasUnbuilt:claimReport.hasUnbuilt,
+      state:claimReport.state,
+      notChecked:claimReport.notChecked,
       goalChanged:claimReport.goalContradictions.some(g=>/^Goal changed/i.test(g)),
       userGoal:claimReport.goalText||'',
       builtGoal:res.goal||'',

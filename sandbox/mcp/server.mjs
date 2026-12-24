@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const write = process.stdout.write.bind(process.stdout)
 for (const k of ['log', 'info', 'debug']) console[k] = (...a) => console.error(...a)
 const { safeScene, LIMITS, CHANGES, PRESETS, PROPERTIES } = await import('../engine.mjs')
+const { PROPERTIES: DESIGN } = await import('../src/design-search.js')
 const { TOPICS, everything, INSTRUCTIONS } = await import('./guide.mjs')
 
 const MODERN = ['2026-07-28'], LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
@@ -196,6 +197,21 @@ const TOOLS = [
     async call({ world: id, launch, property }, ctx) {
       const w = world(id)
       return { launch, ...(await run('flip', { world: forEngine(w), launch: launchOf(w, launch), property, limit: SOFT }, ctx)).result }
+    },
+  },
+  {
+    name: 'suggest_change', title: 'Suggest a change to the world', annotations: reads('Suggest a change to the world'),
+    description: 'The reverse of what_if. Keep the launch and the goal, and search for small changes to the WORLD (where a part stands, its angle, size, mass, friction or bounce, gravity, wind) that make the goal happen, make it more reliable, or stop it. Every change returned gave the same answer at 120, 240 and 480 Hz. Nothing is applied: the world stays as it is until the user picks a change and you rebuild it with build_world. Changes under depends_on_timestep are not answers. If none is found, say what was tried: that is not proof that there is none. For "how heavy can the crate be before this stops working?" use aim stop_it with parts ["crate"] and properties ["mass"]. Can take half a minute.',
+    inputSchema: obj({
+      world: WORLD, launch: LAUNCH,
+      aim: { type: 'string', enum: ['make_it_work', 'make_it_reliable', 'stop_it'], description: 'make_it_work (default): a launch that misses should meet the goal. make_it_reliable: slightly different launches should meet it too. stop_it: the goal should no longer happen.' },
+      properties: { type: 'array', items: { type: 'string', enum: DESIGN }, minItems: 1, maxItems: DESIGN.length, description: 'What may change. Leave out for everything.' },
+      parts: { type: 'array', items: str('Part id'), minItems: 1, maxItems: 20, description: 'Only these parts may change. Leave out for every part except the launched object\'s position and the parts the goal names, which stay put.' },
+      keep: { type: 'array', items: str('Part id'), minItems: 1, maxItems: 20, description: 'Parts that must stay as they are.' },
+    }, ['world', 'launch']),
+    async call({ world: id, launch, aim = 'make_it_work', properties, parts, keep }, ctx) {
+      const w = world(id), allow = { ...(properties ? { properties } : {}), ...(parts ? { parts } : {}) }
+      return { launch, aim, ...(await run('design', { world: forEngine(w), launch: launchOf(w, launch), aim, allow, lock: keep, limit: Math.min(30, SOFT) }, ctx)).result }
     },
   },
   {

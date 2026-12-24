@@ -2,6 +2,7 @@
 #buildWorld svg{color:#c23d10}
 #buildWorld:hover{background:#ffede4;border-color:#dd875e}
 .uncovWord{text-decoration:underline wavy #c23d10;text-underline-offset:3px;font-weight:600;color:#8a2210}
+.uncovWord.notChecked{text-decoration:underline dotted #62635c;color:inherit}
 a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid #3f63d8;outline-offset:1px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline-color:#3f63d8}
 .brand:hover{background:none!important}
@@ -162,7 +163,7 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 #answerBack{display:none}
 .guided #answer{display:block}
 .guided #answer[hidden]{display:none}
-.guided.exploring :is(#setup,#trailTools,#pathHint,#outcomes>.lab-head,#goalResults,#filters,#resultSummary,#resultList,#openCf,#baseline,#labTitle,#events,#exploreCoverage){display:none!important}
+.guided.exploring :is(#setup,#trailTools,#pathHint,#openDesign,#outcomes>.lab-head,#goalResults,#filters,#resultSummary,#resultList,#openCf,#baseline,#labTitle,#events,#exploreCoverage){display:none!important}
 .guidedOff #answerBack{display:flex;margin:10px 12px;flex:none;font-size:12px}
 .guided #outcomes{width:clamp(320px,27vw,400px)}
 #answer h2{font-size:22px;letter-spacing:-.04em;line-height:1.2}
@@ -170,6 +171,7 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 #answer p{font-size:13.5px;line-height:1.5;margin:8px 0;color:#4d4e48;overflow-wrap:anywhere}
 #answer .note{font-size:12.5px;color:var(--muted);margin:3px 0 10px}
 #answerAsk{color:var(--ink)!important}
+#answerGo{margin:8px 0}
 #answerProgress{width:100%;height:6px;accent-color:#b03810}
 #answerChecks{list-style:none;margin:12px 0;padding:0;font-size:13px;line-height:1.45}
 #answerChecks li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border)}
@@ -193,9 +195,6 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 #answerToolList button:hover{border-color:#b03810}
 #answerToolList b{display:block;font-weight:580}
 #answerToolList span{font-size:12.5px;font-weight:450;color:#555650}
-#tool{width:min(980px,96vw);max-width:96vw;max-height:92dvh;border-radius:6px;background:#fafaf7;overflow:auto}
-#tool::backdrop{background:#1b211b66;backdrop-filter:none}
-#toolHost{margin-top:14px}
 .answerMore{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
 .answerMore button{box-shadow:none;font-size:12.5px;padding:0 11px}
 
@@ -225,7 +224,7 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
   #replayRate{padding:4px 2px 4px 8px;width:72px;flex:none}
   #replayTime{min-width:46px}
 }
-#openCf{margin:8px 12px 0;font-size:12px}
+:is(#openCf,#openDesign){margin:8px 12px 0;font-size:12px}
 #cfDialog{width:min(940px,96vw);max-width:96vw;max-height:90dvh;background:#fafaf7;padding:0;border:1px solid #d6d6cf;border-radius:9px;box-shadow:0 28px 98px #17191342}
 #cfDialog::backdrop{background:#1b211b55;backdrop-filter:none}
 .cfHead{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border);background:#fff}

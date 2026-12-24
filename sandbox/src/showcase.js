@@ -518,7 +518,7 @@ export function setupFront({describe:describeWorld,begin}){
   // Editor shortcuts must not fire behind the start page or a dialog, or steal Space from a focused
   // button. This listener is added before the editor's own, so it can stop that one alone.
   document.addEventListener('keydown',e=>{
-    if(body.classList.contains('front')||labs.open||$('tool').open||
+    if(body.classList.contains('front')||labs.open||$('designDialog').open||
       e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopImmediatePropagation()
   })
   if(body.classList.contains('front'))enter()
@@ -602,11 +602,10 @@ async function tryRange(ex,row,{param}){
     world:applyParamValue(world,actor,param,flip.flipValue)}
 }
 
-// Bigger tools for a result live in their own files and add themselves here, before setupAnswers runs:
-//   addAnswerTool({title, note, when, setup(host,api)}) with when 'found', 'missed' or 'any'.
-// setup returns {refresh,stop,free}. The api is the one described in design-panel.js, plus rows:
-//   get() -> {world,actor,goal,launch,seconds,assets,rows}, apply(world), undo(), worker()
-const tools=[]
+// Bigger tools for a result. Each opens its own window over the result it is about:
+//   addAnswerTool({title, note, when, open(explorer)}) with when 'found', 'missed' or 'any'.
+const tools=[{title:'What should I change?',note:'Search for a small change that makes this work, makes it reliable or stops it.',
+  when:'any',open:ex=>ex.openDesign()}]
 export const addAnswerTool=tool=>tools.push(tool)
 // A quick guess at the outcome, shown in step 3 before the real search. forecast(plan) resolves to
 // one plain sentence or null. The page always labels it as a prediction.
@@ -644,6 +643,7 @@ export function setupAnswers(){
     cancel()
     $('answer').hidden=!ex.prompt.goal
     $('answerTitle').textContent='Ready to search'
+    $('answerGo').hidden=false
     $('answerAsk').textContent=$('goalText').value.trim()
     $('answerChecks').replaceChildren()
     $('answerCount').textContent=''
@@ -652,6 +652,7 @@ export function setupAnswers(){
   function solved(ex,row){
     // A manual sweep has no goal, so there is nothing to answer.
     if(!row.score)return
+    $('answerGo').hidden=true
     const ok=row.score.pass,shaky=row.trials?.some(t=>t.goalChanged)
     const tried=ex.rows.filter(r=>r.id),count=tried.filter(r=>r.score.pass).length
     $('answerProgress').hidden=true
@@ -664,9 +665,9 @@ export function setupAnswers(){
       count+' of '+tried.length+' throws worked.'+(!ok?'':!row.trials?' This one could not be re-checked with smaller physics steps.':
         shaky?' This one changes when it is re-checked with smaller physics steps, so do not rely on it.':
         ' This one gives the same result when it is re-checked with smaller physics steps.')+
-        (ex.rows.find(r=>r.id===0)?.score.pass?' It also happens with no throw at all.':'')
+        (ex.rows.find(r=>r.id===0)?.score.pass?(ex.actor.vel.some(Boolean)?' The throw saved in this world works too.':' It also happens with no throw at all.'):'')
     offer(ex,row)
-    offerTools(ok)
+    offerTools(ex,ok)
     if(short()&&$('trailMode').value!=='one'){
       $('trailMode').value='one'
       ex.paths()
@@ -707,51 +708,16 @@ export function setupAnswers(){
       return box
     }))
   }
-  // One tool at a time, in a wide window over the result it is about.
-  let tool=null,before=null
-  function offerTools(ok){
+  function offerTools(ex,ok){
     const list=tools.filter(t=>t.when==='any'||t.when===(ok?'found':'missed'))
     $('answerTools').hidden=!list.length
     $('answerToolList').replaceChildren(...list.map(t=>{
       const b=document.createElement('button')
       b.className='outline'
       b.innerHTML='<b>'+escape(t.title)+'</b><span>'+escape(t.note)+'</span>'
-      b.onclick=()=>{
-        current.play(false)
-        $('toolTitle').textContent=t.title
-        $('tool').showModal()
-        const host=document.createElement('div')
-        $('toolHost').replaceChildren(host)
-        before=null
-        tool=t.setup(host,api)
-      }
+      b.onclick=()=>{ex.play(false);t.open(ex)}
       return b
     }))
-  }
-  function swap(world,goal,actorId){
-    expect()
-    fresh=false
-    current.replan(world,goal,{actorId,horizon:$('horizon').value,amount:$('amount').value,autoRun:true})
-  }
-  const api={
-    get:()=>({world:current.world,actor:current.world.items.indexOf(current.actor),goal:$('goalText').value.trim(),
-      launch:current.chosen&&{id:current.chosen.id,vel:[...current.chosen.vel]},seconds:Number($('horizon').value),
-      assets:current.app.assets,rows:current.rows}),
-    apply(world){
-      before={world:current.world,goal:$('goalText').value.trim(),actor:current.actor.id}
-      swap(world,before.goal,before.actor)
-    },
-    undo(){
-      if(before)swap(before.world,before.goal,before.actor)
-      before=null
-    },
-    worker:()=>new Worker(URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
-  }
-  $('toolClose').onclick=()=>$('tool').close()
-  $('tool').onclose=()=>{
-    tool?.free?.()
-    tool=null
-    $('toolHost').replaceChildren()
   }
   function follow(ex,q,found){
     const row=document.createElement('div')
@@ -784,6 +750,7 @@ export function setupAnswers(){
   after('clear',searching)
   after('batch',ex=>{
     if(!ex.active)return
+    $('answerGo').hidden=true
     $('answerTitle').textContent='Looking for a way…'
     $('answerProgress').hidden=false
     $('answerProgress').value=ex.rows.length/Number($('amount').value)
@@ -816,6 +783,7 @@ export function setupAnswers(){
     $(on?'answerBack':'answerAll').focus()
   }
   $('answerAll').onclick=()=>widen(true)
+  $('answerGo').onclick=()=>$('experiment').requestSubmit()
   $('answerBack').onclick=()=>widen(false)
   $('answerEdit').onclick=()=>{
     $('exitLab').click()
