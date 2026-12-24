@@ -173,6 +173,38 @@ function findPhraseSpans(userText, phrase) {
   return spans
 }
 
+// The assistant is being checked, so it may ask for a tighter tolerance but never a looser one.
+function cappedTol(asked, limit) {
+  const t = Number(asked)
+  return asked != null && Number.isFinite(t) && t >= 0 ? Math.min(t, limit) : limit
+}
+
+// Placement words in a phrase, and the measured relations that can prove them.
+const ON = ['on', 'on_top_of', 'resting_on', 'on_slope', 'at_top_of', 'on_top', 'at_bottom_of', 'across', 'spanning', 'on_far_side', 'stacked', 'inside']
+const PLACEMENT_WORDS = [
+  [/\bin front of\b/, 'in front of', ['in_front_of']],
+  [/\bbehind\b/, 'behind', ['behind', 'on_far_side']],
+  [/\bbetween\b/, 'between', ['between']],
+  [/\binside\b/, 'inside', ['inside']],
+  [/\b(?:above|hanging over)\b/, 'above', ['above', 'hanging_above', 'across', 'spanning']],
+  [/\b(?:below|under|underneath|beneath)\b/, 'under', ['below', 'under']],
+  [/\b(?:next to|beside)\b/, 'next to', ['next_to', 'beside', 'near']],
+  [/\bleaning\b/, 'leaning', ['leaning_on', 'leaning_against']],
+  [/\b(?:on top of|(?:resting|sitting|standing|balanced|perched|placed|lying) on|on (?:a|an|each|another|it)\b)/, 'on', ON],
+]
+const relationName = r => String(r || '').toLowerCase().replace(/[\s-]+/g, '_')
+
+const SAME_THING = [
+  ['ball', 'sphere', 'marble', 'puck'], ['box', 'crate', 'cube', 'block', 'brick'],
+  ['cylinder', 'pillar', 'column', 'post', 'pole', 'can', 'barrel', 'drum', 'log', 'pin', 'peg', 'cup', 'glass', 'bottle'],
+  ['ramp', 'slope', 'hill', 'incline', 'wedge', 'slide'], ['plank', 'board', 'beam', 'seesaw', 'plate', 'tray'],
+  ['wall', 'barrier', 'fence', 'panel', 'divider', 'screen'], ['domino'], ['platform', 'shelf', 'ledge', 'table', 'desk', 'step', 'stage', 'counter'],
+]
+const wordsOf = text => String(text || '').toLowerCase().split(/[^a-z]+/).map(singularize).filter(w => w.length >= 3 && !CONNECTING_WORDS.has(w) && !Object.hasOwn(NUM_WORDS, w))
+// Compares words with the name, id and kind of a part. A part's name is what the user sees on screen.
+const partWords = o => new Set([...wordsOf(o.name), ...wordsOf(o.id), ...wordsOf(o.kind)])
+const sameThing = (a, b) => a === b || SAME_THING.some(g => g.includes(a) && g.includes(b))
+
 // Check ONE claim against the user sentence and the compiled world.
 // `verifiedSubMeasures` (optional, from pass 1) lets a compound relation claim
 // like "A crate resting on a 22 degree ramp" or "A plate and two forks sitting on a table"
@@ -301,7 +333,7 @@ function evaluateSingleClaim(claim, userText, world, actor, openings, spec, veri
         continue
       }
       if (!resolved.bodies.length) { reasons.push('no part to measure size'); continue }
-      const tol = s.tol != null ? Number(s.tol) : Math.max(0.05, want * 0.12)
+      const tol = cappedTol(s.tol, Math.max(0.05, want * 0.12))
       const measured = resolved.bodies.map(b => {
         const bb = worldAABB(b)
         const span = bb.max[ax] - bb.min[ax]
@@ -341,7 +373,7 @@ function evaluateSingleClaim(claim, userText, world, actor, openings, spec, veri
         const edgeDist = (fromRes.bodies.length && resolved.bodies.length)
           ? aabbGap(groupAABB(fromRes.bodies), groupAABB(resolved.bodies))
           : centerDist
-        const tol = dSpec.tol != null ? Number(dSpec.tol) : Math.max(0.45, want * 0.16)
+        const tol = cappedTol(dSpec.tol, Math.max(0.45, want * 0.16))
         const ok = Math.abs(centerDist - want) <= tol || Math.abs(edgeDist - want) <= tol
         if (!ok) {
           reasons.push(`measured distance ${centerDist.toFixed(2)} m (expected ${want.toFixed(2)} m)`)
@@ -357,7 +389,7 @@ function evaluateSingleClaim(claim, userText, world, actor, openings, spec, veri
   if (claim.angle !== undefined) {
     const aSpec = typeof claim.angle === 'number' ? { value: claim.angle } : claim.angle
     const want = Number(aSpec.value)
-    const tol = aSpec.tol != null ? Number(aSpec.tol) : 5
+    const tol = cappedTol(aSpec.tol, 5)
     if (phraseAngles.length && !phraseAngles.some(pa => Math.abs(pa.value - want) <= 2)) {
       reasons.push(`angle ${want}° contradicts phrase (${phraseAngles.map(pa => pa.raw).join(', ')})`)
     }
@@ -467,7 +499,7 @@ function evaluateSingleClaim(claim, userText, world, actor, openings, spec, veri
         const res = evaluateRelation(effRel, resolved.bodies, bBodies, cBodies, {
           items, actor, openings, sys,
           mode: claim.mode || 'all',
-          maxGap: claim.maxGap ?? 3.0,
+          maxGap: cappedTol(claim.maxGap, 3.0),
           minLevels: claim.minLevels ?? 2,
           openingB: opB,
           openingC: opC,
@@ -487,8 +519,24 @@ function evaluateSingleClaim(claim, userText, world, actor, openings, spec, veri
     }
   }
 
+  // One part claimed as "a table" must not be something else on screen, such as "Crate".
+  let builtAs = null
+  if (hasPartsField && !resolved.missing.length && resolved.bodies.length) {
+    const said = wordsOf(phrase)
+    const groupUse = (spec?.groups || []).filter(g => [].concat(claim.parts).some(r => String(r).split('.')[0] === g.id)).flatMap(g => [...wordsOf(g.id), ...wordsOf(g.use), ...wordsOf(g.name)])
+    const seen = new Set([...resolved.bodies.flatMap(o => [...partWords(o)]), ...resolved.openings.flatMap(o => [...wordsOf(o.name), ...wordsOf(o.id), ...wordsOf(o.kind)]), ...groupUse])
+    if (said.length && !said.some(w => [...seen].some(v => sameThing(w, v)))) {
+      const shown = [...new Set(resolved.bodies.map(o => o.name))].slice(0, 3).join(', ')
+      if (resolved.bodies.length === 1) reasons.push(`the part shown is "${shown}", which does not match these words`)
+      else builtAs = `"${phrase}" was built from: ${shown}`
+    }
+  }
+
   const ok = reasons.length === 0
   return {
+    builtAs,
+    relation: claim.relation ? relationName(claim.relation) : null,
+    partIds: [...resolved.bodies, ...(ofResolved?.bodies || [])].map(o => o.id),
     phrase,
     phraseLow: pLow,
     ok,
@@ -600,6 +648,27 @@ export function checkGoalContradictions(userGoal, builtGoal, compiledGoal, world
     }
   }
 
+  // 4. The check must look at the thing the goal names, and test what the verb asks for.
+  const avoided = new Set(avoidPhrases.flatMap(wordsOf))
+  const asked = wordsOf(uLow).filter(w => !avoided.has(w))
+  const nameWords = items.map(o => new Set(wordsOf(o.name)))
+  const actorIdx = compiledGoal?.actor
+  const named = items.flatMap((_, i) => i !== actorIdx && asked.some(w => nameWords[i].has(w)) ? [i] : [])
+  const act = rules.filter(r => !/^avoid/.test(r.kind))
+  const refs = new Set(act.flatMap(r => [r.target, r.subject, r.support, r.via, r.after, r.a, r.b, r.boundTarget, r.surface, ...(r.targets || []), ...(r.subjects || []), ...(r.boundTargets || [])]).filter(Number.isInteger))
+  const byPlace = act.some(r => ['travel', 'rise', 'crossGap', 'inside', 'through'].includes(r.kind))
+  const has = (...k) => act.some(r => k.includes(r.kind))
+  const verb = [
+    [/\b(?:knock|tip|push)(?:s|ed|ing)?\b[^.]*?\bover\b|\btopple/, 'fall over', ['topple']],
+    [/\b(?:knock|push|get|slide)(?:s|ed|ing)?\b[^.]*?\boff\s+(?:of\s+)?(?:the|a|an|its)\b/, 'come off its support', ['offSupport']],
+    [/^(?:hit|strike)\b/, 'be hit', ['hit', 'hitAny', 'hitAll', 'afterEvent']],
+  ].find(([re]) => re.test(uLow))
+  if (act.length && verb && !has(...verb[2])) {
+    contradictions.push(`Goal contradiction: something must ${verb[1]}, but the check only tests "${[...new Set(act.map(r => r.kind))].join(', ')}".`)
+  } else if (act.length && named.length && !byPlace && !named.some(i => refs.has(i))) {
+    contradictions.push(`Goal contradiction: your goal names ${[...new Set(named.map(i => items[i].name))].slice(0, 3).join(', ')}, but no check looks at it.`)
+  }
+
   return contradictions
 }
 
@@ -652,7 +721,30 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
   const verifiedSubs = pass1.filter(c => c.ok && c.verified?.length)
   const evaluated = rawClaims.map((c, idx) =>
     pass1[idx].ok ? pass1[idx] : evaluateSingleClaim(c, fullPrompt, world, actor, openings, spec, verifiedSubs))
+  // A placement word only counts as covered when some true claim measured that placement.
+  const proven = evaluated.filter(c => c.ok && c.relation)
+  for (const c of evaluated) {
+    if (!c.ok) continue
+    const low = normPhrase(c.phrase)
+    for (const [re, word, allowed] of PLACEMENT_WORDS) {
+      if (!re.test(low)) continue
+      if (proven.some(q => allowed.includes(q.relation) && (q === c || re.test(normPhrase(q.phrase))))) continue
+      c.ok = false
+      c.verified = []
+      c.reasons.push(`"${word}" was never measured (add a "relation")`)
+      c.summary = `${c.phrase}: no — ${c.reasons.join('; ')}`
+    }
+  }
   const failedClaims = evaluated.filter(c => !c.ok)
+
+  // Things the user should see even though they do not make the answer wrong.
+  const remarks = evaluated.flatMap(c => c.ok && c.builtAs ? [c.builtAs] : [])
+  const claimedIds = new Set(evaluated.flatMap(c => c.partIds || []))
+  const extra = (world?.items || []).filter(o => o !== actor && !claimedIds.has(o.id))
+  if (extra.length) {
+    const names = [...new Set(extra.map(o => o.name))]
+    remarks.push(`Also in the scene, but not tied to your sentence: ${names.slice(0, 6).join(', ')}${names.length > 6 ? ` and ${names.length - 6} more` : ''}`)
+  }
 
   // Compute character-level coverage on `sceneText` from TRUE claims only!
   const coveredMask = new Uint8Array(sceneText.length)
@@ -697,6 +789,7 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
     uncoveredWords,
     uncoveredNumbers,
     goalContradictions,
+    remarks,
   }
 }
 

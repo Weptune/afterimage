@@ -285,6 +285,7 @@ export function buildPrompt(input, seed, opts={}){
       for(const gc of claimReport.goalContradictions){
         items.push({text:'Goal contradiction',kind:'goal',status:'not_understood',detail:gc})
       }
+      for(const r of (claimReport.remarks||[]))items.push({text:r,kind:'object',status:'assumed',detail:'Check that this is what you meant'})
       for(const a of (res.assumptions||[])){
         items.push({text:a,kind:'object',status:'assumed',detail:'Declared in scene assumptions'})
       }
