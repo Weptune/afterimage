@@ -88,7 +88,11 @@ export function bindMentions(ctx, read, claims) {
       if (inside.length === 1) pick = pool
       else if (!pick.length && inside[0] === m) pick = parts.things.filter(x => !inside.some(q => q !== m && fits(ctx, x, q.noun)))
       if (c.opening !== undefined && !pick.length && NOUNS.get(m.noun)?.open) pick = ctx.openings.filter(a => a.kind === m.noun || wordsOf(a.name).includes(m.noun)).map(a => ({ id: a.id, bodies: [], openings: [a] }))
-      if (pick.length) { bound[m.index] = pick; break }
+      if (!pick.length) continue
+      // A room or a hoop is many parts, so the claim that lists the most of it counts.
+      const size = l => l.reduce((n, x) => n + x.bodies.length, 0)
+      if (!bound[m.index] || size(pick) > size(bound[m.index])) bound[m.index] = pick
+      if (!NOUNS.get(m.noun)?.many) break
     }
   }
   // No claim named it: look for a part with that name.
@@ -178,7 +182,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     if (twin && !(info?.many || NOUNS.get(twin.noun)?.many)) row('count', m, 'mismatch', `"${twin.text}" and "${m.text}" are the same part`, p)
     else if (many && n === 1) row('count', m, 'matches', solid.length ? `built from ${all.length} part${all.length === 1 ? '' : 's'}` : 'opening found', p)
     else if (!solid.length) row('count', m, n == null || list.length === n ? 'matches' : 'mismatch', `${list.length} opening${list.length === 1 ? '' : 's'}`, p)
-    else if (many && n > 1 && found > n) row('count', m, 'unchecked', `${found} parts, so Afterimage cannot tell where one ${m.noun} ends`, p)
+    else if (many && n > 1 && (found > n || info?.hollow)) row('count', m, 'unchecked', `${found} parts, so Afterimage cannot tell where one ${m.noun} ends`, p)
     else {
       const want = n ?? `at least ${min}`, ok = n != null ? found === n : found >= min
       const dup = solid.length - distinct.length
@@ -200,7 +204,9 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       else if (info.wall && single && all.some(o => spanOf(worldAABB(o), 1) < .3)) row('shape', m, 'mismatch', `only ${m2(Math.min(...all.map(o => spanOf(worldAABB(o), 1))))} high, too low for a ${m.noun}`, p)
       else if (info.upright && single && all.some(o => o.size[1] < 1.15 * Math.min(o.size[0], o.size[2]))) row('shape', m, 'mismatch', `not taller than it is wide, so not a standing ${m.noun}`, p)
       else if (info.long && all.length === 1 && Math.max(...all[0].size) < 2.2 * [...all[0].size].sort((a, b) => a - b)[1] && !/ledge|shelf/.test(m.noun)) row('shape', m, 'unchecked', `not much longer than it is wide`, p)
+      else if (info.level && all.length === 1 && (upTilt(all[0]) > 3 || Math.max(all[0].size[0], all[0].size[2]) < 4 * all[0].size[1])) row('shape', m, 'mismatch', `not flat and level, so not a ${m.noun}`, p)
       else wholeShape(m, info, list, all, p)
+      if (!many && all.length > 1 && !m.facts.some(f => f.kind === 'compare' || f.word === 'different') && Math.max(...bigs) > 1.8 * Math.min(...bigs)) row('shape', m, 'unchecked', `their sizes differ a lot (${m2(Math.min(...bigs))} to ${m2(Math.max(...bigs))})`, p)
     } else if (all.length && !DEVICES.has(m.noun)) row('shape', m, 'unchecked', `Afterimage cannot tell whether a ${[...new Set(all.map(o => o.kind.toLowerCase()))].join(' and ')} looks like a ${m.noun}`, p)
     if (info?.joint && !jointsOf(ctx, list).length) row('behaviour', m, 'mismatch', `nothing in this ${m.noun} can turn: it has no joint`, p)
     if (info?.springy) judge('behaviour', m, all.some(o => o.bounce >= .6) || ctx.sys.fields.some(f => f.enabled !== false && f.acceleration?.[1] > 9.81 && over(f.center, f.size, boxOf(list))), 'bounces', `it does not bounce (bounciness ${Math.max(0, ...all.map(o => o.bounce ?? 0))})`, p)
@@ -229,20 +235,75 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       const ok = s.length > 2 && s.every((x, i) => !i || (x.bb.max[1] - s[i - 1].bb.max[1] > .03 && x.bb.max[1] - s[i - 1].bb.max[1] < 1.2 * (s[1].bb.max[1] - s[0].bb.max[1]) + .02 && aabbGap(x.bb, s[i - 1].bb) < .05)) && s.every(x => gapUnder(ctx, x.o) < .05) && Math.max(...all.map(o => o.pos[2])) - Math.min(...all.map(o => o.pos[2])) < .1 + (Math.max(...all.map(o => o.pos[0])) - Math.min(...all.map(o => o.pos[0])) < .1 ? 99 : 0)
       return judge('shape', m, ok, `${s.length} even steps`, 'the steps do not rise evenly in one line', p)
     }
-    const names = [...new Set(all.map(o => o.name))]
     if (m.noun === 'table' || m.noun === 'desk') {
-      const top = all.reduce((a, b) => a.size[0] * a.size[2] >= b.size[0] * b.size[2] ? a : b), legs = all.filter(o => o !== top && worldAABB(o).max[1] < worldAABB(top).max[1])
+      const top = all.reduce((a, b) => a.size[0] * a.size[2] >= b.size[0] * b.size[2] ? a : b), legs = all.filter(o => o !== top)
       if (legs.length) {
         const good = legs.filter(o => { const a = worldAABB(o), t = worldAABB(top); return gapUnder(ctx, o) < .05 && Math.abs(a.max[1] - t.min[1]) < .05 && o.pos[0] > t.min[0] && o.pos[0] < t.max[0] && o.pos[2] > t.min[2] && o.pos[2] < t.max[2] })
-        const holds = good.length === legs.length && (legs.length >= 3 || legs.some(o => distXZ(o.pos, top.pos) < .3)) && spanOf(worldAABB(top), 1) < .4 * Math.max(...top.size)
+        const holds = good.length === legs.length && (holdsUp(top, legs) || legs.some(o => distXZ(o.pos, top.pos) < .15 * Math.max(...top.size))) && spanOf(worldAABB(top), 1) < .4 * Math.max(...top.size)
         return judge('shape', m, holds, `a top on ${legs.length} leg${legs.length === 1 ? '' : 's'}`, `the table top is not held up by all its legs (${good.length} of ${legs.length} stand under it)`, p)
       }
     }
-    // Every part must touch another one, or be held by a joint.
-    const loose = all.filter(o => !all.some(q => q !== o && aabbGap(worldAABB(o), worldAABB(q)) < .08 + .35 * Math.max(...[0, 1, 2].map(k => spanOf(boxOf(list), k)))) && !ctx.sys.joints.some(j => j.a === o.id || j.b === o.id))
-    if (loose.length && all.length > 2 && !/^(?:bridge|room|corridor|hallway|maze|arena|pen|road|path|track)$/.test(m.noun)) row('shape', m, 'mismatch', `"${loose[0].name}" does not touch the rest of the ${m.noun}`, p)
-    else row('shape', m, 'unchecked', `Afterimage cannot tell whether ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''} together look like a ${m.noun}`, p)
-    if (info.open && !openingFor(m, all) && !list.some(x => x.openings.length)) row('shape', m, 'mismatch', `there is no opening in this ${m.noun}`, p)
+    // Every fixed part must stand on something, through other parts if need be.
+    const held = standing(), up = all.filter(o => !o.dynamic && !held.has(o))
+    if (up.length) return row('shape', m, 'mismatch', `"${up[0].name}" is part of the ${m.noun} but hangs in the air`, p)
+    const hole = list.flatMap(x => x.openings)[0] ?? openingFor(m, all)
+    if (info.open) {
+      if (!hole) return row('shape', m, 'mismatch', `there is no opening in this ${m.noun}`, p)
+      const open = missingSides(hole, ctx.items)
+      return judge('shape', m, !open.length, 'the opening has a frame on every side it needs', `the opening has nothing on its ${open.join(' and ')}`, p)
+    }
+    if (/^(?:room|house|arena|bucket|bin|container|pen|cage)$/.test(m.noun)) {
+      const gaps = openWalls(all)
+      return judge('shape', m, !gaps, 'closed on all four sides', `${gaps} of its four sides ${gaps === 1 ? 'is' : 'are'} open`, p)
+    }
+    if (info.joint) {
+      const free = all.filter(o => o.dynamic), j = jointsOf(ctx, list)
+      if (free.length && j.length) return row('shape', m, 'matches', 'a moving part on a joint, and a frame that stands', p)
+    }
+    if (info.springy) {
+      const pad = all.reduce((x, y) => x.pos[1] >= y.pos[1] ? x : y), rest = all.filter(o => o !== pad)
+      return judge('shape', m, rest.some(o => evaluateRelation('on', [pad], [o], []).ok) && Math.max(pad.size[0], pad.size[2]) >= .6, 'a pad on a frame', 'the pad is not on its frame', p)
+    }
+    const names = [...new Set(all.map(o => o.name))]
+    row('shape', m, 'unchecked', `Afterimage cannot tell whether ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''} together look like a ${m.noun}`, p)
+  }
+  // Is the middle of the top inside the legs, seen from above?
+  function holdsUp(top, legs) {
+    const turn = legs.map(o => Math.atan2(o.pos[2] - top.pos[2], o.pos[0] - top.pos[0]) * deg).sort((x, y) => x - y)
+    return legs.length > 2 && Math.max(...turn.map((x, i) => (turn[(i + 1) % turn.length] - x + 360) % 360)) < 175
+  }
+  // Fixed parts that reach the floor through parts that touch.
+  function standing() {
+    if (standing.set) return standing.set
+    const rest = new Set(ctx.items.filter(o => !o.dynamic)), queue = [...rest].filter(o => ctx.world.floor !== false && lowest(o) < .06)
+    const set = standing.set = new Set(queue)
+    for (const o of queue) rest.delete(o)
+    while (queue.length) { const bb = worldAABB(queue.pop()); for (const o of rest) if (aabbGap(bb, worldAABB(o)) < .06) { rest.delete(o); set.add(o); queue.push(o) } }
+    return set
+  }
+  // Sides of an opening with no part next to them. Below a doorway the floor will do.
+  function missingSides(a, items) {
+    const axis = a.axis ?? 0, lo = [a.xMin, a.yMin, a.zMin], hi = [a.xMax, a.yMax, a.zMax], mid = lo.map((v, k) => (v + hi[k]) / 2), out = [], boxes = items.map(worldAABB)
+    if (axis !== 1 || hi[1] - lo[1] < .6) mid[axis] = a.plane ?? mid[axis]
+    const solid = pt => boxes.some(b => [0, 1, 2].every(k => pt[k] >= b.min[k] - .12 && pt[k] <= b.max[k] + .12))
+    const names = [['one end', 'the other end'], ['underside', 'top'], ['left', 'right']]
+    for (const k of [0, 1, 2]) if (k !== axis) for (const side of [0, 1]) {
+      if (k === 1 && !side && lo[1] < .15) continue
+      const need = [-.35, 0, .35].map(f => { const pt = [...mid]; pt[k] = side ? hi[k] + .1 : lo[k] - .1; const other = [0, 1, 2].find(q => q !== k && q !== axis); pt[other] = mid[other] + f * (hi[other] - lo[other]); return pt })
+      if (axis !== 1 && hi[axis] - lo[axis] > 1.5) for (const f of [-.4, .4]) { const pt = [...need[1]]; pt[axis] = mid[axis] + f * (hi[axis] - lo[axis]); need.push(pt) }
+      if (need.filter(solid).length < need.length) out.push(names[k][side])
+    }
+    return out
+  }
+  // How many of the four outer sides have gaps?
+  function openWalls(all) {
+    const bb = groupAABB(all), boxes = all.map(worldAABB)
+    return [[0, 'min'], [0, 'max'], [2, 'min'], [2, 'max']].filter(([k, end]) => {
+      const o = 2 - k, near = boxes.filter(b => Math.abs(b[end][k] - bb[end][k]) < .3), n = 12
+      let hit = 0
+      for (let i = 0; i < n; i++) { const x = bb.min[o] + (i + .5) / n * (bb.max[o] - bb.min[o]); if (near.some(b => b.min[o] <= x && b.max[o] >= x)) hit++ }
+      return hit < n * .9
+    }).length
   }
   function openingFor(m, all) {
     const own = new Set(all.map(o => o.id))
@@ -266,6 +327,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       const level = Math.max(...list.map(lowest)) - Math.min(...list.map(lowest))
       const wide = Math.max(...list.map(o => Math.max(o.size[0], o.size[2])))
       if (at.curved) row('placement', at, 'unchecked', 'Afterimage does not measure how a row curves', p)
+      if (Math.max(...gaps) > mean * 1.3 || Math.min(...gaps) < mean * .7) row('placement', at, 'unchecked', `the gaps in the row differ (${m2(Math.min(...gaps))} to ${m2(Math.max(...gaps))})`, p)
       return judge('placement', at, len > .05 && off <= Math.max(.12, wide * .4) && Math.max(...gaps) <= mean * 1.6 + .02 && Math.min(...gaps) > mean * .4 && level < .1, `in a line, about ${m2(mean)} apart`, off > Math.max(.12, wide * .4) ? `not in a line: one is ${m2(off)} out` : `not evenly spaced in a line`, p)
     }
     const c = [xs.reduce((a, b) => a + b, 0) / n, 0, zs.reduce((a, b) => a + b, 0) / n], r = list.map(o => distXZ(o.pos, c))
@@ -346,6 +408,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const height = o => gapUnder(ctx, o)
     if (w === 'tilted') { if (!m.facts.some(x => x.kind === 'angle')) judge('behaviour', f, all.some(o => (slopeOf(o) ?? 0) > 5), `${Math.max(...all.map(o => slopeOf(o) ?? 0)).toFixed(0)}°`, 'it is level', p); return }
     if (w === 'leaning') return read.relations.some(r => r.a === m && r.rel === 'against') ? null : judge('behaviour', f, all.some(o => upTilt(o) > 5), `tilted ${Math.max(...all.map(upTilt)).toFixed(0)}°`, 'it stands straight', p)
+    if (w === 'wrecking') { if (!joints.length) row('behaviour', f, 'unchecked', 'a wrecking ball normally hangs, and this one does not', p); return }
     if (w === 'hanging') return judge('behaviour', f, free.length > 0 && joints.some(j => { const o = all.find(q => q.id === j.a || q.id === j.b), other = ctx.items.find(q => q.id === (o.id === j.a ? j.b : j.a)); return other && other.pos[1] > o.pos[1] }) && free.some(o => height(o) > .02), 'hangs from a joint above it', !free.length ? 'it is fixed in place, not hanging' : 'nothing above holds it with a joint', p)
     if (w === 'swinging') return judge('behaviour', f, free.length > 0 && joints.length > 0, 'turns on a joint', !free.length ? 'it is fixed and cannot swing' : 'it has no joint to swing on', p)
     if (w === 'spinning') return judge('behaviour', f, free.some(o => (o.spin ?? []).some(v => Math.abs(v) > .2)) || (joints.some(j => j.type === 'hinge') && free.length > 0), 'can spin', 'nothing makes it spin', p)
@@ -361,6 +424,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), said = [m.text, ...m.facts.map(f => f.text), ...read.relations.filter(r => r.a === m).map(r => r.rel)].join(' ')
     if (/hang|swing|fall|float|fly|above|over|air|suspend|swung|drop|across|throw/.test(said) || info?.joint || jointsOf(ctx, [{ bodies: all }]).length) return
     if (all.length > 1 && info?.many) { if (Math.min(...all.map(o => gapUnder(ctx, o))) > .06) row('placement', m, 'mismatch', `the whole ${m.noun} floats ${m2(Math.min(...all.map(o => gapUnder(ctx, o))))} above anything`, p); return }
+    if (read.relations.some(r => (r.a === m || r.alt === m) && /slope|at_top|at_air/.test(r.rel))) return
     if (read.distances.some(d => d.a === m && /above|below/.test(d.rel ?? ''))) return
     const wallMounted = /^(?:shelf|ledge|platform|stage|beam|girder|rail|hoop|basket|target|bridge|deck|window|slot|opening|hole)$/.test(m.noun)
     for (const o of all) {
@@ -381,6 +445,11 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const at = { ...r, text: [r.a?.noun, r.text === 'with' ? 'with' : r.text, r.b && !r.spot ? r.b.noun : null, r.b2 && `and ${r.b2.noun}`].filter(Boolean).join(' ').slice(0, 90) || text }
     const b = [...bodies(r.b)], b2 = bodies(r.b2), p = { parts: [...ids(r.a), ...ids(r.b)], relation: r.rel }
     if (!r.a || !things(r.a).length || (r.b && !things(r.b).length)) return // the missing object is already reported
+    if (/^(?:approaching|toward|towards|into|facing|aimed at|pointing at|heading for)$/.test(r.rel) && b.length) {
+      const inLine = m => { const x = boxOf(things(m)), y = groupAABB(b), k = Math.abs(x.center[0] - y.center[0]) >= Math.abs(x.center[2] - y.center[2]) ? 2 : 0; return bodies(m).length && x.min[k] < y.max[k] && x.max[k] > y.min[k] }
+      const ok = [r.a, r.alt].some(m => m && m !== r.b && things(m).length && inLine(m))
+      return row('placement', at, ok ? 'matches' : 'unchecked', ok ? 'straight ahead of it' : `it is not straight ahead, so "${r.text}" was not confirmed`, p)
+    }
     if (r.unknown || r.rel === 'at_unknown') return row('placement', at, 'unchecked', `Afterimage does not measure "${r.text}"`, p)
     const test = m => place(r, m, b, b2)
     let res = test(r.a)
@@ -481,7 +550,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     const beyond = along * from
     if (r.rel === 'at_far' && b.length > 1) return evaluateRelation('on_far_side', a, b, [], { actor: ctx.actor })
-    return { ok: beyond > .6 && Math.abs(o.pos[2 - axis] - (bb.max[2 - axis] + bb.min[2 - axis]) / 2) <= spanOf(bb, 2 - axis) / 2 + .3 && beyond < 2.2, detail: beyond > .6 ? 'at the far end' : 'not at the far end' }
+    return { ok: beyond > .6 && Math.abs(o.pos[2 - axis] - (bb.max[2 - axis] + bb.min[2 - axis]) / 2) <= spanOf(bb, 2 - axis) / 2 && beyond < 2.2, detail: beyond > .6 ? 'at the far end' : 'not at the far end' }
   }
 
   function distance(d) {
@@ -573,6 +642,8 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   // Parts the sentence never asked for.
   const goalWords = new Set([...wordsOf(goalText), ...wordsOf([].concat(assumptions).slice(0, 40).join(' '))])
   const spare = [...ctx.things.values()].filter(x => !x.bodies.some(o => owner.has(o)) && !x.bodies.includes(ctx.actor))
+  const aloft = ctx.items.filter(o => !o.dynamic && !owner.has(o) && !standing().has(o))
+  if (aloft.length && ctx.world.floor !== false) row('placement', { text: aloft[0].name }, 'unchecked', `a fixed part that hangs in the air, ${m2(gapUnder(ctx, aloft[0]))} above what is under it`)
   const extras = [...new Set(spare.map(x => x.bodies[0].name.replace(/ \d+$/, '')))]
   for (const u of read.unread) row('word', u, 'unchecked', `Afterimage does not measure "${u.text}"`)
   return { rows, bound, extras, spare, goalWords }
