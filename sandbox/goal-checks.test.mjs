@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
 import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
 import { createView } from './src/world.js'
 import { freeze, simulate } from './src/branches.js'
 import { parseGoal, compileStructuredChecks } from './src/language.js'
 import { compileScene, SCENE_FORMAT, SCENE_VERSION } from './src/scene-ir.js'
+import { openBrowser } from './test-env.mjs'
 
 await initPhysics()
 
@@ -336,7 +336,7 @@ function assertAllThreeRates(frozen, vel, expectedPass, label, seconds = 4) {
   // Verify browser UI:
   // (a) Assistant goal_checks shows BOTH "You asked:" and "Afterimage will check:", disables #buildRun until 1 click on #buildConfirmChecks!
   // (b) Built-in parser scene hides #buildConfirmChecksWrap (zero extra click!).
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const browser = await openBrowser()
   try {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
     const errors = []
