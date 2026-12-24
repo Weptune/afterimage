@@ -6,6 +6,7 @@ import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,
 import {buildAiAssistantPrompt,buildAiRepairPrompt,extractAssistantPayload} from './scene-writers.js'
 import {renderHighlightedSentenceHtml} from './claims.js'
 import {preflightRapier} from './preflight.js'
+import {setupFront,setupAnswers} from './showcase.js'
 import {$,escape} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
@@ -77,7 +78,7 @@ function preview(){
 }
 
 export function setupBuilder(apply){
-  const dialog=$('builder'),input=$('worldText'),run=$('buildRun'),edit=$('buildEdit')
+  const dialog=$('builder'),input=$('worldText'),answer=$('answerText'),run=$('buildRun'),edit=$('buildEdit')
   const seedInput=$('buildSeed'),reroll=$('buildReroll')
   const modePrompt=$('buildModePrompt'),modeJson=$('buildModeJson')
   const procBox=$('buildProcExamples'),classicBox=$('buildExamples'),sceneExSel=$('buildSceneExamples')
@@ -85,24 +86,45 @@ export function setupBuilder(apply){
   const confirmChecksWrap=$('buildConfirmChecksWrap'),confirmChecksChk=$('buildConfirmChecks')
   const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
   const reqBanner=$('buildRequestBanner'),reqTextEl=$('buildRequestText'),clearReqBtn=$('buildClearRequest')
-  let view,plan,timer,lastPromptText='',lastJsonText='',lastErrorMsg='',activeRequestPrompt=''
+  let view,plan,timer,lastJsonText='',lastErrorMsg='',activeRequestPrompt='',copied=false,settleIssue=null,aside='',lastBuilt
   let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
   function syncRequestBanner(showForJson){
-    if(!reqBanner||!reqTextEl)return
     const show=Boolean(showForJson&&activeRequestPrompt)
     reqBanner.hidden=!show
     if(!show)return
-    if(plan?.claimReport){
-      reqTextEl.innerHTML=renderHighlightedSentenceHtml(plan.claimReport,escape)
-    }else{
-      reqTextEl.textContent=activeRequestPrompt
+    if(plan?.claimReport)reqTextEl.innerHTML=renderHighlightedSentenceHtml(plan.claimReport,escape)
+    else reqTextEl.textContent=activeRequestPrompt
+  }
+  const answering=()=>Boolean(answer.value.trim())
+  // Which step needs the person now. Later steps stay quiet until then.
+  function syncSteps(){
+    const sentence=Boolean(input.value.trim()),pasted=answering()
+    const ready=Boolean(plan)&&copyRepairBtn.hidden
+    const step=!sentence&&!pasted?1:pasted?(ready?3:2):plan&&!copied?3:2
+    for(const n of [1,2,3]){
+      const node=$('buildStep'+n)
+      node.dataset.state=n===step?'current':n<step?'done':'quiet'
+      if(n===step)node.setAttribute('aria-current','step')
+      else node.removeAttribute('aria-current')
     }
+    $('buildStep2').classList.toggle('closed',!sentence&&!pasted)
+    $('buildStep3').classList.toggle('closed',!plan)
+    $('buildStep2').classList.toggle('skip',Boolean(plan)&&!pasted&&!copied)
+    copyAiBtn.classList.toggle('primary',step===2&&!pasted&&!copied)
+    copyAiBtn.classList.toggle('outline',!(step===2&&!pasted&&!copied))
+    $('buildStep2Note').textContent=pasted?'':
+      plan&&!copied?'You can skip this one. Afterimage understood your sentence by itself.':
+      'Any AI assistant can write this scene. Copy the request, paste it into ChatGPT, Claude or Gemini, then bring the whole answer back here.'
+    $('buildStep2Note').hidden=pasted
+    $('buildAside').hidden=!aside||pasted
+    $('buildEmpty').hidden=Boolean(plan)
+    $('buildEmpty').textContent=sentence||pasted?'No preview yet.':'Your scene appears here.'
   }
   function showCopyStatus(msg){
     if(!copyNote)return
     copyNote.textContent=msg
     clearTimeout(copyNote._t)
-    copyNote._t=setTimeout(()=>{copyNote.textContent=''},2600)
+    copyNote._t=setTimeout(()=>{copyNote.textContent=''},9000)
   }
   function copyText(txt,label){
     const fallback=()=>{
@@ -121,17 +143,18 @@ export function setupBuilder(apply){
     if(navigator.clipboard?.writeText){
       navigator.clipboard.writeText(txt).then(
         ()=>showCopyStatus(label),
-        ()=>showCopyStatus(fallback()?label:'Copy failed — select text manually')
+        ()=>showCopyStatus(fallback()?label:'Could not copy. Allow clipboard access and try again.')
       )
     }else{
-      showCopyStatus(fallback()?label:'Copy failed — select text manually')
+      showCopyStatus(fallback()?label:'Could not copy. Allow clipboard access and try again.')
     }
     if(copyAiBtn)copyAiBtn.dataset.lastCopied=txt
   }
   function syncRepairButton(){
-    if(!copyRepairBtn)return
     const hasErr=Boolean(lastErrorMsg)||settleState==='fail'||Boolean(plan?.coverage?.hasUnbuilt)||Boolean(plan?.needsGoalChecks)
-    copyRepairBtn.hidden=!hasErr
+    // A sentence has nothing to repair yet. Its way forward is the request in step 2.
+    copyRepairBtn.hidden=!hasErr||!answering()
+    syncSteps()
   }
   const getSeed=()=>Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(seedInput?.value)||1)))
   const setSeedVal=n=>{if(seedInput)seedInput.value=String(Math.max(1,Math.min(MAX_SEED,Math.trunc(Number(n)||1))))}
@@ -154,40 +177,61 @@ export function setupBuilder(apply){
     const ready=Boolean(plan)&&(settleState==='ok'||settleState==='fail')
     edit.disabled=!ready
     run.disabled=!ready||needsChecks||(needsAccept&&!acceptChk?.checked)||(needsConfirmChecks&&!confirmChecksChk?.checked)
+    $('buildPlain').textContent=!plan?'':settleState==='checking'?'Checking that nothing moves before the throw…':
+      needsChecks||needsAccept?'':needsConfirmChecks?'Your assistant wrote the test below. Check that it matches what you asked.':'Ready.'
+    syncSteps()
   }
   function clearCoverageUi(){
-    if(covBox){covBox.innerHTML='';covBox.hidden=true}
-    if(acceptWrap)acceptWrap.hidden=true
-    if(acceptChk)acceptChk.checked=false
-    if(confirmChecksWrap)confirmChecksWrap.hidden=true
-    if(confirmChecksChk)confirmChecksChk.checked=false
+    covBox.innerHTML=''
+    covBox.hidden=true
+    acceptWrap.hidden=confirmChecksWrap.hidden=true
+    acceptChk.checked=confirmChecksChk.checked=false
   }
+  // One row per problem: the person's own words, then what is wrong with them.
+  const problem=(words,text,cls='no')=>'<div class="claimRow '+cls+'">'+(words?'<q>'+escape(words)+'</q>':'')+'<span>'+escape(text)+'</span></div>'
+  const plainly=text=>{
+    const t=text.replace(/^Goal contradiction: /,'').replace('goal_checks checks','the answer tests for').replace(/ \(add a "relation"\)/g,'')
+    return t[0].toUpperCase()+t.slice(1)
+  }
+  const settleText=i=>i.kind==='fell'?'Falls '+(i.drop*100).toFixed(0)+' cm before anything is thrown. It needs something under it.':
+    i.kind==='drifted'?'Slides '+(i.drift*100).toFixed(0)+' cm by itself before anything is thrown.':
+    i.kind==='tilted'?'Tips over by itself ('+i.tiltDeg.toFixed(0)+'°) before anything is thrown.':'Flies apart before anything is thrown. Parts probably overlap.'
   function paintCoverage(cov,claimRep=null){
-    if(!covBox)return
-    if(!cov||!cov.items?.length){
-      clearCoverageUi()
-      return
-    }
-    covBox.hidden=false
+    const bad=[],notes=[],good=[]
+    if(settleIssue)bad.push(problem(settleIssue.name,settleText(settleIssue)))
+    if(plan?.needsGoalChecks)bad.push(problem(plan.goal,'The answer does not say how to test this goal.'))
     if(claimRep){
-      const rows=[]
-      if(!claimRep.hasClaims){
-        rows.push('<div class="claimRow unchecked"><b>Not checked:</b> This answer was not checked against your sentence. Click <b>Copy repair prompt</b> to ask your assistant for a verifiable <code>claims</code> list.</div>')
+      if(!claimRep.hasClaims)notes.push(problem('','This answer was not checked against your sentence. The repair request asks your assistant for what is missing.','unchecked'))
+      for(const c of claimRep.claims){
+        if(c.ok)good.push(c.phrase)
+        else bad.push(problem(c.phrase,plainly(c.reasons.join('. '))))
       }
-      for(const c of cov.items){
-        if(!claimRep.hasClaims&&c.kind==='info')continue
-        const cls=c.status==='built'?'yes':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'no'
-        const prefix=c.kind==='claim'?'':(c.status==='built'?'<b>yes:</b> ':c.status==='assumed'?'<b>assumed:</b> ':c.status==='unchecked'?'<b>unchecked:</b> ':'<b>no:</b> ')
-        const bodyText=(c.kind==='goal'&&c.detail)?(c.detail.toLowerCase().startsWith(c.text.toLowerCase())?c.detail:c.text+' — '+c.detail):c.text
-        rows.push('<div class="claimRow '+cls+'" title="'+escape(c.detail||'')+'">'+prefix+escape(bodyText)+'</div>')
-      }
-      covBox.innerHTML='<div class="claimList">'+rows.join('')+'</div>'
-      return
+      // Words inside a phrase that already failed would only repeat it.
+      const failed=claimRep.claims.filter(c=>!c.ok).map(c=>c.phrase.toLowerCase()).join(' ')
+      const left=[...claimRep.uncoveredNumbers,...claimRep.uncoveredWords].filter(w=>!failed.includes(w.toLowerCase()))
+      if(left.length)bad.push(problem(left.join(', '),claimRep.hasClaims?'The answer does not account for this.':'Nothing shows that this is in the scene.'))
+      for(const g of claimRep.goalContradictions)bad.push(problem(claimRep.goalText,plainly(g)))
+      for(const c of cov.items)if(c.status==='assumed')notes.push(problem('',c.text,'assumed'))
+    }else for(const c of cov?.items??[]){
+      if(c.status==='built')good.push(c.text)
+      else if(c.status==='assumed')notes.push(problem('','Assumed: '+c.text,'assumed'))
+      else if(c.status==='unchecked')notes.push(problem('',c.text,'unchecked'))
+      else bad.push(problem(c.text,c.detail||'Not in the scene.'))
     }
-    covBox.innerHTML=cov.items.map(c=>{
-      const label=c.status==='built'?'built':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'not understood'
-      return '<span class="covChip '+c.status+'" title="'+escape(c.detail||'')+'"><b>'+label+':</b> '+escape(c.text)+'</span>'
-    }).join('')
+    const title=bad.length?'<p class="matchTitle">'+(bad.length===1?'One thing does not match what you asked':bad.length+' things do not match what you asked')+'</p>':''
+    covBox.innerHTML=title+bad.join('')+notes.join('')+
+      (good.length?'<details'+(bad.length?'':' class="allGood"')+'><summary>'+good.length+(bad.length?' other ':' ')+(good.length===1?'part':'parts')+' of your description checked, '+(good.length===1?'it matches':'all match')+'</summary><ul>'+good.map(g=>'<li>'+escape(g)+'</li>').join('')+'</ul></details>':'')
+    covBox.hidden=!covBox.innerHTML
+  }
+  // Show the sentence with the words the reader stumbled on underlined.
+  function paintError(sentence,message){
+    const box=$('buildErrorWords')
+    const quoted=[...message.matchAll(/[“"]([^”"]+)[”"]/g)].map(m=>m[1]).filter(q=>sentence.toLowerCase().includes(q.toLowerCase()))
+    const word=quoted.sort((a,b)=>a.length-b.length)[0]
+    box.hidden=!word
+    if(!word)return
+    const at=sentence.toLowerCase().indexOf(word.toLowerCase())
+    box.innerHTML=escape(sentence.slice(0,at))+'<u class="uncovWord">'+escape(sentence.slice(at,at+word.length))+'</u>'+escape(sentence.slice(at+word.length))
   }
   function runWorkerSettle(next){
     stopSettleWorker()
@@ -221,6 +265,8 @@ export function setupBuilder(apply){
         lastErrorMsg=msg
         if(settlePill){settlePill.textContent='2 s settle failed';settlePill.className='settlePill fail'}
         if(settleWarn){settleWarn.textContent=msg;settleWarn.hidden=false}
+        settleIssue=data.issues[0]
+        paintCoverage(next.coverage,next.claimReport)
         syncRepairButton()
         syncBuildButtons()
       }else{
@@ -241,51 +287,47 @@ export function setupBuilder(apply){
     })
   }
   const setModeUi=(isJson,canJson)=>{
-    input.classList.toggle('json',isJson)
-    if(modePrompt)modePrompt.setAttribute('aria-pressed',String(!isJson))
-    if(modeJson){
-      modeJson.setAttribute('aria-pressed',String(isJson))
-      modeJson.disabled=!isJson&&!canJson
-      modeJson.title=!isJson&&!canJson?'Blueprint JSON is available for procedural worlds':'Inspect or edit the compiled Blueprint JSON'
-    }
+    modePrompt.setAttribute('aria-pressed',String(!isJson))
+    modeJson.setAttribute('aria-pressed',String(isJson))
+    modeJson.disabled=!isJson&&!canJson
+    modeJson.title=modeJson.disabled?'This world has no JSON form':'Read or edit this world as JSON'
+    $('matchSlot'+(isJson?2:3)).append($('buildMatch'))
   }
   function syncSourceSeed(nextSeed){
-    const txt=input.value.trim()
-    if(txt.startsWith('{')){
+    if(answering()){
       try{
-        const bp=JSON.parse(input.value)
+        const bp=JSON.parse(answer.value)
         bp.seed=nextSeed
-        input.value=JSON.stringify(bp,null,2)
-        lastJsonText=input.value
+        answer.value=lastJsonText=JSON.stringify(bp,null,2)
       }catch{}
-      return
-    }
-    if(extractInlineSeed(input.value)!==null){
+    }else if(extractInlineSeed(input.value)!==null){
       input.value=input.value.replace(/((?:,\s*|\s+)seed\s+)\d+\b/i,'$1'+nextSeed)
     }
   }
+  const looksPasted=t=>t.startsWith('{')||t.startsWith('```')||Boolean(extractAssistantPayload(t))
   function update(){
     clearTimeout(timer)
     stopSettleWorker()
     plan=null
     lastErrorMsg=''
     settleState='idle'
+    settleIssue=null
+    $('buildErrorBox').hidden=true
     clearCoverageUi()
     if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
     if(settlePill){settlePill.textContent='';settlePill.className='settlePill'}
     syncRepairButton()
-    const txt=input.value.trim()
-    const extracted=extractAssistantPayload(txt)
-    const isJson=Boolean(extracted)||txt.startsWith('{')||txt.startsWith('```')
-    if(isJson){
-      lastJsonText=input.value
-    }else if(txt){
-      if(input.value!==lastPromptText)lastJsonText=''
-      lastPromptText=input.value
-      activeRequestPrompt=txt
-    }else{
-      activeRequestPrompt=''
+    // An answer pasted into the first box belongs in the second.
+    if(looksPasted(input.value.trim())){
+      answer.value=input.value
+      input.value=activeRequestPrompt
     }
+    const isJson=answering()
+    const txt=(isJson?answer:input).value.trim()
+    const extracted=isJson?extractAssistantPayload(txt):null
+    lastJsonText=isJson?answer.value:''
+    if(isJson)aside=''
+    activeRequestPrompt=input.value.trim()
     syncRequestBanner(isJson)
     // Single effective seed: sync #buildSeed directly from JSON or inline prompt seed before compiling!
     let effectiveSeed=getSeed()
@@ -309,7 +351,8 @@ export function setupBuilder(apply){
         button.setAttribute('aria-pressed',String(input.value===proceduralStarters[i][1]))
     }
     try{
-      const next=buildPrompt(input.value,effectiveSeed,{comparePrompt:isJson?activeRequestPrompt:''})
+      if(!txt)throw Error('')
+      const next=buildPrompt(txt,effectiveSeed,{comparePrompt:isJson?activeRequestPrompt:''})
       // Run exact Rapier collider preflight before enabling Build!
       const rapierIssues=preflightRapier(next.world,{tol:0.006})
       if(rapierIssues.length){
@@ -320,8 +363,7 @@ export function setupBuilder(apply){
       setModeUi(isJson,Boolean(next.blueprint||next.scene||lastJsonText))
       const isFixed=!next.blueprint||Boolean(next.variation?.fixed)
       if(reroll){
-        reroll.disabled=isFixed
-        reroll.title=isFixed?'Fixed layout — no seeded parameters vary':'Reroll seed ('+(next.variation?.parameters?.join(', ')||'layout')+')'
+        reroll.disabled=reroll.hidden=isFixed
       }
       if(seedInput)seedInput.disabled=isFixed
       canvasVisible(true)
@@ -336,13 +378,10 @@ export function setupBuilder(apply){
       const notes=[...(next.defaults??[]),...(next.assumptions??[]),...(next.warnings??[])]
       const noteStr=notes.length?'   /   '+notes.join(' · '):''
       $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.needsGoalChecks?'Needs goal checks':next.goalSource==='assistant_checks'?'Assistant-written checks (confirm below)':next.suggested?'Suggested goal':'Goal checks')+noteStr
-      $('buildRules').textContent=next.needsGoalChecks
-        ?('You asked: '+next.goal+' · Needs goal_checks: '+next.goalError+' (click Copy repair prompt to add goal_checks)')
-        :('You asked: '+next.goal+' · Afterimage will check: '+next.lines.join(' · '))
+      $('buildRules').textContent='You asked: '+next.goal+' · '+(next.needsGoalChecks?'No test for this goal yet.':'Afterimage will check: '+next.lines.join(' · '))
       plan=next
       syncRequestBanner(isJson)
       paintCoverage(next.coverage,next.claimReport)
-      $('buildError').hidden=true
       syncRepairButton()
       runWorkerSettle(next)
     }catch(e){
@@ -350,10 +389,12 @@ export function setupBuilder(apply){
       view.clear()
       clearCoverageUi()
       lastErrorMsg=e.message
-      $('buildError').textContent=e.message
-      $('buildError').hidden=false
-      $('buildActor').textContent='Preview paused'
-      $('buildRules').textContent='Edit the description, paste afterimage-scene JSON, or start from an example.'
+      reroll.hidden=true
+      $('buildError').textContent=e.message&&(isJson?'This answer cannot be built. '+e.message:e.message)
+      $('buildErrorBox').hidden=!e.message
+      $(isJson?'matchSlot2':'worldText')[isJson?'prepend':'after']($('buildErrorBox'))
+      paintError(isJson?'':txt,e.message)
+      $('buildActor').textContent=$('buildRules').textContent=''
       if(settlePill){settlePill.textContent='Invalid';settlePill.className='settlePill fail'}
       canvasVisible(false)
       syncRepairButton()
@@ -361,37 +402,39 @@ export function setupBuilder(apply){
     }
   }
   function canvasVisible(on){
-    for(const id of ['buildCanvas','buildStats','orbitHint'])$(id).hidden=!on
+    for(const id of ['buildCanvas','orbitHint'])$(id).hidden=!on
   }
   function fill(text,{clearRequest=false}={}){
-    lastJsonText=''
+    copied=false
+    answer.value=aside=''
     if(clearRequest)activeRequestPrompt=''
     input.value=text
     update()
     input.focus()
     input.setSelectionRange(0,0)
+    $('builder').querySelector('.buildInput').scrollTop=0
   }
   if(clearReqBtn){
     clearReqBtn.onclick=()=>{
-      activeRequestPrompt=''
-      syncRequestBanner(false)
+      input.value=activeRequestPrompt=''
       update()
     }
   }
-  if(copyAiBtn){
-    copyAiBtn.onclick=()=>{
-      const raw=input.value.trim()
-      const isJ=Boolean(extractAssistantPayload(raw))||raw.startsWith('{')||raw.startsWith('```')
-      const promptSrc=isJ?(activeRequestPrompt||lastPromptText||''):raw
-      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant, then Ctrl+V the reply here!')
-      input.focus()
-      input.select()
-    }
+  $('buildAside').onclick=()=>{
+    answer.value=aside
+    update()
+  }
+  copyAiBtn.onclick=()=>{
+    copyText(buildAiAssistantPrompt(activeRequestPrompt),'Copied. Paste it to your assistant, then paste the answer below.')
+    copied=true
+    syncSteps()
+    answer.focus()
+    answer.select()
   }
   if(copyRepairBtn){
     copyRepairBtn.onclick=()=>{
-      const promptSrc=activeRequestPrompt||lastPromptText||''
-      const raw=input.value.trim()
+      const promptSrc=activeRequestPrompt
+      const raw=answer.value.trim()
       const ext=extractAssistantPayload(raw)
       const jsonSrc=ext?ext.jsonText:(raw.startsWith('{')?raw:(plan?.scene?JSON.stringify(plan.scene,null,2):''))
       const covMisses=(plan?.coverage?.items||[])
@@ -399,9 +442,9 @@ export function setupBuilder(apply){
         .map(c=>c.text+(c.detail&&!c.text.includes(c.detail)?': '+c.detail:''))
       const goalErr=plan?.needsGoalChecks?['Needs goal_checks — built-in parser could not read "'+plan.goal+'": '+plan.goalError+' Add a structured goal_checks array matching the user goal while keeping "goal" verbatim.']:[]
       const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...goalErr,...covMisses]
-      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant, then Ctrl+V the fix here!')
-      input.focus()
-      input.select()
+      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied. Paste it to your assistant, then paste the new answer here.')
+      answer.focus()
+      answer.select()
     }
   }
   if(sceneExSel){
@@ -452,55 +495,73 @@ export function setupBuilder(apply){
       update()
     }
   }
-  if(modePrompt){
-    modePrompt.onclick=()=>{
-      if(input.value.trim().startsWith('{')){
-        lastJsonText=input.value
-        input.value=lastPromptText||proceduralStarters[0][1]
-        update()
-      }
-    }
+  modePrompt.onclick=()=>{
+    if(!answering())return
+    const json=answer.value
+    answer.value=''
+    if(!input.value.trim())input.value=proceduralStarters[0][1]
+    update()
+    lastJsonText=json
+    setModeUi(false,true)
   }
-  if(modeJson){
-    modeJson.onclick=()=>{
-      if(input.value.trim().startsWith('{'))return
-      if(lastJsonText&&lastJsonText.trim().startsWith('{')){
-        input.value=lastJsonText
-        update()
-        return
-      }
-      const jsonSrc=plan?.blueprint||plan?.scene
-      if(!jsonSrc)return
-      input.value=JSON.stringify(jsonSrc,null,2)
-      lastJsonText=input.value
-      update()
-    }
+  modeJson.onclick=()=>{
+    if(answering())return
+    const source=plan?.blueprint||plan?.scene
+    if(!lastJsonText&&!source)return
+    answer.value=lastJsonText||JSON.stringify(source,null,2)
+    update()
   }
-  input.oninput=()=>{
+  function edited(box){
     plan=null
     run.disabled=edit.disabled=true
     clearTimeout(timer)
-    const t=input.value.trim()
-    if(t.startsWith('{')||t.startsWith('```')){update();return}
+    if(looksPasted(box.value.trim())){update();return}
+    syncSteps()
     timer=setTimeout(update,140)
   }
-  input.onpaste=()=>{
-    clearTimeout(timer)
-    timer=setTimeout(update,0)
-  }
-  input.onkeydown=e=>{
-    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
-      e.preventDefault()
-      update()
-      run.click()
+  for(const box of [input,answer]){
+    box.oninput=()=>{
+      if(box===input){
+        copied=false
+        // An answer belongs to the sentence it was written for.
+        if(answering()){aside=answer.value;answer.value=''}
+      }
+      edited(box)
     }
+    box.onpaste=()=>{
+      clearTimeout(timer)
+      timer=setTimeout(update,0)
+    }
+    box.onkeydown=e=>{
+      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
+        e.preventDefault()
+        update()
+        run.click()
+      }
+    }
+  }
+  for(const [button,box] of [['buildMoreWorlds','buildMoreBox'],['buildDetailsBtn','buildDetails']])$(button).onclick=()=>{
+    const open=$(box).hidden
+    $(box).hidden=!open
+    $(button).setAttribute('aria-expanded',String(open))
   }
   function accept(search){
     if(!plan)return
     const next=plan
+    lastBuilt=next.world.context?.extensions?.builder?.source
     dialog.close()
+    use(next,search)
+  }
+  const answers=setupAnswers()
+  function use(next,search){
+    front.leave()
+    if(search)answers.expect()
     apply(next,search)
   }
+  const front=setupFront({
+    describe:()=>open(''),
+    begin:text=>use(buildPrompt(text,1),true),
+  })
   edit.onclick=()=>accept(false)
   run.onclick=()=>accept(true)
   $('buildClose').onclick=()=>dialog.close()
@@ -511,14 +572,14 @@ export function setupBuilder(apply){
     view?.clear()
     plan=null
   }
-  return source=>{
+  function open(source){
     dialog.showModal()
     view??=preview()
-    if(source&&typeof source==='object'){
-      if(seedInput&&Number.isInteger(source.seed))seedInput.value=String(source.seed)
-      fill(source.source||input.value||starters[0][1])
-    }else{
-      fill(source||input.value||starters[0][1])
-    }
+    const text=typeof source==='object'&&source?source.source:source
+    if(Number.isInteger(source?.seed))seedInput.value=String(source.seed)
+    // Reopening the world built from the last answer keeps the sentence it was checked against.
+    const same=text!=null&&text===lastBuilt
+    fill(text??input.value,{clearRequest:!same})
   }
+  return open
 }

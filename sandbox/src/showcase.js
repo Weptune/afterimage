@@ -5,11 +5,17 @@ import {LineMaterial} from 'three/addons/lines/LineMaterial.js'
 import {Viewport} from './viewport.js'
 import {Simulation} from './runtime.js'
 import {Pool} from './pool.js'
-import {freeze,launches,sameOutcome} from './branches.js'
-import {parseGoal} from './language.js'
+import {freeze,launches,sameOutcome,simulate,checkSensitivity} from './branches.js'
+import {parseGoal,describe} from './language.js'
+import {compileScenario} from './scenario.js'
+import {automaticLimits,planner,bestFirst} from './planner.js'
+import {buildPrompt,starters,proceduralStarters} from './world-prompt.js'
+import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} from './counterfactual.js'
+import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
+import {Explorer} from './explore.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
-import {$,icon} from './ui.js'
+import {$,icon,escape} from './ui.js'
 
 const orange=0xec4815
 const templates=[
@@ -65,7 +71,7 @@ function paint(app,layer,rows,chosen,mode,bank){
 export function showcase(study){
   const {mission,sweep}=study
   const world=study.create()
-  const brand=document.querySelector('.brand').outerHTML
+  const brand='<div class="brand">'+document.querySelector('.brand').innerHTML+'</div>'
   const links=studies.map((s,i)=>'<a href="#showcase/'+s.id+'" '+(s===study?'aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+s.create().name+'</a>').join('')
   document.title=world.name+' · Afterimage'
   document.body.className='showcase '+study.id
@@ -312,4 +318,432 @@ export function showcase(study){
   requestAnimationFrame(tick)
   if(presenting)introduce()
   else if(!compose)run()
+}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)')
+const nextFrame=()=>new Promise(done=>setTimeout(done,0))
+function frozenWorld(app,world,actor,goal){
+  const sim=new Simulation(world,app.assets,app.views)
+  try{return Object.assign(freeze(sim,world,actor),{goal})}
+  finally{sim.free()}
+}
+
+// The front page runs a real search on the first starter, then replays three
+// throws from it. Every caption is read from the score of the replay it describes.
+function liveExample(){
+  const seconds=4,wallHeight=3
+  const {world,goal:text,actor}=buildPrompt(starters[0][1],1)
+  const wall=world.items.findIndex(o=>o.name==='Wall')
+  const app=new Viewport($('liveCanvas'),document.createElement('div'))
+  app.controls.enabled=false
+  $('liveCanvas').style.touchAction='auto'
+  app.grid.visible=false
+  const layer=new T.Group()
+  app.scene.add(layer)
+  const shots=new Map()
+  let raf=0,pool,shown=null,shownWorld=null,playing=false,frame=0,last=0,auto=!still.matches,ended=false
+  const buttons=[...$('liveSteps').children]
+  function fit(){
+    const box=new T.Box3().setFromObject(app.group).expandByVector(new T.Vector3(.2,0,.4))
+    box.max.y=Math.max(box.max.y,3.3)
+    app.fit(null,new T.Vector3(-.2,.34,1).normalize(),box)
+    const {target}=app.controls
+    app.camera.position.sub(target).multiplyScalar(.84).add(target)
+    app.controls.update()
+  }
+  function setWorld(next){
+    if(shownWorld===next)return
+    shownWorld=next
+    app.update(next,null,'select',false)
+  }
+  function pose(n){
+    frame=n
+    const at=Math.min(Math.floor(n),shown.end),{poses,dynamic,world:w}=shown
+    dynamic.forEach(([index],j)=>{
+      const view=app.views.get(w.items[index].id),k=(at*dynamic.length+j)*7
+      view.position.fromArray(poses,k)
+      view.quaternion.fromArray(poses,k+3)
+    })
+    app.dirty=true
+  }
+  function play(on){
+    playing=on
+    $('livePause').textContent=on?'Pause':'Play'
+  }
+  function show(id){
+    shown=shots.get(id)
+    setWorld(shown.world)
+    paint(app,layer,[],shown.row,'solo',false)
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.live===id))
+    $('liveSays').textContent=shown.says
+    $('liveSays').dataset.ok=String(shown.row.score.pass)
+    pose(0)
+  }
+  function add(id,row,w,frozen,says){
+    const full=simulate(frozen,{id:row.id,vel:row.vel},seconds,true)
+    // Stop a second after the first hit, when the outcome is settled.
+    const end=Math.min(seconds*60,full.hits[0]?Math.ceil(full.hits[0][1]/2)+60:seconds*60)
+    shots.set(id,{row:full,world:w,poses:full.poses,dynamic:frozen.dynamic,end,says:says(full.score.pass)})
+    return full
+  }
+  function finish(rows){
+    pool.free()
+    pool=null
+    const frozen=frozenWorld(app,world,actor,checks)
+    const tried=rows.filter(r=>r.id)
+    const passing=tried.filter(r=>r.score.pass).sort(bestFirst)
+    const steady=passing.slice(0,5).find(r=>{
+      const full=simulate(frozen,{id:r.id,vel:r.vel},seconds,true)
+      return !checkSensitivity(frozen,{...full,end:full.poses.slice(-7*frozen.dynamic.length)},seconds).some(t=>t.goalChanged)
+    })
+    const miss=tried.filter(r=>!r.score.pass&&r.hits.some(([i])=>i===wall)).sort(bestFirst)[0]
+    if(!steady||!miss){
+      $('liveSays').textContent='The example did not finish on this computer. Everything else still works.'
+      return
+    }
+    const count='Tried '+tried.length+' throws just now and '+passing.length+' worked. '
+    add('miss',miss,world,frozen,()=>'This throw hits the wall.')
+    add('works',steady,world,frozen,()=>count+(steady===passing[0]?'This is the gentlest one.':'This is one of them.'))
+    const tall=structuredClone(world),box=tall.items[wall]
+    box.size[1]=wallHeight
+    box.pos[1]=wallHeight/2
+    add('taller',steady,tall,frozenWorld(app,tall,actor,checks),pass=>
+      pass?'The same throw still works with a '+wallHeight+' m wall.':'The same throw no longer gets through.')
+    for(const b of buttons)b.disabled=false
+    $('livePause').disabled=false
+    show(auto?'miss':'works')
+    if(!auto)pose(shown.end)
+    play(auto)
+  }
+  function tick(t){
+    if(ended)return
+    if(playing&&shown&&document.visibilityState==='visible'&&!document.querySelector('dialog[open]')){
+      pose(frame+Math.min(6,(t-last)*.06))
+      if(frame>shown.end+75){
+        if(auto){
+          const ids=[...shots.keys()]
+          show(ids[(ids.findIndex(id=>shots.get(id)===shown)+1)%ids.length])
+        }else play(false)
+      }
+    }
+    last=t
+    app.draw()
+    raf=requestAnimationFrame(tick)
+  }
+  for(const b of buttons)b.onclick=()=>{
+    auto=false
+    show(b.dataset.live)
+    play(true)
+  }
+  $('livePause').onclick=()=>{
+    if(!playing&&frame>=shown.end)pose(0)
+    play(!playing)
+  }
+  setWorld(world)
+  fit()
+  const resize=new ResizeObserver(fit)
+  resize.observe($('liveCanvas'))
+  raf=requestAnimationFrame(tick)
+  const {goal:checks}=compileScenario(text,{engine:'rapier',world,actor})
+  const plan=planner(world,checks,{...automaticLimits(world,checks,seconds),count:256,seconds})
+  const rows=[]
+  let round=0
+  pool=new Pool(frozenWorld(app,world,actor,checks),seconds,batch=>{
+    rows.push(...batch)
+    $('liveSays').textContent='Trying throws… '+rows.length+' of 256'
+    paint(app,layer,rows,null,'all',false)
+  },()=>finish(rows),message=>{$('liveSays').textContent='The example could not run. '+message})
+  pool.run(plan(0,[]),()=>round<2?plan(++round,rows):null)
+  return ()=>{
+    ended=true
+    cancelAnimationFrame(raf)
+    resize.disconnect()
+    pool?.free()
+    for(const b of [...buttons,$('livePause')])b.disabled=true
+    app.renderer.dispose()
+  }
+}
+
+const picks=[starters[1],proceduralStarters[0],proceduralStarters[2],starters[5],starters[2],proceduralStarters[3]]
+// The start page. Editor pages opened with a # address skip it.
+export function setupFront({describe:describeWorld,begin}){
+  const body=document.body,labs=$('labs')
+  let stop=null
+  function enter(){
+    body.classList.add('front')
+    scrollTo(0,0)
+    if(!stop)stop=liveExample()
+  }
+  function leave(){
+    body.classList.remove('front')
+    stop?.()
+    stop=null
+  }
+  $('frontStart').onclick=describeWorld
+  $('frontEditor').onclick=leave
+  $('frontList').replaceChildren(...picks.map(([name,text])=>{
+    const li=document.createElement('li'),b=document.createElement('button')
+    b.innerHTML='<b>'+escape(name)+'</b><span>'+escape(text)+'</span>'
+    b.onclick=()=>begin(text)
+    li.append(b)
+    return li
+  }))
+  $('homeBtn').onclick=()=>{
+    for(const id of ['exitLab','v2Exit','hidExit','mjClose'])if($(id).checkVisibility())$(id).click()
+    if(!$('reset').disabled)$('reset').click()
+    enter()
+    $('frontStart').focus()
+  }
+  for(const id of ['labsBtn','frontLabs'])$(id).onclick=()=>labs.showModal()
+  $('labsClose').onclick=()=>labs.close()
+  // Labs tools act on the editor, so close the list before they start.
+  for(const id of ['hiddenBtn','compare'])$(id).addEventListener('click',()=>{
+    leave()
+    if(labs.open)labs.close()
+  },true)
+  if(location.protocol!=='http:'){
+    const link=$('labsMujoco')
+    link.removeAttribute('href')
+    link.setAttribute('aria-disabled','true')
+  }
+  // Editor shortcuts must not fire behind the start page or steal Space from a focused button.
+  addEventListener('keydown',e=>{
+    if(body.classList.contains('front')||e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopPropagation()
+  },true)
+  if(body.classList.contains('front'))enter()
+  return {leave}
+}
+// A failed start must be readable, not hidden behind the start page.
+new MutationObserver(()=>{
+  if($('boot')?.textContent.startsWith('Could not start'))document.body.classList.remove('front')
+}).observe($('boot'),{childList:true})
+
+// One plain question per kind of change. Order is by how much it says about a scene.
+function questions(ex,row){
+  const {world}=ex,actor=world.items.indexOf(ex.actor),name=ex.actor.name.toLowerCase()
+  const meta=world.context?.extensions?.builder
+  const written=Boolean(meta?.goalChecks?.length&&$('goalText').value.trim()===(meta.goal||'').trim())
+  const usesOpening=ex.prompt.goal.rules.some(r=>r.apertures)
+  const movable=row.hits.some(([i])=>i!==actor&&world.items[i]?.dynamic)
+  const few=world.items.filter(o=>o.dynamic).length<=4
+  const changes=new Map(buildInterventions(world,actor).map(v=>[v.id,v]))
+  const mover=world.items.find(o=>o.id===world.systems?.agents?.[0]?.body)?.name.toLowerCase()
+  const fields=world.systems?.fields?.filter(f=>f.enabled)??[]
+  const list=[
+    ['lock-pendulum','What if the pendulum could not swing?'],
+    ['disable-agents','What if the '+(mover||'moving obstacle')+' stood still?'],
+    ['disable-fields',fields.length===1&&/wind/i.test(meta?.source??'')?'What if the wind stopped?':'What if the push zones were off?'],
+    !usesOpening&&!written&&['remove-doorway','What if the doorway wall were gone?'],
+    Math.abs(world.gravity-1.62)>1e-4&&['gravity-moon','What if this were on the Moon?'],
+    movable&&['mass-2x','What if the '+name+' were twice as heavy?'],
+    few&&!written&&!fields.length&&['wind','How much side wind can it take?'],
+    ['add-obstacle','What if a pillar stood in the way?'],
+    movable&&['mass-0.5x','What if the '+name+' were half as heavy?'],
+    few&&!written&&['gravity','How much can gravity change?']
+  ].filter(Boolean)
+  const params=new Map(defaultFlipParams(world,actor).map(p=>[p.id,p]))
+  return list.flatMap(([id,ask])=>changes.has(id)?[{ask,change:changes.get(id),written}]:
+    ['wind','gravity'].includes(id)&&params.has(id)?[{ask,param:params.get(id)}]:[]).slice(0,3)
+}
+// Replay the saved throw in one changed world, off the main thread.
+async function tryChange(ex,row,{change,written},onWorker){
+  const {world}=ex,actor=world.items.indexOf(ex.actor),assets=ex.app.assets,seconds=Number($('horizon').value)
+  const goal=ex.prompt.goal
+  // Tests written by an assistant have no sentence to re-read. Their goal is carried over by object.
+  const text=written?'Travel 1 m':$('goalText').value.trim()
+  const url=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))
+  const worker=new Worker(url)
+  onWorker(()=>{worker.terminate();URL.revokeObjectURL(url)})
+  const send=message=>new Promise((done,fail)=>{
+    worker.onmessage=({data})=>data.error?fail(Error(data.error)):done(data)
+    worker.onerror=e=>fail(Error(e.message))
+    worker.postMessage(message)
+  })
+  const sel={id:row.id,vel:[...row.vel]}
+  const spec=prepareSingleIntervention(world,actor,text,{goal},change,[],assets)
+  if(spec.done)return spec.result
+  const dynamicIndices=world.items.flatMap((o,i)=>o.dynamic?[i]:[])
+  const base=await send({cfOrigRates:{frozen:frozenWorld(ex.app,world,actor,goal),sel,seconds,actorIndex:actor,dynamicIndices}})
+  const run=await send({cfInterventionRun:{ivId:change.id,origPath:base.origPath,modFrozen:spec.modFrozen,sel,testedPool:[],seconds}})
+  return {...finalizeInterventionRun(spec,base.origRatePass,{...run,origTouchedMovable:base.origTouchedMovable}),
+    missed:run.tests0.flatMap((t,i)=>t.pass?[]:[describe(goal.rules[i],world.items)+': '+lower(t.detail)])}
+}
+const lower=s=>s?s[0].toLowerCase()+s.slice(1):s
+function changeAnswer(r){
+  if(r.status==='UNAVAILABLE')return {text:'Cannot test this here. '+r.reason}
+  if(r.status==='INVALIDATED')return {text:'The goal no longer makes sense in that world. '+r.reason}
+  if(r.status==='TIMESTEP_SENSITIVE')return {text:'Too close to call. The result changes with smaller physics steps.',world:r.modifiedWorld}
+  if(r.noEffect)return {ok:true,text:'No difference. It never touches anything that can move.',world:r.modifiedWorld}
+  if(r.status==='SURVIVED')return {ok:true,text:'Still works.'+(r.pathShiftCm<1?' The path barely changes.':''),world:r.modifiedWorld}
+  return {ok:false,text:'No longer works. '+(r.missed?.join('. ')||'It fails with smaller physics steps')+'.',world:r.modifiedWorld}
+}
+async function tryRange(ex,row,{param}){
+  const {world}=ex,actor=world.items.indexOf(ex.actor)
+  await nextFrame()
+  await nextFrame()
+  const r=searchParameterFlips(world,actor,$('goalText').value.trim(),{id:row.id,vel:[...row.vel]},Number($('horizon').value),param,ex.app.assets,{coarseSteps:13})
+  const unit=' '+param.unit,what=param.id==='wind'?'side wind':'gravity'
+  const flip=r.smallestFlip
+  if(!flip)return {ok:true,text:'Still works everywhere from '+param.min+' to '+param.max+unit+' of '+what+'.'}
+  if(!flip.confirmed3Rate)return {text:'It stops working somewhere between '+flip.lo+' and '+flip.hi+unit+' of '+what+'. Closer than that is too close to call.',
+    world:applyParamValue(world,actor,param,flip.flipValue)}
+  const kept=flip.flipValue===flip.hi?flip.lo:flip.hi
+  return {text:'Still works at '+kept+unit+' of '+what+' and fails at '+flip.flipValue+unit+(param.id==='gravity'?' (now '+param.baseline+')':'')+'.',
+    world:applyParamValue(world,actor,param,flip.flipValue)}
+}
+
+// The short answer shown after "Find a way". It listens to the explorer rather than
+// repeating its search, so the full result list is always one click behind it.
+export function setupAnswers(){
+  const body=document.body
+  let fresh=false,wide=false,stops=[]
+  const cancel=()=>{for(const stop of stops)stop();stops=[]}
+  const after=(name,fn)=>{
+    const own=Explorer.prototype[name]
+    Explorer.prototype[name]=function(...args){
+      const out=own.apply(this,args)
+      fn(this,...args)
+      return out
+    }
+  }
+  const short=()=>body.classList.contains('guided')
+  function searching(ex){
+    cancel()
+    $('answer').hidden=!ex.prompt.goal
+    $('answerTitle').textContent='Ready to search'
+    $('answerAsk').textContent=$('goalText').value.trim()
+    $('answerChecks').replaceChildren()
+    $('answerCount').textContent=''
+    $('answerProgress').hidden=$('whatIf').hidden=true
+  }
+  function solved(ex,row){
+    const ok=row.score.pass,shaky=row.trials?.some(t=>t.goalChanged)
+    const tried=ex.rows.filter(r=>r.id),count=tried.filter(r=>r.score.pass).length
+    $('answerProgress').hidden=true
+    $('answerTitle').textContent=!ok?(count?'This throw misses':'No way found yet'):shaky?'Found a way, but only just':'Found a way'
+    $('answerChecks').innerHTML=(ok||count?'':'<li class="lead">The closest throw:</li>')+ex.prompt.goal.rules.map((r,i)=>{
+      const t=row.score.tests[i]
+      return '<li data-ok="'+t.pass+'"><b>'+(t.pass?'Yes':'No')+'</b><span>'+escape(describe(r,ex.world.items)+' ('+lower(t.detail)+')')+'</span></li>'
+    }).join('')
+    $('answerCount').textContent=!count?'None of '+tried.length+' throws worked. That does not prove it is impossible.':
+      count+' of '+tried.length+' throws worked.'+(!ok?'':!row.trials?' This one could not be re-checked with smaller physics steps.':
+        shaky?' This one changes when it is re-checked with smaller physics steps, so do not rely on it.':
+        ' This one gives the same result when it is re-checked with smaller physics steps.')+
+        (ex.rows.find(r=>r.id===0)?.score.pass?' It also happens with no throw at all.':'')
+    offer(ex,row)
+    if(short()&&$('trailMode').value!=='one'){
+      $('trailMode').value='one'
+      ex.paths()
+    }
+    if(fresh){
+      fresh=false
+      if(!still.matches&&!ex.playing)ex.toggle()
+    }
+  }
+  function offer(ex,row){
+    cancel()
+    const list=row.score.pass?questions(ex,row):[]
+    $('whatIf').hidden=!list.length
+    $('whatIfList').replaceChildren(...list.map(q=>{
+      const box=document.createElement('div'),ask=document.createElement('button'),out=document.createElement('p')
+      box.className='whatIf'
+      ask.className='outline'
+      ask.textContent=q.ask
+      out.setAttribute('role','status')
+      out.hidden=true
+      box.append(ask,out)
+      ask.onclick=async()=>{
+        ask.disabled=true
+        box.querySelector('.whatIfMore')?.remove()
+        out.hidden=false
+        delete out.dataset.ok
+        out.textContent='Replaying the throw…'
+        const stale=()=>ex.chosen!==row||!ex.pool
+        try{
+          const found=q.param?await tryRange(ex,row,q):changeAnswer(await tryChange(ex,row,q,stop=>stops.push(stop)))
+          if(stale())return
+          out.textContent=found.text
+          if(found.ok!=null)out.dataset.ok=String(found.ok)
+          if(found.world)box.append(follow(ex,q,found))
+        }catch(e){if(!stale())out.textContent='Could not test this. '+e.message}
+        finally{ask.disabled=false}
+      }
+      return box
+    }))
+  }
+  function follow(ex,q,found){
+    const row=document.createElement('div')
+    row.className='whatIfMore'
+    const button=(label,fn)=>{
+      const b=document.createElement('button')
+      b.textContent=label
+      b.onclick=fn
+      row.append(b)
+    }
+    if(!q.written)button('Watch both',()=>{
+      ex.openCounterfactual()
+      ex.cfReplayData=null
+      ex.openSideBySideReplay(found.world,q.ask,'world')
+      if(still.matches)return
+      const ready=setInterval(()=>{
+        if(!$('cfDialog').open||$('cfReplayPane').hidden)return clearInterval(ready)
+        if(!ex.cfReplayData)return
+        clearInterval(ready)
+        ex.drawCfReplayFrame(0)
+        ex.toggleCfReplayPlay()
+      },80)
+    })
+    if(found.ok===false&&ex.replan)button('Find a new way',()=>{
+      expect()
+      ex.replan(found.world,$('goalText').value.trim(),{actorId:ex.actor.id,horizon:$('horizon').value,amount:$('amount').value,autoRun:true})
+    })
+    return row
+  }
+  after('clear',searching)
+  after('batch',ex=>{
+    if(!ex.active)return
+    $('answerTitle').textContent='Looking for a way…'
+    $('answerProgress').hidden=false
+    $('answerProgress').value=ex.rows.length/Number($('amount').value)
+    $('answerCount').textContent=ex.rows.length+' throws tried'
+  })
+  after('present',solved)
+  // The main replay would only play unseen behind the dialog.
+  after('openCounterfactual',ex=>ex.play(false))
+  after('error',(ex,message)=>{
+    $('answer').hidden=false
+    $('answerTitle').textContent='The search stopped'
+    $('answerCount').textContent=message
+  })
+  // Leaving the explorer ends the short view. A new search in a changed world reopens it at once.
+  after('free',()=>{
+    cancel()
+    setTimeout(()=>{if(!body.classList.contains('exploring'))body.classList.remove('guided','guidedOff')},0)
+  })
+  function expect(){
+    fresh=true
+    body.classList.toggle('guided',!wide)
+    body.classList.toggle('guidedOff',wide)
+  }
+  function widen(on){
+    wide=on
+    body.classList.toggle('guided',!on)
+    body.classList.toggle('guidedOff',on)
+    $('trailMode').value=on?'top':'one'
+    $('trailMode').onchange?.()
+    $(on?'answerBack':'answerAll').focus()
+  }
+  $('answerAll').onclick=()=>widen(true)
+  $('answerBack').onclick=()=>widen(false)
+  $('answerEdit').onclick=()=>{
+    $('exitLab').click()
+    $('buildWorld').click()
+  }
+  // The dialog starts scoring other goals only when it opens on that tab.
+  $('cfTabGoals').addEventListener('click',()=>{
+    if(current&&!$('cfGoalTable').innerHTML)current.scheduleCfGoals()
+  })
+  let current=null
+  after('connect',ex=>{current=ex})
+  return {expect}
 }
