@@ -14,6 +14,13 @@ const NUM_WORDS = {
 
 const GOAL_LEAD_RE = /^(?:hit|strike|knock|topple|move|push|displace|avoid|travel|fly|rise|jump|finish|end|land|stop|come|score|throw|shoot|fire|launch|send|roll|get|make|putt|drop|slide|swing|reach|go|pass)\b/i
 
+// A later sentence that only describes the scene: "Behind the gate is a crate", "The gap is 20 inches wide".
+const SCENE_START_RE = /^(?:there(?:['’]s)?|an?|the|its?|both|all|each|every|some|several|many|another|one|two|three|four|five|six|seven|eight|nine|ten|\d[\d.]*|behind|beyond|past|in|on|at|under|above|below|between|beside|next|near|inside|around|against|across|over|gravity|everything|from|half|to|they|these|with|picture|imagine|touching|pressing|hitting|strong|steady|low|wind)\b/i
+const WISH_RE = /\b(?:must|should|needs? to|has to|have to|ought|want|wants|would like|goal|aim is|try|make sure|so that|without|never|don['’]t|do not|i|you|your|can|win)\b/i
+const VERB_RE = /\b(?:is|are|was|has|have|stands?|sits?|lies|lie|rests?|hangs?|floats?|leans?|waits?|runs?|slides?|swings?|moves?|patrols?|blows?|weighs?|measures?|opens?|holds?|snaps?|breaks?|pushes|pulls|attracts?|repels?|spins?|connects|joins|leads?|slopes?|surrounds?|blocks?|separates?|rolls?|bounces|throws|starts?|carries|faces|there(?:['’]s)?|picture|imagine)\b/i
+const ASK_RE = /,\s*(?:then\s+|now\s+)?(?:hit|strike|knock|topple|push|press|avoid|land|score|throw|shoot|fire|launch|send|touch|snap|get|make|use)\b/i
+export const describesScene = s => SCENE_START_RE.test(s) && !WISH_RE.test(s) && VERB_RE.test(s) && !ASK_RE.test(s)
+
 export function splitPromptSentences(raw) {
   const trimmed = String(raw || '').trim()
   if (!trimmed || trimmed.startsWith('{') || /^```/.test(trimmed)) {
@@ -30,7 +37,9 @@ export function splitPromptSentences(raw) {
   if (parts.length === 2 && GOAL_LEAD_RE.test(parts[0]) && /^(?:a|an|the|two|three|four|five|\d+|low|moon|mars|lunar|in|on)\b/i.test(parts[1])) {
     return { sceneText: parts[1], goalText: parts[0], isJson: false, reversed: true }
   }
-  return { sceneText: parts[0], goalText: parts.slice(1).join('. ').trim(), isJson: false }
+  const scene = [], goal = []
+  parts.forEach((s, i) => (i === 0 || describesScene(s) ? scene : goal).push(s))
+  return { sceneText: scene.join('. '), goalText: goal.join('. ').trim(), isJson: false }
 }
 
 function normStr(s) {
