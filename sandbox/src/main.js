@@ -1,3 +1,4 @@
+import {keepEffects} from './effects.js'
 import * as T from 'three'
 import { initPhysics, rad } from './physics.js'
 import { Simulation } from './runtime.js'
@@ -247,6 +248,7 @@ function keep(){
     i.vel=[0,0,0]
     delete i.spin
   }
+  keepEffects(next,sim.motion?.effects?.state)
   try{validate(next,app.assets)}catch(e){return toast(e.message)}
   const old=world
   reset()

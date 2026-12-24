@@ -13,9 +13,9 @@ import {fileURLToPath} from 'node:url'
 import {python} from './test-env.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
-const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems','scene-writers','claims',
+const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems','effects','scene-writers','claims',
   'claims-honesty','structured-goals','benchmark-faithfulness','flip-search','mechanisms']
-const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','plan-search','engine','mcp']
+const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase','find-one','plan-search','engine','mcp']
 const native={mujoco:['mujoco','gymnasium'],hidden:['mujoco','gymnasium','torch']}
 // Outside the folders that the README tells people to download.
 const outside={test:'docs/evidence/afterimage-world-search'}
