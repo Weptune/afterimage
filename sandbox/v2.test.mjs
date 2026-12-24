@@ -1,19 +1,13 @@
 // Run with the local sandbox server. No synthetic responses or test-only app hooks.
-import {chromium} from 'playwright'
-import {spawn} from 'node:child_process'
-import {once} from 'node:events'
 import {strict as assert} from 'node:assert'
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {openBrowser,out,startServer} from './test-env.mjs'
 import {field} from './src/v2.js'
 import {field as frozen} from './pilot/gen2/solver.mjs'
 
-const port=process.env.V2_TEST_PORT||'4287'
-const url='http://127.0.0.1:'+port
 const report={calls:[],scenes:[]}
-mkdirSync('test-output/v2',{recursive:true})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
-const server=spawn(process.execPath,['serve.mjs'],{env:{...process.env,PORT:port},windowsHide:true,stdio:['ignore','pipe','inherit']})
-const ready=Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>false)])
+const browser=await openBrowser()
+const {server,url}=await startServer({port:process.env.V2_TEST_PORT})
 const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
 const errors=[]
 page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
@@ -56,13 +50,12 @@ async function compare(name,effect){
   report.scenes.push(row)
 }
 try{
-  assert(await ready)
   await page.goto(url+'/#v2')
   await el('v2Metrics').waitFor({timeout:80000})
   assert(parseFloat(await text('v2LE'))<parseFloat(await text('v2BE')))
   await el('v2Scrub').evaluate(e=>{e.value='66';e.dispatchEvent(new Event('input'))})
   await page.waitForTimeout(350)
-  await page.screenshot({path:'test-output/v2/demo.png'})
+  await page.screenshot({path:out('v2/demo.png')})
   report.scenes.push({name:'Deep link · bank',effect:'drag',learned:parseFloat(await text('v2LE')),conventional:parseFloat(await text('v2BE'))})
   await click('v2Replay')
   assert.equal(await text('v2Observed'),'Recording')
@@ -78,7 +71,7 @@ try{
     })
     assert(!overlap,'Toolbar overlap at '+width)
   }
-  await page.screenshot({path:'test-output/v2/editor.png'})
+  await page.screenshot({path:out('v2/editor.png')})
   const deck='v -6 0 -6\nv -6 0 6\nv 6 0 6\nv 6 0 -6\nf 1 2 3\nf 1 3 4\n'
   await el('picker').setInputFiles({name:'Practice deck.obj',mimeType:'text/plain',buffer:Buffer.from(deck)})
   await click('confirmImport')
@@ -92,7 +85,7 @@ try{
   await click('v2Learned')
   await el('v2Scrub').evaluate(e=>{e.value='59';e.dispatchEvent(new Event('input'))})
   await page.waitForTimeout(350)
-  await page.screenshot({path:'test-output/v2/compare.png'})
+  await page.screenshot({path:out('v2/compare.png')})
   assert.equal(await text('v2Time'),'0.98 / 1.50 s')
   await click('v2Base')
   assert.equal(await el('v2Base').getAttribute('aria-pressed'),'true')
@@ -117,9 +110,9 @@ try{
   }
   assert.deepEqual(errors,[])
   assert.equal(report.calls.length,report.scenes.length)
-  writeFileSync('test-output/v2/measured.json',JSON.stringify(report,null,2)+'\n')
+  writeFileSync(out('v2/measured.json'),JSON.stringify(report,null,2)+'\n')
 } catch(e){
-  await page.screenshot({path:'test-output/v2/error.png'})
+  await page.screenshot({path:out('v2/error.png')})
   console.error(await text('v2Status'),await text('v2Device'))
   throw e
 } finally {server.kill();await browser.close()}

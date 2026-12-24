@@ -5,25 +5,16 @@
 //      branch isolation & switching, portable calibrated .aiworld save/reopen replay verification,
 //      Clip 1 -> Clip 2 stable-ID comparison with 3rd-clip disable, and exact native Plan risk verdict.
 import assert from 'node:assert/strict'
-import {once} from 'node:events'
-import {spawn} from 'node:child_process'
 import {mkdirSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {chromium} from 'playwright'
+import {openBrowser,out,startServer} from './test-env.mjs'
 
-const port=process.env.HIDDEN_TEST_PORT||'4399'
-const url='http://127.0.0.1:'+port
-const evidenceDir=resolve(process.env.AFTERIMAGE_EVIDENCE_DIR || 'test-output/hidden')
+const evidenceDir=resolve(process.env.AFTERIMAGE_EVIDENCE_DIR || out('hidden'))
 mkdirSync(evidenceDir,{recursive:true})
 
-const server=spawn(process.execPath,['serve.mjs'],{
-  env:{...process.env,PORT:port},
-  windowsHide:true,
-  stdio:['ignore','pipe','inherit']
-})
-await once(server.stdout,'data')
+const {server,url}=await startServer({port:process.env.HIDDEN_TEST_PORT})
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
   const errors=[]
