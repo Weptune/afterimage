@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict'
-import {once} from 'node:events'
-import {spawn} from 'node:child_process'
-import {chromium} from 'playwright'
+import {openBrowser,startServer} from './test-env.mjs'
 import {meshFixtures} from './mesh-fixtures.mjs'
 import {formats} from './src/import.js'
 import {RapierBackend} from './src/proposal.js'
 
-const port=process.env.PLANNING_TEST_PORT||'4397'
-const url='http://127.0.0.1:'+port
 const file=(name,raw)=>({name,mimeType:'application/octet-stream',buffer:Buffer.from(raw)})
 const fixtures=meshFixtures(file)
 fixtures.obj=[file('deck.obj','o Deck\nv -2 0 -2\nv -2 0 2\nv 2 0 2\nv 2 0 -2\nf 1 2 3\nf 1 3 4\n')]
@@ -17,7 +13,8 @@ assert.equal(backend.probes,3)
 assert.deepEqual(backend.velocity([1,1,1]),[5,0,0])
 assert.throws(()=>backend.velocity([0,3,1]))
 assert.throws(()=>backend.actions({verified:true}))
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const {server,url}=await startServer({port:process.env.PLANNING_TEST_PORT})
+const browser=await openBrowser()
 const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[],packets=[]
 page.on('pageerror',e=>errors.push(e.message))
@@ -31,8 +28,6 @@ page.setDefaultTimeout(30000)
 const el=id=>page.locator('#'+id)
 const click=id=>el(id).click()
 const text=id=>el(id).textContent()
-const server=spawn(process.execPath,['serve.mjs'],{env:{...process.env,PORT:port},windowsHide:true,
-  stdio:['ignore','pipe','inherit']})
 async function search(label,goal,first=false,strategy='proposal'){
   const before=packets.length
   await click('explore')
@@ -71,7 +66,6 @@ async function search(label,goal,first=false,strategy='proposal'){
   await click('exitLab')
 }
 try{
-  await once(server.stdout,'data')
   await page.goto(url+'/#editor')
   await search('built-in','Travel at least 1 m',true)
   assert.equal(packets.length,0,'A winning probe should bypass the model')
