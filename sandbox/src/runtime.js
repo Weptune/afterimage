@@ -74,6 +74,7 @@ export class Simulation extends RigidSimulation {
       this.motion(this.world.timestep,(baseStep+k)*this.world.timestep)
       this.world.step()
     }
+    this.motion.effects?.rest()
     this.record()
   }
 }

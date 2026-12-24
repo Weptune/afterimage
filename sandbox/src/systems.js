@@ -68,6 +68,8 @@ export function removeBody(scene,id){
   s.joints=s.joints.filter(j=>j.a!==id&&j.b!==id)
   s.agents=s.agents.filter(c=>c.body!==id&&c.target!==id)
   if(s.links)s.links=s.links.filter(l=>l.a!==id&&l.b!==id)
+  if(s.surfaces)s.surfaces=s.surfaces.filter(f=>f.part!==id)
+  if(s.magnets)s.magnets=s.magnets.filter(g=>g.part!==id).map(g=>g.only?{...g,only:g.only.filter(k=>k!==id)}:g)
   if(effectLists.some(k=>s[k]))drawEffects(scene)
 }
 

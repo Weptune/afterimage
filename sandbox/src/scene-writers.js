@@ -62,9 +62,9 @@ export const UNSUPPORTED_RULES = [
   },
   {
     category: 'actuated_machinery',
-    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|with\s+its\s+forks|quadcopter|hovering|propeller)\b|\bdrone\b(?!-?shaped\b)/i,
+    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|forklift|crane\s+truck|with\s+its\s+forks|quadcopter|hovering|propeller)\b|\bdrone\b(?!-?shaped\b)/i,
     reason: 'Unsupported: actuated multi-DOF machinery and powered vehicles (robot arms, grippers, forklifts, drones) are not supported.',
-    closest: 'hinges and sliders with motors, and patrolling parts',
+    closest: 'hinges and sliders with motors, conveyor belts and patrolling parts',
   },
 ]
 
@@ -75,6 +75,8 @@ export const ASSISTANT_RULES = [
     re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|liquid|boat|raft|kayak|submarine|buoyancy|fluid)\b|\bfloating\s+(?:on|in)\s+(?:the\s+|a\s+)?(?:pool|sea)\b/i,
     reason: 'Water works here as a volume that things float in, sink in or drift with.',
   },
+  { category: 'conveyor', re: /\bconveyor(?:\s+belts?)?\b/i, reason: 'Conveyor belts work here.' },
+  { category: 'magnet', re: /\bmagnet(?:s|ic)?\b/i, reason: 'Magnets work here.' },
   { category: 'rope', re: /\b(?:ropes?|bungee|(?:hangs?|hanging|hung|swings?|swinging)\s+(?:on|from|by)\s+a\s+(?:[a-z0-9.]+\s+){0,3}chain)\b/i, reason: 'Ropes and chains work here.' },
 ]
 
@@ -1060,7 +1062,7 @@ export const SCENE_JSON_SCHEMA = {
 export const REQUIREMENTS_SYSTEM_PROMPT = `You extract an exact checklist of physical requirements from a user's 3D physics scene description.
 Rules:
 1. If the user asks for unsupported physics (splashing/pouring/waves, cloth/fabric/soft-body, shattering/cutting/destroying solid objects, melting/fire/thermal, or robot arms/forklifts/drones), set "refused": true and name the unsupported feature and the closest supported one in "reason".
-   Water that things float or sink in, currents, ropes, chains, springs, motors, joints that break and wind ARE supported.
+   Water that things float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers ARE supported.
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
 
@@ -1185,7 +1187,7 @@ export function buildAiAssistantPrompt(userPrompt) {
   const trimmed = String(userPrompt || '').trim()
   return `${LOCAL_MODEL_SYSTEM_PROMPT}
 
-Supported beyond rigid bodies: water to float or sink in, currents, ropes, chains, springs, motors, joints that break and wind. Use them.
+Supported beyond rigid bodies: water to float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers. Use them.
 If the request needs something else (splashes/waves/pouring, cloth/soft-body, shattering or cutting solid objects, fire/melting, or robot arms/forklifts/drones), reply ONLY with:
 {"refused": true, "reason": "<which feature is unsupported, and the closest supported one>"}
 

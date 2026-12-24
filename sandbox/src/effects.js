@@ -111,6 +111,24 @@ export function validateEffects(scene,bodies){
     need(zone(w)&&num(w.density,1,25000)&&maybe(w.drag,0,20)&&(w.current===undefined||point(w.current)&&len(w.current)<=50)&&flag(w),
       'Water needs a box (center, size), a density in kg/m³, and may have drag and a current in m/s.')
   }
+  const dressed=new Set()
+  for(const f of s.surfaces??[]){
+    keys(f,['id','type','part','speed','direction','launch','restitution','grip','strength','on'],'surface')
+    const o=bodies.get(f.part)
+    need(o&&flag(f),'A surface needs an existing part.')
+    need(!dressed.has(f.part),'Give each part one kind of surface.')
+    dressed.add(f.part)
+    const ok={conveyor:()=>!o.dynamic&&num(f.speed,-50,50)&&point(f.direction)&&Math.abs(len(f.direction)-1)<1e-4,
+      bouncy:()=>(f.launch===undefined)!==(f.restitution===undefined)&&maybe(f.launch,.05,100)&&maybe(f.restitution,0,1),
+      icy:()=>num(f.grip,0,1),sticky:()=>num(f.grip,0,10)&&num(f.strength,0,1e6)}[f.type]
+    need(ok?.(),'Expected a conveyor (fixed part, speed, unit direction), a bouncy surface (launch speed or restitution), or an icy or sticky one.')
+  }
+  for(const g of s.magnets??[]){
+    keys(g,['id','name','part','center','strength','range','falloff','only','on'],'magnet')
+    need((g.part===undefined?point(g.center):bodies.has(g.part)&&g.center===undefined)&&num(g.strength,-1e6,1e6)&&num(g.range,.01,1000)&&
+      ['constant','linear','inverse_square'].includes(g.falloff)&&flag(g)&&(g.only===undefined||Array.isArray(g.only)&&g.only.every(id=>bodies.get(id)?.dynamic)),
+      'A magnet needs a part or a center, a strength in newtons, a range in metres and a falloff.')
+  }
 }
 
 export const effectState=()=>({time:0,on:{},released:{},wet:{},lift:{},broken:{},peak:{},load:{},warm:{},fired:{},inside:{}})
@@ -125,6 +143,8 @@ export function drawEffects(scene){
   for(const l of s.links??[])note(l.a,{k:l.type,i:l.id,p:l.anchorA,b:l.b,q:l.anchorB,l:l.length??l.restLength})
   const first=scene.items.find(o=>!o.dynamic)??scene.items[0]
   if(first)for(const w of s.water??[])if(w.on!==false)note(first.id,{k:'water',c:w.center,s:w.size,v:w.current})
+  for(const f of s.surfaces??[])if(f.on!==false&&byId.has(f.part))note(f.part,{k:f.type,s:byId.get(f.part).size,d:f.direction&&scale(f.direction,Math.sign(f.speed)||1)})
+  if(first)for(const g of s.magnets??[])if(g.on!==false)note(g.part??first.id,{k:'magnet',c:g.center,r:Math.min(g.range,3),push:g.strength<0})
   for(const o of byId.values()){
     if(o.detail!==undefined&&!o.detail.startsWith('fx:'))continue
     if(notes.has(o.id))o.detail='fx:'+JSON.stringify(notes.get(o.id))
@@ -169,6 +189,26 @@ export function effectInterventions(world){
       for(const w of t.water??[])w.density=Math.round(w.density*1.2)
       return t.water?.length??0
     })
+  }
+  const belts=(s.surfaces??[]).filter(f=>f.type==='conveyor'&&f.on!==false)
+  if(belts.length){
+    const each=(t,f)=>{const rows=(t.surfaces??[]).filter(x=>x.type==='conveyor'&&x.on!==false);rows.forEach(f);return rows.length}
+    offer('stop-belts','Stop '+(belts.length===1?'the conveyor belt':'every conveyor belt'),'Stops '+plural(belts.length,'belt'),t=>each(t,f=>{f.on=false}))
+    offer('reverse-belts','Reverse '+(belts.length===1?'the conveyor belt':'every conveyor belt'),'Reverses '+plural(belts.length,'belt'),t=>each(t,f=>{f.speed*=-1}))
+  }
+  const others=(s.surfaces??[]).filter(f=>f.type!=='conveyor'&&f.on!==false)
+  if(others.length)offer('plain-surfaces','Make every special surface ordinary','Clears '+plural(others.length,'bouncy, icy or sticky surface'),t=>{
+    const n=(t.surfaces??[]).filter(f=>f.type!=='conveyor').length
+    if(n)t.surfaces=t.surfaces.filter(f=>f.type==='conveyor')
+    return n
+  })
+  if(s.magnets?.some(g=>g.on!==false)){
+    offer('magnets-off','Switch off '+(s.magnets.length===1?'the magnet':'every magnet'),'Switches off '+plural(s.magnets.length,'magnet'),t=>{
+      const on=(t.magnets??[]).filter(g=>g.on!==false)
+      for(const g of on)g.on=false
+      return on.length
+    })
+    offer('magnets-flip','Swap pull and push','Reverses '+plural(s.magnets.length,'magnet'),t=>{for(const g of t.magnets??[])g.strength*=-1;return t.magnets?.length??0})
   }
   return list
 }
@@ -248,6 +288,12 @@ export function compileEffects(scene,index){
   return structuredClone({
     joints:joints.map(j=>({...j,own:usesOwnSolver(j,triggers),a:index.get(j.a),b:index.get(j.b),
       ...jointFrame(j,quat(items.get(j.a).rot),quat(items.get(j.b).rot))})),
+    surfaces:(s.surfaces??[]).map(f=>{
+      const o=items.get(f.part)
+      const direction=f.type==='conveyor'?turn(quat(o.rot),f.direction):undefined
+      return {...f,part:index.get(f.part),pos:o.pos,friction:o.friction,bounce:o.bounce,...(direction?{velocity:scale(direction,f.speed)}:{})}
+    }),
+    magnets:(s.magnets??[]).map(m=>({...m,part:m.part===undefined?null:index.get(m.part),only:m.only?.map(id=>index.get(id))})),
     links:(s.links??[]).map(l=>({...l,a:index.get(l.a),b:index.get(l.b)})),
     water:s.water??[],
     bodies:scene.items.map(o=>({kind:o.kind,size:o.size,dynamic:o.dynamic})),
@@ -264,7 +310,8 @@ export function bindEffects(rules,bodies,gravity){
   const cache=new Map()
   const start=(o,on)=>{state.on[o.id]??=on!==false}
   for(const o of fx.joints)start(o,o.motor?.on)
-  for(const o of fx.water)start(o,o.on)
+  for(const o of [...fx.water,...fx.surfaces,...fx.magnets])start(o,o.on)
+  const shell=i=>bodies[i].collider(0)
   const moving=fx.bodies.flatMap((o,i)=>o.dynamic?[i]:[])
   const shapes=fx.water.length?fx.bodies.map(o=>o.dynamic?solid(o):null):[]
 
@@ -480,11 +527,87 @@ export function bindEffects(rules,bodies,gravity){
     state.lift[i]=lift
   }
 
+  // Belts are bodies that move at belt speed inside a step and are put back before
+  // the next one. Rapier's own friction then carries whatever rests on them.
+  function dress(){
+    const rule=R.CoefficientCombineRule
+    for(const f of fx.surfaces){
+      const b=bodies[f.part],c=shell(f.part),on=state.on[f.id]
+      if(f.type==='conveyor'){
+        const kind=R.RigidBodyType.KinematicVelocityBased
+        if(b.bodyType()!==kind)b.setBodyType(kind,true)
+      }else if(f.type==='bouncy'&&f.restitution!==undefined){
+        c.setRestitution(on?f.restitution:f.bounce)
+        c.setRestitutionCombineRule(on?rule.Max:rule.Average)
+      }else if(f.type==='icy'||f.type==='sticky'){
+        c.setFriction(on?f.grip:f.friction)
+        c.setFrictionCombineRule(!on?rule.Average:f.type==='icy'?rule.Min:rule.Max)
+      }
+    }
+  }
+  // Distance from a part to a body and the direction from one to the other, when they
+  // touch now or would touch within this step.
+  function contact(part,i,dt,margin=.004){
+    const a=bodies[part],b=bodies[i],v=sub(arr(b.linvel()),arr(a.linvel())),fast=len(v)*dt
+    const [x,y,z]=fx.bodies[part].size,[u,w,t]=fx.bodies[i].size
+    const d=sub(arr(b.translation()),arr(a.translation()))
+    if(len(d)>Math.hypot(x,y,z)/2+Math.hypot(u,w,t)/2+fast+margin)return null
+    const c=shell(part).contactCollider(shell(i),margin+fast)
+    if(!c)return null
+    const n=arr(c.normal1),closing=-dot(v,n)
+    return c.distance<=margin||c.distance<=closing*dt?{n,closing,gap:c.distance}:null
+  }
+  function surfaces(dt){
+    for(const f of fx.surfaces){
+      const on=state.on[f.id]
+      if(f.type==='conveyor'){
+        bodies[f.part].setTranslation(vec(f.pos),true)
+        bodies[f.part].setLinvel(vec(on?f.velocity:[0,0,0]),true)
+        continue
+      }
+      if(!on||f.launch===undefined&&f.type!=='sticky')continue
+      for(const i of moving){
+        const b=bodies[i]
+        if(i===f.part||!b.isDynamic())continue
+        const c=contact(f.part,i,dt)
+        if(!c)continue
+        const m=b.mass()
+        if(f.type==='sticky')b.applyImpulse(vec(scale(c.n,-f.strength*dt)),true)
+        // Leaves the pad at a set speed, however hard it arrived.
+        else if(c.closing>=-.05)b.applyImpulse(vec(scale(c.n,m*(f.launch+c.closing))),true)
+      }
+    }
+  }
+  function pull(dt){
+    for(const g of fx.magnets){
+      if(!state.on[g.id])continue
+      const source=g.part===null?null:bodies[g.part]
+      const from=source?arr(source.worldCom()):g.center,back=[0,0,0]
+      for(const i of g.only??moving){
+        const b=bodies[i]
+        if(i===g.part||!b.isDynamic())continue
+        const d=sub(from,arr(b.worldCom())),r=len(d)
+        if(r>g.range||r<1e-6)continue
+        // Strength is the force at 1 m for inverse square, and at the centre otherwise.
+        // Inside 25 cm the force fades to zero, since a point pull has no direction there.
+        const core=Math.min(1,r/.25),size=g.falloff==='inverse_square'?g.strength/Math.max(r,.25)**2*core:
+          g.falloff==='linear'?g.strength*(1-r/g.range)*core:g.strength*core
+        const push=scale(d,size/r*dt)
+        b.applyImpulse(vec(push),true)
+        for(let k=0;k<3;k++)back[k]-=push[k]
+      }
+      if(source?.isDynamic())source.applyImpulse(vec(back),true)
+    }
+  }
+  dress()
+
   live.set(rules,state)
   return {
     state,
     begin(dt,time){state.time=time+offset},
     act(dt){
+      if(fx.surfaces.length)surfaces(dt)
+      if(fx.magnets.length)pull(dt)
       if(fx.water.length)for(const i of moving)if(bodies[i].isDynamic())float(i,dt)
       if(items.length)solve(dt)
       state.time+=dt
@@ -493,6 +616,9 @@ export function bindEffects(rules,bodies,gravity){
     restore(s){
       for(const k of Object.keys(state))delete state[k]
       Object.assign(state,structuredClone(s))
+      dress()
     },
+    // Puts belts back where they are drawn.
+    rest(){for(const f of fx.surfaces)if(f.type==='conveyor')bodies[f.part].setTranslation(vec(f.pos),false)},
   }
 }

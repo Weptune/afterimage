@@ -44,7 +44,7 @@ const RGB_RE = /^#[0-9a-f]{6}$/i
 const ROOT_KEYS = new Set([
   'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks', 'claims',
   'parts', 'repeats', 'groups', 'definitions', 'openings', 'joints', 'fields', 'movers',
-  'links', 'water',
+  'links', 'water', 'surfaces', 'magnets',
   'assumptions', '_source',
 ])
 
@@ -145,7 +145,7 @@ export function validateSceneSpec(spec) {
   if (spec.floor !== undefined && typeof spec.floor !== 'boolean') fail('floor must be a boolean.')
   if (spec.name !== undefined && (typeof spec.name !== 'string' || !spec.name.trim())) fail('name must be a non-empty string.')
   if (spec.goal !== undefined && (typeof spec.goal !== 'string' || spec.goal.length > 320)) fail('goal must be a string up to 320 chars.')
-  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'links', 'water', 'goal_checks', 'claims']) {
+  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets', 'goal_checks', 'claims']) {
     if (spec[arrKey] !== undefined && !Array.isArray(spec[arrKey])) fail(`"${arrKey}" must be an array.`)
   }
 }
@@ -159,6 +159,8 @@ function expandGroups(spec) {
   const movers = structuredClone(spec.movers ?? [])
   const links = structuredClone(spec.links ?? [])
   const water = structuredClone(spec.water ?? [])
+  const surfaces = structuredClone(spec.surfaces ?? [])
+  const magnets = structuredClone(spec.magnets ?? [])
   const defs = spec.definitions ?? {}
 
   for (const [gi, g] of (spec.groups ?? []).entries()) {
@@ -208,6 +210,8 @@ function expandGroups(spec) {
       links.push({ ...l, id: l.id && prefix(l.id), a: part(l.a), b: part(l.b), pointA: place(l.pointA), pointB: place(l.pointB) })
     }
     for (const w of expanded.water ?? []) water.push({ ...w, id: w.id && prefix(w.id), center: place(w.center) })
+    for (const f of expanded.surfaces ?? []) surfaces.push({ ...f, id: f.id && prefix(f.id), part: part(f.part) })
+    for (const g of expanded.magnets ?? []) magnets.push({ ...g, id: g.id && prefix(g.id), part: g.part && part(g.part), center: place(g.center), only: g.only?.map(part) })
     for (const op of expanded.openings ?? []) {
       if (rot.some(a => a !== 0)) {
         // Only axis-aligned 0°/180° group transforms preserve axis-aligned opening slabs cleanly; otherwise compute from transformed bounds.
@@ -256,7 +260,7 @@ function expandGroups(spec) {
       })
     }
   }
-  return { parts, joints, openings, fields, movers, links, water }
+  return { parts, joints, openings, fields, movers, links, water, surfaces, magnets }
 }
 
 // Expand declarative repeat generators (row, stack, ring, grid, triangle, staircase, chain) into standard parts.
@@ -709,7 +713,7 @@ export function runSettleTest(world, { seconds = 2, expectMotionIds = new Set(),
 
 export function compileScene(spec, { runSettle = true, runRapierPreflight = true, allowUnparsedGoal = false } = {}) {
   validateSceneSpec(spec)
-  const { parts, joints, openings, fields, movers, links, water } = expandGroups(spec)
+  const { parts, joints, openings, fields, movers, links, water, surfaces, magnets } = expandGroups(spec)
   for (const [i, w] of water.entries()) addTank(w, i, parts)
   expandRepeats(spec.repeats, parts, joints)
   if (!parts.length) fail('Scene has no parts. Add at least one part, repeat, or group.')
@@ -819,6 +823,53 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     for (const o of items) {
       const inside = [0, 2].every(k => Math.abs(o.pos[k] - w.center[k]) < w.size[k] / 2 + o.size[k] / 2)
       if (inside && o.pos[1] < w.center[1] + w.size[1] / 2 + o.size[1]) expect(o)
+    }
+  }
+
+  const touches = (o, base) => {
+    const a = worldAABB(o), b = worldAABB(base)
+    return [0, 1, 2].every(k => a.min[k] <= b.max[k] + 0.02 && a.max[k] >= b.min[k] - 0.02)
+  }
+  const SIDES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
+  for (const [si, f] of surfaces.entries()) {
+    const label = `surfaces[${si}]`, base = resolved.get(f.part)
+    if (!base) fail(`${label}.part "${f.part}" does not exist.`)
+    const row = { id: f.id ?? nextSys('surface'), type: f.type, part: base.id }
+    if (f.type === 'conveyor') {
+      if (base.dynamic) fail(`${label}: the belt "${f.part}" must be a fixed part (dynamic: false).`)
+      if (!SIDES[f.direction ?? '+x']) fail(`${label}.direction must be "+x", "-x", "+z" or "-z", in the belt's own frame.`)
+      row.speed = checkNum(f.speed ?? 1, -20, 20, `${label}.speed`)
+      row.direction = SIDES[f.direction ?? '+x']
+    } else if (f.type === 'bouncy') {
+      if (f.launchSpeed !== undefined && f.restitution !== undefined) fail(`${label}: give launchSpeed or restitution, not both.`)
+      if (f.restitution !== undefined) row.restitution = checkNum(f.restitution, 0, 1, `${label}.restitution`)
+      else row.launch = checkNum(f.launchSpeed ?? 6, 0.1, 60, `${label}.launchSpeed`)
+    } else if (f.type === 'icy') {
+      row.grip = checkNum(f.friction ?? 0.02, 0, 1, `${label}.friction`)
+    } else if (f.type === 'sticky') {
+      row.grip = checkNum(f.friction ?? 1.2, 0, 10, `${label}.friction`)
+      row.strength = checkNum(f.strength ?? 30, 0, 1e5, `${label}.strength`)
+    } else fail(`${label}.type "${f.type}" unsupported. Use "conveyor", "bouncy", "icy" or "sticky".`)
+    if (f.on === false) row.on = false
+    system('surfaces', row)
+    if (f.type === 'conveyor' || row.launch !== undefined) for (const o of items) if (o !== base && touches(o, resolved.get(base.id))) expect(o)
+  }
+  for (const [gi, g] of magnets.entries()) {
+    const label = `magnets[${gi}]`
+    if ((g.part === undefined) === (g.center === undefined)) fail(`${label} needs either "part" or "center".`)
+    if (g.part !== undefined && !resolved.has(g.part)) fail(`${label}.part "${g.part}" does not exist.`)
+    for (const id of g.only ?? []) if (!resolved.get(id)?.dynamic) fail(`${label}.only "${id}" must be a dynamic part.`)
+    const falloff = g.falloff ?? 'inverse_square'
+    if (!['constant', 'linear', 'inverse_square'].includes(falloff)) fail(`${label}.falloff must be "constant", "linear" or "inverse_square".`)
+    system('magnets', {
+      id: g.id ?? nextSys('magnet'), ...(g.name ? { name: g.name } : {}),
+      ...(g.part !== undefined ? { part: g.part } : { center: checkVec3(g.center, `${label}.center`).map(r4) }),
+      strength: checkNum(g.strength ?? 20, -1e5, 1e5, `${label}.strength`), range: checkNum(g.range ?? 3, 0.05, 200, `${label}.range`, { gtZero: true }),
+      falloff, ...(g.only ? { only: g.only } : {}), ...(g.on === false ? { on: false } : {}),
+    })
+    const centre = g.center ?? resolved.get(g.part).pos
+    if (g.on !== false) for (const o of items) {
+      if (o.id !== g.part && (!g.only || g.only.includes(o.id)) && Math.hypot(...o.pos.map((v, k) => v - centre[k])) < (g.range ?? 3)) expect(o)
     }
   }
 
