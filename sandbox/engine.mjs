@@ -19,6 +19,7 @@ import { defaultFlipParams, applyParamValue, checkMassNoEffect, searchParameterF
 import { computeParallelReplay } from './src/compare-replay.js'
 import { detectUnsupportedPhysics } from './src/scene-writers.js'
 import { splitPromptSentences } from './src/coverage.js'
+import { isRestingOn } from './src/placements.js'
 import { BUILTIN_GROUPS } from './src/scene-groups.js'
 import { removeBody } from './src/systems.js'
 import { serialize } from './src/document.js'
@@ -182,7 +183,20 @@ function compileProblems(message, scene) {
   return [{ kind: /goal/i.test(message) ? 'goal' : 'scene', fix: message }]
 }
 
-function claimProblems(rep) {
+// Reasons the claims check gives for scenes that are right but claimed in a way it cannot measure.
+function claimFix(c, scene, actorId) {
+  const why = re => c.reasons.some(r => re.test(r))
+  // An opening's name wins over a group id, so {id: 'bucket', name: 'Bucket'} hides the group's parts.
+  const hidden = (scene.groups ?? []).find(g => String(g?.params?.name ?? '').toLowerCase() === String(g?.id).toLowerCase())
+  if (hidden && why(/no subject parts found/)) return `The id "${hidden.id}" also names the group's opening. Give the group another id, such as "${hidden.id}_group", and use that id in the claim.`
+  if (c.partIds?.length > 1 && why(/bottom y=-?0\.0\d m.* not on floor/)) return 'Name only the lowest piece in this claim, such as the bottom. Pieces that sit against each other are not counted as on the floor.'
+  if (/^(in_front_of|behind)$/.test(c.relation) && c.partIds?.[0] === actorId && why(/ not (in front of|behind) /)) return `Front and behind are measured from the launched object, so this check cannot measure where "${actorId}" itself stands. Try the claim the other way round if the phrase allows it. If nothing else is open, show the user this one and let them decide.`
+  if (why(/^"on" was never measured/)) return 'Add "relation": "on" and "of". If "on" is not a placement here, as in "swings on a hinge", quote the words before and after it in two claims. "on" itself needs no claim.'
+  if (why(/does not match these words/)) return 'Make the phrase longer, so that it includes the word that names the part, or give the part the name the user used.'
+  return 'Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence.'
+}
+
+function claimProblems(rep, scene, actorId) {
   if (!rep.hasClaims) return [{
     kind: 'no_claims',
     fix: 'Add a "claims" list that quotes each phrase of the sentence and names the parts, count, size, distance or relation that satisfy it.',
@@ -190,7 +204,7 @@ function claimProblems(rep) {
   }]
   const out = rep.claims.filter(c => !c.ok).map(c => ({
     kind: 'claim', phrase: c.phrase, parts: c.partIds?.slice(0, 6), measured: c.reasons.join('; '),
-    fix: 'Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence.',
+    fix: claimFix(c, scene, actorId),
   }))
   const words = [...new Set([...rep.uncoveredNumbers, ...rep.uncoveredWords])]
   if (words.length) out.push({ kind: 'uncovered', words, fix: 'Quote these words in a claim that measures them. If the scene has nothing for them, build it.' })
@@ -211,11 +225,19 @@ async function settle(world, expectMotionIds) {
   return (await appWorker({ settleCheck })).issues
 }
 const SETTLE_WANTED = { fell: 'under 15 cm', drifted: 'under 15 cm', tilted: 'under 25°', explode: 'no sudden motion' }
-function settleProblem(i) {
+// A part can fall because what carries it tips.
+function tippingSupport(world, id) {
+  const part = world.items.find(o => o.id === id), hinged = new Set((world.systems?.joints ?? []).flatMap(j => [j.a, j.b]))
+  return world.items.find(o => o !== part && o.dynamic && hinged.has(o.id) && !hinged.has(id) && isRestingOn(part, o))
+}
+function settleProblem(i, world) {
+  const windy = world.systems?.fields.some(f => f.enabled), support = i.kind !== 'explode' && tippingSupport(world, i.id)
   const measured = i.kind === 'fell' ? 'fell ' + cm(i.drop) : i.kind === 'drifted' ? 'slid or rolled ' + cm(i.drift) : i.kind === 'tilted' ? `tipped ${i.tiltDeg.toFixed(1)}°` : 'flew apart'
   return {
     kind: 'settle', part: i.id, measured: measured + ' in 2 s before any launch', wanted: SETTLE_WANTED[i.kind],
-    fix: i.fix.replace(/^Part .*?\. /, '') + (i.kind === 'explode' ? '' : ` Set "expectMotion": true on "${i.id}" only if the sentence says it moves by itself.`),
+    fix: support ? `"${i.id}" rests on "${support.id}", which turns on a joint and tips under it. Put a fixed part under that end of "${support.id}", almost touching, so that it stays level until the launch.`
+      : windy && i.kind === 'drifted' ? `The wind may be what moves it. If the sentence asks for wind, set "expectMotion": true on "${i.id}" and tell the user it drifts.`
+      : i.fix.replace(/^Part .*?\. /, '') + (i.kind === 'explode' ? '' : ` Set "expectMotion": true on "${i.id}" only if the sentence says it moves by itself.`),
   }
 }
 
@@ -239,8 +261,8 @@ export async function build(scene, sentence) {
   const overlaps = preflightRapier(world, { tol: .006 })
   if (overlaps.length) return fail(overlaps.slice(0, 12).map(i => overlapProblem(i, world)), { claims: claimReport })
 
-  const problems = (await settle(world, plan.expectMotionIds)).slice(0, 12).map(settleProblem)
-  problems.push(...claimProblems(claimReport))
+  const problems = (await settle(world, plan.expectMotionIds)).slice(0, 12).map(i => settleProblem(i, world))
+  problems.push(...claimProblems(claimReport, spec, world.items[plan.actor].id))
   const asked = splitPromptSentences(sentence).goalText
   for (const text of claimReport.goalContradictions) problems.push({
     kind: 'goal', measured: text,
@@ -273,7 +295,20 @@ function heading([x, y, z]) {
   return { speed: round(Math.hypot(x, y, z), 2), direction_deg: Math.round(Math.atan2(z, x) * 180 / Math.PI), up_deg: Math.round(Math.atan2(y, flat) * 180 / Math.PI) }
 }
 const contacts = (h, row) => row.hits.slice(0, 12).map(([i, tick]) => `${h.world.items[i].name} at ${(tick / 120).toFixed(2)} s`)
-const tests = row => row.score.tests.map((t, i) => ({ ok: Boolean(t.pass), detail: t.detail }))
+const tests = row => row.score.tests.map(t => ({ ok: Boolean(t.pass), detail: t.detail }))
+
+// First moment two 30 Hz paths part by more than their own timestep error up to that moment.
+// The app compares with the largest error of the whole run, which a late bounce can make metres wide.
+function pathsPart(before, after) {
+  const gap = (a, b, j) => Math.hypot(a.path[j] - b.path[j], a.path[j + 1] - b.path[j + 1], a.path[j + 2] - b.path[j + 2])
+  let error = 0
+  for (let j = 0; j < before[0].path.length; j += 3) {
+    for (const [x, ...finer] of [before, after]) for (const y of finer) error = Math.max(error, gap(x, y, j))
+    const apart = gap(before[0], after[0], j)
+    if (apart > Math.max(.015, error * 1.5)) return { time: round(j / 90), apartCm: round(apart * 100, 1), errorCm: round(error * 100, 1) }
+  }
+  return null
+}
 
 function checked(h, frozen, row, seconds) {
   const full = simulate(frozen, { id: row.id, vel: row.vel }, seconds, true)
@@ -424,6 +459,7 @@ export async function whatIf(h, launch, change) {
     ratePass: is, pathShiftCm: round(deviation(before[0].path, after[0].path) * 100), survivedIds: [], tests0: tests(after[0]).map(t => ({ pass: t.ok, detail: t.detail })),
     origTouchedMovable: before[0].hits.some(([i]) => i !== h.actor && h.world.items[i].dynamic),
   })
+  const same = change.kind === 'move' && h.world.items[partIndex(h, change.part)].name // already apart at the start
   const cmp = computeParallelReplay(h.world, prep.modWorld, h.actor, readable(h), a, seconds)
   return {
     ...out, possible: true, status: done.status, noOp: done.noOp, noEffect: done.noEffectReason,
@@ -431,7 +467,8 @@ export async function whatIf(h, launch, change) {
     agrees: agree(was) && agree(is), pathShiftCm: done.pathShiftCm,
     // Differences smaller than thresholdCm could come from the timestep alone.
     thresholdCm: round(cmp.thresholdM * 100, 1),
-    firstDifference: cmp.firstDivergence && { time: cmp.firstDivergence.time, part: cmp.firstDivergence.bodyName, apartCm: round(cmp.firstDivergence.distM * 100, 1) },
+    launchedParts: pathsPart(before, after),
+    firstDifference: cmp.firstDivergence && cmp.firstDivergence.bodyName !== same ? { time: cmp.firstDivergence.time, part: cmp.firstDivergence.bodyName, apartCm: round(cmp.firstDivergence.distM * 100, 1) } : null,
     firstContactDifference: cmp.firstContactDiff?.detail ?? null,
   }
 }

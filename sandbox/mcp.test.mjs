@@ -1,0 +1,221 @@
+// Drives mcp/server.mjs over stdio as a client would: a whole session, both protocol eras,
+// broken and hostile input, cancellation, and the page it writes for the app.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { EXAMPLES, TOPICS } from './mcp/guide.mjs'
+import { CLAIMS_REFERENCE, GOAL_CHECKS_REFERENCE, MECHANISMS_REFERENCE } from './src/scene-writers.js'
+import { BUILTIN_GROUPS } from './src/scene-groups.js'
+
+const folder = mkdtempSync(join(tmpdir(), 'afterimage-mcp-'))
+function start(env = {}) {
+  const p = spawn(process.execPath, [fileURLToPath(new URL('./mcp/server.mjs', import.meta.url))], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, AFTERIMAGE_DIR: folder, ...env } })
+  const all = [], waiting = new Map(), loose = []
+  let buffer = '', errors = '', next = 0
+  p.stderr.on('data', c => { errors += c })
+  p.stdout.setEncoding('utf8').on('data', c => {
+    buffer += c
+    for (let i; (i = buffer.indexOf('\n')) >= 0; buffer = buffer.slice(i + 1)) {
+      const m = JSON.parse(buffer.slice(0, i)) // throws if anything but protocol reaches stdout
+      assert.equal(m.jsonrpc, '2.0')
+      all.push(m)
+      if (m.id !== undefined && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id) } else loose.push(m)
+    }
+  })
+  const raw = text => p.stdin.write(text + '\n')
+  const rpc = (method, params, id = ++next) => new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(Error('No answer to ' + method + '\n' + errors)), 170_000)
+    waiting.set(id, m => { clearTimeout(t); resolve(m) })
+    raw(JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }))
+  })
+  const tool = async (name, args) => {
+    const m = await rpc('tools/call', { name, arguments: args })
+    assert(m.result, JSON.stringify(m.error))
+    const { text } = m.result.content[0]
+    let data = text
+    try { data = JSON.parse(text) } catch {}
+    return { data, text, bad: m.result.isError }
+  }
+  const stray = async n => { while (loose.length < n) await new Promise(r => setTimeout(r, 20)); return loose.at(-1) }
+  const exit = new Promise(r => p.on('exit', r))
+  return { p, raw, rpc, tool, all, loose, stray, exit, errors: () => errors }
+}
+
+// ---------- 1. A whole session in the older, handshake protocol ----------
+const s = start()
+const hello = (await s.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })).result
+assert.equal(hello.protocolVersion, '2025-06-18')
+assert.match(hello.instructions, /word for word/)
+s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
+assert.deepEqual((await s.rpc('ping')).result, {})
+const { tools } = (await s.rpc('tools/list')).result
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'check_world', 'find_launch', 'what_if', 'find_flip', 'open_in_app'])
+for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
+const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
+assert.match(about.build_world, /exact sentence/i)
+assert.match(about.build_world, /never change the goal/i)
+for (const n of ['find_launch', 'what_if']) assert.match(about[n], /depends on the timestep/)
+
+const { resources } = (await s.rpc('resources/list')).result
+assert.equal(resources.length, 4)
+const read = async uri => (await s.rpc('resources/read', { uri })).result.contents[0].text
+for (const [uri, part] of [['afterimage://goal-checks', GOAL_CHECKS_REFERENCE], ['afterimage://claims', CLAIMS_REFERENCE], ['afterimage://mechanisms', MECHANISMS_REFERENCE], ['afterimage://scene', '"format": "afterimage-scene"']]) {
+  assert(resources.some(r => r.uri === uri))
+  assert((await read(uri)).includes(part), uri)
+}
+for (const g of Object.keys(BUILTIN_GROUPS)) assert((await read('afterimage://scene')).includes(`- ${g}: params`))
+assert.equal((await s.rpc('resources/read', { uri: 'file:///etc/passwd' })).error.code, -32002)
+const format = await s.tool('get_format', {})
+assert(format.text.includes('CRITICAL RULES') && format.text.length < 20_000)
+
+// The examples the server teaches with must pass its own checks and be solvable.
+for (const e of EXAMPLES) {
+  const { data } = await s.tool('build_world', e)
+  assert.equal(data.ready, true, JSON.stringify(data.problems))
+}
+
+// Broken scene, precise errors, repaired scene, solve, question it.
+const { sentence, scene } = EXAMPLES[0]
+const broken = structuredClone(scene)
+broken.goal = 'Hit the crate'
+broken.parts[1].size[1] = 2
+broken.parts[1].pos[1] = 1
+broken.parts[2].pos[0] = 1
+const no = (await s.tool('build_world', { sentence, scene: broken })).data
+assert.equal(no.ready, false)
+const say = JSON.stringify(no.problems)
+assert.match(say, /measured y-size 2\.00 m \(expected 1\.00 m\)/)
+assert.match(say, /measured distance 4\.00 m \(expected 6\.00 m\)/)
+assert.match(say, /Goal changed/)
+const refused = await s.tool('find_launch', { world: no.world })
+assert(refused.bad && /not ready/.test(refused.text))
+const overlap = structuredClone(scene)
+overlap.parts[0].pos = [2.4, .3, 0]
+const hit = (await s.tool('build_world', { sentence, scene: overlap }))
+assert(hit.bad && hit.data.world === undefined && /overlaps .* cm/.test(hit.data.problems[0].measured), hit.text)
+
+const yes = (await s.tool('build_world', { sentence, scene: JSON.stringify(scene) })).data
+assert.equal(yes.ready, true)
+assert.equal(yes.goal, 'Hit the crate without touching the fence')
+const full = (await s.tool('check_world', { world: yes.world })).data
+assert(full.measured.length === 3 && full.layout.length === 3 && full.sentence === sentence)
+const dry = (await s.tool('check_world', { sentence, scene })).data
+assert(dry.ready && dry.world === undefined)
+
+const found = (await s.tool('find_launch', { world: yes.world, launches: 64 })).data
+assert(found.found && found.launches[0].launch === 'L1')
+for (const l of found.launches) assert.equal(l.result, 'works at 120, 240 and 480 Hz')
+assert(found.launches[0].evidence.every(e => / met \(/.test(e)))
+const what = (await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'move', part: 'crate', by: [0, 0, 5] } })).data
+assert.equal(what.outcome, 'stops working')
+assert.equal(typeof what.timesteps_agree, 'boolean')
+assert(what.first_contact_difference)
+const flip = (await s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'gravity' })).data
+assert(flip.properties[0].flips && flip.properties[0].at && flip.properties[0].tested)
+const none = (await s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'mass' })).data
+assert(none.properties[0].flips !== undefined)
+
+// A goal nothing can meet fails with the closest miss.
+const high = structuredClone(scene), wide = sentence.replace('1 m high', '20 m high')
+high.claims[1] = { phrase: 'a 20 m high fence', parts: ['fence'], size: { axis: 'y', value: 20 } }
+Object.assign(high.parts[1], { pos: [0, 10, 0], size: [.2, 20, 60] })
+const sealed = (await s.tool('build_world', { sentence: wide, scene: high })).data
+assert(sealed.ready, JSON.stringify(sealed))
+const missed = (await s.tool('find_launch', { world: sealed.world, launches: 32 })).data
+assert.equal(missed.found, false)
+assert(missed.closest_miss.evidence.some(e => /NOT met/.test(e)) && missed.searched)
+
+// ---------- 2. Bad arguments get an answer that says what is wanted ----------
+for (const [name, args, why] of [
+  ['find_launch', {}, /world is missing/], ['find_launch', { world: 'w_nope' }, /No world/], ['find_launch', { world: yes.world, launches: 5000 }, /2 to 512/],
+  ['find_launch', { world: yes.world, launches: 2.5 }, /integer/], ['what_if', { world: yes.world, launch: 'L99', change: { kind: 'gravity', value: 1 } }, /No launch "L99"/],
+  ['what_if', { world: yes.world, launch: [1, 2], change: { kind: 'gravity', value: 1 } }, /needs 3 numbers/], ['what_if', { world: yes.world, launch: 'L1', change: { kind: 'explode' } }, /Use one of/],
+  ['what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 500 } }, /0 to 30/], ['find_flip', { world: yes.world, launch: 'L1', property: '__proto__' }, /Use one of/],
+  ['build_world', { sentence }, /scene is missing/], ['build_world', { sentence: 'x'.repeat(2000), scene }, /limit is 1000/], ['open_in_app', { world: yes.world, path: '/etc' }, /Unknown argument/],
+  ['build_world', { sentence, scene: { ...scene, name: '..\\..\\x' } }, /file path/], ['build_world', { sentence, scene: '{"parts":[{"__proto__":{"y":1}}]}' }, /forbidden key/],
+  ['build_world', { sentence, scene: 'x'.repeat(300_000) }, /limit is 200000/], ['build_world', { sentence, scene: { ...scene, repeats: [{ kind: 'row', count: 1e9, template: { kind: 'ball' } }] } }, /limit is 150/],
+  ['build_world', { sentence, scene: { ...scene, parts: null } }, /./], ['build_world', { sentence, scene: { ...scene, parts: [7] } }, /./],
+]) {
+  const r = await s.tool(name, args)
+  assert(r.bad, name + ' must fail: ' + r.text.slice(0, 200))
+  assert.match(r.text, why)
+}
+assert.equal((await s.rpc('tools/call', { name: 'rm', arguments: {} })).error.code, -32602)
+assert.equal((await s.rpc('nothing/here')).error.code, -32601)
+
+// ---------- 3. Malformed and oversized messages ----------
+s.raw('{"jsonrpc":"2.0","id":')
+assert.equal((await s.stray(1)).error.code, -32700)
+s.raw('[1,2]'); assert.equal((await s.stray(2)).error.code, -32600)
+s.raw('{"jsonrpc":"2.0","id":null,"method":"ping"}'); assert.equal((await s.stray(3)).error.code, -32600)
+s.raw('{"x":"' + 'y'.repeat(9_000_000) + '"}'); assert.match((await s.stray(4)).error.message, /longer than/)
+assert.deepEqual((await s.rpc('ping')).result, {}, 'still alive')
+
+// ---------- 4. Cancelling stops the work and the next call still runs ----------
+const slow = s.rpc('tools/call', { name: 'find_flip', arguments: { world: yes.world, launch: 'L1' }, _meta: { progressToken: 'p' } }, 9001)
+slow.catch(() => {})
+await new Promise(r => setTimeout(r, 300))
+s.raw('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9001}}')
+const after = await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })
+assert(!after.bad && after.data.outcome, after.text)
+assert(!s.all.some(m => m.id === 9001), 'a cancelled call gets no answer')
+
+// ---------- 5. The current, stateless protocol on the same process ----------
+const meta = v => ({ 'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientCapabilities': {}, 'io.modelcontextprotocol/clientInfo': { name: 't', version: '1' } })
+const now = { _meta: meta('2026-07-28') }
+const found2 = (await s.rpc('server/discover', now)).result
+assert.deepEqual(found2.supportedVersions, ['2026-07-28'])
+assert.equal(found2.resultType, 'complete')
+assert.equal(found2._meta['io.modelcontextprotocol/serverInfo'].name, 'afterimage')
+const list = (await s.rpc('tools/list', now)).result
+assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 7)
+const old = (await s.rpc('tools/list', { _meta: meta('1900-01-01') })).error
+assert(old.code === -32022 && old.data.supported.includes('2026-07-28'))
+assert.equal((await s.rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error.code, -32602)
+assert.equal((await s.rpc('ping', now)).error.code, -32601)
+assert.equal((await s.rpc('server/discover')).error.code, -32602)
+assert.equal((await s.rpc('resources/read', { uri: 'afterimage://none', ...now })).error.code, -32602)
+const modern = (await s.rpc('tools/call', { name: 'check_world', arguments: { world: yes.world }, ...now })).result
+assert(modern.resultType === 'complete' && !modern.isError)
+
+// ---------- 6. Files for the app ----------
+const open = (await s.tool('open_in_app', { world: yes.world, launch: 'L1' })).data
+assert(open.world_file.startsWith(folder) && existsSync(open.world_file) && statSync(open.world_file).size < 50_000)
+const saved = JSON.parse(readFileSync(open.world_file, 'utf8')).scene
+assert(Math.hypot(...saved.items.find(o => o.id === 'ball').vel) > 0)
+if (open.page) {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] })
+  try {
+    const tab = await browser.newPage(), problems = []
+    tab.on('pageerror', e => problems.push(e.message))
+    await tab.goto(pathToFileURL(open.page).href)
+    await tab.waitForFunction(() => document.getElementById('worldText')?.value.includes('Crate behind a fence') && !document.getElementById('buildRun').disabled, null, { timeout: 60_000 })
+    assert.equal((await tab.textContent('#buildRequestText')).replace(/\s+/g, ' ').includes('a 1 m high fence'), true)
+    assert.match(await tab.textContent('#buildRules'), /Hit the crate without touching the fence/)
+    await tab.setInputFiles('#picker', []).catch(() => {})
+    assert.deepEqual(problems, [])
+    mkShot(await tab.screenshot())
+  } finally { await browser.close() }
+  console.log('The written page opens in the app with the sentence checked')
+} else console.log('Skipped the page check: run npm run build first')
+function mkShot(png) { if (process.env.SHOT) import('node:fs').then(f => f.writeFileSync(process.env.SHOT, png)) }
+
+// ---------- 7. Quiet stdout, compact answers, clean exit ----------
+for (const m of s.all) if (m.result?.content) assert(JSON.stringify(m).length < 24_000, 'answers stay compact')
+s.p.stdin.end()
+assert.equal(await s.exit, 0)
+
+// A server whose engine is stopped by the time limit says so and carries on.
+const t = start({ AFTERIMAGE_SECONDS: '0.2' })
+const w = (await t.tool('build_world', { sentence, scene })).data.world
+const cut = (await t.tool('find_launch', { world: w, launches: 512 })).data
+assert.match(cut.stopped_early, /time limit, after \d+ of 511/)
+t.p.stdin.end()
+assert.equal(await t.exit, 0)
+rmSync(folder, { recursive: true, force: true })
+assert.equal(Object.keys(TOPICS).length, 4)
+console.log('MCP session tests passed')
