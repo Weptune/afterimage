@@ -7,7 +7,7 @@ const BOXY = 'Box Domino', ROUND = 'Cylinder'
 // many: may be built from several parts. flat: things rest on it. open: needs an opening. joint: needs a joint.
 export const NOUNS = new Map([
   ...S('Ball', .04, 6, 'ball sphere marble football basketball baseball bowlingball pinball globe pearl orb'),
-  ...S('Ball Cylinder Box', .04, 3, 'stone rock boulder puck disc disk coin'),
+  ...S('Ball Cylinder Box Domino', .04, 4, 'stone rock boulder puck disc disk coin'),
   ...S('Box', .1, 6, 'crate cube block brick box chest package parcel carton suitcase safe weight', { flat: true }),
   ...S(BOXY, .1, 4, 'domino book tile'),
   ...S('Box Ramp', .3, 14, 'car truck van bus sled cart sofa couch settee bed wardrobe fridge cabinet', { many: true, flat: true }),
