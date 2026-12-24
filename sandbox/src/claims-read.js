@@ -13,7 +13,8 @@ export const NOUNS = new Map([
   ...S('Box Ramp', .3, 14, 'car truck van bus sled cart sofa couch settee bed wardrobe fridge cabinet', { many: true, flat: true }),
   ...S('Box Cylinder Domino', .5, 4, 'goalkeeper goalie keeper defender person player robot guard', { many: true, upright: true }),
   ...S('Cylinder Box Domino Cone', .1, 4, 'pin skittle bottle', { upright: true }),
-  ...S('Cylinder Box', .2, 30, 'pillar column post pole tower mast', { upright: true, flat: true }),
+  ...S('Cylinder Box', .2, 30, 'pillar column post pole mast', { upright: true, flat: true }),
+  ...S('Cylinder Box', .2, 30, 'tower', { flat: true, many: true }),
   ...S(ROUND, .05, 6, 'cylinder can barrel drum log pipe tube cup mug glass', { flat: true }),
   ...S('Cylinder Box Ball', .1, 4, 'bumper peg button'),
   ...S('Cylinder Box Ball Domino', .1, 8, 'target'),
@@ -66,7 +67,7 @@ const MOTION = Object.assign(Object.create(null), {
 // Verbs that only say something is there.
 const POSE = new Set('sitting sits standing stands resting rests lying lies balanced balancing perched placed positioned located set mounted laid parked waiting'.split(' '))
 const ARRANGE = Object.assign(Object.create(null), { stack: 'stack', pile: 'stack', tower: 'stack', column: 'stack', row: 'row', line: 'row', queue: 'row', chain: 'row', ring: 'ring', circle: 'ring', grid: 'grid', triangle: 'triangle', rack: 'triangle', pyramid: 'pyramid' })
-const LOOSE = new Set('set group bunch collection cluster number series'.split(' '))
+const LOOSE = new Set('set group bunch collection cluster number series team flight pack box'.split(' '))
 const CONNECT = new Set(('a an the and or but with of in on at to from by for is are was were be been being has have had there here it its them they their this that these those which who where so as than then '
   + 'just very also build make create place put add scene world setup each some any all every do does can could will should must want get please me i we you now').split(' '))
 const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
@@ -84,7 +85,7 @@ const RELATIONS = new Map(Object.entries({
 // Places named without a second object: "at the top", "near the edge".
 const SPOTS = new Map(Object.entries({
   'on top': 'ontop', 'at the top': 'top', 'on the top': 'top', 'at the bottom': 'bottom', 'at the foot': 'bottom', 'at the base': 'bottom', 'near the edge': 'edge', 'at the edge': 'edge', 'on the edge': 'edge', 'close to the edge': 'edge', 'by the edge': 'edge',
-  'on one end': 'end', 'at one end': 'end', 'on one side': 'end', 'on the other': 'end', 'at the other': 'end', 'on the other end': 'end', 'at the other end': 'end', 'on the other side': 'far', 'on either side': 'either', 'on each side': 'either', 'on both sides': 'either', 'at the end': 'last', 'at the far end': 'last',
+  'on one end': 'end', 'at one end': 'end', 'on one side': 'side', 'on the other': 'end', 'at the other': 'end', 'on the other end': 'end', 'at the other end': 'end', 'on the other side': 'far', 'on either side': 'either', 'on each side': 'either', 'on both sides': 'either', 'at the end': 'last', 'at the far end': 'last',
   'on the far side': 'far', 'on the far end': 'far', 'around the corner': 'corner', 'in the middle': 'middle', 'in the centre': 'middle', 'in the center': 'middle', 'in the corner': null, 'on the left': 'left', 'on the right': 'right', 'to the left': 'left', 'to the right': 'right',
   'on the floor': 'floor', 'on the ground': 'floor', 'on the grass': 'floor', 'in the air': 'air', 'in midair': 'air', 'off the ground': 'air', 'off the floor': 'air', 'above the ground': 'air', 'above the floor': 'air',
 }))
@@ -184,24 +185,24 @@ export function readSentence(text) {
         i = dim ? j + 1 : size.next
         continue
       }
-      const num = !m.count ? readNumber(k, i) : null
+      const num = !m.count && !(w === 'one' && m.facts.length) ? readNumber(k, i) : null
       if (num && !(w === 'one' && (i + 1 >= k.length || CONNECT.has(t(i + 1)) || t(i + 1) === ','))) { m.count = { n: num.n ?? null, min: num.min ?? null, said: slice(i, num.next) }; i = num.next; continue }
       if (/^(?:a|an|the|another|each|every|some|any|all|this|that|these|those|its|exactly|identical|same|different|first|second|third|last|other)$/.test(w)) {
-        if (/^(?:the|this|that|these|those|each|every|its|first|second|third|last|other)$/.test(w)) definite = true
+        if (/^(?:the|this|that|these|those|each|every|its)$/.test(w)) definite = true
         if (w === 'some') m.some = true
         if (/^(?:identical|same|different|first|second|third|last|other)$/.test(w)) m.facts.push({ kind: 'word', word: w, ...span(i, i + 1) })
         i++; continue
       }
-      if (ARRANGE[singularize(w)] && (t(i + 1) === 'of' || t(i + 1) === 'shaped')) { m.arrange = { kind: ARRANGE[singularize(w)], count: m.count, ...span(i, i + 1) }; m.count = null; i += 2; continue }
-      if (LOOSE.has(w) && t(i + 1) === 'of') { i += 2; continue }
+      if (ARRANGE[singularize(w)] && (t(i + 1) === 'of' || t(i + 1) === 'shaped')) { m.arrange = { kind: ARRANGE[singularize(w)], count: m.count, ...span(i, i + 1) }; m.count = null; for (const f of m.facts) if (f.kind !== 'word') Object.assign(f, { kind: 'word', word: f.text }); i += 2; continue }
+      if (LOOSE.has(singularize(w)) && t(i + 1) === 'of') { if (m.count?.n > 1) { m.clusters = m.count.n; m.count = null } i += 2; continue }
       if (!w || /[^a-z']/.test(w) || CONNECT.has(w) || /^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(w) || POSE.has(w)) break
       if (COLOURS.has(w)) { m.facts.push({ kind: 'colour', word: w, ...span(i, i + 1) }); i++; continue }
-      const follows = t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && !readNumber(k, i + 1)
+      const follows = t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && (!readNumber(k, i + 1) || /^ones?$/.test(follows))
       if (QUALITIES.has(w) && more) { m.facts.push({ kind: 'quality', word: w, ...span(i, i + 1) }); i++; continue }
       if (MOTION[w]) { if (!more) break; m.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); i++; continue }
       if (lookup(RELATIONS, k, i)) break
       const s = singularize(w)
-      if (/^ones?$/.test(w) && i > from && root) { m.noun = root.noun; m.said = w; m.plural = w === 'ones'; m.at = i++; break }
+      if (/^ones?$/.test(w) && i > from && root && m.facts.length) { m.noun = root.noun; m.said = w; m.plural = w === 'ones'; m.at = i++; break }
       // "bottles stand", "a tray holding": a noun we know, then a word we do not. The part names settle "door frame" later.
       if (more && NOUNS.has(s) && !NOUNS.has(singularize(follows)) && !COLOURS.has(follows) && !QUALITIES.has(follows) && !MOTION[follows]) {
         m.noun = s; m.said = w; m.plural = w !== s; m.at = i; i++
@@ -226,6 +227,7 @@ export function readSentence(text) {
   }
   const earlier = noun => out.mentions.findLast(m => m.noun === noun) ?? null
   function add(m) {
+    if (m.clusters && m.count?.n) m.count.n *= m.clusters
     // "the wall" after "a wall" is the same wall.
     const known = m.definite && !m.count ? earlier(m.noun) : null
     if (known) { known.facts.push(...m.facts); return known }
@@ -295,6 +297,7 @@ export function readSentence(text) {
     if (w === 'with') { if (last && !joined) { host = root ?? last; pending = { rel: 'with', a: null, host, from: i } } else host = null; mark(i, ++i); continue }
 
     const spot = lookup(SPOTS, k, i, 5)
+    if (spot?.code === 'end' && /other/.test(spot.key) && out.relations.at(-1)?.rel === 'at_side') spot.code = 'side'
     // "on the other" needs no noun after it, but "on the left side of the wall" is a relation.
     if (spot && !(t(spot.next) === 'of' || (t(spot.next) === 'side' && t(spot.next + 1) === 'of')) && !(spot.code === 'floor' && !last)) {
       let next = spot.next
@@ -370,6 +373,7 @@ export function readSentence(text) {
       const e = lookup(new Map([['on top of each other', 1], ['on each other', 1], ['on top of one another', 1]]), k, i, 5)
       last.arrange = { kind: 'stack', ...span(i, e.next) }; mark(i, i = e.next); continue
     }
+    if (MOTION[w] === 'stacked' && last && last.count.n === 1 && /^(?:on|onto)$/.test(t(i + 1) ?? '')) { mark(i, ++i); continue }
     if (MOTION[w] === 'stacked' && last && !joined) { last.arrange ??= { kind: 'stack', ...span(i, i + 1) }; mark(i, ++i); continue }
     if (MOTION[w] && last && !joined) { last.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); mark(i, ++i); continue }
     if (/^(?:that|which)$/.test(w) && last) { mark(i, ++i); continue }
@@ -394,13 +398,16 @@ export function readSentence(text) {
         if (subject) link(rel.code ?? rel.key, subject, to, span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two && others.length > 1 && to !== subject.host })
         mark(i, i = next + 1); continue
       }
-      const o = readObject(next)
+      let o = readObject(next)
+      // "on the tip of a pole": a part of the thing that matters.
+      if (o && !NOUNS.has(o.noun) && !DEVICES.has(o.noun) && !ABSTRACT.has(o.noun) && t(o.next) === 'of') { const whole = readObject(o.next + 1); if (whole) { out.unread.push(span(next, o.next)); mark(next, o.next + 1); o = whole } }
       if (!o) { if (CONNECT.has(w)) { mark(i, rel.next) } i = rel.next; continue }
       const air = /^(?:gravity|wind|breeze|updraft|crosswind)$/.test(o.noun)
       if (!air && ABSTRACT.has(o.noun) && !NOUNS.has(o.noun)) { mark(i, rel.next); i = rel.next; if (t(i) && !used[i]) { /* the place word itself stays unread */ i = o.next } continue }
       if (PLANETS[o.noun] != null && /^(?:on|in)$/.test(w)) { mark(i, rel.next); i = rel.next; while (/^(?:the|a)$/.test(t(i) ?? '')) i++; continue }
       if (air || o.words.includes('gravity')) { mark(i, rel.next); i = rel.next; while (/^(?:a|the|strong|gentle)$/.test(t(i) ?? '')) mark(i, ++i); continue }
       const b = add(o)
+      if (out.mentions.at(-1) === b) b.after = true
       let b2 = null, end = o.next
       if (rel.code === 'between' && b.count.n === 1 && t(end) === 'and') { const p = readObject(end + 1); if (p) { b2 = add(p); end = p.next } }
       mark(i, end)

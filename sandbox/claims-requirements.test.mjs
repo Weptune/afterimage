@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {initPhysics} from './src/physics.js'
 import {buildPrompt} from './src/world-prompt.js'
+import {readSentence} from './src/claims-read.js'
 import {HANDWRITTEN_SCENES} from './src/scene-examples-15.js'
 await initPhysics()
 const ball={id:'ball',kind:'ball',name:'Ball',pos:[-4,.3,0],radius:.3,dynamic:true,mass:1}
@@ -61,6 +62,21 @@ state('time limit','mismatch',goal('A ball and a crate. Hit the crate within 1 s
 state('loose zone','mismatch',goal('A ball and a crate. Finish within 1 m of the crate',[crate],{'a crate':['crate']},[{kind:'near',target:'crate',value:5}]))
 state('comma goal','mismatch',ask('A ball and a crate, hit the crate',[crate],{'a crate':['crate']},{goal:'Travel 10 cm'}),/Goal changed/)
 state('unread goal','partly_checked',goal('A ball and a crate. Give the crate a gentle kiss',[crate],{'a crate':['crate']},hit),/did not confirm/)
+// Sentences that used to be misread, so a right scene was blocked. n: how many of each thing, rel: where things are.
+for(const [sentence,n,rel] of [
+  ['A ball, a 2 m tall wall 4 m away and a target behind it','ball 1, wall 1, target 1','target behind wall'],
+  ['Eleven bottles stand on a wall and a ball lies on the ground','bottle 11, wall 1, ball 1','bottle on wall, ball at_floor -'],
+  ['A plank across 2 boxes with a ball on it','plank 1, box 2, ball 1','plank across box, ball with plank, ball on plank'],
+  ['A marble sits at the top of a slide with a row of six dominoes at the bottom','marble 1, slide 1, domino 6','marble at_top slide, domino with marble, domino at_bottom slide'],
+  ['Two stacks of 4 blocks each and a ball','block 8, ball 1',''],
+  ['A cube balanced on the tip of a pole','cube 1, pole 1','cube on pole'],
+  ['A ball and a crate halfway between two walls','ball 1, crate 1, wall 2','crate between wall'],
+  ['A crate and a second crate on a table','crate 1, crate 1, table 1','crate on table'],
+]){
+  const r=readSentence(sentence)
+  assert.equal(r.mentions.map(m=>m.noun+' '+m.count.n).join(', '),n,sentence)
+  assert.equal(r.relations.map(x=>[x.a.noun,x.rel,x.b?.noun??'-'].join(' ')).join(', '),rel,sentence)
+}
 // Work stays bounded, and nothing from the answer is run as a pattern
 let t=performance.now()
 ask('A ball and a crate. Hit the crate',[crate],{'a crate':{parts:['crate'],opening:{kind:'(a+)+$'}},...Object.fromEntries(Array.from({length:3000},(_,i)=>['a crate '+i+'('.repeat(50),{parts:Array(200).fill('crate')}]))})

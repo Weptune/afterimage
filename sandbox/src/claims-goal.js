@@ -117,6 +117,7 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
     let unknown = null
     for (const want of parsed.rules) {
       // "All the crates" means the crates of the sentence, not every box in the scene.
+      if (!used.only && met(want, rules, ctx)) continue
       const set = used.only ?? group.filter(x => want.type && wordsOf(want.type).includes(x.m.noun)).map(x => x.idx)[0], key = want.targets ? 'targets' : 'subjects'
       if (set && want[key] && want.count != null) {
         const left = set.filter(i => want[key].includes(i))
@@ -189,7 +190,7 @@ function contradictions(goalText, rules, ctx) {
   if (limit && !rules.some(r => r.deadline <= +limit[1])) out.push(`Goal contradiction: the sentence sets a limit of ${limit[1]} s, but the check does not.`)
   if (/\bthen\b/.test(wanted) && act.filter(r => r.kind === 'hit').length > 1 && !act.some(r => r.after != null)) out.push('Goal contradiction: the sentence gives an order, but the check does not.')
   // The check must look at what the goal names.
-  const free = /\b(?:escape|leave|get out|get away|exit|clear)\b/.test(wanted) || /^launch\b/.test(wanted), named = [...good.set].filter(i => i !== ctx.actor), looks = new Set(act.flatMap(touched).concat(rules.flatMap(touched)))
+  const free = /\b(?:escape|leave|get out|get away|exit|clear|below|fall)\b/.test(wanted) || /^launch\b/.test(wanted), named = [...good.set].filter(i => i !== ctx.actor), looks = new Set(act.flatMap(touched).concat(rules.flatMap(touched)))
   const area = act.some(r => ['inside', 'through', 'crossGap'].includes(r.kind)) || (has('rise') && /\bover\b/.test(wanted))
   if (!out.length && named.length && !free && !area && !named.some(i => looks.has(i) || [...looks].some(j => items[j].id.includes('.') && items[j].id.split('.')[0] === items[i].id.split('.')[0]))) out.push(`Goal contradiction: your goal names ${[...new Set(named.map(i => items[i].name))].slice(0, 3).join(', ')}, but no check looks at it.`)
   return out
