@@ -11,7 +11,7 @@ ap.add_argument('--epochs', type=float, default=12); ap.add_argument('--lr', typ
 ap.add_argument('--seed', type=int, default=7); ap.add_argument('--init')
 a = ap.parse_args()
 torch.set_num_threads(1); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed)
-F, OUT = 60, 11
+F, OUT = 60, 14
 
 def load(paths):
     E, B, base = [], [], 0
@@ -38,7 +38,7 @@ mean = E[:, :F].mean(0); std = E[:, :F].std(0); std[std < .05] = 1.0
 class Net(nn.Module):
     def __init__(s, w):
         super().__init__(); s.l = nn.ModuleList([nn.Linear(F, w), nn.Linear(w, w), nn.Linear(w, OUT)])
-        nn.init.zeros_(s.l[2].weight); nn.init.zeros_(s.l[2].bias); s.l[2].bias.data[9:] = -2
+        nn.init.zeros_(s.l[2].weight); nn.init.zeros_(s.l[2].bias); s.l[2].bias.data[12:] = -3
     def forward(s, x):
         x = nn.functional.leaky_relu(s.l[0](x), .05); x = nn.functional.leaky_relu(s.l[1](x), .05); return s.l[2](x)
 
@@ -59,22 +59,19 @@ def batch(groups):
 
 def losses(e, i, j, b, parts=False):
     o = net(((e[:, :F] - M) / D).clamp(-6, 6)); k = F
-    n, t = e[:, k:k+3], e[:, k+3:k+6]; u = torch.cross(n, t, dim=1); ms, R = e[:, k+6:k+7], e[:, k+7:k+8]
-    ra, rb, im = e[:, k+8:k+11], e[:, k+11:k+14], e[:, k+14:k+16]
-    Ka, Kb = e[:, k+16:k+25].view(-1, 3, 3), e[:, k+25:k+34].view(-1, 3, 3)
-    # k+16..k+34 hold the tensors; the last four columns are indices and scale.
+    n, t = e[:, k:k+3], e[:, k+3:k+6]; u = torch.cross(n, t, dim=1); ms = e[:, k+6:k+7]
+    im = e[:, k+14:k+16]
     world = lambda c: n * c[:, 0:1] + t * c[:, 1:2] + u * c[:, 2:3]
-    J, T, X = ms * world(o[:, 0:3]), ms * R * world(o[:, 3:6]), ms * world(o[:, 6:9]) / 30
-    N = len(b); dv, dw, dx = (torch.zeros(N, 3) for _ in range(3)); sv, sw = torch.zeros(N), torch.zeros(N)
-    lv, lw = o[:, 9].clamp(-7, 1).exp(), o[:, 10].clamp(-7, 1).exp()
-    for idx, sign, arm, K, m in ((i, 1, ra, Ka, im[:, 0:1]), (j, -1, rb, Kb, im[:, 1:2])):
-        on = idx >= 0; q = idx[on]; s = sign
-        dv = dv.index_add(0, q, s * (m * J)[on]); dx = dx.index_add(0, q, s * (m * X)[on])
-        tw = torch.cross(arm, J, dim=1) + T
-        dw = dw.index_add(0, q, s * torch.einsum('nab,nb->na', K, tw)[on])
-        kk = K.diagonal(dim1=1, dim2=2).mean(1)
-        sv = sv.index_add(0, q, ((m * ms)[:, 0] * lv)[on] ** 2); sw = sw.index_add(0, q, ((ms * R)[:, 0] * kk * lw)[on] ** 2)
-    S = b[:, 9:10]; free = (b[:, 10] == 0).float(); rad = b[:, 11:12]
+    S = b[:, 9:10]; rad = b[:, 11:12]; N = len(b)
+    J, X = ms * world(o[:, 0:3]), ms * world(o[:, 9:12]) / 30
+    dv, dw, dx = (torch.zeros(N, 3) for _ in range(3)); sv, sw = torch.zeros(N), torch.zeros(N)
+    lv, lw = o[:, 12].clamp(-7, 1).exp(), o[:, 13].clamp(-7, 1).exp()
+    for idx, sign, m, y in ((i, 1, im[:, 0:1], 3), (j, -1, im[:, 1:2], 6)):
+        on = idx >= 0; q = idx[on]; turn = e[:, -2:-1][on] / rad[q]
+        dv = dv.index_add(0, q, sign * (m * J)[on]); dx = dx.index_add(0, q, sign * (m * X)[on])
+        dw = dw.index_add(0, q, turn * world(o[:, y:y+3])[on])
+        sv = sv.index_add(0, q, ((m * ms)[:, 0] * lv)[on] ** 2); sw = sw.index_add(0, q, (turn[:, 0] * lw[on]) ** 2)
+    free = (b[:, 10] == 0).float()
     ev, ew, ex = (dv - b[:, 0:3]) / S, (dw - b[:, 3:6]) * rad / S, (dx - b[:, 6:9]) * 30 / S
     h = lambda r: (torch.sqrt(1 + (r ** 2).sum(1) / .01) - 1) * .1
     fit = (h(ev) * free).mean() + .5 * h(ew).mean() + .7 * (h(ex) * free).mean()
@@ -83,7 +80,8 @@ def losses(e, i, j, b, parts=False):
     spread = (nll(ev, v2, 0).clamp(max=60) * free).mean() + nll(ew, w2, 0).clamp(max=60).mean()
     if not parts: return fit + .02 * spread
     z = lambda r: float((r.pow(2).sum(1).sqrt() * free).mean())
-    return np.array([float(fit), z(ev), float(ew.pow(2).sum(1).sqrt().mean()), z(ex),
+    zero = h(b[:, 0:3] / S * free[:, None]).mean() + .5 * h(b[:, 3:6] * rad / S).mean() + .7 * h(b[:, 6:9] * 30 / S * free[:, None]).mean()
+    return np.array([float(zero), float(fit), z(ev), float(ew.pow(2).sum(1).sqrt().mean()), z(ex),
         z(b[:, 0:3] / S), float((b[:, 3:6] * rad / S).pow(2).sum(1).sqrt().mean()), z(b[:, 6:9] * 30 / S),
         float((((ev ** 2).sum(1) / 3 / v2) * free).sum() / free.sum()), float(((ew ** 2).sum(1) / 3 / w2).mean())])
 
@@ -104,7 +102,7 @@ while step < total and time.time() - t0 < a.minutes * 60:
     loss = losses(*batch(np.sort(rng.choice(tr, size)))); opt.zero_grad(); loss.backward()
     nn.utils.clip_grad_norm_(net.parameters(), 1); opt.step(); step += 1
     if step % 1000 == 0:
-        print(step, total, '%.0fs' % (time.time() - t0), 'fit/v/w/x | without net v/w/x | z2', np.round(check(), 3), flush=True)
+        print(step, total, '%.0fs' % (time.time() - t0), 'fit without/with, v/w/x | without net v/w/x | z2', list(np.round(check(), 3).astype(float)), flush=True)
         torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, mean=mean, std=std), ckpt); export()
-print('final' if step >= total else 'paused', step, total, np.round(check(), 3), flush=True)
+print('final' if step >= total else 'paused', step, total, list(np.round(check(), 3).astype(float)), flush=True)
 torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, mean=mean, std=std), ckpt); export()

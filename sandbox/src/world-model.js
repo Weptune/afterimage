@@ -3,10 +3,13 @@
 // network corrects that guess per contact. Predictions are never proof. Rapier at
 // 120/240/480 Hz decides every goal. Runs in the browser and Node with no server.
 import {measurements} from './measure.js'
+import {halton} from './branches.js'
+import {planner,bestFirst} from './planner.js'
+import {resolveLiveApertures} from './apertures.js'
 
 export const DT=1/30
 export const FEATURES=60
-export const OUTPUTS=11
+export const OUTPUTS=14
 const TICKS=4            // 120 Hz solver ticks per coarse step
 const TICK=1/120
 const LAG=1/480          // semi-implicit solver substeps run this far ahead of exact motion
@@ -868,7 +871,7 @@ export class Predictor{
     return x
   }
   correct(sample,record){
-    const {A,B,N,T,total:J,np,jsum,dv,dw,dx,awake,K}=this
+    const {A,B,N,T,total:J,np,jsum,dv,dw,dx,awake}=this
     for(const i of this.active){const k=3*i;for(let j=0;j<3;j++)jsum[k+j]=dv[k+j]=dw[k+j]=dx[k+j]=0}
     for(let e=0;e<this.count;e++){
       const s=3*e,t=6*e,p=12*e
@@ -885,28 +888,31 @@ export class Predictor{
       const x=this.features(e)
       if(record)record(this,e,x)
       if(!this.net)continue
-      const o=infer(this.net,x),m=this.eMass*this.eScale,[px,py,pz]=this.ePoint
-      let o0=o[0],o1=o[1],o2=o[2],o3=o[3],o4=o[4],o5=o[5]
-      const sv=Math.exp(clamp(o[9],-7,1))*this.net.spread,sw=Math.exp(clamp(o[10],-7,1))*this.net.spread
-      if(sample){o0+=sv*sample();o1+=sv*sample();o2+=sv*sample();o3+=sw*sample();o4+=sw*sample();o5+=sw*sample()}
-      const R=this.radius[a]
-      for(const [i,sign] of b>=0&&awake[b]?[[a,1],[b,-1]]:[[a,1]]){
-        const k=3*i,q=9*i,pin=this.pin[i],im=pin?0:this.im[i]
-        const jx=sign*m*(N[s]*o0+T[t]*o1+T[t+3]*o2),jy=sign*m*(N[s+1]*o0+T[t+1]*o1+T[t+4]*o2),jz=sign*m*(N[s+2]*o0+T[t+2]*o1+T[t+5]*o2)
-        const rx=px-(pin?pin.pivot[0]:this.c[k]),ry=py-(pin?pin.pivot[1]:this.c[k+1]),rz=pz-(pin?pin.pivot[2]:this.c[k+2]),h=sign*m*R
-        const X=ry*jz-rz*jy+h*(N[s]*o3+T[t]*o4+T[t+3]*o5),Y=rz*jx-rx*jz+h*(N[s+1]*o3+T[t+1]*o4+T[t+4]*o5),Z=rx*jy-ry*jx+h*(N[s+2]*o3+T[t+2]*o4+T[t+5]*o5)
-        dv[k]+=im*jx;dv[k+1]+=im*jy;dv[k+2]+=im*jz
-        dw[k]+=K[q]*X+K[q+1]*Y+K[q+2]*Z;dw[k+1]+=K[q+3]*X+K[q+4]*Y+K[q+5]*Z;dw[k+2]+=K[q+6]*X+K[q+7]*Y+K[q+8]*Z
-        const d=sign*m*im*DT
-        dx[k]+=d*(N[s]*o[6]+T[t]*o[7]+T[t+3]*o[8]);dx[k+1]+=d*(N[s+1]*o[6]+T[t+1]*o[7]+T[t+4]*o[8]);dx[k+2]+=d*(N[s+2]*o[6]+T[t+2]*o[7]+T[t+5]*o[8])
-        this.varV[i]+=(im*m*sv)**2
+      // Outputs in the contact frame: impulse, turn of a, turn of b, shift, two spreads.
+      const o=infer(this.net,x),S=this.eScale,m=this.eMass*S
+      const sv=Math.exp(clamp(o[12],-7,1))*this.net.spread,sw=Math.exp(clamp(o[13],-7,1))*this.net.spread
+      if(sample){for(let d=0;d<3;d++)o[d]+=sv*sample();for(let d=3;d<9;d++)o[d]+=sw*sample()}
+      for(let side=0;side<(b>=0&&awake[b]?2:1);side++){
+        const i=side?b:a,k=3*i,pin=this.pin[i],im=pin?0:this.im[i],h=(side?-1:1)*m*im,turn=S/this.radius[i],y=side?6:3
+        for(let d=0;d<3;d++){
+          const n=N[s+d],u=T[t+d],r=T[t+3+d]
+          dv[k+d]+=h*(n*o[0]+u*o[1]+r*o[2])
+          dw[k+d]+=turn*(n*o[y]+u*o[y+1]+r*o[y+2])
+          dx[k+d]+=h*DT*(n*o[9]+u*o[10]+r*o[11])
+        }
+        this.varV[i]+=(h*sv)**2
       }
     }
     if(!this.net)return
     for(const i of this.active){
       const k=3*i
       for(let j=0;j<3;j++){this.v[k+j]+=dv[k+j];this.w[k+j]+=dw[k+j];this.c[k+j]+=dx[k+j]}
-      if(this.pin[i])this.seat(i)
+      const p=this.pin[i]
+      if(p){
+        const u=p.axis,w=this.w
+        if(u){const g=w[k]*u[0]+w[k+1]*u[1]+w[k+2]*u[2];w[k]=g*u[0];w[k+1]=g*u[1];w[k+2]=g*u[2]}
+        this.seat(i)
+      }
     }
   }
 }
@@ -1046,3 +1052,146 @@ export class Forecaster{
   }
 }
 const key=(a,b)=>a<b?a+':'+b:b+':'+a
+
+// ---------------------------------------------------------------- search
+
+const sig=v=>v.map(x=>Math.fround(x)||0).join('/')
+
+// What a forecast says about its own chance of being right. See worldmodel/trust.py.
+export const TRUST=20
+export function trustFeatures(row,vary,goal,seconds,items){
+  const s=row.score,x=new Float64Array(TRUST),n=goal.rules.length,kinds=new Set(goal.rules.map(r=>r.kind))
+  const need=new Set(goal.rules.flatMap(r=>[r.target,r.via,...(r.targets??[])]).filter(i=>i!=null))
+  const first=row.hits.find(h=>need.has(h[0])),before=first?row.hits.filter(h=>h[1]<first[1]).length:row.hits.length
+  x[0]=s.pass?1:0;x[1]=vary.pass;x[2]=Math.min(3,s.loss);x[3]=Math.min(3,vary.loss)
+  x[4]=Math.log(1e-3+vary.end);x[5]=before;x[6]=first?first[1]/120/seconds:1
+  x[7]=row.hits.length;x[8]=row.moved;x[9]=s.passed/n
+  x[10]=kinds.has('hit')?1:0;x[11]=kinds.has('avoid')?1:0;x[12]=kinds.has('near')?1:0;x[13]=kinds.has('move')?1:0
+  x[14]=kinds.has('topple')?1:0;x[15]=kinds.has('through')||kinds.has('chain')?1:0
+  x[16]=goal.rules.some(r=>r.deadline!=null||r.via!=null||r.after!=null)?1:0
+  x[17]=Math.hypot(...row.vel)/10;x[18]=items/20;x[19]=s.pass?vary.pass*before:0
+  return x
+}
+function chance(trust,x){
+  if(!trust)return (x[0]?.35:.0)+.6*x[1]*(x[0]?1:.5)+.05*Math.exp(-3*x[2])
+  let h=Float64Array.from(x,(v,i)=>(v-trust.mean[i])/trust.std[i])
+  trust.layers.forEach((l,k)=>{
+    const out=new Float64Array(l.b.length),n=h.length
+    for(let r=0;r<out.length;r++){let t=l.b[r];for(let i=0;i<n;i++)t+=h[i]*l.w[r*n+i];out[r]=k===trust.layers.length-1?t:Math.tanh(t)}
+    h=out
+  })
+  return 1/(1+Math.exp(-h[0]))
+}
+
+// Chooses which launches Rapier should run next. It never says a goal is met.
+//   const search=new LaunchSearch(world,actor,goal,params,{model})
+//   actions=search.next(8,rowsSoFar)   // [{id,vel,forecast}], best first
+export class LaunchSearch{
+  constructor(world,actor,goal,p,options={}){
+    this.reason=notCovered(world,goal)
+    if(this.reason)throw Error(this.reason)
+    const model=options.model
+    this.options={first:32,batch:32,most:640,tries:3,...options}
+    this.trust=options.trust===null?null:options.trust??model?.trust??null
+    this.p=p;this.goal=goal;this.actor=actor;this.world=world
+    this.cast=new Forecaster(world,actor,goal,options.net??null,{ballistic:options.ballistic,apertures:resolveLiveApertures(world)})
+    this.bank=planner(world,goal,{...p,count:1024})(0,[]).slice(1).map(a=>a.vel)
+    this.seen=new Set([sig(world.items[actor].vel)])
+    this.pool=[];this.at=0;this.wiggle=1;this.id=1;this.made=0
+    this.sample=gaussian(3181)
+    this.items=world.items.length
+    this.parents=new Map()
+  }
+  forecast(vel,parent=null){
+    const {seconds}=this.p,row=this.cast.run(vel,seconds)
+    this.made++
+    if(!row)return null
+    row.moved=0
+    const m=this.cast.model
+    for(const i of m.moving)if(i!==this.actor&&Math.hypot(m.c[3*i]-m.c0[3*i],m.c[3*i+1]-m.c0[3*i+1],m.c[3*i+2]-m.c0[3*i+2])>.05)row.moved++
+    const c={vel,row,parent,vary:{pass:row.score.pass?1:0,loss:row.score.loss,end:.05},steady:false}
+    // Repeat the promising ones with a slightly different push and drawn contact errors.
+    if(row.score.pass||row.score.loss<.12)this.steady(c)
+    c.x=trustFeatures(row,c.vary,this.goal,seconds,this.items)
+    c.chance=chance(this.trust,c.x)
+    return c
+  }
+  steady(c){
+    const {seconds}=this.p,n=this.options.tries,end=c.row.path.slice(-3)
+    let pass=0,loss=0,far=0
+    for(let i=0;i<n;i++){
+      const k=1+.006*this.sample(),t=.006*this.sample(),[x,y,z]=c.vel
+      const row=this.cast.run([k*(x*Math.cos(t)-z*Math.sin(t)),y*(1+.006*this.sample()),k*(x*Math.sin(t)+z*Math.cos(t))],seconds,{sample:this.cast.model.net?this.sample:null})
+      this.made++
+      if(!row)continue
+      if(row.score.pass)pass++
+      loss+=row.score.loss/n
+      far+=Math.hypot(...[0,1,2].map(j=>row.path.at(j-3)-end[j]))/n
+    }
+    c.vary={pass:pass/n,loss,end:far}
+    c.steady=true
+  }
+  add(vel,parent=null){
+    const k=sig(vel)
+    if(this.seen.has(k))return
+    this.seen.add(k)
+    const c=this.forecast(vel,parent)
+    if(c)this.pool.push(c)
+  }
+  near(vel,radius){
+    const {min,max,down,up,heading,spread}=this.p,k=this.wiggle++,rad=Math.PI/180
+    const speed=clamp(Math.hypot(vel[0],vel[2])+(halton(k,2)*2-1)*(max-min)*radius,min,max)
+    const turn=(((Math.atan2(vel[2],vel[0])/rad+(halton(k,3)*2-1)*Math.min(spread,70)*radius-heading+180)%360+360)%360)-180
+    const h=(heading+clamp(turn,-spread,spread))*rad
+    return [Math.cos(h)*speed,clamp(vel[1]+(halton(k,5)*2-1)*(up-down)*radius,down,up),Math.sin(h)*speed]
+  }
+  // Rank value: chance of working, shifted by what Rapier said about the parent,
+  // and lowered beside launches that already failed.
+  value(c,failed){
+    let v=c.chance
+    if(c.parent){
+      const {real,guess}=c.parent,l=Math.max(0,real+c.row.score.loss-guess)
+      v=Math.max(v,.25*Math.exp(-4*l))
+      if(guess<real-.05&&c.row.score.pass)v*=.6
+    }
+    const {min,max,down,up}=this.p
+    for(const f of failed){
+      const d=((f[0]-c.vel[0])**2+(f[2]-c.vel[2])**2)/((max-min)*.05+.05)**2+(f[1]-c.vel[1])**2/((up-down)*.05+.05)**2
+      if(d<4)v*=1-.75*Math.exp(-d)
+    }
+    return v
+  }
+  next(n,rows=[]){
+    const {first,batch,most}=this.options,real=rows.filter(r=>r.id&&r.score)
+    const failed=real.filter(r=>!r.score.pass).map(r=>r.vel)
+    const grow=k=>{for(let i=0;i<k&&this.at<this.bank.length&&this.made<most;i++)this.add(this.bank[this.at++])}
+    grow(this.at?batch>>1:first)
+    if(this.at>first||rows.length){
+      // Look around the best forecasts and the best real misses.
+      const best=[...this.pool].sort((a,b)=>b.chance-a.chance||a.row.score.loss-b.row.score.loss).slice(0,4)
+      for(let i=0;i<batch>>2&&best.length&&this.made<most;i++)this.add(this.near(best[i%best.length].vel,i%2?.05:.14))
+      const miss=[...real].sort(bestFirst).slice(0,3)
+      for(let i=0;i<batch>>1&&miss.length&&this.made<most;i++){
+        const r=miss[i%miss.length],k=sig(r.vel)
+        if(!this.parents.has(k))this.parents.set(k,{real:r.score.loss,guess:this.cast.run(r.vel,this.p.seconds)?.score.loss??r.score.loss})
+        this.add(this.near(r.vel,i%2?.03:.1),this.parents.get(k))
+      }
+    }
+    // Keep looking while nothing looks likely.
+    let guard=0
+    while(guard++<(rows.length?2:6)&&this.made<most&&this.at<this.bank.length&&!(this.pool.some(c=>c.chance>.5)))grow(batch)
+    const out=[]
+    while(out.length<n&&this.pool.length){
+      let top=0,value=-1
+      this.pool.forEach((c,i)=>{const v=this.value(c,failed)-1e-3*Math.min(9,c.row.score.loss);if(v>value||i===0){value=v;top=i}})
+      const [c]=this.pool.splice(top,1)
+      out.push({id:this.id++,vel:c.vel,forecast:{chance:c.chance,spread:c.vary.end,path:c.row.path,score:c.row.score,verified:false,x:c.x}})
+      failed.push(c.vel) // spread the batch out
+    }
+    while(out.length<n&&this.at<this.bank.length){
+      const vel=this.bank[this.at++]
+      if(!this.seen.has(sig(vel))){this.seen.add(sig(vel));out.push({id:this.id++,vel})}
+    }
+    return out
+  }
+}
