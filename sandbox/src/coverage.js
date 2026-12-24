@@ -20,7 +20,12 @@ export function splitPromptSentences(raw) {
     return { sceneText: '', goalText: '', isJson: true }
   }
   const parts = trimmed.replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i).map(s => s.trim()).filter(Boolean)
-  if (parts.length === 1) return { sceneText: parts[0], goalText: '', isJson: false }
+  if (parts.length === 1) {
+    // "A ball and a crate, hit the crate" has its goal after a comma.
+    const comma = /,\s*(?:and\s+|then\s+|now\s+)?(?=(?:hit|strike|knock|topple|move|push|avoid|finish|land|stop|score|throw|shoot|fire|launch|send|roll|get|make|drop|slide|swing|reach|jump)\s+(?:the|a|an|all|every|both|each|over|down|at|it|them|exactly|inside|on|near|within|before)\b)/i.exec(parts[0])
+    if (comma) return { sceneText: parts[0].slice(0, comma.index).trim(), goalText: parts[0].slice(comma.index + comma[0].length).trim(), isJson: false }
+    return { sceneText: parts[0], goalText: '', isJson: false }
+  }
   // Support reversed order: "Fire the ball at the target. A ball and a target 5 m away."
   if (parts.length === 2 && GOAL_LEAD_RE.test(parts[0]) && /^(?:a|an|the|two|three|four|five|\d+|low|moon|mars|lunar|in|on)\b/i.test(parts[1])) {
     return { sceneText: parts[1], goalText: parts[0], isJson: false, reversed: true }
@@ -40,8 +45,9 @@ function normStr(s) {
 }
 
 export function goalsMatch(userGoal, builtGoal) {
-  const u = normStr(userGoal)
-  const b = normStr(builtGoal)
+  const bare = text => normStr(text).replace(/\b(?:the|an?)\s+/g, '').replace(/[’]/g, "'")
+  const u = bare(userGoal)
+  const b = bare(builtGoal)
   if (!u) return true
   if (!b) return false
   return u === b
