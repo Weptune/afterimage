@@ -1,56 +1,48 @@
-# Build any 3D physics world with your own AI assistant
+# Build a world with your own AI assistant
 
-Afterimage simulates 3D rigid-body physics in your browser, searches hundreds of launches for one that achieves your goal, and verifies the winning launch at **120, 240, and 480 Hz**—all locally, with no account, server, or GPU required.
+Afterimage can read short sentences by itself. For anything richer, such as a table with cups on it or a crate hanging from a rope, let an assistant write the scene. Afterimage then checks the answer, because assistants often get counts, distances and goals wrong.
 
-When you want a scene that is not one of the built-in starters (a table with plates and forks, hurdles spaced 8 m apart, a ramp, a pendulum, a domino chain, or a custom obstacle course), you can use **any AI assistant you already have** (ChatGPT, Claude, Gemini, or a local model) to draft the scene JSON, while **Afterimage physically checks every claim the assistant makes before searching**.
+You need any assistant you already use. There's no API key, and everything except your chat with the assistant stays on your computer.
 
----
+## Copy and paste
 
-## How it works (3–4 clicks)
+1. **Describe it.** Open Afterimage and choose **Describe a world**. Type what is in the scene and what should happen, for example:
 
-1. **Open the offline builder**
-   Open `dist/Build-a-world.html` in any modern browser (or open the editor and click **Build from prompt**). Type the scene and goal you want in plain English, for example:
-   > `Three hurdles between a ball and a crate 8 m away. Hit the crate without touching any hurdle`
+   > Three hurdles between a ball and a crate 8 m away. Hit the crate without touching any hurdle.
 
-2. **Copy instructions and paste into your AI assistant** *(Click 1)*
-   Click **Copy instructions for any AI assistant**. Afterimage copies the scene format, all 17 supported goal checks, mechanism templates (ramps, hinges, wind fields, moving gates, openings), three complete examples, and your exact sentence. It automatically selects the input box so the next paste replaces it cleanly.
-   Paste into ChatGPT, Claude, or Gemini and copy the JSON reply.
+2. **Ask your assistant.** Click **Copy the request for your assistant**, paste it into a new chat, and copy the whole reply back into the answer box. Text around the JSON is fine.
 
-3. **Paste back into Afterimage — let Afterimage audit the reply** *(0 extra clicks to paste; Click 2 only if a repair is needed)*
-   Press `Ctrl+V` into Afterimage. Immediately, Afterimage:
-   - Compiles the 3D geometry and checks every collider for overlaps (`Preflight`).
-   - Runs a live **2-second physics settle test** to catch floating, tipping, or exploding objects.
-   - Measures every entry in the assistant's `claims` list against the actual compiled 3D bodies—checking exact **object counts, positions (`on`, `between`, `inside`, `behind`, `above`), sizes, distances, ramp angles, masses, gravity, and wind**.
-   - Checks for **goal contradictions** (for example, if you said *"without touching any hurdle"* and the assistant wrote a check that hits Hurdle 1).
-   - Underlines any uncovered or misbuilt words and numbers directly in **Your request**.
+3. **Look at what doesn't match.** Your words appear next to what Afterimage measured.
 
-   ![Afterimage catching a broken assistant reply with underlined words, failed claims, and a one-click Copy repair prompt button](docs/ai-flow-claims-check.png)
+   | You see | It means |
+   | --- | --- |
+   | Matches | Afterimage measured it, and it's right |
+   | Does not match | It's wrong. The measured and wanted values are shown |
+   | Not checked | Afterimage can't measure that word. Look at the 3D view and decide yourself |
 
-   *If anything is wrong—missing parts, wrong count, wrong distance, wrong placement, missing `claims`, or an unparsed goal—Afterimage blocks automatic search and shows **Copy repair prompt**. Click it, paste the targeted error report back to your assistant, and `Ctrl+V` the fixed reply.*
+   If something doesn't match, click **Copy the repair request**, paste it into the same chat, and paste the new answer back.
 
-4. **Confirm checks and search** *(Click 3–4)*
-   When all claims pass and the 2-second settle check turns green, read the plain-English line **You asked / Afterimage will check**. If the assistant supplied structured `goal_checks`, tick the one-click confirmation checkbox and click **Build & search**.
+   ![A pasted answer with the wrong parts marked beside the words they come from](docs/ai-flow-claims-check.png)
 
-   Afterimage tries **255 launch velocities** locally in parallel web workers, selects the lowest-speed solution, and automatically verifies it at **120, 240, and 480 Hz** before displaying **Goal met · replay verified**.
+4. **Find a way.** Read the line that says what Afterimage will test. If the assistant wrote that test, confirm it's what you meant. Then click **Find a way**.
 
-   ![Verified 3D replay after repair: 33 of 255 launches succeeded and the winning arc passed at 120, 240, and 480 Hz](docs/ai-flow-verified-replay.png)
+   ![A solved scene with its replay](docs/ai-flow-verified-replay.png)
 
----
+## Connect the assistant instead
 
-## What Afterimage checks automatically (and what it refuses)
+Apps that support MCP, such as Claude Desktop and Cursor, can use Afterimage directly. The assistant builds the scene, reads what's wrong, fixes it, finds a launch and answers what-ifs without you copying anything. Setup takes a few lines in a settings file: see [mcp/README.md](mcp/README.md).
 
-| Checked in the simulator before you trust a result | Refused instead of faked |
-|---|---|
-| Exact body counts, sizes, distances, ramp angles, masses, gravity, and wind from `claims` | Fluids, water, waves, fire, heat, smoke, cloth, ropes, soft bodies, breaking/shattering |
-| Spatial relations (`on`, `between`, `inside` a ring/enclosure, `behind`, `in front of`, `left/right`, `above`) | Multi-jointed robot arms or continuous motor policies *(use the [MuJoCo guide](MUJOCO.md) for those)* |
-| Exact collider penetration (including boxes, cylinders, cones, dominoes, and balls on sloped ramps) | Silent goal rewriting or answers without verifiable `claims` |
-| 2-second live settle stability before launch | Chain-reaction shortcuts (for example, flying over middle dominoes when a sequential `causedBy` chain is requested) |
-| Goal replay consistency across **120, 240, and 480 Hz** | Single-rate flukes that break under a finer timestep |
+## What it can build
 
----
+Balls, boxes, cylinders, cones, ramps and dominoes, in rows, stacks, rings and groups. Hinges, sliders, springs, ropes and links that break. Pools that things float in, conveyor belts, launch pads, sticky and icy surfaces, magnets, wind, moving obstacles, and buttons that trigger something else.
 
-## Next steps
+## What it can't
 
-- **Edit & explore what-ifs:** After search finishes, click **Compare what-if…** to test how the winning launch behaves under different gravity, mass, friction, wind, or added obstacles, or click **Back to editor** to drag objects and save a portable `.afterimage` world.
-- **Full sandbox manual:** See [GUIDE.md](GUIDE.md) for editor controls, 3D file imports (`.gltf`, `.glb`, `.obj`, `.stl`), and search methods.
-- **Reproduce the end-to-end tests:** Run `npm run build` and `node ai-flow.test.mjs` inside `sandbox/`.
+- Cloth, fire, tearing, shattering and soft bodies. It says so instead of building something else.
+- Splashes and waves. Water pushes things up and slows them down, and that's all.
+- Ropes pass through objects.
+- It may not find a way even when one exists. Failing to find one isn't proof that it's impossible.
+
+## Before you trust a result
+
+Every launch it calls solved is run again with physics steps two and four times smaller. If those runs disagree, it tells you the result isn't reliable. A result that holds in the simulator can still fail with real objects.

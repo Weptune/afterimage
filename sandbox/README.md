@@ -34,13 +34,13 @@ This downloads the sandbox and its npm dependencies. The full repository is arou
 
 ## Build a world from a prompt
 
-Open <http://127.0.0.1:4176/#build>, open `sandbox/dist/Build-a-world.html` offline, or click **Build from prompt** above the object library. To build custom scenes with ChatGPT, Claude, or Gemini while Afterimage checks every claim and verifies replays at 120/240/480 Hz, see [BUILD_WITH_AI.md](BUILD_WITH_AI.md). Try typing this into the builder.
+Open <http://127.0.0.1:4176/#build>, open `sandbox/dist/Build-a-world.html` offline, or click **Describe a world** above the object library. To build custom scenes with ChatGPT, Claude, or Gemini while Afterimage checks every claim and verifies replays at 120/240/480 Hz, see [BUILD_WITH_AI.md](BUILD_WITH_AI.md). Try typing this into the builder.
 
 > A heavy blue ball, a red ball 2 m away and a yellow target 3 m ahead. Hit the target via the red ball.
 
 Drag the preview to inspect it. Read the checks underneath. For this goal the blue ball has to hit the red ball, the red ball has to hit the target afterward, and a direct hit by the blue ball disqualifies the launch.
 
-**Build & search** tries 255 launch velocities alongside the original stationary scene. The count shows how many alternatives met the goal at 120 Hz. The explorer replays the selected launch and checks its outcome against the simulation. Click another result to replay it, scrub the timeline, or switch to **Unmet goals** to see misses.
+**Find a way** tries 255 launch velocities alongside the original stationary scene. The count shows how many alternatives met the goal at 120 Hz. The explorer replays the selected launch and checks its outcome against the simulation. Click another result to replay it, scrub the timeline, or switch to **Unmet goals** to see misses.
 
 In a generated world, **Explore all** also checks the first solution at 240 and 480 Hz. If the goal changes, it tries the next launch in speed order, up to five solutions total. These extra replays are separate from the search count and time. The nominal ranking stays visible. Check the selected result for any timestep warnings. You can run **Check timestep sensitivity** on other launches. Agreement on the goal can still hide different contacts or positions, and replay agreement alone cannot establish accuracy in the real world.
 
