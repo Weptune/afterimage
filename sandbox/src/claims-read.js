@@ -10,7 +10,8 @@ export const NOUNS = new Map([
   ...S('Ball Cylinder Box Domino', .04, 4, 'stone rock boulder puck disc disk coin'),
   ...S('Box', .1, 6, 'crate cube block brick box chest package parcel carton suitcase safe weight', { flat: true }),
   ...S(BOXY, .1, 4, 'domino book tile'),
-  ...S('Box Ramp', .3, 14, 'car truck van bus sled cart sofa couch settee bed wardrobe fridge cabinet', { many: true, flat: true }),
+  ...S('Box Ramp', .5, 14, 'car truck van bus', { many: true, flat: true }),
+  ...S('Box Ramp', .3, 14, 'sled cart sofa couch settee bed wardrobe fridge cabinet', { many: true, flat: true }),
   ...S('Box Cylinder Domino', .5, 4, 'goalkeeper goalie keeper defender person player robot guard', { many: true, upright: true }),
   ...S('Cylinder Box Domino Cone', .1, 4, 'pin skittle bottle', { upright: true }),
   ...S('Cylinder Box', .2, 30, 'pillar column post pole mast', { upright: true, flat: true }),
@@ -53,7 +54,7 @@ export const DEVICES = new Map(Object.entries({
   motor: /motor/, engine: /motor|thrust/, fan: /acceleration|wind/, rocket: /thrust|motor/, hinge: /hinge/, joint: /hinge|spherical|slider|fixed/, pivot: /hinge|spherical/, trigger: /trigger|sensor/, portal: /portal/, explosive: /blast|explo/, bomb: /blast|explo/,
 }))
 // What a device word asks for in the world's systems.
-export const DEVICE_FAMILY = new Map(Object.entries({ rope: 'rope', string: 'rope', cord: 'rope', cable: 'rope', chain: 'rope', spring: 'spring', bungee: 'spring', water: 'water', pool: 'water', lake: 'water', pond: 'water', river: 'water', sea: 'water', ocean: 'water', stream: 'water', magnet: 'magnet', conveyor: 'belt', belt: 'belt' }))
+export const DEVICE_FAMILY = new Map(Object.entries({ rope: 'rope', string: 'rope', cord: 'rope', cable: 'rope', chain: 'rope', spring: 'spring', bungee: 'spring', water: 'water', pool: 'water', lake: 'water', pond: 'water', river: 'water', sea: 'water', ocean: 'water', stream: 'water', tank: 'water', magnet: 'magnet', conveyor: 'belt', belt: 'belt' }))
 const SAME = [
   'ball sphere marble football basketball baseball pinball globe orb puck', 'box crate cube block brick package parcel carton chest', 'stone rock boulder',
   'cylinder barrel drum can log pipe tube', 'cup mug glass', 'pillar column post pole mast', 'pin skittle bottle', 'plate dish saucer tray', 'plank board beam girder seesaw',
@@ -213,7 +214,7 @@ const PHRASES = [
   ['does', String.raw`\b(?:that |which )?(slides|opens|releases|lifts|starts|drops|raises|turns on)\b(?= (?:the|a|an) )`, /\b(?:button|switch|plate|lever|pad|trigger)\b/],
   ['', String.raw`\b(?:up|open)\b(?= \.|$| ,)`, /\b(?:touching|pressing|hitting|pushing|button|switch)\b/],
   ['after', String.raw`\b(?:and )?(?:(?:is|gets|are) )?(let go|released|lets go|drops|dropped|falls|opens|starts|turns on|switches on|breaks|snaps)(?: by itself)? (?:after|at|in) ${MEASURE}`, null, 'time'],
-  ['path', String.raw`\b(?:from )?(side to side|left and right|left to right|back and forth|to and fro|up and down)\b`, null],
+  ['path', String.raw`\b(?:from )?(side to side|left and right|left to right|back and forth|to and fro|up and down)\b(?! of)`, /\b(?:mov|slid|glid|patrol|swing|shuttl|travel|run|roll|pac|go|oscillat|drift|walk|fl)/],
   ['slope', String.raw`\b(?:sloping|going|leading|running|rising|descending|climbing|slopes?|leads?|goes|climbs?)(?: (up|down|upwards?|downwards?))\b`, /\b(?:ramp|slope|hill|stair|staircase|stairs|steps|slide)\b/],
   ['farther', String.raw`${MEASURE} (?:further|farther) (?:away )?(?:from|behind|than|along|back|on|down|up)\b`, null, 'length'],
   ['still', String.raw`\b(?:still|calm|standing)(?= (?:water|pool|pond|lake))`, null],
@@ -473,12 +474,12 @@ export function readSentence(text) {
     // "2 m behind the bench stands a lamp" is about the lamp.
     { const d = joined || !last ? readMeasure(k, i) : null, rel = d?.kind === 'length' ? lookup(RELATIONS, k, d.next) : null
       if (rel?.code) {
-        const b = readObject(rel.next)
+        const it = t(rel.next) === 'it' && root, b = it ? { ...it, next: rel.next + 1 } : readObject(rel.next)
         let next = b?.next ?? 0
         while (/^(?:is|are|there|,)$/.test(t(next) ?? '') || POSE.has(t(next))) next++
         const a = b && next > b.next ? readObject(next) : null
         if (a) {
-          const ref = add(b), who = add(a)
+          const ref = it || add(b), who = add(a)
           out.distances.push({ value: d.value, a: who, b: ref, rel: rel.code === 'from' ? undefined : rel.code, ...span(i, b.next) })
           mark(i, a.next); last = root = who; joined = posed = false; i = a.next; continue
         }
@@ -554,6 +555,7 @@ export function readSentence(text) {
     if (MOTION[w] === 'stacked' && last && last.count.n === 1 && /^(?:on|onto)$/.test(t(i + 1) ?? '')) { mark(i, ++i); continue }
     if (/^(?:piled|heaped)$/.test(w) && t(i + 1) === 'up' && last && !joined) { last.arrange ??= { kind: 'pile', ...span(i, i + 2) }; mark(i, i += 2); continue }
     if (MOTION[w] === 'stacked' && last && !joined) { last.arrange ??= { kind: 'stack', ...span(i, i + 1) }; mark(i, ++i); continue }
+    if (MOTION[w] && pending?.a === null && pending.b === last) { pending.motion = { kind: 'motion', word: MOTION[w], ...span(i, i + 1) }; mark(i, ++i); continue } // "between two trees hangs a tyre"
     if (MOTION[w] && last && !joined) { last.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); mark(i, ++i); continue }
     if (/^(?:that|which)$/.test(w) && last) { mark(i, ++i); continue }
     if (/^(?:made|built)$/.test(w) && last && /^(?:of|from)$/.test(t(i + 1) ?? '')) {
@@ -630,7 +632,7 @@ export function readSentence(text) {
         // "a plate and two forks on a table": the plate may or may not be meant too.
         m.with = m.joined && !out.relations.some(r => r.a === m.joined) ? [m.joined, ...(m.joined.with ?? [])] : []
         if (pending?.rel === 'with') { link('with', m, pending.host, span(pending.from, pending.from + 1), pending.soft ? { soft: true } : {}); m.host = pending.host; m.hostSoft = pending.soft; pending = null }
-        else if (pending) { link(pending.rel, m, pending.b, pending.sp, { b2: pending.b2 }); pending = null }
+        else if (pending) { if (pending.motion) m.facts.push(pending.motion); link(pending.rel, m, pending.b, pending.sp, { b2: pending.b2 }); pending = null }
         else if (host && m.joined?.host === host) { link('with', m, host, span(o.from, o.from + 1), { soft: true }); m.host = host }
       }
       last = m; root = object ?? m; object = null; joined = posed = false; i = o.next

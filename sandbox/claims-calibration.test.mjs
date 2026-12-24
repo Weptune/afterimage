@@ -1,4 +1,8 @@
-// 40 right and 40 wrong answers, written after the checker was finished and first run once without changes.
+// Four sets of right and wrong answers. Each was written after the checker was thought to be finished and run once
+// before anything was changed. First runs, right answers: matches / not all checked / blocked.
+//   set 1  16 / 14 / 6     set 2   7 / 21 / 13     set 3   9 / 19 / 10     set 4  10 / 19 / 11
+// Wrong answers shown as a full match in those first runs: 0, 0, 1 and 0. The misreadings found were then fixed,
+// so the numbers below are development numbers, kept as a floor. New wording will do worse.
 // Right answers must rarely be blocked. Wrong answers must almost never be shown as a full match.
 import assert from 'node:assert/strict'
 import {initPhysics} from './src/physics.js'
@@ -194,3 +198,12 @@ const seen=[0,1,2,3].map(()=>({right:{},wrong:{}})),rows=cases.map((c,i)=>{
 })
 if(process.argv[2]!=='errors')console.log('first set '+JSON.stringify(seen[0])+'\nsecond set '+JSON.stringify(seen[1])+'\nthird set '+JSON.stringify(seen[2])+'\nfourth set '+JSON.stringify(seen[3]))
 if(process.argv[2])for(const r of rows)if((process.argv[2]==='errors'?r.state==='error':r.set===+process.argv[2])&&(r.truth==='right'?r.state!=='matches':r.state!=='mismatch'))console.log(`${r.truth} ${r.id} [${r.state}] ${r.why.slice(0,330)}`)
+for(const [i,s] of seen.entries()){
+  const all=o=>Object.values(o).reduce((a,b)=>a+b,0)
+  assert.equal((s.right.error??0)+(s.wrong.error??0),0,`set ${i+1}: every scene must compile`)
+  assert.ok((s.right.mismatch??0)<=.05*all(s.right),`set ${i+1}: right answers blocked: ${s.right.mismatch}`)
+  assert.ok((s.right.matches??0)>=[.8,.45,.45,.3][i]*all(s.right),`set ${i+1}: right answers shown as matching: ${s.right.matches}`)
+  assert.equal(s.wrong.matches??0,0,`set ${i+1}: a wrong answer is shown as a full match`)
+  assert.ok((s.wrong.mismatch??0)>=.7*all(s.wrong),`set ${i+1}: wrong answers named as wrong: ${s.wrong.mismatch}`)
+}
+console.log('Claims calibration passed')
