@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
+import {python} from './test-env.mjs'
 import {compileScenario,nativeNames} from './src/scenario.js'
 
 const model={
@@ -37,7 +38,6 @@ for(const prompt of ['Touch parcel','Touch dragon','Keep sensor force above 1','
   assert.throws(()=>compile(prompt),undefined,prompt)
 }
 console.log('Scenario language, grounding, units, negation, ambiguity and rejection passed.')
-const python=process.platform==='win32'?'../.venv/Scripts/python.exe':'../.venv/bin/python'
 const run=name=>execFileSync(python,['-B','mujoco_native/'+name+'.py'],{stdio:'inherit'})
 if(!existsSync('test-output/scenarios/cartpole.xml'))run('fetch_scenarios')
 run('test_scenarios')
