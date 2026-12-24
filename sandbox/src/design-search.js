@@ -580,9 +580,10 @@ class Search{
     await scale()
     const many=best.cand.flatMap(c=>c.x).filter(Boolean).length>1
     if(many){
-      for(let c=0;c<best.cand.length;c++)for(let d=0;d<best.cand[c].x.length;d++)for(const t of [0,.5]){
-        if(!best.cand[c].x[d])continue
-        const trial=best.cand.map((o,i)=>i===c?{knob:o.knob,x:o.x.map((v,k)=>k===d?v*t:v)}:o).filter(o=>o.x.some(Boolean))
+      // A whole knob can drop out on the way, so look each one up by name.
+      for(const {knob:k,x} of best.cand)for(let d=0;d<x.length;d++)for(const t of [0,.5]){
+        if(!best.cand.find(o=>o.knob===k)?.x[d])continue
+        const trial=best.cand.map(o=>o.knob===k?{knob:o.knob,x:o.x.map((v,k)=>k===d?v*t:v)}:o).filter(o=>o.x.some(Boolean))
         if(!trial.length)continue
         const r=await this.score(trial)
         if(r?.ok&&r.cost<best.cost){best=r;break}
