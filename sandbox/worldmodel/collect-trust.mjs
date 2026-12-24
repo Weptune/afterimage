@@ -15,8 +15,8 @@ for(const w of worlds('train',Number(from),Number(count)))for(const {goal,text} 
   if(Date.now()>until)process.exit(0)
   const f=freezeWorld(w.world,w.actor,goal),p={seconds:w.seconds,...automaticLimits(w.world,goal,w.seconds)}
   const s=new LaunchSearch(w.world,w.actor,goal,p,{net,trust:null}),rows=[],log=[]
-  const check=(vel,x)=>{const r=simulate(f,{id:1,vel},w.seconds);log.push([...x].map(v=>Number(v.toFixed(3))).concat(r.score.pass?1:0));return r}
-  for(let k=0;k<5;k++)for(const a of s.next(4,rows))if(a.forecast)rows.push(check(a.vel,a.forecast.x))
+  const check=(vel,x)=>{const r=simulate(f,{id:1,vel},w.seconds);const ok=r.score.pass&&[2,4].every(q=>simulate(f,{id:1,vel},w.seconds,false,q).score.pass);log.push([...x].map(v=>Number(v.toFixed(3))).concat(ok?1:0));return r}
+  for(let k=0;k<8&&log.length<20;k++)for(const a of s.next(4,rows))if(a.forecast)rows.push(check(a.vel,a.forecast.x))
   for(let k=0;k<6&&s.pool.length;k++){const [c]=s.pool.splice(Math.floor(((k*7919+13)%101)/101*s.pool.length),1);check(c.vel,c.x)}
   appendFileSync(out,JSON.stringify({key,seed:w.seed,rows:log})+'\n')
 }
