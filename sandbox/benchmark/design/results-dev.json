@@ -1,0 +1,3130 @@
+{
+ "command": "node benchmark/design/run.mjs --join g1.json,g2.json,g3.json,g4.json --out results-dev.json",
+ "commit": "fbb717f6abda3c7c8e47c01b73921f2844eab8c8",
+ "dirty": false,
+ "parts": [
+  "node benchmark/design/run.mjs --part 1/4 --out g1.json",
+  "node benchmark/design/run.mjs --part 2/4 --out g2.json",
+  "node benchmark/design/run.mjs --part 3/4 --out g3.json",
+  "node benchmark/design/run.mjs --part 4/4 --out g4.json"
+ ],
+ "seed": 1,
+ "maxSims": 1500,
+ "budgetMs": 30000,
+ "node": "v22.24.0",
+ "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+ "cores": 4,
+ "load": [
+  1.28,
+  0.75,
+  0.37
+ ],
+ "note": "Development worlds written with the search. Costs: 1 = 1 m, 45 degrees, double the mass or size, or 0.5 friction or bounce.",
+ "summary": {
+  "knownFix": 24,
+  "found": 24,
+  "noLargerThanKnown": 24,
+  "smallestNoLargerThanKnown": 24,
+  "medianCost": 0.5,
+  "medianSmallest": 0.429,
+  "medianKnownCost": 1,
+  "medianRatioToKnown": 0.6829714519072807,
+  "randomFound": 23,
+  "randomNoLargerThanKnown": 20,
+  "medianRandomCost": 0.681,
+  "oursSmallerThanRandom": 21,
+  "randomSmallerThanOurs": 0,
+  "bothFound": 23,
+  "noFix": 6,
+  "falseFixes": 0,
+  "allConfirmed": true,
+  "medianSims": 496,
+  "medianSteps": 221280,
+  "maxSteps": 657120,
+  "medianCpuMs": 2716,
+  "maxCpuMs": 8348,
+  "medianWallMs": 2563,
+  "maxWallMs": 8540
+ },
+ "rows": [
+  {
+   "id": "bank-moved",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "board",
+    "kind": "move",
+    "by": [
+     -0.8,
+     0,
+     0
+    ]
+   },
+   "knownCost": 0.8,
+   "cost": 0.044,
+   "smallest": 0.044,
+   "sims": 341,
+   "steps": 122760,
+   "wallMs": 1507,
+   "cpuMs": 1944,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 1,
+   "before": {
+    "passed": 4,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Turn the board 2° counterclockwise, seen from above.",
+     "cost": 0.044,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "turn",
+       "property": "direction",
+       "from": 0,
+       "to": 2,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "1.55 s"
+    },
+    {
+     "sentence": "Move the board 12 cm right.",
+     "cost": 0.12,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0.2,
+        0.5,
+        0
+       ],
+       "to": [
+        0.32,
+        0.5,
+        0
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "1.617 s"
+    },
+    {
+     "sentence": "Make the ball less bouncy (bounce 0.4 to 0.32).",
+     "cost": 0.16,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "bounce",
+       "property": "bounce",
+       "from": 0.4,
+       "to": 0.32,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "1.625 s"
+    },
+    {
+     "sentence": "Add a steady wind of 0.4 m/s² to the right.",
+     "cost": 0.58,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        0.4,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.55 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.156,
+    "sims": 324,
+    "sentence": "Turn the board 7° counterclockwise, seen from above."
+   }
+  },
+  {
+   "id": "pins-light",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "ball",
+    "kind": "mass",
+    "times": 0.27
+   },
+   "knownCost": 1.8889686876112561,
+   "cost": 0.6,
+   "smallest": 0.6,
+   "sims": 239,
+   "steps": 114720,
+   "wallMs": 3415,
+   "cpuMs": 3365,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Add a steady wind of 0.5 m/s² to the right.",
+     "cost": 0.6,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        0.5,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 14,
+      "of": 16
+     },
+     "after": "4 of 4"
+    },
+    {
+     "sentence": "Make the ball 980 g heavier (540 g to 1.52 kg).",
+     "cost": 1.493,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "mass",
+       "property": "mass",
+       "from": 0.54,
+       "to": 1.52,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "4 of 4"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.763,
+    "sims": 225,
+    "sentence": "Add a steady wind of 1.3 m/s² to the right and 0.2 m/s² toward the back."
+   }
+  },
+  {
+   "id": "slide-rough",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "mat",
+    "kind": "friction",
+    "to": 0.8
+   },
+   "knownCost": 1,
+   "cost": 0.96,
+   "smallest": 0.92,
+   "sims": 514,
+   "steps": 246720,
+   "wallMs": 3078,
+   "cpuMs": 3021,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Make the mat more slippery (friction 0.8 to 0.32).",
+     "cost": 0.96,
+     "changes": [
+      {
+       "part": "mat",
+       "name": "Mat",
+       "kind": "friction",
+       "property": "friction",
+       "from": 0.8,
+       "to": 0.32,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "0.515 m apart"
+    },
+    {
+     "sentence": "Add a steady wind of 2.4 m/s² to the right.",
+     "cost": 0.98,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        2.4,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "0.491 m apart"
+    },
+    {
+     "sentence": "Lower gravity from 9.81 to 4.91 m/s².",
+     "cost": 1.499,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 4.91,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.572 m apart"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 1,
+    "sims": 472,
+    "sentence": "Make the mat more slippery (friction 0.8 to 0.3)."
+   }
+  },
+  {
+   "id": "relay-heavy",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "block",
+    "kind": "mass",
+    "times": 3.8
+   },
+   "knownCost": 1.925999418556223,
+   "cost": 0.64,
+   "smallest": 0.58,
+   "sims": 370,
+   "steps": 133200,
+   "wallMs": 2758,
+   "cpuMs": 2745,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the block 64 cm toward the front.",
+     "cost": 0.64,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -0.5,
+        0.301,
+        0
+       ],
+       "to": [
+        -0.5,
+        0.301,
+        0.64
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "3.341 m"
+    },
+    {
+     "sentence": "Make the ball 3.78 kg heavier (2 kg to 5.78 kg).",
+     "cost": 1.531,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "mass",
+       "property": "mass",
+       "from": 2,
+       "to": 5.78,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "0.317 m"
+    },
+    {
+     "sentence": "Make the block 3.17 kg lighter (4.56 kg to 1.39 kg).",
+     "cost": 1.714,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "mass",
+       "property": "mass",
+       "from": 4.56,
+       "to": 1.39,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "0.345 m"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.886,
+    "sims": 342,
+    "sentence": "Move the block 83 cm toward the front and 10 cm right."
+   }
+  },
+  {
+   "id": "gusty-calm",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "kind": "wind",
+    "to": [
+     0,
+     0.4
+    ]
+   },
+   "knownCost": 0.98,
+   "cost": 0.728,
+   "smallest": 0.728,
+   "sims": 697,
+   "steps": 250920,
+   "wallMs": 1812,
+   "cpuMs": 1798,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Push the wind 0.3 m/s² to the left and 1.1 m/s² toward the front.",
+     "cost": 0.728,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0.4
+       ],
+       "to": [
+        -0.3,
+        1.1
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.033 s"
+    },
+    {
+     "sentence": "Move the planter 1.95 m toward the front and 88 cm left.",
+     "cost": 2.189,
+     "changes": [
+      {
+       "part": "planter",
+       "name": "Planter",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1,
+        0.3,
+        -2
+       ],
+       "to": [
+        -1.88,
+        0.3,
+        -0.05
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 2,
+      "of": 16
+     },
+     "after": "2.8 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.826,
+    "sims": 637,
+    "sentence": "Push the wind 1.2 m/s² to the left and 1.1 m/s² toward the front."
+   }
+  },
+  {
+   "id": "plate-high",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "plate",
+    "kind": "move",
+    "by": [
+     0,
+     0.8,
+     0
+    ]
+   },
+   "knownCost": 0.8,
+   "cost": 0.28,
+   "smallest": 0.23,
+   "sims": 558,
+   "steps": 267840,
+   "wallMs": 2817,
+   "cpuMs": 2752,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the plate 28 cm down.",
+     "cost": 0.28,
+     "changes": [
+      {
+       "part": "plate",
+       "name": "Plate",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0.1,
+        2.05,
+        0
+       ],
+       "to": [
+        0.1,
+        1.77,
+        0
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.128 m/s"
+    },
+    {
+     "sentence": "Lower gravity from 9.81 to 8.34 m/s².",
+     "cost": 0.734,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 8.34,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.098 m/s"
+    },
+    {
+     "sentence": "Add a steady wind of 2.4 m/s² to the right.",
+     "cost": 0.98,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        2.4,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "Inside bucket · 0 m/s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.543,
+    "sims": 512,
+    "sentence": "Move the plate 48 cm left and 11 cm up and 1 cm toward the back."
+   }
+  },
+  {
+   "id": "boxed-in",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 464760,
+   "wallMs": 5741,
+   "cpuMs": 5460,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "at-rest",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 464760,
+   "wallMs": 2480,
+   "cpuMs": 2374,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "robust-gate",
+   "group": "robust",
+   "status": "found",
+   "cost": 0.18,
+   "smallest": 0.18,
+   "sims": 1382,
+   "steps": 497520,
+   "wallMs": 4467,
+   "cpuMs": 4314,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 22,
+    "of": 40
+   },
+   "options": [
+    {
+     "sentence": "Move the right post 11 cm left and 7 cm toward the front.",
+     "cost": 0.18,
+     "changes": [
+      {
+       "part": "right_post",
+       "name": "Right post",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.5,
+        0.6
+       ],
+       "to": [
+        -0.11,
+        0.5,
+        0.67
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 26,
+      "of": 40
+     },
+     "after": "1.058 s"
+    },
+    {
+     "sentence": "Make the right post 15 cm narrower.",
+     "cost": 0.348,
+     "changes": [
+      {
+       "part": "right_post",
+       "name": "Right post",
+       "kind": "size",
+       "property": "width",
+       "from": 0.7,
+       "to": 0.55,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 26,
+      "of": 40
+     },
+     "after": "1.058 s"
+    }
+   ]
+  },
+  {
+   "id": "prevent-bank",
+   "group": "prevent",
+   "status": "found",
+   "cost": 0.133,
+   "smallest": 0.133,
+   "sims": 496,
+   "steps": 178560,
+   "wallMs": 1586,
+   "cpuMs": 1554,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Turn the board 6° counterclockwise, seen from above.",
+     "cost": 0.133,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "turn",
+       "property": "direction",
+       "from": 0,
+       "to": 6,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Move the board 41 cm toward the front.",
+     "cost": 0.41,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        1,
+        0.5,
+        0
+       ],
+       "to": [
+        1,
+        0.5,
+        0.41
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Make the ball less bouncy (bounce 0.4 to 0.05).",
+     "cost": 0.7,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "bounce",
+       "property": "bounce",
+       "from": 0.4,
+       "to": 0.05,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Add a steady wind of 1.4 m/s² to the left.",
+     "cost": 0.78,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -1.4,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Move the planter 1.59 m toward the front.",
+     "cost": 1.59,
+     "changes": [
+      {
+       "part": "planter",
+       "name": "Planter",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1,
+        0.3,
+        -2
+       ],
+       "to": [
+        -1,
+        0.3,
+        -0.41
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Missed"
+    }
+   ]
+  },
+  {
+   "id": "bank-turned",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "board",
+    "kind": "turn",
+    "by": 14
+   },
+   "knownCost": 0.3111111111111111,
+   "cost": 0.222,
+   "smallest": 0.16,
+   "sims": 490,
+   "steps": 176400,
+   "wallMs": 1871,
+   "cpuMs": 2288,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 1,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Turn the board 10° clockwise, seen from above.",
+     "cost": 0.222,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "turn",
+       "property": "direction",
+       "from": 0,
+       "to": -10,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "1.542 s"
+    },
+    {
+     "sentence": "Add a steady wind of 2.1 m/s² to the left.",
+     "cost": 0.92,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -2.1,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "1.908 s"
+    },
+    {
+     "sentence": "Move the board 16 cm toward the front.",
+     "cost": 0.16,
+     "changes": [
+      {
+       "part": "board",
+       "name": "Board",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        1,
+        0.5,
+        0
+       ],
+       "to": [
+        1,
+        0.5,
+        0.16
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 0,
+      "of": 16
+     },
+     "after": "1.467 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.222,
+    "sims": 450,
+    "sentence": "Turn the board 10° clockwise, seen from above."
+   }
+  },
+  {
+   "id": "pins-blocked",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "crate",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     -0.8
+    ]
+   },
+   "knownCost": 0.8,
+   "cost": 0.39,
+   "smallest": 0.35,
+   "sims": 630,
+   "steps": 302400,
+   "wallMs": 8540,
+   "cpuMs": 8348,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the crate 39 cm toward the front.",
+     "cost": 0.39,
+     "changes": [
+      {
+       "part": "crate",
+       "name": "Crate",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1.4,
+        0.301,
+        0.2
+       ],
+       "to": [
+        -1.4,
+        0.301,
+        0.59
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "4 of 4"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.664,
+    "sims": 576,
+    "sentence": "Move the crate 53 cm toward the front and 31 cm right."
+   }
+  },
+  {
+   "id": "slide-slick",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "puck",
+    "kind": "friction",
+    "to": 0.05
+   },
+   "knownCost": 0.5,
+   "cost": 0.4,
+   "smallest": 0.4,
+   "sims": 416,
+   "steps": 199680,
+   "wallMs": 2779,
+   "cpuMs": 2716,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 2,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Make the mat grippier (friction 0.3 to 0.5).",
+     "cost": 0.4,
+     "changes": [
+      {
+       "part": "mat",
+       "name": "Mat",
+       "kind": "friction",
+       "property": "friction",
+       "from": 0.3,
+       "to": 0.5,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.574 m apart"
+    },
+    {
+     "sentence": "Make the puck grippier (friction 0.05 to 0.25).",
+     "cost": 0.4,
+     "changes": [
+      {
+       "part": "puck",
+       "name": "Puck",
+       "kind": "friction",
+       "property": "friction",
+       "from": 0.05,
+       "to": 0.25,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.574 m apart"
+    },
+    {
+     "sentence": "Add a steady wind of 0.3 m/s² to the left and 0.4 m/s² toward the front.",
+     "cost": 0.6,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -0.3,
+        0.4
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "0.514 m apart"
+    },
+    {
+     "sentence": "Raise gravity from 9.81 to 15.6 m/s².",
+     "cost": 1.169,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 15.6,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.545 m apart"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.4,
+    "sims": 384,
+    "sentence": "Make the mat grippier (friction 0.3 to 0.5)."
+   }
+  },
+  {
+   "id": "relay-aside",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "block",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     0.5
+    ]
+   },
+   "knownCost": 0.5,
+   "cost": 0.04,
+   "smallest": 0.04,
+   "sims": 394,
+   "steps": 141840,
+   "wallMs": 2841,
+   "cpuMs": 2833,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 10,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the block 4 cm toward the front.",
+     "cost": 0.04,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -0.5,
+        0.301,
+        0.5
+       ],
+       "to": [
+        -0.5,
+        0.301,
+        0.54
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "0.459 m"
+    },
+    {
+     "sentence": "Turn the block 7° counterclockwise, seen from above.",
+     "cost": 0.156,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "turn",
+       "property": "direction",
+       "from": 0,
+       "to": 7,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "1.611 m"
+    },
+    {
+     "sentence": "Make the ball 640 g heavier (2 kg to 2.64 kg).",
+     "cost": 0.401,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "mass",
+       "property": "mass",
+       "from": 2,
+       "to": 2.64,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 16,
+      "of": 16
+     },
+     "after": "0.413 m"
+    },
+    {
+     "sentence": "Add a steady wind of 0.8 m/s² to the right and 0.3 m/s² toward the front.",
+     "cost": 0.671,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        0.8,
+        0.3
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 16,
+      "of": 16
+     },
+     "after": "0.757 m"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.178,
+    "sims": 364,
+    "sentence": "Turn the block 8° counterclockwise, seen from above."
+   }
+  },
+  {
+   "id": "gusty-strong",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "kind": "wind",
+    "to": [
+     0,
+     5.8
+    ]
+   },
+   "knownCost": 1.1,
+   "cost": 0.783,
+   "smallest": 0.755,
+   "sims": 1307,
+   "steps": 470520,
+   "wallMs": 3208,
+   "cpuMs": 3223,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Push the wind 1 m/s² to the right and 1 m/s² toward the back.",
+     "cost": 0.783,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        5.8
+       ],
+       "to": [
+        1,
+        -1
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "0.875 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.811,
+    "sims": 1186,
+    "sentence": "Push the wind 1.1 m/s² to the right and 1.1 m/s² toward the back."
+   }
+  },
+  {
+   "id": "plate-aside",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "plate",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     1.1
+    ]
+   },
+   "knownCost": 1.1,
+   "cost": 0.32,
+   "smallest": 0.31,
+   "sims": 490,
+   "steps": 235200,
+   "wallMs": 2388,
+   "cpuMs": 2334,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the plate 32 cm toward the back.",
+     "cost": 0.32,
+     "changes": [
+      {
+       "part": "plate",
+       "name": "Plate",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0.1,
+        1.25,
+        1.1
+       ],
+       "to": [
+        0.1,
+        1.25,
+        0.78
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.141 m/s"
+    },
+    {
+     "sentence": "Make the plate 65 cm wider.",
+     "cost": 0.55,
+     "changes": [
+      {
+       "part": "plate",
+       "name": "Plate",
+       "kind": "size",
+       "property": "width",
+       "from": 1.4,
+       "to": 2.05,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.282 m/s"
+    },
+    {
+     "sentence": "Raise gravity from 9.81 to 12.7 m/s².",
+     "cost": 0.873,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 12.7,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.032 m/s"
+    },
+    {
+     "sentence": "Add a steady wind of 1.9 m/s² to the left.",
+     "cost": 0.88,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -1.9,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.004 m/s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.536,
+    "sims": 450,
+    "sentence": "Make the plate 63 cm wider."
+   }
+  },
+  {
+   "id": "too-far",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 464760,
+   "wallMs": 4685,
+   "cpuMs": 4600,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "too-soon",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 309840,
+   "wallMs": 3017,
+   "cpuMs": 2941,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "robust-wall",
+   "group": "robust",
+   "status": "found",
+   "cost": 0.489,
+   "smallest": 0.489,
+   "sims": 1408,
+   "steps": 506880,
+   "wallMs": 4045,
+   "cpuMs": 4024,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 31,
+    "of": 40
+   },
+   "options": [
+    {
+     "sentence": "Tilt the wall 22°, left side up.",
+     "cost": 0.489,
+     "changes": [
+      {
+       "part": "wall",
+       "name": "Wall",
+       "kind": "turn",
+       "property": "tilt",
+       "from": 0,
+       "to": -22,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 39,
+      "of": 40
+     },
+     "after": "1.108 s · No contact"
+    },
+    {
+     "sentence": "Lower gravity from 9.81 to 9.6 m/s².",
+     "cost": 0.531,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 9.6,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 35,
+      "of": 40
+     },
+     "after": "1.108 s · No contact"
+    }
+   ]
+  },
+  {
+   "id": "prevent-chute",
+   "group": "prevent",
+   "status": "found",
+   "cost": 0.2,
+   "smallest": 0.2,
+   "sims": 461,
+   "steps": 221280,
+   "wallMs": 2089,
+   "cpuMs": 2078,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Tilt the chute 9°, left side up.",
+     "cost": 0.2,
+     "changes": [
+      {
+       "part": "chute",
+       "name": "Chute",
+       "kind": "turn",
+       "property": "tilt",
+       "from": 0,
+       "to": -9,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 16,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Move the chute 34 cm right.",
+     "cost": 0.34,
+     "changes": [
+      {
+       "part": "chute",
+       "name": "Chute",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1,
+        0.5,
+        0
+       ],
+       "to": [
+        -0.66,
+        0.5,
+        0
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Move the rail 54 cm toward the front.",
+     "cost": 0.54,
+     "changes": [
+      {
+       "part": "rail",
+       "name": "Rail",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        1.8,
+        0.25,
+        -0.7
+       ],
+       "to": [
+        1.8,
+        0.25,
+        -0.16
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Add a steady wind of 0.4 m/s² toward the front.",
+     "cost": 0.58,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        0,
+        0.4
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "Missed"
+    },
+    {
+     "sentence": "Turn the rail 29° counterclockwise, seen from above.",
+     "cost": 0.644,
+     "changes": [
+      {
+       "part": "rail",
+       "name": "Rail",
+       "kind": "turn",
+       "property": "direction",
+       "from": 0,
+       "to": 29,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 13,
+      "of": 16
+     },
+     "after": "Missed"
+    }
+   ]
+  },
+  {
+   "id": "kicker-moved",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "ramp",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     1.1
+    ]
+   },
+   "knownCost": 1.1,
+   "cost": 0.43,
+   "smallest": 0.39,
+   "sims": 326,
+   "steps": 156480,
+   "wallMs": 1856,
+   "cpuMs": 2259,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the ramp 43 cm toward the back.",
+     "cost": 0.43,
+     "changes": [
+      {
+       "part": "ramp",
+       "name": "Ramp",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.35,
+        1.1
+       ],
+       "to": [
+        0,
+        0.35,
+        0.67
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0 m/s"
+    },
+    {
+     "sentence": "Make the ramp 88 cm wider.",
+     "cost": 0.704,
+     "changes": [
+      {
+       "part": "ramp",
+       "name": "Ramp",
+       "kind": "size",
+       "property": "width",
+       "from": 1.4,
+       "to": 2.28,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0 m/s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.684,
+    "sims": 303,
+    "sentence": "Make the ramp 85 cm wider."
+   }
+  },
+  {
+   "id": "wall-tall",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "wall",
+    "kind": "height",
+    "times": 1.5
+   },
+   "knownCost": 0.5849625007211562,
+   "cost": 0.515,
+   "smallest": 0.429,
+   "sims": 425,
+   "steps": 153000,
+   "wallMs": 1332,
+   "cpuMs": 1313,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Make the wall 63 cm shorter.",
+     "cost": 0.515,
+     "changes": [
+      {
+       "part": "wall",
+       "name": "Wall",
+       "kind": "size",
+       "property": "height",
+       "from": 2.1,
+       "to": 1.47,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "1.108 s · No contact"
+    },
+    {
+     "sentence": "Move the wall 1.47 m toward the front.",
+     "cost": 1.47,
+     "changes": [
+      {
+       "part": "wall",
+       "name": "Wall",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -0.6,
+        1.05,
+        0
+       ],
+       "to": [
+        -0.6,
+        1.05,
+        1.47
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "1.108 s · No contact"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.457,
+    "sims": 392,
+    "sentence": "Make the wall 57 cm shorter."
+   }
+  },
+  {
+   "id": "bounce-dead",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "pad",
+    "kind": "bounce",
+    "to": 0.1
+   },
+   "knownCost": 1.6,
+   "cost": 0.82,
+   "smallest": 0.82,
+   "sims": 601,
+   "steps": 216360,
+   "wallMs": 1749,
+   "cpuMs": 1721,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Add a steady wind of 1.6 m/s² to the right.",
+     "cost": 0.82,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        1.6,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 14,
+      "of": 16
+     },
+     "after": "1.15 s"
+    },
+    {
+     "sentence": "Make the pad bouncier (bounce 0.1 to 0.75).",
+     "cost": 1.3,
+     "changes": [
+      {
+       "part": "pad",
+       "name": "Pad",
+       "kind": "bounce",
+       "property": "bounce",
+       "from": 0.1,
+       "to": 0.75,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 15,
+      "of": 16
+     },
+     "after": "1.642 s"
+    },
+    {
+     "sentence": "Lower gravity from 9.81 to 5.56 m/s².",
+     "cost": 1.319,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 5.56,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 5,
+      "of": 16
+     },
+     "after": "1.533 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.983,
+    "sims": 550,
+    "sentence": "Add a steady wind of 2.2 m/s² to the right and 1 m/s² toward the back."
+   }
+  },
+  {
+   "id": "lob-heavy-air",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "kind": "gravity",
+    "to": 14
+   },
+   "knownCost": 1.01310178561309,
+   "cost": 0.985,
+   "smallest": 0.985,
+   "sims": 316,
+   "steps": 113760,
+   "wallMs": 988,
+   "cpuMs": 1001,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Lower gravity from 14 to 10 m/s².",
+     "cost": 0.985,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 14,
+       "to": 10,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.142 s"
+    },
+    {
+     "sentence": "Add a steady wind of 5 m/s² to the right.",
+     "cost": 1.5,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        5,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.817 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 1.125,
+    "sims": 294,
+    "sentence": "Lower gravity from 14 to 9.08 m/s²."
+   }
+  },
+  {
+   "id": "gate-left",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "left_post",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     0.45
+    ]
+   },
+   "knownCost": 0.45,
+   "cost": 0.44,
+   "smallest": 0.38,
+   "sims": 660,
+   "steps": 237600,
+   "wallMs": 2265,
+   "cpuMs": 2234,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the left post 44 cm toward the back.",
+     "cost": 0.44,
+     "changes": [
+      {
+       "part": "left_post",
+       "name": "Left post",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.5,
+        -0.15
+       ],
+       "to": [
+        0,
+        0.5,
+        -0.59
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "1.058 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 1.059,
+    "sims": 603,
+    "sentence": "Move the left post 95 cm toward the back and 34 cm right."
+   }
+  },
+  {
+   "id": "chute-aside",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "chute",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     1
+    ]
+   },
+   "knownCost": 1,
+   "cost": 0.044,
+   "smallest": 0.044,
+   "sims": 339,
+   "steps": 162720,
+   "wallMs": 1565,
+   "cpuMs": 1531,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 5,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Tilt the table 2°, left side up.",
+     "cost": 0.044,
+     "changes": [
+      {
+       "part": "table",
+       "name": "Table",
+       "kind": "turn",
+       "property": "tilt",
+       "from": 0,
+       "to": -2,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "3.983 s"
+    },
+    {
+     "sentence": "Make the table 7 cm shorter.",
+     "cost": 0.08,
+     "changes": [
+      {
+       "part": "table",
+       "name": "Table",
+       "kind": "size",
+       "property": "height",
+       "from": 1.3,
+       "to": 1.23,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 12,
+      "of": 16
+     },
+     "after": "3.758 s"
+    },
+    {
+     "sentence": "Move the chute 41 cm toward the back.",
+     "cost": 0.41,
+     "changes": [
+      {
+       "part": "chute",
+       "name": "Chute",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1,
+        0.5,
+        1
+       ],
+       "to": [
+        -1,
+        0.5,
+        0.59
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "1.95 s"
+    },
+    {
+     "sentence": "Add a steady wind of 0.1 m/s² to the right.",
+     "cost": 0.52,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        0.1,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 16,
+      "of": 16
+     },
+     "after": "3.733 s"
+    },
+    {
+     "sentence": "Make the chute 79 cm wider.",
+     "cost": 0.73,
+     "changes": [
+      {
+       "part": "chute",
+       "name": "Chute",
+       "kind": "size",
+       "property": "width",
+       "from": 1.2,
+       "to": 1.99,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "2.35 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.111,
+    "sims": 315,
+    "sentence": "Tilt the table 5°, left side up."
+   }
+  },
+  {
+   "id": "too-high",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 464760,
+   "wallMs": 3625,
+   "cpuMs": 3502,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "robust-kicker",
+   "group": "robust",
+   "status": "none",
+   "sims": 1369,
+   "steps": 657120,
+   "wallMs": 6852,
+   "cpuMs": 6733,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 34,
+    "of": 40
+   },
+   "options": []
+  },
+  {
+   "id": "prevent-relay",
+   "group": "prevent",
+   "status": "found",
+   "cost": 0.11,
+   "smallest": 0.11,
+   "sims": 487,
+   "steps": 175320,
+   "wallMs": 4339,
+   "cpuMs": 4429,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 3,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the block 11 cm toward the front.",
+     "cost": 0.11,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -0.5,
+        0.301,
+        0
+       ],
+       "to": [
+        -0.5,
+        0.301,
+        0.11
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "0.286 m"
+    },
+    {
+     "sentence": "Make the ball 370 g lighter (2 kg to 1.63 kg).",
+     "cost": 0.295,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "mass",
+       "property": "mass",
+       "from": 2,
+       "to": 1.63,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "0.252 m"
+    },
+    {
+     "sentence": "Make the block grippier (friction 0.25 to 0.4).",
+     "cost": 0.3,
+     "changes": [
+      {
+       "part": "block",
+       "name": "Block",
+       "kind": "friction",
+       "property": "friction",
+       "from": 0.25,
+       "to": 0.4,
+       "unit": ""
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "0.278 m"
+    },
+    {
+     "sentence": "Add a steady wind of 0.6 m/s² to the left.",
+     "cost": 0.62,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -0.6,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 13,
+      "of": 16
+     },
+     "after": "0.266 m"
+    },
+    {
+     "sentence": "Raise gravity from 9.81 to 13.6 m/s².",
+     "cost": 0.971,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 13.6,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 13,
+      "of": 16
+     },
+     "after": "0.27 m"
+    }
+   ]
+  },
+  {
+   "id": "kicker-low",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "ramp",
+    "kind": "height",
+    "times": 0.45
+   },
+   "knownCost": 1.15200309344505,
+   "cost": 0.156,
+   "smallest": 0.156,
+   "sims": 446,
+   "steps": 214080,
+   "wallMs": 2563,
+   "cpuMs": 3006,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Tilt the ramp 7°, right side up.",
+     "cost": 0.156,
+     "changes": [
+      {
+       "part": "ramp",
+       "name": "Ramp",
+       "kind": "turn",
+       "property": "tilt",
+       "from": 0,
+       "to": 7,
+       "unit": "degrees"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.01 m/s"
+    },
+    {
+     "sentence": "Make the ramp 9 cm taller.",
+     "cost": 0.38,
+     "changes": [
+      {
+       "part": "ramp",
+       "name": "Ramp",
+       "kind": "size",
+       "property": "height",
+       "from": 0.315,
+       "to": 0.41,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 11,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.003 m/s"
+    },
+    {
+     "sentence": "Add a steady wind of 1.7 m/s² to the right.",
+     "cost": 0.84,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        1.7,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.001 m/s"
+    },
+    {
+     "sentence": "Lower gravity from 9.81 to 6.28 m/s².",
+     "cost": 1.143,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 9.81,
+       "to": 6.28,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "Inside bucket · 0.005 m/s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.156,
+    "sims": 411,
+    "sentence": "Tilt the ramp 7°, right side up."
+   }
+  },
+  {
+   "id": "wall-late",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "wall",
+    "kind": "move",
+    "by": [
+     -1.3,
+     0,
+     0
+    ]
+   },
+   "knownCost": 1.3,
+   "cost": 0.92,
+   "smallest": 0.772,
+   "sims": 450,
+   "steps": 162000,
+   "wallMs": 1434,
+   "cpuMs": 1404,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Make the wall 66 cm shorter.",
+     "cost": 0.92,
+     "changes": [
+      {
+       "part": "wall",
+       "name": "Wall",
+       "kind": "size",
+       "property": "height",
+       "from": 1.4,
+       "to": 0.74,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 15,
+      "of": 16
+     },
+     "after": "1.108 s · No contact"
+    },
+    {
+     "sentence": "Move the wall 1.13 m right.",
+     "cost": 1.13,
+     "changes": [
+      {
+       "part": "wall",
+       "name": "Wall",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1.9,
+        0.7,
+        0
+       ],
+       "to": [
+        -0.77,
+        0.7,
+        0
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "1.108 s · No contact"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.807,
+    "sims": 414,
+    "sentence": "Make the wall 60 cm shorter."
+   }
+  },
+  {
+   "id": "bounce-moved",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "pad",
+    "kind": "move",
+    "by": [
+     0.1,
+     0,
+     1
+    ]
+   },
+   "knownCost": 1.004987562112089,
+   "cost": 0.39,
+   "smallest": 0.39,
+   "sims": 381,
+   "steps": 137160,
+   "wallMs": 1089,
+   "cpuMs": 1066,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the pad 39 cm toward the back.",
+     "cost": 0.39,
+     "changes": [
+      {
+       "part": "pad",
+       "name": "Pad",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1.1,
+        0.1,
+        1
+       ],
+       "to": [
+        -1.1,
+        0.1,
+        0.61
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.7 s"
+    },
+    {
+     "sentence": "Make the pad 79 cm wider.",
+     "cost": 0.73,
+     "changes": [
+      {
+       "part": "pad",
+       "name": "Pad",
+       "kind": "size",
+       "property": "width",
+       "from": 1.2,
+       "to": 1.99,
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.642 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.575,
+    "sims": 352,
+    "sentence": "Move the pad 50 cm toward the back and 16 cm right."
+   }
+  },
+  {
+   "id": "lob-floaty",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "kind": "gravity",
+    "to": 6.6
+   },
+   "knownCost": 1.071787111973423,
+   "cost": 0.732,
+   "smallest": 0.719,
+   "sims": 207,
+   "steps": 74520,
+   "wallMs": 643,
+   "cpuMs": 644,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Raise gravity from 6.6 to 7.75 m/s².",
+     "cost": 0.732,
+     "changes": [
+      {
+       "part": null,
+       "name": "gravity",
+       "kind": "gravity",
+       "property": "gravity",
+       "from": 6.6,
+       "to": 7.75,
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "1.25 s"
+    },
+    {
+     "sentence": "Add a steady wind of 1.2 m/s² to the left.",
+     "cost": 0.74,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -1.2,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.533 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.754,
+    "sims": 196,
+    "sentence": "Raise gravity from 6.6 to 7.87 m/s²."
+   }
+  },
+  {
+   "id": "gate-right",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "part": "right_post",
+    "kind": "move",
+    "by": [
+     0,
+     0,
+     -0.5
+    ]
+   },
+   "knownCost": 0.5,
+   "cost": 0.5,
+   "smallest": 0.44,
+   "sims": 685,
+   "steps": 246600,
+   "wallMs": 2371,
+   "cpuMs": 2357,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the right post 50 cm toward the front.",
+     "cost": 0.5,
+     "changes": [
+      {
+       "part": "right_post",
+       "name": "Right post",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.5,
+        0.1
+       ],
+       "to": [
+        0,
+        0.5,
+        0.6
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "1.058 s"
+    }
+   ],
+   "random": {
+    "status": "found",
+    "cost": 0.681,
+    "sims": 626,
+    "sentence": "Move the right post 57 cm toward the front and 27 cm right."
+   }
+  },
+  {
+   "id": "gate-both",
+   "group": "known-fix",
+   "status": "found",
+   "known": {
+    "both": [
+     {
+      "part": "left_post",
+      "kind": "move",
+      "by": [
+       0,
+       0,
+       0.3
+      ]
+     },
+     {
+      "part": "right_post",
+      "kind": "move",
+      "by": [
+       0,
+       0,
+       -0.3
+      ]
+     }
+    ]
+   },
+   "knownCost": 0.85,
+   "cost": 0.84,
+   "smallest": 0.81,
+   "sims": 707,
+   "steps": 254520,
+   "wallMs": 2551,
+   "cpuMs": 2466,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the right post 35 cm toward the front, and move the left post 24 cm toward the back.",
+     "cost": 0.84,
+     "changes": [
+      {
+       "part": "right_post",
+       "name": "Right post",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.5,
+        0.3
+       ],
+       "to": [
+        0,
+        0.5,
+        0.65
+       ],
+       "unit": "m"
+      },
+      {
+       "part": "left_post",
+       "name": "Left post",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        0,
+        0.5,
+        -0.3
+       ],
+       "to": [
+        0,
+        0.5,
+        -0.54
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 8,
+      "of": 16
+     },
+     "after": "1.325 s"
+    }
+   ],
+   "random": {
+    "status": "none",
+    "sims": 637
+   }
+  },
+  {
+   "id": "behind-wall",
+   "group": "no-fix",
+   "status": "none",
+   "sims": 1291,
+   "steps": 464760,
+   "wallMs": 4511,
+   "cpuMs": 4308,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 0,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": []
+  },
+  {
+   "id": "robust-bank",
+   "group": "robust",
+   "status": "already",
+   "sims": 53,
+   "steps": 19080,
+   "wallMs": 150,
+   "cpuMs": 156,
+   "confirmed": true,
+   "complete": false,
+   "sensitive": 0,
+   "before": {
+    "passed": 40,
+    "of": 40
+   },
+   "options": []
+  },
+  {
+   "id": "prevent-pins",
+   "group": "prevent",
+   "status": "found",
+   "cost": 0.46,
+   "smallest": 0.46,
+   "sims": 274,
+   "steps": 131520,
+   "wallMs": 4612,
+   "cpuMs": 4565,
+   "confirmed": true,
+   "complete": true,
+   "sensitive": 1,
+   "before": {
+    "passed": 0,
+    "of": 16
+   },
+   "options": [
+    {
+     "sentence": "Move the crate 46 cm toward the back.",
+     "cost": 0.46,
+     "changes": [
+      {
+       "part": "crate",
+       "name": "Crate",
+       "kind": "move",
+       "property": "position",
+       "from": [
+        -1.4,
+        0.301,
+        1
+       ],
+       "to": [
+        -1.4,
+        0.301,
+        0.54
+       ],
+       "unit": "m"
+      }
+     ],
+     "reliable": {
+      "passed": 9,
+      "of": 16
+     },
+     "after": "0 of 4"
+    },
+    {
+     "sentence": "Make the ball 580 g lighter (2 kg to 1.42 kg).",
+     "cost": 0.494,
+     "changes": [
+      {
+       "part": "ball",
+       "name": "Ball",
+       "kind": "mass",
+       "property": "mass",
+       "from": 2,
+       "to": 1.42,
+       "unit": "kg"
+      }
+     ],
+     "reliable": {
+      "passed": 10,
+      "of": 16
+     },
+     "after": "3 of 4"
+    },
+    {
+     "sentence": "Add a steady wind of 0.2 m/s² to the left.",
+     "cost": 0.54,
+     "changes": [
+      {
+       "part": null,
+       "name": "wind",
+       "kind": "wind",
+       "property": "wind",
+       "from": [
+        0,
+        0,
+        0
+       ],
+       "to": [
+        -0.2,
+        0
+       ],
+       "unit": "m/s²"
+      }
+     ],
+     "reliable": {
+      "passed": 16,
+      "of": 16
+     },
+     "after": "0 of 4"
+    }
+   ]
+  }
+ ]
+}
