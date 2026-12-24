@@ -223,7 +223,7 @@ function contradictions(goalText, rules, ctx) {
   const free = /\b(?:escape|leave|get out|get away|exit|clear|below|fall)\b/.test(wanted) || /^launch\b/.test(wanted), named = [...good.set].filter(i => i !== ctx.actor), looks = new Set(act.flatMap(touched).concat(rules.flatMap(touched)))
   const area = act.some(r => ['inside', 'through', 'crossGap'].includes(r.kind)) || (has('rise') && /\bover\b/.test(wanted))
   // Only for a verb that acts on what it names. "Get past the barrier" may be checked by a distance.
-  const acts = /^(?:hit|strike|touch|knock|topple|tip|push|move|shove|reach|bump|smash|break|snap|press|land|finish|stop|roll|throw|make|use|keep|leave)\b/.test(wanted.trim())
+  const acts = /^(?:hit|strike|touch|knock|topple|tip|push|move|shove|reach|bump|smash|break|snap|press|land|finish|stop)\b/.test(wanted.trim())
   if (!out.length && acts && named.length && !free && !area && !named.some(i => looks.has(i) || [...looks].some(j => items[j].id.includes('.') && items[j].id.split('.')[0] === items[i].id.split('.')[0]))) out.push(`Goal contradiction: your goal names ${[...new Set(named.map(i => items[i].name))].slice(0, 3).join(', ')}, but no check looks at it.`)
   return out
 }
@@ -328,7 +328,7 @@ const NEW_VERB = /^(?:hit|strike|touch|tap|reach|bump|clip|ring|press|push|move|
 function readGoal(goalText, { nouns, items, world, actor }) {
   const out = { wants: [], avoid: [], full: true }, memory = {}, lost = () => { out.full = false }
   const ctx = { nouns, items, actor }, sys = world.systems ?? {}
-  let text = String(goalText).toLowerCase().replace(/’/g, "'").replace(/[!?]/g, '.').replace(/\.(?!\d)/g, ' . ').replace(/;/g, ' . ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\s+/g, ' ').trim()
+  let text = String(goalText).toLowerCase().replace(/\s+(?:only|again|please)(?=[.!?]?$)/, '').replace(/^i (?:want|need|would like) (.+?) to\b/, 'make $1').replace(/^the goal is to /, '').replace(/’/g, "'").replace(/[!?]/g, '.').replace(/\.(?!\d)/g, ' . ').replace(/;/g, ' . ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\s+/g, ' ').trim()
   // Break into clauses at a comma, "and", "then", "but", "while" or a negative.
   const parts = text.split(/\s*(?:\.|,)\s*|\s+(?=(?:without|while|but|and|then|avoiding|by going|before)\s)/).map(x => x.trim()).filter(Boolean)
   const clauses = []
