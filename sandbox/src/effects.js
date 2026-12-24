@@ -315,6 +315,22 @@ export function bindEffects(rules,bodies,gravity){
   const moving=fx.bodies.flatMap((o,i)=>o.dynamic?[i]:[])
   const shapes=fx.water.length?fx.bodies.map(o=>o.dynamic?solid(o):null):[]
 
+  // Steady forces go in as Rapier forces, which act through both of its substeps.
+  // As one impulse they would press a body to a wall for only half of each step.
+  // They are cleared every step, so none leaks into a rewind or a branch.
+  const steady=new Map(),pushes=fx.water.length||fx.surfaces.length||fx.magnets.length
+  function press(i,force,torque){
+    const e=steady.get(i)??{f:[0,0,0],t:[0,0,0]}
+    e.f=add(e.f,force)
+    bodies[i].addForce(vec(force),true)
+    if(torque){e.t=add(e.t,torque);bodies[i].addTorque(vec(torque),true)}
+    steady.set(i,e)
+  }
+  function release(){
+    steady.clear()
+    for(const i of moving){bodies[i].resetForces(false);bodies[i].resetTorques(false)}
+  }
+
   function body(i){
     const b=bodies[i],q=rotation(b),free=b.isDynamic()
     const c={b,q,free,com:arr(b.worldCom()),pos:arr(b.translation()),v:arr(b.linvel()),w:arr(b.angvel()),im:0,
@@ -414,7 +430,11 @@ export function bindEffects(rules,bodies,gravity){
     cache.clear()
     for(const i of used){
       const c=body(i)
-      if(c.free)c.v[1]-=gravity*dt
+      if(c.free){
+        c.v[1]-=gravity*dt
+        const e=steady.get(i)
+        if(e){c.v=add(c.v,e.f,c.im*dt);c.w=add(c.w,invert(c,e.t),dt)}
+      }
       cache.set(i,c)
     }
     const push=(1-Math.exp(-dt/SETTLE))/dt
@@ -504,10 +524,9 @@ export function bindEffects(rules,bodies,gravity){
       wet=Math.max(wet,part)
       lift+=up/(m*(gravity||1))
       const arm=sub(under.centre,arr(b.worldCom()))
-      b.applyImpulse(vec([0,up*dt,0]),true)
-      b.applyTorqueImpulse(vec(cross(arm,[0,up*dt,0])),true)
-      // Rapier adds gravity inside its step, so include it before damping.
-      const rel=sub(add(arr(b.linvel()),[0,-gravity*dt,0]),w.current??[0,0,0]),v=len(rel),drag=w.drag??1
+      press(i,[0,up,0],cross(arm,[0,up,0]))
+      // Rapier adds forces and gravity inside its step, so include them before damping.
+      const rel=sub(add(add(arr(b.linvel()),[0,-gravity*dt,0]),steady.get(i).f,dt/m),w.current??[0,0,0]),v=len(rel),drag=w.drag??1
       if(drag&&v>1e-9){
         const dir=scale(rel,1/v)
         const area=shape.ball?Math.PI*shape.ball**2:
@@ -536,26 +555,25 @@ export function bindEffects(rules,bodies,gravity){
       if(f.type==='conveyor'){
         const kind=R.RigidBodyType.KinematicVelocityBased
         if(b.bodyType()!==kind)b.setBodyType(kind,true)
-      }else if(f.type==='bouncy'&&f.restitution!==undefined){
-        c.setRestitution(on?f.restitution:f.bounce)
-        c.setRestitutionCombineRule(on?rule.Max:rule.Average)
+      }else if(f.type==='bouncy'){
+        c.setRestitution(on?f.restitution??0:f.bounce)
+        c.setRestitutionCombineRule(!on?rule.Average:f.restitution===undefined?rule.Min:rule.Max)
       }else if(f.type==='icy'||f.type==='sticky'){
         c.setFriction(on?f.grip:f.friction)
         c.setFrictionCombineRule(!on?rule.Average:f.type==='icy'?rule.Min:rule.Max)
       }
     }
   }
-  // Distance from a part to a body and the direction from one to the other, when they
-  // touch now or would touch within this step.
-  function contact(part,i,dt,margin=.004){
-    const a=bodies[part],b=bodies[i],v=sub(arr(b.linvel()),arr(a.linvel())),fast=len(v)*dt
+  // Direction from a part to a body that rests on it or has just hit it.
+  function contact(part,i,margin=.004){
+    const a=bodies[part],b=bodies[i],v=sub(arr(b.linvel()),arr(a.linvel()))
     const [x,y,z]=fx.bodies[part].size,[u,w,t]=fx.bodies[i].size
     const d=sub(arr(b.translation()),arr(a.translation()))
-    if(len(d)>Math.hypot(x,y,z)/2+Math.hypot(u,w,t)/2+fast+margin)return null
-    const c=shell(part).contactCollider(shell(i),margin+fast)
+    if(len(d)>Math.hypot(x,y,z)/2+Math.hypot(u,w,t)/2+margin)return null
+    const c=shell(part).contactCollider(shell(i),margin)
     if(!c)return null
     const n=arr(c.normal1),closing=-dot(v,n)
-    return c.distance<=margin||c.distance<=closing*dt?{n,closing,gap:c.distance}:null
+    return c.distance<=margin?{n,closing,gap:c.distance}:null
   }
   function surfaces(dt){
     for(const f of fx.surfaces){
@@ -569,11 +587,11 @@ export function bindEffects(rules,bodies,gravity){
       for(const i of moving){
         const b=bodies[i]
         if(i===f.part||!b.isDynamic())continue
-        const c=contact(f.part,i,dt)
+        const c=contact(f.part,i,f.type==='sticky'?.004:.0004)
         if(!c)continue
         const m=b.mass()
-        if(f.type==='sticky')b.applyImpulse(vec(scale(c.n,-f.strength*dt)),true)
-        // Leaves the pad at a set speed, however hard it arrived.
+        if(f.type==='sticky')press(i,scale(c.n,-f.strength))
+        // The pad stops what lands on it, then throws it off at a set speed.
         else if(c.closing>=-.05)b.applyImpulse(vec(scale(c.n,m*(f.launch+c.closing))),true)
       }
     }
@@ -592,11 +610,11 @@ export function bindEffects(rules,bodies,gravity){
         // Inside 25 cm the force fades to zero, since a point pull has no direction there.
         const core=Math.min(1,r/.25),size=g.falloff==='inverse_square'?g.strength/Math.max(r,.25)**2*core:
           g.falloff==='linear'?g.strength*(1-r/g.range)*core:g.strength*core
-        const push=scale(d,size/r*dt)
-        b.applyImpulse(vec(push),true)
+        const push=scale(d,size/r)
+        press(i,push)
         for(let k=0;k<3;k++)back[k]-=push[k]
       }
-      if(source?.isDynamic())source.applyImpulse(vec(back),true)
+      if(source?.isDynamic())press(g.part,back)
     }
   }
   dress()
@@ -606,6 +624,7 @@ export function bindEffects(rules,bodies,gravity){
     state,
     begin(dt,time){state.time=time+offset},
     act(dt){
+      if(pushes)release()
       if(fx.surfaces.length)surfaces(dt)
       if(fx.magnets.length)pull(dt)
       if(fx.water.length)for(const i of moving)if(bodies[i].isDynamic())float(i,dt)
