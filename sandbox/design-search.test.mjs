@@ -102,7 +102,7 @@ const posts=[]
 await designWorker({jobId:7,world:bank.world,actor:0,goal:bank.goal,launch:{id:1,vel:bank.vel},options:{seconds:3,maxSims:150,budgetMs:1e9}},m=>posts.push(structuredClone(m)))
 assert(posts.at(-1).designDone&&posts.at(-1).jobId===7&&posts.at(-1).result.options.length)
 const view=designReplay(bank.world,fixed.options[0],0,bank.goal,bank.vel,3)
-assert(!view.orig.pass&&view.mod.pass&&view.orig.poses.length===view.frames*7*view.orig.dynamicIds.length)
+assert(!view.orig.pass&&view.mod.pass&&view.orig.poses.length===view.frames*7*view.orig.dynamicIds.length&&view.mod.path.length===view.frames*3)
 
 // Answers whose rates disagree are kept apart, whichever way the scene falls.
 for(const r of [fixed,held,only,table,heavy,steady,checked]){

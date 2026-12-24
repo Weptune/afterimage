@@ -877,7 +877,10 @@ export function designReplay(world,option,actor,goal,launch,seconds,assets=new M
     let f
     try{f=freeze(sim,w,actor);f.goal=compile(w,actor,goal)}finally{sim.free()}
     const r=simulate(f,action,seconds,true)
-    return {items:w.items,pass:r.score.pass,path:r.path,poses:r.poses,dynamicIds:f.dynamic.map(([i])=>w.items[i].id)}
+    const n=f.dynamic.length,slot=f.dynamic.findIndex(([i])=>i===actor),path=[]
+    // The view draws one path point per 60 Hz frame. The search keeps only 30 Hz paths.
+    for(let k=slot*7;k<r.poses.length;k+=n*7)path.push(r.poses[k],r.poses[k+1],r.poses[k+2])
+    return {items:w.items,pass:r.score.pass,path,poses:r.poses,dynamicIds:f.dynamic.map(([i])=>w.items[i].id)}
   }
   return {actorId:world.items[actor].id,frames:seconds*60+1,seconds,firstDiv:null,orig:run(world),mod:run(option.world)}
 }
