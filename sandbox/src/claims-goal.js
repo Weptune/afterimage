@@ -184,7 +184,7 @@ function contradictions(goalText, rules, ctx) {
   const count = /\b(exactly|at least|at most)?\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?!m\b|cm\b|met|cent|s\b|sec|deg|kg\b)(?:of\s+the\s+)?[a-z]+/.exec(wanted)
   if (count && group.length) {
     const n = /^\d/.test(count[2]) ? +count[2] : ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(count[2]), mode = { exactly: 'exact', 'at most': 'at_most' }[count[1]] ?? 'at_least'
-    if (!group.some(r => (mode === 'at_least' ? (r.mode ?? 'at_least') !== 'at_most' && r.count >= n : r.mode === mode && r.count === n))) out.push(`Goal contradiction: sentence asks for "${count[1] ?? 'at least'} ${n}", but goal_checks checks "${group.map(r => `${r.mode ?? 'at_least'} ${r.count}`).join(', ')}".`)
+    if (!group.some(r => (mode === 'at_least' ? (r.mode ?? 'at_least') !== 'at_most' && (r.count ?? r.targets?.length ?? 1) >= n : r.mode === mode && r.count === n))) out.push(`Goal contradiction: sentence asks for "${count[1] ?? 'at least'} ${n}", but goal_checks checks "${group.map(r => `${r.mode ?? 'at_least'} ${r.count}`).join(', ')}".`)
   }
   const limit = /\b(?:within|in under|in less than|by)\s+(\d*\.?\d+)\s*s(?:ec|econds?)?\b/.exec(wanted)
   if (limit && !rules.some(r => r.deadline <= +limit[1])) out.push(`Goal contradiction: the sentence sets a limit of ${limit[1]} s, but the check does not.`)
