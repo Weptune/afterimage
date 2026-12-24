@@ -71,19 +71,20 @@ def losses(e, i, j, b, parts=False):
         dv = dv.index_add(0, q, sign * (m * J)[on]); dx = dx.index_add(0, q, sign * (m * X)[on])
         dw = dw.index_add(0, q, turn * world(o[:, y:y+3])[on])
         sv = sv.index_add(0, q, ((m * ms)[:, 0] * lv)[on] ** 2); sw = sw.index_add(0, q, (turn[:, 0] * lw[on]) ** 2)
-    free = (b[:, 10] == 0).float()
+    wt = b[:, 13] * S[:, 0].clamp(max=6); wt = wt / wt.sum(); free = (b[:, 10] == 0).float()
+    avg = lambda v: (v * wt).sum()
     ev, ew, ex = (dv - b[:, 0:3]) / S, (dw - b[:, 3:6]) * rad / S, (dx - b[:, 6:9]) * 30 / S
     h = lambda r: (torch.sqrt(1 + (r ** 2).sum(1) / .01) - 1) * .1
-    fit = (h(ev) * free).mean() + .5 * h(ew).mean() + .7 * (h(ex) * free).mean()
+    fit = avg(h(ev) * free) + .5 * avg(h(ew)) + .7 * avg(h(ex) * free)
     nll = lambda r, s2, w: ((r.detach() ** 2).sum(1) / (2 * s2) + 1.5 * torch.log(s2))
     v2 = sv / S[:, 0] ** 2 + 1e-5; w2 = sw * (rad / S)[:, 0] ** 2 + 1e-5
-    spread = (nll(ev, v2, 0).clamp(max=60) * free).mean() + nll(ew, w2, 0).clamp(max=60).mean()
+    spread = avg(nll(ev, v2, 0).clamp(max=60) * free) + avg(nll(ew, w2, 0).clamp(max=60))
     if not parts: return fit + .02 * spread
-    z = lambda r: float((r.pow(2).sum(1).sqrt() * free).mean())
-    zero = h(b[:, 0:3] / S * free[:, None]).mean() + .5 * h(b[:, 3:6] * rad / S).mean() + .7 * h(b[:, 6:9] * 30 / S * free[:, None]).mean()
-    return np.array([float(zero), float(fit), z(ev), float(ew.pow(2).sum(1).sqrt().mean()), z(ex),
-        z(b[:, 0:3] / S), float((b[:, 3:6] * rad / S).pow(2).sum(1).sqrt().mean()), z(b[:, 6:9] * 30 / S),
-        float((((ev ** 2).sum(1) / 3 / v2) * free).sum() / free.sum()), float(((ew ** 2).sum(1) / 3 / w2).mean())])
+    z = lambda r: float(avg(r.pow(2).sum(1).sqrt() * free))
+    zero = avg(h(b[:, 0:3] / S * free[:, None])) + .5 * avg(h(b[:, 3:6] * rad / S)) + .7 * avg(h(b[:, 6:9] * 30 / S * free[:, None]))
+    return np.array([float(zero), float(fit), z(ev), float(avg(ew.pow(2).sum(1).sqrt())), z(ex),
+        z(b[:, 0:3] / S), float(avg((b[:, 3:6] * rad / S).pow(2).sum(1).sqrt())), z(b[:, 6:9] * 30 / S),
+        float(avg(((ev ** 2).sum(1) / 3 / v2) * free)), float(avg((ew ** 2).sum(1) / 3 / w2))])
 
 def export():
     layers = []
@@ -102,7 +103,7 @@ while step < total and time.time() - t0 < a.minutes * 60:
     loss = losses(*batch(np.sort(rng.choice(tr, size)))); opt.zero_grad(); loss.backward()
     nn.utils.clip_grad_norm_(net.parameters(), 1); opt.step(); step += 1
     if step % 1000 == 0:
-        print(step, total, '%.0fs' % (time.time() - t0), 'fit without/with, v/w/x | without net v/w/x | z2', list(np.round(check(), 3).astype(float)), flush=True)
+        print(step, total, '%.0fs' % (time.time() - t0), 'fit without/with, v/w/x | without net v/w/x | z2', [round(float(x), 3) for x in check()], flush=True)
         torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, mean=mean, std=std), ckpt); export()
-print('final' if step >= total else 'paused', step, total, list(np.round(check(), 3).astype(float)), flush=True)
+print('final' if step >= total else 'paused', step, total, [round(float(x), 3) for x in check()], flush=True)
 torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), step=step, mean=mean, std=std), ckpt); export()
