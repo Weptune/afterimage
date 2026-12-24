@@ -1,0 +1,367 @@
+#!/usr/bin/env node
+// Afterimage as a local MCP server over stdio. No network, no dependencies beyond the app's own.
+// Speaks MCP 2026-07-28 (stateless requests, server/discover) and the older initialize handshake,
+// because clients of both kinds are in use. Only protocol messages go to stdout.
+import { Worker } from 'node:worker_threads'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const write = process.stdout.write.bind(process.stdout)
+for (const k of ['log', 'info', 'debug']) console[k] = (...a) => console.error(...a)
+const { safeScene, LIMITS, CHANGES, PRESETS, PROPERTIES } = await import('../engine.mjs')
+const { TOPICS, everything, INSTRUCTIONS } = await import('./guide.mjs')
+
+const MODERN = ['2026-07-28'], LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
+const INFO = { name: 'afterimage', title: 'Afterimage', version: '0.2.0' }
+const META = 'io.modelcontextprotocol/'
+const LINE = 4_000_000, QUEUE = 8, KEEP = 40
+const SOFT = Number(process.env.AFTERIMAGE_SECONDS) || 45 // search time per call, in seconds
+const HARD = SOFT + 60 // then the engine thread is stopped
+const FOLDER = process.env.AFTERIMAGE_DIR || join(homedir(), 'Afterimage')
+const PAGE = fileURLToPath(new URL('../dist/Build-a-world.html', import.meta.url))
+
+const send = m => write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n')
+class Rpc extends Error { constructor(code, message, data) { super(message); Object.assign(this, { code, data }) } }
+
+// ---------- engine thread ----------
+
+let worker, job = 0, running = null
+const queue = []
+function thread() {
+  const w = worker = new Worker(new URL('./worker.mjs', import.meta.url), { stdout: true, stderr: true, resourceLimits: { maxOldGenerationSizeMb: 1024 } })
+  w.stdout.pipe(process.stderr, { end: false })
+  w.stderr.pipe(process.stderr, { end: false })
+  w.on('message', m => {
+    if (w !== worker || m.job !== running?.job) return
+    if (m.progress) return running.progress?.(...m.progress)
+    settle(m.error ? [Error(m.error)] : [null, m.value])
+    if (m.broken) restart()
+  })
+  w.on('error', e => { if (w === worker) { settle([Error('The simulation stopped: ' + e.message)]); restart() } })
+  w.on('exit', () => { if (w === worker) { settle([Error('The simulation stopped.')]); restart() } })
+}
+function restart() {
+  const old = worker
+  thread()
+  old.terminate()
+}
+function settle([error, value]) {
+  if (!running) return
+  const r = running
+  running = null
+  clearTimeout(r.timer)
+  error ? r.reject(error) : r.resolve(value)
+  queueMicrotask(pump)
+}
+function pump() {
+  if (running || !queue.length) return
+  running = queue.shift()
+  running.timer = setTimeout(() => {
+    settle([Error(`Stopped after ${HARD} s. This world is slow to simulate: use fewer moving parts, fewer launches or one "property".`)])
+    restart()
+  }, HARD * 1000)
+  worker.postMessage({ job: running.job, op: running.op, args: running.args })
+}
+function run(op, args, ctx) {
+  if (queue.length >= QUEUE) throw Error('Busy with earlier calls. Wait for them to finish.')
+  return new Promise((resolve, reject) => {
+    const entry = { job: ++job, op, args, resolve, reject, progress: ctx.progress }
+    ctx.stop = () => {
+      const i = queue.indexOf(entry)
+      if (i >= 0) queue.splice(i, 1)
+      else if (running === entry) { settle([Error('Cancelled')]); restart() }
+    }
+    queue.push(entry)
+    pump()
+  })
+}
+
+// ---------- worlds ----------
+
+const worlds = new Map()
+function keep(world) {
+  const id = 'w_' + randomBytes(5).toString('hex')
+  worlds.set(id, { id, launches: [], ...world })
+  if (worlds.size > KEEP) worlds.delete(worlds.keys().next().value)
+  return worlds.get(id)
+}
+function world(id) {
+  const w = worlds.get(id)
+  if (!w) throw Error(`No world "${id}". The server keeps the last ${KEEP} worlds until it restarts. Call build_world again.`)
+  return w
+}
+const forEngine = w => ({ id: w.id, scene: w.scene, sentence: w.sentence })
+function launchOf(w, ref) {
+  if (Array.isArray(ref)) return { velocity: ref }
+  const l = w.launches[Number(String(ref).replace(/^L/i, '')) - 1]
+  if (!l) throw Error(`No launch "${ref}" in this world. ${w.launches.length ? `Known: ${w.launches.map((_, i) => 'L' + (i + 1)).join(', ')}.` : 'Call find_launch first, or give a velocity [x, y, z] in m/s.'}`)
+  return l
+}
+
+// ---------- tools ----------
+
+const str = (description, max = 200) => ({ type: 'string', description, maxLength: max })
+const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false })
+const WORLD = str('World id from build_world, such as w_1a2b3c4d5e')
+const LAUNCH = { description: 'A launch id from find_launch ("L1"), or a velocity [x, y, z] in m/s to test one directly.', anyOf: [{ type: 'string', maxLength: 10 }, { type: 'array', items: { type: 'number', minimum: -1000, maximum: 1000 }, minItems: 3, maxItems: 3 }] }
+const SENTENCE = str("The user's description and goal, word for word, for example \"A ball and a crate 5 m away. Hit the crate.\" Never shorten, correct or complete it.", LIMITS.sentence)
+const SCENE = { type: ['object', 'string'], description: 'The complete afterimage-scene v1 JSON object. Call get_format first to learn it.' }
+const reads = title => ({ title, readOnlyHint: true, openWorldHint: false })
+
+const TOOLS = [
+  {
+    name: 'get_format', title: 'Get the scene format', annotations: reads('Get the scene format'),
+    description: 'How to write a scene: fields, units, placement, goal checks, claims, mechanisms and complete examples. Call this once before the first build_world. With no topic it returns everything.',
+    inputSchema: obj({ topic: { type: 'string', enum: ['all', ...Object.keys(TOPICS)], description: Object.entries(TOPICS).map(([k, t]) => `${k}: ${t.about}`).join('. ') } }),
+    call: ({ topic = 'all' }) => ({ text: topic === 'all' ? everything() : TOPICS[topic].text() }),
+  },
+  {
+    name: 'build_world', title: 'Build a world', annotations: reads('Build a world'),
+    description: `Build a 3D rigid-body world from the user's sentence and the scene you wrote, and check it: no overlaps, at rest for 2 s, every phrase of the sentence measured in the built scene, and a goal that can be tested. Pass the user's exact sentence. Never change the goal, and never make it easier so that it passes. If ready is false, fix each listed problem (it names the part, what was measured and what is wanted) and call again with the same sentence and the whole corrected scene. Tell the user what you assumed and how the goal is checked. Returns a world id, kept until the server restarts (last ${KEEP} worlds).`,
+    inputSchema: obj({ sentence: SENTENCE, scene: SCENE }, ['sentence', 'scene']),
+    call: (a, ctx) => buildTool(a, ctx, true),
+  },
+  {
+    name: 'check_world', title: 'Check a world', annotations: reads('Check a world'),
+    description: 'The full check report. With a world id: every measured claim and the position and size of each part. With sentence and scene: the same checks without keeping the world. Use it to see why a claim fails or to describe the built scene to the user.',
+    inputSchema: obj({ world: WORLD, sentence: SENTENCE, scene: SCENE }),
+    async call(a, ctx) {
+      if (a.world === undefined) {
+        if (a.sentence === undefined || a.scene === undefined) throw Error('Give a world id, or both sentence and scene.')
+        return buildTool(a, ctx, false)
+      }
+      const w = world(a.world), { result } = await run('build', { ...forEngine(w), detail: true }, ctx)
+      return { world: w.id, sentence: w.sentence, ...result, launches_found: w.launches.length || undefined }
+    },
+  },
+  {
+    name: 'find_launch', title: 'Find a launch that works', annotations: reads('Find a launch that works'),
+    description: 'Search for a launch velocity that meets the goal. Every launch returned was replayed at 120, 240 and 480 Hz. If none works, it reports the closest miss with measured values: tell the user that none was found in the launches tried, which is not proof that it is impossible. Do not change the goal or the scene to get a pass unless the user asks. Say so when a result depends on the timestep. Can take up to a minute.',
+    inputSchema: obj({
+      world: WORLD,
+      launches: { type: 'integer', minimum: 2, maximum: LIMITS.launches, description: 'How many to try. Default 256. It stops early once three are confirmed.' },
+      seconds: { type: 'integer', minimum: 1, maximum: LIMITS.seconds, description: 'Simulated seconds after the launch, when the goal is judged. Default 4, more if the goal has a deadline.' },
+      user_accepts_mismatch: { type: 'boolean', description: 'Only true after the user has seen the listed problems and said to go on with a scene that differs from their sentence.' },
+    }, ['world']),
+    async call({ world: id, user_accepts_mismatch: accepted, ...a }, ctx) {
+      const w = world(id)
+      if (!w.ready && !accepted) throw Error(`${id} is not ready: ${w.problems.length} open problem${w.problems.length === 1 ? '' : 's'} (${w.problems.map(p => p.kind).join(', ')}). Fix the scene with build_world. If it cannot match the sentence, show the user the problems and set user_accepts_mismatch only if they agree.`)
+      const { result, launches } = await run('search', { world: forEngine(w), limit: SOFT, ...a }, ctx)
+      const first = w.launches.length + 1
+      w.launches.push(...launches)
+      result.launches = result.launches.map((l, i) => ({ launch: 'L' + (first + i), ...l }))
+      if (!w.ready) result.not_as_asked = w.problems.map(p => p.kind + ': ' + (p.phrase ?? p.words?.join(', ') ?? p.measured ?? p.fix)).slice(0, 6)
+      return { ...result, next: result.found ? 'Tell the user the slowest launch (first). Then what_if, find_flip or open_in_app.' : 'Tell the user no launch was found, with the closest miss. Offer more launches (up to 512) or more seconds.' }
+    },
+  },
+  {
+    name: 'what_if', title: 'Change one thing', annotations: reads('Change one thing'),
+    description: 'Replay the same launch after changing one thing, and compare: outcome before and after, the first moment the paths differ, the first contact that differs, and whether the three timesteps agree. If they disagree, tell the user the answer depends on the timestep and is not reliable.',
+    inputSchema: obj({
+      world: WORLD, launch: LAUNCH,
+      change: {
+        ...obj({
+          kind: { type: 'string', enum: [...CHANGES, ...PRESETS], description: 'gravity (value in m/s2, Moon 1.62, Mars 3.71). mass (value in kg, of "part" or the launched object). friction, bounce (value multiplies every surface, or sets one "part" from 0 to 1). wind (value in m/s2, sideways +z unless the scene has wind). move ("part" and "by"). remove ("part"). The others switch parts of a scene off or add a pillar in the way.' },
+          value: { type: 'number' }, part: str('Part id'),
+          by: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'Metres [x, y, z]' },
+        }, ['kind']), description: 'Exactly one change',
+      },
+    }, ['world', 'launch', 'change']),
+    async call({ world: id, launch, change }, ctx) {
+      const w = world(id)
+      return { launch, ...(await run('whatif', { world: forEngine(w), launch: launchOf(w, launch), change }, ctx)).result }
+    },
+  },
+  {
+    name: 'find_flip', title: 'Find what flips the outcome', annotations: reads('Find what flips the outcome'),
+    description: 'Find the smallest tested change to a property that turns this launch from working to failing, or the reverse. Both sides are replayed at 120, 240 and 480 Hz. Reports "no flip" with the range tested. Name one property if you can: all of them can take a minute.',
+    inputSchema: obj({ world: WORLD, launch: LAUNCH, property: { type: 'string', enum: PROPERTIES, description: 'gravity, mass (of the launched object), friction or bounce (a factor on every surface), wind, or obstacle_pos (sideways shift of the main obstacle). Leave out to test all.' } }, ['world', 'launch']),
+    async call({ world: id, launch, property }, ctx) {
+      const w = world(id)
+      return { launch, ...(await run('flip', { world: forEngine(w), launch: launchOf(w, launch), property, limit: SOFT }, ctx)).result }
+    },
+  },
+  {
+    name: 'open_in_app', title: 'Open in the Afterimage app', annotations: { title: 'Open in the Afterimage app', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    description: `Write files the user can open to see the world in 3D. Gives a web page that opens the app offline with the sentence and scene filled in (the user reviews the checks and presses Build & search), and a small .afterimage file for the app's Open button, with the launch already set so Play shows it. This server cannot open a window itself: give the user the file path. Files go to ${process.env.AFTERIMAGE_DIR ? 'the configured folder' : 'the Afterimage folder in their home folder'}.`,
+    inputSchema: obj({ world: WORLD, launch: LAUNCH }, ['world']),
+    async call({ world: id, launch }, ctx) {
+      const w = world(id), l = launch === undefined ? w.launches[0] : launchOf(w, launch)
+      const { text } = await run('file', { world: forEngine(w), launch: l }, ctx)
+      return saveFiles(w, l, text)
+    },
+  },
+]
+
+async function buildTool({ sentence, scene }, ctx, store) {
+  let clean
+  try { clean = safeScene(scene) } catch (e) { return { ready: false, problems: [{ kind: 'input', fix: e.message }], failed: true } }
+  const w = store ? keep({ sentence, scene: clean }) : null
+  let answer
+  try { answer = await run('build', { id: w?.id, scene: clean, sentence, detail: !store }, ctx) }
+  catch (e) { if (w) worlds.delete(w.id); throw e }
+  const { result, built } = answer
+  if (w && built) Object.assign(w, { ready: result.ready, problems: result.problems ?? [], name: result.name })
+  else if (w) worlds.delete(w.id)
+  const next = !store ? undefined
+    : result.ready ? 'find_launch' + (result.check_written_by === 'you' ? '. You wrote the goal check: tell the user what it tests, in their words.' : '')
+      : result.problems.some(p => p.kind === 'unsupported') ? 'Tell the user what cannot be simulated and ask what they want instead.'
+        : 'Fix the problems and call build_world again with the same sentence and the whole scene.'
+  return { ...(w && built ? { world: w.id } : {}), ...result, next, failed: !built }
+}
+
+function saveFiles(w, launch, text) {
+  mkdirSync(FOLDER, { recursive: true })
+  // The name comes from the scene, so keep only letters and digits.
+  const base = join(FOLDER, (String(w.name).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'World') + '-' + w.id.slice(2, 8))
+  writeFileSync(base + '.afterimage', text)
+  const out = { world: w.id, world_file: base + '.afterimage', world_file_help: `In Afterimage choose Open and pick this file. ${launch ? 'The launch is set: press Space or Play to watch it.' : 'No launch is set yet.'}` }
+  if (!existsSync(PAGE)) return { ...out, page: null, page_help: 'The app has not been built, so no page was written. Run "npm run build" in the sandbox folder first.' }
+  const fill = JSON.stringify({ sentence: w.sentence, scene: JSON.stringify(w.scene, null, 2) }).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
+  // Types the sentence and the scene into the app's own dialog, as a person pasting them would.
+  const script = `<script>(()=>{const a=${fill};let n=0;const t=setInterval(()=>{const d=document.getElementById('builder'),i=document.getElementById('worldText');if(++n>600)clearInterval(t);if(!d||!d.open||!i)return;clearInterval(t);for(const v of [a.sentence,a.scene]){i.value=v;i.dispatchEvent(new Event('paste'));i.dispatchEvent(new Event('input'))}},100)})()</script>`
+  const html = readFileSync(PAGE, 'utf8'), at = html.lastIndexOf('</body>')
+  writeFileSync(base + '.html', at < 0 ? html + script : html.slice(0, at) + script + html.slice(at))
+  return { ...out, page: base + '.html', page_link: pathToFileURL(base + '.html').href, page_help: 'Open this page in a browser. It is the whole app (about 10 MB) and works offline. The user checks the scene and presses Build & search.' }
+}
+
+// The part of JSON Schema that the tools above use.
+function check(schema, v, path) {
+  if (schema.anyOf) {
+    const errors = schema.anyOf.map(s => check(s, v, path))
+    return errors.includes(null) ? null : errors[Array.isArray(v) ? errors.length - 1 : 0]
+  }
+  const types = [].concat(schema.type ?? [])
+  const is = { object: v !== null && typeof v === 'object' && !Array.isArray(v), array: Array.isArray(v), string: typeof v === 'string', number: Number.isFinite(v), integer: Number.isInteger(v), boolean: typeof v === 'boolean' }
+  if (types.length && !types.some(t => is[t])) return `${path} must be ${types.join(' or ')}.`
+  if (schema.enum && !schema.enum.includes(v)) return `${path} is ${JSON.stringify(v).slice(0, 60)}. Use one of: ${schema.enum.join(', ')}.`
+  if (v < schema.minimum || v > schema.maximum) return `${path} is ${v}. Use ${schema.minimum} to ${schema.maximum}.`
+  if (typeof v === 'string' && v.length > schema.maxLength) return `${path} is ${v.length} characters long. The limit is ${schema.maxLength}.`
+  if (is.array) {
+    if (v.length < schema.minItems || v.length > schema.maxItems) return `${path} needs ${schema.minItems} numbers.`
+    for (const [i, x] of v.entries()) { const e = schema.items && check(schema.items, x, `${path}[${i}]`); if (e) return e }
+  }
+  if (is.object && schema.properties) {
+    for (const k of schema.required ?? []) if (v[k] === undefined) return `${path === 'arguments' ? '' : path + '.'}${k} is missing.`
+    for (const [k, x] of Object.entries(v)) {
+      if (!Object.hasOwn(schema.properties, k)) return `Unknown argument "${k.slice(0, 40)}". Use: ${Object.keys(schema.properties).join(', ')}.`
+      const e = check(schema.properties[k], x, path === 'arguments' ? k : `${path}.${k}`)
+      if (e) return e
+    }
+  }
+  return null
+}
+
+const said = (text, isError) => ({ content: [{ type: 'text', text }], isError: Boolean(isError) })
+async function callTool({ name, arguments: args = {} }, ctx) {
+  const tool = TOOLS.find(t => t.name === name)
+  if (!tool) throw new Rpc(-32602, `Unknown tool: ${String(name).slice(0, 60)}`)
+  const wrong = check(tool.inputSchema, args, 'arguments')
+  if (wrong) return said(wrong, true)
+  try {
+    const { text, failed, ...result } = await tool.call(args, ctx)
+    return said(text ?? JSON.stringify(result), failed)
+  } catch (e) {
+    return said(e.message, true)
+  }
+}
+
+// ---------- protocol ----------
+
+const cached = { ttlMs: 3_600_000, cacheScope: 'public' }
+const resource = k => ({ uri: 'afterimage://' + k.replace('_', '-'), name: k, title: TOPICS[k].title, description: TOPICS[k].about, mimeType: 'text/plain' })
+const listed = {
+  'tools/list': () => ({ tools: TOOLS.map(({ call, ...t }) => t) }),
+  'resources/list': () => ({ resources: Object.keys(TOPICS).map(resource) }),
+  'resources/templates/list': () => ({ resourceTemplates: [] }),
+  'resources/read': ({ uri }, modern) => {
+    const k = Object.keys(TOPICS).find(x => resource(x).uri === uri)
+    if (!k) throw new Rpc(modern ? -32602 : -32002, 'Resource not found', { uri: String(uri).slice(0, 200) })
+    return { contents: [{ uri, mimeType: 'text/plain', text: TOPICS[k].text() }] }
+  },
+}
+const capabilities = { tools: {}, resources: {} }
+
+async function answer(method, params, ctx) {
+  const meta = params._meta ?? {}, version = meta[META + 'protocolVersion']
+  const modern = version !== undefined
+  const done = r => modern ? { resultType: 'complete', ...r, _meta: { [META + 'serverInfo']: INFO } } : r
+  if (modern) {
+    if (!MODERN.includes(version)) throw new Rpc(-32022, 'Unsupported protocol version', { supported: MODERN, requested: String(version).slice(0, 40) })
+    const c = meta[META + 'clientCapabilities']
+    if (!c || typeof c !== 'object') throw new Rpc(-32602, `Missing _meta["${META}clientCapabilities"]`)
+    if (method === 'server/discover') return done({ supportedVersions: MODERN, capabilities, instructions: INSTRUCTIONS, ...cached })
+  } else {
+    if (method === 'initialize') return { protocolVersion: LEGACY.includes(params.protocolVersion) ? params.protocolVersion : LEGACY[0], capabilities, serverInfo: INFO, instructions: INSTRUCTIONS }
+    if (method === 'ping') return {}
+    if (method === 'server/discover') throw new Rpc(-32602, `Missing _meta["${META}protocolVersion"]`)
+  }
+  if (Object.hasOwn(listed, method)) return done({ ...listed[method](params, modern), ...(modern ? cached : {}) })
+  if (method === 'tools/call') {
+    if (typeof params.name !== 'string') throw new Rpc(-32602, 'tools/call needs a tool name')
+    return done(await callTool(params, ctx))
+  }
+  throw new Rpc(-32601, `Unknown method: ${method.slice(0, 60)}`)
+}
+
+const active = new Map()
+async function receive(line) {
+  let m
+  try { m = JSON.parse(line) } catch { return send({ error: { code: -32700, message: 'Parse error: expected one JSON-RPC message per line' } }) }
+  const id = m?.id, hasId = typeof id === 'string' || Number.isInteger(id)
+  if (!m || typeof m !== 'object' || Array.isArray(m) || m.jsonrpc !== '2.0' || (m.method !== undefined && typeof m.method !== 'string'))
+    return send({ ...(hasId ? { id } : {}), error: { code: -32600, message: 'Invalid request' } })
+  if (m.method === undefined) return // a response, but this server never asks anything
+  const params = m.params && typeof m.params === 'object' && !Array.isArray(m.params) ? m.params : {}
+  if (!Object.hasOwn(m, 'id')) {
+    if (m.method === 'notifications/cancelled') {
+      const ctx = active.get(params.requestId)
+      if (ctx) { ctx.cancelled = true; ctx.stop?.() }
+    }
+    return
+  }
+  if (!hasId || active.has(id)) return send({ ...(hasId ? { id } : {}), error: { code: -32600, message: hasId ? 'This request id is already in use' : 'The request id must be a string or an integer' } })
+  const token = params._meta?.progressToken
+  const ctx = { progress: token === undefined ? null : (progress, total) => { if (!ctx.cancelled) send({ method: 'notifications/progress', params: { progressToken: token, progress, total } }) } }
+  active.set(id, ctx)
+  let reply
+  try { reply = { id, result: await answer(m.method, params, ctx) } }
+  catch (e) {
+    if (!(e instanceof Rpc)) console.error(e)
+    reply = { id, error: e instanceof Rpc ? { code: e.code, message: e.message, ...(e.data ? { data: e.data } : {}) } : { code: -32603, message: 'Internal error' } }
+  }
+  active.delete(id)
+  if (!ctx.cancelled) send(reply)
+  if (closing && !active.size) process.exit(0)
+}
+
+process.on('uncaughtException', e => console.error(e))
+process.on('unhandledRejection', e => console.error(e))
+process.stdout.on('error', () => process.exit(0)) // the client went away
+
+let buffer = '', skipping = false, closing = false
+thread()
+process.stdin.setEncoding('utf8')
+process.stdin.on('data', chunk => {
+  const lines = (buffer + chunk).split('\n')
+  buffer = lines.pop()
+  for (const line of lines) {
+    if (skipping) skipping = false
+    else if (line.length > LINE) tooLong()
+    else if (line.trim()) receive(line)
+  }
+  if (buffer.length > LINE) {
+    if (!skipping) tooLong()
+    skipping = true
+    buffer = ''
+  }
+})
+const tooLong = () => send({ error: { code: -32600, message: `Message longer than ${LINE} characters` } })
+process.stdin.on('end', () => {
+  closing = true
+  if (!active.size) process.exit(0)
+  setTimeout(() => process.exit(0), 5000)
+})
