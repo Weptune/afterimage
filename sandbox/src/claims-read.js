@@ -68,7 +68,7 @@ const ARRANGE = Object.assign(Object.create(null), { stack: 'stack', pile: 'stac
 const LOOSE = new Set('set group bunch collection cluster number series'.split(' '))
 const CONNECT = new Set(('a an the and or but with of in on at to from by for is are was were be been being has have had there here it its them they their this that these those which who where so as than then '
   + 'just very also build make create place put add scene world setup each some any all every do does can could will should must want get please me i we you now').split(' '))
-const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue'.split(' '))
+const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
 // Nouns about place or measure, never objects of their own.
 const ABSTRACT = new Set('top bottom edge end side middle centre center front back foot left right distance height width length depth size radius diameter mass weight angle degree gravity air way space section gap surface launch shape corner time second kind part'.split(' '))
 const RELATIONS = new Map(Object.entries({

@@ -1000,21 +1000,23 @@ Rules:
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
 
-export const CLAIMS_REFERENCE = `Verifiable "claims" array (REQUIRED so Afterimage can measure your scene against the user's sentence):
-Quote each physical phrase from the user's scene sentence and link the exact part ID(s), count, relation, size, distance, angle, gravity, wind, or opening that satisfy it. Every number and object in the sentence must be covered by a claim whose numbers match the phrase!
-Examples:
-  {"phrase":"three hurdles between a ball and a crate", "parts":["hurdle_1","hurdle_2","hurdle_3"], "count":3, "relation":"between", "of":["ball","crate"]}
-  {"phrase":"a step 40 cm high", "parts":["step"], "size":{"axis":"y","value":0.4}}
-  {"phrase":"a crate 8 m away", "parts":["crate"], "distance":{"from":"ball","value":8}}
-  {"phrase":"a ball inside the ring", "parts":["ball"], "relation":"inside", "of":["ring_1","ring_2","ring_3","ring_4","ring_5","ring_6","ring_7","ring_8"]}
-  {"phrase":"a plate and two forks sitting on a table", "parts":["plate","fork_1","fork_2"], "count":3, "relation":"on", "of":"tbl.top"}
-  {"phrase":"no goalkeeper", "count":0, "relation":"absent"}
-Supported claim relations: on, on_top_of, on_floor, on_slope, at_top_of, at_bottom_of, between, in_front_of, behind, inside, outside, above, hanging_above, below, next_to, leaning_on, stacked, across, on_far_side, around_corner, absent.
-- Name each part with the word the user used ("Table", not "Box 3"). A claim about one part fails when its name does not match the phrase.
-- Every placement word in a phrase (on top of, behind, in front of, between, inside, above, under, next to, leaning) needs a matching "relation".
-- "tol" can only make a check stricter. A looser value is ignored.
-- goal_checks must look at the object the goal names and test its verb: "knock over" needs topple, "off the table" needs offSupport, "hit" needs hit.
-- Parts that no claim mentions are listed to the user, so add only what the scene needs.`
+export const CLAIMS_REFERENCE = `"claims" array (REQUIRED). It only tells Afterimage WHICH parts each phrase means:
+  {"phrase":"three hurdles", "parts":["hurdle_1","hurdle_2","hurdle_3"]}
+  {"phrase":"a kitchen table", "parts":["tbl"]}            (a whole group by its id)
+  {"phrase":"a crate 8 m from the ball", "parts":["crate"], "of":["ball"]}
+Quote the phrase word for word from the user's scene sentence and list every part it means. One claim per object.
+Afterimage reads the sentence itself and measures the built scene. It does not use counts, sizes, relations or tolerances written in a claim, so claims cannot make a wrong scene pass. It measures:
+- how many (each part counts once, copies in the same place do not count, "crates" means at least 2)
+- sizes (tall = height, wide, long, thick, radius), distances (from the object the sentence names, else from the launch object), angles, mass in kg, colour, gravity, wind strength and direction
+- placement: on, in, inside, above, under, between, behind, in front of, next to, near, left of, right of, against, across, at the top, bottom, edge or end
+- stack, row, ring and grid shapes, and words such as hanging, swinging, moving, spinning, leaning, tilted, heavy, tall, icy, bouncy
+- shape: a ball is a ball, a crate is a box, a wall stands on the floor, a table has a top on legs, a hoop or doorway has an opening with a frame around it
+Rules:
+- Name each part with the word the user used ("Table", not "Box 3").
+- Things rest on something. Only leave a part in the air when the sentence says so, and hold it with a post, beam or joint.
+- Fixed parts must not run into each other.
+- goal_checks must test what the goal sentence says, as strictly: "all" means every one, "knock over" needs topple, "off the table" needs offSupport, "within 1 s" needs a deadline, "without touching" needs avoid for each such object.
+- Parts that the sentence does not mention are listed to the user as not checked, so add only what the scene needs.`
 
 export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line each; use part IDs or opening IDs, keep user's exact sentence in "goal"):
 - hit:           {"kind":"hit", "target":"target_id", "via?":"relay_id", "after?":"earlier_id", "deadline?":4}
