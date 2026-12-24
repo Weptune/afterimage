@@ -32,7 +32,7 @@ export const NOUNS = new Map([
   ...S('Box Ramp', .5, 40, 'staircase stair stairway', { many: true, flat: true, steps: true }),
   ...S('Box Cylinder', .5, 30, 'seesaw', { many: true, joint: true, flat: true }),
   ...S('Box Cylinder Ball', .2, 30, 'pendulum windmill turnstile', { many: true, joint: true }),
-  ...S('Box Cylinder', .3, 60, 'hoop goal tunnel arch archway doorway pocket slot letterbox window opening hole net', { many: true, open: true }),
+  ...S('Box Cylinder', .3, 60, 'hoop goal tunnel arch archway doorway pocket slot letterbox window opening net', { many: true, open: true }),
   ...S('Box Cylinder', .1, 60, 'bucket bin basket container bowl pen cage', { many: true, hollow: true }),
   ...S('Box Cylinder', .8, 200, 'room corridor maze hallway house arena', { many: true, hollow: true }),
   ...S('Box Cylinder', .3, 10, 'trampoline', { many: true, springy: true, flat: true }),
@@ -92,7 +92,7 @@ const DIMS = Object.assign(Object.create(null), {
   tall: 'height', high: 'height', height: 'height', tallness: 'height', wide: 'width', width: 'width', long: 'length', length: 'length', thick: 'thickness', thickness: 'thickness', deep: 'depth', depth: 'depth', diameter: 'diameter', radius: 'radius', across: 'diameter',
 })
 const PLANETS = Object.assign(Object.create(null), { moon: 1.62, lunar: 1.62, mars: 3.71, martian: 3.71, earth: 9.81, jupiter: 24.79, venus: 8.87, mercury: 3.7, saturn: 10.44, titan: 1.35, space: 0 })
-const IRREGULAR = Object.assign(Object.create(null), { shelves: 'shelf', people: 'person', leaves: 'leaf', boxes: 'box', dominoes: 'domino', dominos: 'domino', men: 'man', buses: 'bus', discs: 'disc' })
+const IRREGULAR = Object.assign(Object.create(null), { shelves: 'shelf', people: 'person', leaves: 'leaf', boxes: 'box', dominoes: 'domino', dominos: 'domino', men: 'man', buses: 'bus', discs: 'disc', sizes: 'size' })
 
 export function singularize(word) {
   const s = String(word ?? '').toLowerCase()
@@ -194,9 +194,9 @@ export function readSentence(text) {
       }
       if (ARRANGE[singularize(w)] && (t(i + 1) === 'of' || t(i + 1) === 'shaped')) { m.arrange = { kind: ARRANGE[singularize(w)], count: m.count, ...span(i, i + 1) }; m.count = null; i += 2; continue }
       if (LOOSE.has(w) && t(i + 1) === 'of') { i += 2; continue }
-      if (!w || /[^a-z']/.test(w) || CONNECT.has(w) || /^(?:weighing|measuring|spaced|pushing|blowing)$/.test(w) || POSE.has(w)) break
+      if (!w || /[^a-z']/.test(w) || CONNECT.has(w) || /^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(w) || POSE.has(w)) break
       if (COLOURS.has(w)) { m.facts.push({ kind: 'colour', word: w, ...span(i, i + 1) }); i++; continue }
-      const follows = t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && !readNumber(k, i + 1)
+      const follows = t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && !readNumber(k, i + 1)
       if (QUALITIES.has(w) && more) { m.facts.push({ kind: 'quality', word: w, ...span(i, i + 1) }); i++; continue }
       if (MOTION[w]) { if (!more) break; m.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); i++; continue }
       if (lookup(RELATIONS, k, i)) break
@@ -266,6 +266,7 @@ export function readSentence(text) {
       const g = readMeasure(k, i)
       if (g?.kind === 'accel') { out.gravity = { value: g.value, ...span(i, g.next) }; mark(i, i = g.next); if (t(i) === 'gravity') mark(i, ++i); pending = null; continue }
     }
+    if (/^(?:a|an|the)$/.test(w) && /^(?:wind|crosswind|headwind|tailwind|updraft|breeze|gust|gale)$/.test(t(/^(?:strong|gentle|light|weak)$/.test(t(i + 1) ?? '') ? i + 2 : i + 1) ?? '')) { mark(i, ++i); if (!/wind|draft|breeze|gust|gale/.test(t(i))) mark(i, ++i); continue }
     if (/^(?:wind|windy|crosswind|headwind|tailwind|updraft|breeze|gust|gale)$/.test(w)) {
       const before = t(i - 1), near = k.slice(i, i + 7).map(x => x.t)
       const way = near.find((x, n) => /^(?:left|right|up|upward|upwards|down|downward)$/.test(x) && !near.slice(0, n).includes(','))
@@ -340,6 +341,7 @@ export function readSentence(text) {
     }
     if (last && (w === 'in') && (ARRANGE[t(i + 1)] || (/^(?:a|an)$/.test(t(i + 1) ?? '') && (ARRANGE[t(i + 2)] || ARRANGE[t(i + 3)])))) {
       const at = ARRANGE[t(i + 1)] ? i + 1 : ARRANGE[t(i + 2)] ? i + 2 : i + 3
+      if (last.arrange && ARRANGE[t(at)] === last.arrange.kind) { mark(i, i = at + 1); continue }
       if (at === i + 3 && !/^(?:straight|curved|curving|long|single|circular)$/.test(t(i + 2))) { /* not an arrangement */ } else if (t(at + 1) !== 'of') {
         last.arrange = { kind: ARRANGE[t(at)], curved: /^curv/.test(t(at - 1)), ...span(i, at + 1) }; mark(i, i = at + 1); continue
       }
@@ -348,7 +350,12 @@ export function readSentence(text) {
       const e = lookup(new Map([['on top of each other', 1], ['on each other', 1], ['on top of one another', 1]]), k, i, 5)
       last.arrange = { kind: 'stack', ...span(i, e.next) }; mark(i, i = e.next); continue
     }
+    if (MOTION[w] === 'stacked' && last && !joined) { last.arrange ??= { kind: 'stack', ...span(i, i + 1) }; mark(i, ++i); continue }
     if (MOTION[w] && last && !joined) { last.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); mark(i, ++i); continue }
+    if (/^(?:made|built)$/.test(w) && last && /^(?:of|from)$/.test(t(i + 1) ?? '')) {
+      const o = readObject(i + 2)
+      if (o) { const whole = last; whole.madeOf = add(o); mark(i, o.next); last = o.plural || o.count ? whole : whole.madeOf; i = o.next; continue }
+    }
     if (POSE.has(w) && last) { posed = true; mark(i, ++i); continue }
     const rel = lookup(RELATIONS, k, i)
     if (rel && !(rel.key === 'to' && !last)) {
@@ -356,9 +363,8 @@ export function readSentence(text) {
       let next = rel.next
       const it = /^(?:it|them|each other|itself)$/.test(t(next) ?? '')
       if (it) {
-        const two = t(next) === 'them' && rel.code === 'between'
-        const others = out.mentions.filter(m => m !== subject)
-        if (subject) link(rel.code ?? rel.key, subject, two ? others.at(-2) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any'), span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two })
+        const others = out.mentions.filter(m => m !== subject), two = t(next) === 'them' && rel.code === 'between' && !(others.at(-1)?.count.n > 1)
+        if (subject) link(rel.code ?? rel.key, subject, two ? others.at(-2) ?? null : rel.code === 'between' ? others.at(-1) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any'), span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two && others.length > 1 })
         mark(i, i = next + 1); continue
       }
       const o = readObject(next)
