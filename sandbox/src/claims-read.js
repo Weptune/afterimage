@@ -39,7 +39,7 @@ export const NOUNS = new Map([
   ...S('Box Cylinder', .3, 10, 'trampoline', { many: true, springy: true, flat: true }),
   // Everyday things. A plain shape stands in for them, so only the name, the size and the place are measured.
   ...S('Ball', .04, 3, 'cannonball beachball', { stand: true }),
-  ...S(ANY, .03, 8, 'lamp lantern bell gong vase candle goblet statue trophy anvil cake apple egg hat bag sack sign buoy pot jar jug kettle lid gift urn clock mirror radio television laptop piano keg toolbox gnome snowman duck flag beacon doll helmet lunchbox bucketlid cannon loaf melon pumpkin coconut lemon turnip cork iceberg wreath cushion', { stand: true }),
+  ...S(ANY, .03, 8, 'lamp lantern bell gong vase candle goblet statue trophy anvil cake apple egg hat bag sack sign buoy pot jar jug kettle lid gift urn clock mirror radio television laptop piano keg toolbox gnome snowman duck flag beacon doll helmet lunchbox bucketlid cannon loaf melon pumpkin coconut lemon turnip cork iceberg wreath cushion switch lever bracket dice die skull shield barbell dumbbell basin birdhouse bollard bust candlestick chandelier crown figurine fountain hammer haystack heater hydrant jewel kennel ladle letter mailbox mallet mushroom nest pear pawn pear pillow plant potato printer rattle rug satellite scarecrow sculpture shoe snail speaker sponge stump teapot tent tomato totem tub turret umbrella wagon whistle wok lunchbox parasol sandcastle signpost postbox', { stand: true }),
   ...S(ANY, .1, 30, 'raft boat ship canoe tree', { stand: true, flat: true }),
   ...S('Box', .1, 8, 'pallet cupboard bookcase drawer', { flat: true }),
   ...S('Box Cylinder', .2, 40, 'pad', { flat: true }),
@@ -67,9 +67,9 @@ export const sameNoun = (a, b) => a === b || SAME.some(g => g.has(a) && g.has(b)
 const NUM = Object.assign(Object.create(null), Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ').map((w, i) => [w, i])),
   { thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, both: 2 })
 export const COLOURS = new Set('red orange yellow green teal blue purple pink black gray grey white'.split(' '))
-export const QUALITIES = new Set('tall high low short long wide narrow thin thick heavy light small tiny little large big huge giant icy slippery bouncy steep fixed static movable dynamic upright'.split(' '))
+export const QUALITIES = new Set('tall high low short long wide narrow thin thick heavy light small tiny little large big huge giant icy slippery bouncy sticky steep fixed static movable dynamic upright'.split(' '))
 const MOTION = Object.assign(Object.create(null), {
-  hanging: 'hanging', hangs: 'hanging', hang: 'hanging', hung: 'hanging', suspended: 'hanging', dangling: 'hanging', dangles: 'hanging', dangle: 'hanging', patrols: 'moving', patrol: 'moving', slides: 'moving', shuttles: 'moving', glides: 'moving', gliding: 'moving', travels: 'moving', float: 'floating', drifting: 'floating', drifts: 'floating', swing: 'swinging', spin: 'spinning', roll: 'rolling', move: 'moving', slide: null,
+  hanging: 'hanging', hangs: 'hanging', hang: 'hanging', hung: 'hanging', suspended: 'hanging', dangling: 'hanging', dangles: 'hanging', dangle: 'hanging', patrols: 'moving', patrol: 'moving', slides: 'moving', shuttles: 'moving', glides: 'moving', gliding: 'moving', travels: 'moving', float: 'floating', drifting: 'floating', drifts: 'floating', hovers: 'floating', hovering: 'floating', swing: 'swinging', spin: 'spinning', roll: 'rolling', move: 'moving', slide: null,
   swinging: 'swinging', swings: 'swinging', hinged: 'swinging', moving: 'moving', moves: 'moving', sliding: 'moving', patrolling: 'moving', oscillating: 'moving',
   spinning: 'spinning', spins: 'spinning', rotating: 'spinning', rolling: 'rolling', rolls: 'rolling', falling: 'falling', falls: 'falling', dropping: 'falling', flying: 'moving',
   floating: 'floating', floats: 'floating', leaning: 'leaning', leans: 'leaning', tilted: 'tilted', sloped: 'tilted', slanted: 'tilted', angled: 'tilted', inclined: 'tilted', stacked: 'stacked', piled: 'stacked',
@@ -80,7 +80,7 @@ const ARRANGE = Object.assign(Object.create(null), { stack: 'stack', pile: 'stac
 const LOOSE = new Set('set group bunch collection cluster number series team flight pack box'.split(' '))
 const CONNECT = new Set(('a an the and or but with of in on at to from by for is are was were be been being has have had there here it its them they their this that these those which who where so as than then '
   + 'just very also build make create place put add scene world setup each some any all every do does can could will should must want get please me i we you now both picture imagine suppose think say consider something thing things it\'s have see just slightly simply only either').split(' '))
-const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice conveyor launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
+const GLUE = new Set('kitchen bowling pool pinball snooker basketball football wrecking dining coffee tennis hockey ice tin curling conveyor launch starting office garden picnic soccer billiard toy cargo shipping traffic demolition golf cue stop finish'.split(' '))
 // Nouns about place or measure, never objects of their own.
 const ABSTRACT = new Set('top bottom edge end side middle centre center front back foot left right distance height width length depth size radius diameter mass weight angle degree gravity air way space section gap surface launch shape corner time second kind part square pattern pair arrangement start beginning half rest row line meter metre foot inch pound gram kilogram newton moment time while bit lot way other one it them further farther ground height'.split(' '))
 const RELATIONS = new Map(Object.entries({
@@ -108,11 +108,21 @@ const IRREGULAR = Object.assign(Object.create(null), { shelves: 'shelf', people:
 export function singularize(word) {
   const s = String(word ?? '').toLowerCase()
   if (IRREGULAR[s]) return IRREGULAR[s]
+  return joinedNoun(oneOf(s))
+}
+// "sandbag" is a bag and "flowerpot" is a pot.
+const joinedNoun = s => {
+  if (s.length < 6 || NOUNS.has(s) || DEVICES.has(s) || /^(?:cardboard|toucan|elephant)$/.test(s)) return s
+  for (let n = s.length - 3; n >= 3; n--) if (NOUNS.has(s.slice(-n))) return s.slice(-n)
+  return s
+}
+function oneOf(s) {
   if (s.endsWith('ies') && s.length > 4) return s.slice(0, -3) + 'y'
   if (s.length > 4 && /(?:ch|sh|x|z|ss)es$/.test(s)) return s.slice(0, -2)
   if (s.length > 3 && s.endsWith('s') && !/(?:ss|us|is)$/.test(s)) return s.slice(0, -1)
   return s
 }
+export const isPlural = w => (IRREGULAR[w] ?? oneOf(w)) !== w
 export const wordsOf = text => String(text ?? '').slice(0, 200).toLowerCase().split(/[^a-z]+/).filter(Boolean).map(singularize)
 
 export function tokenize(text) {
@@ -204,10 +214,12 @@ const PHRASES = [
   ['', String.raw`\b(?:up|open)\b(?= \.|$| ,)`, /\b(?:touching|pressing|hitting|pushing|button|switch)\b/],
   ['after', String.raw`\b(?:and )?(?:(?:is|gets|are) )?(let go|released|lets go|drops|dropped|falls|opens|starts|turns on|switches on|breaks|snaps)(?: by itself)? (?:after|at|in) ${MEASURE}`, null, 'time'],
   ['path', String.raw`\b(?:from )?(side to side|left and right|left to right|back and forth|to and fro|up and down)\b`, null],
-  ['slope', String.raw`\b(?:sloping|going|leading|running|rising|descending|climbing|slopes|leads|goes)(?: (up|down|upwards?|downwards?))\b`, /\b(?:ramp|slope|hill|stair|staircase|stairs|steps|slide)\b/],
+  ['slope', String.raw`\b(?:sloping|going|leading|running|rising|descending|climbing|slopes?|leads?|goes|climbs?)(?: (up|down|upwards?|downwards?))\b`, /\b(?:ramp|slope|hill|stair|staircase|stairs|steps|slide)\b/],
   ['farther', String.raw`${MEASURE} (?:further|farther) (?:away )?(?:from|behind|than|along|back|on|down|up)\b`, null, 'length'],
   ['still', String.raw`\b(?:still|calm|standing)(?= (?:water|pool|pond|lake))`, null],
   ['current', String.raw`\b(?:with |that has )?(?:an? )?(?:[a-z]+ )?current(?: of ${MEASURE})?`, null, 'speed'],
+  ['current', String.raw`\b(?:that |which )?(?:flows|flowing|streams)(?: gently| slowly| quickly| fast)?(?: at)?(?: a speed of)?(?: ${MEASURE})?`, /\b(?:river|stream|water|canal|pool)\b/, 'speed'],
+  ['beside', String.raw`\bside by side\b`, null],
   ['ratio', String.raw`\b(${NUMBER}|twice) (?:times )?(?:as )?(heavy|heavier|tall|taller|high|higher|long|longer|wide|wider|big|bigger)(?: as| than)`, /\b(?:times|twice)\b/],
   ['connect', String.raw`\b(connects|joins|links|ties|holds|fastens|attaches)\b(?= )`, /\b(?:rope|string|chain|cord|cable|spring|bungee|hinge)\b/],
   ['further', String.raw`\b(?:further|farther) (?:back|away|behind|along)\b`, null],
@@ -280,17 +292,17 @@ export function readSentence(text) {
       }
       if (ARRANGE[singularize(w)] && (t(i + 1) === 'of' || t(i + 1) === 'shaped')) { m.arrange = { kind: ARRANGE[singularize(w)], count: m.count, ...span(i, i + 1) }; m.count = null; for (const f of m.facts) if (f.kind !== 'word') Object.assign(f, { kind: 'word', word: f.text }); i += 2; continue }
       if (LOOSE.has(singularize(w)) && t(i + 1) === 'of') { if (m.count?.n > 1) { m.clusters = m.count.n; m.count = null } i += 2; continue }
-      if (!w || /[^a-z']/.test(w) || CONNECT.has(w) || /^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(w) || POSE.has(w)) break
+      if (!w || /[^a-z']/.test(w) || (CONNECT.has(w) && !(w === 'can' && i > from && !(NOUNS.has(singularize(t(i - 1))))) ) || /^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(w) || POSE.has(w)) break
       if (COLOURS.has(w)) { m.facts.push({ kind: 'colour', word: w, ...span(i, i + 1) }); i++; continue }
-      const follows = phrases.taken[i + 1] ? undefined : t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && !CONNECT.has(follows) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && (!readNumber(k, i + 1) || /^ones?$/.test(follows))
+      const follows = phrases.taken[i + 1] ? undefined : t(i + 1), more = follows && /^[a-z']+$/.test(follows) && !/^(?:weighing|measuring|spaced|pushing|blowing|made|built)$/.test(follows) && (!CONNECT.has(follows) || (follows === 'can' && !NOUNS.has(singularize(w)))) && !POSE.has(follows) && (!lookup(RELATIONS, k, i + 1)) && !(MOTION[follows] && !k[i + 2]?.t) && (!readNumber(k, i + 1) || /^ones?$/.test(follows))
       if (QUALITIES.has(w) && more) { m.facts.push({ kind: 'quality', word: w, ...span(i, i + 1) }); i++; continue }
       if (MOTION[w]) { if (!more) break; m.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); i++; continue }
       if (lookup(RELATIONS, k, i)) break
       const s = singularize(w)
-      if (/^ones?$/.test(w) && i > from && root && m.facts.length) { m.noun = root.noun; m.said = w; m.plural = w === 'ones'; m.at = i++; break }
+      if (/^ones?$/.test(w) && i > from && root && m.facts.length) { const group = m.facts.some(f => /^(?:first|last|second|third)$/.test(f.word)) && out.mentions.findLast(x => x.count.n > 1); m.noun = (group || root).noun; if (group) definite = true; m.said = w; m.plural = w === 'ones'; m.at = i++; break }
       // "bottles stand", "a tray holding": a noun we know, then a word we do not. The part names settle "door frame" later.
       if (more && NOUNS.has(s) && !NOUNS.has(singularize(follows)) && !COLOURS.has(follows) && !QUALITIES.has(follows) && !MOTION[follows]) {
-        m.noun = s; m.said = w; m.plural = w !== s; m.at = i; i++
+        m.noun = s; m.said = w; m.plural = isPlural(w); m.at = i; i++
         if (!/(?:ing|ed|ly)$/.test(follows) && !readNumber(k, i)) m.tail = { word: singularize(follows), ...span(i, i + 1) }
         break
       }
@@ -300,7 +312,7 @@ export function readSentence(text) {
         if (w === 'wrecking') m.facts.push({ kind: 'motion', word: 'wrecking', ...span(i, i + 1) })
         m.words.push(s); i++; continue
       }
-      m.noun = s; m.said = w; m.plural = w !== s; m.at = i; i++
+      m.noun = s; m.said = w; m.plural = isPlural(w); m.at = i; i++
       if (k[i]?.n != null && !readMeasure(k, i)) label = k[i++].n
       break
     }
@@ -403,6 +415,7 @@ export function readSentence(text) {
       const either = last && root && last !== root && !joined && t(i - 1) !== ',' && last.count.n === 1 && NOUNS.get(last.noun)?.flat && NOUNS.get(root.noun)?.flat
       if (last && !joined) { host = either ? last : root ?? last; pending = { rel: 'with', a: null, host, from: i, soft: either } } else host = null; mark(i, ++i); continue }
 
+    if (/^(?:right|directly|immediately|straight|well|close|sits?|partly)$/.test(w) && lookup(RELATIONS, k, i + 1)?.code && !lookup(RELATIONS, k, i)) { mark(i, ++i); continue }
     const spot = lookup(SPOTS, k, i, 5)
     if (spot?.code === 'end' && /other/.test(spot.key) && out.relations.at(-1)?.rel === 'at_side') spot.code = 'side'
     // "on the other" needs no noun after it, but "on the left side of the wall" is a relation.
@@ -445,6 +458,8 @@ export function readSentence(text) {
         if (after === 'away' || after === 'ahead' || after === 'apart') {
           next++
           const from = after !== 'apart' && (t(next) === 'from' || t(next) === 'of') ? readObject(next + 1) : null
+          const back = !from && after !== 'apart' && t(next) === 'from' && t(next + 1) === 'it' ? out.mentions.filter(m => m !== last).at(-1) : null
+          if (back) { out.distances.push({ value: size.value, a: last, b: back, ...span(i, next + 2) }); mark(i, i = next + 2); continue }
           const d = { value: size.value, a: last, alt: root !== last ? root : null, b: null, apart: after === 'apart', joined: last.joined, ...span(i, from ? from.next : next) }
           if (from) { d.b = add(from); next = from.next }
           out.distances.push(d); mark(i, i = next); continue
@@ -514,8 +529,9 @@ export function readSentence(text) {
       if (rel.code === 'on' && rel.key === 'on' && last?.facts.at(-1)?.word === 'leaning' && last.facts.at(-1).to === i) rel.code = 'against'
       const it = /^(?:it|them|each other|itself)$/.test(t(next) ?? '')
       if (it && joined && subject) { // "a wall and behind it a magnet"
+        while (/^(?:is|are|stands?|sits?|lies|waits?|there)$/.test(t(next + 1) ?? '')) mark(next + 1, ++next + 1)
         const o = readObject(next + 1)
-        if (o) { mark(i, next + 1); pending = { rel: rel.code ?? rel.key, a: null, b: subject, b2: null, sp: span(i, next + 1) }; i = next + 1; continue }
+        if (o) { mark(i, next + 1); pending = { rel: rel.code ?? rel.key, a: null, b: root ?? subject, b2: null, sp: span(i, next + 1) }; i = next + 1; continue }
       }
       if (rel.code === 'between' && subject && (next >= k.length || /^[.,]$/.test(t(next)))) {
         const others = out.mentions.filter(m => m !== subject).slice(-2)
