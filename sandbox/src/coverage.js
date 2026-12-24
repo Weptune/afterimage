@@ -15,11 +15,11 @@ const NUM_WORDS = {
 const GOAL_LEAD_RE = /^(?:hit|strike|knock|topple|move|push|displace|avoid|travel|fly|rise|jump|finish|end|land|stop|come|score|throw|shoot|fire|launch|send|roll|get|make|putt|drop|slide|swing|reach|go|pass)\b/i
 
 // A later sentence that only describes the scene: "Behind the gate is a crate", "The gap is 20 inches wide".
-const SCENE_START_RE = /^(?:there(?:['’]s)?|an?|the|its?|both|all|each|every|some|several|many|another|one|two|three|four|five|six|seven|eight|nine|ten|\d[\d.]*|behind|beyond|past|in|on|at|under|above|below|between|beside|next|near|inside|around|against|across|over|gravity|everything|from|half|to|they|these|with|picture|imagine|touching|pressing|hitting|strong|steady|low|wind)\b/i
+const ORDER_RE = /^(?:please|now|then|first|next,|finally|hit|strike|knock|topple|tip|move|push|pull|shove|displace|avoid|travel|fly|rise|jump|finish|end|land|stop|come|score|throw|shoot|fire|launch|send|roll|get|make|putt|drop|slide|swing|reach|go|pass|press|touch|snap|break|cut|use|bounce|keep|leave|put|let|cross|clear|trigger|activate|open|release|sink|float|kick|bowl|ring|tap|smash|bump|bring|guide|aim|clip|miss|stay|steer|dunk|lob|nudge|scatter|set|stand|don['’]t|do|never|only|find|see|show|what|how|which|can|could|would|is it|are there)\b/i
 const WISH_RE = /\b(?:must|should|needs? to|has to|have to|ought|want|wants|would like|goal|aim is|try|make sure|so that|without|never|don['’]t|do not|i|you|your|can|win)\b/i
-const VERB_RE = /\b(?:is|are|was|has|have|stands?|sits?|lies|lie|rests?|hangs?|floats?|leans?|waits?|runs?|slides?|swings?|moves?|patrols?|blows?|weighs?|measures?|opens?|holds?|snaps?|breaks?|pushes|pulls|attracts?|repels?|spins?|connects|joins|leads?|slopes?|surrounds?|blocks?|separates?|rolls?|bounces|throws|starts?|carries|faces|there(?:['’]s)?|picture|imagine)\b/i
+const VERB_RE = /\b(?:is|are|was|has|have|stands?|sits?|lies|lie|rests?|hangs?|floats?|leans?|waits?|runs?|slides?|swings?|moves?|patrols?|rides?|falls?|waits?|stops|ends|drifts?|flows?|blows?|weighs?|measures?|opens?|holds?|snaps?|breaks?|pushes|pulls|attracts?|repels?|spins?|connects|joins|leads?|slopes?|surrounds?|blocks?|separates?|rolls?|bounces|throws|starts?|carries|faces|there(?:['’]s)?|picture|imagine)\b/i
 const ASK_RE = /,\s*(?:then\s+|now\s+)?(?:hit|strike|knock|topple|push|press|avoid|land|score|throw|shoot|fire|launch|send|touch|snap|get|make|use)\b/i
-export const describesScene = s => SCENE_START_RE.test(s) && !WISH_RE.test(s) && VERB_RE.test(s) && !ASK_RE.test(s)
+export const describesScene = s => !ORDER_RE.test(s) && !WISH_RE.test(s) && VERB_RE.test(s) && !ASK_RE.test(s)
 
 export function splitPromptSentences(raw) {
   const trimmed = String(raw || '').trim()

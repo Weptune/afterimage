@@ -222,7 +222,9 @@ function contradictions(goalText, rules, ctx) {
   // The check must look at what the goal names.
   const free = /\b(?:escape|leave|get out|get away|exit|clear|below|fall)\b/.test(wanted) || /^launch\b/.test(wanted), named = [...good.set].filter(i => i !== ctx.actor), looks = new Set(act.flatMap(touched).concat(rules.flatMap(touched)))
   const area = act.some(r => ['inside', 'through', 'crossGap'].includes(r.kind)) || (has('rise') && /\bover\b/.test(wanted))
-  if (!out.length && named.length && !free && !area && !named.some(i => looks.has(i) || [...looks].some(j => items[j].id.includes('.') && items[j].id.split('.')[0] === items[i].id.split('.')[0]))) out.push(`Goal contradiction: your goal names ${[...new Set(named.map(i => items[i].name))].slice(0, 3).join(', ')}, but no check looks at it.`)
+  // Only for a verb that acts on what it names. "Get past the barrier" may be checked by a distance.
+  const acts = /^(?:hit|strike|touch|knock|topple|tip|push|move|shove|reach|bump|smash|break|snap|press|land|finish|stop|roll|throw|make|use|keep|leave)\b/.test(wanted.trim())
+  if (!out.length && acts && named.length && !free && !area && !named.some(i => looks.has(i) || [...looks].some(j => items[j].id.includes('.') && items[j].id.split('.')[0] === items[i].id.split('.')[0]))) out.push(`Goal contradiction: your goal names ${[...new Set(named.map(i => items[i].name))].slice(0, 3).join(', ')}, but no check looks at it.`)
   return out
 }
 
@@ -246,18 +248,20 @@ function refer(text, ctx, memory) {
   else if (take(/^(?:more than|over) /)) out.more = 1
   else if (take(/^(?:at most|no more than|up to|a maximum of) /)) out.mode = 'at_most'
   else if (take(/^(?:fewer than|less than) /)) { out.mode = 'at_most'; out.more = -1 }
+  { const more = /^(\w+) or more (?:of )?/.exec(w.slice(i).join(' ') + ' '); if (more && numberOf(more[1]) !== undefined) { out.n = numberOf(more[1]); i += more[0].trim().split(' ').length; out.fixed = true } }
   if (take(/^(?:all|every|each)(?: single)?(?: one)?(?: of)? /)) out.all = true
   else if (take(/^both(?: of)? /)) { out.all = true; out.n = 2 }
   else if (take(/^any(?: one)?(?: of)? /)) out.any = true
   else if (take(/^(?:none|any)(?: of)? /)) out.none = true
   else if (take(/^half(?: of)? /)) out.half = true
   else if (take(/^most(?: of)? /)) return null
-  else if (numberOf(w[i]) !== undefined && !(/^an?$/.test(w[i]))) { out.n = numberOf(w[i++]) + (out.more ?? 0); take(/^of /); if (out.mode === 'at_least' && out.more === undefined && !/^(?:at least|no)/.test(text)) out.bare = true }
+  if (out.all && numberOf(w[i]) > 1) out.n ??= numberOf(w[i++])
+  else if (!out.fixed && numberOf(w[i]) !== undefined && !(/^an?$/.test(w[i]))) { out.n = numberOf(w[i++]) + (out.more ?? 0); take(/^of /); if (out.mode === 'at_least' && out.more === undefined && !/^(?:at least|no)/.test(text)) out.bare = true }
   const n0 = out.n
-  while (/^(?:the|a|an|of|those|these|its|other|same|remaining|first|last|second|third|top|bottom|middle|nearest|closest|farthest|furthest)$/.test(w[i] ?? '') || COLOURS.has(w[i])) {
+  while (/^(?:the|a|an|of|those|these|its|other|same|remaining|first|last|second|third|top|bottom|middle|nearest|nearer|closest|closer|farthest|farther|furthest)$/.test(w[i] ?? '') || COLOURS.has(w[i])) {
     if (COLOURS.has(w[i])) out.colour = w[i] === 'grey' ? 'gray' : w[i]
     else if (/^(?:other|remaining)$/.test(w[i])) out.other = true
-    else if (/^(?:first|last|second|third|top|bottom|middle|nearest|closest|farthest|furthest)$/.test(w[i])) out.order = w[i]
+    else if (/^(?:first|last|second|third|top|bottom|middle|nearest|nearer|closest|closer|farthest|farther|furthest)$/.test(w[i])) out.order = w[i]
     i++
   }
   const rest = w.slice(i), say = rest.at(-1) ?? '', noun = singularize(say)
@@ -284,7 +288,7 @@ function refer(text, ctx, memory) {
   const pool = out.kin ?? [...out.idx]
   if (out.order && out.idx.length > 1) {
     const from = items[actor]?.pos ?? [0, 0, 0], far = k => Math.hypot(items[k].pos[0] - from[0], items[k].pos[2] - from[2]), high = k => items[k].pos[1] + items[k].size[1] / 2
-    const s = [...out.idx].sort(/top|bottom/.test(out.order) ? (a, b) => high(a) - high(b) : (a, b) => far(a) - far(b)), at = { first: 0, second: 1, third: 2, bottom: 0, nearest: 0, closest: 0, middle: (s.length - 1) / 2 }[out.order] ?? s.length - 1
+    const s = [...out.idx].sort(/top|bottom/.test(out.order) ? (a, b) => high(a) - high(b) : (a, b) => far(a) - far(b)), at = { first: 0, second: 1, third: 2, bottom: 0, nearest: 0, nearer: 0, closer: 0, closest: 0, middle: (s.length - 1) / 2 }[out.order] ?? s.length - 1
     if (s[at] === undefined) return null
     out.idx = [s[at]]
   }
@@ -305,6 +309,7 @@ const VERBS = [
   ['still', /^(?:leave|leaving|keep) (.+?) (?:where it is|where they are|still|in its place|unmoved)$/],
   ['still', /^(?:without moving|do not move|don't move) (.+)$/],
   ['offSupport', /^(?:knock|push|shove|slide|get|bump|throw|send) (.+?) off (?:of )?(.+)$/],
+  ['off', /^(?:knock|push|shove|slide|bump|tip) (.+?) off$/],
   ['topple', /^(?:knock|tip|bowl|push) (?:over|down) (.+)$/], ['topple', /^(?:knock|tip|bowl|push) (.+?) (?:over|down)$/], ['topple', /^(?:topple|fell) (.+?)(?: over)?$/],
   ['press', /^(?:press|push|trigger|activate|step on|set off) (.+)$/],
   ['broken', /^(?:snap|break|cut|tear|sever) (.+)$/],
@@ -351,6 +356,8 @@ function readGoal(goalText, { nouns, items, world, actor }) {
     else if (at) { const verb = { at: 'hit ', into: 'finish inside ', in: 'finish inside ', inside: 'finish inside ', onto: 'finish on ', on: 'finish on ', 'on top of': 'finish on ', through: 'go through ' }[at[2]]; by = doer(at[1]); c = verb ? verb + at[3] : null; if (!by || !c) { lost(); continue } }
     else if (tool && !/^collide/.test(c)) { by = doer(tool[1]); c = c.slice(0, tool.index); if (!by) { lost(); continue } }
     if (by?.[0] === actor) by = null
+    // "Make the trolley move 10 cm"
+    if (use && by && /^(?:move|topple|fall)/.test(c) && !/^(?:move|topple) (?:the|a|an|all|both)\b/.test(c)) { c = `move ${use[1]}${/^move/.test(c) ? c.slice(4) : ''}`.replace(/^move (.*)$/, /^(?:topple|fall)/.test(use[2]) ? 'topple $1' : 'move $1'); by = null }
     if (clause.borrow) { if (!lastVerb) { lost(); continue } c = lastVerb + ' ' + c }
     // "bounce off A into B" was cut in two at "and".
     const hit = VERBS.map(([kind, re]) => ({ kind, m: re.exec(c) })).find(x => x.m)
@@ -385,6 +392,7 @@ function readGoal(goalText, { nouns, items, world, actor }) {
       const subjects = r.idx.filter(i => items[i].dynamic && !to.idx.includes(i)), supports = to.idx
       push({ kind: 'offSupport', subjects, supports, count: r.n ?? (r.any ? 1 : subjects.length), mode: r.mode, say: `${r.idx.length === 1 ? items[r.idx[0]].name : `At least ${r.n ?? subjects.length} of ${subjects.length} ${r.said}`} off ${items[supports[0]].name}` }); continue
     }
+    if (kind === 'off') { const r = refer(m[1], ctx, memory); if (!r) { bail(); continue } push({ kind: 'offAny', subjects: r.idx, count: r.n ?? r.idx.length, mode: r.mode, say: `${items[r.idx[0]].name} off what it stands on` }); continue }
     if (kind === 'near') { const r = refer(m[3], ctx, memory); if (!r) { bail(); continue } push({ kind: 'near', targets: r.idx, value: metres(m[1], m[2]), say: `Finish within ${+metres(m[1], m[2]).toFixed(2)} m of ${items[r.idx[0]].name}` }); continue }
     const r = refer(kind === 'move' || kind === 'topple' || kind === 'hit' || kind === 'press' ? m[1] : m[1], ctx, memory)
     if (!r) { bail(); continue }
@@ -456,9 +464,10 @@ function holds(want, rules, ctx) {
       const list = of('offSupport').filter(r => want.supports.some(s => group(r.support, s)) && counts({ ...r, targets: r.subjects ?? [r.subject] }))
       return list.length ? late(list) : of('onSurface', 'afterEvent').length ? null : false
     }
+    case 'offAny': return of('offSupport').some(counts) ? true : of('onSurface').length ? null : false
     case 'near': return late(of('near').filter(r => want.targets.some(t => group(r.target, t)) && r.value > 0 && r.value <= want.value * 1.01))
     case 'onto': return of('on').some(r => want.targets.some(t => group(r.target, t))) || of('onSurface').some(r => want.targets.some(t => group(r.surface, t))) ? true : of('inside', 'near').length ? null : false
-    case 'into': return of('inside', 'through').length ? (of('inside').some(r => wordsOf(r.name).some(w => sameNoun(w, want.noun))) || null) : of('on', 'near', 'onSurface').length ? null : false
+    case 'into': return of('inside', 'through').length ? (of('inside').some(r => wordsOf(r.name).some(w => sameNoun(w, want.noun))) || null) : NOUNS.get(want.noun) && !NOUNS.get(want.noun).hollow && !NOUNS.get(want.noun).open && of('on').some(r => want.targets.some(t => group(r.target, t))) ? true : of('on', 'near', 'onSurface').length ? null : false
     case 'through': return of('through').some(r => r.apertures.length === 1 && r.apertures[0] === want.apertures[0]) || (of('through').length ? null : false)
     case 'hitAny': return of('hit').some(r => want.targets.includes(r.target)) || of('hitAll').some(r => r.targets.some(t => want.targets.includes(t))) || of('hitAny').some(r => covers(want.targets, r.targets)) || of('afterEvent').some(r => want.targets.includes(r.target))
     case 'triggered': return late([...of('triggered').filter(r => r.trigger === want.trigger), ...of('hit').filter(r => r.target === want.target)])
