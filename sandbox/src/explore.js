@@ -35,6 +35,17 @@ function miniature(path){
     '<circle cx="'+pts.at(-1)[0]+'" cy="'+pts.at(-1)[1]+'" r="2.4" fill="currentColor"/></svg>'
 }
 
+// Met at 120 Hz and unchanged at 240 and 480 Hz.
+const holds=r=>!!(r.score?.pass&&r.trials&&!r.trials.some(t=>t.goalChanged))
+function verdict(row){
+  if(!row.score.pass)return 'Limit reached'
+  if(holds(row))return 'Verified'
+  if(!row.trials)return 'Not verified · meets the goal at 120 Hz, the 240 and 480 Hz check did not run'
+  const [met,missed]=[false,true].map(c=>row.trials.filter(t=>t.goalChanged===c).map(t=>t.hz))
+  return 'Not verified · '+(met.length?'meets the goal at 120 and '+met[0]+' Hz':'meets the goal at 120 Hz only')+
+    ', fails at '+missed.join(' and ')+' Hz'
+}
+
 export class Explorer {
   constructor(app,world,selected,exit,download,replan=null){
     this.app=app
@@ -186,7 +197,7 @@ export class Explorer {
       }else this.pick(this.rows.find(r=>r.id===id),true)
     }
     $('labHelp').onclick=()=>dialog('Explore futures',
-      '<p><b>Find one</b> checks the original and then tries the highest-ranked launch. It stops on a successful change or at your limit. Each result is re-simulated for replay. <b>Explore all</b> uses the full budget to compare alternatives and find slower launches.</p>'+
+      '<p><b>Find one</b> checks the original and then tries the highest-ranked launch. It stops on a launch that also works at 240 and 480 Hz, or at your limit. Each result is re-simulated for replay. <b>Explore all</b> uses the full budget to compare alternatives and find slower launches.</p>'+
       '<p>For a ball aimed at one fixed target with an optional fixed obstacle, choose a search method. Geometry ranks likely flight paths. Neural uses a network trained on two-second ball flights. Geometry + neural reranks the best 16 geometry candidates and alternates the two rankings. Both see simplified bounds for the named objects. The dashed teal path is the network prediction. All results and solid paths use the full physics scene.</p>'+
       '<p>Describe a goal and press <b>Find actions</b>. Use object names or insert a # number. The local parser shows the tests it understands. Try “hit #4 then hit #6”, “move #3 by 20 cm”, “finish within 2 m of #5” or “travel 5 m”. Leave the goal empty for a manual search.</p>'+
       '<p>Goals use three rounds of launches, refining the best attempts. Hit order uses first touches. Knock over means tilted at least 60° at the end. A finish near an object means centers within 1 m. A suggested launch can include motion from gravity or other bodies. Check the original too.</p>'+
@@ -279,6 +290,8 @@ export class Explorer {
     this.pool=null
     this.frozen=null
     this.adaptive=!!this.prompt.goal&&this.prompt.first
+    this.planned=[]
+    this.refine=null
     this.awaitingReplay=false
     this.rows=[]
     this.ranked=[]
@@ -319,7 +332,9 @@ export class Explorer {
       this.frozen=freeze(base,this.world,val('actor'))
       this.frozen.goal=this.prompt.goal
       this.app.select(null,'select',false)
-      this.pool=new Pool(this.frozen,seconds,rows=>this.batch(rows),()=>this.finish(false),err=>this.error(err),this.adaptive?this.slot:null)
+      // The finer rate check compares end poses.
+      this.frozen.includeEnd=this.adaptive
+      this.pool=new Pool(this.frozen,seconds,rows=>this.batch(rows),()=>this.adaptive?this.settle():this.finish(false),err=>this.error(err),this.adaptive?this.slot:null)
       this.progress(true)
       $('batchProgress').max=params.count
       $('batchProgress').value=0
@@ -335,7 +350,15 @@ export class Explorer {
       }
       if(this.adaptive){
         $('pathHint').textContent='Searching for a solution'
-        this.pool.runFirst(this.actor.vel,()=>this.prompt.plan(params),this.rows)
+        this.pool.runFirst(this.actor.vel,()=>{
+          const plan=this.prompt.plan(params)
+          let round=0
+          this.refine=()=>round<2?plan(++round,this.rows):null
+          return (n,rows)=>{
+            round=n
+            return this.planned=plan(n,rows)
+          }
+        },this.rows)
         return
       }
       const plan=this.prompt.goal?this.prompt.plan(params):null
@@ -343,6 +366,50 @@ export class Explorer {
       this.pool.run(actions,()=>plan&&this.round<2?plan(++this.round,this.rows):null)
     }catch(e){this.error(e.message)}
     finally{base?.free()}
+  }
+  // Find one counts a launch only when it also works at 240 and 480 Hz.
+  // Resolves to true, false, or null when the check could not run.
+  confirm(row){
+    $('runStatus').textContent='Found a launch at 120 Hz. Checking it at 240 and 480 Hz…'
+    return new Promise(resolve=>this.pool.check(row,trials=>{
+      row.trials=trials??null
+      resolve(trials&&holds(row))
+    }))
+  }
+  // Try launches in order until one holds. Launches that only pass at 120 Hz are
+  // returned as misses, so the caller keeps searching.
+  async hunt(actions){
+    const pool=this.pool,tested=[]
+    let rest=actions
+    while(rest.length){
+      const rows=await new Promise(resolve=>pool.probe(rest.slice(0,8),resolve))
+      rest=rest.slice(rows.length)
+      this.batch(rows)
+      const row=rows.at(-1),passed=row.id&&row.score.pass
+      if(passed&&await this.confirm(row)===false){
+        tested.push(...rows.slice(0,-1),{...row,score:{...row.score,pass:false}})
+        continue
+      }
+      tested.push(...rows)
+      if(passed)break
+    }
+    return tested
+  }
+  // The pool stops at its first 120 Hz pass. If that launch fails at a finer
+  // rate, go on with what is left of the budget.
+  async settle(){
+    try{
+      const row=this.rows.find(r=>r.id&&r.score.pass&&r.trials===undefined)
+      if(row&&await this.confirm(row)===false)for(;;){
+        const seen=new Set(this.rows.map(r=>r.id))
+        const rows=await this.hunt(this.planned.filter(a=>!seen.has(a.id)))
+        if(rows.some(r=>r.id&&r.score.pass))break
+        const next=this.refine?.()
+        if(!next?.length)break
+        this.planned=next
+      }
+      this.finish(false)
+    }catch(e){this.error(e.message)}
   }
   // Preview thousands of launches on the GPU, then let Rapier decide about a few.
   // Any problem with the preview leaves an ordinary guided search.
@@ -354,10 +421,7 @@ export class Explorer {
       $('pathHint').textContent='Trying guided launches while the GPU previews more'
       try{
         const result=await findFirst(world,goal,this.app.assets,params,{reason,signal:request.signal,
-          check:actions=>new Promise(resolve=>pool.probe(actions,rows=>{
-            this.batch(rows)
-            resolve(rows)
-          })),
+          check:actions=>this.hunt(actions),
           onPreview:(found,previews)=>{
             this.showPreviews(found,previews)
             $('pathHint').textContent='Unchecked previews · dashed. Checking the best in Rapier'
@@ -414,11 +478,12 @@ export class Explorer {
     this.proposalLabel=guided?'Guided search':'Probe search'
     $('runStatus').textContent=guided?'Trying guided launches and probes…':'Checking probes in Rapier…'
     $('pathHint').textContent='Testing launches from the original scene'
-    pool.probe([...first,...probes],async rows=>{
+    const launch=[...first,...probes]
+    const go=async rows=>{
       try{
         const measured=rows.slice(first.length)
         this.probes=measured.length
-        this.batch(rows)
+        if(!this.adaptive)this.batch(rows)
         if(this.adaptive&&rows.some(r=>r.id&&r.score.pass))return this.finish(false)
         const bank=guided?.bank(rows)
         if(bank&&!bank.actions.length)return this.finish(false)
@@ -431,6 +496,7 @@ export class Explorer {
           backend.actions(reply).slice(1).map((a,i)=>({...a,id:rows.length+i}))
         this.proposalLabel=guided?'Frozen scorer · '+bank.actions.length+' candidates':'4,096 proposals'
         $('pathHint').textContent='Checking shortlisted launches in Rapier'
+        this.planned=actions
         pool.run(actions)
       }catch(e){
         if(request.signal.aborted||this.pool!==pool)return
@@ -439,7 +505,9 @@ export class Explorer {
         $('runStatus').textContent='Ranking unavailable. Kept '+this.rows.length+' native results.'
         toast(e.message)
       }
-    })
+    }
+    if(this.adaptive)this.hunt(launch).then(go).catch(e=>this.error(e.message))
+    else pool.probe(launch,go)
   }
   error(message){
     this.clear()
@@ -450,7 +518,7 @@ export class Explorer {
     this.rows.push(...rows)
     $('batchProgress').value=this.rows.length
     if(this.proposalLabel){
-      $('runStatus').textContent=this.rows.length+' simulated including '+probeCount(this.probes)
+      $('runStatus').textContent=this.rows.length+' simulated'+(this.probes?' including '+probeCount(this.probes):'')
       if(this.adaptive)return
     }else if(this.adaptive){
       $('runStatus').textContent=this.rows.length+' / '+val('amount')+' checked · searching'
@@ -485,7 +553,8 @@ export class Explorer {
       // Preserve the search budget and nominal rankings. Only the initial
       // selection in a generated scene gets additional replay checks.
       const review=!stopped&&!this.adaptive&&this.world.context?.extensions?.builder?.source&&this.ranked[0].score?.pass
-      this.pick(this.ranked[0],false,review?1:0)
+      // A slower launch that failed at a finer rate must not hide the one that held.
+      this.pick(this.adaptive&&this.ranked.find(holds)||this.ranked[0],false,review?1:0)
     }else if(stopped)this.clearPreview()
   }
   filter(){
@@ -499,7 +568,12 @@ export class Explorer {
     const original=this.rows.find(r=>r.id===0)
     if(original)for(const r of this.rows)r.deviation??=deviation(r.path,original.path)
     const starred=r=>!this.starsOnly||this.stars.has(r.id)
-    if(this.prompt.goal)this.ranked=this.prompt.results(this.rows).filter(starred)
+    if(this.prompt.goal){
+      this.ranked=this.prompt.results(this.rows).filter(starred)
+      const tried=this.rows.filter(r=>r.id)
+      if(this.adaptive&&tried.some(r=>r.trials)&&!tried.some(holds))
+        $('goalStats').textContent='No launch held at all three rates in '+tried.length+' attempts'
+    }
     else{
       const valid=this.rows.filter(r=>matches(r,val('hit'),val('avoid'),val('moves'))&&starred(r))
       this.ranked=rank(valid,$('ranking').value,Math.max(.1,...this.actor.size))
@@ -593,6 +667,7 @@ export class Explorer {
     if(row.trials){
       this.showSensitivity(row.trials)
       this.cards()
+      $('checkStep').disabled=!this.adaptive
     }
     else $('checkStep').disabled=false
     this.prompt.evidence(row,true,review)
@@ -611,9 +686,11 @@ export class Explorer {
     if(this.awaitingReplay){
       this.awaitingReplay=false
       const ms=performance.now()-this.startTime
-      $('runStatus').dataset.success=String(row.score.pass)
-      $('runStatus').textContent=(row.score.pass?'Verified':'Limit reached')+' · '+(this.previewed?this.previewSummary()+' · ':this.proposalLabel?this.proposalLabel+' · '+probeCount(this.probes)+' · ':'')+this.rows.length+' / '+val('amount')+
-        ' futures · '+Math.round(ms)+' ms incl. replay'
+      const failed=this.rows.filter(r=>r.trials&&r!==row&&!holds(r)).length
+      $('runStatus').dataset.success=String(holds(row))
+      $('runStatus').textContent=verdict(row)+' · '+(this.previewed?this.previewSummary()+' · ':this.proposalLabel?this.proposalLabel+' · '+probeCount(this.probes)+' · ':'')+this.rows.length+' / '+val('amount')+
+        ' futures · '+Math.round(ms)+' ms incl. replay'+
+        (failed?' · '+failed+' other launch'+(failed===1?'':'es')+' passed at 120 Hz but failed at a finer rate':'')
     }
   }
   pose(n){
