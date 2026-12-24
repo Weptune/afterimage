@@ -794,7 +794,9 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       }
       case 'at_other_side': { // on the side away from the launch object
         const x = ctx.actor && b.length ? evaluateRelation('behind', a, b, [], { actor: ctx.actor, items: ctx.items }) : null
-        return x?.ok ? { ok: true, detail: 'behind it' } : { ok: null, detail: 'which side is the other one is not clear' }
+        if (x?.ok) return { ok: true, detail: 'behind it' }
+        const g = b.length ? groupAABB(b).center : null, near = g && ctx.actor && a.every(o => distXZ(o.pos, ctx.actor.pos) < distXZ(g, ctx.actor.pos))
+        return { ok: near ? false : null, detail: near ? 'it is on the near side' : 'which side is the other one is not clear' }
       }
       case 'at_near_end': { const g = boxOf(things(r.b)), k = spanOf(g, 0) >= spanOf(g, 2) ? 0 : 2, s = Math.sign(g.center[k] - (ctx.actor?.pos[k] ?? 0)) || 1, along = s * (a[0].pos[k] - g.center[k]) / (spanOf(g, k) / 2); return { ok: along < -.5 ? true : along > .2 ? false : null, detail: along < -.5 ? 'at the near end' : 'not at the near end' } }
       case 'joined': case 'attached': case 'from': {
