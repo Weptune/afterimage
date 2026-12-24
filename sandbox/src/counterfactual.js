@@ -542,35 +542,21 @@ function remapGoalByIds(origWorld, origGoal, modWorld, actorId) {
   const rules = []
   for (const r of origGoal.rules) {
     const copy = structuredClone(r)
-    if (copy.target != null) {
-      const nt = remap(copy.target)
-      if (nt == null) return { error: `Referenced body "${origWorld.items[copy.target]?.name}" was removed.` }
-      copy.target = nt
+    // Every field of a rule that holds a body index. Missing one leaves an index pointing at another body.
+    for (const key of ['target', 'subject', 'support', 'surface', 'via', 'after', 'boundTarget']) {
+      if (!Number.isInteger(copy[key])) continue
+      const to = remap(copy[key])
+      if (to == null) return { error: `Your goal needs "${origWorld.items[copy[key]]?.name}", which was removed.` }
+      copy[key] = to
     }
-    if (copy.via != null) {
-      const nv = remap(copy.via)
-      if (nv == null) return { error: `Relay body "${origWorld.items[copy.via]?.name}" was removed.` }
-      copy.via = nv
-    }
-    if (copy.after != null) {
-      const na = remap(copy.after)
-      if (na == null) return { error: `Ordered target "${origWorld.items[copy.after]?.name}" was removed.` }
-      copy.after = na
-    }
-    if (copy.boundTarget != null) {
-      const nb = remap(copy.boundTarget)
-      if (nb == null) return { error: `Bound target "${origWorld.items[copy.boundTarget]?.name}" was removed.` }
-      copy.boundTarget = nb
-    }
-    if (Array.isArray(copy.targets)) {
-      const mapped = copy.targets.map(remap).filter(i => i != null)
-      if (!mapped.length && (copy.kind === 'hitAll' || copy.kind === 'topple' || copy.kind === 'move' || copy.kind === 'chain')) {
-        return { error: 'All target bodies were removed in modified world.' }
+    for (const key of ['targets', 'subjects', 'boundTargets', 'sequence', 'causedBy']) {
+      if (!Array.isArray(copy[key])) continue
+      const mapped = copy[key].map(remap).filter(i => i != null)
+      const chain = key === 'sequence' || key === 'causedBy'
+      if (copy[key].length && (!mapped.length && key !== 'boundTargets' || chain && mapped.length < copy[key].length)) {
+        return { error: chain ? 'A step of the chain your goal needs was removed.' : 'Everything your goal needs was removed.' }
       }
-      copy.targets = mapped
-    }
-    if (Array.isArray(copy.boundTargets)) {
-      copy.boundTargets = copy.boundTargets.map(remap).filter(i => i != null)
+      copy[key] = mapped
     }
     rules.push(copy)
   }
