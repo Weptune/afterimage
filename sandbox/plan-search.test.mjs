@@ -93,17 +93,17 @@ for(const w of worlds){
   run.free();space.free()
 }
 
-// 5. Search: solves a two-corner corridor that a straight launch cannot, and the answer really replays.
+// 5. Search: finds three separate targets that one launch cannot, and the answer really replays.
 {
   const s=scenes.find(s=>s.id==='bays').build(),steps=250000
-  const options={seed:3,seconds:300,maxSteps:steps,limits:s.limits},seen=[]
+  const options={seed:12,seconds:300,maxSteps:steps,limits:s.limits},seen=[]
   const a=await planPushes(s.world,s.goal,{...options,onProgress:p=>seen.push(p)})
   assert(a.solved,a.reason)
   assert(a.pushes.length>1&&a.pushes.length<=3&&a.pushes[0].at===0)
   assert.deepEqual(a.checks.map(c=>[c.hz,c.pass]),[[120,true],[240,true],[480,true]])
   const again=checkPlan(prepare(s.world,s.goal.actor,s.goal),a)
   assert.deepEqual(again,a.checks,'An independent replay gives the same checks')
-  assert(seen.length&&seen.every(p=>p.steps>0&&p.elapsed>=0))
+  assert(seen.length>1&&seen.every((p,i)=>!i||p.steps>=seen[i-1].steps)&&seen.at(-1).steps>0)
   assert.doesNotThrow(()=>structuredClone(a),'The result can cross a worker boundary')
   const b=await planPushes(s.world,s.goal,options)
   assert.deepEqual(b.pushes.at(0),a.pushes.at(0),'The same seed gives the same first push')
@@ -114,6 +114,7 @@ for(const w of worlds){
   const s=scenes.find(s=>s.id==='narrow').build()
   const r=await planPushes(s.world,s.goal,{seconds:60,maxSteps:120000})
   assert(!r.solved&&!r.pushes.length&&r.enclosed)
+  assert(r.closest.pushes.length&&r.closest.remaining===null&&r.checks.every(c=>!c.pass))
   assert.match(r.reason,/no open path/)
 }
 
