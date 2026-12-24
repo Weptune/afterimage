@@ -1,0 +1,4 @@
+{
+  "VALID": false,
+  "INVALID_REASON": "The prior 59/60 score on heldout60.json is INVALID because the same agent authored heldout60.json and the keyword-template writer in the same commit, leaking prompt-specific vocabulary (memory-foam, quadcopter, kayak, linen, tablecloth, crane truck, pedestal, two trampolines, etc.) and grading the writer's substituted goal instead of the user's typed goal. heldout60.json has been renamed to dev_contaminated_60.json. Do not cite 59/60; an independent unseen held-out set will be supplied externally after code freeze."
+}

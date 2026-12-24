@@ -47,6 +47,7 @@
         </div>
       </div>
       <div id="interpretation" class="note" aria-live="polite" hidden></div>
+      <div id="exploreCoverage" class="note covBanner" aria-live="polite" hidden></div>
       <div id="searchMode" hidden>
         <button type="button" id="allMode" aria-pressed="true">Explore all</button>
         <button type="button" id="firstMode" aria-pressed="false" title="Stop at the first successful changed launch">Find one</button>
@@ -102,6 +103,7 @@
   </div>
 </aside>
 <aside id="left">
+  <button id="buildWorld"><i data-icon="Shapes"></i>Build from prompt</button>
   <section class="library">
     <div class="heading"><h2>Objects</h2><span class="muted">Drag to add</span></div>
     <div id="shapes"></div>
@@ -411,6 +413,7 @@
   </div>
   <div id="resultSummary"></div>
   <div id="resultList"></div>
+  <button class="outline" id="openCf" disabled>Compare what-if…</button>
   <button class="outline" id="baseline" disabled>Compare original launch</button>
 </aside>
 <aside class="mj" id="mjMonitor">
@@ -496,6 +499,143 @@
   <div id="inspector"></div>
 </aside>
 </main>
+<dialog id="builder" aria-labelledby="builderTitle">
+  <div class="buildHead">
+    <i data-icon="Shapes"></i><h2 id="builderTitle">Build a world</h2>
+    <div class="buildSeed" title="Deterministic layout seed for procedural environments">
+      <label for="buildSeed">Seed</label>
+      <input type="number" id="buildSeed" min="1" max="999999" value="1" aria-label="Procedural seed">
+      <button type="button" id="buildReroll" class="outline" title="Generate a fresh seeded layout">Reroll</button>
+    </div>
+    <button id="buildClose" aria-label="Close world builder"><i data-icon="X"></i></button>
+  </div>
+  <div class="buildBody">
+    <div class="buildInput">
+      <div class="buildLabelRow">
+        <label for="worldText">Describe the scene and a goal</label>
+        <div class="buildModes" role="tablist" aria-label="Input mode">
+          <button type="button" id="buildModePrompt" aria-pressed="true">Prompt</button>
+          <button type="button" id="buildModeJson" aria-pressed="false">Blueprint JSON</button>
+        </div>
+      </div>
+      <div id="buildRequestBanner" class="reqBanner" hidden>
+        <span><b>Your request:</b> <span id="buildRequestText"></span></span>
+        <button type="button" id="buildClearRequest" class="outline" title="Stop comparing pasted JSON against this sentence">Clear</button>
+      </div>
+      <textarea id="worldText" rows="5" maxlength="16000" spellcheck="false" placeholder="A room with a doorway, a moving barrier, a red ball and a blue target. Hit the target."></textarea>
+      <div class="buildAiBar">
+        <button type="button" id="buildCopyAi" class="outline" title="Copy the afterimage-scene schema, relations, 3 example scenes, and your sentence to paste into ChatGPT, Claude, Gemini, or any local assistant">Copy instructions for any AI assistant</button>
+        <button type="button" id="buildCopyRepair" class="outline" hidden title="Copy the current JSON and exact compiler/settle error to paste back for a repair round">Copy repair prompt</button>
+        <span id="buildCopyNote" class="note" aria-live="polite"></span>
+      </div>
+      <div class="buildGroupTitle">Start from an example (editable scene JSON)</div>
+      <div class="buildExampleBar">
+        <select id="buildSceneExamples" aria-label="Start from a scene JSON example"><option value="">Choose an editable scene example…</option></select>
+      </div>
+      <div class="buildGroupTitle">Procedural worlds</div>
+      <div id="buildProcExamples" class="buildGrid" aria-label="Procedural world examples"></div>
+      <div class="buildGroupTitle">Classic setups</div>
+      <div id="buildExamples" class="buildGrid" aria-label="Example prompts"></div>
+      <details>
+        <summary>What can I describe?</summary>
+        <p><b>Environments:</b> rooms with doorways, two rooms, corridors, mazes, hilly terrain, valleys, straight or curved roads, bridges and tunnels. Use <b>Seed / Reroll</b> for fresh layouts.</p>
+        <p><b>Mechanisms &amp; obstacles:</b> swinging pendulums, hinged gates, seesaws, spinning windmills, moving barriers, defenders, crosswinds, updrafts, boost pads, arches, ramps, dominoes and towers.</p>
+        <p><b>Classic lists &amp; Blueprint JSON:</b> list objects with distances (“a 2 kg red ball, a 2 m tall wall 4 m away and a target 4 m beyond the wall”), or switch to <b>Blueprint JSON</b> to inspect, edit or paste a structured blueprint.</p>
+      </details>
+    </div>
+    <div class="buildReview">
+      <div id="buildStage">
+        <canvas id="buildCanvas" aria-label="Orbit the proposed scene"></canvas>
+        <span id="buildStats"></span><span id="orbitHint"><i data-icon="Rotate3d"></i>Drag to orbit</span>
+        <div id="buildError" role="alert" hidden></div>
+      </div>
+      <div class="buildCheck" aria-live="polite">
+        <div class="buildMetaRow"><span id="buildActor"></span><span id="buildSettleStatus" class="settlePill"></span></div>
+        <strong id="buildRules"></strong>
+        <div id="buildSettleWarn" class="covBanner" role="alert" hidden></div>
+        <div id="buildCoverage" class="covList" hidden></div>
+        <label id="buildConfirmChecksWrap" class="covAccept" hidden><input type="checkbox" id="buildConfirmChecks"> Confirm these assistant-written checks before search</label>
+        <label id="buildAcceptWrap" class="covAccept" hidden><input type="checkbox" id="buildAcceptPartial"> Allow automatic search despite settle or unbuilt-part warnings</label>
+      </div>
+    </div>
+  </div>
+  <div class="buildActions">
+    <span>New scene · Undo to restore the current world</span>
+    <button id="buildEdit" class="outline">Open in editor</button>
+    <button id="buildRun" class="primary"><i data-icon="Waypoints"></i>Build &amp; search</button>
+  </div>
+</dialog>
+<dialog id="cfDialog" aria-labelledby="cfTitle">
+  <div class="cfHead">
+    <i data-icon="GitCompareArrows"></i>
+    <div>
+      <h2 id="cfTitle">Counterfactual comparison</h2>
+      <p id="cfSub"></p>
+    </div>
+    <div class="cfTabs" role="tablist" aria-label="Comparison view">
+      <button type="button" id="cfTabGoals" aria-pressed="true">Same pool · objectives</button>
+      <button type="button" id="cfTabWorld" aria-pressed="false">World interventions</button>
+      <button type="button" id="cfTabFlips" aria-pressed="false">Flip points</button>
+    </div>
+    <button id="cfClose" aria-label="Close counterfactual comparison"><i data-icon="X"></i></button>
+  </div>
+  <div class="cfBody">
+    <div id="cfGoalsPane">
+      <div class="cfBar">
+        <span id="cfPoolLabel" class="cfBadge"></span>
+        <label class="cfCheck" title="When checked, objectives naming another dynamic body re-freeze and launch that body with the same velocities"><input type="checkbox" id="cfAllowSwap"> Allow actor swap</label>
+        <form id="cfAddGoalForm" class="cfAdd">
+          <input id="cfExtraGoal" type="text" maxlength="200" placeholder="Add another objective to score on the same velocities…">
+          <button type="submit" class="outline">Score on same pool</button>
+        </form>
+        <button type="button" id="cfExportJson" class="outline">Export JSON</button>
+      </div>
+      <div id="cfGoalProgress" class="cfProg" hidden></div>
+      <div id="cfGoalTable"></div>
+    </div>
+    <div id="cfWorldPane" hidden>
+      <div class="cfBar">
+        <span id="cfWorldLabel" class="cfBadge"></span>
+        <span class="note">Replays the exact saved velocities without replanning (120 / 240 / 480 Hz on selected launch; up to 24 nominal 120 Hz passes in pool).</span>
+        <button type="button" id="cfExportAll" class="outline">Export JSON</button>
+      </div>
+      <div id="cfWorldProgress" class="cfProg" hidden></div>
+      <div id="cfWorldTable"></div>
+    </div>
+    <div id="cfFlipsPane" hidden>
+      <div class="cfBar">
+        <span id="cfFlipsLabel" class="cfBadge"></span>
+        <span class="note">Coarse sweep (multi-flip) → binary search → 120 / 240 / 480 Hz confirmation on both sides.</span>
+        <button type="button" id="cfExportFlips" class="outline">Export JSON</button>
+      </div>
+      <div id="cfFlipsProgress" class="cfProg" hidden></div>
+      <div id="cfFlipsTable"></div>
+    </div>
+    <div id="cfReplayPane" hidden>
+      <div class="cfBar">
+        <button type="button" id="cfReplayBack" class="outline">← Back</button>
+        <span id="cfReplayTitle" class="cfBadge"></span>
+        <span id="cfReplayMeta" class="note"></span>
+      </div>
+      <div class="cfReplayStage">
+        <div class="cfReplayCol"><div class="cfReplayHead"><b>Original world</b><span id="cfReplayOrigTag"></span></div><div class="cfCanvasWrap"><canvas id="cfCanvasOrig" width="440" height="270" aria-label="Original 3D world"></canvas><span class="cfOrbitHint">Drag to orbit both in sync</span></div></div>
+        <div class="cfReplayCol"><div class="cfReplayHead"><b id="cfReplayModTitle">Modified world</b><span id="cfReplayModTag"></span></div><div class="cfCanvasWrap"><canvas id="cfCanvasMod" width="440" height="270" aria-label="Modified 3D world"></canvas></div></div>
+      </div>
+      <div class="cfReplayCtrl">
+        <button type="button" id="cfReplayPlay" class="primary">Play</button>
+        <div class="cfScrubWrap">
+          <input type="range" id="cfReplaySeek" min="0" max="100" value="0" step="1" aria-label="Synchronized replay time">
+          <div id="cfReplayMarkers" class="cfMarkers"></div>
+        </div>
+        <span id="cfReplayClock" class="cfNum">0.00 s</span>
+      </div>
+      <div class="cfReplayNotes">
+        <div id="cfDivNote" class="cfEventCard"></div>
+        <div id="cfContactNote" class="cfEventCard"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" title="Close"><i data-icon="X"></i></button></div><div id="dialogContent"></div></dialog>
 <input type="file" multiple id="picker" hidden>
 <input type="file" multiple webkitdirectory id="mjFolder" hidden>

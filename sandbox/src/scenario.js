@@ -1,6 +1,6 @@
 // Parse to numeric, inspectable tests. No code, controller values or trajectories
 // are generated from the user's text.
-import {vocabulary,parseGoal,describe} from './language.js'
+import {vocabulary,parseGoal,describe,compileStructuredChecks} from './language.js'
 
 const clean=s=>s.toLowerCase().replace(/[_-]/g,' ').replace(/\s+/g,' ').trim()
 const bare=s=>clean(s).replace(/^(the|a|an) /,'')
@@ -50,6 +50,9 @@ function scalar(label,rows){
 
 export function compileScenario(input,source){
   if(source.engine==='rapier'){
+    if(Array.isArray(source.goalChecks)&&source.goalChecks.length){
+      return compileStructuredChecks(source.goalChecks,source.world,source.actor)
+    }
     const goal=parseGoal(input,source.world,source.actor,source.lookup)
     return {goal,lines:goal.rules.map(r=>describe(r,source.world.items))}
   }
