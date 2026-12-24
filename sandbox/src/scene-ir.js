@@ -772,8 +772,9 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
 
   validate(world, new Map())
 
-  // 1. Synchronous geometry preflight
-  const geomIssues = preflightGeometry(world, { tol: 0.005 })
+  // 1. Synchronous geometry preflight (exact wedge/cylinder/cone SAT; when Rapier preflight
+  // also runs, defer complex/rotated pairs to Rapier's exact GJK/EPA contactCollider)
+  const geomIssues = preflightGeometry(world, { tol: 0.005, deferComplexToRapier: runRapierPreflight })
   if (geomIssues.length) {
     const top = geomIssues[0]
     fail(`Collision preflight failed: "${top.a}" overlaps "${top.b}" by ${(top.depth * 100).toFixed(1)} cm (${top.kind}). Separate them or adjust height/placement.`)
