@@ -7,7 +7,12 @@
 import assert from 'node:assert/strict'
 import {initPhysics} from './src/physics.js'
 import {buildPrompt} from './src/world-prompt.js'
+import {EFFECT_SCENES} from './src/scene-examples-effects.js'
 await initPhysics()
+for(const {id,prompt,spec} of EFFECT_SCENES){
+  const result=buildPrompt(JSON.stringify(spec),undefined,{comparePrompt:prompt})
+  assert.deepEqual(result.claimReport.goalContradictions,[],id+' must preserve the example goal')
+}
 const n4=x=>+x.toFixed(4),red='#df3e36',blue='#4168e0',yellow='#efbf36',green='#43aa5b',grey='#797c86'
 const ball=(x=-4,r=.25,o={})=>({id:'ball',kind:'ball',name:'Ball',pos:[x,n4(r+(o.y??0)+.002),o.z??0],radius:r,dynamic:true,mass:1,...o.o})
 const box=(id,name,x,s,{y=0,z=0,...o}={})=>({id,kind:'box',name,pos:[x,n4(y+s[1]/2+(o.dynamic?.002:0)),z],size:s,color:grey,...o})

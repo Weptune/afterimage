@@ -1,13 +1,13 @@
 // The panel on a small page of its own, with a real search in a real worker.
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 import { cases } from './benchmark/design/worlds.mjs'
 
 const read=f=>readFileSync(new URL('./src/'+f,import.meta.url),'utf8')
-const bundle=async(contents,define={})=>(await build({stdin:{contents,resolveDir:new URL('./src',import.meta.url).pathname},bundle:true,write:false,minify:true,format:'iife',target:'es2022',define})).outputFiles[0].text
+const bundle=async(contents,define={})=>(await build({stdin:{contents,resolveDir:fileURLToPath(new URL('./src',import.meta.url))},bundle:true,write:false,minify:true,format:'iife',target:'es2022',define})).outputFiles[0].text
 const worker=await bundle(`import {initPhysics} from './physics.js';import {designWorker} from './design-search.js'
 const ready=initPhysics();onmessage=async({data})=>{await ready;if(data.design)designWorker(data.design,m=>postMessage(m))}`)
 const page_=await bundle(`import {initPhysics} from './physics.js';import {setupDesignPanel} from './design-panel.js'

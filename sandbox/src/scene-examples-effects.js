@@ -4,7 +4,7 @@ const base = { format: 'afterimage-scene', version: 1, gravity: 9.81 }
 export const EFFECT_SCENES = [
   {
     id: 'rope_wrecker',
-    prompt: 'A heavy ball hangs from a beam on a 2 m rope beside a stack of 3 crates. Knock over or move at least 2 crates with the ball.',
+    prompt: 'A heavy ball hangs from a beam on a 2 m rope beside a stack of 3 crates. Move at least 2 crates.',
     spec: {
       ...base, name: 'Ball on a rope and three crates', actor: 'ball', goal: 'Move at least 2 crates',
       parts: [
@@ -36,7 +36,7 @@ export const EFFECT_SCENES = [
   },
   {
     id: 'pool_float',
-    prompt: 'A pool of water 1.2 m deep, 3 m from a beach ball and next to a floating wooden crate. Throw the ball into the pool so it ends up floating.',
+    prompt: 'A pool of water 1.2 m deep, 3 m from a beach ball and next to a floating wooden crate. Finish floating in the water.',
     spec: {
       ...base, name: 'Pool with a wooden crate', actor: 'ball', goal: 'Finish floating in the water',
       parts: [
@@ -49,7 +49,7 @@ export const EFFECT_SCENES = [
   },
   {
     id: 'belt_and_pad',
-    prompt: 'A conveyor belt runs towards a launch pad, and a ledge stands behind the pad. Send the ball over the pad and finish on the ledge.',
+    prompt: 'A conveyor belt runs towards a launch pad, and a ledge stands behind the pad. Hit the launch pad and finish on the ledge.',
     spec: {
       ...base, name: 'Conveyor, launch pad and ledge', actor: 'ball', goal: 'Hit the launch pad and finish on the ledge',
       parts: [
@@ -69,7 +69,7 @@ export const EFFECT_SCENES = [
   },
   {
     id: 'magnet_catch',
-    prompt: 'A strong magnet hangs from a crane over a wall. Throw the steel ball over the wall so the magnet catches it.',
+    prompt: 'A strong magnet hangs from a crane over a wall. Finish within 80 cm of the magnet without touching the wall.',
     spec: {
       ...base, name: 'Catch the ball with a magnet', actor: 'ball', goal: 'Finish within 80 cm of the magnet without touching the wall',
       parts: [
@@ -90,7 +90,7 @@ export const EFFECT_SCENES = [
       ...base, name: 'Button, gate and dominoes', actor: 'ball', goal: 'Press the button and knock over at least 4 dominoes',
       parts: [
         { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3.6, 0.26, 2], radius: 0.25, dynamic: true, mass: 1, bounce: 0.4, color: '#df3e36' },
-        { id: 'post', kind: 'box', name: 'Button post', pos: [1.5, 0.6, 2], size: [0.4, 1.2, 0.9], color: '#5d6775' },
+        { id: 'post', kind: 'box', name: 'Button post', pos: [1.49, 0.6, 2], size: [0.4, 1.2, 0.9], color: '#5d6775' },
         { id: 'button', kind: 'box', name: 'Button', pos: [1.24, 0.75, 2], size: [0.1, 0.7, 0.7], color: '#e2463c' },
         { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-1.75, 0.9, -0.5], size: [2.7, 1.8, 1.2], friction: 0.5, color: '#efbf36' },
         { id: 'heavy', kind: 'ball', name: 'Heavy ball', pos: [-2.349, 1.844, -0.5], radius: 0.45, dynamic: true, mass: 5, bounce: 0.1, color: '#292b31' },
