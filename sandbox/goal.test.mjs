@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { sample,make,createView } from './src/world.js'
@@ -9,6 +9,7 @@ import { parseGoal } from './src/language.js'
 import { planner,automaticLimits,bestFirst } from './src/planner.js'
 import { eligible,forecast,shortlist } from './src/learned.js'
 import { shotFrame } from './src/shot-features.js'
+import {out} from './test-env.mjs'
 
 await initPhysics()
 const world=sample()
@@ -134,7 +135,6 @@ for(const reverse of [false,true]){
 }
 console.log('Goal grammar, bounds, motion, tilt, support, time limit, deterministic search and full editor replay passed.')
 
-mkdirSync('test-output',{recursive:true})
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}})
@@ -157,7 +157,7 @@ try{
   await page.click('#ghost')
   await page.getByRole('button',{name:/s · End_bumper/}).click()
   await page.waitForTimeout(1500)
-  await page.screenshot({path:'test-output/goal-search.png'})
+  await page.screenshot({path:out('goal-search.png')})
   const dl=page.waitForEvent('download')
   await page.click('#saveFuture')
   const file=await (await dl).path()
@@ -251,7 +251,7 @@ try{
   await ready()
   assert.match(await text('#evidence'),/replay verified/)
   await page.waitForTimeout(4000)
-  await page.screenshot({path:'test-output/neural-search.png'})
+  await page.screenshot({path:out('neural-search.png')})
   console.log('Main editor prompt, search limits, neural overlay and one-click hybrid demo passed.')
   await page.goto(pathToFileURL('dist/Afterimage.html').href+'?test=adaptive#adaptive')
   await ready()
