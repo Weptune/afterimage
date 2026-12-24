@@ -45,7 +45,7 @@ for(const c of wanted){
   const wall=performance.now()-t,used=process.cpuUsage(cpu)
   // Replay every offered world again with independent code.
   const confirmed=r.options.every(o=>rates(o.world,c).every(p=>p===(c.mode!=='prevent')))
-  const row={id:c.id,group,status:r.status,known:c.known,knownCost:c.knownCost,cost:r.options[0]?.cost,smallest:r.options.length?Math.min(...r.options.map(o=>o.cost)):undefined,sims:r.searched.sims,steps:r.searched.steps,
+  const row={id:c.id,group,status:r.status,known:c.known,knownCost:c.knownCost,cost:r.options[0]?.cost,smallest:r.options.length?Math.min(...r.options.map(o=>o.least)):undefined,sims:r.searched.sims,steps:r.searched.steps,
     wallMs:Math.round(wall),cpuMs:Math.round((used.user+used.system)/1000),confirmed,complete:r.searched.complete,sensitive:r.sensitive.length,
     before:r.baseline.reliable,options:r.options.map(o=>({sentence:o.sentence,cost:o.cost,changes:o.changes,reliable:o.reliable,after:o.after}))}
   if(withRandom&&group==='known-fix'){

@@ -252,7 +252,7 @@ function buildKnobs(world,ctx){
   }
   if(has('wind')){
     const at=x=>x.map(v=>round(v,.1)),old=(world.systems?.fields??[]).findIndex(f=>f.enabled&&f.type==='acceleration')
-    const name='wind',blow=([x,z])=>[x&&Math.abs(x)+(x>0?' right':' left'),z&&Math.abs(z)+(z>0?' toward the front':' toward the back')].filter(Boolean).join(' and ')
+    const name='wind',blow=([x,z])=>[x&&Math.abs(x)+' m/s² '+(x>0?'to the right':'to the left'),z&&Math.abs(z)+' m/s² toward the '+(z>0?'front':'back')].filter(Boolean).join(' and ')
     knobs.push({id:'wind',kind:'wind',part:null,members:[],moved:[],name,global:true,
       lo:[-range.wind,-range.wind],hi:[range.wind,range.wind],unit:[5,5],cost:x=>size(at(x))?.5+size(at(x))/5:0,snap:at,
       apply:(w,x)=>{
@@ -261,7 +261,7 @@ function buildKnobs(world,ctx){
         if(old>=0){const a=w.systems.fields[old].acceleration;w.systems.fields[old].acceleration=[round(a[0]+ax,1e-4),a[1],round(a[2]+az,1e-4)]}
         else w.systems.fields.push({id:'design-wind',type:'acceleration',enabled:true,name:'Wind',center:[0,50,0],size:[400,120,400],acceleration:[ax,0,az]})
       },
-      say:x=>(old>=0?'push the wind ':'add a steady wind of ')+blow(at(x))+' m/s²',
+      say:x=>(old>=0?'push the wind ':'add a steady wind of ')+blow(at(x)),
       change:x=>({property:'wind',from:old>=0?world.systems.fields[old].acceleration:[0,0,0],to:at(x),unit:'m/s²'}),
       range:'add wind up to '+range.wind+' m/s² in any level direction'})
   }
@@ -462,7 +462,7 @@ class Search{
     const next=compose(this.world,cand),moved=[...new Set(cand.flatMap(c=>c.knob.moved))]
     if(cand.every(c=>c.x.every(v=>!v)))out=null
     else if(moved.length&&clash(this.world,next,moved,this.supports)){this.invalid++;out=null}
-    else if(this.idle(cand,next)){this.skipped++;out={cand,cost:costOf(cand),...this.baseScore,idle:true}}
+    else if((launches?.length??0)<=5&&this.idle(cand,next)){this.skipped++;out={cand,cost:costOf(cand),...this.baseScore,idle:true}}
     else{
       syncLiveApertures(next)
       let rows=null
@@ -518,7 +518,7 @@ class Search{
     for(const {c,cost} of queue){
       const row=board.get(c[0].knob)
       if(row.dead||row.win)continue
-      if(wins.length>=this.want+2&&cost>2.5*wins[0].cost)break
+      if(wins.length>=this.want+2&&cost>2.5*wins[0].cost){this.largerSkipped=true;break}
       if(this.over(share)){this.reachedAll=false;break}
       const e=await this.score(c)
       row.tested++
@@ -650,7 +650,7 @@ class Search{
   // Settle on the smallest change that holds up. Slightly larger steps are tried when the
   // smallest one only works at one rate, or sits right on the edge.
   async finish(e){
-    let fallback=null,bad=null
+    let fallback=null,bad=null,least=null
     const tried=new Set()
     for(const t of [1,1.04,1.1,1.2,1.35,1.6,2,2.5]){
       const cand=snapped(scaled(e.cand,t)),key=keyOf(cand)
@@ -661,8 +661,9 @@ class Search{
       const v=this.verify(cand)
       await this.breathe('Checking at three rates')
       if(v.state!=='ok'){bad??={...v,cand};continue}
+      least??=costOf(cand)
       const quality=this.reliability(v.frozen,8)
-      const option={cand,...v,cost:costOf(cand),quality}
+      const option={cand,...v,cost:costOf(cand),least,quality}
       if(quality.passed>=5)return {option,bad}
       if(!fallback||quality.passed>fallback.quality.passed+1)fallback=option
       if(this.over(1.1))break
@@ -673,7 +674,8 @@ class Search{
     const steps=o.cand.map(c=>c.knob.say(c.x))
     return {
       sentence:upper(steps.join(', and '))+'.',
-      cost:round(o.cost,.001),
+      // least is the smallest amount of the same change that already worked at all three rates.
+      cost:round(o.cost,.001),least:round(o.least??o.cost,.001),
       changes:o.cand.map(c=>({part:c.knob.part==null?null:this.world.items[c.knob.part].id,name:c.knob.name,kind:c.knob.kind,...c.knob.change(c.x)})),
       rates:o.rates&&{hz:[120,240,480],happens:o.rates},
       before:this.baseRows[0].score.tests.map(t=>t.detail).join(' · '),
@@ -704,7 +706,8 @@ function pick(list,want){
 
 function searchedText(s,pairs){
   const ranges=s.knobs.filter(k=>!s.untested?.includes(k)).map(k=>k.range)
-  return {ranges,pairs,complete:Boolean(s.reachedAll),notReached:(s.untested??[]).map(k=>k.range),
+  return {ranges,pairs,complete:Boolean(s.reachedAll)&&!s.largerSkipped,
+    note:s.largerSkipped?'Much larger changes were skipped once small ones worked.':s.reachedAll?null:'The largest changes were not reached within the budget.',notReached:(s.untested??[]).map(k=>k.range),
     held:[...s.frozenParts].map(i=>s.world.items[i].name),sims:s.sims,steps:s.steps,invalid:s.invalid,skipped:s.skipped,ms:Math.round(performance.now()-s.start)}
 }
 
@@ -845,7 +848,7 @@ export async function designChange(world,actor,goal,launch,options={}){
   const status=r.status??(list.length?'found':stopped?'stopped':'none')
   const aim={fix:'makes this happen',prevent:'stops this',robust:'makes this clearly more reliable'}[s.mode]
   const message=r.message??(list.length?null:stopped?'Stopped before anything was found.':
-    'No change that '+aim+' was found in '+s.sims+' simulations'+(searched.complete?'.':', and not every allowed change was reached.')+
+    'No change that '+aim+' was found in '+s.sims+' simulations'+(searched.complete?'.':'. '+searched.note)+
     ' That does not prove there is none.'+(sensitive.length?' '+sensitive.length+' looked right but gave different answers at different timesteps, so '+(sensitive.length===1?'it is':'they are')+' not offered.':''))
   s.onProgress?.({phase:'Done',done:1,sims:s.sims,found:list.length})
   return {status,mode:s.mode,message,options:list,sensitive,
