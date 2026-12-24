@@ -45,12 +45,19 @@ jobs:
           sparse-checkout: ${{ env.FOLDERS }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ matrix.node == 26 && 24 || matrix.node }}
           cache: npm
           cache-dependency-path: sandbox/package-lock.json
       - run: npm ci
       - name: Install the test browser
         run: npx playwright install --with-deps --only-shell chromium
+      # Playwright 1.58.2 stalls unpacking Chromium on Node 26. Use 24 for
+      # installation only, then run the build and all fast tests on 26.
+      - name: Switch to Node 26 for the test run
+        if: matrix.node == 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - run: npm run test:fast
       - name: Tests must not change tracked files
         run: git diff --exit-code --stat
@@ -95,7 +102,7 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
       - name: Install MuJoCo and CPU PyTorch
         run: python -m pip install -r requirements-hidden.txt --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: npm test -- --no-skip
+      - run: npm test -- --no-skip --jobs 2
         env:
           AFTERIMAGE_PYTHON: ${{ steps.python.outputs.python-path }}
       - name: Tests must not change tracked files
