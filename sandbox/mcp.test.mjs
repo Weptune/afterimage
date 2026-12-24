@@ -28,6 +28,7 @@ function start(env = {}) {
   const raw = text => p.stdin.write(text + '\n')
   const rpc = (method, params, id = ++next) => new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(Error('No answer to ' + method + '\n' + errors)), 170_000)
+    t.unref() // the cancelled call never answers, and must not hold the test open
     waiting.set(id, m => { clearTimeout(t); resolve(m) })
     raw(JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }))
   })

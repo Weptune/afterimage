@@ -64,6 +64,10 @@ assert(none.searched.ranges.length&&none.searched.steps>0)
 const gate=await solve(find('gate-both'),{maxSims:1500})
 assert(gate.options.length&&gate.options[0].changes.length===2&&passes(gate.options[0].world,find('gate-both')).every(Boolean),gate.message)
 
+// A pair that turns out to need only one of its two changes is reported as one change.
+const strong=await solve(find('gusty-strong'),{maxSims:1500,want:1})
+assert(strong.options.length&&strong.options.every(o=>o.changes.length===1&&passes(o.world,find('gusty-strong')).every(Boolean)))
+
 // How heavy can the block be before this stops working?
 const relay=make('relay')
 const heavy=await solve(relay,{mode:'prevent',allow:{parts:['Block'],properties:['mass']}})
