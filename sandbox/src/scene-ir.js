@@ -50,6 +50,29 @@ const ROOT_KEYS = new Set([
 
 const fail = msg => { throw Error(msg) }
 
+// Fields a part can have. A misspelled one would change the physics without a word.
+export const PART_KEYS = new Set(['id', 'kind', 'name', 'pos', 'rot', 'size', 'radius', 'height', 'width', 'depth', 'scale', 'place', 'facingTarget',
+  'dynamic', 'mass', 'density', 'held', 'friction', 'bounce', 'color', 'vel', 'spin', 'expectMotion'])
+const MEANT = {
+  position: 'pos', location: 'pos', center: 'pos', centre: 'pos', rotation: 'rot', angle: 'rot', orientation: 'rot', dimensions: 'size', diameter: 'radius',
+  type: 'kind', shape: 'kind', weight: 'mass', restitution: 'bounce', bounciness: 'bounce', velocity: 'vel', colour: 'color', fixed: 'dynamic', static: 'dynamic', movable: 'dynamic',
+}
+const near1 = (a, b) => { // one letter added, dropped or changed, or two neighbours swapped
+  if (a === b || Math.abs(a.length - b.length) > 1) return a === b
+  let i = 0
+  while (a[i] === b[i]) i++
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) ||
+    a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
+}
+function checkPartKeys(part, label) {
+  for (const key of Object.keys(part ?? {})) {
+    if (PART_KEYS.has(key)) continue
+    const meant = (Object.hasOwn(MEANT, key.toLowerCase()) && MEANT[key.toLowerCase()]) || (key.length > 3 && ([...PART_KEYS].find(k => near1(key.toLowerCase(), k.toLowerCase())) ?? MEANT[Object.keys(MEANT).find(k => near1(key.toLowerCase(), k))]))
+    if (meant) fail(`${label} has "${key}", which is not a field. Use "${meant}"${meant === 'radius' ? ' (half the diameter)' : meant === 'dynamic' ? ' (true if it can move)' : ''}.`)
+  }
+}
+const MAX_REPEATS = 200
+
 function checkVec3(v, label) {
   if (!Array.isArray(v) || v.length !== 3 || !v.every(n => typeof n === 'number' && Number.isFinite(n))) {
     fail(`${label} must be a 3-number array [x, y, z].`)
@@ -273,6 +296,7 @@ function expandGroups(spec) {
 
 // Expand declarative repeat generators (row, stack, ring, grid, triangle, staircase, chain) into standard parts.
 function expandRepeats(repeats, outParts, outJoints) {
+  if ((repeats?.length ?? 0) > MAX_REPEATS) fail(`Use at most ${MAX_REPEATS} repeats (got ${repeats.length}).`)
   for (const [ri, rep] of (repeats ?? []).entries()) {
     const label = `repeats[${ri}]`
     if (!rep || typeof rep !== 'object') fail(`${label} must be an object.`)
@@ -281,6 +305,7 @@ function expandRepeats(repeats, outParts, outJoints) {
     }
     const prefix = rep.id ?? `rep_${ri + 1}`
     const tpl = rep.template ?? {}
+    checkPartKeys(tpl, `${label}.template`)
     if (rep.kind !== 'staircase' && rep.kind !== 'chain') {
       const kNorm = String(tpl.kind ?? '').toLowerCase()
       if (!Object.hasOwn(KIND_MAP, kNorm)) fail(`${label}.template.kind "${tpl.kind}" must be one of: ${Object.keys(KIND_MAP).join(', ')}.`)
@@ -487,6 +512,7 @@ function resolveParts(rawParts, outJoints, outLinks) {
     const label = `parts[${i}]`
     if (!p || typeof p !== 'object') fail(`${label} must be an object.`)
     const id = String(p.id ?? `part_${i + 1}`)
+    checkPartKeys(p, `Part "${id}"`)
     if (byId.has(id)) fail(`Duplicate part id "${id}". Give every part a unique id.`)
     const kNorm = String(p.kind ?? '').toLowerCase()
     if (!Object.hasOwn(KIND_MAP, kNorm)) {
@@ -638,7 +664,7 @@ function resolveParts(rawParts, outJoints, outLinks) {
       rot,
       dynamic: p.dynamic ?? false,
       mass: massOf(p, p._kind, sz, id),
-      friction: p.friction !== undefined ? checkNum(p.friction, 0, 2, `Part "${id}".friction`) : 0.45,
+      friction: p.friction !== undefined ? checkNum(p.friction, 0, 1, `Part "${id}".friction`) : 0.45,
       bounce: p.bounce !== undefined ? checkNum(p.bounce, 0, 1, `Part "${id}".bounce`) : (p._kind === 'Ball' ? 0.55 : 0.12),
       color: p.color ?? '#797c86',
       vel: p.vel !== undefined ? checkVec3(p.vel, `Part "${id}".vel`).map(r4) : [0, 0, 0],
@@ -996,6 +1022,11 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     const deps = (op.deps ?? []).filter(id => resolved.has(id))
     if (!deps.length) {
       fail(`openings[${oi}] ("${op.name}") must list at least one valid supporting part ID in "deps" so geometry edits update or invalidate the opening.`)
+    }
+    if (op.axis !== undefined && ![0, 1, 2].includes(op.axis)) fail(`openings[${oi}].axis must be 0 (x), 1 (y) or 2 (z).`)
+    for (const k of ['x', 'y', 'z']) {
+      const lo = op[k + 'Min'], hi = op[k + 'Max']
+      if (lo != null && hi != null && !(lo < hi)) fail(`openings[${oi}] ("${op.name ?? op.kind}"): ${k}Min must be below ${k}Max.`)
     }
     apertures.push(buildAperture({
       id: op.id ?? nextSys('ap'),

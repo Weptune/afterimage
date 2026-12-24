@@ -831,6 +831,7 @@ export function compileStructuredChecks(checks,world,actorIndex){
     }
     if(k==='near'||k==='on'){
       const target=resolveRef(c.target)
+      if(k==='near'&&!(Number.isFinite(Number(c.value??1))&&Number(c.value??1)>0))fail(`goal_checks[${ci}].value must be a positive distance in metres.`)
       return k==='near'?{kind:'near',target,value:Number(c.value??1)}:{kind:'on',target,stop:Boolean(c.stop)}
     }
     if(k==='travel'||k==='rise'){

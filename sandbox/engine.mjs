@@ -20,6 +20,7 @@ import { defaultFlipParams, applyParamValue, searchParameterFlips } from './src/
 import { computeParallelReplay } from './src/compare-replay.js'
 import { detectUnsupportedPhysics } from './src/scene-writers.js'
 import { splitPromptSentences } from './src/coverage.js'
+import { PART_KEYS } from './src/scene-ir.js'
 import { isRestingOn } from './src/placements.js'
 import { BUILTIN_GROUPS } from './src/scene-groups.js'
 import { removeBody } from './src/systems.js'
@@ -122,8 +123,6 @@ function countBodies(scene) {
 }
 
 // The compiler ignores part fields it does not know. Say so, or a typo changes the physics silently.
-const PART_KEYS = new Set(['id', 'kind', 'name', 'pos', 'rot', 'size', 'radius', 'height', 'width', 'depth', 'scale', 'place', 'facingTarget',
-  'dynamic', 'mass', 'friction', 'bounce', 'color', 'vel', 'spin', 'expectMotion'])
 function ignoredFields(scene) {
   const out = []
   const look = (p, label) => { for (const k of Object.keys(p ?? {})) if (!PART_KEYS.has(k)) out.push(`${label}.${k}`) }
@@ -174,10 +173,10 @@ function overlapProblem(issue, world) {
 function compileProblems(message, scene) {
   const over = message.match(/preflight failed: "(.+?)" overlaps "(.+?)" by ([\d.]+) cm \((\w+)\)/)
   if (over) return [overlapProblem({ a: over[1], b: over[2], depth: over[3] / 100, kind: over[4] })]
-  if (/^Invalid rigid body/.test(message)) {
+  if (/^Invalid rigid body|friction must be/.test(message)) {
     const found = badBodies(scene)
     if (found.length) return found
-    message += ' A size, mass, friction (0 to 1), bounce (0 to 1) or color is out of range.'
+    if (/^Invalid/.test(message)) message += ' A size, mass, friction (0 to 1), bounce (0 to 1) or color is out of range.'
   }
   return [{ kind: /goal/i.test(message) ? 'goal' : 'scene', fix: message }]
 }
