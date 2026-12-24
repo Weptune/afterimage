@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+import zipfile
 
 import mujoco as mj
 import numpy as np
@@ -205,6 +206,119 @@ class PolicyIdentity(unittest.TestCase):
 
     def test_whole_number_floats_give_the_same_digest(self):
         self.assertEqual(lp._spec_sha256(dict(a=[1.0, .5])), lp._spec_sha256(dict(a=[1, .5])))
+
+
+def changed(path, value):
+    """The good cart-pole file with one field replaced, or removed when value is None."""
+    b = copy.deepcopy(BUNDLE)
+    *parents, last = path
+    at = b
+    for k in parents:
+        at = at[k]
+    if value is None:
+        at.pop(last)
+    else:
+        at[last] = value
+    return b
+
+
+class RefusedFiles(unittest.TestCase):
+    def setUp(self):
+        lp.clear_external_policy_store()
+
+    def refuse(self, b, *words, xml=XML):
+        r = session(xml).load_policy(dict(policy=b))
+        self.assertFalse(r["ok"], words)
+        for w in words:
+            self.assertIn(w, r["error"])
+
+    def test_examples_still_load(self):
+        self.assertTrue(session().load_policy(dict(policy=BUNDLE))["ok"])
+        cheetah = ROOT.parent / "examples/half_cheetah_sac/half_cheetah.xml"
+        m = session(cheetah.read_text(encoding="utf-8")).m
+        self.assertEqual([p["policy_id"] for p in lp.list_available_policies(m)], ["sb3-sac-halfcheetah-v3"])
+
+    def test_field_is_named(self):
+        nan = float("nan")
+        cases = [
+            (("model_contract",), None, "model_contract"),
+            (("model_contract", "joints"), None, "model_contract.joints"),
+            (("model_contract", "actuators"), None, "model_contract.actuators"),
+            (("model_contract", "joints", 0, "name"), None, "model_contract.joints[0].name"),
+            (("model_contract", "joints", 0, "axis"), "x", "model_contract.joints[0].axis"),
+            (("observation",), [], "observation"),
+            (("observation", "dim"), "x", "observation.dim"),
+            (("observation", "channels", 0, "index"), "x", "observation.channels[0].index"),
+            (("observation", "channels", 0, "clip"), [1, -1], "observation.channels[0].clip"),
+            (("observation", "channels", 0, "label"), "hinge angle", "observation.channels[0].label"),
+            (("observation", "normalization"), dict(mean=[0], var=[1] * 5), "observation.normalization.mean"),
+            (("observation", "normalization"), dict(mean=[0] * 5, var=[1]), "observation.normalization.var"),
+            (("observation", "normalization"), dict(mean=[0] * 5, var=[-1] * 5), "observation.normalization.var"),
+            (("observation", "normalization"), dict(mean=[0] * 5, std=[1] * 5), "observation.normalization.std"),
+            (("action", "dim"), "x", "action.dim"),
+            (("action", "low"), None, "action.low"),
+            (("action", "high"), None, "action.high"),
+            (("action", "low"), [2.0], "action.low"),
+            (("action", "low"), [-1.0, -1.0], "action.low"),
+            (("action", "scale"), [1, 2], "action.scale"),
+            (("action", "bias"), [nan], "action.bias"),
+            (("action", "squash"), None, "action.squash"),
+            (("action", "squash"), "clip", "action.squash"),
+            (("action", "control_period_s"), "fast", "action.control_period_s"),
+            (("runtime",), dict(), "runtime.layer_activations"),
+            (("runtime", "layer_activations"), ["tanh"], "runtime.layer_activations"),
+            (("runtime", "layer_activations"), ["tanh", "relu", "tanh"], "runtime.layer_activations"),
+            (("runtime", "layer_activations"), ["tanh", "gelu"], "runtime.layer_activations"),
+        ]
+        for path, value, field in cases:
+            with self.subTest(field=field, value=value):
+                self.refuse(changed(path, value), f"'{field}'")
+
+    def test_limits_may_be_left_out_only_for_a_unit_motor(self):
+        b = bundle()
+        for key in ("low", "high"):
+            b["action"].pop(key)
+        self.assertTrue(session().load_policy(dict(policy=b))["ok"])
+        b["model_contract"]["actuators"][0].pop("ctrlrange")
+        self.refuse(b, "'action.low'", "-3 to 3", xml=XML.replace('ctrlrange="-1 1"', 'ctrlrange="-3 3"'))
+
+    def test_labels_in_the_wrong_order(self):
+        raw = npz(w0=np.eye(1, 4, dtype="f4"), b0=np.zeros(1, "f4"))
+        labels = ["slider x", "hinge angle", "slider v", "hinge omega"]
+        make = lambda names: bundle(raw, observation=dict(kind="qpos_qvel", dim=4, labels=names), runtime={})
+        self.assertTrue(session().load_policy(dict(policy=make(labels)))["ok"])
+        self.refuse(make([labels[1], labels[0], *labels[2:]]), "'observation.labels[0]'", "slider")
+
+    def test_layer_without_bias(self):
+        w0, b0, w1 = np.eye(2, 5, dtype="f4"), np.zeros(2, "f4"), -np.ones((1, 2), "f4")
+        rt = dict(layer_activations=["none"])
+        self.refuse(bundle(npz(w0=w0, b0=b0, w1=w1), runtime=rt), "'b1'")
+        self.refuse(bundle(npz(w0=w0, w1=w1, b1=np.zeros(1, "f4")), runtime=rt), "'b0'")
+        self.refuse(bundle(npz(w0=w0, b0=b0, w1=w1, b1=np.zeros(1, "f4"), log_std=b0), runtime=rt), "'log_std'")
+
+    def test_archive_that_unpacks_too_large(self):
+        big = io.BytesIO()
+        with zipfile.ZipFile(big, "w", zipfile.ZIP_DEFLATED) as z, z.open("w0.npy", "w") as f:
+            np.lib.format.write_array_header_1_0(f, dict(descr="<f8", fortran_order=False, shape=(1, 9_000_000)))
+            for _ in range(9):
+                f.write(bytes(8_000_000))
+        self.assertLess(len(big.getvalue()), 1_000_000)
+        # A small member may also claim a huge shape.
+        liar = io.BytesIO()
+        with zipfile.ZipFile(liar, "w") as z, z.open("w0.npy", "w") as f:
+            np.lib.format.write_array_header_1_0(f, dict(descr="<f8", fortran_order=False, shape=(1, 10**12)))
+        for raw in (big, liar):
+            self.refuse(bundle(raw.getvalue()), "The limit is 64 MB")
+        self.refuse(bundle(b"not a zip"), "not an .npz file")
+
+    def test_refused_file_leaves_the_good_policy_working(self):
+        s = session()
+        s.load_policy(dict(policy=BUNDLE))
+        bad = json.loads((EXT / "cart_pole_wrong_channel.aipolicy.json").read_text(encoding="utf-8"))
+        bad["policy_id"] = BUNDLE["policy_id"]
+        self.assertFalse(s.load_policy(dict(policy=bad))["ok"])
+        s.reset(0)
+        self.assertTrue(s.run(0, 10, recipe(BUNDLE), 1)["verification"]["ok"])
 
 
 if __name__ == "__main__":
