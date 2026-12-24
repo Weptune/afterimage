@@ -323,7 +323,7 @@ sections.refusals = async () => {
     assert.equal(found?.category, category, text)
     assert(!found.buildable && closest.test(found.closest) && found.reason.includes(found.closest), text)
   }
-  for (const text of ['A boat floating on a lake.', 'Cut the rope.', 'A ball hangs from a long rope.']) {
+  for (const text of ['A boat floating on a lake.', 'A conveyor belt carries a crate.', 'Cut the rope.', 'A ball hangs from a long rope.', 'A magnet pulls a steel ball.']) {
     const found = detectUnsupportedPhysics(text)
     assert(!found || found.buildable && /assistant/.test(found.reason), text)
   }

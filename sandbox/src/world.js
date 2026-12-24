@@ -116,17 +116,45 @@ function drawWater(root,n){
   m.renderOrder=6
   if(n.v?.some(x=>x))arrow(root,[n.c[0],n.c[1]+n.s[1]/2+.04,n.c[2]],n.v,Math.min(1.4,Math.max(n.s[0],n.s[2])*.3),'#1c6ea4')
 }
+// A thin layer over the part's own faces, moving with it.
+function drawSurface(root,n){
+  const [x,y,z]=n.s,round=root.userData.kind==='Ball'||root.userData.kind==='Cylinder'||root.userData.kind==='Cone'
+  const color={conveyor:'#2f3540',bouncy:'#ffcf33',icy:'#bfe8ff',sticky:'#d06fb8'}[n.k]
+  const own=out=>{out.compose(root.position,root.quaternion,new T.Vector3(1,1,1));return true}
+  const grow=.012,material=new T.MeshStandardMaterial({color,roughness:n.k==='icy'?.05:.7,transparent:true,opacity:n.k==='icy'?.6:.85})
+  const box=round?new T.CylinderGeometry(x/2*1.01,x/2*1.01,.02,40):new T.BoxGeometry(x+grow,.02,z+grow)
+  overlay(root,box.translate(0,y/2,0),material,own)
+  if(n.k!=='conveyor')return
+  // Chevrons show which way the belt runs.
+  const d=new T.Vector3(...n.d),along=Math.abs(d.x)>.5?x:z,wide=Math.abs(d.x)>.5?z:x,count=Math.max(2,Math.min(16,Math.round(along/.45)))
+  const turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),d)
+  const light=new T.MeshBasicMaterial({color:'#f2c230'})
+  for(let i=0;i<count;i++)for(const side of [-1,1]){
+    const g=new T.BoxGeometry(.05,.008,wide*.3).rotateY(side*.6).translate(((i+.5)/count-.5)*along,0,-side*wide*.12)
+    overlay(root,g.applyQuaternion(turn).translate(0,y/2+.014,0),light,own)
+  }
+}
+function drawMagnet(root,n){
+  const material=new T.MeshBasicMaterial({color:n.push?'#e0663a':'#4a63d8',transparent:true,opacity:.3,depthWrite:false})
+  for(const share of [.4,.7,1])overlay(root,new T.TorusGeometry(n.r*share,.014,6,64).rotateX(Math.PI/2),material,out=>{
+    const p=n.c?new T.Vector3(...n.c):root.position
+    out.makeTranslation(p.x,p.y,p.z)
+    return true
+  })
+}
 function drawNotes(root,item){
   if(!item.detail?.startsWith('fx:'))return
   let notes
   try{notes=JSON.parse(item.detail.slice(3))}catch{return}
   for(const n of notes)if(n.k==='rope'||n.k==='spring')drawLink(root,n)
     else if(n.k==='water')drawWater(root,n)
+    else if(n.k==='magnet')drawMagnet(root,n)
+    else drawSurface(root,n)
 }
 export function createView(item,assets){
   const root=new T.Group(), [x,y,z]=item.size
   const asset=assets.get(item.asset)
-  root.userData={id:item.id,base:new T.Vector3(...(asset?.size||item.size))}
+  root.userData={id:item.id,kind:item.kind,base:new T.Vector3(...(asset?.size||item.size))}
   if(asset){
     const model=asset.model.clone(true)
     if(item.color)model.traverse(c=>{if(c.isMesh)c.material=mat(item.color)})
