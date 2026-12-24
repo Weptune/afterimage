@@ -1294,7 +1294,8 @@ class NativePanel{
       if(mode==='learned'){
         const pol=this.selectedLearnedPolicy()
         if(!pol)throw Error('No compatible frozen policy selected.')
-        controller={mode:'learned',policy_id:pol.policy_id,weights_sha256:pol.weights_sha256,frame_skip:pol.frame_skip}
+        controller={mode:'learned',policy_id:pol.policy_id,weights_sha256:pol.weights_sha256,frame_skip:pol.frame_skip,
+          ...(pol.spec_sha256?{spec_sha256:pol.spec_sha256}:{})}
       }else{
         const values=this.inputs.map(({input})=>{
           if(!Number.isFinite(input.valueAsNumber)||input.min&&input.valueAsNumber<+input.min||

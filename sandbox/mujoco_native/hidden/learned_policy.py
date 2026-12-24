@@ -20,6 +20,7 @@ Design principles:
 from __future__ import annotations
 
 import base64
+from copy import deepcopy
 import hashlib
 import io
 import json
@@ -52,9 +53,9 @@ _JNT_QVEL_DIM = {
     int(mj.mjtJoint.mjJNT_HINGE): 1,
 }
 
-# Process-local cache of verified external policy assets keyed by (policy_id, weights_sha256).
-# Every load still re-verifies SHA-256 against the raw bytes and validates model compatibility.
-_EXTERNAL_POLICY_STORE: dict[tuple[str, str], dict[str, Any]] = {}
+# Process-local cache of checked external policies keyed by (policy_id, weights_sha256, spec_sha256).
+# The same weights with another scale, input list or activation are another policy.
+_EXTERNAL_POLICY_STORE: dict[tuple[str, str, str], dict[str, Any]] = {}
 
 
 class PolicyAssetError(ValueError):
@@ -63,6 +64,20 @@ class PolicyAssetError(ValueError):
 
 def _sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _spec_sha256(spec: dict[str, Any]) -> str:
+    """Digest of everything in a policy file except the weights, which have their own digest."""
+    def plain(v: Any) -> Any:
+        # A browser saves 1.0 as 1. Both must give the same digest.
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        return [plain(x) for x in v] if isinstance(v, (list, tuple)) else v
+
+    body = {k: v for k, v in spec.items() if k not in ("format", "weights_npz_b64")}
+    return _sha256_bytes(json.dumps(plain(body), sort_keys=True, separators=(",", ":")).encode())
 
 
 def _sha256_file(path: Path) -> str:
@@ -74,8 +89,8 @@ def clear_external_policy_store() -> None:
     _EXTERNAL_POLICY_STORE.clear()
 
 
-def register_external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -> dict[str, Any]:
-    """Validate and cache an independently supplied external policy asset keyed by (policy_id, sha256)."""
+def _external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -> dict[str, Any]:
+    """Check the envelope of an external policy file. The caller checks the contents before storing it."""
     if not isinstance(spec, dict):
         raise PolicyAssetError("External policy spec must be a JSON object.")
     fmt = spec.get("format")
@@ -106,17 +121,16 @@ def register_external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -
             f"External policy '{pid}' weights SHA-256 mismatch: expected {spec_sha[:12]}…, got {actual_sha[:12]}…."
         )
 
-    clean_spec = dict(spec)
+    clean_spec = deepcopy(spec)
     clean_spec.pop("weights_npz_b64", None)
     clean_spec["format"] = "afterimage-frozen-policy"
-    asset = dict(
+    return dict(
         policy_id=pid,
         weights_sha256=actual_sha,
+        spec_sha256=_spec_sha256(clean_spec),
         spec=clean_spec,
         weights_npz_b64=weights_npz_b64,
     )
-    _EXTERNAL_POLICY_STORE[(pid, actual_sha)] = asset
-    return asset
 
 
 def parse_external_policy_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -449,6 +463,7 @@ def _policy_summary_entry(
         control_period_s=round(ctrl_period, 6),
         control_hz=actual_hz,
         channel_digest=_channel_mapping_digest(spec, eff_skip, ctrl_period),
+        spec_sha256=_spec_sha256(spec) if source_kind == "external" else None,
         runtime=spec.get("runtime") or {},
     )
 
@@ -844,60 +859,86 @@ def validate_and_load_external_policy(
 ) -> tuple[FrozenMLPPolicy, dict[str, Any]]:
     """Verify SHA-256, model channel contract, clock, and layer shapes for an external policy upload."""
     spec, b64 = parse_external_policy_payload(payload)
-    asset = register_external_policy_asset(spec, b64) if register else None
-    raw = base64.b64decode(b64, validate=True)
-    actual_sha = _sha256_bytes(raw)
-    pid = str(spec.get("policy_id", "")).strip()
-    if asset is None:
-        spec_sha = str(spec.get("weights_sha256", "")).strip()
-        if not spec_sha or actual_sha != spec_sha:
-            raise PolicyAssetError(
-                f"External policy '{pid}' weights SHA-256 mismatch: expected {spec_sha[:12]}…, got {actual_sha[:12]}…."
-            )
-        clean_spec = dict(spec)
-        clean_spec.pop("weights_npz_b64", None)
-        clean_spec["format"] = "afterimage-frozen-policy"
-        asset = dict(policy_id=pid, weights_sha256=actual_sha, spec=clean_spec, weights_npz_b64=b64)
+    asset = _external_policy_asset(spec, b64)
+    pol = _build_policy(asset["spec"], base64.b64decode(b64), m, substeps=substeps, source_kind="external")
+    # Store it only now, so a refused file cannot disturb a policy that is already loaded.
+    if register:
+        _EXTERNAL_POLICY_STORE[(asset["policy_id"], asset["weights_sha256"], asset["spec_sha256"])] = asset
+    return pol, asset
 
-    ok_compat, compat_err = is_policy_compatible(m, asset["spec"], substeps=substeps)
+
+def _build_policy(
+    spec: dict[str, Any],
+    raw_bytes: bytes,
+    m: mj.MjModel,
+    *,
+    substeps: int = 1,
+    recipe_frame_skip: int | None = None,
+    source_kind: str = "bundled",
+) -> FrozenMLPPolicy:
+    pid = str(spec.get("policy_id", ""))
+    ok_compat, compat_err = is_policy_compatible(m, spec, substeps=substeps, recipe_frame_skip=recipe_frame_skip)
     if not ok_compat:
-        if register:
-            _EXTERNAL_POLICY_STORE.pop((pid, actual_sha), None)
-        raise PolicyAssetError(compat_err or f"External policy '{pid}' is incompatible with this MuJoCo model.")
-
-    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(m, asset["spec"], substeps=substeps)
-    try:
-        layers = _load_layers_from_npz_bytes(raw, asset["spec"], pid)
-    except PolicyAssetError:
-        if register:
-            _EXTERNAL_POLICY_STORE.pop((pid, actual_sha), None)
-        raise
-    obs_spec = asset["spec"]["observation"]
+        raise PolicyAssetError(compat_err or f"Policy '{pid}' is incompatible with this MuJoCo model.")
+    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(
+        m, spec, recipe_frame_skip=recipe_frame_skip, substeps=substeps)
+    layers = _load_layers_from_npz_bytes(raw_bytes, spec, pid)
+    obs_spec = spec["observation"]
     resolved_ch = _resolve_obs_channels(m, obs_spec) if obs_spec.get("kind") == "channels" else None
-    pol = FrozenMLPPolicy(
-        asset["spec"], layers, actual_sha,
+    return FrozenMLPPolicy(
+        spec, layers, _sha256_bytes(raw_bytes),
         effective_frame_skip=eff_skip,
         dt_base=dt_base,
         control_period_s=ctrl_period,
         resolved_channels=resolved_ch,
-        source_kind="external",
+        source_kind=source_kind,
     )
-    return pol, asset
 
 
-def _lookup_external_asset(
-    pid: str,
-    req_sha: str,
+def find_external_asset(
+    recipe: dict[str, Any],
+    m: mj.MjModel,
     external_policies: dict[str, dict[str, Any]] | None = None,
+    *,
+    substeps: int = 1,
 ) -> dict[str, Any] | None:
-    if external_policies and pid in external_policies:
-        return external_policies[pid]
-    if req_sha and (pid, req_sha) in _EXTERNAL_POLICY_STORE:
-        return _EXTERNAL_POLICY_STORE[(pid, req_sha)]
-    if not req_sha:
-        matches = [a for (p, _), a in _EXTERNAL_POLICY_STORE.items() if p == pid]
-        if len(matches) == 1:
-            return matches[0]
+    """Find the external policy file that `recipe` names.
+
+    A recorded recipe carries the digest of the whole file, and older recordings the channel digest.
+    A recipe without either means the file loaded last in this session.
+    """
+    pid = str(recipe.get("policy_id", "")).strip()
+    sha = str(recipe.get("weights_sha256") or "").strip()
+    spec_sha, digest = recipe.get("spec_sha256"), recipe.get("channel_digest")
+    current = (external_policies or {}).get(pid)
+    if current is not None and not (spec_sha or digest):
+        return current
+    pool = ([current] if current is not None else []) + [
+        a for (p, w, _), a in reversed(_EXTERNAL_POLICY_STORE.items()) if p == pid and sha in ("", w)]
+
+    def same(a: dict[str, Any]) -> bool:
+        if sha and a["weights_sha256"] != sha:
+            return False
+        if spec_sha:
+            return a["spec_sha256"] == spec_sha
+        if not digest:
+            return True
+        try:
+            skip, _, period = resolve_effective_frame_skip(m, a["spec"], substeps=substeps)
+        except PolicyAssetError:
+            return False
+        return _channel_mapping_digest(a["spec"], skip, period) == digest
+
+    found = {a["spec_sha256"] + a["weights_sha256"]: a for a in pool if same(a)}
+    if found and (digest or spec_sha or len(found) == 1):
+        return next(iter(found.values()))
+    if pool and recipe.get("source_kind") != "bundled":
+        if sha and all(a["weights_sha256"] != sha for a in pool):
+            raise PolicyAssetError(
+                f"Saved policy SHA-256 ({sha[:12]}…) does not match loaded '{pid}' weights ({pool[0]['weights_sha256'][:12]}…).")
+        raise PolicyAssetError(
+            f"This run used another version of policy '{pid}': the inputs, outputs or activations in the loaded file differ. "
+            "Load the policy file that was used for the run.")
     return None
 
 
@@ -916,7 +957,7 @@ def load_frozen_policy(
         raise PolicyAssetError("Missing policy_id in learned controller recipe.")
     req_sha = str(recipe.get("weights_sha256", "")).strip()
 
-    ext_asset = _lookup_external_asset(pid, req_sha, external_policies=external_policies)
+    ext_asset = find_external_asset(recipe, m, external_policies, substeps=substeps)
     if ext_asset is not None:
         spec = ext_asset["spec"]
         try:
@@ -948,23 +989,12 @@ def load_frozen_policy(
         )
 
     rec_skip = int(recipe["frame_skip"]) if recipe.get("frame_skip") is not None else None
-    ok_compat, compat_err = is_policy_compatible(m, spec, substeps=substeps, recipe_frame_skip=rec_skip)
-    if not ok_compat:
-        raise PolicyAssetError(compat_err or f"Policy '{pid}' is incompatible with this MuJoCo model.")
-
-    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(m, spec, recipe_frame_skip=rec_skip, substeps=substeps)
-    layers = _load_layers_from_npz_bytes(raw_bytes, spec, pid)
-    obs_spec = spec["observation"]
-    resolved_ch = _resolve_obs_channels(m, obs_spec) if obs_spec.get("kind") == "channels" else None
-
-    return FrozenMLPPolicy(
-        spec, layers, actual_sha,
-        effective_frame_skip=eff_skip,
-        dt_base=dt_base,
-        control_period_s=ctrl_period,
-        resolved_channels=resolved_ch,
-        source_kind=source_kind,
-    )
+    pol = _build_policy(spec, raw_bytes, m, substeps=substeps, recipe_frame_skip=rec_skip, source_kind=source_kind)
+    digest = recipe.get("channel_digest")
+    if digest and digest != pol.channel_digest:
+        raise PolicyAssetError(
+            f"This run used another version of policy '{pid}': its inputs, outputs or activations differ from the installed one.")
+    return pol
 
 
 def canonicalize_learned_recipe(
@@ -1003,6 +1033,8 @@ def canonicalize_learned_recipe(
             action_squash=pol.squash,
         ),
     )
+    if pol.source_kind == "external":
+        canon["spec_sha256"] = _spec_sha256(pol.spec)
     if pol.uses_derived_state:
         # Runs saved without this line fed the policy positions from one step earlier.
         canon["derived_inputs"] = "current_state"
