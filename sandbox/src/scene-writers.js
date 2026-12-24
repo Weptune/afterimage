@@ -983,6 +983,7 @@ export const SCENE_JSON_SCHEMA = {
     actor: { type: 'string' },
     goal: { type: 'string' },
     goal_checks: { type: 'array', items: { type: 'object' } },
+    claims: { type: 'array', items: { type: 'object' } },
     assumptions: { type: 'array', items: { type: 'string' } },
     parts: { type: 'array', items: { type: 'object' } },
     repeats: { type: 'array', items: { type: 'object' } },
@@ -998,6 +999,17 @@ Rules:
 1. If the user asks for unsupported physics (water/fluid/buoyancy, cloth/fabric/soft-body, fracture/shattering/destroying, melting/fire/thermal, or actuated multi-DOF robot arms/conveyors/forklifts/drones), set "refused": true and name the unsupported feature in "reason".
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
+
+export const CLAIMS_REFERENCE = `Verifiable "claims" array (REQUIRED so Afterimage can measure your scene against the user's sentence):
+Quote each physical phrase from the user's scene sentence and link the exact part ID(s), count, relation, size, distance, angle, gravity, wind, or opening that satisfy it. Every number and object in the sentence must be covered by a claim whose numbers match the phrase!
+Examples:
+  {"phrase":"three hurdles between a ball and a crate", "parts":["hurdle_1","hurdle_2","hurdle_3"], "count":3, "relation":"between", "of":["ball","crate"]}
+  {"phrase":"a step 40 cm high", "parts":["step"], "size":{"axis":"y","value":0.4}}
+  {"phrase":"a crate 8 m away", "parts":["crate"], "distance":{"from":"ball","value":8}}
+  {"phrase":"a ball inside the ring", "parts":["ball"], "relation":"inside", "of":["ring_1","ring_2","ring_3","ring_4","ring_5","ring_6","ring_7","ring_8"]}
+  {"phrase":"a plate and two forks sitting on a table", "parts":["plate","fork_1","fork_2"], "count":3, "relation":"on", "of":"tbl.top"}
+  {"phrase":"no goalkeeper", "count":0, "relation":"absent"}
+Supported claim relations: on, on_top_of, on_floor, on_slope, at_top_of, at_bottom_of, between, in_front_of, behind, inside, outside, above, hanging_above, below, next_to, leaning_on, stacked, across, on_far_side, around_corner, absent.`
 
 export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line each; use part IDs or opening IDs, keep user's exact sentence in "goal"):
 - hit:           {"kind":"hit", "target":"target_id", "via?":"relay_id", "after?":"earlier_id", "deadline?":4}
@@ -1054,6 +1066,7 @@ Root schema:
   "actor": "<part id of dynamic launch object>",
   "goal": "<verbatim user goal sentence>",
   "goal_checks": [ ... ],
+  "claims": [ ... ],
   "assumptions": ["<list every assumed size or default>"],
   "parts": [
     {"id":"...", "kind":"ball|box|cylinder|cone|ramp|domino", "name":"...", "pos":[x,y,z], "rot":[rx,ry,rz], "size":[sx,sy,sz], "radius":0.4, "height":1.0, "dynamic":true, "mass":2.0, "friction":0.4, "bounce":0.4, "color":"#df3e36"}
@@ -1067,6 +1080,8 @@ Root schema:
 }
 
 ${GOAL_CHECKS_REFERENCE}
+
+${CLAIMS_REFERENCE}
 
 ${MECHANISMS_REFERENCE}`
 
@@ -1109,9 +1124,11 @@ ${String(currentJson || '').trim()}
 
 ${GOAL_CHECKS_REFERENCE}
 
+${CLAIMS_REFERENCE}
+
 ${MECHANISMS_REFERENCE}
 
-Fix the named part(s), overlap, settle failure, goal_checks, or missing requirement while keeping every requested object, count, exclusion, placement, and the user's verbatim "goal" faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
+Fix the named part(s), overlap, settle failure, goal_checks, or missing/failed claims while keeping every requested object, count, exclusion, placement, and the user's verbatim "goal" faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
 }
 
 // Extract a JSON object from what AI assistants actually return:

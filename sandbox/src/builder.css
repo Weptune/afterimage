@@ -57,8 +57,16 @@
 .covChip.assumed{background:#f5f0e2;color:#7a5208;border-color:#e5d5ad}
 .covChip.unchecked{background:#f1f0ec;color:#555650;border-color:#d6d5ce}
 .covChip.not_understood{background:#fdecea;color:#a52617;border-color:#f2c1bc;font-weight:620}
-.reqBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:6px 9px;background:#eef3f9;border:1px solid #c6d7ea;border-radius:4px;font-size:12px;color:#1f3f63;line-height:1.4}
+.reqBanner{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:6px 9px;background:#eef3f9;border:1px solid #c6d7ea;border-radius:4px;font-size:12px;color:#1f3f63;line-height:1.45}
 .reqBanner button{height:23px;padding:0 7px;font-size:11px;flex:none}
+.uncovWord{text-decoration:underline wavy #c23d10;text-underline-offset:2px;font-weight:600;color:#8a2210}
+.uncovWord.num{background:#fdecea;padding:0 2px;border-radius:2px}
+.claimList{display:flex;flex-direction:column;gap:3px;width:100%}
+.claimRow{font:520 11.5px/1.38 system-ui,sans-serif;padding:4px 8px;border-radius:4px;border:1px solid transparent}
+.claimRow.yes{background:#eef5f0;color:#1f5e39;border-color:#cde2d2}
+.claimRow.no{background:#fdecea;color:#a52617;border-color:#f2c1bc;font-weight:600}
+.claimRow.assumed{background:#f5f0e2;color:#7a5208;border-color:#e5d5ad}
+.claimRow.unchecked{background:#f1f0ec;color:#555650;border-color:#d6d5ce}
 .covAccept{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#8a2c17;font-weight:560}
 .covBanner{margin-top:4px;padding:6px 8px;border-radius:4px;background:#f7f4eb;border:1px solid #e4d9bc;color:#5e4512;font-size:11.5px;line-height:1.45}
 .buildActions{border-top:1px solid var(--border);justify-content:flex-end;padding-block:18px}

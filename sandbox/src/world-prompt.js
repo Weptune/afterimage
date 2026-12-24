@@ -7,6 +7,7 @@ import {compileScene, SCENE_FORMAT} from './scene-ir.js'
 import {detectUnsupportedPhysics, extractAssistantPayload} from './scene-writers.js'
 import {HANDWRITTEN_SCENES} from './scene-examples-15.js'
 import {buildCoverageReport, splitPromptSentences} from './coverage.js'
+import {verifyClaims} from './claims.js'
 
 // Examples go through exactly the same compiler and planner as typed prompts.
 export const classicStarters=[
@@ -225,13 +226,88 @@ export function buildPrompt(input, seed, opts={}){
     res=buildLegacyPrompt(source,seed,opts)
   }
   const compareAgainst=isPastedJson?String(opts.comparePrompt||'').trim():source
-  const coverage=buildCoverageReport(compareAgainst,{
-    ...res,
-    comparedWithPrompt:Boolean(compareAgainst),
-    isPastedJson,
-  })
+  let coverage
+  let claimReport=null
+  if(isPastedJson&&compareAgainst){
+    claimReport=verifyClaims(compareAgainst,res,res.scene,res.compiledGoal)
+    const items=[]
+    if(!claimReport.hasClaims){
+      items.push({
+        text:'This answer was not checked against your sentence',
+        kind:'info',
+        status:'unchecked',
+        detail:'Ask your assistant to include a "claims" array so Afterimage can verify every phrase, count, size, distance, and placement.',
+      })
+      if(claimReport.uncoveredNumbers.length){
+        items.push({
+          text:'Unverified numbers: '+claimReport.uncoveredNumbers.join(', '),
+          kind:'count',
+          status:'not_understood',
+          detail:'No verified claim covers these numbers from your sentence.',
+        })
+      }
+      if(claimReport.uncoveredWords.length){
+        items.push({
+          text:'Unverified words: '+claimReport.uncoveredWords.join(', '),
+          kind:'object',
+          status:'not_understood',
+          detail:'No verified claim covers these words from your sentence.',
+        })
+      }
+      for(const gc of claimReport.goalContradictions){
+        items.push({text:'Goal: "'+claimReport.goalText+'"',kind:'goal',status:'not_understood',detail:gc})
+      }
+    }else{
+      for(const c of claimReport.claims){
+        items.push({
+          text:c.summary,
+          kind:'claim',
+          status:c.ok?'built':'not_understood',
+          detail:c.ok?(c.notes.join(', ')||'Verified in compiled scene'):c.reasons.join('; '),
+        })
+      }
+      if(claimReport.uncoveredNumbers.length){
+        items.push({
+          text:'Uncovered numbers: '+claimReport.uncoveredNumbers.join(', '),
+          kind:'count',
+          status:'not_understood',
+          detail:'Every number in your sentence must be covered by a true claim.',
+        })
+      }
+      if(claimReport.uncoveredWords.length){
+        items.push({
+          text:'Uncovered words: '+claimReport.uncoveredWords.join(', '),
+          kind:'object',
+          status:'not_understood',
+          detail:'Words in your sentence not covered by any verified claim.',
+        })
+      }
+      for(const gc of claimReport.goalContradictions){
+        items.push({text:'Goal contradiction',kind:'goal',status:'not_understood',detail:gc})
+      }
+      for(const a of (res.assumptions||[])){
+        items.push({text:a,kind:'object',status:'assumed',detail:'Declared in scene assumptions'})
+      }
+    }
+    coverage={
+      items,
+      comparedWithPrompt:true,
+      hasUnbuilt:!claimReport.passed,
+      goalChanged:claimReport.goalContradictions.some(g=>/^Goal changed/i.test(g)),
+      userGoal:claimReport.goalText||'',
+      builtGoal:res.goal||'',
+      summary:claimReport.summary,
+      mode:claimReport.mode,
+    }
+  }else{
+    coverage=buildCoverageReport(compareAgainst,{
+      ...res,
+      comparedWithPrompt:Boolean(compareAgainst),
+      isPastedJson,
+    })
+  }
   // For typed free-text, never allow a changed goal at all; for pasted JSON compared against a user sentence,
-  // keep the preview visible with a blocking `not_understood` goal mismatch so the user can inspect & repair!
+  // keep the preview visible with blocking claim/goal flags so the user can inspect & repair!
   if(!isPastedJson&&coverage.goalChanged){
     fail('Could not keep your goal sentence verbatim (“'+coverage.userGoal+'”). Edit the scene or goal so every referenced object exists.')
   }
@@ -239,7 +315,9 @@ export function buildPrompt(input, seed, opts={}){
   res.world.context.extensions??={}
   res.world.context.extensions.builder??={source:compareAgainst||source,goal:res.goal,actor:res.world.items[res.actor]?.id}
   res.world.context.extensions.builder.coverage=coverage
+  if(claimReport)res.world.context.extensions.builder.claimReport=claimReport
   res.coverage=coverage
+  res.claimReport=claimReport
   res.isPastedJson=isPastedJson
   return res
 }

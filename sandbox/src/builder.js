@@ -4,6 +4,7 @@ import {createView} from './world.js'
 import {Simulation} from './runtime.js'
 import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,MAX_SEED} from './world-prompt.js'
 import {buildAiAssistantPrompt,buildAiRepairPrompt,extractAssistantPayload} from './scene-writers.js'
+import {renderHighlightedSentenceHtml} from './claims.js'
 import {preflightRapier} from './preflight.js'
 import {$,escape} from './ui.js'
 
@@ -90,7 +91,12 @@ export function setupBuilder(apply){
     if(!reqBanner||!reqTextEl)return
     const show=Boolean(showForJson&&activeRequestPrompt)
     reqBanner.hidden=!show
-    if(show)reqTextEl.textContent=activeRequestPrompt
+    if(!show)return
+    if(plan?.claimReport){
+      reqTextEl.innerHTML=renderHighlightedSentenceHtml(plan.claimReport,escape)
+    }else{
+      reqTextEl.textContent=activeRequestPrompt
+    }
   }
   function showCopyStatus(msg){
     if(!copyNote)return
@@ -140,13 +146,28 @@ export function setupBuilder(apply){
     if(confirmChecksWrap)confirmChecksWrap.hidden=true
     if(confirmChecksChk)confirmChecksChk.checked=false
   }
-  function paintCoverage(cov){
+  function paintCoverage(cov,claimRep=null){
     if(!covBox)return
     if(!cov||!cov.items?.length){
       clearCoverageUi()
       return
     }
     covBox.hidden=false
+    if(claimRep){
+      const rows=[]
+      if(!claimRep.hasClaims){
+        rows.push('<div class="claimRow unchecked"><b>Not checked:</b> This answer was not checked against your sentence. Click <b>Copy repair prompt</b> to ask your assistant for a verifiable <code>claims</code> list.</div>')
+      }
+      for(const c of cov.items){
+        if(!claimRep.hasClaims&&c.kind==='info')continue
+        const cls=c.status==='built'?'yes':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'no'
+        const prefix=c.kind==='claim'?'':(c.status==='built'?'<b>yes:</b> ':c.status==='assumed'?'<b>assumed:</b> ':c.status==='unchecked'?'<b>unchecked:</b> ':'<b>no:</b> ')
+        const extra=c.kind==='goal'&&c.detail?(' — '+escape(c.detail)):''
+        rows.push('<div class="claimRow '+cls+'" title="'+escape(c.detail||'')+'">'+prefix+escape(c.text)+extra+'</div>')
+      }
+      covBox.innerHTML='<div class="claimList">'+rows.join('')+'</div>'
+      return
+    }
     covBox.innerHTML=cov.items.map(c=>{
       const label=c.status==='built'?'built':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'not understood'
       return '<span class="covChip '+c.status+'" title="'+escape(c.detail||'')+'"><b>'+label+':</b> '+escape(c.text)+'</span>'
@@ -302,8 +323,9 @@ export function setupBuilder(apply){
       $('buildRules').textContent=next.needsGoalChecks
         ?('You asked: '+next.goal+' · Needs goal_checks: '+next.goalError+' (click Copy repair prompt to add goal_checks)')
         :('You asked: '+next.goal+' · Afterimage will check: '+next.lines.join(' · '))
-      paintCoverage(next.coverage)
       plan=next
+      syncRequestBanner(isJson)
+      paintCoverage(next.coverage,next.claimReport)
       $('buildError').hidden=true
       syncRepairButton()
       runWorkerSettle(next)
@@ -354,7 +376,9 @@ export function setupBuilder(apply){
       const raw=input.value.trim()
       const ext=extractAssistantPayload(raw)
       const jsonSrc=ext?ext.jsonText:(raw.startsWith('{')?raw:(plan?.scene?JSON.stringify(plan.scene,null,2):''))
-      const covMisses=(plan?.coverage?.items||[]).filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail)
+      const covMisses=(plan?.coverage?.items||[])
+        .filter(c=>c.status==='not_understood'||(plan?.claimReport&&!plan.claimReport.hasClaims&&c.kind==='info'))
+        .map(c=>c.text+(c.detail&&!c.text.includes(c.detail)?': '+c.detail:''))
       const goalErr=plan?.needsGoalChecks?['Needs goal_checks — built-in parser could not read "'+plan.goal+'": '+plan.goalError+' Add a structured goal_checks array matching the user goal while keeping "goal" verbatim.']:[]
       const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...goalErr,...covMisses]
       copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant!')
