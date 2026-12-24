@@ -1,14 +1,16 @@
-import R from '@dimforge/rapier3d-compat'
 import { Simulation as RigidSimulation, v3 } from './physics.js'
 import { validateSystems, motionRules, bindMotion } from './systems.js'
+import { createJoint } from './effects.js'
 import { Vector3 } from 'three'
 
 function aligned(j,a,b){
   const pivot=(body,p)=>new Vector3(...p).applyQuaternion(body.rotation()).add(body.translation())
-  if(pivot(a,j.anchorA).distanceTo(pivot(b,j.anchorB))>.01)return false
-  if(j.type==='spherical')return true
-  const dir=body=>new Vector3(...j.axis).applyQuaternion(body.rotation())
-  return dir(a).distanceTo(dir(b))<.01
+  const gap=pivot(a,j.anchorA).sub(pivot(b,j.anchorB))
+  const dir=(body,v)=>new Vector3(...v).applyQuaternion(body.rotation())
+  if(j.type==='slider')gap.projectOnPlane(dir(b,j.axisB??j.axis))
+  if(gap.length()>.01)return false
+  if(j.type==='spherical'||j.type==='fixed')return true
+  return dir(a,j.axis).distanceTo(dir(b,j.axisB??j.axis))<.01
 }
 
 export class Simulation extends RigidSimulation {
@@ -21,18 +23,48 @@ export class Simulation extends RigidSimulation {
         this.bodies.get(item.id).setAngvel(v3(item.spin),true)
         spinning=true
       }
-      if(spinning){this.frames.length=0;this.record()}
       for(const j of scene.systems?.joints??[]){
         const a=this.bodies.get(j.a),b=this.bodies.get(j.b)
         if(!aligned(j,a,b))throw Error('Joint out of alignment. Undo the transform or reconnect the bodies in World.')
-        const data=j.type==='hinge'?
-          R.JointData.revolute(v3(j.anchorA),v3(j.anchorB),v3(j.axis)):
-          R.JointData.spherical(v3(j.anchorA),v3(j.anchorB))
-        this.world.createImpulseJoint(data,a,b,true).setContactsEnabled(false)
+        createJoint(this.world,j,a,b,scene.systems.triggers)
       }
-      this.rules=motionRules(scene)
-      this.motion=bindMotion(this.rules,[...this.bodies.values()])
+      for(const l of scene.systems?.links??[])if(l.type==='rope'){
+        const end=(body,p)=>new Vector3(...p).applyQuaternion(body.rotation()).add(body.translation())
+        if(end(this.bodies.get(l.a),l.anchorA).distanceTo(end(this.bodies.get(l.b),l.anchorB))>l.length+.02)
+          throw Error('“'+(l.name??'A rope')+'” is shorter than the gap between its ends. Undo the move or remove the rope.')
+      }
+      this.compiled=motionRules(scene)
+      this.motion=bindMotion(this.compiled,[...this.bodies.values()])
+      if(spinning||this.motion?.effects){this.frames.length=0;this.record()}
     }catch(e){this.free();throw e}
+  }
+  // Rules for a frozen copy. After play has started they carry ropes already
+  // broken, triggers already pressed and the clock.
+  get rules(){
+    const effects=this.motion?.effects
+    if(!effects||this.offset+this.cursor===0)return this.compiled
+    return {...this.compiled,start:effects.capture()}
+  }
+  record(){
+    const dropped=this.offset
+    super.record()
+    const effects=this.motion?.effects
+    if(!effects)return
+    if(this.offset>dropped)this.states?.shift()
+    // One entry per recorded frame, kept in step with the pose history.
+    this.states??=[]
+    this.states.length=this.cursor
+    this.states[this.cursor]=effects.capture()
+  }
+  seek(n){
+    const effects=this.motion?.effects
+    if(effects)effects.restore(this.states[n])
+    super.seek(n)
+  }
+  sync(views){
+    super.sync(views)
+    const state=this.motion?.effects?.state
+    if(state)for(const id of this.bodies.keys())views.get(id).userData.broken=new Set(Object.keys(state.broken))
   }
   step(grab){
     if(!this.motion)return super.step(grab)
@@ -47,6 +79,7 @@ export class Simulation extends RigidSimulation {
       this.motion(this.world.timestep,(baseStep+k)*this.world.timestep)
       this.world.step()
     }
+    this.motion.effects?.rest()
     this.record()
   }
 }

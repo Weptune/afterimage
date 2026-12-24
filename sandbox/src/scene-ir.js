@@ -13,6 +13,7 @@ import { buildAperture } from './apertures.js'
 import { worldAABB, preflightGeometry, preflightRapier } from './preflight.js'
 import { Simulation } from './runtime.js'
 import { BUILTIN_GROUPS } from './scene-groups.js'
+import { drawEffects } from './effects.js'
 
 export const SCENE_FORMAT = 'afterimage-scene'
 export const SCENE_VERSION = 1
@@ -34,15 +35,16 @@ const DEFAULT_SIZE = {
 }
 const VALID_RELATIONS = new Set([
   'on_top_of', 'next_to', 'between', 'inside', 'facing', 'at_edge_of',
-  'attached_by_hinge', 'attached_by_ball_joint',
+  'attached_by_hinge', 'attached_by_ball_joint', 'hanging_from',
 ])
-const VALID_REPEATS = new Set(['row', 'stack', 'ring', 'grid', 'triangle', 'staircase'])
+const VALID_REPEATS = new Set(['row', 'stack', 'ring', 'grid', 'triangle', 'staircase', 'chain'])
 const VALID_OPENING_KINDS = new Set(['doorway', 'opening', 'arch', 'tunnel', 'hoop', 'pocket', 'goal', 'container'])
 const RGB_RE = /^#[0-9a-f]{6}$/i
 
 const ROOT_KEYS = new Set([
   'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks', 'claims',
   'parts', 'repeats', 'groups', 'definitions', 'openings', 'joints', 'fields', 'movers',
+  'links', 'water', 'surfaces', 'magnets', 'triggers',
   'assumptions', '_source',
 ])
 
@@ -93,6 +95,31 @@ function localAnchor(body, worldPt) {
     .map(r4)
 }
 
+// The axis of a joint in each body's own frame. Bodies turned differently need both.
+function localAxes(a, b, worldAxis, label) {
+  const len = Math.hypot(...checkVec3(worldAxis, `${label}.axis`))
+  if (len < 1e-5) fail(`${label}.axis must be non-zero.`)
+  const r7 = x => Math.round(x * 1e7) / 1e7
+  const local = o => o.rot.some(v => v !== 0)
+    ? new Vector3(...worldAxis).divideScalar(len).applyQuaternion(quatOf(o.rot).invert()).toArray().map(r7)
+    : worldAxis.map(v => r7(v / len))
+  const axis = local(a), axisB = local(b)
+  return Math.hypot(...axis.map((v, i) => v - axisB[i])) < 1e-4 ? { axis } : { axis, axisB }
+}
+
+function volumeOf(kind, [w, h, d]) {
+  return { Ball: Math.PI * w ** 3 / 6, Cylinder: Math.PI * w * w * h / 4, Cone: Math.PI * w * w * h / 12, Ramp: w * h * d / 2 }[kind] ?? w * h * d
+}
+
+function massOf(p, kind, size, id) {
+  if (p.density !== undefined) {
+    if (p.mass !== undefined) fail(`Part "${id}" has both mass and density. Give one.`)
+    const density = checkNum(p.density, 0.1, 25000, `Part "${id}".density`, { gtZero: true })
+    return Math.max(0.001, Math.min(10000, r4(density * volumeOf(kind, size))))
+  }
+  return p.mass !== undefined ? checkNum(p.mass, 0.01, 200, `Part "${id}".mass`, { gtZero: true }) : 1.0
+}
+
 function transformPoint(pt, origin, rotDeg) {
   const v = new Vector3(...pt)
   if (rotDeg && rotDeg.some(a => a !== 0)) v.applyQuaternion(quatOf(rotDeg))
@@ -118,7 +145,7 @@ export function validateSceneSpec(spec) {
   if (spec.floor !== undefined && typeof spec.floor !== 'boolean') fail('floor must be a boolean.')
   if (spec.name !== undefined && (typeof spec.name !== 'string' || !spec.name.trim())) fail('name must be a non-empty string.')
   if (spec.goal !== undefined && (typeof spec.goal !== 'string' || spec.goal.length > 320)) fail('goal must be a string up to 320 chars.')
-  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'goal_checks', 'claims']) {
+  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets', 'triggers', 'goal_checks', 'claims']) {
     if (spec[arrKey] !== undefined && !Array.isArray(spec[arrKey])) fail(`"${arrKey}" must be an array.`)
   }
 }
@@ -130,6 +157,11 @@ function expandGroups(spec) {
   const openings = structuredClone(spec.openings ?? [])
   const fields = structuredClone(spec.fields ?? [])
   const movers = structuredClone(spec.movers ?? [])
+  const links = structuredClone(spec.links ?? [])
+  const water = structuredClone(spec.water ?? [])
+  const surfaces = structuredClone(spec.surfaces ?? [])
+  const magnets = structuredClone(spec.magnets ?? [])
+  const triggers = structuredClone(spec.triggers ?? [])
   const defs = spec.definitions ?? {}
 
   for (const [gi, g] of (spec.groups ?? []).entries()) {
@@ -164,6 +196,7 @@ function expandGroups(spec) {
     for (const j of expanded.joints ?? []) {
       const nj = {
         ...j,
+        ...(j.id ? { id: prefix(j.id) } : {}),
         a: idMap.get(j.a) ?? j.a,
         b: idMap.get(j.b) ?? j.b,
         pivot: j.pivot ? transformPoint(j.pivot, pos, rot) : undefined,
@@ -172,6 +205,20 @@ function expandGroups(spec) {
           : j.axis,
       }
       joints.push(nj)
+    }
+    const part = id => idMap.get(id) ?? id
+    const place = v => v ? transformPoint(v, pos, rot) : undefined
+    for (const l of expanded.links ?? []) {
+      links.push({ ...l, id: l.id && prefix(l.id), a: part(l.a), b: part(l.b), pointA: place(l.pointA), pointB: place(l.pointB) })
+    }
+    for (const w of expanded.water ?? []) water.push({ ...w, id: w.id && prefix(w.id), center: place(w.center) })
+    for (const f of expanded.surfaces ?? []) surfaces.push({ ...f, id: f.id && prefix(f.id), part: part(f.part) })
+    for (const g of expanded.magnets ?? []) magnets.push({ ...g, id: g.id && prefix(g.id), part: g.part && part(g.part), center: place(g.center), only: g.only?.map(part) })
+    const own = new Set(['joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets'].flatMap(k => (expanded[k] ?? []).map(o => o.id)))
+    const ref = id => idMap.get(id) ?? (own.has(id) ? prefix(id) : id)
+    for (const t of expanded.triggers ?? []) {
+      triggers.push({ ...t, id: t.id && prefix(t.id), do: t.do?.map(d => ({ ...d, target: ref(d.target) })),
+        when: { ...t.when, body: t.when?.body && ref(t.when.body), target: t.when?.target && ref(t.when.target), center: place(t.when?.center) } })
     }
     for (const op of expanded.openings ?? []) {
       if (rot.some(a => a !== 0)) {
@@ -221,11 +268,11 @@ function expandGroups(spec) {
       })
     }
   }
-  return { parts, joints, openings, fields, movers }
+  return { parts, joints, openings, fields, movers, links, water, surfaces, magnets, triggers }
 }
 
-// Expand declarative repeat generators (row, stack, ring, grid, triangle, staircase) into standard parts.
-function expandRepeats(repeats, outParts) {
+// Expand declarative repeat generators (row, stack, ring, grid, triangle, staircase, chain) into standard parts.
+function expandRepeats(repeats, outParts, outJoints) {
   for (const [ri, rep] of (repeats ?? []).entries()) {
     const label = `repeats[${ri}]`
     if (!rep || typeof rep !== 'object') fail(`${label} must be an object.`)
@@ -234,7 +281,7 @@ function expandRepeats(repeats, outParts) {
     }
     const prefix = rep.id ?? `rep_${ri + 1}`
     const tpl = rep.template ?? {}
-    if (rep.kind !== 'staircase') {
+    if (rep.kind !== 'staircase' && rep.kind !== 'chain') {
       const kNorm = String(tpl.kind ?? '').toLowerCase()
       if (!Object.hasOwn(KIND_MAP, kNorm)) fail(`${label}.template.kind "${tpl.kind}" must be one of: ${Object.keys(KIND_MAP).join(', ')}.`)
     }
@@ -354,6 +401,31 @@ function expandRepeats(repeats, outParts) {
           outParts.push(p)
         }
       }
+    } else if (rep.kind === 'chain') {
+      // Rods pinned end to end, from a part (`from`) to an optional load (`to`).
+      const count = checkNum(rep.count, 1, 40, `${label}.count`, { integer: true })
+      const start = checkVec3(rep.start, `${label}.start`)
+      const piece = checkNum(rep.linkLength ?? 0.3, 0.05, 3, `${label}.linkLength`, { gtZero: true })
+      const dir = new Vector3(...checkVec3(rep.dir ?? [0, -1, 0], `${label}.dir`))
+      if (dir.length() < 1e-5) fail(`${label}.dir must be non-zero.`)
+      dir.normalize()
+      const turn = new Euler().setFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, -1, 0), dir), 'XYZ')
+      const thick = checkNum(rep.thickness ?? Math.min(0.09, piece * 0.3), 0.01, 0.5, `${label}.thickness`, { gtZero: true })
+      const along = d => [0, 1, 2].map(k => r4(start[k] + dir.getComponent(k) * d))
+      const joint = (a, b, d) => outJoints.push({
+        id: `${prefix}_pin_${outJoints.length + 1}`, type: 'spherical', a, b, pivot: along(d),
+        ...(rep.breakForce !== undefined ? { breakForce: rep.breakForce } : {}),
+      })
+      for (let i = 0; i < count; i++) {
+        outParts.push({
+          mass: 0.2, friction: 0.4, color: '#8a8f98', ...structuredClone(tpl), kind: 'cylinder', dynamic: true,
+          id: `${prefix}_${i + 1}`, name: `${tpl.name ?? rep.name ?? 'Chain link'} ${i + 1}`,
+          size: [thick, piece, thick], pos: along((i + 0.5) * piece),
+          rot: [r4(turn.x / rad), r4(turn.y / rad), r4(turn.z / rad)],
+        })
+        if (i || rep.from) joint(`${prefix}_${i + 1}`, i ? `${prefix}_${i}` : rep.from, i * piece)
+      }
+      if (rep.to) joint(rep.to, `${prefix}_${count}`, count * piece)
     } else if (rep.kind === 'staircase') {
       const steps = checkNum(rep.steps, 2, 24, `${label}.steps`, { integer: true })
       const start = checkVec3(rep.start ?? [0, 0, 0], `${label}.start`)
@@ -387,9 +459,29 @@ function expandRepeats(repeats, outParts) {
   }
 }
 
+// `tank: true` surrounds the water with four walls, so nothing drifts out.
+function addTank(w, i, outParts) {
+  const label = `water[${i}]`
+  w.id ??= `water_${i + 1}`
+  checkVec3(w.center, `${label}.center`)
+  checkVec3(w.size, `${label}.size`).forEach(n => checkNum(n, 0.1, 200, `${label}.size`, { gtZero: true }))
+  if (!w.tank) return
+  const [x, y, z] = w.center, [sx, sy, sz] = w.size, t = 0.14, rim = 0.12
+  const wall = (id, pos, size, more = {}) => outParts.push({
+    id: `${w.id}_${id}`, kind: 'box', name: `${w.name ?? 'Pool'} ${id.replace('_', ' ')}`, pos: pos.map(r4), size: size.map(r4),
+    color: '#c4ccd4', friction: 0.4, ...more,
+  })
+  const h = sy + rim, cy = y + rim / 2
+  wall('wall_1', [x, cy, z - sz / 2 - t / 2], [sx + 2 * t, h, t])
+  wall('wall_2', [x, cy, z + sz / 2 + t / 2], [sx + 2 * t, h, t])
+  wall('wall_3', [x - sx / 2 - t / 2, cy, z], [t, h, sz])
+  wall('wall_4', [x + sx / 2 + t / 2, cy, z], [t, h, sz])
+  if (y - sy / 2 > 0.05) wall('bottom', [x, y - sy / 2 - t / 2, z], [sx + 2 * t, t, sz + 2 * t])
+}
+
 // Resolve all part poses & spatial relations in topological order so every relation
 // reads exact compiled AABBs of its referenced parents.
-function resolveParts(rawParts, outJoints) {
+function resolveParts(rawParts, outJoints, outLinks) {
   const byId = new Map()
   for (const [i, p] of rawParts.entries()) {
     const label = `parts[${i}]`
@@ -497,6 +589,19 @@ function resolveParts(rawParts, outJoints) {
         if (!pos) fail(`Part "${id}" with relation "facing" also requires "pos" (or use facingTarget alongside another relation).`)
         const yaw = -Math.atan2(tgt.pos[2] - pos[2], tgt.pos[0] - pos[0]) / rad
         rot = [rot[0], r4(yaw), rot[2]]
+      } else if (place.relation === 'hanging_from') {
+        const parent = needParent(place.of)
+        const pBB = worldAABB(parent)
+        const [, hy] = selfHalf()
+        const off = place.offset ?? [0, 0]
+        const length = checkNum(place.length ?? 1, 0.05, 50, `Part "${id}".place.length`, { gtZero: true })
+        const top = [r4(parent.pos[0] + off[0]), r4(pBB.min[1]), r4(parent.pos[2] + off[1])]
+        pos = [top[0], r4(top[1] - length - hy), top[2]]
+        outLinks.push({
+          id: place.id ?? `${id}_rope`, name: place.name, type: 'rope', a: id, b: parent.id, length,
+          pointA: [pos[0], r4(pos[1] + hy), pos[2]], pointB: top,
+          ...(place.breakForce !== undefined ? { breakForce: place.breakForce } : {}),
+        })
       } else if (place.relation === 'attached_by_hinge' || place.relation === 'attached_by_ball_joint') {
         const parent = needParent(place.to)
         const pBB = worldAABB(parent)
@@ -532,7 +637,7 @@ function resolveParts(rawParts, outJoints) {
       size: sz,
       rot,
       dynamic: p.dynamic ?? false,
-      mass: p.mass !== undefined ? checkNum(p.mass, 0.01, 200, `Part "${id}".mass`, { gtZero: true }) : 1.0,
+      mass: massOf(p, p._kind, sz, id),
       friction: p.friction !== undefined ? checkNum(p.friction, 0, 2, `Part "${id}".friction`) : 0.45,
       bounce: p.bounce !== undefined ? checkNum(p.bounce, 0, 1, `Part "${id}".bounce`) : (p._kind === 'Ball' ? 0.55 : 0.12),
       color: p.color ?? '#797c86',
@@ -616,11 +721,12 @@ export function runSettleTest(world, { seconds = 2, expectMotionIds = new Set(),
 
 export function compileScene(spec, { runSettle = true, runRapierPreflight = true, allowUnparsedGoal = false } = {}) {
   validateSceneSpec(spec)
-  const { parts, joints, openings, fields, movers } = expandGroups(spec)
-  expandRepeats(spec.repeats, parts)
+  const { parts, joints, openings, fields, movers, links, water, surfaces, magnets, triggers } = expandGroups(spec)
+  for (const [i, w] of water.entries()) addTank(w, i, parts)
+  expandRepeats(spec.repeats, parts, joints)
   if (!parts.length) fail('Scene has no parts. Add at least one part, repeat, or group.')
 
-  const { ordered, resolved } = resolveParts(parts, joints)
+  const { ordered, resolved } = resolveParts(parts, joints, links)
   const expectMotionIds = new Set()
   const items = ordered.map(b => {
     if (b._expectMotion) expectMotionIds.add(b.id)
@@ -639,33 +745,139 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
   let sysSeq = 0
   const nextSys = p => `${p}-${++sysSeq}`
 
+  const expect = body => { if (body?.dynamic) expectMotionIds.add(body.id) }
   for (const [ji, j] of joints.entries()) {
+    const label = `joints[${ji}]`
     const a = resolved.get(j.a), b = resolved.get(j.b)
-    if (!a || !b) fail(`joints[${ji}] references missing body "${!a ? j.a : j.b}".`)
-    if (!a.dynamic && !b.dynamic) fail(`joints[${ji}] connects two static bodies ("${j.a}", "${j.b}"); make one dynamic.`)
-    const pivot = j.pivot ? checkVec3(j.pivot, `joints[${ji}].pivot`) : a.pos
-    if (j.type === 'hinge') {
-      const ax = checkVec3(j.axis ?? [0, 0, 1], `joints[${ji}].axis`)
-      const len = Math.hypot(...ax)
-      if (len < 1e-5) fail(`joints[${ji}].axis must be non-zero.`)
-      world.systems.joints.push({
-        id: nextSys('j'),
-        type: 'hinge',
-        a: a.id, b: b.id,
-        anchorA: localAnchor(a, pivot),
-        anchorB: localAnchor(b, pivot),
-        axis: ax.map(v => r4(v / len)),
-      })
-    } else if (j.type === 'spherical' || j.type === 'ball') {
-      world.systems.joints.push({
-        id: nextSys('j'),
-        type: 'spherical',
-        a: a.id, b: b.id,
-        anchorA: localAnchor(a, pivot),
-        anchorB: localAnchor(b, pivot),
-      })
+    if (!a || !b) fail(`${label} references missing body "${!a ? j.a : j.b}".`)
+    if (!a.dynamic && !b.dynamic) fail(`${label} connects two static bodies ("${j.a}", "${j.b}"); make one dynamic.`)
+    const pivot = j.pivot ? checkVec3(j.pivot, `${label}.pivot`) : a.pos
+    const type = { ball: 'spherical', prismatic: 'slider', weld: 'fixed' }[j.type] ?? j.type
+    if (!['hinge', 'spherical', 'fixed', 'slider'].includes(type)) {
+      fail(`${label}.type "${j.type}" unsupported. Use "hinge", "spherical", "slider" or "fixed".`)
+    }
+    const turns = type === 'hinge', moves = type === 'slider'
+    const out = {
+      id: j.id ?? nextSys('j'), type, a: a.id, b: b.id,
+      anchorA: localAnchor(a, pivot), anchorB: localAnchor(b, pivot),
+    }
+    if (turns || moves) {
+      Object.assign(out, localAxes(a, b, j.axis ?? (moves ? [1, 0, 0] : [0, 0, 1]), label))
+      // A slider also keeps the two bodies' relative turn, which needs both frames.
+      if (moves && quatOf(a.rot).angleTo(quatOf(b.rot)) > 1e-3) out.axisB ??= out.axis
+    } else if (j.limits || j.motor) fail(`${label}: limits and motors need a hinge or a slider.`)
+    if (j.limits !== undefined) {
+      if (!Array.isArray(j.limits) || j.limits.length !== 2) fail(`${label}.limits must be [low, high] (${turns ? 'degrees' : 'metres'} from the starting pose).`)
+      const [lo, hi] = j.limits.map(v => checkNum(v, turns ? -180 : -100, turns ? 180 : 100, `${label}.limits`))
+      if (!(lo <= 0 && hi >= 0 && lo < hi)) fail(`${label}.limits must be [low, high] with low ≤ 0 ≤ high, because the starting pose is 0.`)
+      out.limits = turns ? [lo * rad, hi * rad] : [lo, hi]
+    }
+    if (j.motor !== undefined) {
+      const strength = j.motor.maxTorque ?? j.motor.maxForce ?? 50
+      out.motor = {
+        speed: checkNum(j.motor.speed, -100, 100, `${label}.motor.speed`),
+        maxForce: checkNum(strength, 1e-3, 1e5, `${label}.motor.${turns ? 'maxTorque' : 'maxForce'}`, { gtZero: true }),
+        on: j.motor.on ?? true,
+      }
+      if (out.motor.on) { expect(a); expect(b) }
+    }
+    for (const key of ['breakForce', 'breakTorque']) {
+      if (j[key] !== undefined) out[key] = checkNum(j[key], 1e-3, 1e7, `${label}.${key}`, { gtZero: true })
+    }
+    world.systems.joints.push(out)
+  }
+
+  const names = new Map(items.map(o => [o.id, o.name]))
+  const system = (list, row) => (world.systems[list] ??= []).push(row)
+  for (const [li, l] of links.entries()) {
+    const label = `links[${li}]`
+    if (!['rope', 'spring'].includes(l.type)) fail(`${label}.type "${l.type}" unsupported. Use "rope" or "spring".`)
+    const a = resolved.get(l.a), b = resolved.get(l.b)
+    if (!a || !b || a === b) fail(`${label} must connect two different parts ("${l.a}", "${l.b}").`)
+    if (!a.dynamic && !b.dynamic) fail(`${label} connects two static bodies ("${l.a}", "${l.b}"); make one dynamic.`)
+    const pa = l.pointA ? checkVec3(l.pointA, `${label}.pointA`) : a.pos
+    const pb = l.pointB ? checkVec3(l.pointB, `${label}.pointB`) : b.pos
+    const gap = Math.hypot(...pa.map((v, i) => v - pb[i]))
+    const row = {
+      id: l.id ?? nextSys(l.type), type: l.type, name: l.name ?? `${l.type === 'rope' ? 'Rope' : 'Spring'} to ${names.get(a.id)}`,
+      a: a.id, b: b.id, anchorA: localAnchor(a, pa), anchorB: localAnchor(b, pb),
+    }
+    if (l.type === 'rope') {
+      // Anchors are rounded to 0.1 mm, so a taut rope may measure a hair long.
+      row.length = l.length !== undefined ? checkNum(l.length, 0.02, 200, `${label}.length`, { gtZero: true }) : r4(gap + (l.slack ?? 0) + 0.0001)
+      if (row.length < gap - 0.005) fail(`${label} is ${row.length} m long but its ends start ${r4(gap)} m apart. Lengthen it or move the parts closer.`)
+      if (row.length > gap + 0.05) { expect(a); expect(b) }
     } else {
-      fail(`joints[${ji}].type "${j.type}" unsupported. Use "hinge" or "spherical".`)
+      row.stiffness = checkNum(l.stiffness ?? 100, 0.01, 1e5, `${label}.stiffness`, { gtZero: true })
+      row.damping = checkNum(l.damping ?? 0, 0, 1e4, `${label}.damping`)
+      row.restLength = l.restLength !== undefined ? checkNum(l.restLength, 0, 200, `${label}.restLength`) : r4(gap)
+      expect(a); expect(b)
+    }
+    if (l.breakForce !== undefined) row.breakForce = checkNum(l.breakForce, 1e-3, 1e7, `${label}.breakForce`, { gtZero: true })
+    system('links', row)
+  }
+
+  for (const [wi, w] of water.entries()) {
+    const label = `water[${wi}]`
+    const row = {
+      id: w.id, name: w.name ?? 'Water', center: w.center.map(r4), size: w.size.map(r4),
+      density: checkNum(w.density ?? 1000, 1, 25000, `${label}.density`),
+      drag: checkNum(w.drag ?? 1, 0, 20, `${label}.drag`),
+      ...(w.current ? { current: checkVec3(w.current, `${label}.current`).map(r4) } : {}),
+      ...(w.on === false ? { on: false } : {}),
+    }
+    system('water', row)
+    // Anything above or in the water may bob, sink or drift on its own.
+    for (const o of items) {
+      const inside = [0, 2].every(k => Math.abs(o.pos[k] - w.center[k]) < w.size[k] / 2 + o.size[k] / 2)
+      if (inside && o.pos[1] < w.center[1] + w.size[1] / 2 + o.size[1]) expect(o)
+    }
+  }
+
+  const touches = (o, base) => {
+    const a = worldAABB(o), b = worldAABB(base)
+    return [0, 1, 2].every(k => a.min[k] <= b.max[k] + 0.02 && a.max[k] >= b.min[k] - 0.02)
+  }
+  const SIDES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
+  for (const [si, f] of surfaces.entries()) {
+    const label = `surfaces[${si}]`, base = resolved.get(f.part)
+    if (!base) fail(`${label}.part "${f.part}" does not exist.`)
+    const row = { id: f.id ?? nextSys('surface'), type: f.type, part: base.id }
+    if (f.type === 'conveyor') {
+      if (base.dynamic) fail(`${label}: the belt "${f.part}" must be a fixed part (dynamic: false).`)
+      if (!SIDES[f.direction ?? '+x']) fail(`${label}.direction must be "+x", "-x", "+z" or "-z", in the belt's own frame.`)
+      row.speed = checkNum(f.speed ?? 1, -20, 20, `${label}.speed`)
+      row.direction = SIDES[f.direction ?? '+x']
+    } else if (f.type === 'bouncy') {
+      if (f.launchSpeed !== undefined && f.restitution !== undefined) fail(`${label}: give launchSpeed or restitution, not both.`)
+      if (f.restitution !== undefined) row.restitution = checkNum(f.restitution, 0, 1, `${label}.restitution`)
+      else row.launch = checkNum(f.launchSpeed ?? 6, 0.1, 60, `${label}.launchSpeed`)
+    } else if (f.type === 'icy') {
+      row.grip = checkNum(f.friction ?? 0.02, 0, 1, `${label}.friction`)
+    } else if (f.type === 'sticky') {
+      row.grip = checkNum(f.friction ?? 1.2, 0, 10, `${label}.friction`)
+      row.strength = checkNum(f.strength ?? 30, 0, 1e5, `${label}.strength`)
+    } else fail(`${label}.type "${f.type}" unsupported. Use "conveyor", "bouncy", "icy" or "sticky".`)
+    if (f.on === false) row.on = false
+    system('surfaces', row)
+    if (f.type === 'conveyor' || row.launch !== undefined) for (const o of items) if (o !== base && touches(o, resolved.get(base.id))) expect(o)
+  }
+  for (const [gi, g] of magnets.entries()) {
+    const label = `magnets[${gi}]`
+    if ((g.part === undefined) === (g.center === undefined)) fail(`${label} needs either "part" or "center".`)
+    if (g.part !== undefined && !resolved.has(g.part)) fail(`${label}.part "${g.part}" does not exist.`)
+    for (const id of g.only ?? []) if (!resolved.get(id)?.dynamic) fail(`${label}.only "${id}" must be a dynamic part.`)
+    const falloff = g.falloff ?? 'inverse_square'
+    if (!['constant', 'linear', 'inverse_square'].includes(falloff)) fail(`${label}.falloff must be "constant", "linear" or "inverse_square".`)
+    system('magnets', {
+      id: g.id ?? nextSys('magnet'), ...(g.name ? { name: g.name } : {}),
+      ...(g.part !== undefined ? { part: g.part } : { center: checkVec3(g.center, `${label}.center`).map(r4) }),
+      strength: checkNum(g.strength ?? 20, -1e5, 1e5, `${label}.strength`), range: checkNum(g.range ?? 3, 0.05, 200, `${label}.range`, { gtZero: true }),
+      falloff, ...(g.only ? { only: g.only } : {}), ...(g.on === false ? { on: false } : {}),
+    })
+    const centre = g.center ?? resolved.get(g.part).pos
+    if (g.on !== false) for (const o of items) {
+      if (o.id !== g.part && (!g.only || g.only.includes(o.id)) && Math.hypot(...o.pos.map((v, k) => v - centre[k])) < (g.range ?? 3)) expect(o)
     }
   }
 
@@ -694,6 +906,7 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
         target: tgt.id,
         axis: ax,
         limit: checkNum(m.limit ?? 14, 1, 200, `movers[${mi}].limit`, { gtZero: true }),
+        ...(m.on === false ? { enabled: false } : {}),
       })
     } else if (m.type === 'patrol') {
       world.systems.agents.push({
@@ -706,6 +919,7 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
         frequency: checkNum(m.frequency ?? 0.45, 0.05, 4, `movers[${mi}].frequency`, { gtZero: true }),
         phase: r4(m.phase ?? 0),
         limit: checkNum(m.limit ?? 48, 1, 200, `movers[${mi}].limit`, { gtZero: true }),
+        ...(m.on === false ? { enabled: false } : {}),
         ...(m.allowStaticContact ? { allowStaticContact: true } : {}),
       })
     } else {
@@ -713,9 +927,66 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     }
   }
 
-  if (!world.systems.joints.length && !world.systems.fields.length && !world.systems.agents.length) {
-    delete world.systems
+  // Triggers come last, because they refer to everything above.
+  const all = Object.values(world.systems).flat()
+  const lookup = (ref, label) => {
+    const id = String(ref ?? '')
+    const hits = all.filter(o => o.id === id || o.name === id)
+    if (hits.length) return [hits[0].id]
+    const pins = all.filter(o => o.id.startsWith(`${id}_pin_`))
+    if (pins.length) return pins.map(o => o.id)
+    fail(`${label} "${id}" is not the id of a joint, rope, field, mover, water, surface or magnet.`)
   }
+  for (const [ti, t] of triggers.entries()) {
+    const label = `triggers[${ti}]`, w = t.when ?? {}
+    const kinds = ['touch', 'zone', 'time', 'broken'].filter(k => w[k] !== undefined || w.type === k)
+    if (kinds.length !== 1) fail(`${label}.when needs one of: "touch" (a part to press), "zone" {center, size}, "time" in seconds, or "broken" (a rope or joint).`)
+    const type = kinds[0], value = w[type]
+    const when = { type }
+    if (type === 'time') when.at = checkNum(value ?? w.at, 0, 60, `${label}.when.time`)
+    else if (type === 'broken') when.target = lookup(value ?? w.target, `${label}.when.broken`)[0]
+    else {
+      const by = w.by ?? w.body
+      if (by !== undefined && by !== 'any') {
+        if (!resolved.get(by)?.dynamic) fail(`${label}.when.by "${by}" must be a dynamic part, or leave it out for any part.`)
+        when.body = by
+      }
+      if (type === 'touch') {
+        when.target = value ?? w.target
+        if (!resolved.has(when.target)) fail(`${label}.when.touch "${when.target}" does not exist.`)
+      } else {
+        const z = typeof value === 'object' ? value : w
+        when.center = checkVec3(z.center, `${label}.when.zone.center`).map(r4)
+        when.size = checkVec3(z.size, `${label}.when.zone.size`).map(n => checkNum(n, 0.02, 200, `${label}.when.zone.size`, { gtZero: true }))
+      }
+    }
+    if (!Array.isArray(t.do) || !t.do.length) fail(`${label}.do must list at least one action.`)
+    const actions = t.do.flatMap((d, k) => {
+      const at = `${label}.do[${k}]`
+      const action = { open: 'on', start: 'on', close: 'off', stop: 'off', cut: 'break' }[d.action] ?? d.action
+      if (action === 'release') {
+        const o = resolved.get(d.target)
+        if (!o?.dynamic) fail(`${at}: "${d.target}" must be a dynamic part. It is held still until released.`)
+        if (o.id === spec.actor) fail(`${at}: the launch object cannot also be held.`)
+        if (type === 'time') expect(o)
+        return [{ action, target: o.id }]
+      }
+      if (!['on', 'off', 'toggle', 'break'].includes(action)) fail(`${at}.action "${d.action}" unsupported. Use on, off, toggle, open, release or break.`)
+      return lookup(d.target, `${at}.target`).map(target => {
+        const o = all.find(x => x.id === target)
+        const joint = world.systems.joints.includes(o), link = world.systems.links?.includes(o)
+        if (action === 'break' ? !joint && !link : link || joint && !o.motor) {
+          fail(`${at}: "${d.target}" ${action === 'break' ? 'is not a joint or rope, so it cannot break' : 'has no motor to switch'}.`)
+        }
+        if (type === 'time') { expect(resolved.get(o.a)); expect(resolved.get(o.b)); expect(resolved.get(o.body)) }
+        return { action, target }
+      })
+    })
+    system('triggers', { id: t.id ?? nextSys('trigger'), ...(t.name ? { name: t.name } : {}), when, mode: t.mode ?? 'once', do: actions })
+  }
+
+  if (Object.values(world.systems).every(rows => !rows.length)) delete world.systems
+  drawEffects(world)
 
   const apertures = []
   for (const [oi, op] of openings.entries()) {
