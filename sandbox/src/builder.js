@@ -6,7 +6,7 @@ import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,
 import {buildAiAssistantPrompt,buildAiRepairPrompt,extractAssistantPayload} from './scene-writers.js'
 import {renderHighlightedSentenceHtml} from './claims.js'
 import {preflightRapier} from './preflight.js'
-import {setupFront,setupAnswers} from './showcase.js'
+import {setupFront,setupAnswers,showForecast,featured} from './showcase.js'
 import {$,escape} from './ui.js'
 
 // Render only when the scene, camera or panel changes. No simulation or
@@ -86,7 +86,7 @@ export function setupBuilder(apply){
   const confirmChecksWrap=$('buildConfirmChecksWrap'),confirmChecksChk=$('buildConfirmChecks')
   const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
   const reqBanner=$('buildRequestBanner'),reqTextEl=$('buildRequestText'),clearReqBtn=$('buildClearRequest')
-  let view,plan,timer,lastJsonText='',lastErrorMsg='',activeRequestPrompt='',copied=false,settleIssue=null,aside='',lastBuilt
+  let view,plan,timer,lastJsonText='',lastErrorMsg='',activeRequestPrompt='',copied=false,settleIssue=null,aside='',lastBuilt,eager=false
   let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
   function syncRequestBanner(showForJson){
     const show=Boolean(showForJson&&activeRequestPrompt)
@@ -276,6 +276,7 @@ export function setupBuilder(apply){
         if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
         syncRepairButton()
         syncBuildButtons()
+        if(eager&&!run.disabled)run.click()
       }
     }
     settleWorker.postMessage({
@@ -312,6 +313,8 @@ export function setupBuilder(apply){
     lastErrorMsg=''
     settleState='idle'
     settleIssue=null
+    eager=false
+    showForecast(null)
     $('buildErrorBox').hidden=true
     clearCoverageUi()
     if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
@@ -384,6 +387,7 @@ export function setupBuilder(apply){
       paintCoverage(next.coverage,next.claimReport)
       syncRepairButton()
       runWorkerSettle(next)
+      showForecast(next)
     }catch(e){
       setModeUi(isJson,Boolean(lastJsonText))
       view.clear()
@@ -472,6 +476,14 @@ export function setupBuilder(apply){
       procBox.append(button)
     }
   }
+  for(const {name,source} of featured){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=name
+    button.onclick=()=>fill(source,{clearRequest:true})
+    $('buildNew').append(button)
+  }
+  $('buildNew').hidden=!featured.length
   for(const [name,text] of starters){
     const button=document.createElement('button')
     button.type='button'
@@ -535,8 +547,10 @@ export function setupBuilder(apply){
     box.onkeydown=e=>{
       if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
         e.preventDefault()
+        if(!run.disabled)return run.click()
+        // The scene still has to pass its check. Go as soon as it does.
         update()
-        run.click()
+        eager=true
       }
     }
   }

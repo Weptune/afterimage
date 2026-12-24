@@ -46,6 +46,7 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 #frontList button:hover{background:none}
 #frontList button:hover b{text-decoration:underline;text-underline-offset:3px}
 #frontList b{display:block;font-size:14px;font-weight:620;color:#a5340f}
+#frontList i{font-style:normal;font-weight:500;color:#62635c}
 #frontList span{display:block;margin-top:3px;font-size:13px;color:#555650}
 @media(max-width:900px){
   .front #front{width:calc(100% - 36px)}
@@ -186,6 +187,15 @@ body:is(.exploring,.comparing,.native,.hidden-mode) #labsBtn{display:none}
 .whatIfMore{display:flex;gap:18px;margin:-4px 0 14px 2px}
 .whatIfMore button{padding:0;height:30px;color:#a5340f}
 .whatIfMore button:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+#answerTools{margin-top:18px;padding-top:18px;border-top:1px solid var(--border)}
+#answerToolList{display:grid;gap:8px;margin-top:10px}
+#answerToolList button{display:block;height:auto;padding:10px 14px;white-space:normal;text-align:left;line-height:1.4;box-shadow:none;border-color:#b9bab2;background:white;border-radius:4px}
+#answerToolList button:hover{border-color:#b03810}
+#answerToolList b{display:block;font-weight:580}
+#answerToolList span{font-size:12.5px;font-weight:450;color:#555650}
+#tool{width:min(980px,96vw);max-width:96vw;max-height:92dvh;border-radius:6px;background:#fafaf7;overflow:auto}
+#tool::backdrop{background:#1b211b66;backdrop-filter:none}
+#toolHost{margin-top:14px}
 .answerMore{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
 .answerMore button{box-shadow:none;font-size:12.5px;padding:0 11px}
 
