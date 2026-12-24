@@ -97,6 +97,8 @@ export function bindMentions(ctx, read, claims) {
       if (!NOUNS.get(m.noun)?.many) break
     }
   }
+  // "A wall made of 9 bricks" is its bricks.
+  for (const m of read.mentions) if (m.madeOf && bound[m.madeOf.index] && !(bound[m.index]?.length > 1)) bound[m.index] = bound[m.madeOf.index]
   // No claim named it: look for a part with that name.
   for (const m of read.mentions) if (!bound[m.index]) {
     const taken = new Set(bound.flatMap(b => (b ?? []).map(x => x.id)))
@@ -173,7 +175,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     m.ok = true
     // How many. Each part counts once, and a copy in the same place does not count.
-    const many = info?.many || (info && (info.wall || /platform|stage/.test(m.noun)) && m.count.n === 1 && list.length > 1 && oneSolid(bodies(m))), solid = list.filter(x => x.bodies.length)
+    const many = info?.many || m.madeOf || (!info && !DEVICES.has(m.noun) && m.claimed && m.count.n === 1 && bodies(m).length > 1) || (info && (info.wall || /platform|stage/.test(m.noun)) && m.count.n === 1 && list.length > 1 && oneSolid(bodies(m))), solid = list.filter(x => x.bodies.length)
     const distinct = solid.filter((x, i) => !solid.slice(0, i).some(y => { const a = boxOf([x]), b = boxOf([y]); return Math.hypot(...a.center.map((v, k) => v - b.center[k])) < .25 * Math.min(...[0, 1, 2].map(k => Math.min(spanOf(a, k), spanOf(b, k)))) + .005 }))
     const right = distinct.filter(x => fits(ctx, x, m.noun) || drawnAs(x, m.noun) || !NOUNS.has([...nameWords(ctx, x)].find(w => NOUNS.has(w) && !GENERIC.has(w)) ?? ''))
     const same = [...ctx.things.values()].filter(x => !list.some(y => y.id === x.id || y.bodies.some(o => x.bodies.includes(o))) && (headNoun(x) === m.noun || (m.noun === 'ball' && x.bodies[0]?.kind === 'Ball' && x.bodies.length === 1))
@@ -196,8 +198,9 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     // Is each part drawn as something this word can mean?
     const wrongName = distinct.filter(x => !right.includes(x))
     const names = [...new Set(wrongName.flatMap(x => x.bodies.map(o => o.name)))].slice(0, 3).join(', ')
-    if (wrongName.length && !(many && all.length > 1)) row('object', m, 'mismatch', `the part shown is "${names}", which does not match "${m.noun}"`, p)
-    if (info && all.length) {
+    if (wrongName.length && !m.madeOf && !(many && all.length > 1)) row('object', m, 'mismatch', `the part shown is "${names}", which does not match "${m.noun}"`, p)
+    if (m.madeOf) row('shape', m, 'unchecked', `Afterimage does not check what the pieces look like together`, p)
+    else if (info && all.length) {
       const single = !many || all.length === 1 || (m.count.n !== 1 && list.every(x => x.bodies.length < 2))
       const badKind = single ? all.filter(o => !info.kinds.includes(o.kind)) : []
       const bigs = single ? all.map(o => Math.max(...o.size)) : [Math.max(...[0, 1, 2].map(k => spanOf(boxOf(list), k)))]
@@ -532,7 +535,10 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   // Standing on something with nothing else between: on the support itself, or on parts that stand on it.
   function ownRest(a, b) {
     const res = evaluateRelation('on', a, b, [], { items: ctx.items })
-    if (res.ok || a.length < 2) return res
+    if (res.ok) return res
+    // On several supports at once, such as wheels or legs.
+    if (b.length > 1 && a.every(o => { const x = worldAABB(o), g = groupAABB(b); return b.filter(q => { const y = worldAABB(q); return Math.abs(x.min[1] - y.max[1]) < .08 && [0, 2].every(k => x.min[k] < y.max[k] && x.max[k] > y.min[k]) }).length > 1 && [0, 2].every(k => o.pos[k] > g.min[k] && o.pos[k] < g.max[k]) })) return { ok: true, detail: 'on its supports' }
+    if (a.length < 2) return res
     const base = a.filter(o => !a.some(q => q !== o && evaluateRelation('on', [o], [q], []).ok))
     return evaluateRelation('on', base.length ? base : a, b, [], { items: ctx.items })
   }
