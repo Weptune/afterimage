@@ -44,7 +44,7 @@ const RGB_RE = /^#[0-9a-f]{6}$/i
 const ROOT_KEYS = new Set([
   'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks', 'claims',
   'parts', 'repeats', 'groups', 'definitions', 'openings', 'joints', 'fields', 'movers',
-  'links', 'water', 'surfaces', 'magnets',
+  'links', 'water', 'surfaces', 'magnets', 'triggers',
   'assumptions', '_source',
 ])
 
@@ -145,7 +145,7 @@ export function validateSceneSpec(spec) {
   if (spec.floor !== undefined && typeof spec.floor !== 'boolean') fail('floor must be a boolean.')
   if (spec.name !== undefined && (typeof spec.name !== 'string' || !spec.name.trim())) fail('name must be a non-empty string.')
   if (spec.goal !== undefined && (typeof spec.goal !== 'string' || spec.goal.length > 320)) fail('goal must be a string up to 320 chars.')
-  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets', 'goal_checks', 'claims']) {
+  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets', 'triggers', 'goal_checks', 'claims']) {
     if (spec[arrKey] !== undefined && !Array.isArray(spec[arrKey])) fail(`"${arrKey}" must be an array.`)
   }
 }
@@ -161,6 +161,7 @@ function expandGroups(spec) {
   const water = structuredClone(spec.water ?? [])
   const surfaces = structuredClone(spec.surfaces ?? [])
   const magnets = structuredClone(spec.magnets ?? [])
+  const triggers = structuredClone(spec.triggers ?? [])
   const defs = spec.definitions ?? {}
 
   for (const [gi, g] of (spec.groups ?? []).entries()) {
@@ -195,6 +196,7 @@ function expandGroups(spec) {
     for (const j of expanded.joints ?? []) {
       const nj = {
         ...j,
+        ...(j.id ? { id: prefix(j.id) } : {}),
         a: idMap.get(j.a) ?? j.a,
         b: idMap.get(j.b) ?? j.b,
         pivot: j.pivot ? transformPoint(j.pivot, pos, rot) : undefined,
@@ -212,6 +214,12 @@ function expandGroups(spec) {
     for (const w of expanded.water ?? []) water.push({ ...w, id: w.id && prefix(w.id), center: place(w.center) })
     for (const f of expanded.surfaces ?? []) surfaces.push({ ...f, id: f.id && prefix(f.id), part: part(f.part) })
     for (const g of expanded.magnets ?? []) magnets.push({ ...g, id: g.id && prefix(g.id), part: g.part && part(g.part), center: place(g.center), only: g.only?.map(part) })
+    const own = new Set(['joints', 'fields', 'movers', 'links', 'water', 'surfaces', 'magnets'].flatMap(k => (expanded[k] ?? []).map(o => o.id)))
+    const ref = id => idMap.get(id) ?? (own.has(id) ? prefix(id) : id)
+    for (const t of expanded.triggers ?? []) {
+      triggers.push({ ...t, id: t.id && prefix(t.id), do: t.do?.map(d => ({ ...d, target: ref(d.target) })),
+        when: { ...t.when, body: t.when?.body && ref(t.when.body), target: t.when?.target && ref(t.when.target), center: place(t.when?.center) } })
+    }
     for (const op of expanded.openings ?? []) {
       if (rot.some(a => a !== 0)) {
         // Only axis-aligned 0°/180° group transforms preserve axis-aligned opening slabs cleanly; otherwise compute from transformed bounds.
@@ -260,7 +268,7 @@ function expandGroups(spec) {
       })
     }
   }
-  return { parts, joints, openings, fields, movers, links, water, surfaces, magnets }
+  return { parts, joints, openings, fields, movers, links, water, surfaces, magnets, triggers }
 }
 
 // Expand declarative repeat generators (row, stack, ring, grid, triangle, staircase, chain) into standard parts.
@@ -713,7 +721,7 @@ export function runSettleTest(world, { seconds = 2, expectMotionIds = new Set(),
 
 export function compileScene(spec, { runSettle = true, runRapierPreflight = true, allowUnparsedGoal = false } = {}) {
   validateSceneSpec(spec)
-  const { parts, joints, openings, fields, movers, links, water, surfaces, magnets } = expandGroups(spec)
+  const { parts, joints, openings, fields, movers, links, water, surfaces, magnets, triggers } = expandGroups(spec)
   for (const [i, w] of water.entries()) addTank(w, i, parts)
   expandRepeats(spec.repeats, parts, joints)
   if (!parts.length) fail('Scene has no parts. Add at least one part, repeat, or group.')
@@ -898,6 +906,7 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
         target: tgt.id,
         axis: ax,
         limit: checkNum(m.limit ?? 14, 1, 200, `movers[${mi}].limit`, { gtZero: true }),
+        ...(m.on === false ? { enabled: false } : {}),
       })
     } else if (m.type === 'patrol') {
       world.systems.agents.push({
@@ -910,11 +919,70 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
         frequency: checkNum(m.frequency ?? 0.45, 0.05, 4, `movers[${mi}].frequency`, { gtZero: true }),
         phase: r4(m.phase ?? 0),
         limit: checkNum(m.limit ?? 48, 1, 200, `movers[${mi}].limit`, { gtZero: true }),
+        ...(m.on === false ? { enabled: false } : {}),
         ...(m.allowStaticContact ? { allowStaticContact: true } : {}),
       })
     } else {
       fail(`movers[${mi}].type "${m.type}" unsupported. Use "patrol" or "follow".`)
     }
+  }
+
+  // Triggers come last, because they refer to everything above.
+  const all = Object.values(world.systems).flat()
+  const lookup = (ref, label) => {
+    const id = String(ref ?? '')
+    const hits = all.filter(o => o.id === id || o.name === id)
+    if (hits.length) return [hits[0].id]
+    const pins = all.filter(o => o.id.startsWith(`${id}_pin_`))
+    if (pins.length) return pins.map(o => o.id)
+    fail(`${label} "${id}" is not the id of a joint, rope, field, mover, water, surface or magnet.`)
+  }
+  for (const [ti, t] of triggers.entries()) {
+    const label = `triggers[${ti}]`, w = t.when ?? {}
+    const kinds = ['touch', 'zone', 'time', 'broken'].filter(k => w[k] !== undefined || w.type === k)
+    if (kinds.length !== 1) fail(`${label}.when needs one of: "touch" (a part to press), "zone" {center, size}, "time" in seconds, or "broken" (a rope or joint).`)
+    const type = kinds[0], value = w[type]
+    const when = { type }
+    if (type === 'time') when.at = checkNum(value ?? w.at, 0, 60, `${label}.when.time`)
+    else if (type === 'broken') when.target = lookup(value ?? w.target, `${label}.when.broken`)[0]
+    else {
+      const by = w.by ?? w.body
+      if (by !== undefined && by !== 'any') {
+        if (!resolved.get(by)?.dynamic) fail(`${label}.when.by "${by}" must be a dynamic part, or leave it out for any part.`)
+        when.body = by
+      }
+      if (type === 'touch') {
+        when.target = value ?? w.target
+        if (!resolved.has(when.target)) fail(`${label}.when.touch "${when.target}" does not exist.`)
+      } else {
+        const z = typeof value === 'object' ? value : w
+        when.center = checkVec3(z.center, `${label}.when.zone.center`).map(r4)
+        when.size = checkVec3(z.size, `${label}.when.zone.size`).map(n => checkNum(n, 0.02, 200, `${label}.when.zone.size`, { gtZero: true }))
+      }
+    }
+    if (!Array.isArray(t.do) || !t.do.length) fail(`${label}.do must list at least one action.`)
+    const actions = t.do.flatMap((d, k) => {
+      const at = `${label}.do[${k}]`
+      const action = { open: 'on', start: 'on', close: 'off', stop: 'off', cut: 'break' }[d.action] ?? d.action
+      if (action === 'release') {
+        const o = resolved.get(d.target)
+        if (!o?.dynamic) fail(`${at}: "${d.target}" must be a dynamic part. It is held still until released.`)
+        if (o.id === spec.actor) fail(`${at}: the launch object cannot also be held.`)
+        if (type === 'time') expect(o)
+        return [{ action, target: o.id }]
+      }
+      if (!['on', 'off', 'toggle', 'break'].includes(action)) fail(`${at}.action "${d.action}" unsupported. Use on, off, toggle, open, release or break.`)
+      return lookup(d.target, `${at}.target`).map(target => {
+        const o = all.find(x => x.id === target)
+        const joint = world.systems.joints.includes(o), link = world.systems.links?.includes(o)
+        if (action === 'break' ? !joint && !link : link || joint && !o.motor) {
+          fail(`${at}: "${d.target}" ${action === 'break' ? 'is not a joint or rope, so it cannot break' : 'has no motor to switch'}.`)
+        }
+        if (type === 'time') { expect(resolved.get(o.a)); expect(resolved.get(o.b)); expect(resolved.get(o.body)) }
+        return { action, target }
+      })
+    })
+    system('triggers', { id: t.id ?? nextSys('trigger'), ...(t.name ? { name: t.name } : {}), when, mode: t.mode ?? 'once', do: actions })
   }
 
   if (Object.values(world.systems).every(rows => !rows.length)) delete world.systems

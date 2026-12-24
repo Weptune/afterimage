@@ -83,4 +83,46 @@ export const EFFECT_SCENES = [
       assumptions: ['The magnet pulls with 22 N at 1 m, falling with the square of the distance, up to 2.5 m. The ball weighs 9.8 N.'],
     },
   },
+  {
+    id: 'button_gate',
+    prompt: 'A button on a post, a gate, a heavy ball held at the top of a ramp and five dominoes behind the gate. Pressing the button opens the gate and lets the heavy ball go. Press the button and knock over at least 4 dominoes.',
+    spec: {
+      ...base, name: 'Button, gate and dominoes', actor: 'ball', goal: 'Press the button and knock over at least 4 dominoes',
+      parts: [
+        { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3.6, 0.26, 2], radius: 0.25, dynamic: true, mass: 1, bounce: 0.4, color: '#df3e36' },
+        { id: 'post', kind: 'box', name: 'Button post', pos: [1.5, 0.6, 2], size: [0.4, 1.2, 0.9], color: '#5d6775' },
+        { id: 'button', kind: 'box', name: 'Button', pos: [1.24, 0.75, 2], size: [0.1, 0.7, 0.7], color: '#e2463c' },
+        { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-1.75, 0.9, -0.5], size: [2.7, 1.8, 1.2], friction: 0.5, color: '#efbf36' },
+        { id: 'heavy', kind: 'ball', name: 'Heavy ball', pos: [-2.349, 1.844, -0.5], radius: 0.45, dynamic: true, mass: 5, bounce: 0.1, color: '#292b31' },
+        { id: 'gate', kind: 'box', name: 'Gate', pos: [0.4, 0.712, -0.5], size: [0.14, 1.4, 1.3], dynamic: true, mass: 6, color: '#4168e0' },
+        { id: 'gate_l', kind: 'box', name: 'Gate post left', pos: [0.4, 1.6, -1.3], size: [0.24, 3.2, 0.24], color: '#383e48' },
+        { id: 'gate_r', kind: 'box', name: 'Gate post right', pos: [0.4, 1.6, 0.3], size: [0.24, 3.2, 0.24], color: '#383e48' },
+      ],
+      repeats: [
+        { kind: 'row', id: 'dom', count: 5, start: [1.5, 0.4, -0.5], step: [0.6, 0, 0], template: { kind: 'domino', name: 'Domino', size: [0.12, 0.8, 0.7], dynamic: true, mass: 0.45, friction: 0.65, color: '#15a79c' } },
+      ],
+      joints: [{ id: 'gate_slide', type: 'slider', a: 'gate', b: 'gate_l', pivot: [0.4, 0.712, -0.5], axis: [0, 1, 0], limits: [0, 1.7], motor: { speed: 2.5, maxForce: 400, on: false } }],
+      triggers: [{ id: 'press', name: 'Button', when: { touch: 'button', by: 'ball' }, do: [{ action: 'open', target: 'gate_slide' }, { action: 'release', target: 'heavy' }] }],
+      assumptions: ['The gate weighs 6 kg and its motor lifts it at 2.5 m/s.', 'The heavy ball is held still until the button is pressed.'],
+    },
+  },
+  {
+    id: 'tower_guard',
+    prompt: 'A tower of 4 blocks on a table, and behind it a bell hanging on a rope. Hit the bell and keep the tower standing for 4 seconds.',
+    spec: {
+      ...base, name: 'Ring the bell, spare the tower', actor: 'ball', goal: 'Hit the bell and keep the tower standing for 4 seconds',
+      parts: [
+        { id: 'ball', kind: 'ball', name: 'Ball', pos: [-4.5, 0.23, 0], radius: 0.22, dynamic: true, mass: 0.8, bounce: 0.4, color: '#df3e36' },
+        { id: 'post_l', kind: 'box', name: 'Post left', pos: [3.4, 1.7, -1.2], size: [0.2, 3.4, 0.2], color: '#5d6775' },
+        { id: 'post_r', kind: 'box', name: 'Post right', pos: [3.4, 1.7, 1.2], size: [0.2, 3.4, 0.2], color: '#5d6775' },
+        { id: 'beam', kind: 'box', name: 'Beam', pos: [3.4, 3.5, 0], size: [0.24, 0.2, 2.6], color: '#383e48' },
+        { id: 'bell', kind: 'cone', name: 'Bell', place: { relation: 'hanging_from', of: 'beam', length: 0.9 }, size: [0.8, 0.8, 0.8], dynamic: true, mass: 3, color: '#efbf36' },
+      ],
+      groups: [{ id: 'tbl', use: 'table', pos: [0.6, 0, 0], params: { length: 1.4, width: 1.4, height: 0.8 } }],
+      repeats: [
+        { kind: 'stack', id: 'block', count: 4, onTopOf: 'tbl.top', gap: 0.002, template: { kind: 'box', name: 'Tower block', size: [0.5, 0.35, 0.5], dynamic: true, mass: 0.5, friction: 0.6, color: '#4168e0' } },
+      ],
+      assumptions: ['Standing means no block drops 10 cm or tips 30 degrees.'],
+    },
+  },
 ]

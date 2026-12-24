@@ -36,6 +36,7 @@ export function measurements(frozen,world){
     r.target,
     r.subject,
     r.support,
+    r.by,
     typeof r.surface==='number'?r.surface:null,
     r.via,
     r.after,
@@ -79,6 +80,29 @@ export function measurements(frozen,world){
         }
         if(st.reachedFarTick==null&&(dir>=0?coord>=gapMax:coord<=gapMin)){
           st.reachedFarTick=tick
+        }
+      })
+    }else if(r.kind==='stays'){
+      const st={dropped:null,why:''}
+      afterEventStates.set(r,st)
+      stepFns.push(tick=>{
+        if(st.dropped!=null||tick/120>r.seconds)return
+        for(const i of r.subjects){
+          const b=bodies.get(i),p=b.body.translation(),lean=tilt(b.rotation,b.body.rotation())
+          const fell=b.initial.y-p.y>r.drop
+          if(!fell&&lean<=r.lean)continue
+          st.dropped=tick/120
+          st.why=(frozen.names?.[i]??'#'+(i+1))+(fell?' dropped':' tipped')
+          return
+        }
+      })
+    }else if(r.kind==='triggered'&&r.zone){
+      const st={gap:Infinity}
+      afterEventStates.set(r,st)
+      stepFns.push(()=>{
+        for(const b of r.by!=null?[bodies.get(r.by).body]:[actorBody]){
+          const p=xyz(b.translation())
+          st.gap=Math.min(st.gap,Math.hypot(...p.map((v,k)=>Math.max(0,Math.abs(v-r.zone.center[k])-r.zone.size[k]/2))))
         }
       })
     }else if(r.kind==='afterEvent'){
@@ -440,6 +464,15 @@ export function measurements(frozen,world){
             detail,
             unresolved:tied,
           }
+        }
+        if(r.kind==='stays'){
+          const st=afterEventStates.get(r),pass=st.dropped==null
+          return {pass,loss:pass?0:1-st.dropped/r.seconds,detail:pass?'Stayed up for '+r.seconds+' s':st.why+' at '+short(st.dropped)+' s'}
+        }
+        if(r.kind==='triggered'){
+          const at=effects?.fired[r.trigger]?.at,done=at!==undefined,pass=done&&(r.deadline==null||at<=r.deadline)
+          const gap=r.zone?afterEventStates.get(r).gap:Math.min(100,...r.targets.map(i=>bodies.get(i).closest))
+          return {pass,loss:pass?0:done?1-r.deadline/at:1+gap/(1+gap),detail:done?'Set off at '+short(at)+' s':'Never set off'}
         }
         if(r.kind==='broken'){
           const times=r.links.map(id=>effects?.broken[id]).filter(t=>t!==undefined).sort((a,b)=>a-b)

@@ -1056,6 +1056,7 @@ export const SCENE_JSON_SCHEMA = {
     water: { type: 'array', items: { type: 'object' } },
     surfaces: { type: 'array', items: { type: 'object' } },
     magnets: { type: 'array', items: { type: 'object' } },
+    triggers: { type: 'array', items: { type: 'object' } },
     fields: { type: 'array', items: { type: 'object' } },
     movers: { type: 'array', items: { type: 'object' } },
   },
@@ -1064,7 +1065,7 @@ export const SCENE_JSON_SCHEMA = {
 export const REQUIREMENTS_SYSTEM_PROMPT = `You extract an exact checklist of physical requirements from a user's 3D physics scene description.
 Rules:
 1. If the user asks for unsupported physics (splashing/pouring/waves, cloth/fabric/soft-body, shattering/cutting/destroying solid objects, melting/fire/thermal, or robot arms/forklifts/drones), set "refused": true and name the unsupported feature and the closest supported one in "reason".
-   Water that things float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, and wind ARE supported.
+   Water that things float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers ARE supported.
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
 
@@ -1102,6 +1103,8 @@ export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line 
 - offSupport:    {"kind":"offSupport", "subject":"cone", "support":"box"}  (multi-target: {"kind":"offSupport", "subjects":["cup_1","cup_2","cup_3"], "support":"tbl.top", "count":2, "mode":"exact|at_least|at_most", "type":"cups"})
 - onSurface:     {"kind":"onSurface", "subject":"book", "surface":"floor", "stop?":false}  (multi-target: "subjects":["b1","b2"], "count":2, "mode":"exact|at_least|at_most", "type":"books")
 - broken:        {"kind":"broken", "target":"rope_id", "deadline?":3}  (rope, spring or joint id with a "breakForce"; for a chain use its repeat id; "targets" with "count" for several)
+- triggered:     {"kind":"triggered", "trigger":"button", "deadline?":3}
+- stays:         {"kind":"stays", "subjects":["block_1","block_2"], "seconds":4}  (no listed part drops 10 cm or tips 30 degrees in that time)
 - floats / sinks: {"kind":"floats", "subject":"raft"}  or  {"kind":"sinks", "subject":"stone"}  (state at the end of the run)
 - crossGap:      {"kind":"crossGap", "gapMin":-1.0, "gapMax":1.0, "groundY":0, "axis":0, "dir":1}
 - afterEvent:    {"kind":"afterEvent", "subject":"gate", "event":"opens|tilts|moves", "threshold":20, "target":"target"}
@@ -1137,6 +1140,11 @@ export const MECHANISMS_REFERENCE = `Real examples for place, repeats, joints, f
   {"part":"wall","type":"sticky","strength":40}   (holds touching parts with 40 N)
 - magnets (pull or push every loose part within "range", or only the listed ones; negative strength pushes away):
   {"id":"magnet","part":"coil","strength":20,"range":3,"falloff":"inverse_square|linear|constant","only":["steel_ball"]}   (strength in N: at 1 m for inverse_square, at the centre otherwise; use "center":[x,y,z] instead of "part" for a free point)
+- triggers (what happens when a button is touched, a zone is entered, a time passes or a rope breaks):
+  {"id":"button","name":"Button","when":{"touch":"button_part","by":"ball"},"mode":"once","do":[{"action":"open","target":"gate_slider"},{"action":"release","target":"boulder"}]}
+  {"when":{"zone":{"center":[3,0.5,0],"size":[1,1,2]}},"mode":"toggle","do":[{"action":"toggle","target":"fan_field"}]}
+  {"when":{"time":1.5},"do":[{"action":"break","target":"rope"}]}
+  ("by" is optional; actions: on, off, toggle for a motor joint, field, mover, water, surface or magnet; open = on; break for a joint or rope; release for a dynamic part, which is held still until then. Start a gate's motor with "on":false. "mode":"toggle" acts on every new touch.)
 - fields (acceleration field — MUST include "center", "size", and "acceleration"):
   {"type":"acceleration","center":[0,2.0,0],"size":[6.0,4.0,6.0],"acceleration":[0,0,4.5]}
 - movers (types: "patrol" or "follow"; body must be dynamic:true):
@@ -1176,6 +1184,7 @@ Root schema:
   "water": [],
   "surfaces": [],
   "magnets": [],
+  "triggers": [],
   "fields": [],
   "movers": []
 }
@@ -1198,7 +1207,7 @@ export function buildAiAssistantPrompt(userPrompt) {
   const trimmed = String(userPrompt || '').trim()
   return `${LOCAL_MODEL_SYSTEM_PROMPT}
 
-Supported beyond rigid bodies: water to float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets and wind. Use them.
+Supported beyond rigid bodies: water to float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers. Use them.
 If the request needs something else (splashes/waves/pouring, cloth/soft-body, shattering or cutting solid objects, fire/melting, or robot arms/forklifts/drones), reply ONLY with:
 {"refused": true, "reason": "<which feature is unsupported, and the closest supported one>"}
 

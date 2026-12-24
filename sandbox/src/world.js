@@ -119,7 +119,7 @@ function drawWater(root,n){
 // A thin layer over the part's own faces, moving with it.
 function drawSurface(root,n){
   const [x,y,z]=n.s,round=root.userData.kind==='Ball'||root.userData.kind==='Cylinder'||root.userData.kind==='Cone'
-  const color={conveyor:'#2f3540',bouncy:'#ffcf33',icy:'#bfe8ff',sticky:'#d06fb8'}[n.k]
+  const color={conveyor:'#2f3540',bouncy:'#ffcf33',icy:'#bfe8ff',sticky:'#d06fb8',button:'#e2463c'}[n.k]
   const own=out=>{out.compose(root.position,root.quaternion,new T.Vector3(1,1,1));return true}
   const grow=.012,material=new T.MeshStandardMaterial({color,roughness:n.k==='icy'?.05:.7,transparent:true,opacity:n.k==='icy'?.6:.85})
   const box=round?new T.CylinderGeometry(x/2*1.01,x/2*1.01,.02,40):new T.BoxGeometry(x+grow,.02,z+grow)
@@ -142,6 +142,10 @@ function drawMagnet(root,n){
     return true
   })
 }
+function drawZone(root,n){
+  const material=new T.MeshBasicMaterial({color:'#e2463c',transparent:true,opacity:.14,depthWrite:false})
+  overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s)).renderOrder=5
+}
 function drawNotes(root,item){
   if(!item.detail?.startsWith('fx:'))return
   let notes
@@ -149,6 +153,7 @@ function drawNotes(root,item){
   for(const n of notes)if(n.k==='rope'||n.k==='spring')drawLink(root,n)
     else if(n.k==='water')drawWater(root,n)
     else if(n.k==='magnet')drawMagnet(root,n)
+    else if(n.k==='zone')drawZone(root,n)
     else drawSurface(root,n)
 }
 export function createView(item,assets){

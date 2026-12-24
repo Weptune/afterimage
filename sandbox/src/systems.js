@@ -54,10 +54,13 @@ export function validateSystems(scene){
     }else{
       throw Error('Unknown agent rule type. Use follow or patrol.')
     }
+    if(c.enabled!==undefined&&typeof c.enabled!=='boolean')throw Error('A mover is either enabled or not.')
     controlled.add(c.body)
   }
   validateEffects(scene,bodies)
 }
+
+const present=s=>[...lists,...effectLists].flatMap(k=>s[k]??[])
 
 export function removeBody(scene,id){
   unlink(scene,id)
@@ -70,12 +73,18 @@ export function removeBody(scene,id){
   if(s.links)s.links=s.links.filter(l=>l.a!==id&&l.b!==id)
   if(s.surfaces)s.surfaces=s.surfaces.filter(f=>f.part!==id)
   if(s.magnets)s.magnets=s.magnets.filter(g=>g.part!==id).map(g=>g.only?{...g,only:g.only.filter(k=>k!==id)}:g)
+  if(s.triggers){
+    const known=new Set([...present(s),...scene.items].map(o=>o.id))
+    s.triggers=s.triggers.filter(t=>t.when.body!==id&&(t.when.target===undefined||known.has(t.when.target)))
+      .map(t=>({...t,do:t.do.filter(d=>known.has(d.target))})).filter(t=>t.do.length)
+  }
   if(effectLists.some(k=>s[k]))drawEffects(scene)
 }
 
 // Compile once for a particular body order. Only indices and numbers cross workers.
 export function motionRules(scene){
-  const fields=scene.systems?.fields.filter(f=>f.enabled)??[]
+  const wired=new Set(scene.systems?.triggers?.flatMap(t=>t.do.map(d=>d.target)))
+  const fields=scene.systems?.fields.filter(f=>f.enabled||wired.has(f.id))??[]
   const agents=scene.systems?.agents??[]
   const index=new Map(scene.items.map((o,i)=>[o.id,i]))
   const effects=compileEffects(scene,index)
@@ -94,12 +103,13 @@ export function bindMotion(rules,bodies){
   if(!rules)return null
   const gravity=Number.isFinite(rules.gravity)?rules.gravity:9.81
   const fields=rules.fields.map(f=>({
-    min:f.center.map((n,i)=>n-f.size[i]/2),max:f.center.map((n,i)=>n+f.size[i]/2),a:f.acceleration
+    id:f.id,min:f.center.map((n,i)=>n-f.size[i]/2),max:f.center.map((n,i)=>n+f.size[i]/2),a:f.acceleration
   }))
   const agents=rules.agents.map(c=>c.type==='follow'
     ?{...c,body:bodies[c.body],target:bodies[c.target],key:'xyz'[c.axis]}
     :{...c,body:bodies[c.body],key:'xyz'[c.axis]})
-  const moving=fields.length?bodies.filter(b=>b.isDynamic()):[]
+  // A held part is fixed until its trigger frees it, so ask the scene, not the body.
+  const moving=!fields.length?[]:rules.effects?bodies.filter((_,i)=>rules.effects.bodies[i].dynamic):bodies.filter(b=>b.isDynamic())
   // All controllers read the same pre-step state. Applying impulses avoids persistent
   // forces leaking into later ticks, rewind branches or alternate integration rates.
   const commands=new Float64Array(agents.length)
@@ -109,6 +119,7 @@ export function bindMotion(rules,bodies){
     const t=time!==undefined?time:elapsed
     elapsed=t+dt
     effects?.begin(dt,t)
+    const on=effects?.state.on
     for(const [i,c] of agents.entries()){
       if(c.type==='follow'){
         const gap=c.target.translation()[c.key]-c.body.translation()[c.key]
@@ -127,13 +138,15 @@ export function bindMotion(rules,bodies){
     }
     for(const b of moving){
       const {x,y,z}=b.translation()
-      for(const {min,max,a} of fields){
+      for(const {id,min,max,a} of fields){
+        if(on&&!on[id])continue
         if(x<min[0]||x>max[0]||y<min[1]||y>max[1]||z<min[2]||z>max[2])continue
         const k=b.mass()*dt
         b.applyImpulse({x:k*a[0],y:k*a[1],z:k*a[2]},true)
       }
     }
     for(const [i,c] of agents.entries()){
+      if(on&&!on[c.id])continue
       const impulse={x:0,y:0,z:0}
       impulse[c.key]=c.body.mass()*dt*commands[i]
       c.body.applyImpulse(impulse,true)
