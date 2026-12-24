@@ -129,6 +129,13 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
     if (problems.length) return { ...base, status: 'mismatch', detail: problems[0] }
     return unknown ? { ...base, status: 'unchecked', detail: `The app cannot compare "${say(unknown, items)}" with the check.` } : { ...base, status: 'matches', detail: lines.join(' · ') }
   }
+  // Read what can be read: each part of "rise 3 m, then hit the target" on its own.
+  const parts = goalText.split(/\s*,\s*(?:(?:and|then)\s+)*|\s+(?:and then|then|and)\s+/i).filter(x => x.trim().length > 3).slice(0, 6)
+  if (parts.length > 1) for (const text of parts) {
+    let some = null
+    try { some = compileScenario(text, { engine: 'rapier', world: clean, actor: ctx.actor, lookup }).goal } catch { continue }
+    for (const want of some.rules) if (met(want, rules, ctx) === false) problems.push(`Goal contradiction: part of your goal means "${say(want, items)}", but the check is "${lines.join(' and ')}".`)
+  }
   problems.push(...contradictions(goalText, rules, { ...ctx, nouns }))
   return { ...base, reason, status: problems.length ? 'mismatch' : 'unchecked', detail: problems[0] ?? `The app did not confirm that this check matches your goal. It will test: ${lines.join(' · ')}` }
 }
@@ -161,7 +168,7 @@ function contradictions(goalText, rules, ctx) {
     [/\b(?:knock|push|get|slide|drop)(?:s|ed|ing)?\b[^.]*?\boff\b/, 'come off its support', ['offSupport', 'onSurface']],
     [/^(?:hit|strike)\b/, 'be hit', ['hit', 'hitAny', 'hitAll', 'afterEvent']],
     [/^(?:land|finish|stop|end|come to rest)\b.*\bon\b/, 'end up on something', ['on', 'onSurface', 'near', 'inside']],
-    [/^(?:stop|finish|end|come to rest|stay)\b/, 'stop or finish somewhere', ['near', 'on', 'onSurface', 'inside', 'avoid']],
+    [/^(?:stop|finish|end|come to rest|stay)\b/, 'stop or finish somewhere', ['near', 'on', 'onSurface', 'inside', 'avoid', ...(/\baway\b/.test(wanted) ? ['travel'] : [])]],
     [/\b(?:jump|fly|leap|go|get|pass)\b.*\bover\b/, 'go over something', ['rise', 'crossGap', 'through', 'hit', 'near', 'on', 'onSurface', 'inside']],
     [/\binto\b/, 'end up inside or against something', ['inside', 'through', 'hit', 'hitAny', 'hitAll', 'near', 'on', 'onSurface']],
     [/\bthrough\b/, 'go through something', ['through']],

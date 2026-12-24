@@ -20,7 +20,7 @@ export const NOUNS = new Map([
   ...S('Cone', .1, 5, 'cone'),
   ...S('Cylinder Box', .05, 3, 'plate tray saucer dish', { flat: true, many: true }),
   ...S('Ramp Box', .4, 60, 'ramp slope hill incline wedge slide', { many: true, slope: true, flat: true }),
-  ...S('Box', .3, 60, 'wall barrier fence panel divider screen barricade', { flat: true, wall: true }),
+  ...S('Box', .3, 60, 'wall barrier fence panel divider screen barricade net', { flat: true, wall: true }),
   ...S('Box Cylinder', .3, 6, 'hurdle obstacle', { many: true }),
   ...S('Box Cylinder', .4, 40, 'plank board beam girder ladder rail log', { long: true, flat: true }),
   ...S('Box Cylinder', .2, 6, 'chair stool', { flat: true, many: true }),
@@ -32,7 +32,7 @@ export const NOUNS = new Map([
   ...S('Box Ramp', .5, 40, 'staircase stair stairway', { many: true, flat: true, steps: true }),
   ...S('Box Cylinder', .5, 30, 'seesaw', { many: true, joint: true, flat: true }),
   ...S('Box Cylinder Ball', .2, 30, 'pendulum windmill turnstile', { many: true, joint: true }),
-  ...S('Box Cylinder', .3, 60, 'hoop goal tunnel arch archway doorway pocket slot letterbox window opening net', { many: true, open: true }),
+  ...S('Box Cylinder', .3, 60, 'hoop goal tunnel arch archway doorway pocket slot letterbox window opening', { many: true, open: true }),
   ...S('Box Cylinder', .1, 60, 'bucket bin basket container bowl pen cage', { many: true, hollow: true }),
   ...S('Box Cylinder', .8, 200, 'room corridor maze hallway house arena', { many: true, hollow: true }),
   ...S('Box Cylinder', .3, 10, 'trampoline', { many: true, springy: true, flat: true }),
@@ -41,7 +41,7 @@ export const NOUNS = new Map([
 export const DEVICES = new Map(Object.entries({
   rope: /rope|chain|distance/, string: /rope|chain|distance/, cord: /rope|chain|distance/, cable: /rope|chain|distance/, chain: /rope|chain|distance/,
   spring: /spring/, bungee: /spring|rope/, magnet: /magnet/, conveyor: /conveyor|belt/, belt: /conveyor|belt/, water: /water|fluid|buoy/, pool: /water|fluid|buoy/, lake: /water|fluid|buoy/,
-  motor: /motor/, engine: /motor|thrust/, fan: /acceleration|wind/, rocket: /thrust|motor/, trigger: /trigger|sensor/, portal: /portal/, explosive: /blast|explo/, bomb: /blast|explo/,
+  motor: /motor/, engine: /motor|thrust/, fan: /acceleration|wind/, rocket: /thrust|motor/, hinge: /hinge/, joint: /hinge|spherical|slider|fixed/, pivot: /hinge|spherical/, trigger: /trigger|sensor/, portal: /portal/, explosive: /blast|explo/, bomb: /blast|explo/,
 }))
 const SAME = [
   'ball sphere marble football basketball baseball pinball globe orb puck', 'box crate cube block brick package parcel carton chest', 'stone rock boulder',
@@ -84,7 +84,7 @@ const RELATIONS = new Map(Object.entries({
 // Places named without a second object: "at the top", "near the edge".
 const SPOTS = new Map(Object.entries({
   'at the top': 'top', 'on the top': 'top', 'at the bottom': 'bottom', 'at the foot': 'bottom', 'at the base': 'bottom', 'near the edge': 'edge', 'at the edge': 'edge', 'on the edge': 'edge', 'close to the edge': 'edge', 'by the edge': 'edge',
-  'on one end': 'end', 'at one end': 'end', 'on one side': 'end', 'on the other': 'end', 'at the other': 'end', 'on the other end': 'end', 'at the other end': 'end', 'on the other side': 'far', 'at the end': 'last', 'at the far end': 'last',
+  'on one end': 'end', 'at one end': 'end', 'on one side': 'end', 'on the other': 'end', 'at the other': 'end', 'on the other end': 'end', 'at the other end': 'end', 'on the other side': 'far', 'on either side': 'either', 'on each side': 'either', 'on both sides': 'either', 'at the end': 'last', 'at the far end': 'last',
   'on the far side': 'far', 'on the far end': 'far', 'around the corner': 'corner', 'in the middle': 'middle', 'in the centre': 'middle', 'in the center': 'middle', 'in the corner': null, 'on the left': 'left', 'on the right': 'right', 'to the left': 'left', 'to the right': 'right',
   'on the floor': 'floor', 'on the ground': 'floor', 'on the grass': 'floor', 'in the air': 'air', 'in midair': 'air', 'off the ground': 'air', 'off the floor': 'air', 'above the ground': 'air', 'above the floor': 'air',
 }))
@@ -201,6 +201,13 @@ export function readSentence(text) {
       if (MOTION[w]) { if (!more) break; m.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); i++; continue }
       if (lookup(RELATIONS, k, i)) break
       const s = singularize(w)
+      if (/^ones?$/.test(w) && i > from && root) { m.noun = root.noun; m.said = w; m.plural = w === 'ones'; m.at = i++; break }
+      // "bottles stand", "a tray holding": a noun we know, then a word we do not. The part names settle "door frame" later.
+      if (more && NOUNS.has(s) && !NOUNS.has(singularize(follows)) && !COLOURS.has(follows) && !QUALITIES.has(follows) && !MOTION[follows]) {
+        m.noun = s; m.said = w; m.plural = w !== s; m.at = i; i++
+        if (!/(?:ing|ed|ly)$/.test(follows) && !readNumber(k, i)) m.tail = { word: singularize(follows), ...span(i, i + 1) }
+        break
+      }
       if (more && (!NOUNS.has(s) || w === s) && !(MOTION[follows])) {
         // A word in front of the noun. Some are part of the name ("pool table"), the rest cannot be measured.
         if (!GLUE.has(w) && !NOUNS.has(s) && !ABSTRACT.has(s)) m.facts.push({ kind: 'word', word: w, ...span(i, i + 1) })
@@ -212,6 +219,8 @@ export function readSentence(text) {
       break
     }
     if (!m.noun) return null
+    // A bare word we do not know is more likely a verb than a thing.
+    if (!NOUNS.has(m.noun) && !DEVICES.has(m.noun) && !m.count && !definite && !m.plural && !/^(?:a|an|another|some|any)$/.test(t(from)) && !m.facts.some(f => f.kind !== 'word')) return null
     Object.assign(m, span(from, i), { next: i, definite, label })
     return m
   }
@@ -290,6 +299,7 @@ export function readSentence(text) {
     if (spot && !(t(spot.next) === 'of' || (t(spot.next) === 'side' && t(spot.next + 1) === 'of')) && !(spot.code === 'floor' && !last)) {
       let next = spot.next
       if (/^(?:end|side)$/.test(t(next) ?? '')) next++
+      if (last && spot.code === 'either') { if (last.count.n === 1 && !last.count.said) last.count = { n: 2, min: null, said: spot.key } }
       if (last) link('at_' + (spot.code ?? 'unknown'), last, spot.code === 'floor' || spot.code === 'air' ? null : hostOf(last, /^(?:top|bottom)$/.test(spot.code) ? 'slope' : /^(?:end|last|far)$/.test(spot.code) ? 'long' : 'any'), span(i, next), { spot: true, alt: root !== last ? root : null })
       mark(i, i = next); continue
     }
@@ -300,7 +310,7 @@ export function readSentence(text) {
     // a measure after the object: "6 m from the ball", "2 m tall", "weighing 5 kg"
     let j = i
     const cued = pending?.rel === 'with' && /^(?:a|an)$/.test(w) && t(i + 1) in DIMS
-    if (cued || /^(?:tilted|sloped|inclined|angled|turned|rotated|leaning|weighing|measuring|spaced|about|at|by|exactly|roughly)$/.test(w)) j = cued ? i : i + 1
+    if (cued || /^(?:tilted|sloped|inclined|angled|turned|rotated|leaning|weighing|weighs|weigh|measuring|measures|spaced|about|at|by|exactly|roughly)$/.test(w)) j = cued ? i : i + 1
     while (/^(?:at|by|of|a|an|about|exactly|distance|angle|height|width|length|radius|diameter|mass|weight|depth)$/.test(t(j) ?? '') && (j > i || cued) && j < i + 6 && !readMeasure(k, j)) j++
     let size = last ? readMeasure(k, j) : null
     // After "and", "2 m high" belongs to the last object only when no new object follows it.
@@ -312,6 +322,7 @@ export function readSentence(text) {
       if (!dim && t(next) === 'in' && DIMS[t(next + 1)]) { dim = DIMS[t(next + 1)]; next += 2 }
       if (size.kind === 'length' && !dim) {
         const after = t(next)
+        if (after === 'up' && !/^(?:the|a|an)$/.test(t(next + 1) ?? '')) { out.distances.push({ value: size.value, a: last, b: null, floor: true, rel: 'above', ...span(i, next + 1) }); mark(i, i = next + 1); continue }
         if (after === 'away' || after === 'ahead' || after === 'apart') {
           next++
           const from = after !== 'apart' && (t(next) === 'from' || t(next) === 'of') ? readObject(next + 1) : null
@@ -352,9 +363,14 @@ export function readSentence(text) {
     }
     if (MOTION[w] === 'stacked' && last && !joined) { last.arrange ??= { kind: 'stack', ...span(i, i + 1) }; mark(i, ++i); continue }
     if (MOTION[w] && last && !joined) { last.facts.push({ kind: 'motion', word: MOTION[w], ...span(i, i + 1) }); mark(i, ++i); continue }
+    if (/^(?:that|which)$/.test(w) && last) { mark(i, ++i); continue }
     if (/^(?:made|built)$/.test(w) && last && /^(?:of|from)$/.test(t(i + 1) ?? '')) {
       const o = readObject(i + 2)
       if (o) { const whole = last; whole.madeOf = add(o); mark(i, o.next); last = o.plural || o.count ? whole : whole.madeOf; i = o.next; continue }
+    }
+    if (w === 'of' && last && NOUNS.get(last.noun)?.many) {
+      const o = readObject(i + 1)
+      if (o && o.count && NOUNS.has(o.noun)) { last.madeOf = add(o); mark(i, o.next); i = o.next; continue }
     }
     if (POSE.has(w) && last) { posed = true; mark(i, ++i); continue }
     const rel = lookup(RELATIONS, k, i)
@@ -364,7 +380,8 @@ export function readSentence(text) {
       const it = /^(?:it|them|each other|itself)$/.test(t(next) ?? '')
       if (it) {
         const others = out.mentions.filter(m => m !== subject), two = t(next) === 'them' && rel.code === 'between' && !(others.at(-1)?.count.n > 1)
-        if (subject) link(rel.code ?? rel.key, subject, two ? others.at(-2) ?? null : rel.code === 'between' ? others.at(-1) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any'), span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two && others.length > 1 })
+        const to = two ? others.at(-2) ?? null : rel.code === 'between' ? others.at(-1) ?? null : hostOf(subject, t(next) === 'it' && rel.code === 'on' ? 'one' : 'any')
+        if (subject) link(rel.code ?? rel.key, subject, to, span(i, next + 1), { b2: two ? others.at(-1) ?? null : null, soft: !two && others.length > 1 && to !== subject.host })
         mark(i, i = next + 1); continue
       }
       const o = readObject(next)

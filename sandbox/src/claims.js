@@ -42,7 +42,7 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
   const remarks = []
   for (const c of claims) {
     const { missing } = resolveParts(ctx, c.parts), phrase = String(c.phrase ?? '').slice(0, 120)
-    if (missing.length) rows.push({ kind: 'object', text: phrase, status: 'mismatch', detail: `missing part(s): ${missing.slice(0, 5).join(', ')}`, parts: [] })
+    if (missing.length) rows.push({ kind: 'object', text: phrase, status: read.mentions.some(m => m.ok && findPhrase(read.tokens, phrase).some(([a, b]) => m.at >= a && m.at < b)) ? 'unchecked' : 'mismatch', detail: `the claim lists missing part(s): ${missing.slice(0, 5).join(', ')}`, parts: [] })
     else if (!findPhrase(read.tokens, phrase).length && !findPhrase(tokenize(prompt), phrase).length) remarks.push(`Ignored a claim about "${phrase}", which is not in your sentence`)
   }
   if (extras.length) remarks.push(`Also in the scene, but not tied to your sentence: ${extras.slice(0, 6).join(', ')}${extras.length > 6 ? ` and ${extras.length - 6} more` : ''}`)
