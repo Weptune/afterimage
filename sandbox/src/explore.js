@@ -1274,23 +1274,24 @@ export class Explorer {
       const normHits=(hits,items,aIdx)=>{const out=[],seen=new Map();for(const [i,tick] of hits){if(i===aIdx||!items[i])continue;const t=tick/120;const p=seen.get(items[i].id);if(p!==undefined&&t-p<0.12)continue;seen.set(items[i].id,t);out.push({id:items[i].id,name:items[i].name,time:Number(t.toFixed(4))})}return out}
       const firstContactDiff=findFirstContactDifference(normHits(data.orig.hits,this.world.items,actorIdx),normHits(data.mod.hits,modWorld.items,modActorIdx))
       this.cfReplayData={
-        frames,seconds,timestepErrorM,thresholdM,maxSep,sepSeries,firstDiv,firstContactDiff,
+        actorId,frames,seconds,timestepErrorM,thresholdM,maxSep,sepSeries,firstDiv,firstContactDiff,
         orig:{...data.orig,dynamicIds:origDynIds,items:this.world.items},
         mod:{...data.mod,dynamicIds:modDynIds,items:modWorld.items},
       }
       $('cfReplaySeek').max=String(Math.max(0,frames-1))
       $('cfReplayOrigTag').innerHTML='<span class="cfTag '+(data.orig.pass?'SURVIVED':'BROKEN')+'">'+(data.orig.pass?'PASS':'FAIL')+'</span>'
       $('cfReplayModTag').innerHTML='<span class="cfTag '+(data.mod.pass===null?'INVALIDATED':data.mod.pass?'SURVIVED':'BROKEN')+'">'+(data.mod.pass===null?'INVALID':data.mod.pass?'PASS':'FAIL')+'</span>'
-      $('cfReplayMeta').textContent='Timestep error: '+(timestepErrorM*100).toFixed(2)+' cm · Divergence threshold: '+(thresholdM*100).toFixed(2)+' cm · Max sep: '+(maxSep*100).toFixed(1)+' cm'
+      const errMarginCm=Math.max(1,Math.round(thresholdM*100))
+      $('cfReplayMeta').textContent='Differences under '+errMarginCm+' cm could be simulation error · Max separation: '+(maxSep*100).toFixed(1)+' cm'
       const markers=[]
       const clampPct=p=>Math.max(8,Math.min(92,p)).toFixed(1)
       if(firstDiv){
         const pct=clampPct((firstDiv.frame/Math.max(1,frames-1))*100)
         markers.push('<button type="button" class="cfPin div" style="left:'+pct+'%" data-jump-frame="'+firstDiv.frame+'">Div '+firstDiv.time.toFixed(2)+'s</button>')
-        $('cfDivNote').innerHTML='<b>First divergence:</b> '+firstDiv.time.toFixed(3)+' s on <b>'+escape(firstDiv.bodyName)+'</b> ('+(firstDiv.distM*100).toFixed(1)+' cm &gt; '+(thresholdM*100).toFixed(2)+' cm threshold)<br><button type="button" class="outline" id="cfJumpDiv">Jump to '+firstDiv.time.toFixed(2)+' s</button>'
+        $('cfDivNote').innerHTML='<b>First divergence:</b> '+firstDiv.time.toFixed(2)+' s on <b>'+escape(firstDiv.bodyName)+'</b> ('+(firstDiv.distM*100).toFixed(1)+' cm apart — above the '+errMarginCm+' cm simulation-error margin)<br><button type="button" class="outline" id="cfJumpDiv">Jump to '+firstDiv.time.toFixed(2)+' s</button>'
         $('cfJumpDiv').onclick=()=>{this.stopCfReplay();this.drawCfReplayFrame(firstDiv.frame)}
       }else{
-        $('cfDivNote').innerHTML='<b>First divergence:</b> None above '+(thresholdM*100).toFixed(2)+' cm threshold (max separation '+(maxSep*100).toFixed(2)+' cm).'
+        $('cfDivNote').innerHTML='<b>First divergence:</b> None above the '+errMarginCm+' cm simulation-error margin (max separation '+(maxSep*100).toFixed(1)+' cm).'
       }
       if(firstContactDiff){
         const cFrame=Math.max(0,Math.min(frames-1,Math.round(firstContactDiff.time*60)))
