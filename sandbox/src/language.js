@@ -40,6 +40,7 @@ function triggerRule(world,ref,actor,extra={}){
   return {kind:'triggered',trigger:t.id,label:t.name??(on>=0?items[on].name:t.id),targets:on>=0&&on!==actor?[on]:[],...(by>=0?{by}:{}),
     ...(t.when.type==='zone'?{zone:{center:t.when.center,size:t.when.size}}:{}),...extra}
 }
+const onTop=(a,b)=>Math.abs((a.pos[1]-a.size[1]/2)-(b.pos[1]+b.size[1]/2))<.03&&[0,2].every(k=>Math.abs(a.pos[k]-b.pos[k])<(a.size[k]+b.size[k])/2)
 function staysRule(world,subjects,seconds,c={}){
   for(const i of subjects)if(!world.items[i].dynamic)fail(world.items[i].name+' is fixed, so it always stays up.')
   if(!(seconds>0&&seconds<=10))fail('Use between 0 and 10 seconds.')
@@ -392,7 +393,10 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(deadline===undefined&&(match=/^(?:keep )?(.+?) (?:stays?|stands?|remains?|standing)?(?: ?(?:up|upright|standing|in place))+ for (?:at least )?(\d*\.?\d+) ?(?:s|sec|seconds?)$/.exec(part))){
       const plural=match[1].match(/^(?:all |every )?(?:the )?(?:tower|stack|pile|blocks|boxes|crates|dominoes|pins|cans|cups)$/)
       const kind=plural&&match[1].replace(/^(?:all |every )?(?:the )?/,'').replace(/(?<=box)es$|(?<=domino)es$|s$/,'')
-      const group=!plural?[resolve(match[1])]:items.flatMap((o,i)=>i!==actor&&o.dynamic&&(/tower|stack|pile/.test(kind)||norm(o.name).split(' ').includes(kind))?[i]:[])
+      const movable=items.flatMap((o,i)=>i!==actor&&o.dynamic?[i]:[])
+      let group=plural?movable.filter(i=>norm(items[i].name).split(' ').includes(kind)):[resolve(match[1])]
+      // A tower is what stands on something loose or carries it. A bell on a rope beside it is not part of it.
+      if(!group.length&&/tower|stack|pile/.test(kind))group=movable.filter(i=>movable.some(j=>j!==i&&(onTop(items[i],items[j])||onTop(items[j],items[i]))))
       if(!group.length)fail('Nothing here matches “'+match[1]+'”.')
       rule=staysRule(world,group,Number(match[2]))
     }else if((match=/^(?:press|push|trigger|activate|set off|trip|step on|enter) (.+)$/.exec(part))&&world.systems?.triggers?.length&&

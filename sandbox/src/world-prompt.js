@@ -23,7 +23,7 @@ export const sceneExamples=HANDWRITTEN_SCENES.map(s=>({id:s.id,name:s.spec.name,
 export {proceduralStarters, compileBlueprint, compileScene, extractInlineSeed, MAX_SEED}
 const colors={red:'#df3e36',orange:'#fb782d',yellow:'#efbf36',green:'#43aa5b',teal:'#15a79c',
   blue:'#4168e0',purple:'#9453d4',pink:'#e9539d',black:'#292b31',gray:'#797c86',white:'#f6f6f3'}
-const nouns={ball:'Ball',sphere:'Ball',box:'Box',block:'Box',cube:'Box',wall:'Wall',barrier:'Wall',
+const nouns={ball:'Ball',sphere:'Ball',box:'Box',block:'Box',cube:'Box',crate:'Box',wall:'Wall',barrier:'Wall',
   target:'Target',ramp:'Ramp',domino:'Domino',cylinder:'Cylinder',cone:'Cone'}
 const amounts='zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
 const fail=message=>{throw Error(message)}

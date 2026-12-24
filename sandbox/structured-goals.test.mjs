@@ -45,3 +45,18 @@ const push={id:1,vel:[9,1.5,0]},gone=compareWorldInterventions(shifted.world,shi
 assert.equal(gone.results[0].status,'SURVIVED','an unrelated part can go: '+gone.results[0].status+' '+gone.results[0].reason)
 assert.match(gone.results[1].reason,/Shelf/,'a part the goal needs cannot')
 console.log('Structured goals passed: search, what-if, flip and side by side judge the same goal.')
+// 5. A floating goal lists what is nearby. Taking that away does not touch the goal.
+{
+  const {EFFECT_SCENES}=await import('./src/scene-examples-effects.js')
+  const all=Array.isArray(EFFECT_SCENES)?EFFECT_SCENES:Object.values(EFFECT_SCENES)
+  const src=all.map(e=>e.scene??e.spec??e).find(s=>/Pool/.test(s.name)),b=buildPrompt(JSON.stringify(src),1)
+  const goal=compileScenario(b.goal,{engine:'rapier',world:b.world,actor:b.actor}).goal,next=structuredClone(b.world)
+  next.items=next.items.filter(o=>o.name!=='Wooden crate')
+  assert.equal(JSON.stringify(goal.rules[0].targets),'[1]')
+  const dropCrate=compareWorldInterventions(b.world,b.actor,b.goal,{id:1,vel:[3,5,0]},[{id:1,vel:[3,5,0]}],[drop(b.world.items[1].id)],4)
+  assert.doesNotMatch(dropCrate.results[0].reason,/needs was removed/)
+  // The tower is the stack, not the bell beside it.
+  const bell=all.map(e=>e.scene??e.spec??e).find(s=>/tower/.test(s.name)),t=buildPrompt(JSON.stringify(bell),1)
+  const stays=compileScenario(t.goal,{engine:'rapier',world:t.world,actor:t.actor}).goal.rules.find(r=>r.kind==='stays')
+  assert.ok(stays.subjects.length===4&&stays.subjects.every(i=>/Tower block/.test(t.world.items[i].name)))
+}

@@ -551,6 +551,8 @@ function remapGoalByIds(origWorld, origGoal, modWorld, actorId) {
       if (!Array.isArray(copy[key])) continue
       const mapped = copy[key].map(remap).filter(i => i != null)
       const chain = key === 'sequence' || key === 'causedBy'
+      // Here the list only says what else is nearby. The goal is about the subject.
+      if ((copy.kind === 'floats' || copy.kind === 'sinks') && key === 'targets') { copy[key] = mapped; continue }
       if (copy[key].length && (!mapped.length && key !== 'boundTargets' || chain && mapped.length < copy[key].length)) {
         return { error: chain ? 'A step of the chain your goal needs was removed.' : 'Everything your goal needs was removed.' }
       }

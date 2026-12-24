@@ -69,6 +69,7 @@ for(const scene of process.argv.includes('--quick')?[]:['wrecking_tower','bowlin
   await page.waitForFunction(()=>/✓/.test(document.querySelector('#buildSettleStatus')?.textContent))
   await page.click('#buildRun')
   await page.waitForFunction(()=>!document.querySelector('#runBatch').hidden&&!document.querySelector('#applyLaunch').disabled,null,{timeout:180000})
+  await page.click('#answerAll')
   await page.click('#firstMode')
   await page.click('#runBatch')
   r=await ended(page)

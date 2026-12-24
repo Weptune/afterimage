@@ -419,7 +419,9 @@ function intervention(h, change) {
     return iv
   }
   if (!CHANGES.includes(kind)) throw Error(`change.kind is ${JSON.stringify(kind) ?? 'missing'}. Use one of: ${list(CHANGES.concat(PRESETS))}.`)
-  const make = (label, summary, edit) => ({ id: kind === 'mass' ? 'mass-set' : kind, label, summary, apply: w => { edit(w); return { ok: true, summary, noOp: JSON.stringify(w) === JSON.stringify(world) } } })
+  // The app reads 'mass-set' as a new mass for the launched object, so other parts need another id.
+  const own = change.part === undefined || partIndex(h, change.part) === actor
+  const make = (label, summary, edit) => ({ id: kind === 'mass' ? (own ? 'mass-set' : 'mass-part') : kind, label, summary, apply: w => { edit(w); return { ok: true, summary, noOp: JSON.stringify(w) === JSON.stringify(world) } } })
   if (kind === 'move') {
     const i = partIndex(h, change.part), by = change.by
     if (!Array.isArray(by) || by.length !== 3) throw Error('change.by must be [x, y, z] in metres.')

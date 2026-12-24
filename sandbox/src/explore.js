@@ -729,7 +729,7 @@ export class Explorer {
   openDesign(){
     if(this.design)this.design.refresh()
     else this.design=setupDesignPanel($('designHost'),{
-      get:()=>({world:this.world,actor:val('actor'),goal:$('goalText').value,seconds:val('horizon'),assets:this.app.assets,
+      get:()=>({works:Boolean(this.chosen?.score?.pass)&&!this.chosen.trials?.some(t=>t.goalChanged),world:this.world,actor:val('actor'),goal:$('goalText').value,seconds:val('horizon'),assets:this.app.assets,
         launch:this.chosen&&{id:this.chosen.id,vel:[...this.chosen.vel]}}),
       worker:()=>this.cfWorker(),
       // Keep the launch as the object's own velocity, so the new world opens with it.

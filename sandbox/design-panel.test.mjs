@@ -34,6 +34,7 @@ try{
     // Stopping leaves the world and the list alone.
     if(width===1100){
       await tab.click('.dsGo')
+      await tab.waitForTimeout(600) // a press right after starting counts as a double click
       await tab.click('.dsStop')
       assert.match(await tab.textContent('.dsStatus'),/Nothing was changed/)
     }
