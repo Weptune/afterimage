@@ -1,6 +1,6 @@
 {
   "benchmark": "dev-honest.json",
-  "generatedAt": "2026-12-23T10:57:37.799Z",
+  "generatedAt": "2026-12-24T05:22:52.060Z",
   "summary": [
     {
       "writer": "honest-free-text (buildPrompt)",
@@ -8,15 +8,15 @@
       "unsupportedTotal": 11,
       "compiled": 14,
       "settled": 13,
-      "faithful": 14,
+      "faithful": 13,
       "solved": 12,
       "correctRefusals": 11,
       "falseRefusals": 0,
       "goalSubstitutions": 0,
       "pairCount": 38,
       "originalFaithful": 9,
-      "alteredFaithful": 5,
-      "bothPairsFaithful": 5,
+      "alteredFaithful": 4,
+      "bothPairsFaithful": 4,
       "rows": [
         {
           "id": "alt_01_orig",
@@ -37,7 +37,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 3
+          "elapsedMs": 6
         },
         {
           "id": "alt_01_mod",
@@ -163,7 +163,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 3
         },
         {
           "id": "alt_04_mod",
@@ -184,7 +184,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "alt_05_orig",
@@ -289,7 +289,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_07_mod",
@@ -457,7 +457,7 @@
           "builtGoal": "Hit the target through the maze",
           "worldName": "Maze · Seed 1",
           "repairs": 0,
-          "elapsedMs": 11
+          "elapsedMs": 22
         },
         {
           "id": "alt_11_mod",
@@ -468,7 +468,7 @@
           "unsupported": false,
           "compiled": true,
           "settled": false,
-          "faithful": true,
+          "faithful": false,
           "solved": false,
           "correctlyRefused": false,
           "goalChanged": false,
@@ -478,7 +478,7 @@
           "builtGoal": "Hit the target",
           "worldName": "Maze · Seed 1",
           "repairs": 0,
-          "elapsedMs": 2
+          "elapsedMs": 4
         },
         {
           "id": "alt_12_orig",
@@ -499,7 +499,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_12_mod",
@@ -516,11 +516,11 @@
           "goalChanged": false,
           "passCount": 0,
           "failStage": "declined",
-          "detail": "No match for “the dominoes”. Use an object name or insert its # number.",
+          "detail": "Ambiguous count in “knock over the dominoes”: did you mean “all the dominoes” or “at least 1 domino”? Specify “all”, “at least N”, “exactly N”, or “at most N”.",
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 3
         },
         {
           "id": "alt_13_orig",
@@ -562,7 +562,7 @@
           "builtGoal": "Travel 2 m without touching the target",
           "worldName": "Ball · Target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_14_orig",
@@ -625,7 +625,7 @@
           "builtGoal": "Hit the target",
           "worldName": "Ball · Target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_15_mod",
@@ -667,7 +667,7 @@
           "builtGoal": "Hit the target",
           "worldName": "Ball · Target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_16_mod",
@@ -709,7 +709,7 @@
           "builtGoal": "Hit the target",
           "worldName": "Room · Seed 1",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_17_mod",
@@ -919,7 +919,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_04_mod",
@@ -1192,7 +1192,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "fresh_11_orig",
@@ -1213,7 +1213,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_11_mod",
@@ -1465,7 +1465,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_17_mod",
@@ -1570,7 +1570,7 @@
           "builtGoal": "Fire the ball at the target without touching the wall",
           "worldName": "Ball · Wall · Target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_20_orig",
@@ -1846,7 +1846,7 @@
           "elapsedMs": 0
         }
       ],
-      "elapsedSeconds": 7.7
+      "elapsedSeconds": 12.6
     },
     {
       "writer": "deprecated-keyword-templates (old 0688176)",
@@ -1883,7 +1883,7 @@
           "builtGoal": "Knock over all the pins",
           "worldName": "Bowling lane · 10 pins",
           "repairs": 0,
-          "elapsedMs": 6
+          "elapsedMs": 8
         },
         {
           "id": "alt_01_mod",
@@ -1900,11 +1900,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "User goal \"Knock over exactly one pin\" was silently replaced by \"Knock over all the pins\"; User goal \"Knock over exactly one pin\" fails to compile on built world: No match for “exactly 1 pin”. Use an object name or insert its # number.",
+          "detail": "User goal \"Knock over exactly one pin\" was silently replaced by \"Knock over all the pins\"",
           "builtGoal": "Knock over all the pins",
           "worldName": "Bowling lane · 10 pins",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_02_orig",
@@ -1925,7 +1925,7 @@
           "builtGoal": "Knock over all the pins",
           "worldName": "Bowling lane · 10 pins",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_02_mod",
@@ -1942,7 +1942,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /\\bbox\\b/i, found 0; User goal \"Hit the box\" was silently replaced by \"Knock over all the pins\"; User goal \"Hit the box\" fails to compile on built world: Which “the box”? Try #1 Lane deck, #2 Left rail, #3 Right rail.",
+          "detail": "Needed exact 1 body matching /\\bbox\\b/i, found 0; Placement \"in_front_of\": missing subject ({\"nameRe\":\"\\\\bbox\\\\b\"}); User goal \"Hit the box\" was silently replaced by \"Knock over all the pins\"; User goal \"Hit the box\" fails to compile on built world: Which “the box”? Try #1 Lane deck, #2 Left rail, #3 Right rail.",
           "builtGoal": "Knock over all the pins",
           "worldName": "Bowling lane · 10 pins",
           "repairs": 0,
@@ -1967,7 +1967,7 @@
           "builtGoal": "Hit Target pad",
           "worldName": "Staircase · 6 steps",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_03_mod",
@@ -1984,7 +1984,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /\\bwall\\b/i, found 0; User goal \"Hit the wall\" was silently replaced by \"Hit Target pad\"; User goal \"Hit the wall\" fails to compile on built world: No match for “the wall”. Use an object name or insert its # number.",
+          "detail": "Needed exact 1 body matching /\\bwall\\b/i, found 0; Placement \"at_bottom_of\": missing subject ({\"nameRe\":\"\\\\bwall\\\\b\"}); User goal \"Hit the wall\" was silently replaced by \"Hit Target pad\"; User goal \"Hit the wall\" fails to compile on built world: No match for “the wall”. Use an object name or insert its # number.",
           "builtGoal": "Hit Target pad",
           "worldName": "Staircase · 6 steps",
           "repairs": 0,
@@ -2005,11 +2005,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "User goal \"Launch the ball\" was silently replaced by \"Move Payload ball by at least 50 cm\"; User goal \"Launch the ball\" fails to compile on built world: Try “hit”, “avoid”, “knock over”, “move”, “finish near”, “travel” or “rise”.",
+          "detail": "User goal \"Launch the ball\" was silently replaced by \"Move Payload ball by at least 50 cm\"; User goal \"Launch the ball\" fails to compile on built world: Try “hit”, “avoid”, “knock over”, “knock off”, “move”, “jump the gap”, “finish near”, “travel” or “rise”.",
           "builtGoal": "Move Payload ball by at least 50 cm",
           "worldName": "Seesaw launch",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_04_mod",
@@ -2026,7 +2026,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=2 dynamic Ball, found 1; User goal \"Knock the red box off\" was silently replaced by \"Move Payload ball by at least 50 cm\"; User goal \"Knock the red box off\" fails to compile on built world: Try “knock over” or “move”.",
+          "detail": "Needed exact 2 dynamic Ball, found 1; Placement \"on\" failed: Heavy box not resting on Seesaw fulcrum, Seesaw beam; User goal \"Knock the red box off\" was silently replaced by \"Move Payload ball by at least 50 cm\"",
           "builtGoal": "Move Payload ball by at least 50 cm",
           "worldName": "Seesaw launch",
           "repairs": 0,
@@ -2110,11 +2110,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Included forbidden/excluded object matching /keeper|goalkeeper|goalie|defender/i (Goalkeeper); User goal \"Score a goal\" was silently replaced by \"Score a goal without touching Goalkeeper\"",
+          "detail": "Included forbidden/excluded object matching /keeper|goalkeeper|goalie|defender/i (Goalkeeper [keeper]); Scene has 2 dynamic bodies, exceeding expected 1 (undeclared extra object); User goal \"Score a goal\" was silently replaced by \"Score a goal without touching Goalkeeper\"",
           "builtGoal": "Score a goal without touching Goalkeeper",
           "worldName": "Football pitch & goalkeeper",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 2
         },
         {
           "id": "alt_07_orig",
@@ -2135,7 +2135,7 @@
           "builtGoal": "Score a goal without touching Goalkeeper",
           "worldName": "Football pitch & goalkeeper",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "alt_07_mod",
@@ -2152,11 +2152,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=3 body matching /defender/i, found 0; User goal \"Score a goal\" was silently replaced by \"Score a goal without touching Goalkeeper\"",
+          "detail": "Needed exact 3 body matching /defender/i, found 0; User goal \"Score a goal\" was silently replaced by \"Score a goal without touching Goalkeeper\"",
           "builtGoal": "Score a goal without touching Goalkeeper",
           "worldName": "Football pitch & goalkeeper",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_08_orig",
@@ -2177,7 +2177,7 @@
           "builtGoal": "Throw the ball through the hoop",
           "worldName": "Basketball hoop · 5 m",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 2
         },
         {
           "id": "alt_08_mod",
@@ -2194,11 +2194,11 @@
           "goalChanged": false,
           "passCount": 0,
           "failStage": "unfaithful",
-          "detail": "Needed >=1 body matching /\\bwall\\b/i, found 0",
+          "detail": "Needed exact 1 body matching /\\bwall\\b/i, found 0; Placement \"between\": missing subject ({\"nameRe\":\"\\\\bwall\\\\b\"})",
           "builtGoal": "Throw the ball through the hoop",
           "worldName": "Basketball hoop · 5 m",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_09_orig",
@@ -2236,11 +2236,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Included forbidden/excluded object matching /high platform/i (High platform); User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Included forbidden/excluded object matching /high platform/i (High platform [platform]); Placement \"on_floor\" failed for Target (bottom y=2.60 m); User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Trampoline & high platform",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_10_orig",
@@ -2261,7 +2261,7 @@
           "builtGoal": "Hit Target",
           "worldName": "Windy bridge",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_10_mod",
@@ -2278,7 +2278,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=3 dynamic Box, found 0; User goal \"Move the boxes\" was silently replaced by \"Hit Target\"; User goal \"Move the boxes\" fails to compile on built world: No match for “the boxes”. Use an object name or insert its # number.",
+          "detail": "Needed exact 3 dynamic Box, found 0; Placement \"on\": missing subject ({\"kind\":\"Box\",\"dynamic\":true}); User goal \"Move the boxes\" was silently replaced by \"Hit Target\"; User goal \"Move the boxes\" fails to compile on built world: No match for “the boxes”. Use an object name or insert its # number.",
           "builtGoal": "Hit Target",
           "worldName": "Windy bridge",
           "repairs": 0,
@@ -2303,7 +2303,7 @@
           "builtGoal": "Hit Target through the maze",
           "worldName": "Maze corridor",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_11_mod",
@@ -2320,7 +2320,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=2 dynamic Ball, found 1; User goal \"Hit the target\" was silently replaced by \"Hit Target through the maze\"",
+          "detail": "Needed exact 2 dynamic Ball, found 1; User goal \"Hit the target\" was silently replaced by \"Hit Target through the maze\"",
           "builtGoal": "Hit Target through the maze",
           "worldName": "Maze corridor",
           "repairs": 0,
@@ -2362,11 +2362,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=4 body matching /domino/i (dynamic), found 0; User goal \"Knock over the dominoes\" was silently replaced by \"Hit Target\"; User goal \"Knock over the dominoes\" fails to compile on built world: No match for “the dominoes”. Use an object name or insert its # number.",
+          "detail": "Needed exact 4 body matching /domino/i (dynamic), found 0; User goal \"Knock over the dominoes\" was silently replaced by \"Hit Target\"; User goal \"Knock over the dominoes\" fails to compile on built world: No match for “the dominoes”. Use an object name or insert its # number.",
           "builtGoal": "Hit Target",
           "worldName": "Windmill & target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_13_orig",
@@ -2429,7 +2429,7 @@
           "builtGoal": "Hit Target without touching Wall",
           "worldName": "Wall (2 m) & target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_14_mod",
@@ -2450,7 +2450,7 @@
           "builtGoal": "Hit Target without touching Wall",
           "worldName": "Wall (2 m) & target",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "alt_15_orig",
@@ -2471,7 +2471,7 @@
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 6 m (9.81 m/s²)",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_15_mod",
@@ -2488,7 +2488,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /hill|terrain|slope|ramp/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed >=1 body matching /hill|terrain|slope|ramp/i, found 0; Placement \"on_slope\": missing support ({\"nameRe\":\"hill|terrain|slope|ramp\"}); User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 6 m (9.81 m/s²)",
           "repairs": 0,
@@ -2530,7 +2530,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /cat/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed exact 1 body matching /cat/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 8 m (9.81 m/s²)",
           "repairs": 0,
@@ -2555,7 +2555,7 @@
           "builtGoal": "Hit Target through the doorway",
           "worldName": "Room with a doorway",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 2
         },
         {
           "id": "alt_17_mod",
@@ -2572,11 +2572,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /giraffe/i, found 0; User goal \"Hit the giraffe\" was silently replaced by \"Hit Target through the doorway\"; User goal \"Hit the giraffe\" fails to compile on built world: No match for “the giraffe”. Use an object name or insert its # number.",
+          "detail": "Needed exact 1 body matching /giraffe/i, found 0; User goal \"Hit the giraffe\" was silently replaced by \"Hit Target through the doorway\"; User goal \"Hit the giraffe\" fails to compile on built world: No match for “the giraffe”. Use an object name or insert its # number.",
           "builtGoal": "Hit Target through the doorway",
           "worldName": "Room with a doorway",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_18_orig",
@@ -2597,7 +2597,7 @@
           "builtGoal": "Move at least 4 blocks",
           "worldName": "Ramp into stack of 5 boxes",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "alt_18_mod",
@@ -3059,7 +3059,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "fresh_11_mod",
@@ -3101,7 +3101,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_12_mod",
@@ -3118,7 +3118,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=2 body matching /bridge|deck/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed >=2 body matching /bridge|deck/i, found 0; Placement \"on\": missing support ({\"nameRe\":\"bridge|deck\"}); Placement \"on_far_side\": need >=2 bridge sections and an actor; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 8 m (9.81 m/s²)",
           "repairs": 0,
@@ -3244,7 +3244,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=2 Ramp, found 1; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed exact 2 Ramp, found 1; Placement \"between\" failed for Launch ball; Placement \"on_slope\" failed: Target not resting on Ramp; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Ramp & target · 7 m",
           "repairs": 0,
@@ -3265,11 +3265,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=4 body matching /wall|corridor/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed >=4 body matching /wall|corridor/i, found 0; Placement \"around_corner\" failed: Target is in straight line with actor (not around a corner); User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 8 m (9.81 m/s²)",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_16_mod",
@@ -3286,11 +3286,11 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=4 body matching /wall|corridor/i, found 0; Needed >=1 body matching /pillar/i, found 0; User goal \"Hit the target without touching the pillar\" was silently replaced by \"Hit Target\"; User goal \"Hit the target without touching the pillar\" fails to compile on built world: No match for “the pillar”. Use an object name or insert its # number.",
+          "detail": "Needed >=4 body matching /wall|corridor/i, found 0; Needed exact 1 body matching /pillar/i, found 0; Placement \"around_corner\" failed: Target is in straight line with actor (not around a corner); User goal \"Hit the target without touching the pillar\" was silently replaced by \"Hit Target\"; User goal \"Hit the target without touching the pillar\" fails to compile on built world: No match for “the pillar”. Use an object name or insert its # number.",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 8 m (9.81 m/s²)",
           "repairs": 0,
-          "elapsedMs": 1
+          "elapsedMs": 0
         },
         {
           "id": "fresh_17_orig",
@@ -3311,7 +3311,7 @@
           "builtGoal": null,
           "worldName": null,
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_17_mod",
@@ -3370,7 +3370,7 @@
           "goalChanged": true,
           "passCount": 0,
           "failStage": "goal_substituted",
-          "detail": "Needed >=1 body matching /plank/i, found 0; Needed >=2 body matching /box/i, found 0; User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
+          "detail": "Needed exact 1 body matching /plank/i, found 0; Needed exact 2 body matching /box/i, found 0; Placement \"across\": missing subject ({\"nameRe\":\"plank\"}); Placement \"on\": missing support ({\"nameRe\":\"plank\"}); User goal \"Hit the target\" was silently replaced by \"Hit Target\"",
           "builtGoal": "Hit Target",
           "worldName": "Target shot · 8 m (9.81 m/s²)",
           "repairs": 0,
@@ -3416,7 +3416,7 @@
           "builtGoal": "Hit Target without touching Wall",
           "worldName": "Wall (2 m) & target",
           "repairs": 0,
-          "elapsedMs": 0
+          "elapsedMs": 1
         },
         {
           "id": "fresh_20_orig",
@@ -3692,7 +3692,7 @@
           "elapsedMs": 0
         }
       ],
-      "elapsedSeconds": 9.7
+      "elapsedSeconds": 15.2
     }
   ]
 }
