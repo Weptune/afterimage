@@ -14,6 +14,7 @@ import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} fr
 import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
 import {Explorer} from './explore.js'
 import {EFFECT_SCENES} from './scene-examples-effects.js'
+import {openPlan} from './plan-view.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
 import {$,icon,escape} from './ui.js'
@@ -604,7 +605,8 @@ async function tryRange(ex,row,{param}){
 
 // Bigger tools for a result. Each opens its own window over the result it is about:
 //   addAnswerTool({title, note, when, open(explorer)}) with when 'found', 'missed' or 'any'.
-const tools=[{title:'What should I change?',note:'Search for a small change that makes this work, makes it reliable or stops it.',
+const tools=[{title:'Plan several pushes',note:'Look for two or three pushes, one after another.',when:'missed',open:(ex,again)=>openPlan(ex,again)},
+  {title:'What should I change?',note:'Search for a small change that makes this work, makes it reliable or stops it.',
   when:'any',open:ex=>ex.openDesign()}]
 export const addAnswerTool=tool=>tools.push(tool)
 // A quick guess at the outcome, shown in step 3 before the real search. forecast(plan) resolves to
@@ -715,7 +717,7 @@ export function setupAnswers(){
       const b=document.createElement('button')
       b.className='outline'
       b.innerHTML='<b>'+escape(t.title)+'</b><span>'+escape(t.note)+'</span>'
-      b.onclick=()=>{ex.play(false);t.open(ex)}
+      b.onclick=()=>{ex.play(false);t.open(ex,()=>offerTools(ex,ok))}
       return b
     }))
   }
