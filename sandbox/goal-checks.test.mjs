@@ -181,6 +181,71 @@ function assertAllThreeRates(frozen, vel, expectedPass, label, seconds = 4) {
 }
 
 // =========================================================================
+// 5b. Multi-target offSupport ("Knock exactly 2 cups off the table" — h09)
+//     & Multi-target onSurface ("Knock both books onto the floor")
+// =========================================================================
+{
+  const cupSpec = {
+    format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Three cups on table',
+    actor: 'ball', goal: 'Knock exactly 2 cups off the table',
+    goal_checks: [
+      { kind: 'offSupport', subjects: ['cup_1', 'cup_2', 'cup_3'], support: 'tbl', count: 2, mode: 'exact', type: 'cups' },
+    ],
+    parts: [
+      { id: 'tbl', kind: 'box', name: 'Table', pos: [0, 0.45, 0], size: [3.2, 0.9, 2.8], friction: 0.25, color: '#8a7a68' },
+      { id: 'ball', kind: 'ball', name: 'Ball', place: { relation: 'on_top_of', of: 'tbl', offset: [-1.2, 0] }, radius: 0.22, dynamic: true, mass: 2.2, friction: 0.08, bounce: 0.2, color: '#df3e36' },
+      { id: 'cup_1', kind: 'cylinder', name: 'Cup 1', place: { relation: 'on_top_of', of: 'tbl', offset: [1.1, -0.22] }, radius: 0.14, height: 0.28, dynamic: true, mass: 0.3, friction: 0.35, color: '#f6f6f3' },
+      { id: 'cup_2', kind: 'cylinder', name: 'Cup 2', place: { relation: 'on_top_of', of: 'tbl', offset: [1.1, 0.22] }, radius: 0.14, height: 0.28, dynamic: true, mass: 0.3, friction: 0.35, color: '#f6f6f3' },
+      { id: 'cup_3', kind: 'cylinder', name: 'Cup 3', place: { relation: 'on_top_of', of: 'tbl', offset: [1.1, 1.1] }, radius: 0.14, height: 0.28, dynamic: true, mass: 0.3, friction: 0.35, color: '#f6f6f3' },
+    ],
+  }
+  const c = compileScene(cupSpec, { runSettle: true, runRapierPreflight: true })
+  // Also verify built-in English parser reads "Knock exactly 2 cups off the table" cleanly!
+  const parsed = parseGoal('Knock exactly 2 cups off the table', c.world, c.actor)
+  assert.equal(parsed.rules[0].kind, 'offSupport')
+  assert.equal(parsed.rules[0].subjects.length, 3)
+  assert.equal(parsed.rules[0].count, 2)
+  assert.equal(parsed.rules[0].mode, 'exact')
+
+  const frozen = setupAndFreeze(c.world, c.actor, parsed)
+  // Straight shot between Cup 1 and Cup 2 (z=0) knocks Cup 1 + Cup 2 off while leaving Cup 3 untouched!
+  assertAllThreeRates(frozen, [7.5, 0, 0], true, 'multi offSupport PASS (exactly 2 of 3 cups off table)')
+  assertAllThreeRates(frozen, [0, 0, 0], false, 'multi offSupport FAIL (0 of 3 cups off table)')
+  // Near miss: shot aimed toward Cup 3 only knocks 1 cup off (need exact 2!)
+  assertAllThreeRates(frozen, [7.0, 0, 3.85], false, 'multi offSupport NEAR-MISS (only 1 of 3 cups off table, need exact 2)')
+}
+
+// =========================================================================
+// 5c. Causal domino chain causedBy (h13: "Push the first domino so the last falls")
+//     Launching Domino 1 through the air into Domino 5 MUST FAIL (Skipped chain)!
+// =========================================================================
+{
+  const domSpec = {
+    format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Domino causal chain',
+    actor: 'dom_1', goal: 'Push the first domino so that the last one falls',
+    goal_checks: [
+      { kind: 'topple', target: 'dom_5', value: 60, causedBy: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'] },
+    ],
+    parts: [],
+    repeats: [
+      { kind: 'row', id: 'dom', count: 5, start: [-1.2, 0.71, 0], step: [0.58, 0, 0], template: { kind: 'domino', name: 'Domino', size: [0.18, 1.42, 0.86], dynamic: true, mass: 0.5, friction: 0.72, bounce: 0.05, color: '#15a79c' } },
+    ],
+  }
+  const c = compileScene(domSpec, { runSettle: true, runRapierPreflight: true })
+  const comp = compileStructuredChecks(domSpec.goal_checks, c.world, c.actor)
+  const frozen = setupAndFreeze(c.world, c.actor, comp.goal)
+  // PASS: gentle horizontal push tips dom_1 -> dom_2 -> dom_3 -> dom_4 -> dom_5 in exact causal order!
+  assertAllThreeRates(frozen, [2.6, 0, 0], true, 'causedBy chain PASS (dom_1 -> dom_2 -> dom_3 -> dom_4 -> dom_5)')
+  // FAIL: zero push leaves all standing!
+  assertAllThreeRates(frozen, [0, 0, 0], false, 'causedBy chain FAIL (no push)')
+  // NEAR-MISS (h13 exploit): high loft launches dom_1 OVER dom_2..dom_4 straight into dom_5!
+  const flyRow = simulate(frozen, { id: 1, vel: [2.4, 6.5, 0] }, 4, false, 1)
+  assert.equal(flyRow.score.pass, false, 'Flying dom_1 directly into dom_5 must fail causedBy chain (' + flyRow.score.tests[0].detail + ')')
+  assert.match(flyRow.score.tests[0].detail, /Skipped chain|Chain broken/i)
+  assertAllThreeRates(frozen, [2.4, 6.5, 0], false, 'causedBy chain NEAR-MISS (dom_1 launched over middle dominoes into dom_5)')
+}
+
+// =========================================================================
 // 6. All 12 required natural English wordings + Ambiguity asks instead of guessing
 // =========================================================================
 {

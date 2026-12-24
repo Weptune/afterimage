@@ -41,9 +41,24 @@ function aimPoints(world,goal){
       continue
     }
     if(r.kind==='offSupport'||r.kind==='onSurface'){
-      const focusIdx=r.subject!==goal.actor?r.subject:(typeof r.surface==='number'?r.surface:r.support)
-      if(focusIdx!=null&&world.items[focusIdx]){
-        const item=world.items[focusIdx]
+      const subjList=Array.isArray(r.subjects)&&r.subjects.length?r.subjects:(r.subject!=null?[r.subject]:[])
+      const focusIds=subjList.filter(idx=>idx!==goal.actor)
+      if(!focusIds.length){
+        const fallback=typeof r.surface==='number'?r.surface:r.support
+        if(fallback!=null)focusIds.push(fallback)
+      }
+      for(const idx of focusIds.slice(0,4)){
+        const item=world.items[idx]
+        if(!item)continue
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
+    if(r.kind==='chain'&&Array.isArray(r.sequence)&&r.sequence.length){
+      const nextIdx=r.sequence.find(i=>i!==goal.actor)
+      if(nextIdx!=null&&world.items[nextIdx]){
+        const item=world.items[nextIdx]
         const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
         result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
       }

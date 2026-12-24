@@ -139,7 +139,7 @@ export function buildLegacyPrompt(input, seed, opts={}){
       fail('Assistant refused: '+String(parsed.reason||'This scene uses physics that Afterimage does not support.'))
     }
     if(parsed?.format===SCENE_FORMAT){
-      return compileScene({...parsed,_source:extracted.jsonText},{runSettle:Boolean(opts.runSettle),runRapierPreflight:Boolean(opts.runRapierPreflight)})
+      return compileScene({...parsed,_source:extracted.jsonText},{runSettle:Boolean(opts.runSettle),runRapierPreflight:Boolean(opts.runRapierPreflight),allowUnparsedGoal:opts.allowUnparsedGoal!==false})
     }
     // Preserve the blueprint's own seed unless caller explicitly passes a seed override
     return compileBlueprint(parsed, seed!==undefined&&parsed.seed===undefined?seed:undefined)

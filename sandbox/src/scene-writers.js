@@ -999,16 +999,53 @@ Rules:
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
 
+export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line each; use part IDs or opening IDs, keep user's exact sentence in "goal"):
+- hit:           {"kind":"hit", "target":"target_id", "via?":"relay_id", "after?":"earlier_id", "deadline?":4}
+- avoid:         {"kind":"avoid", "target":"wall_id"}
+- avoidAll:      {"kind":"avoidAll", "targets":["h1","h2","h3"], "type":"hurdles"}
+- hitAll:        {"kind":"hitAll", "targets":["b1","b2","b3"], "type":"bumpers"}
+- hitAny:        {"kind":"hitAny", "targets":["c1","c2"], "type":"crates"}
+- through:       {"kind":"through", "apertures":["doorway_id"], "boundTarget?":"target_id", "expectedDir?":1}
+- avoidAperture: {"kind":"avoidAperture", "apertures":["doorway_id"], "scope":"always|beforeHit", "boundTarget?":"target_id"}
+- inside:        {"kind":"inside", "opening":"bucket_id", "stop?":true}  (or "name":"zone", "bounds":{"xMin":1,"xMax":2,"yMin":0,"yMax":1,"zMin":-1,"zMax":1})
+- near:          {"kind":"near", "target":"stop_line", "value":1.5}
+- on:            {"kind":"on", "target":"platform_id", "stop?":true}
+- travel:        {"kind":"travel", "value":5.0}
+- rise:          {"kind":"rise", "value":2.0}
+- topple:        {"kind":"topple", "targets":["pin_1","pin_2"], "count":1, "mode":"at_least|exact|at_most", "value":60, "type":"pins", "causedBy?":["dom_1","dom_2","dom_3"]}
+- move:          {"kind":"move", "targets":["box_1","box_2"], "count":2, "mode":"at_least|exact|at_most", "value":0.05, "type":"boxes", "causedBy?":["d1","d2"]}
+- offSupport:    {"kind":"offSupport", "subject":"cone", "support":"box"}  (multi-target: {"kind":"offSupport", "subjects":["cup_1","cup_2","cup_3"], "support":"tbl.top", "count":2, "mode":"exact|at_least|at_most", "type":"cups"})
+- onSurface:     {"kind":"onSurface", "subject":"book", "surface":"floor", "stop?":false}  (multi-target: "subjects":["b1","b2"], "count":2, "mode":"exact|at_least|at_most", "type":"books")
+- crossGap:      {"kind":"crossGap", "gapMin":-1.0, "gapMax":1.0, "groundY":0, "axis":0, "dir":1}
+- afterEvent:    {"kind":"afterEvent", "subject":"gate", "event":"opens|tilts|moves", "threshold":20, "target":"target"}
+- chain:         {"kind":"chain", "sequence":["dom_1","dom_2","dom_3","dom_4"], "noSkip":true}  (or relay: {"kind":"chain", "via":"paddle", "targets":["dom_1","dom_2"]})`
+
+export const MECHANISMS_REFERENCE = `Real examples for place, repeats, joints, fields, movers, openings, and groups:
+- place (8 relations: on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint):
+  {"id":"cup","kind":"cylinder","name":"Cup","place":{"relation":"on_top_of","of":"tbl.top","offset":[0.4,0]},"radius":0.06,"height":0.18,"dynamic":true,"mass":0.25}
+- repeats (6 kinds: row, stack, ring, grid, triangle, staircase):
+  {"kind":"row","id":"dom","count":5,"start":[0,0.72,0],"step":[0.55,0,0],"template":{"kind":"domino","name":"Domino","size":[0.18,1.42,0.86],"dynamic":true,"mass":0.45}}
+- joints (types: "hinge" with axis, or "spherical"):
+  {"type":"hinge","a":"gate","b":"post","pivot":[0,0.9,-1.0],"axis":[0,1,0]}
+  {"type":"spherical","a":"bob","b":"beam","pivot":[0,4.0,0]}
+- fields (acceleration field — MUST include "center", "size", and "acceleration"):
+  {"type":"acceleration","center":[0,2.0,0],"size":[6.0,4.0,6.0],"acceleration":[0,0,4.5]}
+- movers (types: "patrol" or "follow"; body must be dynamic:true):
+  {"type":"patrol","body":"barrier","axis":"z","origin":0,"amplitude":1.8,"frequency":0.45,"phase":0,"limit":45}
+- openings (kinds: doorway, opening, arch, tunnel, hoop, pocket, goal, container; MUST list supporting part IDs in "deps"):
+  {"id":"door","name":"Doorway","kind":"doorway","axis":0,"plane":0,"xMin":-0.2,"xMax":0.2,"yMin":0,"yMax":2.2,"zMin":-1.0,"zMax":1.0,"deps":["wall_l","wall_r"]}
+- groups (built-in reusable assemblies): room, seesaw, pendulum, windmill, table, hoop, goal_frame, trampoline.`
+
 export const LOCAL_MODEL_SYSTEM_PROMPT = `You write valid afterimage-scene v1 JSON for a 3D rigid-body physics simulator (Rapier3D).
 Output ONLY a single JSON object.
 CRITICAL RULES:
-- Include EVERY requested object with its EXACT requested count and size.
+- Include EVERY requested object with its EXACT requested count, size, distance, and spatial placement.
 - NEVER add an explicitly excluded object (e.g. if "no goalkeeper", include ZERO goalkeepers).
-- Keep the user's goal sentence VERBATIM in "goal" when provided (or use valid object names matching the user's goal). NEVER silently substitute a different goal.
+- Keep the user's goal sentence VERBATIM in "goal". NEVER silently rewrite or weaken it. Whenever the user's wording needs explicit physics conditions (e.g. exact counts, off a support, onto floor, causal domino chain, multi-condition goals), include "goal_checks" alongside the verbatim "goal".
 - Declare every assumed size or default in "assumptions".
 - All dynamic parts must be non-overlapping and settled at rest on a support (passes Rapier preflight and a 2-second zero-launch settle check).
 
-Schema:
+Root schema:
 {
   "format": "afterimage-scene",
   "version": 1,
@@ -1016,28 +1053,22 @@ Schema:
   "gravity": 9.81,
   "actor": "<part id of dynamic launch object>",
   "goal": "<verbatim user goal sentence>",
-  "goal_checks": [
-    "// Optional structured checks when the user's goal needs explicit physics rules (shown to the user for 1-click confirmation):",
-    "// {kind:'offSupport', subject:'cone', support:'box'}",
-    "// {kind:'onSurface', subject:'book', surface:'floor'}",
-    "// {kind:'topple'|'move', targets:['pin_1',...], count:1, mode:'exact'|'at_least'|'at_most', value:60}",
-    "// {kind:'crossGap', gapMin:-1.0, gapMax:1.0, groundY:0, axis:0, dir:1}",
-    "// {kind:'afterEvent', subject:'gate', event:'opens'|'tilts'|'moves', threshold:20, target:'target'}"
-  ],
+  "goal_checks": [ ... ],
   "assumptions": ["<list every assumed size or default>"],
   "parts": [
-    {"id":"...", "kind":"ball|box|cylinder|cone|ramp|domino", "name":"...", "pos":[x,y,z], "size":[sx,sy,sz], "radius":0.4, "height":1.0, "dynamic":true, "mass":2.0, "friction":0.4, "bounce":0.4, "color":"#df3e36"}
+    {"id":"...", "kind":"ball|box|cylinder|cone|ramp|domino", "name":"...", "pos":[x,y,z], "rot":[rx,ry,rz], "size":[sx,sy,sz], "radius":0.4, "height":1.0, "dynamic":true, "mass":2.0, "friction":0.4, "bounce":0.4, "color":"#df3e36"}
   ],
   "repeats": [],
   "groups": [],
   "openings": [],
+  "joints": [],
   "fields": [],
   "movers": []
 }
-Spatial relations via "place": on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint.
-Repeats: row, stack, ring, grid, triangle, staircase.
-Groups: room, seesaw, pendulum, windmill, table, hoop, goal_frame, trampoline.
-Openings: {id, name, kind:"doorway|opening|arch|tunnel|hoop|pocket|goal", axis:0|1|2, plane, xMin, xMax, yMin, yMax, zMin, zMax, expectedDir?, deps:[]}.`
+
+${GOAL_CHECKS_REFERENCE}
+
+${MECHANISMS_REFERENCE}`
 
 const THREE_EXAMPLES = ['ramp_stack', 'basketball_hoop', 'pendulum_dominoes']
   .map(id => HANDWRITTEN_SCENES.find(s => s.id === id))
@@ -1057,18 +1088,18 @@ If the request requires unsupported physics (water/buoyancy, cloth/soft-body, br
 ${examplesBlock}
 
 ---
-Now write the \`afterimage-scene\` v1 JSON for this user request (keep every requested object, count, exclusion, and goal faithful; reply with JSON only so it can be pasted directly into Afterimage):
+Now write the \`afterimage-scene\` v1 JSON for this user request (keep every requested object, count, exclusion, placement, and verbatim goal faithful; reply with JSON only so it can be pasted directly into Afterimage):
 
 "${trimmed || 'Describe your scene and goal here.'}"`
 }
 
 export function buildAiRepairPrompt(userPrompt, currentJson, errorMessage) {
-  return `The \`afterimage-scene\` v1 JSON below failed Afterimage's compiler / physics / coverage check.
+  return `The \`afterimage-scene\` v1 JSON below failed Afterimage's compiler / physics / verification check.
 
 Original user request:
 "${String(userPrompt || '').trim()}"
 
-Error to fix:
+Error(s) to fix:
 ${String(errorMessage || 'Unknown error').trim()}
 
 Current JSON:
@@ -1076,7 +1107,11 @@ Current JSON:
 ${String(currentJson || '').trim()}
 \`\`\`
 
-Fix the named part(s), overlap, settle failure, or missing requirement while keeping every requested object, count, exclusion, and the user's goal faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
+${GOAL_CHECKS_REFERENCE}
+
+${MECHANISMS_REFERENCE}
+
+Fix the named part(s), overlap, settle failure, goal_checks, or missing requirement while keeping every requested object, count, exclusion, placement, and the user's verbatim "goal" faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
 }
 
 // Extract a JSON object from what AI assistants actually return:
