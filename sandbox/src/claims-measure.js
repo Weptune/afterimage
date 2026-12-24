@@ -78,6 +78,11 @@ export function bindMentions(ctx, read, claims) {
   const notes = [], bound = read.mentions.map(() => null)
   const sorted = claims.map(c => ({ c, spans: findPhrase(read.tokens, c.phrase), parts: resolveParts(ctx, c.parts), of: resolveParts(ctx, c.of) }))
     .filter(x => x.spans.length).sort((a, b) => (a.spans[0][1] - a.spans[0][0]) - (b.spans[0][1] - b.spans[0][0]))
+  for (const m of read.mentions) if (m.tail) {
+    const named = [...ctx.things.values()].some(x => nameWords(ctx, x).has(m.tail.word))
+    if (named) m.noun = m.tail.word
+    else read.unread.push(m.tail)
+  }
   for (const m of read.mentions) {
     for (const { c, spans, parts, of } of sorted) {
       const span = spans.find(([a, b]) => m.at >= a && m.at < b)
@@ -169,7 +174,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), list = things(m), all = bodies(m), p = { parts: ids(m) }
     if (!list.length) {
       if (DEVICES.has(m.noun) && DEVICES.get(m.noun).test(devices)) row('object', m, 'matches', `the scene has a working ${m.noun}`)
-      else if (!info && m.claimed) row('object', m, 'unchecked', `Afterimage does not know how to measure "${m.noun}"`)
+      else if ((!info && m.claimed) || /^(?:hole|gap|crack|notch)$/.test(m.noun)) row('object', m, 'unchecked', `Afterimage does not know how to measure "${m.noun}"`)
       else row('object', m, 'mismatch', `nothing in the scene is a ${m.noun}`)
       continue
     }
@@ -356,6 +361,9 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const info = NOUNS.get(m.noun), whole = all.length > 1 && m.count.n === 1 && (info?.many || oneSolid(all))
     const boxes = whole ? [boxOf(list)] : all.map(worldAABB)
     if (f.kind === 'length') {
+      // The height of a hoop is the height of its ring, not of the pole and board.
+      const ring = f.dim === 'height' && (list.flatMap(x => x.openings).find(a => a.axis === 1) ?? (info?.open && ctx.openings.find(a => a.axis === 1 && a.kind === m.noun)))
+      if (ring && info?.open) return judge('size', f, close(ring.plane, f.value, .05, .05), `opening at ${m2(ring.plane)}`, `measured height ${m2(ring.plane)}, wanted ${m2(f.value)}`, { ...p, measured: ring.plane, wanted: f.value })
       const read1 = (bb, o) => {
         const flat = [spanOf(bb, 0), spanOf(bb, 2)], own = o && !whole ? o.size : [flat[0], spanOf(bb, 1), flat[1]]
         return { height: [spanOf(bb, 1)], width: flat, length: [Math.max(...flat, ...own)], thickness: [Math.min(...own)], depth: [...flat, spanOf(bb, 1)], diameter: [Math.max(...flat)], radius: [Math.max(...flat) / 2], size: [Math.max(...own)] }[f.dim ?? 'size']
