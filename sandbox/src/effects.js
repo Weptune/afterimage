@@ -171,6 +171,26 @@ export function drawEffects(scene){
   }
 }
 
+// Writes what has happened so far into a scene whose poses are being kept as a new
+// start: broken ropes are gone, used triggers are spent, switches stay as they are.
+export function keepEffects(scene,state){
+  const s=scene.systems
+  if(!s||!state)return
+  const whole=o=>state.broken[o.id]===undefined
+  s.joints=s.joints.filter(whole)
+  if(s.links)s.links=s.links.filter(whole)
+  for(const j of s.joints)if(j.motor&&state.on[j.id]!==undefined)j.motor.on=state.on[j.id]
+  for(const o of [...s.fields,...s.agents])if(state.on[o.id]!==undefined)o.enabled=state.on[o.id]
+  for(const o of [...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[])])if(state.on[o.id]!==undefined)o.on=state.on[o.id]
+  if(s.triggers){
+    const left=new Set([...s.joints,...(s.links??[])].map(o=>o.id))
+    s.triggers=s.triggers.filter(t=>!(t.mode==='once'&&state.fired[t.id])&&!(t.when.type==='broken'&&!left.has(t.when.target)))
+      .map(t=>({...t,when:t.when.type==='time'?{...t.when,at:Math.max(0,t.when.at-state.time)}:t.when,do:t.do.filter(d=>d.action!=='break'||left.has(d.target))}))
+      .filter(t=>t.do.length)
+  }
+  drawEffects(scene)
+}
+
 // What-if edits for the effects in a world, in the shape the comparison panel uses.
 export function effectInterventions(world){
   const list=[],s=world.systems??{},names=new Map(world.items.map(o=>[o.id,o.name]))

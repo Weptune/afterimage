@@ -6,7 +6,7 @@ import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
 import { createView, make, sample } from './src/world.js'
 import { emptySystems, removeBody } from './src/systems.js'
-import { effectInterventions } from './src/effects.js'
+import { effectInterventions, keepEffects } from './src/effects.js'
 import { freeze, simulate, checkSensitivity, sameOutcome } from './src/branches.js'
 import { automaticLimits, planner, bestFirst } from './src/planner.js'
 import { compileScenario } from './src/scenario.js'
@@ -251,6 +251,18 @@ sections.breaking = async () => {
   const strong = { ...freezeWorld(intervene(world, 'unbreakable'), actor), goal: frozen.goal }
   assert(!simulate(strong, row, 4).score.pass, 'an unbreakable rope must hold')
   assert(simulate({ ...freezeWorld(intervene(world, 'half-strength'), actor), goal: frozen.goal }, row, 4).score.pass)
+  // Keeping a paused pose after the snap must not tie the rope again.
+  const kept = structuredClone(world), sim = new Simulation(kept, none, viewsOf(kept))
+  sim.bodies.get('ball').setLinvel({ x: row.vel[0], y: row.vel[1], z: row.vel[2] }, true)
+  for (let i = 0; i < 180; i++) sim.step()
+  const state = sim.motion.effects.capture()
+  for (const o of kept.items) { const p = sim.bodies.get(o.id).translation(); o.pos = [p.x, p.y, p.z] }
+  sim.free()
+  assert(state.broken.crate_rope > 1)
+  assert.throws(() => freezeWorld(kept, actor), /shorter than the gap/)
+  keepEffects(kept, state)
+  assert.equal(kept.systems.links.length, 0)
+  freezeWorld(kept, actor)
   const parse = text => compileScenario(text, { engine: 'rapier', world, actor }).goal.rules[0]
   assert.deepEqual(parse('Break the rope within 3 seconds').deadline, 3)
   assert.equal(parse('Use the ball to snap the rope').kind, 'broken')
@@ -455,7 +467,7 @@ sections.goals = async () => {
   const { world, actor, row, frozen } = solve('tower_guard')
   assert.deepEqual(frozen.goal.rules.map(r => r.kind), ['hit', 'stays'])
   await roundTrip(world, 'tower world')
-  const through = simulate(frozen, { id: 1, vel: [11, 2.6, 0] }, 4).score.tests[1]
+  const through = simulate(frozen, { id: 1, vel: [10, 5, 0] }, 4).score.tests[1]
   assert(!through.pass && /Tower block \d (tipped|dropped) at/.test(through.detail), 'a direct shot fells the tower: ' + through.detail)
   // Structured checks say the same thing as the sentence.
   const checks = [{ kind: 'hit', target: 'bell' }, { kind: 'stays', subjects: [1, 2, 3, 4].map(i => 'block_' + i), seconds: 4 }]
