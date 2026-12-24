@@ -8,7 +8,8 @@ export const DT=1/30
 export const FEATURES=60
 export const OUTPUTS=11
 const TICKS=4            // 120 Hz solver ticks per coarse step
-const DRIFT=.4375        // eight solver substeps move a*dt^2*36/64, not a*dt^2
+const TICK=1/120
+const LAG=1/480          // semi-implicit solver substeps run this far ahead of exact motion
 const SKIN=.004
 const MAX_BODIES=400
 const KINDS={Ball:0,Box:1,Domino:1,Cylinder:2,Cone:3,Ramp:4}
@@ -260,7 +261,7 @@ export class Predictor{
     this.A=new Int32Array(m);this.B=new Int32Array(m);this.count=0
     this.N=new Float64Array(3*m);this.P=new Float64Array(3*POINTS*m);this.G=new Float64Array(POINTS*m);this.np=new Uint8Array(m)
     this.J=new Float64Array(3*POINTS*m);this.T=new Float64Array(6*m);this.target=new Float64Array(POINTS*m)
-    this.pre=new Float64Array(3*m);this.preW=new Float64Array(6*m);this.when=new Float64Array(m);this.fresh=new Uint8Array(m);this.gap0=new Float64Array(m)
+    this.pre=new Float64Array(3*m);this.preW=new Float64Array(6*m);this.when=new Float64Array(m);this.fresh=new Uint8Array(m);this.impact=new Uint8Array(m);this.total=new Float64Array(3*POINTS*m);this.gap0=new Float64Array(m)
     this.x=new Float64Array(FEATURES)
     this.reach=Math.max(0,...[...this.radius])
     this.sticky=this.neighbours()
@@ -464,7 +465,7 @@ export class Predictor{
   // Record the contact in the current slot and note the approach before any impulse.
   add(a,b,when,fresh){
     const e=this.count++,N=this.N,P=this.P,s=3*e,p=12*e
-    this.A[e]=a;this.B[e]=b;this.when[e]=when;this.fresh[e]=fresh?1:0;this.gap0[e]=this.gap
+    this.A[e]=a;this.B[e]=b;this.when[e]=when;this.impact[e]=0;this.fresh[e]=fresh?1:0;this.gap0[e]=this.gap
     let cx=0,cy=0,cz=0
     const np=this.np[e]
     for(let i=0;i<np;i++){cx+=P[p+3*i]/np;cy+=P[p+3*i+1]/np;cz+=P[p+3*i+2]/np}
@@ -492,8 +493,9 @@ export class Predictor{
       let n=U[0]*nx+U[1]*ny+U[2]*nz
       this.at(b,x,y,z)
       n-=U[0]*nx+U[1]*ny+U[2]*nz
-      this.target[4*e+i]=n< -.5?-bounce*n:0
-      this.J[p+3*i]=this.J[p+3*i+1]=this.J[p+3*i+2]=0
+      this.target[4*e+i]=n< -.1?-bounce*n:0
+      if(n< -.1)this.impact[e]=1
+      for(let d=0;d<3;d++)this.J[p+3*i+d]=this.total[p+3*i+d]=0
     }
     this.touched[a]=1
     if(b>=0)this.touched[b]=1
@@ -565,7 +567,7 @@ export class Predictor{
     }
   }
   advance(h){
-    const {c,q,v,w}=this
+    const {c,q,v,w}=this,back=DT-this.now-h/2-LAG
     for(const i of this.active){
       const k=3*i,p=this.pin[i],a=this.a
       const wx=w[k],wy=w[k+1],wz=w[k+2],s=Math.sqrt(wx*wx+wy*wy+wz*wz)
@@ -576,8 +578,9 @@ export class Predictor{
         if(this.kind[i]!==0||p){this.rotate(i)}
       }
       if(p){this.seat(i);continue}
-      c[k]+=(v[k]-DRIFT*DT*a[k])*h;c[k+1]+=(v[k+1]-DRIFT*DT*a[k+1])*h;c[k+2]+=(v[k+2]-DRIFT*DT*a[k+2])*h
+      c[k]+=(v[k]-back*a[k])*h;c[k+1]+=(v[k+1]-back*a[k+1])*h;c[k+2]+=(v[k+2]-back*a[k+2])*h
     }
+    this.now+=h
   }
   // Put a pinned body back on its pivot and derive its centre velocity.
   seat(i){
@@ -635,7 +638,7 @@ export class Predictor{
   }
   // First touch of a pair within h seconds. Safe steps along the closest direction.
   hitTime(a,b,h){
-    const {c,q,v,w}=this,ka=3*a,kb=3*b,moves=b>=0&&this.awake[b]
+    const {c,q,v,w}=this,ka=3*a,kb=3*b,moves=b>=0&&this.awake[b],back=this.back=(DT-this.now)/2-LAG
     const save=this.saved??=new Float64Array(14)
     for(let j=0;j<3;j++){save[j]=c[ka+j];if(b>=0)save[7+j]=c[kb+j]}
     for(let j=0;j<4;j++){save[3+j]=q[4*a+j];if(b>=0)save[10+j]=q[4*b+j]}
@@ -647,9 +650,13 @@ export class Predictor{
       if(!this.touch(a,b,1e3))break
       const n=3*slot,N=this.N,A=this.a
       let close=0
-      for(let j=0;j<3;j++)close-=N[n+j]*((v[ka+j]-DRIFT*DT*A[ka+j])-(moves?v[kb+j]-DRIFT*DT*A[kb+j]:0))
+      for(let j=0;j<3;j++)close-=N[n+j]*((v[ka+j]-back*A[ka+j])-(moves?v[kb+j]-back*A[kb+j]:0))
       close+=turn
-      if(this.gap<=SKIN){if(close>0)result=t;break}
+      if(this.gap<=SKIN){
+        const at=t+Math.max(0,this.gap)/close
+        if(close>0&&at<=h)result=at
+        break
+      }
       if(close<=1e-6)break
       const step=(this.gap-SKIN/2)/close
       if(t+step>h)break
@@ -665,7 +672,7 @@ export class Predictor{
   }
   place(i,save,o,t){
     const {c,q,v,w,a}=this,k=3*i,wx=w[k],wy=w[k+1],wz=w[k+2],s=Math.sqrt(wx*wx+wy*wy+wz*wz)
-    for(let j=0;j<3;j++)c[k+j]=save[o+j]+(v[k+j]-DRIFT*DT*a[k+j])*t
+    for(let j=0;j<3;j++)c[k+j]=save[o+j]+(v[k+j]-this.back*a[k+j])*t
     if(this.kind[i]===0&&!this.pin[i]||s<1e-7)return
     const f=Math.sin(s*t/2)/s,x=wx*f,y=wy*f,z=wz*f,m=Math.cos(s*t/2),X=save[o+3],Y=save[o+4],Z=save[o+5],W=save[o+6],j=4*i
     q[j]=m*X+x*W+y*Z-z*Y;q[j+1]=m*Y+y*W+z*X-x*Z;q[j+2]=m*Z+z*W+x*Y-y*X;q[j+3]=m*W-x*X-y*Y-z*Z
@@ -701,14 +708,14 @@ export class Predictor{
   }
   // One coarse step. onContact(a,b,tick) reports touches. sample draws from the spread.
   step(onContact=null,sample=null,record=null){
-    const {c,v,w,a,touched,awake}=this
+    const {v,w,touched,awake}=this
+    this.now=0
     this.forces()
     this.count=0
     touched.fill(0)
-    const m=this.pairs(),list=this.list
-    // Touching now.
-    let rem=DT,now=0
-    const used=this.used??=new Uint8Array(4096)
+    const m=this.pairs(),list=this.list,used=this.used??=new Uint8Array(4096)
+    // Velocities hold their end-of-step value. Contacts are judged at the true speed.
+    this.shift(-DT)
     for(let p=0;p<m;p+=2){
       used[p]=0
       if(!this.touch(list[p],list[p+1],SKIN))continue
@@ -716,8 +723,10 @@ export class Predictor{
       this.add(list[p],list[p+1],0,false)
       used[p]=1
     }
-    if(this.count){this.solve();this.settle();this.rest0()}
+    this.respond(0)
     for(let event=0;event<5;event++){
+      const rem=DT-this.now
+      if(rem<1e-6)break
       let first=rem,which=-1
       for(let p=0;p<m;p+=2){
         if(used[p])continue
@@ -725,29 +734,24 @@ export class Predictor{
         if(t>=0&&(t<first||which<0)){first=t;which=p}
       }
       if(which<0)break
-      this.advance(first)
-      now+=first;rem-=first
-      const i=list[which],j=list[which+1]
-      used[which]=1
-      if(j>=0)this.wakeOn(i,j)
-      if(this.touch(i,j,.05)){
-        this.add(i,j,now,true)
-        this.solve();this.rest0()
+      // Rapier notices the touch at the end of a tick and answers in the next one.
+      const at=Math.ceil((this.now+first)*120-1e-6)*TICK
+      if(at>=DT-1e-6)break
+      this.advance(at-this.now)
+      const from=this.count
+      this.shift(-(DT-this.now))
+      for(let p=0;p<m;p+=2)if(!used[p]&&(p===which||this.touch(list[p],list[p+1],0))){
+        if(!this.touch(list[p],list[p+1],p===which?.3:0))continue
+        if(list[p+1]>=0)this.wakeOn(list[p],list[p+1])
+        this.add(list[p],list[p+1],this.now,true)
+        used[p]=1
       }
-      if(rem<=1e-6)break
+      this.respond(from)
     }
-    if(rem>0)this.advance(rem)
+    this.advance(DT-this.now)
     if(onContact)for(let e=0;e<this.count;e++)onContact(this.A[e],this.B[e],(this.time+this.when[e])*120)
     if(this.count&&(this.net||record))this.correct(sample,record)
-    // Push overlapping pairs apart. The step's own motion already closed small gaps.
-    for(let e=0;e<this.count;e++){
-      const g=this.gap0[e]
-      if(g>-.002||this.fresh[e])continue
-      const i=this.A[e],j=this.B[e],ma=this.pin[i]?0:this.im[i],mb=j>=0&&awake[j]&&!this.pin[j]?this.im[j]:0,s=ma+mb
-      if(!s||this.net&&this.net.projected)continue
-      const d=Math.min(.02,-g*.3)/s
-      for(let k=0;k<3;k++){c[3*i+k]+=this.N[3*e+k]*d*ma;if(mb)c[3*j+k]-=this.N[3*e+k]*d*mb}
-    }
+    for(let e=0;e<this.count;e++)if(!this.fresh[e]&&this.gap0[e]<-.001)this.part(e)
     this.time+=DT
     // Rest: slow for a third of a second while touching something.
     let keep=0
@@ -768,35 +772,52 @@ export class Predictor{
     this.wake(j)
     for(let q=before;q<this.active.length;q++)this.a.fill(0,3*this.active[q],3*this.active[q]+3)
   }
-  // Steady sliding and support act over the whole step, unlike an impact.
-  settle(){
-    const {a,v,prev,A,B,pre,N}=this
-    for(let e=0;e<this.count;e++){
-      const n=3*e
-      if(pre[n]*N[n]+pre[n+1]*N[n+1]+pre[n+2]*N[n+2]<-.5){this.touched[A[e]]=2;if(B[e]>=0)this.touched[B[e]]=2}
+  shift(h){
+    const {v,a}=this
+    for(const i of this.active)if(!this.pin[i]){const k=3*i;v[k]+=h*a[k];v[k+1]+=h*a[k+1];v[k+2]+=h*a[k+2]}
+  }
+  // Impacts first, at the speed of the moment. Support and sliding follow and
+  // act over the rest of the step.
+  respond(from){
+    const {a,v,J,total,touched,np}=this,left=DT-this.now
+    let hit=false
+    for(let e=from;e<this.count;e++)if(this.impact[e])hit=true
+    if(hit){
+      this.solve()
+      for(let e=0;e<this.count;e++){
+        this.impact[e]=0
+        for(let i=12*e;i<12*e+3*np[e];i++){total[i]+=J[i];J[i]=0}
+        for(let i=4*e;i<4*e+4;i++)this.target[i]=0
+      }
+      for(let e=from;e<this.count;e++)this.part(e)
     }
-    for(const i of this.active)if(this.touched[i]===1){
+    for(const i of this.active){
+      if(this.pin[i])continue
+      const k=3*i,h=hit&&touched[i]?Math.max(0,left-TICK):left
+      this.prev[k]=v[k];this.prev[k+1]=v[k+1];this.prev[k+2]=v[k+2]
+      v[k]+=h*a[k];v[k+1]+=h*a[k+1];v[k+2]+=h*a[k+2]
+    }
+    if(!this.count)return
+    this.solve()
+    for(let e=0;e<this.count;e++)for(let i=12*e;i<12*e+3*np[e];i++){total[i]+=J[i];J[i]=0}
+    for(const i of this.active)if(touched[i]&&!this.pin[i]){
       const k=3*i
-      for(let j=0;j<3;j++)a[k+j]=(v[k+j]-prev[k+j])/DT
+      for(let j=0;j<3;j++)a[k+j]=(v[k+j]-this.prev[k+j])/left
     }
   }
-  // A supported body does not get the free-fall position shift along its contacts.
-  rest0(){
-    const {a,N,A,B}=this
-    for(let e=0;e<this.count;e++){
-      if(!(this.J[12*e]>0||this.J[12*e+3]>0))continue
-      if(!this.fresh[e]&&this.touched[A[e]]===1)continue
-      const n=3*e
-      for(const i of [A[e],B[e]]){
-        if(i<0||!this.awake[i])continue
-        const k=3*i,d=a[k]*N[n]+a[k+1]*N[n+1]+a[k+2]*N[n+2]
-        a[k]-=d*N[n];a[k+1]-=d*N[n+1];a[k+2]-=d*N[n+2]
-      }
-    }
+  // Overlap is pushed out within a few ticks.
+  part(e){
+    const i=this.A[e],j=this.B[e],g=this.gap0[e]
+    if(g>=0)return
+    const {c,N,awake}=this,ma=this.pin[i]?0:this.im[i],mb=j>=0&&awake[j]&&!this.pin[j]?this.im[j]:0,s=ma+mb
+    if(!s)return
+    const d=Math.min(.12,-g)/s
+    for(let k=0;k<3;k++){c[3*i+k]+=N[3*e+k]*d*ma;if(mb)c[3*j+k]-=N[3*e+k]*d*mb}
+    this.gap0[e]=0
   }
   // Contact-frame description of one touching pair, then the learned correction.
   features(e){
-    const x=this.x,{A,B,N,T,P,J,np,c,awake}=this,a=A[e],b=B[e],s=3*e,p=12*e,t=6*e,count=np[e]
+    const x=this.x,{A,B,N,T,P,total:J,np,c,awake}=this,a=A[e],b=B[e],s=3*e,p=12*e,t=6*e,count=np[e]
     const n0=N[s],n1=N[s+1],n2=N[s+2],a0=T[t],a1=T[t+1],a2=T[t+2],b0=T[t+3],b1=T[t+4],b2=T[t+5]
     let px=0,py=0,pz=0,jn=0,j1=0,j2=0
     for(let i=0;i<count;i++){
@@ -847,7 +868,7 @@ export class Predictor{
     return x
   }
   correct(sample,record){
-    const {A,B,N,T,J,np,jsum,dv,dw,dx,awake,K}=this
+    const {A,B,N,T,total:J,np,jsum,dv,dw,dx,awake,K}=this
     for(const i of this.active){const k=3*i;for(let j=0;j<3;j++)jsum[k+j]=dv[k+j]=dw[k+j]=dx[k+j]=0}
     for(let e=0;e<this.count;e++){
       const s=3*e,t=6*e,p=12*e
@@ -858,7 +879,10 @@ export class Predictor{
       }
     }
     for(let e=0;e<this.count;e++){
-      const x=this.features(e),a=A[e],b=B[e],s=3*e,t=6*e
+      const a=A[e],b=B[e],s=3*e,t=6*e
+      // A ball on a fixed surface is already exact. The network handles the rest.
+      if(this.kind[a]===0&&!(b>=0&&awake[b]))continue
+      const x=this.features(e)
       if(record)record(this,e,x)
       if(!this.net)continue
       const o=infer(this.net,x),m=this.eMass*this.eScale,[px,py,pz]=this.ePoint
