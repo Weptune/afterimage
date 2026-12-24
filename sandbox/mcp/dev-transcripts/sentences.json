@@ -1,0 +1,16 @@
+{
+  "written": "Before any of these scenes was authored. Development only.",
+  "sentences": {
+    "01-marble-bucket": "A marble on a shelf 1.2 m high and an empty bucket on the floor 2 m away. Get the marble into the bucket.",
+    "02-curved-dominoes": "Six dominoes in a curve and a small ball in front of the first one. Knock over all six dominoes.",
+    "03-ramp-pyramid": "A bowling ball at the top of a 20 degree ramp and a pyramid of three crates at the bottom. Knock over the pyramid.",
+    "04-moon-wall": "On the Moon, a golf ball, a 3 m tall wall 5 m away and a flag box behind the wall. Hit the flag box without touching the wall.",
+    "05-puck-wind": "A hockey puck on ice, two posts 1.5 m apart 6 m away and a strong wind from the side. Slide the puck between the posts.",
+    "06-pendulum-bottles": "A heavy pendulum hanging above a row of four bottles. Swing it so that exactly two bottles fall over.",
+    "07-doorway-lamp": "A room with a doorway, a ball on one side and a lamp on the other side. Hit the lamp through the doorway.",
+    "08-seesaw-brick": "A seesaw with a brick on the right end, and a 5 kg ball 3 m to the left. Launch the brick at least 1 m from where it started.",
+    "09-gap-jump": "Two platforms 3 m apart, each 1 m high, and a toy car on the first one. Jump the gap and land on the second platform.",
+    "10-gate-bell": "A gate that swings on a hinge, a ball in front of it and a bell 3 m behind the gate. Open the gate with the ball and then hit the bell.",
+    "11-unsupported-pond": "A rubber duck floating in a pond and a ball. Sink the duck."
+  }
+}
