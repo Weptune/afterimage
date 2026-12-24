@@ -2,6 +2,7 @@
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
 import { parentPort } from 'node:worker_threads'
 import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+import { designChange } from '../src/design-search.js'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
@@ -113,6 +114,22 @@ const ops = {
     if (!f.agrees) out.warning = SENSITIVE
     if (f.untested.length) out.not_tested = `Out of time before: ${f.untested.join(', ')}. Ask for one of them with "property".`
     return { result: out }
+  },
+
+  async design({ world, launch, aim, allow, lock, limit }, progress) {
+    const h = await handleOf(world), seconds = Math.max(1, Math.min(10, Math.round(launch.seconds ?? h.seconds)))
+    const mode = { make_it_work: 'fix', make_it_reliable: 'robust', stop_it: 'prevent' }[aim]
+    const d = await designChange(h.world, h.actor, { text: h.goal, checks: h.goalChecks }, launch.exact ?? launch.velocity, { mode, allow, lock, seconds, budgetMs: 1000 * (limit ?? 30), yieldMs: 250, onProgress: p => progress(Math.round(100 * p.done), 100) })
+    const near = r => r && `${r.passed} of ${r.of}`, still = mode === 'prevent' ? 'near_copies_it_also_stops' : 'near_copies_that_also_work'
+    const every = { fix: 'works', robust: 'works', prevent: 'no longer happens' }[mode] + ' at 120, 240 and 480 Hz'
+    return { result: drop({
+      found: d.status === 'found', already: d.status === 'already' || undefined, reason: d.message,
+      launch_now: rates(d.baseline.rates.happens[0]), now: d.baseline.detail, [still + '_now']: near(d.baseline.reliable),
+      changes: d.options.map(o => ({ change: o.sentence, result: every, after: o.after, [still]: near(o.reliable), ...(o.fragile ? { warning: 'Only just works. Slightly different launches mostly do not.' } : {}),
+        edits: o.changes.map(c => drop({ part: c.part, property: c.property, from: c.from, to: c.to, unit: c.unit })) })),
+      depends_on_timestep: d.sensitive.map(o => o.sentence),
+      tried: d.searched.ranges.slice(0, 40), not_reached: d.searched.notReached.slice(0, 20), kept_as_is: d.searched.held, search_note: d.searched.note, simulations: d.searched.sims,
+    }) }
   },
 
   async file({ world, launch }) { return { text: await worldFile(await handleOf(world), launch) } },
