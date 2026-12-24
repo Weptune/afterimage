@@ -52,7 +52,7 @@ assert.match(hello.instructions, /word for word/)
 s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
 assert.deepEqual((await s.rpc('ping')).result, {})
 const { tools } = (await s.rpc('tools/list')).result
-assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'open_in_app'])
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'open_in_app'])
 for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
 const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
 assert.match(about.build_world, /exact sentence/i)
@@ -117,6 +117,12 @@ assert.equal(typeof what.timesteps_agree, 'boolean')
 assert(what.first_contact_difference)
 const flip = (await s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'gravity' })).data
 assert(flip.properties[0].flips && flip.properties[0].at && flip.properties[0].tested)
+// The reverse question: which change to the world makes a missing launch work?
+const suggestion = (await s.tool('suggest_change', { world: yes.world, launch: found.launches[0].velocity.map((v, k) => k === 2 ? v + 1.5 : v), properties: ['move', 'wind'] })).data
+assert(suggestion.found && suggestion.changes.every(c => c.edits.length && c.result === 'works at 120, 240 and 480 Hz'), JSON.stringify(suggestion))
+assert(suggestion.tried.length && suggestion.kept_as_is.length >= 2, JSON.stringify(suggestion))
+const stopped = (await s.tool('suggest_change', { world: yes.world, launch: 'L1', aim: 'stop_it', properties: ['move', 'size'] })).data
+assert(stopped.found && stopped.changes.every(c => c.edits.every(e => e.part === 'fence')), JSON.stringify(stopped))
 const none = (await s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'mass' })).data
 assert(none.properties[0].flips !== undefined)
 

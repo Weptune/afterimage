@@ -62,7 +62,7 @@ const broken=[
   ['lob-heavy-air','lob',gravity(14)],['lob-floaty','lob',gravity(6.6)],
   ['gusty-calm','gusty',wind(0,.4)],['gusty-strong','gusty',wind(0,5.8)],
   ['gate-left','gate',move('left_post',0,.45)],['gate-right','gate',move('right_post',0,-.5)],
-  ['plate-tilted','plate',turn('plate',24,2)],['plate-aside','plate',move('plate',0,1.1)],
+  ['plate-high','plate',move('plate',0,0,.8)],['plate-aside','plate',move('plate',0,1.1)],
   ['chute-aside','chute',move('chute',0,1)],['gate-both','gate',both(move('left_post',0,.3),move('right_post',0,-.3))],
 ]
 const make=name=>{const s=scenes[name]();return {actor:0,...s}}
