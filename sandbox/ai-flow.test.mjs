@@ -2,15 +2,14 @@
 // type sentence -> copy instructions -> paste first answer (with defect) ->
 // inspect underlined sentence & claim failures -> copy repair -> paste fix ->
 // confirm checks -> search -> 3-rate verified replay!
-// Counts exact user clicks for all 4 scenarios and captures the 2 screenshots for BUILD_WITH_AI.md.
+// Counts exact user clicks for all 4 scenarios. Screenshots go to the test output folder.
+// To refresh the 2 pictures in BUILD_WITH_AI.md, run: node ai-flow.test.mjs --update-docs
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
+import { openBrowser, out } from './test-env.mjs'
 import { SCENE_FORMAT, SCENE_VERSION } from './src/scene-ir.js'
 
-mkdirSync('docs', { recursive: true })
-mkdirSync('test-output', { recursive: true })
+const picture = name => process.argv.includes('--update-docs') ? 'docs/' + name : out(name)
 
 const scenarios = [
   {
@@ -73,7 +72,7 @@ const scenarios = [
       ],
     }, null, 2),
     expectErrorRe: /phrase says 3|measured distance|Goal contradiction/i,
-    screenshotBad: 'docs/ai-flow-claims-check.png',
+    screenshotBad: picture('ai-flow-claims-check.png'),
     fixedReply: JSON.stringify({
       format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Three hurdles & crate 8 m away', actor: 'ball',
       goal: 'Hit the crate without touching any hurdle',
@@ -93,7 +92,7 @@ const scenarios = [
         { id: 'crate', kind: 'box', name: 'Crate', pos: [4, 0.7, 0], size: [1.0, 1.4, 1.6], color: '#4168e0' },
       ],
     }, null, 2),
-    screenshotSolved: 'docs/ai-flow-verified-replay.png',
+    screenshotSolved: picture('ai-flow-verified-replay.png'),
     needsConfirmChecks: true,
   },
   {
@@ -155,7 +154,7 @@ const scenarios = [
   },
 ]
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await openBrowser()
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 820 } })
   const errors = []

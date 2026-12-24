@@ -1,0 +1,3516 @@
+{
+ "note": "Development scenes written alongside the search. Step counts are repeatable. Times come from a shared, busy machine and are not a measure of speed.",
+ "commit": "5d429e50fa738e80111bb3029cb2555b3060ae4c",
+ "dirty": false,
+ "command": "node benchmark/multistep/run.mjs --steps 600000 --seeds 1,2,3",
+ "node": "v22.24.0",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "steps": 600000,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "summary": {
+  "possibleRuns": 24,
+  "impossibleRuns": 2,
+  "search": {
+   "solved": 24,
+   "falselySolved": 0
+  },
+  "random": {
+   "solved": 9,
+   "falselySolved": 0
+  }
+ },
+ "rows": [
+  {
+   "scene": "maze",
+   "goal": "Hit Target through the maze",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       12.459671974182129,
+       0.4038180112838745,
+       11.363497734069824
+      ]
+     },
+     {
+      "at": 2,
+      "vel": [
+       8.816274642944336,
+       -0.05637764930725098,
+       -6.866764545440674
+      ]
+     },
+     {
+      "at": 6,
+      "vel": [
+       1.782623291015625,
+       -0.038954708725214005,
+       3.893681287765503
+      ]
+     }
+    ],
+    "seconds": 10,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "9.983 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.15–0.249 s) → Maze gap 2 (+X, 2.275–2.575 s) → Maze gap 3 (+X, 7.2–8.373 s) < hit 9.983 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "9.8 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.146–0.25 s) → Maze gap 2 (+X, 2.271–2.56 s) → Maze gap 3 (+X, 7.258–8.485 s) < hit 9.8 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "9.981 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.146–0.25 s) → Maze gap 2 (+X, 2.271–2.571 s) → Maze gap 3 (+X, 7.277–8.522 s) < hit 9.981 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 3
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 607184,
+     "rollouts": 1297,
+     "passed120": 3,
+     "ratesDisagree": 1,
+     "snapshots": 382,
+     "gridCells": 18020,
+     "gridCell": 0.294,
+     "gridSeconds": 0.124,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": 15.884,
+     "firstSolvedSteps": 584864,
+     "elapsed": 21.462
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 792,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600056,
+     "elapsed": 20.41
+    }
+   }
+  },
+  {
+   "scene": "maze",
+   "goal": "Hit Target through the maze",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       1.2857000827789307,
+       0,
+       2.089442253112793
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       1.0102776288986206,
+       0.1517622172832489,
+       -3.6311566829681396
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       1.5235404968261719,
+       3.2198219299316406,
+       4.299732685089111
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "11.675 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 2.033–3.788 s) → Maze gap 2 (+X, 5.617–7.617 s) → Maze gap 3 (+X, 8.967–10.303 s) < hit 11.675 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "11.688 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 2.033–3.788 s) → Maze gap 2 (+X, 5.617–7.613 s) → Maze gap 3 (+X, 8.963–10.297 s) < hit 11.688 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "11.669 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 2.031–3.783 s) → Maze gap 2 (+X, 5.61–7.601 s) → Maze gap 3 (+X, 8.956–10.285 s) < hit 11.669 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 353892,
+     "rollouts": 768,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 323,
+     "gridCells": 18020,
+     "gridCell": 0.294,
+     "gridSeconds": 0.087,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": 15.884,
+     "firstSolvedSteps": 353892,
+     "elapsed": 7.346
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 773,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600072,
+     "elapsed": 8.78
+    }
+   }
+  },
+  {
+   "scene": "maze",
+   "goal": "Hit Target through the maze",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       4.642376899719238,
+       0.29558292031288147,
+       5.8729329109191895
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       1.3868591785430908,
+       0,
+       -1.8765039443969727
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       1.9129621982574463,
+       0,
+       5.721974849700928
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "11.608 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.45–0.909 s) → Maze gap 2 (+X, 5.425–7.931 s) → Maze gap 3 (+X, 9.017–10.137 s) < hit 11.608 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "10.963 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.446–0.905 s) → Maze gap 2 (+X, 5.433–7.927 s) → Maze gap 3 (+X, 9.012–10.122 s) < hit 10.963 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "10.902 s"
+       },
+       {
+        "pass": true,
+        "detail": "Maze gap 1 (+X, 0.44–0.9 s) → Maze gap 2 (+X, 5.1–7.482 s) → Maze gap 3 (+X, 8.863–9.925 s) < hit 10.902 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 2
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 250460,
+     "rollouts": 520,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 231,
+     "gridCells": 18020,
+     "gridCell": 0.294,
+     "gridSeconds": 0.048,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": 15.884,
+     "firstSolvedSteps": 190444,
+     "elapsed": 4.609
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 789,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600488,
+     "elapsed": 9.28
+    }
+   }
+  },
+  {
+   "scene": "bends",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       9.74114990234375,
+       6.639999866485596,
+       -13.084634780883789
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       2.885540008544922,
+       0,
+       -2.6603310108184814
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.708 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.829 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.873 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 46084,
+     "rollouts": 45,
+     "passed120": 2,
+     "ratesDisagree": 0,
+     "snapshots": 43,
+     "gridCells": 22770,
+     "gridCell": 0.245,
+     "gridSeconds": 0.033,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 36,
+      "spread": 180
+     },
+     "pathAtStart": 11.868,
+     "firstSolvedSteps": 32644,
+     "elapsed": 0.86
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       7.880794048309326,
+       0,
+       0.6809254288673401
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -9.684337615966797,
+       1.0848000049591064,
+       13.862430572509766
+      ],
+      "at": 1
+     }
+    ],
+    "seconds": 5,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.9 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.908 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.908 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 25,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 23164,
+     "elapsed": 0.36
+    }
+   }
+  },
+  {
+   "scene": "bends",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       14.606203079223633,
+       6.1538567543029785,
+       -9.129916191101074
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       2.1313369274139404,
+       0,
+       0.6616923809051514
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.125 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.188 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.39 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 31452,
+     "rollouts": 41,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 38,
+     "gridCells": 22770,
+     "gridCell": 0.245,
+     "gridSeconds": 0.02,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 36,
+      "spread": 180
+     },
+     "pathAtStart": 11.868,
+     "firstSolvedSteps": 31452,
+     "elapsed": 0.569
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       3.6254968643188477,
+       0,
+       -2.5756444931030273
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       12.793281555175781,
+       0,
+       4.142571449279785
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       -6.643090724945068,
+       0,
+       5.993572235107422
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.883 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.883 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.831 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 46,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 41300,
+     "elapsed": 0.9
+    }
+   }
+  },
+  {
+   "scene": "bends",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       4.688422679901123,
+       -0.01197009813040495,
+       0.5467770099639893
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -8.076918601989746,
+       0.41280001401901245,
+       6.836869239807129
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       0.20718780159950256,
+       0,
+       -0.1063133031129837
+      ],
+      "at": 6
+     }
+    ],
+    "seconds": 10,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.242 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.15 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.058 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 60424,
+     "rollouts": 101,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 86,
+     "gridCells": 22770,
+     "gridCell": 0.245,
+     "gridSeconds": 0.026,
+     "pushLimits": {
+      "min": 0,
+      "max": 18,
+      "down": -4,
+      "up": 10,
+      "heading": 36,
+      "spread": 180
+     },
+     "pathAtStart": 11.868,
+     "firstSolvedSteps": 60424,
+     "elapsed": 1.073
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -4.484888553619385,
+       0.8831999897956848,
+       -2.840235948562622
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       12.674036026000977,
+       0,
+       -6.641133785247803
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       2.756514310836792,
+       0,
+       1.325377345085144
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "10.7 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "10.879 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "11.298 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 44,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 42676,
+     "elapsed": 0.66
+    }
+   }
+  },
+  {
+   "scene": "guard",
+   "goal": "Hit Goal without touching Guard",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       6.029637813568115,
+       3.1352953910827637,
+       0.8612475395202637
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -8.349377632141113,
+       0,
+       0.7317959666252136
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.233 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.229 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.227 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 44248,
+     "rollouts": 65,
+     "passed120": 2,
+     "ratesDisagree": 0,
+     "snapshots": 65,
+     "gridCells": 16335,
+     "gridCell": 0.245,
+     "gridSeconds": 0.027,
+     "pushLimits": {
+      "min": 0,
+      "max": 10,
+      "down": -3,
+      "up": 6,
+      "heading": 98,
+      "spread": 180
+     },
+     "pathAtStart": 13.694,
+     "firstSolvedSteps": 30748,
+     "elapsed": 1.42
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       5.702357769012451,
+       3.0624001026153564,
+       -1.5082052946090698
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       2.658961057662964,
+       0,
+       2.11643648147583
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       -7.8150482177734375,
+       0,
+       3.075511932373047
+      ],
+      "at": 3
+     }
+    ],
+    "seconds": 7,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.475 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.479 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.475 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 9,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 11928,
+     "elapsed": 0.41
+    }
+   }
+  },
+  {
+   "scene": "guard",
+   "goal": "Hit Goal without touching Guard",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       6.081968307495117,
+       0,
+       0.8295111656188965
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -4.313180446624756,
+       0,
+       3.167916774749756
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.004 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.002 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 47724,
+     "rollouts": 73,
+     "passed120": 2,
+     "ratesDisagree": 0,
+     "snapshots": 61,
+     "gridCells": 16335,
+     "gridCell": 0.245,
+     "gridSeconds": 0.052,
+     "pushLimits": {
+      "min": 0,
+      "max": 10,
+      "down": -3,
+      "up": 6,
+      "heading": 98,
+      "spread": 180
+     },
+     "pathAtStart": 13.694,
+     "firstSolvedSteps": 34744,
+     "elapsed": 1.498
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       5.7948527336120605,
+       0,
+       -3.895369052886963
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       4.227301120758057,
+       0.47328001260757446,
+       1.4906474351882935
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       -7.202301025390625,
+       2.273279905319214,
+       6.1679158210754395
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.758 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.775 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.75 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 88,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 67272,
+     "elapsed": 1.8
+    }
+   }
+  },
+  {
+   "scene": "guard",
+   "goal": "Hit Goal without touching Guard",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       6.346319198608398,
+       0,
+       0.9419032335281372
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -9.876389503479004,
+       -0.3168623745441437,
+       -1.0554544925689697
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.858 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.879 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.04 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 63008,
+     "rollouts": 84,
+     "passed120": 3,
+     "ratesDisagree": 0,
+     "snapshots": 71,
+     "gridCells": 16335,
+     "gridCell": 0.245,
+     "gridSeconds": 0.015,
+     "pushLimits": {
+      "min": 0,
+      "max": 10,
+      "down": -3,
+      "up": 6,
+      "heading": 98,
+      "spread": 180
+     },
+     "pathAtStart": 13.694,
+     "firstSolvedSteps": 37040,
+     "elapsed": 1.966
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       5.492251873016357,
+       0,
+       -4.475694179534912
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       4.445724010467529,
+       0,
+       1.1213403940200806
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       -6.677066802978516,
+       -0.21503999829292297,
+       6.876645565032959
+      ],
+      "at": 4
+     }
+    ],
+    "seconds": 8,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.958 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.954 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.935 s"
+       },
+       {
+        "pass": true,
+        "detail": "No contact"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 684,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 475692,
+     "elapsed": 17.18
+    }
+   }
+  },
+  {
+   "scene": "button",
+   "goal": "Hit Button then hit Exit",
+   "possible": true,
+   "maxPushes": 5,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -3.302558660507202,
+       0.03679846227169037,
+       9.750200271606445
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       3.327361583709717,
+       0,
+       -1.516880750656128
+      ],
+      "at": 2
+     },
+     {
+      "vel": [
+       3.291142225265503,
+       0,
+       3.86498761177063
+      ],
+      "at": 6
+     },
+     {
+      "vel": [
+       -8.815492630004883,
+       -2.752000093460083,
+       2.952791213989258
+      ],
+      "at": 7
+     },
+     {
+      "vel": [
+       1.0164928436279297,
+       0.11997044831514359,
+       -1.1277292966842651
+      ],
+      "at": 11
+     }
+    ],
+    "seconds": 15,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.492 s"
+       },
+       {
+        "pass": true,
+        "detail": "11.842 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.496 s"
+       },
+       {
+        "pass": true,
+        "detail": "11.838 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.488 s"
+       },
+       {
+        "pass": true,
+        "detail": "11.738 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 5
+    },
+    "reason": "5 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 193500,
+     "rollouts": 225,
+     "passed120": 4,
+     "ratesDisagree": 0,
+     "snapshots": 178,
+     "gridCells": 17550,
+     "gridCell": 0.245,
+     "gridSeconds": 0.036,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": 132,
+      "spread": 180
+     },
+     "pathAtStart": 15,
+     "firstSolvedSteps": 121620,
+     "elapsed": 3.862
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 604,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600340,
+     "elapsed": 11.68
+    }
+   }
+  },
+  {
+   "scene": "button",
+   "goal": "Hit Button then hit Exit",
+   "possible": true,
+   "maxPushes": 5,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -2.225207567214966,
+       -0.28860077261924744,
+       5.195904731750488
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       2.762226104736328,
+       2.8852813243865967,
+       -1.015380859375
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       0.8267932534217834,
+       0.08611766993999481,
+       -0.6618532538414001
+      ],
+      "at": 8
+     },
+     {
+      "vel": [
+       0.48851916193962097,
+       3.6534504890441895,
+       4.475833415985107
+      ],
+      "at": 10
+     },
+     {
+      "vel": [
+       0.27160707116127014,
+       -0.0016162527026608586,
+       -0.2970621585845947
+      ],
+      "at": 14
+     }
+    ],
+    "seconds": 18,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.233 s"
+       },
+       {
+        "pass": true,
+        "detail": "16.525 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.229 s"
+       },
+       {
+        "pass": true,
+        "detail": "16.492 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "2.229 s"
+       },
+       {
+        "pass": true,
+        "detail": "16.462 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 4
+    },
+    "reason": "5 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 212464,
+     "rollouts": 227,
+     "passed120": 4,
+     "ratesDisagree": 0,
+     "snapshots": 204,
+     "gridCells": 17550,
+     "gridCell": 0.245,
+     "gridSeconds": 0.045,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": 132,
+      "spread": 180
+     },
+     "pathAtStart": 15,
+     "firstSolvedSteps": 125824,
+     "elapsed": 3.554
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 598,
+     "passed120": 1,
+     "ratesDisagree": 1,
+     "steps": 601632,
+     "elapsed": 8.99
+    }
+   }
+  },
+  {
+   "scene": "button",
+   "goal": "Hit Button then hit Exit",
+   "possible": true,
+   "maxPushes": 5,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -2.75954270362854,
+       0,
+       6.387955665588379
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       0.6521428823471069,
+       0,
+       -0.18528953194618225
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       1.6757363080978394,
+       2.66508412361145,
+       -3.9769041538238525
+      ],
+      "at": 8
+     },
+     {
+      "vel": [
+       -0.06329715251922607,
+       4.023027420043945,
+       1.722012996673584
+      ],
+      "at": 10
+     },
+     {
+      "vel": [
+       6.680981159210205,
+       -3.5968000888824463,
+       3.141721248626709
+      ],
+      "at": 14
+     }
+    ],
+    "seconds": 18,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.767 s"
+       },
+       {
+        "pass": true,
+        "detail": "14.575 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.767 s"
+       },
+       {
+        "pass": true,
+        "detail": "14.571 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "1.762 s"
+       },
+       {
+        "pass": true,
+        "detail": "14.573 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 4
+    },
+    "reason": "5 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 219096,
+     "rollouts": 237,
+     "passed120": 4,
+     "ratesDisagree": 0,
+     "snapshots": 188,
+     "gridCells": 17550,
+     "gridCell": 0.245,
+     "gridSeconds": 0.025,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": 132,
+      "spread": 180
+     },
+     "pathAtStart": 15,
+     "firstSolvedSteps": 131976,
+     "elapsed": 4.159
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 614,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600196,
+     "elapsed": 9.97
+    }
+   }
+  },
+  {
+   "scene": "shelf",
+   "goal": "Finish on Shelf",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       3.8382201194763184,
+       5.198826313018799,
+       -2.1532585620880127
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       0.6090260148048401,
+       6.713764667510986,
+       -0.32078924775123596
+      ],
+      "at": 1.3333333333333333
+     },
+     {
+      "vel": [
+       2.7093722820281982,
+       2.4982948303222656,
+       1.4756968021392822
+      ],
+      "at": 2.3333333333333335
+     }
+    ],
+    "seconds": 6.333333333333334,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 260268,
+     "rollouts": 636,
+     "passed120": 3,
+     "ratesDisagree": 0,
+     "snapshots": 133,
+     "gridCells": 32200,
+     "gridCell": 0.22,
+     "gridSeconds": 0.094,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": -18,
+      "spread": 180
+     },
+     "pathAtStart": 10.061,
+     "firstSolvedSteps": 239424,
+     "elapsed": 5.5
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1081,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600168,
+     "elapsed": 16.78
+    }
+   }
+  },
+  {
+   "scene": "shelf",
+   "goal": "Finish on Shelf",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       5.211763381958008,
+       5.55655574798584,
+       -3.0184433460235596
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       0.5439661741256714,
+       7.082466125488281,
+       -0.10554850846529007
+      ],
+      "at": 1.2333333333333334
+     },
+     {
+      "vel": [
+       2.1948626041412354,
+       0,
+       1.4208248853683472
+      ],
+      "at": 2.2333333333333334
+     }
+    ],
+    "seconds": 6.233333333333333,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 74780,
+     "rollouts": 111,
+     "passed120": 4,
+     "ratesDisagree": 1,
+     "snapshots": 68,
+     "gridCells": 32200,
+     "gridCell": 0.22,
+     "gridSeconds": 0.121,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": -18,
+      "spread": 180
+     },
+     "pathAtStart": 10.061,
+     "firstSolvedSteps": 49156,
+     "elapsed": 2.877
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1067,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600044,
+     "elapsed": 14.66
+    }
+   }
+  },
+  {
+   "scene": "shelf",
+   "goal": "Finish on Shelf",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       4.966256618499756,
+       5.2872161865234375,
+       -3.6205339431762695
+      ]
+     },
+     {
+      "at": 1.1333333333333333,
+      "vel": [
+       0.6933994293212891,
+       7.331882476806641,
+       -0.02491699904203415
+      ]
+     },
+     {
+      "at": 2.1333333333333333,
+      "vel": [
+       1.774336338043213,
+       1.6235201358795166,
+       1.3487097024917603
+      ]
+     }
+    ],
+    "seconds": 6.133333333333333,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "Supported · 0 m/s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 272424,
+     "rollouts": 646,
+     "passed120": 6,
+     "ratesDisagree": 5,
+     "snapshots": 135,
+     "gridCells": 32200,
+     "gridCell": 0.22,
+     "gridSeconds": 0.078,
+     "pushLimits": {
+      "min": 0,
+      "max": 14,
+      "down": -4,
+      "up": 8,
+      "heading": -18,
+      "spread": 180
+     },
+     "pathAtStart": 10.061,
+     "firstSolvedSteps": 272424,
+     "elapsed": 7.169
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1073,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600152,
+     "elapsed": 17.96
+    }
+   }
+  },
+  {
+   "scene": "park",
+   "goal": "Finish within 0.6 m of Marker",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       11.829117774963379,
+       -0.11871767044067383,
+       0.9202991724014282
+      ]
+     },
+     {
+      "at": 0.9,
+      "vel": [
+       -1.2971549034118652,
+       -0.050274282693862915,
+       6.702610492706299
+      ]
+     },
+     {
+      "at": 2.1,
+      "vel": [
+       0.040026936680078506,
+       4.011369228363037,
+       1.7785981893539429
+      ]
+     }
+    ],
+    "seconds": 6.1,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.543 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.578 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.551 m apart"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 103848,
+     "rollouts": 148,
+     "passed120": 9,
+     "ratesDisagree": 6,
+     "snapshots": 58,
+     "gridCells": 34485,
+     "gridCell": 0.197,
+     "gridSeconds": 0.089,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 44,
+      "spread": 180
+     },
+     "pathAtStart": 11.337,
+     "firstSolvedSteps": 74404,
+     "elapsed": 2.332
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1079,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600292,
+     "elapsed": 11.73
+    }
+   }
+  },
+  {
+   "scene": "park",
+   "goal": "Finish within 0.6 m of Marker",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       9.705839157104492,
+       -0.4009367525577545,
+       1.2607648372650146
+      ]
+     },
+     {
+      "at": 1.5666666666666667,
+      "vel": [
+       -0.8802836537361145,
+       -0.07200291752815247,
+       10.269596099853516
+      ]
+     }
+    ],
+    "seconds": 5.566666666666666,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.581 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.564 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.394 m apart"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 1
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 95844,
+     "rollouts": 109,
+     "passed120": 12,
+     "ratesDisagree": 11,
+     "snapshots": 54,
+     "gridCells": 34485,
+     "gridCell": 0.197,
+     "gridSeconds": 0.065,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 44,
+      "spread": 180
+     },
+     "pathAtStart": 11.337,
+     "firstSolvedSteps": 30764,
+     "elapsed": 3.192
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1063,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600120,
+     "elapsed": 17.65
+    }
+   }
+  },
+  {
+   "scene": "park",
+   "goal": "Finish within 0.6 m of Marker",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       11.187601089477539,
+       -0.01754000410437584,
+       -1.774525761604309
+      ]
+     },
+     {
+      "at": 1.3,
+      "vel": [
+       -0.3712776005268097,
+       2.4704604148864746,
+       10.780838966369629
+      ]
+     }
+    ],
+    "seconds": 5.3,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.418 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.438 m apart"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "0.298 m apart"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 2
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 100888,
+     "rollouts": 121,
+     "passed120": 11,
+     "ratesDisagree": 10,
+     "snapshots": 68,
+     "gridCells": 34485,
+     "gridCell": 0.197,
+     "gridSeconds": 0.077,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 44,
+      "spread": 180
+     },
+     "pathAtStart": 11.337,
+     "firstSolvedSteps": 40804,
+     "elapsed": 2.581
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 1070,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600096,
+     "elapsed": 13.55
+    }
+   }
+  },
+  {
+   "scene": "bays",
+   "goal": "Hit all targets",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       -4.477468013763428,
+       3.8365533351898193,
+       -0.23671230673789978
+      ]
+     },
+     {
+      "at": 4,
+      "vel": [
+       -2.158158302307129,
+       3.7533864974975586,
+       -5.457032203674316
+      ]
+     },
+     {
+      "at": 8,
+      "vel": [
+       1.219549536705017,
+       0.03597448766231537,
+       0.05520239844918251
+      ]
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 2
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 184748,
+     "rollouts": 109,
+     "passed120": 14,
+     "ratesDisagree": 13,
+     "snapshots": 89,
+     "gridCells": 17100,
+     "gridCell": 0.245,
+     "gridSeconds": 0.034,
+     "pushLimits": {
+      "min": 0,
+      "max": 12,
+      "down": -3,
+      "up": 7,
+      "heading": 180,
+      "spread": 180
+     },
+     "pathAtStart": 14.311,
+     "firstSolvedSteps": 113708,
+     "elapsed": 5.876
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 814,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 601004,
+     "elapsed": 20.19
+    }
+   }
+  },
+  {
+   "scene": "bays",
+   "goal": "Hit all targets",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -6.454964637756348,
+       2.711651086807251,
+       -0.44282644987106323
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       1.42487370967865,
+       5.271999835968018,
+       -6.717737674713135
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       5.400565147399902,
+       0,
+       -2.0353682041168213
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 100980,
+     "rollouts": 111,
+     "passed120": 3,
+     "ratesDisagree": 0,
+     "snapshots": 99,
+     "gridCells": 17100,
+     "gridCell": 0.245,
+     "gridSeconds": 0.039,
+     "pushLimits": {
+      "min": 0,
+      "max": 12,
+      "down": -3,
+      "up": 7,
+      "heading": 180,
+      "spread": 180
+     },
+     "pathAtStart": 14.311,
+     "firstSolvedSteps": 64260,
+     "elapsed": 3.299
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 803,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600212,
+     "elapsed": 27.93
+    }
+   }
+  },
+  {
+   "scene": "bays",
+   "goal": "Hit all targets",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -7.548428535461426,
+       2.487400770187378,
+       -0.32689177989959717
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -0.4367937445640564,
+       2.8012404441833496,
+       -5.395068168640137
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       4.5135297775268555,
+       0,
+       -0.41973063349723816
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 5
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 296840,
+     "rollouts": 500,
+     "passed120": 4,
+     "ratesDisagree": 0,
+     "snapshots": 152,
+     "gridCells": 17100,
+     "gridCell": 0.245,
+     "gridSeconds": 0.072,
+     "pushLimits": {
+      "min": 0,
+      "max": 12,
+      "down": -3,
+      "up": 7,
+      "heading": 180,
+      "spread": 180
+     },
+     "pathAtStart": 14.311,
+     "firstSolvedSteps": 239240,
+     "elapsed": 15.749
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 810,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600860,
+     "elapsed": 26.97
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       14.282432556152344,
+       0.22244860231876373,
+       2.998718023300171
+      ]
+     },
+     {
+      "at": 2,
+      "vel": [
+       0.16709959506988525,
+       -0.02694380097091198,
+       1.6018644571304321
+      ]
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.292 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.267 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.646 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 141600,
+     "rollouts": 51,
+     "passed120": 16,
+     "ratesDisagree": 14,
+     "snapshots": 71,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.059,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 97440,
+     "elapsed": 7.532
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -9.133729934692383,
+       -0.6624000072479248,
+       -4.636528015136719
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       5.021361351013184,
+       2.1375999450683594,
+       -3.271688461303711
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       13.597631454467773,
+       0,
+       5.015598773956299
+      ],
+      "at": 5
+     }
+    ],
+    "seconds": 9,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.092 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.058 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.069 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 196,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 153352,
+     "elapsed": 7.02
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       16.826841354370117,
+       0,
+       2.420210361480713
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -3.6456587314605713,
+       0,
+       3.8641724586486816
+      ],
+      "at": 2
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.892 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.896 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.883 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 30480,
+     "rollouts": 46,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 64,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.041,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 30480,
+     "elapsed": 1.861
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       10.668137550354004,
+       0,
+       -2.5176072120666504
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       6.690499782562256,
+       0,
+       0.5264731645584106
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       -8.615557670593262,
+       -1.92576003074646,
+       12.536036491394043
+      ],
+      "at": 6.633333333333334
+     }
+    ],
+    "seconds": 10.633333333333333,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.217 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.229 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.21 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 756,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 574996,
+     "elapsed": 20.48
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       13.689750671386719,
+       0.6243032813072205,
+       2.978729248046875
+      ]
+     },
+     {
+      "at": 2,
+      "vel": [
+       0.4532979726791382,
+       3.775186538696289,
+       1.9869410991668701
+      ]
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.383 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3.983 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3.852 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 110640,
+     "rollouts": 48,
+     "passed120": 17,
+     "ratesDisagree": 13,
+     "snapshots": 57,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.028,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 34080,
+     "elapsed": 4.198
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       9.336828231811523,
+       8.172160148620605,
+       -7.608680248260498
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       7.5577311515808105,
+       0,
+       1.9062787294387817
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       -11.35101318359375,
+       0.33215999603271484,
+       11.690298080444336
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.642 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.617 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.631 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 663,
+     "passed120": 3,
+     "ratesDisagree": 2,
+     "steps": 512264,
+     "elapsed": 16.29
+    }
+   }
+  },
+  {
+   "scene": "narrow",
+   "goal": "Hit Goal",
+   "possible": false,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     }
+    ],
+    "robustness": null,
+    "reason": "Fixed or forbidden objects leave no open path for the actor on a 24.5 cm grid, and 243 pushes found no way either.",
+    "remaining": null,
+    "stats": {
+     "steps": 95268,
+     "rollouts": 243,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "snapshots": 152,
+     "gridCells": 11610,
+     "gridCell": 0.245,
+     "gridSeconds": 0.028,
+     "pushLimits": {
+      "min": 0,
+      "max": 13,
+      "down": -4,
+      "up": 8,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": null,
+     "elapsed": 2.749
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 794,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600128,
+     "elapsed": 17.23
+    }
+   }
+  },
+  {
+   "scene": "narrow",
+   "goal": "Hit Goal",
+   "possible": false,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 5,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     }
+    ],
+    "robustness": null,
+    "reason": "Fixed or forbidden objects leave no open path for the actor on a 24.5 cm grid, and 254 pushes found no way either.",
+    "remaining": null,
+    "stats": {
+     "steps": 94548,
+     "rollouts": 254,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "snapshots": 145,
+     "gridCells": 11610,
+     "gridCell": 0.245,
+     "gridSeconds": 0.024,
+     "pushLimits": {
+      "min": 0,
+      "max": 13,
+      "down": -4,
+      "up": 8,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": null,
+     "elapsed": 2.951
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 785,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600372,
+     "elapsed": 19.14
+    }
+   }
+  }
+ ]
+}
