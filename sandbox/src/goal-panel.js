@@ -60,13 +60,27 @@ export class GoalPanel{
     const target=ids.find(i=>/bumper|goal|target/i.test(items[i].name))??ids[0]
     const avoid=ids.find(i=>i!==target&&/obstacle|wall|domino/i.test(items[i].name))
     const dynamic=ids.find(i=>items[i].dynamic)
+    const apertures=this.world.context?.extensions?.apertures??[]
+    const paddle=ids.find(i=>items[i].dynamic&&/pendulum paddle/i.test(items[i].name))
     const examples=[]
     if(target!=null){
+      if(apertures.length===1){
+        const apName=apertures[0].name.toLowerCase()
+        examples.push('Hit '+ref(target)+' through the '+apName+' without touching doorway walls')
+        examples.push('Find every way to hit '+ref(target)+' without going through the '+apName)
+      }else if(apertures.length>1){
+        const multi=apertures[0].kind==='doorway'?'the doorways':'the maze'
+        examples.push('Hit '+ref(target)+' through '+multi)
+        examples.push('Find every way to hit '+ref(target)+' without going through '+multi)
+      }
       examples.push('Hit '+ref(target)+(avoid!=null?' without touching '+ref(avoid):''))
       if(avoid!=null)examples.push('Hit '+ref(avoid)+' then hit '+ref(target))
       examples.push('Finish within 2 m of '+ref(target))
     }
-    if(ids.some(i=>items[i].kind==='Domino'&&items[i].dynamic))examples.push('Knock over all the dominoes')
+    if(ids.some(i=>items[i].kind==='Domino'&&items[i].dynamic)){
+      if(paddle!=null)examples.push('Knock over all the dominoes via '+ref(paddle))
+      examples.push('Knock over all the dominoes')
+    }
     if(dynamic!=null)examples.push('Move '+ref(dynamic)+' by at least 20 cm')
     examples.push('Travel at least 5 m and rise 1 m')
     $('examples').replaceChildren(new Option('Try a goal',''),...examples.map(t=>new Option(t,t)))
@@ -87,16 +101,24 @@ export class GoalPanel{
     $('goalShow').value='best'
     if(active){
       try{
-        const {goal,lines}=compileScenario(input.value,{engine:'rapier',world:this.world,
-          actor:Number($('actor').value),lookup:this.lookup})
+        const bMeta=this.world.context?.extensions?.builder
+        const useStructured=Boolean(bMeta?.goalChecks?.length&&input.value.trim()===(bMeta.goal||'').trim())
+        const {goal,lines}=compileScenario(input.value,{
+          engine:'rapier',
+          world:this.world,
+          actor:Number($('actor').value),
+          lookup:this.lookup,
+          ...(useStructured?{goalChecks:bMeta.goalChecks}:{}),
+        })
         const seconds=Number($('horizon').value)
         if(goal.rules.some(r=>r.deadline>seconds))throw Error('Increase the duration to cover the requested time.')
         this.goal=goal
+        const display=['You asked: '+input.value.trim(),'Afterimage will check: '+lines.join(' · ')]
         if(!custom){
           const p=this.limits=automaticLimits(this.world,goal,seconds)
-          lines.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
+          display.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
         }
-        $('interpretation').textContent=lines.join('\n')
+        $('interpretation').textContent=display.join('\n')
       }catch(e){
         $('interpretation').classList.add('invalid')
         $('interpretation').textContent=e.message
@@ -179,12 +201,13 @@ export class GoalPanel{
     const view=$('goalShow').value
     $('goalStats').textContent=!rows.length?'Waiting for search':count?count+' of '+attempts.length+' launches succeeded':'No solution in '+attempts.length+' launches'
     if(this.first&&rows.length)$('goalStats').textContent=count?'Solution on attempt '+attempts.length:'No match in '+attempts.length+' attempts'
+    if(rows.length&&this.world.context?.extensions?.builder?.source)$('goalStats').textContent+=' at 120 Hz'
     $('referenceStatus').textContent=original?(original.score.pass?'Original already meets the goal':'Original misses the goal'):
       'The original is checked separately.'
     $('goalShow').options[0].text=attempts.length&&!count?'Closest attempts':this.first?'First solution':'Solutions · lowest speed first'
     return attempts.filter(r=>view==='all'||(view==='miss'?!r.score.pass:!count||r.score.pass)).sort(bestFirst)
   }
-  evidence(row,checked=false){
+  evidence(row,checked=false,review=0){
     const box=$('evidence')
     box.replaceChildren()
     if(!row||!this.goal)return
@@ -204,5 +227,19 @@ export class GoalPanel{
       line.append(dot,describe(r,this.world.items)+' · '+t.detail)
       box.append(line)
     })
+    if(checked&&row.score.pass&&(row.trials||review)){
+      const line=document.createElement('div')
+      const sensitive=row.trials?.some(t=>t.goalChanged)
+      line.className=!row.trials||sensitive?'miss':'met'
+      line.textContent=(!row.trials?'Timestep check unavailable':sensitive?'Goal changes at finer timesteps':'Goal met at 120, 240 and 480 Hz')+
+        (review>1?' · '+(review-1)+' slower '+(review===2?'launch failed':'launches failed')+' the check':'')
+      box.append(line)
+      if(!sensitive&&row.trials?.some(t=>t.contactsChanged||t.movedChanged)){
+        const warning=document.createElement('div')
+        warning.className='miss'
+        warning.textContent='Contact or motion details vary by timestep.'
+        box.append(warning)
+      }
+    }
   }
 }

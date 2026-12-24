@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
+import {openBrowser} from './test-env.mjs'
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1280,height:800},acceptDownloads:true})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   page.setDefaultTimeout(10000)
-  await page.goto(pathToFileURL('dist/Afterimage.html').href)
+  await page.goto(pathToFileURL('dist/Afterimage.html').href+'#editor')
   const at=id=>page.locator('#'+id)
   const click=id=>at(id).click()
   const load=(data,name='demo.aiworld')=>at('picker').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
@@ -27,6 +27,7 @@ try{
   await click('worldTab')
   assert.match(await at('worldData').innerText(),/Synthetic example/)
   assert.deepEqual(await download('exportWorld'),src)
+  await click('labsBtn')
   await click('compare')
   await click('v2Embedded')
   assert.match(await at('v2Status').innerText(),/Opened 18/)
@@ -39,6 +40,7 @@ try{
   copy.world.name='Reopened'
   await load(copy)
   await page.waitForFunction(()=>document.querySelector('#title').textContent==='Reopened')
+  await click('labsBtn')
   await click('compare')
   await click('v2Embedded')
   assert.match(await at('v2Status').innerText(),/Opened 18/)

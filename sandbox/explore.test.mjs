@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
 import { sample, createView } from './src/world.js'
 import { Simulation,initPhysics } from './src/physics.js'
 import { freeze,simulate,launches,sameOutcome,route,rank,matches,deviation } from './src/branches.js'
+import {openBrowser,out} from './test-env.mjs'
 
 await initPhysics()
 const world=sample()
@@ -54,8 +54,7 @@ assert.equal(new Set(rank(rows,'variety',1).slice(0,routes.size).map(route)).siz
 assert.deepEqual(rank(rows,'variety',1),rank(rows.slice().reverse(),'variety',1))
 console.log('Verified sampling, filters, route diversity and exact editor parity at every frame for six launches.')
 
-mkdirSync('test-output',{recursive:true})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
   page.setDefaultTimeout(15000)
@@ -75,7 +74,7 @@ try{
     await click(id)
     return JSON.parse(readFileSync(await (await dl).path(),'utf8'))
   }
-  await page.goto(pathToFileURL('dist/Afterimage.html').href)
+  await page.goto(pathToFileURL('dist/Afterimage.html').href+'#editor')
   await el('#boot').waitFor({state:'hidden'})
   assert(!await el('#labTitle').isVisible())
   await page.setInputFiles('#picker','examples/Slide.afterimage')
@@ -92,7 +91,7 @@ try{
   console.log(status,await text('#resultSummary'))
   await click('#ghost')
   await page.waitForTimeout(500)
-  await page.screenshot({path:'test-output/explorer.png'})
+  await page.screenshot({path:out('explorer.png')})
   const first=await text('#launchId')
   await click('#events button')
   assert(parseFloat(await text('#replayTime'))>0)

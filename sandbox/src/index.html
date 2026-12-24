@@ -4,15 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'self' blob: data:; worker-src blob:">
-<title>Afterimage · Physics sandbox</title>
+<title>Afterimage</title>
 <link rel="icon" href="data:,">
 <!--style-->
 </head>
 <body>
+<script>if(!location.hash&&!document.body.dataset.start)document.body.classList.add('front')</script>
+<div id="front">
+  <div class="frontBar">
+    <div class="frontBrand"><svg viewBox="0 0 42 30" width="38" height="29" fill="currentColor" aria-hidden="true"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</div>
+    <nav aria-label="More"><button id="frontEditor">Open the editor</button><button id="frontLabs">Labs</button></nav>
+  </div>
+  <div class="frontPage" role="main">
+    <section class="frontSay" aria-labelledby="frontTitle">
+      <h1 id="frontTitle">Describe a scene and a goal. Afterimage finds a way to make it happen.</h1>
+      <p>It builds the scene in 3D, tries hundreds of throws and shows you one that works. Then you change one thing and see if it still does.</p>
+      <button id="frontStart" class="primary">Describe a world</button>
+      <p class="note">Runs in this page, on this computer.</p>
+    </section>
+    <figure id="live">
+      <canvas id="liveCanvas" role="img" aria-label="A red ball, a wall and a blue target. The ball is thrown again and again."></canvas>
+      <figcaption>
+        <p id="liveAsk">Hit the target without touching the wall.</p>
+        <p id="liveSays" aria-live="off">Loading the example…</p>
+        <div class="liveRow">
+          <div id="liveSteps" role="group" aria-label="Throws to watch">
+            <button data-live="miss" aria-pressed="false" disabled>A miss</button>
+            <button data-live="works" aria-pressed="false" disabled>One that works</button>
+            <button data-live="taller" aria-pressed="false" disabled>What if the wall were 3 m tall?</button>
+          </div>
+          <button id="livePause" disabled>Pause</button>
+        </div>
+      </figcaption>
+    </figure>
+    <section class="frontWorlds" aria-labelledby="worldsTitle">
+      <h2 id="worldsTitle">Or start with one of these</h2>
+      <ul id="frontList"></ul>
+    </section>
+  </div>
+</div>
 <header>
-  <div class="brand"><svg viewBox="0 0 42 30" width="38" height="29" fill="currentColor" aria-hidden="true"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</div>
+  <button class="brand" id="homeBtn" title="Start page"><svg viewBox="0 0 42 30" width="38" height="29" fill="currentColor" aria-hidden="true"><path d="M0 28 11 2h4L4 28zM7 28 18 2h7L14 28zM17 28 28 2h9L26 28zM30 28l6-14 6 14z"/></svg>Afterimage</button>
   <button id="worldMenu" title="Open a sample scene or start fresh"><span id="title"></span><i data-icon="ChevronDown"></i></button>
-  <a id="openShowcase" href="#showcase" target="_blank" rel="noopener" title="Open the High arc demo in a new tab"><i data-icon="Play"></i>Live demo</a>
   <div id="transport"><button id="reset" title="Reset to start (Backspace)"><i data-icon="RotateCcw"></i></button>
    <button id="play" class="primary" title="Play or pause (Space)">Play</button>
    <button id="step" title="Step one frame (.)"><i data-icon="StepForward"></i></button>
@@ -21,15 +54,14 @@
    <button class="dark" id="save"><i data-icon="Download"></i>Save<span class="long"> world</span></button>
    <button id="help" title="Controls and shortcuts (?)"><i data-icon="CircleHelp"></i></button>
   </div>
-  <button id="explore" class="outline" title="Explore futures"><i data-icon="Waypoints"></i>Explore<span class="long"> futures</span></button>
-  <button id="compare" class="outline" title="Compare V2 with conventional physics"><i data-icon="GitCompareArrows"></i>V2<span>Compare</span></button>
-  <button id="hiddenBtn" class="outline" title="What could be hidden here?"><i data-icon="Search"></i>Hidden<span>?</span></button>
+  <button id="explore" class="outline" title="Search for a throw that works"><i data-icon="Waypoints"></i>Explore<span class="long"> throws</span></button>
+  <button id="labsBtn" class="outline" title="Experiments and research tools" aria-haspopup="dialog">Labs</button>
   <button id="hidExit" class="hid outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <button id="v2Exit" class="v2 outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <div id="mjTitle" class="mj"></div>
   <button id="mjSave" class="mj outline"><i data-icon="Download"></i>Save .aiworld</button>
   <button id="mjClose" class="mj outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
-  <div id="labTitle" class="lab"><i data-icon="Waypoints"></i>Future explorer</div>
+  <div id="labTitle" class="lab"><i data-icon="Waypoints"></i>Explore throws</div>
   <button id="exitLab" class="outline lab"><i data-icon="ArrowLeft"></i>Back to editor</button>
 </header>
 <main>
@@ -47,6 +79,7 @@
         </div>
       </div>
       <div id="interpretation" class="note" aria-live="polite" hidden></div>
+      <div id="exploreCoverage" class="note covBanner" aria-live="polite" hidden></div>
       <div id="searchMode" hidden>
         <button type="button" id="allMode" aria-pressed="true">Explore all</button>
         <button type="button" id="firstMode" aria-pressed="false" title="Stop at the first successful changed launch">Find one</button>
@@ -102,6 +135,7 @@
   </div>
 </aside>
 <aside id="left">
+  <button id="buildWorld"><i data-icon="Shapes"></i>Describe a world</button>
   <section class="library">
     <div class="heading"><h2>Objects</h2><span class="muted">Drag to add</span></div>
     <div id="shapes"></div>
@@ -157,7 +191,15 @@
     </label>
     <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option><option value="learned">Frozen AI policy</option></select></label>
     <div id="mjGains"><label>Kp<input type="number" id="mjKp" value="42" min="0" step="any"></label><label>Kd<input type="number" id="mjKd" value="9" min="0" step="any"></label></div>
-    <div id="mjLearnedBox" hidden><label>Frozen agent<select id="mjLearnedPolicy"></select></label><p id="mjLearnedMeta" class="note"></p></div>
+    <div id="mjLearnedBox" hidden>
+      <div class="learnedHead">
+        <label>Frozen agent<select id="mjLearnedPolicy"></select></label>
+        <button type="button" class="outline auditMini" id="mjLoadPolicy" title="Load an external .aipolicy.json bundle or policy_spec.json + .npz pair without editing the repo">Load policy…</button>
+        <input type="file" id="mjPolicyFile" accept=".json,.npz" multiple hidden aria-label="Load external frozen policy files">
+      </div>
+      <p id="mjLearnedMeta" class="note"></p>
+      <div id="mjLearnedErr" class="auditWarnBox" role="alert" hidden></div>
+    </div>
     <p id="mjNote" class="note"></p>
   </section>
   <section><h3 id="mjActTitle">Actuators</h3><div id="mjControls"></div>
@@ -287,6 +329,11 @@
         <div class="auditLeftCol">
           <div id="mjAuditCards" class="auditCards"></div>
           <div id="mjAuditDivergence" class="auditDiv"></div>
+          <div id="mjAuditGlossary" class="auditGlossary">
+            <span><b>Replay ✓</b> deterministic rerun matches log (not goal pass)</span>
+            <span><b>Fixed vs. Feedback</b> old commands vs. live reacting policy</span>
+            <span><b>Stability</b> agreement across 1×/2×/4× physics step rates</span>
+          </div>
         </div>
         <div class="auditRightCol">
           <div id="mjAuditPlot" class="auditPlot"></div>
@@ -371,6 +418,28 @@
   </div>
 </div>
 <aside class="lab" id="outcomes">
+  <section id="answer" aria-label="Answer" hidden>
+    <h2 id="answerTitle" role="status"></h2>
+    <p id="answerAsk"></p>
+    <progress id="answerProgress" max="1" value="0" aria-label="Throws tried" hidden></progress>
+    <button id="answerGo" class="primary" hidden>Find a way</button>
+    <ul id="answerChecks"></ul>
+    <p id="answerCount"></p>
+    <div id="whatIf" hidden>
+      <h3>What if you change one thing?</h3>
+      <p class="note">Each one replays this same throw in the changed world.</p>
+      <div id="whatIfList"></div>
+    </div>
+    <div id="answerTools" hidden>
+      <h3>Go further</h3>
+      <div id="answerToolList"></div>
+    </div>
+    <div class="answerMore">
+      <button id="answerEdit" class="outline">Change the description</button>
+      <button id="answerAll" class="outline">Show all throws and settings</button>
+    </div>
+  </section>
+  <button id="answerBack" class="outline">Back to the short answer</button>
   <div class="lab-head"><h2>Outcomes <span id="matches">0</span></h2><button id="pinned" title="Show starred only" aria-pressed="false"><i data-icon="Star"></i></button></div>
   <div id="goalResults" hidden>
     <div id="goalStats" role="status"></div>
@@ -398,6 +467,8 @@
   </div>
   <div id="resultSummary"></div>
   <div id="resultList"></div>
+  <button class="outline" id="openCf" disabled>What if…</button>
+  <button class="outline" id="openDesign" disabled>What should I change?</button>
   <button class="outline" id="baseline" disabled>Compare original launch</button>
 </aside>
 <aside class="mj" id="mjMonitor">
@@ -483,6 +554,177 @@
   <div id="inspector"></div>
 </aside>
 </main>
+<dialog id="builder" aria-labelledby="buildTitle">
+  <div class="buildHead"><h2 id="buildTitle">Describe a world</h2><button id="buildClose" aria-label="Close"><i data-icon="X"></i></button></div>
+  <div class="buildBody">
+    <div class="buildInput">
+      <section class="buildStep" id="buildStep1" aria-labelledby="step1Title">
+        <h3 id="step1Title"><b>1</b>Describe it</h3>
+        <label for="worldText">What is in the scene, and what should happen?</label>
+        <textarea id="worldText" rows="4" maxlength="16000" spellcheck="false" placeholder="A red ball, a 2 m tall wall 4 m away and a blue target 4 m beyond the wall. Hit the target without touching the wall."></textarea>
+        <div id="buildErrorBox" hidden>
+          <p id="buildErrorWords"></p>
+          <p id="buildError" role="alert"></p>
+        </div>
+        <div class="buildWorlds">
+          <span id="buildWorldsTitle">Ready-made worlds</span>
+          <div id="buildNew" class="buildGrid" role="group" aria-label="Newest ready-made worlds" hidden></div>
+          <div id="buildExamples" class="buildGrid" role="group" aria-labelledby="buildWorldsTitle"></div>
+          <button type="button" id="buildMoreWorlds" aria-expanded="false" aria-controls="buildMoreBox">More worlds</button>
+          <div id="buildMoreBox" hidden>
+            <div id="buildProcExamples" class="buildGrid" role="group" aria-label="More ready-made worlds"></div>
+            <select id="buildSceneExamples" aria-label="Worlds written by an assistant"><option value="">Worlds an assistant wrote…</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="buildStep" id="buildStep2" aria-labelledby="step2Title">
+        <h3 id="step2Title"><b>2</b>Paste your assistant’s answer</h3>
+        <div class="buildStepBody">
+          <p id="buildStep2Note"></p>
+          <div class="buildAiBar">
+            <button type="button" id="buildCopyAi" class="outline"><i data-icon="Copy"></i>Copy the request for your assistant</button>
+            <span id="buildCopyNote" class="note" role="status"></span>
+          </div>
+          <div id="buildRequestBanner" class="reqBanner" hidden>
+            <span>You asked: <q id="buildRequestText"></q></span>
+            <button type="button" id="buildClearRequest" title="Stop comparing the answer with this sentence">Don’t compare</button>
+          </div>
+          <button type="button" id="buildAside" class="outline" hidden>Put the earlier answer back</button>
+          <label for="answerText">The answer</label>
+          <textarea id="answerText" rows="3" maxlength="16000" spellcheck="false" placeholder="Paste the whole answer here."></textarea>
+          <div id="matchSlot2"></div>
+        </div>
+      </section>
+    </div>
+    <div class="buildReview">
+      <div id="buildStage">
+        <canvas id="buildCanvas" aria-label="Preview of the scene. Drag to turn it."></canvas>
+        <p id="buildEmpty">Your scene appears here.</p>
+        <span id="orbitHint">Drag to turn</span>
+        <button type="button" id="buildReroll" class="outline">Another layout</button>
+      </div>
+      <section class="buildStep buildCheck" id="buildStep3" aria-labelledby="step3Title">
+        <h3 id="step3Title"><b>3</b>Find a way</h3>
+        <div class="buildStepBody">
+          <p id="buildPlain" role="status"></p>
+          <p id="buildRules"></p>
+          <p id="buildForecast" hidden><b>Quick guess, not checked yet:</b> <span></span></p>
+          <div id="matchSlot3">
+            <div id="buildMatch">
+              <div id="buildCoverage" hidden></div>
+              <button type="button" id="buildCopyRepair" class="primary" hidden><i data-icon="Copy"></i>Copy the repair request</button>
+            </div>
+          </div>
+          <label id="buildConfirmChecksWrap" class="covAccept" hidden><input type="checkbox" id="buildConfirmChecks"> Yes, that test is what I meant</label>
+          <label id="buildAcceptWrap" class="covAccept" hidden><input type="checkbox" id="buildAcceptPartial"> Go on anyway, even though it does not match</label>
+        </div>
+        <div class="buildActions">
+          <button id="buildRun" class="primary"><i data-icon="Waypoints"></i>Find a way</button>
+          <button id="buildEdit" class="outline">Edit by hand</button>
+        </div>
+        <button type="button" id="buildDetailsBtn" aria-expanded="false" aria-controls="buildDetails">Technical details</button>
+        <div id="buildDetails" hidden>
+          <div class="buildSeed"><label for="buildSeed">Layout number (seed)</label><input id="buildSeed" type="number" min="1" max="999999" value="1"></div>
+          <div class="buildModes" role="group" aria-label="Show the world as">
+            <button type="button" id="buildModePrompt" aria-pressed="true">Sentence</button>
+            <button type="button" id="buildModeJson" aria-pressed="false">JSON</button>
+          </div>
+          <p><span id="buildStats"></span></p>
+          <p id="buildActor"></p>
+          <p><span id="buildSettleStatus" class="settlePill"></span></p>
+          <p id="buildSettleWarn" hidden></p>
+          <p>Afterimage reads short sentences itself: balls, walls, targets, ramps, boxes, dominoes, cylinders and cones with sizes and distances, or a room, corridor, maze, road, bridge or hill. Anything else goes through your assistant as <code>afterimage-scene</code> JSON.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+<dialog id="labs" aria-labelledby="labsTitle">
+  <div class="heading"><h2 id="labsTitle">Labs</h2><button id="labsClose" aria-label="Close"><i data-icon="X"></i></button></div>
+  <p>Experiments and research tools. They are less polished, and some need the local server.</p>
+  <ul>
+    <li><a id="openShowcase" href="#showcase" target="_blank" rel="noopener">Studio demos</a><span>Three staged scenes with a goal box, in a new tab.</span></li>
+    <li><button id="hiddenBtn">Hidden causes</button><span>Two worlds that look the same until you run the right test.</span></li>
+    <li><button id="compare">Learned motion (V2)</button><span>Record a push, then compare a small trained model with ordinary physics. Needs the local server.</span></li>
+    <li><a id="labsMujoco" href="#mujoco" target="_blank" rel="noopener">MuJoCo robots and audits</a><span>Drive a robot arm, replay controllers and check what a policy reacts to. Needs the local server.</span></li>
+  </ul>
+  <p class="note">More search methods, including learned ones, are under Explore, in “Search method”.</p>
+</dialog>
+<dialog id="designDialog" aria-label="What should I change?">
+  <button id="designClose" aria-label="Close"><i data-icon="X"></i></button>
+  <div id="designHost"></div>
+</dialog>
+<dialog id="cfDialog" aria-labelledby="cfTitle">
+  <div class="cfHead">
+    <i data-icon="GitCompareArrows"></i>
+    <div>
+      <h2 id="cfTitle">What if?</h2>
+      <p id="cfSub"></p>
+    </div>
+    <div class="cfTabs" role="tablist" aria-label="Comparison view">
+      <button type="button" id="cfTabGoals" aria-pressed="true">Other goals</button>
+      <button type="button" id="cfTabWorld" aria-pressed="false">Changed worlds</button>
+      <button type="button" id="cfTabFlips" aria-pressed="false">Flip points</button>
+    </div>
+    <button id="cfClose" aria-label="Close"><i data-icon="X"></i></button>
+  </div>
+  <div class="cfBody">
+    <div id="cfGoalsPane">
+      <div class="cfBar">
+        <span id="cfPoolLabel" class="cfBadge"></span>
+        <label class="cfCheck" title="When checked, objectives naming another dynamic body re-freeze and launch that body with the same velocities"><input type="checkbox" id="cfAllowSwap"> Allow actor swap</label>
+        <form id="cfAddGoalForm" class="cfAdd">
+          <input id="cfExtraGoal" type="text" maxlength="200" placeholder="Add another objective to score on the same velocities…">
+          <button type="submit" class="outline">Score on same pool</button>
+        </form>
+        <button type="button" id="cfExportJson" class="outline">Export JSON</button>
+      </div>
+      <div id="cfGoalProgress" class="cfProg" hidden></div>
+      <div id="cfGoalTable"></div>
+    </div>
+    <div id="cfWorldPane" hidden>
+      <div class="cfBar">
+        <span id="cfWorldLabel" class="cfBadge"></span>
+        <span class="note">Replays the exact saved velocities without replanning (120 / 240 / 480 Hz on selected launch; up to 24 nominal 120 Hz passes in pool).</span>
+        <button type="button" id="cfExportAll" class="outline">Export JSON</button>
+      </div>
+      <div id="cfWorldProgress" class="cfProg" hidden></div>
+      <div id="cfWorldTable"></div>
+    </div>
+    <div id="cfFlipsPane" hidden>
+      <div class="cfBar">
+        <span id="cfFlipsLabel" class="cfBadge"></span>
+        <span class="note">Coarse sweep (multi-flip) → binary search → 120 / 240 / 480 Hz confirmation on both sides.</span>
+        <button type="button" id="cfExportFlips" class="outline">Export JSON</button>
+      </div>
+      <div id="cfFlipsProgress" class="cfProg" hidden></div>
+      <div id="cfFlipsTable"></div>
+    </div>
+    <div id="cfReplayPane" hidden>
+      <div class="cfBar">
+        <button type="button" id="cfReplayBack" class="outline">← Back</button>
+        <span id="cfReplayTitle" class="cfBadge"></span>
+        <span id="cfReplayMeta" class="note"></span>
+      </div>
+      <div class="cfReplayStage">
+        <div class="cfReplayCol"><div class="cfReplayHead"><b>Original world</b><span id="cfReplayOrigTag"></span></div><div class="cfCanvasWrap"><canvas id="cfCanvasOrig" width="440" height="270" aria-label="Original 3D world"></canvas><span class="cfOrbitHint">Drag to orbit both in sync</span></div></div>
+        <div class="cfReplayCol"><div class="cfReplayHead"><b id="cfReplayModTitle">Modified world</b><span id="cfReplayModTag"></span></div><div class="cfCanvasWrap"><canvas id="cfCanvasMod" width="440" height="270" aria-label="Modified 3D world"></canvas></div></div>
+      </div>
+      <div class="cfReplayCtrl">
+        <button type="button" id="cfReplayPlay" class="primary">Play</button>
+        <div class="cfScrubWrap">
+          <input type="range" id="cfReplaySeek" min="0" max="100" value="0" step="1" aria-label="Synchronized replay time">
+          <div id="cfReplayMarkers" class="cfMarkers"></div>
+        </div>
+        <span id="cfReplayClock" class="cfNum">0.00 s</span>
+      </div>
+      <div class="cfReplayNotes">
+        <div id="cfDivNote" class="cfEventCard"></div>
+        <div id="cfContactNote" class="cfEventCard"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" title="Close"><i data-icon="X"></i></button></div><div id="dialogContent"></div></dialog>
 <input type="file" multiple id="picker" hidden>
 <input type="file" multiple webkitdirectory id="mjFolder" hidden>
