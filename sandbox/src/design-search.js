@@ -376,6 +376,7 @@ class Search{
     if(this.goal.actor!==actor)throw Error('The goal launches “'+world.items[this.goal.actor].name+'”, not “'+world.items[actor].name+'”.')
     this.rng=random(this.seed)
     this.sims=0
+    this.steps=0
     this.invalid=0
     this.skipped=0
     this.cache=new Map()
@@ -416,6 +417,7 @@ class Search{
   }
   sim(frozen,action,substeps=1,replay=false){
     this.sims+=substeps
+    this.steps+=this.seconds*120*substeps
     return simulate(frozen,action,this.seconds,replay,substeps)
   }
   baseline(){
@@ -627,7 +629,7 @@ class Search{
   settle(world){
     const w=copy(world)
     w.items[this.actor].vel=[0,0,0]
-    const list=w.items.some(o=>o.asset)?this.settleMeshes(w):runSettleTest(w)
+    const list=w.items.some(o=>o.asset)?this.settleMeshes(w):runSettleTest(w,{expectMotionIds:new Set([w.items[this.actor].id])})
     return Object.assign(list,{has:id=>list.some(i=>i.id===id)})
   }
   settleMeshes(world){
@@ -635,7 +637,7 @@ class Search{
     try{
       for(let k=0;k<120;k++)sim.step()
       return world.items.filter(o=>{
-        const p=o.dynamic&&sim.bodies.get(o.id).translation()
+        const p=o.dynamic&&o!==world.items[this.actor]&&sim.bodies.get(o.id).translation()
         return p&&Math.hypot(p.x-o.pos[0],p.y-o.pos[1],p.z-o.pos[2])>.15
       }).map(o=>({id:o.id,name:o.name}))
     }finally{sim.free()}
@@ -703,7 +705,7 @@ function pick(list,want){
 function searchedText(s,pairs){
   const ranges=s.knobs.filter(k=>!s.untested?.includes(k)).map(k=>k.range)
   return {ranges,pairs,complete:Boolean(s.reachedAll),notReached:(s.untested??[]).map(k=>k.range),
-    held:[...s.frozenParts].map(i=>s.world.items[i].name),sims:s.sims,invalid:s.invalid,skipped:s.skipped,ms:Math.round(performance.now()-s.start)}
+    held:[...s.frozenParts].map(i=>s.world.items[i].name),sims:s.sims,steps:s.steps,invalid:s.invalid,skipped:s.skipped,ms:Math.round(performance.now()-s.start)}
 }
 
 async function fixOrPrevent(s){
