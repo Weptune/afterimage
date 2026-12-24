@@ -67,7 +67,7 @@ for(const w of worlds('train',Number(from),Number(count))){
         const k=list[slot.get(i)]
         k[9]=Math.max(k[9],e[EDGE-2])
         worst=Math.max(worst,Math.hypot(k[0],k[1],k[2])/k[9])
-        if(e[0]*e[EDGE-2]<-.3||e[30])active=true
+        if(e[0]*e[EDGE-2]<-.6||e[30])active=true
       }
       if(!(worst<30))continue
       quiet[active?0:worst>.02?1:2]++
