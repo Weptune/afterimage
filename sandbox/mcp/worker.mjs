@@ -1,0 +1,133 @@
+// Runs the engine off the protocol thread. The server can stop this thread at any time
+// (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
+import { parentPort } from 'node:worker_threads'
+import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+
+const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
+const n = (x, d = 2) => Number(Number(x).toFixed(d))
+const drop = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && !v.length)))
+
+async function handleOf({ id, scene, sentence }) {
+  if (!handles.has(id)) {
+    const { handle } = await build(scene, sentence)
+    if (!handle) throw Error('This world no longer builds. Call build_world again.')
+    if (handles.size >= 20) handles.delete(handles.keys().next().value)
+    handles.set(id, handle)
+  }
+  return handles.get(id)
+}
+
+const rates = p => p.every(Boolean) ? 'works at 120, 240 and 480 Hz' : !p.some(Boolean) ? 'fails at 120, 240 and 480 Hz' : byRate(p)
+const showTests = (h, t) => t.map((x, i) => `${h.lines[i] ?? 'Goal'}: ${x.ok ? 'met' : 'NOT met'} (${x.detail})`)
+const showLaunch = l => drop({ velocity: l.velocity, speed: l.speed, direction_deg: l.direction_deg, up_deg: l.up_deg })
+const SENSITIVE = 'The three timesteps disagree. The answer depends on the timestep, so do not present it as a result.'
+
+const ops = {
+  async build({ id, scene, sentence, detail }) {
+    const b = await build(scene, sentence), h = b.handle
+    if (h && id) handles.set(id, h)
+    const out = drop({
+      ready: b.ok, name: h?.world.name, problems: b.problems,
+      goal: b.goal, checked_as: b.checks, check_written_by: h && (b.checksBy === 'assistant_checks' ? 'you' : b.checksBy === 'parser' ? 'Afterimage' : undefined),
+      claims: b.claims && (b.claims.hasClaims ? `${b.claims.claims.filter(c => c.ok).length} of ${b.claims.claims.length} true` : 'none given'),
+      assumed: b.assumptions?.slice(0, 20).map(a => String(a).slice(0, 200)), notes: b.notes,
+    })
+    if (h) {
+      out.launched = h.world.items[h.actor].id
+      out.parts = h.world.items.length
+      if (detail) {
+        out.measured = (b.claims.claims ?? []).filter(c => c.ok).slice(0, 40).map(c => c.summary)
+        out.layout = h.world.items.slice(0, 60).map(o => `${o.id} | ${o.name} | ${o.kind.toLowerCase()} | centre [${o.pos.map(v => n(v))}] | size [${o.size.map(v => n(v))}]${o.dynamic ? ` | moves, ${o.mass} kg` : ''}`)
+        if (h.world.items.length > 60) out.layout.push(`and ${h.world.items.length - 60} more`)
+      }
+    }
+    return { result: out, scene: h?.scene, built: Boolean(h) }
+  },
+
+  async search({ world, launches, seconds, limit }, progress) {
+    const h = await handleOf(world)
+    const s = await search(h, { launches, seconds, limit, enough: 3, onProgress: progress })
+    const out = {
+      found: s.ok, tried: s.tried, worked_at_120_hz: s.passed120, seconds_simulated: s.seconds,
+      launches: s.works.map(w => ({ ...showLaunch(w), result: rates(w.rates), evidence: showTests(h, w.tests), hits: w.contacts, ...(w.varies.length ? { varies_with_timestep: w.varies } : {}) })),
+    }
+    if (s.stopped) out.stopped_early = s.stopped === 'time limit' ? `time limit, after ${s.tried} of ${s.planned} launches` : `after round with 3 confirmed launches (${s.tried} of ${s.planned} tried)`
+    if (s.withoutLaunch) out.warning = 'The goal is already met with no launch at all. Tell the user: the scene may not test what they meant.'
+    if (!s.ok) {
+      if (s.fragile.length) out.only_at_some_timesteps = s.fragile.slice(0, 3).map(w => ({ ...showLaunch(w), result: rates(w.rates) }))
+      if (s.closest && !s.closest.works120) out.closest_miss = { ...showLaunch(s.closest), evidence: showTests(h, s.closest.tests), hits: s.closest.contacts }
+      out.searched = `speeds ${s.range.speed[0]} to ${s.range.speed[1]} m/s, upward ${s.range.up[0]} to ${s.range.up[1]} m/s, every direction`
+    }
+    return { result: out, launches: s.works.map(w => ({ velocity: w.exact, seconds: w.seconds })) }
+  },
+
+  async plan({ world, pushes, limit }) {
+    const h = await handleOf(world), p = await plan(h, { maxPushes: pushes ?? 3, seconds: Math.min(60, limit ?? 60) })
+    if (!p.available) return { result: { found: false, reason: 'This build has no planner for several pushes.' } }
+    const show = x => x.map(k => ({ at_seconds: n(k.at), velocity: k.vel.map(v => n(v, 3)) }))
+    return { result: drop({
+      found: p.solved, reason: p.reason, pushes: p.solved ? show(p.pushes) : undefined, seconds: p.seconds && n(p.seconds),
+      result: p.solved ? rates(p.checks.map(c => c.pass)) : undefined,
+      near_copies_that_also_work: p.robustness ? `${p.robustness.passed} of ${p.robustness.tried}` : undefined,
+      closest: p.solved ? undefined : p.closest && { pushes: show(p.closest.pushes ?? []), metres_of_path_left: p.closest.remaining == null ? undefined : n(p.closest.remaining) },
+    }) }
+  },
+
+  async whatif({ world, launch, change }) {
+    const h = await handleOf(world), w = await whatIf(h, launch, change)
+    const side = x => ({ result: rates(x.rates), evidence: showTests(h, x.tests), hits: x.contacts })
+    const out = { change: w.change, before: side(w.before) }
+    if (!w.possible) return { result: { ...out, after: null, cannot_compare: w.reason } }
+    Object.assign(out, { after: side(w.after), outcome: { SURVIVED: 'still works', BROKEN: 'stops working', RESCUED: 'starts working', STILL_UNSOLVED: 'fails both times', TIMESTEP_SENSITIVE: 'depends on the timestep' }[w.status], timesteps_agree: w.agrees })
+    if (!w.agrees) out.warning = SENSITIVE
+    if (w.noOp) out.note = 'This change left the world as it was.'
+    else if (w.noEffect) out.note = w.noEffect
+    const name = h.world.items[h.actor].name
+    out.first_difference = w.launchedParts ? `${name} is ${w.launchedParts.apartCm} cm off its earlier path at ${n(w.launchedParts.time)} s (timestep error so far ${w.launchedParts.errorCm} cm).`
+      : w.firstDifference
+      ? `By ${n(w.firstDifference.time)} s ${w.firstDifference.part} is ${w.firstDifference.apartCm} cm from its earlier path. That is the first gap too large to blame on the timestep (${w.thresholdCm} cm).`
+      : `${change.kind === 'move' ? 'Apart from the moved part, nothing' : 'Nothing'} leaves its earlier path by more than the timestep alone could explain (${w.thresholdCm} cm).`
+    out.first_contact_difference = w.firstContactDifference ?? 'Same contacts in the same order.'
+    return { result: out }
+  },
+
+  async flip({ world, launch, property, limit }, progress) {
+    const h = await handleOf(world), f = await flip(h, launch, property, { limit, onProgress: progress })
+    if (!f.baseline) return { result: { found: false, reason: f.reason } }
+    const works = f.baseline[0]
+    const out = {
+      launch_now: rates(f.baseline),
+      properties: f.results.map(r => {
+        const line = { property: r.param, about: r.label, now: `${r.baseline} ${r.unit}`, tested: `${r.range[0]} to ${r.range[1]} ${r.unit}` }
+        const s = r.smallestFlip
+        if (!s) return { ...line, flips: false, why: r.noEffectReason ?? 'Same outcome at every value tested. A narrow flip between test points could be missed.' }
+        const up = s.delta > 0 ? '+' : ''
+        return {
+          ...line, flips: true, at: `${s.flipValue} ${r.unit}`, change: `${up}${s.delta} ${r.unit}`, then: works ? 'stops working' : 'starts working',
+          confirmed_at_all_timesteps: s.confirmed3Rate || s.confirmedBothOuter,
+          ...(s.rateDisagreementBand ? { uncertain_between: `${s.lo} and ${s.hi} ${r.unit}: the timesteps disagree in there` } : { boundary_between: `${s.lo} and ${s.hi} ${r.unit}` }),
+          ...(r.flips.length > 1 ? { other_flips_near: r.flips.slice(1, 5).map(x => n((x.lo + x.hi) / 2, 3)) } : {}),
+        }
+      }),
+    }
+    if (!f.agrees) out.warning = SENSITIVE
+    if (f.untested.length) out.not_tested = `Out of time before: ${f.untested.join(', ')}. Ask for one of them with "property".`
+    return { result: out }
+  },
+
+  async file({ world, launch }) { return { text: await worldFile(await handleOf(world), launch) } },
+}
+
+parentPort.on('message', async ({ job, op, args }) => {
+  try {
+    const value = await ops[op](args, (done, total) => parentPort.postMessage({ job, progress: [done, total] }))
+    parentPort.postMessage({ job, value })
+  } catch (e) {
+    const message = String(e?.message ?? e)
+    // A WebAssembly trap leaves the physics engine unusable. Ask for a new thread.
+    const broken = e instanceof WebAssembly.RuntimeError || /unreachable|recursive use|memory access/.test(message)
+    parentPort.postMessage({ job, error: broken ? 'The physics engine could not handle this world. Check for extreme sizes, masses or speeds.' : message, broken })
+  }
+})
+await ready()
+parentPort.postMessage({ started: true, rates: RATES })
