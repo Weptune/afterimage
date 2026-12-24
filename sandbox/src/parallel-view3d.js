@@ -99,6 +99,9 @@ export class ParallelStage3D {
     this.controlsR.addEventListener('change', () => syncFrom(this.controlsR, this.controlsL))
     this.viewsL = new Map()
     this.viewsR = new Map()
+    this.staticL = []
+    this.staticR = []
+    this.raycaster = new T.Raycaster()
     this.haloL = makeDivergenceHalo()
     this.haloR = makeDivergenceHalo()
     this.liveTrailL = null
@@ -127,9 +130,28 @@ export class ParallelStage3D {
     this.clearStudio(this.studioL, this.viewsL)
     this.clearStudio(this.studioR, this.viewsR)
 
-    const populate = (studio, viewsMap, side, accentHex, otherPath, halo) => {
+    const populate = (studio, viewsMap, staticList, side, accentHex, otherPath, halo) => {
+      staticList.length = 0
+      const focusId = replayData.actorId || side.dynamicIds?.[0] || null
       for (const o of side.items) {
         const v = createView(o, assets)
+        if (!o.dynamic) {
+          // Ensure each static mesh owns its own material so wall fading never leaks across objects!
+          v.traverse(node => {
+            if (!node.isMesh || !node.material) return
+            node.material = Array.isArray(node.material) ? node.material.map(m => m.clone()) : node.material.clone()
+            for (const m of [node.material].flat()) {
+              m.userData = { ...(m.userData || {}), origOpacity: m.opacity ?? 1, origTransparent: Boolean(m.transparent), origDepthWrite: m.depthWrite !== false }
+            }
+          })
+          // Only tall static obstacles/walls (height >= 0.35 m) should fade when occluding the ball; keep floors/thresholds solid
+          if ((o.size?.[1] ?? 0) >= 0.35) staticList.push(v)
+        } else {
+          // Draw dynamic launch ball / actors cleanly through any faded translucent wall
+          const order = o.id === focusId ? 4 : 3
+          v.renderOrder = order
+          v.traverse(node => { if (node.isMesh) node.renderOrder = order })
+        }
         studio.objects.add(v)
         viewsMap.set(o.id, v)
       }
@@ -143,8 +165,8 @@ export class ParallelStage3D {
       return { line: liveLine, path: side.path, accentHex }
     }
 
-    this.liveTrailL = populate(this.studioL, this.viewsL, replayData.orig, 0x2c5cc5, replayData.mod.path, this.haloL)
-    this.liveTrailR = populate(this.studioR, this.viewsR, replayData.mod, 0xd95f18, replayData.orig.path, this.haloR)
+    this.liveTrailL = populate(this.studioL, this.viewsL, this.staticL, replayData.orig, 0x2c5cc5, replayData.mod.path, this.haloL)
+    this.liveTrailR = populate(this.studioR, this.viewsR, this.staticR, replayData.mod, 0xd95f18, replayData.orig.path, this.haloR)
 
     // Frame ONE shared camera + lighting around BOTH worlds' combined bounding box!
     const box = new T.Box3().setFromObject(this.studioL.objects)
@@ -206,6 +228,62 @@ export class ParallelStage3D {
     this.render()
   }
 
+  updateWallOcclusion() {
+    if (!this.data) return
+    const camPos = this.camera.position
+    const focusId = this.data.firstDiv?.bodyId || this.data.actorId || this.data.orig.dynamicIds?.[0]
+    const offsets = [
+      [0, 0, 0], [0, 0.32, 0], [0, -0.22, 0], [0.28, 0, 0], [-0.28, 0, 0], [0, 0, 0.28], [0, 0, -0.28],
+    ]
+    const applyFade = (viewsMap, staticList) => {
+      const targetView = focusId ? viewsMap.get(focusId) : null
+      const occluded = new Set()
+      if (targetView && staticList.length) {
+        const base = targetView.position
+        for (const [ox, oy, oz] of offsets) {
+          const pt = new T.Vector3(base.x + ox, base.y + oy, base.z + oz)
+          const dir = pt.clone().sub(camPos)
+          const dist = dir.length()
+          if (dist < 0.2) continue
+          dir.divideScalar(dist)
+          this.raycaster.set(camPos, dir)
+          this.raycaster.far = Math.max(0.05, dist - 0.12)
+          const hits = this.raycaster.intersectObjects(staticList, true)
+          for (const h of hits) {
+            // Walk up to top-level static view in staticList
+            let cur = h.object
+            while (cur && !staticList.includes(cur)) cur = cur.parent
+            if (cur) occluded.add(cur)
+          }
+        }
+      }
+      for (const v of staticList) {
+        const fade = occluded.has(v)
+        v.traverse(node => {
+          if (!node.isMesh || !node.material) return
+          for (const m of [node.material].flat()) {
+            const origOp = m.userData?.origOpacity ?? 1
+            const origTr = m.userData?.origTransparent ?? false
+            const origDw = m.userData?.origDepthWrite ?? true
+            const nextOp = fade ? 0.16 : origOp
+            const nextTr = fade ? true : origTr
+            const nextDw = fade ? false : origDw
+            if (m.opacity !== nextOp || m.transparent !== nextTr || m.depthWrite !== nextDw) {
+              m.opacity = nextOp
+              m.transparent = nextTr
+              m.depthWrite = nextDw
+              m.needsUpdate = true
+            }
+          }
+          node.renderOrder = fade ? 1 : 0
+        })
+      }
+      return occluded.size
+    }
+    this.fadedCountL = applyFade(this.viewsL, this.staticL)
+    this.fadedCountR = applyFade(this.viewsR, this.staticR)
+  }
+
   render() {
     const wL = Math.max(240, this.canvasL.clientWidth || this.canvasL.width || 420)
     const hL = Math.max(180, this.canvasL.clientHeight || this.canvasL.height || 260)
@@ -213,6 +291,9 @@ export class ParallelStage3D {
     const hR = Math.max(180, this.canvasR.clientHeight || this.canvasR.height || 260)
     this.camera.aspect = wL / hL
     this.camera.updateProjectionMatrix()
+    this.studioL.scene.updateMatrixWorld(true)
+    this.studioR.scene.updateMatrixWorld(true)
+    this.updateWallOcclusion()
     for (const lt of [this.liveTrailL, this.liveTrailR]) {
       lt?.line?.material?.resolution?.set(wL, hL)
     }

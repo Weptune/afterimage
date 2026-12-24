@@ -276,8 +276,10 @@ try{
   await sideBtn.click()
   await page.waitForSelector('#cfReplayPane:not([hidden])',{timeout:30000})
   await page.waitForFunction(()=>!document.querySelector('#cfDivNote').textContent.includes('Computing'),null,{timeout:30000})
+  const metaTxt=await page.innerText('#cfReplayMeta')
   const divTxt=await page.innerText('#cfDivNote')
   const conTxt=await page.innerText('#cfContactNote')
+  assert.match(metaTxt,/Differences under \d+ cm could be simulation error/i,'Side-by-side meta must explain timestep error in plain words')
   assert.match(divTxt,/First divergence:/i)
   assert.match(conTxt,/First contact difference:/i)
   // Verify Div and Hit Δ marker pins do NOT overlap vertically!
