@@ -765,6 +765,18 @@ async function fixOrPrevent(s){
       }
       pool=pool.filter(r=>!r.done).sort((a,b)=>s.value(a.best)-s.value(b.best)).slice(0,Math.ceil(pool.length/2))
     }
+    // Two parts can block together, so that moving either one alone changes nothing. Spend what
+    // is left on random pairs, half of them moves of two parts that the launched object runs into.
+    const hit=new Set(s.baseRows.flatMap(r=>r.hits.map(h=>h[0])))
+    const near=s.knobs.filter(k=>hit.has(k.part)||top.some(t=>t.knob===k)),blocks=near.filter(k=>k.kind==='move'&&hit.has(k.part))
+    const draw=list=>list[Math.floor(s.rng()*list.length)]
+    for(let k=0;k<3*s.maxSims&&near.length>1&&s.found.length<2&&!s.over(.85);k++){
+      const from=k%2&&blocks.length>1?blocks:near,a=draw(from),b=draw(from)
+      if(a===b)continue
+      pairs++
+      const e=await s.score([a,b].map(knob=>({knob,x:knob.lo.map((lo,d)=>lo+s.rng()*(knob.hi[d]-lo))})))
+      if(e?.ok)await settle(e)
+    }
   }
   const options=pick(s.found.sort((a,b)=>a.cost-b.cost),s.want)
   s.phase='Trying slightly different launches'
@@ -848,7 +860,7 @@ export async function designChange(world,actor,goal,launch,options={}){
   const status=r.status??(list.length?'found':stopped?'stopped':'none')
   const aim={fix:'makes this happen',prevent:'stops this',robust:'makes this clearly more reliable'}[s.mode]
   const message=r.message??(list.length?null:stopped?'Stopped before anything was found.':
-    'No change that '+aim+' was found in '+s.sims+' simulations'+(searched.complete?'.':'. '+searched.note)+
+    'No change that '+aim+' was found in '+s.sims+' simulations'+(s.mode==='robust'&&r.before?'. It works now for '+r.before.passed+' of '+r.before.of+' slightly different launches':'')+(searched.complete?'.':'. '+searched.note)+
     ' That does not prove there is none.'+(sensitive.length?' '+sensitive.length+' looked right but gave different answers at different timesteps, so '+(sensitive.length===1?'it is':'they are')+' not offered.':''))
   s.onProgress?.({phase:'Done',done:1,sims:s.sims,found:list.length})
   return {status,mode:s.mode,message,options:list,sensitive,

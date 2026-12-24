@@ -179,7 +179,7 @@ assert.deepEqual(found2.supportedVersions, ['2026-07-28'])
 assert.equal(found2.resultType, 'complete')
 assert.equal(found2._meta['io.modelcontextprotocol/serverInfo'].name, 'afterimage')
 const list = (await s.rpc('tools/list', now)).result
-assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 8)
+assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 9)
 const old = (await s.rpc('tools/list', { _meta: meta('1900-01-01') })).error
 assert(old.code === -32022 && old.data.supported.includes('2026-07-28'))
 assert.equal((await s.rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error.code, -32602)
