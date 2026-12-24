@@ -199,7 +199,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     m.ok = true
     // How many. Each part counts once, and a copy in the same place does not count.
-    const many = info?.many || m.madeOf || (!info && !DEVICES.has(m.noun) && m.claimed && m.count.n === 1 && bodies(m).length > 1) || (info && (info.wall || /platform|stage/.test(m.noun)) && m.count.n === 1 && list.length > 1 && oneSolid(bodies(m))), solid = list.filter(x => x.bodies.length)
+    const many = info?.many || (list.length === 1 && all.length > 1) || m.madeOf || (!info && !DEVICES.has(m.noun) && m.claimed && m.count.n === 1 && bodies(m).length > 1) || (info && (info.wall || /platform|stage/.test(m.noun)) && m.count.n === 1 && list.length > 1 && oneSolid(bodies(m))), solid = list.filter(x => x.bodies.length)
     const distinct = solid.filter((x, i) => !solid.slice(0, i).some(y => { const a = boxOf([x]), b = boxOf([y]); return Math.hypot(...a.center.map((v, k) => v - b.center[k])) < .25 * Math.min(...[0, 1, 2].map(k => Math.min(spanOf(a, k), spanOf(b, k)))) + .005 }))
     const right = distinct.filter(x => fits(ctx, x, m.noun) || drawnAs(x, m.noun) || !NOUNS.has([...nameWords(ctx, x)].find(w => NOUNS.has(w) && !GENERIC.has(w)) ?? ''))
     const same = [...ctx.things.values()].filter(x => !list.some(y => y.id === x.id || y.bodies.some(o => x.bodies.includes(o))) && (headNoun(x) === m.noun || (m.noun === 'ball' && x.bodies[0]?.kind === 'Ball' && x.bodies.length === 1))
@@ -503,6 +503,14 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       return judge('placement', at, n > 2 && Math.min(...r) > .1 && Math.max(...r) <= Math.min(...r) * 1.25 && Math.max(...steps) < 360 / n * 1.6, `a ring ${m2(Math.max(...r))} from its centre`, 'not spread around a circle', p)
     }
     if (kind === 'grid') { const u = l => new Set(l.map(v => Math.round(v * 20))).size; return judge('placement', at, u(xs) > 1 && u(zs) > 1 && u(xs) * u(zs) === n, `${u(xs)} by ${u(zs)}`, 'not a full grid', p) }
+    if (kind === 'triangle' && n === 3) {
+      const [a, b, c] = list.map(o => o.pos), area = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])), long = Math.max(distXZ(a, b), distXZ(b, c), distXZ(a, c))
+      return judge('placement', at, area > .15 * long * long, 'three corners', 'they stand in one line', p)
+    }
+    if (kind === 'triangle') { // bowling pins: 1, 2, 3 and so on along some direction
+      const good = [0, 2].some(k => { const lines = Object.values(list.reduce((g, o) => { const key = Math.round(o.pos[k] * 20); (g[key] ??= []).push(o); return g }, {})).map(x => x.length).sort((a, b) => a - b); return lines.length > 1 && lines.every((v, i) => v === i + 1) })
+      return row('placement', at, good ? 'matches' : 'unchecked', good ? 'rows of 1, 2, 3 and so on' : 'Afterimage could not tell whether this is a triangle', p)
+    }
     row('placement', at, 'unchecked', `Afterimage does not measure a ${kind}`, p)
   }
 
@@ -565,9 +573,13 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     if (f.kind === 'motion') return motion(m, f, list, all, p)
     if (f.kind === 'quality') return quality(m, f, boxes, all, p)
+    if (f.word === 'round' && all.every(o => /^(?:Ball|Cylinder|Cone)$/.test(o.kind))) return row('word', f, 'matches', 'round', p)
+    if (/^(?:identical|same)$/.test(f.word) && all.length > 1 && all.every(o => o.kind === all[0].kind && o.size.every((v, i) => close(v, all[0].size[i])) && close(o.mass ?? 1, all[0].mass ?? 1))) return row('word', f, 'matches', 'the same shape, size and weight', p)
+    if (/^(?:second|other|another|first|third)$/.test(f.word) && read.mentions.some(q => q !== m && sameNoun(q.noun, m.noun))) return
+    if (f.word === 'strong' && ctx.sys.magnets.length && m.family === 'magnet') return row('word', f, Math.max(...ctx.sys.magnets.map(g => Math.abs(g.strength))) >= 15 ? 'matches' : 'unchecked', `${Math.max(...ctx.sys.magnets.map(g => Math.abs(g.strength)))} N`, p)
     if (/^(?:straight|even|neat|level|solid|plain|single|separate|loose|heavy)$/.test(f.word) && (f.word !== 'straight' || m.arrange?.kind === 'row')) return
     { // A material is only a density here. Say yes when it fits.
-      const range = { wooden: [250, 1100], wood: [250, 1100], steel: [6500, 8600], iron: [6500, 8300], metal: [2000, 12000], stone: [1800, 3300], concrete: [1800, 2800], cork: [100, 350], rubber: [800, 1700], plastic: [700, 1700], ice: [850, 950], glass: [2100, 3000] }[f.word]
+      const range = { wooden: [250, 1100], wood: [250, 1100], steel: [6500, 8600], iron: [6500, 8300], metal: [2000, 12000], stone: [1800, 3300], concrete: [1800, 2800], cork: [100, 350], gold: [15000, 20000], rubber: [800, 1700], plastic: [700, 1700], ice: [850, 950], glass: [2100, 3000] }[f.word]
       const per = o => o.density ?? (o.mass ?? 1) / (o.size[0] * o.size[1] * o.size[2] * ({ Ball: Math.PI / 6, Cylinder: Math.PI / 4, Cone: Math.PI / 12, Ramp: .5 }[o.kind] ?? 1))
       if (range && all.every(o => o.dynamic && per(o) >= range[0] && per(o) <= range[1])) return row('word', f, 'matches', `${Math.round(per(all[0]))} kg/m³`, p)
     }
@@ -635,6 +647,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       const along = axis === 0 ? dx > 3 * dz : dz > 3 * dx, over = axis === 0 ? dz > 3 * dx : dx > 3 * dz
       return row('behaviour', path, over ? 'matches' : along ? 'mismatch' : 'unchecked', over ? 'moves across the way of the launch' : along ? 'it moves along the way of the launch, not from side to side' : 'the direction is not clear', p)
     }
+    if (!launched && !all.some(mover) && !joints.length && !/mov|patrol|oscillat|shuttl|travel/i.test(f.text)) return row('behaviour', f, 'unchecked', 'nothing in the scene makes it move by itself', p)
     judge('behaviour', f, launched || all.some(mover) || joints.length > 0, launched ? 'it is the object you launch' : 'moves by itself', 'nothing makes it move', p)
   }
 
@@ -809,7 +822,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     // Ends are judged on the largest part, such as the top of a table or the beam of a seesaw.
     const main = info?.many && b.length > 1 ? b.reduce((x, y) => x.size[0] * x.size[2] >= y.size[0] * y.size[2] ? x : y) : null, bb = main && r.rel !== 'at_last' && r.rel !== 'at_far' ? worldAABB(main) : groupAABB(b)
     const axis = spanOf(bb, 0) >= spanOf(bb, 2) ? 0 : 2, half = spanOf(bb, axis) / 2, mid = (bb.max[axis] + bb.min[axis]) / 2
-    const o = a[0], along = (o.pos[axis] - mid) / Math.max(half, .01), from = ctx.actor ? Math.sign(mid - ctx.actor.pos[axis]) || 1 : 1
+    const o = r.rel === 'at_middle' && a.length > 1 ? { ...a[0], pos: groupAABB(a).center } : a[0], along = (o.pos[axis] - mid) / Math.max(half, .01), from = ctx.actor ? Math.sign(mid - ctx.actor.pos[axis]) || 1 : 1
     if (r.rel === 'at_middle') return { ok: Math.abs(along) < .25 && Math.abs(o.pos[2 - axis] - (bb.max[2 - axis] + bb.min[2 - axis]) / 2) < Math.max(.3, spanOf(bb, 2 - axis) * .15), detail: `${m2(Math.abs(o.pos[axis] - mid))} from the middle` }
     if (r.rel === 'at_edge') {
       const near = Math.min(...[0, 2].flatMap(k => [Math.abs(o.pos[k] - bb.min[k]), Math.abs(bb.max[k] - o.pos[k])]))
@@ -838,6 +851,11 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     if (d.floor || d.rel === 'above' || d.rel === 'below') {
       if (!a.length) return row('distance', d, 'unchecked', 'no solid part to measure', p)
       if (!d.floor && !things(d.b).some(x => x.bodies.length)) return row('distance', d, 'unchecked', 'it is not clear what this is measured from', p)
+      const ring = d.floor && list.flatMap(x => x.openings).find(q => q.axis === 1)
+      if (d.floor && (ring || (a.every(o => !o.dynamic) && Math.min(...a.map(lowest)) < .05))) { // the rim of a hoop, or the top of something that stands
+        const v = ring ? ring.plane : boxOf(list).max[1], ok = close(v, d.value, .06, .08)
+        return row('distance', d, ok ? 'matches' : ring && !close(v, d.value, .12, .15) ? 'mismatch' : 'unchecked', `${ring ? 'the opening' : 'its top'} is at ${m2(v)}, wanted ${m2(d.value)}`, { ...p, measured: v, wanted: d.value })
+      }
       const up = d.floor ? Math.min(...a.map(lowest)) : d.rel === 'above' ? boxOf(list).min[1] - boxOf(things(d.b)).max[1] : boxOf(things(d.b)).min[1] - boxOf(list).max[1]
       const centre = d.floor ? boxOf(list).center[1] : Math.abs(boxOf(list).center[1] - boxOf(things(d.b)).center[1])
       return judge('distance', d, close(up, d.value, .06, .08) || close(centre, d.value, .06, .08), `${m2(up)} ${d.rel ?? 'above the floor'}`, `measured ${m2(up)}, wanted ${m2(d.value)}`, { ...p, measured: up, wanted: d.value })
@@ -1026,12 +1044,16 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
   if (aloft.length && ctx.world.floor !== false) row('placement', { text: aloft[0].name }, 'unchecked', `a fixed part that hangs in the air, ${m2(gapUnder(ctx, aloft[0]))} above what is under it`)
   const extras = [...new Set(spare.map(x => x.bodies[0].name.replace(/ \d+$/, '')))]
   for (const u of read.unread) row('word', u, 'unchecked', `Afterimage does not measure "${u.text}"`)
-  // A "no" needs words that were understood. Next to a word that was not, it is only "not checked".
+  // A "no" needs words that were understood. Where a thing is, or that it is missing, depends on the whole clause,
+  // so one odd word in the clause turns that into "not checked". A size only depends on the words next to it.
   const odd = new Set(read.unread.filter(u => u.word === undefined).flatMap(u => Array.from({ length: u.to - u.from }, (_, i) => u.from + i)))
+  const stop = i => /^[.,;:()]$/.test(read.tokens[i]?.t ?? '.') || read.tokens[i].t === 'and'
   for (const r of rows) if (r.status === 'mismatch' && r.from != null && /^(?:placement|distance|size|behaviour|angle|object)$/.test(r.kind)) {
+    let a = r.from - 1, b = r.to
+    if (/^(?:placement|distance)$/.test(r.kind) || /^nothing in the scene is/.test(r.detail)) { while (a > 0 && !stop(a)) a--; while (b < read.tokens.length && !stop(b)) b++ }
     let near = false
-    for (let i = r.from - 1; i <= r.to; i++) near ||= odd.has(i)
-    if (near) Object.assign(r, { status: 'unchecked', detail: `${r.detail}. Afterimage did not understand the words next to it` })
+    for (let i = a; i <= b; i++) near ||= odd.has(i)
+    if (near) Object.assign(r, { status: 'unchecked', detail: `${r.detail}. Afterimage did not understand the words around it` })
   }
   return { rows, bound, extras, spare, goalWords }
 }
