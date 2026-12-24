@@ -183,10 +183,22 @@ try{
     assert.equal(await v.text('answerTitle'),'Found a way',name)
     const n=await page.locator('.whatIf>button').count()
     assert(n>0,name+' needs a what-if')
+    // At frame 80 the crate is rotated far enough that mixing its live
+    // orientation with its original position would stretch the rope.
+    if(name==='Snap the rope'){
+      await page.locator('#seek').evaluate(s=>{s.value=80;s.dispatchEvent(new Event('input'))})
+    }
     await page.locator('.whatIf>button').first().click()
     await page.waitForFunction(()=>!/Replaying/.test(document.querySelector('.whatIf>p').textContent))
     const said=await page.innerText('.whatIf>p')
     assert.doesNotMatch(said,/Could not test/,name)
+    if(name==='Snap the rope'){
+      assert.match(said,/No longer works/)
+      await page.locator('#seek').evaluate(s=>{s.value=s.max;s.dispatchEvent(new Event('input'))})
+      await page.locator('.whatIf>button').first().click()
+      await page.waitForFunction(()=>!/Replaying/.test(document.querySelector('.whatIf>p').textContent))
+      assert.equal(await page.innerText('.whatIf>p'),said,'Replay time must not affect the intervention')
+    }
     console.log(' ',name,'|',(await v.text('answerCount')).split('.')[0],'|',await page.innerText('.whatIf>button'),said)
     await page.click('#homeBtn')
   }

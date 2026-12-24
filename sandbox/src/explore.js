@@ -8,7 +8,7 @@ import { GoalPanel } from './goal-panel.js'
 import { RapierBackend,localProposals } from './proposal.js'
 import { previewLaunches,checkPlan,findFirst,screenReason } from './gpu-screen.js'
 import { guidedStart,scorePacket,selectGuided } from './guided-proposals.js'
-import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText,diffPreflightIssues } from './counterfactual.js'
+import { createSim,defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveEntry,finalizeObjectiveComparison,buildInterventions,prepareSingleIntervention,finalizeInterventionRun,worldFingerprint,remapGoalText,diffPreflightIssues } from './counterfactual.js'
 import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
 import { findFirstContactDifference } from './compare-replay.js'
 import { ParallelStage3D } from './parallel-view3d.js'
@@ -1044,12 +1044,7 @@ export class Explorer {
     const sel=this.chosen!=null?this.chosen:(passing[0]??this.rows.find(r=>r.id!==0)??this.rows[0])
     const ivs=buildInterventions(this.world,actorIdx)
     const origComp=compileScenario(goalText,{engine:'rapier',world:this.world,actor:actorIdx})
-    const sim=new Simulation(this.world,this.app.assets,this.app.views)
-    let origFrozen
-    try{
-      origFrozen=freeze(sim,this.world,actorIdx)
-      origFrozen.goal=origComp.goal
-    }finally{sim.free()}
+    const origFrozen={...this.frozen,goal:origComp.goal}
     $('cfWorldProgress').hidden=false
     $('cfWorldProgress').textContent='Checking baseline launch '+label(sel.id)+' at 120 / 240 / 480 Hz…'
     const w=this.cfWorker()
@@ -1207,7 +1202,7 @@ export class Explorer {
       let comp
       try{comp=compileScenario(goalText,{engine:'rapier',world:mod,actor:actorIdx})}
       catch{return {value,unavailable:true}}
-      const sim=new Simulation(mod,this.app.assets,this.app.views)
+      const sim=createSim(mod,this.app.assets)
       let f
       try{f=freeze(sim,mod,actorIdx);f.goal=comp.goal}finally{sim.free()}
       const reqId=++reqSeq
@@ -1336,12 +1331,10 @@ export class Explorer {
     $('cfDivNote').textContent='Computing divergence & timestep error…'
     $('cfContactNote').textContent='Comparing contact timelines…'
     const origComp=compileScenario(goalText,{engine:'rapier',world:this.world,actor:actorIdx})
-    const origSim=new Simulation(this.world,this.app.assets,this.app.views)
-    let origFrozen
-    try{origFrozen=freeze(origSim,this.world,actorIdx);origFrozen.goal=origComp.goal}finally{origSim.free()}
+    const origFrozen={...this.frozen,goal:origComp.goal}
     const actorId=this.world.items[actorIdx].id
     const modActorIdx=Math.max(0,modWorld.items.findIndex(o=>o.id===actorId))
-    const modSim=new Simulation(modWorld,this.app.assets,this.app.views)
+    const modSim=createSim(modWorld,this.app.assets)
     let modFrozen
     try{
       modFrozen=freeze(modSim,modWorld,modActorIdx)
