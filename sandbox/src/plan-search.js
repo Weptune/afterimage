@@ -4,8 +4,9 @@
 //     solved,      true only if the whole plan, replayed from the start, passes at 120, 240 and 480 Hz
 //     pushes,      [{vel:[x,y,z], at}]  at = s from the start. vel replaces the actor's velocity (m/s).
 //                  Empty unless solved. The best failed plan is in closest.
-//     seconds,     length of the plan. Goals are checked at this time, always stepSeconds after the last push.
+//     seconds,     length of the plan. Goals are checked at this time, at least stepSeconds after the last push.
 //     checks,      [{hz, pass, tests:[{pass, detail}]}] for the three replays
+//     oddness,     0 when every push goes where it points and nothing is bounced off. See oddness().
 //     robustness,  {tried, passed}: near copies of the plan (about 1.5% different) that also pass at 120 Hz
 //     closest,     {pushes, seconds, remaining, checks} the plan that got furthest. remaining = metres of open path
 //                  left, or null if there is no open path
@@ -688,6 +689,35 @@ function pathLeft(space,stages,run,p){
   return total
 }
 
+// ---- How odd a plan looks ----
+
+// A push should send the actor where it points. 0 is a straight push that meets nothing. Each sharp turn that
+// no push explains adds 1, a push that sends the actor the opposite way adds 2, and so does one straight down.
+// path holds [x,y,z] every 1/30 s from the start.
+export function oddness(path,pushes){
+  const n=path.length/3,at=i=>[path[i*3],path[i*3+1],path[i*3+2]],due=pushes.map(p=>Math.round(p.at*30))
+  let odd=0
+  due.forEach((from,k)=>{
+    const [x,y,z]=pushes[k].vel,to=Math.min(n-1,from+15,due[k+1]??Infinity)
+    if(to<=from)return
+    const a=at(from),b=at(to),flat=Math.hypot(x,z),speed=Math.hypot(x,y,z)
+    const dx=b[0]-a[0],dz=b[2]-a[2],moved=Math.hypot(dx,dz)
+    if(speed>.05&&y<0)odd+=2*-y/speed
+    // A push this weak is a brake, not a push.
+    if(speed<.3)odd+=1
+    if(flat>.05)odd+=moved>.02?1-(dx*x+dz*z)/(moved*flat):1
+  })
+  // Turns over 1/10 s, so that one bounce counts once.
+  for(let i=3;i+3<n;i++){
+    if(due.some(d=>Math.abs(d-i)<=3))continue
+    const a=at(i-3),b=at(i),c=at(i+3),u=[b[0]-a[0],b[2]-a[2]],v=[c[0]-b[0],c[2]-b[2]]
+    const p=Math.hypot(...u),q=Math.hypot(...v)
+    if(p<.05||q<.03||(u[0]*v[0]+u[1]*v[1])/(p*q)>.8)continue
+    odd+=1;i+=5
+  }
+  return odd
+}
+
 // ---- The search ----
 
 const effects=new Set(['move','topple','offSupport','onSurface','on','near','inside','travel','rise','afterEvent','chain','crossGap'])
@@ -778,13 +808,13 @@ export async function planPushes(world,goal,options={}){
     for(let i=0;i<line.length;i++)if(space.clear(node.p,line[i])||i<2)seen=i
     return node.aims={line,seen}
   }
-  const heading=(h,s,y)=>[Math.cos(h)*s,clip(y,limits.down,limits.up),Math.sin(h)*s]
+  const heading=(h,s,y,low=limits.down)=>[Math.cos(h)*s,clip(y,low,limits.up),Math.sin(h)*s]
   function propose(node){
     const n=node.tries++,mode=n%8,{line,seen}=aims(node)
     if(node.good.length&&(mode===3||mode===6)){
       const [x,y,z]=node.good[Math.floor(rng()*Math.min(4,node.good.length))].vel
       const f=.02+.13*rng()
-      return heading(Math.atan2(z,x)+(rng()-.5)*2*f,clip(Math.hypot(x,z)*(1+(rng()-.5)*2*f),0,limits.max),y+(rng()-.5)*2*f*3)
+      return heading(Math.atan2(z,x)+(rng()-.5)*2*f,clip(Math.hypot(x,z)*(1+(rng()-.5)*2*f),0,limits.max),y+(y?(rng()-.5)*2*f*3:0),node.low)
     }
     if(line.length&&mode!==2&&mode!==5){
       const i=mode===0?seen:Math.floor(Math.max(1,seen+1)*(1-rng()*rng()))
@@ -801,7 +831,14 @@ export async function planPushes(world,goal,options={}){
       return heading(h,Math.min(limits.max,1.4*d/wait*(.75+.75*rng()*(mode===4?2:1))),0)
     }
     const j=node.offset+n
-    return heading(2*Math.PI*halton(j,3),limits.max*halton(j,2),rng()<.5?0:limits.down+(limits.up-limits.down)*halton(j,5))
+    return heading(2*Math.PI*halton(j,3),limits.max*halton(j,2),rng()<.5?0:node.low+(limits.up-node.low)*halton(j,5),node.low)
+  }
+  const below=new R.Ray({x:0,y:0,z:0},{x:0,y:-1,z:0})
+  function supported(run){
+    const p=run.actor.translation();below.origin=vec(arr(p))
+    run.world.updateSceneQueries?.()
+    const reach=halfExtents(frozen.actorKind??'Ball',frozen.actorHalf,run.actor.rotation())[1]+.03
+    return Boolean(run.world.castRay(below,reach,true,undefined,undefined,undefined,run.actor))
   }
   function node(run,seen,pushes,path){
     const left=seen.stages,fields=new Map()
@@ -810,7 +847,9 @@ export async function planPushes(world,goal,options={}){
       fields.set(s.key,{d:f.d,empty:f.empty,center:f.center,where:s.bodies?.length===1?arr(run.world.getCollider(frozen.colliders[s.bodies[0]][0]).translation()):null})
     }
     stats.snapshots++
-    return {saved:run.save(),p:seen.p,value:seen.value,stages:left.length,left,fields,pushes,tries:0,good:[],
+    // Pushing something down into what it rests on does nothing useful.
+    const resting=Math.abs(run.actor.linvel().y)<.15&&supported(run)
+    return {low:resting?0:limits.down,odd:oddness(run.s.path,pushes),saved:run.save(),p:seen.p,value:seen.value,stages:left.length,left,fields,pushes,tries:0,good:[],
       at:run.at,offset:1+Math.floor(rng()*400),n:nodes++,remaining:seen.remaining}
   }
   // One push from a saved state. It is run to stepSeconds, and each wait on the way is a possible next state.
@@ -855,21 +894,21 @@ export async function planPushes(world,goal,options={}){
         if(calm&&!frozen.rules&&run.moving.every(b=>b.isSleeping()))break
       }
       const pass=run.score().pass
-      return {pass,low,vel,pushes,plan:{pushes,seconds:start/HZ+stepSeconds}}
+      return {pass,low,vel,pushes,odd:pass?oddness(run.s.path,pushes):0,plan:{pushes,seconds:start/HZ+stepSeconds}}
     }finally{run.free()}
   }
   const nudge=(plan,size)=>({...plan,pushes:plan.pushes.map(p=>{
     const s=Math.max(.3,Math.hypot(...p.vel))*size
     return {at:p.at,vel:p.vel.map(v=>Math.fround(v+(rng()+rng()+rng()-1.5)*1.15*s))}
   })})
-  function confirm(plan){
+  function confirm(plan,odd){
     stats.passed120++
     const checks=checkPlan(frozen,plan,{counter,stopEarly:true})
     if(checks.length===3&&checks.every(c=>c.pass)){
       const tried=6
       let passed=0
       for(let i=0;i<tried&&!signal?.aborted;i++)passed+=replayPlan(frozen,nudge(plan,.015),{counter}).score.pass
-      confirmed.push({plan,checks,robustness:{tried,passed}})
+      confirmed.push({plan,checks,robustness:{tried,passed},odd})
       return true
     }
     stats.ratesDisagree++
@@ -892,12 +931,16 @@ export async function planPushes(world,goal,options={}){
     const share=enclosed?.15:1
     const over=()=>spent()||elapsed()>=seconds*share||counter.steps>=maxSteps*share
     let foundAt=null
-    const enough=()=>confirmed.length&&(confirmed.some(c=>c.robustness.passed===c.robustness.tried)||
-      confirmed.length>=4||elapsed()-foundAt.time>Math.min(6,seconds*.1)||counter.steps-foundAt.steps>Math.min(2e5,maxSteps*.1))
+    // The first plan that works is often an odd one. Spend a little longer on a plain one.
+    const sound=c=>c.robustness.passed>=c.robustness.tried-1
+    const score=c=>c.odd+.5*c.plan.pushes.length+(sound(c)?0:10)
+    const plainest=()=>confirmed.reduce((a,b)=>score(b)<score(a)?b:a)
+    const enough=()=>confirmed.length&&(confirmed.some(c=>sound(c)&&c.odd<.35)||
+      elapsed()-foundAt.time>Math.min(15,seconds*.25)||counter.steps-foundAt.steps>Math.min(1.2e6,maxSteps*.25))
     search:for(let pass=0;;pass++){
       for(let depth=0;depth<maxPushes;depth++){
         const list=archive[depth]
-        const rank=n=>n.value+scale*.012*n.tries
+        const rank=n=>n.value+scale*(.012*n.tries+(foundAt?.12*n.odd:0))
         const width=depth===0?1:6
         const beam=[...list].sort((a,b)=>rank(a)-rank(b)||a.n-b.n).slice(0,width)
         for(const from of beam){
@@ -910,12 +953,15 @@ export async function planPushes(world,goal,options={}){
             from.good.sort((a,b)=>a.low-b.low)
             from.good.length=Math.min(6,from.good.length)
             if(result.pass){
-              let ok=confirm(result.plan)
+              // Once there is a plan, only a plainer one is worth checking.
+              if(foundAt&&result.odd+.5*result.plan.pushes.length>=score(plainest())-.05)continue
+              let ok=confirm(result.plan,result.odd)
               // The rates disagree. Look for a sturdier plan close by.
               for(let k=0;!ok&&k<8&&!over();k++){
                 await rest(depth+1)
                 const near=nudge(result.plan,.01+.008*k)
-                if(replayPlan(frozen,near,{counter}).score.pass)ok=confirm(near)
+                const row=replayPlan(frozen,near,{counter})
+                if(row.score.pass)ok=confirm(near,oddness(row.path,near.pushes))
               }
               if(ok&&!foundAt){foundAt={time:elapsed(),steps:counter.steps};stats.firstSolvedSteps=counter.steps}
             }
@@ -923,7 +969,38 @@ export async function planPushes(world,goal,options={}){
         }
       }
     }
-    confirmed.sort((a,b)=>b.robustness.passed-a.robustness.passed||a.plan.pushes.length-b.plan.pushes.length)
+    // Tidy the best plan: leave out pushes it does not need, then try small changes that make it plainer.
+    if(confirmed.length&&!signal?.aborted){
+      const until=elapsed()+Math.min(8,seconds*.15),stepsLeft=counter.steps+Math.min(6e5,maxSteps*.15)
+      const time=()=>!signal?.aborted&&elapsed()<until&&counter.steps<stepsLeft
+      const attempt=plan=>{
+        const row=replayPlan(frozen,plan,{counter})
+        if(!row.score.pass)return false
+        const odd=oddness(row.path,plan.pushes),now=plainest()
+        if(odd+.5*plan.pushes.length>=score(now)-.02)return false
+        return confirm(plan,odd)&&plainest().plan===plan
+      }
+      for(let again=true;again&&time();){
+        again=false
+        const {plan}=plainest()
+        for(let k=plan.pushes.length-1;k>=0&&plan.pushes.length>1&&!again&&time();k--){
+          await rest(plan.pushes.length)
+          const pushes=plan.pushes.filter((_,i)=>i!==k)
+          // The first push always starts the plan.
+          if(k)again=attempt({...plan,pushes})
+        }
+      }
+      for(let k=0;k<160&&time()&&plainest().odd>.15;k++){
+        await rest(maxPushes)
+        const {plan}=plainest(),which=Math.floor(rng()*plan.pushes.length),size=[.04,.12,.35][k%3]
+        attempt({...plan,pushes:plan.pushes.map((p,i)=>{
+          if(i!==which)return p
+          const [x,y,z]=p.vel,turn=(rng()-.5)*2*size,grow=1+(rng()-.5)*2*size,h=Math.atan2(z,x)+turn,f=Math.min(limits.max,Math.hypot(x,z)*grow)
+          return {at:p.at,vel:[Math.cos(h)*f,Math.abs(y)<.3||k%5===0?0:y*(1+(rng()-.5)*size),Math.sin(h)*f].map(Math.fround)}
+        })})
+      }
+    }
+    confirmed.sort((a,b)=>score(a)-score(b))
     const winner=confirmed[0]
     const near=winner?.plan??fragile[0]?.plan??(best.pushes.length?{pushes:best.pushes,seconds:best.seconds}:null)
     const checks=winner?.checks??(near?checkPlan(frozen,near,{counter}):[])
@@ -937,7 +1014,7 @@ export async function planPushes(world,goal,options={}){
       :enclosed?'Fixed or forbidden objects leave no open path for the actor on a '+cm+' cm grid, and '+stats.rollouts+' pushes found no way either.'
       :'No plan of up to '+count(maxPushes)+' passed in this budget. The closest got to about '+short(mm)+' m of open path from the goal. This does not prove that no plan exists.'
     return {solved:Boolean(winner),pushes:winner?.plan.pushes??[],seconds:near?.seconds??0,checks,
-      robustness:winner?.robustness??null,closest:near&&{pushes:near.pushes,seconds:near.seconds,remaining:winner?0:best.stuck?null:short(mm),checks},
+      robustness:winner?.robustness??null,oddness:winner?short(winner.odd):null,closest:near&&{pushes:near.pushes,seconds:near.seconds,remaining:winner?0:best.stuck?null:short(mm),checks},
       reason,enclosed,stats}
   }finally{space.free()}
 }
