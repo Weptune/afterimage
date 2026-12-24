@@ -1,5 +1,6 @@
 import { unlink } from './context.js'
 import { syncLiveApertures } from './apertures.js'
+import { effectLists,validateEffects,validateJoint,compileEffects,bindEffects,drawEffects } from './effects.js'
 // Data only. All references are stable body ids, never render nodes or solver handles.
 const vector=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=10000)
 const axis=v=>vector(v)&&Math.abs(Math.hypot(...v)-1)<1e-5
@@ -14,19 +15,21 @@ export function validateSystems(scene){
   }
   const s=scene.systems
   if(s===undefined)return
-  if(!s||Object.keys(s).some(k=>!lists.includes(k))||
-    lists.some(k=>!Array.isArray(s[k])||s[k].length>(k==='fields'?32:1500)))
+  const present=[...lists,...effectLists.filter(k=>s?.[k]!==undefined)]
+  if(!s||Object.keys(s).some(k=>!present.includes(k))||
+    present.some(k=>!Array.isArray(s[k])||s[k].length>(k==='fields'?32:1500)))
     throw Error('Unknown or invalid world systems. Check joints, fields and agents.')
   const ids=new Set()
-  for(const k of lists)for(const rule of s[k]){
+  for(const k of present)for(const rule of s[k]){
     if(!rule||typeof rule.id!=='string'||!rule.id||ids.has(rule.id))throw Error('Missing or duplicate system ID.')
     ids.add(rule.id)
   }
   for(const j of s.joints){
     const a=bodies.get(j.a),b=bodies.get(j.b)
     if(!a||!b||a===b||!(a.dynamic||b.dynamic))throw Error('A joint needs two different bodies, including one dynamic body.')
-    if(!vector(j.anchorA)||!vector(j.anchorB)||!(j.type==='spherical'||j.type==='hinge'&&axis(j.axis)))
-      throw Error('Expected a spherical joint or a hinge with a unit axis and two local anchors.')
+    if(!vector(j.anchorA)||!vector(j.anchorB)||!(['spherical','fixed'].includes(j.type)||['hinge','slider'].includes(j.type)&&axis(j.axis)&&(j.axisB===undefined||axis(j.axisB))))
+      throw Error('Expected a spherical or fixed joint, or a hinge or slider with a unit axis and two local anchors.')
+    validateJoint(j)
   }
   for(const f of s.fields){
     if(f.type!=='acceleration'||typeof f.enabled!=='boolean'||!vector(f.center)||!vector(f.size)||
@@ -53,6 +56,7 @@ export function validateSystems(scene){
     }
     controlled.add(c.body)
   }
+  validateEffects(scene,bodies)
 }
 
 export function removeBody(scene,id){
@@ -63,15 +67,19 @@ export function removeBody(scene,id){
   if(!s)return
   s.joints=s.joints.filter(j=>j.a!==id&&j.b!==id)
   s.agents=s.agents.filter(c=>c.body!==id&&c.target!==id)
+  if(s.links)s.links=s.links.filter(l=>l.a!==id&&l.b!==id)
+  if(effectLists.some(k=>s[k]))drawEffects(scene)
 }
 
 // Compile once for a particular body order. Only indices and numbers cross workers.
 export function motionRules(scene){
   const fields=scene.systems?.fields.filter(f=>f.enabled)??[]
   const agents=scene.systems?.agents??[]
-  if(!fields.length&&!agents.length)return null
   const index=new Map(scene.items.map((o,i)=>[o.id,i]))
+  const effects=compileEffects(scene,index)
+  if(!fields.length&&!agents.length&&!effects)return null
   return {
+    ...(effects?{effects}:{}),
     gravity:scene.gravity,
     fields,
     agents:agents.map(c=>c.type==='follow'
@@ -94,9 +102,11 @@ export function bindMotion(rules,bodies){
   // forces leaking into later ticks, rewind branches or alternate integration rates.
   const commands=new Float64Array(agents.length)
   let elapsed=0
-  return (dt,time)=>{
+  const effects=rules.effects?bindEffects(rules,bodies,gravity):null
+  const motion=(dt,time)=>{
     const t=time!==undefined?time:elapsed
     elapsed=t+dt
+    effects?.begin(dt,t)
     for(const [i,c] of agents.entries()){
       if(c.type==='follow'){
         const gap=c.target.translation()[c.key]-c.body.translation()[c.key]
@@ -126,5 +136,8 @@ export function bindMotion(rules,bodies){
       impulse[c.key]=c.body.mass()*dt*commands[i]
       c.body.applyImpulse(impulse,true)
     }
+    effects?.act(dt)
   }
+  motion.effects=effects
+  return motion
 }

@@ -15,6 +15,41 @@ const movePattern=new RegExp('^(.+?) (?:by )?(?:at least )?'+number+unit+'$')
 const hitPattern=/^(?:hit|hits|hitting|touch|touches|touching|reach|reaches|strike|strikes|contact|contacting|collide with|collides with|bounce off|bounces off|bump into|knock into) (.+)$/
 const avoidPattern=/^(?:avoid|avoiding|miss|misses|skip|do not hit|don't hit|stay clear of|steer clear of|without|never hit) (?:(?:hitting|touching|striking|contacting|colliding with|bumping into|hit|touch) )?(.+)$/
 function fail(message){throw Error(message)}
+const effectLabel=o=>o.name??({rope:'rope',spring:'spring',hinge:'hinge',slider:'slider',fixed:'joint',spherical:'joint'}[o.type]??o.id)
+// Goals about ropes and joints. `targets` lists the bodies to aim the search at.
+function brokenRule(world,ids,actor,extra={}){
+  const s=world.systems??{},all=[...(s.links??[]),...(s.joints??[])],index=new Map(world.items.map((o,i)=>[o.id,i]))
+  const rows=ids.map(id=>all.find(o=>o.id===id))
+  for(const o of rows){
+    if(o.breakForce===undefined&&o.breakTorque===undefined&&!(s.triggers??[]).some(t=>t.do.some(d=>d.action==='break'&&d.target===o.id)))
+      fail('The '+effectLabel(o)+' has no break limit, so it can never break. Give it a breakForce in newtons.')
+  }
+  const targets=[...new Set(rows.flatMap(o=>[index.get(o.a),index.get(o.b)]))].filter(i=>i!==actor&&world.items[i].dynamic)
+  return {kind:'broken',links:ids,label:rows.length===1?effectLabel(rows[0]):'any of '+rows.length+' joints',count:1,targets,...extra}
+}
+function waterRule(world,kind,subject,actor){
+  const volumes=world.systems?.water??[]
+  if(!volumes.length)fail('This world has no water, so nothing can '+(kind==='floats'?'float':'sink')+'.')
+  if(!world.items[subject].dynamic)fail(world.items[subject].name+' is fixed and cannot '+(kind==='floats'?'float':'sink')+'.')
+  // The search aims at bodies, so send the launch object towards whatever is nearest the water.
+  const far=o=>Math.hypot(...o.pos.map((v,k)=>v-volumes[0].center[k]))
+  const mark=world.items.map((_,i)=>i).filter(i=>i!==actor).sort((a,b)=>far(world.items[a])-far(world.items[b]))[0]
+  return {kind,subject,targets:subject!==actor?[subject]:mark===undefined?[]:[mark],water:{center:volumes[0].center,size:volumes[0].size}}
+}
+function findLinks(world,text){
+  const s=world.systems??{},all=[...(s.links??[]),...(s.joints??[])],q=bare(text)
+  const named=all.filter(o=>o.id===text||norm(o.id)===q||o.name&&bare(o.name)===q)
+  if(named.length)return named.map(o=>o.id)
+  const pins=all.filter(o=>norm(o.id).startsWith(q+' pin '))
+  if(pins.length)return pins.map(o=>o.id)
+  const word=q.replace(/s$/,''),types={rope:['rope'],string:['rope'],cord:['rope'],cable:['rope'],spring:['spring'],hinge:['hinge'],
+    joint:['hinge','spherical','fixed','slider'],weld:['fixed'],glue:['fixed'],bond:['fixed']}[word]
+  const found=types?all.filter(o=>types.includes(o.type)):word==='chain'?all.filter(o=>/ pin \d+$/.test(norm(o.id))):[]
+  if(!found.length)return null
+  if(found.length>1&&word!=='chain'&&!q.endsWith('s'))
+    fail('Which “'+text+'”? There are '+found.length+': '+found.slice(0,4).map(effectLabel).join(', ')+'.')
+  return found.map(o=>o.id)
+}
 function color(hex){
   if(!hex)return ''
   const [r,g,b]=hex.slice(1).match(/../g).map(s=>parseInt(s,16))
@@ -269,8 +304,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     const isPlural=/^(?:obstacles|walls|rails|targets|dominoes|dominos|bumpers|pins|blocks|boxes|balls|cups|mugs|cones|books|bottles|crates|cans)$/.test(rhs)
     text=(isPlural?'hit any ':'hit ')+rhs
   }
-  const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|cross|leap|finish|end|land|roll|stop|drop|slide) .+)$/)
-  if(prefix){
+  const prefix=text.match(/^(?:use|launch|send|throw|roll|fire|shoot|make|get|have) (.+?) (?:to |so (?:it|that it) )?((?:hits?|reach(?:es)?|touch(?:es)?|collides?|bounce|strike|knock|topple|move|push|avoid|travel|fly|rise|jump|cross|leap|finish|end|land|roll|stop|drop|slide|snap|break|tear|sever|float|sink) .+|float|sink)$/)
+  if(prefix&&!/^(?:make|get|have|keep) .+? (?:float|sink)/.test(text)){
     if(withActor)fail('Use a single launch object.')
     setActor(prefix[1])
     text=prefix[2]
@@ -279,7 +314,7 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(withActor)fail('Use a single launch object.')
     setActor(subject)
     text='hit '+destination
-  }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|cross|leap|clear|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go|drop|slide|swing|shove) /.test(text)){
+  }else if(!/^(?:hit|strike|avoid|move|knock|topple|push|displace|touch|reach|bounce|collide|travel|jump|cross|leap|clear|roll|fly|finish|end|land|stop|come|rise|tip|bump|miss|skip|do|don't|stay|steer|without|never|contact|go|drop|slide|swing|shove|snap|break|tear|sever|float|sink|keep) /.test(text)){
     const subject=text.match(/^(.+?) (?:should |must |to )?((?:hits?|touch(?:es)?|reaches|collides|knock|avoid|move|finish|travel|rise|jump|cross|end|land|stop|drop|slide) .+)$/)
     if(subject){setActor(subject[1]);text=subject[2]}
   }
@@ -336,7 +371,20 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     if(viaMatch){clauseViaRaw=viaMatch[1].trim();part=part.slice(0,viaMatch.index).trim()}
     let rule,match
     let pendingChain=null
-    if((match=/^(?:finish|end up|end|land|stop|come to rest|stay) inside (?:the )?(.+)$/.exec(part))){
+    if((match=/^(?:(?:finish|end|end up|stay|be left) )?(float|afloat|floating|sink|sunk|submerged|under ?water)(?: (?:in|on|to|at|under) .+)?$/.exec(part))||
+       (match=/^(?:make |keep |get |leave )?(.+?) (?:to |should |must |end up |finish )?(floats?|floating|afloat|sinks?|sunk|submerged|under ?water)(?: (?:in|on|to|at|under) .+)?$/.exec(part))||
+       (match=/^(sink|float) (.+)$/.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      if(deadline!==undefined)fail('Use a positive time limit with a hit.')
+      const word=match[2]===undefined||/^(sink|float)$/.test(match[1])?match[1]:match[2]
+      const who=match[2]===undefined?null:word===match[1]?match[2]:match[1]
+      rule=waterRule(world,/^(?:float|afloat)/.test(word)?'floats':'sinks',who&&!/^(?:it|itself)$/.test(who)?resolve(who):actor,actor)
+    }else if((match=/^(?:snap|break|tear|sever) (.+)$/.exec(part))){
+      if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
+      const every=/^(?:all|both) /.test(match[1]),ids=findLinks(world,match[1].replace(/^(?:all|both|any) (?:of )?/,''))
+      if(!ids)fail('No rope, spring, chain or joint matches “'+match[1]+'”. Solid objects cannot shatter here, only joints and ropes can break.')
+      rule=brokenRule(world,ids,actor,{...(every?{count:ids.length}:{}),...(deadline!==undefined?{deadline}:{})})
+    }else if((match=/^(?:finish|end up|end|land|stop|come to rest|stay) inside (?:the )?(.+)$/.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
       const cont=resolveContainer(match[1])
@@ -696,6 +744,15 @@ export function compileStructuredChecks(checks,world,actorIndex){
       if(subject===surface)fail(`goal_checks[${ci}]: subject and surface must differ.`)
       return {kind:'onSurface',subject,surface,stop:Boolean(c.stop)}
     }
+    if(k==='floats'||k==='sinks')return waterRule(world,k,c.subject!=null||c.target!=null?resolveRef(c.subject??c.target):actorIndex,actorIndex)
+    if(k==='broken'){
+      const refs=c.targets??[c.target],ids=refs.flatMap(ref=>findLinks(world,String(ref??''))??
+        fail(`goal_checks[${ci}]: no rope, spring or joint named “${ref}”.`))
+      const count=c.count!=null?Number(c.count):c.mode==='all'?ids.length:1
+      if(!Number.isInteger(count)||count<1||count>ids.length)fail(`goal_checks[${ci}].count (${count}) out of range for ${ids.length} joints.`)
+      if(c.deadline!=null&&!(c.deadline>0&&c.deadline<=10))fail(`goal_checks[${ci}].deadline must be in (0, 10].`)
+      return brokenRule(world,ids,actorIndex,{count,...(c.deadline!=null?{deadline:Number(c.deadline)}:{})})
+    }
     if(k==='chain'){
       if(Array.isArray(c.sequence)&&c.sequence.length>=2){
         return {kind:'chain',sequence:resolveList(c.sequence),noSkip:c.noSkip!==false}
@@ -784,6 +841,9 @@ export function compileStructuredChecks(checks,world,actorIndex){
 export function describe(rule,items){
   const name=i=>clean(items[i].name)+' #'+(i+1)
   switch(rule.kind){
+    case 'floats':return name(rule.subject)+' ends up floating in the water'
+    case 'sinks':return name(rule.subject)+' ends up under water'
+    case 'broken':return 'Break '+rule.label+(rule.count>1?' ('+rule.count+' of '+rule.links.length+')':'')+(rule.deadline?' by '+rule.deadline+' s':'')
     case 'hit':return rule.via!=null?'Hit '+name(rule.via)+', then it hits '+name(rule.target)+' (no direct hit)':
       (rule.after!=null?'Then hit ':'Hit ')+name(rule.target)+(rule.deadline?' by '+rule.deadline+' s':'')
     case 'avoid':return 'Avoid '+name(rule.target)
