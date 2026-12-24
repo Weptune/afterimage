@@ -41,7 +41,7 @@ const VALID_OPENING_KINDS = new Set(['doorway', 'opening', 'arch', 'tunnel', 'ho
 const RGB_RE = /^#[0-9a-f]{6}$/i
 
 const ROOT_KEYS = new Set([
-  'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks',
+  'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks', 'claims',
   'parts', 'repeats', 'groups', 'definitions', 'openings', 'joints', 'fields', 'movers',
   'assumptions', '_source',
 ])
@@ -118,7 +118,7 @@ export function validateSceneSpec(spec) {
   if (spec.floor !== undefined && typeof spec.floor !== 'boolean') fail('floor must be a boolean.')
   if (spec.name !== undefined && (typeof spec.name !== 'string' || !spec.name.trim())) fail('name must be a non-empty string.')
   if (spec.goal !== undefined && (typeof spec.goal !== 'string' || spec.goal.length > 320)) fail('goal must be a string up to 320 chars.')
-  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'goal_checks']) {
+  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'goal_checks', 'claims']) {
     if (spec[arrKey] !== undefined && !Array.isArray(spec[arrKey])) fail(`"${arrKey}" must be an array.`)
   }
 }
@@ -827,6 +827,7 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     world,
     actor: actorIndex,
     goal,
+    compiledGoal: compiled ? compiled.goal : null,
     goalSource,
     needsGoalChecks,
     ...(goalError ? { goalError } : {}),

@@ -317,6 +317,10 @@ function assertAllThreeRates(frozen, vel, expectedPass, label, seconds = 4) {
     goal_checks: [
       { kind: 'offSupport', subject: 'cone', support: 'box' },
     ],
+    claims: [
+      { phrase: 'A cone on a box', parts: ['cone'], count: 1, relation: 'on', of: 'box' },
+      { phrase: 'a ball on a launch ledge', parts: ['ball'], count: 1, relation: 'on', of: 'ledge' },
+    ],
     parts: [
       { id: 'ledge', kind: 'box', name: 'Launch ledge', pos: [-3.0, 0.5, 0], size: [1.4, 1.0, 1.4], color: '#5d6775' },
       { id: 'ball', kind: 'ball', name: 'Ball', place: { relation: 'on_top_of', of: 'ledge' }, radius: 0.28, dynamic: true, mass: 2.0, bounce: 0.25, color: '#df3e36' },

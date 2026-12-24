@@ -170,17 +170,18 @@ assert.throws(
   'Refusal JSON must display assistant reason cleanly',
 )
 
-// Exact Review-6 giraffe repro: pasted ball+target JSON held against user's giraffe sentence!
+// Exact Review-6/7 giraffe repro: pasted ball+target JSON without claims held against user's giraffe sentence!
 const giraffePrompt = 'A room with a doorway, a ball, a target and a giraffe. Hit the giraffe.'
 const giraffeChecked = buildPrompt(fencedReply, 1, { comparePrompt: giraffePrompt })
 assert.strictEqual(giraffeChecked.coverage.comparedWithPrompt, true)
-assert.strictEqual(giraffeChecked.coverage.hasUnbuilt, true, 'Missing giraffe, doorway, and changed goal must set hasUnbuilt=true')
+assert.strictEqual(giraffeChecked.coverage.hasUnbuilt, true, 'Missing claims + missing giraffe/doorway + changed goal must set hasUnbuilt=true')
 assert.strictEqual(giraffeChecked.coverage.goalChanged, true, 'Changed goal must set goalChanged=true')
-assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /giraffe/i.test(c.text)), 'All-noun check must flag missing "giraffe"')
-assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /doorway/i.test(c.text)), 'Coverage must flag missing "doorway"')
-assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /Goal:/i.test(c.text)), 'Coverage must flag changed goal')
+assert(giraffeChecked.coverage.items.some(c => /This answer was not checked against your sentence/i.test(c.text)), 'Without claims must explicitly say not checked against sentence')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /giraffe/i.test(c.text)), 'Must flag unverified "giraffe"')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /doorway/i.test(c.text)), 'Must flag unverified "doorway"')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /Goal:/i.test(c.text)), 'Must flag changed goal')
 
-// Undeclared added dynamic part must also be flagged when comparing pasted JSON against a sentence!
+// Pasted JSON without claims must NEVER fall back to green!
 const extraPartJson = JSON.stringify({
   format: 'afterimage-scene', version: 1, name: 'Extra part', actor: 'ball', goal: 'Hit Target',
   parts: [
@@ -190,8 +191,8 @@ const extraPartJson = JSON.stringify({
   ],
 })
 const extraChecked = buildPrompt(extraPartJson, 1, { comparePrompt: 'A ball and a target. Hit Target.' })
-assert.strictEqual(extraChecked.coverage.hasUnbuilt, true)
-assert(extraChecked.coverage.items.some(c => c.status === 'not_understood' && /Added part: Goalkeeper/i.test(c.text)), 'Undeclared extra Goalkeeper must be flagged')
+assert.strictEqual(extraChecked.coverage.hasUnbuilt, true, 'Answer without claims must block search')
+assert.strictEqual(extraChecked.coverage.items.some(c => c.status === 'built'), false, 'Answer without claims must NEVER show green built rows')
 
 // 11. Review-7 Commit 2: AI instructions completeness, fixed examples, repair prompt schema, and "Needs goal checks"
 const fullAiPrompt = buildAiAssistantPrompt('A ramp with a crate on it. Slide the crate off.')

@@ -12,6 +12,10 @@ export const HANDWRITTEN_SCENES = [
       goal_checks: [
         { kind: 'move', targets: ['box_1', 'box_2', 'box_3', 'box_4'], count: 3, mode: 'at_least', value: 0.05, type: 'blocks' },
       ],
+      claims: [
+        { phrase: 'A ball rolling down a ramp', parts: ['ball'], relation: 'on_slope', of: 'ramp' },
+        { phrase: 'a stack of boxes', parts: ['box_1', 'box_2', 'box_3', 'box_4'], count: 4, relation: 'stacked', minLevels: 4 },
+      ],
       parts: [
         { id: 'ramp', kind: 'ramp', name: 'Ramp', pos: [-2.6, 0.55, 0], size: [3.2, 1.1, 1.8], rot: [0, 0, 0], friction: 0.15, color: '#efbf36' },
         { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-3.9, 1.48, 0], radius: 0.36, dynamic: true, mass: 3.5, bounce: 0.35, color: '#df3e36', expectMotion: true },
@@ -148,6 +152,10 @@ export const HANDWRITTEN_SCENES = [
     spec: {
       format: 'afterimage-scene', version: 1, name: 'Basketball hoop · 5 m',
       actor: 'basketball', goal: 'Throw the ball through the hoop',
+      claims: [
+        { phrase: 'A basketball hoop 5 m away', parts: ['basket'], distance: { from: 'basketball', value: 5 }, opening: 'hoop' },
+        { phrase: 'a ball', parts: ['basketball'], count: 1 },
+      ],
       parts: [
         { id: 'basketball', kind: 'ball', name: 'Basketball', pos: [-2.5, 0.25, 0], radius: 0.24, dynamic: true, mass: 0.62, bounce: 0.78, color: '#fb782d' },
       ],
@@ -196,6 +204,10 @@ export const HANDWRITTEN_SCENES = [
       goal_checks: [
         { kind: 'topple', targets: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'], count: 5, mode: 'at_least', value: 60, type: 'dominoes' },
         { kind: 'chain', via: 'pend.paddle', targets: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'], type: 'dominoes' },
+      ],
+      claims: [
+        { phrase: 'A pendulum', parts: ['pend'], count: 1 },
+        { phrase: 'a row of 5 dominoes', parts: ['dom_1', 'dom_2', 'dom_3', 'dom_4', 'dom_5'], count: 5 },
       ],
       parts: [
         { id: 'ball', kind: 'ball', name: 'Launch ball', pos: [-4.4, 0.52, 0], radius: 0.5, dynamic: true, mass: 2.5, bounce: 0.45, color: '#df3e36' },
