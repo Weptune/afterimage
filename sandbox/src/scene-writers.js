@@ -1070,14 +1070,63 @@ ${String(currentJson || '').trim()}
 Fix the named part(s), overlap, settle failure, or missing requirement while keeping every requested object, count, exclusion, and the user's goal faithful. Reply with the complete repaired \`afterimage-scene\` v1 JSON object only.`
 }
 
-function extractJsonObject(raw) {
+// Extract a JSON object from what AI assistants actually return:
+// raw JSON, fenced ```json ... ``` blocks, prose before/after JSON, or {"refused": true, "reason": "..."}.
+export function extractAssistantPayload(raw) {
   const txt = String(raw || '').trim()
-  const fenced = txt.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  const body = fenced ? fenced[1].trim() : txt
-  const start = body.indexOf('{')
-  const end = body.lastIndexOf('}')
-  if (start < 0 || end <= start) throw Error('Model response did not contain a JSON object.')
-  return JSON.parse(body.slice(start, end + 1))
+  if (!txt) return null
+  // 1. Fenced code block anywhere in the reply
+  const fenceMatch = txt.match(/```(?:json)?\s*([\s\S]*?)```/i)
+  const candidates = []
+  if (fenceMatch) candidates.push(fenceMatch[1].trim())
+  candidates.push(txt)
+
+  for (const body of candidates) {
+    // Try direct parse first
+    if (body.startsWith('{') && body.endsWith('}')) {
+      try {
+        const parsed = JSON.parse(body)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return { parsed, jsonText: body }
+        }
+      } catch {}
+    }
+    // Balanced brace scan for JSON embedded inside prose before/after
+    for (let start = body.indexOf('{'); start >= 0; start = body.indexOf('{', start + 1)) {
+      let depth = 0, inStr = false, esc = false
+      for (let i = start; i < body.length; i++) {
+        const ch = body[i]
+        if (inStr) {
+          if (esc) esc = false
+          else if (ch === '\\') esc = true
+          else if (ch === '"') inStr = false
+        } else {
+          if (ch === '"') inStr = true
+          else if (ch === '{') depth++
+          else if (ch === '}') {
+            depth--
+            if (depth === 0) {
+              const slice = body.slice(start, i + 1)
+              try {
+                const parsed = JSON.parse(slice)
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                  return { parsed, jsonText: slice }
+                }
+              } catch {}
+              break
+            }
+          }
+        }
+      }
+    }
+  }
+  return null
+}
+
+function extractJsonObject(raw) {
+  const found = extractAssistantPayload(raw)
+  if (!found) throw Error('Model response did not contain a valid JSON object.')
+  return found.parsed
 }
 
 export function checkCompiledAgainstRequirements(reqs, compiled, rawPrompt) {

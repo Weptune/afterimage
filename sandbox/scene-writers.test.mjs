@@ -155,4 +155,42 @@ assert.strictEqual(seenStages[1].stage, 'scene')
 assert.match(seenErrors[0], /overlap/i)
 assert.match(seenErrors[1], /Excluded "goalkeeper"/i, 'Attempt 2 must receive requirement-miss repair feedback for excluded goalkeeper')
 
-console.log('ALL COMMIT 1 & COMMIT 3 WRITER, COPY-FOR-AI, TWO-STEP SCHEMA LLM REPAIR TESTS PASSED!')
+// 10. Review-6 Commit 1: Pasted assistant replies (fenced markdown, surrounding prose, refusal JSON, sentence-vs-JSON coverage, all-noun check, standalone JSON unchecked)
+const fencedReply = `Here is the scene you asked for:\n\n\`\`\`json\n${validJson}\n\`\`\`\n\nPaste this into Afterimage!`
+const fencedBuilt = buildPrompt(fencedReply)
+assert.strictEqual(fencedBuilt.world.name, 'Test shot', 'Must accept fenced JSON with prose before and after')
+assert.strictEqual(fencedBuilt.coverage.comparedWithPrompt, false, 'Standalone JSON with no user sentence must NOT claim comparedWithPrompt')
+assert.strictEqual(fencedBuilt.coverage.summary, 'Not compared with a description')
+assert.strictEqual(fencedBuilt.coverage.items.some(c => c.status === 'built'), false, 'Standalone JSON must NEVER show green built chips')
+
+// Assistant refusal JSON must show the assistant's reason cleanly (never "Unknown blueprint field")
+assert.throws(
+  () => buildPrompt('Sorry!\n```json\n{"refused": true, "reason": "Water and buoyancy are not supported."}\n```'),
+  /Assistant refused: Water and buoyancy are not supported/i,
+  'Refusal JSON must display assistant reason cleanly',
+)
+
+// Exact Review-6 giraffe repro: pasted ball+target JSON held against user's giraffe sentence!
+const giraffePrompt = 'A room with a doorway, a ball, a target and a giraffe. Hit the giraffe.'
+const giraffeChecked = buildPrompt(fencedReply, 1, { comparePrompt: giraffePrompt })
+assert.strictEqual(giraffeChecked.coverage.comparedWithPrompt, true)
+assert.strictEqual(giraffeChecked.coverage.hasUnbuilt, true, 'Missing giraffe, doorway, and changed goal must set hasUnbuilt=true')
+assert.strictEqual(giraffeChecked.coverage.goalChanged, true, 'Changed goal must set goalChanged=true')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /giraffe/i.test(c.text)), 'All-noun check must flag missing "giraffe"')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /doorway/i.test(c.text)), 'Coverage must flag missing "doorway"')
+assert(giraffeChecked.coverage.items.some(c => c.status === 'not_understood' && /Goal:/i.test(c.text)), 'Coverage must flag changed goal')
+
+// Undeclared added dynamic part must also be flagged when comparing pasted JSON against a sentence!
+const extraPartJson = JSON.stringify({
+  format: 'afterimage-scene', version: 1, name: 'Extra part', actor: 'ball', goal: 'Hit Target',
+  parts: [
+    { id: 'ball', kind: 'ball', name: 'Ball', pos: [-3, 0.4, 0], radius: 0.4, dynamic: true, mass: 2 },
+    { id: 'extra', kind: 'box', name: 'Goalkeeper', pos: [0, 0.7, 0], size: [0.5, 1.4, 0.8], dynamic: true, mass: 3 },
+    { id: 'target', kind: 'box', name: 'Target', pos: [3, 0.7, 0], size: [0.8, 1.4, 1.4] },
+  ],
+})
+const extraChecked = buildPrompt(extraPartJson, 1, { comparePrompt: 'A ball and a target. Hit Target.' })
+assert.strictEqual(extraChecked.coverage.hasUnbuilt, true)
+assert(extraChecked.coverage.items.some(c => c.status === 'not_understood' && /Added part: Goalkeeper/i.test(c.text)), 'Undeclared extra Goalkeeper must be flagged')
+
+console.log('ALL COMMIT 1 (REVIEW 5 + REVIEW 6) WRITER, COPY-FOR-AI, COVERAGE, AND ASSISTANT-PASTE TESTS PASSED!')

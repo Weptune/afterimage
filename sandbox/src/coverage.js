@@ -1,10 +1,11 @@
 // Honest prompt-to-world coverage report.
-// Every build returns a list of requested objects, counts, sizes, physics modifiers,
-// negations, and the user's goal sentence, each marked:
+// Compares a compiled world against a user's sentence (typed directly or kept on screen
+// when pasting an AI assistant's JSON answer).
+// Statuses:
 //   - "built"          (present and matching in the compiled world)
-//   - "assumed"        (default or unstated dimension added by the builder)
-//   - "not_understood" (requested in text, absent or altered in the compiled world)
-// Anything marked "not_understood" blocks automatic search until explicitly accepted.
+//   - "assumed"        (default or unstated dimension declared in assumptions)
+//   - "not_understood" (requested in text, missing/altered/undeclared-extra — blocks auto search)
+//   - "unchecked"      (standalone JSON with no user description — NEVER shown green)
 
 const NUM_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
@@ -15,7 +16,9 @@ const GOAL_LEAD_RE = /^(?:hit|strike|knock|topple|move|push|displace|avoid|trave
 
 export function splitPromptSentences(raw) {
   const trimmed = String(raw || '').trim()
-  if (!trimmed || trimmed.startsWith('{')) return { sceneText: '', goalText: '', isJson: trimmed.startsWith('{') }
+  if (!trimmed || trimmed.startsWith('{') || /^```/.test(trimmed)) {
+    return { sceneText: '', goalText: '', isJson: true }
+  }
   const parts = trimmed.replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i).map(s => s.trim()).filter(Boolean)
   if (parts.length === 1) return { sceneText: parts[0], goalText: '', isJson: false }
   // Support reversed order: "Fire the ball at the target. A ball and a target 5 m away."
@@ -44,8 +47,16 @@ export function goalsMatch(userGoal, builtGoal) {
   return u === b
 }
 
-// Known physical noun patterns we can check directly against a compiled world
-// Note: counts exclude measurement numbers followed by units (e.g. "2 m tall wall" or "4 kg ball").
+function singularize(w) {
+  if (w.endsWith('boxes')) return w.slice(0, -2)
+  if (w.endsWith('dominoes')) return 'domino'
+  if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y'
+  if (w.endsWith('es') && /(?:ch|sh|x|z|s)es$/.test(w)) return w.slice(0, -2)
+  if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1)
+  return w
+}
+
+// Known physical noun patterns checked with counts/kinds/openings
 const CNT = '(?:(\\d+)(?!\\s*(?:cm|m|kg|s|sec)\\b)\\s+)?'
 const CHECKABLE_NOUNS = [
   { key: 'ball', re: new RegExp(`\\b${CNT}(?:(?:red|orange|yellow|green|teal|blue|purple|pink|black|gray|white|heavy|light|bouncy|slippery|small|large|gold)\\s+){0,2}(?:balls?|spheres?|marbles?|basketballs?|footballs?|baseballs?|pinballs?|pucks?)\\b`, 'gi'), match: o => o.kind === 'Ball' || /\b(?:ball|marble|puck)\b/i.test(o.name) },
@@ -67,6 +78,55 @@ const CHECKABLE_NOUNS = [
   { key: 'tunnel', re: /\btunnels?\b/gi, match: (_o, w) => (w.context?.extensions?.apertures || []).some(a => a.kind === 'tunnel') },
 ]
 
+// Non-noun words excluded when scanning for arbitrary unchecked nouns in a user sentence
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'but', 'with', 'without', 'no', 'not', 'of', 'in', 'on', 'at', 'to', 'from', 'by', 'for',
+  'into', 'onto', 'over', 'under', 'above', 'below', 'between', 'behind', 'beside', 'near', 'next', 'across', 'around',
+  'through', 'against', 'off', 'up', 'down', 'out', 'away', 'ahead', 'apart', 'beyond', 'after', 'before', 'left', 'right',
+  'top', 'bottom', 'middle', 'center', 'centre', 'edge', 'end', 'side', 'front', 'back', 'far', 'other', 'each', 'both',
+  'all', 'any', 'some', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'first', 'second', 'third', 'last', 'same', 'another', 'them', 'it', 'its', 'there', 'here', 'this', 'that', 'these',
+  'build', 'make', 'create', 'place', 'add', 'put', 'set', 'world', 'scene', 'setup', 'seed', 'gravity', 'moon', 'lunar',
+  'mars', 'earth', 'low', 'high', 'tall', 'short', 'long', 'wide', 'narrow', 'thin', 'thick', 'big', 'small', 'large',
+  'heavy', 'light', 'bouncy', 'slippery', 'icy', 'windy', 'fixed', 'static', 'dynamic', 'wooden', 'concrete', 'metal',
+  'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'black', 'gray', 'grey', 'white', 'gold',
+  'moving', 'sliding', 'swinging', 'hanging', 'spinning', 'rolling', 'leaning', 'balanced', 'tilted', 'stacked',
+  'sleeping', 'missing', 'facing', 'joined', 'connected', 'approaching', 'spaced', 'offset', 'row', 'line', 'stack',
+  'tower', 'ring', 'grid', 'pair', 'group', 'm', 'cm', 'kg', 's', 'sec', 'seconds', 'meter', 'meters', 'metre', 'metres',
+  'centimeter', 'centimeters', 'centimetre', 'centimetres', 'hilly', 'curved', 'straight', 'flat', 'open', 'shaped',
+  'rigid', 'floor', 'ground', 'room', 'rooms', 'corridor', 'maze', 'terrain', 'hill', 'hills', 'valley', 'road', 'bridge',
+  'lane', 'pitch', 'course', 'table', 'board', 'section', 'seat', 'corner', 'hinged', 'patrolling', 'patrol', 'crosswind',
+  'updraft', 'boost', 'pad', 'zone', 'wind', 'baffle', 'baffles', 'obstacle', 'obstacles', 'object', 'objects', 'body', 'bodies',
+])
+
+const STRUCTURAL_NAME_RE = /\b(?:floor|ground|deck|wall|rail|cushion|frame|post|leg|beam|pivot|stand|base|roof|side|berm|terrain|slope|pad|lane|pitch|road|table|bed|playfield|threshold|support|rest|stop|ledge|shelf|gantry|backboard|net|rim|bar|crossbar|arch|tunnel|bridge|ramp|step|stair|room)\b/i
+
+function worldTokens(world) {
+  const toks = new Set()
+  for (const o of world?.items || []) {
+    if (o.kind) toks.add(singularize(o.kind.toLowerCase()))
+    for (const w of normStr(o.name).split(/[^a-z]+/)) {
+      if (w.length >= 2) toks.add(singularize(w))
+    }
+  }
+  for (const a of world?.context?.extensions?.apertures || []) {
+    if (a.kind) toks.add(singularize(a.kind.toLowerCase()))
+    for (const w of normStr(a.name).split(/[^a-z]+/)) {
+      if (w.length >= 2) toks.add(singularize(w))
+    }
+  }
+  if ((world?.systems?.joints?.length || 0) > 0) {
+    toks.add('joint'); toks.add('hinge'); toks.add('pendulum'); toks.add('seesaw'); toks.add('windmill'); toks.add('gate')
+  }
+  if ((world?.systems?.fields?.length || 0) > 0) {
+    toks.add('wind'); toks.add('crosswind'); toks.add('updraft'); toks.add('boost'); toks.add('field')
+  }
+  if ((world?.systems?.agents?.length || 0) > 0) {
+    toks.add('mover'); toks.add('patrol')
+  }
+  return toks
+}
+
 export function buildCoverageReport(rawPrompt, {
   world,
   actor,
@@ -75,47 +135,64 @@ export function buildCoverageReport(rawPrompt, {
   assumptions = [],
   suggested = false,
   lines = [],
+  comparedWithPrompt = true,
+  isPastedJson = false,
 } = {}) {
   const items = []
   const { sceneText, goalText, isJson } = splitPromptSentences(rawPrompt)
   const worldItems = world?.items || []
 
-  if (isJson) {
-    items.push({ text: 'Pasted scene/blueprint JSON', kind: 'object', status: 'built', detail: `${worldItems.length} bodies compiled` })
+  // Standalone JSON with NO user description -> NEVER show green or "0 not understood"!
+  if (isJson || !sceneText || !comparedWithPrompt) {
+    items.push({
+      text: 'Not compared with a description',
+      kind: 'info',
+      status: 'unchecked',
+      detail: 'Standalone JSON loaded with no typed description to verify against.',
+    })
     for (const a of [...defaults, ...assumptions]) {
       items.push({ text: a, kind: 'object', status: 'assumed', detail: 'Declared in scene spec' })
     }
     if (goal) {
-      items.push({ text: goal, kind: 'goal', status: suggested ? 'assumed' : 'built', detail: lines.join(' · ') || 'Compiled goal' })
+      items.push({
+        text: `Goal: "${goal}"`,
+        kind: 'goal',
+        status: 'unchecked',
+        detail: lines.join(' · ') || 'No user sentence to compare goal against',
+      })
     }
     return {
       items,
+      comparedWithPrompt: false,
       hasUnbuilt: false,
       goalChanged: false,
-      userGoal: goal || '',
+      userGoal: '',
       builtGoal: goal || '',
-      summary: `${items.filter(x => x.status === 'built').length} built, ${items.filter(x => x.status === 'assumed').length} assumed, 0 not understood`,
+      summary: 'Not compared with a description',
     }
   }
 
   const sNorm = normStr(sceneText)
+  const wToks = worldTokens(world)
 
   // 1. Check explicit negations ("no goalkeeper", "without wind", "no baffles")
-  for (const m of sNorm.matchAll(/\b(?:no|without(?:\s+a|\s+any)?)\s+(goalkeepers?|goalies?|wind|crosswind|baffles?|obstacles?|defenders?)\b/g)) {
-    const what = m[1]
+  const negatedWords = new Set()
+  for (const m of sNorm.matchAll(/\b(?:no|without(?:\s+a|\s+any)?)\s+([a-z][a-z-]{2,})\b/g)) {
+    const what = singularize(m[1])
+    negatedWords.add(what)
     let present = false
     if (/^(?:goalkeeper|goalie|defender)/.test(what)) {
       present = worldItems.some(o => /\b(?:goalkeeper|goalie|keeper|defender)\b/i.test(o.name))
-    } else if (/wind/.test(what)) {
+    } else if (/wind|crosswind/.test(what)) {
       present = (world?.systems?.fields || []).some(f => f.enabled !== false)
-    } else if (/baffle/.test(what)) {
-      present = worldItems.some(o => /\bbaffle\b/i.test(o.name))
+    } else {
+      present = worldItems.some(o => normStr(o.name).split(/[^a-z]+/).some(t => singularize(t) === what))
     }
     items.push({
       text: m[0],
       kind: 'relation',
       status: present ? 'not_understood' : 'built',
-      detail: present ? `Excluded "${what}" was still added to the scene` : `Verified absent`,
+      detail: present ? `Excluded "${m[1]}" is still present in the built scene` : 'Verified absent',
     })
   }
 
@@ -129,15 +206,19 @@ export function buildCoverageReport(rawPrompt, {
   }
 
   // 3. Check requested known nouns & counts (skip negated spans)
-  const negSpanRe = /\b(?:no|without(?:\s+a|\s+any)?)\s+[a-z0-9\s]+?(?=,|\band\b|$)/g
+  const negSpanRe = /\b(?:no|without(?:\s+a|\s+any)?)\s+[a-z0-9\s-]+?(?=,|\band\b|$)/g
   const positiveText = sNorm.replace(negSpanRe, '')
   const seenKeys = new Set()
+  const checkedTokens = new Set()
   for (const spec of CHECKABLE_NOUNS) {
     spec.re.lastIndex = 0
     let match
     while ((match = spec.re.exec(positiveText))) {
       if (seenKeys.has(spec.key)) break
       seenKeys.add(spec.key)
+      for (const w of match[0].toLowerCase().split(/[^a-z]+/)) {
+        if (w.length >= 2) checkedTokens.add(singularize(w))
+      }
       const reqCount = match[1] ? Number(match[1]) : 1
       const found = worldItems.filter(o => spec.match(o, world)).length
       const hasAperture = ['doorway', 'hoop', 'pocket', 'tunnel'].includes(spec.key) && spec.match(null, world)
@@ -151,7 +232,23 @@ export function buildCoverageReport(rawPrompt, {
     }
   }
 
-  // 4. Check explicit height ("2 m tall wall" / "wall 2 m tall")
+  // 4. Check ALL OTHER content nouns in the sentence (never silently drop unknown nouns like "giraffe", "cat", "bucket", "chair"!)
+  const seenUnknown = new Set()
+  for (const rawTok of positiveText.split(/[^a-z]+/)) {
+    if (rawTok.length < 3) continue
+    const tok = singularize(rawTok)
+    if (STOPWORDS.has(rawTok) || STOPWORDS.has(tok) || checkedTokens.has(tok) || negatedWords.has(tok) || seenUnknown.has(tok)) continue
+    seenUnknown.add(tok)
+    const inWorld = wToks.has(tok)
+    items.push({
+      text: rawTok,
+      kind: 'object',
+      status: inWorld ? 'built' : 'not_understood',
+      detail: inWorld ? `Matched "${tok}" in scene` : `Not found in built scene — no part or opening matches "${rawTok}"`,
+    })
+  }
+
+  // 5. Check explicit height ("2 m tall wall" / "wall 2 m tall")
   for (const m of positiveText.matchAll(/\b(\d*\.?\d+)\s*(cm|m)\s+(?:tall|high)\b/g)) {
     const wantM = Number(m[1]) / (m[2] === 'cm' ? 100 : 1)
     const ok = worldItems.some(o => Math.abs((o.size?.[1] || 0) - wantM) <= Math.max(0.2, wantM * 0.12))
@@ -163,7 +260,28 @@ export function buildCoverageReport(rawPrompt, {
     })
   }
 
-  // 5. Record declared defaults & assumptions explicitly
+  // 6. When checking pasted JSON against a user sentence, flag undeclared added parts not mentioned in the sentence or assumptions!
+  if (isPastedJson) {
+    const promptToks = new Set(normStr(sceneText + ' ' + goalText + ' ' + assumptions.join(' ') + ' ' + defaults.join(' ')).split(/[^a-z]+/).map(singularize))
+    const extraNames = []
+    for (const o of worldItems) {
+      if (!o.dynamic && STRUCTURAL_NAME_RE.test(o.name || '')) continue
+      const oToks = normStr(o.name).split(/[^a-z]+/).map(singularize).filter(t => t.length >= 3 && !STOPWORDS.has(t))
+      const kindTok = singularize((o.kind || '').toLowerCase())
+      const mentioned = oToks.some(t => promptToks.has(t)) || promptToks.has(kindTok)
+      if (!mentioned && !extraNames.includes(o.name)) extraNames.push(o.name)
+    }
+    for (const nm of extraNames.slice(0, 6)) {
+      items.push({
+        text: `Added part: ${nm}`,
+        kind: 'object',
+        status: 'not_understood',
+        detail: `"${nm}" was added by the JSON but not mentioned in your sentence or assumptions`,
+      })
+    }
+  }
+
+  // 7. Record declared defaults & assumptions explicitly
   const dedupAssumed = new Set()
   for (const a of [...defaults, ...assumptions]) {
     if (!a || dedupAssumed.has(a)) continue
@@ -171,7 +289,7 @@ export function buildCoverageReport(rawPrompt, {
     items.push({ text: a, kind: 'object', status: 'assumed', detail: 'Default / assumption' })
   }
 
-  // 6. Check the goal sentence verbatim!
+  // 8. Check the goal sentence verbatim!
   let goalChanged = false
   if (goalText) {
     const exact = goalsMatch(goalText, goal)
@@ -180,7 +298,7 @@ export function buildCoverageReport(rawPrompt, {
       text: `Goal: "${goalText}"`,
       kind: 'goal',
       status: exact ? 'built' : 'not_understood',
-      detail: exact ? (lines.join(' · ') || 'User goal kept verbatim') : `Goal changed to "${goal}"`,
+      detail: exact ? (lines.join(' · ') || 'User goal kept verbatim') : `Goal changed: you asked "${goalText}", built scene used "${goal}"`,
     })
   } else if (goal) {
     items.push({
@@ -197,6 +315,7 @@ export function buildCoverageReport(rawPrompt, {
 
   return {
     items,
+    comparedWithPrompt: true,
     hasUnbuilt: unbuiltCount > 0,
     goalChanged,
     userGoal: goalText,

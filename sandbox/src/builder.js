@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createView} from './world.js'
 import {Simulation} from './runtime.js'
 import {buildPrompt,starters,proceduralStarters,sceneExamples,extractInlineSeed,MAX_SEED} from './world-prompt.js'
-import {buildAiAssistantPrompt,buildAiRepairPrompt} from './scene-writers.js'
+import {buildAiAssistantPrompt,buildAiRepairPrompt,extractAssistantPayload} from './scene-writers.js'
 import {preflightRapier} from './preflight.js'
 import {$,escape} from './ui.js'
 
@@ -82,8 +82,15 @@ export function setupBuilder(apply){
   const procBox=$('buildProcExamples'),classicBox=$('buildExamples'),sceneExSel=$('buildSceneExamples')
   const covBox=$('buildCoverage'),acceptWrap=$('buildAcceptWrap'),acceptChk=$('buildAcceptPartial'),settlePill=$('buildSettleStatus'),settleWarn=$('buildSettleWarn')
   const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
-  let view,plan,timer,lastPromptText='',lastJsonText='',lastErrorMsg=''
+  const reqBanner=$('buildRequestBanner'),reqTextEl=$('buildRequestText'),clearReqBtn=$('buildClearRequest')
+  let view,plan,timer,lastPromptText='',lastJsonText='',lastErrorMsg='',activeRequestPrompt=''
   let settleWorker=null,settleWorkerUrl=null,settleJobId=0,settleState='idle'
+  function syncRequestBanner(showForJson){
+    if(!reqBanner||!reqTextEl)return
+    const show=Boolean(showForJson&&activeRequestPrompt)
+    reqBanner.hidden=!show
+    if(show)reqTextEl.textContent=activeRequestPrompt
+  }
   function showCopyStatus(msg){
     if(!copyNote)return
     copyNote.textContent=msg
@@ -119,15 +126,20 @@ export function setupBuilder(apply){
     edit.disabled=!ready
     run.disabled=!ready||(needsAccept&&!acceptChk?.checked)
   }
+  function clearCoverageUi(){
+    if(covBox){covBox.innerHTML='';covBox.hidden=true}
+    if(acceptWrap)acceptWrap.hidden=true
+    if(acceptChk)acceptChk.checked=false
+  }
   function paintCoverage(cov){
     if(!covBox)return
     if(!cov||!cov.items?.length){
-      covBox.hidden=true
+      clearCoverageUi()
       return
     }
     covBox.hidden=false
     covBox.innerHTML=cov.items.map(c=>{
-      const label=c.status==='built'?'built':c.status==='assumed'?'assumed':'not understood'
+      const label=c.status==='built'?'built':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'not understood'
       return '<span class="covChip '+c.status+'" title="'+escape(c.detail||'')+'"><b>'+label+':</b> '+escape(c.text)+'</span>'
     }).join('')
   }
@@ -212,73 +224,46 @@ export function setupBuilder(apply){
     plan=null
     lastErrorMsg=''
     settleState='idle'
-    if(acceptChk)acceptChk.checked=false
-    if(covBox)covBox.hidden=true
-    if(acceptWrap)acceptWrap.hidden=true
+    clearCoverageUi()
     if(settleWarn){settleWarn.hidden=true;settleWarn.textContent=''}
     if(settlePill){settlePill.textContent='';settlePill.className='settlePill'}
     syncRepairButton()
     const txt=input.value.trim()
-    const isJson=txt.startsWith('{')
-    if(isJson)lastJsonText=input.value
-    else if(txt){
+    const extracted=extractAssistantPayload(txt)
+    const isJson=Boolean(extracted)||txt.startsWith('{')||txt.startsWith('```')
+    if(isJson){
+      lastJsonText=input.value
+    }else if(txt){
       if(input.value!==lastPromptText)lastJsonText=''
       lastPromptText=input.value
+      activeRequestPrompt=txt
+    }else{
+      activeRequestPrompt=''
     }
+    syncRequestBanner(isJson)
     // Single effective seed: sync #buildSeed directly from JSON or inline prompt seed before compiling!
     let effectiveSeed=getSeed()
     if(isJson){
-      try{
-        const parsed=JSON.parse(txt)
-        if(Number.isInteger(parsed?.seed)&&parsed.seed>=1&&parsed.seed<=MAX_SEED){
-          effectiveSeed=parsed.seed
-          setSeedVal(effectiveSeed)
-        }
-      }catch{}
+      const parsed=extracted?.parsed
+      if(Number.isInteger(parsed?.seed)&&parsed.seed>=1&&parsed.seed<=MAX_SEED){
+        effectiveSeed=parsed.seed
+        setSeedVal(effectiveSeed)
+      }
     }else{
       const inlineSeed=extractInlineSeed(txt)
-      if(inlineSeed!==null&&Number.isInteger(inlineSeed)&&inlineSeed>=1&&inlineSeed<=MAX_SEED){
+      if(inlineSeed!==null&&Number.isInteger(inlineSeed)&&inlineSeed>=1&&inlineSeed>=1&&inlineSeed<=MAX_SEED){
         effectiveSeed=inlineSeed
         setSeedVal(effectiveSeed)
       }
     }
     for(const [i,button] of Array.from(classicBox.children).entries())
       button.setAttribute('aria-pressed',String(input.value===starters[i][1]))
-    if(copyAiBtn){
-    copyAiBtn.onclick=()=>{
-      const promptSrc=input.value.trim().startsWith('{')?(lastPromptText||''):input.value.trim()
-      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant!')
-    }
-  }
-  if(copyRepairBtn){
-    copyRepairBtn.onclick=()=>{
-      const promptSrc=lastPromptText||''
-      const jsonSrc=input.value.trim().startsWith('{')?input.value.trim():(plan?.scene?JSON.stringify(plan.scene,null,2):'')
-      const errTxt=lastErrorMsg||(plan?.coverage?.items?.filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail).join(' | ')||'')
-      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,errTxt),'Copied repair prompt — paste back into your AI assistant!')
-    }
-  }
-  if(sceneExSel){
-    for(const ex of sceneExamples){
-      const opt=document.createElement('option')
-      opt.value=ex.id
-      opt.textContent=ex.name
-      sceneExSel.append(opt)
-    }
-    sceneExSel.onchange=()=>{
-      const ex=sceneExamples.find(x=>x.id===sceneExSel.value)
-      if(!ex)return
-      sceneExSel.value=''
-      fill(JSON.stringify(ex.spec,null,2))
-    }
-  }
-  if(acceptChk)acceptChk.onchange=()=>syncBuildButtons()
-  if(procBox){
+    if(procBox){
       for(const [i,button] of Array.from(procBox.children).entries())
         button.setAttribute('aria-pressed',String(input.value===proceduralStarters[i][1]))
     }
     try{
-      const next=buildPrompt(input.value,effectiveSeed)
+      const next=buildPrompt(input.value,effectiveSeed,{comparePrompt:isJson?activeRequestPrompt:''})
       // Run exact Rapier collider preflight before enabling Build!
       const rapierIssues=preflightRapier(next.world,{tol:0.006})
       if(rapierIssues.length){
@@ -314,6 +299,7 @@ export function setupBuilder(apply){
     }catch(e){
       setModeUi(isJson,Boolean(lastJsonText))
       view.clear()
+      clearCoverageUi()
       lastErrorMsg=e.message
       $('buildError').textContent=e.message
       $('buildError').hidden=false
@@ -328,25 +314,38 @@ export function setupBuilder(apply){
   function canvasVisible(on){
     for(const id of ['buildCanvas','buildStats','orbitHint'])$(id).hidden=!on
   }
-  function fill(text){
+  function fill(text,{clearRequest=false}={}){
     lastJsonText=''
+    if(clearRequest)activeRequestPrompt=''
     input.value=text
     update()
     input.focus()
     input.setSelectionRange(0,0)
   }
+  if(clearReqBtn){
+    clearReqBtn.onclick=()=>{
+      activeRequestPrompt=''
+      syncRequestBanner(false)
+      update()
+    }
+  }
   if(copyAiBtn){
     copyAiBtn.onclick=()=>{
-      const promptSrc=input.value.trim().startsWith('{')?(lastPromptText||''):input.value.trim()
+      const raw=input.value.trim()
+      const isJ=Boolean(extractAssistantPayload(raw))||raw.startsWith('{')||raw.startsWith('```')
+      const promptSrc=isJ?(activeRequestPrompt||lastPromptText||''):raw
       copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant!')
     }
   }
   if(copyRepairBtn){
     copyRepairBtn.onclick=()=>{
-      const promptSrc=lastPromptText||''
-      const jsonSrc=input.value.trim().startsWith('{')?input.value.trim():(plan?.scene?JSON.stringify(plan.scene,null,2):'')
-      const errTxt=lastErrorMsg||(plan?.coverage?.items?.filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail).join(' | ')||'')
-      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,errTxt),'Copied repair prompt — paste back into your AI assistant!')
+      const promptSrc=activeRequestPrompt||lastPromptText||''
+      const raw=input.value.trim()
+      const ext=extractAssistantPayload(raw)
+      const jsonSrc=ext?ext.jsonText:(raw.startsWith('{')?raw:(plan?.scene?JSON.stringify(plan.scene,null,2):''))
+      const covMisses=(plan?.coverage?.items||[]).filter(c=>c.status==='not_understood').map(c=>c.text+': '+c.detail)
+      const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...covMisses]
+      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant!')
     }
   }
   if(sceneExSel){
@@ -360,7 +359,7 @@ export function setupBuilder(apply){
       const ex=sceneExamples.find(x=>x.id===sceneExSel.value)
       if(!ex)return
       sceneExSel.value=''
-      fill(JSON.stringify(ex.spec,null,2))
+      fill(JSON.stringify(ex.spec,null,2),{clearRequest:true})
     }
   }
   if(acceptChk)acceptChk.onchange=()=>syncBuildButtons()
