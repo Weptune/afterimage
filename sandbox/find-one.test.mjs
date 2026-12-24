@@ -1,11 +1,9 @@
 // "Find one" may say Verified only for a launch that works at 120, 240 and 480 Hz.
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
-import {mkdirSync} from 'node:fs'
-import {chromium} from 'playwright'
+import {openBrowser,out} from './test-env.mjs'
 
-mkdirSync('test-output',{recursive:true})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 const errors=[]
 async function open(url,misses=null){
   const page=await browser.newPage({viewport:{width:1366,height:820}})
@@ -58,7 +56,7 @@ for(const [miss,words] of [[[480],/^Not verified · meets the goal at 120 and 24
   assert.match(r.status,/ 16 \/ 16 futures/)
   assert.match(r.stats,/^No launch held at all three rates in 15 attempts/)
   assert.equal(r.good,'false')
-  if(miss.length===2)await page.screenshot({path:'test-output/find-one.png'})
+  if(miss.length===2)await page.screenshot({path:out('find-one.png')})
   await page.close()
 }
 
