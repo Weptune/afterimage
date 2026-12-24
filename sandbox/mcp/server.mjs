@@ -221,8 +221,9 @@ function saveFiles(w, launch, text) {
   const out = { world: w.id, world_file: base + '.afterimage', world_file_help: `In Afterimage choose Open and pick this file. ${launch ? 'The launch is set: press Space or Play to watch it.' : 'No launch is set yet.'}` }
   if (!existsSync(PAGE)) return { ...out, page: null, page_help: 'The app has not been built, so no page was written. Run "npm run build" in the sandbox folder first.' }
   const fill = JSON.stringify({ sentence: w.sentence, scene: JSON.stringify(w.scene, null, 2) }).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
-  // Types the sentence and the scene into the app's own dialog, as a person pasting them would.
-  const script = `<script>(()=>{const a=${fill};let n=0;const t=setInterval(()=>{const d=document.getElementById('builder'),i=document.getElementById('worldText');if(++n>600)clearInterval(t);if(!d||!d.open||!i)return;clearInterval(t);for(const v of [a.sentence,a.scene]){i.value=v;i.dispatchEvent(new Event('paste'));i.dispatchEvent(new Event('input'))}},100)})()</script>`
+  // Types the sentence and the scene into the app's own dialog, as a person would.
+  // The dialog reads a sentence after a short pause, so the scene waits for it.
+  const script = `<script>(()=>{const a=${fill};let n=0;const t=setInterval(()=>{const d=document.getElementById('builder'),i=document.getElementById('worldText');if(++n>600)clearInterval(t);if(!d||!d.open||!i)return;clearInterval(t);const put=v=>{i.value=v;i.dispatchEvent(new Event('input'))};put(a.sentence);setTimeout(()=>put(a.scene),500)},100)})()</script>`
   const html = readFileSync(PAGE, 'utf8'), at = html.lastIndexOf('</body>')
   writeFileSync(base + '.html', at < 0 ? html + script : html.slice(0, at) + script + html.slice(at))
   return { ...out, page: base + '.html', page_link: pathToFileURL(base + '.html').href, page_help: 'Open this page in a browser. It is the whole app (about 10 MB) and works offline. The user checks the scene and presses Build & search.' }

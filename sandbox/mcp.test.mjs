@@ -193,10 +193,10 @@ if (open.page) {
     const tab = await browser.newPage(), problems = []
     tab.on('pageerror', e => problems.push(e.message))
     await tab.goto(pathToFileURL(open.page).href)
-    await tab.waitForFunction(() => document.getElementById('worldText')?.value.includes('Crate behind a fence') && !document.getElementById('buildRun').disabled, null, { timeout: 60_000 })
+    await tab.waitForFunction(() => document.getElementById('worldText')?.value.includes('Crate behind a fence') && !document.getElementById('buildRun').disabled, null, { timeout: 90_000, polling: 500 })
     assert.equal((await tab.textContent('#buildRequestText')).replace(/\s+/g, ' ').includes('a 1 m high fence'), true)
     assert.match(await tab.textContent('#buildRules'), /Hit the crate without touching the fence/)
-    await tab.setInputFiles('#picker', []).catch(() => {})
+    assert.equal(await tab.locator('.claimRow.no').count(), 0, 'every claim holds in the app too')
     assert.deepEqual(problems, [])
     mkShot(await tab.screenshot())
   } finally { await browser.close() }
