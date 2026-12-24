@@ -28,6 +28,11 @@ export class Simulation extends RigidSimulation {
         if(!aligned(j,a,b))throw Error('Joint out of alignment. Undo the transform or reconnect the bodies in World.')
         createJoint(this.world,j,a,b,scene.systems.triggers)
       }
+      for(const l of scene.systems?.links??[])if(l.type==='rope'){
+        const end=(body,p)=>new Vector3(...p).applyQuaternion(body.rotation()).add(body.translation())
+        if(end(this.bodies.get(l.a),l.anchorA).distanceTo(end(this.bodies.get(l.b),l.anchorB))>l.length+.02)
+          throw Error('“'+(l.name??'A rope')+'” is shorter than the gap between its ends. Undo the move or remove the rope.')
+      }
       this.compiled=motionRules(scene)
       this.motion=bindMotion(this.compiled,[...this.bodies.values()])
       if(spinning||this.motion?.effects){this.frames.length=0;this.record()}
