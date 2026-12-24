@@ -10,19 +10,90 @@ function tilt(a,b){
   const v=up({...a,w:-a.w}),w=up({...b,w:-b.w})
   return Math.acos(Math.max(-1,Math.min(1,v.reduce((s,x,i)=>s+x*w[i],0))))*180/Math.PI
 }
+function quatAngleDeg(a,b){
+  const dot=Math.abs(a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w)
+  return 2*Math.acos(Math.min(1,dot))*180/Math.PI
+}
+function orientedHalfY(kind,size,q){
+  if(!size)return .5
+  if(kind==='Ball')return size[0]/2
+  const {x,y,z,w}=q
+  const r10=Math.abs(2*(x*y+w*z)),r11=Math.abs(1-2*(x*x+z*z)),r12=Math.abs(2*(y*z-w*x))
+  return r10*(size[0]/2)+r11*(size[1]/2)+r12*(size[2]/2)
+}
 const short=x=>Number(x.toFixed(3))
 const deficit=(value,needed)=>Math.max(0,1-value/needed)
 
 export function measurements(frozen,world){
   const {rules}=frozen.goal
-  const indices=new Set(rules.flatMap(r=>r.targets||[r.target]).filter(i=>i!=null))
+  const indices=new Set(rules.flatMap(r=>[
+    ...(r.targets||[]),
+    r.target,
+    r.subject,
+    r.support,
+    typeof r.surface==='number'?r.surface:null,
+    r.via,
+    r.after,
+  ]).filter(i=>i!=null))
   const bodies=new Map()
   for(const i of indices){
     const body=world.getCollider(frozen.colliders[i][0]).parent()
     bodies.set(i,{body,initial:body.translation(),rotation:body.rotation(),closest:Infinity})
   }
+  const actorBody=world.getRigidBody(frozen.handle)
+  const crossGapStates=new Map()
+  const afterEventStates=new Map()
+  const stepFns=[]
+  for(const r of rules){
+    if(r.kind==='crossGap'){
+      const subjIdx=r.subject!=null?r.subject:frozen.source
+      const subjBody=r.subject!=null?bodies.get(r.subject).body:actorBody
+      const ax=r.axis??0
+      const gapMin=Math.min(r.gapMin,r.gapMax),gapMax=Math.max(r.gapMin,r.gapMax)
+      const dir=r.dir??1,groundY=r.groundY??0
+      const kind=frozen.kinds?.[subjIdx]??frozen.actorKind??'Ball'
+      const size=frozen.sizes?.[subjIdx]??(frozen.actorHalf?frozen.actorHalf.map(v=>v*2):[1,1,1])
+      const st={touchedGround:false,touchTick:null,reachedFarTick:null,maxProgress:-Infinity,minBottomInGap:Infinity}
+      crossGapStates.set(r,st)
+      stepFns.push(tick=>{
+        const p=subjBody.translation(),q=subjBody.rotation()
+        const coord=ax===2?p.z:p.x
+        const hy=orientedHalfY(kind,size,q)
+        const bottomY=p.y-hy
+        const progress=dir>=0?(coord-gapMin):(gapMax-coord)
+        if(progress>st.maxProgress)st.maxProgress=progress
+        if(coord>gapMin+.03&&coord<gapMax-.03){
+          if(bottomY<st.minBottomInGap)st.minBottomInGap=bottomY
+          let hitGround=bottomY<=groundY+.045
+          if(!hitGround&&frozen.floorCollider!=null&&Math.abs(groundY)<=.05){
+            world.contactPair(frozen.floorCollider,subjBody.collider(0),m=>{
+              if(m.numSolverContacts())hitGround=true
+            })
+          }
+          if(hitGround&&!st.touchedGround){st.touchedGround=true;st.touchTick=tick}
+        }
+        if(st.reachedFarTick==null&&(dir>=0?coord>=gapMax:coord<=gapMin)){
+          st.reachedFarTick=tick
+        }
+      })
+    }else if(r.kind==='afterEvent'){
+      const subj=bodies.get(r.subject)
+      const st={eventTick:null,maxVal:0}
+      afterEventStates.set(r,st)
+      stepFns.push(tick=>{
+        const val=r.event==='opens'
+          ?quatAngleDeg(subj.rotation,subj.body.rotation())
+          :r.event==='tilts'
+            ?tilt(subj.rotation,subj.body.rotation())
+            :distance(subj.initial,subj.body.translation())
+        if(val>st.maxVal)st.maxVal=val
+        if(st.eventTick==null&&val>=r.threshold)st.eventTick=tick
+      })
+    }
+  }
   const tracked=[...new Set([...rules.filter(r=>r.kind==='hit').map(r=>bodies.get(r.target)),...bodies.values()])].slice(0,24)
   return {
+    step:stepFns.length?tick=>{for(const fn of stepFns)fn(tick)}:null,
     sample(p){
       for(const x of tracked)x.closest=Math.min(x.closest,distance(p,x.body.translation()))
     },
@@ -149,10 +220,134 @@ export function measurements(frozen,world){
                     :'Contact order: '+viaName+' ('+short(e.actorToVia/120)+' s) → '+tName+' ('+short(e.viaToTarget/120)+' s) · no direct hit'
           return {pass,loss:pass?0:!noDirect?2:e.actorToVia==null?1:tied?.75:.5,detail,unresolved:tied}
         }
-        if(r.kind==='hitAll'||r.kind==='avoidAll'){
+        if(r.kind==='hitAll'||r.kind==='avoidAll'||r.kind==='hitAny'){
           const n=r.targets.filter(i=>hits.has(i)).length
+          if(r.kind==='hitAny'){
+            const near=Math.min(...r.targets.map(i=>bodies.get(i).closest))
+            const pass=n>=1
+            return {pass,loss:pass?0:1+near/(1+near),detail:n+' hit'}
+          }
           const loss=r.kind==='hitAll'?1-n/r.targets.length:n/r.targets.length
           return {pass:loss===0,loss,detail:n+' hit'}
+        }
+        if(r.kind==='offSupport'){
+          const subj=bodies.get(r.subject),supp=bodies.get(r.support)
+          const subjP=subj.body.translation(),subjQ=subj.body.rotation()
+          const suppP=supp.body.translation(),suppQ=supp.body.rotation()
+          const subjHy=orientedHalfY(frozen.kinds?.[r.subject],frozen.sizes?.[r.subject],subjQ)
+          const suppHy=orientedHalfY(frozen.kinds?.[r.support],frozen.sizes?.[r.support],suppQ)
+          const suppTopY=suppP.y+suppHy,subjBottomY=subjP.y-subjHy
+          let onSupport=false
+          world.contactPair(supp.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)onSupport=true
+          })
+          const dropBelowTop=suppTopY-subjBottomY
+          const pass=!onSupport&&dropBelowTop>=.03
+          const suppName=names[r.support]||('#'+(r.support+1))
+          const refDrop=Math.max(.1,suppTopY)
+          const dropLoss=Math.max(0,1-Math.max(0,dropBelowTop)/refDrop)
+          const approachLoss=r.subject!==frozen.source?.25*(1-1/(1+subj.closest)):0
+          const suppHalfX=(frozen.sizes?.[r.support]?.[0]??1)/2
+          const suppHalfZ=(frozen.sizes?.[r.support]?.[2]??1)/2
+          const horizRatio=Math.max(Math.abs(subjP.x-suppP.x)/Math.max(.1,suppHalfX),Math.abs(subjP.z-suppP.z)/Math.max(.1,suppHalfZ))
+          const horizLoss=Math.max(0,1-horizRatio)*.35
+          return {
+            pass,
+            loss:pass?0:(onSupport?.35:0)+dropLoss+horizLoss+approachLoss,
+            detail:pass
+              ?'Off '+suppName+' · bottom '+short(dropBelowTop)+' m below top'
+              :onSupport
+                ?'Still supported by '+suppName
+                :'Still above '+suppName+' top (bottom '+short(subjBottomY)+' m vs top '+short(suppTopY)+' m)',
+          }
+        }
+        if(r.kind==='onSurface'){
+          const subj=bodies.get(r.subject)
+          const subjP=subj.body.translation(),subjQ=subj.body.rotation()
+          const subjHy=orientedHalfY(frozen.kinds?.[r.subject],frozen.sizes?.[r.subject],subjQ)
+          const subjBottomY=subjP.y-subjHy
+          const speed=Math.hypot(...xyz(subj.body.linvel()))
+          const approachLoss=r.subject!==frozen.source?.25*(1-1/(1+subj.closest)):0
+          if(r.surface==='floor'){
+            let floorTouch=false
+            if(frozen.floorCollider!=null){
+              world.contactPair(frozen.floorCollider,subj.body.collider(0),(m,flipped)=>{
+                if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)floorTouch=true
+              })
+            }
+            const supported=frozen.floor!==false&&subjBottomY<=.06&&subjBottomY>=-.25&&
+              (frozen.floorCollider==null||floorTouch||(subjBottomY<=.035&&Math.abs(subj.body.linvel().y)<=.2))
+            const pass=supported&&(!r.stop||speed<=.25)
+            const yLoss=Math.max(0,subjBottomY)/(1+Math.max(0,subjBottomY))
+            return {
+              pass,
+              loss:pass?0:supported?1-.25/Math.max(.25,speed):1+yLoss+approachLoss,
+              detail:supported?'On floor · '+short(speed)+' m/s':'Not on floor (bottom y='+short(subjBottomY)+' m)',
+            }
+          }
+          const surf=bodies.get(r.surface)
+          const surfName=names[r.surface]||('#'+(r.surface+1))
+          let supported=false
+          world.contactPair(surf.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.45)supported=true
+          })
+          const pass=supported&&(!r.stop||speed<=.25)
+          const d=distance(subjP,surf.body.translation())
+          return {
+            pass,
+            loss:pass?0:supported?1-.25/Math.max(.25,speed):1+d/(1+d)+approachLoss,
+            detail:supported?'On '+surfName+' · '+short(speed)+' m/s':'Not supported by '+surfName,
+          }
+        }
+        if(r.kind==='crossGap'){
+          const st=crossGapStates.get(r)
+          const subjBody=r.subject!=null?bodies.get(r.subject).body:actorBody
+          const p=subjBody.translation()
+          const ax=r.axis??0,dir=r.dir??1
+          const gapMin=Math.min(r.gapMin,r.gapMax),gapMax=Math.max(r.gapMin,r.gapMax)
+          const gapSpan=Math.max(.1,gapMax-gapMin)
+          const endCoord=ax===2?p.z:p.x
+          const endedFar=dir>=0?endCoord>=gapMax-.05:endCoord<=gapMin+.05
+          const pass=st.reachedFarTick!=null&&!st.touchedGround&&endedFar
+          const progressLoss=Math.max(0,1-Math.max(0,st.maxProgress)/gapSpan)
+          const detail=st.touchedGround
+            ?'Touched ground inside gap at '+short(st.touchTick/120)+' s'
+            :st.reachedFarTick==null
+              ?'Did not reach far side ('+short(Math.max(0,st.maxProgress))+' / '+short(gapSpan)+' m)'
+              :!endedFar
+                ?'Reached far edge at '+short(st.reachedFarTick/120)+' s but fell back into gap'
+                :'Crossed gap cleanly at '+short(st.reachedFarTick/120)+' s (min clearance '+short(Math.max(0,st.minBottomInGap-(r.groundY??0)))+' m)'
+          return {
+            pass,
+            loss:pass?0:(st.touchedGround?.65:0)+progressLoss+(endedFar?0:.35),
+            detail,
+          }
+        }
+        if(r.kind==='afterEvent'){
+          const st=afterEventStates.get(r)
+          const hitTick=hits.get(r.target)
+          const subjName=names[r.subject]||('#'+(r.subject+1))
+          const tgtName=names[r.target]||('#'+(r.target+1))
+          const unitStr=r.event==='moves'?' m':'°'
+          const verbPast=r.event==='opens'?'opened':r.event==='tilts'?'tilted':'moved'
+          const tied=st.eventTick!=null&&hitTick!=null&&Math.abs(hitTick-st.eventTick)<1e-6
+          const pass=st.eventTick!=null&&hitTick!=null&&hitTick>st.eventTick&&!tied
+          const tgtClosest=bodies.get(r.target)?.closest??1
+          const detail=pass
+            ?subjName+' '+verbPast+' ('+short(st.eventTick/120)+' s) → hit '+tgtName+' ('+short(hitTick/120)+' s)'
+            :st.eventTick==null
+              ?subjName+' only '+verbPast+' '+short(st.maxVal)+unitStr+' (need ≥ '+r.threshold+unitStr+')'
+              :hitTick==null
+                ?subjName+' '+verbPast+' ('+short(st.eventTick/120)+' s) but missed '+tgtName
+                :tied
+                  ?'Unresolved order: hit '+tgtName+' at same tick as '+subjName+' '+verbPast+' ('+short(hitTick/120)+' s)'
+                  :'Hit '+tgtName+' ('+short(hitTick/120)+' s) before '+subjName+' '+verbPast+' ('+short(st.eventTick/120)+' s)'
+          return {
+            pass,
+            loss:pass?0:(st.eventTick==null?deficit(st.maxVal,r.threshold)+.5:0)+(hitTick==null?1+tgtClosest/(1+tgtClosest):hitTick<=st.eventTick?.5:0),
+            detail,
+            unresolved:tied,
+          }
         }
         if(r.kind==='avoid')return {pass:!tick,loss:tick?1:0,detail:tick?'Hit at '+short(tick/120)+' s':'No contact'}
         if(r.kind==='hit'){
@@ -214,10 +409,14 @@ export function measurements(frozen,world){
           return r.kind==='move'?distance(b.initial,b.body.translation()):tilt(b.rotation,b.body.rotation())
         }).sort((a,b)=>b-a)
         const n=values.filter(v=>v>=r.value).length
-        const missing=values.slice(0,r.count).reduce((s,v)=>s+deficit(v,r.value),0)/r.count
+        const mode=r.mode||'at_least'
+        const needCount=Math.max(1,r.count)
+        const missing=values.slice(0,needCount).reduce((s,v)=>s+deficit(v,r.value),0)/needCount
         const near=Math.min(...r.targets.map(i=>bodies.get(i).closest))
-        const pass=n>=r.count
-        return {pass,loss:pass?0:missing+.2*(1-1/(1+near)),detail:r.type?n+' of '+values.length:short(values[0])+(r.kind==='move'?' m':'°')}
+        const pass=mode==='exact'?n===r.count:mode==='at_most'?n<=r.count:n>=r.count
+        const loss=pass?0:(n<r.count?missing+.2*(1-1/(1+near)):(n-r.count)/Math.max(1,r.targets.length))
+        const modeSuffix=mode==='exact'?' (need exactly '+r.count+')':mode==='at_most'?' (max '+r.count+')':''
+        return {pass,loss,detail:r.type?n+' of '+values.length+modeSuffix:short(values[0])+(r.kind==='move'?' m':'°')}
       })
       return {tests,pass:tests.every(t=>t.pass),passed:tests.filter(t=>t.pass).length,
         loss:tests.reduce((s,t)=>s+t.loss,0),finish:xyz(last)}

@@ -35,6 +35,10 @@ export function freeze(sim,scene,source){
   return {
     bytes:sim.world.takeSnapshot(),source,handle:selected.handle,dynamic,colliders,
     initial:scene.items.map(i=>i.pos),
+    sizes:scene.items.map(i=>i.size),
+    kinds:scene.items.map(i=>i.kind),
+    floor:scene.floor!==false,
+    floorCollider:sim.floorCollider?.handle??null,
     actorKind:scene.items[source].kind,
     actorHalf:scene.items[source].size.map(v=>v/2),
     names:scene.items.map(i=>i.name),
@@ -277,6 +281,8 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
           prevPos={x:cur.x,y:cur.y,z:cur.z}
           prevH=curH
         }
+        metrics?.step?.(tick)
+        if(multiMetrics)for(const m of multiMetrics)m.step?.(tick)
       }
       if(tick%4===0){
         const p=source.translation()

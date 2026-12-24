@@ -101,16 +101,24 @@ export class GoalPanel{
     $('goalShow').value='best'
     if(active){
       try{
-        const {goal,lines}=compileScenario(input.value,{engine:'rapier',world:this.world,
-          actor:Number($('actor').value),lookup:this.lookup})
+        const bMeta=this.world.context?.extensions?.builder
+        const useStructured=Boolean(bMeta?.goalChecks?.length&&input.value.trim()===(bMeta.goal||'').trim())
+        const {goal,lines}=compileScenario(input.value,{
+          engine:'rapier',
+          world:this.world,
+          actor:Number($('actor').value),
+          lookup:this.lookup,
+          ...(useStructured?{goalChecks:bMeta.goalChecks}:{}),
+        })
         const seconds=Number($('horizon').value)
         if(goal.rules.some(r=>r.deadline>seconds))throw Error('Increase the duration to cover the requested time.')
         this.goal=goal
+        const display=['You asked: '+input.value.trim(),'Afterimage will check: '+lines.join(' · ')]
         if(!custom){
           const p=this.limits=automaticLimits(this.world,goal,seconds)
-          lines.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
+          display.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
         }
-        $('interpretation').textContent=lines.join('\n')
+        $('interpretation').textContent=display.join('\n')
       }catch(e){
         $('interpretation').classList.add('invalid')
         $('interpretation').textContent=e.message

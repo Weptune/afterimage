@@ -81,6 +81,7 @@ export function setupBuilder(apply){
   const modePrompt=$('buildModePrompt'),modeJson=$('buildModeJson')
   const procBox=$('buildProcExamples'),classicBox=$('buildExamples'),sceneExSel=$('buildSceneExamples')
   const covBox=$('buildCoverage'),acceptWrap=$('buildAcceptWrap'),acceptChk=$('buildAcceptPartial'),settlePill=$('buildSettleStatus'),settleWarn=$('buildSettleWarn')
+  const confirmChecksWrap=$('buildConfirmChecksWrap'),confirmChecksChk=$('buildConfirmChecks')
   const copyAiBtn=$('buildCopyAi'),copyRepairBtn=$('buildCopyRepair'),copyNote=$('buildCopyNote')
   const reqBanner=$('buildRequestBanner'),reqTextEl=$('buildRequestText'),clearReqBtn=$('buildClearRequest')
   let view,plan,timer,lastPromptText='',lastJsonText='',lastErrorMsg='',activeRequestPrompt=''
@@ -118,18 +119,25 @@ export function setupBuilder(apply){
   }
   function syncBuildButtons(){
     const needsAccept=Boolean(plan?.coverage?.hasUnbuilt)||settleState==='fail'
+    const needsConfirmChecks=plan?.goalSource==='assistant_checks'
     if(acceptWrap){
       acceptWrap.hidden=!plan||!needsAccept
       if(!needsAccept&&acceptChk)acceptChk.checked=false
     }
+    if(confirmChecksWrap){
+      confirmChecksWrap.hidden=!plan||!needsConfirmChecks
+      if(!needsConfirmChecks&&confirmChecksChk)confirmChecksChk.checked=false
+    }
     const ready=Boolean(plan)&&(settleState==='ok'||settleState==='fail')
     edit.disabled=!ready
-    run.disabled=!ready||(needsAccept&&!acceptChk?.checked)
+    run.disabled=!ready||(needsAccept&&!acceptChk?.checked)||(needsConfirmChecks&&!confirmChecksChk?.checked)
   }
   function clearCoverageUi(){
     if(covBox){covBox.innerHTML='';covBox.hidden=true}
     if(acceptWrap)acceptWrap.hidden=true
     if(acceptChk)acceptChk.checked=false
+    if(confirmChecksWrap)confirmChecksWrap.hidden=true
+    if(confirmChecksChk)confirmChecksChk.checked=false
   }
   function paintCoverage(cov){
     if(!covBox)return
@@ -289,8 +297,8 @@ export function setupBuilder(apply){
       $('buildStats').textContent=parts.join('  /  ')
       const notes=[...(next.defaults??[]),...(next.assumptions??[]),...(next.warnings??[])]
       const noteStr=notes.length?'   /   '+notes.join(' · '):''
-      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.suggested?'Suggested goal':'Goal checks')+noteStr
-      $('buildRules').textContent=next.lines.join('  ·  ')
+      $('buildActor').textContent='Launch '+items[next.actor].name+'   /   '+(next.goalSource==='assistant_checks'?'Assistant-written checks (confirm below)':next.suggested?'Suggested goal':'Goal checks')+noteStr
+      $('buildRules').textContent='You asked: '+next.goal+' · Afterimage will check: '+next.lines.join(' · ')
       paintCoverage(next.coverage)
       plan=next
       $('buildError').hidden=true
@@ -363,6 +371,7 @@ export function setupBuilder(apply){
     }
   }
   if(acceptChk)acceptChk.onchange=()=>syncBuildButtons()
+  if(confirmChecksChk)confirmChecksChk.onchange=()=>syncBuildButtons()
   if(procBox){
     for(const [name,text] of proceduralStarters){
       const button=document.createElement('button')

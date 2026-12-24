@@ -41,7 +41,7 @@ const VALID_OPENING_KINDS = new Set(['doorway', 'opening', 'arch', 'tunnel', 'ho
 const RGB_RE = /^#[0-9a-f]{6}$/i
 
 const ROOT_KEYS = new Set([
-  'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal',
+  'format', 'version', 'name', 'gravity', 'floor', 'actor', 'goal', 'goal_checks',
   'parts', 'repeats', 'groups', 'definitions', 'openings', 'joints', 'fields', 'movers',
   'assumptions', '_source',
 ])
@@ -118,7 +118,7 @@ export function validateSceneSpec(spec) {
   if (spec.floor !== undefined && typeof spec.floor !== 'boolean') fail('floor must be a boolean.')
   if (spec.name !== undefined && (typeof spec.name !== 'string' || !spec.name.trim())) fail('name must be a non-empty string.')
   if (spec.goal !== undefined && (typeof spec.goal !== 'string' || spec.goal.length > 320)) fail('goal must be a string up to 320 chars.')
-  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers']) {
+  for (const arrKey of ['parts', 'repeats', 'groups', 'openings', 'joints', 'fields', 'movers', 'goal_checks']) {
     if (spec[arrKey] !== undefined && !Array.isArray(spec[arrKey])) fail(`"${arrKey}" must be an array.`)
   }
 }
@@ -797,10 +797,19 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     }
   }
 
-  // 4. Compile goal
+  // 4. Compile goal (either assistant-provided structured goal_checks or built-in English parser)
   const goal = spec.goal?.trim() || 'Travel 3 m'
-  const compiled = compileScenario(goal, { engine: 'rapier', world, actor: actorIndex })
+  const hasChecks = Array.isArray(spec.goal_checks) && spec.goal_checks.length > 0
+  const compiled = compileScenario(goal, {
+    engine: 'rapier',
+    world,
+    actor: actorIndex,
+    ...(hasChecks ? { goalChecks: spec.goal_checks } : {}),
+  })
+  const goalSource = hasChecks ? 'assistant_checks' : 'parser'
   world.context.extensions.builder.goal = goal
+  world.context.extensions.builder.goalSource = goalSource
+  if (hasChecks) world.context.extensions.builder.goalChecks = structuredClone(spec.goal_checks)
   const deadline = Math.max(0, ...compiled.goal.rules.map(r => r.deadline ?? 0))
   const seconds = [4, 6, 10].find(s => s >= Math.max(4, deadline)) ?? 6
 
@@ -808,6 +817,8 @@ export function compileScene(spec, { runSettle = true, runRapierPreflight = true
     world,
     actor: actorIndex,
     goal,
+    goalSource,
+    ...(hasChecks ? { goalChecks: structuredClone(spec.goal_checks) } : {}),
     lines: compiled.lines,
     seconds,
     scene: cleanSpec,

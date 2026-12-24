@@ -64,7 +64,7 @@ const CHECKABLE_NOUNS = [
   { key: 'wall', re: new RegExp(`\\b${CNT}(?:(?:tall|low|high|thin|thick|moving|sliding|concrete|fixed|static)\\s+){0,2}(?:walls?|barriers?|fences?)\\b`, 'gi'), match: o => /\b(?:wall|barrier|fence)\b/i.test(o.name) },
   { key: 'domino', re: new RegExp(`\\b${CNT}(?:(?:teal|red|blue|yellow|thin|tall)\\s+){0,2}domino(?:es|s)?\\b`, 'gi'), match: o => o.kind === 'Domino' || /\bdomino\b/i.test(o.name) },
   { key: 'pin', re: new RegExp(`\\b${CNT}(?:(?:white|bowling|domino)\\s+){0,2}pins?\\b`, 'gi'), match: o => /\bpin\b/i.test(o.name) },
-  { key: 'box', re: new RegExp(`\\b${CNT}(?:(?:red|orange|yellow|green|teal|blue|purple|pink|heavy|small|large|wooden)\\s+){0,2}(?:boxes?|blocks?|cubes?|crates?)\\b`, 'gi'), match: o => o.kind === 'Box' && o.dynamic },
+  { key: 'box', re: new RegExp(`\\b${CNT}(?:(?:red|orange|yellow|green|teal|blue|purple|pink|heavy|small|large|wooden)\\s+){0,2}(?:box(?:es)?|blocks?|cubes?|crates?)\\b`, 'gi'), match: o => o.kind === 'Box' && (o.dynamic || /\b(?:box|block|cube|crate)\b/i.test(o.name)) },
   { key: 'ramp', re: new RegExp(`\\b${CNT}(?:(?:yellow|steep|long|short)\\s+){0,2}ramps?\\b`, 'gi'), match: o => o.kind === 'Ramp' || /\bramp\b/i.test(o.name) },
   { key: 'cylinder', re: new RegExp(`\\b${CNT}(?:(?:orange|red|blue|tall|round)\\s+){0,2}(?:cylinders?|pillars?|barrels?|bottles?|cans?)\\b`, 'gi'), match: o => o.kind === 'Cylinder' || /\b(?:cylinder|pillar|barrel|bottle|can)\b/i.test(o.name) },
   { key: 'cone', re: new RegExp(`\\b${CNT}(?:(?:orange|red|blue)\\s+){0,2}cones?\\b`, 'gi'), match: o => o.kind === 'Cone' || /\bcone\b/i.test(o.name) },

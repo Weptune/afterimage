@@ -982,6 +982,7 @@ export const SCENE_JSON_SCHEMA = {
     gravity: { type: 'number' },
     actor: { type: 'string' },
     goal: { type: 'string' },
+    goal_checks: { type: 'array', items: { type: 'object' } },
     assumptions: { type: 'array', items: { type: 'string' } },
     parts: { type: 'array', items: { type: 'object' } },
     repeats: { type: 'array', items: { type: 'object' } },
@@ -1014,7 +1015,15 @@ Schema:
   "name": "<short title>",
   "gravity": 9.81,
   "actor": "<part id of dynamic launch object>",
-  "goal": "<goal text>",
+  "goal": "<verbatim user goal sentence>",
+  "goal_checks": [
+    "// Optional structured checks when the user's goal needs explicit physics rules (shown to the user for 1-click confirmation):",
+    "// {kind:'offSupport', subject:'cone', support:'box'}",
+    "// {kind:'onSurface', subject:'book', surface:'floor'}",
+    "// {kind:'topple'|'move', targets:['pin_1',...], count:1, mode:'exact'|'at_least'|'at_most', value:60}",
+    "// {kind:'crossGap', gapMin:-1.0, gapMax:1.0, groundY:0, axis:0, dir:1}",
+    "// {kind:'afterEvent', subject:'gate', event:'opens'|'tilts'|'moves', threshold:20, target:'target'}"
+  ],
   "assumptions": ["<list every assumed size or default>"],
   "parts": [
     {"id":"...", "kind":"ball|box|cylinder|cone|ramp|domino", "name":"...", "pos":[x,y,z], "size":[sx,sy,sz], "radius":0.4, "height":1.0, "dynamic":true, "mass":2.0, "friction":0.4, "bounce":0.4, "color":"#df3e36"}
