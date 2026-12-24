@@ -3,7 +3,7 @@ import { compileScenario } from './scenario.js'
 import { vocabulary, describe } from './language.js'
 import { worldAABB } from './preflight.js'
 import { groupAABB } from './placements.js'
-import { sameNoun, wordsOf } from './claims-read.js'
+import { sameNoun, singularize, wordsOf } from './claims-read.js'
 import { goalsMatch } from './coverage.js'
 
 const ids = (...lists) => lists.flat(2).filter(Number.isInteger)
@@ -90,23 +90,33 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
     if (hit.length === 1 && w.filter(x => x !== 'the' && x !== 'a').length === 1) return hit[0].idx[0]
     return strict(text)
   }
-  const tries = [goalText]
-  const plural = /^(\s*(?:knock (?:over|down)|topple|tip over|move|push)\s+)(the\s+)?(?=[a-z]+s\b)/i
-  if (plural.test(goalText)) tries.push(goalText.replace(plural, '$1all the '))
-  let parsed = null, reason = ''
-  for (const text of tries) {
-    try { parsed = compileScenario(text, { engine: 'rapier', world: clean, actor: ctx.actor, lookup }).goal; break } catch (err) { reason ||= String(err?.message ?? err).slice(0, 200) }
+  // The parser knows a fixed list of plurals. Other nouns of the sentence are passed to it as "objects".
+  const tries = [{ text: goalText }], group = nouns.filter(x => x.idx.length > 1)
+  const all = t => t.replace(/^(\s*(?:knock (?:over|down)|topple|tip over|move|push)\s+)(?:the\s+)?(?=[a-z]+s\b)/i, '$1all the ')
+  tries.push({ text: all(goalText) })
+  const cut = goalText.search(/[\s,]+(?:and\s+|but\s+)?(?:without\s|don['’]t\s|do not\s|never\s|avoid(?:ing)?\s)/i), head = cut > 0 ? goalText.slice(0, cut) : '', tail = cut > 0 ? goalText.slice(cut) : ''
+  const kept = head && !/\b(?:through|move|push|topple|over|enter|before|then|within)\b/i.test(tail) ? nouns.filter(x => x.idx.length && wordsOf(tail).includes(x.m.noun)) : []
+  const avoid = kept.length && /touch|hit|avoid|contact|strik|bump/i.test(tail) ? [{ kind: 'avoidAll', targets: kept.flatMap(x => x.idx).filter(i => i !== ctx.actor), type: kept[0].m.said }] : null
+  if (avoid) tries.push({ text: head, avoid }, { text: all(head), avoid })
+  for (const x of group) for (const { text, avoid: also } of tries.slice(0, 4)) {
+    const swap = all(text).split(/\b/).map(w => w.length > 2 && singularize(w) === x.m.noun && w.toLowerCase() !== x.m.noun ? 'objects' : w).join('')
+    if (swap !== all(text)) tries.push({ text: swap, avoid: also, only: x.idx })
+  }
+  let parsed = null, reason = '', used = null
+  for (const t of tries.slice(0, 12)) {
+    try { parsed = compileScenario(t.text, { engine: 'rapier', world: clean, actor: ctx.actor, lookup }).goal; used = t; break } catch (err) { reason ||= String(err?.message ?? err).slice(0, 200) }
   }
   if (parsed) {
+    if (used.avoid) parsed.rules.push(...used.avoid)
     base.userRules = parsed.rules.map(r => say(r, items))
     if (parsed.actor !== ctx.actor) problems.push(`Goal contradiction: your goal launches "${items[parsed.actor].name}", but the scene launches "${items[ctx.actor].name}".`)
     let unknown = null
     for (const want of parsed.rules) {
       // "All the crates" means the crates of the sentence, not every box in the scene.
-      const group = nouns.filter(x => x.idx.length > 1 && want.type && wordsOf(want.type).includes(x.m.noun))
-      if (group.length === 1 && want.targets && want.count === want.targets.length && (want.mode ?? 'at_least') === 'at_least') {
-        const set = group[0].idx.filter(i => want.targets.includes(i))
-        if (set.length > 1) { want.targets = set; want.count = set.length }
+      const set = used.only ?? group.filter(x => want.type && wordsOf(want.type).includes(x.m.noun)).map(x => x.idx)[0], key = want.targets ? 'targets' : 'subjects'
+      if (set && want[key] && want.count != null) {
+        const left = set.filter(i => want[key].includes(i))
+        if (left.length > 1) { if (want.count === want[key].length) want.count = left.length; want[key] = left; if (used.only) want.type = 'parts' }
       }
       const ok = met(want, rules, ctx)
       if (ok === null) unknown = want

@@ -167,7 +167,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     }
     m.ok = true
     // How many. Each part counts once, and a copy in the same place does not count.
-    const many = info?.many, solid = list.filter(x => x.bodies.length)
+    const many = info?.many || (info && (info.wall || /platform|stage/.test(m.noun)) && m.count.n === 1 && list.length > 1 && oneSolid(bodies(m))), solid = list.filter(x => x.bodies.length)
     const distinct = solid.filter((x, i) => !solid.slice(0, i).some(y => { const a = boxOf([x]), b = boxOf([y]); return Math.hypot(...a.center.map((v, k) => v - b.center[k])) < .25 * Math.min(...[0, 1, 2].map(k => Math.min(spanOf(a, k), spanOf(b, k)))) + .005 }))
     const right = distinct.filter(x => fits(ctx, x, m.noun) || drawnAs(x, m.noun) || !NOUNS.has([...nameWords(ctx, x)].find(w => NOUNS.has(w) && !GENERIC.has(w)) ?? ''))
     const same = [...ctx.things.values()].filter(x => !list.some(y => y.id === x.id || y.bodies.some(o => x.bodies.includes(o))) && (nameWords(ctx, x).has(m.noun) || (m.noun === 'ball' && x.bodies[0]?.kind === 'Ball' && x.bodies.length === 1))
@@ -192,7 +192,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     const names = [...new Set(wrongName.flatMap(x => x.bodies.map(o => o.name)))].slice(0, 3).join(', ')
     if (wrongName.length && !(many && all.length > 1)) row('object', m, 'mismatch', `the part shown is "${names}", which does not match "${m.noun}"`, p)
     if (info && all.length) {
-      const single = !many || all.length === 1
+      const single = !many || all.length === 1 || (m.count.n !== 1 && list.every(x => x.bodies.length < 2))
       const badKind = single ? all.filter(o => !info.kinds.includes(o.kind)) : []
       const bigs = single ? all.map(o => Math.max(...o.size)) : [Math.max(...[0, 1, 2].map(k => spanOf(boxOf(list), k)))]
       if (badKind.length) row('shape', m, 'mismatch', `"${badKind[0].name}" is drawn as a ${badKind[0].kind.toLowerCase()}, not as a ${m.noun}`, p)
@@ -213,10 +213,17 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
     restingCheck(m, all, p)
   }
 
+  // Several fixed parts that all touch, such as a wall around a window.
+  function oneSolid(all) {
+    const rest = new Set(all.slice(1)), queue = all.slice(0, 1)
+    while (queue.length) { const bb = worldAABB(queue.pop()); for (const o of rest) if (aabbGap(bb, worldAABB(o)) < .02) { rest.delete(o); queue.push(o) } }
+    return !rest.size && all.every(o => !o.dynamic)
+  }
   // Parts of a compound object. Only tables and stairs can be judged as a whole.
   function wholeShape(m, info, list, all, p) {
     if (all.length < 2) { if ((info.open || info.hollow) && !list.some(x => x.openings.length) && !openingFor(m, all)) row('shape', m, info.open ? 'mismatch' : 'unchecked', info.open ? `there is no opening in this ${m.noun}` : `one solid part, so Afterimage cannot check that anything fits in this ${m.noun}`, p); return }
-    if (!info.many) return
+    if (!info.many && !oneSolid(all)) return
+    if (m.count.n !== 1 && list.every(x => x.bodies.length < 2)) return
     if (info.steps) {
       const s = all.map(o => ({ o, bb: worldAABB(o) })).sort((a, b) => a.bb.max[1] - b.bb.max[1])
       const ok = s.length > 2 && s.every((x, i) => !i || (x.bb.max[1] - s[i - 1].bb.max[1] > .03 && x.bb.max[1] - s[i - 1].bb.max[1] < 1.2 * (s[1].bb.max[1] - s[0].bb.max[1]) + .02 && aabbGap(x.bb, s[i - 1].bb) < .05)) && s.every(x => gapUnder(ctx, x.o) < .05) && Math.max(...all.map(o => o.pos[2])) - Math.min(...all.map(o => o.pos[2])) < .1 + (Math.max(...all.map(o => o.pos[0])) - Math.min(...all.map(o => o.pos[0])) < .1 ? 99 : 0)
@@ -232,7 +239,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       }
     }
     // Every part must touch another one, or be held by a joint.
-    const loose = all.filter(o => !all.some(q => q !== o && aabbGap(worldAABB(o), worldAABB(q)) < .08) && !ctx.sys.joints.some(j => j.a === o.id || j.b === o.id))
+    const loose = all.filter(o => !all.some(q => q !== o && aabbGap(worldAABB(o), worldAABB(q)) < .08 + .35 * Math.max(...[0, 1, 2].map(k => spanOf(boxOf(list), k)))) && !ctx.sys.joints.some(j => j.a === o.id || j.b === o.id))
     if (loose.length && all.length > 2 && !/^(?:bridge|room|corridor|hallway|maze|arena|pen|road|path|track)$/.test(m.noun)) row('shape', m, 'mismatch', `"${loose[0].name}" does not touch the rest of the ${m.noun}`, p)
     else row('shape', m, 'unchecked', `Afterimage cannot tell whether ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' and more' : ''} together look like a ${m.noun}`, p)
     if (info.open && !openingFor(m, all) && !list.some(x => x.openings.length)) row('shape', m, 'mismatch', `there is no opening in this ${m.noun}`, p)
@@ -272,7 +279,7 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
 
   function fact(m, f, list, all, p) {
     if (!all.length) return row('size', f, 'unchecked', `no solid part to measure for "${f.text}"`, p)
-    const info = NOUNS.get(m.noun), whole = info?.many && all.length > 1
+    const info = NOUNS.get(m.noun), whole = all.length > 1 && m.count.n === 1 && (info?.many || oneSolid(all))
     const boxes = whole ? [boxOf(list)] : all.map(worldAABB)
     if (f.kind === 'length') {
       const read1 = (bb, o) => {
