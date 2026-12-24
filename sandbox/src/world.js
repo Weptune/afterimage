@@ -46,15 +46,120 @@ function child(root,geom,material,x=0,y=0,z=0){
   return m
 }
 export function applyPose(view,item){
+  delete view.userData.broken
   view.position.fromArray(item.pos)
   view.rotation.set(...item.rot.map(v=>v*rad),'XYZ')
   view.scale.fromArray(item.size).divide(view.userData.base)
   view.updateMatrixWorld(true)
 }
+// Ropes, springs and other effects are drawn from notes in item.detail. They work in
+// world space and follow the live poses of both ends, whichever view shows them.
+const Y=new T.Vector3(0,1,0),none=()=>{},speck=new T.Box3(new T.Vector3(),new T.Vector3())
+function overlay(root,geometry,material,place){
+  geometry.boundingBox=speck
+  const m=new T.Mesh(geometry,material)
+  m.frustumCulled=false
+  m.raycast=none
+  m.onBeforeRender=()=>{if(!place(m.matrixWorld))m.matrixWorld.makeScale(0,0,0)}
+  root.add(m)
+  return m
+}
+const span=(out,a,b,width)=>{
+  const d=b.clone().sub(a),l=d.length()||1e-6
+  out.compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(Y,d.divideScalar(l)),new T.Vector3(width,l,width))
+  return true
+}
+class Coil extends T.Curve{
+  getPoint(t,p=new T.Vector3()){
+    const e=Math.min(1,Math.min(t,1-t)*12),a=t*Math.PI*2*9
+    return p.set(Math.cos(a)*e,t-.5,Math.sin(a)*e)
+  }
+}
+function drawLink(root,n){
+  const spring=n.k==='spring',parts=spring?1:10
+  const material=mat(spring?'#6d7688':'#a5814f',spring?.5:0,.6)
+  const geometry=spring?new T.TubeGeometry(new Coil,220,.16,6):new T.CylinderGeometry(1,1,1,8)
+  const ends=()=>{
+    const other=root.parent?.children.find(v=>v.userData.id===n.b)
+    if(!other)return null
+    const at=(v,p)=>new T.Vector3(...p).applyQuaternion(v.quaternion).add(v.position)
+    return [at(root,n.p),at(other,n.q)]
+  }
+  for(let i=0;i<parts;i++)overlay(root,geometry,material,out=>{
+    const e=ends()
+    if(!e)return false
+    const [a,b]=e,d=a.distanceTo(b)
+    // The live player knows which links broke. A replay has poses only, so a rope
+    // stretched past its length is taken as broken there.
+    if(root.userData.broken?.has(n.i)||!spring&&d>n.l*1.03+.03)return false
+    if(spring)return span(out,a,b,.09)
+    const sag=Math.sqrt(Math.max(0,n.l*n.l-d*d))*.45
+    const p=t=>a.clone().lerp(b,t).addScaledVector(Y,-sag*4*t*(1-t))
+    return span(out,p(i/parts),p((i+1)/parts),.022)
+  })
+}
+const at=(c,s)=>out=>{out.compose(new T.Vector3(...c),new T.Quaternion(),new T.Vector3(...s));return true}
+function arrow(root,from,dir,length,color){
+  const to=new T.Vector3(...dir).normalize(),turn=new T.Quaternion().setFromUnitVectors(Y,to)
+  const put=(offset,size)=>out=>{
+    const p=new T.Vector3(...from).addScaledVector(to,offset)
+    out.compose(p,turn,size)
+    return true
+  }
+  const material=new T.MeshBasicMaterial({color,transparent:true,opacity:.75,depthWrite:false})
+  overlay(root,new T.CylinderGeometry(1,1,1,8),material,put(0,new T.Vector3(.025,length*.7,.025)))
+  overlay(root,new T.ConeGeometry(1,1,12),material,put(length*.42,new T.Vector3(.08,length*.25,.08)))
+}
+function drawWater(root,n){
+  const material=new T.MeshStandardMaterial({color:'#4aa3d8',transparent:true,opacity:.34,roughness:.12,metalness:.05,depthWrite:false})
+  const m=overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s.map(v=>v*.998)))
+  m.renderOrder=6
+  if(n.v?.some(x=>x))arrow(root,[n.c[0],n.c[1]+n.s[1]/2+.04,n.c[2]],n.v,Math.min(1.4,Math.max(n.s[0],n.s[2])*.3),'#1c6ea4')
+}
+// A thin layer over the part's own faces, moving with it.
+function drawSurface(root,n){
+  const [x,y,z]=n.s,round=root.userData.kind==='Ball'||root.userData.kind==='Cylinder'||root.userData.kind==='Cone'
+  const color={conveyor:'#2f3540',bouncy:'#ffcf33',icy:'#bfe8ff',sticky:'#d06fb8',button:'#e2463c'}[n.k]
+  const own=out=>{out.compose(root.position,root.quaternion,new T.Vector3(1,1,1));return true}
+  const grow=.012,material=new T.MeshStandardMaterial({color,roughness:n.k==='icy'?.05:.7,transparent:true,opacity:n.k==='icy'?.6:.85})
+  const box=round?new T.CylinderGeometry(x/2*1.01,x/2*1.01,.02,40):new T.BoxGeometry(x+grow,.02,z+grow)
+  overlay(root,box.translate(0,y/2,0),material,own)
+  if(n.k!=='conveyor')return
+  // Chevrons show which way the belt runs.
+  const d=new T.Vector3(...n.d),along=Math.abs(d.x)>.5?x:z,wide=Math.abs(d.x)>.5?z:x,count=Math.max(2,Math.min(16,Math.round(along/.45)))
+  const turn=new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),d)
+  const light=new T.MeshBasicMaterial({color:'#f2c230'})
+  for(let i=0;i<count;i++)for(const side of [-1,1]){
+    const g=new T.BoxGeometry(.05,.008,wide*.3).rotateY(side*.6).translate(((i+.5)/count-.5)*along,0,-side*wide*.12)
+    overlay(root,g.applyQuaternion(turn).translate(0,y/2+.014,0),light,own)
+  }
+}
+function drawMagnet(root,n){
+  const material=new T.MeshBasicMaterial({color:n.push?'#e0663a':'#4a63d8',transparent:true,opacity:.3,depthWrite:false})
+  for(const share of [.4,.7,1])overlay(root,new T.TorusGeometry(n.r*share,.014,6,64).rotateX(Math.PI/2),material,out=>{
+    const p=n.c?new T.Vector3(...n.c):root.position
+    out.makeTranslation(p.x,p.y,p.z)
+    return true
+  })
+}
+function drawZone(root,n){
+  const material=new T.MeshBasicMaterial({color:'#e2463c',transparent:true,opacity:.14,depthWrite:false})
+  overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s)).renderOrder=5
+}
+function drawNotes(root,item){
+  if(!item.detail?.startsWith('fx:'))return
+  let notes
+  try{notes=JSON.parse(item.detail.slice(3))}catch{return}
+  for(const n of notes)if(n.k==='rope'||n.k==='spring')drawLink(root,n)
+    else if(n.k==='water')drawWater(root,n)
+    else if(n.k==='magnet')drawMagnet(root,n)
+    else if(n.k==='zone')drawZone(root,n)
+    else drawSurface(root,n)
+}
 export function createView(item,assets){
   const root=new T.Group(), [x,y,z]=item.size
   const asset=assets.get(item.asset)
-  root.userData={id:item.id,base:new T.Vector3(...(asset?.size||item.size))}
+  root.userData={id:item.id,kind:item.kind,base:new T.Vector3(...(asset?.size||item.size))}
   if(asset){
     const model=asset.model.clone(true)
     if(item.color)model.traverse(c=>{if(c.isMesh)c.material=mat(item.color)})
@@ -84,6 +189,7 @@ export function createView(item,assets){
       }
     }
   }
+  drawNotes(root,item)
   applyPose(root,item)
   return root
 }
