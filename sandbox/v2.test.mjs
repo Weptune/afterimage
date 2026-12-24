@@ -1,13 +1,12 @@
 // Run with the local sandbox server. No synthetic responses or test-only app hooks.
-import {chromium} from 'playwright'
 import {strict as assert} from 'node:assert'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {out,startServer} from './test-env.mjs'
+import {openBrowser,out,startServer} from './test-env.mjs'
 import {field} from './src/v2.js'
 import {field as frozen} from './pilot/gen2/solver.mjs'
 
 const report={calls:[],scenes:[]}
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 const {server,url}=await startServer({port:process.env.V2_TEST_PORT})
 const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
 const errors=[]

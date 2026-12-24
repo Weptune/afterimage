@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {chromium} from 'playwright'
 import {starters,proceduralStarters,buildPrompt,compileBlueprint} from './src/world-prompt.js'
 import {preflightRapier} from './src/preflight.js'
 import {initPhysics} from './src/physics.js'
 import {serializeWorld,project,readWorld} from './src/interchange.js'
-import {out} from './test-env.mjs'
+import {openBrowser,out} from './test-env.mjs'
 
 const prompt='Build a world with a 2.5 kg red ball, a small box 3 metres away and a stack of four blue cylinders 2 m ahead offset 50 cm left in Mars gravity. Hit the box.'
 const {world,actor,goal}=buildPrompt(prompt)
@@ -98,7 +97,7 @@ for(const [name,text] of [...proceduralStarters,['Composed','A corridor with a s
   assert.equal(distinct.size,32,name+' must produce 32 distinct layouts across seeds 1..32, got '+distinct.size)
 }
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1366,height:768}})
   const errors=[]

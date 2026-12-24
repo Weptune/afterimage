@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
+  # The shared runners are slower than a laptop.
+  AFTERIMAGE_TEST_PATIENCE: 3
   # Only these folders are needed. The whole repository is about 1 GB.
   FOLDERS: |
     sandbox

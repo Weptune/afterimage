@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
 import { sample,make,createView } from './src/world.js'
 import { Simulation,initPhysics } from './src/physics.js'
 import { freeze,simulate,sameOutcome } from './src/branches.js'
@@ -9,7 +8,7 @@ import { parseGoal } from './src/language.js'
 import { planner,automaticLimits,bestFirst } from './src/planner.js'
 import { eligible,forecast,shortlist } from './src/learned.js'
 import { shotFrame } from './src/shot-features.js'
-import {out} from './test-env.mjs'
+import {openBrowser,out} from './test-env.mjs'
 
 await initPhysics()
 const world=sample()
@@ -135,7 +134,7 @@ for(const reverse of [false,true]){
 }
 console.log('Goal grammar, bounds, motion, tilt, support, time limit, deterministic search and full editor replay passed.')
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}})
   page.setDefaultTimeout(30000)

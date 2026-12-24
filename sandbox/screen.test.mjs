@@ -2,11 +2,10 @@
 // same kernel when AFTERIMAGE_LAUNCH_EMULATOR points to a compiled library.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {chromium} from 'playwright'
-import {startServer} from './test-env.mjs'
+import {openBrowser,startServer} from './test-env.mjs'
 import './pilot/screen/check.mjs'
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 let {server,url}=await startServer({port:process.env.SCREEN_TEST_PORT})
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]

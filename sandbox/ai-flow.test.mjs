@@ -6,8 +6,7 @@
 // To refresh the 2 pictures in BUILD_WITH_AI.md, run: node ai-flow.test.mjs --update-docs
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
-import { out } from './test-env.mjs'
+import { openBrowser, out } from './test-env.mjs'
 import { SCENE_FORMAT, SCENE_VERSION } from './src/scene-ir.js'
 
 const picture = name => process.argv.includes('--update-docs') ? 'docs/' + name : out(name)
@@ -155,7 +154,7 @@ const scenarios = [
   },
 ]
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await openBrowser()
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 820 } })
   const errors = []

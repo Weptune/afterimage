@@ -1,10 +1,9 @@
-import {chromium} from 'playwright'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {out,python,startServer} from './test-env.mjs'
+import {openBrowser,out,python,startServer} from './test-env.mjs'
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 const {server,url}=await startServer({port:process.env.MJ_TEST_PORT})
 const page=await browser.newPage({viewport:{width:1370,height:855},acceptDownloads:true})
 const errors=[]

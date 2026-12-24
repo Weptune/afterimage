@@ -7,15 +7,14 @@
 import assert from 'node:assert/strict'
 import {mkdirSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {chromium} from 'playwright'
-import {out,startServer} from './test-env.mjs'
+import {openBrowser,out,startServer} from './test-env.mjs'
 
 const evidenceDir=resolve(process.env.AFTERIMAGE_EVIDENCE_DIR || out('hidden'))
 mkdirSync(evidenceDir,{recursive:true})
 
 const {server,url}=await startServer({port:process.env.HIDDEN_TEST_PORT})
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
   const errors=[]

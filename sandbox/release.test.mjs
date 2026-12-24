@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {startServer} from './test-env.mjs'
 
 const serve=fileURLToPath(new URL('serve.mjs',import.meta.url))
-const start=port=>spawnSync(process.execPath,[serve],{env:{...process.env,PORT:port},encoding:'utf8',timeout:20000})
+const start=port=>spawnSync(process.execPath,[serve],{env:{...process.env,PORT:port},encoding:'utf8',timeout:60000})
 
 const [a,b]=await Promise.all([startServer(),startServer()])
 try{

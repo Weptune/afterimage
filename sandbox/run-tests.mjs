@@ -3,8 +3,9 @@
 //   npm run test:fast           the short suites, about 2 minutes
 //   npm test -- --jobs 2        two suites at a time
 //   npm test -- claims goal     only these suites
+// On a slow or busy computer, set AFTERIMAGE_TEST_PATIENCE=3 to wait three times as long for each step.
 // A suite whose Python packages or files are missing is skipped, and the summary says why.
-// --no-skip counts it as a failure. CI uses that.
+// --no-skip counts it as a failure. CI uses that. So does asking for the suite by name.
 import {spawn,spawnSync} from 'node:child_process'
 import {createWriteStream,existsSync,mkdirSync,readdirSync,readFileSync,rmSync,statSync} from 'node:fs'
 import {join} from 'node:path'
@@ -12,9 +13,9 @@ import {fileURLToPath} from 'node:url'
 import {python} from './test-env.mjs'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
-const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems']
-const full=['test','mechanisms','explore','goal','builder','procedural-verify','scene-ir','scene-writers','flip-search',
-  'goal-checks','claims','claims-honesty','ai-flow','benchmark-faithfulness','showcase']
+const fast=['release','interchange','interchange.browser','physics','ramp-preflight','scene','systems','scene-writers','claims',
+  'claims-honesty','benchmark-faithfulness','flip-search','mechanisms']
+const full=['test','explore','goal','builder','procedural-verify','scene-ir','goal-checks','ai-flow','showcase']
 const native={mujoco:['mujoco','gymnasium'],hidden:['mujoco','gymnasium','torch']}
 // Outside the folders that the README tells people to download.
 const outside={test:'docs/evidence/afterimage-world-search'}
@@ -46,6 +47,8 @@ while(args.length){
     picked.push(name)
   }
 }
+
+if(picked.length)noSkip=true
 
 const skipped=[]
 const canImport=modules=>existsSync(python)&&
@@ -89,7 +92,8 @@ function run(name){
   return new Promise(done=>{
     const log=join(folder,name+'.log'),sink=createWriteStream(log),start=performance.now()
     const child=spawn(process.execPath,[file(name)],{cwd:here,detached:!windows,windowsHide:true,stdio:['ignore','pipe','pipe'],
-      env:{...process.env,AFTERIMAGE_TEST_OUT:join(folder,name),AFTERIMAGE_PYTHON:python}})
+      env:{...process.env,AFTERIMAGE_TEST_OUT:join(folder,name),AFTERIMAGE_PYTHON:python,
+        AFTERIMAGE_TEST_PATIENCE:process.env.AFTERIMAGE_TEST_PATIENCE||String(jobs)}})
     active.add(child)
     let why='',closed=false
     const timer=setTimeout(()=>{why='stopped after 20 minutes';end(child)},limit)
@@ -129,7 +133,7 @@ console.log('\nSummary')
 for(const r of results)console.log('  '+line(r))
 for(const [name,why,bad] of skipped)console.log('  '+(bad?'FAIL ':'skip ')+name.padEnd(24)+' '+why)
 if(quick&&!picked.length)console.log('  Not in the fast set: '+[...full,...Object.keys(native)].join(', ')+'. Run npm test for these.')
-if(unlisted.length)console.log('  Unlisted: '+unlisted.map(file).join(', ')+
+if(unlisted.length&&!picked.length)console.log('  Unlisted: '+unlisted.map(file).join(', ')+
   (quick?' did not run.':' ran with the full set.')+' Add '+(unlisted.length>1?'them':'it')+' to a list in run-tests.mjs.')
 console.log('  '+(results.length-failed.length)+' passed, '+failed.length+' failed, '+skipped.length+' skipped in '+
   ((performance.now()-began)/1000).toFixed(0)+' s')
