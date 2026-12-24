@@ -1,7 +1,12 @@
 // Tables from evaluate.mjs rows. node summary.mjs rows.jsonl [rows2.jsonl ...]
 import {readFileSync,writeFileSync} from 'node:fs'
 const files=process.argv.slice(2).filter(f=>!f.startsWith('--')),out=process.argv.find(f=>f.startsWith('--out='))?.slice(6)
-const rows=files.flatMap(f=>readFileSync(f,'utf8').trim().split('\n').map(l=>JSON.parse(l)))
+const merged=new Map()
+for(const f of files)for(const l of readFileSync(f,'utf8').trim().split('\n')){
+  const r=JSON.parse(l),o=merged.get(r.key)
+  if(o)Object.assign(o.methods,r.methods);else merged.set(r.key,r)
+}
+const width=Math.max(...[...merged.values()].map(r=>Object.keys(r.methods).length)),rows=[...merged.values()].filter(r=>Object.keys(r.methods).length===width)
 const budgets=[8,16,32,64,128],clock=[250,500,1000,2000,4000]
 const names=Object.keys(rows[0].methods).filter(k=>k!=='planned')
 const by=(k,b)=>rows.map(r=>r.methods[k].runs!=null&&r.methods[k].runs<=b?1:0)
@@ -30,7 +35,7 @@ const total=v=>v.reduce((a,b)=>a+b,0)
 const result={pairs:rows.length,worlds:ids.length,notCovered:rows.filter(r=>r.reason).length,simulationMs:mean(rows.map(r=>r.ms)),
   solved:Object.fromEntries(names.map(k=>[k,solved[k].map(total)])),
   inTime:Object.fromEntries(names.map(k=>[k,time[k].map(total)])),differences:{},families:{}}
-const pairs=[['learned','planner'],['learned','written'],['written','planner'],['learned','ballistic'],['learned','random']].filter(p=>p.every(k=>names.includes(k)))
+const pairs=[['learned','planner'],['learned','written'],['written','planner'],['trusted','planner'],['trusted','written'],['learned','trusted'],['learned','ballistic'],['learned','random']].filter(p=>p.every(k=>names.includes(k)))
 for(const [a,b] of pairs){
   const x=average(solved[a]),y=average(solved[b]),u=average(time[a].slice(1,4)),v=average(time[b].slice(1,4))
   result.differences[a+' - '+b]={runs:interval(x.map((q,i)=>q-y[i])),time:interval(u.map((q,i)=>q-v[i]))}

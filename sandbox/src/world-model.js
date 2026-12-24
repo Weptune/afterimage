@@ -1281,8 +1281,11 @@ export class LaunchSearch{
     const {first,batch,most}=this.options,real=rows.filter(r=>r.id&&r.score)
     const failed=real.filter(r=>!r.score.pass).map(r=>r.vel)
     const grow=k=>{for(let i=0;i<k&&this.at<this.bank.length&&this.made<most;i++)this.add(this.bank[this.at++])}
-    grow(this.at?batch>>1:first)
-    if(this.at>first||rows.length){
+    const good=()=>this.pool.reduce((k,c)=>k+(c.chance>.6),0)
+    // Stop forecasting as soon as two launches look likely. Rapier is the better judge.
+    if(!this.at)while(this.at<first&&good()<2)grow(4)
+    else if(good()<n)grow(batch>>1)
+    if(rows.length>1&&good()<n){
       // Look around the best forecasts and the best real misses.
       const best=[...this.pool].sort((a,b)=>b.chance-a.chance||a.row.score.loss-b.row.score.loss).slice(0,4)
       for(let i=0;i<batch>>2&&best.length&&this.made<most;i++)this.add(this.near(best[i%best.length].vel,i%2?.05:.14))
@@ -1295,7 +1298,7 @@ export class LaunchSearch{
     }
     // Keep looking while nothing looks likely.
     let guard=0
-    while(guard++<(rows.length?2:6)&&this.made<most&&this.at<this.bank.length&&!(this.pool.some(c=>c.chance>.5)))grow(batch)
+    while(guard++<(rows.length?2:6)&&this.made<most&&this.at<this.bank.length&&!good())grow(batch)
     const out=[]
     while(out.length<n&&this.pool.length){
       let top=0,value=-1
