@@ -7,7 +7,8 @@
 //     seconds,     length of the plan. Goals are checked at this time, always stepSeconds after the last push.
 //     checks,      [{hz, pass, tests:[{pass, detail}]}] for the three replays
 //     robustness,  {tried, passed}: near copies of the plan (about 1.5% different) that also pass at 120 Hz
-//     closest,     {pushes, seconds, remaining, checks} the plan that got furthest. remaining = metres of open path left
+//     closest,     {pushes, seconds, remaining, checks} the plan that got furthest. remaining = metres of open path
+//                  left, or null if there is no open path
 //     reason,      one plain sentence
 //     stats }>     steps, rollouts, elapsed, passed120, ratesDisagree, gridCells, ...
 //
@@ -393,12 +394,13 @@ export function replayPlan(frozen,plan,{substeps=1,poses=false,counter=null}={})
 
 export function checkPlan(frozen,plan,{counter=null,stopEarly=false}={}){
   const checks=[]
-  for(const substeps of [1,2,4]){
+  // The search has already seen 120 Hz pass, so a quick no is most likely at the other rates.
+  for(const substeps of stopEarly?[2,4,1]:[1,2,4]){
     const row=replayPlan(frozen,plan,{substeps,counter})
     checks.push({hz:HZ*substeps,pass:row.score.pass,tests:row.score.tests.map(t=>({pass:t.pass,detail:t.detail}))})
     if(stopEarly&&!row.score.pass)break
   }
-  return checks
+  return checks.sort((a,b)=>a.hz-b.hz)
 }
 
 // ---- Open space, and the distance through it to each part of the goal ----
@@ -716,7 +718,7 @@ export async function planPushes(world,goal,options={}){
     if(onProgress&&now()-told>200){
       told=now()
       onProgress({elapsed:elapsed(),seconds,steps:counter.steps,rollouts:stats.rollouts,depth,
-        remaining:best?.remaining??null,passed120:stats.passed120,pushes:best?.pushes??[]})
+        remaining:!best||best.stuck?null:best.remaining,passed120:stats.passed120,pushes:best?.pushes??[]})
     }
     await new Promise(r=>setTimeout(r,0))
     pause=now()
@@ -725,9 +727,11 @@ export async function planPushes(world,goal,options={}){
   function look(run){
     const score=run.score(),stages=stagesLeft(frozen,run,score),p=arr(run.actor.translation())
     const v=run.actor.linvel()
-    const direct=pathLeft(space,stages,run,p)
-    const remaining=direct===Infinity?60:direct
-    return {score,stages,p,remaining,stuck:direct===Infinity,
+    const direct=pathLeft(space,stages,run,p),stuck=direct===Infinity
+    // With no open path, straight-line distance still orders the attempts.
+    const goal=stages[0]&&(stages[0].bodies?arr(run.world.getCollider(frozen.colliders[stages[0].bodies[0]][0]).translation()):space.field(stages[0],run).center)
+    const remaining=stuck?60+(goal?gap(p,goal):0):direct
+    return {score,stages,p,remaining,stuck,
       value:remaining+3*effectLoss(rules,score)+.04*Math.hypot(v.x,v.y,v.z)}
   }
   function keep(depth,node){
@@ -766,6 +770,8 @@ export async function planPushes(world,goal,options={}){
         line.push(mid,past);from=past
       }
       if(s.bodies&&!s.top&&f.where){line.push(f.where);break}
+      // Landing in the middle beats landing on the edge.
+      if(s.top||s.box||s.center){line.push(f.center);break}
       if(line.length>220)break
     }
     let seen=-1
@@ -801,7 +807,7 @@ export async function planPushes(world,goal,options={}){
     const left=seen.stages,fields=new Map()
     for(const s of left.slice(0,3)){
       const f=space.field(s,run)
-      fields.set(s.key,{d:f.d,empty:f.empty,where:s.bodies?.length===1?arr(run.world.getCollider(frozen.colliders[s.bodies[0]][0]).translation()):null})
+      fields.set(s.key,{d:f.d,empty:f.empty,center:f.center,where:s.bodies?.length===1?arr(run.world.getCollider(frozen.colliders[s.bodies[0]][0]).translation()):null})
     }
     stats.snapshots++
     return {saved:run.save(),p:seen.p,value:seen.value,stages:left.length,left,fields,pushes,tries:0,good:[],
@@ -815,12 +821,12 @@ export async function planPushes(world,goal,options={}){
     try{
       run.push(vel)
       const start=run.s.step
-      let low=Infinity,calm=false,known=run.s.hits.length+run.s.crossings.length
+      let low=Infinity,latest=0,calm=false,known=run.s.hits.length+run.s.crossings.length
       const consider=()=>{
         const seen=look(run)
-        low=Math.min(low,seen.value)
+        low=Math.min(low,seen.value);latest=seen.value
         const plan={pushes,seconds:(start/HZ)+stepSeconds}
-        if(!seen.stuck&&(!best||seen.value<best.value))best={...plan,value:seen.value,remaining:seen.remaining}
+        if(!best.pushes.length||seen.value<best.value)best={...plan,value:seen.value,remaining:seen.remaining,stuck:seen.stuck}
         if(depth+1<maxPushes&&!seen.score.tests.every(t=>t.pass)){
           const list=archive[depth+1],trial={value:seen.value,stages:seen.stages.length,p:seen.p}
           const bin=trial.stages+'@'+trial.p.map(v=>Math.round(v/.9)).join(),same=list.find(n=>n.bin===bin)
@@ -840,7 +846,11 @@ export async function planPushes(world,goal,options={}){
         if(run.s.path.at(-2)<space.lo[1]-8)return {pass:false,low:low+20,vel}
         const quiet=!calm&&run.settled()
         if(quiet)calm=true
-        if(quiet||(!calm&&waits.includes(t)))consider()
+        if(quiet||(!calm&&waits.includes(t))){
+          consider()
+          // Two seconds on and further from the goal than before the push: not worth the rest.
+          if(t>=2*HZ&&t<waits.at(-1)&&latest>from.value+.5)return {pass:false,low,vel}
+        }
         // Nothing left that could change.
         if(calm&&!frozen.rules&&run.moving.every(b=>b.isSleeping()))break
       }
@@ -874,7 +884,7 @@ export async function planPushes(world,goal,options={}){
       const seen=look(root)
       enclosed=seen.stuck
       archive[0].push(node(root,seen,[]))
-      best={pushes:[],seconds:0,value:seen.value,remaining:seen.remaining}
+      best={pushes:[],seconds:0,value:seen.value,remaining:seen.remaining,stuck:seen.stuck}
       stats.pathAtStart=enclosed?null:short(seen.remaining)
     }finally{root.free()}
     const scale=Math.max(2,Math.min(20,best.remaining))
@@ -907,7 +917,7 @@ export async function planPushes(world,goal,options={}){
                 const near=nudge(result.plan,.01+.008*k)
                 if(replayPlan(frozen,near,{counter}).score.pass)ok=confirm(near)
               }
-              if(ok)foundAt??={time:elapsed(),steps:counter.steps}
+              if(ok&&!foundAt){foundAt={time:elapsed(),steps:counter.steps};stats.firstSolvedSteps=counter.steps}
             }
           }
         }
@@ -915,7 +925,7 @@ export async function planPushes(world,goal,options={}){
     }
     confirmed.sort((a,b)=>b.robustness.passed-a.robustness.passed||a.plan.pushes.length-b.plan.pushes.length)
     const winner=confirmed[0]
-    const near=winner?.plan??(fragile[0]?.plan)??(best.pushes.length?{pushes:best.pushes,seconds:best.seconds}:null)
+    const near=winner?.plan??fragile[0]?.plan??(best.pushes.length?{pushes:best.pushes,seconds:best.seconds}:null)
     const checks=winner?.checks??(near?checkPlan(frozen,near,{counter}):[])
     stats.steps=counter.steps
     stats.elapsed=short(elapsed())
@@ -927,7 +937,7 @@ export async function planPushes(world,goal,options={}){
       :enclosed?'Fixed or forbidden objects leave no open path for the actor on a '+cm+' cm grid, and '+stats.rollouts+' pushes found no way either.'
       :'No plan of up to '+count(maxPushes)+' passed in this budget. The closest got to about '+short(mm)+' m of open path from the goal. This does not prove that no plan exists.'
     return {solved:Boolean(winner),pushes:winner?.plan.pushes??[],seconds:near?.seconds??0,checks,
-      robustness:winner?.robustness??null,closest:near&&{pushes:near.pushes,seconds:near.seconds,remaining:short(winner?0:mm),checks},
+      robustness:winner?.robustness??null,closest:near&&{pushes:near.pushes,seconds:near.seconds,remaining:winner?0:best.stuck?null:short(mm),checks},
       reason,enclosed,stats}
   }finally{space.free()}
 }

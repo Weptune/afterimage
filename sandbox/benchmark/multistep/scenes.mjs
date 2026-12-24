@@ -37,20 +37,20 @@ function guard(){
     wall('Divider',-5,0,2.4,0),lid(-5,-2.4,5,2.4)],
     {joints:[],fields:[],agents:[{id:'patrol',type:'patrol',body:g.id,axis:2,origin:0,amplitude:.9,frequency:.25,phase:0,limit:60}]})}
 }
-// Press the button in one alcove, then come back out and reach the exit in another.
+// Press the button in one alcove, then come back out and reach the exit in another. This one may use five.
 function button(){
-  return {goal:'Hit Button then hit Exit',world:world('Button, then exit',[
+  return {maxPushes:5,goal:'Hit Button then hit Exit',world:world('Button, then exit',[
     ball([0,.36,-2.6]),goalBox('Button',[-3.8,.45,1.6],[.5,.9,.9]),goalBox('Exit',[3.8,.45,1.6],[.5,.9,.9]),
     wall('North',-4.4,-3.6,4.4,-3.6),wall('South',-4.4,2.6,4.4,2.6),wall('West',-4.4,-3.6,-4.4,2.6),wall('East',4.4,-3.6,4.4,2.6),
     wall('Shield west',-4.4,.3,-1.8,.3),wall('Shield east',1.8,.3,4.4,.3),wall('Middle',0,-.8,0,2.6),
     lid(-4.4,-3.6,4.4,2.6)])}
 }
-// A step, then a shelf. A canopy stops a single lob from the ground.
+// A step, then a shelf. A low canopy stops a single lob from the ground.
 function shelf(){
   return {goal:'Finish on Shelf',world:world('Step up to a shelf',[
     puck([-3.4,.21,0]),
-    box('Step',[-.6,.45,0],[1.6,.9,2.4]),box('Shelf',[2.2,.9,-1.8],[2.2,1.8,1.6],{color:'#f0bb42'}),
-    box('Back wall',[1.2,1.9,.3],[.2,3.8,2.2]),box('Canopy',[-2.7,2.2,0],[2.8,.2,5]),
+    box('Step',[-.2,.45,0],[2.4,.9,4.8]),box('Shelf',[2.2,1.25,-1.8],[2.2,2.5,1.6],{color:'#f0bb42'}),
+    box('Back wall',[1.2,2,.5],[.2,4,3]),box('Canopy',[-2.2,1.9,-.2],[4,.2,5]),
     wall('North',-4.2,-2.8,3.4,-2.8,4),wall('South',-4.2,2.4,3.4,2.4,4),wall('West',-4.2,-2.8,-4.2,2.4,4),wall('East',3.4,-2.8,3.4,2.4,4)])}
 }
 // Slide round a corner and end close to a marker.
@@ -97,5 +97,5 @@ export const scenes=[['maze',maze],['bends',bends],['guard',guard],['button',but
   ['bays',bays],['gate',gate],['narrow',narrow],['tower',tower]].map(([id,build])=>({id,build(){
     const s=build(),actor=s.actor??0
     const {goal,lines}=compileScenario(s.goal,{engine:'rapier',world:s.world,actor})
-    return {id,possible:s.possible??true,text:s.goal,world:s.world,goal,lines,limits:s.limits}
+    return {id,possible:s.possible??true,text:s.goal,world:s.world,goal,lines,limits:s.limits,maxPushes:s.maxPushes??3}
   }}))
