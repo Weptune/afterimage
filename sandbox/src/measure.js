@@ -105,6 +105,14 @@ export function measurements(frozen,world){
           st.gap=Math.min(st.gap,Math.hypot(...p.map((v,k)=>Math.max(0,Math.abs(v-r.zone.center[k])-r.zone.size[k]/2))))
         }
       })
+    }else if(r.kind==='floats'||r.kind==='sinks'){
+      // A floating body bobs, so one instant says little. Keep the last second.
+      const st={rows:[]}
+      afterEventStates.set(r,st)
+      stepFns.push(tick=>{
+        st.rows.push([tick,effects?.wet[r.subject]??0,effects?.lift[r.subject]??0,Math.abs(bodies.get(r.subject).body.linvel().y)])
+        while(st.rows[0][0]<tick-120)st.rows.shift()
+      })
     }else if(r.kind==='afterEvent'){
       const subj=bodies.get(r.subject)
       const st={eventTick:null,maxVal:0}
@@ -484,15 +492,16 @@ export function measurements(frozen,world){
             detail:done?'Broke at '+short(at)+' s':(times.length?times.length+' of '+r.count+' broke':'Held')+', load reached '+Math.round(load*100)+'% of the limit'}
         }
         if(r.kind==='floats'||r.kind==='sinks'){
-          const i=r.subject,b=bodies.get(i),wet=effects?.wet[i]??0,lift=effects?.lift[i]??0
-          const up=Math.abs(b.body.linvel().y)
-          // Floating means the water alone carries the weight. Sunk means under water and still too heavy.
-          const floats=wet>.001&&wet<.995&&Math.abs(lift-1)<=.15&&up<.4
-          const pass=r.kind==='floats'?floats:wet>=.995&&lift<.99
+          const i=r.subject,b=bodies.get(i),rows=afterEventStates.get(r).rows,n=rows.length||1
+          const wet=rows.reduce((t,x)=>t+x[1],0)/n,lift=rows.reduce((t,x)=>t+x[2],0)/n
+          const under=rows.length>0&&rows.every(x=>x[1]>=.995),fast=Math.max(0,...rows.map(x=>x[3]))
+          // Floating means that over the last second the water alone carried the weight. Sunk means under water and still too heavy.
+          const floats=wet>.001&&!under&&Math.abs(lift-1)<=.1&&fast<1
+          const pass=r.kind==='floats'?floats:under&&lift<.99
           const gap=b.closest,near=i===frozen.source?0:.25*gap/(1+gap)
           const p=b.body.translation(),far=r.water?Math.hypot(...['x','y','z'].map((k,j)=>Math.max(0,Math.abs(p[k]-r.water.center[j])-r.water.size[j]/2))):0
           return {pass,loss:pass?0:(wet>.001?.5:1+far/(1+far))+near,
-            detail:wet<=.001?'Not in the water':Math.round(wet*100)+'% under water, '+(floats?'floating':wet>=.995?(lift>=.99?'still rising':'sunk'):lift<.85?'resting on something':'still bobbing')}
+            detail:wet<=.001?'Not in the water':Math.round(wet*100)+'% under water, '+(floats?'floating':under?(lift>=.99?'still rising':'sunk'):lift<.9?'not carried by the water':'still bobbing')}
         }
         if(r.kind==='avoid')return {pass:!tick,loss:tick?1:0,detail:tick?'Hit at '+short(tick/120)+' s':'No contact'}
         if(r.kind==='hit'){

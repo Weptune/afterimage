@@ -109,6 +109,8 @@ export function setupDesignPanel(host,api){
     clear()
     state=api.get()
     off.parts.clear()
+    if(state.works)mode='robust'
+    else if(mode!=='fix')mode='fix'
     paint()
     const {world,actor}=state
     chips(q('.dsKinds'),PROPERTIES.map(p=>[p,kinds[p]]),off.kinds)
@@ -158,7 +160,9 @@ export function setupDesignPanel(host,api){
     const first=q('.dsList button')
     if(first)show(result.options[0],first)
   }
+  let started=0
   async function run(){
+    started=performance.now()
     state=api.get()
     clear()
     paint()
@@ -200,7 +204,8 @@ export function setupDesignPanel(host,api){
     list()
   }
   q('.dsGo').onclick=run
-  q('.dsStop').onclick=()=>{halt();q('.dsStatus').textContent='Stopped. Nothing was changed.'}
+  // The second half of a double click lands on Stop.
+  q('.dsStop').onclick=()=>{if(performance.now()-started<500)return;halt();q('.dsStatus').textContent='Stopped. Nothing was changed.'}
   q('.dsToggle').onclick=play
   q('.dsPlay input').oninput=e=>{pause();draw(Number(e.target.value))}
   for(const b of host.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;clear();paint()}
