@@ -20,15 +20,20 @@ Design principles:
 from __future__ import annotations
 
 import base64
+from copy import deepcopy
 import hashlib
 import io
 import json
+import math
+import re
+import zipfile
 from pathlib import Path
 from typing import Any
 
 import mujoco as mj
 import numpy as np
 
+MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "examples"
 
 _JNT_TYPE_NAME = {
@@ -52,9 +57,9 @@ _JNT_QVEL_DIM = {
     int(mj.mjtJoint.mjJNT_HINGE): 1,
 }
 
-# Process-local cache of verified external policy assets keyed by (policy_id, weights_sha256).
-# Every load still re-verifies SHA-256 against the raw bytes and validates model compatibility.
-_EXTERNAL_POLICY_STORE: dict[tuple[str, str], dict[str, Any]] = {}
+# Process-local cache of checked external policies keyed by (policy_id, weights_sha256, spec_sha256).
+# The same weights with another scale, input list or activation are another policy.
+_EXTERNAL_POLICY_STORE: dict[tuple[str, str, str], dict[str, Any]] = {}
 
 
 class PolicyAssetError(ValueError):
@@ -63,6 +68,20 @@ class PolicyAssetError(ValueError):
 
 def _sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _spec_sha256(spec: dict[str, Any]) -> str:
+    """Digest of everything in a policy file except the weights, which have their own digest."""
+    def plain(v: Any) -> Any:
+        # A browser saves 1.0 as 1. Both must give the same digest.
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        return [plain(x) for x in v] if isinstance(v, (list, tuple)) else v
+
+    body = {k: v for k, v in spec.items() if k not in ("format", "weights_npz_b64")}
+    return _sha256_bytes(json.dumps(plain(body), sort_keys=True, separators=(",", ":")).encode())
 
 
 def _sha256_file(path: Path) -> str:
@@ -74,8 +93,8 @@ def clear_external_policy_store() -> None:
     _EXTERNAL_POLICY_STORE.clear()
 
 
-def register_external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -> dict[str, Any]:
-    """Validate and cache an independently supplied external policy asset keyed by (policy_id, sha256)."""
+def _external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -> dict[str, Any]:
+    """Check the envelope of an external policy file. The caller checks the contents before storing it."""
     if not isinstance(spec, dict):
         raise PolicyAssetError("External policy spec must be a JSON object.")
     fmt = spec.get("format")
@@ -106,17 +125,16 @@ def register_external_policy_asset(spec: dict[str, Any], weights_npz_b64: str) -
             f"External policy '{pid}' weights SHA-256 mismatch: expected {spec_sha[:12]}…, got {actual_sha[:12]}…."
         )
 
-    clean_spec = dict(spec)
+    clean_spec = deepcopy(spec)
     clean_spec.pop("weights_npz_b64", None)
     clean_spec["format"] = "afterimage-frozen-policy"
-    asset = dict(
+    return dict(
         policy_id=pid,
         weights_sha256=actual_sha,
+        spec_sha256=_spec_sha256(clean_spec),
         spec=clean_spec,
         weights_npz_b64=weights_npz_b64,
     )
-    _EXTERNAL_POLICY_STORE[(pid, actual_sha)] = asset
-    return asset
 
 
 def parse_external_policy_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -259,6 +277,168 @@ def _resolve_obs_channels(m: mj.MjModel, obs_spec: dict[str, Any]) -> list[dict[
     return resolved
 
 
+_ACTIVATIONS = ("relu", "tanh", "elu", "none", "linear", "identity")
+_SQUASHES = ("tanh", "none", "linear")
+
+
+def _bad(field: str, why: str) -> PolicyAssetError:
+    return PolicyAssetError(f"Policy file field '{field}' {why}")
+
+
+def _section(holder: dict[str, Any], key: str, field: str) -> dict[str, Any]:
+    if not isinstance(holder.get(key), dict):
+        raise _bad(field, "is missing or is not an object.")
+    return holder[key]
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and bool(np.isfinite(v))
+
+
+def _whole(v: Any, field: str, least: int = 0) -> int:
+    if not _is_number(v) or int(v) != v or v < least:
+        raise _bad(field, f"must be a whole number of {least} or more (got {v!r}).")
+    return int(v)
+
+
+def _vector(v: Any, n: int, field: str) -> list[float]:
+    if not isinstance(v, list) or len(v) != n or not all(_is_number(x) for x in v):
+        raise _bad(field, f"must be a list of {n} finite number{'' if n == 1 else 's'} (got {str(v)[:80]}).")
+    return [float(x) for x in v]
+
+
+def _bounds(v: Any, field: str) -> None:
+    lo, hi = _vector(v, 2, field)
+    if lo > hi:
+        raise _bad(field, f"has its low value above its high value ({lo:g} > {hi:g}).")
+
+
+def _check_spec(spec: dict[str, Any]) -> None:
+    """Refuse a policy file that would have to be guessed at, and name the field.
+
+    Everything here can be read from the file alone. Checks against the model come later.
+    """
+    obs, act = _section(spec, "observation", "observation"), _section(spec, "action", "action")
+    contract = _section(spec, "model_contract", "model_contract")
+    n_obs, n_act = _whole(obs.get("dim"), "observation.dim", 1), _whole(act.get("dim"), "action.dim", 1)
+
+    for part, keys in (("joints", ("name", "type")), ("actuators", ("name",))):
+        rows = contract.get(part)
+        if not isinstance(rows, list) or not rows:
+            raise _bad(f"model_contract.{part}", f"is missing. List the model's {part} in order so inputs and outputs cannot be mixed up.")
+        for i, row in enumerate(rows):
+            for key in keys:
+                if not isinstance(row, dict) or not isinstance(row.get(key), str) or not row[key]:
+                    raise _bad(f"model_contract.{part}[{i}].{key}", "is missing.")
+            if row.get("axis") is not None:
+                _vector(row["axis"], 3, f"model_contract.{part}[{i}].axis")
+            if row.get("ctrlrange") is not None:
+                _bounds(row["ctrlrange"], f"model_contract.{part}[{i}].ctrlrange")
+
+    if obs.get("kind", "qpos_qvel") == "qpos_qvel":
+        for key in ("qpos_start", "qpos_end"):
+            if obs.get(key) is not None:
+                _whole(obs[key], f"observation.{key}")
+        if obs.get("qvel_clip") is not None:
+            _bounds(obs["qvel_clip"], "observation.qvel_clip")
+        labels = obs.get("labels")
+        if labels is not None and (not isinstance(labels, list) or len(labels) != n_obs or not all(isinstance(x, str) for x in labels)):
+            raise _bad("observation.labels", f"must name all {n_obs} inputs.")
+    for i, ch in enumerate(obs.get("channels") or [] if isinstance(obs.get("channels"), list) else []):
+        if isinstance(ch, dict):
+            if ch.get("index") is not None:
+                _whole(ch["index"], f"observation.channels[{i}].index")
+            if ch.get("clip") is not None:
+                _bounds(ch["clip"], f"observation.channels[{i}].clip")
+            if ch.get("axis") is not None:
+                if ch.get("source") == "body_xpos":
+                    _whole(ch["axis"], f"observation.channels[{i}].axis")
+                else:
+                    _vector(ch["axis"], 3, f"observation.channels[{i}].axis")
+    if obs.get("normalization") is not None:
+        norm = _section(obs, "normalization", "observation.normalization")
+        name = "observation.normalization."
+        _vector(norm.get("mean"), n_obs, name + "mean")
+        if "var" not in norm and "std" in norm:
+            raise _bad(name + "std", "is not read. Give 'var', the square of each value.")
+        eps = norm.get("eps", 1e-8)
+        if not _is_number(eps) or eps < 0:
+            raise _bad(name + "eps", "must be 0 or more.")
+        for v in _vector(norm.get("var"), n_obs, name + "var"):
+            if v < 0 or v + eps <= 0:
+                raise _bad(name + "var", f"must be above 0 for every input (got {v:g}).")
+        if norm.get("clip_obs") is not None and not (_is_number(norm["clip_obs"]) and norm["clip_obs"] > 0):
+            raise _bad(name + "clip_obs", "must be above 0.")
+
+    if act.get("squash") not in _SQUASHES:
+        raise _bad("action.squash", f"must be one of {', '.join(_SQUASHES)} (got {act.get('squash')!r}).")
+    for key in ("low", "high", "scale", "bias"):
+        if act.get(key) is not None:
+            _vector(act[key], n_act, f"action.{key}")
+    if (act.get("low") is None) != (act.get("high") is None):
+        raise _bad("action.low" if act.get("low") is None else "action.high", "is missing. Give both limits.")
+    for i, (lo, hi) in enumerate(zip(act.get("low") or [], act.get("high") or [])):
+        if lo > hi:
+            raise _bad("action.low", f"is above action.high for output {i} ({lo:g} > {hi:g}).")
+    if act.get("control_period_s") is not None and not (_is_number(act["control_period_s"]) and act["control_period_s"] > 0):
+        raise _bad("action.control_period_s", "must be above 0.")
+    if act.get("frame_skip") is not None:
+        _whole(act["frame_skip"], "action.frame_skip", 1)
+    if act.get("frame_skip") is None and act.get("control_period_s") is None:
+        raise _bad("action.control_period_s", "is missing. Say how often the policy acts.")
+    if spec.get("runtime") is not None:
+        _section(spec, "runtime", "runtime")
+
+
+def _check_action_limits(m: mj.MjModel, act: dict[str, Any]) -> None:
+    if act.get("low") is not None:
+        return
+    for i in range(int(m.nu)):
+        rng = m.actuator_ctrlrange[i].tolist() if m.actuator_ctrllimited[i] else None
+        if rng != [-1.0, 1.0]:
+            name = mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) or f"act_{i}"
+            raise _bad("action.low", f"and 'action.high' are missing. Motor '{name}' "
+                       + (f"accepts {rng[0]:g} to {rng[1]:g}" if rng else "has no limits")
+                       + ", so the policy's own limits must be given.")
+
+
+def _check_labels(m: mj.MjModel, obs: dict[str, Any]) -> None:
+    """A label may not name a joint other than the one its input reads."""
+    if obs.get("kind") == "channels":
+        rows = [(f"channels[{i}].label", ch.get("label"), ch.get("joint")) for i, ch in enumerate(obs["channels"])
+                if ch.get("source") in ("qpos", "qvel")]
+    else:
+        q0 = int(obs.get("qpos_start") or 0)
+        q1 = m.nq if obs.get("qpos_end") is None else int(obs["qpos_end"])
+        owner = [max(j for j in range(m.njnt) if m.jnt_qposadr[j] <= q) for q in range(q0, q1)]
+        owner += [int(j) for j in m.dof_jntid]
+        rows = [(f"labels[{i}]", label, mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, j))
+                for i, (label, j) in enumerate(zip(obs.get("labels") or [], owner))]
+    joints = {mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, j) for j in range(m.njnt)} - {None}
+    for field, label, joint in rows:
+        words = set(re.findall(r"\w+", str(label or "")))
+        if joint not in words and words & joints:
+            raise _bad(f"observation.{field}", f"says {label!r}, but that input is joint '{joint}'.")
+
+
+def _layer_activations(spec: dict[str, Any], n_layers: int) -> list[str]:
+    rt, hidden = spec.get("runtime") or {}, max(0, n_layers - 1)
+    acts = rt.get("layer_activations")
+    if acts is None:
+        if hidden and rt.get("hidden_activation") is None:
+            raise _bad("runtime.layer_activations", f"is missing. Name the activation after each of the {hidden} hidden layers.")
+        acts, field = [rt.get("hidden_activation")] * hidden, "runtime.hidden_activation"
+    else:
+        field = "runtime.layer_activations"
+        if not isinstance(acts, list) or len(acts) != hidden:
+            raise _bad(field, f"must name {hidden} activation{'' if hidden == 1 else 's'}, one per hidden layer "
+                       f"(got {len(acts) if isinstance(acts, list) else acts!r}).")
+    for a in acts:
+        if not isinstance(a, str) or a.lower() not in _ACTIVATIONS:
+            raise _bad(field, f"has {a!r}. Use {', '.join(_ACTIVATIONS)}.")
+    return [a.lower() for a in acts]
+
+
 def _model_obs_dim(m: mj.MjModel, obs_spec: dict[str, Any]) -> int:
     kind = obs_spec.get("kind", "qpos_qvel")
     if kind == "channels":
@@ -330,9 +510,11 @@ def is_policy_compatible(
     recipe_frame_skip: int | None = None,
 ) -> tuple[bool, str | None]:
     """Strictly validate ordered joints, types, axes, obs channels, driven actuators, ctrl ranges, and clock."""
-    obs_spec = spec.get("observation") or {}
-    act_spec = spec.get("action") or {}
-    contract = spec.get("model_contract") or {}
+    try:
+        _check_spec(spec)
+    except PolicyAssetError as exc:
+        return False, str(exc)
+    obs_spec, act_spec, contract = spec["observation"], spec["action"], spec["model_contract"]
 
     try:
         resolve_effective_frame_skip(m, spec, recipe_frame_skip=recipe_frame_skip, substeps=substeps)
@@ -402,12 +584,15 @@ def is_policy_compatible(
                         f"Actuator '{actual_aname}' ctrlrange {act_rng.tolist()} does not match "
                         f"policy action range {exp_rng.tolist()}."
                     )
-    else:
-        exp_names = act_spec.get("actuator_names")
-        if isinstance(exp_names, list) and len(exp_names) == m.nu:
-            actual_names = [mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
-            if actual_names != exp_names:
-                return False, f"Actuator order/names mismatch: policy expects {exp_names}, model has {actual_names}."
+    names = act_spec.get("actuator_names")
+    actual_names = [mj.mj_id2name(m, mj.mjtObj.mjOBJ_ACTUATOR, i) for i in range(m.nu)]
+    if names is not None and names != actual_names:
+        return False, f"Actuator order/names mismatch: policy expects {names}, model has {actual_names}."
+    try:
+        _check_action_limits(m, act_spec)
+        _check_labels(m, obs_spec)
+    except PolicyAssetError as exc:
+        return False, str(exc)
 
     return True, None
 
@@ -449,6 +634,7 @@ def _policy_summary_entry(
         control_period_s=round(ctrl_period, 6),
         control_hz=actual_hz,
         channel_digest=_channel_mapping_digest(spec, eff_skip, ctrl_period),
+        spec_sha256=_spec_sha256(spec) if source_kind == "external" else None,
         runtime=spec.get("runtime") or {},
     )
 
@@ -514,6 +700,7 @@ class FrozenMLPPolicy:
     ) -> None:
         self.spec = spec
         self.policy_id = str(spec["policy_id"])
+        self._scratch: tuple[mj.MjModel, mj.MjData] | None = None
         self.name = str(spec.get("name", self.policy_id))
         self.weights_sha256 = weights_sha256
         self.source_kind = source_kind
@@ -548,11 +735,7 @@ class FrozenMLPPolicy:
         self.control_hz = round(1.0 / self.control_period_s, 2)
         self.channel_digest = _channel_mapping_digest(spec, self.frame_skip, self.control_period_s)
         self.hidden_act = str(rt.get("hidden_activation", "relu")).lower()
-        raw_layer_acts = rt.get("layer_activations")
-        if isinstance(raw_layer_acts, list) and len(raw_layer_acts) == max(0, len(layers) - 1):
-            self.layer_acts = [str(a).lower() for a in raw_layer_acts]
-        else:
-            self.layer_acts = [self.hidden_act] * max(0, len(layers) - 1)
+        self.layer_acts = _layer_activations(spec, len(layers))
 
     def _apply_obs_norm(self, obs: np.ndarray) -> np.ndarray:
         if not self.obs_norm:
@@ -612,8 +795,32 @@ class FrozenMLPPolicy:
             obs = np.concatenate([qp, qv], axis=1)
         return self._apply_obs_norm(obs)
 
+    @property
+    def uses_derived_state(self) -> bool:
+        """True when an input is a body position or sensor, which MuJoCo derives from the state."""
+        return any(ch["source"] in ("body_xpos", "sensor") for ch in self.resolved_channels or [])
+
+    def _current(self, m: mj.MjModel, d: mj.MjData) -> mj.MjData:
+        """Return data whose body positions and sensors match the present state.
+
+        mj_step leaves them one step old, and a fresh MjData has zeros. Every caller goes through
+        here, so a live run, an audit and a reopened file see the same inputs. The work happens on
+        a copy to leave the caller's warm start alone.
+        """
+        if self._scratch is None or self._scratch[0] is not m:
+            self._scratch = (m, mj.MjData(m))
+        now = self._scratch[1]
+        mj.mj_copyData(now, m, d)
+        if any(ch["source"] == "sensor" for ch in self.resolved_channels or []):
+            mj.mj_forward(m, now)
+        else:
+            mj.mj_kinematics(m, now)
+        return now
+
     def extract_obs(self, m: mj.MjModel, d: mj.MjData) -> np.ndarray:
         if self.obs_kind == "channels" and self.resolved_channels is not None:
+            if self.uses_derived_state:
+                d = self._current(m, d)
             vals = np.empty(self.obs_dim, dtype=np.float64)
             for i, ch in enumerate(self.resolved_channels):
                 src = ch["source"]
@@ -632,12 +839,8 @@ class FrozenMLPPolicy:
         return self.extract_obs_arrays(d.qpos, d.qvel)
 
     def extract_obs_trajectory(self, m: mj.MjModel, qpos: np.ndarray, qvel: np.ndarray) -> np.ndarray:
-        """Extract `(T, obs_dim)` observations across a trajectory, falling back to `mj_forward` for xpos/sensor channels."""
-        if (
-            self.obs_kind == "channels"
-            and self.resolved_channels is not None
-            and any(ch["source"] not in ("qpos", "qvel") for ch in self.resolved_channels)
-        ):
+        """Extract `(T, obs_dim)` observations across a trajectory, deriving positions and sensors where needed."""
+        if self.uses_derived_state:
             q = np.asarray(qpos, dtype=np.float64)
             v = np.asarray(qvel, dtype=np.float64)
             d = mj.MjData(m)
@@ -645,10 +848,6 @@ class FrozenMLPPolicy:
             for t in range(q.shape[0]):
                 d.qpos[:] = q[t]
                 d.qvel[:] = v[t]
-                mj.mj_forward(m, d)
-                if any(ch["source"] == "sensor" for ch in self.resolved_channels):
-                    mj.mj_sensorPos(m, d)
-                    mj.mj_sensorVel(m, d)
                 out[t] = self.extract_obs(m, d)
             return out
         return self.extract_obs_arrays(qpos, qvel)
@@ -776,13 +975,55 @@ class FrozenMLPPolicy:
         )
 
 
+def _check_archive(raw_bytes: bytes, pid: str) -> set[str]:
+    """Read only the headers of an .npz file. Returns its array names, or refuses it before unpacking."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(raw_bytes))
+    except zipfile.BadZipFile as exc:
+        raise PolicyAssetError(f"The weights for '{pid}' are not an .npz file.") from exc
+    with archive:
+        files = archive.infolist()
+        if len(files) > 256 or len({f.filename for f in files}) != len(files):
+            raise PolicyAssetError(f"The weights for '{pid}' hold too many or repeated arrays.")
+        # The listed sizes and the array headers are both written by whoever made the file.
+        total = sum(f.file_size for f in files)
+        for f in files:
+            if not f.filename.endswith(".npy"):
+                raise PolicyAssetError(f"The weights for '{pid}' contain '{f.filename}', which is not an array.")
+            with archive.open(f) as member:
+                version = np.lib.format.read_magic(member)
+                read = np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0
+                shape, _, dtype = read(member)
+            if dtype.kind not in "fiu":
+                raise PolicyAssetError(f"Array '{f.filename[:-4]}' in the weights for '{pid}' does not hold plain numbers.")
+            total = max(total, math.prod(shape) * dtype.itemsize)
+        if total > MAX_UNPACKED_BYTES:
+            raise PolicyAssetError(
+                f"The weights for '{pid}' unpack to {total / 1024**2:,.0f} MB. The limit is {MAX_UNPACKED_BYTES // 1024**2} MB.")
+        return {f.filename[:-4] for f in files}
+
+
 def _load_layers_from_npz_bytes(raw_bytes: bytes, spec: dict[str, Any], pid: str) -> list[tuple[np.ndarray, np.ndarray]]:
     try:
-        bio = io.BytesIO(raw_bytes)
-        with np.load(bio, allow_pickle=False) as data:
+        names = _check_archive(raw_bytes, pid)
+        count = len(names) // 2
+        for i in range(count):
+            for key in (f"w{i}", f"b{i}"):
+                if key not in names:
+                    raise PolicyAssetError(
+                        f"Weights for '{pid}' have no array '{key}'. Every layer needs a weight (w0, w1, …) and a bias "
+                        "(b0, b1, …). Save zeros for a layer without a bias.")
+        extra = names - {f"{k}{i}" for i in range(count) for k in "wb"}
+        if extra:
+            name = sorted(extra)[0]
+            pair = re.fullmatch(r"([wb])(\d+)", name)
+            raise PolicyAssetError(
+                f"Weights for '{pid}' have '{name}' but no '{'b' if pair[1] == 'w' else 'w'}{pair[2]}'. "
+                "Save zeros for a layer without a bias." if pair else
+                f"Weights for '{pid}' have an array '{name}' that is not a layer (w0, b0, w1, b1, …). Remove it from the file.")
+        with np.load(io.BytesIO(raw_bytes), allow_pickle=False) as data:
             layers: list[tuple[np.ndarray, np.ndarray]] = []
-            idx = 0
-            while f"w{idx}" in data and f"b{idx}" in data:
+            for idx in range(count):
                 w = np.asarray(data[f"w{idx}"], dtype=np.float64)
                 b = np.asarray(data[f"b{idx}"], dtype=np.float64)
                 if w.ndim != 2 or b.ndim != 1 or w.shape[0] != b.shape[0]:
@@ -790,7 +1031,6 @@ def _load_layers_from_npz_bytes(raw_bytes: bytes, spec: dict[str, Any], pid: str
                 if not (np.isfinite(w).all() and np.isfinite(b).all()):
                     raise PolicyAssetError(f"Non-finite weights in layer {idx} of '{pid}'.")
                 layers.append((w.T.copy(), b.copy()))
-                idx += 1
     except PolicyAssetError:
         raise
     except Exception as exc:
@@ -827,60 +1067,86 @@ def validate_and_load_external_policy(
 ) -> tuple[FrozenMLPPolicy, dict[str, Any]]:
     """Verify SHA-256, model channel contract, clock, and layer shapes for an external policy upload."""
     spec, b64 = parse_external_policy_payload(payload)
-    asset = register_external_policy_asset(spec, b64) if register else None
-    raw = base64.b64decode(b64, validate=True)
-    actual_sha = _sha256_bytes(raw)
-    pid = str(spec.get("policy_id", "")).strip()
-    if asset is None:
-        spec_sha = str(spec.get("weights_sha256", "")).strip()
-        if not spec_sha or actual_sha != spec_sha:
-            raise PolicyAssetError(
-                f"External policy '{pid}' weights SHA-256 mismatch: expected {spec_sha[:12]}…, got {actual_sha[:12]}…."
-            )
-        clean_spec = dict(spec)
-        clean_spec.pop("weights_npz_b64", None)
-        clean_spec["format"] = "afterimage-frozen-policy"
-        asset = dict(policy_id=pid, weights_sha256=actual_sha, spec=clean_spec, weights_npz_b64=b64)
+    asset = _external_policy_asset(spec, b64)
+    pol = _build_policy(asset["spec"], base64.b64decode(b64), m, substeps=substeps, source_kind="external")
+    # Store it only now, so a refused file cannot disturb a policy that is already loaded.
+    if register:
+        _EXTERNAL_POLICY_STORE[(asset["policy_id"], asset["weights_sha256"], asset["spec_sha256"])] = asset
+    return pol, asset
 
-    ok_compat, compat_err = is_policy_compatible(m, asset["spec"], substeps=substeps)
+
+def _build_policy(
+    spec: dict[str, Any],
+    raw_bytes: bytes,
+    m: mj.MjModel,
+    *,
+    substeps: int = 1,
+    recipe_frame_skip: int | None = None,
+    source_kind: str = "bundled",
+) -> FrozenMLPPolicy:
+    pid = str(spec.get("policy_id", ""))
+    ok_compat, compat_err = is_policy_compatible(m, spec, substeps=substeps, recipe_frame_skip=recipe_frame_skip)
     if not ok_compat:
-        if register:
-            _EXTERNAL_POLICY_STORE.pop((pid, actual_sha), None)
-        raise PolicyAssetError(compat_err or f"External policy '{pid}' is incompatible with this MuJoCo model.")
-
-    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(m, asset["spec"], substeps=substeps)
-    try:
-        layers = _load_layers_from_npz_bytes(raw, asset["spec"], pid)
-    except PolicyAssetError:
-        if register:
-            _EXTERNAL_POLICY_STORE.pop((pid, actual_sha), None)
-        raise
-    obs_spec = asset["spec"]["observation"]
+        raise PolicyAssetError(compat_err or f"Policy '{pid}' is incompatible with this MuJoCo model.")
+    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(
+        m, spec, recipe_frame_skip=recipe_frame_skip, substeps=substeps)
+    layers = _load_layers_from_npz_bytes(raw_bytes, spec, pid)
+    obs_spec = spec["observation"]
     resolved_ch = _resolve_obs_channels(m, obs_spec) if obs_spec.get("kind") == "channels" else None
-    pol = FrozenMLPPolicy(
-        asset["spec"], layers, actual_sha,
+    return FrozenMLPPolicy(
+        spec, layers, _sha256_bytes(raw_bytes),
         effective_frame_skip=eff_skip,
         dt_base=dt_base,
         control_period_s=ctrl_period,
         resolved_channels=resolved_ch,
-        source_kind="external",
+        source_kind=source_kind,
     )
-    return pol, asset
 
 
-def _lookup_external_asset(
-    pid: str,
-    req_sha: str,
+def find_external_asset(
+    recipe: dict[str, Any],
+    m: mj.MjModel,
     external_policies: dict[str, dict[str, Any]] | None = None,
+    *,
+    substeps: int = 1,
 ) -> dict[str, Any] | None:
-    if external_policies and pid in external_policies:
-        return external_policies[pid]
-    if req_sha and (pid, req_sha) in _EXTERNAL_POLICY_STORE:
-        return _EXTERNAL_POLICY_STORE[(pid, req_sha)]
-    if not req_sha:
-        matches = [a for (p, _), a in _EXTERNAL_POLICY_STORE.items() if p == pid]
-        if len(matches) == 1:
-            return matches[0]
+    """Find the external policy file that `recipe` names.
+
+    A recorded recipe carries the digest of the whole file, and older recordings the channel digest.
+    A recipe without either means the file loaded last in this session.
+    """
+    pid = str(recipe.get("policy_id", "")).strip()
+    sha = str(recipe.get("weights_sha256") or "").strip()
+    spec_sha, digest = recipe.get("spec_sha256"), recipe.get("channel_digest")
+    current = (external_policies or {}).get(pid)
+    if current is not None and not (spec_sha or digest):
+        return current
+    pool = ([current] if current is not None else []) + [
+        a for (p, w, _), a in reversed(_EXTERNAL_POLICY_STORE.items()) if p == pid and sha in ("", w)]
+
+    def same(a: dict[str, Any]) -> bool:
+        if sha and a["weights_sha256"] != sha:
+            return False
+        if spec_sha:
+            return a["spec_sha256"] == spec_sha
+        if not digest:
+            return True
+        try:
+            skip, _, period = resolve_effective_frame_skip(m, a["spec"], substeps=substeps)
+        except PolicyAssetError:
+            return False
+        return _channel_mapping_digest(a["spec"], skip, period) == digest
+
+    found = {a["spec_sha256"] + a["weights_sha256"]: a for a in pool if same(a)}
+    if found and (digest or spec_sha or len(found) == 1):
+        return next(iter(found.values()))
+    if pool and recipe.get("source_kind") != "bundled":
+        if sha and all(a["weights_sha256"] != sha for a in pool):
+            raise PolicyAssetError(
+                f"Saved policy SHA-256 ({sha[:12]}…) does not match loaded '{pid}' weights ({pool[0]['weights_sha256'][:12]}…).")
+        raise PolicyAssetError(
+            f"This run used another version of policy '{pid}': the inputs, outputs or activations in the loaded file differ. "
+            "Load the policy file that was used for the run.")
     return None
 
 
@@ -899,7 +1165,7 @@ def load_frozen_policy(
         raise PolicyAssetError("Missing policy_id in learned controller recipe.")
     req_sha = str(recipe.get("weights_sha256", "")).strip()
 
-    ext_asset = _lookup_external_asset(pid, req_sha, external_policies=external_policies)
+    ext_asset = find_external_asset(recipe, m, external_policies, substeps=substeps)
     if ext_asset is not None:
         spec = ext_asset["spec"]
         try:
@@ -931,23 +1197,12 @@ def load_frozen_policy(
         )
 
     rec_skip = int(recipe["frame_skip"]) if recipe.get("frame_skip") is not None else None
-    ok_compat, compat_err = is_policy_compatible(m, spec, substeps=substeps, recipe_frame_skip=rec_skip)
-    if not ok_compat:
-        raise PolicyAssetError(compat_err or f"Policy '{pid}' is incompatible with this MuJoCo model.")
-
-    eff_skip, dt_base, ctrl_period = resolve_effective_frame_skip(m, spec, recipe_frame_skip=rec_skip, substeps=substeps)
-    layers = _load_layers_from_npz_bytes(raw_bytes, spec, pid)
-    obs_spec = spec["observation"]
-    resolved_ch = _resolve_obs_channels(m, obs_spec) if obs_spec.get("kind") == "channels" else None
-
-    return FrozenMLPPolicy(
-        spec, layers, actual_sha,
-        effective_frame_skip=eff_skip,
-        dt_base=dt_base,
-        control_period_s=ctrl_period,
-        resolved_channels=resolved_ch,
-        source_kind=source_kind,
-    )
+    pol = _build_policy(spec, raw_bytes, m, substeps=substeps, recipe_frame_skip=rec_skip, source_kind=source_kind)
+    digest = recipe.get("channel_digest")
+    if digest and digest != pol.channel_digest:
+        raise PolicyAssetError(
+            f"This run used another version of policy '{pid}': its inputs, outputs or activations differ from the installed one.")
+    return pol
 
 
 def canonicalize_learned_recipe(
@@ -986,4 +1241,9 @@ def canonicalize_learned_recipe(
             action_squash=pol.squash,
         ),
     )
+    if pol.source_kind == "external":
+        canon["spec_sha256"] = _spec_sha256(pol.spec)
+    if pol.uses_derived_state:
+        # Runs saved without this line fed the policy positions from one step earlier.
+        canon["derived_inputs"] = "current_state"
     return canon, pol

@@ -7,7 +7,14 @@
 import assert from 'node:assert/strict'
 import {mkdirSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {openBrowser,out,startServer} from './test-env.mjs'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {openBrowser,out,python,startServer} from './test-env.mjs'
+
+// Policy files and recorded runs, checked in Python without a browser.
+const files=spawnSync(python,['-B','-m','hidden.test_policy_files'],
+  {cwd:fileURLToPath(new URL('mujoco_native',import.meta.url)),encoding:'utf8',timeout:180000,windowsHide:true})
+assert.equal(files.status,0,files.stderr)
 
 const evidenceDir=resolve(process.env.AFTERIMAGE_EVIDENCE_DIR || out('hidden'))
 mkdirSync(evidenceDir,{recursive:true})

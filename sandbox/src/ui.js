@@ -1,3 +1,4 @@
+import {effectLists} from './effects.js'
 import { createElement, Waypoints, ArrowLeft, Expand, Star, GitCompareArrows, ChevronDown, RotateCcw, StepForward, Import, Download, CircleHelp,
   Search,FolderOpen,Undo2,Redo2,MousePointer2,Move,Rotate3d,Scaling,Scan,Grid2x2,Mouse,Timer,
   X,Play,Pause,Copy,Trash2,Box,Layers,Focus,Globe,Lock,Plus,MoveDown,ArrowDownToLine,
@@ -40,6 +41,9 @@ function vector(item,key,label,index){
     return '<div><b class="'+a.toLowerCase()+'">'+a+'</b><input aria-label="'+label+' '+a+'" data-vector="'+key+'"'+owner+' data-i="'+i+'" type="number" step="'+(key==='rot'?5:.1)+'" value="'+num(v)+'"></div>'
   }).join('')+'</div></div>'
 }
+const jointNames={hinge:'Hinge',ball:'Pivot',spherical:'Pivot',slider:'Slider',prismatic:'Slider',fixed:'Fixed joint'}
+const capital=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1)
+const effectNames={links:o=>capital(o.type),water:()=>'Water',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
 function systemsPanel(world,sim){
   const s=world.systems
   const names=new Map(world.items.map((o,i)=>[o.id,'#'+(i+1)+' '+escape(o.name)]))
@@ -47,7 +51,8 @@ function systemsPanel(world,sim){
   const row=(text,key,i)=>'<div class="line"><span style="overflow-wrap:anywhere">'+text+'</span>'+drop(key,i)+'</div>'
   const patrolField=(idx,prop,label,val,unit,lo,hi,step)=>
     '<label class="line">'+label+'<span class="value"><input aria-label="'+label+'" type="number" data-patrol="'+idx+'" data-prop="'+prop+'" value="'+num(val)+'" step="'+step+'" min="'+lo+'" max="'+hi+'">'+unit+'</span></label>'
-  const links=s?s.joints.map((j,i)=>row('<b>'+(j.type==='hinge'?'Hinge':'Pivot')+'</b> · '+names.get(j.a)+' / '+names.get(j.b),'joints',i)).join('')+
+  const links=s?s.joints.map((j,i)=>row('<b>'+(jointNames[j.type]??'Joint')+'</b> · '+names.get(j.a)+' / '+names.get(j.b),'joints',i)).join('')+
+    effectLists.flatMap(list=>(s[list]??[]).map(o=>'<div class="line"><span style="overflow-wrap:anywhere"><b>'+effectNames[list](o)+'</b>'+(o.name?' · '+escape(o.name):o.a&&names.get(o.a)?' · '+names.get(o.a)+' / '+names.get(o.b):'')+'</span></div>')).join('')+
     s.agents.map((c,i)=>c.type==='patrol'
       ?row('<b>Patrol '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' · ±'+num(c.amplitude)+' m @ '+num(c.frequency)+' Hz · φ='+num(c.phase)+' rad · '+num(c.limit)+' m/s²','agents',i)
       :row('<b>Follow '+'XYZ'[c.axis]+'</b> · '+names.get(c.body)+' → '+names.get(c.target)+' · '+c.limit+' m/s²','agents',i)).join(''):''

@@ -15,6 +15,24 @@ import { computeParallelReplay } from './src/compare-replay.js'
 await initPhysics()
 const assets = new Map()
 
+// The friction label must say whether the ground changes too.
+{
+  const box = { id: 'box', kind: 'box', name: 'Box', pos: [0, .3, 0], size: [.6, .6, .6], dynamic: true, friction: .5 }
+  const slide = (floor, value) => {
+    const { world } = compileScene({ format: SCENE_FORMAT, version: SCENE_VERSION, name: 'Slide', floor, actor: 'box', goal: 'Travel 1 m',
+      parts: floor ? [box] : [{ ...box, pos: [0, .4, 0] }, { id: 'deck', kind: 'box', name: 'Deck', pos: [0, .05, 0], size: [70, .1, 10], friction: .65 }] })
+    const label = defaultFlipParams(world, 0).find(p => p.id === 'friction').label
+    const mod = applyParamValue(world, 0, { id: 'friction' }, value)
+    const sim = new Simulation(mod, assets, new Map(mod.items.map(o => [o.id, createView(o, assets)])))
+    try { return { label, distance: simulate(freeze(sim, mod, 0), { id: 1, vel: [5, 0, 0] }, 6).distance } } finally { sim.free() }
+  }
+  const ground = slide(true, 0), deck = slide(false, 0)
+  console.log('[flip-test] zero friction scale:', ground.label, ground.distance.toFixed(2) + ' m,', deck.label, deck.distance.toFixed(2) + ' m')
+  assert(ground.distance < 10 && deck.distance > 29)
+  assert.match(ground.label, /not the ground/)
+  assert.match(deck.label, /all surfaces/)
+}
+
 function findVerifiedLaunch(world, actorIndex, goalText, seconds = 6) {
   const views = new Map(world.items.map(o => [o.id, createView(o, assets)]))
   const sim = new Simulation(world, assets, views)
