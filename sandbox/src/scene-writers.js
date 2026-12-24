@@ -27,33 +27,57 @@ const NUM_WORDS = {
 //   - "Fire the ball at the target" -> launch verb, NOT thermal/fire
 //   - "a pool of light"             -> lighting, NOT water
 //   - "a drone-shaped box"          -> rigid box, NOT actuated drone
-//   - "a ball floating above floor" -> mid-air placement (caught by 2s settle check), NOT buoyancy
+//   - "a ball floating above floor" -> mid-air placement (caught by 2s settle check), NOT water
+// Each refusal names the closest thing the simulator does have.
 export const UNSUPPORTED_RULES = [
   {
-    category: 'water_buoyancy',
-    re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|puddle|liquid|boat|kayak|submarine|buoyancy|fluid)\b|\bfloating\s+(?:on|in)\s+(?:the\s+|a\s+)?(?:water|lake|ocean|river|pond|pool|sea)\b/i,
-    reason: 'Unsupported: water, fluid dynamics, and buoyancy are not supported in rigid-body Rapier scenes.',
+    category: 'fluid_motion',
+    re: /\b(?:splash(?:es|ing|ed)?|waterfall|fountain|ocean\s+waves?|sea\s+waves?|water\s+waves?|flood(?:s|ing|ed)?|rain(?:s|ing|drops?)?)\b|\b(?:pour(?:s|ing|ed)?|spill(?:s|ing|ed)?|spray(?:s|ing|ed)?|leak(?:s|ing|ed)?|drip(?:s|ping|ped)?)\b.*\b(?:water|liquid|juice|milk|oil|paint|coffee|tea)\b|\b(?:water|liquid|juice|milk|oil|paint|coffee|tea)\b.*\b(?:pour(?:s|ing|ed)?|spill(?:s|ing|ed)?|spray(?:s|ing|ed)?|leak(?:s|ing|ed)?|drip(?:s|ping|ped)?)\b/i,
+    reason: 'Unsupported: moving fluid (splashes, waves, pouring or spraying water) is not simulated.',
+    closest: 'a still water volume where things float, sink or drift in a current',
   },
   {
     category: 'cloth_softbody',
-    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|waving\s+flag|flag\s+waving|balloon|inflating|pillow|memory-?foam|foam\s+pillow|soft-?body|deformable)\b/i,
+    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|waving\s+flag|flag\s+waving|balloon|inflating|pillow|memory-?foam|foam\s+pillow|soft-?body|deformable|jelly)\b/i,
     reason: 'Unsupported: cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
+    closest: 'a rope, a chain of links, or a stiff panel on a hinge',
+  },
+  {
+    category: 'cutting',
+    re: /\b(?:slic(?:e|es|ing|ed)|chop(?:s|ping|ped)?|sawing|sawn)\b|\bcut(?:s|ting)?\s+(?:the\s+|an?\s+)?(?!(?:[a-z]+\s+)?(?:rope|string|cord|chain|cable|link|joint)\b)[a-z]+\s+(?:in\s+half|in\s+two|open|apart|into)\b/i,
+    reason: 'Unsupported: cutting or slicing a solid object is not supported.',
+    closest: 'two parts held by a joint that breaks above a set force',
   },
   {
     category: 'breakage_destruction',
     re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|until\s+it\s+pops|smash\s+into\s+pieces)\b/i,
-    reason: 'Unsupported: fracture, breakage, and structural destruction (destroying/shattering/crumbling/popping) are not supported.',
+    reason: 'Unsupported: a solid object cannot fracture, shatter or be destroyed.',
+    closest: 'separate blocks held by joints that break above a set force, or a loose stack',
   },
   {
     category: 'thermal_phase',
     re: /\b(?:melt|melting|campfire|on\s+fire|burning|flame|candle|wax|boil|boiling|thermal)\b/i,
     reason: 'Unsupported: thermal simulation, fire, and melting/phase changes are not supported.',
+    closest: 'an upward wind zone in place of rising hot air',
   },
   {
     category: 'actuated_machinery',
-    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|conveyor(?:\s+belt)?|forklift|crane\s+truck|with\s+its\s+forks|quadcopter|hovering|propeller)\b|\bdrone\b(?!-?shaped\b)/i,
-    reason: 'Unsupported: actuated multi-DOF machinery and powered vehicles (robot arms, grippers, conveyors, forklifts, drones) are not supported; only passive rigid bodies, hinges, force fields, and 1-axis linear movers are available.',
+    re: /\b(?:robot(?:ic)?\s+arm|robot(?:ic)?\s+gripper|forklift|crane\s+truck|with\s+its\s+forks|quadcopter|hovering|propeller)\b|\bdrone\b(?!-?shaped\b)/i,
+    reason: 'Unsupported: actuated multi-DOF machinery and powered vehicles (robot arms, grippers, forklifts, drones) are not supported.',
+    closest: 'hinges and sliders with motors, conveyor belts and patrolling parts',
   },
+]
+
+// The scene format can hold these, but the sentence reader cannot lay them out.
+export const ASSISTANT_RULES = [
+  {
+    category: 'water',
+    re: /\b(?:swimming\s+pool|water|underwater|lake|ocean|river|pond|liquid|boat|raft|kayak|submarine|buoyancy|fluid)\b|\bfloating\s+(?:on|in)\s+(?:the\s+|a\s+)?(?:pool|sea)\b/i,
+    reason: 'Water works here as a volume that things float in, sink in or drift with.',
+  },
+  { category: 'conveyor', re: /\bconveyor(?:\s+belts?)?\b/i, reason: 'Conveyor belts work here.' },
+  { category: 'magnet', re: /\bmagnet(?:s|ic)?\b/i, reason: 'Magnets work here.' },
+  { category: 'rope', re: /\b(?:ropes?|bungee|(?:hangs?|hanging|hung|swings?|swinging)\s+(?:on|from|by)\s+a\s+(?:[a-z0-9.]+\s+){0,3}chain)\b/i, reason: 'Ropes and chains work here.' },
 ]
 
 export function detectUnsupportedPhysics(text) {
@@ -61,10 +85,17 @@ export function detectUnsupportedPhysics(text) {
   // Strip explicitly rigid "<word>-shaped <primitive>" phrases so e.g. "a drone-shaped box" is not falsely refused.
   const cleaned = s.replace(/\b[a-z]+-shaped\s+(?:box|block|cube|ball|cylinder|cone|target|wall)\b/gi, 'rigid box')
   for (const rule of UNSUPPORTED_RULES) {
-    if (rule.re.test(cleaned)) return { category: rule.category, reason: rule.reason }
+    if (rule.re.test(cleaned)) return { category: rule.category, reason: `${rule.reason} Closest: ${rule.closest}.`, closest: rule.closest }
+  }
+  for (const rule of ASSISTANT_RULES) {
+    if (rule.re.test(cleaned)) {
+      return { category: rule.category, buildable: true, reason: `${rule.reason} A typed sentence cannot lay it out yet. Copy the instructions to your AI assistant and paste its answer.` }
+    }
   }
   return null
 }
+
+const r2 = x => Math.round(x * 100) / 100
 
 function normalizeText(raw) {
   let s = String(raw || '').trim()
@@ -140,7 +171,7 @@ function hasComplexUnsupportedComposition(s) {
 
 function buildSceneSpecFromPrompt(rawPrompt) {
   const unsupported = detectUnsupportedPhysics(rawPrompt)
-  if (unsupported) return { ok: false, refused: true, reason: unsupported.reason, category: unsupported.category, assumptions: [] }
+  if (unsupported && !unsupported.buildable) return { ok: false, refused: true, reason: unsupported.reason, category: unsupported.category, assumptions: [] }
 
   const norm = normalizeText(rawPrompt)
   const { count: sentenceCount, sceneText, goalText } = splitSentences(norm)
@@ -283,6 +314,37 @@ function buildSceneSpecFromPrompt(rawPrompt) {
           { id: 'heavy_box', kind: 'box', name: 'Heavy box', place: { relation: 'on_top_of', of: 'shelf' }, size: [0.75, 0.75, 0.75], dynamic: true, mass: 8.0, color: '#df3e36' },
         ],
         groups: [{ id: 'ss', use: 'seesaw', pos: [0, 0, 0], params: { length: 3.8, width: 1.2, height: 0.62 } }],
+      },
+    }
+  }
+
+  // 4b. Something hanging from a rope or chain, beside a stack or a target
+  if (/\b(?:rope|chain|string|cord)\b/.test(s) && /\b(?:hang|hangs|hanging|hung|swing|swings|swinging)\b/.test(s)) {
+    const length = parseMetersNear(s, /(\d*\.?\d+)\s*(cm|m)\s+(?:long\s+)?(?:rope|chain|string|cord)/i, 2, 0.5, 5)
+    const load = /\b(?:crate|box|weight|cube)\b.*\b(?:hang|hangs|hanging|hung)\b/.test(s) && !/\bball\b.*\b(?:hang|hangs|hanging|hung)\b/.test(s) ? 'box' : 'ball'
+    const count = parseCountNear(s, 'crates?|boxes?|blocks?', 3, 1, 8)
+    const mass = Math.max(4, parseBallMass(s, 8))
+    const top = r2(length + 0.95), chain = /\bchain\b/.test(s), links = Math.max(3, Math.round(length / 0.3))
+    const stack = /\b(?:stack|tower|crates|boxes|blocks)\b/.test(s)
+    const name = load === 'ball' ? 'Hanging ball' : 'Hanging crate'
+    assumptions.push(`Hung the ${load === 'ball' ? 'ball' : 'crate'} (${mass} kg) from a beam on a ${length} m ${chain ? 'chain of ' + links + ' links' : 'rope'}.`)
+    return {
+      ok: true, refused: false, assumptions,
+      spec: {
+        format: SCENE_FORMAT, version: SCENE_VERSION, name: `${name} on a ${chain ? 'chain' : 'rope'}`, gravity,
+        actor: 'load', goal: stack ? `Move at least ${Math.max(1, count - 1)} crates` : 'Hit Target',
+        parts: [
+          { id: 'post_l', kind: 'box', name: 'Post left', pos: [0, r2(top / 2), -1.4], size: [0.24, top, 0.24], color: '#5d6775' },
+          { id: 'post_r', kind: 'box', name: 'Post right', pos: [0, r2(top / 2), 1.4], size: [0.24, top, 0.24], color: '#5d6775' },
+          { id: 'beam', kind: 'box', name: 'Beam', pos: [0, r2(top + 0.1), 0], size: [0.3, 0.2, 3.1], color: '#383e48' },
+          { id: 'load', kind: load, name, size: [0.6, 0.6, 0.6], dynamic: true, mass, bounce: 0.2, color: ballColor,
+            ...(chain ? { pos: [0, r2(top - length - 0.3), 0] } : { place: { relation: 'hanging_from', of: 'beam', length } }) },
+          ...(stack ? [] : [{ id: 'target', kind: 'box', name: 'Target', pos: [1.6, 0.6, 0], size: [0.6, 1.2, 1.2], color: targetColor }]),
+        ],
+        repeats: [
+          ...(chain ? [{ kind: 'chain', id: 'chain', start: [0, top, 0], from: 'beam', to: 'load', count: links, linkLength: length / links }] : []),
+          ...(stack ? [{ kind: 'stack', id: 'crate', count, base: [1.2, 0, 0], gap: 0.002, template: { kind: 'box', name: 'Crate', size: [0.6, 0.45, 0.6], dynamic: true, mass: 0.8, color: '#c98f4e' } }] : []),
+        ],
       },
     }
   }
@@ -989,6 +1051,12 @@ export const SCENE_JSON_SCHEMA = {
     repeats: { type: 'array', items: { type: 'object' } },
     groups: { type: 'array', items: { type: 'object' } },
     openings: { type: 'array', items: { type: 'object' } },
+    joints: { type: 'array', items: { type: 'object' } },
+    links: { type: 'array', items: { type: 'object' } },
+    water: { type: 'array', items: { type: 'object' } },
+    surfaces: { type: 'array', items: { type: 'object' } },
+    magnets: { type: 'array', items: { type: 'object' } },
+    triggers: { type: 'array', items: { type: 'object' } },
     fields: { type: 'array', items: { type: 'object' } },
     movers: { type: 'array', items: { type: 'object' } },
   },
@@ -996,7 +1064,8 @@ export const SCENE_JSON_SCHEMA = {
 
 export const REQUIREMENTS_SYSTEM_PROMPT = `You extract an exact checklist of physical requirements from a user's 3D physics scene description.
 Rules:
-1. If the user asks for unsupported physics (water/fluid/buoyancy, cloth/fabric/soft-body, fracture/shattering/destroying, melting/fire/thermal, or actuated multi-DOF robot arms/conveyors/forklifts/drones), set "refused": true and name the unsupported feature in "reason".
+1. If the user asks for unsupported physics (splashing/pouring/waves, cloth/fabric/soft-body, shattering/cutting/destroying solid objects, melting/fire/thermal, or robot arms/forklifts/drones), set "refused": true and name the unsupported feature and the closest supported one in "reason".
+   Water that things float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers ARE supported.
    Do NOT refuse rigid-body launch verbs like "Fire the ball", lighting like "a pool of light", or rigid shapes like "a drone-shaped box".
 2. Otherwise set "refused": false and list EVERY object, exact count, explicit size, explicit exclusion (e.g. "no goalkeeper" -> excluded: ["goalkeeper"]), gravity (default 9.81; Moon 1.62; Mars 3.71), spatial relations, and copy the user's goal sentence VERBATIM into "user_goal" (empty string only if no goal sentence was given). Never alter or weaken the user's goal.`
 
@@ -1033,6 +1102,10 @@ export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line 
 - move:          {"kind":"move", "targets":["box_1","box_2"], "count":2, "mode":"at_least|exact|at_most", "value":0.05, "type":"boxes", "causedBy?":["d1","d2"]}
 - offSupport:    {"kind":"offSupport", "subject":"cone", "support":"box"}  (multi-target: {"kind":"offSupport", "subjects":["cup_1","cup_2","cup_3"], "support":"tbl.top", "count":2, "mode":"exact|at_least|at_most", "type":"cups"})
 - onSurface:     {"kind":"onSurface", "subject":"book", "surface":"floor", "stop?":false}  (multi-target: "subjects":["b1","b2"], "count":2, "mode":"exact|at_least|at_most", "type":"books")
+- broken:        {"kind":"broken", "target":"rope_id", "deadline?":3}  (rope, spring or joint id with a "breakForce"; for a chain use its repeat id; "targets" with "count" for several)
+- triggered:     {"kind":"triggered", "trigger":"button", "deadline?":3}
+- stays:         {"kind":"stays", "subjects":["block_1","block_2"], "seconds":4}  (no listed part drops 10 cm or tips 30 degrees in that time)
+- floats / sinks: {"kind":"floats", "subject":"raft"}  or  {"kind":"sinks", "subject":"stone"}  (state at the end of the run)
 - crossGap:      {"kind":"crossGap", "gapMin":-1.0, "gapMax":1.0, "groundY":0, "axis":0, "dir":1}
 - afterEvent:    {"kind":"afterEvent", "subject":"gate", "event":"opens|tilts|moves", "threshold":20, "target":"target"}
 - chain:         {"kind":"chain", "sequence":["dom_1","dom_2","dom_3","dom_4"], "noSkip":true}  (or relay: {"kind":"chain", "via":"paddle", "targets":["dom_1","dom_2"]})`
@@ -1040,11 +1113,38 @@ export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line 
 export const MECHANISMS_REFERENCE = `Real examples for place, repeats, joints, fields, movers, openings, and groups:
 - place (8 relations: on_top_of, next_to, between, inside, facing, at_edge_of, attached_by_hinge, attached_by_ball_joint):
   {"id":"cup","kind":"cylinder","name":"Cup","place":{"relation":"on_top_of","of":"tbl.top","offset":[0.4,0]},"radius":0.06,"height":0.18,"dynamic":true,"mass":0.25}
-- repeats (6 kinds: row, stack, ring, grid, triangle, staircase):
+- place hanging_from: puts the part under another one and ties a rope of that length between them:
+  {"id":"lamp","kind":"ball","name":"Lamp","place":{"relation":"hanging_from","of":"beam","length":1.5},"radius":0.2,"dynamic":true,"mass":1}
+- repeats (7 kinds: row, stack, ring, grid, triangle, staircase, chain):
   {"kind":"row","id":"dom","count":5,"start":[0,0.72,0],"step":[0.55,0,0],"template":{"kind":"domino","name":"Domino","size":[0.18,1.42,0.86],"dynamic":true,"mass":0.45}}
-- joints (types: "hinge" with axis, or "spherical"):
+  {"kind":"chain","id":"chain","name":"Chain link","from":"beam","to":"load","start":[0,3.9,0],"dir":[0,-1,0],"count":6,"linkLength":0.3}
+  (a chain is solid pinned rods that collide; its last pin is start + dir*count*linkLength, so put the "to" part's surface there)
+- links (a rope only pulls, may start slack and passes through objects; a spring pulls and pushes along the line between its ends):
+  {"type":"rope","a":"crate","b":"beam","pointA":[0,1.2,0],"pointB":[0,4,0],"length":2.8}
+  {"type":"spring","a":"cart","b":"wall","stiffness":120,"damping":2,"restLength":1.0}   (N/m, N·s/m, m; leave out "restLength" to start at rest)
+- joints (types: "hinge" with axis, "slider" with axis, "spherical", "fixed"; "a" is the moving part, "b" the base, "pivot" and "axis" are in world directions):
   {"type":"hinge","a":"gate","b":"post","pivot":[0,0.9,-1.0],"axis":[0,1,0]}
   {"type":"spherical","a":"bob","b":"beam","pivot":[0,4.0,0]}
+  {"type":"hinge","a":"gate","b":"post","pivot":[0,0.9,-1.0],"axis":[0,1,0],"limits":[0,90],"motor":{"speed":1.5,"maxTorque":40}}
+  {"type":"slider","a":"lift","b":"shaft","pivot":[0,1,0],"axis":[0,1,0],"limits":[0,2],"motor":{"speed":0.8,"maxForce":300}}
+  {"type":"fixed","a":"shelf","b":"wall","pivot":[0,1.5,0],"breakForce":400,"breakTorque":150}
+  ("breakForce" in N works on ropes, springs, chains and every joint, "breakTorque" in N·m on joints. Loads are averaged over 1/60 s, so a hit of J N·s counts as 60 J. A limit must exceed the resting load, mass * 9.81.)
+  (limits: degrees for a hinge, metres for a slider, counted from the starting pose, which must lie inside; motor speed: rad/s or m/s)
+- water (a box volume that lifts, slows and carries things; no waves, splashes or pouring):
+  {"id":"pool","name":"Pool","center":[2,0.6,0],"size":[4,1.2,3],"density":1000,"current":[0.4,0,0],"tank":true}
+  ("tank" adds the walls around it. A part floats when its density is below the water's: give parts "density" in kg/m³ instead of "mass", for example wood 600, plastic 950, ice 917, stone 2600, steel 7800.)
+- surfaces (one per part):
+  {"part":"belt","type":"conveyor","speed":1.5,"direction":"+x"}   (a fixed part; carries what rests on it; direction is in the part's own frame)
+  {"part":"pad","type":"bouncy","launchSpeed":6}   (throws off whatever lands on it at 6 m/s; or "restitution":0.9 for an ordinary strong bounce)
+  {"part":"rink","type":"icy","friction":0.02}
+  {"part":"wall","type":"sticky","strength":40}   (holds touching parts with 40 N)
+- magnets (pull or push every loose part within "range", or only the listed ones; negative strength pushes away):
+  {"id":"magnet","part":"coil","strength":20,"range":3,"falloff":"inverse_square|linear|constant","only":["steel_ball"]}   (strength in N: at 1 m for inverse_square, at the centre otherwise; use "center":[x,y,z] instead of "part" for a free point)
+- triggers (what happens when a button is touched, a zone is entered, a time passes or a rope breaks):
+  {"id":"button","name":"Button","when":{"touch":"button_part","by":"ball"},"mode":"once","do":[{"action":"open","target":"gate_slider"},{"action":"release","target":"boulder"}]}
+  {"when":{"zone":{"center":[3,0.5,0],"size":[1,1,2]}},"mode":"toggle","do":[{"action":"toggle","target":"fan_field"}]}
+  {"when":{"time":1.5},"do":[{"action":"break","target":"rope"}]}
+  ("by" is optional; actions: on, off, toggle for a motor joint, field, mover, water, surface or magnet; open = on; break for a joint or rope; release for a dynamic part, which is held still until then. Start a gate's motor with "on":false. "mode":"toggle" acts on every new touch.)
 - fields (acceleration field — MUST include "center", "size", and "acceleration"):
   {"type":"acceleration","center":[0,2.0,0],"size":[6.0,4.0,6.0],"acceleration":[0,0,4.5]}
 - movers (types: "patrol" or "follow"; body must be dynamic:true):
@@ -1080,6 +1180,11 @@ Root schema:
   "groups": [],
   "openings": [],
   "joints": [],
+  "links": [],
+  "water": [],
+  "surfaces": [],
+  "magnets": [],
+  "triggers": [],
   "fields": [],
   "movers": []
 }
@@ -1102,8 +1207,9 @@ export function buildAiAssistantPrompt(userPrompt) {
   const trimmed = String(userPrompt || '').trim()
   return `${LOCAL_MODEL_SYSTEM_PROMPT}
 
-If the request requires unsupported physics (water/buoyancy, cloth/soft-body, breakage/shattering, fire/melting, or actuated robot arms/forklifts/conveyors/drones), reply ONLY with:
-{"refused": true, "reason": "<explain which physics feature is unsupported>"}
+Supported beyond rigid bodies: water to float or sink in, currents, ropes, chains, springs, motors, joints that break, conveyor belts, launch pads, ice, sticky surfaces, magnets, wind, buttons and timers. Use them.
+If the request needs something else (splashes/waves/pouring, cloth/soft-body, shattering or cutting solid objects, fire/melting, or robot arms/forklifts/drones), reply ONLY with:
+{"refused": true, "reason": "<which feature is unsupported, and the closest supported one>"}
 
 ${examplesBlock}
 

@@ -6,6 +6,7 @@
 //      counterfactual world edits (mass, gravity, remove doorway, lock mechanism,
 //      disable wind/patrol, add obstacle), verifies at 120/240/480 Hz, explains
 //      why solutions break, and supports 1-click replanning in the modified world.
+import { effectInterventions } from './effects.js'
 import { Simulation } from './runtime.js'
 import { createView, make } from './world.js'
 import { freeze, simulate, deviation } from './branches.js'
@@ -83,19 +84,15 @@ function fnv1a(text) {
 
 // Content- and item-order-based deterministic fingerprint (ignores random body UUIDs!)
 export function worldFingerprint(world) {
-  const idToIdx = new Map(world.items.map((o, i) => [o.id, i]))
-  const mapId = id => idToIdx.get(id) ?? -1
-  const systems = world.systems
-    ? {
-        joints: (world.systems.joints ?? []).map(j => [j.type, mapId(j.a), mapId(j.b), j.anchorA, j.anchorB, j.axis ?? null]),
-        fields: (world.systems.fields ?? []).map(f => [f.type, f.enabled, f.center, f.size, f.acceleration]),
-        agents: (world.systems.agents ?? []).map(a =>
-          a.type === 'follow'
-            ? [a.type, mapId(a.body), mapId(a.target), a.axis, a.limit]
-            : [a.type, mapId(a.body), a.axis, a.origin, a.amplitude, a.frequency, a.phase, a.limit, Boolean(a.allowStaticContact)]
-        ),
-      }
-    : null
+  // Ids are random, so each becomes its list and position. Every setting counts, including ones added later.
+  const alias = new Map(world.items.map((o, i) => [o.id, 'body' + i]))
+  for (const [list, rows] of Object.entries(world.systems ?? {}).sort(([a], [b]) => a < b ? -1 : 1)) {
+    if (Array.isArray(rows)) rows.forEach((o, i) => { if (o?.id && !alias.has(o.id)) alias.set(o.id, list + i) })
+  }
+  const plain = v => Array.isArray(v) ? v.map(plain)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().flatMap(k => v[k] === undefined ? [] : [[k, plain(v[k])]]))
+    : typeof v === 'string' ? alias.get(v) ?? v : v
+  const systems = world.systems ? plain(world.systems) : null
   const text = JSON.stringify({
     name: world.name,
     gravity: world.gravity,
@@ -528,6 +525,7 @@ export function buildInterventions(world, actorIndex) {
       return { ok: true, noOp: false, summary: `${before} → 1.62 m/s²`, effective: { gravityBefore: before, gravityAfter: 1.62 } }
     },
   })
+  list.push(...effectInterventions(world))
   return list
 }
 
@@ -542,35 +540,21 @@ function remapGoalByIds(origWorld, origGoal, modWorld, actorId) {
   const rules = []
   for (const r of origGoal.rules) {
     const copy = structuredClone(r)
-    if (copy.target != null) {
-      const nt = remap(copy.target)
-      if (nt == null) return { error: `Referenced body "${origWorld.items[copy.target]?.name}" was removed.` }
-      copy.target = nt
+    // Every field of a rule that holds a body index. Missing one leaves an index pointing at another body.
+    for (const key of ['target', 'subject', 'support', 'surface', 'via', 'after', 'boundTarget']) {
+      if (!Number.isInteger(copy[key])) continue
+      const to = remap(copy[key])
+      if (to == null) return { error: `Your goal needs "${origWorld.items[copy[key]]?.name}", which was removed.` }
+      copy[key] = to
     }
-    if (copy.via != null) {
-      const nv = remap(copy.via)
-      if (nv == null) return { error: `Relay body "${origWorld.items[copy.via]?.name}" was removed.` }
-      copy.via = nv
-    }
-    if (copy.after != null) {
-      const na = remap(copy.after)
-      if (na == null) return { error: `Ordered target "${origWorld.items[copy.after]?.name}" was removed.` }
-      copy.after = na
-    }
-    if (copy.boundTarget != null) {
-      const nb = remap(copy.boundTarget)
-      if (nb == null) return { error: `Bound target "${origWorld.items[copy.boundTarget]?.name}" was removed.` }
-      copy.boundTarget = nb
-    }
-    if (Array.isArray(copy.targets)) {
-      const mapped = copy.targets.map(remap).filter(i => i != null)
-      if (!mapped.length && (copy.kind === 'hitAll' || copy.kind === 'topple' || copy.kind === 'move' || copy.kind === 'chain')) {
-        return { error: 'All target bodies were removed in modified world.' }
+    for (const key of ['targets', 'subjects', 'boundTargets', 'sequence', 'causedBy']) {
+      if (!Array.isArray(copy[key])) continue
+      const mapped = copy[key].map(remap).filter(i => i != null)
+      const chain = key === 'sequence' || key === 'causedBy'
+      if (copy[key].length && (!mapped.length && key !== 'boundTargets' || chain && mapped.length < copy[key].length)) {
+        return { error: chain ? 'A step of the chain your goal needs was removed.' : 'Everything your goal needs was removed.' }
       }
-      copy.targets = mapped
-    }
-    if (Array.isArray(copy.boundTargets)) {
-      copy.boundTargets = copy.boundTargets.map(remap).filter(i => i != null)
+      copy[key] = mapped
     }
     rules.push(copy)
   }
