@@ -57,7 +57,8 @@ export function defaultFlipParams(world, actorIndex) {
     },
     {
       id: 'friction',
-      label: 'Friction scale (all surfaces)',
+      // applyParamValue changes the objects. The built-in ground keeps its own friction.
+      label: world.floor === false ? 'Friction scale (all surfaces)' : 'Friction scale (all objects, not the ground)',
       unit: '×',
       baseline: 1.0,
       min: 0.0,
