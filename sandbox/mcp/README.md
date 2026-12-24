@@ -72,7 +72,7 @@ The reference texts are also available as resources: `afterimage://scene`, `afte
 
 ## What to expect
 
-- The server cannot open a window. It gives you a file path. The page is a copy of the whole app (about 10 MB) with your sentence and scene filled in. You review the checks and press **Build & search**.
+- The server cannot open a window. It gives you a file path. The page is a copy of the whole app (about 10 MB) with your sentence and scene filled in. You review the checks and press **Find a way**.
 - "Not found" means not found in the launches tried. It is not proof that a goal is impossible.
 - If the three timesteps disagree, the answer depends on the timestep. The server says so. Do not rely on it.
 - When a scene cannot be shown to match your sentence, the search stays blocked until you say to go on. The result then lists what does not match.
