@@ -158,5 +158,54 @@ class RecordedRun(unittest.TestCase):
             s.audit_counterfactual(dict(intervention=MASS))
 
 
+class PolicyIdentity(unittest.TestCase):
+    """Two files can share an id and weights and still be different policies."""
+
+    def setUp(self):
+        lp.clear_external_policy_store()
+        self.a = bundle()
+        self.b = bundle(action=dict(self.a["action"], scale=[-1.0]))
+        self.s = session()
+        self.s.load_policy(dict(policy=self.a))
+        self.s.reset(0)
+        self.end = self.s.run(0, 100, recipe(self.a), 1)["frames"][-1]["qpos"]
+
+    def test_loading_another_file_leaves_the_recorded_run_alone(self):
+        self.assertTrue(self.s.load_policy(dict(policy=self.b))["ok"])
+        got = self.s.audit_counterfactual(dict(intervention=MASS, stride=10))["runs"]["original"]["final_qpos"]
+        np.testing.assert_allclose(got, self.end, atol=1e-9)
+        trace = json.loads(json.dumps(self.s.dispatch(dict(op="trace"))))
+        # A new run uses the file loaded last.
+        self.s.reset(0)
+        end = self.s.run(0, 100, recipe(self.b), 1)["frames"][-1]["qpos"]
+        self.assertGreater(abs(end[0] - self.end[0]), .1)
+        # The saved file carries the policy that made the run.
+        self.assertNotIn("scale", trace["external_policy"]["spec"]["action"])
+        lp.clear_external_policy_store()
+        self.assertTrue(reopen(trace)[1]["verified"])
+
+    def test_saved_run_with_another_file_is_refused(self):
+        trace = json.loads(json.dumps(self.s.dispatch(dict(op="trace"))))
+        lp.clear_external_policy_store()
+        for old in (False, True):
+            with self.subTest(saved_before_the_file_digest=old):
+                t = copy.deepcopy(trace)
+                t["external_policy"]["spec"]["action"]["scale"] = [1.0]
+                if old:
+                    t["controller_recipe"].pop("spec_sha256")
+                prov = reopen(t)[1]
+                self.assertFalse(prov["verified"])
+                self.assertIn("another version of policy", prov["reason"])
+
+    def test_older_saved_run_still_opens(self):
+        trace = json.loads(json.dumps(self.s.dispatch(dict(op="trace"))))
+        trace["controller_recipe"].pop("spec_sha256")
+        lp.clear_external_policy_store()
+        self.assertTrue(reopen(trace)[1]["verified"])
+
+    def test_whole_number_floats_give_the_same_digest(self):
+        self.assertEqual(lp._spec_sha256(dict(a=[1.0, .5])), lp._spec_sha256(dict(a=[1, .5])))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

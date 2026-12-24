@@ -236,6 +236,7 @@ class Session:
                     and prev['recipe'].get('mode') == 'learned'
                     and prev['recipe'].get('policy_id') == pol_pre.policy_id
                     and prev['recipe'].get('weights_sha256') == pol_pre.weights_sha256
+                    and prev['recipe'].get('channel_digest') == pol_pre.channel_digest
                     and int(prev.get('start_tick', 0)) <= start <= len(self.controls)
                 ):
                     prev_phase = int(prev['recipe'].get('phase_offset', 0))
@@ -1327,9 +1328,13 @@ class Session:
                 out['policy_provenance'] = self.policy_provenance
                 if self.policy_provenance.get('available') and self.policy_provenance.get('recipe') is not None:
                     out['controller_recipe'] = self.policy_provenance['recipe']
-                    rec_pid = self.policy_provenance['recipe'].get('policy_id')
-                    if rec_pid and rec_pid in self.external_policies:
-                        ext = self.external_policies[rec_pid]
+                    rec = self.policy_provenance['recipe']
+                    ext = None
+                    if rec.get('source_kind') == 'external':
+                        # The file used for this run, which may not be the one loaded last.
+                        from hidden.learned_policy import find_external_asset
+                        ext = find_external_asset(rec, self.m, self.external_policies)
+                    if ext is not None:
                         out['external_policy'] = dict(
                             spec=ext['spec'],
                             weights_npz_b64=ext['weights_npz_b64'],
