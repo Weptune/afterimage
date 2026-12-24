@@ -208,7 +208,7 @@ export function setupBuilder(apply){
       }
       // Words inside a phrase that already failed would only repeat it.
       const failed=claimRep.claims.filter(c=>!c.ok).map(c=>c.phrase.toLowerCase()).join(' ')
-      const left=[...claimRep.uncoveredNumbers,...claimRep.uncoveredWords].filter(w=>!failed.includes(w.toLowerCase()))
+      const left=[...new Set([...claimRep.uncoveredNumbers,...claimRep.uncoveredWords])].filter(w=>!failed.includes(w.toLowerCase()))
       if(left.length)bad.push(problem(left.join(', '),claimRep.hasClaims?'The answer does not account for this.':'Nothing shows that this is in the scene.'))
       for(const g of claimRep.goalContradictions)bad.push(problem(claimRep.goalText,plainly(g)))
       for(const c of cov.items)if(c.status==='assumed')notes.push(problem('',c.text,'assumed'))
@@ -305,7 +305,7 @@ export function setupBuilder(apply){
       input.value=input.value.replace(/((?:,\s*|\s+)seed\s+)\d+\b/i,'$1'+nextSeed)
     }
   }
-  const looksPasted=t=>t.startsWith('{')||t.startsWith('```')||Boolean(extractAssistantPayload(t))
+  const looksPasted=t=>/^(\{|```)/.test(t)&&t.length>40||Boolean(extractAssistantPayload(t))
   function update(){
     clearTimeout(timer)
     stopSettleWorker()
@@ -527,16 +527,16 @@ export function setupBuilder(apply){
     plan=null
     run.disabled=edit.disabled=true
     clearTimeout(timer)
-    if(looksPasted(box.value.trim())){update();return}
     syncSteps()
-    timer=setTimeout(update,140)
+    // One paste can arrive as several input events, so wait for the last of them.
+    timer=setTimeout(update,looksPasted(box.value.trim())?0:140)
   }
   for(const box of [input,answer]){
     box.oninput=()=>{
       if(box===input){
         copied=false
         // An answer belongs to the sentence it was written for.
-        if(answering()){aside=answer.value;answer.value=''}
+        if(answering()&&!looksPasted(input.value.trim())){aside=answer.value;answer.value=''}
       }
       edited(box)
     }
