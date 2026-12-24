@@ -1,6 +1,6 @@
 {
  "note": "Development scenes written alongside the search. Step counts are repeatable. Times come from a shared, busy machine and are not a measure of speed.",
- "commit": "547798c7d510aa66f1566e636b1540e8884cb4a3",
+ "commit": "5d429e50fa738e80111bb3029cb2555b3060ae4c",
  "dirty": false,
  "command": "node benchmark/multistep/run.mjs --steps 600000 --seeds 1,2,3",
  "node": "v22.24.0",
@@ -12,14 +12,14 @@
   3
  ],
  "summary": {
-  "possibleRuns": 19,
-  "impossibleRuns": 0,
+  "possibleRuns": 24,
+  "impossibleRuns": 2,
   "search": {
-   "solved": 19,
+   "solved": 24,
    "falselySolved": 0
   },
   "random": {
-   "solved": 6,
+   "solved": 9,
    "falselySolved": 0
   }
  },
@@ -121,7 +121,7 @@
      "snapshots": 382,
      "gridCells": 18020,
      "gridCell": 0.294,
-     "gridSeconds": 0.058,
+     "gridSeconds": 0.124,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -132,7 +132,7 @@
      },
      "pathAtStart": 15.884,
      "firstSolvedSteps": 584864,
-     "elapsed": 9.223
+     "elapsed": 21.462
     }
    },
    "random": {
@@ -145,7 +145,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600056,
-     "elapsed": 7.86
+     "elapsed": 20.41
     }
    }
   },
@@ -246,7 +246,7 @@
      "snapshots": 323,
      "gridCells": 18020,
      "gridCell": 0.294,
-     "gridSeconds": 0.044,
+     "gridSeconds": 0.087,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -257,7 +257,7 @@
      },
      "pathAtStart": 15.884,
      "firstSolvedSteps": 353892,
-     "elapsed": 5.13
+     "elapsed": 7.346
     }
    },
    "random": {
@@ -270,7 +270,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600072,
-     "elapsed": 7.83
+     "elapsed": 8.78
     }
    }
   },
@@ -371,7 +371,7 @@
      "snapshots": 231,
      "gridCells": 18020,
      "gridCell": 0.294,
-     "gridSeconds": 0.032,
+     "gridSeconds": 0.048,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -382,7 +382,7 @@
      },
      "pathAtStart": 15.884,
      "firstSolvedSteps": 190444,
-     "elapsed": 3.486
+     "elapsed": 4.609
     }
    },
    "random": {
@@ -395,7 +395,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600488,
-     "elapsed": 7.74
+     "elapsed": 9.28
     }
    }
   },
@@ -476,7 +476,7 @@
      "snapshots": 43,
      "gridCells": 22770,
      "gridCell": 0.245,
-     "gridSeconds": 0.018,
+     "gridSeconds": 0.033,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -487,7 +487,7 @@
      },
      "pathAtStart": 11.868,
      "firstSolvedSteps": 32644,
-     "elapsed": 0.711
+     "elapsed": 0.86
     }
    },
    "random": {
@@ -548,7 +548,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 23164,
-     "elapsed": 0.34
+     "elapsed": 0.36
     }
    }
   },
@@ -629,7 +629,7 @@
      "snapshots": 38,
      "gridCells": 22770,
      "gridCell": 0.245,
-     "gridSeconds": 0.017,
+     "gridSeconds": 0.02,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -640,7 +640,7 @@
      },
      "pathAtStart": 11.868,
      "firstSolvedSteps": 31452,
-     "elapsed": 0.491
+     "elapsed": 0.569
     }
    },
    "random": {
@@ -709,7 +709,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 41300,
-     "elapsed": 0.57
+     "elapsed": 0.9
     }
    }
   },
@@ -798,7 +798,7 @@
      "snapshots": 86,
      "gridCells": 22770,
      "gridCell": 0.245,
-     "gridSeconds": 0.018,
+     "gridSeconds": 0.026,
      "pushLimits": {
       "min": 0,
       "max": 18,
@@ -809,7 +809,7 @@
      },
      "pathAtStart": 11.868,
      "firstSolvedSteps": 60424,
-     "elapsed": 0.904
+     "elapsed": 1.073
     }
    },
    "random": {
@@ -878,7 +878,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 42676,
-     "elapsed": 0.59
+     "elapsed": 0.66
     }
    }
   },
@@ -971,7 +971,7 @@
      "snapshots": 65,
      "gridCells": 16335,
      "gridCell": 0.245,
-     "gridSeconds": 0.026,
+     "gridSeconds": 0.027,
      "pushLimits": {
       "min": 0,
       "max": 10,
@@ -982,7 +982,7 @@
      },
      "pathAtStart": 13.694,
      "firstSolvedSteps": 30748,
-     "elapsed": 1.259
+     "elapsed": 1.42
     }
    },
    "random": {
@@ -1063,7 +1063,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 11928,
-     "elapsed": 0.3
+     "elapsed": 0.41
     }
    }
   },
@@ -1156,7 +1156,7 @@
      "snapshots": 61,
      "gridCells": 16335,
      "gridCell": 0.245,
-     "gridSeconds": 0.017,
+     "gridSeconds": 0.052,
      "pushLimits": {
       "min": 0,
       "max": 10,
@@ -1167,7 +1167,7 @@
      },
      "pathAtStart": 13.694,
      "firstSolvedSteps": 34744,
-     "elapsed": 1.266
+     "elapsed": 1.498
     }
    },
    "random": {
@@ -1248,7 +1248,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 67272,
-     "elapsed": 1.66
+     "elapsed": 1.8
     }
    }
   },
@@ -1352,7 +1352,7 @@
      },
      "pathAtStart": 13.694,
      "firstSolvedSteps": 37040,
-     "elapsed": 1.606
+     "elapsed": 1.966
     }
    },
    "random": {
@@ -1433,7 +1433,7 @@
      "passed120": 1,
      "ratesDisagree": 0,
      "steps": 475692,
-     "elapsed": 11.74
+     "elapsed": 17.18
     }
    }
   },
@@ -1550,7 +1550,7 @@
      "snapshots": 178,
      "gridCells": 17550,
      "gridCell": 0.245,
-     "gridSeconds": 0.034,
+     "gridSeconds": 0.036,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -1561,7 +1561,7 @@
      },
      "pathAtStart": 15,
      "firstSolvedSteps": 121620,
-     "elapsed": 2.756
+     "elapsed": 3.862
     }
    },
    "random": {
@@ -1574,7 +1574,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600340,
-     "elapsed": 8.13
+     "elapsed": 11.68
     }
    }
   },
@@ -1691,7 +1691,7 @@
      "snapshots": 204,
      "gridCells": 17550,
      "gridCell": 0.245,
-     "gridSeconds": 0.027,
+     "gridSeconds": 0.045,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -1702,7 +1702,7 @@
      },
      "pathAtStart": 15,
      "firstSolvedSteps": 125824,
-     "elapsed": 3.06
+     "elapsed": 3.554
     }
    },
    "random": {
@@ -1715,7 +1715,7 @@
      "passed120": 1,
      "ratesDisagree": 1,
      "steps": 601632,
-     "elapsed": 8.23
+     "elapsed": 8.99
     }
    }
   },
@@ -1832,7 +1832,7 @@
      "snapshots": 188,
      "gridCells": 17550,
      "gridCell": 0.245,
-     "gridSeconds": 0.034,
+     "gridSeconds": 0.025,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -1843,7 +1843,7 @@
      },
      "pathAtStart": 15,
      "firstSolvedSteps": 131976,
-     "elapsed": 2.967
+     "elapsed": 4.159
     }
    },
    "random": {
@@ -1856,7 +1856,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600196,
-     "elapsed": 7.87
+     "elapsed": 9.97
     }
    }
   },
@@ -1945,7 +1945,7 @@
      "snapshots": 133,
      "gridCells": 32200,
      "gridCell": 0.22,
-     "gridSeconds": 0.032,
+     "gridSeconds": 0.094,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -1956,7 +1956,7 @@
      },
      "pathAtStart": 10.061,
      "firstSolvedSteps": 239424,
-     "elapsed": 4.58
+     "elapsed": 5.5
     }
    },
    "random": {
@@ -1969,7 +1969,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600168,
-     "elapsed": 9.48
+     "elapsed": 16.78
     }
    }
   },
@@ -2058,7 +2058,7 @@
      "snapshots": 68,
      "gridCells": 32200,
      "gridCell": 0.22,
-     "gridSeconds": 0.039,
+     "gridSeconds": 0.121,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -2069,7 +2069,7 @@
      },
      "pathAtStart": 10.061,
      "firstSolvedSteps": 49156,
-     "elapsed": 1.379
+     "elapsed": 2.877
     }
    },
    "random": {
@@ -2082,7 +2082,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600044,
-     "elapsed": 9.71
+     "elapsed": 14.66
     }
    }
   },
@@ -2171,7 +2171,7 @@
      "snapshots": 135,
      "gridCells": 32200,
      "gridCell": 0.22,
-     "gridSeconds": 0.03,
+     "gridSeconds": 0.078,
      "pushLimits": {
       "min": 0,
       "max": 14,
@@ -2182,7 +2182,7 @@
      },
      "pathAtStart": 10.061,
      "firstSolvedSteps": 272424,
-     "elapsed": 4.737
+     "elapsed": 7.169
     }
    },
    "random": {
@@ -2195,7 +2195,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600152,
-     "elapsed": 9.52
+     "elapsed": 17.96
     }
    }
   },
@@ -2284,7 +2284,7 @@
      "snapshots": 58,
      "gridCells": 34485,
      "gridCell": 0.197,
-     "gridSeconds": 0.026,
+     "gridSeconds": 0.089,
      "pushLimits": {
       "min": 0,
       "max": 17,
@@ -2295,7 +2295,7 @@
      },
      "pathAtStart": 11.337,
      "firstSolvedSteps": 74404,
-     "elapsed": 1.753
+     "elapsed": 2.332
     }
    },
    "random": {
@@ -2308,7 +2308,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600292,
-     "elapsed": 9.15
+     "elapsed": 11.73
     }
    }
   },
@@ -2389,7 +2389,7 @@
      "snapshots": 54,
      "gridCells": 34485,
      "gridCell": 0.197,
-     "gridSeconds": 0.025,
+     "gridSeconds": 0.065,
      "pushLimits": {
       "min": 0,
       "max": 17,
@@ -2400,7 +2400,7 @@
      },
      "pathAtStart": 11.337,
      "firstSolvedSteps": 30764,
-     "elapsed": 1.634
+     "elapsed": 3.192
     }
    },
    "random": {
@@ -2413,7 +2413,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600120,
-     "elapsed": 9.01
+     "elapsed": 17.65
     }
    }
   },
@@ -2494,7 +2494,7 @@
      "snapshots": 68,
      "gridCells": 34485,
      "gridCell": 0.197,
-     "gridSeconds": 0.02,
+     "gridSeconds": 0.077,
      "pushLimits": {
       "min": 0,
       "max": 17,
@@ -2505,7 +2505,7 @@
      },
      "pathAtStart": 11.337,
      "firstSolvedSteps": 40804,
-     "elapsed": 1.776
+     "elapsed": 2.581
     }
    },
    "random": {
@@ -2518,7 +2518,7 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 600096,
-     "elapsed": 9.22
+     "elapsed": 13.55
     }
    }
   },
@@ -2607,7 +2607,7 @@
      "snapshots": 89,
      "gridCells": 17100,
      "gridCell": 0.245,
-     "gridSeconds": 0.013,
+     "gridSeconds": 0.034,
      "pushLimits": {
       "min": 0,
       "max": 12,
@@ -2618,7 +2618,7 @@
      },
      "pathAtStart": 14.311,
      "firstSolvedSteps": 113708,
-     "elapsed": 2.912
+     "elapsed": 5.876
     }
    },
    "random": {
@@ -2631,7 +2631,884 @@
      "passed120": 0,
      "ratesDisagree": 0,
      "steps": 601004,
-     "elapsed": 10.23
+     "elapsed": 20.19
+    }
+   }
+  },
+  {
+   "scene": "bays",
+   "goal": "Hit all targets",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -6.454964637756348,
+       2.711651086807251,
+       -0.44282644987106323
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       1.42487370967865,
+       5.271999835968018,
+       -6.717737674713135
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       5.400565147399902,
+       0,
+       -2.0353682041168213
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 100980,
+     "rollouts": 111,
+     "passed120": 3,
+     "ratesDisagree": 0,
+     "snapshots": 99,
+     "gridCells": 17100,
+     "gridCell": 0.245,
+     "gridSeconds": 0.039,
+     "pushLimits": {
+      "min": 0,
+      "max": 12,
+      "down": -3,
+      "up": 7,
+      "heading": 180,
+      "spread": 180
+     },
+     "pathAtStart": 14.311,
+     "firstSolvedSteps": 64260,
+     "elapsed": 3.299
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 803,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600212,
+     "elapsed": 27.93
+    }
+   }
+  },
+  {
+   "scene": "bays",
+   "goal": "Hit all targets",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -7.548428535461426,
+       2.487400770187378,
+       -0.32689177989959717
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -0.4367937445640564,
+       2.8012404441833496,
+       -5.395068168640137
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       4.5135297775268555,
+       0,
+       -0.41973063349723816
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3 hit"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 5
+    },
+    "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 296840,
+     "rollouts": 500,
+     "passed120": 4,
+     "ratesDisagree": 0,
+     "snapshots": 152,
+     "gridCells": 17100,
+     "gridCell": 0.245,
+     "gridSeconds": 0.072,
+     "pushLimits": {
+      "min": 0,
+      "max": 12,
+      "down": -3,
+      "up": 7,
+      "heading": 180,
+      "spread": 180
+     },
+     "pathAtStart": 14.311,
+     "firstSolvedSteps": 239240,
+     "elapsed": 15.749
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 810,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600860,
+     "elapsed": 26.97
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       14.282432556152344,
+       0.22244860231876373,
+       2.998718023300171
+      ]
+     },
+     {
+      "at": 2,
+      "vel": [
+       0.16709959506988525,
+       -0.02694380097091198,
+       1.6018644571304321
+      ]
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.292 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "5.267 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.646 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 141600,
+     "rollouts": 51,
+     "passed120": 16,
+     "ratesDisagree": 14,
+     "snapshots": 71,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.059,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 97440,
+     "elapsed": 7.532
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       -9.133729934692383,
+       -0.6624000072479248,
+       -4.636528015136719
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       5.021361351013184,
+       2.1375999450683594,
+       -3.271688461303711
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       13.597631454467773,
+       0,
+       5.015598773956299
+      ],
+      "at": 5
+     }
+    ],
+    "seconds": 9,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.092 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.058 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "6.069 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 196,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 153352,
+     "elapsed": 7.02
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       16.826841354370117,
+       0,
+       2.420210361480713
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       -3.6456587314605713,
+       0,
+       3.8641724586486816
+      ],
+      "at": 2
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.892 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.896 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.883 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 30480,
+     "rollouts": 46,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "snapshots": 64,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.041,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 30480,
+     "elapsed": 1.861
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       10.668137550354004,
+       0,
+       -2.5176072120666504
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       6.690499782562256,
+       0,
+       0.5264731645584106
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       -8.615557670593262,
+       -1.92576003074646,
+       12.536036491394043
+      ],
+      "at": 6.633333333333334
+     }
+    ],
+    "seconds": 10.633333333333333,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.217 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.229 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "7.21 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 756,
+     "passed120": 1,
+     "ratesDisagree": 0,
+     "steps": 574996,
+     "elapsed": 20.48
+    }
+   }
+  },
+  {
+   "scene": "gate",
+   "goal": "Hit Goal",
+   "possible": true,
+   "maxPushes": 3,
+   "seed": 3,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": true,
+    "pushes": [
+     {
+      "at": 0,
+      "vel": [
+       13.689750671386719,
+       0.6243032813072205,
+       2.978729248046875
+      ]
+     },
+     {
+      "at": 2,
+      "vel": [
+       0.4532979726791382,
+       3.775186538696289,
+       1.9869410991668701
+      ]
+     }
+    ],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "4.383 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3.983 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "3.852 s"
+       }
+      ]
+     }
+    ],
+    "robustness": {
+     "tried": 6,
+     "passed": 6
+    },
+    "reason": "2 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+    "remaining": 0,
+    "stats": {
+     "steps": 110640,
+     "rollouts": 48,
+     "passed120": 17,
+     "ratesDisagree": 13,
+     "snapshots": 57,
+     "gridCells": 18468,
+     "gridCell": 0.245,
+     "gridSeconds": 0.028,
+     "pushLimits": {
+      "min": 0,
+      "max": 17,
+      "down": -4,
+      "up": 10,
+      "heading": 27,
+      "spread": 180
+     },
+     "pathAtStart": 11.175,
+     "firstSolvedSteps": 34080,
+     "elapsed": 4.198
+    }
+   },
+   "random": {
+    "solved": true,
+    "pushes": [
+     {
+      "vel": [
+       9.336828231811523,
+       8.172160148620605,
+       -7.608680248260498
+      ],
+      "at": 0
+     },
+     {
+      "vel": [
+       7.5577311515808105,
+       0,
+       1.9062787294387817
+      ],
+      "at": 4
+     },
+     {
+      "vel": [
+       -11.35101318359375,
+       0.33215999603271484,
+       11.690298080444336
+      ],
+      "at": 8
+     }
+    ],
+    "seconds": 12,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.642 s"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.617 s"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": true,
+      "tests": [
+       {
+        "pass": true,
+        "detail": "8.631 s"
+       }
+      ]
+     }
+    ],
+    "stats": {
+     "rollouts": 663,
+     "passed120": 3,
+     "ratesDisagree": 2,
+     "steps": 512264,
+     "elapsed": 16.29
+    }
+   }
+  },
+  {
+   "scene": "narrow",
+   "goal": "Hit Goal",
+   "possible": false,
+   "maxPushes": 3,
+   "seed": 1,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 6,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     }
+    ],
+    "robustness": null,
+    "reason": "Fixed or forbidden objects leave no open path for the actor on a 24.5 cm grid, and 243 pushes found no way either.",
+    "remaining": null,
+    "stats": {
+     "steps": 95268,
+     "rollouts": 243,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "snapshots": 152,
+     "gridCells": 11610,
+     "gridCell": 0.245,
+     "gridSeconds": 0.028,
+     "pushLimits": {
+      "min": 0,
+      "max": 13,
+      "down": -4,
+      "up": 8,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": null,
+     "elapsed": 2.749
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 794,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600128,
+     "elapsed": 17.23
+    }
+   }
+  },
+  {
+   "scene": "narrow",
+   "goal": "Hit Goal",
+   "possible": false,
+   "maxPushes": 3,
+   "seed": 2,
+   "onePush": {
+    "passed": 0,
+    "tried": 255
+   },
+   "search": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 5,
+    "checks": [
+     {
+      "hz": 120,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 240,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     },
+     {
+      "hz": 480,
+      "pass": false,
+      "tests": [
+       {
+        "pass": false,
+        "detail": "Missed"
+       }
+      ]
+     }
+    ],
+    "robustness": null,
+    "reason": "Fixed or forbidden objects leave no open path for the actor on a 24.5 cm grid, and 254 pushes found no way either.",
+    "remaining": null,
+    "stats": {
+     "steps": 94548,
+     "rollouts": 254,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "snapshots": 145,
+     "gridCells": 11610,
+     "gridCell": 0.245,
+     "gridSeconds": 0.024,
+     "pushLimits": {
+      "min": 0,
+      "max": 13,
+      "down": -4,
+      "up": 8,
+      "heading": 0,
+      "spread": 180
+     },
+     "pathAtStart": null,
+     "elapsed": 2.951
+    }
+   },
+   "random": {
+    "solved": false,
+    "pushes": [],
+    "seconds": 0,
+    "checks": [],
+    "stats": {
+     "rollouts": 785,
+     "passed120": 0,
+     "ratesDisagree": 0,
+     "steps": 600372,
+     "elapsed": 19.14
     }
    }
   }
