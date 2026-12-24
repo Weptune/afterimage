@@ -174,7 +174,7 @@ The goal tests cover the grammar, ambiguous requests, launch bounds, determinist
 
 ## AI-assistant scene workflow & local model evaluation notes
 
-To author custom 3D scenes in `afterimage-scene` v1, type a description in **Build a world**, click **Copy instructions for any AI assistant**, and paste the assistant's reply (including fenced code blocks, surrounding prose, or `{"refused": true, "reason": "..."}`) back into the box. Your original sentence remains visible above the JSON, and Afterimage checks coverage (every requested noun, exclusion, undeclared extra part, and verbatim goal) plus collision preflight and a 2-second settle test before enabling automatic search. Any mismatch or compiler/settle error can be copied via **Copy repair prompt**.
+To author custom 3D scenes in `afterimage-scene` v1, type a description in **Build a world**, click **Copy the request for your assistant**, and paste the assistant's reply (including fenced code blocks, surrounding prose, or `{"refused": true, "reason": "..."}`) back into the box. Your original sentence remains visible above the JSON, and Afterimage checks coverage (every requested noun, exclusion, undeclared extra part, and verbatim goal) plus collision preflight and a 2-second settle test before enabling automatic search. Any mismatch or compiler/settle error can be copied via **Copy repair prompt**.
 
 `createLocalModelWriter` in `src/scene-writers.js` is retained as an **experimental hidden adapter** (not exposed in the UI). Independent CPU Q4_K_M tests (thinking off, 1 repair round) showed small local models are not yet reliable enough to ship as the default scene writer:
 
