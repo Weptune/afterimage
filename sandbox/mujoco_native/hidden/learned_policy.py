@@ -514,6 +514,7 @@ class FrozenMLPPolicy:
     ) -> None:
         self.spec = spec
         self.policy_id = str(spec["policy_id"])
+        self._scratch: tuple[mj.MjModel, mj.MjData] | None = None
         self.name = str(spec.get("name", self.policy_id))
         self.weights_sha256 = weights_sha256
         self.source_kind = source_kind
@@ -612,8 +613,32 @@ class FrozenMLPPolicy:
             obs = np.concatenate([qp, qv], axis=1)
         return self._apply_obs_norm(obs)
 
+    @property
+    def uses_derived_state(self) -> bool:
+        """True when an input is a body position or sensor, which MuJoCo derives from the state."""
+        return any(ch["source"] in ("body_xpos", "sensor") for ch in self.resolved_channels or [])
+
+    def _current(self, m: mj.MjModel, d: mj.MjData) -> mj.MjData:
+        """Return data whose body positions and sensors match the present state.
+
+        mj_step leaves them one step old, and a fresh MjData has zeros. Every caller goes through
+        here, so a live run, an audit and a reopened file see the same inputs. The work happens on
+        a copy to leave the caller's warm start alone.
+        """
+        if self._scratch is None or self._scratch[0] is not m:
+            self._scratch = (m, mj.MjData(m))
+        now = self._scratch[1]
+        mj.mj_copyData(now, m, d)
+        if any(ch["source"] == "sensor" for ch in self.resolved_channels or []):
+            mj.mj_forward(m, now)
+        else:
+            mj.mj_kinematics(m, now)
+        return now
+
     def extract_obs(self, m: mj.MjModel, d: mj.MjData) -> np.ndarray:
         if self.obs_kind == "channels" and self.resolved_channels is not None:
+            if self.uses_derived_state:
+                d = self._current(m, d)
             vals = np.empty(self.obs_dim, dtype=np.float64)
             for i, ch in enumerate(self.resolved_channels):
                 src = ch["source"]
@@ -632,12 +657,8 @@ class FrozenMLPPolicy:
         return self.extract_obs_arrays(d.qpos, d.qvel)
 
     def extract_obs_trajectory(self, m: mj.MjModel, qpos: np.ndarray, qvel: np.ndarray) -> np.ndarray:
-        """Extract `(T, obs_dim)` observations across a trajectory, falling back to `mj_forward` for xpos/sensor channels."""
-        if (
-            self.obs_kind == "channels"
-            and self.resolved_channels is not None
-            and any(ch["source"] not in ("qpos", "qvel") for ch in self.resolved_channels)
-        ):
+        """Extract `(T, obs_dim)` observations across a trajectory, deriving positions and sensors where needed."""
+        if self.uses_derived_state:
             q = np.asarray(qpos, dtype=np.float64)
             v = np.asarray(qvel, dtype=np.float64)
             d = mj.MjData(m)
@@ -645,10 +666,6 @@ class FrozenMLPPolicy:
             for t in range(q.shape[0]):
                 d.qpos[:] = q[t]
                 d.qvel[:] = v[t]
-                mj.mj_forward(m, d)
-                if any(ch["source"] == "sensor" for ch in self.resolved_channels):
-                    mj.mj_sensorPos(m, d)
-                    mj.mj_sensorVel(m, d)
                 out[t] = self.extract_obs(m, d)
             return out
         return self.extract_obs_arrays(qpos, qvel)
@@ -986,4 +1003,7 @@ def canonicalize_learned_recipe(
             action_squash=pol.squash,
         ),
     )
+    if pol.uses_derived_state:
+        # Runs saved without this line fed the policy positions from one step earlier.
+        canon["derived_inputs"] = "current_state"
     return canon, pol
