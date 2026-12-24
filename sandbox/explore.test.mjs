@@ -74,7 +74,7 @@ try{
     await click(id)
     return JSON.parse(readFileSync(await (await dl).path(),'utf8'))
   }
-  await page.goto(pathToFileURL('dist/Afterimage.html').href)
+  await page.goto(pathToFileURL('dist/Afterimage.html').href+'#editor')
   await el('#boot').waitFor({state:'hidden'})
   assert(!await el('#labTitle').isVisible())
   await page.setInputFiles('#picker','examples/Slide.afterimage')

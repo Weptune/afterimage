@@ -15,7 +15,7 @@ try{
     return JSON.parse(readFileSync(await (await download).path(),'utf8'))
   }
   const load=async data=>p.setInputFiles('#picker',{name:'scene.afterimage',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
-  await p.goto(pathToFileURL('dist/Afterimage.html').href)
+  await p.goto(pathToFileURL('dist/Afterimage.html').href+'#editor')
   await p.click('#worldMenu')
   await p.click('[data-scene=pendulum]')
   await p.waitForSelector('[data-zone]')

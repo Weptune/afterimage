@@ -52,7 +52,7 @@ const fail = msg => { throw Error(msg) }
 
 // Fields a part can have. A misspelled one would change the physics without a word.
 export const PART_KEYS = new Set(['id', 'kind', 'name', 'pos', 'rot', 'size', 'radius', 'height', 'width', 'depth', 'scale', 'place', 'facingTarget',
-  'dynamic', 'mass', 'density', 'held', 'friction', 'bounce', 'color', 'vel', 'spin', 'expectMotion'])
+  'dynamic', 'mass', 'density', 'friction', 'bounce', 'color', 'vel', 'spin', 'expectMotion'])
 const MEANT = {
   position: 'pos', location: 'pos', center: 'pos', centre: 'pos', rotation: 'rot', angle: 'rot', orientation: 'rot', dimensions: 'size', diameter: 'radius',
   type: 'kind', shape: 'kind', weight: 'mass', restitution: 'bounce', bounciness: 'bounce', velocity: 'vel', colour: 'color', fixed: 'dynamic', static: 'dynamic', movable: 'dynamic',

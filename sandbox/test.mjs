@@ -36,7 +36,7 @@ try {
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,350))})
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected network request')})
   page.setDefaultTimeout(12000)
-  await page.goto(pathToFileURL('dist/Afterimage.html').href)
+  await page.goto(pathToFileURL('dist/Afterimage.html').href+'#editor')
   const el=s=>page.locator(s)
   const click=s=>el(s).click()
   const count=async n=>assert.equal(Number(await el('#count').innerText()),n)

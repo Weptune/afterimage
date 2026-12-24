@@ -49,9 +49,9 @@ try{
   await editor.locator('#title').evaluate(el=>el.textContent='Long name on an imported environment')
   for(const width of [1440,1280,1191,1150,1024,900]){
     await editor.setViewportSize({width,height:720})
-    const link=await editor.locator('#openShowcase').boundingBox()
+    const link=await editor.locator('#labsBtn').boundingBox()
     const play=await editor.locator('#transport').boundingBox()
-    assert(link.y>=play.y+play.height||link.x+link.width<=play.x,'Live demo overlaps transport at '+width)
+    assert(link.y>=play.y+play.height||link.x+link.width<=play.x||link.x>=play.x+play.width,'Labs overlaps transport at '+width)
   }
   await editor.close()
   await page.goto(pathToFileURL('dist/Afterimage.html').href+'#showcase')

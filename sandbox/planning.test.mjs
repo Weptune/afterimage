@@ -66,7 +66,7 @@ async function search(label,goal,first=false,strategy='proposal'){
   await click('exitLab')
 }
 try{
-  await page.goto(url)
+  await page.goto(url+'/#editor')
   await search('built-in','Travel at least 1 m',true)
   assert.equal(packets.length,0,'A winning probe should bypass the model')
   await el('picker').setInputFiles('examples/Slide.afterimage')
