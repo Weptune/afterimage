@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
-import {out} from './test-env.mjs'
+import {openBrowser,out} from './test-env.mjs'
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try{
   const p=await browser.newPage({viewport:{width:1366,height:820}})
   const errors=[]

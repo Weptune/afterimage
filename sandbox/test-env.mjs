@@ -4,6 +4,7 @@ import {mkdirSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {chromium} from 'playwright'
 
 const here=fileURLToPath(new URL('.',import.meta.url))
 const folder=resolve(process.env.AFTERIMAGE_TEST_OUT||join(here,'test-output','run-'+process.pid))
@@ -17,6 +18,29 @@ export function out(name){
 
 export const python=process.env.AFTERIMAGE_PYTHON||
   join(here,'..','.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python')
+
+// Wait limits assume a quiet computer. A busy or slow one can multiply them, which cannot turn a wrong answer into a pass.
+const patience=Math.max(1,Number(process.env.AFTERIMAGE_TEST_PATIENCE)||1)
+
+export async function openBrowser(){
+  const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+  const open=browser.newPage.bind(browser)
+  browser.newPage=async options=>{
+    const page=await open(options),limit=page.setDefaultTimeout.bind(page)
+    page.setDefaultTimeout=ms=>limit(ms*patience)
+    page.setDefaultTimeout(30000)
+    for(const name of ['waitForFunction','waitForSelector']){
+      const wait=page[name].bind(page)
+      page[name]=(...args)=>{
+        const last=args.at(-1)
+        if(last?.timeout)args[args.length-1]={...last,timeout:last.timeout*patience}
+        return wait(...args)
+      }
+    }
+    return page
+  }
+  return browser
+}
 
 // Starts serve.mjs on a free port. Port 0 asks the system for one, so two runs cannot pick the same.
 export async function startServer({port=0,env={}}={}){

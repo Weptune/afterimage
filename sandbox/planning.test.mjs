@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
-import {startServer} from './test-env.mjs'
+import {openBrowser,startServer} from './test-env.mjs'
 import {meshFixtures} from './mesh-fixtures.mjs'
 import {formats} from './src/import.js'
 import {RapierBackend} from './src/proposal.js'
@@ -15,7 +14,7 @@ assert.deepEqual(backend.velocity([1,1,1]),[5,0,0])
 assert.throws(()=>backend.velocity([0,3,1]))
 assert.throws(()=>backend.actions({verified:true}))
 const {server,url}=await startServer({port:process.env.PLANNING_TEST_PORT})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[],packets=[]
 page.on('pageerror',e=>errors.push(e.message))

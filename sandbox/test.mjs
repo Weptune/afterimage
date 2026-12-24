@@ -1,12 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { chromium } from 'playwright'
 import { meshFixtures } from './mesh-fixtures.mjs'
 import { initPhysics,Simulation } from './src/physics.js'
 import { sample, createView } from './src/world.js'
 import { validate } from './src/import.js'
-import {out} from './test-env.mjs'
+import {openBrowser,out} from './test-env.mjs'
 
 await initPhysics()
 function simulate(world){
@@ -29,7 +28,7 @@ assert.equal(sim.frames.length,62)
 sim.free()
 console.log('Cascade, rewind and branch passed')
 
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const browser=await openBrowser()
 try {
   const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
   const errors=[]

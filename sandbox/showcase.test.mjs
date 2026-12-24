@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
-import {chromium} from 'playwright'
 import {mission,studies} from './src/vault.js'
-import {out} from './test-env.mjs'
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+import {openBrowser,out} from './test-env.mjs'
+const browser=await openBrowser()
 const errors=[]
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
