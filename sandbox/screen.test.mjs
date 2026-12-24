@@ -2,18 +2,11 @@
 // same kernel when AFTERIMAGE_LAUNCH_EMULATOR points to a compiled library.
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {spawn} from 'node:child_process'
-import {chromium} from 'playwright'
+import {openBrowser,startServer} from './test-env.mjs'
 import './pilot/screen/check.mjs'
 
-const port=process.env.SCREEN_TEST_PORT||'4398',url='http://127.0.0.1:'+port
-const start=async env=>{
-  const server=spawn(process.execPath,['serve.mjs'],{env:{...process.env,PORT:port,...env},windowsHide:true,stdio:['ignore','pipe','inherit']})
-  await once(server.stdout,'data')
-  return server
-}
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
-let server=await start({})
+const browser=await openBrowser()
+let {server,url}=await startServer({port:process.env.SCREEN_TEST_PORT})
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -66,7 +59,7 @@ try{
   // A worker that cannot start must not cost the user the search.
   server.kill()
   await once(server,'exit')
-  server=await start({AFTERIMAGE_LAUNCH_EMULATOR:'missing-library'})
+  server=(await startServer({port:new URL(url).port,env:{AFTERIMAGE_LAUNCH_EMULATOR:'missing-library'}})).server
   await page.locator('#goalText').fill('Hit the end bumper without touching obstacle 1')
   const fallback=await search()
   console.log(fallback)
