@@ -3,7 +3,7 @@ import { compileScenario } from './scenario.js'
 import { vocabulary, describe } from './language.js'
 import { worldAABB } from './preflight.js'
 import { groupAABB } from './placements.js'
-import { NOUNS, COLOURS, sameNoun, singularize, wordsOf } from './claims-read.js'
+import { NOUNS, COLOURS, isPlural, sameNoun, singularize, wordsOf } from './claims-read.js'
 import { hueWord } from './claims-measure.js'
 import { goalsMatch } from './coverage.js'
 
@@ -276,7 +276,7 @@ function refer(text, ctx, memory) {
     out.idx = [...new Set(own.flatMap(x => x.idx))]
     if (!out.idx.length) out.idx = items.flatMap((o, k) => wordsOf(o.name).includes(noun) ? [k] : [])
     if (own.length === 1 && own[0].idx.length > 1 && own[0].m.count.n === 1 && NOUNS.get(own[0].m.noun)?.many) out.one = own[0].idx
-    out.noun = noun; out.said = say; out.plural = say !== noun
+    out.noun = noun; out.said = say; out.plural = isPlural(say)
     if (!out.idx.length) return null
   }
   if (out.colour && out.idx.length > 1) out.idx = out.idx.filter(k => hueWord(items[k].color).includes(out.colour))
@@ -300,6 +300,7 @@ function refer(text, ctx, memory) {
 
 const VERBS = [
   ['avoid', /^(?:without (?:ever )?(?:touching|hitting|bumping(?: into)?|knocking|contacting|striking|disturbing)|(?:while |and )?avoid(?:ing)?|(?:do not|don't|never) (?:touch|hit|bump|strike|let it touch)|not (?:touching|hitting|touch|hit)?|touch(?:ing)? none of|hit none of|(?:miss|missing)|leave(?= .* (?:alone|untouched)$)|stay(?:ing)? (?:clear|away) (?:of|from)|clear of) ?(.*?)(?: alone| untouched)?$/],
+  ['move', new RegExp(String.raw`^(?:move|push|shove|shift|slide|drive|nudge|displace|budge) (.+?) (?:by )?(?:(at least|more than|over|exactly|at most) )?${LEN}(?: or more| or further)?$`)],
   ['stays', /^(?:leave|leaving|keep|keeping) (.+?) (?:standing|up|upright|in place)(?: (?:for|at least|for at least) (.+))?$/],
   ['still', /^(?:leave|leaving|keep) (.+?) (?:where it is|where they are|still|in its place|unmoved)$/],
   ['still', /^(?:without moving|do not move|don't move) (.+)$/],
@@ -358,7 +359,7 @@ function readGoal(goalText, { nouns, items, world, actor }) {
     lastVerb = kind === 'avoid' ? 'avoid' : c.split(' ')[0]
     const bail = () => { lost() }
     const push = w => { if (deadline != null) w.deadline = deadline; if (by) w.by = by; out.wants.push(w); lastKind = kind }
-    if (kind === 'avoid') { const r = refer(m[1].replace(/^(?:any|a|an|even one|one) (?:of )?/, 'all '), ctx, memory); if (r) out.avoid.push(...r.idx.filter(i => i !== actor)); else bail(); continue }
+    if (kind === 'avoid') { const r = refer(m[1].replace(/^(?:any|a|an|even one|one) (?:of )?/, 'all '), ctx, memory); if (r) { const free = r.one?.filter(i => items[i].dynamic) ?? []; out.avoid.push(...(free.length ? free : r.idx).filter(i => i !== actor)) } else bail(); continue }
     if (kind === 'sinks' || kind === 'floats') { if (sys.water?.length) push({ kind, subject: by?.[0] ?? actor }); else bail(); by = null; continue }
     if (kind === 'stays') {
       const r = refer(m[1], ctx, memory), n = /(\d*\.?\d+|[a-z]+) ?s(?:ec(?:ond)?s?)?$/.exec(m[2] ?? '')
@@ -398,7 +399,7 @@ function readGoal(goalText, { nouns, items, world, actor }) {
     if (kind === 'on') { push({ kind: 'onto', targets: r.idx, say: `Finish on ${items[r.idx[0]].name}` }); continue }
     if (kind === 'hit') {
       if (/^bounce off/.test(c)) { push({ kind: 'hit', target: r.idx[0] }); lastHit = r.idx[0]; if (r.idx.length > 1) { out.wants.pop(); bail() } continue }
-      if (r.one || (r.idx.length > 1 && r.any)) push({ kind: 'hitAny', targets: r.idx, say: `Hit ${r.one ? r.noun : `any ${r.noun}`}` })
+      if (r.one || (r.idx.length > 1 && (r.any || (r.n === 1 && r.mode === 'at_least')))) push({ kind: 'hitAny', targets: r.idx, say: `Hit ${r.one ? r.noun : `any ${r.noun}`}` })
       else if (r.idx.length > 1 && (r.n == null || r.n === r.idx.length) && r.mode === 'at_least') push({ kind: 'hitAll', targets: r.idx, type: r.said })
       else if (r.idx.length === 1) { const w = { kind: 'hit', target: r.idx[0] }; if (clause.then && lastHit != null) w.after = lastHit; push(w); lastHit = r.idx[0] }
       else bail()
