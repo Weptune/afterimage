@@ -1216,7 +1216,7 @@ export class LaunchSearch{
     this.pool=[];this.at=0;this.wiggle=1;this.id=1;this.made=0
     this.sample=gaussian(3181)
     this.items=world.items.length
-    this.parents=new Map()
+    this.parents=new Map();this.routes=new Map();this.sent=new Map()
   }
   forecast(vel,parent=null){
     const {seconds}=this.p,row=this.cast.run(vel,seconds)
@@ -1264,11 +1264,10 @@ export class LaunchSearch{
   // Rank value: chance of working, shifted by what Rapier said about the parent,
   // and lowered beside launches that already failed.
   value(c,failed){
-    let v=c.chance
+    let v=c.chance*.7**(this.routes.get(this.route(c.row))??0)
     if(c.parent){
       const {real,guess}=c.parent,l=Math.max(0,real+c.row.score.loss-guess)
       v=Math.max(v,.25*Math.exp(-4*l))
-      if(guess<real-.05&&c.row.score.pass)v*=.6
     }
     const {min,max,down,up}=this.p
     for(const f of failed){
@@ -1277,37 +1276,51 @@ export class LaunchSearch{
     }
     return v
   }
+  // Worth a real run now: forecast to work, also with small changes to the push.
+  likely(c,failed){
+    const v=c.row.score.pass&&c.vary.pass>.6?Math.max(c.chance,.6):c.chance
+    return v>.5&&this.value(c,failed)/Math.max(1e-6,c.chance)*v>.35?1:0
+  }
+  // Launches forecast to touch the same things in the same order tend to fail together.
+  route(row){return (row.score.pass?'+':'-')+row.hits.map(h=>h[0]).join('/')}
+  // Returns at most n launches, fewer when only some look worth a real run.
   next(n,rows=[]){
     const {first,batch,most}=this.options,real=rows.filter(r=>r.id&&r.score)
     const failed=real.filter(r=>!r.score.pass).map(r=>r.vel)
-    const grow=k=>{for(let i=0;i<k&&this.at<this.bank.length&&this.made<most;i++)this.add(this.bank[this.at++])}
-    const good=()=>this.pool.reduce((k,c)=>k+(c.chance>.6),0)
-    // Stop forecasting as soon as two launches look likely. Rapier is the better judge.
-    if(!this.at)while(this.at<first&&good()<2)grow(4)
-    else if(good()<n)grow(batch>>1)
-    if(rows.length>1&&good()<n){
-      // Look around the best forecasts and the best real misses.
+    for(const r of real)if(!r.score.pass&&this.sent.has(sig(r.vel))){
+      const k=this.sent.get(sig(r.vel))
+      this.sent.delete(sig(r.vel))
+      this.routes.set(k,(this.routes.get(k)??0)+1)
+    }
+    const cap=Math.max(most,this.made+batch)
+    const good=()=>this.pool.reduce((k,c)=>k+this.likely(c,failed),0)
+    const grow=k=>{for(let i=0;i<k&&this.at<this.bank.length&&this.made<cap;i++)this.add(this.bank[this.at++])}
+    const look=()=>{ // around the best forecasts and the best real misses
       const best=[...this.pool].sort((a,b)=>b.chance-a.chance||a.row.score.loss-b.row.score.loss).slice(0,4)
-      for(let i=0;i<batch>>2&&best.length&&this.made<most;i++)this.add(this.near(best[i%best.length].vel,i%2?.05:.14))
+      for(let i=0;i<batch>>2&&best.length&&this.made<cap;i++)this.add(this.near(best[i%best.length].vel,i%2?.05:.14))
       const miss=[...real].sort(bestFirst).slice(0,3)
-      for(let i=0;i<batch>>1&&miss.length&&this.made<most;i++){
+      for(let i=0;i<batch>>2&&miss.length&&this.made<cap;i++){
         const r=miss[i%miss.length],k=sig(r.vel)
         if(!this.parents.has(k))this.parents.set(k,{real:r.score.loss,guess:this.cast.run(r.vel,this.p.seconds)?.score.loss??r.score.loss})
         this.add(this.near(r.vel,i%2?.03:.1),this.parents.get(k))
       }
     }
-    // Keep looking while nothing looks likely.
-    let guard=0
-    while(guard++<(rows.length?2:6)&&this.made<most&&this.at<this.bank.length&&!good())grow(batch)
+    // Stop forecasting once something looks likely. Rapier is the better judge.
+    while(this.at<first&&good()<2&&this.made<cap)grow(4)
+    for(let k=0;k<60&&!good()&&this.made<cap;k++){grow(batch>>1);look()}
     const out=[]
+    let lead=0
     while(out.length<n&&this.pool.length){
       let top=0,value=-1
       this.pool.forEach((c,i)=>{const v=this.value(c,failed)-1e-3*Math.min(9,c.row.score.loss);if(v>value||i===0){value=v;top=i}})
+      if(out.length&&value<.4*lead)break
+      lead=Math.max(lead,value)
       const [c]=this.pool.splice(top,1)
+      this.sent.set(sig(c.vel),this.route(c.row))
       out.push({id:this.id++,vel:c.vel,forecast:{chance:c.chance,spread:c.vary.end,path:c.row.path,score:c.row.score,verified:false,x:c.x}})
       failed.push(c.vel) // spread the batch out
     }
-    while(out.length<n&&this.at<this.bank.length){
+    while(!out.length&&this.at<this.bank.length){
       const vel=this.bank[this.at++]
       if(!this.seen.has(sig(vel))){this.seen.add(sig(vel));out.push({id:this.id++,vel})}
     }
