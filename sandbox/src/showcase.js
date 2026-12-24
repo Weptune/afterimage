@@ -574,7 +574,8 @@ async function tryChange(ex,row,{change},onWorker){
   const spec=prepareSingleIntervention(world,actor,text,{goal},change,[],assets)
   if(spec.done)return spec.result
   const dynamicIndices=world.items.flatMap((o,i)=>o.dynamic?[i]:[])
-  const base=await send({cfOrigRates:{frozen:frozenWorld(ex.app,world,actor,goal),sel,seconds,actorIndex:actor,dynamicIndices}})
+  // A replay may be mid-swing. Its visible rotation is not the launch rotation.
+  const base=await send({cfOrigRates:{frozen:ex.frozen,sel,seconds,actorIndex:actor,dynamicIndices}})
   const run=await send({cfInterventionRun:{ivId:change.id,origPath:base.origPath,modFrozen:spec.modFrozen,sel,testedPool:[],seconds}})
   return {...finalizeInterventionRun(spec,base.origRatePass,{...run,origTouchedMovable:base.origTouchedMovable}),
     missed:run.tests0.flatMap((t,i)=>t.pass?[]:[describe(goal.rules[i],world.items)+': '+lower(t.detail)])}

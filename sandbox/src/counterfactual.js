@@ -18,7 +18,7 @@ import { describe } from './interchange.js'
 
 const round3 = x => Number(x.toFixed(3))
 
-function createSim(world, assets = new Map()) {
+export function createSim(world, assets = new Map()) {
   const views = new Map(world.items.map(o => [o.id, createView(o, assets)]))
   return new Simulation(world, assets, views)
 }
