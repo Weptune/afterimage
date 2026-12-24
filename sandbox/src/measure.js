@@ -1,5 +1,6 @@
 // Build per-launch measurements from the real physics world. Direct hits come
 // from collision events. Proximity helps steer misses but can never prove a hit.
+import { effectsOf } from './effects.js'
 const xyz=p=>[p.x,p.y,p.z]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 function up(q){
@@ -26,6 +27,7 @@ const deficit=(value,needed)=>Math.max(0,1-value/needed)
 
 export function measurements(frozen,world){
   const {rules}=frozen.goal
+  const effects=effectsOf(frozen.rules)
   const indices=new Set(rules.flatMap(r=>[
     ...(r.targets||[]),
     ...(r.subjects||[]),
@@ -438,6 +440,26 @@ export function measurements(frozen,world){
             detail,
             unresolved:tied,
           }
+        }
+        if(r.kind==='broken'){
+          const times=r.links.map(id=>effects?.broken[id]).filter(t=>t!==undefined).sort((a,b)=>a-b)
+          const done=times.length>=r.count,at=done?times[r.count-1]:null
+          const pass=done&&(r.deadline==null||at<=r.deadline)
+          const load=Math.min(1,Math.max(0,...r.links.map(id=>effects?.peak[id]??0)))
+          const gap=Math.min(...r.targets.map(i=>bodies.get(i).closest),100)
+          return {pass,loss:pass?0:done?1-r.deadline/at:1-load+(1-times.length/r.count)+.5*gap/(1+gap),
+            detail:done?'Broke at '+short(at)+' s':(times.length?times.length+' of '+r.count+' broke':'Held')+', load reached '+Math.round(load*100)+'% of the limit'}
+        }
+        if(r.kind==='floats'||r.kind==='sinks'){
+          const i=r.subject,b=bodies.get(i),wet=effects?.wet[i]??0,lift=effects?.lift[i]??0
+          const up=Math.abs(b.body.linvel().y)
+          // Floating means the water alone carries the weight. Sunk means under water and still too heavy.
+          const floats=wet>.001&&wet<.995&&Math.abs(lift-1)<=.15&&up<.4
+          const pass=r.kind==='floats'?floats:wet>=.995&&lift<.99
+          const gap=b.closest,near=i===frozen.source?0:.25*gap/(1+gap)
+          const p=b.body.translation(),far=r.water?Math.hypot(...['x','y','z'].map((k,j)=>Math.max(0,Math.abs(p[k]-r.water.center[j])-r.water.size[j]/2))):0
+          return {pass,loss:pass?0:(wet>.001?.5:1+far/(1+far))+near,
+            detail:wet<=.001?'Not in the water':Math.round(wet*100)+'% under water, '+(floats?'floating':wet>=.995?(lift>=.99?'still rising':'sunk'):lift<.85?'resting on something':'still bobbing')}
         }
         if(r.kind==='avoid')return {pass:!tick,loss:tick?1:0,detail:tick?'Hit at '+short(tick/120)+' s':'No contact'}
         if(r.kind==='hit'){

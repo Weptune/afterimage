@@ -46,10 +46,82 @@ function child(root,geom,material,x=0,y=0,z=0){
   return m
 }
 export function applyPose(view,item){
+  delete view.userData.broken
   view.position.fromArray(item.pos)
   view.rotation.set(...item.rot.map(v=>v*rad),'XYZ')
   view.scale.fromArray(item.size).divide(view.userData.base)
   view.updateMatrixWorld(true)
+}
+// Ropes, springs and other effects are drawn from notes in item.detail. They work in
+// world space and follow the live poses of both ends, whichever view shows them.
+const Y=new T.Vector3(0,1,0),none=()=>{},speck=new T.Box3(new T.Vector3(),new T.Vector3())
+function overlay(root,geometry,material,place){
+  geometry.boundingBox=speck
+  const m=new T.Mesh(geometry,material)
+  m.frustumCulled=false
+  m.raycast=none
+  m.onBeforeRender=()=>{if(!place(m.matrixWorld))m.matrixWorld.makeScale(0,0,0)}
+  root.add(m)
+  return m
+}
+const span=(out,a,b,width)=>{
+  const d=b.clone().sub(a),l=d.length()||1e-6
+  out.compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(Y,d.divideScalar(l)),new T.Vector3(width,l,width))
+  return true
+}
+class Coil extends T.Curve{
+  getPoint(t,p=new T.Vector3()){
+    const e=Math.min(1,Math.min(t,1-t)*12),a=t*Math.PI*2*9
+    return p.set(Math.cos(a)*e,t-.5,Math.sin(a)*e)
+  }
+}
+function drawLink(root,n){
+  const spring=n.k==='spring',parts=spring?1:10
+  const material=mat(spring?'#6d7688':'#a5814f',spring?.5:0,.6)
+  const geometry=spring?new T.TubeGeometry(new Coil,220,.16,6):new T.CylinderGeometry(1,1,1,8)
+  const ends=()=>{
+    const other=root.parent?.children.find(v=>v.userData.id===n.b)
+    if(!other)return null
+    const at=(v,p)=>new T.Vector3(...p).applyQuaternion(v.quaternion).add(v.position)
+    return [at(root,n.p),at(other,n.q)]
+  }
+  for(let i=0;i<parts;i++)overlay(root,geometry,material,out=>{
+    const e=ends()
+    if(!e)return false
+    const [a,b]=e,d=a.distanceTo(b)
+    // The live player knows which links broke. A replay has poses only, so a rope
+    // stretched past its length is taken as broken there.
+    if(root.userData.broken?.has(n.i)||!spring&&d>n.l*1.03+.03)return false
+    if(spring)return span(out,a,b,.09)
+    const sag=Math.sqrt(Math.max(0,n.l*n.l-d*d))*.45
+    const p=t=>a.clone().lerp(b,t).addScaledVector(Y,-sag*4*t*(1-t))
+    return span(out,p(i/parts),p((i+1)/parts),.022)
+  })
+}
+const at=(c,s)=>out=>{out.compose(new T.Vector3(...c),new T.Quaternion(),new T.Vector3(...s));return true}
+function arrow(root,from,dir,length,color){
+  const to=new T.Vector3(...dir).normalize(),turn=new T.Quaternion().setFromUnitVectors(Y,to)
+  const put=(offset,size)=>out=>{
+    const p=new T.Vector3(...from).addScaledVector(to,offset)
+    out.compose(p,turn,size)
+    return true
+  }
+  const material=new T.MeshBasicMaterial({color,transparent:true,opacity:.75,depthWrite:false})
+  overlay(root,new T.CylinderGeometry(1,1,1,8),material,put(0,new T.Vector3(.025,length*.7,.025)))
+  overlay(root,new T.ConeGeometry(1,1,12),material,put(length*.42,new T.Vector3(.08,length*.25,.08)))
+}
+function drawWater(root,n){
+  const material=new T.MeshStandardMaterial({color:'#4aa3d8',transparent:true,opacity:.34,roughness:.12,metalness:.05,depthWrite:false})
+  const m=overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s.map(v=>v*.998)))
+  m.renderOrder=6
+  if(n.v?.some(x=>x))arrow(root,[n.c[0],n.c[1]+n.s[1]/2+.04,n.c[2]],n.v,Math.min(1.4,Math.max(n.s[0],n.s[2])*.3),'#1c6ea4')
+}
+function drawNotes(root,item){
+  if(!item.detail?.startsWith('fx:'))return
+  let notes
+  try{notes=JSON.parse(item.detail.slice(3))}catch{return}
+  for(const n of notes)if(n.k==='rope'||n.k==='spring')drawLink(root,n)
+    else if(n.k==='water')drawWater(root,n)
 }
 export function createView(item,assets){
   const root=new T.Group(), [x,y,z]=item.size
@@ -84,6 +156,7 @@ export function createView(item,assets){
       }
     }
   }
+  drawNotes(root,item)
   applyPose(root,item)
   return root
 }

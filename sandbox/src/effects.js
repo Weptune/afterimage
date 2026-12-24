@@ -1,0 +1,498 @@
+import R from '@dimforge/rapier3d-compat'
+// Ropes, springs, motors, breakable joints, water, surfaces, magnets and triggers.
+// Everything here acts through bodies (impulses, velocities, body types) and keeps
+// its state in plain data. A restored snapshot therefore replays without solver
+// handles, and the same rules run live, in workers and in Node.
+
+export const effectLists=['links','water','surfaces','magnets','triggers']
+// Joint loads are averaged over a fixed physical time. A rigid hit has no finite
+// peak force, so a per-step reading would grow as the timestep shrinks.
+export const LOAD_WINDOW=1/60
+const SETTLE=.04
+
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+const add=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2]]
+const scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s]
+const len=a=>Math.hypot(a[0],a[1],a[2])
+const arr=v=>[v.x,v.y,v.z]
+const vec=a=>({x:a[0],y:a[1],z:a[2]})
+const mul=(p,q)=>[p[3]*q[0]+p[0]*q[3]+p[1]*q[2]-p[2]*q[1],p[3]*q[1]-p[0]*q[2]+p[1]*q[3]+p[2]*q[0],
+  p[3]*q[2]+p[0]*q[1]-p[1]*q[0]+p[2]*q[3],p[3]*q[3]-p[0]*q[0]-p[1]*q[1]-p[2]*q[2]]
+const conj=q=>[-q[0],-q[1],-q[2],q[3]]
+export function turn(q,v){
+  const u=[q[0],q[1],q[2]],t=scale(cross(u,v),2)
+  return add(add(v,t,q[3]),cross(u,t))
+}
+const rotation=b=>{const q=b.rotation();return [q.x,q.y,q.z,q.w]}
+const axes=[[1,0,0],[0,1,0],[0,0,1]]
+function basis(n){
+  const s=Math.abs(n[0])<.6?axes[0]:axes[1],t=cross(n,s),l=len(t)
+  const u=scale(t,1/l)
+  return [u,cross(n,u)]
+}
+// Rotation of `a` relative to `b` about their shared axis.
+export function hingeAngle(qa,qb,axisA,axisB,refA,refB){
+  const n=turn(qb,axisB),u=turn(qb,refB),v=turn(qa,refA)
+  return Math.atan2(dot(n,cross(u,v)),dot(u,v))
+}
+
+export const usesOwnSolver=(j,triggers=[])=>j.breakForce!==undefined||j.breakTorque!==undefined||j.axisB!==undefined||
+  triggers.some(t=>t.do.some(d=>d.action==='break'&&d.target===j.id))
+
+// Reference frames are fixed by the authored pose, so limits are measured from it.
+export function jointFrame(j,qa,qb){
+  const axisA=j.axis??[0,1,0],axisB=j.axisB??axisA
+  const refB=basis(axisB)[0]
+  return {axisA,axisB,refB,refA:turn(conj(qa),turn(qb,refB)),rel:mul(conj(qb),qa)}
+}
+
+// Joints that never break use Rapier's own solver. The others get an inert joint,
+// which only stops the two bodies colliding, and are held by the impulses below.
+export function createJoint(world,j,a,b,triggers){
+  const A=vec(j.anchorA),B=vec(j.anchorB),axis=j.axis&&vec(j.axis)
+  const own=usesOwnSolver(j,triggers)
+  let data
+  if(own)data=R.JointData.generic(A,B,{x:1,y:0,z:0},0)
+  else if(j.type==='hinge')data=R.JointData.revolute(A,B,axis)
+  else if(j.type==='spherical')data=R.JointData.spherical(A,B)
+  else if(j.type==='fixed'){
+    const inverse=q=>({x:-q.x,y:-q.y,z:-q.z,w:q.w})
+    data=R.JointData.fixed(A,inverse(a.rotation()),B,inverse(b.rotation()))
+  }else{
+    data=R.JointData.prismatic(A,B,axis)
+    if(j.limits)Object.assign(data,{limitsEnabled:true,limits:[...j.limits]})
+  }
+  const joint=world.createImpulseJoint(data,a,b,true)
+  joint.setContactsEnabled(false)
+  if(!own&&j.type==='hinge'&&j.limits){
+    const ref=basis(j.axis)[0],zero=hingeAngle(rotation(a),rotation(b),j.axis,j.axis,ref,ref)
+    joint.setLimits(zero+j.limits[0],zero+j.limits[1])
+  }
+}
+
+const num=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi
+const maybe=(v,lo,hi)=>v===undefined||num(v,lo,hi)
+const point=v=>Array.isArray(v)&&v.length===3&&v.every(n=>num(n,-10000,10000))
+const need=(ok,why)=>{if(!ok)throw Error(why)}
+const keys=(o,allowed,label)=>{for(const k of Object.keys(o))need(allowed.includes(k),'Unknown '+label+' setting "'+k+'".')}
+
+export function validateJoint(j,a,b){
+  const range=j.type==='hinge'?Math.PI:1000
+  need(j.limits===undefined||['hinge','slider'].includes(j.type)&&Array.isArray(j.limits)&&j.limits.length===2&&
+    j.limits.every(v=>num(v,-range,range))&&j.limits[0]<=0&&j.limits[1]>=0&&j.limits[0]<j.limits[1],
+    'Joint limits need a hinge or slider and a range [low, high] that includes the starting pose (0).')
+  if(j.motor!==undefined){
+    need(j.motor&&['hinge','slider'].includes(j.type),'Only hinges and sliders can have a motor.')
+    keys(j.motor,['speed','maxForce','on'],'motor')
+    need(num(j.motor.speed,-200,200)&&num(j.motor.maxForce,1e-6,1e6)&&(j.motor.on===undefined||typeof j.motor.on==='boolean'),
+      'A motor needs a speed and a positive maximum force or torque.')
+  }
+  need(maybe(j.breakForce,1e-6,1e9)&&maybe(j.breakTorque,1e-6,1e9),'Break limits must be positive (N, or N·m for torque).')
+}
+
+export function validateEffects(scene,bodies){
+  const s=scene.systems
+  for(const l of s.links??[]){
+    keys(l,['id','name','type','a','b','anchorA','anchorB','length','restLength','stiffness','damping','breakForce'],'link')
+    const a=bodies.get(l.a),b=bodies.get(l.b)
+    need(a&&b&&a!==b&&(a.dynamic||b.dynamic),'A rope or spring needs two different bodies, including one dynamic body.')
+    need(point(l.anchorA)&&point(l.anchorB),'A rope or spring needs two local attachment points.')
+    need(l.type==='rope'?num(l.length,.01,1000):l.type==='spring'&&num(l.restLength,0,1000)&&num(l.stiffness,1e-6,1e6)&&maybe(l.damping,0,1e5),
+      'Expected a rope with a length, or a spring with stiffness (N/m) and rest length (m).')
+    need(maybe(l.breakForce,1e-6,1e9),'Break limits must be positive (N).')
+  }
+  const flag=o=>o.on===undefined||typeof o.on==='boolean'
+  const zone=o=>point(o.center)&&Array.isArray(o.size)&&o.size.length===3&&o.size.every(n=>num(n,1e-3,10000))
+  for(const w of s.water??[]){
+    keys(w,['id','name','center','size','density','drag','current','on'],'water')
+    need(zone(w)&&num(w.density,1,25000)&&maybe(w.drag,0,20)&&(w.current===undefined||point(w.current)&&len(w.current)<=50)&&flag(w),
+      'Water needs a box (center, size), a density in kg/m³, and may have drag and a current in m/s.')
+  }
+}
+
+export const effectState=()=>({time:0,on:{},released:{},wet:{},lift:{},broken:{},peak:{},load:{},warm:{},fired:{},inside:{}})
+const live=new WeakMap()
+// Goal measurements run beside the motion and read this state each step.
+export const effectsOf=rules=>rules?live.get(rules):undefined
+
+// Notes for the 3D view, stored on the part that carries each effect.
+export function drawEffects(scene){
+  const s=scene.systems??{},notes=new Map(),byId=new Map(scene.items.map(o=>[o.id,o]))
+  const note=(id,n)=>{if(!notes.has(id))notes.set(id,[]);notes.get(id).push(n)}
+  for(const l of s.links??[])note(l.a,{k:l.type,i:l.id,p:l.anchorA,b:l.b,q:l.anchorB,l:l.length??l.restLength})
+  const first=scene.items.find(o=>!o.dynamic)??scene.items[0]
+  if(first)for(const w of s.water??[])if(w.on!==false)note(first.id,{k:'water',c:w.center,s:w.size,v:w.current})
+  for(const o of byId.values()){
+    if(o.detail!==undefined&&!o.detail.startsWith('fx:'))continue
+    if(notes.has(o.id))o.detail='fx:'+JSON.stringify(notes.get(o.id))
+    else delete o.detail
+  }
+}
+
+// What-if edits for the effects in a world, in the shape the comparison panel uses.
+export function effectInterventions(world){
+  const list=[],s=world.systems??{},names=new Map(world.items.map(o=>[o.id,o.name]))
+  const offer=(id,label,summary,edit)=>list.push({id,label,summary,apply(w){
+    const done=edit(w.systems??{},w)
+    if(w.systems)drawEffects(w)
+    return {ok:true,noOp:!done,summary:done?summary:'No-op: nothing left to change',effective:{changed:done}}
+  }})
+  const plural=(n,word)=>n+' '+word+(n===1?'':'s')
+  if(s.links?.length){
+    const n=s.links.length
+    offer('cut-links',n===1?'Cut '+(s.links[0].name??'the '+s.links[0].type):'Cut every rope and spring','Removes '+plural(n,'rope or spring'),t=>{
+      const count=t.links?.length??0
+      delete t.links
+      return count
+    })
+  }
+  const motors=(s.joints??[]).filter(j=>j.motor&&j.motor.on!==false)
+  if(motors.length)offer('stop-motors','Switch off '+(motors.length===1?'the motor on '+names.get(motors[0].a):'every motor'),'Switches off '+plural(motors.length,'motor'),t=>{
+    const on=(t.joints??[]).filter(j=>j.motor&&j.motor.on!==false)
+    for(const j of on)j.motor.on=false
+    return on.length
+  })
+  const weak=[...(s.links??[]),...(s.joints??[])].filter(j=>j.breakForce!==undefined||j.breakTorque!==undefined)
+  if(weak.length){
+    const each=(t,f)=>{let n=0;for(const j of [...(t.links??[]),...(t.joints??[])])if(j.breakForce!==undefined||j.breakTorque!==undefined){f(j);n++}return n}
+    offer('unbreakable','Make '+(weak.length===1?'the joint':'every joint')+' unbreakable','Removes '+plural(weak.length,'break limit'),
+      t=>each(t,j=>{delete j.breakForce;delete j.breakTorque}))
+    offer('half-strength','Halve the strength of '+(weak.length===1?'the joint':'every joint'),'Halves '+plural(weak.length,'break limit'),
+      t=>each(t,j=>{if(j.breakForce)j.breakForce/=2;if(j.breakTorque)j.breakTorque/=2}))
+  }
+  if(s.water?.length){
+    offer('drain-water','Drain the water','Removes '+plural(s.water.length,'water volume'),t=>{const n=t.water?.length??0;delete t.water;return n})
+    offer('salt-water','Make the water 20% denser',s.water.map(w=>w.density+' to '+Math.round(w.density*1.2)+' kg/m³').join(', '),t=>{
+      for(const w of t.water??[])w.density=Math.round(w.density*1.2)
+      return t.water?.length??0
+    })
+  }
+  return list
+}
+
+// Exact volume below a level surface, for each solid shape in its own frame.
+function solid(item){
+  const [x,y,z]=item.size.map(v=>v/2)
+  if(item.kind==='Ball')return {ball:x,volume:4/3*Math.PI*x**3}
+  let points=[],faces=[]
+  const quad=(a,b,c,d)=>faces.push([a,b,c],[a,c,d])
+  if(item.kind==='Cylinder'||item.kind==='Cone'){
+    // A 24-sided prism, widened so that its volume equals the round shape's.
+    const n=24,r=x*Math.sqrt(2*Math.PI/n/Math.sin(2*Math.PI/n)),cone=item.kind==='Cone'
+    for(let i=0;i<n;i++){
+      const a=i/n*2*Math.PI,c=Math.cos(a)*r,d=Math.sin(a)*r
+      points.push([c,-y,d],cone?[0,y,0]:[c,y,d])
+    }
+    points.push([0,-y,0],[0,y,0])
+    for(let i=0;i<n;i++){
+      const a=2*i,b=2*((i+1)%n)
+      faces.push([a,b,2*n])
+      if(cone)faces.push([a,a+1,b])
+      else{quad(a,a+1,b+1,b);faces.push([a+1,2*n+1,b+1])}
+    }
+  }else if(item.kind==='Ramp'){
+    for(const d of [-z,z])points.push([-x,-y,d],[-x,y,d],[x,-y,d])
+    faces=[[0,1,2],[3,5,4]]
+    quad(0,2,5,3);quad(0,3,4,1);quad(1,4,5,2)
+  }else{
+    for(let i=0;i<8;i++)points.push([i&1?x:-x,i&2?y:-y,i&4?z:-z])
+    quad(0,2,3,1);quad(4,5,7,6);quad(0,1,5,4);quad(2,6,7,3);quad(0,4,6,2);quad(1,3,7,5)
+  }
+  const flat=faces.map(f=>f.map(i=>points[i]))
+  const six=f=>dot(f[0],cross(f[1],f[2]))
+  return {faces:flat.map(f=>six(f)<0?[f[0],f[2],f[1]]:f),volume:flat.reduce((v,f)=>v+Math.abs(six(f)),0)/6}
+}
+// Volume and centre of the part of a solid below height `level`.
+export function submerged(shape,pos,q,level){
+  if(shape.ball){
+    const r=shape.ball,h=clamp(level-pos[1]+r,0,2*r)
+    if(!h)return {volume:0,centre:pos}
+    const v=Math.PI*h*h*(3*r-h)/3,down=3*(2*r-h)**2/(4*(3*r-h))
+    return {volume:v,centre:[pos[0],pos[1]-down,pos[2]]}
+  }
+  // Signed tetrahedra from a point on the surface: the flat cut adds nothing.
+  const apex=[pos[0],level,pos[2]]
+  let volume=0,sum=[0,0,0]
+  const tetra=(a,b,c)=>{
+    const u=sub(a,apex),v=sub(b,apex),w=sub(c,apex),d=dot(u,cross(v,w))/6
+    volume+=d
+    sum=add(sum,add(add(u,v),w),d/4)
+  }
+  for(const face of shape.faces){
+    const p=face.map(v=>add(pos,turn(q,v))),keep=[]
+    for(let i=0;i<3;i++){
+      const a=p[i],b=p[(i+1)%3],da=level-a[1],db=level-b[1]
+      if(da>=0)keep.push(a)
+      if(da>0&&db<0||da<0&&db>0)keep.push(add(a,sub(b,a),da/(da-db)))
+    }
+    for(let i=2;i<keep.length;i++)tetra(keep[0],keep[i-1],keep[i])
+  }
+  if(volume<=1e-12)return {volume:0,centre:pos}
+  return {volume,centre:add(apex,sum,1/volume)}
+}
+
+export function compileEffects(scene,index){
+  const s=scene.systems
+  if(!s)return null
+  const triggers=s.triggers??[]
+  const joints=(s.joints??[]).filter(j=>j.motor||usesOwnSolver(j,triggers))
+  if(!joints.length&&!effectLists.some(k=>s[k]?.length))return null
+  const rad=Math.PI/180,quat=rot=>{
+    const [x,y,z]=rot.map(v=>v*rad/2),c=[Math.cos(x),Math.cos(y),Math.cos(z)],n=[Math.sin(x),Math.sin(y),Math.sin(z)]
+    return [n[0]*c[1]*c[2]+c[0]*n[1]*n[2],c[0]*n[1]*c[2]-n[0]*c[1]*n[2],c[0]*c[1]*n[2]+n[0]*n[1]*c[2],c[0]*c[1]*c[2]-n[0]*n[1]*n[2]]
+  }
+  const items=new Map(scene.items.map(o=>[o.id,o]))
+  return structuredClone({
+    joints:joints.map(j=>({...j,own:usesOwnSolver(j,triggers),a:index.get(j.a),b:index.get(j.b),
+      ...jointFrame(j,quat(items.get(j.a).rot),quat(items.get(j.b).rot))})),
+    links:(s.links??[]).map(l=>({...l,a:index.get(l.a),b:index.get(l.b)})),
+    water:s.water??[],
+    bodies:scene.items.map(o=>({kind:o.kind,size:o.size,dynamic:o.dynamic})),
+  })
+}
+
+export function bindEffects(rules,bodies,gravity){
+  const fx=rules.effects
+  const state=effectState()
+  const offset=rules.start?.time??0
+  if(rules.start)Object.assign(state,structuredClone(rules.start))
+  const items=[...fx.links,...fx.joints]
+  const used=[...new Set(items.flatMap(l=>[l.a,l.b]))]
+  const cache=new Map()
+  const start=(o,on)=>{state.on[o.id]??=on!==false}
+  for(const o of fx.joints)start(o,o.motor?.on)
+  for(const o of fx.water)start(o,o.on)
+  const moving=fx.bodies.flatMap((o,i)=>o.dynamic?[i]:[])
+  const shapes=fx.water.length?fx.bodies.map(o=>o.dynamic?solid(o):null):[]
+
+  function body(i){
+    const b=bodies[i],q=rotation(b),free=b.isDynamic()
+    const c={b,q,free,com:arr(b.worldCom()),pos:arr(b.translation()),v:arr(b.linvel()),w:arr(b.angvel()),im:0,
+      push:[0,0,0],spin:[0,0,0]}
+    if(free){
+      c.im=1/b.mass()
+      const p=b.principalInertia(),f=b.principalInertiaLocalFrame(),r=mul(q,[f.x,f.y,f.z,f.w])
+      c.frame=axes.map(a=>turn(r,a))
+      c.ii=[1/p.x,1/p.y,1/p.z]
+    }
+    return c
+  }
+  const invert=(c,t)=>{
+    if(!c.free)return [0,0,0]
+    let out=[0,0,0]
+    for(let k=0;k<3;k++)out=add(out,c.frame[k],c.ii[k]*dot(c.frame[k],t))
+    return out
+  }
+  const at=(c,local)=>add(c.pos,turn(c.q,local))
+
+  // One scalar constraint on b relative to a, along a direction or about an axis.
+  function row(a,b,n,ra,rb,bias,lo,hi,soft=0,angular=false){
+    const ja=angular?n:cross(ra,n),jb=angular?n:cross(rb,n)
+    const ia=invert(a,ja),ib=invert(b,jb)
+    const k=(angular?0:a.im+b.im)+dot(ja,ia)+dot(jb,ib)
+    return {a,b,n,ja,jb,ia,ib,bias,lo,hi,soft,angular,k:k+soft,l:0}
+  }
+  function change(r,dl){
+    r.l+=dl
+    const {a,b,n,ia,ib}=r
+    if(!r.angular){
+      const p=dl*a.im,q=dl*b.im
+      a.v[0]-=n[0]*p;a.v[1]-=n[1]*p;a.v[2]-=n[2]*p
+      b.v[0]+=n[0]*q;b.v[1]+=n[1]*q;b.v[2]+=n[2]*q
+    }
+    a.w[0]-=ia[0]*dl;a.w[1]-=ia[1]*dl;a.w[2]-=ia[2]*dl
+    b.w[0]+=ib[0]*dl;b.w[1]+=ib[1]*dl;b.w[2]+=ib[2]*dl
+  }
+  function speed(r){
+    const {n,ja,jb}=r,v=r.a.v,w=r.a.w,x=r.b.v,y=r.b.w
+    const turning=jb[0]*y[0]+jb[1]*y[1]+jb[2]*y[2]-ja[0]*w[0]-ja[1]*w[1]-ja[2]*w[2]
+    return r.angular?turning:turning+n[0]*(x[0]-v[0])+n[1]*(x[1]-v[1])+n[2]*(x[2]-v[2])
+  }
+
+  function linkRows(l,dt,push){
+    const a=cache.get(l.a),b=cache.get(l.b),pa=at(a,l.anchorA),pb=at(b,l.anchorB)
+    const d=sub(pb,pa),size=len(d)
+    if(size<1e-6)return []
+    const n=scale(d,1/size),ra=sub(pa,a.com),rb=sub(pb,b.com)
+    if(l.type==='rope'){
+      const c=size-l.length
+      return [row(a,b,n,ra,rb,c>0?push*c:c/dt,-Infinity,0)]
+    }
+    const c=size-l.restLength,k=l.stiffness,rate=l.damping??0
+    const r=row(a,b,n,ra,rb,0,-Infinity,Infinity)
+    if(k*r.k*dt*dt>.25){
+      // Too stiff to follow each oscillation. Solve it implicitly, which stays stable.
+      const g=1/(dt*(rate+dt*k))
+      Object.assign(r,{soft:g,bias:c*dt*k*g,k:r.k+g})
+      return [r]
+    }
+    change(r,-k*c*dt)
+    r.given=r.l
+    r.l=0
+    if(rate>0){const g=1/(dt*rate);r.soft=g;r.k+=g}
+    else r.idle=true
+    return [r]
+  }
+  function jointRows(j,dt,push){
+    const a=cache.get(j.a),b=cache.get(j.b),pa=at(a,j.anchorA),pb=at(b,j.anchorB)
+    const gap=sub(pb,pa),rb=sub(pb,b.com),out=[],inf=Infinity
+    const n=turn(b.q,j.axisB)
+    if(j.type==='slider'){
+      const ra=sub(pb,a.com)
+      for(const t of basis(n))out.push(row(a,b,t,ra,rb,push*dot(gap,t),-inf,inf))
+    }else for(const t of axes)out.push(row(a,b,t,sub(pa,a.com),rb,push*dot(gap,t),-inf,inf))
+    if(j.type==='fixed'||j.type==='slider'){
+      const e=mul(b.q,conj(mul(a.q,conj(j.rel)))),s=e[3]<0?-2:2
+      for(const [k,t] of axes.entries())out.push(row(a,b,t,null,null,push*s*e[k],-inf,inf,0,true))
+    }else if(j.type==='hinge'){
+      const e=cross(turn(a.q,j.axisA),n)
+      for(const t of basis(n))out.push(row(a,b,t,null,null,push*dot(e,t),-inf,inf,0,true))
+    }
+    const hinge=j.type==='hinge'
+    if(!hinge&&j.type!=='slider')return out
+    const free=(bias,lo,hi)=>hinge?row(a,b,n,null,null,bias,lo,hi,0,true):row(a,b,n,sub(pb,a.com),rb,bias,lo,hi)
+    if(j.limits){
+      const x=hinge?hingeAngle(a.q,b.q,j.axisA,j.axisB,j.refA,j.refB):-dot(gap,n)
+      const near=c=>c>0?push*c:c/dt
+      out.push(free(near(x-j.limits[1])*-1,0,inf),free(near(j.limits[0]-x),-inf,0))
+    }
+    if(j.motor&&state.on[j.id])out.push(Object.assign(free(j.motor.speed,-j.motor.maxForce*dt,j.motor.maxForce*dt),{motor:true}))
+    return out
+  }
+
+  function solve(dt){
+    cache.clear()
+    for(const i of used){
+      const c=body(i)
+      if(c.free)c.v[1]-=gravity*dt
+      cache.set(i,c)
+    }
+    const push=(1-Math.exp(-dt/SETTLE))/dt
+    const groups=[]
+    for(const o of items){
+      if(state.broken[o.id]!==undefined)continue
+      const rows=o.own===undefined?linkRows(o,dt,push):jointRows(o,dt,push)
+      const warm=state.warm[o.id]
+      if(warm?.length===rows.length)rows.forEach((r,k)=>{
+        if(!r.idle&&!r.given)change(r,clamp(warm[k]*dt,r.lo,r.hi))
+      })
+      groups.push({o,rows})
+    }
+    const rows=groups.flatMap(g=>g.rows).filter(r=>!r.idle&&r.k>0)
+    if(rows.length>0)for(let pass=0;pass<40;pass++){
+      let most=0
+      for(const r of rows){
+        const next=clamp(r.l-(speed(r)+r.bias+r.soft*r.l)/r.k,r.lo,r.hi),dl=next-r.l
+        change(r,dl)
+        most=Math.max(most,Math.abs(dl*r.k))
+      }
+      if(most<1e-6)break
+    }
+    for(const {o,rows} of groups){
+      state.warm[o.id]=rows.map(r=>r.l/dt)
+      for(const r of rows)if(r.given)r.l+=r.given
+      let share=1
+      if(o.breakForce!==undefined||o.breakTorque!==undefined){
+        // A joint can only pass on the load it survives. The rest stays with the bodies.
+        const F=[0,0,0],T=[0,0,0]
+        for(const r of rows)if(!r.motor){const to=r.angular?T:F;for(let k=0;k<3;k++)to[k]+=r.n[k]*r.l}
+        const recent=(state.load[o.id]??[]).filter(e=>e[0]>state.time-LOAD_WINDOW+dt*.5)
+        const f0=[0,0,0],t0=[0,0,0]
+        for(const e of recent)for(let k=0;k<3;k++){f0[k]+=e[1+k];t0[k]+=e[4+k]}
+        const over=(base,extra,limit)=>{
+          const total=len(add(base,extra))/LOAD_WINDOW
+          if(limit===undefined||total<=limit)return [total,1]
+          // Fraction of this step's impulse that reaches the limit.
+          let lo=0,hi=1
+          for(let k=0;k<40;k++){const m=(lo+hi)/2;if(len(add(base,extra,m))/LOAD_WINDOW>limit)hi=m;else lo=m}
+          return [total,lo]
+        }
+        const [force,fs]=over(f0,F,o.breakForce),[torque,ts]=over(t0,T,o.breakTorque)
+        share=Math.min(fs,ts)
+        const ratio=Math.max(o.breakForce?force/o.breakForce:0,o.breakTorque?torque/o.breakTorque:0)
+        state.peak[o.id]=Math.max(state.peak[o.id]??0,ratio)
+        recent.push([state.time,...F,...T])
+        state.load[o.id]=recent
+        if(share<1)state.broken[o.id]=state.time+dt
+      }
+      for(const r of rows){
+        const l=r.l*share
+        if(!r.angular){r.a.push=add(r.a.push,r.n,-l);r.b.push=add(r.b.push,r.n,l)}
+        r.a.spin=add(r.a.spin,r.ja,-l)
+        r.b.spin=add(r.b.spin,r.jb,l)
+      }
+    }
+    for(const c of cache.values())if(c.free){
+      c.b.applyImpulse(vec(c.push),true)
+      c.b.applyTorqueImpulse(vec(c.spin),true)
+    }
+  }
+
+  // Buoyancy equals the weight of the water a body displaces. Drag follows
+  // half * density * Cd * area * speed², taken implicitly so that it can only slow.
+  function float(i,dt){
+    const b=bodies[i],shape=shapes[i],[sx,sy,sz]=fx.bodies[i].size
+    let wet=0,lift=0
+    for(const w of fx.water){
+      if(!state.on[w.id])continue
+      const lo=w.center.map((c,k)=>c-w.size[k]/2),hi=w.center.map((c,k)=>c+w.size[k]/2)
+      const pos=arr(b.translation()),radius=Math.hypot(sx,sy,sz)/2
+      if(pos.some((p,k)=>p+radius<lo[k]||p-radius>hi[k]))continue
+      const q=rotation(b),under=submerged(shape,pos,q,hi[1])
+      if(!under.volume)continue
+      const at=axes.map(a=>turn(q,a))
+      const reach=k=>shape.ball??(Math.abs(at[0][k])*sx+Math.abs(at[1][k])*sy+Math.abs(at[2][k])*sz)/2
+      // At a side or the bottom of the box only the overlapping share counts.
+      let share=1
+      for(const k of [0,1,2]){
+        const r=reach(k),top=k===1?Math.min(hi[1],pos[1]+r):pos[k]+r,low=pos[k]-r
+        share*=clamp((Math.min(top,hi[k])-Math.max(low,lo[k]))/Math.max(1e-9,top-low),0,1)
+      }
+      if(!share)continue
+      const part=under.volume/shape.volume*share,m=b.mass()
+      const up=w.density*under.volume*share*gravity
+      wet=Math.max(wet,part)
+      lift+=up/(m*(gravity||1))
+      const arm=sub(under.centre,arr(b.worldCom()))
+      b.applyImpulse(vec([0,up*dt,0]),true)
+      b.applyTorqueImpulse(vec(cross(arm,[0,up*dt,0])),true)
+      // Rapier adds gravity inside its step, so include it before damping.
+      const rel=sub(add(arr(b.linvel()),[0,-gravity*dt,0]),w.current??[0,0,0]),v=len(rel),drag=w.drag??1
+      if(drag&&v>1e-9){
+        const dir=scale(rel,1/v)
+        const area=shape.ball?Math.PI*shape.ball**2:
+          Math.abs(dot(dir,at[0]))*sy*sz+Math.abs(dot(dir,at[1]))*sx*sz+Math.abs(dot(dir,at[2]))*sx*sy
+        const rate=.5*w.density*(shape.ball?.47:1.05)*drag*area*part*v/m
+        const slow=scale(rel,(2/(1+Math.sqrt(1+4*rate*dt))-1)*m)
+        // A body bobbing at the surface also loses energy to waves, which are not drawn.
+        const waves=4*Math.max(0,part*(1-part))*drag*Math.sqrt(w.density*sx*sz*gravity/m)*.25
+        slow[1]-=rel[1]*m*(1-1/(1+waves*dt))
+        b.applyImpulse(vec(slow),true)
+      }
+      const spin=arr(b.angvel()),rate=drag*part*w.density*shape.volume/m*(.8+.6*len(spin))
+      const keep=1/(1+rate*dt)
+      b.setAngvel(vec(scale(spin,keep)),true)
+    }
+    state.wet[i]=wet
+    state.lift[i]=lift
+  }
+
+  live.set(rules,state)
+  return {
+    state,
+    begin(dt,time){state.time=time+offset},
+    act(dt){
+      if(fx.water.length)for(const i of moving)if(bodies[i].isDynamic())float(i,dt)
+      if(items.length)solve(dt)
+      state.time+=dt
+    },
+    capture:()=>structuredClone(state),
+    restore(s){
+      for(const k of Object.keys(state))delete state[k]
+      Object.assign(state,structuredClone(s))
+    },
+  }
+}
