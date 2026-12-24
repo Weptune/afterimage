@@ -1,12 +1,14 @@
 import R from '@dimforge/rapier3d-compat'
 import { simulate,checkSensitivity,deviation } from './branches.js'
 import { bindMotion } from './systems.js'
+import { designWorker } from './design-search.js'
 
 const ready=R.init()
 let frozen,seconds,reference
 self.onmessage=async({data})=>{
   try{
     await ready
+    if(data.design)return designWorker(data.design,m=>self.postMessage(m))
     if(data.settleCheck){
       const {jobId,bytes,allHandles,dynamic,rules,expectMotionIds,seconds:sec=2,maxDrop=0.15,maxDrift=0.15,maxTiltDeg=25}=data.settleCheck
       const w=R.World.restoreSnapshot(bytes)

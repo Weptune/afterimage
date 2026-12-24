@@ -65,6 +65,7 @@ Write the scene in one sentence and the goal in the next. Your assistant is told
 | `plan_pushes` | Two to five pushes in a row, for goals one launch cannot reach, such as a maze |
 | `what_if` | The same launch after one change: before, after, the first difference, and whether the three timesteps agree |
 | `find_flip` | The smallest tested change of gravity, mass, friction, bounce, wind or obstacle position that flips the outcome |
+| `suggest_change` | The reverse of `what_if`: small changes to the world that make a missing launch work, make it more reliable, or stop it. Nothing is applied |
 | `open_in_app` | Writes a page and a small `.afterimage` file to the `Afterimage` folder in your home folder |
 
 The reference texts are also available as resources: `afterimage://scene`, `afterimage://claims`, `afterimage://goal-checks` and `afterimage://mechanisms`.

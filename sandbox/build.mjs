@@ -34,7 +34,7 @@ const [head,tail]=once(workerText,engine.slice(1,-1))
 const script='const __RAPIER_WASM__='+engine+',__FUTURE_WORKER__='+literal(head)+'+__RAPIER_WASM__+'+literal(tail)+';\n'+
   once(bundle.outputFiles[0].text,engine).join('__RAPIER_WASM__')
 const font = readFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2').toString('base64')
-const css = read('src/style.css').replace('LOCAL_FONT',font)+'\n'+read('src/explore.css')+'\n'+read('src/compare.css')+'\n'+read('src/mujoco.css')+'\n'+read('src/hidden.css')
+const css = read('src/style.css').replace('LOCAL_FONT',font)+'\n'+read('src/explore.css')+'\n'+read('src/compare.css')+'\n'+read('src/mujoco.css')+'\n'+read('src/hidden.css')+'\n'+read('src/design.css')
 const html = read('src/index.html').replace('<!--style-->',()=>'<style>'+css+'\n'+read('src/studio.css')+'\n'+read('src/builder.css')+'</style>')
   .replace('<!--script-->',()=>'<script>'+script+'</script>')
 const notices = [
