@@ -105,10 +105,26 @@ export function setupBuilder(apply){
     copyNote._t=setTimeout(()=>{copyNote.textContent=''},2600)
   }
   function copyText(txt,label){
+    const fallback=()=>{
+      try{
+        const ta=document.createElement('textarea')
+        ta.value=txt
+        ta.setAttribute('readonly','')
+        ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'
+        document.body.appendChild(ta)
+        ta.select()
+        const ok=document.execCommand('copy')
+        ta.remove()
+        return ok
+      }catch{return false}
+    }
     if(navigator.clipboard?.writeText){
-      navigator.clipboard.writeText(txt).then(()=>showCopyStatus(label),()=>showCopyStatus('Copy failed — select text manually'))
+      navigator.clipboard.writeText(txt).then(
+        ()=>showCopyStatus(label),
+        ()=>showCopyStatus(fallback()?label:'Copy failed — select text manually')
+      )
     }else{
-      showCopyStatus(label)
+      showCopyStatus(fallback()?label:'Copy failed — select text manually')
     }
     if(copyAiBtn)copyAiBtn.dataset.lastCopied=txt
   }
@@ -162,8 +178,8 @@ export function setupBuilder(apply){
         if(!claimRep.hasClaims&&c.kind==='info')continue
         const cls=c.status==='built'?'yes':c.status==='assumed'?'assumed':c.status==='unchecked'?'unchecked':'no'
         const prefix=c.kind==='claim'?'':(c.status==='built'?'<b>yes:</b> ':c.status==='assumed'?'<b>assumed:</b> ':c.status==='unchecked'?'<b>unchecked:</b> ':'<b>no:</b> ')
-        const extra=c.kind==='goal'&&c.detail?(' — '+escape(c.detail)):''
-        rows.push('<div class="claimRow '+cls+'" title="'+escape(c.detail||'')+'">'+prefix+escape(c.text)+extra+'</div>')
+        const bodyText=(c.kind==='goal'&&c.detail)?(c.detail.toLowerCase().startsWith(c.text.toLowerCase())?c.detail:c.text+' — '+c.detail):c.text
+        rows.push('<div class="claimRow '+cls+'" title="'+escape(c.detail||'')+'">'+prefix+escape(bodyText)+'</div>')
       }
       covBox.innerHTML='<div class="claimList">'+rows.join('')+'</div>'
       return
@@ -367,7 +383,9 @@ export function setupBuilder(apply){
       const raw=input.value.trim()
       const isJ=Boolean(extractAssistantPayload(raw))||raw.startsWith('{')||raw.startsWith('```')
       const promptSrc=isJ?(activeRequestPrompt||lastPromptText||''):raw
-      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant!')
+      copyText(buildAiAssistantPrompt(promptSrc),'Copied instructions + 3 examples — paste into any AI assistant, then Ctrl+V the reply here!')
+      input.focus()
+      input.select()
     }
   }
   if(copyRepairBtn){
@@ -381,7 +399,9 @@ export function setupBuilder(apply){
         .map(c=>c.text+(c.detail&&!c.text.includes(c.detail)?': '+c.detail:''))
       const goalErr=plan?.needsGoalChecks?['Needs goal_checks — built-in parser could not read "'+plan.goal+'": '+plan.goalError+' Add a structured goal_checks array matching the user goal while keeping "goal" verbatim.']:[]
       const allErrs=[...(lastErrorMsg?[lastErrorMsg]:[]),...goalErr,...covMisses]
-      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant!')
+      copyText(buildAiRepairPrompt(promptSrc,jsonSrc,allErrs.join('\n')),'Copied repair prompt — paste back into your AI assistant, then Ctrl+V the fix here!')
+      input.focus()
+      input.select()
     }
   }
   if(sceneExSel){
@@ -460,7 +480,13 @@ export function setupBuilder(apply){
     plan=null
     run.disabled=edit.disabled=true
     clearTimeout(timer)
+    const t=input.value.trim()
+    if(t.startsWith('{')||t.startsWith('```')){update();return}
     timer=setTimeout(update,140)
+  }
+  input.onpaste=()=>{
+    clearTimeout(timer)
+    timer=setTimeout(update,0)
   }
   input.onkeydown=e=>{
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
