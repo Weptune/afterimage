@@ -1009,7 +1009,12 @@ Examples:
   {"phrase":"a ball inside the ring", "parts":["ball"], "relation":"inside", "of":["ring_1","ring_2","ring_3","ring_4","ring_5","ring_6","ring_7","ring_8"]}
   {"phrase":"a plate and two forks sitting on a table", "parts":["plate","fork_1","fork_2"], "count":3, "relation":"on", "of":"tbl.top"}
   {"phrase":"no goalkeeper", "count":0, "relation":"absent"}
-Supported claim relations: on, on_top_of, on_floor, on_slope, at_top_of, at_bottom_of, between, in_front_of, behind, inside, outside, above, hanging_above, below, next_to, leaning_on, stacked, across, on_far_side, around_corner, absent.`
+Supported claim relations: on, on_top_of, on_floor, on_slope, at_top_of, at_bottom_of, between, in_front_of, behind, inside, outside, above, hanging_above, below, next_to, leaning_on, stacked, across, on_far_side, around_corner, absent.
+- Name each part with the word the user used ("Table", not "Box 3"). A claim about one part fails when its name does not match the phrase.
+- Every placement word in a phrase (on top of, behind, in front of, between, inside, above, under, next to, leaning) needs a matching "relation".
+- "tol" can only make a check stricter. A looser value is ignored.
+- goal_checks must look at the object the goal names and test its verb: "knock over" needs topple, "off the table" needs offSupport, "hit" needs hit.
+- Parts that no claim mentions are listed to the user, so add only what the scene needs.`
 
 export const GOAL_CHECKS_REFERENCE = `Supported "goal_checks" entries (one line each; use part IDs or opening IDs, keep user's exact sentence in "goal"):
 - hit:           {"kind":"hit", "target":"target_id", "via?":"relay_id", "after?":"earlier_id", "deadline?":4}
