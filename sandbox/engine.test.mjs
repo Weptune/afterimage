@@ -73,7 +73,7 @@ for (const id of ['icy_car', 'basketball_hoop', 'trampoline_platform']) {
   console.log(`What if and flip: ${id} matches the app (${w.status}, ${f.status})`)
 }
 
-// The scan used for goal_checks must find the same flips as the app's when the goal says the same thing.
+// A goal written as goal_checks must give the same flips and what-ifs as the same goal in English.
 {
   const s = byId('trampoline_platform')
   const { handle: h } = await build(s.spec, s.prompt), { works } = await search(h, { launches: 48, keep: 1 })
@@ -121,6 +121,13 @@ assert.equal(good.ok, true, JSON.stringify(good.problems))
   const { handle: shifted } = await build(extra, sentence)
   const same = await whatIf(shifted, works[0], { kind: 'remove', part: 'post' })
   assert.deepEqual([same.status, same.pathShiftCm], ['SURVIVED', 0])
+  // offSupport keeps two part numbers. Both must follow their parts.
+  const cup = { ...crate(), goal: 'Knock the cup off the box', actor: 'ball', goal_checks: [{ kind: 'offSupport', subject: 'cup', support: 'box' }],
+    claims: [{ phrase: 'A ball', parts: ['ball'] }, { phrase: 'a cup on a box', parts: ['cup'], relation: 'on', of: 'box' }, { phrase: 'a box', parts: ['box'] }],
+    parts: [{ id: 'post', kind: 'box', name: 'Post', pos: [0, .5, 6], size: [.2, 1, .2] }, { ...crate().parts[1] }, { id: 'box', kind: 'box', name: 'Box', pos: [0, .25, 0], size: [.6, .5, .6] }, { id: 'cup', kind: 'cylinder', name: 'Cup', place: { relation: 'on_top_of', of: 'box' }, radius: .06, height: .2, dynamic: true, mass: .2 }] }
+  const c = (await build(cup, 'A ball and a cup on a box. Knock the cup off the box.')).handle, cw = (await search(c, { launches: 64, enough: 1 })).works[0]
+  assert(cw, 'the cup scene is solvable')
+  assert.equal((await whatIf(c, cw, { kind: 'remove', part: 'post' })).status, 'SURVIVED')
   for (const bad of [{ kind: 'gravity' }, { kind: 'gravity', value: '9' }, { kind: 'mass', value: -1 }, { kind: 'explode' }, { kind: 'move', part: 'nobody', by: [1, 0, 0] }, { kind: 'remove', part: 'ball' }, null])
     await assert.rejects(whatIf(h, works[0], bad), Error)
   await assert.rejects(replay(h, [1, 2]), /velocity/)

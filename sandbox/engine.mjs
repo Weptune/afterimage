@@ -6,6 +6,7 @@
 //   const {works} = await search(handle, {launches: 256})
 //   await whatIf(handle, works[0], {kind: 'gravity', value: 1.62})
 //   await flip(handle, works[0], 'gravity')
+import { existsSync } from 'node:fs'
 import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
 import { createView } from './src/world.js'
@@ -14,8 +15,8 @@ import { preflightRapier, worldAABB } from './src/preflight.js'
 import { freeze, simulate, checkSensitivity, sameOutcome, deviation } from './src/branches.js'
 import { automaticLimits, planner, bestFirst } from './src/planner.js'
 import { compileScenario } from './src/scenario.js'
-import { buildInterventions, prepareSingleIntervention, finalizeInterventionRun, diffPreflightIssues } from './src/counterfactual.js'
-import { defaultFlipParams, applyParamValue, checkMassNoEffect, searchParameterFlips } from './src/flip-search.js'
+import { buildInterventions, prepareSingleIntervention, finalizeInterventionRun } from './src/counterfactual.js'
+import { defaultFlipParams, applyParamValue, searchParameterFlips } from './src/flip-search.js'
 import { computeParallelReplay } from './src/compare-replay.js'
 import { detectUnsupportedPhysics } from './src/scene-writers.js'
 import { splitPromptSentences } from './src/coverage.js'
@@ -61,8 +62,6 @@ function withSim(world, use) {
   const sim = new Simulation(world, assets, new Map(world.items.map(o => [o.id, createView(o, assets)])))
   try { return use(sim) } finally { sim.free() }
 }
-const compileGoal = (h, world = h.world, actor = h.actor, text = h.goal) =>
-  compileScenario(text, { engine: 'rapier', world, actor, ...(h.goalChecks ? { goalChecks: h.goalChecks } : {}) }).goal
 function frozenWorld(world, actor, goal) {
   return withSim(world, sim => Object.assign(freeze(sim, world, actor), { goal }))
 }
@@ -436,22 +435,18 @@ function intervention(h, change) {
   return make(p.label, `${p.baseline} → ${change.value} ${p.unit}`, w => { const next = applyParamValue(world, actor, p, change.value); for (const k of Object.keys(w)) delete w[k]; Object.assign(w, next) })
 }
 
-// These app functions read the goal as English. When the assistant wrote goal_checks the sentence may
-// not parse, so give them a goal that does and score with the real one.
-const readable = h => h.goalChecks ? 'Travel 1 m' : h.goal
-
 export async function whatIf(h, launch, change) {
   await ready()
   const a = action(launch), seconds = launch?.seconds ?? h.seconds, iv = intervention(h, change)
   const base = frozenWorld(h.world, h.actor, h.compiledGoal)
   const before = [1, 2, 4].map(s => simulate(base, a, seconds, false, s)), was = passes(before)
-  const prep = prepareSingleIntervention(h.world, h.actor, readable(h), { goal: h.compiledGoal }, iv, [], assets, preflightRapier(h.world, { tol: .005 }))
+  const prep = prepareSingleIntervention(h.world, h.actor, h.goal, { goal: h.compiledGoal }, iv, [], assets, preflightRapier(h.world, { tol: .005 }))
   const out = { change: iv.label + ': ' + (prep.done ? prep.result.summary : prep.summary), before: { rates: was, agrees: agree(was), tests: tests(before[0]), contacts: contacts(h, before[0]) } }
   if (prep.done) return { ...out, status: prep.result.status, possible: false, reason: prep.result.reason }
   const actor = prep.modWorld.items.findIndex(o => o.id === h.world.items[h.actor].id)
   if (h.goalChecks) {
-    // Checks name parts by id, so they survive a removed part. Indices would not.
-    try { prep.modFrozen.goal = compileGoal(h, prep.modWorld, actor) }
+    // Compiled rules hold part numbers, which shift when a part is removed. Checks name parts by id.
+    try { prep.modFrozen.goal = compileScenario(h.goal, { engine: 'rapier', world: prep.modWorld, actor, goalChecks: h.goalChecks }).goal }
     catch (e) { return { ...out, status: 'INVALIDATED', possible: false, reason: 'The goal cannot be checked in the changed world: ' + e.message } }
   }
   const after = [1, 2, 4].map(s => simulate(prep.modFrozen, a, seconds, false, s)), is = passes(after)
@@ -460,7 +455,7 @@ export async function whatIf(h, launch, change) {
     origTouchedMovable: before[0].hits.some(([i]) => i !== h.actor && h.world.items[i].dynamic),
   })
   const same = change.kind === 'move' && h.world.items[partIndex(h, change.part)].name // already apart at the start
-  const cmp = computeParallelReplay(h.world, prep.modWorld, h.actor, readable(h), a, seconds)
+  const cmp = computeParallelReplay(h.world, prep.modWorld, h.actor, h.goal, a, seconds)
   return {
     ...out, possible: true, status: done.status, noOp: done.noOp, noEffect: done.noEffectReason,
     after: { rates: is, agrees: agree(is), tests: tests(after[0]), contacts: contacts({ world: prep.modWorld }, after[0]) },
@@ -477,57 +472,6 @@ export async function whatIf(h, launch, change) {
 
 export const PROPERTIES = ['gravity', 'mass', 'friction', 'bounce', 'wind', 'obstacle_pos']
 
-// Same grid, bisection and three-rate confirmation as searchParameterFlips, which can only
-// read a goal written in English. Used only when the goal comes from goal_checks.
-function scanWithChecks(h, a, seconds, p, issues) {
-  const at = (value, subs = [1]) => {
-    const world = applyParamValue(h.world, h.actor, p, value)
-    if (p.id === 'obstacle_pos' && diffPreflightIssues(issues, preflightRapier(world, { tol: .006 })).introduced.length) return { unavailable: true }
-    let goal
-    try { goal = compileGoal(h, world) } catch { return { unavailable: true } }
-    const f = frozenWorld(world, h.actor, goal), runs = subs.map(s => simulate(f, a, seconds, false, s))
-    return { pass: Boolean(runs[0].score.pass), rates: passes(runs), path: runs[0].path, hits: runs[0].hits }
-  }
-  const all = [1, 2, 4], base = at(p.baseline, all)
-  const out = { param: p.id, label: p.label, unit: p.unit, baseline: p.baseline, baselinePass: base.pass, baselineRates: base.rates, range: [p.min, p.max], flips: [], smallestFlip: null, noEffectReason: null }
-  if (p.id === 'mass') {
-    const c = checkMassNoEffect(h.world, h.actor, base, at(Math.min(p.max, Math.max(p.min, p.baseline * 2))))
-    if (c.noEffect) return { ...out, status: 'NO_EFFECT', noEffectReason: c.reason }
-  }
-  const grid = new Set([p.baseline])
-  for (let i = 0; i < 17; i++) grid.add(round(p.min + (p.max - p.min) * i / 16))
-  const samples = [...grid].sort((x, y) => x - y).map(v => ({ v, ...(Math.abs(v - p.baseline) < 1e-6 ? base : at(v)) }))
-  for (let i = 0; i + 1 < samples.length; i++) {
-    const l = samples[i], r = samples[i + 1]
-    if (l.unavailable || r.unavailable || l.pass === r.pass) continue
-    let lo = l.v, hi = r.v
-    for (let k = 0; k < 8 && hi - lo > p.tol; k++) {
-      const mid = (lo + hi) / 2, m = at(mid)
-      if (m.unavailable) break
-      if (m.pass === l.pass) lo = mid; else hi = mid
-    }
-    const sure = (e, want) => !e.unavailable && e.rates.every(x => x === want)
-    const step = Math.max(p.tol * 1.5, (hi - lo) * 2, (p.max - p.min) * .015)
-    const widen = (from, dir, want) => {
-      let e = at(from, all), v = from
-      for (let k = 1; k <= 5 && !sure(e, want); k++) {
-        const c = Math.max(p.min, Math.min(p.max, from + dir * k * step)), t = at(c, all)
-        if (!t.unavailable) { v = c; e = t }
-      }
-      return { v, ok: sure(e, want), rates: e.rates }
-    }
-    const L = widen(lo, -1, l.pass), H = widen(hi, 1, r.pass), band = L.v !== lo || H.v !== hi || !L.ok || !H.ok
-    const flipValue = round(l.pass !== base.pass ? L.v : H.v), delta = round(flipValue - p.baseline)
-    out.flips.push({
-      lo: round(L.v), hi: round(H.v), flipValue, delta, absDelta: Math.abs(delta), passLo: l.pass, passHi: r.pass,
-      leftRates: L.rates, rightRates: H.rates, confirmed3Rate: !band, rateDisagreementBand: band ? [round(L.v), round(H.v)] : null, confirmedBothOuter: L.ok && H.ok,
-    })
-  }
-  out.flips.sort((x, y) => x.absDelta - y.absDelta)
-  out.smallestFlip = out.flips[0] ?? null
-  return { ...out, status: !out.flips.length ? 'NO_FLIP_IN_RANGE' : out.smallestFlip.confirmed3Rate ? 'FLIP_FOUND' : 'FLIP_BAND' }
-}
-
 // Smallest tested change of each property that turns a pass into a fail, or the reverse.
 export async function flip(h, launch, property, { limit = 600, onProgress = null } = {}) {
   await ready()
@@ -543,8 +487,7 @@ export async function flip(h, launch, property, { limit = 600, onProgress = null
     const t = now()
     // A property takes one uninterrupted scan. Skip it if the last ones suggest it would run over.
     if (results.length && t - begin + slowest > limit * 1000) { untested.push(p.id); continue }
-    results.push(h.goalChecks ? scanWithChecks(h, a, seconds, p, issues)
-      : searchParameterFlips(h.world, h.actor, h.goal, a, seconds, p, assets, { basePreflightIssues: issues }))
+    results.push(searchParameterFlips(h.world, h.actor, h.goal, a, seconds, p, assets, { basePreflightIssues: issues }))
     slowest = Math.max(slowest, now() - t)
     onProgress?.(i + 1, params.length)
   }
@@ -553,16 +496,19 @@ export async function flip(h, launch, property, { limit = 600, onProgress = null
 
 // ---------- plan ----------
 
-// Several pushes in a row. src/plan-search.js is being written separately; use it when it is there.
+// Search modules that may not be in this build yet. Null when the file or the function is missing.
+export async function optional(file, name) {
+  const url = new URL('./src/' + file, import.meta.url)
+  if (!existsSync(url)) return null
+  const mod = await import(url)
+  return typeof mod[name] === 'function' ? mod[name] : null
+}
+
+// Several pushes in a row, for goals one push cannot reach.
 export async function plan(h, options = {}) {
   await ready()
-  let mod
-  try { mod = await import('./src/plan-search.js') } catch (e) {
-    if (e.code === 'ERR_MODULE_NOT_FOUND' && /plan-search/.test(e.message)) return { available: false }
-    throw e
-  }
-  if (typeof mod.planPushes !== 'function') return { available: false }
-  return { available: true, ...await mod.planPushes(h.world, h.compiledGoal, { ...options, assets }) }
+  const planPushes = await optional('plan-search.js', 'planPushes')
+  return planPushes ? { available: true, ...await planPushes(h.world, h.compiledGoal, { ...options, assets }) } : { available: false }
 }
 
 // ---------- hand over to the app ----------
