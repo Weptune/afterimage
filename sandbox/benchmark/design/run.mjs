@@ -18,7 +18,8 @@ const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i<0?f
 const only=arg('only'),seed=Number(arg('seed',1)),maxSims=Number(arg('sims',1500)),budgetMs=1000*Number(arg('seconds',30))
 const withRandom=!process.argv.includes('--no-random')
 const here=fileURLToPath(new URL('.',import.meta.url))
-const git=(...a)=>execFileSync('git',a,{cwd:here}).toString().trim()
+// COMMIT names the revision when running from a git archive, where there is no repository.
+const git=(...a)=>process.env.COMMIT?(a[0]==='status'?'':process.env.COMMIT):execFileSync('git',a,{cwd:here}).toString().trim()
 await initPhysics()
 
 // Kept apart from the search code so a shared bug cannot mark its own homework.
