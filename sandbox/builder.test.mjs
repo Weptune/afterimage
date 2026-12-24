@@ -392,11 +392,41 @@ try{
   await page.click('#buildCopyAi')
   const copiedAi=await page.getAttribute('#buildCopyAi','data-last-copied')
   assert.match(copiedAi||'',/afterimage-scene/i,'Copy instructions for any AI assistant must include the schema and examples')
-  // 2) "Start from an example" dropdown loads editable afterimage-scene JSON and passes live 2 s settle!
+  // 2) "Start from an example" dropdown loads editable afterimage-scene JSON (standalone -> unchecked, never green "built: Pasted")!
   await page.selectOption('#buildSceneExamples','basketball_hoop')
   await page.waitForFunction(()=>document.querySelector('#buildSettleStatus')?.textContent.includes('Preflight & 2 s settle'),null,{timeout:15000})
   assert.equal(await page.isDisabled('#buildRun'),false,'Example JSON passing 2 s settle must enable Build & search')
-  assert.match(await page.innerText('#buildCoverage'),/built:/i,'Coverage chips must be visible in Builder')
+  assert.match(await page.innerText('#buildCoverage'),/Not compared with a description/i,'Standalone example JSON must say Not compared with a description')
+  // 3) Review-6 Commit 1 browser repro:
+  //    a) Build valid scene, then type giraffe prompt -> error appears AND old coverage chips are cleared!
+  await page.fill('#worldText','A red ball, a 2 m tall wall 4 m away and a blue target 4 m beyond the wall. Hit the target without touching the wall.')
+  await page.waitForFunction(()=>document.querySelector('#buildCoverage')?.textContent.includes('red ball')&&document.querySelector('#buildSettleStatus')?.textContent.includes('Preflight & 2 s settle'),null,{timeout:15000})
+  await page.fill('#worldText','A room with a doorway, a ball, a target and a giraffe. Hit the giraffe.')
+  await page.waitForSelector('#buildError:not([hidden])')
+  assert.equal(await page.isHidden('#buildCoverage'),true,'Failed build must clear stale coverage chips from previous scene')
+  //    b) Paste fenced assistant JSON with only ball+target -> sentence stays above JSON, giraffe/doorway/goal flagged, Build & search BLOCKED, repair prompt includes giraffe!
+  const badAssistantReply='Sure! Here is a scene:\n```json\n'+JSON.stringify({
+    format:'afterimage-scene',version:1,name:'Ball and target',actor:'ball',goal:'Hit the target',
+    parts:[
+      {id:'ball',kind:'ball',name:'Ball',pos:[-3,0.4,0],radius:0.4,dynamic:true,mass:2},
+      {id:'target',kind:'box',name:'Target',pos:[3,0.7,0],size:[0.8,1.4,1.4]},
+    ],
+  })+'\n```\nEnjoy!'
+  await page.fill('#worldText',badAssistantReply)
+  await page.waitForFunction(()=>!document.querySelector('#buildRequestBanner')?.hidden&&document.querySelector('#buildSettleStatus')?.textContent.includes('Preflight & 2 s settle'),null,{timeout:15000})
+  assert.equal(await page.isHidden('#buildRequestBanner'),false,'Original user sentence must stay visible above pasted JSON')
+  assert.match(await page.innerText('#buildRequestText'),/giraffe/i)
+  const pasteCovTxt=await page.innerText('#buildCoverage')
+  assert.match(pasteCovTxt,/not understood:.*giraffe/i,'Coverage must flag missing giraffe')
+  assert.match(pasteCovTxt,/not understood:.*Goal:/i,'Coverage must flag changed goal')
+  assert.equal(await page.isDisabled('#buildRun'),true,'Missing giraffe / changed goal must block Build & search until accepted')
+  await page.click('#buildCopyRepair')
+  const giraffeRep=await page.getAttribute('#buildCopyAi','data-last-copied')
+  assert.match(giraffeRep||'',/giraffe/i,'Repair prompt must include missing giraffe')
+  assert.match(giraffeRep||'',/Goal changed/i,'Repair prompt must include changed goal')
+  //    c) Assistant refusal JSON shows refusal reason cleanly (never "Unknown blueprint field")
+  await page.fill('#worldText','```json\n{"refused": true, "reason": "Water buoyancy is unsupported."}\n```')
+  await page.waitForFunction(()=>document.querySelector('#buildError')?.textContent.includes('Assistant refused: Water buoyancy'),null,{timeout:10000})
   await page.keyboard.press('Escape')
   assert.equal(await page.innerText('#title'),oldTitle)
   assert.equal(await page.inputValue('#editorGoal'),previous)

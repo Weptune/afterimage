@@ -505,6 +505,10 @@
           <button type="button" id="buildModeJson" aria-pressed="false">Blueprint JSON</button>
         </div>
       </div>
+      <div id="buildRequestBanner" class="reqBanner" hidden>
+        <span><b>Your request:</b> <span id="buildRequestText"></span></span>
+        <button type="button" id="buildClearRequest" class="outline" title="Stop comparing pasted JSON against this sentence">Clear</button>
+      </div>
       <textarea id="worldText" rows="5" maxlength="16000" spellcheck="false" placeholder="A room with a doorway, a moving barrier, a red ball and a blue target. Hit the target."></textarea>
       <div class="buildAiBar">
         <button type="button" id="buildCopyAi" class="outline" title="Copy the afterimage-scene schema, relations, 3 example scenes, and your sentence to paste into ChatGPT, Claude, Gemini, or any local assistant">Copy instructions for any AI assistant</button>
