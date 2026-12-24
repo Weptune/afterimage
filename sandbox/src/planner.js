@@ -32,6 +32,32 @@ function aimPoints(world,goal){
       }
       continue
     }
+    if(r.kind==='crossGap'){
+      const ax=r.axis??0,dir=r.dir??1
+      const farCoord=dir>=0?(Math.max(r.gapMin,r.gapMax)+.8):(Math.min(r.gapMin,r.gapMax)-.8)
+      const cx=ax===0?farCoord:origin[0], cz=ax===2?farCoord:origin[2]
+      const x=cx-origin[0], y=(r.groundY??0)+1.2-origin[1], z=cz-origin[2]
+      result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
+      continue
+    }
+    if(r.kind==='offSupport'||r.kind==='onSurface'){
+      const focusIdx=r.subject!==goal.actor?r.subject:(typeof r.surface==='number'?r.surface:r.support)
+      if(focusIdx!=null&&world.items[focusIdx]){
+        const item=world.items[focusIdx]
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
+    if(r.kind==='afterEvent'){
+      for(const idx of [r.subject,r.target]){
+        const item=world.items[idx]
+        if(!item)continue
+        const [x,y,z]=item.pos.map((v,j)=>v-origin[j])
+        result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:item.vel,dynamic:item.dynamic})
+      }
+      continue
+    }
     const ids=r.kind==='chain'&&r.via!=null?[r.via,...(r.targets||[])]:(r.targets||(r.target==null?[]:[r.target]))
     const points=ids.map(i=>{
       const item=world.items[i]
