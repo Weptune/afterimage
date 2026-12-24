@@ -195,18 +195,26 @@ function claimFix(c, scene, actorId) {
   return 'Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence.'
 }
 
-function claimProblems(rep, scene, actorId) {
+// Reads the report loosely: a claim is true, false, or one the checker says it could not check.
+export const claimState = c => c.ok ? 'yes' : /not.?checked|unchecked/i.test(c.status ?? '') ? 'not checked' : 'no'
+const reasonsOf = c => (c.reasons ?? []).map(r => typeof r === 'string' ? r : r?.text ?? r?.detail ?? JSON.stringify(r))
+
+export function claimProblems(rep, scene, actorId) {
+  const claims = rep.claims ?? [], words = [...new Set([...rep.uncoveredNumbers ?? [], ...rep.uncoveredWords ?? []])]
   if (!rep.hasClaims) return [{
-    kind: 'no_claims',
+    kind: 'no_claims', uncovered: words,
     fix: 'Add a "claims" list that quotes each phrase of the sentence and names the parts, count, size, distance or relation that satisfy it.',
-    uncovered: rep.uncoveredWords.concat(rep.uncoveredNumbers.filter(n => !rep.uncoveredWords.includes(n))),
   }]
-  const out = rep.claims.filter(c => !c.ok).map(c => ({
-    kind: 'claim', phrase: c.phrase, parts: c.partIds?.slice(0, 6), measured: c.reasons.join('; '),
-    fix: claimFix(c, scene, actorId),
+  const out = claims.filter(c => claimState(c) === 'no').map(c => ({
+    kind: 'claim', phrase: c.phrase, parts: c.partIds?.slice(0, 6), measured: reasonsOf(c).join('; '),
+    fix: claimFix({ ...c, reasons: reasonsOf(c) }, scene, actorId),
   }))
-  const words = [...new Set([...rep.uncoveredNumbers, ...rep.uncoveredWords])]
   if (words.length) out.push({ kind: 'uncovered', words, fix: 'Quote these words in a claim that measures them. If the scene has nothing for them, build it.' })
+  // Never ready while the app itself holds the scene back.
+  if (rep.hasUnbuilt && !out.length && !rep.goalContradictions?.length) out.push({
+    kind: 'not_checked', words: claims.filter(c => claimState(c) === 'not checked').map(c => c.phrase), measured: rep.summary,
+    fix: 'Afterimage could not check this. Show it to the user and let them decide.',
+  })
   return out
 }
 
@@ -263,7 +271,7 @@ export async function build(scene, sentence) {
   const problems = (await settle(world, plan.expectMotionIds)).slice(0, 12).map(i => settleProblem(i, world))
   problems.push(...claimProblems(claimReport, spec, world.items[plan.actor].id))
   const asked = splitPromptSentences(sentence).goalText
-  for (const text of claimReport.goalContradictions) problems.push({
+  for (const text of claimReport.goalContradictions ?? []) problems.push({
     kind: 'goal', measured: text,
     fix: /^Goal changed/.test(text) ? `Copy the user's goal word for word: "goal": ${JSON.stringify(asked)}.` : 'Change goal_checks so they test what the goal says. Never change the goal.',
   })
@@ -272,6 +280,7 @@ export async function build(scene, sentence) {
   if (unsupported) problems.push({ kind: 'unsupported', fix: unsupported.reason + ' Tell the user. Do not stand in something else without their agreement.' })
 
   const notes = [...(claimReport.remarks ?? [])]
+  for (const c of claimReport.claims ?? []) if (claimState(c) === 'not checked') notes.push(`Not checked, tell the user: "${c.phrase}" ${reasonsOf(c).join('; ')}`.trim())
   if (!asked) notes.push(`The sentence has no separate goal sentence, so nothing confirms that the user wants "${plan.goal}". Ask them.`)
   const ignored = ignoredFields(spec)
   if (ignored.length) notes.push('Ignored unknown fields: ' + list(ignored.slice(0, 10)))

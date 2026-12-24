@@ -12,7 +12,7 @@ import { defaultFlipParams, searchParameterFlips } from './src/flip-search.js'
 import { runSettleTest } from './src/scene-ir.js'
 import { readDocument } from './src/document.js'
 import { HANDWRITTEN_SCENES } from './src/scene-examples-15.js'
-import { build, search, whatIf, flip, plan, replay, worldFile, safeScene, LIMITS } from './engine.mjs'
+import { build, search, whatIf, flip, plan, replay, worldFile, safeScene, claimProblems, LIMITS } from './engine.mjs'
 
 await initPhysics()
 const assets = new Map(), LAUNCHES = 32
@@ -154,6 +154,14 @@ assert.equal(good.ok, true, JSON.stringify(good.problems))
   assert((await wrong({}, 'A ball, a fence and a crate 6 m away in water. Hit the crate without touching the fence.')).some(p => p.kind === 'unsupported'))
   const typo = await build(crate({ parts: parts.map(p => p.id === 'ball' ? { ...p, friciton: .2 } : p) }), sentence)
   assert(typo.notes.some(n => /ball\.friciton/.test(n)))
+}
+
+// A checker that answers "not checked" must not read as true, and must not read as a fault in the scene.
+{
+  const claims = [{ phrase: 'a ball in front of it', ok: false, status: 'not checked', reasons: ['cannot measure'] }]
+  const held = claimProblems({ hasClaims: true, hasUnbuilt: true, claims, summary: '1 not checked' }, {}, 'ball')
+  assert.deepEqual([held.length, held[0].kind, held[0].words], [1, 'not_checked', ['a ball in front of it']])
+  assert.deepEqual(claimProblems({ hasClaims: true, hasUnbuilt: false, claims }, {}, 'ball'), [])
 }
 
 // ---------- 5. Untrusted input ----------

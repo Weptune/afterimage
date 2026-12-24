@@ -36,7 +36,7 @@ const ops = {
       out.launched = h.world.items[h.actor].id
       out.parts = h.world.items.length
       if (detail) {
-        out.measured = b.claims.claims.filter(c => c.ok).slice(0, 40).map(c => c.summary)
+        out.measured = (b.claims.claims ?? []).filter(c => c.ok).slice(0, 40).map(c => c.summary)
         out.layout = h.world.items.slice(0, 60).map(o => `${o.id} | ${o.name} | ${o.kind.toLowerCase()} | centre [${o.pos.map(v => n(v))}] | size [${o.size.map(v => n(v))}]${o.dynamic ? ` | moves, ${o.mass} kg` : ''}`)
         if (h.world.items.length > 60) out.layout.push(`and ${h.world.items.length - 60} more`)
       }
