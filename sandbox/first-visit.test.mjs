@@ -76,6 +76,11 @@ try{
   const works=await page.getAttribute('.whatIf>p','data-ok')==='true'
   assert.equal(await v.text('cfReplayModTag'),works?'PASS':'FAIL')
   await page.click('#cfClose')
+  // Bigger tools open over the result they are about.
+  await page.locator('#answerToolList button').filter({hasText:'What should I change?'}).click()
+  assert.match(await v.text('designHost'),/Knock over all the dominoes/)
+  await page.keyboard.press('Escape')
+  assert(await page.isVisible('#answer'),'Closing a tool returns to the answer')
   // The full list is still there, and so is the way back.
   await page.click('#answerAll')
   assert(await page.isVisible('#resultList .choose >> nth=0'))
@@ -113,7 +118,8 @@ try{
   await page.fill('#answerText',reply(1))
   await page.waitForSelector('#buildCopyRepair:not([hidden])')
   const row=page.locator('#buildCoverage .claimRow.no').first()
-  assert.equal(await row.locator('q').innerText(),'A crate 5 m from a ball')
+  const words=await row.locator('q').innerText()
+  assert(/5 m/.test(words)&&sentence.includes(words),'The problem must quote the sentence: '+words)
   assert.match(await row.locator('span').innerText(),/3\.5|3\.50/)
   assert(await page.isDisabled('#buildRun'))
   assert.equal(await page.locator('#builder .primary:visible:enabled').count(),1,'One obvious next action')
@@ -219,7 +225,7 @@ try{
   assert(await fits(),'The answer must fit a phone')
   assert.equal(await page.inputValue('#seek'),'0')
   // Every control on the way has a name.
-  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#front button,#builder :is(button,input,textarea,select),#labs :is(a,button),#answer button,#tool button')]
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#front button,#builder :is(button,input,textarea,select),#labs :is(a,button),#answer button,#designDialog button')]
     .filter(n=>!(n.textContent.trim()||n.getAttribute('aria-label')||n.labels?.length)).map(n=>n.outerHTML.slice(0,90))),[])
   await page.click('#answerAll')
   assert(await fits(),'The full result list must fit a phone')

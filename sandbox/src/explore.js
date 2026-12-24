@@ -12,6 +12,7 @@ import { defaultAlternativeObjectives,prepareObjectiveComparison,buildObjectiveE
 import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
 import { findFirstContactDifference } from './compare-replay.js'
 import { ParallelStage3D } from './parallel-view3d.js'
+import { setupDesignPanel } from './design-panel.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
 import { preflightRapier } from './preflight.js'
@@ -128,6 +129,9 @@ export class Explorer {
       else this.pick(original,true)
     }
     $('openCf').onclick=()=>this.openCounterfactual()
+    $('openDesign').onclick=()=>this.openDesign()
+    $('designClose').onclick=()=>$('designDialog').close()
+    $('designDialog').onclose=()=>this.design?.stop()
     $('cfClose').onclick=()=>{this.cancelCf();$('cfDialog').close()}
     $('cfDialog').oncancel=()=>this.cancelCf()
     $('cfTabGoals').onclick=()=>this.setCfTab('goals')
@@ -594,6 +598,7 @@ export class Explorer {
     $('matches').textContent=items.length
     $('baseline').disabled=!this.rows.some(r=>r.id===0)
     $('openCf').disabled=this.active||!this.prompt.goal||this.rows.length<2
+    $('openDesign').disabled=this.active||!this.prompt.goal||!this.chosen
     $('ghost').disabled=$('baseline').disabled
     $('ranking').querySelector('[value=deviation]').disabled=$('baseline').disabled&&this.rows.length>0
     if(this.prompt.goal&&!this.rows.length)this.prompt.results([])
@@ -719,6 +724,24 @@ export class Explorer {
     this.pose(Math.min(end,this.frame+Math.max(0,time-this.last)*.06*val('replayRate')))
     this.last=time
     if(this.frame>=end)this.play(false)
+  }
+  openDesign(){
+    if(this.design)this.design.refresh()
+    else this.design=setupDesignPanel($('designHost'),{
+      get:()=>({world:this.world,actor:val('actor'),goal:$('goalText').value,seconds:val('horizon'),assets:this.app.assets,
+        launch:this.chosen&&{id:this.chosen.id,vel:[...this.chosen.vel]}}),
+      worker:()=>this.cfWorker(),
+      // Keep the launch as the object's own velocity, so the new world opens with it.
+      apply:world=>{
+        const actor=world.items[val('actor')],goal=$('goalText').value,horizon=val('horizon')
+        actor.vel=[...this.chosen.vel]
+        $('designDialog').close()
+        this.replan(world,goal,{actorId:actor.id,horizon})
+        toast('Change applied. Go back to the editor and press Undo to restore.')
+      },
+      undo(){}
+    })
+    $('designDialog').showModal()
   }
   cancelCf(){
     this.cfJobId++
@@ -1404,6 +1427,8 @@ export class Explorer {
   }
   free(){
     this.cancelCf()
+    this.design?.free()
+    this.design=null
     if(this.cfStage3d){this.cfStage3d.dispose();this.cfStage3d=null}
     if(this.cfWorkerUrl){URL.revokeObjectURL(this.cfWorkerUrl);this.cfWorkerUrl=null}
     this.proposalRequest?.abort()

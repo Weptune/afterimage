@@ -178,7 +178,8 @@ export function setupBuilder(apply){
     edit.disabled=!ready
     run.disabled=!ready||needsChecks||(needsAccept&&!acceptChk?.checked)||(needsConfirmChecks&&!confirmChecksChk?.checked)
     $('buildPlain').textContent=!plan?'':settleState==='checking'?'Checking that nothing moves before the throw…':
-      needsChecks||needsAccept?'':needsConfirmChecks?'Your assistant wrote the test below. Check that it matches what you asked.':'Ready.'
+      needsChecks||needsAccept?'':plan.claimReport?.notChecked.length&&!needsConfirmChecks?'Ready, but Afterimage could not check everything. Step 2 lists what.':
+      needsConfirmChecks?'Your assistant wrote the test below. Check that it matches what you asked.':'Ready.'
     syncSteps()
   }
   function clearCoverageUi(){
@@ -206,12 +207,14 @@ export function setupBuilder(apply){
         if(c.ok)good.push(c.phrase)
         else bad.push(problem(c.phrase,plainly(c.reasons.join('. '))))
       }
-      // Words inside a phrase that already failed would only repeat it.
-      const failed=claimRep.claims.filter(c=>!c.ok).map(c=>c.phrase.toLowerCase()).join(' ')
-      const left=[...new Set([...claimRep.uncoveredNumbers,...claimRep.uncoveredWords])].filter(w=>!failed.includes(w.toLowerCase()))
-      if(left.length)bad.push(problem(left.join(', '),claimRep.hasClaims?'The answer does not account for this.':'Nothing shows that this is in the scene.'))
+      const left=[...new Set([...claimRep.uncoveredNumbers,...claimRep.uncoveredWords])]
+      if(left.length)bad.push(problem(left.join(', '),'Nothing shows that this is in the scene.'))
       for(const g of claimRep.goalContradictions)bad.push(problem(claimRep.goalText,plainly(g)))
-      for(const c of cov.items)if(c.status==='assumed')notes.push(problem('',c.text,'assumed'))
+      const goal=claimRep.goalCheck
+      if(claimRep.hasClaims)for(const c of claimRep.unchecked)notes.push(problem(c.phrase,'Not checked: '+c.reasons.join('. '),'unchecked'))
+      if(goal.status==='unchecked'&&!plan?.needsGoalChecks)notes.push(problem(claimRep.goalText,'Not checked: '+goal.detail,'unchecked'))
+      if(goal.status==='none')notes.push(problem('','Your sentence has no goal. The answer chose: '+goal.lines.join(', ')+'.','assumed'))
+      for(const r of claimRep.remarks)notes.push(problem('',r,'assumed'))
     }else for(const c of cov?.items??[]){
       if(c.status==='built')good.push(c.text)
       else if(c.status==='assumed')notes.push(problem('','Assumed: '+c.text,'assumed'))

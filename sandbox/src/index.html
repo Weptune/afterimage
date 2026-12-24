@@ -422,6 +422,7 @@
     <h2 id="answerTitle" role="status"></h2>
     <p id="answerAsk"></p>
     <progress id="answerProgress" max="1" value="0" aria-label="Throws tried" hidden></progress>
+    <button id="answerGo" class="primary" hidden>Find a way</button>
     <ul id="answerChecks"></ul>
     <p id="answerCount"></p>
     <div id="whatIf" hidden>
@@ -467,6 +468,7 @@
   <div id="resultSummary"></div>
   <div id="resultList"></div>
   <button class="outline" id="openCf" disabled>What if…</button>
+  <button class="outline" id="openDesign" disabled>What should I change?</button>
   <button class="outline" id="baseline" disabled>Compare original launch</button>
 </aside>
 <aside class="mj" id="mjMonitor">
@@ -648,9 +650,9 @@
   </ul>
   <p class="note">More search methods, including learned ones, are under Explore, in “Search method”.</p>
 </dialog>
-<dialog id="tool" aria-labelledby="toolTitle">
-  <div class="heading"><h2 id="toolTitle"></h2><button id="toolClose" aria-label="Close"><i data-icon="X"></i></button></div>
-  <div id="toolHost"></div>
+<dialog id="designDialog" aria-label="What should I change?">
+  <button id="designClose" aria-label="Close"><i data-icon="X"></i></button>
+  <div id="designHost"></div>
 </dialog>
 <dialog id="cfDialog" aria-labelledby="cfTitle">
   <div class="cfHead">
