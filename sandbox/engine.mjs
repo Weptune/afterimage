@@ -205,6 +205,8 @@ export function claimProblems(rep, scene, actorId) {
     kind: 'no_claims', uncovered: words,
     fix: 'Add a "claims" list that quotes each phrase of the sentence and names the parts, count, size, distance or relation that satisfy it.',
   }]
+  // Words the app cannot measure are passed on as notes. They are not faults in the scene.
+  if (rep.state === 'partly_checked') return []
   const out = claims.filter(c => claimState(c) === 'no').map(c => ({
     kind: 'claim', phrase: c.phrase, parts: c.partIds?.slice(0, 6), measured: reasonsOf(c).join('; '),
     fix: claimFix({ ...c, reasons: reasonsOf(c) }, scene, actorId),
@@ -280,7 +282,7 @@ export async function build(scene, sentence) {
   if (unsupported) problems.push({ kind: 'unsupported', fix: unsupported.reason + ' Tell the user. Do not stand in something else without their agreement.' })
 
   const notes = [...(claimReport.remarks ?? [])]
-  for (const c of claimReport.claims ?? []) if (claimState(c) === 'not checked') notes.push(`Not checked, tell the user: "${c.phrase}" ${reasonsOf(c).join('; ')}`.trim())
+  for (const c of claimReport.unchecked ?? (claimReport.claims ?? []).filter(c => claimState(c) === 'not checked')) notes.push(`Not checked, tell the user: "${c.phrase}" ${reasonsOf(c).join('; ')}`.trim())
   if (!asked) notes.push(`The sentence has no separate goal sentence, so nothing confirms that the user wants "${plan.goal}". Ask them.`)
   const ignored = ignoredFields(spec)
   if (ignored.length) notes.push('Ignored unknown fields: ' + list(ignored.slice(0, 10)))

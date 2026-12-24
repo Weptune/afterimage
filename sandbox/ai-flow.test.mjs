@@ -210,7 +210,7 @@ try {
       const confirmReady = !wantConfirm || document.querySelector('#buildConfirmChecksWrap')?.hidden === false
       return ok && noRed && noNeeds && confirmReady
     }, sc.needsConfirmChecks, { timeout: 20000 })
-    assert.equal(await page.locator('#buildRequestText u.uncovWord').count(), 0, `${sc.id}: fixed scene must have 0 underlined uncovered words`)
+    assert.equal(await page.locator('#buildRequestText u.uncovWord:not(.notChecked)').count(), 0, `${sc.id}: fixed scene must have no words that do not match`)
 
     // 6. Confirm assistant goal_checks if present (Click #3), then Build & search (Click #4 or #3)
     if (sc.needsConfirmChecks) {
