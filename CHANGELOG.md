@@ -12,7 +12,8 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - New layouts include rooms with doorways, mazes, domino runs, ramps with rails and walls that move back and forth. **Reroll** gives another layout from a new seed, and the same seed gives the same layout.
 - The world is checked before the search. Afterimage looks for overlapping objects and runs it for 2 seconds to see whether anything falls, tips or drifts.
 - When it cannot build or check part of your request, it says which part. It does not swap in a different goal.
-- It refuses fluids, fire, cloth, ropes, soft objects and breaking, and says so.
+- Scene files and examples support ropes, springs, breakable links, water volumes, conveyor belts, magnets, launch pads and triggers. Water models buoyancy and drag. Free-flowing liquids, fire, cloth and deformable objects remain unsupported.
+- The experimental contact predictor in sandbox/worldmodel/ is research code. The editor uses physics search by default. No trained weights or held-out performance claims are included for this predictor.
 
 ### Use your own AI assistant
 

@@ -28,13 +28,13 @@ export function openPlan(ex,done=()=>{}){
   $('answerCount').textContent='Trying two and three pushes in a row. This can take a minute.'
   $('answerProgress').hidden=false
   $('answerProgress').value=0
-  const end=()=>{
+  const end=preview=>{
     if(live!==job)return
     const shown=current()
     stopPlan()
     if(!shown)return
     $('answerProgress').hidden=true
-    done()
+    done(Boolean(preview))
   }
   stop.onclick=()=>{
     $('answerTitle').textContent='Stopped looking'
@@ -81,7 +81,7 @@ export function openPlan(ex,done=()=>{}){
       ex.pose(0)
       ex.play(true)
     }
-    end()
+    end(row)
   }
   worker.postMessage({plan:{world:structuredClone(ex.world),goal:structuredClone(goal),assets:ex.app.assets,options:{maxPushes:3,seconds:60}}})
 }

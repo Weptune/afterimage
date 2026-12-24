@@ -25,6 +25,14 @@ try{
   // The replay really ends at the target.
   await page.waitForFunction(()=>+document.querySelector('#seek').value===+document.querySelector('#seek').max)
   await page.screenshot({path:out('plan-view-end.png')})
+  assert.equal(await page.isVisible('#answerTools'),false)
+  assert.match(await page.innerText('#answerAll'),/Return to single throws/)
+  await page.click('#answerAll')
+  await page.waitForFunction(()=>!document.querySelector('#watch').disabled &&
+    +document.querySelector('#seek').max===60*Number(document.querySelector('#horizon').value))
+  await page.click('#answerBack')
+  assert.equal(await page.innerText('#answerTitle'),'No way found yet')
+  assert(await page.getByRole('button',{name:/What should I change/}).isVisible())
   assert.deepEqual(errors,[])
   console.log('Plan view passed: '+title+'. '+count)
-}catch(e){await page.screenshot({path:'/home/claude/swarm/shots/plan-fail.png'}).catch(()=>{});console.log('TITLE',await page.innerText('#answerTitle').catch(()=>''),'|',await page.innerText('#answerCount').catch(()=>''),errors);throw e}finally{await browser.close()}
+}catch(e){await page.screenshot({path:out('plan-fail.png')}).catch(()=>{});console.log('TITLE',await page.innerText('#answerTitle').catch(()=>''),'|',await page.innerText('#answerCount').catch(()=>''),errors);throw e}finally{await browser.close()}

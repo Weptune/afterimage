@@ -14,7 +14,7 @@ import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} fr
 import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
 import {Explorer} from './explore.js'
 import {EFFECT_SCENES} from './scene-examples-effects.js'
-import {openPlan} from './plan-view.js'
+import {openPlan,stopPlan} from './plan-view.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
 import {$,icon,escape} from './ui.js'
@@ -631,6 +631,13 @@ export async function showForecast(plan){
 export function setupAnswers(){
   const body=document.body
   let fresh=false,wide=false,stops=[]
+  const allThrowsLabel=$('answerAll').textContent
+  let planPreview=null
+  function resetPlan(){
+    stopPlan()
+    planPreview=null
+    $('answerAll').textContent=allThrowsLabel
+  }
   const cancel=()=>{for(const stop of stops)stop();stops=[]}
   const after=(name,fn)=>{
     const own=Explorer.prototype[name]
@@ -642,6 +649,7 @@ export function setupAnswers(){
   }
   const short=()=>body.classList.contains('guided')
   function searching(ex){
+    resetPlan()
     cancel()
     $('answer').hidden=!ex.prompt.goal
     $('answerTitle').textContent='Ready to search'
@@ -652,6 +660,7 @@ export function setupAnswers(){
     $('answerProgress').hidden=$('whatIf').hidden=$('answerTools').hidden=true
   }
   function solved(ex,row){
+    resetPlan()
     // A manual sweep has no goal, so there is nothing to answer.
     if(!row.score)return
     $('answerGo').hidden=true
@@ -717,7 +726,16 @@ export function setupAnswers(){
       const b=document.createElement('button')
       b.className='outline'
       b.innerHTML='<b>'+escape(t.title)+'</b><span>'+escape(t.note)+'</span>'
-      b.onclick=()=>{ex.play(false);t.open(ex,()=>offerTools(ex,ok))}
+      b.onclick=()=>{
+        ex.play(false)
+        t.open(ex,preview=>{
+          if(!preview)return offerTools(ex,ok)
+          // Design and export operate on one throw, so first restore its replay.
+          planPreview=ex
+          $('answerTools').hidden=true
+          $('answerAll').textContent='Return to single throws and settings'
+        })
+      }
       return b
     }))
   }
@@ -768,6 +786,7 @@ export function setupAnswers(){
   })
   // Leaving the explorer ends the short view. A new search in a changed world reopens it at once.
   after('free',()=>{
+    resetPlan()
     cancel()
     setTimeout(()=>{if(!body.classList.contains('exploring'))body.classList.remove('guided','guidedOff')},0)
   })
@@ -784,7 +803,12 @@ export function setupAnswers(){
     $('trailMode').onchange?.()
     $(on?'answerBack':'answerAll').focus()
   }
-  $('answerAll').onclick=()=>widen(true)
+  $('answerAll').onclick=()=>{
+    const ex=planPreview
+    resetPlan()
+    widen(true)
+    if(ex)ex.pick(ex.chosen,false)
+  }
   $('answerGo').onclick=()=>$('experiment').requestSubmit()
   $('answerBack').onclick=()=>widen(false)
   $('answerEdit').onclick=()=>{
