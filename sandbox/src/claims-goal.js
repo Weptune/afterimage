@@ -197,11 +197,11 @@ function contradictions(goalText, rules, ctx) {
   const verbs = [
     [/\b(?:knock|tip)(?:s|ed|ing)?\b[^.]*?\b(?:over|down)\b|\btopple/, 'fall over', ['topple', 'offSupport', 'move']],
     [/\b(?:knock|push|get|slide|drop)(?:s|ed|ing)?\b[^.]*?\boff\b/, 'come off its support', ['offSupport', 'onSurface']],
-    [/^(?:hit|strike)\b/, 'be hit', ['hit', 'hitAny', 'hitAll', 'afterEvent']],
+    [/^(?:hit|strike)\b/, 'be hit', ['hit', 'hitAny', 'hitAll', 'afterEvent', 'triggered']],
     [/^(?:land|finish|stop|end|come to rest)\b.*\bon\b/, 'end up on something', ['on', 'onSurface', 'near', 'inside']],
-    [/^(?:stop|finish|end|come to rest|stay)\b/, 'stop or finish somewhere', ['near', 'on', 'onSurface', 'inside', 'avoid', ...(/\baway\b/.test(wanted) ? ['travel'] : [])]],
+    [/^(?:stop|finish|end|come to rest|stay)\b/, 'stop or finish somewhere', ['near', 'on', 'onSurface', 'inside', 'avoid', 'floats', 'sinks', 'stays', ...(/\baway\b/.test(wanted) ? ['travel'] : [])]],
     [/\b(?:jump|fly|leap|go|get|pass)\b.*\bover\b/, 'go over something', ['rise', 'crossGap', 'through', 'hit', 'near', 'on', 'onSurface', 'inside']],
-    [/\binto\b/, 'end up inside or against something', ['inside', 'through', 'hit', 'hitAny', 'hitAll', 'near', 'on', 'onSurface']],
+    [/\binto\b/, 'end up inside or against something', ['inside', 'through', 'hit', 'hitAny', 'hitAll', 'near', 'on', 'onSurface', 'floats', 'sinks', 'triggered', 'afterEvent', ...(/^(?:push|shove|knock|nudge|drive|shift|move)\b/.test(wanted) ? ['move', 'topple', 'offSupport'] : [])]],
     [/\bthrough\b/, 'go through something', ['through']],
   ].find(([re]) => re.test(wanted))
   if (verbs && !has(...verbs[2])) return [...out, `Goal contradiction: something must ${verbs[1]}, but the check only tests "${kinds}".`]
