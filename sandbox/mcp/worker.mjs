@@ -30,7 +30,7 @@ const ops = {
     const out = drop({
       ready: b.ok, name: h?.world.name, problems: b.problems,
       goal: b.goal, checked_as: b.checks, check_written_by: h && (b.checksBy === 'assistant_checks' ? 'you' : b.checksBy === 'parser' ? 'Afterimage' : undefined),
-      claims: b.claims && (b.claims.hasClaims ? `${b.claims.claims.filter(c => c.ok).length} of ${b.claims.claims.length} true` : 'none given'),
+      claims: b.claims && (b.claims.hasClaims ? `${b.claims.claims.filter(c => c.ok).length} of ${b.claims.claims.length} measured facts true` + (b.claims.unchecked?.length ? `, ${b.claims.unchecked.length} not checked` : '') : 'none given'),
       assumed: b.assumptions?.slice(0, 20).map(a => String(a).slice(0, 200)), notes: b.notes,
     })
     if (h) {

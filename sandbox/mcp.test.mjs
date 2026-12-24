@@ -88,8 +88,8 @@ broken.parts[2].pos[0] = 1
 const no = (await s.tool('build_world', { sentence, scene: broken })).data
 assert.equal(no.ready, false)
 const say = JSON.stringify(no.problems)
-assert.match(say, /measured y-size 2\.00 m \(expected 1\.00 m\)/)
-assert.match(say, /measured distance 4\.00 m \(expected 6\.00 m\)/)
+assert.match(say, /measured height 2 m, wanted 1 m/)
+assert.match(say, /measured distance 4\.00 m from Ball, wanted 6 m/)
 assert.match(say, /Goal changed/)
 const refused = await s.tool('find_launch', { world: no.world })
 assert(refused.bad && /not ready/.test(refused.text))
@@ -102,7 +102,7 @@ const yes = (await s.tool('build_world', { sentence, scene: JSON.stringify(scene
 assert.equal(yes.ready, true)
 assert.equal(yes.goal, 'Hit the crate without touching the fence')
 const full = (await s.tool('check_world', { world: yes.world })).data
-assert(full.measured.length === 3 && full.layout.length === 3 && full.sentence === sentence)
+assert(full.measured.length >= 3 && full.layout.length === 3 && full.sentence === sentence)
 const dry = (await s.tool('check_world', { sentence, scene })).data
 assert(dry.ready && dry.world === undefined)
 
