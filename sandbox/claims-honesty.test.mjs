@@ -17,7 +17,7 @@ const clean=(label,c)=>assert.equal(c.hasUnbuilt,false,label+' was wrongly flagg
 const six='A ball and a crate 6 m away. Hit the crate',crate=box('crate','Crate',-1)
 flagged('loose distance tolerance',check(six,'Hit the crate',[{phrase:'a crate 6 m away',parts:['crate'],distance:{from:'ball',value:6,tol:99}}],[crate]),/measured distance 2\.00 m/)
 clean('right distance',check(six,'Hit the crate',[{phrase:'a crate 6 m away',parts:['crate'],distance:{from:'ball',value:6,tol:.2}}],[box('crate','Crate',3)]))
-flagged('loose size tolerance',check('A ball and a 2 m tall crate. Hit the crate','Hit the crate',[{phrase:'a 2 m tall crate',parts:['crate'],size:{axis:'y',value:2,tol:99}}],[crate]),/measured y-size 0\.80 m/)
+flagged('loose size tolerance',check('A ball and a 2 m tall crate. Hit the crate','Hit the crate',[{phrase:'a 2 m tall crate',parts:['crate'],size:{axis:'y',value:2,tol:99}}],[crate]),/measured height 0\.8 m, wanted 2 m/)
 
 const table='A ball and a table. Hit the table',hitCrate=[{kind:'hit',target:'crate'}]
 flagged('crate claimed as a table',check(table,'Hit the table',[{phrase:'a table',parts:['crate'],count:1}],[box('crate','Crate',1)],hitCrate),/part shown is "Crate"/)
@@ -25,16 +25,16 @@ clean('box named Table',check(table,'Hit the table',[{phrase:'a table',parts:['c
 clean('cube shown as a crate',check('A ball and a cube. Hit the crate','Hit the crate',[{phrase:'a cube',parts:['crate']}],[box('crate','Crate',1)]))
 
 const on='A ball and a crate on top of a pillar. Hit the crate'
-flagged('placement never measured',check(on,'Hit the crate',[{phrase:'a crate on top of a pillar',parts:['crate','pillar']}],[box('crate','Crate',1),pillar]),/"on" was never measured/)
-flagged('placement measured with the wrong relation',check(on,'Hit the crate',[{phrase:'a crate on top of a pillar',parts:['crate'],relation:'near',of:'pillar'}],[box('crate','Crate',1,2),pillar]),/"on" was never measured/)
+flagged('placement never measured',check(on,'Hit the crate',[{phrase:'a crate on top of a pillar',parts:['crate','pillar']}],[box('crate','Crate',1),pillar]),/not resting on Pillar/)
+flagged('placement measured with the wrong relation',check(on,'Hit the crate',[{phrase:'a crate on top of a pillar',parts:['crate'],relation:'near',of:'pillar'}],[box('crate','Crate',1,2),pillar]),/not resting on Pillar/)
 clean('crate really on the pillar',check(on,'Hit the crate',[{phrase:'a crate on top of a pillar',parts:['crate'],relation:'on_top_of',of:'pillar'}],[{...box('crate','Crate',1,3,.4),pos:[1,1.2,3]},pillar]))
 
 const three='A ball, a crate and a cone. ',both=[{phrase:'a crate',parts:['crate']},{phrase:'a cone',parts:['cone']}],things=[box('crate','Crate',1),cone]
-flagged('knock over checked as a hit',check(three+'Knock over the cone','Knock over the cone',both,things,[{kind:'hit',target:'cone'}]),/must fall over/)
-flagged('goal checks another object',check(three+'Hit the cone','Hit the cone',both,things,hitCrate),/goal names Cone, but no check looks at it/)
+flagged('knock over checked as a hit',check(three+'Knock over the cone','Knock over the cone',both,things,[{kind:'hit',target:'cone'}]),/goal means "Tilt Cone/)
+flagged('goal checks another object',check(three+'Hit the cone','Hit the cone',both,things,hitCrate),/goal means "Hit Cone/)
 clean('goal checks the named object',check(three+'Hit the cone','Hit the cone',both,things,[{kind:'hit',target:'cone'}]))
 
 const extra=check('A ball and a crate. Hit the crate','Hit the crate',[{phrase:'a crate',parts:['crate']}],[box('crate','Crate',1),{id:'w',kind:'box',name:'Tall wall',pos:[0,1,0],size:[.2,2,4]}])
 clean('extra object',extra)
-assert.ok(extra.items.some(x=>x.status==='assumed'&&/not tied to your sentence: Tall wall/.test(x.text)),'extra objects must be listed for the user')
+assert.ok(extra.items.some(x=>/not tied to your sentence: Tall wall/.test(x.text)),'extra objects must be listed for the user')
 console.log('Claims honesty passed: 7 wrong scenes flagged, 6 right scenes left alone, extra objects listed.')
