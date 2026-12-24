@@ -429,6 +429,10 @@
       <p class="note">Each one replays this same throw in the changed world.</p>
       <div id="whatIfList"></div>
     </div>
+    <div id="answerTools" hidden>
+      <h3>Go further</h3>
+      <div id="answerToolList"></div>
+    </div>
     <div class="answerMore">
       <button id="answerEdit" class="outline">Change the description</button>
       <button id="answerAll" class="outline">Show all throws and settings</button>
@@ -562,6 +566,7 @@
         </div>
         <div class="buildWorlds">
           <span id="buildWorldsTitle">Ready-made worlds</span>
+          <div id="buildNew" class="buildGrid" role="group" aria-label="Newest ready-made worlds" hidden></div>
           <div id="buildExamples" class="buildGrid" role="group" aria-labelledby="buildWorldsTitle"></div>
           <button type="button" id="buildMoreWorlds" aria-expanded="false" aria-controls="buildMoreBox">More worlds</button>
           <div id="buildMoreBox" hidden>
@@ -601,6 +606,7 @@
         <div class="buildStepBody">
           <p id="buildPlain" role="status"></p>
           <p id="buildRules"></p>
+          <p id="buildForecast" hidden><b>Quick guess, not checked yet:</b> <span></span></p>
           <div id="matchSlot3">
             <div id="buildMatch">
               <div id="buildCoverage" hidden></div>
@@ -641,6 +647,10 @@
     <li><a id="labsMujoco" href="#mujoco" target="_blank" rel="noopener">MuJoCo robots and audits</a><span>Drive a robot arm, replay controllers and check what a policy reacts to. Needs the local server.</span></li>
   </ul>
   <p class="note">More search methods, including learned ones, are under Explore, in “Search method”.</p>
+</dialog>
+<dialog id="tool" aria-labelledby="toolTitle">
+  <div class="heading"><h2 id="toolTitle"></h2><button id="toolClose" aria-label="Close"><i data-icon="X"></i></button></div>
+  <div id="toolHost"></div>
 </dialog>
 <dialog id="cfDialog" aria-labelledby="cfTitle">
   <div class="cfHead">

@@ -9,7 +9,7 @@ import {freeze,launches,sameOutcome,simulate,checkSensitivity} from './branches.
 import {parseGoal,describe} from './language.js'
 import {compileScenario} from './scenario.js'
 import {automaticLimits,planner,bestFirst} from './planner.js'
-import {buildPrompt,starters,proceduralStarters} from './world-prompt.js'
+import {buildPrompt,starters,proceduralStarters,sceneExamples} from './world-prompt.js'
 import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} from './counterfactual.js'
 import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
 import {Explorer} from './explore.js'
@@ -464,7 +464,14 @@ function liveExample(){
   }
 }
 
-const picks=[starters[1],proceduralStarters[0],proceduralStarters[2],starters[5],starters[2],proceduralStarters[3]]
+// Ready-made worlds for the start page. A scene example with a `feature` label
+// ("Rope", "Water") joins the list by itself, ahead of the older ones.
+const scene=e=>({name:e.name.split(' · ')[0],text:e.prompt,source:JSON.stringify(e.spec),feature:e.feature})
+const plain=([name,text])=>({name,text,source:text})
+const example=id=>scene(sceneExamples.find(e=>e.id===id))
+export const featured=sceneExamples.filter(e=>e.feature).map(scene)
+const picks=[...featured,plain(starters[1]),example('basketball_hoop'),example('trampoline_platform'),
+  plain(proceduralStarters[0]),plain(proceduralStarters[3]),plain(starters[5])]
 // The start page. Editor pages opened with a # address skip it.
 export function setupFront({describe:describeWorld,begin}){
   const body=document.body,labs=$('labs')
@@ -481,10 +488,10 @@ export function setupFront({describe:describeWorld,begin}){
   }
   $('frontStart').onclick=describeWorld
   $('frontEditor').onclick=leave
-  $('frontList').replaceChildren(...picks.map(([name,text])=>{
+  $('frontList').replaceChildren(...picks.map(({name,text,source,feature})=>{
     const li=document.createElement('li'),b=document.createElement('button')
-    b.innerHTML='<b>'+escape(name)+'</b><span>'+escape(text)+'</span>'
-    b.onclick=()=>begin(text)
+    b.innerHTML='<b>'+escape(name)+(feature?' <i>'+escape(feature)+'</i>':'')+'</b><span>'+escape(text)+'</span>'
+    b.onclick=()=>begin(source)
     li.append(b)
     return li
   }))
@@ -508,7 +515,7 @@ export function setupFront({describe:describeWorld,begin}){
   }
   // Editor shortcuts must not fire behind the start page or steal Space from a focused button.
   addEventListener('keydown',e=>{
-    if(body.classList.contains('front')||e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopPropagation()
+    if(body.classList.contains('front')||labs.open||$('tool').open||e.key===' '&&e.target.matches?.('button:focus-visible,summary,a'))e.stopPropagation()
   },true)
   if(body.classList.contains('front'))enter()
   return {leave}
@@ -536,21 +543,20 @@ function questions(ex,row){
     !usesOpening&&!written&&['remove-doorway','What if the doorway wall were gone?'],
     Math.abs(world.gravity-1.62)>1e-4&&['gravity-moon','What if this were on the Moon?'],
     movable&&['mass-2x','What if the '+name+' were twice as heavy?'],
-    few&&!written&&!fields.length&&['wind','How much side wind can it take?'],
+    few&&!fields.length&&['wind','How much side wind can it take?'],
     ['add-obstacle','What if a pillar stood in the way?'],
     movable&&['mass-0.5x','What if the '+name+' were half as heavy?'],
-    few&&!written&&['gravity','How much can gravity change?']
+    few&&['gravity','How much can gravity change?']
   ].filter(Boolean)
   const params=new Map(defaultFlipParams(world,actor).map(p=>[p.id,p]))
-  return list.flatMap(([id,ask])=>changes.has(id)?[{ask,change:changes.get(id),written}]:
+  return list.flatMap(([id,ask])=>changes.has(id)?[{ask,change:changes.get(id)}]:
     ['wind','gravity'].includes(id)&&params.has(id)?[{ask,param:params.get(id)}]:[]).slice(0,3)
 }
 // Replay the saved throw in one changed world, off the main thread.
-async function tryChange(ex,row,{change,written},onWorker){
+async function tryChange(ex,row,{change},onWorker){
   const {world}=ex,actor=world.items.indexOf(ex.actor),assets=ex.app.assets,seconds=Number($('horizon').value)
   const goal=ex.prompt.goal
-  // Tests written by an assistant have no sentence to re-read. Their goal is carried over by object.
-  const text=written?'Travel 1 m':$('goalText').value.trim()
+  const text=$('goalText').value.trim()
   const url=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))
   const worker=new Worker(url)
   onWorker(()=>{worker.terminate();URL.revokeObjectURL(url)})
@@ -592,6 +598,29 @@ async function tryRange(ex,row,{param}){
     world:applyParamValue(world,actor,param,flip.flipValue)}
 }
 
+// Bigger tools for a result live in their own files and add themselves here, before setupAnswers runs:
+//   addAnswerTool({title, note, when, setup(host,api)}) with when 'found', 'missed' or 'any'.
+// setup returns {refresh,stop,free}. The api is the one described in design-panel.js, plus rows:
+//   get() -> {world,actor,goal,launch,seconds,assets,rows}, apply(world), undo(), worker()
+const tools=[]
+export const addAnswerTool=tool=>tools.push(tool)
+// A quick guess at the outcome, shown in step 3 before the real search. forecast(plan) resolves to
+// one plain sentence or null. The page always labels it as a prediction.
+let forecast=null
+export const setForecast=fn=>{forecast=fn}
+let guess=0
+export async function showForecast(plan){
+  const id=++guess,box=$('buildForecast')
+  box.hidden=true
+  if(!plan||!forecast)return
+  try{
+    const text=await forecast(plan)
+    if(id!==guess||!text)return
+    box.lastChild.textContent=text
+    box.hidden=false
+  }catch{}
+}
+
 // The short answer shown after "Find a way". It listens to the explorer rather than
 // repeating its search, so the full result list is always one click behind it.
 export function setupAnswers(){
@@ -614,7 +643,7 @@ export function setupAnswers(){
     $('answerAsk').textContent=$('goalText').value.trim()
     $('answerChecks').replaceChildren()
     $('answerCount').textContent=''
-    $('answerProgress').hidden=$('whatIf').hidden=true
+    $('answerProgress').hidden=$('whatIf').hidden=$('answerTools').hidden=true
   }
   function solved(ex,row){
     const ok=row.score.pass,shaky=row.trials?.some(t=>t.goalChanged)
@@ -631,6 +660,7 @@ export function setupAnswers(){
         ' This one gives the same result when it is re-checked with smaller physics steps.')+
         (ex.rows.find(r=>r.id===0)?.score.pass?' It also happens with no throw at all.':'')
     offer(ex,row)
+    offerTools(ok)
     if(short()&&$('trailMode').value!=='one'){
       $('trailMode').value='one'
       ex.paths()
@@ -671,6 +701,52 @@ export function setupAnswers(){
       return box
     }))
   }
+  // One tool at a time, in a wide window over the result it is about.
+  let tool=null,before=null
+  function offerTools(ok){
+    const list=tools.filter(t=>t.when==='any'||t.when===(ok?'found':'missed'))
+    $('answerTools').hidden=!list.length
+    $('answerToolList').replaceChildren(...list.map(t=>{
+      const b=document.createElement('button')
+      b.className='outline'
+      b.innerHTML='<b>'+escape(t.title)+'</b><span>'+escape(t.note)+'</span>'
+      b.onclick=()=>{
+        current.play(false)
+        $('toolTitle').textContent=t.title
+        $('tool').showModal()
+        const host=document.createElement('div')
+        $('toolHost').replaceChildren(host)
+        before=null
+        tool=t.setup(host,api)
+      }
+      return b
+    }))
+  }
+  function swap(world,goal,actorId){
+    expect()
+    fresh=false
+    current.replan(world,goal,{actorId,horizon:$('horizon').value,amount:$('amount').value,autoRun:true})
+  }
+  const api={
+    get:()=>({world:current.world,actor:current.world.items.indexOf(current.actor),goal:$('goalText').value.trim(),
+      launch:current.chosen&&{id:current.chosen.id,vel:[...current.chosen.vel]},seconds:Number($('horizon').value),
+      assets:current.app.assets,rows:current.rows}),
+    apply(world){
+      before={world:current.world,goal:$('goalText').value.trim(),actor:current.actor.id}
+      swap(world,before.goal,before.actor)
+    },
+    undo(){
+      if(before)swap(before.world,before.goal,before.actor)
+      before=null
+    },
+    worker:()=>new Worker(URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+  }
+  $('toolClose').onclick=()=>$('tool').close()
+  $('tool').onclose=()=>{
+    tool?.free?.()
+    tool=null
+    $('toolHost').replaceChildren()
+  }
   function follow(ex,q,found){
     const row=document.createElement('div')
     row.className='whatIfMore'
@@ -680,7 +756,7 @@ export function setupAnswers(){
       b.onclick=fn
       row.append(b)
     }
-    if(!q.written)button('Watch both',()=>{
+    button('Watch both',()=>{
       ex.openCounterfactual()
       ex.cfReplayData=null
       ex.openSideBySideReplay(found.world,q.ask,'world')
