@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync, mkdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
+import {out} from './test-env.mjs'
 
-mkdirSync('test-output',{recursive:true})
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
   const p=await browser.newPage({viewport:{width:1366,height:820}})
@@ -26,7 +26,7 @@ try{
   assert.equal((await save()).scene.systems.fields[0].enabled,false)
   await p.click('#undo')
   await p.waitForSelector('#toast',{state:'hidden'})
-  await p.screenshot({path:'test-output/pendulum.png'})
+  await p.screenshot({path:out('pendulum.png')})
   await p.click('#tryPrompt')
   assert.equal(await p.inputValue('#editorGoal'),'Knock over all the dominoes')
   await p.click('#explore')

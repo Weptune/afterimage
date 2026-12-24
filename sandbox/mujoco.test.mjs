@@ -1,15 +1,11 @@
 import {chromium} from 'playwright'
-import {once} from 'node:events'
-import {spawn,execFileSync} from 'node:child_process'
-import {readFileSync,mkdirSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {out,python,startServer} from './test-env.mjs'
 
-const python=process.platform==='win32'?'../.venv/Scripts/python.exe':'../.venv/bin/python'
-const port=process.env.MJ_TEST_PORT||'4289'
-const url='http://127.0.0.1:'+port
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
-const server=spawn(process.execPath,['serve.mjs'],{env:{...process.env,PORT:port},windowsHide:true,stdio:['ignore','pipe','inherit']})
-const ready=Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>false)])
+const {server,url}=await startServer({port:process.env.MJ_TEST_PORT})
 const page=await browser.newPage({viewport:{width:1370,height:855},acceptDownloads:true})
 const errors=[]
 const el=id=>page.locator('#'+id)
@@ -35,11 +31,9 @@ const seek=i=>el('mjSeek').evaluate((input,value)=>{
   input.value=value
   input.dispatchEvent(new Event('input'))
 },String(i))
-mkdirSync('test-output/mujoco',{recursive:true})
 page.on('pageerror',e=>errors.push(e.message))
 page.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('data:'))errors.push(r.url())})
 try{
-  assert(await ready)
   page.setDefaultTimeout(15000)
   const denied=await fetch(url+'/api/mujoco',{method:'POST',body:'{}'})
   assert.equal(denied.status,403)
@@ -57,7 +51,7 @@ try{
     await verified(1200)
     assert.match(await el('mjMethod').textContent(),/V2 .*12 screened/)
     await seek(45)
-    await page.screenshot({path:'test-output/mujoco/v2.png'})
+    await page.screenshot({path:out('mujoco/v2.png')})
     await click('mjReset')
     await page.waitForFunction(()=>document.querySelector('#mjSeek').max==='0')
     await el('mjStrategy').selectOption('native')
@@ -96,7 +90,7 @@ try{
   await click('mjRun')
   await verified(1200)
   await seek(54)
-  await page.screenshot({path:'test-output/mujoco/sweep.png'})
+  await page.screenshot({path:out('mujoco/sweep.png')})
   const pkg=await save()
   const model=pkg.world.context.extensions['mujoco.native']
   assert.equal(model.ctrl.length,1200)
@@ -214,7 +208,7 @@ try{
   assert.deepEqual(errors,[])
   console.log('Native UI passed. PD, replay, branching, schedule, step, reset, saved model validation, humanoid, OBJ include, missing assets, editor recovery.')
 }catch(e){
-  await page.screenshot({path:'test-output/mujoco/error.png'})
+  await page.screenshot({path:out('mujoco/error.png')})
   console.log(await el('toast').textContent(),await el('mjStatus').textContent(),errors)
   throw e
 }finally{await browser.close();server.kill()}

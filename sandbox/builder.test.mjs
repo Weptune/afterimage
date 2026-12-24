@@ -6,6 +6,7 @@ import {starters,proceduralStarters,buildPrompt,compileBlueprint} from './src/wo
 import {preflightRapier} from './src/preflight.js'
 import {initPhysics} from './src/physics.js'
 import {serializeWorld,project,readWorld} from './src/interchange.js'
+import {out} from './test-env.mjs'
 
 const prompt='Build a world with a 2.5 kg red ball, a small box 3 metres away and a stack of four blue cylinders 2 m ahead offset 50 cm left in Mars gravity. Hit the box.'
 const {world,actor,goal}=buildPrompt(prompt)
@@ -110,14 +111,14 @@ try{
     if(i)await page.click('#buildWorld')
     await page.getByRole('button',{name,exact:true}).click()
     assert.equal(await page.inputValue('#worldText'),text)
-    await page.screenshot({path:'test-output/build-'+i+'.png'})
+    await page.screenshot({path:out('build-'+i+'.png')})
     await page.click('#buildRun')
     await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('replay verified'),null,{timeout:90000})
     const evidence=await page.innerText('#evidence')
     assert.match(evidence,/Goal met · replay verified/)
     assert.match(await page.innerText('#goalStats'),/of 255 launches succeeded/)
     console.log(name,await page.innerText('#goalStats'),evidence)
-    await page.screenshot({path:'test-output/built-'+i+'.png'})
+    await page.screenshot({path:out('built-'+i+'.png')})
     assert.match(evidence,/Goal met at 120, 240 and 480 Hz/)
     assert.match(await page.innerText('#stepReport'),/vs 120 Hz/)
     console.log(name,await page.innerText('#stepReport'))
@@ -143,7 +144,7 @@ try{
     await page.getByRole('button',{name,exact:true}).click()
     await page.fill('#buildSeed','1')
     assert.equal(await page.inputValue('#worldText'),text)
-    await page.screenshot({path:'test-output/proc-build-'+i+'.png'})
+    await page.screenshot({path:out('proc-build-'+i+'.png')})
     await page.click('#buildRun')
     await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('replay verified'),null,{timeout:90000})
     const evidence=await page.innerText('#evidence')
@@ -151,7 +152,7 @@ try{
     assert.match(await page.innerText('#goalStats'),/of 255 launches succeeded/)
     assert.match(evidence,/Goal met at 120, 240 and 480 Hz/,name+' failed 3-rate check: '+evidence)
     console.log('[Procedural]',name,await page.innerText('#goalStats'),evidence)
-    await page.screenshot({path:'test-output/proc-built-'+i+'.png'})
+    await page.screenshot({path:out('proc-built-'+i+'.png')})
     await page.click('#exitLab')
   }
   // Verify Commit 1 browser contracts:
@@ -232,7 +233,7 @@ try{
   assert.match(cfGoalText,/62 \/ 255/)
   assert.match(cfGoalText,/3 \/ 255/)
   assert.match(cfGoalText,/59 \/ 255/)
-  await page.screenshot({path:'test-output/cf-fixed-pool.png'})
+  await page.screenshot({path:out('cf-fixed-pool.png')})
 
   const cfTabMs=await page.locator('#cfTabWorld').evaluate(el=>{const t=performance.now();el.click();return performance.now()-t})
   assert(cfTabMs<500,'Switching to World interventions tab must not block main thread (took '+cfTabMs.toFixed(1)+' ms)')
@@ -246,7 +247,7 @@ try{
   assert.match(cfWorldText,/Double Launch ball mass/)
   assert.match(cfWorldText,/Remove Doorway partition/)
   assert.match(cfWorldText,/120Hz/)
-  await page.screenshot({path:'test-output/cf-interventions.png'})
+  await page.screenshot({path:out('cf-interventions.png')})
   await page.click('#cfClose')
 
   await page.fill('#goalText','Hit the target through the doorway without touching doorway walls')
@@ -256,7 +257,7 @@ try{
   assert.match(throughEv,/Goal met · replay verified/)
   assert.match(throughEv,/Pass through the doorway.*Doorway \(\+X,/)
   assert.match(throughEv,/Goal met at 120, 240 and 480 Hz/)
-  await page.screenshot({path:'test-output/room-through-doorway.png'})
+  await page.screenshot({path:out('room-through-doorway.png')})
 
   // Verify invalidated doorway intervention blocks silent goal relaxation + NO EFFECT on mass + Flip points + Side-by-side replay!
   await page.click('#openCf')
@@ -292,7 +293,7 @@ try{
     const vertOverlap=Math.min(pinBoxes.div.bottom,pinBoxes.con.bottom)-Math.max(pinBoxes.div.top,pinBoxes.con.top)
     assert(vertOverlap<=1,'Div and Hit Δ timeline markers must be on separate non-overlapping rows (overlap='+vertOverlap+'px)')
   }
-  await page.screenshot({path:'test-output/cf-side-by-side-replay.png'})
+  await page.screenshot({path:out('cf-side-by-side-replay.png')})
   await page.click('#cfReplayBack')
   await page.click('#cfTabWorld')
   const rmRow=page.locator('#cfWorldTable tr').filter({hasText:'Remove Doorway'})
@@ -312,7 +313,7 @@ try{
   assert.match(bypassEv,/Goal met · replay verified/)
   assert.match(bypassEv,/Bypass the doorway.*Bypassed over Doorway/)
   assert.match(bypassEv,/Goal met at 120, 240 and 480 Hz/)
-  await page.screenshot({path:'test-output/room-bypass-shortcut.png'})
+  await page.screenshot({path:out('room-bypass-shortcut.png')})
   await page.click('#exitLab')
 
   // Review-4 Commit 1 browser check: numbered goal "Hit #10 through the doorway" with dominoes -> remove doorway -> Edit goal remaps #10 to Target's new index (NOT Domino 4)!
