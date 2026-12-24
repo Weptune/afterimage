@@ -1318,6 +1318,14 @@ class TestReviewRegressions(unittest.TestCase):
                 a_15 = re.audit_counterfactual(dict(intervention=dict(body_id=1, scale=1.5), stride=2))
                 self.assertEqual(a_15["divergence"]["first_observation_tick_vs_original"], 3)
                 self.assertEqual(a_15["divergence"]["first_control_tick_vs_original"], 3)
+                # Only commands issued inside the new clip count toward its delay.
+                opts = dict(intervention=dict(body_id=1, scale=1.5))
+                sweep = re.audit_handover_sweep(dict(opts, handover_ticks=[0, 3, 73, 78, 148]))
+                self.assertEqual([row["decisions"] for row in sweep["rows"]], [0, 0, 14, 15, 29])
+                for row in sweep["rows"]:
+                    audit = re.audit_counterfactual(dict(opts, handover_tick=row["handover_tick"], stride=2))
+                    self.assertEqual(audit["handover"]["decisions"], row["decisions"])
+                    self.assertTrue(audit["handover"]["replay_ok"])
 
         # Explicit reset_phase=True intentionally restarts phase at cut=102
         seg_rst = _load_session(xml_bytes)
@@ -1495,6 +1503,140 @@ class TestReviewRegressions(unittest.TestCase):
         self.assertFalse(st0_750["handover_rematched_stable"])
         self.assertEqual([r["handover_rematched"]["ok"] for r in st0_750["settings"]], [False, True, True])
         self.assertTrue(any("Handover" in w for w in st0_750["warnings"]))
+
+    def test_26_external_feedforward_agent_custom_channels_rejection_and_portable_reopen(self):
+        """Independently supplied external feedforward MLP with its own model & custom trigonometric channels:
+        loads without repo edits, rejects wrong channels/clocks/hashes explicitly, audits cleanly, and reopens standalone.
+        """
+        import base64
+        import json
+        from hidden.learned_policy import (
+            clear_external_policy_store,
+            discover_bundled_policies,
+            list_available_policies,
+        )
+
+        ext_dir = Path(__file__).resolve().parents[2] / "examples" / "external_agents" / "cartpole_mlp"
+        xml_bytes = (ext_dir / "cart_pole.xml").read_bytes()
+        bundle = json.loads((ext_dir / "cart_pole_mlp.aipolicy.json").read_text(encoding="utf-8"))
+        bad_bundle = json.loads((ext_dir / "cart_pole_wrong_channel.aipolicy.json").read_text(encoding="utf-8"))
+
+        # 1. Must NOT be auto-discovered in bundled repository policies!
+        self.assertNotIn(bundle["policy_id"], discover_bundled_policies())
+        clear_external_policy_store()
+        s = _load_session(xml_bytes)
+        self.assertEqual(list_available_policies(s.m, external_policies=s.external_policies), [])
+
+        # 2. Explicit incompatibility diagnostics: swapped joint channel, missing channel, wrong actuator, wrong clock, bad SHA-256
+        rej_swap = s.load_policy(dict(policy=bad_bundle))
+        self.assertFalse(rej_swap["ok"])
+        self.assertFalse(rej_swap["compatible"])
+        self.assertIn("hinge", rej_swap["error"])
+        self.assertIn("slider", rej_swap["error"])
+
+        bad_missing_ch = json.loads(json.dumps(bundle))
+        bad_missing_ch["observation"]["channels"][1]["joint"] = "nonexistent_joint"
+        rej_ch = s.load_policy(dict(policy=bad_missing_ch))
+        self.assertFalse(rej_ch["ok"])
+        self.assertIn("nonexistent_joint", rej_ch["error"])
+
+        bad_act = json.loads(json.dumps(bundle))
+        bad_act["model_contract"]["actuators"][0]["name"] = "wrong_motor"
+        rej_act = s.load_policy(dict(policy=bad_act))
+        self.assertFalse(rej_act["ok"])
+        self.assertIn("wrong_motor", rej_act["error"])
+
+        bad_clock = json.loads(json.dumps(bundle))
+        bad_clock["action"]["control_period_s"] = 0.015
+        rej_clk = s.load_policy(dict(policy=bad_clock))
+        self.assertFalse(rej_clk["ok"])
+        self.assertIn("control period", rej_clk["error"])
+
+        bad_sha = json.loads(json.dumps(bundle))
+        bad_sha["weights_sha256"] = "0" * 64
+        rej_sha = s.load_policy(dict(policy=bad_sha))
+        self.assertFalse(rej_sha["ok"])
+        self.assertIn("SHA-256", rej_sha["error"])
+
+        # After all rejected uploads, available_policies must remain empty!
+        self.assertEqual(list_available_policies(s.m, external_policies=s.external_policies), [])
+
+        # 3. Load valid external feedforward policy (zero repo edits) & run audit + handover + stability!
+        ok_res = s.load_policy(dict(policy=bundle))
+        self.assertTrue(ok_res["ok"], ok_res.get("error"))
+        self.assertEqual(ok_res["policy"]["source_kind"], "external")
+        self.assertEqual(ok_res["policy"]["control_hz"], 50.0)
+        self.assertEqual(ok_res["policy"]["obs_dim"], 5)
+
+        s.reset(0)  # Tilted start
+        recipe = dict(mode="learned", policy_id=bundle["policy_id"], weights_sha256=bundle["weights_sha256"], frame_skip=2)
+        run_res = s.run(0, 250, recipe, 5)
+        self.assertTrue(run_res["verification"]["ok"])
+
+        rules = [
+            {"kind": "move", "a": 1, "axis": 1, "value": 0.45},
+            {"kind": "height", "a": 3, "value": 0.75, "sign": 1, "always": True},
+        ]
+        aud = s.audit_counterfactual(dict(intervention=dict(body_id=1, scale=2.0), stride=5, rules=rules))
+        self.assertTrue(aud["runs"]["original"]["goal"]["ok"])
+        self.assertFalse(aud["runs"]["fixed_replay"]["goal"]["ok"])
+        self.assertTrue(aud["runs"]["reactive"]["goal"]["ok"])
+        self.assertEqual(aud["divergence"]["first_control_tick_vs_original"], 2)
+
+        ah_pass = s.audit_counterfactual(dict(intervention=dict(body_id=1, scale=2.0), stride=5, rules=rules, handover_tick=40))
+        ah_fail = s.audit_counterfactual(dict(intervention=dict(body_id=1, scale=2.0), stride=5, rules=rules, handover_tick=80))
+        self.assertTrue(ah_pass["runs"]["handover"]["goal"]["ok"])
+        self.assertFalse(ah_fail["runs"]["handover"]["goal"]["ok"])
+
+        stab = s.audit_stability(dict(intervention=dict(body_id=1, scale=2.0), rules=rules))
+        self.assertEqual(stab["status"], "STABLE")
+        self.assertEqual(stab["agreement_count"], 3)
+
+        # 4. Export trace (with embedded external_policy), WIPE external policy store, reopen in a fresh Session!
+        tr = s.dispatch(dict(op="trace"))
+        self.assertIn("external_policy", tr)
+        self.assertEqual(tr["external_policy"]["spec"]["policy_id"], bundle["policy_id"])
+        clear_external_policy_store()
+
+        import base64
+        s_re = Session(dict(
+            root="cart_pole.xml",
+            files=[dict(name="cart_pole.xml", data=base64.b64encode(xml_bytes).decode("ascii"))],
+            external_policy=tr["external_policy"],
+        ))
+        s_re.reset(tr["key"])
+        ctrl_log = tr["ctrl"]
+        s_re.run(0, len(ctrl_log), dict(mode="direct", values=ctrl_log[0], schedule=[dict(tick=k, values=u) for k, u in enumerate(ctrl_log)]), 5)
+        rest = s_re.restore_policy(dict(
+            controller_recipe=tr["controller_recipe"],
+            policy_provenance=tr["policy_provenance"],
+            external_policy=tr["external_policy"],
+        ))
+        self.assertTrue(rest["policy_provenance"]["verified"], rest["policy_provenance"].get("reason"))
+        self.assertEqual(rest["policy_provenance"]["recording_consistency"], "trajectory_consistent")
+        aud_re = s_re.audit_counterfactual(dict(intervention=dict(body_id=1, scale=2.0), stride=5, rules=rules))
+        self.assertTrue(aud_re["runs"]["original"]["goal"]["ok"])
+        self.assertFalse(aud_re["runs"]["fixed_replay"]["goal"]["ok"])
+        self.assertTrue(aud_re["runs"]["reactive"]["goal"]["ok"])
+
+        # 5. Tampering with weights_sha256 in the saved external_policy MUST downgrade cleanly to Replay-only!
+        clear_external_policy_store()
+        tampered_ext = json.loads(json.dumps(tr["external_policy"]))
+        tampered_ext["spec"]["weights_sha256"] = "f" * 64
+        s_bad = Session(dict(
+            root="cart_pole.xml",
+            files=[dict(name="cart_pole.xml", data=base64.b64encode(xml_bytes).decode("ascii"))],
+            external_policy=tampered_ext,
+        ))
+        s_bad.reset(tr["key"])
+        s_bad.run(0, len(ctrl_log), dict(mode="direct", values=ctrl_log[0], schedule=[dict(tick=k, values=u) for k, u in enumerate(ctrl_log)]), 5)
+        rest_bad = s_bad.restore_policy(dict(
+            controller_recipe=tr["controller_recipe"],
+            policy_provenance=tr["policy_provenance"],
+            external_policy=tampered_ext,
+        ))
+        self.assertFalse(rest_bad["policy_provenance"]["verified"])
+        self.assertIn("SHA-256", rest_bad["policy_provenance"]["reason"])
 
 
 if __name__ == "__main__":

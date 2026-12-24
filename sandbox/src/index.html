@@ -157,7 +157,15 @@
     </label>
     <label>Controller<select id="mjMode"><option value="direct">Actuator controls</option><option value="pd">Joint PD + direct</option><option value="learned">Frozen AI policy</option></select></label>
     <div id="mjGains"><label>Kp<input type="number" id="mjKp" value="42" min="0" step="any"></label><label>Kd<input type="number" id="mjKd" value="9" min="0" step="any"></label></div>
-    <div id="mjLearnedBox" hidden><label>Frozen agent<select id="mjLearnedPolicy"></select></label><p id="mjLearnedMeta" class="note"></p></div>
+    <div id="mjLearnedBox" hidden>
+      <div class="learnedHead">
+        <label>Frozen agent<select id="mjLearnedPolicy"></select></label>
+        <button type="button" class="outline auditMini" id="mjLoadPolicy" title="Load an external .aipolicy.json bundle or policy_spec.json + .npz pair without editing the repo">Load policy…</button>
+        <input type="file" id="mjPolicyFile" accept=".json,.npz" multiple hidden aria-label="Load external frozen policy files">
+      </div>
+      <p id="mjLearnedMeta" class="note"></p>
+      <div id="mjLearnedErr" class="auditWarnBox" role="alert" hidden></div>
+    </div>
     <p id="mjNote" class="note"></p>
   </section>
   <section><h3 id="mjActTitle">Actuators</h3><div id="mjControls"></div>
@@ -287,6 +295,11 @@
         <div class="auditLeftCol">
           <div id="mjAuditCards" class="auditCards"></div>
           <div id="mjAuditDivergence" class="auditDiv"></div>
+          <div id="mjAuditGlossary" class="auditGlossary">
+            <span><b>Replay ✓</b> deterministic rerun matches log (not goal pass)</span>
+            <span><b>Fixed vs. Feedback</b> old commands vs. live reacting policy</span>
+            <span><b>Stability</b> agreement across 1×/2×/4× physics step rates</span>
+          </div>
         </div>
         <div class="auditRightCol">
           <div id="mjAuditPlot" class="auditPlot"></div>
