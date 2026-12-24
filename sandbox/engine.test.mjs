@@ -152,8 +152,9 @@ assert.equal(good.ok, true, JSON.stringify(good.problems))
   assert(easier.some(p => p.kind === 'goal' && /Goal changed/.test(p.measured) && p.fix.includes('without touching the fence')))
   assert((await wrong({ claims: undefined }))[0].uncovered.includes('fence'))
   assert((await wrong({}, 'A ball, a fence and a crate 6 m away in water. Hit the crate without touching the fence.')).some(p => p.kind === 'unsupported'))
-  const typo = await build(crate({ parts: parts.map(p => p.id === 'ball' ? { ...p, friciton: .2 } : p) }), sentence)
-  assert(typo.notes.some(n => /ball\.friciton/.test(n)))
+  assert((await wrong({ parts: parts.map(p => p.id === 'ball' ? { ...p, friciton: .2 } : p) }))[0].fix.includes('Use "friction"'))
+  const extra = await build(crate({ parts: parts.map(p => p.id === 'ball' ? { ...p, material: 'rubber' } : p) }), sentence)
+  assert(extra.notes.some(n => /ball\.material/.test(n)))
 }
 
 // A checker that answers "not checked" must not read as true, and must not read as a fault in the scene.
