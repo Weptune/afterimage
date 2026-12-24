@@ -429,9 +429,9 @@ export function measureSentence(ctx, read, claims, { goalText = '', assumptions 
       case 'left': case 'right': case 'at_left': case 'at_right': {
         const ref = b.length ? groupAABB(b).center : null, me = groupAABB(a).center
         if (!ref) return { ok: null, detail: 'left of what is not clear' }
-        // Seen along the launch direction, and seen on screen. Only when both agree is there one answer.
+        // Seen along the launch direction, and seen on screen (the camera looks from the front and a little to the left). Only when both agree is there one answer.
         const [fx, fz] = front(a, b), len = Math.hypot(fx, fz) || 1, dx = me[0] - ref[0], dz = me[2] - ref[2], sign = r.rel.endsWith('right') ? 1 : -1
-        const launch = sign * (dx * -fz + dz * fx) / len, screen = sign * dx, clear = .15
+        const launch = sign * (dx * -fz + dz * fx) / len, screen = sign * (dx + .45 * dz) / 1.1, clear = .15
         if (launch < clear && screen < clear) return { ok: false, detail: `it is not on the ${r.rel.replace('at_', '')} from any side you would look` }
         return launch > clear && screen > -clear ? { ok: true, detail: `${m2(launch)} to the ${r.rel.replace('at_', '')} along the launch direction` } : { ok: null, detail: 'left and right depend on where you stand' }
       }
