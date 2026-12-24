@@ -106,6 +106,12 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   await page.goto(pathToFileURL('dist/Build-a-world.html').href)
   await page.waitForSelector('#builder[open]')
+  // The layout number and the longer list of worlds open once and stay open.
+  const openDetails=async()=>{
+    await page.click('#buildDetailsBtn')
+    await page.click('#buildMoreWorlds')
+  }
+  await openDetails()
   for(const [i,[name,text]] of starters.entries()){
     if(i)await page.click('#buildWorld')
     await page.getByRole('button',{name,exact:true}).click()
@@ -118,6 +124,11 @@ try{
     assert.match(await page.innerText('#goalStats'),/of 255 launches succeeded/)
     console.log(name,await page.innerText('#goalStats'),evidence)
     await page.screenshot({path:out('built-'+i+'.png')})
+    // The short answer comes first. The full result list is one click away and stays open.
+    if(!i){
+      assert.equal(await page.innerText('#answerTitle'),'Found a way')
+      await page.click('#answerAll')
+    }
     assert.match(evidence,/Goal met at 120, 240 and 480 Hz/)
     assert.match(await page.innerText('#stepReport'),/vs 120 Hz/)
     console.log(name,await page.innerText('#stepReport'))
@@ -173,7 +184,7 @@ try{
   // Preserve JSON edits across Prompt <-> Blueprint JSON mode switching!
   await page.click('#buildModePrompt')
   await page.click('#buildModeJson')
-  assert.equal(JSON.parse(await page.inputValue('#worldText')).seed,42,'JSON edits must persist across mode switches')
+  assert.equal(JSON.parse(await page.inputValue('#answerText')).seed,42,'JSON edits must persist across mode switches')
   // Inline seed 57 + Reroll updates both UI and built world to 58!
   await page.fill('#worldText','A room with a ball and target seed 57. Hit the target.')
   await page.waitForFunction(()=>document.querySelector('#buildSeed').value==='57'&&!document.querySelector('#buildEdit').disabled)
@@ -204,6 +215,7 @@ try{
   await page.setInputFiles('#picker',{name:'road-seed2.aiworld',mimeType:'application/json',buffer:expBytes})
   await page.waitForFunction(()=>document.querySelector('#title').textContent.includes('Curved road · Seed 2'))
   await page.click('#buildWorld')
+  await openDetails()
   assert.equal(await page.inputValue('#buildSeed'),'2','Fresh-page reimport must preserve seed 2')
   await page.keyboard.press('Escape')
 
@@ -216,6 +228,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#evidence').textContent.includes('Goal met at 120, 240 and 480 Hz'),null,{timeout:90000})
   assert.match(await page.innerText('#evidence'),/Goal met · replay verified/)
 
+  await page.click('#answerAll')
   // Open Counterfactual Comparison UI on the exact 255-launch unconstrained Room pool (worker-backed, non-blocking!)
   // Measure actual main-thread long tasks over the ENTIRE comparison job via PerformanceObserver!
   await page.evaluate(()=>{
