@@ -47,4 +47,40 @@ export const EFFECT_SCENES = [
       assumptions: ['The water is a box volume with buoyancy and drag. It has no waves or splashes.', 'Wood: 600 kg/m³. Beach ball: 60 kg/m³.'],
     },
   },
+  {
+    id: 'belt_and_pad',
+    prompt: 'A conveyor belt runs towards a launch pad, and a ledge stands behind the pad. Send the ball over the pad and finish on the ledge.',
+    spec: {
+      ...base, name: 'Conveyor, launch pad and ledge', actor: 'ball', goal: 'Hit the launch pad and finish on the ledge',
+      parts: [
+        { id: 'belt', kind: 'box', name: 'Conveyor belt', pos: [-1, 0.25, 0], size: [4, 0.5, 1.4], friction: 0.7, bounce: 0.05, color: '#5d6775' },
+        { id: 'shelf', kind: 'box', name: 'Start shelf', pos: [-3.8, 0.25, 0], size: [1.4, 0.5, 1.4], color: '#8a7a68' },
+        { id: 'pad', kind: 'box', name: 'Launch pad', pos: [2, 0.1, 0], size: [1.7, 0.2, 1.4], color: '#383e48' },
+        { id: 'ledge', kind: 'box', name: 'Ledge', pos: [5.2, 0.7, 0], size: [2.8, 1.4, 1.8], friction: 0.8, bounce: 0.05, color: '#43aa5b' },
+        { id: 'stop', kind: 'box', name: 'Back wall', pos: [6.75, 1.2, 0], size: [0.3, 2.4, 1.8], bounce: 0.1, color: '#797c86' },
+        { id: 'ball', kind: 'box', name: 'Parcel', pos: [-3.8, 0.702, 0], size: [0.4, 0.4, 0.4], dynamic: true, mass: 1.5, friction: 0.5, bounce: 0.05, color: '#fb782d' },
+      ],
+      surfaces: [
+        { id: 'belt_run', part: 'belt', type: 'conveyor', speed: 2.6, direction: '+x' },
+        { id: 'pad_kick', part: 'pad', type: 'bouncy', launchSpeed: 6.6 },
+      ],
+      assumptions: ['The belt runs at 2.6 m/s.', 'The pad throws anything that lands on it upwards at 6.6 m/s.'],
+    },
+  },
+  {
+    id: 'magnet_catch',
+    prompt: 'A strong magnet hangs from a crane over a wall. Throw the steel ball over the wall so the magnet catches it.',
+    spec: {
+      ...base, name: 'Catch the ball with a magnet', actor: 'ball', goal: 'Finish within 80 cm of the magnet without touching the wall',
+      parts: [
+        { id: 'ball', kind: 'ball', name: 'Steel ball', pos: [-4, 0.23, 0], radius: 0.22, dynamic: true, mass: 1, bounce: 0.2, color: '#aeb6c2' },
+        { id: 'wall', kind: 'box', name: 'Wall', pos: [-0.8, 0.8, 0], size: [0.3, 1.6, 3], color: '#8a7a68' },
+        { id: 'mast', kind: 'box', name: 'Crane mast', pos: [2.6, 1.9, 0], size: [0.3, 3.8, 0.4], color: '#383e48' },
+        { id: 'arm', kind: 'box', name: 'Crane arm', pos: [1.75, 3.9, 0], size: [2, 0.2, 0.4], color: '#efbf36' },
+        { id: 'magnet', kind: 'cylinder', name: 'Magnet', pos: [1.1, 3.5, 0], radius: 0.4, height: 0.6, bounce: 0.05, color: '#4a63d8' },
+      ],
+      magnets: [{ id: 'pull', part: 'magnet', strength: 22, range: 2.5, falloff: 'inverse_square' }],
+      assumptions: ['The magnet pulls with 22 N at 1 m, falling with the square of the distance, up to 2.5 m. The ball weighs 9.8 N.'],
+    },
+  },
 ]
