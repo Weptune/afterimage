@@ -162,7 +162,7 @@ export function unpackModel(packed){
   if(!packed)return null
   const layers=packed.layers.map(l=>({n:l.n,m:l.m,w:decode(l.w,l.scale),b:Float64Array.from(l.b)}))
   return {mean:Float64Array.from(packed.mean),scale:Float64Array.from(packed.std),layers,
-    out:Float64Array.from(packed.out),spread:packed.spread??1,
+    out:Float64Array.from(packed.out),spread:packed.spread??1,gate:packed.gate??0,
     buffers:layers.map(l=>new Float64Array(l.m))}
 }
 function decode(text,scale){
@@ -945,7 +945,8 @@ export class Predictor{
     const ma=pa?this.give(a,px,py,pz,n0,n1,n2):this.im[a],mb=live?(pb?this.give(b,px,py,pz,n0,n1,n2):this.im[b]):0
     const mass=1/Math.max(1e-6,ma+mb)
     const vx=this.pre[s],vy=this.pre[s+1],vz=this.pre[s+2],speed=Math.sqrt(vx*vx+vy*vy+vz*vz)
-    const scale=speed+.35,f=1/scale,unit=f/mass
+    const W=this.preW,Q=6*e,turn=Math.sqrt(W[Q]*W[Q]+W[Q+1]*W[Q+1]+W[Q+2]*W[Q+2])*this.radius[a]+(live?Math.sqrt(W[Q+3]*W[Q+3]+W[Q+4]*W[Q+4]+W[Q+5]*W[Q+5])*this.radius[b]:0)
+    const scale=speed+.3*turn+.05,f=1/scale,unit=f/mass
     const dot=(i,X,Y,Z)=>i===0?X*n0+Y*n1+Z*n2:i===1?X*a0+Y*a1+Z*a2:X*b0+Y*b1+Z*b2
     const ra=this.radius[a],rb=live?this.radius[b]:1
     const ax=pa?pa.pivot[0]:c[3*a],ay=pa?pa.pivot[1]:c[3*a+1],az=pa?pa.pivot[2]:c[3*a+2]
@@ -1003,6 +1004,7 @@ export class Predictor{
       if(record)record(this,e,x)
       if(!this.net)continue
       // Outputs in the contact frame: impulse, turn of a, turn of b, shift, two spreads.
+      if(x[0]*this.eScale>-(this.net.gate??0))continue
       const o=infer(this.net,x),S=this.eScale,m=this.eMass*S
       const sv=Math.exp(clamp(o[12],-7,1))*this.net.spread,sw=Math.exp(clamp(o[13],-7,1))*this.net.spread
       if(sample){for(let d=0;d<3;d++)o[d]+=sv*sample();for(let d=3;d<9;d++)o[d]+=sw*sample()}

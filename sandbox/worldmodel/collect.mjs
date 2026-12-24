@@ -10,7 +10,7 @@ import {Predictor,unpackModel,gaussian,FEATURES,DT} from '../src/world-model.js'
 import {automaticLimits,planner} from '../src/planner.js'
 import {rng} from '../src/procedural-world.js'
 
-export const EDGE=FEATURES+38,BODY=13
+export const EDGE=FEATURES+38,BODY=14
 const [out,from,count,launches,weights]=process.argv.slice(2)
 if(existsSync(out+'.json')){console.log('done already',out);process.exit(0)}
 mkdirSync(dirname(out),{recursive:true})
@@ -62,20 +62,21 @@ for(const w of worlds('train',Number(from),Number(count))){
           for(let j=0;j<3;j++)d.push(real.v[3*i+j]-probe.v[3*i+j])
           for(let j=0;j<3;j++)d.push(real.w[3*i+j]-probe.w[3*i+j])
           for(let j=0;j<3;j++)d.push(real.c[3*i+j]-probe.c[3*i+j])
-          list.push([...d,0,probe.pin[i]?1:0,probe.radius[i],w.seed])
+          list.push([...d,0,probe.pin[i]?1:0,probe.radius[i],w.seed,1])
         }
         const k=list[slot.get(i)]
         k[9]=Math.max(k[9],e[EDGE-2])
-        worst=Math.max(worst,Math.hypot(k[0],k[1],k[2])/k[9])
+        worst=Math.max(worst,Math.hypot(k[0],k[1],k[2]),Math.hypot(k[3],k[4],k[5])*k[11])
         if(e[0]*e[EDGE-2]<-.6||e[30])active=true
       }
-      if(!(worst<30))continue
+      if(!(worst<60))continue
       quiet[active?0:worst>.02?1:2]++
-      if(!active&&worst<.02&&r()>.04||!active&&r()>.3)continue
+      const keep=active?1:worst>.02?.4:.05
+      if(r()>keep)continue
       kept++
       const base=bodies.length
       for(const e of rows){e[EDGE-4]=base+slot.get(e[EDGE-4]);if(e[EDGE-3]>=0)e[EDGE-3]=base+slot.get(e[EDGE-3]);edges.push(Float32Array.from(e))}
-      for(const k of list)bodies.push(k)
+      for(const k of list){k[13]=1/keep;bodies.push(k)}
     }
     truth.free()
   }
