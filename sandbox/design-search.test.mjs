@@ -60,6 +60,10 @@ assert.equal(none.options.length,0)
 assert.match(none.message,/No change .* found in \d+ simulations.*does not prove there is none/)
 assert(none.searched.ranges.length&&none.searched.steps>0)
 
+// Two posts that block together need two changes, and the pair is reported as one answer.
+const gate=await solve(find('gate-both'),{maxSims:1500})
+assert(gate.options.length&&gate.options[0].changes.length===2&&passes(gate.options[0].world,find('gate-both')).every(Boolean),gate.message)
+
 // How heavy can the block be before this stops working?
 const relay=make('relay')
 const heavy=await solve(relay,{mode:'prevent',allow:{parts:['Block'],properties:['mass']}})
