@@ -6,6 +6,7 @@
 //      counterfactual world edits (mass, gravity, remove doorway, lock mechanism,
 //      disable wind/patrol, add obstacle), verifies at 120/240/480 Hz, explains
 //      why solutions break, and supports 1-click replanning in the modified world.
+import { effectInterventions } from './effects.js'
 import { Simulation } from './runtime.js'
 import { createView, make } from './world.js'
 import { freeze, simulate, deviation } from './branches.js'
@@ -83,19 +84,15 @@ function fnv1a(text) {
 
 // Content- and item-order-based deterministic fingerprint (ignores random body UUIDs!)
 export function worldFingerprint(world) {
-  const idToIdx = new Map(world.items.map((o, i) => [o.id, i]))
-  const mapId = id => idToIdx.get(id) ?? -1
-  const systems = world.systems
-    ? {
-        joints: (world.systems.joints ?? []).map(j => [j.type, mapId(j.a), mapId(j.b), j.anchorA, j.anchorB, j.axis ?? null]),
-        fields: (world.systems.fields ?? []).map(f => [f.type, f.enabled, f.center, f.size, f.acceleration]),
-        agents: (world.systems.agents ?? []).map(a =>
-          a.type === 'follow'
-            ? [a.type, mapId(a.body), mapId(a.target), a.axis, a.limit]
-            : [a.type, mapId(a.body), a.axis, a.origin, a.amplitude, a.frequency, a.phase, a.limit, Boolean(a.allowStaticContact)]
-        ),
-      }
-    : null
+  // Ids are random, so each becomes its list and position. Every setting counts, including ones added later.
+  const alias = new Map(world.items.map((o, i) => [o.id, 'body' + i]))
+  for (const [list, rows] of Object.entries(world.systems ?? {}).sort(([a], [b]) => a < b ? -1 : 1)) {
+    if (Array.isArray(rows)) rows.forEach((o, i) => { if (o?.id && !alias.has(o.id)) alias.set(o.id, list + i) })
+  }
+  const plain = v => Array.isArray(v) ? v.map(plain)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().flatMap(k => v[k] === undefined ? [] : [[k, plain(v[k])]]))
+    : typeof v === 'string' ? alias.get(v) ?? v : v
+  const systems = world.systems ? plain(world.systems) : null
   const text = JSON.stringify({
     name: world.name,
     gravity: world.gravity,
@@ -528,6 +525,7 @@ export function buildInterventions(world, actorIndex) {
       return { ok: true, noOp: false, summary: `${before} → 1.62 m/s²`, effective: { gravityBefore: before, gravityAfter: 1.62 } }
     },
   })
+  list.push(...effectInterventions(world))
   return list
 }
 
