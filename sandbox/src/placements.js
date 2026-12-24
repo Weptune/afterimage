@@ -13,6 +13,9 @@ export function aabbGap(a, b) {
   return Math.hypot(dx, dy, dz)
 }
 
+// Seen from above, do two parts overlap, give or take `room`?
+const overlapsXZ = (a, b, room) => [0, 2].every(k => a.min[k] <= b.max[k] + Math.min(room, (a.max[k] - a.min[k]) / 2) && a.max[k] >= b.min[k] - Math.min(room, (a.max[k] - a.min[k]) / 2))
+
 export function groupAABB(list) {
   let minX = Infinity, minY = Infinity, minZ = Infinity
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity
@@ -32,16 +35,27 @@ export function groupAABB(list) {
   }
 }
 
+// Height of the surface of `b` under the point (x, z). A ramp is read along its slope.
+function topAt(b, x, z) {
+  const bb = worldAABB(b)
+  if (b.kind !== 'Ramp' || Math.abs(b.rot?.[0] || 0) > 1 || Math.abs(b.rot?.[2] || 0) > 1) return bb.max[1]
+  const yaw = (b.rot?.[1] || 0) * Math.PI / 180, dx = x - b.pos[0], dz = z - b.pos[2]
+  return bb.min[1] + b.size[1] * Math.max(0, Math.min(1, 0.5 - (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / b.size[0]))
+}
+
 export function isRestingOn(a, b, { allowSlope = false } = {}) {
   if (a === b) return false
   const aBB = worldAABB(a), bBB = worldAABB(b)
-  const xOk = a.pos[0] >= bBB.min[0] - 0.18 && a.pos[0] <= bBB.max[0] + 0.18
-  const zOk = a.pos[2] >= bBB.min[2] - 0.18 && a.pos[2] <= bBB.max[2] + 0.18
-  if (!xOk || !zOk) return false
-  if (allowSlope) {
-    return aBB.min[1] >= bBB.min[1] + 0.02 && aBB.min[1] <= bBB.max[1] + 0.25
+  const inX = a.pos[0] >= bBB.min[0] - 0.05 && a.pos[0] <= bBB.max[0] + 0.05
+  const inZ = a.pos[2] >= bBB.min[2] - 0.05 && a.pos[2] <= bBB.max[2] + 0.05
+  if (!inX || !inZ) return false
+  if (allowSlope && b.kind === 'Ramp') {
+    const top = topAt(b, a.pos[0], a.pos[2]), slope = b.size[1] / b.size[0]
+    // On a slope the lowest corner sits below the surface height at the centre.
+    return aBB.min[1] >= top - 0.05 - slope * (aBB.max[0] - aBB.min[0]) && aBB.min[1] <= top + 0.30
   }
-  return aBB.min[1] >= bBB.max[1] - 0.14 && aBB.min[1] <= bBB.max[1] + 0.20
+  if (allowSlope) return aBB.min[1] >= bBB.min[1] + 0.02 && aBB.min[1] <= bBB.max[1] + 0.08
+  return aBB.min[1] >= bBB.max[1] - 0.06 && aBB.min[1] <= bBB.max[1] + 0.08
 }
 
 // Measure whether body A is strictly inside an enclosure formed by either an opening
@@ -57,7 +71,8 @@ export function isInsideEnclosure(a, bList, openingMatch = null) {
   if (bList.length === 1) {
     const bb = worldAABB(bList[0])
     const p = a.pos
-    return p[0] >= bb.min[0] && p[0] <= bb.max[0] && p[2] >= bb.min[2] && p[2] <= bb.max[2]
+    const low = worldAABB(a).min[1]
+    return p[0] >= bb.min[0] && p[0] <= bb.max[0] && p[2] >= bb.min[2] && p[2] <= bb.max[2] && low >= bb.min[1] - 0.05 && low <= bb.max[1] + 0.08
   }
   // Compute centroid and inner clearance of surrounding parts in XZ (works for rings, pens, buckets, rooms)
   const cx = bList.reduce((s, o) => s + o.pos[0], 0) / bList.length
@@ -67,6 +82,7 @@ export function isInsideEnclosure(a, bList, openingMatch = null) {
   if (a.pos[0] < gBB.min[0] || a.pos[0] > gBB.max[0] || a.pos[2] < gBB.min[2] || a.pos[2] > gBB.max[2]) {
     return false
   }
+  if (worldAABB(a).min[1] > gBB.max[1] + 0.05 || worldAABB(a).max[1] < gBB.min[1]) return false
   // For ring-like enclosures (>= 3 parts around a centroid), also require distXZ(a, centroid) <= max inner radius
   const radii = bList.map(o => distXZ(o.pos, [cx, 0, cz]))
   const minR = Math.min(...radii), maxR = Math.max(...radii)
@@ -85,7 +101,7 @@ export function evaluateRelation(relRaw, aList, bList, cList, {
   openings = [],
   sys = { joints: [], fields: [], agents: [] },
   mode = 'all',
-  maxGap = 3.0,
+  maxGap = 1.2,
   minLevels = 2,
   refBody = null,
   openingB = null,
@@ -222,7 +238,7 @@ export function evaluateRelation(relRaw, aList, bList, cList, {
       const aBB = worldAABB(a)
       return bList.some(b => {
         const bBB = worldAABB(b)
-        return aBB.min[1] >= bBB.max[1] - 0.15 && a.pos[1] > b.pos[1] + 0.25 && distXZ(a.pos, b.pos) <= 4.0
+        return aBB.min[1] >= bBB.max[1] - 0.05 && overlapsXZ(aBB, bBB, 0.3)
       })
     }
     const ok = mode === 'any' ? aList.some(checkOne) : aList.every(checkOne)
@@ -235,7 +251,7 @@ export function evaluateRelation(relRaw, aList, bList, cList, {
       const aBB = worldAABB(a)
       return bList.some(b => {
         const bBB = worldAABB(b)
-        return aBB.max[1] <= bBB.min[1] + 0.15 && distXZ(a.pos, b.pos) <= 4.0
+        return aBB.max[1] <= bBB.min[1] + 0.05 && overlapsXZ(aBB, bBB, 0.3)
       })
     }
     const ok = mode === 'any' ? aList.some(checkOne) : aList.every(checkOne)
@@ -248,7 +264,7 @@ export function evaluateRelation(relRaw, aList, bList, cList, {
       const tiltMag = Math.hypot(a.rot?.[0] || 0, a.rot?.[2] || 0)
       if (tiltMag < 5) return false
       const aBB = worldAABB(a)
-      return bList.some(b => b !== a && aabbGap(aBB, worldAABB(b)) <= 0.5)
+      return bList.some(b => b !== a && aabbGap(aBB, worldAABB(b)) <= 0.08)
     })
     return { ok, detail: ok ? 'leaning against support' : `${aList.map(o => o.name).join(', ')} not tilted against support` }
   }
@@ -293,7 +309,8 @@ export function evaluateRelation(relRaw, aList, bList, cList, {
 
   if (rel === 'next_to' || rel === 'beside' || rel === 'near') {
     if (!bList.length) return { ok: false, detail: `missing neighbor for "${rel}"` }
-    const ok = aList.some(a => bList.some(b => b !== a && aabbGap(worldAABB(a), worldAABB(b)) <= maxGap))
+    const checkOne = a => bList.some(b => b !== a && aabbGap(worldAABB(a), worldAABB(b)) <= maxGap)
+    const ok = mode === 'any' ? aList.some(checkOne) : aList.every(checkOne) || (aList.length > 1 && aabbGap(groupAABB(aList), groupAABB(bList)) <= maxGap)
     return { ok, detail: ok ? rel.replaceAll('_', ' ') : `${aList.map(o => o.name).join(', ')} too far from ${bList[0].name}` }
   }
 
