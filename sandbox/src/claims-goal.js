@@ -3,7 +3,7 @@ import { compileScenario } from './scenario.js'
 import { vocabulary, describe } from './language.js'
 import { worldAABB } from './preflight.js'
 import { groupAABB } from './placements.js'
-import { sameNoun, singularize, wordsOf } from './claims-read.js'
+import { NOUNS, sameNoun, singularize, wordsOf } from './claims-read.js'
 import { goalsMatch } from './coverage.js'
 
 const ids = (...lists) => lists.flat(2).filter(Number.isInteger)
@@ -85,7 +85,11 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
   // Read the goal without the assistant's checks. Names may come from the user's own words.
   const ext = world.context?.extensions ?? {}, clean = { ...world, context: { ...world.context, extensions: { ...ext, builder: { ...ext.builder, goalChecks: undefined, goal: undefined } } } }
   const strict = vocabulary(world), nouns = (read?.mentions ?? []).map(m => ({ m, idx: (bound[m.index] ?? []).flatMap(x => x.bodies).map(o => items.indexOf(o)).filter(i => i >= 0) }))
+  const main = x => x.idx.reduce((a, b) => items[a].size[0] * items[a].size[2] >= items[b].size[0] * items[b].size[2] ? a : b)
   const lookup = text => {
+    // "the table" is its top, the part things stand on.
+    const whole = nouns.filter(x => x.idx.length > 1 && x.m.count.n === 1 && NOUNS.get(x.m.noun)?.many && wordsOf(text).join() === (/^the /i.test(text) ? 'the,' : '') + x.m.noun)
+    if (whole.length === 1) return main(whole[0])
     const w = wordsOf(text), hit = nouns.filter(x => x.idx.length === 1 && w.includes(x.m.noun) && (nouns.filter(y => y.m.noun === x.m.noun).length === 1))
     if (hit.length === 1 && w.filter(x => x !== 'the' && x !== 'a').length === 1) return hit[0].idx[0]
     return strict(text)

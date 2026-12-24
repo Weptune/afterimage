@@ -202,6 +202,7 @@ export function readSentence(text) {
       if (more && (!NOUNS.has(s) || w === s) && !(MOTION[follows])) {
         // A word in front of the noun. Some are part of the name ("pool table"), the rest cannot be measured.
         if (!GLUE.has(w) && !NOUNS.has(s) && !ABSTRACT.has(s)) m.facts.push({ kind: 'word', word: w, ...span(i, i + 1) })
+        if (w === 'wrecking') m.facts.push({ kind: 'motion', word: 'wrecking', ...span(i, i + 1) })
         m.words.push(s); i++; continue
       }
       m.noun = s; m.said = w; m.plural = w !== s; m.at = i; i++
