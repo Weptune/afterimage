@@ -1,0 +1,123 @@
+{
+  "format": "afterimage-frozen-policy",
+  "version": 1,
+  "policy_id": "external-cartpole-mlp-v1",
+  "name": "External Cart-Pole MLP (50 Hz)",
+  "algorithm": "Feedforward MLP (analytic nonlinear)",
+  "architecture": "MLP 5 -> 16 (tanh) -> 16 (ReLU) -> 1 (tanh)",
+  "weights_file": "cart_pole_mlp_weights.npz",
+  "weights_sha256": "b9ae698af865f598ebd50e35f7db294eebc03df893529d31d17d3c068adbcec4",
+  "source": {
+    "origin": "Independently supplied external fixture (not bundled in repo auto-discovery)",
+    "license": "MIT",
+    "note": "Deterministic feedforward controller using custom trigonometric observation channels; MuJoCo supplies dynamics."
+  },
+  "model_contract": {
+    "joints": [
+      {
+        "name": "slider",
+        "type": "slide",
+        "axis": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "hinge",
+        "type": "hinge",
+        "axis": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "actuators": [
+      {
+        "name": "slide_motor",
+        "joint": "slider",
+        "ctrlrange": [
+          -1.0,
+          1.0
+        ]
+      }
+    ]
+  },
+  "observation": {
+    "kind": "channels",
+    "dim": 5,
+    "channels": [
+      {
+        "source": "qpos",
+        "joint": "slider",
+        "joint_type": "slide",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "label": "slider x (m)"
+      },
+      {
+        "source": "qpos",
+        "joint": "hinge",
+        "joint_type": "hinge",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "transform": "sin",
+        "label": "sin(hinge)"
+      },
+      {
+        "source": "qpos",
+        "joint": "hinge",
+        "joint_type": "hinge",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "transform": "cos",
+        "label": "cos(hinge)"
+      },
+      {
+        "source": "qvel",
+        "joint": "slider",
+        "joint_type": "slide",
+        "label": "slider vx (m/s)"
+      },
+      {
+        "source": "qvel",
+        "joint": "hinge",
+        "joint_type": "hinge",
+        "label": "hinge omega (rad/s)"
+      }
+    ]
+  },
+  "action": {
+    "dim": 1,
+    "control_period_s": 0.02,
+    "frame_skip": 2,
+    "squash": "tanh",
+    "low": [
+      -1.0
+    ],
+    "high": [
+      1.0
+    ],
+    "actuator_names": [
+      "slide_motor"
+    ]
+  },
+  "runtime": {
+    "backend": "numpy_mlp_float64",
+    "hidden_activation": "relu",
+    "layer_activations": [
+      "tanh",
+      "relu"
+    ]
+  }
+}

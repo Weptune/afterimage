@@ -133,6 +133,14 @@ def verify(m, key, controls, samples, frames, goal=None, noise_seed=None):
     return check
 
 
+def policy_error(exc):
+    """Our own refusals name the problem. Anything else would show a raw Python error."""
+    from hidden.learned_policy import PolicyAssetError
+    if isinstance(exc, PolicyAssetError):
+        return str(exc)
+    return 'This policy file could not be read. Compare its fields with the cart-pole example.'
+
+
 class Session:
     def __init__(self, package):
         from copy import copy as _copy
@@ -161,6 +169,16 @@ class Session:
         self.policy_provenance = None
         self.last_audit = None
         self.noise_seed = None
+        self.external_policies = {}
+        self.external_policy_error = None
+        ext_pol = package.get('external_policy')
+        if ext_pol is not None:
+            try:
+                from hidden.learned_policy import validate_and_load_external_policy
+                pol, asset = validate_and_load_external_policy(ext_pol, self.m, register=True)
+                self.external_policies[pol.policy_id] = asset
+            except Exception as exc:
+                self.external_policy_error = policy_error(exc)
         self.reset(-1)
         self._save_branch_state()
 
@@ -212,7 +230,7 @@ class Session:
         eff_recipe = dict(recipe)
         if eff_recipe.get('mode') == 'learned':
             from hidden.learned_policy import canonicalize_learned_recipe, load_frozen_policy
-            pol_pre = load_frozen_policy(eff_recipe, m)
+            pol_pre = load_frozen_policy(eff_recipe, m, external_policies=self.external_policies)
             if eff_recipe.get('reset_phase') is True:
                 eff_recipe['phase_offset'] = 0
                 eff_recipe['held_ctrl'] = None
@@ -226,6 +244,7 @@ class Session:
                     and prev['recipe'].get('mode') == 'learned'
                     and prev['recipe'].get('policy_id') == pol_pre.policy_id
                     and prev['recipe'].get('weights_sha256') == pol_pre.weights_sha256
+                    and prev['recipe'].get('channel_digest') == pol_pre.channel_digest
                     and int(prev.get('start_tick', 0)) <= start <= len(self.controls)
                 ):
                     prev_phase = int(prev['recipe'].get('phase_offset', 0))
@@ -233,7 +252,7 @@ class Session:
                     new_phase = (prev_phase + (start - prev_start)) % pol_pre.frame_skip
                     eff_recipe['phase_offset'] = new_phase
                     eff_recipe['held_ctrl'] = self.controls[start - 1].tolist() if new_phase != 0 else None
-            eff_recipe, _ = canonicalize_learned_recipe(eff_recipe, m)
+            eff_recipe, _ = canonicalize_learned_recipe(eff_recipe, m, external_policies=self.external_policies)
         apply = controller(m,eff_recipe,steps)
         samples = {k:v for k,v in self.samples.items() if k<=start}
         frames = {k:v for k,v in self.frames.items() if k<=start}
@@ -842,6 +861,37 @@ class Session:
         self.frames = {k: self.frames[k] for k in sorted(self.frames)}
         return True, None
 
+    def load_policy(self, q):
+        """Load and strictly verify an independently supplied external feedforward policy without repo edits."""
+        from hidden.learned_policy import (
+            list_available_policies,
+            validate_and_load_external_policy,
+            _policy_summary_entry,
+        )
+        payload = q.get('policy') if isinstance(q.get('policy'), dict) else q
+        try:
+            pol, asset = validate_and_load_external_policy(payload, self.m, register=True)
+        except Exception as exc:
+            spec_hint = payload.get('spec') or payload.get('policy_spec') or payload
+            return dict(
+                ok=False,
+                compatible=False,
+                error=policy_error(exc),
+                policy_id=spec_hint.get('policy_id') if isinstance(spec_hint, dict) else None,
+                name=spec_hint.get('name') if isinstance(spec_hint, dict) else None,
+                available_policies=list_available_policies(self.m, external_policies=self.external_policies),
+            )
+        self.external_policies[pol.policy_id] = asset
+        self.external_policy_error = None
+        summary = _policy_summary_entry(self.m, pol.policy_id, asset['spec'], source_kind='external')
+        return dict(
+            ok=True,
+            compatible=True,
+            error=None,
+            policy=summary,
+            available_policies=list_available_policies(self.m, external_policies=self.external_policies),
+        )
+
     def restore_policy(self, q):
         """Validate and restore a preserved controller recipe after reopening a saved .aiworld replay.
 
@@ -851,6 +901,16 @@ class Session:
         from hidden.controller_audit import validate_policy_provenance
         prov = q.get('policy_provenance')
         recipe = q.get('controller_recipe')
+        ext_pol = q.get('external_policy')
+        ext_err = self.external_policy_error
+        if ext_pol is not None:
+            try:
+                from hidden.learned_policy import validate_and_load_external_policy
+                pol_ext, asset_ext = validate_and_load_external_policy(ext_pol, self.m, register=True)
+                self.external_policies[pol_ext.policy_id] = asset_ext
+                ext_err = None
+            except Exception as exc:
+                ext_err = policy_error(exc)
         if prov is None and recipe is None:
             self.policy_provenance = dict(
                 available=False, verified=False,
@@ -905,6 +965,15 @@ class Session:
             return dict(policy_provenance=self.policy_provenance, frames=list(self.frames.values()))
 
         expected_qpos = self.frames[end_tick]['qpos'] if end_tick in self.frames else None
+        if rec_use.get('mode') == 'learned' and ext_err:
+            self.last_recipe = None
+            self.policy_provenance = dict(
+                available=False, verified=False, reason=ext_err,
+                recipe=None, start_tick=start_tick, steps=steps, key=int(self.key),
+                recording_consistency='asset_unavailable', source='policy_asset_error',
+            )
+            self._save_branch_state()
+            return dict(policy_provenance=self.policy_provenance, frames=list(self.frames.values()))
         chk = validate_policy_provenance(
             self.m, self.samples[start_tick], rec_use, self.controls,
             start_tick=start_tick, steps=steps, expected_final_qpos=expected_qpos,
@@ -913,7 +982,7 @@ class Session:
             from hidden.controller_audit import describe_controller_spec, policy_fingerprint as _pfp
             if rec_use.get('mode') == 'learned':
                 from hidden.learned_policy import canonicalize_learned_recipe
-                rec_use, _ = canonicalize_learned_recipe(rec_use, self.m)
+                rec_use, _ = canonicalize_learned_recipe(rec_use, self.m, external_policies=self.external_policies)
             spec_meta = describe_controller_spec(self.m, rec_use)
             src_id = dict(
                 mode=rec_use['mode'],
@@ -946,6 +1015,12 @@ class Session:
         else:
             self.last_recipe = None
             is_asset_err = bool(chk.get('asset_error'))
+            if not is_asset_err and rec_use.get('mode') == 'learned' and 'derived_inputs' not in rec_use:
+                from hidden.learned_policy import load_frozen_policy
+                if load_frozen_policy(rec_use, self.m).uses_derived_state:
+                    chk['reason'] = ('This run was saved by an older version, which gave the policy body positions and '
+                                     'sensor values from one step earlier. It still replays, but it cannot be audited. '
+                                     'Simulate again to audit it.')
             self.policy_provenance = dict(
                 available=False, verified=False, reason=chk['reason'],
                 recipe=None, start_tick=start_tick, steps=steps, key=int(self.key),
@@ -999,6 +1074,14 @@ class Session:
         require(type(steps) is int and 1 <= steps <= 6000, f'Audit horizon must be between 1 and 6000 steps (got {steps}).')
         return start_tick, steps, recipe, self.samples[start_tick], eff_prov
 
+    def _recorded_span(self, prov):
+        """What was recorded over a captured controller's span. None for a custom experiment."""
+        if not prov.get('verified'):
+            return None
+        a, n = int(prov['start_tick']), int(prov['steps'])
+        return dict(ctrl=np.asarray(self.controls[a:a+n]),
+                    qpos={t-a:f['qpos'] for t,f in self.frames.items() if a<=t<=a+n})
+
     def audit_counterfactual(self, q):
         """Run paired Original vs Fixed Replay vs Reactive (+ optional Feedback Handover) audit."""
         from hidden.controller_audit import build_audit_identity, run_counterfactual_audit
@@ -1016,6 +1099,7 @@ class Session:
             handover_tick=handover_tick,
             include_full_traces=bool(q.get('include_full_traces', True)),
             collect_frames=bool(q.get('collect_frames', True)),
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1046,12 +1130,13 @@ class Session:
     def audit_sweep(self, q):
         """Discrete mass sweep reporting all 4 outcome regimes across fixed replay vs reactive feedback."""
         from hidden.controller_audit import DEFAULT_SWEEP_SCALES, build_audit_identity, run_counterfactual_sweep
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         require('body_id' in q, 'Provide body_id for counterfactual sweep.')
         scales = q.get('scales') or list(DEFAULT_SWEEP_SCALES)
         rules = q.get('rules') or None
         res = run_counterfactual_sweep(
             self.m, snapshot, start_tick, steps, recipe, int(q['body_id']), scales, rules=rules,
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1068,7 +1153,7 @@ class Session:
     def audit_handover_sweep(self, q):
         """Discrete feedback-handover sweep across policy decision timestamps (command substitution)."""
         from hidden.controller_audit import build_audit_identity, run_handover_sweep
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         intervention = q.get('intervention')
         require(isinstance(intervention, dict) and 'body_id' in intervention and 'scale' in intervention,
                 'Provide an intervention with body_id and scale.')
@@ -1076,7 +1161,7 @@ class Session:
         rules = q.get('rules') or None
         res = run_handover_sweep(
             self.m, snapshot, start_tick, steps, recipe, intervention,
-            handover_ticks=handover_ticks, rules=rules,
+            handover_ticks=handover_ticks, rules=rules, recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1093,7 +1178,7 @@ class Session:
     def audit_stability(self, q):
         """Check numerical sensitivity across 1x / 2x / 4x integration frequencies at a frozen controller period."""
         from hidden.controller_audit import DEFAULT_STABILITY_FACTORS, build_audit_identity, run_counterfactual_stability
-        start_tick, steps, recipe, snapshot, _ = self._resolve_audit_inputs(q)
+        start_tick, steps, recipe, snapshot, eff_prov = self._resolve_audit_inputs(q)
         intervention = q.get('intervention')
         require(isinstance(intervention, dict) and 'body_id' in intervention and 'scale' in intervention,
                 'Provide an intervention with body_id and scale.')
@@ -1103,6 +1188,7 @@ class Session:
         res = run_counterfactual_stability(
             self.m, snapshot, start_tick, steps, recipe, intervention,
             factors=factors, rules=rules, handover_tick=handover_tick,
+            recorded=self._recorded_span(eff_prov),
         )
         res['branch'] = self.branch_id
         res['model_version'] = self.model_version
@@ -1205,6 +1291,8 @@ class Session:
             return self.retrack_hidden(q)
         if q['op']=='clear_hidden':
             return self.clear_hidden(q)
+        if q['op']=='load_policy':
+            return self.load_policy(q)
         if q['op']=='restore_policy':
             return self.restore_policy(q)
         if q['op']=='audit_counterfactual':
@@ -1247,6 +1335,17 @@ class Session:
                 out['policy_provenance'] = self.policy_provenance
                 if self.policy_provenance.get('available') and self.policy_provenance.get('recipe') is not None:
                     out['controller_recipe'] = self.policy_provenance['recipe']
+                    rec = self.policy_provenance['recipe']
+                    ext = None
+                    if rec.get('source_kind') == 'external':
+                        # The file used for this run, which may not be the one loaded last.
+                        from hidden.learned_policy import find_external_asset
+                        ext = find_external_asset(rec, self.m, self.external_policies)
+                    if ext is not None:
+                        out['external_policy'] = dict(
+                            spec=ext['spec'],
+                            weights_npz_b64=ext['weights_npz_b64'],
+                        )
             if self.last_audit is not None:
                 out['audit'] = self.last_audit
             return out
@@ -1272,7 +1371,8 @@ if __name__=='__main__':
                 from hidden.learned_policy import list_available_policies
                 result = dict(model=describe(candidate.m),name=candidate.name,used=candidate.used,
                               frames=list(candidate.frames.values()),key=-1,
-                              available_policies=list_available_policies(candidate.m))
+                              available_policies=list_available_policies(candidate.m, external_policies=candidate.external_policies),
+                              **(dict(external_policy_error=candidate.external_policy_error) if candidate.external_policy_error else {}))
                 session = candidate
             else:
                 require(session is not None,'Reopen the MuJoCo model.')

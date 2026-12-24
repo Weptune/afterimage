@@ -54,6 +54,7 @@ export function portable(packet,info,first,trace){
     ...(trace.calibration?{calibration:trace.calibration}:{}),
     ...(trace.controller_recipe?{controller_recipe:trace.controller_recipe}:{}),
     ...(trace.policy_provenance?{policy_provenance:trace.policy_provenance}:{}),
+    ...(trace.external_policy?{external_policy:trace.external_policy}:{}),
     ...(trace.audit?{audit:trace.audit}:{}),
     joints:model.joints,actuators:model.actuators,sensors:model.sensors}}}
   const out={...world,name:info.name,gravity:coord.position(model.gravity),context}

@@ -439,6 +439,20 @@ def _execute_and_verify_run(
     )
 
 
+def _require_recorded_run(run: dict[str, Any], recorded: dict[str, Any] | None) -> None:
+    """Refuse to audit unless the Original just simulated is the run the user recorded."""
+    if recorded is None:
+        return
+    ctrl = np.asarray(recorded["ctrl"], dtype=np.float64).reshape(run["ctrl"].shape)
+    d_ctrl = float(np.max(np.abs(run["ctrl"] - ctrl), initial=0.0))
+    d_qpos = max((float(np.max(np.abs(run["qpos"][t] - np.asarray(q)), initial=0.0))
+                  for t, q in recorded["qpos"].items()), default=0.0)
+    require(d_ctrl <= 1e-10 and d_qpos <= 1e-9,
+            "The audit could not reproduce the recorded run, so nothing is compared "
+            f"(commands differ by up to {d_ctrl:.3g}, positions by up to {d_qpos:.3g}). "
+            "Simulate again, then audit.")
+
+
 def _clause_label(m: mj.MjModel, rule: dict[str, Any], row: dict[str, Any] | None) -> str:
     kind = str(rule.get("kind", ""))
     val = row.get("value") if isinstance(row, dict) else None
@@ -813,7 +827,7 @@ def _extract_observed_matrix(
     if spec.get("mode") == "learned":
         from hidden.learned_policy import load_frozen_policy
         pol = load_frozen_policy(recipe, m)
-        return pol.extract_obs_arrays(qpos, qvel), pol.frame_skip
+        return pol.extract_obs_trajectory(m, qpos, qvel), pol.frame_skip
     obs_list = spec["observations_used"]
     if not obs_list:
         return None, 1
@@ -923,6 +937,7 @@ def run_counterfactual_audit(
     tol: float = DEFAULT_TOLERANCE,
     include_full_traces: bool = True,
     collect_frames: bool = True,
+    recorded: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run synchronized Original, Fixed Replay (open-loop), Reactive, and optional Feedback Handover rollouts."""
     t0 = perf_counter()
@@ -968,6 +983,7 @@ def run_counterfactual_audit(
         track_body_id=body_id, move_body_id=move_body_id, tilt_body_id=tilt_body_id,
         ctrl_spec=ctrl_spec, collect_frames=collect_frames,
     )
+    _require_recorded_run(run_orig, recorded)
     orig_ms = (perf_counter() - t_orig0) * 1000.0
 
     # 2. Open-loop fixed replay on `m_int` using the EXACT per-tick commands recorded from `original`
@@ -1280,7 +1296,7 @@ def run_counterfactual_audit(
             dict(
                 tick=ht,
                 ms=_to_ms(ht),
-                decisions=ht // frame_skip if frame_skip > 0 else ht,
+                decisions=len(range((-phase_off) % frame_skip, ht, frame_skip)),
                 frame_skip=frame_skip,
                 point_mj=[round(float(c), 5) for c in run_handover["xpos_track"][ht]] if run_handover["xpos_track"] is not None else None,
                 first_control_tick_vs_fixed=_first_diff_index(run_fixed["ctrl"], run_handover["ctrl"], tol),
@@ -1321,6 +1337,7 @@ def run_counterfactual_sweep(
     *,
     rules: list[dict[str, Any]] | None = None,
     tol: float = DEFAULT_TOLERANCE,
+    recorded: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Discrete mass sweep reporting all 4 outcome regimes without extrapolation."""
     t0 = perf_counter()
@@ -1336,6 +1353,7 @@ def run_counterfactual_sweep(
             tol=tol,
             include_full_traces=False,
             collect_frames=False,
+            recorded=recorded,
         )
         rf = res["runs"]["fixed_replay"]
         rr = res["runs"]["reactive"]
@@ -1392,6 +1410,7 @@ def run_handover_sweep(
     *,
     rules: list[dict[str, Any]] | None = None,
     tol: float = DEFAULT_TOLERANCE,
+    recorded: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Sweep feedback handover timestamps (command substitution) without assuming monotonicity."""
     t0 = perf_counter()
@@ -1431,6 +1450,7 @@ def run_handover_sweep(
         track_body_id=body_id, move_body_id=move_body_id, tilt_body_id=tilt_body_id,
         ctrl_spec=ctrl_spec, collect_frames=False,
     )
+    _require_recorded_run(r_nom, recorded)
     orig_ctrl = r_nom["ctrl"]
     nom_val = float(r_nom["goal"]["rows"][0]["value"]) if (r_nom["goal"] and r_nom["goal"].get("rows") and r_nom["goal"]["rows"][0].get("value") is not None) else float(r_nom["qpos"][-1, 0])
 
@@ -1448,7 +1468,7 @@ def run_handover_sweep(
         rows.append(dict(
             handover_tick=ht,
             handover_ms=round(ht * dt_base * 1000.0, 2),
-            decisions=ht // frame_skip if frame_skip > 0 else ht,
+            decisions=len(range((-phase_off) % frame_skip, ht, frame_skip)),
             goal_ok=r_ho["goal"]["ok"] if r_ho["goal"] else None,
             primary_value=round(val, 4),
             loss=round(float(r_ho["goal"]["loss"]), 5) if r_ho["goal"] else None,
@@ -1486,6 +1506,7 @@ def run_counterfactual_stability(
     factors: tuple[int, ...] = DEFAULT_STABILITY_FACTORS,
     rules: list[dict[str, Any]] | None = None,
     handover_tick: int | None = None,
+    recorded: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Check sensitivity to MuJoCo integration frequency (1x / 2x / 4x substeps) at a FROZEN control period.
 
@@ -1531,6 +1552,7 @@ def run_counterfactual_stability(
         )
         nom_ctrl_f = r_nom["ctrl"]
         if factor == factors[0]:
+            _require_recorded_run(r_nom, recorded)
             recorded_1x_ctrl = nom_ctrl_f.copy()
         assert recorded_1x_ctrl is not None
 

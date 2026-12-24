@@ -41,6 +41,8 @@ For your own world, import it, add a moving object if needed and select it. In e
 | Hit the end bumper without touching obstacle 1 | Direct contact with the bumper and no direct contact with the obstacle over the entire search duration |
 | Hit Goal via Relay | The selected object touches the movable Relay before Relay first touches the fixed Goal. A direct hit on Goal fails. Use this as a standalone request. |
 | Make the ball hit obstacle 2 then hit the bumper | Launch the named ball. The first contact with obstacle 2 must precede the first contact with the bumper |
+| Hit the target through the doorway | Cross the live doorway opening cleanly in the actor→target direction before first hitting the target |
+| Hit the beacon then hit the target through the doorway | A route modifier attached to a `then` hit must be crossed strictly **after** the first hit and strictly **before** the second hit (`beacon < doorway < target`) |
 | Hit #4 within 2 seconds | First contact at or before 2 s |
 | Move Target 2 by at least 20 cm | The target's center ends at least 20 cm from its start. The default movement threshold is 5 cm |
 | Knock over at least six dominoes | At least six other dynamic dominoes finish tilted by 60° or more from their starting orientation |
@@ -169,3 +171,18 @@ Future search restores a fresh physics snapshot per launch in up to four local W
 For automated checks, install Playwright Chromium once with `npx playwright install chromium` from inside the sandbox directory, then run `npm test` there. Tests check the cascade and rewind, desktop browser interactions, simple fixtures for each intake path, collision with a raised imported surface, round-trip saving, failed-import recovery and absence of HTTP requests from the offline page. Explorer tests compare moving poses with editor playback frame by frame and exercise a 512-launch imported scene, filtering, comparison, starring, export, undo and cancellation.
 
 The goal tests cover the grammar, ambiguous requests, launch bounds, deterministic refinement, contact deadlines, support, tilt, an unreachable goal and reimport of a successful launch. To reproduce the manual comparison on the guided slide, clear the goal and use 512 futures, 4 seconds, horizontal speed 0–17 m/s, heading 0°, spread ±180° and vertical speed −4 to 9 m/s. Choose **Must hit** `End_bumper` and **Avoid** `Obstacle_1`. Both searches allocate one slot to the original. The manual match count includes it, while the guided view reports its result separately.
+
+## AI-assistant scene workflow & local model evaluation notes
+
+To author custom 3D scenes in `afterimage-scene` v1, type a description in **Build a world**, click **Copy the request for your assistant**, and paste the assistant's reply (including fenced code blocks, surrounding prose, or `{"refused": true, "reason": "..."}`) back into the box. Your original sentence remains visible above the JSON, and Afterimage checks coverage (every requested noun, exclusion, undeclared extra part, and verbatim goal) plus collision preflight and a 2-second settle test before enabling automatic search. Any mismatch or compiler/settle error can be copied via **Copy repair prompt**.
+
+`createLocalModelWriter` in `src/scene-writers.js` is retained as an **experimental hidden adapter** (not exposed in the UI). Independent CPU Q4_K_M tests (thinking off, 1 repair round) showed small local models are not yet reliable enough to ship as the default scene writer:
+
+| Test (CPU Q4_K_M, thinking off) | Result |
+|---|---|
+| `Qwen3.5-2B`, two-step writer, 6 prompts | 0 built correctly (every object placed at `[0, 0, 0]`; 2 hit 5 min timeout) |
+| `Qwen3.5-4B`, two-step writer, 1 prompt | 0 built correctly (ball left floating) |
+| `Qwen3.5-2B` naming only objects/relations + code layout, 76 prompts | 19 passed automated checker (~7 of 19 genuinely right by hand) |
+| Same layout-assisted method on those 19 prompts (`2B` vs `4B`) | 15 (`2B`) and 10 (`4B`; 4B often labeled hoops, goals, staircases as "other") |
+
+Thinking mode and larger models were not tested.

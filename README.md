@@ -18,15 +18,37 @@ npm --prefix sandbox ci
 npm --prefix sandbox start
 ```
 
-Open <http://127.0.0.1:4176/#goal> and it starts looking for a launch that hits the bumper without touching the first obstacle. Then type your own goal:
+Open <http://127.0.0.1:4176/>. Click one of the ready-made worlds to see one solved, or choose **Describe a world** and type your own, such as:
 
-- `Hit obstacle 1 then hit the end bumper`
-- `Hit the end bumper within 2 seconds`
-- `Travel at least 5 m and rise 1 m`
+> A heavy orange ball facing a row of 10 teal dominoes spaced 55 cm apart. Knock over all the dominoes.
 
-You can also build a scene from blocks and balls, or import a GLB, OBJ, FBX or STL file. Stop it at any moment, change something, and play it again from there.
+Typing directly works for a limited set of shapes, measurements and goals. For anything richer, let an AI assistant write the scene (below).
+
+You can also drag in objects or import a GLB, OBJ, FBX or STL file. Stop at any moment, change something, and play it again from there.
 
 These commands download only the sandbox and its dependencies. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
+
+## What you can ask
+
+- **How do I make this happen?** It tries 255 launches, picks one that works, and runs it again with physics steps two and four times smaller. If the result changes, it says so.
+- **What if I change one thing?** Put it on the Moon, cut the rope, drain the pool or add a crosswind, and compare the two runs side by side.
+- **What should I change?** Give it the goal and it looks for a small change to the world that makes it work, makes it more reliable, or stops it from happening.
+- **What if one push isn't enough?** It can plan two or three, one after another.
+
+<img src="docs/media/maze-three-pushes.png" width="720" alt="A red ball goes through three gaps in a maze and reaches the target in three pushes">
+
+*"Hit the target through the maze." None of 255 single launches gets through all three gaps. This plan does it in three pushes.*
+
+Worlds can have balls, boxes, ramps, dominoes, hinges, ropes, springs, links that break, pools that things float in, conveyor belts, magnets, wind and buttons that trigger other things. It doesn't simulate cloth, fire, tearing or real fluids, and it tells you so when you ask.
+
+## Use it with an AI assistant
+
+There are two ways, and neither needs an API key.
+
+- **Copy and paste.** Describe your scene, click **Copy the request for your assistant**, and paste it into ChatGPT, Claude, Gemini or another assistant. Paste its answer back. [One page guide](sandbox/BUILD_WITH_AI.md).
+- **Connect it.** Afterimage includes a local [MCP server](sandbox/mcp/README.md), so Claude Desktop, Cursor and similar apps can build a world, fix their own mistakes, find a launch and ask what-ifs without you copying anything.
+
+Assistants make mistakes. Afterimage reads your sentence itself and measures the scene against it. Each part comes back as matching, not matching or not checked, and a scene that doesn't match can't be searched until it is fixed.
 
 ## Use it with robots
 
@@ -48,7 +70,9 @@ I think anyone with an ordinary laptop should be able to ask "what if?" about a 
 
 - It solved [10 of 12 short goals](docs/evidence/afterimage-scenarios/README.md) on eight DeepMind Control models. On [24 more goals](docs/evidence/afterimage-scenario-v2/README.md), tried three times each, it solved 54 of 72.
 - It struggles when the model's masses or friction are wrong. In [that test](docs/evidence/afterimage-incomplete-physics/README.md) my learned model got one demonstration and solved 78 of 180 goals. A simple estimator solved 102, so the sandbox uses plain physics by default.
-- It understands a fixed set of phrases. It shows you how it read your goal before it runs, and tells you when it can't.
+- On [eight worlds that no single launch solves](sandbox/benchmark/multistep/results.json), the several-push planner solved all 24 runs. Random pushes with the same budget solved 9.
+- I broke [24 working worlds](sandbox/benchmark/design/results-dev.json) on purpose. "What should I change?" repaired all 24, and it didn't claim a repair for any of the 6 that had none. I wrote these worlds while building the feature, so expect it to do worse on yours.
+- Typed sentences only work for a fixed set of phrases. It shows you how it read your goal before it runs, and tells you when it can't.
 - The goals so far take a few seconds of simulated time. A plan that works here may not work on a real robot.
 
 ## Papers

@@ -124,3 +124,4 @@ body:not(.exploring) .lab,.exploring :is(#left,#right,#transport,.fileActions,#e
  #runBatch{margin-top:0}
 }
 #forecastLabel b{font-weight:580}
+@media(max-width:700px){header #labTitle{display:none}}

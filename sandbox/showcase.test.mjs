@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import {mkdirSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {chromium} from 'playwright'
 import {mission,studies} from './src/vault.js'
-mkdirSync('test-output',{recursive:true})
-const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+import {openBrowser,out} from './test-env.mjs'
+const browser=await openBrowser()
 const errors=[]
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
@@ -31,7 +29,7 @@ try{
   await page.waitForFunction(()=>Number(document.querySelector('#timeline').value)>0)
   await page.click('#playShot')
   await page.setViewportSize({width:390,height:844})
-  await page.screenshot({path:'test-output/studio-mobile.png'})
+  await page.screenshot({path:out('studio-mobile.png')})
   await page.fill('#request','nonsense')
   await page.click('#solve')
   assert(await page.isVisible('#studioAlert'))
@@ -47,13 +45,13 @@ try{
   await editor.waitForSelector('#boot',{state:'hidden'})
   assert.equal(await editor.textContent('#title'),'High arc')
   assert.equal(await editor.inputValue('#editorGoal'),mission)
-  await editor.screenshot({path:'test-output/studio-editor.png'})
+  await editor.screenshot({path:out('studio-editor.png')})
   await editor.locator('#title').evaluate(el=>el.textContent='Long name on an imported environment')
   for(const width of [1440,1280,1191,1150,1024,900]){
     await editor.setViewportSize({width,height:720})
-    const link=await editor.locator('#openShowcase').boundingBox()
+    const link=await editor.locator('#labsBtn').boundingBox()
     const play=await editor.locator('#transport').boundingBox()
-    assert(link.y>=play.y+play.height||link.x+link.width<=play.x,'Live demo overlaps transport at '+width)
+    assert(link.y>=play.y+play.height||link.x+link.width<=play.x||link.x>=play.x+play.width,'Labs overlaps transport at '+width)
   }
   await editor.close()
   await page.goto(pathToFileURL('dist/Afterimage.html').href+'#showcase')

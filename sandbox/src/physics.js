@@ -47,13 +47,14 @@ export class Simulation {
     this.world = new R.World({x:0,y:-scene.gravity,z:0})
     configurePhysics(this.world)
     this.bodies=new Map()
+    this.floorCollider=null
     this.frames=[]
     this.offset=0
     this.cursor=0
     // Limit playback history to 30 seconds and about 64 MiB of body data.
     this.capacity=Math.min(1801,Math.floor(64*1024**2/(52*Math.max(1,scene.items.length))))
     try {
-      if(scene.floor) this.world.createCollider(R.ColliderDesc.cuboid(500,.10,500).setTranslation(0,-.10,0).setFriction(.65))
+      if(scene.floor) this.floorCollider=this.world.createCollider(R.ColliderDesc.cuboid(500,.10,500).setTranslation(0,-.10,0).setFriction(.65))
       for(const item of scene.items){
         const view=views.get(item.id)
         const desc=item.dynamic ? R.RigidBodyDesc.dynamic() : R.RigidBodyDesc.fixed()
