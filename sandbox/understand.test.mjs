@@ -100,4 +100,18 @@ for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vert
   for(const o of scene.items)assert(2*Math.acos(Math.min(1,Math.abs(sim.bodies.get(o.id).rotation().w)))<.02||o.name==='Chessboard',o.name+' tips over by itself')
   sim.free()
 }
+{ // A whole room exported as one object, with a mesh per material and nothing named, is still a room.
+  const all=room().flatMap(([,list])=>list.map(g=>g.clone())),paint=[0,1,2].map(k=>mergeGeometries(all.filter((_,i)=>i%3===k)))
+  const r=await open(glb([['mesh308615427',null,null],...paint.map((g,i)=>['mesh308615427_'+(i+1),g,'mesh308615427'])]))
+  assert(r.scene.items.length>=8,'one lump is no use: '+r.scene.items.length)
+  assert(moving(r).length>=5,'things in it can move: '+moving(r))
+  // On a hill there is no single floor height. The ball goes on the ground there, not under it.
+  const hill=new T.PlaneGeometry(12,12,24,24).rotateX(-Math.PI/2),q=hill.attributes.position
+  for(let i=0;i<q.count;i++)q.setY(i,3+.6*Math.sin(q.getX(i)*.5)*Math.cos(q.getZ(i)*.4))
+  const at=(x,z)=>3+.6*Math.sin(x*.5)*Math.cos(z*.4),box=(x,z)=>new T.BoxGeometry(.4,.5,.4).toNonIndexed().translate(x,at(x,z)+.2,z)
+  const camp=await open(glb([['Camp',mergeGeometries([hill.toNonIndexed(),box(0,0),box(1,.8),box(-1.2,.5),box(.4,-1.5),box(2.2,-1),box(-2.5,-1.2),box(3,1.6),box(-1,2.4)])]])),{ballFor}=await import('./src/opened.js')
+  assert(camp.scene.items.length===9,'eight boxes on a hill: '+camp.scene.items.length)
+  const b=ballFor(camp.scene,camp.assets),low=Math.min(...camp.scene.items.map(o=>o.pos[1]-o.size[1]/2))
+  assert(b.pos[1]>low+.3,'the ball is on the hill: '+b.pos)
+}
 console.log('Scene reading passed')

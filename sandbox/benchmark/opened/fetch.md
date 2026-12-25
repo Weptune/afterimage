@@ -17,3 +17,5 @@ Commits used: `57cc400`, `153c8a7`, `96d5930`, `6dc69bf`, `b0ca9bd`, `6dfbcac` a
 - `polygonal-mind`: avatar-show, medieval-fair, crystal-crossroads
 - `polygonal-mind-2`: ca-world, christmas, lunar-year, tomb-chaser-1, cryptoavatars-retro-booth
 - `polygonal-mind-3`: the other ten
+
+Whole scenes for `rooms.mjs`, in one folder: from `BabylonJS/Assets` at `45ed004` (CC BY 4.0, the kitchen Apache 2.0) `kitchen`, `both_houses_scene`, `graveyardScene`, `haunted_house`, `house_scene`, `miniBar2`, `valleyvillage`, `village` and `pirateFort`. From `immersive-web/webxr-samples` the folders `camp`, `cave`, `garage`, `home-theater`, `space` and `sponza` under `media/gltf`.

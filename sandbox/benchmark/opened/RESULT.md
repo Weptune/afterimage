@@ -1,5 +1,46 @@
 # Opening other people's models: what was measured
 
+## Whole scenes, laid out by others
+
+This is the hardest test and the closest to real use. 15 complete scenes by other people (a garage, a home theater, a camp, a cave, a graveyard, a kitchen, villages, Sponza) were opened as they are. They come from the BabylonJS and WebXR sample collections. The runner is [`rooms.mjs`](rooms.mjs).
+
+| | First run, never seen before | Same scenes after the fixes |
+|---|---|---|
+| Opened | 14 of 15 (the failure was in the test's own reader) | 15 of 15 |
+| Things found | 60 | 457 |
+| Scenes with something that can move | **1** | 6 |
+| Things that can move | **1** | 49 |
+| Goals asked by a fixed rule, solved | 22 of 24 | 40 of 48 |
+
+**Only the first column is a fair score.** The fixes were made by looking at these same scenes. The next honest number needs scenes that nobody has looked at yet.
+
+The first run failed because most real scenes are exported with one mesh per material, or as a single mesh, and the app took that for one object. The benchmark below, with scenes we arranged ourselves, did not show this at all.
+
+Still wrong or slow:
+
+- The kitchen (537,000 triangles) takes 44 s to open, and its search did not finish in four minutes. The theater takes 22 s, and each simulated future there about 2 s, so its search did not finish either.
+- Most of the seven village, house and church scenes hold only buildings, so nothing in them should move. In the cave, bats in mid-air and mushrooms on a slope are held still.
+- Things without names are called "Object 12". Sizes and weights are guesses.
+
+## Which search orders the launches
+
+From the moment balls were given rolling drag until this was found, the fast forecast refused every opened scene because it did not know that property, and the ordinary search ran instead. Nothing said so. An independent review by Codex caught it. With that fixed, on the same 453 goals in all seven collections below, within 128 tries:
+
+| | Ordinary search | Forecast |
+|---|---|---|
+| Suggested goals solved within 4 tries | 104 of 132 | 122 of 132 |
+| Suggested goals solved within 128 tries | 129 of 132 | 129 of 132 |
+| Fixed goals solved within 4 tries | 114 of 321 | 186 of 321 |
+| Fixed goals solved within 128 tries | 214 of 321 | 235 of 321 |
+
+The forecast lost none of the goals that the ordinary search solved. It does fail on some "knock X off Y" goals, in our own test room and the chess set, because simple boxes stand in for real shapes. For such goals the two now take turns after 12 misses. Those goals decided that rule, so they do not test it.
+
+By kind of fixed goal, with the forecast: hitting things nearly always works, finishing within 15 cm works for 42 of 59, and stopping on a thing for 11 of 59. Some of the last are impossible, such as stopping on a candle.
+
+# Scenes arranged by us from other people's models
+
+The numbers from here on were measured before the forecast was repaired, so all their goals were solved by the ordinary search, except in the "first run" columns of the first six rows.
+
 25 December 2026, two CPU cores, no GPU. The runner is [`run.mjs`](run.mjs), the models are listed in [`fetch.md`](fetch.md) and every row is in the JSON files beside this page.
 
 ## The run that counts
@@ -13,6 +54,7 @@ Version `600a426`. 575 models by one artist studio (Polygonal Mind, ten of its p
 | Do goals from fixed templates have an answer? | 30 of 45 |
 | Shared volume of the collision shape and the model, median of 413 models | 80%, against 56% for one convex hull |
 | The same for 228 models with much empty space | 62%, against 25% |
+| Scenes in which every thing was separated correctly | 1 of 8 |
 | Time to open a scene, median and worst | 0.3 s and 0.5 s |
 | Time to a confirmed answer, median | 0.3 s |
 
