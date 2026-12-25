@@ -4,6 +4,7 @@ import { bindMotion } from './systems.js'
 import { designWorker } from './design-search.js'
 import { planWorker } from './plan-worker.js'
 import { LaunchSearch } from './world-model.js'
+import { learnWorker } from './learn-worker.js'
 
 const ready=R.init()
 let frozen,seconds,reference,order
@@ -11,6 +12,7 @@ self.onmessage=async({data})=>{
   try{
     await ready
     if(data.plan)return await planWorker(data.plan,m=>self.postMessage(m,m.row?[m.row.poses.buffer]:[]))
+    if(data.learn)return await learnWorker(data.learn,m=>self.postMessage(m))
     if(data.design)return designWorker(data.design,m=>self.postMessage(m))
     if(data.settleCheck){
       const {jobId,bytes,allHandles,dynamic,rules,expectMotionIds,seconds:sec=2,maxDrop=0.15,maxDrift=0.15,maxTiltDeg=25}=data.settleCheck

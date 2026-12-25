@@ -119,29 +119,29 @@ const place = p => '(' + p.map(v => say(v, 2)).join(', ') + ')'
 // `on` is the thing it concerns, when there is one.
 export const KINDS = {
   wind: {
-    title: 'A steady wind', step: [.5, .5], lo: [-30, -30], hi: [30, 30],
+    title: 'A steady wind', unit: ['a', 'a'], step: [.5, .5], lo: [-30, -30], hi: [30, 30],
     put: (w, [x, z], on, id) => system(w, 'fields', { id, type: 'acceleration', enabled: true, center: [0, 0, 0], size: [HUGE, HUGE, HUGE], acceleration: [x, 0, z] }),
     words: ([x, z]) => `A steady push of ${say(Math.hypot(x, z))} m/s² towards the ${compass([x, 0, z])}, everywhere.`,
   },
   gravity: {
-    title: 'Different gravity', step: [.6], lo: [-9.5], hi: [30],
+    title: 'Different gravity', unit: ['a'], step: [.6], lo: [-9.5], hi: [30],
     put: (w, [g], on, id) => system(w, 'fields', { id, type: 'acceleration', enabled: true, center: [0, 0, 0], size: [HUGE, HUGE, HUGE], acceleration: [0, -g, 0] }),
     words: ([g], on, w) => `Things fall at ${say(w.gravity + g)} m/s² here, not ${say(w.gravity, 2)}.`,
   },
   zone: {
     // Centre and size on the floor, then the push. The height is not limited: one path says nothing about it.
     // The physics moves in small steps, so an edge has to shift by more than one of them to make a difference.
-    title: 'A push in one place', step: [.15, .15, .2, .2, .8, .8, .8], nudge: [.4, .4, .4, .4, .04, .04, .04], lo: [-HUGE, -HUGE, .05, .05, -60, -60, -60], hi: [HUGE, HUGE, 60, 60, 60, 60, 60],
+    title: 'A push in one place', unit: ['m', 'm', 'm', 'm', 'a', 'a', 'a'], step: [.15, .15, .2, .2, .8, .8, .8], nudge: [.4, .4, .4, .4, .04, .04, .04], lo: [-HUGE, -HUGE, .005, .005, -60, -60, -60], hi: [HUGE, HUGE, 600, 600, 60, 60, 60],
     put: (w, [x, z, sx, sz, ax, ay, az], on, id) => system(w, 'fields', { id, type: 'acceleration', enabled: true, center: [x, 0, z], size: [sx, HUGE, sz], acceleration: [ax, ay, az] }),
     words: ([x, z, sx, sz, ax, ay, az]) => `A push of ${say(Math.hypot(ax, ay, az))} m/s²${Math.abs(ay) > Math.hypot(ax, az) ? (ay > 0 ? ' upwards' : ' downwards') : ' towards the ' + compass([ax, 0, az])} in one area near ${place([x, z])}, about ${say(sx)} by ${say(sz)} m.`,
   },
   magnet: {
-    title: 'A hidden magnet', step: [.2, .15, .2, .8], lo: [-HUGE, -50, -HUGE, -500], hi: [HUGE, 50, HUGE, 500],
+    title: 'A hidden magnet', unit: ['m', 'm', 'm', 'N'], step: [.2, .15, .2, .8], lo: [-HUGE, -50, -HUGE, -500], hi: [HUGE, 50, HUGE, 500],
     put: (w, [x, y, z, s], on, id) => system(w, 'magnets', { id, name: 'Found magnet', center: [x, y, z], strength: s, range: 1000, falloff: 'inverse_square' }),
     words: ([x, y, z, s]) => `Something at ${place([x, y, z])} ${s > 0 ? 'pulls' : 'pushes away'} what moves, like a magnet with ${say(Math.abs(s), 2)} N at 1 m.`,
   },
   part_magnet: {
-    title: 'A magnetic thing', on: 'other', step: [.8], lo: [-500], hi: [500],
+    title: 'A magnetic thing', on: 'other', unit: ['N'], step: [.8], lo: [-500], hi: [500],
     put: (w, [s], on, id) => system(w, 'magnets', { id, name: w.items[on].name + ' magnet', part: w.items[on].id, strength: s, range: 1000, falloff: 'inverse_square' }),
     words: ([s], on, w) => `${w.items[on].name} ${s > 0 ? 'pulls' : 'pushes away'} what moves, like a magnet with ${say(Math.abs(s), 2)} N at 1 m.`,
   },
@@ -178,7 +178,7 @@ export const KINDS = {
   },
   tether: {
     // A spring to a hidden point. It needs something fixed to hold on to.
-    title: 'A hidden spring', on: 'fixed', step: [.25, .2, .25, .8, .15], lo: [-HUGE, -50, -HUGE, .01, 0], hi: [HUGE, 50, HUGE, 2000, 50],
+    title: 'A hidden spring', on: 'fixed', unit: ['m', 'm', 'm', 'k', 'm'], step: [.25, .2, .25, .8, .15], lo: [-HUGE, -50, -HUGE, .01, 0], hi: [HUGE, 50, HUGE, 2000, 50],
     put: (w, [x, y, z, k, rest], on, id, thrown) => {
       const o = w.items[on], q = new Quaternion().setFromEuler(new Euler(...o.rot.map(v => v * rad), 'XYZ')).invert(), p = sub([x, y, z], o.pos), v = { x: p[0], y: p[1], z: p[2] }
       const r = new Quaternion(v.x, v.y, v.z, 0), out = q.clone().multiply(r).multiply(q.clone().invert())
@@ -187,6 +187,15 @@ export const KINDS = {
     words: ([x, y, z, k, rest], on, w, base, thrown) => `${w.items[thrown].name} is held by a hidden spring at ${place([x, y, z])}: ${say(k, 2)} N for each metre beyond ${say(rest, 2)} m.`,
   },
 }
+
+// Scenes range from a chess board to a street. Steps in metres, m/s² and newtons grow with the path that was seen.
+export function scaleOf(world, clip) {
+  const tr = clip.tracks[0].filter(Boolean); let path = 0
+  for (let i = 3; i < tr.length; i += 3) path += len(sub(tr[i], tr[i - 3]))
+  const m = clamp(path / 4, .03, 50), time = Math.max(.2, clip.times.at(-1) - clip.times[0]), a = clamp(path / time ** 2, .15, 20), mass = world.items[clip.bodies[0]].mass
+  return { m, a, N: a * mass / .4 * Math.min(1, m * m), k: a * mass / .4 / m }
+}
+export const stepOf = (c, k, S) => KINDS[c.kind].step[k] * (S?.[KINDS[c.kind].unit?.[k]] ?? 1)
 
 // The world with a cause put into it. These are ordinary parts of a scene: they can be seen, edited and removed.
 export function withCause(base, cause, thrown = 0) {
@@ -244,7 +253,7 @@ function along(rows, f) {
   const k = a > 1e-12 ? b / a : 0
   return { k, left: square(rows) - k * b }
 }
-export function guesses(world, clip, rows) {
+export function guesses(world, clip, rows, S = scaleOf(world, clip)) {
   const out = [], me = clip.bodies[0], m = world.items[me].mass, n = rows.length
   if (n < 3) return out
   const push = (kind, p, on, left = Infinity) => out.push({ part: { kind, p, ...(on === undefined ? {} : { on }) }, left })
@@ -263,18 +272,18 @@ export function guesses(world, clip, rows) {
   for (const { i, j, a, left } of kept) {
     const q = rows.slice(i, j).map(r => r.p), lo = [0, 2].map(k => Math.min(...q.map(p => p[k]))), hi = [0, 2].map(k => Math.max(...q.map(p => p[k]))), wide = hi.map((v, k) => v - lo[k])
     // Along the path the edges are seen. Across it they are not, so start wide and start narrow.
-    for (const across of [1.6, .5]) push('zone', [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, Math.max(wide[0], wide[0] > wide[1] ? .1 : across), Math.max(wide[1], wide[1] >= wide[0] ? .1 : across), a[0], Math.abs(a[1]) > .5 * len(a) ? a[1] : 0, a[2]], undefined, left)
+    for (const across of [1.6 * S.m, .5 * S.m]) push('zone', [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, Math.max(wide[0], wide[0] > wide[1] ? .1 * S.m : across), Math.max(wide[1], wide[1] >= wide[0] ? .1 * S.m : across), a[0], Math.abs(a[1]) > .5 * len(a) ? a[1] : 0, a[2]], undefined, left)
   }
   // A point that pulls or pushes: try places around the path.
-  const P = rows.map(r => r.p), lo = [0, 1, 2].map(k => Math.min(...P.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...P.map(p => p[k]))), reach = Math.max(1, .8 * Math.max(hi[0] - lo[0], hi[2] - lo[2])), spots = []
+  const P = rows.map(r => r.p), lo = [0, 1, 2].map(k => Math.min(...P.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...P.map(p => p[k]))), reach = Math.max(S.m, .8 * Math.max(hi[0] - lo[0], hi[2] - lo[2])), spots = []
   const pull = c => r => { const d = sub(c, r.p), q = Math.max(.25, len(d)); return d.map(v => v / q ** 3) }
-  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) for (const y of [lo[1], lo[1] + .5, lo[1] + 1.5]) {
+  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) for (const y of [lo[1], lo[1] + .5 * S.m, lo[1] + 1.5 * S.m]) {
     const c = [lo[0] - reach + (hi[0] - lo[0] + 2 * reach) * i / 12, y, lo[2] - reach + (hi[2] - lo[2] + 2 * reach) * j / 12], e = along(rows, pull(c))
     spots.push({ c, ...e })
   }
   spots.sort((a, b) => a.left - b.left)
   const far = []
-  for (const s of spots) { if (far.length > 4) break; if (far.every(f => len(sub(f.c, s.c)) > .7)) far.push(s) }
+  for (const s of spots) { if (far.length > 4) break; if (far.every(f => len(sub(f.c, s.c)) > .7 * S.m)) far.push(s) }
   for (const s of far) push('magnet', [...s.c, s.k * m], undefined, s.left)
   world.items.map((o, i) => [o, i]).filter(([o, i]) => i !== me).map(([o, i]) => ({ i, ...along(rows, pull(o.pos)) })).sort((a, b) => a.left - b.left).slice(0, 4).forEach(s => push('part_magnet', [s.k * m], s.i, s.left))
   const slow = along(rows, r => r.v.map(v => -v * len(r.v))); push('air', [clamp(slow.k * 20 / .8, .5, 19)], undefined, slow.left)
@@ -286,8 +295,8 @@ export function guesses(world, clip, rows) {
   const anchor = world.items.findIndex((o, i) => !o.dynamic && i !== me)
   if (anchor >= 0) {
     const c = mean3(P), dev = P.map(p => sub(p, c)), a = mean3(rows.map(r => r.push)), s2 = dev.reduce((q, d) => q + dot(d, d), 0), k = -dev.reduce((q, d, i) => q + dot(d, sub(rows[i].push, a)), 0) / Math.max(1e-9, s2)
-    if (k > .05) push('tether', [...add(c, a, 1 / k), k * m, 0], anchor, all * .9)
-    for (const k2 of [1, 5]) push('tether', [...add(c, a, 1 / k2), k2 * m, .3], anchor)
+    if (k > .05 * S.k) push('tether', [...add(c, a, 1 / k), k * m, 0], anchor, all * .9)
+    for (const k2 of [1, 5]) { const K = k2 * S.a / S.m; push('tether', [...add(c, a, 1 / K), K * m, .3 * S.m], anchor) }
   }
   return out
 }
@@ -297,11 +306,12 @@ const mean3 = a => [0, 1, 2].map(k => mean(a.map(p => p[k])))
 
 // Squared distance in units of the noise, which grows slowly for points that are far off: one bad bounce late in a
 // recording must not outweigh everything before it.
+export { weigh }
 export function mismatch(runner, world, clips, share = 1) {
   const list = []
   for (const c of clips) {
     const got = runner.run(world, c, c.times[0] + share * (c.times.at(-1) - c.times[0]) + 1e-9)
-    got.forEach((tr, k) => tr.forEach((p, i) => { const q = c.tracks[k][i]; if (q) for (let j = 0; j < 3; j++) list.push(Number.isFinite(p[j]) ? (p[j] - q[j]) / c.sigma : 1e4) }))
+    got.forEach((tr, k) => tr.forEach((p, i) => { const q = c.tracks[k][i]; if (q) for (let j = 0; j < 3; j++) list.push(Number.isFinite(p[j]) ? (p[j] - q[j]) / (c.tol ? c.tol[k][i] : c.sigma) : 1e4) }))
   }
   return list
 }
@@ -321,14 +331,14 @@ function solve(A, b) {
 const flat = cause => cause.flatMap(c => c.p)
 const shaped = (cause, x) => { let n = 0; return cause.map(c => { const K = KINDS[c.kind], p = c.p.map((_, i) => clamp(x[n + i], K.lo[i], K.hi[i])); n += c.p.length; return { ...c, p } }) }
 const nudges = cause => cause.flatMap(c => KINDS[c.kind].nudge ?? c.p.map(() => .04))
-const steps = cause => cause.flatMap(c => KINDS[c.kind].step)
+const steps = (cause, S) => cause.flatMap(c => c.p.map((_, k) => stepOf(c, k, S)))
 
 // Follow the slope of the mismatch down, starting from a guess.
 export function improve(ctx, cause, share, rounds) {
   const { runner, base, clips, thrown } = ctx, res = c => { try { return mismatch(runner, withCause(base, c, thrown), clips, share) } catch { return null } }
   let x = flat(cause), r = res(cause), best = r ? cost(r) : Infinity, damp = .3, J = null
   if (!r) return { cause, cost: Infinity }
-  const s = steps(cause), small = nudges(cause)
+  const s = steps(cause, ctx.S), small = nudges(cause)
   for (let round = 0; round < rounds; round++) {
     J = x.map((v, k) => { const y = [...x], h = small[k] * s[k]; y[k] += h; const c = shaped(cause, y), z = flat(c)[k]; if (z === v) { y[k] = v - h; const q = res(shaped(cause, y)); return q?.map((e, i) => (r[i] - e) / h * s[k]) ?? null } const q = res(c); return q?.map((e, i) => (e - r[i]) / h * s[k]) ?? null })
     if (J.some(j => !j || j.length !== r.length)) break
@@ -348,7 +358,7 @@ export function improve(ctx, cause, share, rounds) {
 
 // Bounces make the mismatch jumpy, and a slope can point nowhere useful. Feel around in both directions as well.
 function feel(ctx, from) {
-  const { runner, base, clips, thrown } = ctx, s = steps(from.cause)
+  const { runner, base, clips, thrown } = ctx, s = steps(from.cause, ctx.S)
   let { cause, cost: best } = from
   for (let k = 0, felt = 0; k < s.length; k++) for (const far of [.5, -.5, .12, -.12, .03, -.03]) {
     const y = flat(cause); y[k] += far * s[k]
@@ -363,63 +373,139 @@ const count = clips => clips.reduce((n, c) => n + 3 * c.tracks.reduce((q, t) => 
 // A longer sentence has to earn its extra numbers.
 const price = (cause, n) => cause.length ? cause.reduce((q, c) => q + 3 + .5 * c.p.length * Math.log(n), 0) : 0
 
-// Returns the explanations that still fit, best first. `tell` hears how it is going.
-export async function explain(world, clips, assets = new Map(), { tell = () => {}, parts = 2, wide = 26, only = null, from = [], breathe = async () => {} } = {}) {
-  const runner = new Runner(assets), thrown = clips[0].bodies[0], N = count(clips)
-  // The recording is never better than a millimetre, and the solver has its own small errors.
-  const list = clips.map(c => ({ ...c, sigma: Math.max(.001, c.noise) })), ctx = { runner, base: world, clips: list, thrown }
-  const score = (cause, share = 1) => { try { return cost(mismatch(runner, withCause(world, cause, thrown), list, share)) } catch { return Infinity } }
-  // Everything before the first visible difference fits any cause, so judge guesses on what comes after it.
-  const start = Math.min(...list.map(c => {
-    const got = runner.run(world, c), T = c.times.length; let first = T - 1, held = 0
-    for (let i = 0; i < T; i++) { const far = got.some((tr, k) => c.tracks[k][i] && tr[i].some((v, j) => Math.abs(v - c.tracks[k][i][j]) > 4 * c.sigma)); held = far ? held + 1 : 0; if (held > 2) { first = i - 2; break } }
+// Every point has its own tolerance. Once things have knocked into each other, a hair's breadth early on becomes a
+// hand's breadth later, so what comes after the first knock counts for less.
+function weigh(world, clip) {
+  const sigma = Math.max(.001, clip.noise), T = clip.times.length, me = world.items[clip.bodies[0]], r = Math.max(...me.size) / 2, L = 4 * scaleOf(world, clip).m, crowd = world.items.filter(o => o.dynamic).length > 8
+  // The first moment the thrown thing reaches something else that can move.
+  let knock = T
+  for (let i = 0; i < T && knock === T; i++) {
+    const p = clip.tracks[0][i]
+    if (p) world.items.forEach((o, n) => {
+      if (!o.dynamic || n === clip.bodies[0]) return
+      const k = clip.bodies.indexOf(n), q = clip.tracks[k]?.[i] ?? o.pos, turned = o.rot.some(Boolean) ? Math.hypot(...o.size) / 2 : 0
+      if (Math.hypot(...p.map((v, j) => Math.max(0, Math.abs(v - q[j]) - (turned || o.size[j] / 2)))) < r + .01 * L) knock = Math.min(knock, i)
+    })
+  }
+  const from = clip.times[Math.min(knock, T - 1)], late = Math.max(2.5 * sigma, .004 * L)
+  const loose = clip.times.map((t, i) => i < knock ? sigma : crowd ? Math.min(.15 * L, late * Math.exp((t - from) / .25)) : late)
+  return { ...clip, sigma, knock, tol: clip.tracks.map(() => loose) }
+}
+// The same clip, only the thrown thing, up to the first knock.
+const clean = c => ({ ...c, bodies: [c.bodies[0]], times: c.times.slice(0, c.knock), tracks: [c.tracks[0].slice(0, c.knock)], tol: [c.tol[0].slice(0, c.knock)] })
+
+// Tries causes with one more part than `front` has, looking at the start of the recording first and longer only for
+// the guesses that do well.
+async function search(ctx, front, { only, wide, tell, breathe }) {
+  const { runner, base, clips, thrown, S } = ctx, N = count(clips), worth = c => c.cost + price(c.cause, N), size = front[0].cause.length + 1
+  const at = (cause, share) => { try { return cost(mismatch(runner, withCause(base, cause, thrown), clips, share)) } catch { return Infinity } }
+  // Everything before the first visible difference fits any cause.
+  const start = Math.min(...clips.map(c => {
+    const got = runner.run(base, c), T = c.times.length; let first = T - 1, held = 0
+    for (let i = 0; i < T; i++) { const far = got.some((tr, k) => c.tracks[k][i] && tr[i].some((v, j) => Math.abs(v - c.tracks[k][i][j]) > 4 * c.tol[k][i])); held = far ? held + 1 : 0; if (held > 2) { first = i - 2; break } }
     return first / T
   })), upto = f => Math.min(1, start + (1 - start) * f)
-  const none = { cause: [], cost: score([]) }, good = c => c.cost < .5 * N * 1.35 + 10
-  none.total = none.cost
-  let front = [none]; const seen = [none]
-  // Start from what an earlier recording suggested, when there was one.
-  for (const f of from) if (f.length) { const c = feel(ctx, improve(ctx, f, 1, 8)); c.total = c.cost + price(c.cause, N); seen.push(c) }
-  seen.forEach(c => { c.total ??= c.cost }); seen.sort((a, b) => a.total - b.total)
-  if (!good(none) && !good(seen[0])) for (let size = 1; size <= parts; size++) {
-    let pool = []
-    for (const from of front) {
-      const w = withCause(world, from.cause, thrown)
-      for (const c of list) for (const g of guesses(w, c, missingPush(runner, w, c))) {
-        // The same kind twice is allowed only where there can be two of them.
-        if (from.cause.some(q => q.kind === g.part.kind && (q.on ?? -1) === (g.part.on ?? -1) && !['magnet', 'zone'].includes(q.kind))) continue
-        if (only && !only.includes(g.part.kind)) continue
-        pool.push({ cause: [...from.cause, g.part] })
-      }
-      await breathe()
+  let pool = []
+  for (const from of front) {
+    const w = withCause(base, from.cause, thrown)
+    for (const c of clips) for (const g of guesses(w, c, missingPush(runner, w, c), S)) {
+      // The same kind twice is allowed only where there can be two of them.
+      if (from.cause.some(q => q.kind === g.part.kind && (q.on ?? -1) === (g.part.on ?? -1) && !['magnet', 'zone'].includes(q.kind))) continue
+      if (only && !only(g.part)) continue
+      pool.push({ cause: [...from.cause, g.part] })
     }
-    // Look at the start of the recording first, and longer only for the guesses that do well.
-    for (const [share, keep, rounds] of [[upto(.35), wide, 0], [upto(.35), wide >> 1, 4], [upto(.65), Math.max(6, wide >> 2), 5], [1, 5, 8]]) {
-      const next = []
-      for (const c of pool) {
-        next.push(rounds ? improve(ctx, c.cause, share, rounds) : { cause: c.cause, cost: score(c.cause, share) })
-        if (next.length % 4 === 0) { tell({ size, share, done: next.length, of: pool.length }); await breathe() }
-      }
-      const worth = c => c.cost + price(c.cause, N)
-      next.sort((a, b) => worth(a) - worth(b))
-      // Keep different kinds of explanation alive, not several copies of the best one.
-      const kinds = new Map(), last = q => q.cause.at(-1).kind, one = q => q.cause.map(c => c.kind + (c.on ?? '')).join('+'); pool = []
-      // Early on every kind gets its best guess looked at properly, however poor it looks raw.
-      if (rounds < 5) for (const c of next) if (!pool.some(q => last(q) === last(c))) { pool.push(c); kinds.set(one(c), 1) }
-      // Once something fits to within the noise, whatever is far behind it cannot win.
-      const enough = rounds && next[0].cost < .5 * N * share * 1.4 + 10 ? worth(next[0]) + (share < 1 ? 60 : 25) : Infinity
-      for (const c of next) { if (pool.length >= keep) break; const k = one(c), n = kinds.get(k) ?? 0; if (pool.includes(c) || n >= (share < 1 ? 3 : 1)) continue; kinds.set(k, n + 1); pool.push(c) }
-      if (enough < Infinity) pool = pool.filter(c => worth(c) <= enough)
-    }
-    pool.sort((a, b) => a.cost - b.cost)
-    pool = pool.map((c, i) => i < 3 ? feel(ctx, c) : c)
-    // Would a shorter sentence do as well?
-    if (size > 1) for (const c of pool.slice(0, 3)) for (let i = 0; i < size; i++) pool.push(improve(ctx, c.cause.filter((_, k) => k !== i), 1, 8))
-    for (const c of pool) { c.total = c.cost + price(c.cause, N); seen.push(c) }
-    seen.sort((a, b) => a.total - b.total)
-    front = seen.filter(c => c.cause.length === size).slice(0, 3)
-    if (!front.length || good(seen[0])) break
+    await breathe()
   }
-  const best = seen[0].total, kept = seen.filter(c => c.total < best + 12), all = kept.reduce((n, c) => n + Math.exp(best - c.total), 0)
-  return { explained: good(seen[0]), usual: good(none), n: N, runs: runner.runs, found: kept.map(c => ({ cause: c.cause, chance: Math.exp(best - c.total) / all, off: Math.sqrt(2 * c.cost / N) })), before: Math.sqrt(2 * none.cost / N) }
+  const plan = [[upto(.35), wide, 0], [upto(.35), wide >> 1, 4], [upto(.65), Math.max(6, wide >> 2), 5], [1, 5, 8]]
+  for (const [stage, [share, keep, rounds]] of plan.entries()) {
+    const next = []
+    for (const c of pool) {
+      next.push(rounds ? improve(ctx, c.cause, share, rounds) : { cause: c.cause, cost: at(c.cause, share) })
+      if (next.length % (rounds ? 1 : 8) === 0) { tell({ kind: c.cause.at(-1).kind, part: (stage + next.length / pool.length) / plan.length }); await breathe() }
+    }
+    if (!next.length) break
+    next.sort((a, b) => worth(a) - worth(b))
+    // Keep different kinds of explanation alive, not several copies of the best one.
+    const kinds = new Map(), last = q => q.cause.at(-1).kind, one = q => q.cause.map(c => c.kind + (c.on ?? '')).join('+'); pool = []
+    // Early on every kind gets its best guess looked at properly, however poor it looks raw.
+    if (rounds < 5) for (const c of next) if (!pool.some(q => last(q) === last(c))) { pool.push(c); kinds.set(one(c), 1) }
+    // Once something fits to within the noise, whatever is far behind it cannot win.
+    const enough = rounds && next[0].cost < .5 * N * share * 1.4 + 10 ? worth(next[0]) + (share < 1 ? 60 : 25) : Infinity
+    for (const c of next) { if (pool.length >= keep) break; const k = one(c), n = kinds.get(k) ?? 0; if (pool.includes(c) || n >= (share < 1 ? 3 : 1)) continue; kinds.set(k, n + 1); pool.push(c) }
+    if (enough < Infinity) pool = pool.filter(c => worth(c) <= enough)
+  }
+  pool.sort((a, b) => a.cost - b.cost)
+  pool = pool.map((c, i) => i < 3 ? feel(ctx, c) : c)
+  // Would a shorter sentence do as well?
+  if (size > 1) for (const c of pool.slice(0, 3)) for (let i = 0; i < size; i++) pool.push(improve(ctx, c.cause.filter((_, k) => k !== i), 1, 8))
+  return pool
+}
+
+// Returns the explanations that still fit, best first. `tell` hears how it is going.
+export async function explain(world, clips, assets = new Map(), { tell = () => {}, parts = 2, wide = 26, only: allowed = null, from = [], patience = 25000, breathe = async () => {} } = {}) {
+  const began = Date.now(), runner = new Runner(assets), thrown = clips[0].bodies[0], list = clips.map(c => weigh(world, c)), S = scaleOf(world, clips[0]), only = allowed && (p => allowed.includes(p.kind))
+  const ctx = { runner, base: world, clips: list, thrown, S }, N = count(list), good = c => c.cost < .5 * N * 1.35 + 10
+  const rate = (ctx, cause) => { let e = Infinity; try { e = cost(mismatch(runner, withCause(ctx.base, cause, thrown), ctx.clips)) } catch { /* not a world that runs */ } return { cause, cost: e } }
+  const seen = new Map(), note = c => { c.total = c.cost + price(c.cause, N); const k = JSON.stringify(c.cause); if (!seen.has(k) || seen.get(k).total > c.total) seen.set(k, c); return c }, ranked = () => [...seen.values()].sort((a, b) => a.total - b.total)
+  const none = note(rate(ctx, [])), opts = { only, wide, breathe }
+  for (const f of from) if (f.length) note(feel(ctx, improve(ctx, f, 1, 8)))
+  // First the clean part of the flight, with everything else held still. It is quick, and nothing in it is chaotic.
+  let early = null
+  const crowd = world.items.filter(o => o.dynamic).length > 8, plain = !world.systems && list.every(c => c.launch), simple = plain && list.map(clean)
+  if (!good(ranked()[0]) && plain && simple.every(c => c.times.length > 7)) {
+    const base = { ...world, items: world.items.map((o, i) => i === thrown ? o : { ...o, dynamic: false }) }, small = { ...ctx, base, clips: simple }, n = count(simple), fits = c => c.cost < .5 * n * 1.35 + 8
+    // Weights and grip of other things only show in what comes after.
+    const here = p => (!only || only(p)) && !(p.kind === 'weight' && p.on !== thrown)
+    let front = [rate(small, [])], best = []
+    if (!fits(front[0])) for (let size = 1; size <= parts; size++) {
+      const got = await search(small, front, { ...opts, only: here, tell: p => tell({ ...p, part: (size - 1 + p.part) / parts * .7 }) })
+      best = [...best, ...got].sort((a, b) => a.cost + price(a.cause, n) - b.cost - price(b.cause, n)); front = best.filter(c => c.cause.length === size).slice(0, 3)
+      if (!front.length || fits(best[0]) || Date.now() - began > patience) break
+    }
+    const lead = best.length ? best[0].cost + price(best[0].cause, n) : 0
+    if (best.length && best[0].cause.length && fits(best[0])) early = best.filter(c => c.cost + price(c.cause, n) < lead + 8).map(c => ({ ...c, total: c.cost + price(c.cause, n) }))
+    for (const c of best.filter(c => c.cost + price(c.cause, n) < lead + 14).slice(0, 4)) {
+      const whole = note(rate(ctx, c.cause)); if (good(whole)) continue
+      const closer = note(improve(ctx, c.cause, 1, 4)); if (!good(closer) && closer.cost < 4 * N) note(feel(ctx, closer))
+    }
+  }
+  // Where it first went another way.
+  const where = (() => { for (const c of list) { const got = runner.run(world, c)[0], i = got.findIndex((p, k) => c.tracks[0][k] && len(sub(p, c.tracks[0][k])) > 6 * c.sigma); if (i >= 0) return c.tracks[0][i] } return null })()
+  // In a crowd, a difference that only shows after the first knock could be almost anything.
+  const unclear = crowd && !early && !good(ranked()[0])
+  if (!good(ranked()[0]) && !crowd) {
+    // Build on the best so far. With many things knocking about, only what they are made of is left to ask.
+    const top = ranked()[0], sizes = top.cause.length ? [top.cause.length + 1] : [1, 2]
+    let front = [top]
+    for (const size of sizes) {
+      if (size > parts + (top.cause.length ? 1 : 0) || Date.now() - began > patience) break
+      const got = await search(ctx, front, { ...opts, wide: crowd ? 14 : wide, only: p => (!only || only(p)) && (!crowd || !top.cause.length || ['weight', 'friction', 'bounce'].includes(p.kind)), tell: p => tell({ ...p, part: .7 + .3 * p.part }) })
+      got.forEach(note); front = ranked().filter(c => c.cause.length === size).slice(0, 3)
+      if (!front.length || good(ranked()[0])) break
+    }
+  }
+  // Among many things that knock into each other, a cause can be right and still miss what they do afterwards.
+  if (unclear) return { explained: false, usual: false, messy: false, unclear, where, n: N, runs: runner.runs, found: [{ cause: [], chance: 1, off: Math.sqrt(2 * none.cost / N) }], before: Math.sqrt(2 * none.cost / N) }
+  const messy = !!early && crowd && !good(ranked()[0]), all = messy ? early : ranked(), best = all[0].total, near = all.filter(c => c.total < best + 12), kept = []
+  // Leave out what is only a better one with something needless added.
+  for (const c of near) { const k = c.cause.map(q => q.kind + (q.on ?? '')); if (!kept.some(b => b.cause.every(q => k.includes(q.kind + (q.on ?? ''))))) kept.push(c) }
+  const sum = kept.reduce((n, c) => n + Math.exp(best - c.total), 0)
+  return { explained: messy || good(all[0]), messy, usual: good(none), where, n: N, runs: runner.runs, found: kept.map(c => ({ cause: c.cause, chance: Math.exp(best - c.total) / sum, off: Math.sqrt(2 * c.cost / N) })), before: Math.sqrt(2 * none.cost / N) }
+}
+
+// ---------- a mystery to practise on ----------
+
+// Something to hide in a scene, sized to fit it. `seed` decides everything.
+export function mystery(world, thrown, vel, seed) {
+  const next = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+  const between = (a, b) => a + (b - a) * next(), side = () => next() < .5 ? -1 : 1, o = world.items[thrown], v = Math.max(.5, Math.hypot(vel[0], vel[2])), dir = [vel[0] / v, vel[2] / v], T = 2
+  // Something this strong moves the end of the path by about a third of its length.
+  const a = .55 * v / T, reach = .75 * v * T, turn = between(.35, .65) * Math.PI * side(), across = [dir[0] * Math.cos(turn) - dir[1] * Math.sin(turn), dir[0] * Math.sin(turn) + dir[1] * Math.cos(turn)]
+  const ahead = (f, s) => [o.pos[0] + dir[0] * f * reach - dir[1] * s * reach, o.pos[2] + dir[1] * f * reach + dir[0] * s * reach], kind = ['wind', 'magnet', 'zone', 'magnet', 'friction', 'air', 'spin', 'zone'][Math.floor(next() * 8)], k = between(.8, 1.5)
+  if (kind === 'wind') return [{ kind, p: [across[0] * a * k, across[1] * a * k] }]
+  if (kind === 'magnet') { const s = side() * between(.2, .35), [x, z] = ahead(between(.4, .7), s), r = Math.max(.25, Math.abs(s) * reach); return [{ kind, p: [x, o.pos[1] + between(0, .3) * reach * .3, z, (next() < .75 ? 1 : -1) * 2.2 * k * a * o.mass * r * r] }] }
+  if (kind === 'zone') { const [x, z] = ahead(between(.35, .55), 0); return [{ kind, p: [x, z, between(.25, .4) * reach, between(.3, .5) * reach, across[0] * a * 3 * k, 0, across[1] * a * 3 * k] }] }
+  if (kind === 'friction') return [{ kind, p: [.02], on: thrown }]
+  if (kind === 'air') return [{ kind, p: [between(12, 19)] }]
+  return [{ kind, p: [0, 1, 2].map(() => between(-1, 1) * 2.5 * v / Math.max(.05, Math.max(...o.size) / 2)), on: thrown }]
 }

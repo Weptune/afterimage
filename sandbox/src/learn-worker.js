@@ -1,0 +1,16 @@
+import { alternatives, clearPush, planEither, tellingPush } from './learn-plan.js'
+import { explain } from './learn.js'
+import { compileScenario } from './scenario.js'
+
+// Worker side of the Learn panel. The page never does this work itself, so it stays smooth.
+export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor }, post) {
+  try {
+    if (op === 'plan') {
+      const { goal } = compileScenario(text, { engine: 'rapier', world, actor })
+      return post({ learned: { best: planEither(world, ways, actor, goal, assets, { clip: clips[0] }) } })
+    }
+    const got = await explain(world, clips, assets, { from, tell: p => post({ learnProgress: p }) })
+    const list = got.usual ? got.found.map(f => ({ ...f, main: true })) : alternatives(world, clips, got.found, assets)
+    post({ learned: { ...got, ways: list, push: got.unclear ? clearPush(world, clips.at(-1), assets, { where: got.where }) : tellingPush(world, list, clips[0], assets) } })
+  } catch (e) { post({ error: e.message || 'Could not work this out.' }) }
+}

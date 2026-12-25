@@ -13,6 +13,7 @@ import { showcase } from './showcase.js'
 import { studies } from './vault.js'
 import { Comparison } from './compare.js'
 import { HiddenPanel } from './hidden-panel.js'
+import { LearnPanel } from './learn-panel.js'
 import slide from '../examples/Slide.afterimage'
 import bank from '../examples/bank.afterimage'
 import windowShot from '../examples/window.afterimage'
@@ -144,7 +145,7 @@ function commit(before,goal=$('editorGoal').value){
   prune()
 }
 function editable(){
-  if(explorer||comparison||nativePanel||hiddenPanel)return false
+  if(explorer||comparison||nativePanel||hiddenPanel||learnPanel)return false
   if(sim)toast('Reset or keep the paused pose to edit the world.')
   return !sim&&!busy
 }
@@ -837,6 +838,17 @@ function openPendulum(){
   $('inspector').scrollTop=0
   toast('Press Space to play. Reset and switch off the zone to compare.')
 }
+let learnPanel=null,learnWorkerUrl
+function openLearn(){
+  if(!editable()||drag||app.gizmo.dragging)return
+  if(foundIn(world))aimWithBall()
+  if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an object dynamic first.')
+  learnPanel=new LearnPanel(app,world,selected,{
+    close(){learnPanel.free();learnPanel=null;refresh();app.fit()},
+    replace(next,id){replace(next);if(world.items.some(i=>i.id===id))selected=id;tab='world';refresh();toast('Added to this world. It is an ordinary part of the scene now: edit it, switch it off, or undo.')},
+    worker:()=>new Worker(learnWorkerUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+  })
+}
 function openHidden(){
   if(!editable()||drag||app.gizmo.dragging)return
   hiddenPanel=new HiddenPanel(app,()=>{
@@ -848,6 +860,7 @@ function openHidden(){
 }
 function actions(){
   $('hiddenBtn').onclick=()=>openHidden()
+  $('learnBtn').onclick=()=>openLearn()
   $('compare').onclick=()=>{
     if(!editable()||drag||app.gizmo.dragging)return
     if(!world.items.some(o=>o.dynamic))return toast('Add a ball or make an imported object dynamic to record a demonstration.')
@@ -916,7 +929,7 @@ function actions(){
   $('filter').oninput=list
   $('undo').onclick=()=>travel(past,future)
   $('redo').onclick=()=>travel(future,past)
-  $('home').onclick=()=>nativePanel?nativePanel.fit():hiddenPanel?hiddenPanel.fit():app.fit()
+  $('home').onclick=()=>nativePanel?nativePanel.fit():hiddenPanel?hiddenPanel.fit():learnPanel?learnPanel.frame():app.fit()
   let axis=0
   $('axis').onclick=()=>{
     const angles=[new T.Vector3(0,1,.0001).normalize(),new T.Vector3(0,0,1),new T.Vector3(1,0,0),undefined]
@@ -980,6 +993,12 @@ function actions(){
     if(hiddenPanel){
       if(k==='escape')$('hidExit').click()
       if(k==='h')hiddenPanel.fit()
+      return
+    }
+    if(learnPanel){
+      if(k==='escape')$('learnExit').click()
+      if(k===' '){e.preventDefault();if(!e.repeat)$('learnPlay').click()}
+      if(k==='h')learnPanel.frame()
       return
     }
     if(nativePanel){
@@ -1046,6 +1065,7 @@ async function boot(){
   }
   if(location.hash==='#compare')$('compare').click()
   if(location.hash==='#hidden')openHidden()
+  if(location.hash==='#learn')openLearn()
   if(location.hash==='#pendulum')openPendulum()
   if(location.hash==='#slide')await slideChallenge()
   if(location.hash==='#goal')await slideChallenge(true)

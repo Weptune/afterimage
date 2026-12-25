@@ -1,5 +1,5 @@
 import {effectLists} from './effects.js'
-import { createElement, Waypoints, ArrowLeft, Expand, Star, GitCompareArrows, ChevronDown, RotateCcw, StepForward, Import, Download, CircleHelp,
+import { createElement, Lightbulb, Waypoints, ArrowLeft, Expand, Star, GitCompareArrows, ChevronDown, RotateCcw, StepForward, Import, Download, CircleHelp,
   Search,FolderOpen,Undo2,Redo2,MousePointer2,Move,Rotate3d,Scaling,Scan,Grid2x2,Mouse,Timer,
   X,Play,Pause,Copy,Trash2,Box,Layers,Focus,Globe,Lock,Plus,MoveDown,ArrowDownToLine,
   ArrowUpRight,ChevronRight,Shapes,Settings2 } from 'lucide'
@@ -7,7 +7,7 @@ import { palette,thumbnail } from './world.js'
 import { report } from './interchange.js'
 
 export const $=id=>document.getElementById(id)
-const icons={Waypoints,ArrowLeft,Expand,Star,GitCompareArrows,ChevronDown,RotateCcw,StepForward,Import,Download,CircleHelp,Search,FolderOpen,Undo2,
+const icons={Lightbulb,Waypoints,ArrowLeft,Expand,Star,GitCompareArrows,ChevronDown,RotateCcw,StepForward,Import,Download,CircleHelp,Search,FolderOpen,Undo2,
   Redo2,MousePointer2,Move,Rotate3d,Scaling,Scan,Grid2x2,Mouse,Timer,X,Play,Pause,Copy,Trash2,Box,
   Layers,Focus,Globe,Lock,Plus,MoveDown,ArrowDownToLine,ArrowUpRight,ChevronRight,Shapes,Settings2}
 export const icon=(name,size=16)=>createElement(icons[name],{width:size,height:size,'stroke-width':1.8,'aria-hidden':'true'}).outerHTML

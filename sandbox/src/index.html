@@ -55,7 +55,9 @@
    <button id="help" title="Controls and shortcuts (?)"><i data-icon="CircleHelp"></i></button>
   </div>
   <button id="explore" class="outline" title="Search for a throw that works"><i data-icon="Waypoints"></i>Explore<span class="long"> throws</span></button>
+  <button id="learnBtn" class="outline" title="Show what really happened and find out why"><i data-icon="Lightbulb"></i>Learn</button>
   <button id="labsBtn" class="outline" title="Experiments and research tools" aria-haspopup="dialog">Labs</button>
+  <button id="learnExit" class="learn outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <button id="hidExit" class="hid outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <button id="v2Exit" class="v2 outline"><i data-icon="ArrowLeft"></i>Back to editor</button>
   <div id="mjTitle" class="mj"></div>
@@ -145,6 +147,7 @@
   <div id="tree"></div>
   <button id="openWorld"><i data-icon="FolderOpen"></i>Open saved world</button>
 </aside>
+<aside id="learnPanel" class="learn" aria-label="Learn this world"></aside>
 <aside id="v2Panel" class="v2">
   <div class="v2Head"><h2>Compare physics</h2><span id="v2Device">Starting V2…</span></div>
   <section>
@@ -259,6 +262,7 @@
       <span class="obs"><i></i>Observed test</span>
       <span class="plan"><i></i>Updated goal plan</span>
     </div>
+    <div class="learn" id="learnLegend" role="group" aria-label="What to replay" hidden><button data-show="real">What happened</button><button data-show="expected">What I expected</button><button data-show="found">With this explanation</button><button data-show="answer">Your throw</button></div>
     <div class="v2" id="v2Legend">
       <button id="v2Observed" aria-pressed="true" class="v2Truth">Recording</button>
       <button id="v2Learned" aria-pressed="false" class="v2Learned" hidden>V2 + physics</button>
@@ -386,6 +390,7 @@
     </div>
     <div id="mjStatus" role="status"></div>
   </div>
+  <div class="learn" id="learnTransport" hidden><button id="learnPlay" class="outline">Play</button><input type="range" id="learnScrub" min="0" max="120" value="0" aria-label="Time"><output id="learnTime">0.00 s</output></div>
   <div class="v2" id="v2Transport">
     <button id="v2Play" class="outline" disabled>Play</button>
     <input type="range" id="v2Scrub" min="0" max="90" value="0" aria-label="Scrub comparison" disabled>
