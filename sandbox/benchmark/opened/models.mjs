@@ -16,6 +16,7 @@ export async function gltf(path) {
   const file = readFileSync(path), glb = file.readUInt32LE(0) === 0x46546c67, cut = glb && 20 + file.readUInt32LE(12)
   const j = JSON.parse(glb ? file.subarray(20, cut).toString() : file.toString())
   for (const k of ['images', 'textures', 'samplers', 'materials', 'animations', 'skins', 'extensions', 'extensionsUsed', 'extensionsRequired']) delete j[k]
+  for (const n of j.nodes) delete n.skin
   for (const m of j.meshes) for (const p of m.primitives) { delete p.material; p.attributes = { POSITION: p.attributes.POSITION } }
   if (j.buffers.length !== 1) throw Error('one buffer expected')
   const { uri } = j.buffers[0], bin = glb ? file.subarray(cut + 8) : uri.startsWith('data:') ? Buffer.from(uri.split(',')[1], 'base64') : readFileSync(join(path, '..', decodeURIComponent(uri)))
