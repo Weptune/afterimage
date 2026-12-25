@@ -111,7 +111,7 @@ for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vert
   const at=(x,z)=>3+.6*Math.sin(x*.5)*Math.cos(z*.4),box=(x,z)=>new T.BoxGeometry(.4,.5,.4).toNonIndexed().translate(x,at(x,z)+.2,z)
   const camp=await open(glb([['Camp',mergeGeometries([hill.toNonIndexed(),box(0,0),box(1,.8),box(-1.2,.5),box(.4,-1.5),box(2.2,-1),box(-2.5,-1.2),box(3,1.6),box(-1,2.4)])]])),{ballFor}=await import('./src/opened.js')
   assert(camp.scene.items.length===9,'eight boxes on a hill: '+camp.scene.items.length)
-  const b=ballFor(camp.scene,camp.assets),low=Math.min(...camp.scene.items.map(o=>o.pos[1]-o.size[1]/2))
-  assert(b.pos[1]>low+.3,'the ball is on the hill: '+b.pos)
+  const b=ballFor(camp.scene,camp.assets),bottom=Math.min(...Array.from({length:q.count},(_,i)=>q.getY(i)))
+  assert(Math.abs(b.pos[1]-b.size[1]/2-(at(b.pos[0],b.pos[2])-bottom))<.05,'the ball is on the hill: '+b.pos)
 }
 console.log('Scene reading passed')
