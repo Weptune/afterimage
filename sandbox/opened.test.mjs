@@ -64,6 +64,13 @@ try{
   await p.setInputFiles('#picker',{name:'chair.glb',mimeType:'model/gltf-binary',buffer:glb(parts.filter(([n,,q])=>/^(Floor|Chair)/.test(q??n)))})
   await p.click('#confirmImport')
   await p.click('#foundClose')
+  await p.fill('#editorGoal','Knock over the chair')
+  await p.click('#explore')
+  assert.match(await p.$eval('#actor',s=>s.selectedOptions[0].textContent),/^Ball/)
+  // Nor with nothing selected, as after dragging the view.
+  await p.click('#exitLab')
+  await p.mouse.click(420,200)
+  await p.fill('#editorGoal','Knock over the chair')
   await p.click('#explore')
   assert.match(await p.$eval('#actor',s=>s.selectedOptions[0].textContent),/^Ball/)
   // Nor does selecting the chair to change its weight.

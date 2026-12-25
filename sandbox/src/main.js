@@ -773,20 +773,27 @@ function exampleGoal(){
   }
   return others.length?'Hit #'+(world.items.indexOf(others[0])+1):'Travel 5 m and rise 1 m'
 }
+// In an opened scene a ball is thrown unless someone clearly chose something else. With nothing selected, or with
+// the king selected to change its weight, "knock the king off the board" must not end in throwing the king.
+function aimWithBall(){
+  const text=$('editorGoal').value.trim(),at=world.items.findIndex(i=>i.id===selected),one=world.items[at]
+  let ball=thrower(world,app.assets)
+  const about=actor=>{try{return compileScenario(text,{engine:'rapier',world,actor}).goal.rules.some(r=>[r.target,r.subject,...(r.targets??[]),...(r.subjects??[])].includes(at))}catch{return null}}
+  if(one?.dynamic&&selected!==unasked){
+    const told=text.toLowerCase().match(/^(?:throw|toss|launch|fling|flick|roll|slide|drop) (?:the )?(.*)/)?.[1]?.startsWith(one.name.toLowerCase())
+    if(told||!text||about(at)===false||ball&&!about(world.items.indexOf(ball)))return
+  }
+  if(!ball){
+    ball=ballFor(world)
+    if(!ball)return
+    addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')
+  }
+  selected=ball.id
+}
 function explore(){
   if(!editable()||drag||app.gizmo.dragging)return
-  if(unasked&&selected===unasked&&foundIn(world)&&!thrower(world,app.assets)){
-    const ball=ballFor(world)
-    if(ball){addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')}
-  }
+  if(foundIn(world))aimWithBall()
   if(!world.items.some(i=>i.dynamic))return toast('Add a ball or make an object dynamic before exploring.')
-  // Selecting the king to change its weight does not mean throwing it. The goal says what is thrown at.
-  const ball=foundIn(world)&&thrower(world,app.assets),at=world.items.findIndex(i=>i.id===selected)
-  if(ball&&ball.id!==selected&&at>=0){
-    const names=actor=>{try{return compileScenario($('editorGoal').value,{engine:'rapier',world,actor}).goal.rules.some(r=>[r.target,r.subject,...(r.targets??[]),...(r.subjects??[])].includes(at))}catch{return null}}
-    const about=names(at)!==false&&names(world.items.indexOf(ball))
-    if(about||!world.items[at].dynamic)selected=ball.id
-  }
   const id=selected
   explorer=new Explorer(app,world,id,launch=>{
     $('editorGoal').value=$('goalText').value
