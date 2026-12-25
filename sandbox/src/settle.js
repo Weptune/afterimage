@@ -3,6 +3,9 @@ import { Simulation } from './runtime.js'
 import { createView } from './world.js'
 import { collidersOf } from './physics.js'
 
+// How deep a thing may be sunk and still count as set down: a fifth of its height, as with logs and stones that
+// someone pushed into the ground for looks.
+const slack = i => Math.min(.3, Math.max(.01, .15 * Math.min(...i.size), .2 * i.size[1]))
 // How far each movable thing is sunk into something else, and into what.
 function sunk(sim, movable, items) {
   const span = i => { const c = collidersOf(sim.bodies.get(i.id)), r = Math.hypot(...i.size) / 2; return { i, c, r } }, all = items.map(span), out = []
@@ -13,7 +16,7 @@ function sunk(sim, movable, items) {
       if (a === b || Math.hypot(...a.i.pos.map((v, k) => v - b.i.pos[k])) > a.r + b.r) continue
       for (const p of a.c) for (const q of b.c) { const c = p.contactCollider(q, 0); if (c && -c.distance > deep) { deep = -c.distance; into = b.i } }
     }
-    if (deep > Math.max(.01, .15 * Math.min(...a.i.size))) out.push({ i: a.i, into })
+    if (deep > slack(a.i)) out.push({ i: a.i, into })
   }
   return out
 }
@@ -23,8 +26,8 @@ function sunk(sim, movable, items) {
 export function raise(sim, movable, items) {
   const low = i => i.pos[1] - i.size[1] / 2, parts = new Map(items.map(i => [i, collidersOf(sim.bodies.get(i.id))])), r = i => Math.hypot(...i.size) / 2
   for (const a of [...movable].sort((x, y) => low(x) - low(y))) {
-    const most = Math.min(.05, .15 * Math.min(...a.size)), from = a.pos[1], under = items.filter(b => b !== a && low(b) < low(a) && Math.hypot(...a.pos.map((v, k) => v - b.pos[k])) < r(a) + r(b))
-    for (let n = 0; n < 4; n++) {
+    const most = slack(a), from = a.pos[1], under = items.filter(b => b !== a && low(b) < low(a) && Math.hypot(...a.pos.map((v, k) => v - b.pos[k])) < r(a) + r(b))
+    for (let n = 0; n < 8; n++) {
       let up = 0
       for (const b of under) for (const p of parts.get(a)) for (const q of parts.get(b)) {
         const c = p.contactCollider(q, 0)
@@ -52,9 +55,9 @@ export async function settle(scene, assets, tick, seconds = 2) {
     try {
       if (!round) {
         // Things modelled inside one another would burst apart, and every step would be slow.
+        raise(sim, movable, scene.items)
         const deep = sunk(sim, movable, scene.items)
         if (deep.length) { for (const { i, into } of deep) hold(i, 'sunk into ' + into.name); continue }
-        raise(sim, movable, scene.items)
       }
       const shifted = () => movable.map(i => { const p = at(i), q = new T.Quaternion(...Object.values((({ x, y, z, w }) => ({ x, y, z, w }))(sim.bodies.get(i.id).rotation()))), q0 = new T.Quaternion().setFromEuler(new T.Euler(...i.rot.map(v => v * Math.PI / 180)))
         return { i, turn: assets.get(i.asset)?.round ? 0 : q.angleTo(q0), far: Math.hypot(...p.map((v, k) => v - i.pos[k])) } })

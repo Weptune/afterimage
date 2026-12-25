@@ -1,0 +1,640 @@
+[
+ {
+  "scene": "both_houses_scene",
+  "openMs": 22,
+  "triangles": 50,
+  "things": 3,
+  "move": 0,
+  "metres": [
+   10,
+   1.71,
+   10
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 3
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.435,
+     6,
+     1.306
+    ],
+    "ms": 674
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the detached house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.275,
+     6,
+     1.275
+    ],
+    "ms": 195
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.632,
+     0,
+     1.897
+    ],
+    "ms": 81
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the detached house without touching the semi house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.275,
+     6,
+     1.275
+    ],
+    "ms": 76
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "graveyardScene",
+  "openMs": 117,
+  "triangles": 21888,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   35.86,
+   11.76,
+   35.87
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "haunted_house",
+  "openMs": 1350,
+  "triangles": 9997,
+  "things": 1,
+  "move": 1,
+  "metres": [
+   0.21,
+   0.34,
+   0.21
+  ],
+  "unit": "metres",
+  "why": {},
+  "names": [
+   "Haunted house 1 0.34 m"
+  ],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "suggested",
+    "goal": "Hit the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.964,
+     5,
+     0.965
+    ],
+    "ms": 489
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.964,
+     5,
+     0.965
+    ],
+    "ms": 297
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the haunted house 1",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.414,
+     0,
+     1.415
+    ],
+    "ms": 162
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "house_scene",
+  "openMs": 19,
+  "triangles": 26,
+  "things": 2,
+  "move": 0,
+  "metres": [
+   10,
+   1.71,
+   10
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.306,
+     6,
+     0.435
+    ],
+    "ms": 512
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.711,
+     -1,
+     0.872
+    ],
+    "ms": 266
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "kitchen",
+  "openMs": 1639,
+  "triangles": 536949,
+  "things": 2,
+  "move": 0,
+  "metres": [
+   5.85,
+   3.2,
+   4.49
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1,
+   "it would tip over": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the plate",
+    "solved": false,
+    "by": "forecast",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 8740
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the plate",
+    "solved": false,
+    "by": "forecast",
+    "tries": 128,
+    "passed": 0,
+    "why": "no launch worked",
+    "ms": 6692
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "miniBar2",
+  "openMs": 241,
+  "triangles": 320,
+  "things": 4,
+  "move": 0,
+  "metres": [
+   2.33,
+   0.66,
+   4.7
+  ],
+  "unit": "metres",
+  "why": {
+   "spans the scene": 1,
+   "part of the building": 1,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.459,
+     6,
+     1.896
+    ],
+    "ms": 919
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the slab 2",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.548,
+     6,
+     -1.824
+    ],
+    "ms": 436
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 13,
+    "passed": 1,
+    "vel": [
+     1.144,
+     3.816,
+     1.355
+    ],
+    "ms": 368
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the slab 2 without touching the slab",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.548,
+     6,
+     -1.824
+    ],
+    "ms": 204
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "pirateFort",
+  "failed": "TypeError: Cannot read properties of undefined (reading 'color')"
+ },
+ {
+  "scene": "valleyvillage",
+  "openMs": 192,
+  "triangles": 1258,
+  "things": 21,
+  "move": 0,
+  "metres": [
+   45.72,
+   1.22,
+   45.72
+  ],
+  "unit": "feet",
+  "why": {
+   "part of the building": 19,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -1.57,
+     0.038,
+     -8.862
+    ],
+    "ms": 1296
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 2",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.492,
+     0.06,
+     -9.888
+    ],
+    "ms": 288
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 16",
+    "solved": true,
+    "by": "forecast",
+    "tries": 34,
+    "passed": 1,
+    "vel": [
+     -1.761,
+     1.08,
+     -2.412
+    ],
+    "ms": 1239
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 2,
+    "passed": 1,
+    "vel": [
+     -0.757,
+     0.333,
+     -1.625
+    ],
+    "ms": 234
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 2 without touching the house 3",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     1.492,
+     0.06,
+     -9.888
+    ],
+    "ms": 171
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "village",
+  "openMs": 157,
+  "triangles": 458,
+  "things": 20,
+  "move": 0,
+  "metres": [
+   15.19,
+   1.71,
+   16
+  ],
+  "unit": "metres",
+  "why": {
+   "part of the building": 18,
+   "sunk into something": 2
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [
+   {
+    "kind": "asked",
+    "goal": "Hit the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.509,
+     6,
+     -1.107
+    ],
+    "ms": 1115
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 7",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     -0.753,
+     6,
+     -0.863
+    ],
+    "ms": 377
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 5",
+    "solved": true,
+    "by": "forecast",
+    "tries": 7,
+    "passed": 1,
+    "vel": [
+     1.459,
+     5.851,
+     -0.718
+    ],
+    "ms": 810
+   },
+   {
+    "kind": "asked",
+    "goal": "Finish within 20 cm of the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 1,
+    "passed": 1,
+    "vel": [
+     0.209,
+     0,
+     -0.454
+    ],
+    "ms": 280
+   },
+   {
+    "kind": "asked",
+    "goal": "Hit the house 7 without touching the house 6",
+    "solved": true,
+    "by": "forecast",
+    "tries": 16,
+    "passed": 1,
+    "vel": [
+     -0.753,
+     6,
+     -0.863
+    ],
+    "ms": 524
+   }
+  ],
+  "done": true
+ },
+ {
+  "scene": "camp",
+  "openMs": 84,
+  "triangles": 6285,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   21.62,
+   11.09,
+   22.61
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "cave",
+  "openMs": 89,
+  "triangles": 5894,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   12.26,
+   6.67,
+   21.78
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "garage",
+  "openMs": 96,
+  "triangles": 11358,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   6.78,
+   2.98,
+   7.55
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "home-theater",
+  "openMs": 89,
+  "triangles": 7915,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   6.07,
+   3.32,
+   7.11
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "space",
+  "openMs": 114,
+  "triangles": 15861,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   51.86,
+   20.96,
+   87.52
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ },
+ {
+  "scene": "Sponza",
+  "openMs": 239,
+  "triangles": 262267,
+  "things": 1,
+  "move": 0,
+  "metres": [
+   29.77,
+   12.45,
+   18.31
+  ],
+  "unit": "metres",
+  "why": {
+   "too large to move": 1
+  },
+  "names": [],
+  "throws": "Ball",
+  "goals": [],
+  "done": true
+ }
+]

@@ -41,7 +41,7 @@ const boxOf = m => { m.geometry.computeBoundingBox(); return m.geometry.bounding
 const sides = b => b.getSize(new T.Vector3()).toArray()
 
 // Triangles that share corners belong together. Each island becomes its own mesh.
-export function islands(mesh, most = 600) {
+export function islands(mesh, most = 4000) {
   const g = mesh.geometry, p = g.attributes.position, n = p.count, idx = g.index?.array ?? Uint32Array.from({ length: n }, (_, i) => i)
   const near = 1e-5 * Math.max(...sides(boxOf(mesh)), 1e-9), at = new Map(), parent = new Uint32Array(n).map((_, i) => i)
   const find = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i }
@@ -91,6 +91,18 @@ function plug(a, b, up) {
   return depths.sort((s, t) => s - t)[depths.length >> 1]
 }
 
+// Is a point inside a mesh? It must cross the surface both on the way up and on the way down.
+function within([x, y, z], mesh) {
+  const q = mesh.geometry.attributes.position, ix = mesh.geometry.index?.array, n = ix?.length ?? q.count; let up = 0, down = 0
+  for (let i = 0; i < n; i += 3) {
+    const [A, B, C] = [0, 1, 2].map(k => ix ? ix[i + k] : i + k), ax = q.getX(A) - x, az = q.getZ(A) - z, bx = q.getX(B) - x, bz = q.getZ(B) - z, cx = q.getX(C) - x, cz = q.getZ(C) - z
+    const u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx
+    if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) || !(u + v + w)) continue
+    if ((u * q.getY(A) + v * q.getY(B) + w * q.getY(C)) / (u + v + w) > y) up += Math.sign(u + v + w); else down += Math.sign(u + v + w)
+  }
+  return up !== 0 && down !== 0
+}
+
 // Do two meshes touch, and does the first stand on the second?
 function contact(a, b, eps) {
   const ba = a.box.clone().expandByScalar(eps), zone = ba.intersect(b.box.clone().expandByScalar(eps))
@@ -129,6 +141,15 @@ function contact(a, b, eps) {
   return 'joined'
 }
 
+// Ground outdoors is seldom flat. It is a surface that faces up over nearly all of its own outline.
+function hilly(m) {
+  const p = m.mesh.geometry.attributes.position, ix = m.mesh.geometry.index?.array, n = ix?.length ?? p.count, s = sides(m.box); let up = 0
+  for (let i = 0; i < n; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => ix ? ix[i + k] : i + k), ax = p.getX(b) - p.getX(a), az = p.getZ(b) - p.getZ(a), bx = p.getX(c) - p.getX(a), bz = p.getZ(c) - p.getZ(a)
+    up += Math.max(0, az * bx - ax * bz) / 2
+  }
+  return up > .8 * s[0] * s[2]
+}
 // Which of the islands of an unnamed scene make up one thing.
 function assemble(list) {
   const all = new T.Box3(); list.forEach(m => all.union(m.box))
@@ -136,8 +157,11 @@ function assemble(list) {
   const wide = (m, i) => size(m)[i] > .55 * S[i]
   // A floor lies at the bottom and has things on it. Walls and a ceiling only count where there is a floor.
   const floor = list.find(m => wide(m, 0) && wide(m, 2) && m.box.min.y < all.min.y + .02 * S[1] + eps && (size(m)[1] < .1 * Math.min(S[0], S[2]) || list.length > 2 && size(m)[1] > .8 * S[1]))
-  const frame = new Set(list.length > 2 && floor ? [floor] : [])
-  if (frame.size) for (const m of list) {
+  const ground = floor ?? list.filter(m => wide(m, 0) && wide(m, 2) && m.box.min.y < all.min.y + .02 * S[1] + eps && size(m)[1] < .5 * Math.max(S[0], S[2])).find(hilly)
+  const frame = new Set(list.length > 2 && ground ? [ground] : []), slab = m => { const s = size(m); return Math.min(s[0], s[2]) < .06 * Math.max(S[0], S[2]) && s[1] > .5 * S[1] && Math.max(s[0], s[2]) > .3 * Math.max(S[0], S[2]) && m.box.min.y < all.min.y + .12 * S[1] }
+  // Two walls at an angle make a room, even where nobody modelled its floor.
+  const walls = list.filter(slab), room = list.length > 40 && [0, 2].every(k => walls.some(m => size(m)[k] < size(m)[2 - k]))
+  if (frame.size || room) for (const m of list) {
     const s = size(m), thin = Math.min(s[0], s[2]) < .06 * Math.max(S[0], S[2])
     if (thin && s[1] > .5 * S[1] && Math.max(s[0], s[2]) > .3 * Math.max(S[0], S[2]) && m.box.min.y < all.min.y + .12 * S[1]) frame.add(m)
     if (wide(m, 0) && wide(m, 2) && m.box.max.y > all.max.y - .02 * S[1] - eps && s[1] < .1 * Math.min(S[0], S[2])) frame.add(m)
@@ -194,6 +218,14 @@ function assemble(list) {
     const high = Math.max(...below.map(o => o.box.max.y))
     below.filter(o => o.box.max.y > high - .03 * long).forEach(o => join(o, g[0]))
   }
+  // A small part that is mostly inside a larger thing is a part of it: a handle, a drawer knob, a wheel nut.
+  const spots = g => { const out = []; for (const m of g) { const p = m.mesh.geometry.attributes.position, step = Math.max(1, Math.floor(p.count / 24)); for (let i = 0; i < p.count; i += step) out.push([p.getX(i) + 1e-7, p.getY(i), p.getZ(i) + 2e-7]) } return out }
+  const groupsNow = whole().map(g => ({ g, box: g.reduce((b, m) => b.union(m.box), new T.Box3()) })).map(x => ({ ...x, long: Math.max(...sides(x.box)) })).sort((a, b) => a.long - b.long)
+  for (const a of groupsNow) for (const b of groupsNow) {
+    if (b.long < 2 * a.long || !a.box.intersectsBox(b.box) || root(a.g[0]) === root(b.g[0])) continue
+    const pts = spots(a.g)
+    if (pts.filter(p => b.g.some(m => m.box.containsPoint(new T.Vector3(...p)) && within(p, m.mesh))).length > .25 * pts.length) { join(a.g[0], b.g[0]); break }
+  }
   const groups = whole()
   return [...[...frame].map(m => ({ meshes: [m], frame: true })), ...groups.map(meshes => ({ meshes }))]
 }
@@ -214,9 +246,17 @@ function isOne(meshes) {
   return meshes.length > 1 && meshes.length <= 60 && named > meshes.length / 2 && nouns.size < 2 && Math.max(...s) < 12 * Math.min(...s)
 }
 
+// A floor or a room with at least three separate things in it, whatever the names say.
+function staged(meshes) {
+  const list = meshes.flatMap(m => islands(m)).map(mesh => ({ mesh, box: boxOf(mesh) }))
+  if (list.length < 8 || list.length > 4000) return null
+  const found = assemble(list)
+  return found.some(x => x.frame) && found.filter(x => !x.frame).length > 2 ? found.map(x => ({ name: '', frame: x.frame, meshes: x.meshes.map(m => m.mesh) })) : null
+}
+
 // Sort the meshes of a file into things. Names lead. Shape decides where names say nothing.
 export function group(meshes, fileName = '') {
-  if (isOne(meshes)) {
+  if (isOne(meshes) && !staged(meshes)) {
     const known = meshes.flatMap(m => [...(m.userData.path ?? []).map(p => p.name)].reverse()).find(n => { const k = kindOf(n); return k && !k.fixed && !PART.has(k.word) })
     // "Velvet sofa legs" is the sofa.
     const w = known ? words(known) : [], end = w.findLastIndex(x => KNOWN.has(one(x)) && !PART.has(one(x)))
@@ -239,9 +279,21 @@ export function group(meshes, fileName = '') {
   const out = [...named.values()]
   // One name for a whole scene ("Kitchen", "Level 1") says nothing about the things in it.
   for (const g of [...out]) if (!kindOf(g.name) && meshes.length <= 3 && words(g.name).some(w => PLACE.has(w))) { out.splice(out.indexOf(g), 1); rest.push(...g.meshes) }
+  // Many tools export a whole room as one object with a mesh per material, or as one mesh. Structure and names say
+  // "one thing" then. A floor with separate things standing on it says it is a scene.
+  if (out.length <= 3) {
+    const all = new T.Box3(); meshes.forEach(m => all.union(boxOf(m)))
+    const S = sides(all)
+    for (const g of [...out]) {
+      const s = sides(g.meshes.reduce((b, m) => b.union(boxOf(m)), new T.Box3())), k = kindOf(g.name)
+      if (k && !k.fixed || s[0] < .6 * S[0] || s[2] < .6 * S[2]) continue
+      const found = staged(g.meshes)
+      if (found) out.splice(out.indexOf(g), 1, ...found)
+    }
+  }
   if (rest.length) {
     const list = rest.flatMap(m => islands(m)).map(mesh => ({ mesh, box: boxOf(mesh) }))
-    if (list.length <= 1500) for (const g of assemble(list)) out.push({ name: '', frame: g.frame, meshes: g.meshes.map(m => m.mesh) })
+    if (list.length <= 4000) for (const g of assemble(list)) out.push({ name: '', frame: g.frame, meshes: g.meshes.map(m => m.mesh) })
     else out.push(...rest.map(m => ({ name: '', meshes: [m] })))
   }
   if (out.length === 1 && !kindOf(out[0].name)) out[0].name = fileName
