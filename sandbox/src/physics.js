@@ -1,5 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
-import { convexPieces } from './solids.js'
+import { convexPieces, isRound, lighter } from './solids.js'
 
 export const initPhysics = () => R.init()
 export const rad = Math.PI / 180
@@ -18,10 +18,12 @@ export function configurePhysics(world,hz=120){
   p.predictionDistance=.0001
 }
 
-// An imported object that moves can be made of several convex pieces, so that a cup stays open.
+// An imported object can keep its real shape when it moves: a ball is round, and a cup is several convex
+// pieces, so that it stays open.
 // Every other object has one shape.
 export function colliders(item, asset) {
-  if (asset && item.dynamic && item.shape === 'pieces') {
+  if (asset && item.pieces) {
+    if (asset.round ??= isRound(asset)) return [R.ColliderDesc.ball(Math.max(...item.size) / 2)]
     const { pieces } = asset.solid ??= convexPieces(asset.vertices, asset.indices)
     const shapes = pieces.map(p => R.ColliderDesc.convexHull(p.map((v, i) => v * item.size[i % 3] / asset.size[i % 3]))).filter(Boolean)
     if (shapes.length > 1) return shapes
@@ -46,6 +48,8 @@ export function touching(world, a, b, f) {
 
 export function collider(item, asset) {
   const [w,h,d] = item.size
+  // Scenery of a scene that was read into things. Older worlds keep every triangle.
+  if (asset?.source?.split === 'things' && !item.dynamic && asset.indices.length > 60000) asset = asset.light ??= { size: asset.size, ...lighter(asset) }
   if (asset) {
     const pts = asset.vertices.slice()
     for (let i=0;i<pts.length;i++) pts[i] *= item.size[i%3]/asset.size[i%3]

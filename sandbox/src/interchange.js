@@ -11,7 +11,7 @@ const optional=(o,k)=>o[k]===undefined?{}:{[k]:o[k]}
 export function describe(scene){
   const entities=scene.items.map(i=>({
     id:i.id,name:i.name,position:i.pos,orientation:orientation(i.rot),...optional(i,'link'),
-    shape:{kind:i.kind,size:i.size,...optional(i,'asset'),...optional(i,'box')},
+    shape:{kind:i.kind,size:i.size,...optional(i,'asset'),...optional(i,'box'),...optional(i,'pieces'),...optional(i,'cavity')},
     body:{dynamic:i.dynamic,mass:i.mass,friction:i.friction,restitution:i.bounce,velocity:i.vel,
       ...(i.spin===undefined?{}:{angularVelocity:i.spin})},
     appearance:{color:i.color,...optional(i,'detail')}
@@ -28,12 +28,12 @@ export function project(world,assets){
   const items=world.entities.map(e=>{
     fields(e,['id','name','position','orientation','shape','body','appearance','link'],'entity')
     const {shape,body,appearance}=e
-    fields(shape,['kind','size','asset','box'],'shape')
+    fields(shape,['kind','size','asset','box','pieces','cavity'],'shape')
     fields(body,['dynamic','mass','friction','restitution','velocity','angularVelocity'],'body')
     fields(appearance,['color','detail'],'appearance')
     if(typeof e.id!=='string'||!e.id||typeof shape.kind!=='string'||
-      (shape.kind==='Mesh'?typeof shape.asset!=='string'||!shape.asset:shape.asset!==undefined||shape.box!==undefined)||
-      shape.box!==undefined&&typeof shape.box!=='boolean')throw Error('Invalid entity or mesh reference.')
+      (shape.kind==='Mesh'?typeof shape.asset!=='string'||!shape.asset:shape.asset!==undefined||shape.box!==undefined||shape.pieces!==undefined)||
+      [shape.box,shape.pieces].some(v=>v!==undefined&&typeof v!=='boolean'))throw Error('Invalid entity or mesh reference.')
     return {id:e.id,name:e.name,pos:e.position,rot:degrees(e.orientation),...shape,...appearance,
       dynamic:body.dynamic,mass:body.mass,friction:body.friction,bounce:body.restitution,vel:body.velocity,
       ...(body.angularVelocity===undefined?{}:{spin:body.angularVelocity}),...optional(e,'link')}

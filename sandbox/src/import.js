@@ -1,5 +1,7 @@
+import {decide,group as things} from './understand.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
@@ -26,7 +28,7 @@ export function validate(scene,assets) {
       ||!(i.kind==='Mesh' ? assets.has(i.asset) : Object.hasOwn(shapes,i.kind)&&!i.asset)
       ||!(rgb(i.color)||(i.kind==='Mesh'&&i.color===null))||![i.pos,i.rot,i.vel,i.size].every(triple)
       ||!i.size.every(positive)||![i.friction,i.bounce].every(x=>Number.isFinite(x)&&x>=0&&x<=1)
-      ||!positive(i.mass)||i.kind==='Ball'&&new Set(i.size).size!==1
+      ||!positive(i.mass)||i.cavity!==undefined&&(!triple(i.cavity)||i.cavity.some(v=>Math.abs(v)>1))||i.kind==='Ball'&&new Set(i.size).size!==1
       ||['Cylinder','Cone'].includes(i.kind)&&i.size[0]!==i.size[2]) throw Error('Invalid rigid body in world.')
     ids.add(i.id)
   }
@@ -52,7 +54,15 @@ async function parse(files) {
     const bytes=await file.arrayBuffer()
     const text=()=>new TextDecoder().decode(bytes)
     switch(suffix){
-      case 'glb':case 'gltf': root=(await new GLTFLoader(manager).parseAsync(bytes,'')).scene;break
+      case 'glb':case 'gltf': {
+        const loader=new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
+        try{root=(await loader.parseAsync(bytes,'')).scene}
+        catch(e){
+          if(/DRACOLoader/.test(e?.message))throw Error('This file uses Draco compression, which cannot be opened yet. Export it again with compression turned off.')
+          throw e
+        }
+        break
+      }
       case 'obj': {
         const loader=new OBJLoader(manager)
         const mtl=files.find(f=>ext(f.name)==='mtl')
@@ -112,12 +122,17 @@ export async function unpack(files,split){
       const mesh=new T.Mesh(geo,o.material)
       mesh.name=o.name||o.parent?.name||stem(files[0].name)
       mesh.castShadow=mesh.receiveShadow=true
+      const path=[]
+      for(let n=o;n&&n!==parsed.root;n=n.parent)path.push({name:n.name,id:n.uuid+(n===o&&o.isInstancedMesh?j:''),
+        primitives:n!==o&&n.children.length>1&&n.children.every(c=>c.isMesh&&c.name.startsWith(n.children[0].name.replace(/_\d+$/,'')))})
+      mesh.userData={path}
       meshes.push(mesh)
     }
   })
   if(!meshes.length)throw Error('No visible triangle meshes found.')
   if(split&&meshes.length>1500)throw Error('More than 1,500 parts. Import as one object instead.')
-  const parts=(split?meshes.map(m=>[m]):[meshes]).map(group=>{
+  const sorted=split==='things'?things(meshes,stem(files[0].name)):(split?meshes.map(m=>[m]):[meshes]).map(m=>({name:m[0].name,meshes:m}))
+  const parts=sorted.map(({name,meshes:group,frame})=>{
     const model=new T.Group()
     model.add(...group)
     const bounds=new T.Box3().setFromObject(model)
@@ -133,7 +148,7 @@ export async function unpack(files,split){
       else for(let i=0;i<g.attributes.position.count;i++)indices.push(offset+i)
     }
     if(indices.length%3||indices.some(i=>i>=vertices.length/3)||!vertices.every(Number.isFinite))throw Error('Invalid triangles in model.')
-    return {model,name:group[0].name,center,size,vertices:new Float32Array(vertices),indices:new Uint32Array(indices)}
+    return {model,name,...(frame?{frame}:{}),center,size,vertices:new Float32Array(vertices),indices:new Uint32Array(indices)}
   })
   return {parts,split,files:parsed.files}
 }
@@ -153,6 +168,22 @@ export function place(source,mode,unit,origin){
     return {asset:{...part,source,i},item:make('Mesh',pos.toArray(),{name:part.name.slice(0,80),size,
       asset:id,color:null,dynamic:mode==='object'&&!thin,box:false})}
   })
+}
+
+// Place a scene that has been read into things. Returns what was decided with the bodies.
+export function placeThings(source,format,unit){
+  const found=decide(source.parts,format)
+  if(unit!=='auto'&&+unit!==found.unit){
+    const by=(+unit/found.unit)**3
+    for(const t of found.things)t.mass=Math.min(2000,Math.max(.005,t.mass*by))
+    Object.assign(found,{unit:+unit,unitName:null,unitFrom:'your choice',unitSure:true})
+  }
+  const entries=place(source,'world',found.unit,new T.Vector3())
+  entries.forEach(({item},i)=>{
+    const t=found.things[i]
+    Object.assign(item,{name:t.name,dynamic:t.moves,mass:t.mass,...(t.moves?{pieces:true}:{}),...(t.cavity?{cavity:t.cavity}:{})})
+  })
+  return {entries,found}
 }
 
 async function encode(file) {
@@ -205,7 +236,7 @@ export async function unpackAssets({sources,refs}){
   }
   if(referenced.size!==sources.length)throw Error('Unreferenced asset source.')
   for(const [index,entry] of sources.entries()){
-    if(!Array.isArray(entry?.files)||!entry.files.length||typeof entry.split!=='boolean'||
+    if(!Array.isArray(entry?.files)||!entry.files.length||typeof entry.split!=='boolean'&&entry.split!=='things'||
       entry.files.some(f=>typeof f?.name!=='string'||typeof f.data!=='string')||
       entry.files.reduce((n,f)=>n+Math.floor(f.data.length*3/4),0)>maxBytes+entry.files.length*2)
       throw Error('Invalid or oversized embedded asset.')

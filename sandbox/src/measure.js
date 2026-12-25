@@ -1,5 +1,6 @@
 // Build per-launch measurements from the real physics world. Direct hits come
 // from collision events. Proximity helps steer misses but can never prove a hit.
+import { Quaternion, Vector3 } from 'three'
 import { touching } from './physics.js'
 import { effectsOf } from './effects.js'
 const xyz=p=>[p.x,p.y,p.z]
@@ -528,10 +529,16 @@ export function measurements(frozen,world){
           return {pass:d<=r.value,loss:Math.max(0,1-r.value/d),detail:short(d)+' m apart'}
         }
         if(r.kind==='inside'){
-          const {xMin,xMax,yMin,yMax,zMin,zMax}=r.bounds
-          const dx=last.x<xMin?xMin-last.x:last.x>xMax?last.x-xMax:0
-          const dy=last.y<yMin?yMin-last.y:last.y>yMax?last.y-yMax:0
-          const dz=last.z<zMin?zMin-last.z:last.z>zMax?last.z-zMax:0
+          let {xMin,xMax,yMin,yMax,zMin,zMax}=r.bounds,at=last
+          if(r.cavity){
+            // The hollow of an object that can move is measured in that object's own frame.
+            const p=x.body.translation(),q=x.body.rotation(),h=(frozen.sizes?.[r.target]?.[1]??1)/2
+            const v=new Vector3(last.x-p.x,last.y-p.y,last.z-p.z).applyQuaternion(new Quaternion(-q.x,-q.y,-q.z,q.w))
+            at=v;[xMin,xMax,yMin,yMax,zMin,zMax]=[-r.cavity[0],r.cavity[0],r.cavity[1],h,-r.cavity[2],r.cavity[2]]
+          }
+          const dx=at.x<xMin?xMin-at.x:at.x>xMax?at.x-xMax:0
+          const dy=at.y<yMin?yMin-at.y:at.y>yMax?at.y-yMax:0
+          const dz=at.z<zMin?zMin-at.z:at.z>zMax?at.z-zMax:0
           const distOut=Math.hypot(dx,dy,dz)
           const actor=world.getRigidBody(frozen.handle)
           const speed=Math.hypot(...xyz(actor.linvel()))

@@ -14,7 +14,7 @@ function aimPoints(world,goal){
     if(r.kind==='avoid'||r.kind==='avoidAll'||r.kind==='avoidAperture')continue
     if(r.kind==='inside'&&r.bounds){
       const b=r.bounds
-      const cx=(b.xMin+b.xMax)*.5, cy=b.yMax+.45, cz=(b.zMin+b.zMax)*.5
+      const cx=(b.xMin+b.xMax)*.5, cy=r.cavity?(b.yMin+b.yMax)*.5:b.yMax+.45, cz=(b.zMin+b.zMax)*.5
       const x=cx-origin[0], y=cy-origin[1], z=cz-origin[2]
       result.push({x,y,z,d:Math.hypot(x,z),heading:Math.atan2(z,x)/rad,deadline:r.deadline,v:[0,0,0],dynamic:false})
       continue

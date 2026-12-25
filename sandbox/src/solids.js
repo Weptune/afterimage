@@ -3,7 +3,7 @@
 import { Vector3 } from 'three'
 import { ConvexHull } from 'three/addons/math/ConvexHull.js'
 
-const MAX_PIECES = 32
+const MAX_PIECES = 16
 
 function hullOf(points) {
   if (points.length < 4) return null
@@ -61,10 +61,64 @@ function voxels(polys, lo, size, n) {
   return { open, h, kept, clear }
 }
 
+// A modelled ball is made of flat faces and would settle onto one of them. True when every corner is as far
+// from the middle as the rest.
+export function isRound({ vertices, size }) {
+  const r = Math.max(...size) / 2
+  if (vertices.length < 120 || Math.min(...size) < 1.94 * r) return false
+  for (let i = 0; i < vertices.length; i += 3) if (Math.abs(Math.hypot(vertices[i], vertices[i + 1], vertices[i + 2]) / r - 1) > .03) return false
+  return true
+}
+
+// Merge corners that share a small cell. Collision pieces need the outline of a detailed model, not every triangle.
+function simplify(vertices, indices, cell) {
+  const id = new Map(), of = new Uint32Array(vertices.length / 3), sum = []
+  for (let i = 0; i < of.length; i++) {
+    const p = [vertices[3 * i], vertices[3 * i + 1], vertices[3 * i + 2]], k = Math.floor(p[0] / cell + 5e5) + (Math.floor(p[1] / cell + 5e5) + Math.floor(p[2] / cell + 5e5) * 2 ** 17) * 2 ** 17
+    let c = id.get(k)
+    if (c === undefined) { id.set(k, c = sum.length); sum.push([0, 0, 0, 0]) }
+    for (let j = 0; j < 3; j++) sum[c][j] += p[j]
+    sum[c][3]++; of[i] = c
+  }
+  const seen = new Set(), out = [], n = sum.length
+  for (let i = 0; i < indices.length; i += 3) {
+    const t = [of[indices[i]], of[indices[i + 1]], of[indices[i + 2]]]
+    if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue
+    const [a, b, c] = [...t].sort((x, y) => x - y), k = a * n * n + b * n + c
+    if (!seen.has(k)) { seen.add(k); out.push(...t) }
+  }
+  return { vertices: Float32Array.from(sum.flatMap(q => [q[0] / q[3], q[1] / q[3], q[2] / q[3]])), indices: Uint32Array.from(out) }
+}
+
+// Contacts get slow with many corners. Keep the outermost one in each of about 40 directions.
+const AROUND = Array.from({ length: 42 }, (_, i) => { const y = 1 - 2 * (i + .5) / 42, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)] })
+const fewer = corners => corners.length <= 42 ? corners : [...new Set([...AROUND, [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => {
+  let best = null, far = -Infinity
+  for (const c of corners) { const d = c.x * x + c.y * y + c.z * z; if (d > far) { far = d; best = c } }
+  return best
+}))]
+
+// A lighter copy of very detailed scenery, for collisions only.
+export function lighter({ vertices, indices, size }, most = 60000) {
+  let out = { vertices, indices }
+  for (const n of [500, 300, 180, 100]) { if (out.indices.length <= most) break; const less = simplify(vertices, indices, Math.max(...size) / n); if (!less.indices.length) break; out = less }
+  return out
+}
+
 // vertices and indices as Float32Array and Uint32Array. detail is the share of the shape that may stay
 // wrongly filled in. Returns {pieces: [Float32Array], filled, volume}: filled is that share, and volume an
 // estimate of the solid part in the same units cubed.
 export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit = MAX_PIECES } = {}) {
+  if (indices.length > 9e3) {
+    const a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity]
+    vertices.forEach((v, i) => { a[i % 3] = Math.min(a[i % 3], v); b[i % 3] = Math.max(b[i % 3], v) })
+    const long = Math.max(...b.map((v, k) => v - a[k]))
+    if (long > 0) for (const n of [90, 60, 40]) {
+      const less = simplify(vertices, indices, long / n)
+      if (less.indices.length) ({ vertices, indices } = less)
+      if (indices.length <= 9e3) break
+    }
+  }
   const V = i => [vertices[3 * i], vertices[3 * i + 1], vertices[3 * i + 2]], tris = []
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
   for (let i = 0; i < indices.length; i += 3) {
@@ -125,7 +179,7 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   }
   const now = left + done.reduce((n, p) => n + p.wrong.length, 0)
   return {
-    pieces: done.map(p => new Float32Array(p.hull.corners.flatMap(c => [c.x, c.y, c.z]))),
+    pieces: done.map(p => new Float32Array(fewer(p.hull.corners).flatMap(c => [c.x, c.y, c.z]))),
     filled: now / Math.max(1, kept.surface + kept.inside + before), before: before / Math.max(1, kept.surface + kept.inside + before),
     volume: (kept.inside + kept.surface * .5) * cell,
   }
