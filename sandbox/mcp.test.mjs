@@ -42,6 +42,7 @@ function start(env = {}) {
   }
   const stray = async n => { while (loose.length < n) await new Promise(r => setTimeout(r, 20)); return loose.at(-1) }
   const exit = new Promise(r => p.on('exit', r))
+  p.on('exit', (code, signal) => { for (const [id, answer] of waiting) if (id !== 9001) answer({ error: 'The server ended with ' + (signal ?? '0x' + (code >>> 0).toString(16)) + '\n' + errors.slice(-2000) }) })
   return { p, raw, rpc, tool, all, loose, stray, exit, errors: () => errors }
 }
 
@@ -171,6 +172,14 @@ s.raw('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId"
 const after = await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })
 assert(!after.bad && after.data.outcome, after.text)
 assert(!s.all.some(m => m.id === 9001), 'a cancelled call gets no answer')
+
+// At any moment, many times over. Stopping the engine must never stop the server.
+for (let k = 0; k < 40; k++) {
+  s.rpc('tools/call', { name: 'find_flip', arguments: { world: yes.world, launch: 'L1' } }, 'c' + k).catch(() => {})
+  await new Promise(r => setTimeout(r, (k * 37) % 400))
+  s.raw(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'c' + k } }))
+}
+assert((await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })).data.outcome)
 
 // ---------- 5. The current, stateless protocol on the same process ----------
 const meta = v => ({ 'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientCapabilities': {}, 'io.modelcontextprotocol/clientInfo': { name: 't', version: '1' } })
