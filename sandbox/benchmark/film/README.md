@@ -42,7 +42,8 @@ Films the tracker cannot follow are counted, not dropped.
 | Thrown ball | 12 of 18 | 9.7 cm | 10.3 cm | 17.0 cm |
 
 - **What if it were the other can?** Learned from the full can, changed to hollow, compared with the real empty can, and
-  the other way round: off by 1.4 cm at the end of a 35 cm path (8 pairs). Without the change it is off by 13 cm.
+  the other way round: off by 1.4 cm at the end of a 35 cm path (8 pairs). Without the change it is off by 13 cm. This was
+  too kind: see below.
 - Another film of the same can: off by 1.3 cm at the end of 35 cm (4 pairs).
 - It told the full can (0.10, 0.06), the orange (1.00) and the empty can (2.14, 1.96) apart in all five films. 1 is solid,
   a tube is 2, and a drink that does not turn with its can is near 0.
@@ -76,8 +77,13 @@ the same 61 films with that version. **It is not a second test**, because these 
 | Thrown ball | 12 of 18 | 1.9 cm (3%) | 1.9 cm | 1.2 cm |
 
 The dropped balls look worse than in the test because more of each film is used now, so more bounces have to be predicted.
-What if it were the other can: off by 2.3 cm at the end of 46 cm, and by 17 cm without the change. Again more of each film
-is used. Three of the five thrown balls that are still refused are seen in fewer than eight pictures.
+**What if it were the other can, asked properly.** In the test, the angle of the ramp was read from the whole path of the
+can that had to be predicted, which gives part of the answer away. Now the ramp comes from the film that was learned from,
+and the new film gives only its first 10 pictures. Off by 2.0 cm at the end of 46 cm (8 pairs of the test films), and by
+16 cm without the change. On the development films it is 1.7 cm of 51 cm, and 14 cm without (18 pairs). **Use these numbers,
+not the 1.4 cm of the test.**
+
+Three of the five thrown balls that are still refused are seen in fewer than eight pictures.
 
 **A shaking hand.** Six of the development films were shaken by computer: up to 12 pixels, half a degree and one percent of
 size. The place of the thing then differs from the film that was not shaken by 0.3 to 0.8 pixels in the middle. Films really

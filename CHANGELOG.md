@@ -9,7 +9,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - **Learn → Use a video.** Choose a film of one thing moving, taken from the side with the camera in one place. Afterimage follows it, works out how it falls, bounces, rolls or grips, and builds that world. Everything stays on your computer, and no trained model is involved.
 - It tests itself first: it learns from the first half, predicts the second half and says how far off it was.
 - Then ask what if. What if the slope were steeper, the can were empty, the throw were harder, this were the Moon? The answer is drawn over the film. **Open it as a world** puts everything into the editor.
-- On 61 real films that were not used to build it, it was off by 1.4 cm at the end of a 35 cm path when asked what a full can would do if it were empty, compared with films of the real empty can. Dropped balls were predicted to within 5.6 cm (median) over the unseen half. Many thrown balls were lost in that test. That has been worked on since, but not yet tested on new films. See the [results](sandbox/benchmark/film/README.md).
+- Asked what a full can would do if it were empty (and the reverse), it was off by 2.0 cm at the end of a 46 cm path, compared with real films of the other can. Without that change it is off by 16 cm. On 61 real films that were not used to build it, dropped balls were predicted to within 5.6 cm (median) over the unseen half. Many thrown balls were lost in that test. That has been worked on since, but not yet tested on new films. See the [results](sandbox/benchmark/film/README.md).
 - Two short films of rolling cans are built in to try it with.
 
 ### Learn what is different about a world

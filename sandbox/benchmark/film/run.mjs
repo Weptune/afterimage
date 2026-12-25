@@ -31,10 +31,11 @@ const again = []
 for (const a of films) for (const b of films) {
   const A = whole[a.name], B = whole[b.name]; if (!A || !B || a === b || !/_can$/.test(a.group) || !/_can$/.test(b.group)) continue
   const same = a.group === b.group, spread = same ? A.got.world.items[0].spread : b.group.includes('empty') ? 2 : .05
-  const base = structuredClone(B.v.world); base.items[0].spread = spread
-  const clip = weigh(base, { ...B.v.clip, times: B.v.clip.times.slice(0, 9), tracks: [B.v.clip.tracks[0].slice(0, 9)] }), ctx = { runner: new Runner(new Map()), base, clips: [clip], thrown: 0, S: scaleOf(base, clip) }
-  const start = feel(ctx, improve(ctx, [{ kind: 'start', p: [0, 0, 0] }], 1, 10)).cause[0].p, vel = B.v.clip.launch.vel.map((x, k) => x + start[k])
-  const off = spread => { const w = structuredClone(base); w.items[0].spread = spread; const p = predict(B.v, { world: w, vel }); return B.v.path.slice(10).map((q, i) => dist(p[i + 9], q)) }
+  // The world of the first film: its ramp and its can. From the new film only the first 10 places, to know how fast it left.
+  const base = structuredClone(A.got.world), from = base.items[0].pos, seen = B.v.path.map(q => q.map((x, k) => x - B.v.path[0][k] + from[k])), first = curve(B.v.times.slice(0, 10), seen.slice(0, 10).map(q => q[0]), 1), rise = curve(B.v.times.slice(0, 10), seen.slice(0, 10).map(q => q[1]), 1); base.items[0].spread = spread
+  const clip = weigh(base, { ...B.v.clip, launch: { body: 0, vel: [first.slope(0), rise.slope(0), 0] }, times: B.v.times.slice(1, 10), tracks: [seen.slice(1, 10)] }), ctx = { runner: new Runner(new Map()), base, clips: [clip], thrown: 0, S: scaleOf(base, clip) }
+  const start = feel(ctx, improve(ctx, [{ kind: 'start', p: [0, 0, 0] }], 1, 10)).cause[0].p, vel = clip.launch.vel.map((x, k) => x + start[k])
+  const off = spread => { const w = structuredClone(base); w.items[0].spread = spread; const p = predict(B.v, { world: w, vel }); return seen.slice(10).map((q, i) => dist(p[i + 9], q)) }
   const good = off(spread), other = same ? null : off(A.got.world.items[0].spread)
   again.push({ from: a.name, to: b.name, same, ahead: dist(B.v.path.at(-1), B.v.path[10]), end: good.at(-1), mean: mean(good), unchanged: other?.at(-1) })
 }
