@@ -70,6 +70,16 @@ for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vert
   const legs=Number(still.score.tests[0].detail.split(' ')[0])
   assert(legs>.7&&legs<1.1,still.score.tests[0].detail)
   assert(away.distance>.9&&away.distance<1.6,'a push of 1 m/s rolls '+away.distance.toFixed(2)+' m')
+  // The forecast must accept every property an opened scene can have. When it refused drag, the search quietly
+  // went back to the slower planner.
+  const {standIn,notCovered,Forecaster}=await import('./src/world-model.js'),{worldFingerprint}=await import('./src/counterfactual.js')
+  const stand=standIn(scene,assets,goal('Finish within 15 cm of the table'),ball)
+  assert.equal(notCovered(stand.world,goal('Finish within 15 cm of the table')),null)
+  const guess=new Forecaster(stand.world,ball,goal('Finish within 15 cm of the table'),null,{owner:stand.owner,real:scene}).run([0,0,-1],6)
+  assert(Math.abs(guess.distance-away.distance)<.15,'the forecast rolls '+guess.distance.toFixed(2)+' m, Rapier '+away.distance.toFixed(2)+' m')
+  // Saved answers belong to one world. Another drag is another world.
+  const other=structuredClone(scene);other.items[ball].drag=.5
+  assert.notEqual(worldFingerprint(other),worldFingerprint(scene))
   const back=project(describe(scene),assets)
   assert.equal(back.items[ball].drag,ROLL)
   assert.throws(()=>validate({...scene,items:[{...scene.items[ball],drag:-1}]},assets))

@@ -23,7 +23,7 @@ const clamp=(x,a,b)=>x<a?a:x>b?b:x
 // The model only covers what it was trained on. Anything else, such as ropes, water,
 // magnets or triggers, is named here so callers fall back to Rapier alone.
 const WORLD_KEYS=new Set(['name','gravity','floor','items','systems','context','version'])
-const ITEM_KEYS=new Set(['id','name','kind','pos','size','rot','vel','spin','color','dynamic','mass','friction','bounce',
+const ITEM_KEYS=new Set(['id','name','kind','pos','size','rot','vel','spin','color','dynamic','mass','friction','bounce','drag',
   'box','asset','detail','group','parent','locked','hidden','source','link'])
 const SYSTEMS={joints:new Set(['hinge','spherical']),fields:new Set(['acceleration']),agents:new Set(['follow','patrol'])}
 const RULES=new Set(['hit','avoid','hitAll','avoidAll','hitAny','near','inside','on','onSurface','offSupport','crossGap',
@@ -1249,7 +1249,8 @@ export class LaunchSearch{
     this.reason=notCovered(stand?.world??world,goal)
     if(this.reason)throw Error(this.reason)
     const model=options.model
-    this.options={first:32,batch:32,most:640,tries:3,...options}
+    this.options={first:32,batch:32,most:640,tries:3,after:stand&&goal.rules.some(r=>['offSupport','topple','move'].includes(r.kind))?12:Infinity,...options}
+    this.plain=null
     this.trust=options.trust===null?null:options.trust??model?.trust??null
     this.p=p;this.goal=goal;this.actor=actor;this.world=world
     this.cast=new Forecaster(stand?.world??world,actor,goal,options.net??null,{ballistic:options.ballistic,apertures:resolveLiveApertures(world),...(stand?{owner:stand.owner,real:world}:{})})
@@ -1325,8 +1326,25 @@ export class LaunchSearch{
   }
   // Launches forecast to touch the same things in the same order tend to fail together.
   route(row){return (row.score.pass?'+':'-')+row.hits.map(h=>h[0]).join('/')}
+  // The search that uses no forecast, a few launches at a time. Each launch it asks for has not been run yet.
+  unaided(n,rows){
+    const s=this.plain??={next:planner(this.world,this.goal,this.p),round:0,queue:[]},ran=new Set(rows.map(r=>sig(r.vel))),out=[]
+    while(out.length<n){
+      if(!s.queue.length){if(s.round>2)break;s.queue=s.next(s.round++,rows)}
+      const a=s.queue.shift()
+      if(!a||ran.has(sig(a.vel)))continue
+      ran.add(sig(a.vel));this.seen.add(sig(a.vel));out.push({id:this.id++,vel:a.vel})
+    }
+    return out
+  }
   // Returns at most n launches, fewer when only some look worth a real run.
   next(n,rows=[]){
+    // In an opened scene simple boxes stand in for real shapes, and are often wrong about what tips over or falls
+    // off. For such goals, take turns with the search that does not depend on them once the first forecasts miss.
+    if(rows.filter(r=>r.id).length>=this.options.after&&(this.turn=!this.turn)){
+      const plain=this.unaided(n,rows)
+      if(plain.length)return plain
+    }
     const {first,batch,most}=this.options,real=rows.filter(r=>r.id&&r.score)
     const failed=real.filter(r=>!r.score.pass).map(r=>r.vel)
     for(const r of real)if(!r.score.pass&&this.sent.has(sig(r.vel))){

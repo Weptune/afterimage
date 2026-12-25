@@ -224,6 +224,9 @@ async function ask(fixed) {
   const ok = rows.filter(r => r.solved)
   console.log(`\n${fixed ? 'FIXED GOALS' : 'SUGGESTED GOALS'}  ${ok.length}/${rows.filter(r => r.goal).length} solved and confirmed at 120, 240 and 480 Hz within ${budget} tries. Tries, median ${mid(ok.map(r => r.tries))}. Time to the answer, median ${(mid(ok.map(r => r.ms)) / 1000).toFixed(1)} s`)
   console.log(`OPEN   median ${(mid([...new Map(rows.map(r => [r.scene, r.openMs])).values()]) / 1000).toFixed(1)} s, worst ${(Math.max(...rows.map(r => r.openMs)) / 1000).toFixed(1)} s`)
+  const by = Object.groupBy(rows.filter(r => r.goal), r => r.by ?? 'none')
+  console.log('ORDER  ' + Object.entries(by).map(([k, v]) => k + ' ' + v.length).join(', '))
+  if (fixed) console.log('KIND   ' + Object.entries(Object.groupBy(rows.filter(r => r.goal), r => r.goal.split(' ')[0])).map(([k, v]) => `${k} ${v.filter(r => r.solved).length}/${v.length}`).join(', '))
   for (const r of rows) if (!r.solved) console.log('       not solved:', r.scene, '|', r.goal, '|', r.why)
   return rows
 }

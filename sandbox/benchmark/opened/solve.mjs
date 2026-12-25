@@ -14,7 +14,7 @@ export async function solve(scene, assets, actor, text, budget = 128, seconds = 
   if (order !== 'planner') {
     const stand = standIn(scene, assets, goal, actor)
     if (!notCovered(stand?.world ?? scene, goal)) {
-      const search = new LaunchSearch(scene, actor, goal, { count: budget, seconds, ...range }, { net: null, trust: null, standIn: stand })
+      const search = new LaunchSearch(scene, actor, goal, { count: budget, seconds, ...range }, { net: null, trust: null, standIn: stand, ...(order === 'forecast' ? { after: Infinity } : {}) })
       while (rows.length < budget) {
         const batch = search.next(4, rows)
         if (!batch.length) break

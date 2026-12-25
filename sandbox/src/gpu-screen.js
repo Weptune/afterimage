@@ -14,6 +14,7 @@ const boxFaces=[0,2,1,1,2,3,4,5,6,5,7,6,0,1,4,1,5,4,2,6,3,3,6,7,0,4,2,2,4,6,1,3,
 export function screenReason(world,goal,assets){
   const moving=world.items.filter(o=>o.dynamic),fixed=world.items.filter(o=>!o.dynamic)
   if(moving.some(o=>o.kind!=='Ball'||o.asset))return 'only balls can move'
+  if(moving.some(o=>o.drag!==undefined&&o.drag!==.08))return 'rolling drag needs Rapier'
   if(moving.length>8)return 'at most eight balls can move'
   if(fixed.length>256)return 'at most 256 fixed objects are supported'
   if(world.systems&&Object.values(world.systems).some(v=>v?.length))return 'joints, zones and controllers need Rapier'
@@ -22,6 +23,7 @@ export function screenReason(world,goal,assets){
   const count=fixed.reduce((n,o)=>n+(!o.box&&assets.get(o.asset)?assets.get(o.asset).indices.length/3:12),0)
   if(count>maxTriangles)return 'the fixed geometry exceeds 300,000 triangles'
   if(goal.rules.some(r=>r.kind==='on'))return 'resting on an object needs a Rapier contact'
+  if(goal.rules.some(r=>r.edge))return 'distance between surfaces needs Rapier'
   if(goal.rules.some(r=>r.kind==='topple'))return 'tilt goals need Rapier'
   return null
 }
