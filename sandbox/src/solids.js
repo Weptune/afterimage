@@ -114,6 +114,38 @@ function based(corners, bottom, tall) {
   return Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, x = Math.cos(a), z = Math.sin(a); const c = low.reduce((m, p) => p.x * x + p.z * z > m.x * x + m.z * z ? p : m); return [c.x, bottom, c.z] })
 }
 
+// Volume and balance point of a hull. The physics engine works these out in single precision, which goes
+// wrong for pieces a few centimetres across, and then a mug on a table takes off.
+function heft(hull) {
+  const o = hull.faces[0][0]; let volume = 0; const at = [0, 0, 0]
+  for (const [a, b, c] of hull.faces) {
+    const p = [a, b, c].map(v => [v.x - o.x, v.y - o.y, v.z - o.z]), [q, r, s] = p
+    const v = (q[0] * (r[1] * s[2] - r[2] * s[1]) + q[1] * (r[2] * s[0] - r[0] * s[2]) + q[2] * (r[0] * s[1] - r[1] * s[0])) / 6
+    volume += v
+    for (let k = 0; k < 3; k++) at[k] += v * (q[k] + r[k] + s[k]) / 4
+  }
+  return { volume: Math.abs(volume), center: volume ? at.map((v, k) => v / volume + [o.x, o.y, o.z][k]) : [o.x, o.y, o.z] }
+}
+
+// Points that nearly coincide make faces with no area, and those make contacts that kick.
+function tidy(points, long) {
+  const out = []
+  for (const p of points) if (!out.some(q => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < .004 * long)) out.push(p)
+  return new Float32Array(out.flat())
+}
+// The middle and half sides of a piece whose corners are all corners of the box around it, or null.
+export function boxed(p) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], p[i]); hi[i % 3] = Math.max(hi[i % 3], p[i]) }
+  const near = .006 * Math.max(...hi.map((v, k) => v - lo[k])), hit = new Set()
+  for (let i = 0; i < p.length; i += 3) {
+    let id = 0
+    for (let k = 0; k < 3; k++) { if (p[i + k] - lo[k] < near) continue; if (hi[k] - p[i + k] < near) id += 1 << k; else return null }
+    hit.add(id)
+  }
+  return hit.size === 8 ? { center: lo.map((v, k) => (v + hi[k]) / 2), half: lo.map((v, k) => (hi[k] - v) / 2) } : null
+}
+
 // A lighter copy of detailed scenery, for collisions only. Anything resting on many tiny triangles is slow.
 export function lighter({ vertices, indices, size }) {
   let out = { vertices, indices }
@@ -204,7 +236,11 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   }
   const now = left + done.reduce((n, p) => n + p.wrong.length, 0)
   return {
-    pieces: done.map(p => new Float32Array([...fewer(p.hull.corners).map(c => [c.x, c.y, c.z]), ...based(p.hull.corners, lo[1], size[1]) ?? []].flat())),
+    pieces: done.map(p => {
+      const base = based(p.hull.corners, lo[1], size[1]), rest = fewer(p.hull.corners).map(c => [c.x, c.y, c.z])
+      return tidy([...(base ?? []), ...base ? rest.filter(c => c[1] >= lo[1] + .025 * size[1]) : rest], long)
+    }),
+    hefts: done.map(p => heft(p.hull)),
     filled: now / Math.max(1, kept.surface + kept.inside + before), before: before / Math.max(1, kept.surface + kept.inside + before),
     volume: (kept.inside + kept.surface * .5) * cell,
   }

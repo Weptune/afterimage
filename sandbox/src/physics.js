@@ -1,5 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
-import { convexPieces, isBox, isRound, lighter } from './solids.js'
+import { boxed, convexPieces, isBox, isRound, lighter } from './solids.js'
 
 export const initPhysics = () => R.init()
 export const rad = Math.PI / 180
@@ -26,19 +26,28 @@ export function colliders(item, asset) {
   if (asset && item.pieces) {
     if (asset.round ??= isRound(asset)) return [R.ColliderDesc.ball(Math.max(...item.size) / 2)]
     const { pieces } = asset.solid ??= convexPieces(asset.vertices, asset.indices)
-    const shapes = pieces.map(p => R.ColliderDesc.convexHull(p.map((v, i) => v * item.size[i % 3] / asset.size[i % 3]))).filter(Boolean)
+    const k = item.size.map((v, i) => v / asset.size[i]), boxes = asset.solid.boxes ??= pieces.map(boxed)
+    const shapes = pieces.map((p, n) => boxes[n]
+      ? R.ColliderDesc.cuboid(...boxes[n].half.map((v, i) => Math.max(1e-4, v * k[i]))).setTranslation(...boxes[n].center.map((v, i) => v * k[i]))
+      : R.ColliderDesc.convexHull(p.map((v, i) => v * k[i % 3]))).filter(Boolean)
     if (shapes.length) return shapes
   }
   return [collider(item, asset)]
 }
 // Share the mass by volume, so the balance point is where the material is.
 function attach(world, item, asset, body) {
-  const shapes = colliders(item, asset)
-  const made = shapes.map(s => world.createCollider((shapes.length > 1 ? s.setDensity(1) : s.setMass(item.mass)).setFriction(item.friction).setRestitution(item.bounce), body))
-  if (made.length > 1) {
-    const total = made.reduce((n, c) => n + c.volume(), 0)
-    for (const c of made) c.setMass(item.mass * c.volume() / total)
-  }
+  const shapes = colliders(item, asset), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.boxes && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
+  const total = parts?.reduce((n, p) => n + p.volume, 0)
+  shapes.forEach((s, n) => {
+    // Boxes already have the right balance point.
+    if (total > 0 && asset.solid.boxes[n]) s.setMass(Math.max(1e-7, item.mass * parts[n].volume / total))
+    else if (total > 0) {
+      const k = item.size.map((v, i) => v / asset.size[i]), mass = Math.max(1e-7, item.mass * parts[n].volume / total), c = parts[n].center.map((v, i) => v * k[i]), p = asset.solid.pieces[n]
+      const e = [0, 1, 2].map(a => { let lo = Infinity, hi = -Infinity; for (let i = a; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]) } return ((hi - lo) * k[a]) ** 2 })
+      s.setMassProperties(mass, { x: c[0], y: c[1], z: c[2] }, { x: mass * (e[1] + e[2]) / 12, y: mass * (e[0] + e[2]) / 12, z: mass * (e[0] + e[1]) / 12 }, { x: 0, y: 0, z: 0, w: 1 })
+    } else s.setMass(item.mass)
+    world.createCollider(s.setFriction(item.friction).setRestitution(item.bounce), body)
+  })
 }
 // The part of an imported mesh that physics needs, small enough to hand to a background worker.
 export const bare = assets => new Map([...assets].map(([id, a]) => [id, { size: a.size, vertices: a.vertices, indices: a.indices, source: { split: a.source?.split } }]))

@@ -2,6 +2,24 @@
 
 What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/README.md).
 
+## 0.3.0 (not released yet)
+
+### Open your own 3D scene
+
+- Open a model of a room, a table or a whole street, and Afterimage finds the separate things in it, decides which can move and holds the rest still. It works from names where there are any, and from shape where a scene arrives as one unnamed mesh.
+- Things that move keep their real shape. A cup can be filled, a ball can roll under a table, and a ball is round. Before, every moving model was a solid lump.
+- After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
+- Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
+- "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.
+- **Find one** uses the fast forecast in opened scenes too.
+- Draco and Meshopt files open. Both decoders are built in, so nothing is downloaded.
+- Assistants connected over MCP can open a model with `open_model`.
+- `benchmark/opened` measures all of this on models made by other people. See its [results](sandbox/benchmark/opened/RESULT.md).
+
+### Fixed
+
+- "Get the ball into the bowl" was read as a request to bowl, so half of the search tried only level pushes.
+
 ## 0.2.0 (25 December 2026)
 
 0.1 found a launch that met a goal in a world you built by hand. 0.2 can also build the world from your description, check it against what you asked for, and show what changes the result.

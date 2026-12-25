@@ -256,7 +256,7 @@ export function unitOf(parts, format, extent) {
 }
 
 const MOVING = 80
-const tidy = s => { const w = words(s).join(' '), n = String(s).match(/(\d+)\D*$/)?.[1]; return w ? w[0].toUpperCase() + w.slice(1) + (n && +n && +n < 100 ? ' ' + +n : '') : '' }
+const tidy = s => { const w = words(s).filter((x, i, a) => x !== a[i - 1]).join(' '), n = String(s).match(/(\d+)\D*$/)?.[1]; return w ? w[0].toUpperCase() + w.slice(1) + (n && +n && +n < 100 ? ' ' + +n : '') : '' }
 // Decide for every part of the file. Sizes are in the file's own units.
 // unit is metres per unit of the file, or 'auto'. tick(done, total) may pause, so that a page stays alive.
 export async function decide(parts, format, unit = 'auto', tick) {

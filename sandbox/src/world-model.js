@@ -1074,7 +1074,8 @@ export function standIn(world,assets,goal,actor){
   const items=[],extra=[],owner=world.items.map((_,i)=>i),falls=new Set((goal?.rules??[]).filter(r=>['topple','move','offSupport'].includes(r.kind)).flatMap(r=>[r.target,...(r.targets??[])]))
   for(const [i,o] of world.items.entries()){
     const a=o.asset&&!o.box?assets?.get(o.asset):null
-    if(!a){if(o.asset&&!o.box)return null;items.push(o);continue}
+    // Models opened the older way, in one piece, can be ramps and slides that boxes describe badly.
+    if(!a||a.source?.split!=='things'){if(o.asset&&!o.box)return null;items.push(o);continue}
     const {asset,pieces,cavity,...plain}=o
     if(o.pieces&&(a.round??=isRound(a))){items.push({...plain,kind:'Ball',size:[1,1,1].map(()=>Math.max(...o.size))});continue}
     const box={...plain,kind:'Box'}

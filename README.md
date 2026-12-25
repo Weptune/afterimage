@@ -24,7 +24,7 @@ Open <http://127.0.0.1:4176/>. Click one of the ready-made worlds to see one sol
 
 Typing directly works for a limited set of shapes, measurements and goals. For anything richer, let an AI assistant write the scene (below).
 
-You can also drag in objects or import a GLB, OBJ, FBX or STL file. Stop at any moment, change something, and play it again from there.
+You can also drag in objects, or open your own 3D scene (GLB, glTF, OBJ, FBX or STL). Afterimage finds the separate things in it, works out what can move and suggests goals to try. Sizes and weights are guesses that you can correct. Stop at any moment, change something, and play it again from there.
 
 These commands download only the sandbox and its dependencies. The full repository is around 1 GB because it holds all the experiment data. Run `git sparse-checkout disable` to get the rest.
 
