@@ -81,6 +81,9 @@ function impossible(rules, ctx) {
 /**
  * status: 'matches' (the check is the same or stricter), 'mismatch', or 'unchecked' (the app could not read the goal).
  */
+// Sentences that describe or ask to set up the scene, and words that make a sentence part of the goal.
+const SETTING = /^(?:please |now )?(?:(?:can|could) you )?(?:set up|build|make me|put|place|use|imagine|picture|there(?:'s| is| are)|i(?:'ve| have)|we(?:'ve| have))\b|^[a-z ]{3,30}:\s|^(?:a|an|the|very|two|three|four|five|\d+)\b/i
+const DEMAND = /\b(?:must|should|needs? to|has to|have to|without|never|don['’]?t|do not|avoid|only|so that|hits?|knocks?|topples?|lands?|finish(?:es)?|stops?|reach(?:es)?|stays?|throw|push|roll|shoot|kick)\b/i
 export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound = [], read = null, prompt = '' }) {
   const lines = (compiled?.rules ?? []).map(r => say(r, world.items)), items = world.items
   const base = { lines, problems: [], userRules: [], status: 'none', detail: '' }
@@ -89,7 +92,10 @@ export function compareGoal({ goalText, builtGoal, compiled, world, actor, bound
   // An answer may quote a scene sentence along with the goal. That changes nothing.
   const flat = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim()
   const quoted = flat(builtGoal).length >= flat(goalText).length && flat(prompt).includes(flat(builtGoal)) && flat(builtGoal).includes(flat(goalText))
-  if (builtGoal && !quoted && !goalsMatch(goalText, builtGoal)) problems.push(`Goal changed: you asked "${goalText}", built scene used "${builtGoal}".`)
+  // It may also leave out sentences before the goal that only set the scene.
+  const asked = goalText.split(/(?<=[a-z0-9)])[.!?;]\s+/i), from = asked.findIndex((_, i) => i && flat(asked.slice(i).join('. ')) === flat(builtGoal))
+  const partly = from > 0 && asked.slice(0, from).every(s => SETTING.test(s) && !DEMAND.test(s))
+  if (builtGoal && !quoted && !partly && !goalsMatch(goalText, builtGoal)) problems.push(`Goal changed: you asked "${goalText}", built scene used "${builtGoal}".`)
   if (!compiled?.rules?.length) return { ...base, status: problems.length ? 'mismatch' : 'unchecked', detail: 'The app could not turn this goal into a check.' }
   const ctx = { world, items, actor: compiled.actor ?? actor }, rules = compiled.rules
   problems.push(...impossible(rules, ctx).map(x => `Goal contradiction: ${x}.`))
@@ -211,12 +217,12 @@ function contradictions(goalText, rules, ctx) {
   for (const r of act) if (r.kind === 'topple' && r.value < 45) out.push(`Goal contradiction: tilting ${r.value}° is not falling over.`)
   // How many
   const all = /\b(?:all|every|each|both)\b/.test(wanted), group = act.filter(r => (r.targets ?? r.subjects)?.length || r.count != null)
-  for (const r of group) if (all && r.kind !== 'hitAny' && r.kind !== 'chain' && ((r.mode ?? 'at_least') === 'at_most' || (r.count ?? r.targets?.length ?? 1) < Math.max(2, [...good.set].filter(i => items[i].dynamic || r.kind === 'hitAll').filter(i => i !== ctx.actor).length))) out.push(`Goal contradiction: the sentence says "all", but the check is "${say(r, items)}".`)
+  for (const r of group) if (all && r.kind !== 'hitAny' && r.kind !== 'chain' && ((r.mode ?? 'at_least') === 'at_most' || (r.count ?? (r.targets ?? r.subjects)?.length ?? 1) < Math.max(2, [...good.set].filter(i => items[i].dynamic || r.kind === 'hitAll').filter(i => i !== ctx.actor).length))) out.push(`Goal contradiction: the sentence says "all", but the check is "${say(r, items)}".`)
   if (all && has('hitAny')) out.push('Goal contradiction: the sentence says "all", but one hit is enough for the check.')
   const count = /\b(exactly|at least|at most)?\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?!m\b|cm\b|met|cent|s\b|sec|deg|kg\b)(?:of\s+the\s+)?[a-z]+/.exec(wanted)
   if (count && group.length) {
     const n = /^\d/.test(count[2]) ? +count[2] : ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(count[2]), mode = { exactly: 'exact', 'at most': 'at_most' }[count[1]] ?? 'at_least'
-    if (!group.some(r => (mode === 'at_least' ? (r.mode ?? 'at_least') !== 'at_most' && (r.count ?? r.targets?.length ?? 1) >= n : r.mode === mode && r.count === n))) out.push(`Goal contradiction: sentence asks for "${count[1] ?? 'at least'} ${n}", but goal_checks checks "${group.map(r => `${r.mode ?? 'at_least'} ${r.count}`).join(', ')}".`)
+    if (!group.some(r => (mode === 'at_least' ? (r.mode ?? 'at_least') !== 'at_most' && (r.count ?? (r.targets ?? r.subjects)?.length ?? 1) >= n : r.mode === mode && r.count === n))) out.push(`Goal contradiction: sentence asks for "${count[1] ?? 'at least'} ${n}", but goal_checks checks "${group.map(r => `${r.mode ?? 'at_least'} ${r.count ?? (r.targets ?? r.subjects)?.length ?? 1}`).join(', ')}".`)
   }
   const limit = /\b(?:within|in under|in less than|by)\s+(\d*\.?\d+)\s*s(?:ec|econds?)?\b/.exec(wanted)
   if (limit && !rules.some(r => r.deadline <= +limit[1])) out.push(`Goal contradiction: the sentence sets a limit of ${limit[1]} s, but the check does not.`)

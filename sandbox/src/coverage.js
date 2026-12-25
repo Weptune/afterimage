@@ -26,7 +26,7 @@ export function splitPromptSentences(raw) {
   if (!trimmed || trimmed.startsWith('{') || /^```/.test(trimmed)) {
     return { sceneText: '', goalText: '', isJson: true }
   }
-  const parts = trimmed.replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i).map(s => s.trim()).filter(Boolean)
+  const parts = trimmed.replace(/(?:[.!?,]\s*|\s+)(?:thank you|thanks|cheers|please and thank you|ta)(?:\s+(?:very much|so much|a lot|in advance))?[\s.!]*$/i, '').replace(/[.?!]+$/, '').split(/(?:[.!?]\s+|\n+|\s*;\s*|\s+goal:\s*)/i).map(s => s.trim()).filter(Boolean)
   if (parts.length === 1) {
     // "A ball and a crate, hit the crate" has its goal after a comma.
     const comma = /,\s*(?:and\s+|then\s+|now\s+)?(?=(?:hit|strike|knock|topple|move|push|avoid|finish|land|stop|score|throw|shoot|fire|launch|send|roll|get|make|drop|slide|swing|reach|jump)\s+(?:the|a|an|all|every|both|each|over|down|at|it|them|exactly|inside|on|near|within|before)\b)/i.exec(parts[0])

@@ -973,10 +973,18 @@ export async function planPushes(world,goal,options={}){
     if(confirmed.length&&!signal?.aborted){
       const until=elapsed()+Math.min(8,seconds*.15),stepsLeft=counter.steps+Math.min(6e5,maxSteps*.15)
       const time=()=>!signal?.aborted&&elapsed()<until&&counter.steps<stepsLeft
-      const attempt=plan=>{
+      // drop: a push the goal does not need goes, whatever the shorter plan looks like.
+      const attempt=(plan,drop=false)=>{
         const row=replayPlan(frozen,plan,{counter})
         if(!row.score.pass)return false
         const odd=oddness(row.path,plan.pushes),now=plainest()
+        if(drop){
+          if(!confirm(plan,odd))return false
+          const made=confirmed.pop()
+          if(made.robustness.passed<Math.min(5,now.robustness.passed))return false
+          confirmed.splice(0,confirmed.length,made)
+          return true
+        }
         if(odd+.5*plan.pushes.length>=score(now)-.02)return false
         return confirm(plan,odd)&&plainest().plan===plan
       }
@@ -987,7 +995,7 @@ export async function planPushes(world,goal,options={}){
           await rest(plan.pushes.length)
           const pushes=plan.pushes.filter((_,i)=>i!==k)
           // The first push always starts the plan.
-          if(k)again=attempt({...plan,pushes})
+          if(k)again=attempt({...plan,pushes},true)
         }
       }
       for(let k=0;k<160&&time()&&plainest().odd>.15;k++){

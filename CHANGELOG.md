@@ -6,14 +6,35 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 
 0.1 found a launch that met a goal in a world you built by hand. 0.2 can also build the world from your description, check it against what you asked for, and show what changes the result.
 
+### Finds a launch in fewer tries
+
+- Guided **Find one** and the Node search engine now use a fast forecast for supported worlds. The full sweep still uses the original planner. On 153 held-out goals across 96 project-generated or authored worlds, the forecast solved 114 within 8 simulation attempts compared with 79 for the planner. At 128 attempts it solved 122 compared with 114. The method and full result are in [`sandbox/worldmodel/RESULT.md`](sandbox/worldmodel/RESULT.md).
+- The forecast is hand-written physics. We also trained a small neural network to improve it. Its advantage was inconclusive. The research files include its weights, and the product uses only the hand-written forecast.
+- The forecast only chooses the order. Rapier simulates the candidates. Verified solutions pass at 120, 240 and 480 Hz. Worlds with ropes, water, belts, magnets or triggers use the old search.
+
+### Understands more requests
+
+- "Roll", "push" and "slide" now look for a level push first. If only a throw works, Afterimage says so.
+- The MCP launch search withholds credit when the unchanged scene already meets the goal.
+- Runny food, mixing and cracking eggs are refused instead of being replaced with something else.
+- In a sealed test on an earlier build, a new assistant solved 8 of 16 possible requests cleanly and refused all 4 impossible ones: 12 of 20, against a target of 14. The four correct scenes that the checker blocked there are now accepted. See [`sandbox/benchmark/sealed/RESULT.md`](sandbox/benchmark/sealed/RESULT.md).
+- Fewer correct scenes are blocked: toy-sized objects, "the bedroom" as a setting, "the cue ball" among other balls, and "all four" with something that must stay standing.
+
+### Several pushes
+
+- A plan of several pushes is now the selected action everywhere. "What should I change?" tests those exact pushes, and applying a change replays them in the new world. Before, it silently went back to the last single launch.
+- The app numbers each push in the scene and shows its direction.
+- The planner prefers pushes that go where they point and drops pushes the goal does not need.
+- Each physics effect example has one goal, and is ready when submitted with its own sentence.
+- Fixed: applying a suggested change raised a hidden error. The phone header covered the back button. One test could not find its files on Windows.
+
 ### Build a world from a sentence
 
 - **Build from prompt** turns a short description into an editable 3D scene. Try "A heavy blue ball, a red ball 2 m away and a yellow target 3 m ahead. Hit the target via the red ball."
 - New layouts include rooms with doorways, mazes, domino runs, ramps with rails and walls that move back and forth. **Reroll** gives another layout from a new seed, and the same seed gives the same layout.
 - The world is checked before the search. Afterimage looks for overlapping objects and runs it for 2 seconds to see whether anything falls, tips or drifts.
 - When it cannot build or check part of your request, it says which part. It does not swap in a different goal.
-- Scene files and examples support ropes, springs, breakable links, water volumes, conveyor belts, magnets, launch pads and triggers. Water models buoyancy and drag. Free-flowing liquids, fire, cloth and deformable objects remain unsupported.
-- The experimental contact predictor in sandbox/worldmodel/ is research code. The editor uses physics search by default. No trained weights or held-out performance claims are included for this predictor.
+- It refuses fire, cloth, soft objects and splashing water, and says so. Ropes, springs, belts, magnets and floating need a scene from your AI assistant or an example, because a typed sentence cannot lay them out yet.
 
 ### Use your own AI assistant
 

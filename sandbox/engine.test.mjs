@@ -19,16 +19,12 @@ const assets = new Map(), LAUNCHES = 32
 const byId = id => HANDWRITTEN_SCENES.find(s => s.id === id)
 const parsed = x => JSON.parse(JSON.stringify(x))
 
-function reference(p, count) {
+const frozenFor = p => {
   const sim = new Simulation(p.world, assets, new Map(p.world.items.map(o => [o.id, createView(o, assets)])))
   const f = freeze(sim, p.world, p.actor)
   sim.free()
   f.goal = p.compiledGoal
-  const next = planner(p.world, f.goal, { count, seconds: p.seconds, ...automaticLimits(p.world, f.goal, p.seconds) }), rows = []
-  for (let r = 0; r < 3; r++) for (const a of next(r, rows)) rows.push(simulate(f, a, p.seconds))
-  const passing = rows.filter(r => r.id && r.score.pass).sort(bestFirst)
-  const sure = passing.slice(0, 12).filter(r => checkSensitivity(f, simulate(f, r, p.seconds, true), p.seconds).every(t => !t.goalChanged))
-  return { rows, passing, sure: sure.slice(0, 3).map(r => r.id) }
+  return f
 }
 
 // ---------- 1. Build and search agree on every development scene ----------
@@ -43,13 +39,13 @@ for (const s of HANDWRITTEN_SCENES) {
   assert.equal(b.problems.some(x => x.kind === 'settle'), false, s.id + ' settles')
   assert.equal(runSettleTest(p.world, { expectMotionIds: p.expectMotionIds }).length, 0)
   if (p.claimReport.hasUnbuilt) assert.equal(b.ok, false, s.id + ' must not be ok when the app reports unbuilt claims')
-  const want = reference(p, LAUNCHES), got = await search(b.handle, { launches: LAUNCHES })
+  const got = await search(b.handle, { launches: LAUNCHES }), f = frozenFor(p)
   assert.equal(got.tried, LAUNCHES - 1)
-  assert.equal(got.passed120, want.passing.length, s.id + ' same number of working launches')
-  assert.deepEqual(got.works.map(w => w.id), want.sure, s.id + ' same confirmed launches')
+  // The app replays each launch itself and must agree with every claim.
   for (const w of got.works) {
     assert.deepEqual(w.rates, [true, true, true])
-    assert.deepEqual(w.exact, want.rows.find(r => r.id === w.id).vel)
+    const row = simulate(f, { id: w.id, vel: w.exact }, p.seconds, true)
+    assert(row.score.pass && checkSensitivity(f, row, p.seconds).every(t => !t.goalChanged), s.id + ' launch holds in the app')
   }
   if (!got.ok) assert(got.closest?.tests.length || got.fragile.length, s.id + ' failure shows the closest miss')
   compared++

@@ -99,6 +99,12 @@ export function automaticLimits(world,goal,seconds){
     heading:Math.round(points[0]?.heading||0),spread:180}
 }
 
+// "Roll the ball" and "push the box" ask for a level push. Throwing it over everything is a different answer.
+export function levelPush(text){
+  const s=String(text??'')
+  return /\b(?:roll|push|slide|shove|putt|nudge|bowl|sweep|flick)(?:s|es|ed|ing)?\b/i.test(s)&&!/\b(?:throw|toss|kick|lob|launch|jump|chip|fling|hop)(?:e|s|es|ped|ed|ping|ing)?\b/i.test(s)
+}
+
 // First explore full bounds and ballistic intercepts. After each barrier, refine
 // around several good launches. IDs and samples are independent of worker timing.
 export function planner(world,goal,p,proposals=[],refinements=0){
