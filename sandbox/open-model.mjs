@@ -69,7 +69,7 @@ export async function openModel(file, { size, changes = [], launched } = {}, tic
   let actor = launched === undefined ? thrower(scene, assets) : part(launched), added = false
   if (actor && !actor.dynamic) throw Error(`"${actor.id}" is held still, so it cannot be launched. Set moves to true for it in changes, or launch something else.`)
   if (!actor) {
-    actor = ballFor(scene)
+    actor = ballFor(scene, assets)
     if (!actor) throw Error('There is no clear floor for a ball. Name something in the scene to launch with "launched".')
     actor.id = ids.has('ball') ? 'added_ball' : 'ball'; scene.items.push(actor); added = true
   }

@@ -159,9 +159,9 @@ export function plain(p, volume) {
 }
 
 // A lighter copy of detailed scenery, for collisions only. Anything resting on many tiny triangles is slow.
-export function lighter({ vertices, indices, size }) {
+export function lighter({ vertices, indices, size }, coarse) {
   let out = { vertices, indices }
-  for (const [n, most] of [[500, 9000], [300, 15000], [180, 60000], [100, 60000]]) { if (out.indices.length <= most) break; const less = simplify(vertices, indices, Math.max(...size) / n); if (!less.indices.length) break; out = less }
+  for (const [n, most] of coarse ? [[300, 3000], [160, 6000], [90, 12000], [60, 18000]] : [[500, 9000], [300, 15000], [180, 60000], [100, 60000]]) { if (out.indices.length <= most) break; const less = simplify(vertices, indices, Math.max(...size) / n); if (!less.indices.length) break; out = less }
   return out
 }
 

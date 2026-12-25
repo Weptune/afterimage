@@ -213,7 +213,7 @@ async function ask(fixed) {
   for (const s of await scenes()) {
     const r = await open(glb((await built(s)))), { scene, assets } = r
     let actor = thrower(scene, assets)
-    if (!actor) { actor = ballFor(scene); if (actor) scene.items.push(actor) }
+    if (!actor) { actor = ballFor(scene, assets); if (actor) scene.items.push(actor) }
     if (!actor) { rows.push({ scene: s.name, openMs: Math.round(r.ms), goal: null, why: 'nothing to throw' }); continue }
     const asked = fixed ? templates(scene, actor, random(500 + rows.length)) : [...new Set([...ideas(scene, actor), ...scene.items.filter(o => o !== actor && o.dynamic).slice(0, 3).map(o => 'Hit the ' + o.name.toLowerCase())])]
     for (const goal of asked) {

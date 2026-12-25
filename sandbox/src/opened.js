@@ -12,8 +12,26 @@ export function thrower(scene, assets) {
   return scene.items.filter(o => o.dynamic && o.mass <= 30 && Math.max(...o.size) <= .7 && round(o)).sort((a, b) => a.pos[1] - b.pos[1])[0] ?? null
 }
 
+// Heights at which a vertical line meets the fixed scenery, and how level it is there.
+function surfaces(scene, assets, x, z) {
+  const out = []
+  for (const o of scene.items) {
+    const a = !o.dynamic && assets.get(o.asset)
+    if (!a || o.rot.some(Boolean) || Math.abs(x - o.pos[0]) > o.size[0] / 2 || Math.abs(z - o.pos[2]) > o.size[2] / 2) continue
+    const k = o.size.map((v, i) => v / a.size[i]), v = a.vertices, ix = a.indices, X = (x - o.pos[0]) / k[0] + 1e-7, Z = (z - o.pos[2]) / k[2] + 2e-7
+    for (let i = 0; i < ix.length; i += 3) {
+      const A = 3 * ix[i], B = 3 * ix[i + 1], C = 3 * ix[i + 2], ax = v[A] - X, az = v[A + 2] - Z, bx = v[B] - X, bz = v[B + 2] - Z, cx = v[C] - X, cz = v[C + 2] - Z
+      const p = bx * cz - bz * cx, q = cx * az - cz * ax, r = ax * bz - az * bx, all = p + q + r
+      if (!(p >= 0 && q >= 0 && r >= 0 || p <= 0 && q <= 0 && r <= 0) || !all) continue
+      // Slope from the triangle's own rise along x and z.
+      const e = [v[B] - v[A], v[B + 1] - v[A + 1], v[B + 2] - v[A + 2]], f = [v[C] - v[A], v[C + 1] - v[A + 1], v[C + 2] - v[A + 2]], n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
+      out.push({ y: o.pos[1] + k[1] * (p * v[A + 1] + q * v[B + 1] + r * v[C + 1]) / all, level: Math.abs(n[1]) / Math.max(1e-30, Math.hypot(...n)) })
+    }
+  }
+  return out.sort((a, b) => b.y - a.y)
+}
 // A ball on clear floor, for a scene with nothing to throw.
-export function ballFor(scene) {
+export function ballFor(scene, assets) {
   // Small enough to fit the hollow things in the scene.
   const cups = scene.items.filter(o => o.cavity).map(o => Math.min(1.3 * o.cavity[0] * o.size[0], 1.3 * o.cavity[2] * o.size[2], 1.3 * (.5 - o.cavity[1]) * o.size[1])).filter(v => v >= .04)
   const boxes = scene.items.map(o => ({ o, b: worldAABB(o) })), lo = [0, 1, 2].map(k => Math.min(...boxes.map(x => x.b.min[k]))), hi = [0, 1, 2].map(k => Math.max(...boxes.map(x => x.b.max[k])))
@@ -24,14 +42,25 @@ export function ballFor(scene) {
   // A hollow scene in one piece has a box around everything, so it cannot count as in the way.
   const solid = boxes.filter(x => !ground.includes(x) && !(flat(x.o, 0, S) && flat(x.o, 2, S)))
   const away = Math.min(1.6, .5 * Math.hypot(S[0], S[2]) + 8 * d)
-  let best = null
+  let best = null; const spots = []
   for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
     const x = lo[0] - 1 + (S[0] + 2) * i / 24, z = lo[2] - 1 + (S[2] + 2) * j / 24, inside = x > lo[0] + .2 && x < hi[0] - .2 && z > lo[2] + .2 && z < hi[2] - .2
     if (solid.some(({ b }) => x > b.min[0] - d && x < b.max[0] + d && z > b.min[2] - d && z < b.max[2] + d && b.min[1] < top + 2 * d)) continue
     const far = Math.hypot(x - mid[0], z - mid[1]), bad = Math.abs(far - away) + (inside || !ground.length ? 0 : 5)
     if (!best || bad < best.bad) best = { bad, x, z }
+    spots.push({ bad, x, z })
   }
-  return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], drag: ROLL, mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })
+  let floor = top
+  if (!ground.length && assets) {
+    // Hills, caves and houses have no single floor height. Look down from just above the things there.
+    const heights = (movers.length ? movers : solid).map(m => m.b.max[1]).sort((a, b) => a - b), from = (heights[heights.length >> 1] ?? hi[1]) + 1
+    const place = spots.sort((a, b) => a.bad - b.bad).slice(0, 80).map(s => {
+      const under = surfaces(scene, assets, s.x, s.z), n = under.findIndex(h => h.y < from && h.level > .94)
+      return n >= 0 && (!n || under[n - 1].y - under[n].y > 3 * d) ? { ...s, y: under[n].y } : null
+    }).find(Boolean)
+    if (place) { best = place; floor = place.y }
+  }
+  return best && make('Ball', [best.x, floor + d / 2 + (floor === top ? .001 : .02 * d + .002), best.z], { name: 'Ball', size: [d, d, d], drag: ROLL, mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })
 }
 
 // Goals this scene can be asked, in the words the goal box reads.

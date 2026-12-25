@@ -657,7 +657,7 @@ function addBall(ball){
 }
 function showFound(scene,found){
   let actor=thrower(scene,app.assets)
-  const spare=actor?null:ballFor(scene)
+  const spare=actor?null:ballFor(scene,app.assets)
   const goals=ideas(spare?{...scene,items:[...scene.items,spare]}:scene,actor??spare)
   dialog(scene.name,report(scene,found).map(t=>'<p>'+escape(t)+'</p>').join('')+
     (goals.length?'<h3>Try one</h3>'+goals.map((g,i)=>'<button class="outline" data-idea="'+i+'">'+escape(g)+'</button>').join('')+
@@ -784,7 +784,7 @@ function aimWithBall(){
     if(told||!text||about(at)===false||ball&&!about(world.items.indexOf(ball)))return
   }
   if(!ball){
-    ball=ballFor(world)
+    ball=ballFor(world,app.assets)
     if(!ball)return
     addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')
   }

@@ -30,7 +30,7 @@ function skinned(p) {
 // An imported object can keep its real shape when it moves: a ball is round, and a cup is several convex
 // pieces, so that it stays open.
 // Every other object has one shape.
-export function colliders(item, asset) {
+export function colliders(item, asset, dense) {
   if (asset && (item.pieces || !item.dynamic && asset.source?.split === 'things') && (asset.box ??= isBox(asset))) return [R.ColliderDesc.cuboid(...item.size.map(v => v / 2))]
   if (asset && item.pieces) {
     if (asset.round ??= isRound(asset)) return [R.ColliderDesc.ball(Math.max(...item.size) / 2)]
@@ -46,11 +46,11 @@ export function colliders(item, asset) {
     }).filter(Boolean)
     if (shapes.length) return shapes
   }
-  return [collider(item, asset)]
+  return [collider(item, asset, dense)]
 }
 // Share the mass by volume, so the balance point is where the material is.
-function attach(world, item, asset, body) {
-  const shapes = colliders(item, asset), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.simple && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
+function attach(world, item, asset, body, dense) {
+  const shapes = colliders(item, asset, dense), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.simple && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
   const total = parts?.reduce((n, p) => n + p.volume, 0)
   shapes.forEach((s, n) => {
     // Boxes and cylinders already have the right balance point.
@@ -72,10 +72,10 @@ export function touching(world, a, b, f) {
   for (const p of list(a)) for (const q of list(b)) world.contactPair(p, q, f)
 }
 
-export function collider(item, asset) {
+export function collider(item, asset, dense) {
   const [w,h,d] = item.size
   // Scenery of a scene that was read into things. Older worlds keep every triangle.
-  if (asset?.source?.split === 'things' && !item.dynamic && asset.indices.length > 9000) asset = asset.light ??= { size: asset.size, ...lighter(asset) }
+  if (asset?.source?.split === 'things' && !item.dynamic && asset.indices.length > (dense ? 3000 : 9000)) asset = asset[dense ? 'coarse' : 'light'] ??= { size: asset.size, ...lighter(asset, dense) }
   if (asset) {
     const pts = asset.vertices.slice()
     for (let i=0;i<pts.length;i++) pts[i] *= item.size[i%3]/asset.size[i%3]
@@ -112,13 +112,15 @@ export class Simulation {
     this.capacity=Math.min(1801,Math.floor(64*1024**2/(52*Math.max(1,scene.items.length))))
     try {
       if(scene.floor) this.floorCollider=this.world.createCollider(R.ColliderDesc.cuboid(500,.10,500).setTranslation(0,-.10,0).setFriction(.65))
+      // Hundreds of thousands of fixed triangles make every step slow. Such scenes collide with a coarser copy.
+      const dense=scene.items.reduce((n,i)=>n+(!i.dynamic&&!i.box&&assets?.get?.(i.asset)?.source?.split==='things'?assets.get(i.asset).indices.length:0),0)>9e5
       for(const item of scene.items){
         const view=views.get(item.id)
         const desc=item.dynamic ? R.RigidBodyDesc.dynamic() : R.RigidBodyDesc.fixed()
         desc.setTranslation(...item.pos).setRotation(view.quaternion)
         if(item.dynamic) desc.setCcdEnabled(true).setLinvel(...item.vel).setAngularDamping(item.drag??.08)
         const body=this.world.createRigidBody(desc)
-        attach(this.world,item,item.box ? null : assets.get(item.asset),body)
+        attach(this.world,item,item.box ? null : assets.get(item.asset),body,dense)
         this.bodies.set(item.id,body)
       }
       this.record()

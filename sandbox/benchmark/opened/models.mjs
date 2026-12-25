@@ -19,7 +19,7 @@ export function plain(path) {
   for (const k of ['images', 'textures', 'samplers', 'materials', 'animations', 'skins', 'extensions']) delete j[k]
   // How the triangles are packed still matters. How they look does not.
   j.extensionsUsed = j.extensionsRequired = (j.extensionsRequired ?? []).filter(x => /draco|meshopt|quantization/.test(x))
-  for (const n of j.nodes) delete n.skin
+  for (const n of j.nodes) { delete n.skin; delete n.extensions }
   for (const m of j.meshes) for (const p of m.primitives) { delete p.material; p.attributes = { POSITION: p.attributes.POSITION } }
   if (j.buffers.length !== 1) throw Error('one buffer expected')
   const { uri } = j.buffers[0], bin = glb ? file.subarray(cut + 8) : uri.startsWith('data:') ? Buffer.from(uri.split(',')[1], 'base64') : readFileSync(join(path, '..', decodeURIComponent(uri)))

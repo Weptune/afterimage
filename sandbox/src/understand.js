@@ -103,34 +103,43 @@ function within([x, y, z], mesh) {
   return up !== 0 && down !== 0
 }
 
+const flatOf = new WeakMap()
 // Do two meshes touch, and does the first stand on the second?
 function contact(a, b, eps) {
   const ba = a.box.clone().expandByScalar(eps), zone = ba.intersect(b.box.clone().expandByScalar(eps))
   if (zone.isEmpty()) return null
-  const tri = [new T.Vector3(), new T.Vector3(), new T.Vector3()], q = new T.Vector3(), small = new T.Box3()
+  const [zx, zy, zz] = zone.min.toArray(), [Zx, Zy, Zz] = zone.max.toArray()
   const area = Math.max(1e-12, ...[[0, 1], [1, 2], [0, 2]].map(([i, j]) => { const s = sides(zone); return s[i] * s[j] })), step = Math.max(eps, Math.sqrt(area / 900))
   const points = m => {
-    const p = m.geometry.attributes.position, ix = m.geometry.index?.array, n = ix?.length ?? p.count, out = []
-    for (let i = 0; i < n && out.length < 6000; i += 3) {
-      tri.forEach((v, k) => v.fromBufferAttribute(p, ix ? ix[i + k] : i + k))
-      if (!small.setFromPoints(tri).intersectsBox(zone)) continue
-      const c = Math.min(60, Math.max(1, Math.ceil(Math.max(tri[0].distanceTo(tri[1]), tri[1].distanceTo(tri[2]), tri[2].distanceTo(tri[0])) / step)))
+    // Corner by corner in one array, made once per mesh. This runs for thousands of pairs.
+    let t = flatOf.get(m)
+    if (!t) { const p = m.geometry.attributes.position, ix = m.geometry.index?.array, n = ix?.length ?? p.count; t = new Float64Array(3 * n); for (let i = 0; i < n; i++) { const j = ix ? ix[i] : i; t[3 * i] = p.getX(j); t[3 * i + 1] = p.getY(j); t[3 * i + 2] = p.getZ(j) } flatOf.set(m, t) }
+    const out = []
+    for (let i = 0; i < t.length && out.length < 6000; i += 9) {
+      const ax = t[i], ay = t[i + 1], az = t[i + 2], bx = t[i + 3], by = t[i + 4], bz = t[i + 5], cx = t[i + 6], cy = t[i + 7], cz = t[i + 8]
+      if (ax < zx && bx < zx && cx < zx || ax > Zx && bx > Zx && cx > Zx || ay < zy && by < zy && cy < zy || ay > Zy && by > Zy && cy > Zy || az < zz && bz < zz && cz < zz || az > Zz && bz > Zz && cz > Zz) continue
+      const c = Math.min(60, Math.max(1, Math.ceil(Math.sqrt(Math.max((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2, (bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2, (cx - ax) ** 2 + (cy - ay) ** 2 + (cz - az) ** 2)) / step)))
       for (let u = 0; u <= c; u++) for (let v = 0; u + v <= c; v++) {
-        q.set(0, 0, 0).addScaledVector(tri[0], u / c).addScaledVector(tri[1], v / c).addScaledVector(tri[2], (c - u - v) / c)
-        if (zone.containsPoint(q)) out.push(q.x, q.y, q.z)
+        const w = c - u - v, x = (ax * u + bx * v + cx * w) / c, y = (ay * u + by * v + cy * w) / c, z = (az * u + bz * v + cz * w) / c
+        if (x >= zx && x <= Zx && y >= zy && y <= Zy && z >= zz && z <= Zz) out.push(x, y, z)
       }
     }
     return out
   }
-  const A = points(a.mesh), B = points(b.mesh), cells = new Map(), key = (x, y, z) => x + ',' + y + ',' + z
-  for (let i = 0; i < B.length; i += 3) { const k = key(Math.floor(B[i] / step), Math.floor(B[i + 1] / step), Math.floor(B[i + 2] / step)); (cells.get(k) ?? cells.set(k, []).get(k)).push(i) }
+  const A = points(a.mesh), B = A.length ? points(b.mesh) : A
+  if (!B.length) return null
+  // B sorted into cells one step wide, numbered across the zone.
+  const nx = Math.ceil((Zx - zx) / step) + 3, ny = Math.ceil((Zy - zy) / step) + 3, cells = new Map(), cell = (x, y, z) => 1 + Math.floor((x - zx) / step) + nx * (1 + Math.floor((y - zy) / step) + ny * (1 + Math.floor((z - zz) / step)))
+  for (let i = 0; i < B.length; i += 3) { const k = cell(B[i], B[i + 1], B[i + 2]), l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]) }
   let lo = Infinity, hi = -Infinity, hits = 0
-  for (let i = 0; i < A.length; i += 3) {
-    const c = [0, 1, 2].map(k => Math.floor(A[i + k] / step)); let ok = false
-    for (let x = -1; x <= 1 && !ok; x++) for (let y = -1; y <= 1 && !ok; y++) for (let z = -1; z <= 1 && !ok; z++)
-      ok = (cells.get(key(c[0] + x, c[1] + y, c[2] + z)) ?? []).some(j => Math.hypot(A[i] - B[j], A[i + 1] - B[j + 1], A[i + 2] - B[j + 2]) < step)
-    if (ok) { hits++; lo = Math.min(lo, A[i + 1]); hi = Math.max(hi, A[i + 1]) }
+  const close = (i, k) => {
+    for (let z = -1; z < 2; z++) for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) {
+      const l = cells.get(k + x + nx * (y + ny * z))
+      if (l) for (const j of l) { const dx = A[i] - B[j], dy = A[i + 1] - B[j + 1], dz = A[i + 2] - B[j + 2]; if (dx * dx + dy * dy + dz * dz < step * step) return true }
+    }
+    return false
   }
+  for (let i = 0; i < A.length; i += 3) if (close(i, cell(A[i], A[i + 1], A[i + 2]))) { hits++; lo = Math.min(lo, A[i + 1]); hi = Math.max(hi, A[i + 1]) }
   if (!hits) return null
   // Standing on something is a flat meeting at the bottom of one and not in the middle of its height.
   const flat = hi - lo < Math.max(4 * eps, 2.2 * step)
@@ -366,7 +375,8 @@ export function unitOf(parts, format, extent) {
   return { unit: r.unit, name: r.name, from: known.length ? 'the usual size of ' + known.length + (known.length === 1 ? ' named thing' : ' named things') : 'the overall size', sure: r.bad < .9 && (known.length > 0 || metric) }
 }
 
-const MOVING = 80
+// How many things may move, and how many pieces they may have between them. Every piece costs time in each step.
+const MOVING = 80, PIECES = 400
 const tidy = s => { const w = words(s).filter((x, i, a) => x !== a[i - 1]).join(' '), n = String(s).match(/(\d+)\D*$/)?.[1]; return w ? w[0].toUpperCase() + w.slice(1) + (n && +n && +n < 100 ? ' ' + +n : '') : '' }
 // Things of one kind keep the mark their maker gave them: King_B and King_W, Chair_A and Chair_B, Pawn_Body_W3.
 // A file that marks things only W and B means white and black.
@@ -394,7 +404,7 @@ export async function decide(parts, format, unit = 'auto', tick) {
   const extent = Math.max(...sides(all)), scale = unit === 'auto' ? unitOf(parts, format, extent) : { unit: +unit, name: null, from: 'your choice', sure: true }, u = scale.unit, taken = new Map()
   // Many moving things make every run slow. Keep the ones we know, then the smaller ones.
   const first = parts.map((p, i) => ({ i, known: !!kindOf(p.name)?.size, long: Math.max(...p.size) })).sort((a, b) => b.known - a.known || a.long - b.long), rank = [], twins = new Map()
-  let room = MOVING
+  let room = MOVING, pieces = PIECES
   const things = [], own = marked(parts)
   for (const { i } of first) {
     await tick?.(things.length, parts.length)
@@ -415,7 +425,13 @@ export async function decide(parts, format, unit = 'auto', tick) {
       if (twins.has(key)) Object.assign(part, twins.get(key))
       else { look(part); closedVolume(part); twins.set(key, { solid: part.solid, closed: part.closed, seen: part.seen }) }
     }
-    const seen = why ? null : look(part)
+    let seen = why ? null : look(part)
+    if (seen && !part.round) {
+      const n = part.solid?.pieces.length ?? 1
+      if (n > pieces) { why = 'kept still so the scene stays fast'; seen = null; room++ } else pieces -= n
+      // Working out a shape takes time too, so stop once there is no room for an ordinary one.
+      if (pieces < 8) room = 0
+    }
     let name = own.get(i) || tidy(part.name) || (part.frame ? 'Room' : seen?.word ?? 'Scenery')
     const n = taken.get(name) ?? 0; taken.set(name, n + 1)
     if (n) name += ' ' + (n + 1)

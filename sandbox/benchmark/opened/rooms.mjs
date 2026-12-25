@@ -21,7 +21,7 @@ if (first === '--one') {
   Object.assign(row, { openMs: Math.round(performance.now() - t), triangles: Math.round(source.parts.reduce((n, p) => n + p.indices.length / 3, 0)), things: scene.items.length, move: scene.items.filter(o => o.dynamic).length, metres: all.map(v => +v.toFixed(2)), unit: found.unitName ?? found.unit, why, names: scene.items.filter(o => o.dynamic).slice(0, 12).map(o => o.name + ' ' + Math.max(...o.size).toFixed(2) + ' m') })
   save(row)
   let actor = thrower(scene, assets)
-  if (!actor) { actor = ballFor(scene); if (actor) scene.items.push(actor) }
+  if (!actor) { actor = ballFor(scene, assets); if (actor) scene.items.push(actor) }
   row.throws = actor?.name ?? null; row.goals = []; save(row)
   if (actor) {
     const count = new Map(); for (const o of scene.items) count.set(o.name, (count.get(o.name) ?? 0) + 1)

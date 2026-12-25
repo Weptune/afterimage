@@ -76,7 +76,7 @@ export async function settle(scene, assets, tick, seconds = 2) {
       const first = falling.filter(a => !falling.some(b => b !== a && over(a, b)))
       if (first.length) first.forEach(i => hold(i, 'nothing under it'))
       // Then the ones that moved most, since they may have knocked the others.
-      else { const most = Math.max(...moved.map(m => m.far + m.turn)); moved.filter(m => round > 7 || m.far + m.turn > .5 * most).forEach(m => hold(m.i, m.turn > .35 ? 'it would tip over' : 'it would slide or jump')) }
+      else { const most = Math.max(...moved.map(m => m.far + m.turn)); moved.filter(m => round > (movable.length > 24 ? 1 : 7) || m.far + m.turn > .5 * most).forEach(m => hold(m.i, m.turn > .35 ? 'it would tip over' : 'it would slide or jump')) }
     } finally { sim.free() }
   }
   return held
