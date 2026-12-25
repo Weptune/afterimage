@@ -1,5 +1,6 @@
 // Build per-launch measurements from the real physics world. Direct hits come
 // from collision events. Proximity helps steer misses but can never prove a hit.
+import { touching } from './physics.js'
 import { effectsOf } from './effects.js'
 const xyz=p=>[p.x,p.y,p.z]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
@@ -72,7 +73,7 @@ export function measurements(frozen,world){
           if(bottomY<st.minBottomInGap)st.minBottomInGap=bottomY
           let hitGround=bottomY<=groundY+.045
           if(!hitGround&&frozen.floorCollider!=null&&Math.abs(groundY)<=.05){
-            world.contactPair(frozen.floorCollider,subjBody.collider(0),m=>{
+            touching(world,frozen.floorCollider,subjBody,m=>{
               if(m.numSolverContacts())hitGround=true
             })
           }
@@ -340,7 +341,7 @@ export function measurements(frozen,world){
             const subjHy=orientedHalfY(frozen.kinds?.[sIdx],frozen.sizes?.[sIdx],subjQ)
             const subjBottomY=subjP.y-subjHy
             let onSupport=false
-            world.contactPair(supp.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            touching(world,supp.body,subj.body,(m,flipped)=>{
               if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)onSupport=true
             })
             const dropBelowTop=suppTopY-subjBottomY
@@ -386,7 +387,7 @@ export function measurements(frozen,world){
             if(r.surface==='floor'){
               let floorTouch=false
               if(frozen.floorCollider!=null){
-                world.contactPair(frozen.floorCollider,subj.body.collider(0),(m,flipped)=>{
+                touching(world,frozen.floorCollider,subj.body,(m,flipped)=>{
                   if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.35)floorTouch=true
                 })
               }
@@ -397,7 +398,7 @@ export function measurements(frozen,world){
               return {ok,supported,speed,subjBottomY,loss:ok?0:supported?1-.25/Math.max(.25,speed):1+yLoss+approachLoss}
             }
             let supported=false
-            world.contactPair(surf.body.collider(0),subj.body.collider(0),(m,flipped)=>{
+            touching(world,surf.body,subj.body,(m,flipped)=>{
               if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.45)supported=true
             })
             const ok=supported&&(!r.stop||speed<=.25)
@@ -545,7 +546,7 @@ export function measurements(frozen,world){
         if(r.kind==='on'){
           const actor=world.getRigidBody(frozen.handle)
           let support=false
-          world.contactPair(x.body.collider(0),actor.collider(0),(m,flipped)=>{
+          touching(world,x.body,actor,(m,flipped)=>{
             if(m.numSolverContacts()&&m.normal().y*(flipped?-1:1)>.5)support=true
           })
           const speed=Math.hypot(...xyz(actor.linvel()))

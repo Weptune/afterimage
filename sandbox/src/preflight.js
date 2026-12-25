@@ -1,9 +1,20 @@
 // Physical layout preflight checks:
 //   1. Synchronous OBB/sphere/floor/sweep clearance check (runs inside compileBlueprint before WASM init).
 //   2. Exact Rapier `contactCollider` preflight (runs in Builder UI and verification tests).
+import { collidersOf } from './physics.js'
 import { Euler, Quaternion, Vector3 } from 'three'
 import { Simulation } from './runtime.js'
 import { createView } from './world.js'
+
+// The deepest contact between two bodies, over all their pieces.
+function deepest(a, b) {
+  let worst = null
+  for (const p of collidersOf(a)) for (const q of collidersOf(b)) {
+    const c = p.contactCollider(q, 0)
+    if (c && (!worst || c.distance < worst.distance)) worst = c
+  }
+  return worst
+}
 
 const rad = Math.PI / 180
 const quatOf = rot => new Quaternion().setFromEuler(new Euler(rot[0] * rad, rot[1] * rad, rot[2] * rad, 'XYZ'))
@@ -376,13 +387,11 @@ export function preflightRapier(world, { tol = 0.005, assets = new Map() } = {})
           issues.push({ kind: 'floor', a: a.name, b: 'Floor', depth: Number((-minY).toFixed(4)) })
         }
       }
-      const ca = sim.bodies.get(a.id).collider(0)
       for (let j = i + 1; j < items.length; j++) {
         const b = items[j]
         if (!a.dynamic && !b.dynamic) continue
         if (isJointed(world, a.id, b.id)) continue
-        const cb = sim.bodies.get(b.id).collider(0)
-        const contact = ca.contactCollider(cb, 0)
+        const contact = deepest(sim.bodies.get(a.id), sim.bodies.get(b.id))
         if (contact && contact.distance < -tol) {
           issues.push({ kind: 'overlap', a: a.name, b: b.name, depth: Number((-contact.distance).toFixed(4)) })
         }
@@ -395,7 +404,6 @@ export function preflightRapier(world, { tol = 0.005, assets = new Map() } = {})
       if (!body) continue
       const rb = sim.bodies.get(body.id)
       const orig = rb.translation()
-      const ca = rb.collider(0)
       const bodyBB = worldAABB(body)
       const span = 2 * ag.amplitude
       const stepLen = Math.max(0.15, Math.min(0.45, body.size[ag.axis] * 0.45))
@@ -412,7 +420,7 @@ export function preflightRapier(world, { tol = 0.005, assets = new Map() } = {})
           if (isJointed(world, body.id, other.id)) continue
           const oBB = worldAABB(other)
           if (oBB.max[1] <= bodyBB.min[1] + 0.005) continue
-          const contact = ca.contactCollider(sim.bodies.get(other.id).collider(0), 0)
+          const contact = deepest(rb, sim.bodies.get(other.id))
           if (contact && contact.distance < -tol) {
             flagged.add(other.id)
             issues.push({

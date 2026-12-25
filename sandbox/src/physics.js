@@ -1,4 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
+import { convexPieces } from './solids.js'
 
 export const initPhysics = () => R.init()
 export const rad = Math.PI / 180
@@ -15,6 +16,32 @@ export function configurePhysics(world,hz=120){
   p.numInternalPgsIterations=4
   p.allowedLinearError=0
   p.predictionDistance=.0001
+}
+
+// An imported object that moves can be made of several convex pieces, so that a cup stays open.
+// Every other object has one shape.
+export function colliders(item, asset) {
+  if (asset && item.dynamic && item.shape === 'pieces') {
+    const { pieces } = asset.solid ??= convexPieces(asset.vertices, asset.indices)
+    const shapes = pieces.map(p => R.ColliderDesc.convexHull(p.map((v, i) => v * item.size[i % 3] / asset.size[i % 3]))).filter(Boolean)
+    if (shapes.length > 1) return shapes
+  }
+  return [collider(item, asset)]
+}
+// Share the mass by volume, so the balance point is where the material is.
+function attach(world, item, asset, body) {
+  const shapes = colliders(item, asset)
+  const made = shapes.map(s => world.createCollider((shapes.length > 1 ? s.setDensity(1) : s.setMass(item.mass)).setFriction(item.friction).setRestitution(item.bounce), body))
+  if (made.length > 1) {
+    const total = made.reduce((n, c) => n + c.volume(), 0)
+    for (const c of made) c.setMass(item.mass * c.volume() / total)
+  }
+}
+export const collidersOf = body => Array.from({ length: body.numColliders?.() ?? 1 }, (_, i) => body.collider(i))
+// Like world.contactPair, for whole bodies. Either side may also be one collider, such as the floor.
+export function touching(world, a, b, f) {
+  const list = x => typeof x?.collider === 'function' ? collidersOf(x) : [x]
+  for (const p of list(a)) for (const q of list(b)) world.contactPair(p, q, f)
 }
 
 export function collider(item, asset) {
@@ -61,8 +88,7 @@ export class Simulation {
         desc.setTranslation(...item.pos).setRotation(view.quaternion)
         if(item.dynamic) desc.setCcdEnabled(true).setLinvel(...item.vel).setAngularDamping(.08)
         const body=this.world.createRigidBody(desc)
-        const shape=collider(item,item.box ? null : assets.get(item.asset))
-        this.world.createCollider(shape.setMass(item.mass).setFriction(item.friction).setRestitution(item.bounce),body)
+        attach(this.world,item,item.box ? null : assets.get(item.asset),body)
         this.bodies.set(item.id,body)
       }
       this.record()

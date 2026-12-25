@@ -1,3 +1,4 @@
+import { collidersOf } from './physics.js'
 import R from '@dimforge/rapier3d-compat'
 import { measurements } from './measure.js'
 import { bindMotion } from './systems.js'
@@ -26,14 +27,17 @@ function orientedHalfExtents(kind, localHalf, q) {
 export function freeze(sim,scene,source){
   const selected=sim.bodies.get(scene.items[source]?.id)
   if(!selected?.isDynamic())throw Error('Choose a dynamic launch object.')
-  const dynamic=[],colliders=[]
+  const dynamic=[],colliders=[],pieces=[]
   scene.items.forEach((item,index)=>{
     const b=sim.bodies.get(item.id)
     if(item.dynamic)dynamic.push([index,b.handle])
-    colliders.push([b.collider(0).handle,index])
+    const [first,...rest]=collidersOf(b)
+    colliders.push([first.handle,index])
+    // The other pieces of an object count as its first one.
+    for(const c of rest)pieces.push([c.handle,first.handle])
   })
   return {
-    bytes:sim.world.takeSnapshot(),source,handle:selected.handle,dynamic,colliders,
+    bytes:sim.world.takeSnapshot(),source,handle:selected.handle,dynamic,colliders,...(pieces.length?{pieces}:{}),
     initial:scene.items.map(i=>i.pos),
     sizes:scene.items.map(i=>i.size),
     kinds:scene.items.map(i=>i.kind),
@@ -84,17 +88,19 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
     const motion=frozen.rules&&bindMotion(frozen.rules,frozen.colliders.map(([h])=>world.getCollider(h).parent()))
     const source=world.getRigidBody(frozen.handle)
     const collider=source.collider(0), index=new Map(frozen.colliders)
-    collider.setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
+    const listen=h=>{for(const c of collidersOf(world.getCollider(h).parent()))c.setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)}
+    const main=new Map(frozen.pieces)
+    listen(collider.handle)
     const relay=frozen.goal?.rules.find(r=>r.kind==='hit'&&r.via!=null)
     const via=relay&&frozen.colliders[relay.via][0]
     const destination=relay&&frozen.colliders[relay.target][0]
-    if(relay)world.getCollider(via).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
+    if(relay)listen(via)
     let relayTick=null
     // Track ordered causal chain contacts ("via" body -> any target in group) AND sequential chains (causedBy / chain.sequence)!
     const chainRule=frozen.goal?.rules.find(r=>r.kind==='chain'&&r.via!=null)
     const chainViaHandle=chainRule?frozen.colliders[chainRule.via][0]:null
     const chainTargetSet=chainRule?new Set(chainRule.targets.map(t=>frozen.colliders[t][0])):null
-    if(chainViaHandle!=null)world.getCollider(chainViaHandle).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
+    if(chainViaHandle!=null)listen(chainViaHandle)
     const chainEvents={actorToVia:null,viaToTarget:null,viaTargetIdx:null,directHit:null,directIdx:null}
     const seqIndices=new Set()
     for(const r of frozen.goal?.rules??[]){
@@ -104,7 +110,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
     const seqHandles=new Set()
     for(const idx of seqIndices){
       const h=frozen.colliders[idx]?.[0]
-      if(h!=null){seqHandles.add(h);world.getCollider(h).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)}
+      if(h!=null){seqHandles.add(h);listen(h)}
     }
     const pairContacts=new Map()
 
@@ -145,6 +151,7 @@ export function simulate(frozen,action,seconds,replay=false,substeps=1,extraGoal
         world.step(events)
         events.drainCollisionEvents((a,b,began)=>{
           if(!began)return
+          a=main.get(a)??a;b=main.get(b)??b
           if(seqHandles.size&&seqHandles.has(a)&&seqHandles.has(b)){
             const ia=index.get(a),ib=index.get(b)
             if(ia!==undefined&&ib!==undefined&&ia!==ib){

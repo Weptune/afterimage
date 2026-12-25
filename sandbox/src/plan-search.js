@@ -1,3 +1,4 @@
+import { collidersOf } from './physics.js'
 // Search for goals that one push cannot reach: ordered pushes of the actor.
 //
 //   planPushes(world, goal, {maxPushes, seconds, seed, onProgress, signal}) -> Promise<{
@@ -163,7 +164,7 @@ class Measured{
         this.bodies.set(handle,{
           translation:()=>this.past?{x:this.past[n*7],y:this.past[n*7+1],z:this.past[n*7+2]}:live.translation(),
           rotation:()=>this.past?{x:this.past[n*7+3],y:this.past[n*7+4],z:this.past[n*7+5],w:this.past[n*7+6]}:live.rotation(),
-          linvel:()=>live.linvel(),collider:i=>live.collider(i),live
+          linvel:()=>live.linvel(),collider:i=>live.collider(i),numColliders:()=>live.numColliders(),live
         })
       }
       return this.bodies.get(handle)
@@ -233,9 +234,10 @@ export class PlanRun{
     this.actor=w.getRigidBody(frozen.handle)
     this.collider=this.actor.collider(0).handle
     this.index=new Map(frozen.colliders)
+    this.main=new Map(frozen.pieces)
     this.openings=(frozen.apertures??[]).filter(a=>a.valid!==false)
     const rules=frozen.goal?.rules??[],handle=i=>frozen.colliders[i]?.[0]
-    const listen=h=>w.getCollider(h).setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)
+    const listen=h=>{for(const c of collidersOf(w.getCollider(h).parent()))c.setActiveEvents(R.ActiveEvents.COLLISION_EVENTS)}
     listen(this.collider)
     const relay=rules.find(r=>r.kind==='hit'&&r.via!=null)
     this.relay=relay&&[handle(relay.via),handle(relay.target)]
@@ -285,7 +287,7 @@ export class PlanRun{
     this.motion?.(w.timestep,(step-1)*w.timestep)
     w.step(this.events)
     if(this.counter)this.counter.steps++
-    this.events.drainCollisionEvents((a,b,began)=>{if(began)this.contact(a,b,tick)})
+    this.events.drainCollisionEvents((a,b,began)=>{if(began)this.contact(this.main.get(a)??a,this.main.get(b)??b,tick)})
     if(this.openings.length){
       const cur=arr(this.actor.translation()),h=halfExtents(this.frozen.actorKind??'Ball',this.frozen.actorHalf??[.5,.5,.5],this.actor.rotation())
       crossOpenings(s,this.frozen,this.openings,cur,h,this.substeps)
