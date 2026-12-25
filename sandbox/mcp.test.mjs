@@ -42,6 +42,7 @@ function start(env = {}) {
   }
   const stray = async n => { while (loose.length < n) await new Promise(r => setTimeout(r, 20)); return loose.at(-1) }
   const exit = new Promise(r => p.on('exit', r))
+  p.on('exit', (code, signal) => { for (const [id, answer] of waiting) if (id !== 9001) answer({ error: 'The server ended with ' + (signal ?? '0x' + (code >>> 0).toString(16)) + '\n' + errors.slice(-2000) }) })
   return { p, raw, rpc, tool, all, loose, stray, exit, errors: () => errors }
 }
 
@@ -172,6 +173,32 @@ const after = await s.tool('what_if', { world: yes.world, launch: 'L1', change: 
 assert(!after.bad && after.data.outcome, after.text)
 assert(!s.all.some(m => m.id === 9001), 'a cancelled call gets no answer')
 
+// At any moment, many times over. Stopping the engine must never stop the server.
+for (let k = 0; k < 40; k++) {
+  s.rpc('tools/call', { name: 'find_flip', arguments: { world: yes.world, launch: 'L1' } }, 'c' + k).catch(() => {})
+  await new Promise(r => setTimeout(r, (k * 37) % 400))
+  s.raw(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'c' + k } }))
+}
+assert((await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })).data.outcome)
+
+// Cancelling work that is still waiting releases its id and leaves the running call alone. (Found by Codex.)
+const first = s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'gravity' })
+s.raw(JSON.stringify({ jsonrpc: '2.0', id: 9002, method: 'tools/call', params: { name: 'what_if', arguments: { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } } } }))
+s.raw('{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9002}}')
+assert(!(await first).bad)
+assert(!s.all.some(m => m.id === 9002), 'no answer to a cancelled call')
+assert.deepEqual((await s.rpc('ping', {}, 9002)).result, {}, 'the id can be used again')
+
+// An engine that dies by itself is reported with its exit code, and the next call works.
+if (process.platform === 'linux') {
+  const pid = readFileSync(`/proc/${s.p.pid}/task/${s.p.pid}/children`, 'utf8').trim().split(' ')[0]
+  const lost = s.tool('find_flip', { world: yes.world, launch: 'L1', property: 'gravity' })
+  await new Promise(r => setTimeout(r, 300))
+  process.kill(+pid, 'SIGKILL')
+  assert.match((await lost).text, /stopped unexpectedly \(signal SIGKILL\)/)
+  assert(!(await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })).bad)
+}
+
 // ---------- 5. The current, stateless protocol on the same process ----------
 const meta = v => ({ 'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientCapabilities': {}, 'io.modelcontextprotocol/clientInfo': { name: 't', version: '1' } })
 const now = { _meta: meta('2026-07-28') }
@@ -215,11 +242,13 @@ function mkShot(png) { if (process.env.SHOT) import('node:fs').then(f => f.write
 
 // ---------- 7. Quiet stdout, compact answers, clean exit ----------
 for (const m of s.all) if (m.result?.content) assert(JSON.stringify(m).length < 24_000, 'answers stay compact')
+const ending = performance.now()
 s.p.stdin.end()
 assert.equal(await s.exit, 0)
+assert(performance.now() - ending < 3000, 'nothing is left waiting') // it gives up after 5 s
 
 // A server whose engine is stopped by the time limit says so and carries on.
-const t = start({ AFTERIMAGE_SECONDS: '0.2' })
+const t = start({ AFTERIMAGE_SECONDS: '0.001' }) // in 200 ms a fast forecast can already find three launches
 const w = (await t.tool('build_world', { sentence, scene })).data.world
 const cut = (await t.tool('find_launch', { world: w, launches: 512 })).data
 assert.match(cut.stopped_early, /time limit, after \d+ of 511/)

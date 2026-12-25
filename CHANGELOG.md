@@ -2,7 +2,7 @@
 
 What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/README.md).
 
-## 0.2.0 (not released yet)
+## 0.2.0 (25 December 2026)
 
 0.1 found a launch that met a goal in a world you built by hand. 0.2 can also build the world from your description, check it against what you asked for, and show what changes the result.
 
@@ -44,6 +44,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - Checks written by the assistant need your tick before they are used. Nothing is sent anywhere by Afterimage. See [BUILD_WITH_AI.md](sandbox/BUILD_WITH_AI.md).
 
 - **Or connect the assistant directly.** `npm run mcp` starts a local server for Claude Desktop, Cursor and other MCP clients. The assistant builds a world, reads what is wrong, repairs it, searches, and asks what-ifs without copying. See [mcp/README.md](sandbox/mcp/README.md).
+- The simulation runs in its own process, so cancelling a call cannot stop the server. Cancelling a call that is still waiting releases its id. If the simulation ends by itself, the answer gives the exit code.
 
 ### Several pushes
 

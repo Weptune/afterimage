@@ -84,6 +84,6 @@ Settings, as environment variables: `AFTERIMAGE_DIR` (where `open_in_app` writes
 
 ## For developers
 
-`server.mjs` speaks MCP directly, both the 2026-07-28 revision and the older `initialize` handshake. The protocol part is about 100 lines, so an SDK would add more than it saves. `worker.mjs` runs `../engine.mjs` in its own thread, which can be stopped without losing the session. `guide.mjs` takes its rules from `src/scene-writers.js`.
+`server.mjs` speaks MCP directly, both the 2026-07-28 revision and the older `initialize` handshake. The protocol part is about 100 lines, so an SDK would add more than it saves. `worker.mjs` runs `../engine.mjs` in its own process, which can be stopped without losing the session. `guide.mjs` takes its rules from `src/scene-writers.js`.
 
 Tests: `node engine.test.mjs` and `node mcp.test.mjs`. `node mcp/dev-transcripts/replay.mjs` runs eleven recorded sessions again.

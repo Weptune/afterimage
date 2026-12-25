@@ -2,7 +2,7 @@
 // Afterimage as a local MCP server over stdio. No network, no dependencies beyond the app's own.
 // Speaks MCP 2026-07-28 (stateless requests, server/discover) and the older initialize handshake,
 // because clients of both kinds are in use. Only protocol messages go to stdout.
-import { Worker } from 'node:worker_threads'
+import { fork } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -20,34 +20,48 @@ const INFO = { name: 'afterimage', title: 'Afterimage', version: '0.2.0' }
 const META = 'io.modelcontextprotocol/'
 const LINE = 4_000_000, QUEUE = 8, KEEP = 40
 const SOFT = Number(process.env.AFTERIMAGE_SECONDS) || 45 // search time per call, in seconds
-const HARD = SOFT + 60 // then the engine thread is stopped
+const HARD = SOFT + 60 // then the engine process is stopped
 const FOLDER = process.env.AFTERIMAGE_DIR || join(homedir(), 'Afterimage')
 const PAGE = fileURLToPath(new URL('../dist/Build-a-world.html', import.meta.url))
 
 const send = m => write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n')
 class Rpc extends Error { constructor(code, message, data) { super(message); Object.assign(this, { code, data }) } }
 
-// ---------- engine thread ----------
+// ---------- engine process ----------
+// The engine has a process of its own. Stopping a thread that is busy in WebAssembly can take the whole
+// server down with it, which happened on Windows. Stopping a process cannot.
 
-let worker, job = 0, running = null
+let worker, job = 0, running = null, early = 0
 const queue = []
-function thread() {
-  const w = worker = new Worker(new URL('./worker.mjs', import.meta.url), { stdout: true, stderr: true, resourceLimits: { maxOldGenerationSizeMb: 1024 } })
+function engine() {
+  const w = worker = fork(fileURLToPath(new URL('./worker.mjs', import.meta.url)), [], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'], serialization: 'advanced', windowsHide: true, execArgv: ['--max-old-space-size=1024'] })
   w.stdout.pipe(process.stderr, { end: false })
   w.stderr.pipe(process.stderr, { end: false })
+  let last = '', ready = false
+  w.stderr.on('data', c => { last = (last + c).slice(-1500) })
+  w.on('message', () => { ready = true; early = 0 })
   w.on('message', m => {
     if (w !== worker || m.job !== running?.job) return
     if (m.progress) return running.progress?.(...m.progress)
     settle(m.error ? [Error(m.error)] : [null, m.value])
     if (m.broken) restart()
   })
-  w.on('error', e => { if (w === worker) { settle([Error('The simulation stopped: ' + e.message)]); restart() } })
-  w.on('exit', () => { if (w === worker) { settle([Error('The simulation stopped.')]); restart() } })
+  const gone = why => {
+    if (w !== worker) return
+    // Windows reports a crash as a large number that is only recognisable in hexadecimal.
+    console.error('The simulation process ended by itself: ' + why)
+    if (!ready) early++
+    const fatal = early >= 3, error = Error(fatal ? 'The simulation cannot start on this computer: ' + why + '\n' + last.trim() : 'The simulation stopped unexpectedly (' + why + ').')
+    settle([error])
+    if (fatal) { worker = null; for (const r of queue.splice(0)) r.reject(error) } else restart()
+  }
+  w.on('error', e => gone(e.message))
+  w.on('close', (code, signal) => gone(signal ? 'signal ' + signal : 'exit code ' + code + (code > 255 ? ' = 0x' + code.toString(16) : '')))
 }
 function restart() {
   const old = worker
-  thread()
-  old.terminate()
+  engine()
+  old.kill('SIGKILL')
 }
 function settle([error, value]) {
   if (!running) return
@@ -59,12 +73,13 @@ function settle([error, value]) {
 }
 function pump() {
   if (running || !queue.length) return
+  if (!worker) { early = 2; engine() } // it could not start before. Try once more for a new call.
   running = queue.shift()
   running.timer = setTimeout(() => {
     settle([Error(`Stopped after ${HARD} s. This world is slow to simulate: use fewer moving parts, fewer launches or one "property".`)])
     restart()
   }, HARD * 1000)
-  worker.postMessage({ job: running.job, op: running.op, args: running.args })
+  worker.send({ job: running.job, op: running.op, args: running.args }, () => {}) // a failed send also ends in 'exit'
 }
 function run(op, args, ctx) {
   if (queue.length >= QUEUE) throw Error('Busy with earlier calls. Wait for them to finish.')
@@ -72,7 +87,10 @@ function run(op, args, ctx) {
     const entry = { job: ++job, op, args, resolve, reject, progress: ctx.progress }
     ctx.stop = () => {
       const i = queue.indexOf(entry)
-      if (i >= 0) queue.splice(i, 1)
+      if (i >= 0) {
+        queue.splice(i, 1)
+        reject(Error('Cancelled')) // receive() then releases the request id. A cancelled call gets no answer.
+      }
       else if (running === entry) { settle([Error('Cancelled')]); restart() }
     }
     queue.push(entry)
@@ -374,7 +392,8 @@ process.on('unhandledRejection', e => console.error(e))
 process.stdout.on('error', () => process.exit(0)) // the client went away
 
 let buffer = '', skipping = false, closing = false
-thread()
+engine()
+process.on('exit', () => worker?.kill('SIGKILL'))
 process.stdin.setEncoding('utf8')
 process.stdin.on('data', chunk => {
   const lines = (buffer + chunk).split('\n')

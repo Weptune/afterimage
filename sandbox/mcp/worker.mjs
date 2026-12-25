@@ -1,6 +1,5 @@
-// Runs the engine off the protocol thread. The server can stop this thread at any time
+// Runs the engine in a process of its own. The server can stop this process at any time
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
-import { parentPort } from 'node:worker_threads'
 import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
 import { designChange } from '../src/design-search.js'
 
@@ -141,16 +140,17 @@ const ops = {
   async file({ world, launch }) { return { text: await worldFile(await handleOf(world), launch) } },
 }
 
-parentPort.on('message', async ({ job, op, args }) => {
+process.on('message', async ({ job, op, args }) => {
   try {
-    const value = await ops[op](args, (done, total) => parentPort.postMessage({ job, progress: [done, total] }))
-    parentPort.postMessage({ job, value })
+    const value = await ops[op](args, (done, total) => process.send({ job, progress: [done, total] }))
+    process.send({ job, value })
   } catch (e) {
     const message = String(e?.message ?? e)
     // A WebAssembly trap leaves the physics engine unusable. Ask for a new thread.
     const broken = e instanceof WebAssembly.RuntimeError || /unreachable|recursive use|memory access/.test(message)
-    parentPort.postMessage({ job, error: broken ? 'The physics engine could not handle this world. Check for extreme sizes, masses or speeds.' : message, broken })
+    process.send({ job, error: broken ? 'The physics engine could not handle this world. Check for extreme sizes, masses or speeds.' : message, broken })
   }
 })
 await ready()
-parentPort.postMessage({ started: true, rates: RATES })
+process.send({ started: true, rates: RATES })
+process.on('disconnect', () => process.exit()) // the server is gone
