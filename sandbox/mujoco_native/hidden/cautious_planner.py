@@ -90,7 +90,7 @@ def describe_effect_plain(fx: EffectSet, m: mj.MjModel) -> tuple[str, str]:
     for t in fx.terms[:2]:
         if t.where == "joint":
             nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, int(t.idx)) or f"joint {t.idx}"
-            unit = "m" if (0 <= t.idx < m.njnt and m.jnt_type[t.idx] == mj.mjtJoint.mjJNT_SLIDE) else "rad"
+            unit = "m" if (0 <= t.idx < m.njnt and int(m.jnt_type[t.idx]) == int(mj.mjtJoint.mjJNT_SLIDE)) else "rad"
         elif t.where == "body":
             nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_BODY, int(t.idx)) or f"body {t.idx}"
             unit = "m"
