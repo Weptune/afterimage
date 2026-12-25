@@ -11,6 +11,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 - After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
 - Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
 - "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.
+- "Within 15 cm of the bench" measures from surface to surface in opened scenes. Between centers, a long bench was out of reach. Balls there slow down as they roll, so "stop on the table" can have an answer.
 - **Find one** uses the fast forecast in opened scenes too.
 - Draco and Meshopt files open. Both decoders are built in, so nothing is downloaded.
 - Assistants connected over MCP can open a model with `open_model`.

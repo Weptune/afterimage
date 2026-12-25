@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {initPhysics} from './src/physics.js'
-import {unpack,placeThings,serialize,deserialize} from './src/import.js'
+import {unpack,placeThings,serialize,deserialize,validate} from './src/import.js'
+import {ROLL} from './src/solids.js'
+import {describe,project} from './src/interchange.js'
 import {kindOf,words} from './src/understand.js'
 import {settle} from './src/settle.js'
 
@@ -54,5 +56,22 @@ for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vert
     assert(ok>=4,'a lob can land in the bowl and stay there: '+ok)
   }
   assert.deepEqual(ends.slice(0,20),ends.slice(20))
+}
+{ // Next to a thing means next to its surface, and a ball in an opened scene comes to rest.
+  const {prepare}=await import('./src/plan-search.js'),{compileScenario}=await import('./src/scenario.js'),{simulate}=await import('./src/branches.js'),{describe:say}=await import('./src/language.js')
+  const {scene,assets}=named,at=n=>scene.items.findIndex(o=>o.name===n),ball=at('Football')
+  const goal=text=>compileScenario(text,{engine:'rapier',world:scene,actor:ball}).goal,near=goal('Finish within 15 cm of the table').rules[0]
+  assert.equal(near.edge,true)
+  assert.match(say(near,scene.items),/surface to surface/)
+  assert.equal(scene.items[ball].drag,ROLL)
+  const run=vel=>{const g=goal('Finish within 15 cm of the table');return simulate({...prepare(scene,ball,g,assets),goal:g},{id:1,vel},6)}
+  const away=run([0,0,-1]),still=run([0,0,0])
+  // The football's surface starts about 79 cm from the table top's edge, and 1.6 m from the table's middle.
+  const legs=Number(still.score.tests[0].detail.split(' ')[0])
+  assert(legs>.7&&legs<1.1,still.score.tests[0].detail)
+  assert(away.distance>.9&&away.distance<1.6,'a push of 1 m/s rolls '+away.distance.toFixed(2)+' m')
+  const back=project(describe(scene),assets)
+  assert.equal(back.items[ball].drag,ROLL)
+  assert.throws(()=>validate({...scene,items:[{...scene.items[ball],drag:-1}]},assets))
 }
 console.log('Scene reading passed')

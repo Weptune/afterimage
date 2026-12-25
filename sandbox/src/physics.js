@@ -102,7 +102,7 @@ export class Simulation {
         const view=views.get(item.id)
         const desc=item.dynamic ? R.RigidBodyDesc.dynamic() : R.RigidBodyDesc.fixed()
         desc.setTranslation(...item.pos).setRotation(view.quaternion)
-        if(item.dynamic) desc.setCcdEnabled(true).setLinvel(...item.vel).setAngularDamping(.08)
+        if(item.dynamic) desc.setCcdEnabled(true).setLinvel(...item.vel).setAngularDamping(item.drag??.08)
         const body=this.world.createRigidBody(desc)
         attach(this.world,item,item.box ? null : assets.get(item.asset),body)
         this.bodies.set(item.id,body)
@@ -157,4 +157,11 @@ export class Simulation {
     }
   }
   free(){this.world.free()}
+}
+
+// Smallest distance between the surfaces of two bodies, 0 when they touch.
+export function gap(a, b) {
+  let least = 1e6
+  for (let i = 0; i < a.numColliders(); i++) for (let j = 0; j < b.numColliders(); j++) least = Math.min(least, a.collider(i).contactCollider(b.collider(j), 1e4)?.distance ?? 1e6)
+  return Math.max(0, least)
 }

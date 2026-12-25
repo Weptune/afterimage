@@ -661,7 +661,7 @@ export function stagesLeft(frozen,run,score){
     if(r.kind==='on')last.push({key:'top'+r.target,bodies:[r.target],top:true})
     if(r.kind==='near'){
       const p=arr(run.world.getCollider(frozen.colliders[r.target][0]).translation())
-      last.push({key:'near'+r.target+'@'+p.map(v=>Math.round(v/.4)).join(),center:p,reach:r.value})
+      last.push({key:'near'+r.target+'@'+p.map(v=>Math.round(v/.4)).join(),center:p,reach:r.value+(r.edge?Math.max(...(frozen.sizes?.[r.target]??[0]))/2:0)})
     }
     if(r.kind==='inside'){
       const b=r.bounds

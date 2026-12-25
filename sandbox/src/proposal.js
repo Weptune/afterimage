@@ -69,7 +69,7 @@ export class RapierBackend{
         if(j===2&&test.pass)return 0
         if(r.kind==='travel')return 2-Math.hypot(point[0]-origin[0],point[2]-origin[2])/r.value
         if(r.kind==='rise')return 2-rise/r.value
-        if(r.kind==='near')return distance(point,target.pos)/r.value
+        if(r.kind==='near')return Math.max(0,distance(point,target.pos)-(r.edge?Math.max(...target.size)/2:0))/r.value
         if(r.kind==='avoid'||r.kind==='avoidAll')return test.pass?0:2
         const approach=target?closest/(1+closest):0
         return 1+approach+(j===2?test.loss:0)

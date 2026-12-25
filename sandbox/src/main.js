@@ -24,6 +24,7 @@ import {openNative} from './mujoco.js'
 import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
 import { importers } from './importers.js'
+import { ROLL } from './solids.js'
 import { ballFor, correct, foundIn, ideas, report, thrower } from './opened.js'
 import { serializeWorld } from './interchange.js'
 import { $, icon, toast, dialog, escape, num, inspector, clamp, normalize } from './ui.js'
@@ -184,6 +185,7 @@ function replace(next){
 function add(kind,point){
   const pos=point?point.toArray():[app.controls.target.x,0,app.controls.target.z]
   const i=make(kind,pos)
+  if(kind==='Ball'&&foundIn(world))i.drag=ROLL
   // A click stacks above the current layout. A drop uses the surface under the pointer.
   if(!point){
     for(const node of app.group.children){

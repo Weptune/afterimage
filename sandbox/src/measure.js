@@ -1,7 +1,7 @@
 // Build per-launch measurements from the real physics world. Direct hits come
 // from collision events. Proximity helps steer misses but can never prove a hit.
 import { Quaternion, Vector3 } from 'three'
-import { touching } from './physics.js'
+import { gap, touching } from './physics.js'
 import { effectsOf } from './effects.js'
 const xyz=p=>[p.x,p.y,p.z]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
@@ -525,7 +525,8 @@ export function measurements(frozen,world){
           return {pass,loss,detail:tick?(order?'':'Wrong order · ')+short(tick/120)+' s':'Missed'}
         }
         if(r.kind==='near'){
-          const d=distance(last,x.body.translation())
+          // Beside an opened model its surface counts. The middle of a long bench is out of reach.
+          const d=r.edge?world.gap?world.gap(frozen.handle,r.target):gap(world.getRigidBody(frozen.handle),x.body):distance(last,x.body.translation())
           return {pass:d<=r.value,loss:Math.max(0,1-r.value/d),detail:short(d)+' m apart'}
         }
         if(r.kind==='inside'){

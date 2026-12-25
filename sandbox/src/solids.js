@@ -63,6 +63,10 @@ function voxels(polys, lo, size, n) {
   return { open, h, kept, clear }
 }
 
+// How fast a rolling thing slows in an opened scene, as angular damping per second. A push of 1 m/s then rolls
+// about 1.3 m, like a tennis ball on carpet. A guess, and editable. Without it a ball rolls for half a minute.
+export const ROLL = 2
+
 // A modelled ball is made of flat faces and would settle onto one of them. True when every corner is as far
 // from the middle as the rest.
 export function isRound({ vertices, size }) {

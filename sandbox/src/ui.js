@@ -113,7 +113,7 @@ export function inspector(world,item,tab,sim){
     palette.map(c=>'<button title="'+c+'" data-color="'+c+'" style="background:'+c+'" class="'+(item.color===c?'chosen':'')+'"></button>').join('')+
     '<input aria-label="Custom color" type="color" value="'+(item.color||'#8a93a3')+'"></div></section>'+
     '<section><h3>Physics</h3><div class="switch"><button id="dynamic" class="'+(item.dynamic?'active':'')+'">'+icon('Box')+'Dynamic</button><button id="fixed" class="'+(!item.dynamic?'active':'')+'">'+icon('Lock')+'Fixed</button></div>'+
-    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+
+    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+(item.dynamic&&(item.drag!==undefined||item.kind==='Ball')?field('Rolling drag','drag',item.drag??.08,'/s',0,20,.1):'')+
     (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.pieces?'Real shape':item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
     '<label class="line">Show collider<input type="checkbox" id="inspectCollider"></label></section>'+
     (item.dynamic?'<section><h3>Launch</h3>'+vector(item,'vel','Start velocity (m/s)')+vector({spin:item.spin??[0,0,0]},'spin','Angular velocity (rad/s)')+'</section>':'')

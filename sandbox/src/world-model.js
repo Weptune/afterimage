@@ -710,7 +710,7 @@ export class Predictor{
       void used
     }
     for(const i of this.active){
-      const k=3*i,p=this.pin[i],damp=1/(1+.08*DT)
+      const k=3*i,p=this.pin[i],damp=1/(1+(this.world.items[i].drag??.08)*DT)
       if(p){
         const m=1/this.im[i],K=this.K,t=9*i
         this.tensor(i)
@@ -1119,6 +1119,14 @@ export class Forecaster{
         const s=swap?-1:1
         call({numSolverContacts:()=>1,normal:()=>({x:s*m.N[0],y:s*m.N[1],z:s*m.N[2]})},false)
       }}
+    // Distance between the surface of the thrown object, taken as a ball, and the boxes that stand for another.
+    this.view.gap=(a,b)=>{
+      const p=[0,1,2].map(k=>m.origin(a,k)),r=m.kind[a]===0?m.half[3*a]:Math.min(...m.half.subarray(3*a,3*a+3))
+      return Math.max(0,Math.min(...(parts[b]??[b]).map(i=>{
+        const d=p.map((v,k)=>v-m.origin(i,k)),q=9*i
+        return Math.hypot(...[0,1,2].map(k=>Math.max(0,Math.abs(d[0]*m.R[q+k]+d[1]*m.R[q+3+k]+d[2]*m.R[q+6+k])-m.half[3*i+k])))
+      }))-r)
+    }
     this.frozen={goal,source:actor,handle:actor,colliders:real.items.map((_,i)=>[i,i]),
       names:real.items.map(o=>o.name),kinds:real.items.map(o=>o.kind),sizes:real.items.map(o=>o.size),
       actorKind:world.items[actor].kind,actorHalf:world.items[actor].size.map(v=>v/2),

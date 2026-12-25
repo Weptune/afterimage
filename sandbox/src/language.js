@@ -526,7 +526,8 @@ export function parseGoal(input,world,selected,resolve=vocabulary(world)){
     }else if((match=nearPattern.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
-      rule={kind:'near',target:resolve(match[3]),value:match[1]?meters(match[1],match[2]):1}
+      const target=resolve(match[3])
+      rule={kind:'near',target,value:match[1]?meters(match[1],match[2]):1,...(items[target].kind==='Mesh'?{edge:true}:{})}
     }else if((match=distancePattern.exec(part))){
       if(clauseViaRaw)fail('Use “via” only with a hit, knock over, or move condition.')
       if(deadline!==undefined)fail('Use a positive time limit with a hit.')
@@ -847,7 +848,7 @@ export function compileStructuredChecks(checks,world,actorIndex){
     if(k==='near'||k==='on'){
       const target=resolveRef(c.target)
       if(k==='near'&&!(Number.isFinite(Number(c.value??1))&&Number(c.value??1)>0))fail(`goal_checks[${ci}].value must be a positive distance in metres.`)
-      return k==='near'?{kind:'near',target,value:Number(c.value??1)}:{kind:'on',target,stop:Boolean(c.stop)}
+      return k==='near'?{kind:'near',target,value:Number(c.value??1),...(items[target]?.kind==='Mesh'?{edge:true}:{})}:{kind:'on',target,stop:Boolean(c.stop)}
     }
     if(k==='travel'||k==='rise'){
       const value=Number(c.value)
@@ -928,7 +929,7 @@ export function describe(rule,items){
       :'Observed contact order via '+name(rule.via)+' → '+(rule.type||'target')+' (no direct hit)'
     case 'inside':return 'Finish inside '+rule.name+(rule.stop?' at ≤ 0.25 m/s':'')
     case 'on':return 'Finish supported by '+name(rule.target)+(rule.stop?' at ≤ 0.1 m/s':'')
-    case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+' (centers)'
+    case 'near':return 'Finish ≤ '+rule.value+' m from '+name(rule.target)+(rule.edge?' (surface to surface)':' (centers)')
     case 'travel':return 'Finish ≥ '+rule.value+' m away horizontally'
     case 'rise':return 'Rise ≥ '+rule.value+' m above start'
     default:{

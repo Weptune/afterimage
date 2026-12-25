@@ -46,7 +46,7 @@ For your own world, import it, add a moving object if needed and select it. In e
 | Hit #4 within 2 seconds | First contact at or before 2 s |
 | Move Target 2 by at least 20 cm | The target's center ends at least 20 cm from its start. The default movement threshold is 5 cm |
 | Knock over at least six dominoes | At least six other dynamic dominoes finish tilted by 60° or more from their starting orientation |
-| Finish within 2 m of #4 | Final 3D distance between centers is at most 2 m. “Finish near” uses 1 m |
+| Finish within 2 m of #4 | Final 3D distance between centers is at most 2 m. When the target came from an opened or imported model, the distance is from surface to surface. “Finish near” uses 1 m |
 | Land on Deck | At the end, the deck supports the launch object through an upward contact. “Stop on Deck” also requires a final linear speed of at most 0.1 m/s |
 | Travel 5 m and rise 1 m | At least 5 m final horizontal displacement and at least 1 m peak rise above the start |
 
@@ -128,6 +128,7 @@ Use **Inspector** to set position, rotation, dimensions, mass, friction, bounce 
 Use Import or drop the model and its companion files together. Select the primary model if several are present. Companion filenames must be unique. Network requests for textures, buffers and decoders are disabled.
 
 - **Open world** with **Work out what can move** ticked reads the scene into separate things. Names decide first. A scene in one unnamed mesh is taken apart by shape. Things that touch side by side, such as a table and its legs, stay one thing. Whatever would fall, tip or burst apart at the start is held still, and the summary says why. At most 80 things can move at once.
+- Balls in an opened scene slow down as they roll. A push of 1 m/s rolls about 1.3 m, like a tennis ball on carpet. This is a guess too: select the ball and change **Rolling drag**, where 0.08 is the nearly free rolling of built scenes.
 - The summary suggests goals. **Correct my guesses** sets the real longest side of one thing, any weight, and what can move. To see the summary again, choose **World → Review the guesses**.
 - Units are guessed from the usual size of things with known names, such as "chair" or "mug", or else from the overall size. A glTF file is in metres by definition and is only overruled when it is far off. An unnamed STL or OBJ cannot say its unit, so check one size.
 - Untick **Work out what can move** to open the model as fixed scenery in one piece or by mesh, as before.

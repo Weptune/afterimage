@@ -1,5 +1,6 @@
 // What to say after a model has been read into things, and which goals to offer. Pure functions, no page.
 import { worldAABB } from './preflight.js'
+import { ROLL } from './solids.js'
 import { make } from './world.js'
 
 const name = o => 'the ' + o.name.toLowerCase()
@@ -27,7 +28,7 @@ export function ballFor(scene) {
     const far = Math.hypot(x - mid[0], z - mid[1]), bad = Math.abs(far - 1.6) + (inside || !ground.length ? 0 : 5)
     if (!best || bad < best.bad) best = { bad, x, z }
   }
-  return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })
+  return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], drag: ROLL, mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })
 }
 
 // Goals this scene can be asked, in the words the goal box reads.
