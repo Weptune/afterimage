@@ -12,16 +12,22 @@ const bake = root => {
   root.traverse(o => { if (o.isMesh) { const g = new T.BufferGeometry().setAttribute('position', o.geometry.attributes.position.clone()); if (o.geometry.index) g.setIndex(o.geometry.index.clone()); const flat = g.index ? g.toNonIndexed() : g; const p = flat.attributes.position, plain = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => p.getComponent(i / 3 | 0, i % 3)), 3)); list.push(plain.applyMatrix4(o.matrixWorld)) } })
   return mergeGeometries(list)
 }
-export async function gltf(path) {
+// The file without its pictures, which need a browser. Names and layout stay.
+export function plain(path) {
   const file = readFileSync(path), glb = file.readUInt32LE(0) === 0x46546c67, cut = glb && 20 + file.readUInt32LE(12)
   const j = JSON.parse(glb ? file.subarray(20, cut).toString() : file.toString())
-  for (const k of ['images', 'textures', 'samplers', 'materials', 'animations', 'skins', 'extensions', 'extensionsUsed', 'extensionsRequired']) delete j[k]
+  for (const k of ['images', 'textures', 'samplers', 'materials', 'animations', 'skins', 'extensions']) delete j[k]
+  // How the triangles are packed still matters. How they look does not.
+  j.extensionsUsed = j.extensionsRequired = (j.extensionsRequired ?? []).filter(x => /draco|meshopt|quantization/.test(x))
   for (const n of j.nodes) delete n.skin
   for (const m of j.meshes) for (const p of m.primitives) { delete p.material; p.attributes = { POSITION: p.attributes.POSITION } }
   if (j.buffers.length !== 1) throw Error('one buffer expected')
   const { uri } = j.buffers[0], bin = glb ? file.subarray(cut + 8) : uri.startsWith('data:') ? Buffer.from(uri.split(',')[1], 'base64') : readFileSync(join(path, '..', decodeURIComponent(uri)))
   delete j.buffers[0].uri
-  return bake((await new GLTFLoader().parseAsync(pack(j, bin), '')).scene)
+  return pack(j, bin)
+}
+export async function gltf(path) {
+  return bake((await new GLTFLoader().parseAsync(plain(path), '')).scene)
 }
 // A .glb file from its two parts.
 export function pack(json, bin) {
