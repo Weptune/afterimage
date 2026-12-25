@@ -1,54 +1,54 @@
 {
  "collection": "kaykit-furniture",
- "made": "2026-12-25T12:00:20.117Z",
+ "made": "2026-12-25T12:38:25.689Z",
  "shape": [
   {
    "name": "armchair",
    "closed": true,
    "pieces": 4,
-   "iou": 0.9331,
+   "iou": 0.9275,
    "hull": 0.7494,
-   "ms": 451
+   "ms": 674
   },
   {
    "name": "armchair_pillows",
    "closed": true,
    "pieces": 4,
-   "iou": 0.9165,
+   "iou": 0.9146,
    "hull": 0.7634,
-   "ms": 327
+   "ms": 340
   },
   {
    "name": "bed_double_A",
    "closed": false,
    "pieces": 9,
-   "iou": 0.9446,
+   "iou": 0.9371,
    "hull": 0.6067,
-   "ms": 136
+   "ms": 160
   },
   {
    "name": "bed_double_B",
    "closed": false,
    "pieces": 11,
-   "iou": 0.9502,
+   "iou": 0.9408,
    "hull": 0.4908,
-   "ms": 193
+   "ms": 203
   },
   {
    "name": "bed_single_A",
    "closed": false,
    "pieces": 8,
-   "iou": 0.9301,
+   "iou": 0.9267,
    "hull": 0.6104,
-   "ms": 80
+   "ms": 99
   },
   {
    "name": "bed_single_B",
    "closed": false,
    "pieces": 10,
-   "iou": 0.9387,
+   "iou": 0.9364,
    "hull": 0.5063,
-   "ms": 189
+   "ms": 215
   },
   {
    "name": "book_set",
@@ -56,7 +56,7 @@
    "pieces": 1,
    "iou": 0.9364,
    "hull": 0.9364,
-   "ms": 54
+   "ms": 51
   },
   {
    "name": "book_single",
@@ -64,7 +64,7 @@
    "pieces": 2,
    "iou": 0.9582,
    "hull": 0.9371,
-   "ms": 73
+   "ms": 144
   },
   {
    "name": "cabinet_medium",
@@ -86,73 +86,73 @@
    "name": "cactus_medium_A",
    "closed": false,
    "pieces": 8,
-   "iou": 0.8267,
+   "iou": 0.8257,
    "hull": 0.6833,
-   "ms": 245
+   "ms": 324
   },
   {
    "name": "cactus_medium_B",
    "closed": false,
    "pieces": 8,
-   "iou": 0.8432,
+   "iou": 0.8445,
    "hull": 0.6833,
-   "ms": 301
+   "ms": 307
   },
   {
    "name": "cactus_small_A",
    "closed": false,
    "pieces": 3,
-   "iou": 0.8494,
+   "iou": 0.8602,
    "hull": 0.7159,
-   "ms": 127
+   "ms": 135
   },
   {
    "name": "cactus_small_B",
    "closed": false,
    "pieces": 3,
-   "iou": 0.8494,
+   "iou": 0.8602,
    "hull": 0.7159,
-   "ms": 121
+   "ms": 129
   },
   {
    "name": "chair_A",
    "closed": false,
    "pieces": 9,
-   "iou": 0.9725,
+   "iou": 0.9899,
    "hull": 0.3943,
-   "ms": 153
+   "ms": 161
   },
   {
    "name": "chair_A_wood",
    "closed": false,
    "pieces": 9,
-   "iou": 0.9725,
+   "iou": 0.9899,
    "hull": 0.3943,
-   "ms": 152
+   "ms": 162
   },
   {
    "name": "chair_B",
    "closed": false,
    "pieces": 8,
-   "iou": 0.9682,
+   "iou": 0.9882,
    "hull": 0.4608,
-   "ms": 176
+   "ms": 179
   },
   {
    "name": "chair_B_wood",
    "closed": false,
    "pieces": 8,
-   "iou": 0.9682,
+   "iou": 0.9882,
    "hull": 0.4608,
-   "ms": 180
+   "ms": 179
   },
   {
    "name": "chair_C",
    "closed": false,
    "pieces": 6,
-   "iou": 0.9651,
+   "iou": 0.9594,
    "hull": 0.4752,
-   "ms": 239
+   "ms": 243
   },
   {
    "name": "chair_stool",
@@ -166,17 +166,17 @@
    "name": "couch",
    "closed": true,
    "pieces": 5,
-   "iou": 0.8977,
+   "iou": 0.8946,
    "hull": 0.716,
-   "ms": 316
+   "ms": 358
   },
   {
    "name": "couch_pillows",
    "closed": true,
    "pieces": 6,
-   "iou": 0.891,
+   "iou": 0.8829,
    "hull": 0.7335,
-   "ms": 291
+   "ms": 328
   },
   {
    "name": "lamp_standing",
@@ -184,15 +184,15 @@
    "pieces": 9,
    "iou": 0.5735,
    "hull": 0.1483,
-   "ms": 235
+   "ms": 226
   },
   {
    "name": "lamp_table",
    "closed": true,
    "pieces": 16,
-   "iou": 0.7827,
+   "iou": 0.7849,
    "hull": 0.4359,
-   "ms": 1090
+   "ms": 864
   },
   {
    "name": "pictureframe_large_A",
@@ -200,7 +200,7 @@
    "pieces": 1,
    "iou": 0.8308,
    "hull": 0.8333,
-   "ms": 13
+   "ms": 11
   },
   {
    "name": "pictureframe_large_B",
@@ -208,7 +208,7 @@
    "pieces": 1,
    "iou": 0.8155,
    "hull": 0.8174,
-   "ms": 18
+   "ms": 10
   },
   {
    "name": "pictureframe_medium",
@@ -216,7 +216,7 @@
    "pieces": 5,
    "iou": 0.9131,
    "hull": 0.8615,
-   "ms": 147
+   "ms": 125
   },
   {
    "name": "pictureframe_small_A",
@@ -224,7 +224,7 @@
    "pieces": 4,
    "iou": 0.929,
    "hull": 0.8996,
-   "ms": 148
+   "ms": 114
   },
   {
    "name": "pictureframe_small_B",
@@ -232,7 +232,7 @@
    "pieces": 3,
    "iou": 0.9207,
    "hull": 0.9053,
-   "ms": 93
+   "ms": 226
   },
   {
    "name": "pictureframe_small_C",
@@ -240,7 +240,7 @@
    "pieces": 4,
    "iou": 0.9463,
    "hull": 0.9137,
-   "ms": 196
+   "ms": 314
   },
   {
    "name": "pictureframe_standing_A",
@@ -248,7 +248,7 @@
    "pieces": 8,
    "iou": 0.8712,
    "hull": 0.7305,
-   "ms": 290
+   "ms": 310
   },
   {
    "name": "pictureframe_standing_B",
@@ -256,13 +256,13 @@
    "pieces": 4,
    "iou": 0.9026,
    "hull": 0.7396,
-   "ms": 268
+   "ms": 314
   },
   {
    "name": "pillow_A",
    "closed": true,
    "pieces": 1,
-   "iou": 0.965,
+   "iou": 0.9692,
    "hull": 0.9853,
    "ms": 6
   },
@@ -270,7 +270,7 @@
    "name": "pillow_B",
    "closed": true,
    "pieces": 1,
-   "iou": 0.965,
+   "iou": 0.9692,
    "hull": 0.9853,
    "ms": 6
   },
@@ -278,7 +278,7 @@
    "name": "rug_oval_A",
    "closed": true,
    "pieces": 1,
-   "iou": 0.965,
+   "iou": 0.9723,
    "hull": 1,
    "ms": 6
   },
@@ -286,7 +286,7 @@
    "name": "rug_oval_B",
    "closed": true,
    "pieces": 1,
-   "iou": 0.965,
+   "iou": 0.9723,
    "hull": 1,
    "ms": 6
   },
@@ -296,7 +296,7 @@
    "pieces": 1,
    "iou": 1,
    "hull": 1,
-   "ms": 9
+   "ms": 8
   },
   {
    "name": "rug_rectangle_B",
@@ -312,7 +312,7 @@
    "pieces": 1,
    "iou": 1,
    "hull": 1,
-   "ms": 10
+   "ms": 11
   },
   {
    "name": "rug_rectangle_stripes_B",
@@ -320,7 +320,7 @@
    "pieces": 1,
    "iou": 1,
    "hull": 1,
-   "ms": 10
+   "ms": 12
   },
   {
    "name": "shelf_A_big",
@@ -328,7 +328,7 @@
    "pieces": 3,
    "iou": 0.8504,
    "hull": 0.6405,
-   "ms": 58
+   "ms": 62
   },
   {
    "name": "shelf_A_small",
@@ -336,7 +336,7 @@
    "pieces": 3,
    "iou": 0.913,
    "hull": 0.6884,
-   "ms": 79
+   "ms": 83
   },
   {
    "name": "shelf_B_large",
@@ -344,7 +344,7 @@
    "pieces": 4,
    "iou": 0.9584,
    "hull": 0.6431,
-   "ms": 76
+   "ms": 99
   },
   {
    "name": "shelf_B_large_decorated",
@@ -352,7 +352,7 @@
    "pieces": 5,
    "iou": 0.887,
    "hull": 0.6443,
-   "ms": 217
+   "ms": 229
   },
   {
    "name": "shelf_B_small",
@@ -360,23 +360,23 @@
    "pieces": 4,
    "iou": 0.9566,
    "hull": 0.6884,
-   "ms": 108
+   "ms": 126
   },
   {
    "name": "shelf_B_small_decorated",
    "closed": false,
    "pieces": 7,
-   "iou": 0.8249,
+   "iou": 0.8227,
    "hull": 0.5774,
-   "ms": 305
+   "ms": 303
   },
   {
    "name": "table_low",
    "closed": false,
    "pieces": 3,
-   "iou": 0.9396,
+   "iou": 0.9246,
    "hull": 0.4879,
-   "ms": 127
+   "ms": 208
   },
   {
    "name": "table_medium",
@@ -384,7 +384,7 @@
    "pieces": 5,
    "iou": 0.9678,
    "hull": 0.3758,
-   "ms": 261
+   "ms": 435
   },
   {
    "name": "table_medium_long",
@@ -392,7 +392,7 @@
    "pieces": 5,
    "iou": 0.9735,
    "hull": 0.3741,
-   "ms": 139
+   "ms": 207
   },
   {
    "name": "table_small",
@@ -407,7 +407,7 @@
    "right": 7,
    "found": 8,
    "wrong": [],
-   "ms": 127
+   "ms": 163
   },
   {
    "name": "table_1",
@@ -415,7 +415,7 @@
    "right": 3,
    "found": 4,
    "wrong": [],
-   "ms": 49
+   "ms": 55
   },
   {
    "name": "table_2",
@@ -427,7 +427,7 @@
     "lamp_standing",
     "cactus_small_B"
    ],
-   "ms": 62
+   "ms": 77
   },
   {
    "name": "table_3",
@@ -435,7 +435,7 @@
    "right": 4,
    "found": 5,
    "wrong": [],
-   "ms": 38
+   "ms": 53
   },
   {
    "name": "table_4",
@@ -443,7 +443,7 @@
    "right": 3,
    "found": 3,
    "wrong": [],
-   "ms": 66
+   "ms": 75
   },
   {
    "name": "table_5",
@@ -451,7 +451,7 @@
    "right": 3,
    "found": 4,
    "wrong": [],
-   "ms": 43
+   "ms": 50
   },
   {
    "name": "table_6",
@@ -459,7 +459,7 @@
    "right": 7,
    "found": 7,
    "wrong": [],
-   "ms": 54
+   "ms": 51
   },
   {
    "name": "table_7",
@@ -467,13 +467,110 @@
    "right": 3,
    "found": 3,
    "wrong": [],
-   "ms": 73
+   "ms": 67
+  }
+ ],
+ "stand": [
+  {
+   "scene": "table_0",
+   "name": "cactus_medium_A",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "cactus_small_A",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "cactus_small_B",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "book_single",
+   "free": true
+  },
+  {
+   "scene": "table_0",
+   "name": "book_single",
+   "free": true
+  },
+  {
+   "scene": "table_2",
+   "name": "cactus_small_A",
+   "free": true
+  },
+  {
+   "scene": "table_2",
+   "name": "lamp_standing",
+   "free": true
+  },
+  {
+   "scene": "table_2",
+   "name": "book_single",
+   "free": true
+  },
+  {
+   "scene": "table_2",
+   "name": "book_set",
+   "free": true
+  },
+  {
+   "scene": "table_2",
+   "name": "cactus_small_B",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "lamp_table",
+   "free": true
+  },
+  {
+   "scene": "table_3",
+   "name": "cactus_small_A",
+   "free": true
+  },
+  {
+   "scene": "table_4",
+   "name": "cactus_medium_B",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "cactus_small_B",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "book_single",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "cactus_small_A",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "book_single",
+   "free": true
+  },
+  {
+   "scene": "table_6",
+   "name": "cactus_small_A",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "cactus_medium_A",
+   "free": true
   }
  ],
  "goals": [
   {
    "scene": "table_0",
-   "openMs": 583,
+   "openMs": 567,
    "moves": 7,
    "goal": "Hit the table",
    "solved": true,
@@ -485,11 +582,11 @@
     1.825,
     -6.105
    ],
-   "ms": 661
+   "ms": 577
   },
   {
    "scene": "table_0",
-   "openMs": 583,
+   "openMs": 567,
    "moves": 7,
    "goal": "Hit the cactus medium",
    "solved": true,
@@ -501,27 +598,27 @@
     6,
     -1.139
    ],
-   "ms": 292
+   "ms": 368
   },
   {
    "scene": "table_0",
-   "openMs": 583,
+   "openMs": 567,
    "moves": 7,
-   "goal": "Hit the cactus small",
+   "goal": "Hit the cactus small a",
    "solved": true,
    "by": "planner",
-   "tries": 30,
+   "tries": 75,
    "passed": 1,
    "vel": [
-    0.417,
-    4.965,
-    -2.375
+    0.521,
+    5,
+    -1.787
    ],
-   "ms": 1495
+   "ms": 2482
   },
   {
    "scene": "table_1",
-   "openMs": 1217,
+   "openMs": 1221,
    "moves": 3,
    "goal": "Hit the lamp table",
    "solved": true,
@@ -533,11 +630,11 @@
     5,
     -0.904
    ],
-   "ms": 193
+   "ms": 159
   },
   {
    "scene": "table_1",
-   "openMs": 1217,
+   "openMs": 1221,
    "moves": 3,
    "goal": "Hit the cactus medium",
    "solved": true,
@@ -549,11 +646,11 @@
     6.801,
     -0.893
    ],
-   "ms": 209
+   "ms": 178
   },
   {
    "scene": "table_2",
-   "openMs": 688,
+   "openMs": 641,
    "moves": 7,
    "goal": "Hit the table medium long",
    "solved": true,
@@ -565,13 +662,13 @@
     3.889,
     -5
    ],
-   "ms": 528
+   "ms": 550
   },
   {
    "scene": "table_2",
-   "openMs": 688,
+   "openMs": 641,
    "moves": 7,
-   "goal": "Hit the cactus small",
+   "goal": "Hit the cactus small a",
    "solved": true,
    "by": "planner",
    "tries": 2,
@@ -581,11 +678,11 @@
     6.541,
     -0.986
    ],
-   "ms": 339
+   "ms": 324
   },
   {
    "scene": "table_2",
-   "openMs": 688,
+   "openMs": 641,
    "moves": 7,
    "goal": "Hit the lamp standing",
    "solved": true,
@@ -597,11 +694,11 @@
     7.622,
     -1.841
    ],
-   "ms": 549
+   "ms": 390
   },
   {
    "scene": "table_3",
-   "openMs": 1333,
+   "openMs": 1352,
    "moves": 4,
    "goal": "Hit the table",
    "solved": true,
@@ -613,11 +710,11 @@
     5,
     -1.321
    ],
-   "ms": 223
+   "ms": 199
   },
   {
    "scene": "table_3",
-   "openMs": 1333,
+   "openMs": 1352,
    "moves": 4,
    "goal": "Hit the lamp table",
    "solved": true,
@@ -629,11 +726,11 @@
     6,
     -1.143
    ],
-   "ms": 218
+   "ms": 192
   },
   {
    "scene": "table_3",
-   "openMs": 1333,
+   "openMs": 1352,
    "moves": 4,
    "goal": "Hit the cactus small",
    "solved": true,
@@ -645,11 +742,11 @@
     5,
     -1.243
    ],
-   "ms": 217
+   "ms": 265
   },
   {
    "scene": "table_4",
-   "openMs": 542,
+   "openMs": 564,
    "moves": 3,
    "goal": "Hit the table small",
    "solved": true,
@@ -661,11 +758,11 @@
     5,
     -0.904
    ],
-   "ms": 206
+   "ms": 168
   },
   {
    "scene": "table_4",
-   "openMs": 542,
+   "openMs": 564,
    "moves": 3,
    "goal": "Hit the cactus medium",
    "solved": true,
@@ -677,11 +774,11 @@
     6.763,
     -0.859
    ],
-   "ms": 160
+   "ms": 130
   },
   {
    "scene": "table_5",
-   "openMs": 1215,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Hit the lamp table",
    "solved": true,
@@ -693,11 +790,11 @@
     5,
     -1.085
    ],
-   "ms": 200
+   "ms": 164
   },
   {
    "scene": "table_5",
-   "openMs": 1215,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Hit the cactus medium",
    "solved": true,
@@ -709,11 +806,11 @@
     6.787,
     -1.054
    ],
-   "ms": 181
+   "ms": 161
   },
   {
    "scene": "table_6",
-   "openMs": 331,
+   "openMs": 314,
    "moves": 7,
    "goal": "Hit the table",
    "solved": true,
@@ -725,13 +822,13 @@
     5,
     -0.998
    ],
-   "ms": 272
+   "ms": 286
   },
   {
    "scene": "table_6",
-   "openMs": 331,
+   "openMs": 314,
    "moves": 7,
-   "goal": "Hit the cactus small",
+   "goal": "Hit the cactus small b",
    "solved": true,
    "by": "planner",
    "tries": 2,
@@ -741,11 +838,11 @@
     5,
     -0.784
    ],
-   "ms": 261
+   "ms": 255
   },
   {
    "scene": "table_6",
-   "openMs": 331,
+   "openMs": 314,
    "moves": 7,
    "goal": "Hit the book single",
    "solved": true,
@@ -757,11 +854,11 @@
     5,
     -0.711
    ],
-   "ms": 263
+   "ms": 296
   },
   {
    "scene": "table_7",
-   "openMs": 630,
+   "openMs": 503,
    "moves": 3,
    "goal": "Hit the table small",
    "solved": true,
@@ -773,11 +870,11 @@
     5,
     -0.904
    ],
-   "ms": 157
+   "ms": 145
   },
   {
    "scene": "table_7",
-   "openMs": 630,
+   "openMs": 503,
    "moves": 3,
    "goal": "Hit the cactus medium",
    "solved": true,
@@ -789,45 +886,41 @@
     6.785,
     -0.904
    ],
-   "ms": 118
+   "ms": 102
   }
  ],
  "hard": [
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
-   "goal": "Hit the cactus small without touching the book single",
+   "goal": "Hit the cactus small a without touching the book single",
    "solved": true,
    "by": "planner",
-   "tries": 30,
+   "tries": 75,
    "passed": 1,
    "vel": [
-    0.417,
-    4.965,
-    -2.375
+    0.521,
+    5,
+    -1.787
    ],
-   "ms": 1490
+   "ms": 2663
   },
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
-   "goal": "Hit the cactus small and the book single 1",
-   "solved": true,
+   "goal": "Hit the cactus small a and the book single 1",
+   "solved": false,
    "by": "planner",
-   "tries": 117,
-   "passed": 1,
-   "vel": [
-    -0.563,
-    4.726,
-    -1.716
-   ],
-   "ms": 4237
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5282
   },
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
    "goal": "Finish within 30 cm of the book single 1 without touching the cactus medium",
    "solved": true,
@@ -839,47 +932,51 @@
     5,
     -1.256
    ],
-   "ms": 216
+   "ms": 368
   },
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
    "goal": "Finish within 15 cm of the cactus medium",
    "solved": false,
    "by": "planner",
    "tries": 128,
-   "passed": 3,
+   "passed": 2,
    "why": "none held at all rates",
-   "ms": 4472
+   "ms": 4692
   },
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
-   "goal": "Hit the cactus small within 1 second",
-   "solved": false,
+   "goal": "Hit the cactus small a within 1 second",
+   "solved": true,
    "by": "planner",
-   "tries": 128,
+   "tries": 108,
    "passed": 1,
-   "why": "none held at all rates",
-   "ms": 4370
+   "vel": [
+    0.541,
+    4.982,
+    -2.363
+   ],
+   "ms": 3790
   },
   {
    "scene": "table_0",
-   "openMs": 540,
+   "openMs": 556,
    "moves": 7,
-   "goal": "Stop on the cactus small 2",
+   "goal": "Stop on the cactus small b",
    "solved": false,
    "by": "planner",
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 4369
+   "ms": 4777
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Hit the lamp table without touching the cactus medium",
    "solved": true,
@@ -891,11 +988,11 @@
     5,
     -0.904
    ],
-   "ms": 192
+   "ms": 169
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Hit the cactus medium and the lamp table",
    "solved": true,
@@ -907,11 +1004,11 @@
     4.565,
     -1.255
    ],
-   "ms": 1566
+   "ms": 1489
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Finish within 30 cm of the lamp table without touching the cactus medium",
    "solved": true,
@@ -923,11 +1020,11 @@
     0,
     -1.28
    ],
-   "ms": 200
+   "ms": 186
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Finish within 15 cm of the cactus medium",
    "solved": false,
@@ -935,11 +1032,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3051
+   "ms": 3131
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Hit the lamp table within 1 second",
    "solved": true,
@@ -951,11 +1048,11 @@
     2.993,
     -2.588
    ],
-   "ms": 203
+   "ms": 202
   },
   {
    "scene": "table_1",
-   "openMs": 1125,
+   "openMs": 1223,
    "moves": 3,
    "goal": "Stop on the cactus medium",
    "solved": false,
@@ -963,13 +1060,13 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 2442
+   "ms": 4080
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
-   "goal": "Hit the cactus small 2 without touching the book single",
+   "goal": "Hit the cactus small b without touching the book single",
    "solved": true,
    "by": "planner",
    "tries": 2,
@@ -979,51 +1076,51 @@
     6.47,
     -0.984
    ],
-   "ms": 230
+   "ms": 355
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
-   "goal": "Hit the book single and the cactus small 2",
+   "goal": "Hit the book single and the cactus small b",
    "solved": true,
    "by": "planner",
-   "tries": 97,
+   "tries": 72,
    "passed": 1,
    "vel": [
-    -1.407,
-    5.246,
-    -2.725
+    -0.532,
+    6.578,
+    -1.531
    ],
-   "ms": 4218
+   "ms": 2907
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
-   "goal": "Finish within 30 cm of the cactus small without touching the book set",
+   "goal": "Finish within 30 cm of the cactus small a without touching the book set",
    "solved": false,
    "by": "planner",
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 4953
+   "ms": 5126
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
-   "goal": "Finish within 15 cm of the cactus small 2",
+   "goal": "Finish within 15 cm of the cactus small b",
    "solved": false,
    "by": "planner",
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 4740
+   "ms": 4329
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
    "goal": "Hit the book single within 1 second",
    "solved": true,
@@ -1035,11 +1132,11 @@
     5.386,
     -1.562
    ],
-   "ms": 635
+   "ms": 501
   },
   {
    "scene": "table_2",
-   "openMs": 464,
+   "openMs": 837,
    "moves": 7,
    "goal": "Stop on the book single",
    "solved": false,
@@ -1047,11 +1144,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5399
+   "ms": 4548
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Hit the lamp table without touching the cactus small",
    "solved": true,
@@ -1063,11 +1160,11 @@
     6,
     -1.143
    ],
-   "ms": 228
+   "ms": 257
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Hit the lamp table and the cactus small",
    "solved": true,
@@ -1079,35 +1176,43 @@
     4.067,
     -3.809
    ],
-   "ms": 3131
+   "ms": 2695
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Finish within 30 cm of the cactus small without touching the lamp table",
-   "solved": false,
+   "solved": true,
    "by": "planner",
-   "tries": 128,
-   "passed": 2,
-   "why": "none held at all rates",
-   "ms": 4722
+   "tries": 34,
+   "passed": 1,
+   "vel": [
+    -0.062,
+    5,
+    -0.923
+   ],
+   "ms": 879
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Finish within 15 cm of the cactus small",
-   "solved": false,
+   "solved": true,
    "by": "planner",
-   "tries": 128,
-   "passed": 0,
-   "why": "no launch worked",
-   "ms": 4378
+   "tries": 109,
+   "passed": 1,
+   "vel": [
+    -0.134,
+    5,
+    -0.898
+   ],
+   "ms": 2060
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Hit the lamp table within 1 second",
    "solved": true,
@@ -1119,23 +1224,23 @@
     4.226,
     -3.165
    ],
-   "ms": 169
+   "ms": 184
   },
   {
    "scene": "table_3",
-   "openMs": 1276,
+   "openMs": 2177,
    "moves": 4,
    "goal": "Stop on the lamp table",
    "solved": false,
    "by": "planner",
    "tries": 128,
-   "passed": 0,
-   "why": "no launch worked",
-   "ms": 4467
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 3162
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Hit the cactus medium without touching the table small",
    "solved": true,
@@ -1147,11 +1252,11 @@
     6.763,
     -0.859
    ],
-   "ms": 167
+   "ms": 140
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Hit the cactus medium and the table small",
    "solved": true,
@@ -1163,27 +1268,27 @@
     7,
     -0.521
    ],
-   "ms": 974
+   "ms": 976
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Finish within 30 cm of the table small without touching the cactus medium",
    "solved": true,
    "by": "planner",
-   "tries": 5,
+   "tries": 3,
    "passed": 1,
    "vel": [
-    0.5,
-    3.6,
-    -0.866
+    1.536,
+    0,
+    -1.28
    ],
-   "ms": 227
+   "ms": 189
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Finish within 15 cm of the cactus medium",
    "solved": false,
@@ -1191,11 +1296,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 2908
+   "ms": 2596
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Hit the table small within 1 second",
    "solved": true,
@@ -1207,23 +1312,23 @@
     2.966,
     -2.588
    ],
-   "ms": 165
+   "ms": 137
   },
   {
    "scene": "table_4",
-   "openMs": 538,
+   "openMs": 630,
    "moves": 3,
    "goal": "Stop on the table small",
    "solved": false,
    "by": "planner",
    "tries": 128,
-   "passed": 0,
-   "why": "no launch worked",
-   "ms": 2726
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 2559
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Hit the lamp table without touching the cactus medium",
    "solved": true,
@@ -1235,11 +1340,11 @@
     5,
     -1.085
    ],
-   "ms": 200
+   "ms": 150
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Hit the cactus medium and the lamp table",
    "solved": true,
@@ -1251,11 +1356,11 @@
     4.565,
     -1.506
    ],
-   "ms": 1584
+   "ms": 1193
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Finish within 30 cm of the cactus medium without touching the lamp table",
    "solved": false,
@@ -1263,11 +1368,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3167
+   "ms": 2692
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Finish within 15 cm of the cactus medium",
    "solved": false,
@@ -1275,11 +1380,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3175
+   "ms": 3075
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Hit the lamp table within 1 second",
    "solved": true,
@@ -1291,11 +1396,11 @@
     2.993,
     -3.105
    ],
-   "ms": 181
+   "ms": 206
   },
   {
    "scene": "table_5",
-   "openMs": 1187,
+   "openMs": 1175,
    "moves": 3,
    "goal": "Stop on the cactus medium",
    "solved": false,
@@ -1303,13 +1408,13 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3208
+   "ms": 3346
   },
   {
    "scene": "table_6",
-   "openMs": 322,
+   "openMs": 566,
    "moves": 7,
-   "goal": "Hit the cactus small without touching the book single 1",
+   "goal": "Hit the cactus small b without touching the book single 1",
    "solved": true,
    "by": "planner",
    "tries": 2,
@@ -1319,51 +1424,51 @@
     5,
     -0.784
    ],
-   "ms": 264
+   "ms": 398
   },
   {
    "scene": "table_6",
-   "openMs": 322,
+   "openMs": 566,
    "moves": 7,
    "goal": "Hit the book single 1 and the cactus small 1",
-   "solved": true,
-   "by": "planner",
-   "tries": 90,
-   "passed": 1,
-   "vel": [
-    0.361,
-    5,
-    -1.463
-   ],
-   "ms": 3831
-  },
-  {
-   "scene": "table_6",
-   "openMs": 322,
-   "moves": 7,
-   "goal": "Finish within 30 cm of the cactus small 2 without touching the cactus small 1",
-   "solved": false,
-   "by": "planner",
-   "tries": 128,
-   "passed": 2,
-   "why": "none held at all rates",
-   "ms": 5309
-  },
-  {
-   "scene": "table_6",
-   "openMs": 322,
-   "moves": 7,
-   "goal": "Finish within 15 cm of the cactus small 2",
    "solved": false,
    "by": "planner",
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5207
+   "ms": 5644
   },
   {
    "scene": "table_6",
-   "openMs": 322,
+   "openMs": 566,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the cactus small a without touching the cactus small 1",
+   "solved": true,
+   "by": "planner",
+   "tries": 34,
+   "passed": 1,
+   "vel": [
+    1.316,
+    6,
+    -0.946
+   ],
+   "ms": 1927
+  },
+  {
+   "scene": "table_6",
+   "openMs": 566,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the cactus small a",
+   "solved": false,
+   "by": "planner",
+   "tries": 128,
+   "passed": 2,
+   "why": "none held at all rates",
+   "ms": 5540
+  },
+  {
+   "scene": "table_6",
+   "openMs": 566,
    "moves": 7,
    "goal": "Hit the cactus small 1 within 1 second",
    "solved": true,
@@ -1375,23 +1480,23 @@
     4.859,
     -1.952
    ],
-   "ms": 588
+   "ms": 686
   },
   {
    "scene": "table_6",
-   "openMs": 322,
+   "openMs": 566,
    "moves": 7,
-   "goal": "Stop on the cactus small 2",
+   "goal": "Stop on the cactus small a",
    "solved": false,
    "by": "planner",
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5005
+   "ms": 5265
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Hit the table small without touching the cactus medium",
    "solved": true,
@@ -1403,11 +1508,11 @@
     0,
     -1.28
    ],
-   "ms": 179
+   "ms": 225
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Hit the table small and the cactus medium",
    "solved": true,
@@ -1419,11 +1524,11 @@
     5.101,
     -1.82
    ],
-   "ms": 633
+   "ms": 756
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Finish within 30 cm of the cactus medium without touching the table small",
    "solved": false,
@@ -1431,11 +1536,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 2526
+   "ms": 3163
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Finish within 15 cm of the table small",
    "solved": true,
@@ -1447,11 +1552,11 @@
     3.6,
     -0.342
    ],
-   "ms": 209
+   "ms": 257
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Hit the table small within 1 second",
    "solved": true,
@@ -1463,11 +1568,11 @@
     2.966,
     -2.588
    ],
-   "ms": 151
+   "ms": 180
   },
   {
    "scene": "table_7",
-   "openMs": 675,
+   "openMs": 801,
    "moves": 3,
    "goal": "Stop on the table small",
    "solved": false,
@@ -1475,7 +1580,7 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 2465
+   "ms": 3235
   }
  ]
 }

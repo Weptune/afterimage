@@ -18,6 +18,27 @@ function sunk(sim, movable, items) {
   return out
 }
 
+// People set things down by eye, so a chess piece is often a millimetre or two inside its board. Physics would
+// push it out with a jolt. Raise such things until they rest on what is under them, the lowest first.
+export function raise(sim, movable, items) {
+  const low = i => i.pos[1] - i.size[1] / 2, parts = new Map(items.map(i => [i, collidersOf(sim.bodies.get(i.id))])), r = i => Math.hypot(...i.size) / 2
+  for (const a of [...movable].sort((x, y) => low(x) - low(y))) {
+    const most = Math.min(.05, .15 * Math.min(...a.size)), from = a.pos[1], under = items.filter(b => b !== a && low(b) < low(a) && Math.hypot(...a.pos.map((v, k) => v - b.pos[k])) < r(a) + r(b))
+    for (let n = 0; n < 4; n++) {
+      let up = 0
+      for (const b of under) for (const p of parts.get(a)) for (const q of parts.get(b)) {
+        const c = p.contactCollider(q, 0)
+        if (c && c.distance < 0 && Math.abs(c.normal1.y) > .7) up = Math.max(up, -c.distance / Math.abs(c.normal1.y))
+      }
+      if (up < 1e-5) break
+      if (a.pos[1] + up - from > most) { a.pos[1] = from; break }
+      a.pos[1] += up
+      sim.bodies.get(a.id).setTranslation({ x: a.pos[0], y: a.pos[1], z: a.pos[2] }, false); sim.world.propagateModifiedBodyPositionsToColliders()
+    }
+    sim.bodies.get(a.id).setTranslation({ x: a.pos[0], y: a.pos[1], z: a.pos[2] }, false); sim.world.propagateModifiedBodyPositionsToColliders()
+  }
+}
+
 // Run a freshly read scene for two seconds. Whatever cannot stand by itself is held in place, since a
 // lamp on the ceiling or a chair sunk into the floor would otherwise start the world with a jolt.
 export async function settle(scene, assets, tick, seconds = 2) {
@@ -33,6 +54,7 @@ export async function settle(scene, assets, tick, seconds = 2) {
         // Things modelled inside one another would burst apart, and every step would be slow.
         const deep = sunk(sim, movable, scene.items)
         if (deep.length) { for (const { i, into } of deep) hold(i, 'sunk into ' + into.name); continue }
+        raise(sim, movable, scene.items)
       }
       const shifted = () => movable.map(i => { const p = at(i), q = new T.Quaternion(...Object.values((({ x, y, z, w }) => ({ x, y, z, w }))(sim.bodies.get(i.id).rotation()))), q0 = new T.Quaternion().setFromEuler(new T.Euler(...i.rot.map(v => v * Math.PI / 180)))
         return { i, turn: assets.get(i.asset)?.round ? 0 : q.angleTo(q0), far: Math.hypot(...p.map((v, k) => v - i.pos[k])) } })

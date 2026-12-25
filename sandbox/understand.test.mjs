@@ -74,4 +74,20 @@ for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vert
   assert.equal(back.items[ball].drag,ROLL)
   assert.throws(()=>validate({...scene,items:[{...scene.items[ball],drag:-1}]},assets))
 }
+{ // Small detailed pieces, set down by eye a little inside their board, all stand and can all move.
+  const spin=(p,x,y,z)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),64).toNonIndexed().translate(x,y,z)
+  const piece=(h,r)=>[[0,0],[r,0],[r,.1*h],[.6*r,.2*h],[.35*r,.35*h],[.3*r,.6*h],[.55*r,.68*h],[.5*r,.8*h],[.3*r,.95*h],[0,h]]
+  const nodes=[['Chessboard',spin([[0,0],[.29,0],[.3,.008],[.29,.02],[0,.02]],0,0,0)]]
+  for(const [side,z] of [['W',.16],['B',-.16]]){
+    nodes.push(['King_'+side,spin(piece(.1,.02),0,.0185,z)])
+    for(let n=1;n<5;n++)nodes.push(['Pawn_Body_'+side+n,spin(piece(.05,.014),-.125+.05*n,.0175,z*.7)])
+  }
+  const {scene,assets,held}=await open(glb(nodes)),{Simulation}=await import('./src/runtime.js'),{createView}=await import('./src/world.js')
+  assert.deepEqual(held,[])
+  assert.deepEqual(moving({scene}),['Black king','Black pawn 1','Black pawn 2','Black pawn 3','Black pawn 4','Chessboard','White king','White pawn 1','White pawn 2','White pawn 3','White pawn 4'])
+  const sim=new Simulation(scene,assets,new Map(scene.items.map(o=>[o.id,createView(o,assets)])))
+  for(let t=0;t<240;t++)sim.step()
+  for(const o of scene.items)assert(2*Math.acos(Math.min(1,Math.abs(sim.bodies.get(o.id).rotation().w)))<.02||o.name==='Chessboard',o.name+' tips over by itself')
+  sim.free()
+}
 console.log('Scene reading passed')

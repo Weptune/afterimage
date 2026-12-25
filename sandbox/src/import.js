@@ -96,7 +96,8 @@ export async function unpack(files,split){
     const count=o.isInstancedMesh?o.count:1
     const g=o.geometry
     total+=count*(g.index?.count??g.attributes.position.count)
-    if(total>3e6)throw Error('This model exceeds one million triangles. Simplify it before import.')
+    // Things collide through simplified shapes, so only drawing has to cope with the detail.
+    if(total>(split==='things'?12e6:3e6))throw Error('This model exceeds '+(split==='things'?'four million':'one million')+' triangles. Simplify it before import.')
     for(let j=0;j<count;j++){
       const matrix=o.matrixWorld.clone()
       if(o.isInstancedMesh){

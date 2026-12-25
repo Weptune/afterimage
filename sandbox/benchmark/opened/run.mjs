@@ -1,6 +1,6 @@
 // How well does Afterimage read models it has never seen? Each question is measured by itself.
-//   node benchmark/opened/run.mjs DATA [parts] [--collection folder] [--out file.json]
-// parts: shape,size,split,goals,hard (default all). DATA holds the collections listed in fetch.md.
+//   node benchmark/opened/run.mjs DATA [parts] [--collection folder] [--out file.json] [--scale 0.1 (stand only)]
+// parts: shape,size,split,stand,goals,hard (default all). DATA holds the collections listed in fetch.md.
 import { writeFileSync } from 'node:fs'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -14,7 +14,7 @@ import { solve } from './solve.mjs'
 import { kaykit, layouts, pack, ycb } from './models.mjs'
 
 const [data, ...rest] = process.argv.slice(2), flag = n => { const i = rest.indexOf('--' + n); return i < 0 ? null : rest[i + 1] }
-const parts = (rest[0]?.startsWith('--') ? null : rest[0])?.split(',') ?? ['shape', 'size', 'split', 'goals', 'hard'], folder = flag('collection') ?? 'kaykit-restaurant', out = {}
+const parts = (rest[0]?.startsWith('--') ? null : rest[0])?.split(',') ?? ['shape', 'size', 'split', 'stand', 'goals', 'hard'], folder = flag('collection') ?? 'kaykit-restaurant', out = {}
 const props = kaykit(data, folder), products = folder === 'kaykit-restaurant' ? ycb(data) : []
 const sum = a => a.reduce((n, v) => n + v, 0), mid = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null }, pct = v => (100 * v).toFixed(1) + '%', r3 = v => Number(v.toPrecision(4))
 const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
@@ -120,6 +120,18 @@ async function size() {
 }
 
 // ---------- scenes: published layouts, and tables set with props by a seeded rule ----------
+// Is there a level surface right under the middle and four sides of a prop? Decorated and round tables often have none.
+function carried(table, x, y, z, w, d) {
+  const a = table.attributes.position.array
+  return [[0, 0], [.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([u, v]) => {
+    const px = x + u * w / 2 + 1e-6, pz = z + v * d / 2 + 2e-6; let top = -Infinity
+    for (let i = 0; i < a.length; i += 9) {
+      const ax = a[i] - px, az = a[i + 2] - pz, bx = a[i + 3] - px, bz = a[i + 5] - pz, cx = a[i + 6] - px, cz = a[i + 8] - pz, p = bx * cz - bz * cx, q = cx * az - cz * ax, r = ax * bz - az * bx
+      if ((p >= 0 && q >= 0 && r >= 0 || p <= 0 && q <= 0 && r <= 0) && p + q + r) top = Math.max(top, (p * a[i + 1] + q * a[i + 4] + r * a[i + 7]) / (p + q + r))
+    }
+    return Math.abs(top - y) < .01 * Math.max(w, d)
+  })
+}
 async function scenes() {
   const list = products.length ? layouts(data).map(l => ({ ...l, scale: 1 })) : []
   const has = f => props.filter(p => f.test(p.name)), big = has(/table|desk|counter_straight_[AB]$|crate$|shelf_small|bench/i), small = has(/bowl|plate|mug|cup|jar|pot|pan_|ketchup|mustard|crate_|bottle|book|lamp|ingredient_(tomato|onion|potato|carrot|bun)$|pumpkin|candle|cactus/i)
@@ -132,7 +144,7 @@ async function scenes() {
       const x = B.min.x + S.x / 2 + next() * (B.max.x - B.min.x - S.x), z = B.min.z + S.z / 2 + next() * (B.max.z - B.min.z - S.z)
       if (!(B.max.x - B.min.x > S.x && B.max.z - B.min.z > S.z) || used.some(u => Math.abs(u.x - x) < (u.w + S.x) / 2 + .05 && Math.abs(u.z - z) < (u.d + S.z) / 2 + .05)) continue
       g.translate(x - (q.min.x + q.max.x) / 2, B.max.y - q.min.y, z - (q.min.z + q.max.z) / 2)
-      used.push({ x, z, w: S.x, d: S.z }); things.push({ name: o.name, read: () => g })
+      used.push({ x, z, w: S.x, d: S.z }); things.push({ name: o.name, read: () => g, carried: carried(table, x, B.max.y, z, S.x, S.z) })
     }
     list.push({ name: 'table_' + s, things })
   }
@@ -173,6 +185,27 @@ function templates(scene, actor, next) {
   one(a => `Finish within 15 cm of ${n(a)}`); one(a => `Hit ${n(a)} within 1 second`); one(a => `Stop on ${n(a)}`)
   return out
 }
+// Props with a level surface right under them. One that is held still because it "tips" or "slides" is our fault.
+const shrink = Number(flag('scale') ?? 1)
+async function stand() {
+  const rows = []
+  for (const s of await scenes()) {
+    const sure = s.things.filter(t => t.carried)
+    if (!sure.length) continue
+    const { scene, held, found } = await open(glb(await built(s), shrink)), all = new T.Box3(), box = async t => { const g = await t.read(); g.computeBoundingBox(); return g.boundingBox }
+    for (const t of s.things) all.union(await box(t))
+    // The opened scene is centred, and in metres.
+    const mid = all.getCenter(new T.Vector3())
+    for (const t of sure) {
+      const q = (await box(t)).getCenter(new T.Vector3()).sub(mid).multiplyScalar(shrink * found.unit), far = o => Math.hypot(o.pos[0] - q.x, o.pos[2] - q.z) + Math.abs(o.pos[1] - q.y - mid.y * shrink * found.unit)
+      const o = scene.items.reduce((a, b) => far(b) < far(a) ? b : a)
+      rows.push({ scene: s.name, name: t.name, free: o.dynamic, ...(o.dynamic ? {} : { why: held.find(h => h.name === o.name)?.why ?? 'judged fixed' }) })
+    }
+  }
+  console.log(`\nSTAND  ${rows.filter(r => r.free).length} of ${rows.length} props set down on a level surface still stand after two seconds and can move${shrink === 1 ? '' : ', at ' + shrink + ' times the size'}`)
+  for (const r of rows) if (!r.free) console.log('       held:', r.scene, '|', r.name, '|', r.why)
+  return rows
+}
 async function goals() { return ask(false) }
 async function hard() { return ask(true) }
 async function ask(fixed) {
@@ -196,5 +229,5 @@ async function ask(fixed) {
 }
 
 await initPhysics()
-for (const [name, f] of Object.entries({ shape, size, split, goals, hard })) if (parts.includes(name)) out[name] = await f()
+for (const [name, f] of Object.entries({ shape, size, split, stand, goals, hard })) if (parts.includes(name)) out[name] = await f()
 if (flag('out')) writeFileSync(flag('out'), JSON.stringify({ collection: folder, made: new Date().toISOString(), ...out }, null, 1) + '\n')

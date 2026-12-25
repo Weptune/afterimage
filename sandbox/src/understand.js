@@ -316,6 +316,24 @@ export function unitOf(parts, format, extent) {
 
 const MOVING = 80
 const tidy = s => { const w = words(s).filter((x, i, a) => x !== a[i - 1]).join(' '), n = String(s).match(/(\d+)\D*$/)?.[1]; return w ? w[0].toUpperCase() + w.slice(1) + (n && +n && +n < 100 ? ' ' + +n : '') : '' }
+// Things of one kind keep the mark their maker gave them: King_B and King_W, Chair_A and Chair_B, Pawn_Body_W3.
+// A file that marks things only W and B means white and black.
+function marked(parts) {
+  const out = new Map(), groups = new Map()
+  parts.forEach((p, i) => {
+    const m = String(p.name).match(/^(.*[a-z].*?)[_ .-]([A-Za-z])(\d{0,2})$/), base = m && tidy(m[1])
+    if (!base) return
+    // "Pawn body" is the pawn.
+    const w = base.split(' '), end = w.length > 1 && PART.has(one(w.at(-1).toLowerCase())) ? w.slice(0, -1).join(' ') : base
+    ;(groups.get(end) ?? groups.set(end, []).get(end)).push({ i, letter: m[2].toUpperCase(), n: m[3] && +m[3] })
+  })
+  const letters = new Set([...groups.values()].flat().map(x => x.letter)), sides = letters.size === 2 && letters.has('W') && letters.has('B')
+  for (const [base, list] of groups) {
+    if (list.length < 2 || new Set(list.map(x => x.letter + x.n)).size < list.length || parts.some((p, i) => tidy(p.name) === base && !list.some(x => x.i === i))) continue
+    for (const { i, letter, n } of list) out.set(i, sides ? (letter === 'W' ? 'White ' : 'Black ') + base.toLowerCase() + (n ? ' ' + n : '') : base + ' ' + letter + n)
+  }
+  return out
+}
 // Decide for every part of the file. Sizes are in the file's own units.
 // unit is metres per unit of the file, or 'auto'. tick(done, total) may pause, so that a page stays alive.
 export async function decide(parts, format, unit = 'auto', tick) {
@@ -325,7 +343,7 @@ export async function decide(parts, format, unit = 'auto', tick) {
   // Many moving things make every run slow. Keep the ones we know, then the smaller ones.
   const first = parts.map((p, i) => ({ i, known: !!kindOf(p.name)?.size, long: Math.max(...p.size) })).sort((a, b) => b.known - a.known || a.long - b.long), rank = [], twins = new Map()
   let room = MOVING
-  const things = []
+  const things = [], own = marked(parts)
   for (const { i } of first) {
     await tick?.(things.length, parts.length)
     const part = parts[i], k = kindOf(part.name), size = part.size.map(v => v * u), long = Math.max(...size), S = sides(all)
@@ -346,7 +364,7 @@ export async function decide(parts, format, unit = 'auto', tick) {
       else { look(part); closedVolume(part); twins.set(key, { solid: part.solid, closed: part.closed, seen: part.seen }) }
     }
     const seen = why ? null : look(part)
-    let name = tidy(part.name) || (part.frame ? 'Room' : seen?.word ?? 'Scenery')
+    let name = own.get(i) || tidy(part.name) || (part.frame ? 'Room' : seen?.word ?? 'Scenery')
     const n = taken.get(name) ?? 0; taken.set(name, n + 1)
     if (n) name += ' ' + (n + 1)
     const vol = seen && (closedVolume(part) ?? part.solid.volume) * u ** 3

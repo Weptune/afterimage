@@ -50,8 +50,10 @@ const small=pos=>make('Ball',pos,{name:'Ball',size:[.1,.1,.1],mass:.05,dynamic:t
 for(const s of [1,2,4]){
   // Dropped into a bowl that is free to move, the ball stays inside. On a solid hull it would rest on top.
   const drop=extra=>run([small([0,.6,0]),thing('bowl','Bowl',[0,.071,0],extra)],'Finish within 5 cm of the bowl',[0,0,0],3,s)
-  assert.equal(drop({pieces:true}).score.pass,true,'ball stays in the bowl')
-  assert.equal(drop({}).score.pass,false,'the old solid shape cannot be filled')
+  // Its rim is at least 14 cm up.
+  const inside=drop({pieces:true}),above=drop({})
+  assert(inside.score.pass&&inside.score.finish[1]<.12,'ball stays in the bowl '+inside.score.finish)
+  assert(above.score.finish[1]>.14||!above.score.pass,'the old solid shape cannot be filled '+above.score.finish)
   // Rolled under a table without touching it.
   const under=extra=>run([small([-2,.051,0]),thing('table','Table',[0,.3776,0],extra)],'Travel at least 3 m without touching the table',[3,0,0],3,s)
   assert.equal(under({pieces:true}).score.pass,true,'there is space under the table')

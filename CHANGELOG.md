@@ -8,6 +8,7 @@ What changed for people who use Afterimage. The code is in [`sandbox/`](sandbox/
 
 - Open a model of a room, a table or a whole street, and Afterimage finds the separate things in it, decides which can move and holds the rest still. It works from names where there are any, and from shape where a scene arrives as one unnamed mesh.
 - Things that move keep their real shape. A cup can be filled, a ball can roll under a table, and a ball is round. Before, every moving model was a solid lump.
+- Small detailed things stand still. A real chess set opens with all 32 pieces standing and movable, named White king, Black pawn 3 and so on.
 - After opening, it says what it found, suggests goals that fit the scene and runs one with a click. If nothing is easy to throw, it adds a ball.
 - Sizes, weights and what can move are guesses. **Correct my guesses** sets one real size (the rest keeps its proportion), any weight, and what can move. It stays available under World.
 - "Get the ball into the bowl" works for hollow things in opened scenes, and still counts if the bowl was pushed along.

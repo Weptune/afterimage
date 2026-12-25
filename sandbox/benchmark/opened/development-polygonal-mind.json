@@ -1,22 +1,22 @@
 {
  "collection": "polygonal-mind",
- "made": "2026-12-25T12:07:31.387Z",
+ "made": "2026-12-25T12:49:57.686Z",
  "shape": [
   {
    "name": "Arm_Chair",
    "closed": true,
    "pieces": 16,
-   "iou": 0.608,
+   "iou": 0.6022,
    "hull": 0.2373,
-   "ms": 748
+   "ms": 1165
   },
   {
    "name": "Banana_Plant",
    "closed": true,
    "pieces": 16,
-   "iou": 0.2526,
+   "iou": 0.2513,
    "hull": 0.05434,
-   "ms": 684
+   "ms": 907
   },
   {
    "name": "Book",
@@ -24,15 +24,15 @@
    "pieces": 1,
    "iou": 0.9635,
    "hull": 0.9635,
-   "ms": 15
+   "ms": 30
   },
   {
    "name": "Camera",
    "closed": false,
    "pieces": 11,
-   "iou": 0.5385,
+   "iou": 0.5276,
    "hull": 0.1038,
-   "ms": 276
+   "ms": 544
   },
   {
    "name": "Carpet",
@@ -40,15 +40,15 @@
    "pieces": 1,
    "iou": 0.9845,
    "hull": 1,
-   "ms": 11
+   "ms": 36
   },
   {
    "name": "CoffeeMug",
    "closed": true,
    "pieces": 9,
-   "iou": 0.6341,
+   "iou": 0.6214,
    "hull": 0.2731,
-   "ms": 353
+   "ms": 463
   },
   {
    "name": "Curved_Pipe",
@@ -58,9 +58,9 @@
    "name": "End_Pipe",
    "closed": false,
    "pieces": 6,
-   "iou": 0.828,
+   "iou": 0.8189,
    "hull": 0.4804,
-   "ms": 404
+   "ms": 503
   },
   {
    "name": "Extractor",
@@ -72,7 +72,7 @@
    "pieces": 2,
    "iou": 0.4562,
    "hull": 0.4504,
-   "ms": 65
+   "ms": 81
   },
   {
    "name": "Lamp_Stand",
@@ -88,15 +88,15 @@
    "pieces": 16,
    "iou": 0.2632,
    "hull": 0.9343,
-   "ms": 246
+   "ms": 198
   },
   {
    "name": "Long_Chair",
    "closed": true,
    "pieces": 12,
-   "iou": 0.64,
+   "iou": 0.5763,
    "hull": 0.2235,
-   "ms": 418
+   "ms": 459
   },
   {
    "name": "Magazine_01",
@@ -104,7 +104,7 @@
    "pieces": 1,
    "iou": 0.9853,
    "hull": 0.9853,
-   "ms": 6
+   "ms": 17
   },
   {
    "name": "Magazine_02",
@@ -112,7 +112,7 @@
    "pieces": 1,
    "iou": 0.9853,
    "hull": 0.9853,
-   "ms": 6
+   "ms": 22
   },
   {
    "name": "Magazine_03",
@@ -120,7 +120,7 @@
    "pieces": 1,
    "iou": 0.9853,
    "hull": 0.9853,
-   "ms": 6
+   "ms": 12
   },
   {
    "name": "Magazine_04",
@@ -128,7 +128,7 @@
    "pieces": 1,
    "iou": 0.9853,
    "hull": 0.9853,
-   "ms": 6
+   "ms": 8
   },
   {
    "name": "Mesh_Mug",
@@ -142,9 +142,9 @@
    "name": "Paper_Ball",
    "closed": true,
    "pieces": 1,
-   "iou": 0.9118,
+   "iou": 0.9042,
    "hull": 0.902,
-   "ms": 32
+   "ms": 73
   },
   {
    "name": "Pencil",
@@ -152,7 +152,7 @@
    "pieces": 1,
    "iou": 0.7988,
    "hull": 0.8085,
-   "ms": 3
+   "ms": 11
   },
   {
    "name": "Platea",
@@ -180,7 +180,7 @@
    "pieces": 2,
    "iou": 0.8008,
    "hull": 0.8008,
-   "ms": 59
+   "ms": 60
   },
   {
    "name": "Pot_Plant",
@@ -188,7 +188,7 @@
    "pieces": 6,
    "iou": 0.8963,
    "hull": 0.5348,
-   "ms": 64
+   "ms": 84
   },
   {
    "name": "Seat",
@@ -196,7 +196,7 @@
    "pieces": 5,
    "iou": 0.8168,
    "hull": 0.293,
-   "ms": 427
+   "ms": 450
   },
   {
    "name": "Sofa",
@@ -204,7 +204,7 @@
    "pieces": 4,
    "iou": 0.838,
    "hull": 0.2521,
-   "ms": 272
+   "ms": 259
   },
   {
    "name": "Spectator_Chair",
@@ -212,7 +212,7 @@
    "pieces": 8,
    "iou": 0.283,
    "hull": 0.08338,
-   "ms": 271
+   "ms": 316
   },
   {
    "name": "Stage_Curtain_Invite",
@@ -224,15 +224,15 @@
    "pieces": 1,
    "iou": 1,
    "hull": 1,
-   "ms": 3
+   "ms": 7
   },
   {
    "name": "Stage_Floor",
    "closed": false,
    "pieces": 2,
-   "iou": 0.875,
+   "iou": 0.9321,
    "hull": 0,
-   "ms": 103
+   "ms": 123
   },
   {
    "name": "Stage_Full_Structure",
@@ -242,9 +242,9 @@
    "name": "Stage_Platform",
    "closed": false,
    "pieces": 1,
-   "iou": 0.9532,
+   "iou": 0.955,
    "hull": 0.9553,
-   "ms": 6
+   "ms": 8
   },
   {
    "name": "Stage_Structure_Back_Corridor",
@@ -276,7 +276,7 @@
    "pieces": 7,
    "iou": 0.9118,
    "hull": 0.3224,
-   "ms": 268
+   "ms": 282
   },
   {
    "name": "T_Pipe",
@@ -292,23 +292,23 @@
    "pieces": 4,
    "iou": 0.8345,
    "hull": 0.134,
-   "ms": 122
+   "ms": 119
   },
   {
    "name": "Table_Futuristic",
    "closed": false,
    "pieces": 4,
-   "iou": 0.3871,
+   "iou": 0.3737,
    "hull": 0.19,
-   "ms": 110
+   "ms": 102
   },
   {
    "name": "Table_Round_01",
    "closed": false,
    "pieces": 2,
-   "iou": 0.8757,
+   "iou": 0.9703,
    "hull": 0.288,
-   "ms": 88
+   "ms": 85
   },
   {
    "name": "Tablet",
@@ -316,23 +316,23 @@
    "pieces": 4,
    "iou": 0.8185,
    "hull": 0.3946,
-   "ms": 67
+   "ms": 61
   },
   {
    "name": "TheAvatarShow_Logo_Background",
    "closed": true,
    "pieces": 13,
-   "iou": 0.3648,
+   "iou": 0.3656,
    "hull": 0.2119,
-   "ms": 64
+   "ms": 190
   },
   {
    "name": "desk_bin",
    "closed": false,
    "pieces": 11,
-   "iou": 0.1734,
+   "iou": 0.1748,
    "hull": 0.09227,
-   "ms": 546
+   "ms": 521
   },
   {
    "name": "Arc",
@@ -352,45 +352,45 @@
    "pieces": 1,
    "iou": 0.01171,
    "hull": 0.01245,
-   "ms": 7
+   "ms": 6
   },
   {
    "name": "Crystal_Cluster",
    "closed": false,
    "pieces": 4,
-   "iou": 0.4207,
+   "iou": 0.4195,
    "hull": 0.298,
-   "ms": 185
+   "ms": 188
   },
   {
    "name": "Crystal_ClusterSurrounded",
    "closed": false,
    "pieces": 3,
-   "iou": 0.4003,
+   "iou": 0.396,
    "hull": 0.2495,
-   "ms": 237
+   "ms": 195
   },
   {
    "name": "Crystal_Small_01",
    "closed": false,
    "pieces": 1,
-   "iou": 0.03437,
+   "iou": 0.05247,
    "hull": 0.05549,
-   "ms": 8
+   "ms": 21
   },
   {
    "name": "Crystal_Small_02",
    "closed": true,
    "pieces": 1,
-   "iou": 0.03621,
+   "iou": 0.03568,
    "hull": 0.04284,
-   "ms": 15
+   "ms": 14
   },
   {
    "name": "Crystal_Small_03",
    "closed": true,
    "pieces": 1,
-   "iou": 0.02752,
+   "iou": 0.02908,
    "hull": 0.03093,
    "ms": 14
   },
@@ -398,9 +398,9 @@
    "name": "Crystal_Small_04",
    "closed": true,
    "pieces": 1,
-   "iou": 0.07264,
+   "iou": 0.07295,
    "hull": 0.07959,
-   "ms": 14
+   "ms": 17
   },
   {
    "name": "Dune_Sand",
@@ -408,7 +408,7 @@
    "pieces": 9,
    "iou": 0.145,
    "hull": 0.04662,
-   "ms": 134
+   "ms": 135
   },
   {
    "name": "Floor_Sand_Large",
@@ -416,7 +416,7 @@
    "pieces": 1,
    "iou": 0.7546,
    "hull": 0.7532,
-   "ms": 28
+   "ms": 12
   },
   {
    "name": "Floor_Sand_Medium",
@@ -424,7 +424,7 @@
    "pieces": 1,
    "iou": 0.7758,
    "hull": 0.7758,
-   "ms": 13
+   "ms": 12
   },
   {
    "name": "Floor_Sand_Small",
@@ -440,7 +440,7 @@
    "pieces": 1,
    "iou": 0.7546,
    "hull": 0.7532,
-   "ms": 12
+   "ms": 19
   },
   {
    "name": "Floor_Tiles_Medium",
@@ -448,7 +448,7 @@
    "pieces": 1,
    "iou": 0.6736,
    "hull": 0.674,
-   "ms": 13
+   "ms": 18
   },
   {
    "name": "Floor_Tiles_Small",
@@ -456,7 +456,7 @@
    "pieces": 1,
    "iou": 0.7801,
    "hull": 0.7801,
-   "ms": 15
+   "ms": 21
   },
   {
    "name": "FlowerPot_Large_01",
@@ -536,7 +536,7 @@
    "pieces": 16,
    "iou": 0.04167,
    "hull": 0.003472,
-   "ms": 156
+   "ms": 172
   },
   {
    "name": "Platform_Step",
@@ -576,7 +576,7 @@
    "pieces": 6,
    "iou": 0.4714,
    "hull": 0.124,
-   "ms": 297
+   "ms": 268
   },
   {
    "name": "SciFi_Capsule",
@@ -586,9 +586,9 @@
    "name": "SciFi_Drone",
    "closed": false,
    "pieces": 5,
-   "iou": 0.8704,
+   "iou": 0.8813,
    "hull": 0.5613,
-   "ms": 207
+   "ms": 251
   },
   {
    "name": "SciFi_GlassScreen",
@@ -608,15 +608,15 @@
    "pieces": 1,
    "iou": 0.007992,
    "hull": 0.007981,
-   "ms": 16
+   "ms": 14
   },
   {
    "name": "SciFi_Plug",
    "closed": false,
    "pieces": 5,
-   "iou": 0.3386,
+   "iou": 0.3359,
    "hull": 0.05446,
-   "ms": 389
+   "ms": 602
   },
   {
    "name": "SciFi_Stairs_16B",
@@ -626,9 +626,9 @@
    "name": "SciFi_Stairs_32",
    "closed": false,
    "pieces": 16,
-   "iou": 0.02976,
+   "iou": 0.04225,
    "hull": 0.01201,
-   "ms": 88
+   "ms": 95
   },
   {
    "name": "SciFi_Wall_Circle",
@@ -674,7 +674,7 @@
    "name": "Balloon_Interactible_Red",
    "closed": false,
    "pieces": 1,
-   "iou": 0.9347,
+   "iou": 0.9632,
    "hull": 0.9863,
    "ms": 7
   },
@@ -682,7 +682,7 @@
    "name": "Balloon_Interactible_Yellow",
    "closed": false,
    "pieces": 1,
-   "iou": 0.9347,
+   "iou": 0.9632,
    "hull": 0.9863,
    "ms": 7
   },
@@ -692,7 +692,7 @@
    "pieces": 1,
    "iou": 0.9738,
    "hull": 0.9738,
-   "ms": 23
+   "ms": 22
   },
   {
    "name": "Barrel_Beer_Mountain",
@@ -700,7 +700,7 @@
    "pieces": 2,
    "iou": 0.925,
    "hull": 0.8787,
-   "ms": 86
+   "ms": 90
   },
   {
    "name": "Beer",
@@ -714,9 +714,9 @@
    "name": "BoardCutout",
    "closed": true,
    "pieces": 2,
-   "iou": 0.62,
+   "iou": 0.6118,
    "hull": 0.08744,
-   "ms": 90
+   "ms": 162
   },
   {
    "name": "Booth_Food01",
@@ -730,25 +730,25 @@
    "name": "Booth_Pretzelgame",
    "closed": false,
    "pieces": 16,
-   "iou": 0.4572,
+   "iou": 0.4596,
    "hull": 0.1955,
-   "ms": 1343
+   "ms": 1123
   },
   {
    "name": "Booth_Wearables",
    "closed": false,
    "pieces": 16,
-   "iou": 0.4323,
+   "iou": 0.4371,
    "hull": 0.1852,
-   "ms": 623
+   "ms": 692
   },
   {
    "name": "Cart",
    "closed": false,
    "pieces": 10,
-   "iou": 0.9675,
+   "iou": 0.9677,
    "hull": 0.5544,
-   "ms": 249
+   "ms": 263
   },
   {
    "name": "CenterPlatform",
@@ -756,7 +756,7 @@
    "pieces": 16,
    "iou": 0.7658,
    "hull": 0.08871,
-   "ms": 275
+   "ms": 225
   },
   {
    "name": "Coin_PolygonalMind",
@@ -774,17 +774,17 @@
    "name": "FairSecondaryEntrance",
    "closed": false,
    "pieces": 4,
-   "iou": 0.5198,
+   "iou": 0.5237,
    "hull": 0.1341,
-   "ms": 158
+   "ms": 165
   },
   {
    "name": "Fair_Entry",
    "closed": false,
    "pieces": 7,
-   "iou": 0.5434,
+   "iou": 0.542,
    "hull": 0.2073,
-   "ms": 243
+   "ms": 226
   },
   {
    "name": "Fair_Flags_Line",
@@ -792,7 +792,7 @@
    "pieces": 5,
    "iou": 0.2154,
    "hull": 0.0507,
-   "ms": 94
+   "ms": 169
   },
   {
    "name": "Floor",
@@ -808,15 +808,15 @@
    "pieces": 1,
    "iou": 0.8574,
    "hull": 0.8574,
-   "ms": 13
+   "ms": 12
   },
   {
    "name": "Pants",
    "closed": false,
    "pieces": 10,
-   "iou": 0.7864,
+   "iou": 0.7866,
    "hull": 0.3825,
-   "ms": 289
+   "ms": 292
   },
   {
    "name": "Path",
@@ -828,23 +828,23 @@
    "pieces": 16,
    "iou": 0.6736,
    "hull": 0.3576,
-   "ms": 343
+   "ms": 351
   },
   {
    "name": "Roof",
    "closed": false,
    "pieces": 13,
-   "iou": 0.2943,
+   "iou": 0.3142,
    "hull": 0.03848,
-   "ms": 1384
+   "ms": 1401
   },
   {
    "name": "Sausage",
    "closed": false,
    "pieces": 1,
-   "iou": 0.8068,
+   "iou": 0.8454,
    "hull": 0.8678,
-   "ms": 4
+   "ms": 9
   },
   {
    "name": "SignPost",
@@ -856,7 +856,7 @@
    "pieces": 2,
    "iou": 0.9669,
    "hull": 0.8985,
-   "ms": 56
+   "ms": 53
   },
   {
    "name": "SmallBarrel_Art",
@@ -864,7 +864,7 @@
    "pieces": 1,
    "iou": 0.9491,
    "hull": 0.9491,
-   "ms": 23
+   "ms": 26
   },
   {
    "name": "Speaker",
@@ -880,15 +880,15 @@
    "pieces": 5,
    "iou": 0.9934,
    "hull": 0.4867,
-   "ms": 67
+   "ms": 77
   },
   {
    "name": "StageBackground",
    "closed": false,
    "pieces": 6,
-   "iou": 0.4022,
+   "iou": 0.3935,
    "hull": 0.2114,
-   "ms": 187
+   "ms": 165
   },
   {
    "name": "Tabern",
@@ -902,9 +902,9 @@
    "name": "Table_Dinner",
    "closed": false,
    "pieces": 1,
-   "iou": 0.8058,
+   "iou": 0.8042,
    "hull": 0.8055,
-   "ms": 17
+   "ms": 19
   },
   {
    "name": "WoodPlatform",
@@ -912,7 +912,7 @@
    "pieces": 1,
    "iou": 0.9726,
    "hull": 0.9726,
-   "ms": 32
+   "ms": 21
   }
  ],
  "size": [],
@@ -923,7 +923,7 @@
    "right": 2,
    "found": 2,
    "wrong": [],
-   "ms": 15
+   "ms": 23
   },
   {
    "name": "table_1",
@@ -931,7 +931,7 @@
    "right": 2,
    "found": 2,
    "wrong": [],
-   "ms": 9
+   "ms": 14
   },
   {
    "name": "table_2",
@@ -939,7 +939,7 @@
    "right": 5,
    "found": 5,
    "wrong": [],
-   "ms": 96
+   "ms": 157
   },
   {
    "name": "table_3",
@@ -947,7 +947,7 @@
    "right": 7,
    "found": 7,
    "wrong": [],
-   "ms": 39
+   "ms": 58
   },
   {
    "name": "table_4",
@@ -959,7 +959,7 @@
     "Signbook",
     "Signbook"
    ],
-   "ms": 268
+   "ms": 293
   },
   {
    "name": "table_5",
@@ -967,7 +967,7 @@
    "right": 2,
    "found": 2,
    "wrong": [],
-   "ms": 3
+   "ms": 12
   },
   {
    "name": "table_6",
@@ -986,7 +986,29 @@
     "Table_Dinner",
     "Signbook"
    ],
-   "ms": 627
+   "ms": 648
+  }
+ ],
+ "stand": [
+  {
+   "scene": "table_4",
+   "name": "Signbook",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "Signbook",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "Book",
+   "free": true
+  },
+  {
+   "scene": "table_7",
+   "name": "Lamp_Stand",
+   "free": true
   }
  ],
  "goals": [
@@ -1004,11 +1026,11 @@
     5,
     0.238
    ],
-   "ms": 172
+   "ms": 140
   },
   {
    "scene": "table_1",
-   "openMs": 134,
+   "openMs": 172,
    "moves": 2,
    "goal": "Hit the table lamp",
    "solved": true,
@@ -1020,11 +1042,11 @@
     5,
     0.238
    ],
-   "ms": 101
+   "ms": 114
   },
   {
    "scene": "table_2",
-   "openMs": 1385,
+   "openMs": 1193,
    "moves": 2,
    "goal": "Hit the desk bin",
    "solved": true,
@@ -1036,11 +1058,11 @@
     5,
     -0.582
    ],
-   "ms": 221
+   "ms": 284
   },
   {
    "scene": "table_3",
-   "openMs": 787,
+   "openMs": 696,
    "moves": 7,
    "goal": "Knock the book off the table futuristic",
    "solved": false,
@@ -1048,11 +1070,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5273
+   "ms": 5960
   },
   {
    "scene": "table_3",
-   "openMs": 787,
+   "openMs": 696,
    "moves": 7,
    "goal": "Hit the pot without touching the table futuristic",
    "solved": true,
@@ -1064,11 +1086,11 @@
     6,
     0.055
    ],
-   "ms": 3309
+   "ms": 3375
   },
   {
    "scene": "table_3",
-   "openMs": 787,
+   "openMs": 696,
    "moves": 7,
    "goal": "Hit the table futuristic",
    "solved": true,
@@ -1080,11 +1102,11 @@
     5,
     0
    ],
-   "ms": 390
+   "ms": 496
   },
   {
    "scene": "table_3",
-   "openMs": 787,
+   "openMs": 696,
    "moves": 7,
    "goal": "Hit the book",
    "solved": true,
@@ -1096,11 +1118,11 @@
     5,
     -0.289
    ],
-   "ms": 374
+   "ms": 489
   },
   {
    "scene": "table_3",
-   "openMs": 787,
+   "openMs": 696,
    "moves": 7,
    "goal": "Hit the book 1",
    "solved": true,
@@ -1112,11 +1134,11 @@
     5,
     -0.207
    ],
-   "ms": 418
+   "ms": 415
   },
   {
    "scene": "table_4",
-   "openMs": 281,
+   "openMs": 225,
    "moves": 4,
    "goal": "Hit the table dinner",
    "solved": true,
@@ -1128,11 +1150,11 @@
     5,
     0.99
    ],
-   "ms": 373
+   "ms": 337
   },
   {
    "scene": "table_4",
-   "openMs": 281,
+   "openMs": 225,
    "moves": 4,
    "goal": "Hit the signbook",
    "solved": true,
@@ -1144,11 +1166,11 @@
     5,
     0.652
    ],
-   "ms": 207
+   "ms": 171
   },
   {
    "scene": "table_4",
-   "openMs": 281,
+   "openMs": 225,
    "moves": 4,
    "goal": "Hit the signbook 1",
    "solved": true,
@@ -1160,11 +1182,11 @@
     3.287,
     5.249
    ],
-   "ms": 276
+   "ms": 277
   },
   {
    "scene": "table_5",
-   "openMs": 124,
+   "openMs": 122,
    "moves": 2,
    "goal": "Hit the table lamp",
    "solved": true,
@@ -1176,11 +1198,11 @@
     5,
     0.238
    ],
-   "ms": 71
+   "ms": 77
   },
   {
    "scene": "table_6",
-   "openMs": 128,
+   "openMs": 165,
    "moves": 2,
    "goal": "Hit the table lamp",
    "solved": true,
@@ -1192,11 +1214,11 @@
     5,
     0.238
    ],
-   "ms": 71
+   "ms": 75
   },
   {
    "scene": "table_7",
-   "openMs": 949,
+   "openMs": 1016,
    "moves": 5,
    "goal": "Knock the book off the table dinner",
    "solved": false,
@@ -1204,11 +1226,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 4111
+   "ms": 5633
   },
   {
    "scene": "table_7",
-   "openMs": 949,
+   "openMs": 1016,
    "moves": 5,
    "goal": "Hit the signbook without touching the table dinner",
    "solved": true,
@@ -1220,11 +1242,11 @@
     3.105,
     -0.734
    ],
-   "ms": 355
+   "ms": 683
   },
   {
    "scene": "table_7",
-   "openMs": 949,
+   "openMs": 1016,
    "moves": 5,
    "goal": "Hit the table dinner",
    "solved": true,
@@ -1236,11 +1258,11 @@
     0,
     0.329
    ],
-   "ms": 280
+   "ms": 423
   },
   {
    "scene": "table_7",
-   "openMs": 949,
+   "openMs": 1016,
    "moves": 5,
    "goal": "Hit the signbook",
    "solved": true,
@@ -1252,11 +1274,11 @@
     5,
     -0.169
    ],
-   "ms": 213
+   "ms": 273
   },
   {
    "scene": "table_7",
-   "openMs": 949,
+   "openMs": 1016,
    "moves": 5,
    "goal": "Hit the book",
    "solved": true,
@@ -1268,13 +1290,13 @@
     3.174,
     1.361
    ],
-   "ms": 785
+   "ms": 769
   }
  ],
  "hard": [
   {
    "scene": "table_0",
-   "openMs": 166,
+   "openMs": 135,
    "moves": 2,
    "goal": "Finish within 15 cm of the table lamp",
    "solved": true,
@@ -1286,11 +1308,11 @@
     5,
     0.08
    ],
-   "ms": 142
+   "ms": 150
   },
   {
    "scene": "table_0",
-   "openMs": 166,
+   "openMs": 135,
    "moves": 2,
    "goal": "Hit the table lamp within 1 second",
    "solved": true,
@@ -1302,11 +1324,11 @@
     1.728,
     0.871
    ],
-   "ms": 73
+   "ms": 53
   },
   {
    "scene": "table_0",
-   "openMs": 166,
+   "openMs": 135,
    "moves": 2,
    "goal": "Stop on the table lamp",
    "solved": false,
@@ -1314,11 +1336,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 1126
+   "ms": 993
   },
   {
    "scene": "table_1",
-   "openMs": 132,
+   "openMs": 128,
    "moves": 2,
    "goal": "Finish within 15 cm of the table lamp",
    "solved": true,
@@ -1330,11 +1352,11 @@
     5,
     0.08
    ],
-   "ms": 138
+   "ms": 145
   },
   {
    "scene": "table_1",
-   "openMs": 132,
+   "openMs": 128,
    "moves": 2,
    "goal": "Hit the table lamp within 1 second",
    "solved": true,
@@ -1350,7 +1372,7 @@
   },
   {
    "scene": "table_1",
-   "openMs": 132,
+   "openMs": 128,
    "moves": 2,
    "goal": "Stop on the table lamp",
    "solved": false,
@@ -1358,11 +1380,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 1117
+   "ms": 1057
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Hit the desk bin without touching the coffee mug 1",
    "solved": true,
@@ -1374,11 +1396,11 @@
     0,
     -1.414
    ],
-   "ms": 181
+   "ms": 300
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Hit the coffee mug 1 and the coffee mug",
    "solved": true,
@@ -1390,11 +1412,11 @@
     4.196,
     -0.918
    ],
-   "ms": 2198
+   "ms": 2743
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Finish within 30 cm of the desk bin without touching the table lamp",
    "solved": true,
@@ -1406,23 +1428,23 @@
     0,
     -1.414
    ],
-   "ms": 225
+   "ms": 249
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Finish within 15 cm of the coffee mug",
    "solved": false,
    "by": "planner",
    "tries": 128,
-   "passed": 1,
-   "why": "none held at all rates",
-   "ms": 3560
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3927
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Hit the desk bin within 1 second",
    "solved": true,
@@ -1434,23 +1456,23 @@
     2.492,
     -1.89
    ],
-   "ms": 185
+   "ms": 214
   },
   {
    "scene": "table_2",
-   "openMs": 1372,
+   "openMs": 1335,
    "moves": 2,
    "goal": "Stop on the coffee mug 1",
    "solved": false,
    "by": "planner",
    "tries": 128,
-   "passed": 0,
-   "why": "no launch worked",
-   "ms": 3672
+   "passed": 1,
+   "why": "none held at all rates",
+   "ms": 3492
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Hit the coffee mug without touching the book 1",
    "solved": true,
@@ -1462,59 +1484,59 @@
     5,
     0.162
    ],
-   "ms": 380
+   "ms": 502
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Hit the pot and the coffee mug",
    "solved": true,
    "by": "planner",
-   "tries": 3,
-   "passed": 1,
+   "tries": 58,
+   "passed": 2,
    "vel": [
-    -0.716,
-    5.749,
-    0.162
+    -1.61,
+    4.801,
+    0.258
    ],
-   "ms": 465
+   "ms": 2884
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Finish within 30 cm of the book without touching the pot",
    "solved": true,
    "by": "planner",
-   "tries": 18,
-   "passed": 2,
+   "tries": 5,
+   "passed": 1,
    "vel": [
-    -0.542,
-    5,
-    -0.163
+    -0.999,
+    3.6,
+    0.052
    ],
-   "ms": 1178
+   "ms": 625
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Finish within 15 cm of the coffee mug",
    "solved": true,
    "by": "planner",
    "tries": 34,
-   "passed": 2,
+   "passed": 1,
    "vel": [
     -0.522,
     5,
     0.118
    ],
-   "ms": 1640
+   "ms": 1530
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Hit the pot within 1 second",
    "solved": true,
@@ -1526,11 +1548,11 @@
     4.832,
     0.255
    ],
-   "ms": 503
+   "ms": 544
   },
   {
    "scene": "table_3",
-   "openMs": 772,
+   "openMs": 771,
    "moves": 7,
    "goal": "Stop on the book 1",
    "solved": false,
@@ -1538,11 +1560,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5463
+   "ms": 6588
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Hit the table dinner without touching the signbook 1",
    "solved": true,
@@ -1554,11 +1576,11 @@
     5,
     0.99
    ],
-   "ms": 379
+   "ms": 381
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Hit the signbook and the table dinner",
    "solved": true,
@@ -1570,11 +1592,11 @@
     5,
     0.652
    ],
-   "ms": 212
+   "ms": 220
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Finish within 30 cm of the pot without touching the signbook 1",
    "solved": true,
@@ -1586,11 +1608,11 @@
     5,
     0.486
    ],
-   "ms": 553
+   "ms": 755
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Finish within 15 cm of the signbook 1",
    "solved": false,
@@ -1598,11 +1620,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3283
+   "ms": 4815
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Hit the table dinner within 1 second",
    "solved": true,
@@ -1614,11 +1636,11 @@
     2.094,
     2.84
    ],
-   "ms": 167
+   "ms": 262
   },
   {
    "scene": "table_4",
-   "openMs": 231,
+   "openMs": 234,
    "moves": 4,
    "goal": "Stop on the pot plant",
    "solved": false,
@@ -1626,7 +1648,7 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 3183
+   "ms": 4793
   },
   {
    "scene": "table_5",
@@ -1642,7 +1664,7 @@
     5,
     0.08
    ],
-   "ms": 134
+   "ms": 144
   },
   {
    "scene": "table_5",
@@ -1658,7 +1680,7 @@
     1.728,
     0.871
    ],
-   "ms": 68
+   "ms": 70
   },
   {
    "scene": "table_5",
@@ -1670,11 +1692,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 1076
+   "ms": 1226
   },
   {
    "scene": "table_6",
-   "openMs": 104,
+   "openMs": 120,
    "moves": 2,
    "goal": "Finish within 15 cm of the table lamp",
    "solved": true,
@@ -1686,11 +1708,11 @@
     5,
     0.08
    ],
-   "ms": 108
+   "ms": 143
   },
   {
    "scene": "table_6",
-   "openMs": 104,
+   "openMs": 120,
    "moves": 2,
    "goal": "Hit the table lamp within 1 second",
    "solved": true,
@@ -1702,11 +1724,11 @@
     1.728,
     0.871
    ],
-   "ms": 55
+   "ms": 67
   },
   {
    "scene": "table_6",
-   "openMs": 104,
+   "openMs": 120,
    "moves": 2,
    "goal": "Stop on the table lamp",
    "solved": false,
@@ -1714,11 +1736,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 871
+   "ms": 1132
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Hit the table dinner without touching the lamp stand",
    "solved": true,
@@ -1730,27 +1752,27 @@
     0,
     0.329
    ],
-   "ms": 367
+   "ms": 374
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Hit the flower pot small 2 and the flower pot small 3",
    "solved": true,
    "by": "planner",
    "tries": 27,
-   "passed": 1,
+   "passed": 2,
    "vel": [
     -3.093,
     3.503,
     0.097
    ],
-   "ms": 1335
+   "ms": 1404
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Finish within 30 cm of the flower pot small 2 without touching the table dinner",
    "solved": true,
@@ -1762,11 +1784,11 @@
     5,
     0.058
    ],
-   "ms": 2347
+   "ms": 2705
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Finish within 15 cm of the book",
    "solved": false,
@@ -1774,11 +1796,11 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5136
+   "ms": 6088
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Hit the table dinner within 1 second",
    "solved": true,
@@ -1790,11 +1812,11 @@
     2.055,
     0.66
    ],
-   "ms": 348
+   "ms": 209
   },
   {
    "scene": "table_7",
-   "openMs": 910,
+   "openMs": 975,
    "moves": 5,
    "goal": "Stop on the book",
    "solved": false,
@@ -1802,7 +1824,7 @@
    "tries": 128,
    "passed": 0,
    "why": "no launch worked",
-   "ms": 5462
+   "ms": 4129
   }
  ]
 }

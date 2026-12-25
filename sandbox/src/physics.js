@@ -1,5 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
-import { boxed, convexPieces, isBox, isRound, lighter } from './solids.js'
+import { convexPieces, isBox, isRound, lighter, plain } from './solids.js'
 
 export const initPhysics = () => R.init()
 export const rad = Math.PI / 180
@@ -18,6 +18,15 @@ export function configurePhysics(world,hz=120){
   p.predictionDistance=.0001
 }
 
+// A hull with a thin rounded skin, at most 2 mm, inside the same outline. Sharp ones do not stand still on a mesh.
+function skinned(p) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+  p.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v) })
+  const half = hi.map((v, k) => (v - lo[k]) / 2), r = Math.min(.002, .05 * Math.min(...half) * 2)
+  if (!(r > 1e-5)) return R.ColliderDesc.convexHull(p)
+  return R.ColliderDesc.roundConvexHull(p.map((v, i) => { const k = i % 3, c = (lo[k] + hi[k]) / 2; return c + (v - c) * (1 - r / half[k]) }), r) ?? R.ColliderDesc.convexHull(p)
+}
+
 // An imported object can keep its real shape when it moves: a ball is round, and a cup is several convex
 // pieces, so that it stays open.
 // Every other object has one shape.
@@ -26,21 +35,26 @@ export function colliders(item, asset) {
   if (asset && item.pieces) {
     if (asset.round ??= isRound(asset)) return [R.ColliderDesc.ball(Math.max(...item.size) / 2)]
     const { pieces } = asset.solid ??= convexPieces(asset.vertices, asset.indices)
-    const k = item.size.map((v, i) => v / asset.size[i]), boxes = asset.solid.boxes ??= pieces.map(boxed)
-    const shapes = pieces.map((p, n) => boxes[n]
-      ? R.ColliderDesc.cuboid(...boxes[n].half.map((v, i) => Math.max(1e-4, v * k[i]))).setTranslation(...boxes[n].center.map((v, i) => v * k[i]))
-      : R.ColliderDesc.convexHull(p.map((v, i) => v * k[i % 3]))).filter(Boolean)
+    const k = item.size.map((v, i) => v / asset.size[i]), simple = asset.solid.simple ??= pieces.map((p, n) => plain(p, asset.solid.hefts[n].volume))
+    const shapes = pieces.map((p, n) => {
+      const s = simple[n], [a, b] = [0, 1, 2].filter(i => i !== s?.axis)
+      if (!s || s.axis !== undefined && Math.abs(k[a] - k[b]) > .02 * k[a]) return skinned(p.map((v, i) => v * k[i % 3]))
+      const half = s.half.map((v, i) => Math.max(1e-4, v * k[i])), t = Math.SQRT1_2
+      const shape = s.axis === undefined ? R.ColliderDesc.cuboid(...half) : R.ColliderDesc.cylinder(half[s.axis], (half[a] + half[b]) / 2)
+      if (s.axis === 0) shape.setRotation({ x: 0, y: 0, z: t, w: t }); else if (s.axis === 2) shape.setRotation({ x: t, y: 0, z: 0, w: t })
+      return shape.setTranslation(...s.center.map((v, i) => v * k[i]))
+    }).filter(Boolean)
     if (shapes.length) return shapes
   }
   return [collider(item, asset)]
 }
 // Share the mass by volume, so the balance point is where the material is.
 function attach(world, item, asset, body) {
-  const shapes = colliders(item, asset), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.boxes && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
+  const shapes = colliders(item, asset), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.simple && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
   const total = parts?.reduce((n, p) => n + p.volume, 0)
   shapes.forEach((s, n) => {
-    // Boxes already have the right balance point.
-    if (total > 0 && asset.solid.boxes[n]) s.setMass(Math.max(1e-7, item.mass * parts[n].volume / total))
+    // Boxes and cylinders already have the right balance point.
+    if (total > 0 && asset.solid.simple[n]) s.setMass(Math.max(1e-7, item.mass * parts[n].volume / total))
     else if (total > 0) {
       const k = item.size.map((v, i) => v / asset.size[i]), mass = Math.max(1e-7, item.mass * parts[n].volume / total), c = parts[n].center.map((v, i) => v * k[i]), p = asset.solid.pieces[n]
       const e = [0, 1, 2].map(a => { let lo = Infinity, hi = -Infinity; for (let i = a; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]) } return ((hi - lo) * k[a]) ** 2 })

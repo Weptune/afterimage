@@ -99,16 +99,25 @@ function simplify(vertices, indices, cell) {
     const [a, b, c] = [...t].sort((x, y) => x - y), k = a * n * n + b * n + c
     if (!seen.has(k)) { seen.add(k); out.push(...t) }
   }
-  return { vertices: Float32Array.from(sum.flatMap(q => [q[0] / q[3], q[1] / q[3], q[2] / q[3]])), indices: Uint32Array.from(out) }
+  return { vertices: Float32Array.from(sum.flatMap(q => [q[0] / q[3], q[1] / q[3], q[2] / q[3]])), indices: Uint32Array.from(out), of }
 }
 
 // Contacts get slow with many corners. Keep the outermost one in each of about 40 directions.
-const AROUND = Array.from({ length: 42 }, (_, i) => { const y = 1 - 2 * (i + .5) / 42, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)] })
-const fewer = corners => corners.length <= 42 ? corners : [...new Set([...AROUND, [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => {
-  let best = null, far = -Infinity
-  for (const c of corners) { const d = c.x * x + c.y * y + c.z * z; if (d > far) { far = d; best = c } }
-  return best
-}))]
+const AROUND = [...Array.from({ length: 42 }, (_, i) => { const y = 1 - 2 * (i + .5) / 42, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)] }),
+  // Almost straight up and down, for the corners of a flat top or bottom, where things stand.
+  ...[-1, 1].flatMap(y => Array.from({ length: 12 }, (_, i) => [.03 * Math.cos(i * Math.PI / 6 + .1), y, .03 * Math.sin(i * Math.PI / 6 + .1)])),
+  ...[-1, 0, 1].flatMap(x => [-1, 0, 1].flatMap(y => [-1, 0, 1].map(z => [x, y, z]))).filter(d => d.some(Boolean))]
+// Points are [x, y, z]. Directions follow the proportions of the piece, or a wide flat board loses a corner of its top.
+function outer(points) {
+  const lo = [0, 1, 2].map(k => points.reduce((m, p) => Math.min(m, p[k]), Infinity)), w = [0, 1, 2].map(k => 1 / Math.max(1e-9, points.reduce((m, p) => Math.max(m, p[k]), -Infinity) - lo[k])), out = new Set()
+  for (const [x, y, z] of AROUND) {
+    const a = x * w[0], b = y * w[1], c = z * w[2]; let best = null, far = -Infinity
+    for (const p of points) { const d = p[0] * a + p[1] * b + p[2] * c; if (d > far) { far = d; best = p } }
+    out.add(best)
+  }
+  return [...out]
+}
+const fewer = corners => { const p = corners.map(c => [c.x, c.y, c.z]); return p.length <= 42 ? p : outer(p) }
 
 // Scanned bottoms are slightly uneven, and a shape on three bumps rocks and falls. Give the lowest part a flat
 // base with the outline of everything near the bottom.
@@ -137,17 +146,16 @@ function tidy(points, long) {
   for (const p of points) if (!out.some(q => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < .004 * long)) out.push(p)
   return new Float32Array(out.flat())
 }
-// The middle and half sides of a piece whose corners are all corners of the box around it, or null.
-export function boxed(p) {
+// The physics engine finds contacts between two loose convex shapes badly when they are small: a chess piece on
+// a board tips over by itself. Between a box or a cylinder and anything else it does not. So a piece that is
+// nearly one of those becomes one. Returns {center, half}, with axis for a cylinder, or null.
+export function plain(p, volume) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
   for (let i = 0; i < p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], p[i]); hi[i % 3] = Math.max(hi[i % 3], p[i]) }
-  const near = .006 * Math.max(...hi.map((v, k) => v - lo[k])), hit = new Set()
-  for (let i = 0; i < p.length; i += 3) {
-    let id = 0
-    for (let k = 0; k < 3; k++) { if (p[i + k] - lo[k] < near) continue; if (hi[k] - p[i + k] < near) id += 1 << k; else return null }
-    hit.add(id)
-  }
-  return hit.size === 8 ? { center: lo.map((v, k) => (v + hi[k]) / 2), half: lo.map((v, k) => (hi[k] - v) / 2) } : null
+  const size = hi.map((v, k) => v - lo[k]), all = size[0] * size[1] * size[2], shape = { center: lo.map((v, k) => (v + hi[k]) / 2), half: size.map(v => v / 2) }
+  if (volume > .93 * all) return shape
+  const axis = [1, 0, 2].find(k => { const [a, b] = [0, 1, 2].filter(j => j !== k).map(j => size[j]); return Math.abs(a - b) < .03 * a })
+  return axis !== undefined && volume > .93 * Math.PI / 4 * all && volume < 1.04 * Math.PI / 4 * all ? { ...shape, axis } : null
 }
 
 // A lighter copy of detailed scenery, for collisions only. Anything resting on many tiny triangles is slow.
@@ -200,13 +208,14 @@ function parted(tris, long, most, points) {
 // wrongly filled in. Returns {pieces: [Float32Array], filled, volume}: filled is that share, and volume an
 // estimate of the solid part in the same units cubed.
 export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit = MAX_PIECES } = {}) {
+  const full = vertices; let to = null // every corner of the model, and which corner of the thinned model stands for it
   if (indices.length > 6e3) {
     const a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity]
     vertices.forEach((v, i) => { a[i % 3] = Math.min(a[i % 3], v); b[i % 3] = Math.max(b[i % 3], v) })
     const long = Math.max(...b.map((v, k) => v - a[k]))
     if (long > 0) for (const n of [90, 60, 40, 30]) {
       const less = simplify(vertices, indices, long / n)
-      if (less.indices.length) ({ vertices, indices } = less)
+      if (less.indices.length) { to = to ? to.map(i => less.of[i]) : less.of; ({ vertices, indices } = less) }
       if (indices.length <= 6e3) break
     }
   }
@@ -222,7 +231,7 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   // Points a little apart keep a flat face from failing as a hull.
   const points = polys => { const seen = new Map(); for (const p of polys) for (const q of p) { const key = q.map(v => Math.round(v / long * 5e3)).join(); if (!seen.has(key)) seen.set(key, new Vector3(...q)) } return [...seen.values()] }
   const { open, h, kept, clear } = voxels(tris, lo, size, grid), cell = h ** 3
-  const make = (polys, near) => {
+  const make = (polys, near, from = {}) => {
     const hull = hullOf(points(polys))
     if (!hull) return null
     // Open cells well inside the hull are space that this piece would wrongly fill.
@@ -245,7 +254,7 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
         if (id !== false) seen.set(id, p)
       }
     }
-    return { polys, hull, near: wrong, wrong: [...wrong, ...seen.values()] }
+    return { polys, hull, near: wrong, wrong: [...wrong, ...seen.values()], isle: from.isle, lo: from.lo ?? [-Infinity, -Infinity, -Infinity], hi: from.hi ?? [Infinity, Infinity, Infinity] }
   }
   const first = make(tris, open)
   if (!first) return { pieces: [], filled: 0, volume: 0 }
@@ -266,7 +275,8 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
         if (at - a < .4 * h || b - at < .4 * h) continue
         const halves = [-1, 1].map(side => {
           const polys = part.polys.map(p => clip(p, axis, at, side)).filter(p => p.length > 2)
-          return polys.length ? make(polys, part.near.filter(p => (p[axis] - at) * side >= 0)) : undefined
+          const from = { isle: part.isle, lo: [...part.lo], hi: [...part.hi] }; from[side < 0 ? 'hi' : 'lo'][axis] = at
+          return polys.length ? make(polys, part.near.filter(p => (p[axis] - at) * side >= 0), from) : undefined
         })
         if (halves.includes(null)) continue
         const kids = halves.filter(Boolean), rest = kids.reduce((n, p) => n + p.wrong.length, 0)
@@ -281,12 +291,27 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   }
   let { done, left, solid } = refine([first])
   // The parts it was modelled in, kept when they hug the model more closely.
-  const own = done.length > 1 && parted(tris, long, limit, points), parts = own ? own.map(q => make(q.polys, open)) : [null]
+  const own = done.length > 1 && parted(tris, long, limit, points), parts = own ? own.map(q => make(q.polys, open, { isle: to && new Set(q.polys.flat().map(p => p.join())) })) : [null]
   if (!parts.includes(null)) { const other = refine(parts); if (other.solid < .97 * solid) ({ done, left } = other) }
+  // Thinning moves corners inwards by a few millimetres, enough to make a flat top uneven and tip what stands on
+  // it. So the cuts come from the thinned model, and the outline of each piece from the real corners.
+  if (to) {
+    const name = Array.from({ length: vertices.length / 3 }, (_, i) => V(i).join())
+    for (const p of done) {
+      const near = p.hull.corners.map(c => [c.x, c.y, c.z])
+      for (let i = 0; i < full.length; i += 3) {
+        if (full[i] < p.lo[0] || full[i] > p.hi[0] || full[i + 1] < p.lo[1] || full[i + 1] > p.hi[1] || full[i + 2] < p.lo[2] || full[i + 2] > p.hi[2]) continue
+        if (!p.isle || p.isle.has(name[to[i / 3]])) near.push([full[i], full[i + 1], full[i + 2]])
+      }
+      const hull = hullOf(outer(near).map(c => new Vector3(...c)))
+      if (hull) p.hull = hull
+    }
+    for (let i = 0; i < full.length; i++) { lo[i % 3] = Math.min(lo[i % 3], full[i]); size[i % 3] = Math.max(size[i % 3], full[i] - lo[i % 3]) }
+  }
   const now = left + done.reduce((n, p) => n + p.wrong.length, 0)
   return {
     pieces: done.map(p => {
-      const base = based(p.hull.corners, lo[1], size[1]), rest = fewer(p.hull.corners).map(c => [c.x, c.y, c.z])
+      const base = based(p.hull.corners, lo[1], size[1]), rest = fewer(p.hull.corners)
       return tidy([...(base ?? []), ...base ? rest.filter(c => c[1] >= lo[1] + .025 * size[1]) : rest], long)
     }),
     hefts: done.map(p => heft(p.hull)),

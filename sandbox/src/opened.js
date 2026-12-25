@@ -18,14 +18,17 @@ export function ballFor(scene) {
   const cups = scene.items.filter(o => o.cavity).map(o => Math.min(1.3 * o.cavity[0] * o.size[0], 1.3 * o.cavity[2] * o.size[2], 1.3 * (.5 - o.cavity[1]) * o.size[1])).filter(v => v >= .04)
   const boxes = scene.items.map(o => ({ o, b: worldAABB(o) })), lo = [0, 1, 2].map(k => Math.min(...boxes.map(x => x.b.min[k]))), hi = [0, 1, 2].map(k => Math.max(...boxes.map(x => x.b.max[k])))
   const S = hi.map((v, k) => v - lo[k]), ground = boxes.filter(({ o }) => flat(o, 0, S) && flat(o, 2, S) && o.size[1] < .15 * Math.max(S[0], S[2]) && !o.dynamic && o.pos[1] < lo[1] + .3 * S[1])
-  const top = Math.max(0, ...ground.map(g => g.b.max[1])), d = Number(Math.min(.2, ...cups.length ? [Math.max(...cups)] : []).toPrecision(2)), movers = boxes.filter(x => x.o.dynamic), mid = movers.length ? [0, 2].map(k => movers.reduce((n, m) => n + m.o.pos[k], 0) / movers.length) : [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2]
+  // And no larger than the things around it: a football is no use on a chess board.
+  const movers = boxes.filter(x => x.o.dynamic), sizes = movers.map(m => Math.max(...m.o.size)).sort((a, b) => a - b), usual = Math.max(.05, sizes[sizes.length >> 1] ?? .25)
+  const top = Math.max(0, ...ground.map(g => g.b.max[1])), d = Number(Math.min(.2, .8 * usual, ...cups.length ? [Math.max(...cups)] : []).toPrecision(2)), mid = movers.length ? [0, 2].map(k => movers.reduce((n, m) => n + m.o.pos[k], 0) / movers.length) : [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2]
   // A hollow scene in one piece has a box around everything, so it cannot count as in the way.
   const solid = boxes.filter(x => !ground.includes(x) && !(flat(x.o, 0, S) && flat(x.o, 2, S)))
+  const away = Math.min(1.6, .5 * Math.hypot(S[0], S[2]) + 8 * d)
   let best = null
   for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
     const x = lo[0] - 1 + (S[0] + 2) * i / 24, z = lo[2] - 1 + (S[2] + 2) * j / 24, inside = x > lo[0] + .2 && x < hi[0] - .2 && z > lo[2] + .2 && z < hi[2] - .2
     if (solid.some(({ b }) => x > b.min[0] - d && x < b.max[0] + d && z > b.min[2] - d && z < b.max[2] + d && b.min[1] < top + 2 * d)) continue
-    const far = Math.hypot(x - mid[0], z - mid[1]), bad = Math.abs(far - 1.6) + (inside || !ground.length ? 0 : 5)
+    const far = Math.hypot(x - mid[0], z - mid[1]), bad = Math.abs(far - away) + (inside || !ground.length ? 0 : 5)
     if (!best || bad < best.bad) best = { bad, x, z }
   }
   return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], drag: ROLL, mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })

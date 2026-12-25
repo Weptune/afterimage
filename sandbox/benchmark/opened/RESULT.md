@@ -1,10 +1,10 @@
 # Opening other people's models: what was measured
 
-Version `600a426`, 25 December 2026, two CPU cores, no GPU. The runner is [`run.mjs`](run.mjs), the models are listed in [`fetch.md`](fetch.md) and every row is in the JSON files beside this page.
+25 December 2026, two CPU cores, no GPU. The runner is [`run.mjs`](run.mjs), the models are listed in [`fetch.md`](fetch.md) and every row is in the JSON files beside this page.
 
 ## The run that counts
 
-575 models by one artist studio (Polygonal Mind, ten of its projects). The code was frozen before they were first opened, and they were run once. Other projects by the same studio had been used before, so the style was not entirely new.
+Version `600a426`. 575 models by one artist studio (Polygonal Mind, ten of its projects). The code was frozen before they were first opened, and they were run once. Other projects by the same studio had been used before, so the style was not entirely new.
 
 | Question | Result |
 |---|---|
@@ -31,18 +31,18 @@ An answer counts when the same launch works at 120, 240 and 480 steps per second
 
 ## How it got here
 
-Each collection was run once before anything was changed because of it. After that it counted as development data. The two columns are therefore different versions of the code.
+Each collection was run once before anything was changed because of it. After that it counted as development data. The two columns are therefore different versions of the code. The "now" columns come after the chess set below.
 
 | Collection | First run: separated | now | First run: suggested | now | First run: fixed | now | First run: shape | now |
 |---|---|---|---|---|---|---|---|---|
-| Restaurant, YCB and GRASPA | development from the start | 62/66 | | 29/29 | | 45/66 | | 91% |
-| Furniture | 17/37 | 34/37 | 20/20 | 20/20 | 24/48 | 27/48 | 87% | 94% |
-| Halloween | 39/47 | 44/47 | 18/18 | 18/18 | 21/48 | 25/48 | 77% | 82% |
-| Dungeon | 40/49 | 42/49 | 16/17 | 15/16 | 21/45 | 28/45 | 82% | 86% |
+| Restaurant, YCB and GRASPA | development from the start | 62/66 | | 28/28 | | 44/66 | | 92% |
+| Furniture | 17/37 | 34/37 | 20/20 | 20/20 | 24/48 | 29/48 | 87% | 94% |
+| Halloween | 39/47 | 44/47 | 18/18 | 18/18 | 21/48 | 29/48 | 77% | 82% |
+| Dungeon | 40/49 | 42/49 | 16/17 | 16/17 | 21/45 | 26/45 | 82% | 86% |
 | Space base (shapes only) | | | | | | | 93% | 94% |
 | Polygonal Mind, 3 projects | 28/34 | 29/34 | 16/18 | 16/18 | 22/36 | 25/36 | 73% | 78% |
-| Polygonal Mind, 5 more | 28/29 | 28/29 | 14/14 | 14/14 | 18/33 | 30/33 | 83% | 83% |
-| **Polygonal Mind, last 10** | **31/35** | | **17/17** | | **30/45** | | **80%** | |
+| Polygonal Mind, 5 more | 28/29 | 28/29 | 14/14 | 14/14 | 18/33 | 31/33 | 83% | 83% |
+| **Polygonal Mind, last 10** | **31/35** | 31/35 | **17/17** | 17/17 | **30/45** | 30/45 | **80%** | 80% |
 
 What the first runs led to:
 
@@ -50,12 +50,15 @@ What the first runs led to:
 - **Polygonal Mind, first set:** fences and furniture are modelled as separate planks. Those planks are now used as collision pieces, which is closer than cutting the whole thing.
 - **Polygonal Mind, second set:** "within 15 cm of the bench" was measured between centers, so a long bench was out of reach. It is now measured from surface to surface. Balls rolled for half a minute without slowing, so nothing could "stop on the table". They now slow down.
 
+- **A chess set** ([ABeautifulGame](https://github.com/KhronosGroup/glTF-Sample-Assets), by Moeen and Mujtaba Sayed), opened by hand after the last run: only 10 of its 33 things could move, because most pieces slowly tipped over by themselves. The physics engine handles two small loose shapes badly, and the pieces were modelled 1 to 3 mm inside the board. Pieces that are nearly boxes or cylinders now become exactly that, the rest get a thin rounded skin, and things that are slightly sunk are lifted first. All 33 now stand and can move. The collections above barely show this problem: of props with a level surface under them, 83 of 94 stood before and after.
+
 Every "now" column and the last row use the surface-to-surface meaning of "within". It is easier to meet for large things, so part of the rise in fixed goals comes from fixing the question and not from a better search.
 
 ## Run it
 
 ```sh
 node benchmark/opened/run.mjs DATA --collection polygonal-mind-3
+node benchmark/opened/run.mjs DATA stand --collection polygonal-mind-3 --scale 0.1
 ```
 
 It takes about ten minutes for the largest collection. A new collection only counts as unseen the first time.
