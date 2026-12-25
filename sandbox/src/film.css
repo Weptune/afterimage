@@ -8,6 +8,7 @@
 .fmDrop{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;background:#f6f7fa;text-align:center;padding:30px}
 .fmDrop b{font-size:18px;font-weight:620;letter-spacing:-.03em}
 .fmDrop p{margin:0;max-width:390px;line-height:1.5;color:#4b566a}
+.fmSample button{height:auto;padding:0 2px;color:#a8380f;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .fmBusy{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:grid;gap:8px;width:250px;padding:12px 15px;border-radius:11px;background:#fff;box-shadow:0 6px 30px #0006}
 .fmBusy progress{width:100%;height:5px}
 #film aside{border-left:1px solid var(--border);overflow:auto;min-height:0}
@@ -36,3 +37,5 @@
 .fmRun{min-width:84px}
 .fmSpeed{width:72px}
 @media(max-width:760px){.fmBody{grid-template-columns:1fr;grid-template-rows:minmax(200px,46%) 1fr}#film aside{border-left:0;border-top:1px solid var(--border)}}
+.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty){grid-template-columns:1fr}
+.fmBody:has(.fmThing[hidden]):has(.fmStatus:empty) aside{display:none}

@@ -578,6 +578,14 @@ export async function plan(h, options = {}) {
 // ---------- hand over to the app ----------
 
 // The app's own .afterimage format. The launch, if any, becomes the start velocity.
+// A world as it is, such as one that was learned from a recording. `like` keeps the goal and the thing to launch.
+export async function takeWorld(world, { actor = 0, goal = '', seconds = 4, like = null } = {}) {
+  await ready()
+  if (like) return { ...like, world, scene: null }
+  const compiled = goal ? compileScenario(goal, { engine: 'rapier', world, actor }) : null
+  return { scene: null, sentence: goal, world, actor, goal, seconds: Math.max(seconds, ...(compiled?.goal.rules ?? []).map(r => Math.min(LIMITS.seconds, Math.ceil(r.deadline ?? 0)))), goalChecks: null, compiledGoal: compiled?.goal ?? null, lines: compiled?.lines ?? [] }
+}
+
 export async function worldFile(h, launch) {
   const scene = structuredClone(h.world)
   if (launch) scene.items[h.actor].vel = action(launch).vel

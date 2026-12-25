@@ -1,7 +1,12 @@
 // Runs the engine in a process of its own. The server can stop this process at any time
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
-import { ready, openWorld, forgetWorld, meshes, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+import { ready, takeWorld, openWorld, forgetWorld, meshes, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
 import { designChange } from '../src/design-search.js'
+import { describe, explain, readRecording, withCause } from '../src/learn.js'
+import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
+import { drawEffects } from '../src/effects.js'
+import { asScene, change as changeFilm, freePart, learnFilm, predict } from '../src/video-world.js'
+import { readFilm } from './film.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
@@ -11,11 +16,12 @@ const store = (id, h) => {
   if (handles.size >= 20) { const [old, x] = handles.entries().next().value; handles.delete(old); forgetWorld(x) }
   handles.set(id, h)
 }
-async function handleOf({ id, scene, sentence, model }) {
+async function handleOf({ id, scene, sentence, model, raw }) {
   if (!handles.has(id)) {
+    if (raw && !model && !scene) { store(id, await takeWorld(raw.world, raw)); return handles.get(id) }
     const { handle } = model ? await openWorld(model) : await build(scene, sentence)
     if (!handle) throw Error('This world no longer builds. Call build_world again.')
-    store(id, handle)
+    store(id, raw ? await takeWorld(raw.world, { like: handle }) : handle)
   }
   return handles.get(id)
 }
@@ -150,6 +156,33 @@ const ops = {
         edits: o.changes.map(c => drop({ part: c.part, property: c.property, from: c.from, to: c.to, unit: c.unit })) })),
       depends_on_timestep: d.sensitive.map(o => o.sentence),
       tried: d.searched.ranges.slice(0, 40), not_reached: d.searched.notReached.slice(0, 20), kept_as_is: d.searched.held, search_note: d.searched.note, simulations: d.searched.sims,
+    }) }
+  },
+
+  // What really happened after a launch, and what about this world explains it.
+  async learn({ world, recordings }, progress) {
+    const h = await handleOf(world), clips = recordings.map(r => readRecording({ format: 'afterimage-recording', version: 1, launch: { body: r.launched ?? h.world.items[h.actor].id, vel: r.velocity }, times: r.times, tracks: r.tracks, noise: r.noise }, h.world))
+    const got = await explain(h.world, clips, meshes, { patience: 30000, tell: p => progress(Math.round(100 * (p.part ?? 0)), 100) }), thrown = clips[0].launch.body
+    const push = got.unclear ? clearPush(h.world, clips.at(-1), meshes, { where: got.where }) : tellingPush(h.world, got.usual ? got.found.map(f => ({ ...f, main: true })) : alternatives(h.world, clips, got.found, meshes), clips[0], meshes)
+    const first = got.found[0], learned = first.cause.length && !got.unclear ? withCause(h.world, first.cause, thrown) : null
+    if (learned) { for (const k of ['fields', 'magnets', 'water', 'links', 'pushes']) (learned.systems?.[k] ?? []).forEach((r, i) => { if (/^found-/.test(r.id)) r.id = `found-${k}-${i}-${learned.systems[k].length}` }); if (learned.systems && Object.values(learned.systems).every(a => !a.length)) delete learned.systems; else if (learned.systems) drawEffects(learned) }
+    return { learned, result: drop({
+      as_expected: got.usual || undefined, explained: got.usual ? undefined : got.explained, unclear: got.unclear ? 'Something is different, but it only shows after things knock into each other. A launch that stays clear of them would show what it is.' : undefined,
+      explanations: got.usual || got.unclear ? undefined : got.found.map(f => ({ what: describe(h.world, f.cause, thrown), chance: n(f.chance), fits_to_times_the_noise: n(f.off, 1) })),
+      only_up_to_the_first_knock: got.messy || undefined, off_before_learning_times_the_noise: n(got.before, 1),
+      to_settle_it: push && push.tells >= .05 ? { velocity: push.vel.map(v => n(v)), why: 'The explanations still open differ most after this launch. Record it and call again with both recordings.' } : undefined,
+    }) }
+  },
+
+  async film({ file, points, fps, start, end, click, options, test, ask }, progress) {
+    const f = file ? await readFilm(file, { start, end, click }, progress) : { points, fps, H: undefined, start: 0 }
+    const range = freePart(f.points), got = learnFilm(f.points, f.fps, range, { ...options, test, bottom: f.H }), { v, test: c } = got
+    const world = asScene(v, got), cm = x => n(100 * x, 1), T = v.times.at(-1), end3 = c => { const t = [T / 2, T], w = c ? changeFilm(v, got, c) : got; return predict(v, w, t).map((q, i) => ({ after_seconds: n(t[i], 2), moved_cm: [cm(q[0] - v.path[0][0]), cm(q[1] - v.path[0][1])] })) }
+    return { world, result: drop({
+      followed: `${range[1] - range[0] + 1} pictures, ${n(f.start + range[0] / f.fps, 2)} to ${n(f.start + range[1] / f.fps, 2)} s of the video, ${n(T, 2)} s in reality`, learned: [...v.notes, ...got.says].length ? [...v.notes, ...got.says] : ['Gravity and how it left explain all of it.'],
+      width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: got.vel.slice(0, 2).map(x => n(x)),
+      test: c ? { what: 'Learned from the first half only, then predicted the second half without seeing it', path_still_to_come_cm: cm(c.ahead), off_by_cm_on_average: cm(c.mean), at_most_cm: cm(c.most) } : undefined,
+      what_if: ask ? { changed: ask, as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started.' } : undefined,
     }) }
   },
 

@@ -112,7 +112,7 @@ function world(id) {
   if (!w) throw Error(`No world "${id}". The server keeps the last ${KEEP} worlds until it restarts. Call build_world again.`)
   return w
 }
-const forEngine = w => ({ id: w.id, scene: w.scene, sentence: w.sentence, model: w.model })
+const forEngine = w => ({ id: w.id, scene: w.scene, sentence: w.sentence, model: w.model, raw: w.raw })
 function launchOf(w, ref) {
   if (Array.isArray(ref)) return { velocity: ref }
   const l = w.launches[Number(String(ref).replace(/^L/i, '')) - 1]
@@ -254,6 +254,55 @@ const TOOLS = [
     },
   },
   {
+    name: 'learn_from_recording', title: 'Learn what is different', annotations: reads('Learn what is different'),
+    description: 'Compare what really happened after a launch with what this world says should happen, and work out what is different: a wrong weight, grip or bounce, wind, other gravity, thick air, a push in one place, a magnet, a spring, spin, or two of these. If nothing with a name fits, it learns the push itself. Returns the explanations that fit, with how likely each is, a new world id with the best one in it for find_launch and what_if, and, when more than one fits, the launch that would settle it. Only use positions that were really measured. Tell the user when several explanations fit.',
+    inputSchema: obj({
+      world: WORLD,
+      recordings: { type: 'array', minItems: 1, maxItems: 4, description: 'One or more launches in the same world', items: obj({
+        launched: str('Part id of the launched thing. Default: the one this world launches.'),
+        velocity: { type: 'array', items: { type: 'number', minimum: -1000, maximum: 1000 }, minItems: 3, maxItems: 3, description: 'How it was launched, [x, y, z] in m/s' },
+        times: { type: 'array', items: { type: 'number', minimum: 0, maximum: 30 }, minItems: 6, maxItems: 3000, description: 'Seconds after the launch' },
+        tracks: { type: 'object', description: 'Part id to its positions, one [x, y, z] in metres (or null) for each time. At least the launched thing.' },
+        noise: { type: 'number', minimum: 0, maximum: 1, description: 'How exact the positions are, in metres. Left out: judged from how they shake.' },
+      }, ['velocity', 'times', 'tracks']) },
+    }, ['world', 'recordings']),
+    async call({ world: id, recordings }, ctx) {
+      const w = world(id), { result, learned } = await run('learn', { world: forEngine(w), recordings }, ctx)
+      if (!learned) return { world: id, ...result, next: result.as_expected ? 'Tell the user nothing looks different.' : 'Suggest the launch in to_settle_it.' }
+      const k = keep({ scene: w.scene, sentence: w.sentence, model: w.model, raw: { world: learned }, ready: w.ready, problems: w.problems, name: w.name })
+      return { world_learned: k.id, ...result, next: 'Tell the user what explains it. Use world_learned from now on.' }
+    },
+  },
+  {
+    name: 'learn_from_video', title: 'Learn a world from a video', annotations: reads('Learn a world from a video'),
+    description: `Learn from a video of one moving thing, filmed from the side with the camera still: thrown, dropped, bouncing, or rolling or sliding down a slope. It follows the thing, works out how it falls, bounces, rolls or grips, tests itself on the second half of the video, and answers what would happen with one thing changed. Only use a path the user gave you. Reading a file needs ffmpeg on this computer; without it, give "points". On a surface you must know how wide the thing is and whether the film is slowed down: ask the user, do not guess. Always tell the user how far off the test was.`,
+    inputSchema: obj({
+      file: str('Full path of the video, as the user gave it', 1000),
+      points: { type: 'array', minItems: 10, maxItems: 3000, description: 'Instead of a file: where the thing is in each picture, [x, y, radius] in pixels with y downwards, or null', items: { type: ['array', 'null'], items: { type: 'number' }, minItems: 3, maxItems: 3 } },
+      pictures_per_second: { type: 'number', minimum: 5, maximum: 1000, description: 'With "points"' },
+      thing: { type: 'string', enum: ['ball', 'can', 'block'], description: 'Default ball' },
+      where: { type: 'string', enum: ['in the air', 'on a surface'], description: 'Left out: judged from the path' },
+      width_cm: { type: 'number', minimum: .1, maximum: 1000, description: 'Real width of the thing. Not needed for something that falls freely in a film at normal speed.' },
+      slowed_down: { type: 'number', minimum: .1, maximum: 100, description: 'How many times slower than life the film plays: 1 for an ordinary film, 8 for 240 pictures a second shown at 30. Left out: worked out from how things fall, which needs width_cm.' },
+      start: { type: 'number', minimum: 0, maximum: 36000, description: 'Seconds. Leave out the part where a hand still holds it.' }, end: { type: 'number', minimum: 0, maximum: 36000 },
+      click: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'If it follows the wrong thing: where the right one is, [x, y, second], x and y from 0 to 1 from the top left' },
+      skip_test: { type: 'boolean', description: 'Skip the test on the second half. What is learned always comes from the whole film.' },
+      what_if: { ...obj({
+        steeper_deg: { type: 'number', minimum: -80, maximum: 80 }, times_as_fast: { type: 'number', minimum: 0, maximum: 10 }, aimed_higher_deg: { type: 'number', minimum: -180, maximum: 180 },
+        inside: { type: 'string', enum: ['solid', 'hollow', 'liquid'] }, bounce: { type: 'number', minimum: 0, maximum: 1 }, grip: { type: 'number', minimum: 0, maximum: 1 }, gravity: { type: 'number', minimum: 0, maximum: 100, description: 'm/s2' },
+      }), description: 'One or more changes to compare with the film' },
+    }),
+    async call({ file, points, pictures_per_second: fps, thing = 'ball', where, width_cm, slowed_down, start = 0, end, click, skip_test: all, what_if: q }, ctx) {
+      if (!file === !points) throw Error('Give either "file" or "points".')
+      if (points && !fps) throw Error('With "points", give "pictures_per_second" too.')
+      const shape = { ball: 'Ball', can: 'Can', block: 'Box' }[thing], ask = q && Object.keys(q).length ? { tilt: q.steeper_deg, speed: q.times_as_fast, aim: q.aimed_higher_deg, spread: q.inside && { solid: 1, hollow: shape === 'Can' ? 2 : 1.67, liquid: .05 }[q.inside], bounce: q.bounce, grip: q.grip, gravity: q.gravity } : undefined
+      if (ask) for (const k of Object.keys(ask)) if (ask[k] === undefined) delete ask[k]
+      const { result, world: scene } = await run('film', { file, points: points?.map(p => p && { x: p[0], y: p[1], r: p[2] }), fps, start, end, click, test: !all, ask, options: { shape, size: width_cm ? width_cm / 100 : null, slow: slowed_down ?? null, on: where ? (where === 'in the air' ? 'air' : 'surface') : null } }, ctx)
+      const w = keep({ scene: null, sentence: '', raw: { world: scene, actor: 0 }, ready: false, problems: [{ kind: 'goal', fix: 'This world has no goal. Use learn_from_video again with what_if, or open_in_app.' }], name: scene.name })
+      return { world: w.id, ...result, next: 'Tell the user what was learned and how far off the test was. open_in_app gives them the world to play with.' }
+    },
+  },
+  {
     name: 'open_in_app', title: 'Open in the Afterimage app', annotations: { title: 'Open in the Afterimage app', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: `Write files the user can open to see the world in 3D. Gives a web page that opens the app offline with the sentence and scene filled in (the user reviews the checks and presses Build & search), and a small .afterimage file for the app's Open button, with the launch already set so Play shows it. This server cannot open a window itself: give the user the file path. Files go to ${process.env.AFTERIMAGE_DIR ? 'the configured folder' : 'the Afterimage folder in their home folder'}.`,
     inputSchema: obj({ world: WORLD, launch: LAUNCH }, ['world']),
@@ -288,7 +337,7 @@ function saveFiles(w, launch, text) {
   const base = join(FOLDER, (String(w.name).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'World') + '-' + w.id.slice(2, 8))
   writeFileSync(base + '.afterimage', text)
   const out = { world: w.id, world_file: base + '.afterimage', world_file_help: `In Afterimage choose Open and pick this file. ${launch ? 'The launch is set: press Space or Play to watch it.' : 'No launch is set yet.'}` }
-  if (w.model) return { ...out, page: null, page_help: 'The model is inside the world file. Open it from the Afterimage app.' }
+  if (w.model || w.raw) return { ...out, page: null, page_help: 'Everything is inside the world file. Open it from the Afterimage app.' }
   if (!existsSync(PAGE)) return { ...out, page: null, page_help: 'The app has not been built, so no page was written. Run "npm run build" in the sandbox folder first.' }
   const fill = JSON.stringify({ sentence: w.sentence, scene: JSON.stringify(w.scene, null, 2) }).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
   // Types the sentence and the scene into the app's own dialog, as a person would.
@@ -306,13 +355,14 @@ function check(schema, v, path) {
     return errors.includes(null) ? null : errors[Array.isArray(v) ? errors.length - 1 : 0]
   }
   const types = [].concat(schema.type ?? [])
+  if (v === null && types.includes('null')) return null
   const is = { object: v !== null && typeof v === 'object' && !Array.isArray(v), array: Array.isArray(v), string: typeof v === 'string', number: Number.isFinite(v), integer: Number.isInteger(v), boolean: typeof v === 'boolean' }
   if (types.length && !types.some(t => is[t])) return `${path} must be ${types.join(' or ')}.`
   if (schema.enum && !schema.enum.includes(v)) return `${path} is ${JSON.stringify(v).slice(0, 60)}. Use one of: ${schema.enum.join(', ')}.`
   if (v < schema.minimum || v > schema.maximum) return `${path} is ${v}. Use ${schema.minimum} to ${schema.maximum}.`
   if (typeof v === 'string' && v.length > schema.maxLength) return `${path} is ${v.length} characters long. The limit is ${schema.maxLength}.`
   if (is.array) {
-    if (v.length < schema.minItems || v.length > schema.maxItems) return `${path} needs ${schema.minItems} numbers.`
+    if (v.length < schema.minItems || v.length > schema.maxItems) return `${path} needs ${schema.minItems === schema.maxItems ? schema.minItems : schema.minItems + ' to ' + schema.maxItems} ${schema.items?.type === 'number' ? 'numbers' : 'entries'}.`
     for (const [i, x] of v.entries()) { const e = schema.items && check(schema.items, x, `${path}[${i}]`); if (e) return e }
   }
   if (is.object && schema.properties) {

@@ -18,7 +18,7 @@ const worker = await build({
 })
 const bundle = await build({
   entryPoints:['src/main.js'], bundle:true, write:false, minify:true, legalComments:'inline',
-  loader:{'.afterimage':'text','.aiworld':'text','.xml':'text'},
+  loader:{'.afterimage':'text','.aiworld':'text','.xml':'text','.webm':'base64'},
   target:'es2022', format:'iife', charset:'utf8'
 })
 // The page and its worker both embed the Rapier engine (1.9 MB). Store it once and join it back when the page loads.
@@ -42,6 +42,7 @@ const notices = [
   ['Draco (inside three)','licenses/draco.txt'],
   ['fflate (inside three)','licenses/fflate.txt'],
   ['base64-js (inside @dimforge/rapier3d-compat)','licenses/base64-js.txt'],
+  ['Sample films of rolling cans, from the Morpheus real-world physics videos','licenses/morpheus.txt'],
   ['half_cheetah.xml from Gymnasium','examples/half_cheetah_sac/GYMNASIUM_LICENSE.txt'],
   ['Afterimage','../LICENSE']
 ].filter(([,path])=>!path.startsWith('..')||existsSync(path)).map(([name,path])=>name+'\n'+read(path)).join('\n\n')

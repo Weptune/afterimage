@@ -158,7 +158,8 @@ export function learnVideo(v, { tell = () => {}, more = true } = {}) {
   // A film has slow errors of its own (the lens, the angle, blur), which an extra cause would happily explain. So one
   // only counts if it takes away more than half of what is left.
   const found = tries.map((c, i) => { tell({ part: i / tries.length }); const g = fit(c); return { ...g, total: g.cost + price(g.cause, n) } }), first = found[0]
-  for (const c of found.slice(1)) if (c.cost > .4 * first.cost || c.cause.at(-1).kind === 'air' && c.cause.at(-1).p[0] > 15) c.total = Infinity
+  const sensible = ({ kind, p }) => kind === 'air' ? p[0] > 1.5 && p[0] < 15 : Math.hypot(...p) > .2
+  for (const c of found.slice(1)) if (c.cost > .4 * first.cost || !sensible(c.cause.at(-1))) c.total = Infinity
   found.sort((a, b) => a.total - b.total)
   const best = found[0], base = cost(mismatch(runner, withCause(v.world, [], 0), [clip])), known = best.cause.filter(c => c.kind !== 'start'), learned = settle(v.world, best.cause)
   return { world: learned.world, vel: learned.vel(v.clip.launch.vel), cause: best.cause, says: known.length ? describe(v.world, known, 0) : [], off: Math.sqrt(2 * best.cost / n) * clip.sigma, usual: Math.sqrt(2 * base / n) * clip.sigma, noise: clip.sigma, others: found.slice(1, 4).filter(c => c.total < best.total + 8), runs: runner.runs }
@@ -169,6 +170,16 @@ export function settle(world, cause) {
   return { world: w, vel: vel => vel.map((x, k) => x + more[k]) }
 }
 export function predict(v, learned, times = v.times.slice(1)) { return new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
+
+// First a test: learn from the first half and see how well it predicts the second. Then learn from all of it.
+export function learnFilm(points, fps, range, { test = true, ...options } = {}) {
+  let check = null
+  if (test) {
+    const v = videoWorld(points, fps, range, { ...options, learnFrom: .5 }), got = learnVideo(v), p = predict(v, got), late = v.path.slice(v.learned), off = late.map((q, i) => Math.hypot(q[0] - p[v.learned + i - 1][0], q[1] - p[v.learned + i - 1][1]))
+    if (off.length) check = { v, got, mean: off.reduce((a, b) => a + b, 0) / off.length, most: Math.max(...off), ahead: late.reduce((n, q, i) => n + Math.hypot(q[0] - v.path[v.learned + i - 1][0], q[1] - v.path[v.learned + i - 1][1]), 0) }
+  }
+  const v = videoWorld(points, fps, range, options); return { v, ...learnVideo(v), test: check }
+}
 
 // ---------- what if ----------
 

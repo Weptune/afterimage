@@ -1,8 +1,12 @@
 // "Learn from a video": follow one thing in an ordinary film, work out what it is like, and ask what if.
 import { $, escape, icon } from './ui.js'
-import { emptyScene, follow, spotMover } from './track.js'
+import { watch } from './track.js'
 import { asScene, change, freePart, predict, readMotion, toPicture } from './video-world.js'
 
+import emptyCan from '../samples/empty-can.webm'
+import fullCan from '../samples/full-can.webm'
+
+const SAMPLES = { full: fullCan, empty: emptyCan }
 const WIDE = 640, MOST = 1200, COLOR = { real: '#0b7a63', found: '#e2632b', next: '#426cf4' }
 const speak = v => v < .01 ? (1000 * v).toFixed(v < .002 ? 1 : 0) + ' mm' : v < 1 ? (100 * v).toFixed(v < .1 ? 1 : 0) + ' cm' : v.toFixed(2) + ' m'
 const choice = (name, list) => `<div class="fmChoice" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`
@@ -10,7 +14,7 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side with the camera still: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p></div>
+    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side with the camera still: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
@@ -40,6 +44,7 @@ export class FilmPanel {
     on(q('input[type=file]'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.load(f) })
     on(this.host, 'dragover', e => e.preventDefault())
     on(this.host, 'drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) this.load(f) })
+    for (const b of this.host.querySelectorAll('[data-sample]')) on(b, 'click', () => this.load(new Blob([Uint8Array.from(atob(SAMPLES[b.dataset.sample]), c => c.charCodeAt(0))], { type: 'video/webm' }), { shape: 'Can', size: 6.6, slow: '8' }))
     for (const b of this.host.querySelectorAll('[data-shape]')) on(b, 'click', () => { this.shape = b.dataset.shape; if (this.shape === 'Can' && !q('.fmSize').value) q('.fmSize').value = 6.6; this.setup() })
     for (const s of ['.fmOn', '.fmSize', '.fmSlow', '.fmTest']) on(q(s), 'change', () => this.setup())
     on(q('.fmSpeed'), 'change', () => { if (this.video) this.video.playbackRate = Number(q('.fmSpeed').value) })
@@ -55,7 +60,7 @@ export class FilmPanel {
   status(text = '') { this.q('.fmStatus').textContent = text }
   busy(text, part) { const b = this.q('.fmBusy'); b.hidden = !text; if (!text) return; b.children[1].textContent = text; if (part === undefined) b.children[0].removeAttribute('value'); else b.children[0].value = part }
   // ---------- the film ----------
-  async load(file) {
+  async load(file, known = null) {
     const job = ++this.job; this.play(false); this.reset(); this.q('.fmDrop').hidden = true; this.busy('Opening the video…')
     try {
       if (this.url) URL.revokeObjectURL(this.url)
@@ -68,13 +73,10 @@ export class FilmPanel {
       this.W = WIDE; this.H = Math.round(WIDE * v.videoHeight / v.videoWidth / 2) * 2
       const k = Math.min(1, 1280 / v.videoWidth); this.canvas.width = Math.round(v.videoWidth * k); this.canvas.height = Math.round(v.videoHeight * k)
       this.small = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }).getContext('2d', { willReadFrequently: true })
-      const few = []; for (let i = 0; i < Math.min(21, this.count); i++) { this.busy('Looking for what moves…', i / 40); few.push({ i: Math.floor((i + .5) * this.count / Math.min(21, this.count)), pixels: null }); few[i].pixels = await this.frame(few[i].i); if (job !== this.job) return }
-      this.empty = emptyScene(few.map(f => f.pixels), this.W, this.H)
-      const seed = spotMover(few.filter((_, i) => i % 2 === 0), this.empty, this.W, this.H)
       this.q('.fmPlay').hidden = false; this.q('.fmTime input').max = this.count - 1; this.q('.fmRun').innerHTML = icon('Play') + 'Play'
-      if (!seed) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
-      await this.track(seed, job)
-    } catch (e) { if (job === this.job) { this.busy(); this.q('.fmDrop').hidden = !!this.count; this.status(e.message) } }
+      if (known) { this.shape = known.shape; this.q('.fmSize').value = known.size; this.q('.fmSlow').value = known.slow }
+      await this.track(null, job)
+    } catch (e) { if (job === this.job && e.message !== 'stopped') { this.busy(); this.q('.fmDrop').hidden = !!this.count; this.status(e.message) } }
   }
   // Frames a second. A browser does not say, so play a moment of it and look at the time between pictures.
   async rate() {
@@ -89,9 +91,11 @@ export class FilmPanel {
   go(i) { const v = this.video, t = Math.min(v.duration - 1e-3, (i + .5) / this.fps); return Math.abs(v.currentTime - t) < 1e-6 ? Promise.resolve() : new Promise(ok => { v.onseeked = () => ok(); v.currentTime = t }) }
   async frame(i) { await this.go(i); this.small.drawImage(this.video, 0, 0, this.W, this.H); return this.small.getImageData(0, 0, this.W, this.H).data }
   async track(seed, job = ++this.job) {
-    this.clearLearned(); this.busy('Following it…', .5); let n = 0
-    const got = await follow(async i => { if (job !== this.job) throw Error('stopped'); this.busy('Following it…', .5 + .5 * ++n / this.count); return this.frame(i) }, this.count, this.W, this.H, seed, { empty: this.empty })
+    this.clearLearned(); this.busy('Looking for what moves…', 0)
+    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, empty: this.empty, tell: (p, doing) => this.busy(doing === 'look' ? 'Looking for what moves…' : 'Following it…', p) })
     if (job !== this.job) return
+    this.empty = got.empty
+    if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
     this.points = got.points; this.busy()
     try {
       this.range = freePart(this.points); this.motion = readMotion(this.points, this.range); this.q('.fmOn').value = this.motion.straight ? 'surface' : 'air'
@@ -124,23 +128,22 @@ export class FilmPanel {
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, learnFrom: test ? .5 : 1, bottom: this.H }
+    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, bottom: this.H }
     try {
       const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
       if (job !== this.job) return
-      this.got = got; this.status(); this.results(test)
+      this.got = got; this.status(); this.results()
     } catch (e) { if (job === this.job) this.status(e.message) } finally { w.terminate(); go.disabled = false }
   }
   times() { const { v } = this.got, end = Math.max(v.times.at(-1), (this.count - 1 - v.frames[0]) / v.rate), out = []; for (let t = 1 / 120; t <= end + 1e-9; t += Math.max(1 / 240, end / 400)) out.push(t); return out }
-  results(test) {
+  results() {
     const { v, says, vel } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says.map(s => s.replace(/^(Can|Ball|Box) /, (_, n) => 'The ' + n.toLowerCase().replace('box', 'block') + ' '))]
     if (!says.length) list.push(`Gravity and how it left explain all of it.`)
     this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
-    const after = v.path.slice(v.learned), at = predict(v, this.got), off = after.map((p, i) => { const q = at[v.learned + i - 1]; return Math.hypot(p[0] - q[0], p[1] - q[1]) }), far = after.reduce((n, p, i) => n + Math.hypot(...p.map((x, k) => x - v.path[v.learned + i - 1][k])), 0)
-    this.score = off.length ? { mean: off.reduce((a, b) => a + b, 0) / off.length, most: Math.max(...off), far } : null
-    this.q('.fmScore').innerHTML = !test || !off.length ? `It matches the film to within ${speak(this.got.off)}.` : `The rest of the path is ${speak(far)} long, and it had not seen any of it. It was off by <b>${speak(this.score.mean)}</b> on average, ${speak(this.score.most)} at most.`
-    const t = this.times(); this.paths = { t, found: predict(v, this.got, t), next: null }
-    const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1); s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[v.learned - 1] - v.frames[0]) + '%'; s.title = 'Learned from this part'
+    const c = this.got.test
+    this.q('.fmScore').innerHTML = !c ? `It matches the film to within ${speak(this.got.off)}.` : `<b>Test:</b> it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them. It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.`
+    const t = this.times(); this.paths = { t, found: c ? predict(c.v, c.got, t) : predict(v, this.got, t), next: null }
+    const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1), half = (c?.v ?? v).learned; s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[half - 1] - v.frames[0]) + '%'; s.title = c ? 'The part it learned from before the test' : 'The part it learned from'
     for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
     this.knobs(name)
     this.q('aside').scrollTop = this.q('.fmFound').offsetTop - this.q('aside').offsetTop
@@ -178,9 +181,9 @@ export class FilmPanel {
     const disc = ([x, y], r, color, fill) => { pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
     const seen = this.points?.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean) ?? []
     if (this.paths) {
-      const { v } = this.got, t = this.worldTime(i), n = this.paths.t.findIndex(x => x > t), upTo = n < 0 ? this.paths.t.length : n, pic = a => a.map((p, k) => toPicture(v, p, this.paths.t[k])), split = this.paths.t.findIndex(x => x > v.times[v.learned - 1]), r = v.size / 2 * v.px
+      const { v, test: c } = this.got, t = this.worldTime(i), n = this.paths.t.findIndex(x => x > t), upTo = n < 0 ? this.paths.t.length : n, pic = (a, w = v) => a.map((p, k) => toPicture(w, p, this.paths.t[k])), split = this.paths.t.findIndex(x => x > v.times[(c?.v ?? v).learned - 1]), r = v.size / 2 * v.px
       if (this.paths.next) { const a = pic(this.paths.next); path(a, COLOR.next, 2.2); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.next, true) }
-      const a = pic(this.paths.found); if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
+      const a = pic(this.paths.found, c?.v ?? v); if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
       path(seen, COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.found, false)
     } else { path(seen, COLOR.real, 2.4); const p = this.points?.[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) }
   }

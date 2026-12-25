@@ -215,3 +215,12 @@ export function spotMover(few, empty, W, H) {
   const same = all.flat().filter(o => Math.abs(Math.log(o.n / best.n)) < .5 && Math.abs(o.full - best.full) < .2), n = middle(same.map(o => o.n)), clear = o => o.full * o.sum / 100 - Math.abs(Math.log(o.n / n)), pick = same.reduce((a, o) => clear(o) > clear(a) ? o : a, best)
   return { i: pick.i, x: pick.x, y: pick.y }
 }
+
+// The whole job for a film: the empty scene, what moves, and where it is in every picture. `at` is where to look instead
+// of guessing what moves: { i, x, y }. frame(i) gives RGBA pixels, or a promise of them.
+export async function watch(frame, count, W, H, { at = null, empty = null, tell = () => {} } = {}) {
+  if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
+  if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
+  if (!at) return { empty, points: null }
+  let n = 0; return { empty, at, ...await follow(i => { tell(.45 + .55 * ++n / count, 'follow'); return frame(i) }, count, W, H, at, { empty }) }
+}
