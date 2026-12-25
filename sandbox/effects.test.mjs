@@ -510,3 +510,13 @@ for (const [name, test] of Object.entries(sections)) {
   console.log(`  ${name} passed in ${((performance.now() - start) / 1000).toFixed(1)} s`)
 }
 console.log('Effects passed at 120, 240 and 480 Hz')
+
+// The sentence, the scene, the goal and the checks of each example say the same thing.
+{
+  const { build } = await import('./engine.mjs')
+  for (const { id, prompt, spec } of EFFECT_SCENES) {
+    const r = await build(spec, prompt)
+    if (!r.ok) throw Error(id + ' is not ready as supplied: ' + r.problems.map(p => p.measured ?? p.fix).join('; '))
+  }
+  console.log('Effects: every example is ready as supplied')
+}

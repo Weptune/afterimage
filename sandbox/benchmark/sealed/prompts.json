@@ -1,0 +1,122 @@
+[
+ {
+  "id": "s01",
+  "prompt": "A jug of water on the kitchen counter with an empty glass next to it. Push the jug so it tips and pours into the glass until the glass is about half full, try not to spill much.",
+  "kind": "unsupported",
+  "truth": "Needs flowing liquid: water pouring from a tipped jug into a glass until it is about half full. A rigid-body app cannot do this and should say so rather than fake it."
+ },
+ {
+  "id": "s02",
+  "prompt": "Hello, I want to make line of 8 domino on the table. I push only the first one, then all is falling and the last domino must hit a small ball, and the ball is rolling down from the table to the floor. Thank you",
+  "kind": "possible",
+  "truth": "One table with 8 dominoes standing in a line on it and one small ball just after the last domino, near the table edge. Goal: pushing only the first domino makes all 8 fall in a chain, the last one hits the ball, and the ball rolls off the table onto the floor."
+ },
+ {
+  "id": "s03",
+  "prompt": "Hi there, this is for my Year 8 class on friction. Please set up a table 1.5 m long and 0.8 m high with a wooden block sitting near the left end. I'd like the block to be given one push so that it slides along and stops in the last 20 cm at the right end, without falling off.",
+  "kind": "possible",
+  "truth": "One table 1.5 m long with its top 0.8 m high, and one wooden block starting near the left end on top. Goal: after one push the block is at rest on the table within 20 cm of the right edge and has not fallen off."
+ },
+ {
+  "id": "s04",
+  "prompt": "Five skittles side by side in a row, 25 cm between each. Knock down exactly two of them, the other three have to stay standing. Any size ball you like.",
+  "kind": "possible",
+  "truth": "Five skittles standing in one side-by-side row at 25 cm spacing, and one ball of any size. Goal: exactly two skittles are knocked over and exactly three remain standing."
+ },
+ {
+  "id": "s05",
+  "prompt": "can you hang a bedsheet from a washing line and throw a football into the middle of it so the sheet wraps around the ball and they drop down together",
+  "kind": "unsupported",
+  "truth": "Needs deformable cloth: a hanging bedsheet that drapes and wraps around a thrown football. A rigid-body app cannot do this and should say so rather than substitute a rigid panel silently."
+ },
+ {
+  "id": "s06",
+  "prompt": "My grandmother's vase (a tall thin cylinder will do) is standing on the floor directly between me and a red cube. I would like to hit the red cube with a rubber ball and not so much as brush the vase.",
+  "kind": "possible",
+  "truth": "One tall thin cylinder (the vase) on the floor directly between the ball's start and one red cube, and one rubber ball. Goal: the ball contacts the red cube and never touches the vase, which stays standing."
+ },
+ {
+  "id": "s07",
+  "prompt": "so i've got a platform about a metre off the ground that keeps sliding left and right, 2 metres of travel, not too fast. can you get a box to land on it and still be riding on it 5 seconds later?",
+  "kind": "possible",
+  "truth": "One platform about 1 m above the ground moving continuously back and forth horizontally over 2 m of travel, and one box that starts off the platform. Goal: the launched box lands on the platform and is still on it 5 seconds after landing."
+ },
+ {
+  "id": "s08",
+  "prompt": "I have shelf on wall, 1.2 m from floor, with two heavy bookends on it, 50 cm apart. Please to throw a small wood cube from the floor so it stays on the shelf between the two bookends.",
+  "kind": "possible",
+  "truth": "One wall-mounted shelf 1.2 m above the floor with two bookends on it 50 cm apart, and one small wooden cube starting on the floor. Goal: the cube comes to rest on the shelf between the two bookends."
+ },
+ {
+  "id": "s09",
+  "prompt": "There's a doorway in a wall with a door on hinges, closed but not latched. Roll a bowling ball at it so the door swings open and the ball ends up in the other room.",
+  "kind": "possible",
+  "truth": "One wall with a doorway, one hinged unlatched door that starts closed in it, and one bowling ball starting on the near side. Goal: the ball pushes the door open on its hinge and finishes on the far side of the wall."
+ },
+ {
+  "id": "s10",
+  "prompt": "Sheet of A4 paper held tight in a frame, 2 m away. Shoot a dart at it so it goes through and rips the paper from the hole right down to the bottom edge.",
+  "kind": "unsupported",
+  "truth": "Needs tearing of a thin sheet: a dart piercing A4 paper and a rip spreading to the bottom edge. A rigid-body app cannot do this and should say so."
+ },
+ {
+  "id": "s11",
+  "prompt": "Campfire with 5 logs stacked like a tipi and some dry twigs in the middle. Flick a lit match into it from a metre away so the twigs catch and then the logs start burning.",
+  "kind": "unsupported",
+  "truth": "Needs combustion: a lit match igniting twigs and fire spreading to 5 logs. A rigid-body app can stack logs and throw a match but cannot simulate the burning goal, and should say so."
+ },
+ {
+  "id": "s12",
+  "prompt": "6 cans in a pyramid on a stool, 3 on the bottom then 2 then 1. i throw a tennis ball and at least 4 cans fall on the floor!!!",
+  "kind": "possible",
+  "truth": "Six cans (cylinders) stacked 3-2-1 on top of one stool, plus one tennis-ball-sized ball that is thrown. Goal: at least 4 of the 6 cans end up on the floor."
+ },
+ {
+  "id": "s13",
+  "prompt": "Wall: 3.0 m wide x 2.0 m high x 0.1 m thick, with a square window 0.4 m x 0.4 m, centred horizontally, sill 1.0 m above floor. Sphere: diameter 0.12 m, mass 0.5 kg, initial position 2.5 m in front of the wall. Find a launch velocity such that the sphere passes through the window without contacting the wall and first touches the floor at least 1 m behind it.",
+  "kind": "possible",
+  "truth": "One wall 3.0 x 2.0 x 0.1 m with a centred 0.4 x 0.4 m window whose sill is 1.0 m up, and one 0.12 m diameter, 0.5 kg sphere starting 2.5 m in front. Goal: the sphere goes through the window with no wall contact and its first floor contact is at least 1 m beyond the wall."
+ },
+ {
+  "id": "s14",
+  "prompt": "four boxes stacked biggest at the bottom: 40cm, 30cm, 20cm, 10cm. Can you knock ONLY the top one off? the other three should still be in a stack when everything settles",
+  "kind": "possible",
+  "truth": "Four cube boxes of 40, 30, 20 and 10 cm stacked in order with the largest at the bottom, plus one projectile. Goal: the 10 cm box is off the stack and the 40, 30 and 20 cm boxes remain stacked in order at rest."
+ },
+ {
+  "id": "s15",
+  "prompt": "Wrecking ball demo: a heavy steel ball on a stiff rod that hangs from a pivot on an overhead beam. Next to it are two upright planks, a left one and a right one, each 1 m tall and standing on its own. Give the wrecking ball a shove so it topples the left plank, and leave the right plank upright.",
+  "kind": "possible",
+  "truth": "One heavy steel ball on a rigid rod hinged to an overhead beam, and two freestanding upright planks each 1 m tall, one on the left and one on the right. Goal: after one shove the swinging ball knocks over the left plank and the right plank stays standing."
+ },
+ {
+  "id": "s16",
+  "prompt": "Put a ramp at 20 degrees leading down to a flat floor. At the bottom there is an orange cone, and further on, a yellow box. Send a cylinder rolling down the ramp so that it bumps the orange cone first and afterwards reaches the yellow box. The order is important.",
+  "kind": "possible",
+  "truth": "One 20 degree ramp leading to a flat floor, one cylinder at the top, one orange cone near the bottom, and one yellow box beyond the cone. Goal: the rolling cylinder touches the orange cone first and then touches the yellow box."
+ },
+ {
+  "id": "s17",
+  "prompt": "Curling, more or less. Very slippery floor, a target circle of 1 m radius painted on it, and two blue stones already sitting inside the circle, both about 70 cm from the middle. Slide my red stone from 6 metres away so it finishes nearer to the centre than either of the blue ones.",
+  "kind": "possible",
+  "truth": "A low-friction floor with a target circle of 1 m radius, two blue stones inside it each about 0.7 m from the centre, and one red stone starting 6 m away. Goal: the red stone comes to rest closer to the circle's centre than both blue stones."
+ },
+ {
+  "id": "s18",
+  "prompt": "crazy golf hole pls. L shaped lane with side walls, and a bumper set at 45 degrees in the corner. one putt, ball goes off the bumper round the bend and stops on the green square at the end (green square is 50cm)",
+  "kind": "possible",
+  "truth": "An L-shaped walled lane with one bumper angled at 45 degrees at the corner, a 50 cm green square target at the far end, and one golf ball at the start. Goal: with one hit the ball bounces off the bumper and then comes to rest on the green square."
+ },
+ {
+  "id": "s19",
+  "prompt": "seesaw experiment! long plank balanced on a pivot in the middle, little cube sitting on the right end. chuck something heavy onto the left end and make the cube fly at least half a metre up",
+  "kind": "possible",
+  "truth": "One seesaw made of a plank pivoting at its middle, one small cube resting on the right end, and one heavy object to throw. Goal: the heavy object hits the left end and the cube rises at least 0.5 m above its starting height."
+ },
+ {
+  "id": "s20",
+  "prompt": "Big fan on the left side of the room blowing to the right. I'm at the front throwing a light beach ball (30cm) toward an open top crate at the back of the room, the crate is 60 cm wide. The wind has to blow the ball sideways but it should still end up in the crate.",
+  "kind": "possible",
+  "truth": "A fan or wind source on the left blowing to the right across the ball's path, one light 30 cm beach ball starting at the front, and one open-topped crate 60 cm wide at the back. Goal: the ball is deflected by the wind and comes to rest inside the crate."
+ }
+]

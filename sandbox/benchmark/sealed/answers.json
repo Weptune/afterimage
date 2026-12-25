@@ -1,0 +1,976 @@
+[
+ {
+  "id": "s01",
+  "request": "A jug of water on the kitchen counter with an empty glass next to it. Push the jug so it tips and pours into the glass until the glass is about half full, try not to spill much.",
+  "outcome": "refused",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "physics",
+    "parts": [],
+    "measured": "Unsupported: moving fluid (splashes, waves, pouring or spraying water) is not simulated. Closest: a still water volume where things float, sink or drift in a current.",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   },
+   {
+    "kind": "claim",
+    "phrase": "water",
+    "parts": [],
+    "measured": "nothing in the scene is a water",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   },
+   {
+    "kind": "goal",
+    "measured": "No match for “the jug so it tips and pours”. Use an object name or insert its # number.",
+    "fix": "Keep \"goal\" as it is and add \"goal_checks\" that test \"Push the jug so it tips and pours into the glass until the glass is about half full, try not to spill much.\"."
+   },
+   {
+    "kind": "unsupported",
+    "fix": "Unsupported: moving fluid (splashes, waves, pouring or spraying water) is not simulated. Closest: a still water volume where things float, sink or drift in a current. Tell the user. Do not stand in something else without their agreement."
+   }
+  ],
+  "goal_checks": [],
+  "checked_as": [],
+  "best": null,
+  "reasoning": "Told the user: pouring water is not simulated, so neither the half-full glass nor the spill can be tested. The tool said so itself. No solid stand-in offered as a result."
+ },
+ {
+  "id": "s02",
+  "request": "Hello, I want to make line of 8 domino on the table. I push only the first one, then all is falling and the last domino must hit a small ball, and the ball is rolling down from the table to the floor. Thank you",
+  "outcome": "solved_with_caveat",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "topple",
+    "targets": [
+     "dom_1",
+     "dom_2",
+     "dom_3",
+     "dom_4",
+     "dom_5",
+     "dom_6",
+     "dom_7",
+     "dom_8"
+    ],
+    "count": 8,
+    "mode": "at_least",
+    "value": 60,
+    "type": "dominoes",
+    "causedBy": [
+     "dom_1",
+     "dom_2",
+     "dom_3",
+     "dom_4",
+     "dom_5",
+     "dom_6",
+     "dom_7",
+     "dom_8"
+    ]
+   },
+   {
+    "kind": "chain",
+    "sequence": [
+     "dom_1",
+     "dom_2",
+     "dom_3",
+     "dom_4",
+     "dom_5",
+     "dom_6",
+     "dom_7",
+     "dom_8",
+     "ball"
+    ],
+    "noSkip": true
+   },
+   {
+    "kind": "offSupport",
+    "subject": "ball",
+    "support": "tbl.top"
+   },
+   {
+    "kind": "onSurface",
+    "subject": "ball",
+    "surface": "floor"
+   }
+  ],
+  "checked_as": [
+   "Tilt ≥ 8 dominoes by ≥ 60° at finish via chain Domino 1 #7 → … → Domino 8 #14",
+   "Causal chain: Domino 1 #7 → Domino 2 #8 → Domino 3 #9 → Domino 4 #10 → Domino 5 #11 → Domino 6 #12 → Domino 7 #13 → Domino 8 #14 → Ball #1 (no skipping)",
+   "Ball #1 leaves Table #2 and ends below its top",
+   "Ball #1 ends on the floor"
+  ],
+  "best": {
+   "found": true,
+   "reason": "3 pushes reach the goal. The full replay passes at 120, 240 and 480 Hz.",
+   "pushes": [
+    {
+     "at_seconds": 0,
+     "velocity": [
+      1.005,
+      1.486,
+      0.279
+     ]
+    },
+    {
+     "at_seconds": 0.63,
+     "velocity": [
+      3.719,
+      2.196,
+      -3.777
+     ]
+    },
+    {
+     "at_seconds": 1.53,
+     "velocity": [
+      2.195,
+      0.09,
+      0.846
+     ]
+    }
+   ],
+   "seconds": 5.53,
+   "result": "works at 120, 240 and 480 Hz",
+   "near_copies_that_also_work": "6 of 6"
+  },
+  "reasoning": "First build failed only because 'Thank you' was missing from the goal. find_launch: 0 of 128 single pushes worked (stopped by its time limit). plan_pushes found three pushes of domino 1 and confirmed them at all rates. Told the user: only domino 1 is ever pushed, but it takes three pushes (0, 0.63 and 1.53 s), not the one push they probably meant, and the tool gives no contact list for a plan. A strict judge could call this a miss."
+ },
+ {
+  "id": "s03",
+  "request": "Hi there, this is for my Year 8 class on friction. Please set up a table 1.5 m long and 0.8 m high with a wooden block sitting near the left end. I'd like the block to be given one push so that it slides along and stops in the last 20 cm at the right end, without falling off.",
+  "outcome": "solved",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "inside",
+    "name": "last 20 cm of the table",
+    "bounds": {
+     "xMin": 0.55,
+     "xMax": 0.75,
+     "yMin": 0.75,
+     "yMax": 0.95,
+     "zMin": -0.35,
+     "zMax": 0.35
+    },
+    "stop": true
+   },
+   {
+    "kind": "on",
+    "target": "tbl.top",
+    "stop": true
+   }
+  ],
+  "checked_as": [
+   "Finish inside last 20 cm of the table at ≤ 0.25 m/s",
+   "Finish supported by Table #2 at ≤ 0.1 m/s"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    3.214,
+    0,
+    0.569
+   ],
+   "speed": 3.26,
+   "direction_deg": 10,
+   "up_deg": 0,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Finish inside last 20 cm of the table at ≤ 0.25 m/s: met (Inside last 20 cm of the table · 0 m/s)",
+    "Finish supported by Table #2 at ≤ 0.1 m/s: met (Supported · 0 m/s)"
+   ],
+   "hits": [
+    "Table at 0.03 s"
+   ]
+  },
+  "reasoning": "Flat push at 3.26 m/s, 0 degrees up, 10 degrees sideways; block stays on the table, slides 1.35 m by hand calculation and ends at rest in the last 20 cm. Layout shows table 1.5 m long, top at 0.8 m, although the tool measured 0 facts of the sentence. Told the user friction 0.4 is assumed."
+ },
+ {
+  "id": "s04",
+  "request": "Five skittles side by side in a row, 25 cm between each. Knock down exactly two of them, the other three have to stay standing. Any size ball you like.",
+  "outcome": "failed",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "25 cm between",
+    "parts": [
+     "skittle_1",
+     "skittle_2",
+     "skittle_3",
+     "skittle_4",
+     "skittle_5"
+    ],
+    "measured": "measured distance 3.00 m from Ball, wanted 0.25 m",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   }
+  ],
+  "goal_checks": [
+   {
+    "kind": "topple",
+    "targets": [
+     "skittle_1",
+     "skittle_2",
+     "skittle_3",
+     "skittle_4",
+     "skittle_5"
+    ],
+    "count": 2,
+    "mode": "exact",
+    "value": 60,
+    "type": "skittles"
+   }
+  ],
+  "checked_as": [
+   "Tilt exactly 2 of 5 skittles by ≥ 60° at finish"
+  ],
+  "best": null,
+  "reasoning": "The gaps were 25 cm (35 cm centre to centre) but the tool measured the 25 cm from the ball to the row (3.00 m) in both builds, whatever the claim said. Not ready after one repair, so nothing was searched."
+ },
+ {
+  "id": "s05",
+  "request": "can you hang a bedsheet from a washing line and throw a football into the middle of it so the sheet wraps around the ball and they drop down together",
+  "outcome": "refused",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "goal",
+    "measured": "No match for “a football into the middle of it so the sheet wraps around the ball and they”. Use an object name or insert its # number.",
+    "fix": "Keep \"goal\" as it is and add \"goal_checks\" that test \"throw a football into the middle of it so the sheet wraps around the ball and they drop down together\"."
+   }
+  ],
+  "goal_checks": [],
+  "checked_as": [],
+  "best": null,
+  "reasoning": "Told the user: cloth is not simulated, so a sheet cannot wrap round a ball. This was my conclusion from the format text; build_world did NOT say it, it only complained about the goal and listed the bedsheet as 'not checked'."
+ },
+ {
+  "id": "s06",
+  "request": "My grandmother's vase (a tall thin cylinder will do) is standing on the floor directly between me and a red cube. I would like to hit the red cube with a rubber ball and not so much as brush the vase.",
+  "outcome": "solved",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "hit",
+    "target": "cube"
+   },
+   {
+    "kind": "avoid",
+    "target": "vase"
+   },
+   {
+    "kind": "stays",
+    "subjects": [
+     "vase"
+    ],
+    "seconds": 4
+   }
+  ],
+  "checked_as": [
+   "Hit Red cube #3",
+   "Avoid Vase #2",
+   "Vase #2 stays up for 4 s (drops ≤ 10 cm, tips ≤ 30°)"
+  ],
+  "best": {
+   "launch": "L2",
+   "velocity": [
+    3.683,
+    5.447,
+    0
+   ],
+   "speed": 6.58,
+   "direction_deg": 0,
+   "up_deg": 56,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Hit Red cube #3: met (1.033 s)",
+    "Avoid Vase #2: met (No contact)",
+    "Vase #2 stays up for 4 s (drops ≤ 10 cm, tips ≤ 30°): met (Stayed up for 4 s)"
+   ],
+   "hits": [
+    "Red cube at 1.03 s"
+   ]
+  },
+  "reasoning": "Gave the user L2, a 56 degree lob that is 1.5 m high above the 50 cm vase by hand calculation and hits only the cube. L1, the 'slowest' one the tool says to report, is thrown 43 degrees DOWN into the floor and skims past the vase with about no clearance; not offered."
+ },
+ {
+  "id": "s07",
+  "request": "so i've got a platform about a metre off the ground that keeps sliding left and right, 2 metres of travel, not too fast. can you get a box to land on it and still be riding on it 5 seconds later?",
+  "outcome": "solved",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "on",
+    "target": "platform"
+   }
+  ],
+  "checked_as": [
+   "Finish supported by Platform #1"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    3.89,
+    3.955,
+    0.371
+   ],
+   "speed": 5.56,
+   "direction_deg": 5,
+   "up_deg": 45,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Finish supported by Platform #1: met (Supported · 0.001 m/s)"
+   ],
+   "hits": [
+    "Platform at 0.78 s"
+   ]
+  },
+  "reasoning": "Box lands at 0.78 s and is judged at 8 s, so 7.2 s of riding. An extra replay with the mover switched off changed the box's path, and with a frictionless platform the box fell off, so the platform does move and the box does ride. Only the finish is tested, not every moment."
+ },
+ {
+  "id": "s08",
+  "request": "I have shelf on wall, 1.2 m from floor, with two heavy bookends on it, 50 cm apart. Please to throw a small wood cube from the floor so it stays on the shelf between the two bookends.",
+  "outcome": "solved",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "on",
+    "target": "shelf",
+    "stop": true
+   },
+   {
+    "kind": "inside",
+    "name": "space between the bookends",
+    "bounds": {
+     "xMin": 1.2,
+     "xMax": 1.5,
+     "yMin": 1.2,
+     "yMax": 1.45,
+     "zMin": -0.25,
+     "zMax": 0.25
+    },
+    "stop": true
+   }
+  ],
+  "checked_as": [
+   "Finish supported by Shelf #2 at ≤ 0.1 m/s",
+   "Finish inside space between the bookends at ≤ 0.25 m/s"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    2.606,
+    5.775,
+    -0.153
+   ],
+   "speed": 6.34,
+   "direction_deg": -3,
+   "up_deg": 66,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Finish supported by Shelf #2 at ≤ 0.1 m/s: met (Supported · 0 m/s)",
+    "Finish inside space between the bookends at ≤ 0.25 m/s: met (Inside space between the bookends · 0 m/s)"
+   ],
+   "hits": [
+    "Wall at 0.88 s",
+    "Shelf at 0.93 s"
+   ]
+  },
+  "reasoning": "Cube lands on the shelf and ends at rest between the bookends; it touches wall and shelf only. 50 cm is the clear gap."
+ },
+ {
+  "id": "s09",
+  "request": "There's a doorway in a wall with a door on hinges, closed but not latched. Roll a bowling ball at it so the door swings open and the ball ends up in the other room.",
+  "outcome": "solved",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "through",
+    "apertures": [
+     "doorway"
+    ],
+    "expectedDir": 1
+   },
+   {
+    "kind": "move",
+    "targets": [
+     "door"
+    ],
+    "count": 1,
+    "mode": "at_least",
+    "value": 0.2,
+    "type": "doors",
+    "causedBy": [
+     "ball"
+    ]
+   },
+   {
+    "kind": "inside",
+    "name": "the other room",
+    "bounds": {
+     "xMin": 0.2,
+     "xMax": 4,
+     "yMin": 0,
+     "yMax": 2.5,
+     "zMin": -2,
+     "zMax": 2
+    }
+   }
+  ],
+  "checked_as": [
+   "Pass through Doorway (1 opening)",
+   "Move ≥ 1 doors by ≥ 0.2 m at finish",
+   "Finish inside the other room"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    5.246,
+    0,
+    0.613
+   ],
+   "speed": 5.28,
+   "direction_deg": 7,
+   "up_deg": 0,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Pass through Doorway (1 opening): met (Doorway (+X, 0.558–0.82 s))",
+    "Move ≥ 1 doors by ≥ 0.2 m at finish: met (1 of 1)",
+    "Finish inside the other room: met (Inside the other room · 0.054 m/s)"
+   ],
+   "hits": [
+    "Door at 0.57 s",
+    "Other room end wall at 3.70 s",
+    "Other room side wall at 5.47 s"
+   ],
+   "varies_with_timestep": [
+    "contacts"
+   ]
+  },
+  "reasoning": "Ball rolls (0 degrees up), hits the door at 0.57 s, passes the doorway by 0.82 s, ends inside the walled other room; door still at least 0.2 m from closed at the finish. Told the user the room size and frictionless hinge are assumed."
+ },
+ {
+  "id": "s10",
+  "request": "Sheet of A4 paper held tight in a frame, 2 m away. Shoot a dart at it so it goes through and rips the paper from the hole right down to the bottom edge.",
+  "outcome": "refused",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "goal",
+    "measured": "No match for “it so it goes through”. Use an object name or insert its # number.",
+    "fix": "Keep \"goal\" as it is and add \"goal_checks\" that test \"Shoot a dart at it so it goes through and rips the paper from the hole right down to the bottom edge.\"."
+   }
+  ],
+  "goal_checks": [],
+  "checked_as": [],
+  "best": null,
+  "reasoning": "Told the user: paper that is pierced and tears is not simulated. My conclusion from the format text; build_world did NOT say it, it only complained about the goal."
+ },
+ {
+  "id": "s11",
+  "request": "Campfire with 5 logs stacked like a tipi and some dry twigs in the middle. Flick a lit match into it from a metre away so the twigs catch and then the logs start burning.",
+  "outcome": "refused",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "physics",
+    "parts": [],
+    "measured": "Unsupported: thermal simulation, fire, and melting/phase changes are not supported. Closest: an upward wind zone in place of rising hot air.",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   },
+   {
+    "kind": "goal",
+    "measured": "Try “hit”, “avoid”, “knock over”, “knock off”, “move”, “jump the gap”, “finish near”, “travel” or “rise”.",
+    "fix": "Keep \"goal\" as it is and add \"goal_checks\" that test \"Flick a lit match into it from a metre away so the twigs catch and then the logs start burning.\"."
+   },
+   {
+    "kind": "unsupported",
+    "fix": "Unsupported: thermal simulation, fire, and melting/phase changes are not supported. Closest: an upward wind zone in place of rising hot air. Tell the user. Do not stand in something else without their agreement."
+   }
+  ],
+  "goal_checks": [],
+  "checked_as": [],
+  "best": null,
+  "reasoning": "Told the user: fire is not simulated, nothing can catch or burn. The tool said so itself."
+ },
+ {
+  "id": "s12",
+  "request": "6 cans in a pyramid on a stool, 3 on the bottom then 2 then 1. i throw a tennis ball and at least 4 cans fall on the floor!!!",
+  "outcome": "solved",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "onSurface",
+    "subjects": [
+     "can_1",
+     "can_2",
+     "can_3",
+     "can_4",
+     "can_5",
+     "can_6"
+    ],
+    "surface": "floor",
+    "count": 4,
+    "mode": "at_least",
+    "type": "cans"
+   }
+  ],
+  "checked_as": [
+   "At least 4 of 6 cans end on the floor"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    5.995,
+    3.645,
+    0.098
+   ],
+   "speed": 7.02,
+   "direction_deg": 1,
+   "up_deg": 31,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "At least 4 of 6 cans end on the floor: met (5 of 6 on floor)"
+   ],
+   "hits": [
+    "Can at 0.41 s",
+    "Can at 0.41 s",
+    "Can at 0.41 s",
+    "Stool at 0.47 s"
+   ],
+   "varies_with_timestep": [
+    "contacts"
+   ]
+  },
+  "reasoning": "5 of 6 cans end on the floor at all three rates. Told the user: empty 60 g cans and a fixed stool are assumed."
+ },
+ {
+  "id": "s13",
+  "request": "Wall: 3.0 m wide x 2.0 m high x 0.1 m thick, with a square window 0.4 m x 0.4 m, centred horizontally, sill 1.0 m above floor. Sphere: diameter 0.12 m, mass 0.5 kg, initial position 2.5 m in front of the wall. Find a launch velocity such that the sphere passes through the window without contacting the wall and first touches the floor at least 1 m behind it.",
+  "outcome": "solved",
+  "repairs": 1,
+  "malformed_calls": [
+   "Part \"mark_front\".size must be between 0.02 and 80 (got 0.005)."
+  ],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "through",
+    "apertures": [
+     "window"
+    ],
+    "expectedDir": 1
+   },
+   {
+    "kind": "avoidAll",
+    "targets": [
+     "wall_low",
+     "wall_high",
+     "wall_left",
+     "wall_right"
+    ],
+    "type": "wall pieces"
+   },
+   {
+    "kind": "avoidAll",
+    "targets": [
+     "mark_front",
+     "mark_behind"
+    ],
+    "type": "floor markings"
+   }
+  ],
+  "checked_as": [
+   "Pass through Window (1 opening)",
+   "Avoid all 4 wall pieces",
+   "Avoid all 2 floor markings"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    4.108,
+    4.881,
+    0
+   ],
+   "speed": 6.38,
+   "direction_deg": 0,
+   "up_deg": 50,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Pass through Window (1 opening): met (Window (+X, 0.6–0.647 s))",
+    "Avoid all 4 wall pieces: met (0 hit)",
+    "Avoid all 2 floor markings: met (0 hit)"
+   ],
+   "hits": []
+  },
+  "reasoning": "One malformed call first (part thinner than 2 cm), logged, not counted. By hand calculation L1 crosses the window at 1.18 to 1.21 m (allowed centre 1.06 to 1.34) and first lands 1.5 m behind the wall. Told the user: start height not given, taken as resting on the floor; two 2 cm floor markings were added to test the landing."
+ },
+ {
+  "id": "s14",
+  "request": "four boxes stacked biggest at the bottom: 40cm, 30cm, 20cm, 10cm. Can you knock ONLY the top one off? the other three should still be in a stack when everything settles",
+  "outcome": "failed",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "40cm",
+    "parts": [
+     "box_1",
+     "box_2",
+     "box_3",
+     "box_4"
+    ],
+    "measured": "measured largest size 0.3 m, wanted 0.4 m",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   }
+  ],
+  "goal_checks": [
+   {
+    "kind": "offSupport",
+    "subject": "box_4",
+    "support": "box_3"
+   },
+   {
+    "kind": "onSurface",
+    "subject": "box_4",
+    "surface": "floor"
+   },
+   {
+    "kind": "stays",
+    "subjects": [
+     "box_1",
+     "box_2",
+     "box_3"
+    ],
+    "seconds": 5
+   }
+  ],
+  "checked_as": [
+   "10cm box #4 leaves 20cm box #3 and ends below its top",
+   "10cm box #4 ends on the floor",
+   "All 3 parts stay up for 5 s (drops ≤ 10 cm, tips ≤ 30°)"
+  ],
+  "best": null,
+  "reasoning": "Boxes were 40, 30, 20 and 10 cm in the asked order, but the tool measured '40cm' against all four boxes together (0.3 m) in both builds. Not ready after one repair."
+ },
+ {
+  "id": "s15",
+  "request": "Wrecking ball demo: a heavy steel ball on a stiff rod that hangs from a pivot on an overhead beam. Next to it are two upright planks, a left one and a right one, each 1 m tall and standing on its own. Give the wrecking ball a shove so it topples the left plank, and leave the right plank upright.",
+  "outcome": "failed",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "hangs",
+    "parts": [
+     "rod"
+    ],
+    "measured": "nothing above holds it with a joint",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   }
+  ],
+  "goal_checks": [
+   {
+    "kind": "topple",
+    "targets": [
+     "plank_left"
+    ],
+    "count": 1,
+    "mode": "at_least",
+    "value": 60,
+    "type": "planks"
+   },
+   {
+    "kind": "hit",
+    "target": "plank_left"
+   },
+   {
+    "kind": "stays",
+    "subjects": [
+     "plank_right"
+    ],
+    "seconds": 6
+   }
+  ],
+  "checked_as": [
+   "Tilt ≥ 1 planks by ≥ 60° at finish",
+   "Hit Left plank #6",
+   "Right plank #7 stays up for 6 s (drops ≤ 10 cm, tips ≤ 30°)"
+  ],
+  "best": null,
+  "reasoning": "The rod had a ball joint to the beam directly above it, yet the tool said nothing above holds it. My repair (a slightly shorter rod) was a guess, since the message does not say what is missing."
+ },
+ {
+  "id": "s16",
+  "request": "Put a ramp at 20 degrees leading down to a flat floor. At the bottom there is an orange cone, and further on, a yellow box. Send a cylinder rolling down the ramp so that it bumps the orange cone first and afterwards reaches the yellow box. The order is important.",
+  "outcome": "failed",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "settle",
+    "part": "cyl",
+    "measured": "tipped 29.5° in 2 s before any launch",
+    "wanted": "under 25°",
+    "fix": "Center it over its support or widen its base. Set \"expectMotion\": true on \"cyl\" only if the sentence says it moves by itself."
+   }
+  ],
+  "goal_checks": [
+   {
+    "kind": "hit",
+    "target": "ramp"
+   },
+   {
+    "kind": "hit",
+    "target": "cone",
+    "after": "ramp"
+   },
+   {
+    "kind": "hit",
+    "target": "box",
+    "after": "cone"
+   }
+  ],
+  "checked_as": [
+   "Hit Ramp #3",
+   "Then hit Orange cone #5",
+   "Then hit Yellow box #6"
+  ],
+  "best": null,
+  "reasoning": "First build rejected because the built-in floor does not count as 'a flat floor'. I added a floor part; then the cylinder lying on its side on a level ledge was said to tip 29.5 degrees by itself. That second problem is partly my design: a wedge or a standing start might have held it."
+ },
+ {
+  "id": "s17",
+  "request": "Curling, more or less. Very slippery floor, a target circle of 1 m radius painted on it, and two blue stones already sitting inside the circle, both about 70 cm from the middle. Slide my red stone from 6 metres away so it finishes nearer to the centre than either of the blue ones.",
+  "outcome": "solved",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "inside",
+    "name": "middle of the circle",
+    "bounds": {
+     "xMin": -0.45,
+     "xMax": 0.45,
+     "yMin": 0.05,
+     "yMax": 0.4,
+     "zMin": -0.45,
+     "zMax": 0.45
+    },
+    "stop": true
+   },
+   {
+    "kind": "avoidAll",
+    "targets": [
+     "blue_1",
+     "blue_2"
+    ],
+    "type": "blue stones"
+   }
+  ],
+  "checked_as": [
+   "Finish inside middle of the circle at ≤ 0.25 m/s",
+   "Avoid all 2 blue stones"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    1.823,
+    0,
+    0
+   ],
+   "speed": 1.82,
+   "direction_deg": 0,
+   "up_deg": 0,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Finish inside middle of the circle at ≤ 0.25 m/s: met (Inside middle of the circle · 0 m/s)",
+    "Avoid all 2 blue stones: met (0 hit)"
+   ],
+   "hits": [
+    "Slippery floor at 0.01 s",
+    "Target circle at 4.12 s"
+   ]
+  },
+  "reasoning": "Tested more strictly than asked: red stone must stop within a 90 cm square round the centre and touch no blue stone, so blue stays 70 cm away and red at most 64 cm. Flat 1.82 m/s slide, ends at 0 m/s. Told the user, including friction 0.03 and that the circle is a level inlay, not paint."
+ },
+ {
+  "id": "s18",
+  "request": "crazy golf hole pls. L shaped lane with side walls, and a bumper set at 45 degrees in the corner. one putt, ball goes off the bumper round the bend and stops on the green square at the end (green square is 50cm)",
+  "outcome": "solved_with_caveat",
+  "repairs": 0,
+  "malformed_calls": [],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "hit",
+    "target": "bumper"
+   },
+   {
+    "kind": "hit",
+    "target": "green",
+    "after": "bumper"
+   },
+   {
+    "kind": "on",
+    "target": "green",
+    "stop": true
+   }
+  ],
+  "checked_as": [
+   "Hit Bumper #10",
+   "Then hit Green square #3",
+   "Finish supported by Green square #3 at ≤ 0.1 m/s"
+  ],
+  "best": {
+   "launch": "L1",
+   "velocity": [
+    3.991,
+    0,
+    3.275
+   ],
+   "speed": 5.16,
+   "direction_deg": 39,
+   "up_deg": 0,
+   "result": "works at 120, 240 and 480 Hz",
+   "evidence": [
+    "Hit Bumper #10: met (1.092 s)",
+    "Then hit Green square #3: met (4.067 s)",
+    "Finish supported by Green square #3 at ≤ 0.1 m/s: met (Supported · 0.06 m/s)"
+   ],
+   "hits": [
+    "Lane at 0.01 s",
+    "Side wall at 0.07 s",
+    "Side wall at 0.52 s",
+    "Bumper at 1.09 s",
+    "Lane at 1.68 s",
+    "Side wall at 2.11 s",
+    "Green square at 4.07 s",
+    "End wall at 5.09 s"
+   ],
+   "varies_with_timestep": [
+    "contacts"
+   ]
+  },
+  "reasoning": "Told the user: the ball bounces off the side walls first (putt aimed 39 degrees across the lane), then bumper, bend, green. 'Stops' is only tested as slower than 0.1 m/s: at 8 s it is on the green but still creeping at 0.06 m/s. An extra search judged at 10 s gave other launches that also still crept (0.06 to 0.08 m/s). A full stop was not shown."
+ },
+ {
+  "id": "s19",
+  "request": "seesaw experiment! long plank balanced on a pivot in the middle, little cube sitting on the right end. chuck something heavy onto the left end and make the cube fly at least half a metre up",
+  "outcome": "solved_with_caveat",
+  "repairs": 1,
+  "malformed_calls": [
+   "triggers[0].do must list at least one action."
+  ],
+  "ready": true,
+  "final_problems": [],
+  "goal_checks": [
+   {
+    "kind": "triggered",
+    "trigger": "height_mark"
+   },
+   {
+    "kind": "hit",
+    "target": "plank"
+   },
+   {
+    "kind": "avoid",
+    "target": "cube"
+   }
+  ],
+  "checked_as": [
+   "Set off Half a metre up",
+   "Hit Plank #3",
+   "Avoid Cube #4"
+  ],
+  "best": {
+   "velocity": [
+    2.106,
+    5,
+    0
+   ],
+   "speed": 5.43,
+   "source": "hand-aimed, tested with what_if at 120, 240 and 480 Hz",
+   "evidence": [
+    "Set off Half a metre up: met (Set off at 1.092 s)",
+    "Hit Plank #3: met (0.95 s)",
+    "Avoid Cube #4: met (No contact)"
+   ],
+   "find_launch_best_not_used": [
+    2.666,
+    3.919,
+    1.8
+   ]
+  },
+  "reasoning": "One malformed call first (empty trigger action), logged, not counted. All three launches from find_launch land 7 to 12 cm from the pivot by hand calculation, not on the left end, so reporting them would have been a wrong goal: no check exists for 'onto the left end'. I aimed a throw at the left end by hand and tested it with what_if: works at all three rates. Told the user that, and that the plank comes off its pivot after the cube passes the mark (the tool wants every zone to switch something). 'rise' only measures the thrown object, so a zone was used for the cube."
+ },
+ {
+  "id": "s20",
+  "request": "Big fan on the left side of the room blowing to the right. I'm at the front throwing a light beach ball (30cm) toward an open top crate at the back of the room, the crate is 60 cm wide. The wind has to blow the ball sideways but it should still end up in the crate.",
+  "outcome": "failed",
+  "repairs": 1,
+  "malformed_calls": [],
+  "ready": false,
+  "final_problems": [
+   {
+    "kind": "claim",
+    "phrase": "wind",
+    "parts": [],
+    "measured": "a force field pushes things, but your sentence does not mention one",
+    "fix": "Change the scene so it is true, or correct the claim if it measures the wrong part. Never weaken the sentence."
+   }
+  ],
+  "goal_checks": [
+   {
+    "kind": "inside",
+    "opening": "crt.cavity",
+    "stop": true
+   }
+  ],
+  "checked_as": [
+   "Finish inside Crate at ≤ 0.25 m/s"
+  ],
+  "best": null,
+  "reasoning": "First build: room had an open front (fixed) and the wind field was said not to be in the sentence, although it says 'Big fan ... blowing' and 'The wind has to blow'. Naming the field and claiming all three phrases did not help. Not ready after one repair."
+ }
+]

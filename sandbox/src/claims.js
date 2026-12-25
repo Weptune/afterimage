@@ -36,6 +36,7 @@ export function verifyClaims(userPrompt, buildResult, spec, compiledGoal = null)
   const world = buildResult.world, actor = world.items[buildResult.actor] ?? null
   const read = readSentence(sceneText), ctx = makeContext(world, actor, spec)
   const listed = (Array.isArray(spec?.claims) ? spec.claims : []).filter(c => c && typeof c === 'object'), claims = listed.slice(0, MAX_CLAIMS)
+  ctx.sentence = prompt
   const { rows, bound, extras } = measureSentence(ctx, read, claims, { goalText, assumptions: spec?.assumptions })
   const goalCheck = compareGoal({ goalText, builtGoal: buildResult.goal, compiled: compiledGoal, world, actor: buildResult.actor, bound, read, prompt })
 

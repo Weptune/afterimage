@@ -14,7 +14,7 @@ import {buildInterventions,prepareSingleIntervention,finalizeInterventionRun} fr
 import {defaultFlipParams,searchParameterFlips,applyParamValue} from './flip-search.js'
 import {Explorer} from './explore.js'
 import {EFFECT_SCENES} from './scene-examples-effects.js'
-import {openPlan,stopPlan} from './plan-view.js'
+import {openPlan} from './plan-view.js'
 import {studies} from './vault.js'
 import {studio} from './studio.js'
 import {$,icon,escape} from './ui.js'
@@ -252,11 +252,15 @@ export function showcase(study){
       document.addEventListener(event,cancel,{capture:true,signal:controller.signal})
     }
     if(matchMedia('(pointer:fine)').matches)$('request').focus()
+    const box=$('request')
+    let typed=box.value
     for(const c of mission){
       await pause(c===' '?112:54)
+      // Selecting or replacing the text also takes over, even without a key press.
+      if(presenting&&(box.value!==typed||box.selectionStart!==box.selectionEnd))cancel()
       if(!presenting)return
-      $('request').value+=c
-      $('request').setSelectionRange($('request').value.length,$('request').value.length)
+      box.value=typed+=c
+      box.setSelectionRange(typed.length,typed.length)
     }
     await pause(350)
     if(presenting)run()
@@ -632,13 +636,6 @@ export async function showForecast(plan){
 export function setupAnswers(){
   const body=document.body
   let fresh=false,wide=false,stops=[]
-  const allThrowsLabel=$('answerAll').textContent
-  let planPreview=null
-  function resetPlan(){
-    stopPlan()
-    planPreview=null
-    $('answerAll').textContent=allThrowsLabel
-  }
   const cancel=()=>{for(const stop of stops)stop();stops=[]}
   const after=(name,fn)=>{
     const own=Explorer.prototype[name]
@@ -650,7 +647,6 @@ export function setupAnswers(){
   }
   const short=()=>body.classList.contains('guided')
   function searching(ex){
-    resetPlan()
     cancel()
     $('answer').hidden=!ex.prompt.goal
     $('answerTitle').textContent='Ready to search'
@@ -661,7 +657,6 @@ export function setupAnswers(){
     $('answerProgress').hidden=$('whatIf').hidden=$('answerTools').hidden=true
   }
   function solved(ex,row){
-    resetPlan()
     // A manual sweep has no goal, so there is nothing to answer.
     if(!row.score)return
     $('answerGo').hidden=true
@@ -678,6 +673,7 @@ export function setupAnswers(){
         shaky?' This one changes when it is re-checked with smaller physics steps, so do not rely on it.':
         ' This one gives the same result when it is re-checked with smaller physics steps.')+
         (ex.rows.find(r=>r.id===0)?.score.pass?(ex.actor.vel.some(Boolean)?' The throw saved in this world works too.':' It also happens with no throw at all.'):'')
+    if(ok&&ex.threw)$('answerCount').textContent+=' You asked for a roll or a push, but no level push worked, so this one leaves the ground.'
     offer(ex,row)
     offerTools(ex,ok)
     if(short()&&$('trailMode').value!=='one'){
@@ -720,6 +716,8 @@ export function setupAnswers(){
       return box
     }))
   }
+  // For a plan shown without a search, such as the same pushes in a changed world.
+  Explorer.prototype.offerTools=function(){offerTools(this,Boolean(this.plan?.pass))}
   function offerTools(ex,ok){
     const list=tools.filter(t=>t.when==='any'||t.when===(ok?'found':'missed'))
     $('answerTools').hidden=!list.length
@@ -727,16 +725,7 @@ export function setupAnswers(){
       const b=document.createElement('button')
       b.className='outline'
       b.innerHTML='<b>'+escape(t.title)+'</b><span>'+escape(t.note)+'</span>'
-      b.onclick=()=>{
-        ex.play(false)
-        t.open(ex,preview=>{
-          if(!preview)return offerTools(ex,ok)
-          // Design and export operate on one throw, so first restore its replay.
-          planPreview=ex
-          $('answerTools').hidden=true
-          $('answerAll').textContent='Return to single throws and settings'
-        })
-      }
+      b.onclick=()=>{ex.play(false);t.open(ex,()=>offerTools(ex,ex.plan?ex.plan.pass:ok))}
       return b
     }))
   }
@@ -787,7 +776,6 @@ export function setupAnswers(){
   })
   // Leaving the explorer ends the short view. A new search in a changed world reopens it at once.
   after('free',()=>{
-    resetPlan()
     cancel()
     setTimeout(()=>{if(!body.classList.contains('exploring'))body.classList.remove('guided','guidedOff')},0)
   })
@@ -804,12 +792,7 @@ export function setupAnswers(){
     $('trailMode').onchange?.()
     $(on?'answerBack':'answerAll').focus()
   }
-  $('answerAll').onclick=()=>{
-    const ex=planPreview
-    resetPlan()
-    widen(true)
-    if(ex)ex.pick(ex.chosen,false)
-  }
+  $('answerAll').onclick=()=>widen(true)
   $('answerGo').onclick=()=>$('experiment').requestSubmit()
   $('answerBack').onclick=()=>widen(false)
   $('answerEdit').onclick=()=>{

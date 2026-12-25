@@ -10,6 +10,7 @@
 import { Euler, Quaternion, Vector3 } from 'three'
 import { Simulation } from './runtime.js'
 import { freeze, simulate, halton, deviation } from './branches.js'
+import { replayPlan } from './plan-search.js'
 import { compileScenario } from './scenario.js'
 import { preflightRapier, pairPenetration, worldAABB } from './preflight.js'
 import { diffPreflightIssues } from './counterfactual.js'
@@ -307,7 +308,23 @@ const asLaunches=launch=>{
   const list=Array.isArray(launch)&&typeof launch[0]==='number'?[{vel:launch}]:[launch].flat()
   if(!list.length||list.length>8||list.some(l=>!Array.isArray(l?.vel)||l.vel.length!==3||!l.vel.every(Number.isFinite)))
     throw Error('Give one to eight launches, each with a velocity [x, y, z].')
-  return list.map((l,i)=>({id:l.id??i+1,vel:[...l.vel]}))
+  return list.map((l,i)=>({id:l.id??i+1,vel:[...l.vel],...(l.pushes?{pushes:asPushes(l.pushes)}:{})}))
+}
+// An action is one launch, or several timed pushes: {vel, pushes:[{vel, at}]}. vel is the first push.
+function asPushes(list){
+  if(!Array.isArray(list)||!list.length||list.length>5||list[0].at!==0||
+    list.some((p,i)=>!Array.isArray(p?.vel)||p.vel.length!==3||!p.vel.every(Number.isFinite)||!Number.isFinite(p.at)||(i&&p.at<=list[i-1].at)))
+    throw Error('Give one to five pushes in order, the first at 0 s, each with a velocity [x, y, z] and a time.')
+  return list.map(p=>({vel:[...p.vel],at:p.at}))
+}
+const act=(frozen,action,seconds,replay,substeps=1)=>action.pushes?
+  replayPlan(frozen,{id:action.id,pushes:action.pushes,seconds},{substeps,poses:replay}):simulate(frozen,action,seconds,replay,substeps)
+// Small errors in every push of the action.
+function actionErrors(action,count,o){
+  const first=launchErrors(action.vel,count,o)
+  if(!action.pushes)return first
+  const rest=action.pushes.slice(1).map((p,k)=>launchErrors(p.vel,count,{...o,seed:(o.seed??1)+7919*(k+1)}))
+  return first.map((l,i)=>({...l,pushes:action.pushes.map((p,k)=>({at:p.at,vel:k?rest[k-1][i].vel:l.vel}))}))
 }
 // A fixed set of small launch errors. The same seed always gives the same set.
 export function launchErrors(vel,count,{seed=1,spread=LAUNCH_ERROR,offset=0}={}){
@@ -367,10 +384,12 @@ class Search{
     Object.assign(this,{world,actor,goalText:goal,mode:o.mode??'fix',seconds:o.seconds??4,seed:o.seed??1,assets:o.assets??new Map(),
       onProgress:o.onProgress,signal:o.signal,want:o.want??5,yieldMs:o.yieldMs??15})
     if(!['fix','robust','prevent'].includes(this.mode))throw Error('Mode must be fix, robust or prevent.')
-    if(!Number.isInteger(this.seconds)||this.seconds<1||this.seconds>10)throw Error('Use a whole number of seconds from 1 to 10.')
+    const longest=[launch].flat().some(l=>l?.pushes)?30:10
+    if(!(this.seconds>=1&&this.seconds<=longest)||longest===10&&!Number.isInteger(this.seconds))throw Error('Use a whole number of seconds from 1 to 10.')
     this.maxSims=o.maxSims??1500
     this.budgetMs=o.budgetMs??30000
     this.launches=asLaunches(launch)
+    if(this.launches.some(l=>l.pushes?.at(-1).at>=this.seconds))throw Error('The last push comes after the end of the replay.')
     if(this.mode==='robust'&&this.launches.length>1)throw Error('Reliability is measured around one launch.')
     this.goal=compile(world,actor,goal)
     if(this.goal.actor!==actor)throw Error('The goal launches “'+world.items[this.goal.actor].name+'”, not “'+world.items[actor].name+'”.')
@@ -398,8 +417,8 @@ class Search{
     Object.assign(this,buildKnobs(world,ctx),{frozenParts,spread})
     this.goalMoves=named&&[...named].some(i=>goalParts(world,this.goal).has(i))
     // Search and check sets never share a launch, so a reported gain is not self-scored.
-    this.trial=launchErrors(this.launches[0].vel,12,{seed:this.seed,spread})
-    this.check=launchErrors(this.launches[0].vel,o.checks??(this.mode==='robust'?40:16),{seed:this.seed,spread,offset:500})
+    this.trial=actionErrors(this.launches[0],12,{seed:this.seed,spread})
+    this.check=actionErrors(this.launches[0],o.checks??(this.mode==='robust'?40:16),{seed:this.seed,spread,offset:500})
   }
   get spent(){return Math.max(this.sims/this.maxSims,(performance.now()-this.start)/this.budgetMs)}
   over(share=1){return this.signal?.aborted||this.spent>=share}
@@ -418,7 +437,7 @@ class Search{
   sim(frozen,action,substeps=1,replay=false){
     this.sims+=substeps
     this.steps+=this.seconds*120*substeps
-    return simulate(frozen,action,this.seconds,replay,substeps)
+    return act(frozen,action,this.seconds,replay,substeps)
   }
   baseline(){
     const f=this.base=this.build(this.world)
@@ -614,7 +633,7 @@ class Search{
     try{goal=compile(world,this.actor,this.goalText)}catch(e){return bad('The goal no longer fits this world. '+e.message)}
     if(!this.goalMoves&&JSON.stringify(goal)!==JSON.stringify(this.goal))return bad('It would change the goal itself')
     const f=this.build(world,goal)
-    if(this.mode!=='prevent'&&size(this.launches[0].vel)>.05){
+    if(this.mode!=='prevent'&&(this.launches[0].pushes??this.launches).some(p=>size(p.vel)>.05)){
       const still={id:0,vel:[0,0,0]}
       this.baseStill??=this.sim(this.base,still).score.pass
       if(!this.baseStill&&this.sim(f,still).score.pass)return bad('It would happen without any launch')
@@ -876,13 +895,13 @@ export function designReplay(world,option,actor,goal,launch,seconds,assets=new M
     const sim=new Simulation(w,assets,light(w))
     let f
     try{f=freeze(sim,w,actor);f.goal=compile(w,actor,goal)}finally{sim.free()}
-    const r=simulate(f,action,seconds,true)
+    const r=act(f,action,seconds,true)
     const n=f.dynamic.length,slot=f.dynamic.findIndex(([i])=>i===actor),path=[]
     // The view draws one path point per 60 Hz frame. The search keeps only 30 Hz paths.
     for(let k=slot*7;k<r.poses.length;k+=n*7)path.push(r.poses[k],r.poses[k+1],r.poses[k+2])
     return {items:w.items,pass:r.score.pass,path,poses:r.poses,dynamicIds:f.dynamic.map(([i])=>w.items[i].id)}
   }
-  return {actorId:world.items[actor].id,frames:seconds*60+1,seconds,firstDiv:null,orig:run(world),mod:run(option.world)}
+  return {actorId:world.items[actor].id,frames:Math.round(seconds*60)+1,seconds,firstDiv:null,orig:run(world),mod:run(option.world)}
 }
 
 // Same uniform-over-everything search used as the benchmark's comparison: draw a knob and a

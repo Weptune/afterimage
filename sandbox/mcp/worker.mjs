@@ -53,7 +53,13 @@ const ops = {
       launches: s.works.map(w => ({ ...showLaunch(w), result: rates(w.rates), evidence: showTests(h, w.tests), hits: w.contacts, ...(w.varies.length ? { varies_with_timestep: w.varies } : {}) })),
     }
     if (s.stopped) out.stopped_early = s.stopped === 'time limit' ? `time limit, after ${s.tried} of ${s.planned} launches` : `after round with 3 confirmed launches (${s.tried} of ${s.planned} tried)`
-    if (s.withoutLaunch) out.warning = 'The goal is already met with no launch at all. Tell the user: the scene may not test what they meant.'
+    if (s.withoutLaunch) {
+      out.found = false
+      out.launches = []
+      out.warning = 'The goal is already met with no launch at all, so no launch can be credited with it. Something falls or drifts on its own, or the check is too loose. Fix the scene or goal_checks with build_world, or tell the user.'
+      return { result: out, launches: [] }
+    }
+    if (s.thrown) out.warning = 'The sentence asks for a roll or a push. No level push worked, so these launches leave the ground. Tell the user.'
     if (!s.ok) {
       if (s.fragile.length) out.only_at_some_timesteps = s.fragile.slice(0, 3).map(w => ({ ...showLaunch(w), result: rates(w.rates) }))
       if (s.closest && !s.closest.works120) out.closest_miss = { ...showLaunch(s.closest), evidence: showTests(h, s.closest.tests), hits: s.closest.contacts }
