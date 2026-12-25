@@ -1,3 +1,4 @@
+import {bare} from './physics.js'
 // "Plan several pushes": when no single throw works, look for two or more, one after another.
 import * as T from 'three'
 import { $,escape } from './ui.js'
@@ -49,7 +50,7 @@ export function keepPlan(ex,plan){
     present(ex,goal,data.result,data.row)
     ex.offerTools?.()
   }
-  worker.postMessage({plan:{world:structuredClone(ex.world),goal:structuredClone(goal),assets:ex.app.assets,keep:plan}})
+  worker.postMessage({plan:{world:structuredClone(ex.world),goal:structuredClone(goal),assets:bare(ex.app.assets),keep:plan}})
 }
 
 // A numbered arrow in the scene for every push, where the object is when it gets it.
@@ -138,5 +139,5 @@ export function openPlan(ex,done=()=>{}){
     present(ex,goal,result,row)
     end()
   }
-  worker.postMessage({plan:{world:structuredClone(ex.world),goal:structuredClone(goal),assets:ex.app.assets,options:{maxPushes:3,seconds:60}}})
+  worker.postMessage({plan:{world:structuredClone(ex.world),goal:structuredClone(goal),assets:bare(ex.app.assets),options:{maxPushes:3,seconds:60}}})
 }

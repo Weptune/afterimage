@@ -24,6 +24,7 @@ import {openNative} from './mujoco.js'
 import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
 import { importers } from './importers.js'
+import { ballFor, ideas, report, thrower } from './opened.js'
 import { serializeWorld } from './interchange.js'
 import { $, icon, toast, dialog, escape, num, inspector, clamp, normalize } from './ui.js'
 import { validate, serialize } from './document.js'
@@ -551,9 +552,10 @@ function openFiles(files,point){
     '<label>Model<select id="fileRoot">'+roots.map((f,i)=>'<option value="'+i+'">'+escape(f.name)+'</option>').join('')+'</select></label>'+
     '<div class="switch"><button id="asWorld">Open world</button><button id="asObject">Add object</button></div>'+
     '<p class="note" id="importDescription"></p>'+
-    '<label class="line">Units<select id="units"><option value="1">Meters</option><option value="fit">Fit to scene</option><option value=".01">Centimeters</option><option value=".001">Millimeters</option></select></label>'+
-    '<label class="line">Separate mesh parts<input type="checkbox" id="split"></label>'+
-    '<p class="note">Geometry is centered and grounded. Review scale and colliders before playing. Scripts, animation, joints and original physics are skipped.</p>'+
+    '<label class="line" id="thingsLine">Work out what can move<input type="checkbox" id="things"></label>'+
+    '<label class="line">Units<select id="units"><option value="auto">Work out from the model</option><option value="1">Meters</option><option value="fit">Fit to scene</option><option value=".01">Centimeters</option><option value=".001">Millimeters</option><option value=".0254">Inches</option></select></label>'+
+    '<label class="line" id="splitLine">Separate mesh parts<input type="checkbox" id="split"></label>'+
+    '<p class="note">Scripts, animation, joints and original physics are skipped.</p>'+
     '<p id="error" class="error" hidden></p><button class="primary" id="confirmImport">Import</button>')
   let choice
   function choose(m){
@@ -562,19 +564,30 @@ function openFiles(files,point){
     $('asWorld').classList.toggle('active',scenery)
     $('asObject').classList.toggle('active',!scenery)
     $('split').checked=scenery
-    $('units').value=scenery?'1':'fit'
-    $('importDescription').textContent=scenery?'Replace this layout with fixed scenery. Each mesh uses triangle collisions. Undo restores the current layout.':'Place a movable model in this scene with a convex collider. Very thin parts start fixed.'
+    $('thingsLine').hidden=!scenery
+    $('things').checked=scenery
+    kind()
   }
+  function kind(){
+    const scenery=choice==='world',things=scenery&&$('things').checked
+    $('splitLine').hidden=things
+    $('units').querySelector('[value=auto]').hidden=!things
+    $('units').value=things?'auto':scenery?'1':'fit'
+    $('importDescription').textContent=things?'Finds the separate things in the model, decides which can move and holds the rest still. Undo restores the current layout.':
+      scenery?'Replace this layout with fixed scenery. Each mesh uses triangle collisions. Undo restores the current layout.':'Place a movable model in this scene. It keeps its real shape, so a cup stays open. Very thin parts start fixed.'
+  }
+  $('things').onchange=kind
   choose(point?'object':'world')
   $('asWorld').onclick=()=>choose('world')
   $('asObject').onclick=()=>choose('object')
   $('confirmImport').onclick=async()=>{
     const file=roots[+$('fileRoot').value]
-    const mode=choice,unit=$('units').value,split=$('split').checked
+    const mode=choice,unit=$('units').value,split=mode==='world'&&$('things').checked?'things':$('split').checked
     busy=true
     $('error').hidden=true
     for(const b of $('dialogContent').querySelectorAll('button,select,input'))b.disabled=true
-    $('confirmImport').textContent='Reading model…'
+    $('confirmImport').textContent=split==='things'?'Finding what can move…':'Reading model…'
+    await new Promise(r=>setTimeout(r,30))
     try{
       const origin=mode==='world'?new T.Vector3():point||new T.Vector3(app.controls.target.x,
         Math.max(0,new T.Box3().setFromObject(app.group).max.y)+.15,app.controls.target.z)
@@ -594,6 +607,8 @@ function openFiles(files,point){
         commit(before)
         app.fit()
       }
+      const found=next.context?.sources.at(-1)?.extensions?.placement?.found
+      if(mode==='world'&&found)return requestAnimationFrame(()=>showFound(next,found))
       toast('Imported '+count+' '+(count===1?'body':'bodies')+' · Check scale and collision settings')
     }catch(e){
       $('error').textContent=e.message||'Cannot read this model.'
@@ -604,6 +619,34 @@ function openFiles(files,point){
       $('confirmImport').textContent='Import'
       $('play').disabled=false
     }
+  }
+}
+// Say what was found in a model and offer goals that fit it.
+function showFound(scene,found){
+  let actor=thrower(scene,app.assets)
+  const spare=actor?null:ballFor(scene)
+  const goals=ideas(spare?{...scene,items:[...scene.items,spare]}:scene,actor??spare)
+  dialog(scene.name,report(scene,found).map(t=>'<p>'+escape(t)+'</p>').join('')+
+    (goals.length?'<h3>Try one</h3>'+goals.map((g,i)=>'<button class="outline" data-idea="'+i+'">'+escape(g)+'</button>').join('')+
+      (spare?'<p class="note">Nothing here is easy to throw, so this adds a ball.</p>':''):'')+
+    '<button class="primary" id="foundClose">Look around</button>')
+  $('foundClose').onclick=()=>$('modal').close()
+  if(actor){selected=actor.id;tab='object';refresh()}
+  for(const b of $('dialogContent').querySelectorAll('[data-idea]'))b.onclick=()=>{
+    $('modal').close()
+    if(spare){
+      const before=world
+      world=clone(world);world.items.push(spare)
+      actor=spare
+      selected=spare.id;commit(before)
+    }
+    selected=actor.id;tab='object';refresh()
+    $('editorGoal').value=goals[+b.dataset.idea]
+    explore()
+    if(!explorer)return
+    $('goalText').value=goals[+b.dataset.idea]
+    $('goalText').dispatchEvent(new Event('input'))
+    if(!$('runBatch').disabled)$('experiment').requestSubmit()
   }
 }
 async function save(scene=world,portable=false){

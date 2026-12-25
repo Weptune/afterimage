@@ -1,5 +1,7 @@
 import {Vector3} from 'three'
-import {ext,formats,place,stem,unpack} from './import.js'
+import {ext,formats,place,placeThings,stem,unpack} from './import.js'
+import {look} from './understand.js'
+import {settle} from './settle.js'
 import {readDocument,validate} from './document.js'
 import {readMJCF} from './mjcf.js'
 import {emptyContext} from './context.js'
@@ -71,19 +73,26 @@ importers.register({
 importers.register({
   id:'mesh',extensions:formats,placement:true,
   async read(file,companions,{mode='world',unit='1',split=true,origin=new Vector3(),base}){
-    if(!['world','object'].includes(mode)||unit!=='fit'&&!(Number.isFinite(+unit)&&+unit>0))
+    if(!['world','object'].includes(mode)||unit!=='fit'&&!(unit==='auto'&&split==='things')&&!(Number.isFinite(+unit)&&+unit>0))
       throw Error('Invalid import mode or scale.')
     if(mode==='object'&&!base)throw Error('Adding an object requires a destination scene.')
     const source=await unpack([file,...companions],split)
-    const entries=place(source,mode,unit,origin)
+    const read=split==='things'&&mode==='world'?placeThings(source,ext(file.name),unit):null
+    const entries=read?.entries??place(source,mode,unit,origin)
+    // One added object keeps its real shape, so that a cup can be filled.
+    if(mode==='object')for(const {asset,item} of entries)if(item.dynamic){
+      const {cavity}=look(asset)
+      Object.assign(item,{pieces:true,...(cavity?{cavity}:{})})
+    }
     const scene=mode==='object'?structuredClone(base.scene):{name:stem(file.name),items:[],floor:true,gravity:9.81}
     const assets=new Map(mode==='object'?base.assets:[])
     const items=entries.map(e=>e.item)
     for(const {asset,item} of entries)assets.set(item.asset,asset)
     scene.items.push(...items)
+    const found=read&&{unit:read.found.unit,unitName:read.found.unitName,unitFrom:read.found.unitFrom,unitSure:read.found.unitSure,held:settle(scene,assets)}
     tag(scene,items,ext(file.name),file.name,
       'Mesh transforms baked. Original scripts, animations, joints and physics are omitted.',
-      {extensions:{placement:{mode,unit,split,origin:origin.toArray()}}})
+      {extensions:{placement:{mode,unit,split,origin:origin.toArray(),...(found?{found}:{})}}})
     validate(scene,assets)
     return {world:describe(scene),assets}
   }

@@ -77,6 +77,7 @@ try{
   for(const ext of formats){
     await el('picker').setInputFiles(fixtures[ext])
     await click('asWorld')
+    await el('things').uncheck()
     await click('confirmImport')
     await el('modal').waitFor({state:'hidden'})
     await el('shapes').locator('button').nth(1).click()

@@ -79,4 +79,19 @@ for(const k of [100,39.3701]){
 const again=await deserialize(new File([await serialize(named.scene,named.assets)],'x.afterimage'))
 assert.deepEqual(again.scene.items,named.scene.items)
 for(const i of named.scene.items)assert.deepEqual(again.assets.get(i.asset).vertices,named.assets.get(i.asset).vertices)
+// The planner's background worker gets the shapes without the 3D models, and sees the same physics.
+{
+  const {bare}=await import('./src/physics.js'),{prepare}=await import('./src/plan-search.js'),{compileScenario}=await import('./src/scenario.js'),{simulate}=await import('./src/branches.js')
+  const at=n=>named.scene.items.findIndex(i=>i.name===n),{goal}=compileScenario('Get the ball into the bowl',{engine:'rapier',world:named.scene,actor:at('Football')})
+  assert.equal(goal.rules[0].target,at('Bowl'))
+  const T=.55,a=named.scene.items[at('Football')].pos,b=named.scene.items[at('Bowl')].pos,ends=[]
+  for(const assets of [named.assets,structuredClone(bare(named.assets))]){
+    const f={...prepare(named.scene,at('Football'),goal,assets),goal};let ok=0
+    for(const dx of [-.06,-.03,0,.03,.06])for(const time of [T,.65,.75,.85]){
+      const r=simulate(f,{id:1,vel:[(b[0]+dx-a[0])/time,(b[1]+.05-a[1])/time+4.905*time,(b[2]-a[2])/time]},3);ok+=r.score.pass;ends.push(r.end)
+    }
+    assert(ok>=4,'a lob can land in the bowl and stay there: '+ok)
+  }
+  assert.deepEqual(ends.slice(0,20),ends.slice(20))
+}
 console.log('Scene reading passed')

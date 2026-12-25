@@ -39,6 +39,8 @@ function attach(world, item, asset, body) {
     for (const c of made) c.setMass(item.mass * c.volume() / total)
   }
 }
+// The part of an imported mesh that physics needs, small enough to hand to a background worker.
+export const bare = assets => new Map([...assets].map(([id, a]) => [id, { size: a.size, vertices: a.vertices, indices: a.indices, source: { split: a.source?.split } }]))
 export const collidersOf = body => Array.from({ length: body.numColliders?.() ?? 1 }, (_, i) => body.collider(i))
 // Like world.contactPair, for whole bodies. Either side may also be one collider, such as the floor.
 export function touching(world, a, b, f) {
