@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'self' blob: data:; worker-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'self' blob: data:; media-src blob:; worker-src blob:">
 <title>Afterimage</title>
 <link rel="icon" href="data:,">
 <!--style-->
@@ -659,6 +659,7 @@
   <button id="designClose" aria-label="Close"><i data-icon="X"></i></button>
   <div id="designHost"></div>
 </dialog>
+<dialog id="film" aria-label="Learn from a video"></dialog>
 <dialog id="cfDialog" aria-labelledby="cfTitle">
   <div class="cfHead">
     <i data-icon="GitCompareArrows"></i>

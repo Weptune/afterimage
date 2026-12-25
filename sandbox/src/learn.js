@@ -16,7 +16,7 @@ export const HUGE = 4000
 
 // ---------- running a world as the recording was made ----------
 
-const props = o => [o.mass, o.friction, o.bounce, o.drag ?? 0, ...(o.spin ?? [0, 0, 0])]
+const props = o => [o.mass, o.friction, o.bounce, o.drag ?? 0, o.spread ?? 1, ...(o.spin ?? [0, 0, 0])]
 const sameProps = (a, b) => a.length === b.length && a.every((o, i) => { const p = props(o), q = props(b[i]); return p.every((v, k) => v === q[k]) })
 
 // Holds one built copy of the scene. Forces can change without building it again.
@@ -28,7 +28,7 @@ export class Runner {
     const views = new Map(world.items.map(o => [o.id, { quaternion: new Quaternion().setFromEuler(new Euler(...o.rot.map(v => v * rad), 'XYZ')) }]))
     const sim = new Simulation({ ...world, systems: { ...emptySystems(), joints: (world.systems?.joints ?? []) } }, this.assets, views)
     try {
-      const b = { gravity: world.gravity, items: world.items.map(o => ({ mass: o.mass, friction: o.friction, bounce: o.bounce, drag: o.drag, spin: o.spin })), bytes: sim.world.takeSnapshot(), handles: world.items.map(o => sim.bodies.get(o.id).handle) }
+      const b = { gravity: world.gravity, items: world.items.map(o => ({ mass: o.mass, friction: o.friction, bounce: o.bounce, drag: o.drag, spin: o.spin, spread: o.spread })), bytes: sim.world.takeSnapshot(), handles: world.items.map(o => sim.bodies.get(o.id).handle) }
       this.built.unshift(b); this.built.length = Math.min(this.built.length, 3)
       return b
     } finally { sim.free() }
@@ -39,7 +39,7 @@ export class Runner {
     const { bytes, handles } = this.build(world), w = R.World.restoreSnapshot(bytes)
     try {
       const bodies = handles.map(h => w.getRigidBody(h)), motion = bindMotion(motionRules(world), bodies), dt = w.timestep
-      if (clip.launch) bodies[clip.launch.body].setLinvel(...[{ x: clip.launch.vel[0], y: clip.launch.vel[1], z: clip.launch.vel[2] }], true)
+      if (clip.launch) leave(bodies[clip.launch.body], clip, world, world.items[clip.launch.body])
       const out = clip.bodies.map(() => []), last = clip.bodies.map(i => at(bodies[i])); let step = 0
       for (const t of clip.times) {
         if (t > until) break
@@ -54,6 +54,12 @@ export class Runner {
       return out
     } finally { w.free() }
   }
+}
+// A film does not say exactly how fast something left, so the first speed can be part of what is worked out.
+function leave(b, clip, world, item) {
+  const v = clip.launch.vel.map((x, k) => x + (world.start?.[k] ?? 0)); b.setLinvel({ x: v[0], y: v[1], z: v[2] }, true)
+  // Already rolling along when the film starts.
+  if (clip.rolls) b.setAngvel({ x: v[2] / (item.size[0] / 2), y: 0, z: -v[0] / (item.size[0] / 2) * Math.hypot(v[0], v[1]) / Math.max(1e-6, Math.abs(v[0])) }, true)
 }
 const at = b => { const p = b.translation(); return [p.x, p.y, p.z] }
 function touch(w, bodies, me, list, t) {
@@ -150,6 +156,27 @@ export const KINDS = {
     put: (w, [d], on, id) => system(w, 'water', { id, name: 'Thick air', center: [0, 0, 0], size: [HUGE, HUGE, HUGE], density: 1.2, drag: d }),
     words: ([d]) => `The air slows things ${say(d)} times as much as usual.`,
   },
+  start: {
+    title: 'How it left', step: [.05, .05, .05], lo: [-5, -5, 0], hi: [5, 5, 0],
+    put: (w, p) => { w.start = p }, words: () => '',
+  },
+  rebound: {
+    // Both sides of the knock, since a film cannot tell them apart.
+    title: 'How well it bounces', step: [.06], lo: [0], hi: [1],
+    put: (w, [b]) => w.items.forEach((o, i) => item(w, i, { bounce: b })),
+    words: ([b]) => `It keeps ${say(100 * b, 0)}% of its speed at each bounce.`,
+  },
+  grip: {
+    title: 'How well it grips', step: [.1], lo: [0], hi: [1],
+    put: (w, [f]) => w.items.forEach((o, i) => item(w, i, { friction: f })),
+    words: ([f]) => `The grip between it and the surface is ${say(f, 2)}.`,
+  },
+  spread: {
+    // In the logarithm. Only shows when something rolls.
+    title: 'How its weight is spread', on: 'thrown', step: [.3], lo: [-3.9], hi: [1.09],
+    put: (w, [k], on) => item(w, on, { spread: Math.exp(k) }),
+    words: ([k], on, w) => { const s = Math.exp(k), o = w.items[on], rim = o.kind === 'Ball' ? 1.67 : 2; return `${o.name} rolls like ${s < .5 ? 'something whose inside does not turn with it, such as a full can' : s < 1.25 ? 'something solid' : s <= 1.15 * rim ? 'something hollow, with its weight at the rim' : 'something hollow that also drags as it rolls'}.` },
+  },
   swerve: {
     title: 'Things that curve', unit: ['r'], step: [.25], lo: [-20], hi: [20],
     put: (w, [k], on, id) => system(w, 'pushes', { id, name: 'Swerve', spots: [], reach: 1, turn: k }),
@@ -236,7 +263,7 @@ export function missingPush(runner, world, clip, gap = null) {
   const { bytes, handles } = runner.build(world), w = R.World.restoreSnapshot(bytes)
   try {
     const bodies = handles.map(k => w.getRigidBody(k)), rules = motionRules(world), dt = w.timestep, motion = bindMotion(rules, bodies), b = bodies[me]
-    if (launch) bodies[launch.body].setLinvel({ x: launch.vel[0], y: launch.vel[1], z: launch.vel[2] }, true)
+    if (launch) leave(bodies[launch.body], clip, world, world.items[launch.body])
     // A line through a few neighbours gives a steadier place and speed than any single point.
     const near = i => {
       const a = []
@@ -339,7 +366,7 @@ export function mismatch(runner, world, clips, share = 1) {
   return list
 }
 const SOFT = 12
-const cost = r => { let s = 0; for (const v of r) s += SOFT * SOFT * Math.log1p(v * v / (SOFT * SOFT)); return s / 2 }
+export const cost = r => { let s = 0; for (const v of r) s += SOFT * SOFT * Math.log1p(v * v / (SOFT * SOFT)); return s / 2 }
 
 function solve(A, b) {
   const n = b.length, M = A.map((r, i) => [...r, b[i]])
@@ -380,7 +407,7 @@ export function improve(ctx, cause, share, rounds) {
 }
 
 // Bounces make the mismatch jumpy, and a slope can point nowhere useful. Feel around in both directions as well.
-function feel(ctx, from) {
+export function feel(ctx, from) {
   const { runner, base, clips, thrown } = ctx, s = steps(from.cause, ctx.S)
   let { cause, cost: best } = from
   for (let k = 0, felt = 0; k < s.length; k++) for (const far of [.5, -.5, .12, -.12, .03, -.03]) {
@@ -392,9 +419,9 @@ function feel(ctx, from) {
   return { cause, cost: best }
 }
 
-const count = clips => clips.reduce((n, c) => n + 3 * c.tracks.reduce((q, t) => q + t.filter(Boolean).length, 0), 0)
+export const count = clips => clips.reduce((n, c) => n + 3 * c.tracks.reduce((q, t) => q + t.filter(Boolean).length, 0), 0)
 // A longer sentence has to earn its extra numbers.
-const price = (cause, n) => cause.length ? cause.reduce((q, c, i) => q + (i ? 10 : 3) + .5 * c.p.length * Math.log(n), 0) : 0
+export const price = (cause, n) => cause.length ? cause.reduce((q, c, i) => q + (i ? 10 : 3) + .5 * c.p.length * Math.log(n), 0) : 0
 
 // Every point has its own tolerance. Once things have knocked into each other, a hair's breadth early on becomes a
 // hand's breadth later, so what comes after the first knock counts for less.

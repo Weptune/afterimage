@@ -48,6 +48,14 @@ export function colliders(item, asset, dense) {
   }
   return [collider(item, asset, dense)]
 }
+// How hard a solid thing is to turn about each axis, per kilogram. A thing's `spread` multiplies it: a hollow ball is
+// 1.67, a tube 2 around its axis, and a full drink can close to 0, because the drink inside does not turn with it.
+export function turning({ kind, size: [w, h, d] }) {
+  if (kind === 'Ball') return [0, 1, 2].map(() => .1 * w * w)
+  if (kind === 'Cylinder') return [w * w / 16 + h * h / 12, w * w / 8, w * w / 16 + h * h / 12]
+  if (kind === 'Box' || kind === 'Domino') return [h * h + d * d, w * w + d * d, w * w + h * h].map(v => v / 12)
+  return null
+}
 // Share the mass by volume, so the balance point is where the material is.
 function attach(world, item, asset, body, dense) {
   const shapes = colliders(item, asset, dense), parts = asset && item.pieces && !asset.box && !asset.round && asset.solid?.simple && shapes.length === asset.solid?.hefts?.length ? asset.solid.hefts : null
@@ -59,7 +67,8 @@ function attach(world, item, asset, body, dense) {
       const k = item.size.map((v, i) => v / asset.size[i]), mass = Math.max(1e-7, item.mass * parts[n].volume / total), c = parts[n].center.map((v, i) => v * k[i]), p = asset.solid.pieces[n]
       const e = [0, 1, 2].map(a => { let lo = Infinity, hi = -Infinity; for (let i = a; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]) } return ((hi - lo) * k[a]) ** 2 })
       s.setMassProperties(mass, { x: c[0], y: c[1], z: c[2] }, { x: mass * (e[1] + e[2]) / 12, y: mass * (e[0] + e[2]) / 12, z: mass * (e[0] + e[1]) / 12 }, { x: 0, y: 0, z: 0, w: 1 })
-    } else s.setMass(item.mass)
+    } else if (item.spread !== undefined && !asset && turning(item)) s.setMassProperties(item.mass, { x: 0, y: 0, z: 0 }, v3(turning(item).map((v, k) => v * item.mass * (item.kind === 'Cylinder' && k !== 1 ? 1 : item.spread))), { x: 0, y: 0, z: 0, w: 1 })
+    else s.setMass(item.mass)
     world.createCollider(s.setFriction(item.friction).setRestitution(item.bounce), body)
   })
 }

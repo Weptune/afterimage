@@ -30,7 +30,7 @@ export function validate(scene,assets) {
       ||!(i.kind==='Mesh' ? assets.has(i.asset) : Object.hasOwn(shapes,i.kind)&&!i.asset)
       ||!(rgb(i.color)||(i.kind==='Mesh'&&i.color===null))||![i.pos,i.rot,i.vel,i.size].every(triple)
       ||!i.size.every(positive)||![i.friction,i.bounce].every(x=>Number.isFinite(x)&&x>=0&&x<=1)
-      ||!positive(i.mass)||i.drag!==undefined&&!(Number.isFinite(i.drag)&&i.drag>=0&&i.drag<=20)||i.cavity!==undefined&&(!triple(i.cavity)||i.cavity.some(v=>Math.abs(v)>1))||i.kind==='Ball'&&new Set(i.size).size!==1
+      ||!positive(i.mass)||i.drag!==undefined&&!(Number.isFinite(i.drag)&&i.drag>=0&&i.drag<=20)||i.spread!==undefined&&!(Number.isFinite(i.spread)&&i.spread>=.02&&i.spread<=3)||i.cavity!==undefined&&(!triple(i.cavity)||i.cavity.some(v=>Math.abs(v)>1))||i.kind==='Ball'&&new Set(i.size).size!==1
       ||['Cylinder','Cone'].includes(i.kind)&&i.size[0]!==i.size[2]) throw Error('Invalid rigid body in world.')
     ids.add(i.id)
   }

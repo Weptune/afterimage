@@ -1,10 +1,12 @@
 import { alternatives, clearPush, planEither, tellingPush } from './learn-plan.js'
 import { explain } from './learn.js'
 import { compileScenario } from './scenario.js'
+import { learnVideo, videoWorld } from './video-world.js'
 
 // Worker side of the Learn panel. The page never does this work itself, so it stays smooth.
-export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor }, post) {
+export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor, film }, post) {
   try {
+    if (op === 'film') { const v = videoWorld(film.points, film.fps, film.range, film.options); return post({ learned: { v, ...learnVideo(v) } }) }
     if (op === 'plan') {
       const { goal } = compileScenario(text, { engine: 'rapier', world, actor })
       return post({ learned: { best: planEither(world, ways, actor, goal, assets, { clip: clips[0] }) } })

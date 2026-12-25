@@ -42,6 +42,7 @@ function vector(item,key,label,index){
   }).join('')+'</div></div>'
 }
 const jointNames={hinge:'Hinge',ball:'Pivot',spherical:'Pivot',slider:'Slider',prismatic:'Slider',fixed:'Fixed joint'}
+const near=(a,b)=>Math.abs(a-b)<.03*b
 const capital=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1)
 const effectNames={links:o=>capital(o.type),water:()=>'Water',pushes:()=>'Learned push',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
 function systemsPanel(world,sim){
@@ -113,7 +114,7 @@ export function inspector(world,item,tab,sim){
     palette.map(c=>'<button title="'+c+'" data-color="'+c+'" style="background:'+c+'" class="'+(item.color===c?'chosen':'')+'"></button>').join('')+
     '<input aria-label="Custom color" type="color" value="'+(item.color||'#8a93a3')+'"></div></section>'+
     '<section><h3>Physics</h3><div class="switch"><button id="dynamic" class="'+(item.dynamic?'active':'')+'">'+icon('Box')+'Dynamic</button><button id="fixed" class="'+(!item.dynamic?'active':'')+'">'+icon('Lock')+'Fixed</button></div>'+
-    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+(item.dynamic&&(item.drag!==undefined||item.kind==='Ball')?field('Rolling drag','drag',item.drag??.08,'/s',0,20,.1):'')+
+    (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+(item.dynamic&&(item.drag!==undefined||item.kind==='Ball')?field('Rolling drag','drag',item.drag??.08,'/s',0,20,.1):'')+(item.dynamic&&!item.asset&&['Ball','Cylinder'].includes(item.kind)?'<label class="line">Inside<select id="inside">'+[['1','Solid'],[item.kind==='Ball'?'1.67':'2','Hollow'],['.05','Loose, like a drink']].map(([v,t])=>'<option value="'+v+'"'+(near(item.spread??1,+v)?' selected':'')+'>'+t+'</option>').join('')+([1,item.kind==='Ball'?1.67:2,.05].some(v=>near(item.spread??1,v))?'':'<option selected value="'+item.spread+'">Learned: '+Number(item.spread.toFixed(2))+' × solid</option>')+'</select></label>':'')+
     (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.pieces?'Real shape':item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
     '<label class="line">Show collider<input type="checkbox" id="inspectCollider"></label></section>'+
     (item.dynamic?'<section><h3>Launch</h3>'+vector(item,'vel','Start velocity (m/s)')+vector({spin:item.spin??[0,0,0]},'spin','Angular velocity (rad/s)')+'</section>':'')

@@ -1,0 +1,200 @@
+// "Learn from a video": follow one thing in an ordinary film, work out what it is like, and ask what if.
+import { $, escape, icon } from './ui.js'
+import { emptyScene, follow, spotMover } from './track.js'
+import { asScene, change, freePart, predict, readMotion, toPicture } from './video-world.js'
+
+const WIDE = 640, MOST = 1200, COLOR = { real: '#0b7a63', found: '#e2632b', next: '#426cf4' }
+const speak = v => v < .01 ? (1000 * v).toFixed(v < .002 ? 1 : 0) + ' mm' : v < 1 ? (100 * v).toFixed(v < .1 ? 1 : 0) + ' cm' : v.toFixed(2) + ' m'
+const choice = (name, list) => `<div class="fmChoice" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`
+const template = `
+<div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
+<div class="fmBody">
+  <div class="fmStage"><canvas></canvas>
+    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side with the camera still: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p></div>
+    <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
+  <aside>
+    <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
+      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option></select></label>
+      <label class="fmLine"><span>Width (cm)</span><input class="fmSize" type="number" min=".5" max="500" step=".1"></label>
+      <label class="fmLine"><span>Slow motion</span><select class="fmSlow"><option value="1">No</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option><option value="">I don’t know</option></select></label>
+      <label class="fmCheck"><input type="checkbox" class="fmTest" checked><span>Learn from the first half only, then test it on the rest</span></label>
+      <p class="fmNote fmHint"></p>
+      <button type="button" class="primary fmGo">Learn from this</button></section>
+    <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
+    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><p class="fmThen"></p></section>
+    <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
+    <p class="fmStatus" role="status"></p>
+  </aside>
+</div>
+<div class="fmPlay" hidden><button type="button" class="outline fmRun"></button><div class="fmTime"><div class="fmSpan"></div><input type="range" min="0" step="1" value="0" aria-label="Time"></div><select class="fmSpeed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><button type="button" class="outline fmFrom" title="Leave out everything before this moment">Start here</button><button type="button" class="outline fmTo" title="Leave out everything after this moment">End here</button><button type="button" class="outline fmOther">Other video</button></div>
+<input type="file" accept="video/*,.mp4,.mov,.webm,.mkv" hidden>`
+
+export class FilmPanel {
+  constructor({ worker, close, open }, file) {
+    Object.assign(this, { makeWorker: worker, whenClosed: close, openWorld: open })
+    this.host = $('film'); this.host.innerHTML = template; this.abort = new AbortController(); this.job = 0
+    const q = this.q = s => this.host.querySelector(s), on = (n, e, f) => n.addEventListener(e, f, { signal: this.abort.signal })
+    q('.fmClose').innerHTML = icon('X'); this.canvas = q('canvas'); this.pen = this.canvas.getContext('2d')
+    on(q('.fmClose'), 'click', () => this.host.close()); on(this.host, 'close', () => this.free())
+    for (const s of ['.fmPick', '.fmOther']) on(q(s), 'click', () => q('input[type=file]').click())
+    on(q('input[type=file]'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.load(f) })
+    on(this.host, 'dragover', e => e.preventDefault())
+    on(this.host, 'drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) this.load(f) })
+    for (const b of this.host.querySelectorAll('[data-shape]')) on(b, 'click', () => { this.shape = b.dataset.shape; if (this.shape === 'Can' && !q('.fmSize').value) q('.fmSize').value = 6.6; this.setup() })
+    for (const s of ['.fmOn', '.fmSize', '.fmSlow', '.fmTest']) on(q(s), 'change', () => this.setup())
+    on(q('.fmSpeed'), 'change', () => { if (this.video) this.video.playbackRate = Number(q('.fmSpeed').value) })
+    on(q('.fmGo'), 'click', () => this.learn())
+    on(q('.fmOpen'), 'click', () => { const w = asScene(this.got.v, this.got); this.host.close(); this.openWorld(w) })
+    on(q('.fmRun'), 'click', () => this.play(!this.playing))
+    on(q('.fmTime input'), 'input', () => { this.play(false); this.seek(Number(q('.fmTime input').value)) })
+    on(q('.fmFrom'), 'click', () => this.trim(0)); on(q('.fmTo'), 'click', () => this.trim(1))
+    on(this.canvas, 'click', e => this.repick(e))
+    if (!this.host.open) this.host.showModal()
+    this.setup(); if (file) this.load(file)
+  }
+  status(text = '') { this.q('.fmStatus').textContent = text }
+  busy(text, part) { const b = this.q('.fmBusy'); b.hidden = !text; if (!text) return; b.children[1].textContent = text; if (part === undefined) b.children[0].removeAttribute('value'); else b.children[0].value = part }
+  // ---------- the film ----------
+  async load(file) {
+    const job = ++this.job; this.play(false); this.reset(); this.q('.fmDrop').hidden = true; this.busy('Opening the video…')
+    try {
+      if (this.url) URL.revokeObjectURL(this.url)
+      const v = this.video = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = this.url = URL.createObjectURL(file)
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(Error('This browser cannot play this video. Save it as an MP4 (H.264) or WebM and try again.')) })
+      if (job !== this.job) return
+      if (!Number.isFinite(v.duration)) { v.currentTime = 1e9; await new Promise(ok => { v.onseeked = ok }) }
+      this.fps = await this.rate(); this.count = Math.max(1, Math.round(v.duration * this.fps))
+      if (this.count > MOST) throw Error(`This video is too long: ${Math.round(v.duration)} seconds. Cut it down to the few seconds in which the thing moves.`)
+      this.W = WIDE; this.H = Math.round(WIDE * v.videoHeight / v.videoWidth / 2) * 2
+      const k = Math.min(1, 1280 / v.videoWidth); this.canvas.width = Math.round(v.videoWidth * k); this.canvas.height = Math.round(v.videoHeight * k)
+      this.small = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }).getContext('2d', { willReadFrequently: true })
+      const few = []; for (let i = 0; i < Math.min(21, this.count); i++) { this.busy('Looking for what moves…', i / 40); few.push({ i: Math.floor((i + .5) * this.count / Math.min(21, this.count)), pixels: null }); few[i].pixels = await this.frame(few[i].i); if (job !== this.job) return }
+      this.empty = emptyScene(few.map(f => f.pixels), this.W, this.H)
+      const seed = spotMover(few.filter((_, i) => i % 2 === 0), this.empty, this.W, this.H)
+      this.q('.fmPlay').hidden = false; this.q('.fmTime input').max = this.count - 1; this.q('.fmRun').innerHTML = icon('Play') + 'Play'
+      if (!seed) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
+      await this.track(seed, job)
+    } catch (e) { if (job === this.job) { this.busy(); this.q('.fmDrop').hidden = !!this.count; this.status(e.message) } }
+  }
+  // Frames a second. A browser does not say, so play a moment of it and look at the time between pictures.
+  async rate() {
+    const v = this.video; if (!v.requestVideoFrameCallback) return 30
+    const at = []; v.currentTime = 0; v.playbackRate = .5
+    await new Promise(done => { const stop = setTimeout(done, 1500), next = (_, m) => { at.push(m.mediaTime); if (at.length > 14) { clearTimeout(stop); done() } else v.requestVideoFrameCallback(next) }; v.requestVideoFrameCallback(next); v.play().catch(done) })
+    v.pause(); v.playbackRate = 1
+    const gaps = at.slice(1).map((t, i) => t - at[i]).filter(g => g > .003).sort((a, b) => a - b), gap = gaps[Math.floor(gaps.length / 3)]
+    if (!gap) return 30
+    const f = 1 / gap; return [24, 25, 30, 48, 50, 60, 90, 100, 120, 240].find(n => Math.abs(n - f) < .04 * n) ?? f
+  }
+  go(i) { const v = this.video, t = Math.min(v.duration - 1e-3, (i + .5) / this.fps); return Math.abs(v.currentTime - t) < 1e-6 ? Promise.resolve() : new Promise(ok => { v.onseeked = () => ok(); v.currentTime = t }) }
+  async frame(i) { await this.go(i); this.small.drawImage(this.video, 0, 0, this.W, this.H); return this.small.getImageData(0, 0, this.W, this.H).data }
+  async track(seed, job = ++this.job) {
+    this.clearLearned(); this.busy('Following it…', .5); let n = 0
+    const got = await follow(async i => { if (job !== this.job) throw Error('stopped'); this.busy('Following it…', .5 + .5 * ++n / this.count); return this.frame(i) }, this.count, this.W, this.H, seed, { empty: this.empty })
+    if (job !== this.job) return
+    this.points = got.points; this.busy()
+    try {
+      this.range = freePart(this.points); this.motion = readMotion(this.points, this.range); this.q('.fmOn').value = this.motion.straight ? 'surface' : 'air'
+      this.q('.fmThing').hidden = false; this.setup(); this.status()
+    } catch (e) { this.status(e.message) }
+    await this.seek(this.range?.[0] ?? 0); this.play(true)
+  }
+  async repick(e) {
+    if (!this.empty || !this.count) return
+    const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
+    if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
+    this.play(false); try { await this.track({ i, x, y }) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
+  }
+  // Leave out a part, such as the hand that was still holding it.
+  trim(end) {
+    if (!this.points) return
+    const r = [...this.range ?? [0, this.count - 1]], now = Math.round(this.at ?? 0); r[end] = now
+    try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); this.motion = readMotion(this.points, r); this.range = r; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
+  }
+  // ---------- learning ----------
+  reset() { this.points = this.range = this.motion = this.empty = null; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  clearLearned() { this.got = this.paths = null; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
+  setup() {
+    this.shape ??= 'Ball'; this.clearLearned()
+    for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
+    const air = this.q('.fmOn').value === 'air', size = this.q('.fmSize'), slow = this.q('.fmSlow').value; size.placeholder = air ? 'Not needed' : 'Needed'
+    const lacks = !Number(size.value) && (!air || !slow)
+    this.q('.fmHint').textContent = !air && !Number(size.value) ? 'On a surface, only you can say how big it is.' : !air && !slow ? 'On a surface, only you can say how slowed down the film is.' : lacks ? 'Give the width or the slow motion. From one I can work out the other.' : ''
+    this.q('.fmGo').disabled = lacks || !air && !slow; this.draw()
+  }
+  async learn() {
+    const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
+    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, learnFrom: test ? .5 : 1, bottom: this.H }
+    try {
+      const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
+      if (job !== this.job) return
+      this.got = got; this.status(); this.results(test)
+    } catch (e) { if (job === this.job) this.status(e.message) } finally { w.terminate(); go.disabled = false }
+  }
+  times() { const { v } = this.got, end = Math.max(v.times.at(-1), (this.count - 1 - v.frames[0]) / v.rate), out = []; for (let t = 1 / 120; t <= end + 1e-9; t += Math.max(1 / 240, end / 400)) out.push(t); return out }
+  results(test) {
+    const { v, says, vel } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says]
+    if (!says.length) list.push(`Gravity and how it left explain all of it.`)
+    this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
+    const after = v.path.slice(v.learned), at = predict(v, this.got), off = after.map((p, i) => { const q = at[v.learned + i - 1]; return Math.hypot(p[0] - q[0], p[1] - q[1]) }), far = after.reduce((n, p, i) => n + Math.hypot(...p.map((x, k) => x - v.path[v.learned + i - 1][k])), 0)
+    this.score = off.length ? { mean: off.reduce((a, b) => a + b, 0) / off.length, most: Math.max(...off), far } : null
+    this.q('.fmScore').innerHTML = !test || !off.length ? `It matches the film to within ${speak(this.got.off)}.` : `The rest of the path is ${speak(far)} long, and it had not seen any of it. It was off by <b>${speak(this.score.mean)}</b> on average, ${speak(this.score.most)} at most.`
+    const t = this.times(); this.paths = { t, found: predict(v, this.got, t), next: null }
+    const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1); s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[v.learned - 1] - v.frames[0]) + '%'; s.title = 'Learned from this part'
+    for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
+    this.q('.fmFound').scrollIntoView({ block: 'start', behavior: 'smooth' })
+    this.knobs(name); this.seek(v.frames[0]).then(() => this.play(true))
+  }
+  knobs(name) {
+    const { v, world } = this.got, thing = world.items[0], list = []
+    const slide = (key, text, min, max, step, value, unit) => list.push(`<label class="fmKnob"><span>${text}</span><output></output><input type="range" data-key="${key}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`), pick = (key, text, all, value) => list.push(`<label class="fmLine"><span>${text}</span><select data-key="${key}">${all.map(([x, t]) => `<option value="${x}"${x === value ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`)
+    if (v.straight) {
+      slide('tilt', 'The slope were steeper', -Math.floor(Math.abs(v.slope)), Math.floor(75 - Math.abs(v.slope)), 1, 0, '°')
+      if (thing.kind !== 'Box') pick('spread', 'It were', [['', 'as it is'], ['1', 'solid'], [thing.kind === 'Ball' ? '1.67' : '2', 'hollow'], ['.05', 'full of liquid']], '')
+      else slide('grip', 'It gripped', 0, 1, .02, Number(thing.friction.toFixed(2)), '')
+    } else {
+      slide('speed', 'It left faster', .3, 2, .05, 1, '×'); slide('aim', 'It were aimed higher', -45, 45, 1, 0, '°')
+      if (v.hits.length) slide('bounce', 'It bounced more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '')
+    }
+    pick('gravity', 'This were', [['', 'Earth'], ['1.62', 'the Moon'], ['3.72', 'Mars'], ['24.8', 'Jupiter']], '')
+    const box = this.q('.fmKnobs'); box.innerHTML = list.join('')
+    const say = n => { const o = n.closest('label').querySelector('output'), x = Number(n.value); if (o) o.textContent = (n.dataset.unit === '°' && x > 0 ? '+' : '') + n.value + n.dataset.unit }
+    for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = () => { say(n); this.what() } }
+    this.q('.fmThen').textContent = ''
+  }
+  what() {
+    const c = {}; for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
+    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? predict(v, change(v, this.got, c), this.paths.t) : null
+    this.q('.fmThen').textContent = this.paths.next ? 'The blue one is what would happen.' : ''
+    if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
+  }
+  // ---------- on screen ----------
+  worldTime(i) { const { v } = this.got, k = v.frames.findIndex(f => f >= i); if (k < 0) return v.times.at(-1) + (i - v.frames.at(-1)) / v.rate; if (!k) return (i - v.frames[0]) / v.rate; const a = v.frames[k - 1], b = v.frames[k]; return v.times[k - 1] + (v.times[k] - v.times[k - 1]) * (i - a) / (b - a) }
+  draw() {
+    const { pen, canvas, video } = this; if (!video || !this.count) return
+    const i = this.at ?? 0, K = canvas.width / this.W, now = Math.round(i); pen.drawImage(video, 0, 0, canvas.width, canvas.height)
+    const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }
+    const disc = ([x, y], r, color, fill) => { pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
+    const seen = this.points?.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean) ?? []
+    if (this.paths) {
+      const { v } = this.got, t = this.worldTime(i), n = this.paths.t.findIndex(x => x > t), upTo = n < 0 ? this.paths.t.length : n, pic = a => a.map((p, k) => toPicture(v, p, this.paths.t[k])), split = this.paths.t.findIndex(x => x > v.times[v.learned - 1]), r = v.size / 2 * v.px
+      if (this.paths.next) { const a = pic(this.paths.next); path(a, COLOR.next, 2.2); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.next, true) }
+      const a = pic(this.paths.found); if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
+      path(seen, COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.found, false)
+    } else { path(seen, COLOR.real, 2.4); const p = this.points?.[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) }
+  }
+  async seek(i) { this.at = i; const job = this.seeking = (this.seeking ?? 0) + 1; await this.go(i); if (job !== this.seeking || !this.video) return; this.q('.fmTime input').value = i; this.draw() }
+  play(on) {
+    this.playing = on; const v = this.video, b = this.q('.fmRun'); if (b) b.innerHTML = icon(on ? 'Pause' : 'Play') + (on ? 'Pause' : 'Play')
+    v?.pause(); cancelAnimationFrame(this.raf); if (!on || !v || !this.count) return
+    const from = Math.max(0, (this.range?.[0] ?? 0) - 6), loop = async () => {
+      if (!this.playing || v !== this.video) return
+      this.at = Math.min(this.count - 1, v.currentTime * this.fps - .5); this.q('.fmTime input').value = this.at; this.draw()
+      if (v.ended || v.currentTime >= v.duration - .5 / this.fps) { v.pause(); await new Promise(ok => setTimeout(ok, 900)); if (!this.playing || v !== this.video) return; await this.seek(from); await v.play().catch(() => {}) }
+      this.raf = requestAnimationFrame(loop)
+    }
+    v.playbackRate = Number(this.q('.fmSpeed').value)
+    ;(async () => { if (v.currentTime >= v.duration - .05) await this.seek(from); await v.play().catch(() => {}); loop() })()
+  }
+  free() { if (this.gone) return; this.gone = true; this.job++; this.playing = false; cancelAnimationFrame(this.raf); this.abort.abort(); this.video?.pause(); this.video = null; if (this.url) URL.revokeObjectURL(this.url); if (this.host.open) this.host.close(); this.host.innerHTML = ''; this.whenClosed() }
+}

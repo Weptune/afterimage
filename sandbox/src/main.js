@@ -1,6 +1,7 @@
 import {keepEffects} from './effects.js'
 import * as T from 'three'
 import { initPhysics, rad } from './physics.js'
+import { FilmPanel } from './film-panel.js'
 import { Simulation } from './runtime.js'
 import { pendulum, pin } from './mechanism.js'
 import { emptySystems, removeBody } from './systems.js'
@@ -441,6 +442,7 @@ function inspectorEvents(){
       if(n.id==='ground')world.floor=n.checked
       if(n.id==='name')i.name=n.value.trim()||i.kind
       if(n.id==='box')i.box=n.value==='box'
+      if(n.id==='inside'){if(n.value==='1')delete i.spread;else i.spread=+n.value}
       if(n.type==='color')i.color=n.value
       if(n.dataset.key){
         const obj=n.dataset.key==='gravity'?world:i
@@ -542,6 +544,7 @@ function chooseModel(files,models){
 }
 function openFiles(files,point){
   if(!files.length||busy)return
+  if(isFilm(files[0]))return openFilm(files[0])
   const roots=importers.roots(files)
   const models=roots.filter(f=>importers.adapter(f).id==='mjcf')
   if(models.length&&location.protocol==='http:'){
@@ -847,8 +850,23 @@ function openLearn(){
     close(){learnPanel.free();learnPanel=null;refresh();app.fit()},
     replace(next,id){replace(next);if(world.items.some(i=>i.id===id))selected=id;tab='world';refresh();toast('Added to this world. It is an ordinary part of the scene now: edit it, switch it off, or undo.')},
     worker:()=>new Worker(learnWorkerUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+    film:()=>openFilm(),
   })
 }
+let filmPanel=null
+function openFilm(file){
+  filmPanel?.free()
+  filmPanel=new FilmPanel({
+    worker:()=>new Worker(learnWorkerUrl??=URL.createObjectURL(new Blob([__FUTURE_WORKER__],{type:'text/javascript'}))),
+    close(){filmPanel=null},
+    async open(next){
+      if(learnPanel){learnPanel.close()}
+      replace(next);selected=next.items[0].id;tab='world';refresh();app.fit()
+      toast('This world was learned from your video. Press Space to play it, or change anything in it.')
+    },
+  },file)
+}
+const isFilm=f=>/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name)
 function openHidden(){
   if(!editable()||drag||app.gizmo.dragging)return
   hiddenPanel=new HiddenPanel(app,()=>{
@@ -1066,6 +1084,7 @@ async function boot(){
   if(location.hash==='#compare')$('compare').click()
   if(location.hash==='#hidden')openHidden()
   if(location.hash==='#learn')openLearn()
+  if(location.hash==='#film')openFilm()
   if(location.hash==='#pendulum')openPendulum()
   if(location.hash==='#slide')await slideChallenge()
   if(location.hash==='#goal')await slideChallenge(true)

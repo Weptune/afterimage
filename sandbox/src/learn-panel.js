@@ -20,6 +20,7 @@ const template = `
 <section>
   <label class="lnRow">Thrown thing<select class="lnActor"></select></label>
   <div class="lnPair"><button type="button" class="primary lnMystery">Hide something</button><button type="button" class="outline lnOpen">Open a recording</button></div>
+  <button type="button" class="outline lnFilm">Use a video</button>
   <input type="file" class="lnFile" accept=".json" hidden>
   <p class="lnNote lnStart">“Hide something” puts a secret into this scene, such as wind or a magnet, and throws the ball. See if Afterimage can find it.</p>
 </section>
@@ -42,7 +43,7 @@ function line(points, color, { dashed = false, width = 3.4, opacity = 1 } = {}) 
 }
 
 export class LearnPanel {
-  constructor(app, world, selected, { close, replace, worker }) {
+  constructor(app, world, selected, { close, replace, worker, film }) {
     Object.assign(this, { app, world, close, replace, makeWorker: worker })
     document.body.classList.add('learning')
     this.host = $('learnPanel'); this.host.innerHTML = template
@@ -56,6 +57,7 @@ export class LearnPanel {
     q('.lnActor').value = String(this.movers.includes(chosen) ? chosen : round ?? this.movers[0])
     on(q('.lnActor'), 'change', () => this.clear())
     on(q('.lnMystery'), 'click', () => this.hide())
+    on(q('.lnFilm'), 'click', () => film())
     on(q('.lnOpen'), 'click', () => q('.lnFile').click())
     on(q('.lnFile'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.open(f) })
     on(q('.lnGo'), 'click', () => this.learn())
@@ -72,7 +74,7 @@ export class LearnPanel {
   get actor() { return Number(this.q('.lnActor').value) }
   status(text = '', bad = false) { const n = this.q('.lnStatus'); n.textContent = text; n.classList.toggle('bad', bad) }
   clear() {
-    this.job++; this.stopWorker(); this.play(false); this.wipe(); this.clips = []; this.secret = this.answer = null; this.reel = {}; this.showing = null
+    this.job++; this.stopWorker(); this.play(false); this.wipe(); this.clips = []; this.secret = this.answer = null; this.reel = {}; this.showing = this.picked = this.shown = null
     for (const s of ['.lnSeen', '.lnFound', '.lnAsk', '.lnSecret']) this.q(s).hidden = true
     this.q('.lnTruth').textContent = this.q('.lnAnswer').textContent = ''; $('learnLegend').hidden = $('learnTransport').hidden = true
     this.pose(this.world.items.map(o => null)); this.status()
