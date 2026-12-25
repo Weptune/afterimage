@@ -59,12 +59,14 @@ export function freePart(points) {
     // The longest time it went on like that.
     let one = 0, z = 0, most = 0; for (let n = 0; n < arcs.length; n++) if (same(arcs[n])) { let m = n; while (m < hits.length - 1 && same(arcs[m + 1])) m++; const long = (hits[m + 1] ?? hits[m]) - hits[n]; if (long > most) { most = long; one = n; z = m } n = m }
     const h = hits[one], ok = n => { const v = arc(n, h); return v && (!(usual > 0) || same(v)) }
-    a = h - 5; while (a > 0 && (ok(a - 1) || ok(a - 2))) a--
-    a = Math.max(0, !ok(a) && a < h - 6 ? a + 1 : a)
-    if (a > 0) a = Math.min(h - 5, a + 1)
-    if (h < 5 || !(h - a > 5)) a = Math.min(h + 1, b - 8)
+    // The longest stretch before it that was one free fall.
+    a = one ? hits[one - 1] + 1 : 0; while (a < h - 6 && !ok(a)) a++
+    if (a > 0) a = Math.min(Math.max(0, h - 6), a + 1)
+    if (h < 6 || a >= h - 6) a = Math.min(h + 1, b - 8)
     // The end: nothing is learned from lying still.
     const last = hits[z]; b = Math.min(b, hits[z + 1] ?? b, last + Math.max(6, Math.round((last - (hits[z - 1] ?? a)) * .8)))
+    // Too little of it was clean. Take what there is: the person can cut it.
+    if (b - a < 12) { a = Math.max(0, hits[0] - 25); b = Math.min(f.length - 1, hits.at(-1) + 12) }
   } else {
     const step = k => Math.hypot(x[Math.min(k + 3, x.length - 1)] - x[Math.max(0, k - 3)], y[Math.min(k + 3, y.length - 1)] - y[Math.max(0, k - 3)]), fast = Math.max(...f.map((_, k) => step(k)))
     while (a < b - 8 && step(a) < .04 * fast) a++
@@ -94,7 +96,9 @@ export function readMotion(points, [from, to], on = null) {
   const keeps = mid(hits.map(h => { const p = parts.find(q => q.b === h - 1), q = parts.find(q => q.a === h + 1), e = p && q ? -q.up.slope(f[h]) / p.up.slope(f[h]) : NaN; return e > .05 && e < 1 ? e : NaN }))
   // Something that also moves a little towards the camera or away from it seems to land at different heights.
   const levels = hits.map((h, i) => [f[h], floor[i]]).filter(q => Number.isFinite(q[1]))
-  return { f, x, y, radius, hits, keeps, levels, straight, angle: a, parts, low: hits.length ? mid(floor) || mid(hits.map(k => y[k])) : null, bend: parts.length ? steadyBend(parts) : null }
+  // Speeds at the first knock, in pixels a frame.
+  const p0 = parts.find(q => q.b === hits[0] - 1), q0 = parts.find(q => q.a === hits[0] + 1), knock = p0 && q0 ? [p0.up.slope(f[hits[0]]), -q0.up.slope(f[hits[0]])] : null
+  return { f, x, y, radius, hits, keeps, levels, knock, straight, angle: a, parts, low: hits.length ? mid(floor) || mid(hits.map(k => y[k])) : null, bend: parts.length ? steadyBend(parts) : null }
 }
 
 // ---------- building the world ----------
@@ -106,6 +110,9 @@ const between = (list, at) => { if (!list.length) return 0; let i = list.findInd
 export function videoWorld(points, fps, range, { size = null, shape = 'Ball', slow = null, learnFrom = 1, name = null, width = null, on = null, bottom = null } = {}) {
   // `learnFrom` keeps the end of the film out of everything below, so that it can be used as a test.
   const whole = seen(points, ...range), cut = Math.max(8, Math.round(learnFrom * whole.f.length)), m = readMotion(points, [range[0], whole.i[Math.min(cut, whole.f.length) - 1]], on ?? (readMotion(points, range).straight ? 'surface' : 'air')), across = 2 * m.radius, notes = []
+  // Everything here falls equally hard. If the parts of the path do not, a hand is still in it, or it was followed badly.
+  const time = m.parts.reduce((n, q) => n + q.b - q.a, 0), even = m.parts.filter(q => q.up.bend > .6 * m.bend && q.up.bend < 1.6 * m.bend).reduce((n, q) => n + q.b - q.a, 0)
+  if (!m.straight && (!(m.bend > 0) || even < .6 * time)) throw Error('This does not look like one thing falling and bouncing freely. Choose where it starts and ends, or click the thing again.')
   const falls = m.bend > 0, known = !!(size && slow)
   let measured = null
   if (falls && size && !slow) { slow = Math.sqrt(G * across / size / m.bend) / fps; if (slow > .8 && slow < 1.25) slow = 1; else notes.push(slow > 1 ? `The film looks slowed down ${slow.toFixed(1)} times, judging by how things fall.` : `The film looks sped up, or the size is not right: things fall ${(1 / slow ** 2).toFixed(1)} times as hard as they should.`) }
@@ -133,9 +140,12 @@ export function videoWorld(points, fps, range, { size = null, shape = 'Ball', sl
     const off = -(X[0] - cx) * Math.sin(tilt) + (Y[0] - cy - lift) * Math.cos(tilt); thing.pos = [X[0] + off * Math.sin(tilt), Y[0] - off * Math.cos(tilt), 0]
     notes.push(Math.abs(slope) < 1.5 ? 'It moves along something level.' : `It moves down a slope of ${Math.abs(slope).toFixed(0)}°.`)
   } else {
-    const low = m.low ?? Math.max(Math.max(...m.y) + 3 * m.radius, bottom ?? 0), span = Math.max(1, 2 * wide(X), .5 * wide(m.y) / px)
+    const low = m.low ?? Math.max(Math.max(...m.y) + 3 * m.radius, bottom ?? 0), span = Math.max(1.5, 8 * wide(X), 1.5 * wide(m.y) / px)
     sway = m.levels.map(([f, l]) => [(f - m.f[0]) / rate, (low - l) / px]); Y = m.y.map((v, k) => (low - v) / px + r - between(sway, t[k])); thing.pos = [X[0], Y[0], 0]
-    items.push(make('Box', [(Math.min(...X) + Math.max(...X)) / 2, -.05, 0], { name: 'Floor', size: [span, .1, Math.max(.4, .5 * span)], dynamic: false, bounce: .5, friction: .3, color: '#c9a26d' }))
+    // The simulation holds a thing on the floor for one of its steps before it lets go. So its flights, drawn on, would
+    // meet a little below the floor. Raise the floor by that much, so that they meet where the filmed ones do.
+    const [v1, v2] = (m.knock ?? [0, 0]).map(v => v * rate / px), late = v1 > 0 && v2 > 0 ? v1 * v2 / (v1 + v2) / 120 : 0
+    items.push(make('Box', [(Math.min(...X) + Math.max(...X)) / 2, late - .05, 0], { name: 'Floor', size: [span, .1, Math.max(.4, .25 * span)], dynamic: false, bounce: .5, friction: .3, color: '#c9a26d' }))
     notes.push(m.hits.length ? `It bounces ${m.hits.length === 1 ? 'once' : m.hits.length === 2 ? 'twice' : m.hits.length + ' times'}.` : 'It flies freely.')
   }
   const all = whole.x.map((v, k) => [(v - m.x[0]) / px, Y[0] + between(sway, 0) - (whole.y[k] - m.y[0]) / px - between(sway, t[k]), 0]), first = Math.max(6, Math.min(m.hits[0] ?? cut, cut, 14)), deg = 2, sx = curve(t.slice(0, first), X.slice(0, first), m.straight ? deg : 1), sy = curve(t.slice(0, first), Y.slice(0, first), deg)
@@ -154,7 +164,7 @@ export function learnVideo(v, { tell = () => {}, more = true } = {}) {
   const ctx = { runner, base: v.world, clips: [clip], thrown: 0, S }, start = { kind: 'start', p: [0, 0, 0] }, fit = c => { for (const share of v.hits.length > 1 ? [.3, .6] : []) c = improve(ctx, c, share, 6).cause; return feel(ctx, improve(ctx, c, 1, 14)) }
   const plain = v.straight ? v.world.items[0].kind === 'Box' ? [{ kind: 'grip', p: [.3] }] : [{ kind: 'spread', p: [0], on: 0 }] : v.hits.some(h => h < v.learned) ? [{ kind: 'rebound', p: [v.keeps || .6] }] : []
   const tries = [[start, ...plain]]
-  if (more) for (const extra of [{ kind: 'air', p: [3] }, { kind: 'wind', p: [.3, 0] }]) tries.push([start, ...plain, extra])
+  if (more) for (const extra of v.straight ? [] : [{ kind: 'air', p: [3] }, { kind: 'breeze', p: [.3] }]) tries.push([start, ...plain, extra])
   // A film has slow errors of its own (the lens, the angle, blur), which an extra cause would happily explain. So one
   // only counts if it takes away more than half of what is left.
   const found = tries.map((c, i) => { tell({ part: i / tries.length }); const g = fit(c); return { ...g, total: g.cost + price(g.cause, n) } }), first = found[0]

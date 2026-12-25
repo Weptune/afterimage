@@ -54,7 +54,7 @@ assert.match(hello.instructions, /word for word/)
 s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
 assert.deepEqual((await s.rpc('ping')).result, {})
 const { tools } = (await s.rpc('tools/list')).result
-assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'open_in_app'])
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'learn_from_recording', 'learn_from_video', 'open_in_app'])
 for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
 const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
 assert.match(about.build_world, /exact sentence/i)
@@ -137,6 +137,24 @@ assert(sealed.ready, JSON.stringify(sealed))
 const missed = (await s.tool('find_launch', { world: sealed.world, launches: 32 })).data
 assert.equal(missed.found, false)
 assert(missed.closest_miss.evidence.some(e => /NOT met/.test(e)) && missed.searched)
+
+// ---------- Learning from what really happened ----------
+{
+  // A wind the world does not know about: found from one measured throw, and then part of a new world.
+  const { Runner, withCause } = await import('./src/learn.js'), { initPhysics } = await import('./src/physics.js'), { build, ready } = await import('./engine.mjs'); await initPhysics(); await ready()
+  const w = (await build(scene, sentence)).handle.world, i = w.items.findIndex(o => o.dynamic && o.kind === 'Ball'), velocity = [2, 3, 1], times = Array.from({ length: 40 }, (_, k) => (k + 1) / 20), windy = (await new Runner(new Map()).run(withCause(w, [{ kind: 'wind', p: [0, -2] }], i), { launch: { body: i, vel: velocity }, times, bodies: [i] }))[0], track = p => p.map((q, k) => q.map((v, c) => v + .0015 * Math.sin(37 * k + 5 * c)))
+  const learned = (await s.tool('learn_from_recording', { world: yes.world, recordings: [{ velocity, times, tracks: { [w.items[i].id]: track(windy) } }] })).data
+  assert(learned.explained && /steady push of 2/.test(learned.explanations[0].what[0]) && learned.world_learned !== yes.world, JSON.stringify(learned))
+  assert(!(await s.tool('find_launch', { world: learned.world_learned, launches: 8 })).bad, 'The learned world can be searched')
+  const plain = (await new Runner(new Map()).run(w, { launch: { body: i, vel: velocity }, times, bodies: [i] }))[0], same = (await s.tool('learn_from_recording', { world: yes.world, recordings: [{ velocity, times, tracks: { [w.items[i].id]: track(plain) } }] })).data
+  assert(same.as_expected && !same.world_learned, JSON.stringify(same))
+  // A film as a list of places: a ball thrown at 3 m/s to the right and up, seen at 300 pixels a metre and 60 pictures a second.
+  const points = Array.from({ length: 34 }, (_, k) => { const t = k / 60; return k === 9 ? null : [100 + 900 * t, 400 - 300 * (3 * t - 4.905 * t * t), 12] })
+  const film = (await s.tool('learn_from_video', { points, pictures_per_second: 60, slowed_down: 1, what_if: { gravity: 1.62 } })).data
+  assert(Math.abs(film.width_cm - 8) < .4 && film.test.off_by_cm_on_average < 1.5 && film.what_if.changed_instead[1].moved_cm[1] > film.what_if.as_filmed[1].moved_cm[1] + 40, JSON.stringify(film))
+  const file = (await s.tool('open_in_app', { world: film.world })).data; assert(existsSync(file.world_file) && file.page === null)
+  for (const [args, why] of [[{}, /either "file" or "points"/], [{ points }, /pictures_per_second/], [{ file: '/nowhere/x.mp4' }, /no file/], [{ points: points.slice(0, 12).map((_, k) => [100 + 9 * k, 200 + 3 * k, 12]), pictures_per_second: 30, where: 'on a surface' }, /How wide/], [{ points: [[1, 2]], pictures_per_second: 30 }, /needs/]]) { const r = await s.tool('learn_from_video', args); assert(r.bad, JSON.stringify(args).slice(0, 80)); assert.match(r.text, why) }
+}
 
 // ---------- 2. Bad arguments get an answer that says what is wanted ----------
 for (const [name, args, why] of [
@@ -234,7 +252,7 @@ assert.deepEqual(found2.supportedVersions, ['2026-07-28'])
 assert.equal(found2.resultType, 'complete')
 assert.equal(found2._meta['io.modelcontextprotocol/serverInfo'].name, 'afterimage')
 const list = (await s.rpc('tools/list', now)).result
-assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 10)
+assert(list.resultType === 'complete' && list.ttlMs > 0 && list.cacheScope === 'public' && list.tools.length === 12)
 const old = (await s.rpc('tools/list', { _meta: meta('1900-01-01') })).error
 assert(old.code === -32022 && old.data.supported.includes('2026-07-28'))
 assert.equal((await s.rpc('tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } })).error.code, -32602)

@@ -53,3 +53,23 @@ Films the tracker cannot follow are counted, not dropped.
 followed badly in most others. For one smooth flight or fall, a plain curve predicts the rest as well as this does. The
 difference is with bounces, and with questions about a change, which a curve cannot answer. A camera that moves, films from
 above, and several moving things are not supported.
+
+# After the test
+
+A test on drawn paths then showed two mistakes that the real films had hidden: the simulation holds a ball on the floor for
+one step before it lets go, which made the floor about 1.5 cm too low, and the first fall was often left out. Both are
+mended, and the program now refuses a path whose parts do not fall equally hard instead of answering with nonsense.
+`results-later.json` holds the same 61 films with that version. **It is not a second test**, because those films had been
+seen by then.
+
+| Median error | Films | Error on the unseen half | Path still to come |
+|---|---:|---:|---:|
+| Dropped balls that bounce | 19 of 20 | 8.6 cm (9%) | 97 cm |
+| Bounced ball, one flight | 8 of 9 | 1.6 cm (4%) | 39 cm |
+| Falling ball | 9 of 9 | 0.8 cm (2%) | 33 cm |
+| Rolling cans and orange | 5 of 5 | 0.4 cm (2%) | 24 cm |
+| Thrown ball | 10 of 18 | 9.2 cm (37%) | 26 cm |
+
+The dropped balls look worse than in the test (8.6 against 5.6 cm) because more of each film is now used, so more bounces
+have to be predicted. For one of the two full cans the first number is now 0.49 instead of 0.10. The question about the
+other can has the same answer: off by 1.4 cm at the end of 35 cm.

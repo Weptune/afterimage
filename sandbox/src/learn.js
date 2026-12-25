@@ -16,7 +16,7 @@ export const HUGE = 4000
 
 // ---------- running a world as the recording was made ----------
 
-const props = o => [o.mass, o.friction, o.bounce, o.drag ?? 0, o.spread ?? 1, ...(o.spin ?? [0, 0, 0])]
+const props = o => [o.mass, o.friction, o.bounce, o.drag ?? 0, o.spread ?? 1, ...o.pos, ...(o.spin ?? [0, 0, 0])]
 const sameProps = (a, b) => a.length === b.length && a.every((o, i) => { const p = props(o), q = props(b[i]); return p.every((v, k) => v === q[k]) })
 
 // Holds one built copy of the scene. Forces can change without building it again.
@@ -28,7 +28,7 @@ export class Runner {
     const views = new Map(world.items.map(o => [o.id, { quaternion: new Quaternion().setFromEuler(new Euler(...o.rot.map(v => v * rad), 'XYZ')) }]))
     const sim = new Simulation({ ...world, systems: { ...emptySystems(), joints: (world.systems?.joints ?? []) } }, this.assets, views)
     try {
-      const b = { gravity: world.gravity, items: world.items.map(o => ({ mass: o.mass, friction: o.friction, bounce: o.bounce, drag: o.drag, spin: o.spin, spread: o.spread })), bytes: sim.world.takeSnapshot(), handles: world.items.map(o => sim.bodies.get(o.id).handle) }
+      const b = { gravity: world.gravity, items: world.items.map(o => ({ mass: o.mass, friction: o.friction, bounce: o.bounce, drag: o.drag, spin: o.spin, spread: o.spread, pos: o.pos })), bytes: sim.world.takeSnapshot(), handles: world.items.map(o => sim.bodies.get(o.id).handle) }
       this.built.unshift(b); this.built.length = Math.min(this.built.length, 3)
       return b
     } finally { sim.free() }
@@ -159,6 +159,12 @@ export const KINDS = {
   start: {
     title: 'How it left', step: [.05, .05, .05], lo: [-5, -5, 0], hi: [5, 5, 0],
     put: (w, p) => { w.start = p }, words: () => '',
+  },
+  breeze: {
+    // The one push along the ground that a film from the side can show.
+    title: 'A steady push', unit: ['a'], step: [.5], lo: [-30], hi: [30],
+    put: (w, [x], on, id) => KINDS.wind.put(w, [x, 0], on, id),
+    words: ([x]) => `A steady push of ${say(Math.abs(x))} m/s² towards the ${x > 0 ? 'right' : 'left'}, everywhere.`,
   },
   rebound: {
     // Both sides of the knock, since a film cannot tell them apart.

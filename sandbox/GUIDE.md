@@ -58,6 +58,31 @@ Half the budget goes to an initial set of aimed, ballistic and broad samples, in
 
 If no launch succeeds, the closest attempts remain available with unmet conditions marked. Increase the search budget, duration or bounds, or change the layout. A miss does not establish impossibility. The fractions reflect targeted samples, not probabilities. A goal can already hold in the unchanged world, and movement alone cannot establish which object caused it. The planner cannot currently change materials, plan a sequence of timed actions, or evaluate arbitrary prose.
 
+## Learn from a video
+
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film one thing from the side with the camera still: a ball thrown, dropped or bounced, or something that rolls or slides down a slope. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+
+1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it.
+2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. On a surface it needs both.
+3. **Learn from this** first learns from the first half and predicts the rest, and tells you how far off it was. Then it learns from the whole film.
+4. Under **What if**, change the slope, the speed, the bounce, what is inside, or the planet. The blue path is what would happen.
+5. **Open it as a world** puts the thing and its floor or ramp into the editor.
+
+It cannot follow several things, a moving camera, or a film from above, and it loses a dark thing in front of a dark background. [What was measured, and what fails](benchmark/film/README.md).
+
+## Learn what is different here
+
+**Learn** also works without a film. Throw something for real, or in another simulator, and open the measured path as a recording:
+
+```json
+{ "format": "afterimage-recording", "version": 1,
+  "launch": { "body": "Ball", "vel": [3, 2, 0] },
+  "times": [0.033, 0.067, 0.1, 0.133, 0.167, 0.2],
+  "tracks": { "Ball": [[0.1, 0.16, 0], [0.2, 0.22, 0], [0.3, 0.26, 0], [0.4, 0.3, 0], [0.5, 0.33, 0], null] } }
+```
+
+Positions are in metres, at the middle of the thing, with y up. A body is named by its name or id. `null` marks a moment when it was not seen. **Hide something** makes a mystery for practice.
+
 ## GPU previews
 
 This is experimental and needs the local server, Windows, an NVIDIA GPU and CUDA-enabled PyTorch in the project's `.venv`. Without them the editor uses guided physics and says so.
