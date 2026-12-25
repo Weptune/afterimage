@@ -133,7 +133,7 @@ export class FilmPanel {
   }
   times() { const { v } = this.got, end = Math.max(v.times.at(-1), (this.count - 1 - v.frames[0]) / v.rate), out = []; for (let t = 1 / 120; t <= end + 1e-9; t += Math.max(1 / 240, end / 400)) out.push(t); return out }
   results(test) {
-    const { v, says, vel } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says]
+    const { v, says, vel } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says.map(s => s.replace(/^(Can|Ball|Box) /, (_, n) => 'The ' + n.toLowerCase().replace('box', 'block') + ' '))]
     if (!says.length) list.push(`Gravity and how it left explain all of it.`)
     this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
     const after = v.path.slice(v.learned), at = predict(v, this.got), off = after.map((p, i) => { const q = at[v.learned + i - 1]; return Math.hypot(p[0] - q[0], p[1] - q[1]) }), far = after.reduce((n, p, i) => n + Math.hypot(...p.map((x, k) => x - v.path[v.learned + i - 1][k])), 0)
@@ -142,8 +142,9 @@ export class FilmPanel {
     const t = this.times(); this.paths = { t, found: predict(v, this.got, t), next: null }
     const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1); s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[v.learned - 1] - v.frames[0]) + '%'; s.title = 'Learned from this part'
     for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
-    this.q('.fmFound').scrollIntoView({ block: 'start', behavior: 'smooth' })
-    this.knobs(name); this.seek(v.frames[0]).then(() => this.play(true))
+    this.knobs(name)
+    this.q('aside').scrollTop = this.q('.fmFound').offsetTop - this.q('aside').offsetTop
+    this.seek(v.frames[0]).then(() => this.play(true))
   }
   knobs(name) {
     const { v, world } = this.got, thing = world.items[0], list = []
