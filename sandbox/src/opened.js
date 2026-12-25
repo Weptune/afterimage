@@ -5,18 +5,19 @@ import { make } from './world.js'
 const name = o => 'the ' + o.name.toLowerCase()
 const flat = (o, k, S) => o.size[k] > .5 * S[k]
 
-// Something to throw: a ball if there is one, else a small solid thing.
+// Something to throw: a ball, if the scene has one.
 export function thrower(scene, assets) {
-  const can = scene.items.filter(o => o.dynamic && !o.cavity && o.mass <= 30 && Math.max(...o.size) <= .7)
   const round = o => o.kind === 'Ball' || !!assets.get(o.asset)?.round
-  return can.sort((a, b) => round(b) - round(a) || a.pos[1] - b.pos[1])[0] ?? null
+  return scene.items.filter(o => o.dynamic && o.mass <= 30 && Math.max(...o.size) <= .7 && round(o)).sort((a, b) => a.pos[1] - b.pos[1])[0] ?? null
 }
 
 // A ball on clear floor, for a scene with nothing to throw.
 export function ballFor(scene) {
+  // Small enough to fit the hollow things in the scene.
+  const cups = scene.items.filter(o => o.cavity).map(o => Math.min(1.3 * o.cavity[0] * o.size[0], 1.3 * o.cavity[2] * o.size[2], 1.3 * (.5 - o.cavity[1]) * o.size[1])).filter(v => v >= .04)
   const boxes = scene.items.map(o => ({ o, b: worldAABB(o) })), lo = [0, 1, 2].map(k => Math.min(...boxes.map(x => x.b.min[k]))), hi = [0, 1, 2].map(k => Math.max(...boxes.map(x => x.b.max[k])))
   const S = hi.map((v, k) => v - lo[k]), ground = boxes.filter(({ o }) => flat(o, 0, S) && flat(o, 2, S) && o.size[1] < .15 * Math.max(S[0], S[2]) && !o.dynamic && o.pos[1] < lo[1] + .3 * S[1])
-  const top = Math.max(0, ...ground.map(g => g.b.max[1])), d = .2, movers = boxes.filter(x => x.o.dynamic), mid = movers.length ? [0, 2].map(k => movers.reduce((n, m) => n + m.o.pos[k], 0) / movers.length) : [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2]
+  const top = Math.max(0, ...ground.map(g => g.b.max[1])), d = Number(Math.min(.2, ...cups.length ? [Math.max(...cups)] : []).toPrecision(2)), movers = boxes.filter(x => x.o.dynamic), mid = movers.length ? [0, 2].map(k => movers.reduce((n, m) => n + m.o.pos[k], 0) / movers.length) : [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2]
   // A hollow scene in one piece has a box around everything, so it cannot count as in the way.
   const solid = boxes.filter(x => !ground.includes(x) && !(flat(x.o, 0, S) && flat(x.o, 2, S)))
   let best = null
@@ -26,7 +27,7 @@ export function ballFor(scene) {
     const far = Math.hypot(x - mid[0], z - mid[1]), bad = Math.abs(far - 1.6) + (inside || !ground.length ? 0 : 5)
     if (!best || bad < best.bad) best = { bad, x, z }
   }
-  return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], mass: .4, bounce: .4 })
+  return best && make('Ball', [best.x, top + d / 2 + .001, best.z], { name: 'Ball', size: [d, d, d], mass: Number((.4 * (d / .2) ** 2).toPrecision(2)), bounce: .4 })
 }
 
 // Goals this scene can be asked, in the words the goal box reads.
@@ -35,13 +36,18 @@ export function ideas(scene, actor) {
   const out = [], others = scene.items.filter(o => o !== actor), r = Math.max(...actor.size) / 2, seen = new Map()
   for (const o of scene.items) seen.set(o.name.toLowerCase(), (seen.get(o.name.toLowerCase()) ?? 0) + 1)
   const clear = others.filter(o => seen.get(o.name.toLowerCase()) === 1)
-  const cup = clear.filter(o => o.cavity && Math.min(o.cavity[0] * o.size[0], o.cavity[2] * o.size[2]) > r).sort((a, b) => b.size[0] - a.size[0])[0]
+  const over = o => scene.items.some(p => p !== o && p.pos[1] > o.pos[1] && [0, 2].every(k => Math.abs(p.pos[k] - o.pos[k]) < (p.size[k] / 2 + o.size[k] / 2) * .7) && p.pos[1] - p.size[1] / 2 < o.pos[1] + o.size[1])
+  const cup = clear.filter(o => o.cavity && !over(o) && Math.min(o.cavity[0] * o.size[0], o.cavity[2] * o.size[2]) > r && (.5 - o.cavity[1]) * o.size[1] > 1.05 * r).sort((a, b) => b.size[0] - a.size[0])[0]
   if (cup) out.push('Get ' + name(actor) + ' into ' + name(cup))
+  // Nothing can be knocked off the ground it stands on.
+  const low = Math.min(...scene.items.map(o => o.pos[1] - o.size[1] / 2)), wide = [0, 2].map(k => Math.max(...scene.items.map(o => o.pos[k] + o.size[k] / 2)) - Math.min(...scene.items.map(o => o.pos[k] - o.size[k] / 2)))
+  const ground = b => b.pos[1] - b.size[1] / 2 < low + .02 && b.size[0] > .6 * wide[0] && b.size[2] > .6 * wide[1]
   const on = (a, b) => Math.abs(a.pos[1] - a.size[1] / 2 - b.pos[1] - b.size[1] / 2) < .03 && [0, 2].every(k => Math.abs(a.pos[k] - b.pos[k]) < b.size[k] / 2)
-  const pair = clear.filter(a => a.dynamic && a !== cup).flatMap(a => clear.filter(b => b !== a && on(a, b) && Math.max(...b.size) < 3.5).map(b => [a, b]))[0]
+  const pair = clear.filter(a => a.dynamic && a !== cup && a.mass < 6 * actor.mass && !over(a)).flatMap(a => clear.filter(b => b !== a && !ground(b) && on(a, b) && Math.max(...b.size) < 3.5).map(b => [a, b]))[0]
   if (pair) out.push('Knock ' + name(pair[0]) + ' off ' + name(pair[1]))
   const hit = clear.filter(o => o.dynamic && o !== cup && o !== pair?.[0] && o !== pair?.[1]).sort((a, b) => b.mass - a.mass)[0]
-  if (hit) out.push(pair ? 'Hit ' + name(hit) + ' without touching ' + name(pair[1]) : 'Hit ' + name(hit))
+  const under = pair && on(actor, pair[1])
+  if (hit) out.push(pair && !under ? 'Hit ' + name(hit) + ' without touching ' + name(pair[1]) : 'Hit ' + name(hit))
   return out
 }
 

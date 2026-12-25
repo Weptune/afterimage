@@ -6,6 +6,7 @@ import {measurements} from './measure.js'
 import {halton} from './branches.js'
 import {planner,bestFirst} from './planner.js'
 import {resolveLiveApertures} from './apertures.js'
+import {convexPieces,isRound} from './solids.js'
 
 export const DT=1/30
 export const FEATURES=60
@@ -1065,20 +1066,50 @@ export function gaussian(seed){
 }
 
 // Predicted motion scored by the evaluator that judges Rapier's motion.
+// A simple stand-in for a scene read from a model, so that it can be forecast at all. Balls stay balls, light
+// solid things become boxes, and hollow or fixed things become the boxes around their pieces, held still.
+// Extra pieces go after the original items. owner says which item each one belongs to.
+export function standIn(world,assets,goal,actor){
+  if(!world.items.some(o=>o.asset&&!o.box))return null
+  const items=[],extra=[],owner=world.items.map((_,i)=>i),falls=new Set((goal?.rules??[]).filter(r=>['topple','move','offSupport'].includes(r.kind)).flatMap(r=>[r.target,...(r.targets??[])]))
+  for(const [i,o] of world.items.entries()){
+    const a=o.asset&&!o.box?assets?.get(o.asset):null
+    if(!a){if(o.asset&&!o.box)return null;items.push(o);continue}
+    const {asset,pieces,cavity,...plain}=o
+    if(o.pieces&&(a.round??=isRound(a))){items.push({...plain,kind:'Ball',size:[1,1,1].map(()=>Math.max(...o.size))});continue}
+    const box={...plain,kind:'Box'}
+    if(i===actor||falls.has(i)||o.dynamic&&!cavity&&Math.max(...o.size)<.5){items.push(box);continue}
+    const solid=a.solid??=convexPieces(a.vertices,a.indices),k=o.size.map((v,j)=>v/a.size[j]),q=eulerQuat(o.rot)
+    const parts=(solid.pieces.length?solid.pieces:[a.vertices]).map(p=>{
+      const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+      p.forEach((v,j)=>{lo[j%3]=Math.min(lo[j%3],v*k[j%3]);hi[j%3]=Math.max(hi[j%3],v*k[j%3])})
+      const c=lo.map((v,j)=>(v+hi[j])/2),[x,y,z,w]=q,t=[2*(y*c[2]-z*c[1]),2*(z*c[0]-x*c[2]),2*(x*c[1]-y*c[0])]
+      const turn=[c[0]+w*t[0]+y*t[2]-z*t[1],c[1]+w*t[1]+z*t[0]-x*t[2],c[2]+w*t[2]+x*t[1]-y*t[0]]
+      return {...box,dynamic:false,vel:[0,0,0],pos:o.pos.map((v,j)=>v+turn[j]),size:lo.map((v,j)=>Math.max(.002,hi[j]-v))}
+    })
+    items.push(parts[0])
+    for(const [j,p] of parts.slice(1).entries()){extra.push({...p,id:o.id+'/'+(j+1)});owner.push(i)}
+  }
+  return {world:{...world,items:[...items,...extra]},owner}
+}
+
 export class Forecaster{
   constructor(world,actor,goal,net,options={}){
+    const {owner,real=world}=options
+    this.owner=owner??null
     this.model=new Predictor(world,net,options)
     this.actor=actor;this.goal=goal
     this.apertures=(options.apertures??[]).filter(a=>a.valid!==false)
+    const parts=[];if(owner)owner.forEach((o,i)=>(parts[o]??=[]).push(i))
     const m=this.model,body=i=>{
-      const fixed=!m.dynamic[i],[x,y,z]=world.items[i].pos,q=m.q0,still={x,y,z},turn={x:q[4*i],y:q[4*i+1],z:q[4*i+2],w:q[4*i+3]}
-      return {collider:()=>i,
+      const fixed=!m.dynamic[i],[x,y,z]=(real.items[i]??world.items[i]).pos,q=m.q0,still={x,y,z},turn={x:q[4*i],y:q[4*i+1],z:q[4*i+2],w:q[4*i+3]}
+      return {collider:k=>parts[i]?.[k]??i,numColliders:()=>parts[i]?.length??1,
         translation:()=>fixed?still:{x:m.origin(i,0),y:m.origin(i,1),z:m.origin(i,2)},
         rotation:()=>fixed?turn:{x:m.q[4*i],y:m.q[4*i+1],z:m.q[4*i+2],w:m.q[4*i+3]},
         linvel:()=>({x:m.v[3*i],y:m.v[3*i+1],z:m.v[3*i+2]})}
     }
     const bodies=world.items.map((_,i)=>body(i))
-    this.view={getRigidBody:i=>bodies[i],getCollider:i=>({parent:()=>bodies[i]}),
+    this.view={getRigidBody:i=>bodies[i],getCollider:i=>({parent:()=>bodies[owner?.[i]??i]}),
       contactPair:(a,b,call)=>{
         // Callers read the normal as pointing from the first body to the second.
         const swap=b<0||a>=0&&!m.dynamic[b],i=swap?a:b,j=swap?b:a
@@ -1087,8 +1118,8 @@ export class Forecaster{
         const s=swap?-1:1
         call({numSolverContacts:()=>1,normal:()=>({x:s*m.N[0],y:s*m.N[1],z:s*m.N[2]})},false)
       }}
-    this.frozen={goal,source:actor,handle:actor,colliders:world.items.map((_,i)=>[i,i]),
-      names:world.items.map(o=>o.name),kinds:world.items.map(o=>o.kind),sizes:world.items.map(o=>o.size),
+    this.frozen={goal,source:actor,handle:actor,colliders:real.items.map((_,i)=>[i,i]),
+      names:real.items.map(o=>o.name),kinds:real.items.map(o=>o.kind),sizes:real.items.map(o=>o.size),
       actorKind:world.items[actor].kind,actorHalf:world.items[actor].size.map(v=>v/2),
       floor:world.floor!==false,floorCollider:world.floor!==false?-1:null,apertures:this.apertures}
     const pairs=new Set()
@@ -1121,6 +1152,7 @@ export class Forecaster{
     }
     const touch=(a,b,tick)=>{
       if(b<0)return
+      if(this.owner){a=this.owner[a];b=this.owner[b]}
       tick=Math.max(1,Math.round(tick))
       if(a===actor||b===actor){const o=a===actor?b:a;if(!hits.has(o))hits.set(o,tick)}
       if(this.pairs.size){const k=key(a,b);if(this.pairs.has(k)&&!pairs.has(k))pairs.set(k,tick)}
@@ -1204,13 +1236,14 @@ function chance(trust,x){
 //   actions=search.next(8,rowsSoFar)   // [{id,vel,forecast}], best first
 export class LaunchSearch{
   constructor(world,actor,goal,p,options={}){
-    this.reason=notCovered(world,goal)
+    const stand=options.standIn??null
+    this.reason=notCovered(stand?.world??world,goal)
     if(this.reason)throw Error(this.reason)
     const model=options.model
     this.options={first:32,batch:32,most:640,tries:3,...options}
     this.trust=options.trust===null?null:options.trust??model?.trust??null
     this.p=p;this.goal=goal;this.actor=actor;this.world=world
-    this.cast=new Forecaster(world,actor,goal,options.net??null,{ballistic:options.ballistic,apertures:resolveLiveApertures(world)})
+    this.cast=new Forecaster(stand?.world??world,actor,goal,options.net??null,{ballistic:options.ballistic,apertures:resolveLiveApertures(world),...(stand?{owner:stand.owner,real:world}:{})})
     this.bank=planner(world,goal,{...p,count:1024})(0,[]).slice(1).map(a=>a.vel)
     this.seen=new Set([sig(world.items[actor].vel)])
     this.pool=[];this.at=0;this.wiggle=1;this.id=1;this.made=0

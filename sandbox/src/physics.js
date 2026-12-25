@@ -1,5 +1,5 @@
 import R from '@dimforge/rapier3d-compat'
-import { convexPieces, isRound, lighter } from './solids.js'
+import { convexPieces, isBox, isRound, lighter } from './solids.js'
 
 export const initPhysics = () => R.init()
 export const rad = Math.PI / 180
@@ -22,11 +22,12 @@ export function configurePhysics(world,hz=120){
 // pieces, so that it stays open.
 // Every other object has one shape.
 export function colliders(item, asset) {
+  if (asset && (item.pieces || !item.dynamic && asset.source?.split === 'things') && (asset.box ??= isBox(asset))) return [R.ColliderDesc.cuboid(...item.size.map(v => v / 2))]
   if (asset && item.pieces) {
     if (asset.round ??= isRound(asset)) return [R.ColliderDesc.ball(Math.max(...item.size) / 2)]
     const { pieces } = asset.solid ??= convexPieces(asset.vertices, asset.indices)
     const shapes = pieces.map(p => R.ColliderDesc.convexHull(p.map((v, i) => v * item.size[i % 3] / asset.size[i % 3]))).filter(Boolean)
-    if (shapes.length > 1) return shapes
+    if (shapes.length) return shapes
   }
   return [collider(item, asset)]
 }

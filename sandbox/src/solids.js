@@ -40,10 +40,12 @@ function voxels(polys, lo, size, n) {
     const m = Math.min(400, Math.max(1, Math.ceil(far / h * 2)))
     for (let i = 0; i <= m; i++) for (let j = 0; i + j <= m; j++) put([0, 1, 2].map(q => (a[q] * i + b[q] * j + c[q] * (m - i - j)) / m))
   }
+  // Air comes in from the sides and the top. Scans and game models often have no bottom, because nobody sees
+  // it, and are still solid things standing on a floor.
   const stack = []
   const visit = (x, y, z) => { if (x < 0 || y < 0 || z < 0 || x >= dim[0] || y >= dim[1] || z >= dim[2]) return; const i = at(x, y, z); if (!cell[i]) { cell[i] = 2; stack.push([x, y, z]) } }
   for (let x = 0; x < dim[0]; x++) for (let y = 0; y < dim[1]; y++) for (let z = 0; z < dim[2]; z++)
-    if (!x || !y || !z || x === dim[0] - 1 || y === dim[1] - 1 || z === dim[2] - 1) visit(x, y, z)
+    if (!x || !z || x === dim[0] - 1 || y === dim[1] - 1 || z === dim[2] - 1) visit(x, y, z)
   while (stack.length) { const [x, y, z] = stack.pop(); visit(x + 1, y, z); visit(x - 1, y, z); visit(x, y + 1, z); visit(x, y - 1, z); visit(x, y, z + 1); visit(x, y, z - 1) }
   const open = [], kept = { surface: 0, inside: 0 }
   for (let z = 0; z < dim[2]; z++) for (let y = 0; y < dim[1]; y++) for (let x = 0; x < dim[0]; x++) {
@@ -67,6 +69,12 @@ export function isRound({ vertices, size }) {
   const r = Math.max(...size) / 2
   if (vertices.length < 120 || Math.min(...size) < 1.94 * r) return false
   for (let i = 0; i < vertices.length; i += 3) if (Math.abs(Math.hypot(vertices[i], vertices[i + 1], vertices[i + 2]) / r - 1) > .03) return false
+  return true
+}
+
+// True when every corner is a corner of the box around it. A real box is faster and steadier than a hull.
+export function isBox({ vertices, size }) {
+  for (let i = 0; i < vertices.length; i++) if (Math.abs(Math.abs(vertices[i]) - size[i % 3] / 2) > .004 * size[i % 3]) return false
   return true
 }
 
@@ -97,6 +105,14 @@ const fewer = corners => corners.length <= 42 ? corners : [...new Set([...AROUND
   for (const c of corners) { const d = c.x * x + c.y * y + c.z * z; if (d > far) { far = d; best = c } }
   return best
 }))]
+
+// Scanned bottoms are slightly uneven, and a shape on three bumps rocks and falls. Give the lowest part a flat
+// base with the outline of everything near the bottom.
+function based(corners, bottom, tall) {
+  const low = corners.filter(c => c.y < bottom + .025 * tall)
+  if (low.length < 3) return null
+  return Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, x = Math.cos(a), z = Math.sin(a); const c = low.reduce((m, p) => p.x * x + p.z * z > m.x * x + m.z * z ? p : m); return [c.x, bottom, c.z] })
+}
 
 // A lighter copy of detailed scenery, for collisions only. Anything resting on many tiny triangles is slow.
 export function lighter({ vertices, indices, size }) {
@@ -188,7 +204,7 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   }
   const now = left + done.reduce((n, p) => n + p.wrong.length, 0)
   return {
-    pieces: done.map(p => new Float32Array(fewer(p.hull.corners).flatMap(c => [c.x, c.y, c.z]))),
+    pieces: done.map(p => new Float32Array([...fewer(p.hull.corners).map(c => [c.x, c.y, c.z]), ...based(p.hull.corners, lo[1], size[1]) ?? []].flat())),
     filled: now / Math.max(1, kept.surface + kept.inside + before), before: before / Math.max(1, kept.surface + kept.inside + before),
     volume: (kept.inside + kept.surface * .5) * cell,
   }

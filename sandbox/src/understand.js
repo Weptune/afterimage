@@ -13,8 +13,9 @@ add(1.4, 600, 'table desk'); add(.95, 500, 'chair armchair'); add(.6, 500, 'stoo
 add(.5, 700, 'lamp lantern candle'); add(.4, 300, 'box crate basket bin bucket'); add(.9, 300, 'barrel'); add(.2, 900, 'fork knife spoon pen pencil remote phone')
 add(.4, 700, 'laptop keyboard tablet toaster microwave radio boombox speaker clock'); add(.6, 500, 'monitor television tv'); add(.16, 1500, 'camera'); add(.3, 500, 'helmet shoe boot hat')
 add(.2, 300, 'toy duck bear doll'); add(.09, 850, 'apple orange banana lemon pear bread cake egg avocado'); add(.08, 900, 'pawn rook bishop knight queen king dice die domino'); add(4.4, 200, 'car truck van'); add(1.8, 300, 'bike bicycle scooter')
-add(.5, 80, 'pillow cushion'); add(.5, 500, 'tray board'); add(.3, 1000, 'stone rock brick')
+add(1.6, 180, 'cabinet cupboard wardrobe fridge refrigerator oven stove dishwasher dresser bookcase bookshelf'); add(.5, 80, 'pillow cushion'); add(.5, 500, 'tray board'); add(.3, 1000, 'stone rock brick'); add(.25, 2500, 'hammer wrench spanner pliers clamp scissors screwdriver axe'); add(.2, 1500, 'drill')
 const FIXED = new Set('floor ground wall ceiling roof terrain window stairs stair staircase column pillar beam building house road street sidewalk pavement fence rail railing countertop counter sink radiator pipe fireplace chimney curtain rug carpet skirting baseboard molding moulding trim arch vault tree grass water sky skybox backdrop door doorframe frame'.split(' '))
+const PLACE = new Set('room kitchen bedroom bathroom livingroom living dining office garage studio shop store restaurant cafe classroom apartment flat interior exterior level map environment world stage layout diorama scenery house home building hall lab workshop warehouse playground park garden set assembly merged combined joined'.split(' '))
 const PART = new Set('leg legs top seat back arm armrest handle lid base foot feet drawer wheel tire tyre rim shade bulb knob hinge body glass fabric wood metal label cap cover cushion spine page pages screen button strap lens stem shell inside outside inner outer frame door'.split(' '))
 const JUNK = new Set('sm sk mesh meshes geo geometry geom obj object objects node group grp default model root scene primitive polysurface surface lp hp low high poly lod mat material instance copy the a of low0 collada untitled gltf glb fbx export main part parts element shape solid entity defaultmaterial cube sphere icosphere cylinder cone torus plane circle suzanne empty null pivot bone armature rig offset'.split(' '))
 
@@ -22,7 +23,9 @@ export function words(name) {
   return String(name ?? '').replace(/\.[a-z0-9]{2,4}$/i, m => /^\.\d+$/.test(m) ? ' ' : '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .toLowerCase().split(/[^a-z]+/).filter(w => w.length > 1 && !JUNK.has(w))
 }
-const one = w => KNOWN.has(w) || FIXED.has(w) ? w : w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss)es$/, '$1').replace(/([^s])s$/, '$1')
+const LONG = [...KNOWN.keys(), ...FIXED].filter(w => w.length > 4).sort((a, b) => b.length - a.length)
+const one = w => { const s = single(w); return KNOWN.has(s) || FIXED.has(s) || PART.has(s) || s.length < 8 ? s : LONG.find(k => s.endsWith(k)) ?? s } // kitchentable, papertowel
+const single = w => KNOWN.has(w) || FIXED.has(w) ? w : w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss)es$/, '$1').replace(/([^s])s$/, '$1')
 // The last known word names the thing: "coffee table", "book shelf".
 export function kindOf(name) {
   const w = words(name).map(one)
@@ -175,8 +178,8 @@ export function group(meshes, fileName = '') {
     else rest.push(mesh)
   }
   const out = [...named.values()]
-  // A lone name for a whole scene ("Scene", "Room") says nothing about the things in it.
-  for (const g of [...out]) if (!kindOf(g.name) && meshes.length <= 3) { out.splice(out.indexOf(g), 1); rest.push(...g.meshes) }
+  // One name for a whole scene ("Kitchen", "Level 1") says nothing about the things in it.
+  for (const g of [...out]) if (!kindOf(g.name) && meshes.length <= 3 && words(g.name).some(w => PLACE.has(w))) { out.splice(out.indexOf(g), 1); rest.push(...g.meshes) }
   if (rest.length) {
     const list = rest.flatMap(m => islands(m)).map(mesh => ({ mesh, box: boxOf(mesh) }))
     if (list.length <= 1500) for (const g of assemble(list)) out.push({ name: '', frame: g.frame, meshes: g.meshes.map(m => m.mesh) })
@@ -236,12 +239,18 @@ const UNITS = [[1, 'metres'], [.01, 'centimetres'], [.001, 'millimetres'], [.025
 export function unitOf(parts, format, extent) {
   const known = parts.map(p => ({ k: kindOf(p.name), s: Math.max(...p.size) })).filter(p => p.k?.size), metric = /^(gltf|glb|dae)$/.test(format)
   const off = u => { const e = known.map(p => Math.abs(Math.log(p.s * u / p.k.size))).sort((a, b) => a - b); return e.length ? e[e.length >> 1] : 0 }
-  const reach = u => { const m = extent * u; return m > 40 ? Math.log(m / 40) : m < .08 ? Math.log(.08 / m) : 0 }
+  // A lone thing with no name and no stated unit is most likely something one can hold or sit on.
+  const lone = parts.length === 1 && !known.length && !metric
+  const reach = u => { const m = extent * u; if (lone) return .55 * Math.abs(Math.log(m / .35)); return m > 40 ? Math.log(m / 40) : m < .08 ? Math.log(.08 / m) : 0 }
   const best = UNITS.map(([u, name], i) => ({ unit: u, name, bad: off(u) + 1.5 * reach(u) + (i ? .15 : 0) + (i > 2 ? .2 : 0) })).sort((a, b) => a.bad - b.bad)[0], one = UNITS[0], asIs = off(1) + 1.5 * reach(1)
   // glTF is in metres by definition, so only a gross mismatch overrides it.
-  const keep = asIs - best.bad < (metric ? 1.6 : .5)
+  const keep = asIs - best.bad < (metric ? 1.6 : .5) || lone && extent > .02 && extent < 4
   // A single thing in a unit of its own is brought to its usual size.
   if (parts.length === 1 && known.length && Math.min(asIs, best.bad) > 1.6) return { unit: Number((known[0].k.size / known[0].s).toPrecision(3)), name: null, from: 'the usual size of a ' + known[0].k.word, sure: false }
+  // Several known things that are all too big, or all too small, by about as much were modelled to another scale.
+  const scale = known.map(p => Math.log(p.k.size / (p.s * (keep ? 1 : best.unit)))).sort((a, b) => a - b), mid = scale[scale.length >> 1]
+  if (known.length > 2 && Math.abs(mid) > .8 && scale[Math.floor(.75 * scale.length)] - scale[Math.floor(.25 * scale.length)] < 1.2)
+    return { unit: Number(((keep ? 1 : best.unit) * Math.exp(mid)).toPrecision(2)), name: null, from: 'the usual size of ' + known.length + ' named things, which were all too ' + (mid < 0 ? 'big' : 'small'), sure: false }
   const r = keep ? { unit: 1, name: one[1], bad: asIs } : best
   return { unit: r.unit, name: r.name, from: known.length ? 'the usual size of ' + known.length + (known.length === 1 ? ' named thing' : ' named things') : 'the overall size', sure: r.bad < .9 && (known.length > 0 || metric) }
 }

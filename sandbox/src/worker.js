@@ -164,7 +164,7 @@ self.onmessage=async({data})=>{
     // Forecasts choose which launches to simulate next. They are never shown as results.
     if(data.order){
       const {world,goal,actor,params,rows,n,from}=data.order
-      if(world)order=new LaunchSearch(world,actor,goal,params,{net:null,trust:null})
+      if(world)order=new LaunchSearch(world,actor,goal,params,{net:null,trust:null,standIn:data.order.standIn})
       if(world&&from)order.id=from
       self.postMessage({ordered:order.next(n,rows).map(({id,vel})=>({id,vel}))})
       return
