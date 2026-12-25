@@ -24,7 +24,7 @@ const clamp=(x,a,b)=>x<a?a:x>b?b:x
 // magnets or triggers, is named here so callers fall back to Rapier alone.
 const WORLD_KEYS=new Set(['name','gravity','floor','items','systems','context','version'])
 const ITEM_KEYS=new Set(['id','name','kind','pos','size','rot','vel','spin','color','dynamic','mass','friction','bounce',
-  'box','asset','detail','group','parent','locked','hidden','source'])
+  'box','asset','detail','group','parent','locked','hidden','source','link'])
 const SYSTEMS={joints:new Set(['hinge','spherical']),fields:new Set(['acceleration']),agents:new Set(['follow','patrol'])}
 const RULES=new Set(['hit','avoid','hitAll','avoidAll','hitAny','near','inside','on','onSurface','offSupport','crossGap',
   'afterEvent','travel','rise','move','topple','through','avoidAperture','chain'])
