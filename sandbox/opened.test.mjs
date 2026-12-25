@@ -59,6 +59,13 @@ try{
   await p.click('[data-idea]')
   await p.waitForFunction(()=>/[1-9]\d* of 255 launches succeeded/.test(document.body.innerText),null,{timeout:150000})
   await shot('4-ball')
+  // Looking around first must not end with the chair being thrown at itself.
+  await p.click('#exitLab')
+  await p.setInputFiles('#picker',{name:'chair.glb',mimeType:'model/gltf-binary',buffer:glb(parts.filter(([n,,q])=>/^(Floor|Chair)/.test(q??n)))})
+  await p.click('#confirmImport')
+  await p.click('#foundClose')
+  await p.click('#explore')
+  assert.match(await p.$eval('#actor',s=>s.selectedOptions[0].textContent),/^Ball/)
   assert.deepEqual(errors,[])
 }finally{await browser.close()}
 console.log('Opening a model passed')

@@ -646,6 +646,14 @@ function guesses(scene){
     scene.items.slice(0,300).map(o=>{const kg=Number(o.mass.toPrecision(3));return '<tr data-thing="'+o.id+'"><td>'+escape(o.name)+'</td><td><input type="checkbox" aria-label="'+escape(o.name)+' can move" data-was="'+(o.dynamic?1:0)+'"'+(o.dynamic?' checked':'')+'></td><td><input type="number" aria-label="Weight of '+escape(o.name)+' in kilograms" min="0.001" max="10000" step="any" required data-was="'+kg+'" value="'+kg+'"></td></tr>'}).join('')+
     '</tbody></table></div><p class="error" id="guessError" hidden></p><button class="outline" type="submit">Apply</button></form></details>'
 }
+// The selection we made in a scene with nothing to throw. Launching that very thing is rarely what someone wants:
+// "knock the king off the board" is not about throwing the king.
+let unasked=null
+function addBall(ball){
+  const before=world
+  world=clone(world);world.items.push(ball)
+  selected=ball.id;unasked=null;commit(before)
+}
 function showFound(scene,found){
   let actor=thrower(scene,app.assets)
   const spare=actor?null:ballFor(scene)
@@ -673,14 +681,10 @@ function showFound(scene,found){
   $('foundClose').onclick=()=>$('modal').close()
   const pick=actor??scene.items.find(o=>o.dynamic)
   if(pick){selected=pick.id;tab='object';refresh()}
+  unasked=actor?null:selected
   for(const b of $('dialogContent').querySelectorAll('[data-idea]'))b.onclick=()=>{
     $('modal').close()
-    if(spare){
-      const before=world
-      world=clone(world);world.items.push(spare)
-      actor=spare
-      selected=spare.id;commit(before)
-    }
+    if(spare){addBall(spare);actor=spare}
     selected=actor.id;tab='object';refresh()
     $('editorGoal').value=goals[+b.dataset.idea]
     explore()
@@ -770,6 +774,10 @@ function exampleGoal(){
 }
 function explore(){
   if(!editable()||drag||app.gizmo.dragging)return
+  if(unasked&&selected===unasked&&foundIn(world)&&!thrower(world,app.assets)){
+    const ball=ballFor(world)
+    if(ball){addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')}
+  }
   if(!world.items.some(i=>i.dynamic))return toast('Add a ball or make an object dynamic before exploring.')
   const id=selected
   explorer=new Explorer(app,world,id,launch=>{
