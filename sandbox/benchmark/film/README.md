@@ -28,3 +28,28 @@ clicks anything.
    compare with the films of the real empty can. And the other way round, with “full of liquid”.
 
 Films the tracker cannot follow are counted, not dropped.
+
+# Result of the test
+
+61 films, run once on 26 December 2026 with the code of commit `2c0d923`. Every film is in `results.json`.
+
+| Median error | Films | Error on the unseen half | Same world before learning | Curve through the first half |
+|---|---:|---:|---:|---:|
+| Dropped balls that bounce, IRIS | 19 of 20 | 5.6 cm | 13.6 cm | 48.4 cm |
+| Bounced ball, one flight | 9 of 9 | 1.7 cm | 3.6 cm | 1.5 cm |
+| Falling ball | 9 of 9 | 0.8 cm | 0.8 cm | 0.7 cm |
+| Rolling cans and orange | 5 of 5 | 0.4 cm | 2.4 cm | 0.7 cm |
+| Thrown ball | 12 of 18 | 9.7 cm | 10.3 cm | 17.0 cm |
+
+- **What if it were the other can?** Learned from the full can, changed to hollow, compared with the real empty can, and
+  the other way round: off by 1.4 cm at the end of a 35 cm path (8 pairs). Without the change it is off by 13 cm.
+- Another film of the same can: off by 1.3 cm at the end of 35 cm (4 pairs).
+- It told the full can (0.10, 0.06), the orange (1.00) and the empty can (2.14, 1.96) apart in all five films. 1 is solid,
+  a tube is 2, and a drink that does not turn with its can is near 0.
+- Width of the balls, only from how they fall: 21.9 cm for 22, 7.9 cm for 8 and 16.3 cm for 14. The middle one comes out
+  too wide in every film.
+
+**What does not work.** Thrown balls: a small dark ball in front of dark equipment is lost in six of eighteen films and
+followed badly in most others. For one smooth flight or fall, a plain curve predicts the rest as well as this does. The
+difference is with bounces, and with questions about a change, which a curve cannot answer. A camera that moves, films from
+above, and several moving things are not supported.
