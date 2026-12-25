@@ -147,7 +147,7 @@ if (want('track')) {
 if (want('panel')) {
   const browser = await openBrowser(), page = await browser.newPage({ viewport: { width: 1360, height: 840 } }), bad = []
   page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()) }); page.on('request', r => { if (/^https?:/.test(r.url())) bad.push('Went online: ' + r.url()) })
-  await page.goto(pathToFileURL(new URL('./dist/Afterimage.html', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')).href + '#editor')
+  const app = pathToFileURL(new URL('./dist/Afterimage.html', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')).href; await page.goto(app + '#editor')
   await page.click('#learnBtn'); await page.click('.lnFilm'); await page.waitForSelector('#film[open]')
   // Something that is not a video says so and leaves the choice open.
   await page.setInputFiles('#film input[type=file]', { name: 'x.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') }); await page.waitForFunction(() => /cannot play/.test(document.querySelector('.fmStatus').textContent)); assert(await page.isVisible('.fmPick'))
@@ -160,5 +160,9 @@ if (want('panel')) {
   const none = await blue(); await page.selectOption('.fmKnobs [data-key=spread]', '2'); await page.waitForTimeout(300); assert(await blue() > none + 200, 'What would happen is drawn over the film'); await page.screenshot({ path: out('film-what-if.png') })
   await page.selectOption('.fmKnobs [data-key=spread]', ''); await page.waitForTimeout(300); assert(await blue() < none + 50)
   await page.click('.fmOpen'); await page.waitForFunction(() => !document.querySelector('#film').open && document.querySelector('#title').textContent === 'From a video'); await page.click('#play'); await page.waitForTimeout(500); await page.click('#play')
-  assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
+  // Two things at once: they are both followed, compared, and one can be made heavier.
+  await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=two]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'meet'); assert.match(await page.textContent('.fmAlso'), /only one/)
+  await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /Ball 1 is [\d.]+ times as heavy as Ball 2/)
+  await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 200; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const before = await blue(); await page.$eval('.fmKnobs [data-key=heavy]', e => { e.value = .1; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > before + 200, 'Both are drawn again')
+  await page.click('.fmClose'); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
 }

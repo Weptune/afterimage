@@ -5,8 +5,11 @@ import { asScene, change, freePart, kindOf, predictAll, readMotion, toPicture } 
 
 import emptyCan from '../samples/empty-can.webm'
 import fullCan from '../samples/full-can.webm'
+import rod from '../samples/ball-on-a-rod.webm'
+import twoBalls from '../samples/two-balls.webm'
 
-const SAMPLES = { full: fullCan, empty: emptyCan }
+const CAN = { shape: 'Can', size: 6.6, slow: '8' }
+const SAMPLES = { full: [fullCan, CAN], empty: [emptyCan, CAN], rod: [rod, { shape: 'Ball', size: '', slow: '4' }], two: [twoBalls, { shape: 'Ball', size: 1.2, slow: '8', seeds: [{ i: 0, x: 108, y: 224 }, { i: 0, x: 270, y: 224 }] }] }
 const WIDE = 640, MOST = 1200, COLOR = { real: '#0b7a63', found: '#e2632b', next: '#426cf4' }
 const speak = v => v < .01 ? (1000 * v).toFixed(v < .002 ? 1 : 0) + ' mm' : v < 1 ? (100 * v).toFixed(v < .1 ? 1 : 0) + ' cm' : v.toFixed(2) + ' m'
 const choice = (name, list) => `<div class="fmChoice" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="false">${t}</button>`).join('')}</div>`
@@ -14,7 +17,7 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, or two balls that run into each other.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, or two balls that run into each other.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button> or <button type="button" data-sample="rod">a ball on a rod</button></p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
@@ -45,7 +48,7 @@ export class FilmPanel {
     on(q('input[type=file]'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.load(f) })
     on(this.host, 'dragover', e => e.preventDefault())
     on(this.host, 'drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) this.load(f) })
-    for (const b of this.host.querySelectorAll('[data-sample]')) on(b, 'click', () => this.load(new Blob([Uint8Array.from(atob(SAMPLES[b.dataset.sample]), c => c.charCodeAt(0))], { type: 'video/webm' }), { shape: 'Can', size: 6.6, slow: '8' }))
+    for (const b of this.host.querySelectorAll('[data-sample]')) on(b, 'click', () => { const [film, known] = SAMPLES[b.dataset.sample]; this.load(new Blob([Uint8Array.from(atob(film), c => c.charCodeAt(0))], { type: 'video/webm' }), known) })
     for (const b of this.host.querySelectorAll('[data-shape]')) on(b, 'click', () => { this.shape = b.dataset.shape; if (this.shape === 'Can' && !q('.fmSize').value) q('.fmSize').value = 6.6; this.setup() })
     for (const s of ['.fmOn', '.fmSize', '.fmSlow', '.fmTest']) on(q(s), 'change', () => this.setup())
     on(q('.fmSpeed'), 'change', () => { if (this.video) this.video.playbackRate = Number(q('.fmSpeed').value) })
@@ -76,7 +79,7 @@ export class FilmPanel {
       this.small = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }).getContext('2d', { willReadFrequently: true })
       this.q('.fmPlay').hidden = false; this.q('.fmTime input').max = this.count - 1; this.q('.fmRun').innerHTML = icon('Play') + 'Play'
       if (known) { this.shape = known.shape; this.q('.fmSize').value = known.size; this.q('.fmSlow').value = known.slow }
-      await this.track(null, job)
+      await this.track(known?.seeds ?? null, job)
     } catch (e) { if (job === this.job && e.message !== 'stopped') { this.busy(); this.q('.fmDrop').hidden = !!this.count; this.status(e.message) } }
   }
   // Frames a second. A browser does not say, so play a moment of it and look at the time between pictures.
