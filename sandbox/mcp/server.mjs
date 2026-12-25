@@ -275,7 +275,7 @@ const TOOLS = [
   },
   {
     name: 'learn_from_video', title: 'Learn a world from a video', annotations: reads('Learn a world from a video'),
-    description: `Learn from a video of one moving thing, filmed from the side with the camera still: thrown, dropped, bouncing, or rolling or sliding down a slope. It follows the thing, works out how it falls, bounces, rolls or grips, tests itself on the second half of the video, and answers what would happen with one thing changed. Only use a path the user gave you. Reading a file needs ffmpeg on this computer; without it, give "points". On a surface you must know how wide the thing is and whether the film is slowed down: ask the user, do not guess. Always tell the user how far off the test was.`,
+    description: `Learn from a video of one moving thing, filmed from the side with the camera in one place: thrown, dropped, bouncing, or rolling or sliding down a slope. It follows the thing, works out how it falls, bounces, rolls or grips, tests itself on the second half of the video, and answers what would happen with one thing changed. Only use a path the user gave you. Reading a file needs ffmpeg on this computer; without it, give "points". On a surface you must know how wide the thing is and whether the film is slowed down: ask the user, do not guess. Always tell the user how far off the test was.`,
     inputSchema: obj({
       file: str('Full path of the video, as the user gave it', 1000),
       points: { type: 'array', minItems: 10, maxItems: 3000, description: 'Instead of a file: where the thing is in each picture, [x, y, radius] in pixels with y downwards, or null', items: { type: ['array', 'null'], items: { type: 'number' }, minItems: 3, maxItems: 3 } },

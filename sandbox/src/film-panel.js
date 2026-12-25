@@ -14,7 +14,7 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side with the camera still: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
+    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side, with the camera in one place: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
@@ -92,11 +92,11 @@ export class FilmPanel {
   async frame(i) { await this.go(i); this.small.drawImage(this.video, 0, 0, this.W, this.H); return this.small.getImageData(0, 0, this.W, this.H).data }
   async track(seed, job = ++this.job) {
     this.clearLearned(); this.busy('Looking for what moves…', 0)
-    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, empty: this.empty, tell: (p, doing) => this.busy(doing === 'look' ? 'Looking for what moves…' : 'Following it…', p) })
+    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, tell: (p, doing) => this.busy({ look: 'Looking for what moves…', hold: 'Holding the camera still…' }[doing] ?? 'Following it…', p) })
     if (job !== this.job) return
-    this.empty = got.empty
+    this.ready = true
     if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
-    this.points = got.points; this.busy()
+    this.points = got.points; this.moves = got.moves ?? null; this.busy()
     try {
       this.range = freePart(this.points); this.motion = readMotion(this.points, this.range); this.q('.fmOn').value = this.motion.straight ? 'surface' : 'air'
       this.q('.fmThing').hidden = false; this.setup(); this.status()
@@ -104,7 +104,7 @@ export class FilmPanel {
     await this.seek(this.range?.[0] ?? 0); this.play(true)
   }
   async repick(e) {
-    if (!this.empty || !this.count) return
+    if (!this.ready || !this.count) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
     this.play(false); try { await this.track({ i, x, y }) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
@@ -116,7 +116,7 @@ export class FilmPanel {
     try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); this.motion = readMotion(this.points, r); this.range = r; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
   }
   // ---------- learning ----------
-  reset() { this.points = this.range = this.motion = this.empty = null; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  reset() { this.points = this.range = this.motion = this.moves = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
   clearLearned() { this.got = this.paths = null; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
@@ -177,8 +177,10 @@ export class FilmPanel {
   draw() {
     const { pen, canvas, video } = this; if (!video || !this.count) return
     const i = this.at ?? 0, K = canvas.width / this.W, now = Math.round(i); pen.drawImage(video, 0, 0, canvas.width, canvas.height)
-    const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }
-    const disc = ([x, y], r, color, fill) => { pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
+    // A hand moved the camera: put what is drawn where this picture has it.
+    const [ma, mb, mc, md] = this.moves?.[Math.min(this.moves.length - 1, Math.max(0, now))] ?? [1, 0, 0, 0], held = ([x, y]) => [ma * x - mb * y + mc, mb * x + ma * y + md]
+    const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.map(held).forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }
+    const disc = (p, r, color, fill) => { const [x, y] = held(p); pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
     const seen = this.points?.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean) ?? []
     if (this.paths) {
       const { v, test: c } = this.got, t = this.worldTime(i), n = this.paths.t.findIndex(x => x > t), upTo = n < 0 ? this.paths.t.length : n, pic = (a, w = v) => a.map((p, k) => toPicture(w, p, this.paths.t[k])), split = this.paths.t.findIndex(x => x > v.times[(c?.v ?? v).learned - 1]), r = v.size / 2 * v.px

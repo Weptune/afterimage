@@ -1,0 +1,5060 @@
+[
+{
+"seed": 9001,
+"cause": [
+{
+"kind": "wind",
+"p": [
+0.4101206753048559,
+1.2076824913126567
+]
+},
+{
+"kind": "bounce",
+"p": [
+0.8225654579233378
+],
+"on": 0
+}
+],
+"shift": 1.3447005923578765,
+"ms": 9291,
+"explained": true,
+"off": 0.8458335525694254,
+"before": 5.942298831946621,
+"found": [
+{
+"cause": [
+{
+"kind": "unknown",
+"p": [],
+"data": {
+"spots": [
+[
+0.15376251562176335,
+-0.058846385937332706,
+-0.9778533103967275,
+0.7294202586776088,
+1.017874931639582
+],
+[
+0.4609706867942623,
+-0.16527861998188184,
+7.449697973836152,
+-3.2972758324233933,
+-1.1672283621260762
+],
+[
+0.7675393713296625,
+-0.2761219613337696,
+2.521063515732884,
+-2.615013253965516,
+0.06145504294320685
+],
+[
+1.060923076894161,
+-0.36822140846440315,
+-9.060880602556844,
+1.0384799968538574,
+0.9334184073547636
+],
+[
+0.8414416954473497,
+-0.5613906637173668,
+1.5669106743623176,
+0.9835641368904521,
+0.19658579335396176
+],
+[
+0.5522773082087088,
+-0.614085597641751,
+0.8833533294780512,
+0.6315113736767997,
+-0.34618230387803445
+],
+[
+0.2772321103889317,
+-0.5336001028854362,
+-4.745397699253699,
+1.42545526895918,
+1.7058080935552526
+]
+],
+"reach": 0.3433606864350545,
+"turn": -0.2575611700701115,
+"slow": 0.7195649936345483
+}
+},
+{
+"kind": "spin",
+"p": [
+-8.713188456262857,
+8.14217130711562,
+-54.64201035826962
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "bounce",
+"p": [
+0.991
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+5.660877024565735
+],
+"on": 0
+}
+],
+"miss": {
+"default": 3.0398407760299015,
+"fitted": 3.118426273247662,
+"learned": 3.0856374446796146
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the yellow drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9002,
+"cause": [
+{
+"kind": "zone",
+"p": [
+2.280566588975489,
+0.16905392371118066,
+1.5056594321969898,
+1.1763511068187653,
+-0.9567072588655742,
+0,
+4.788012742166193
+]
+},
+{
+"kind": "wind",
+"p": [
+-0.42029507281596545,
+-1.2876044678865601
+]
+}
+],
+"shift": 0.5511387917318576,
+"ms": 3139,
+"explained": true,
+"off": 0.7654069305891928,
+"before": 4.35906754172942,
+"found": [
+{
+"cause": [
+{
+"kind": "wind",
+"p": [
+-0.4434330294349316,
+-1.262276702757011
+]
+},
+{
+"kind": "zone",
+"p": [
+2.133999922150802,
+0.26331446324675045,
+1.1633695626263918,
+1.1516763516739075,
+-0.9203816489364822,
+-21.47047177927961,
+4.9253681504050295
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.8523006275116563
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+3.462057624416751
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.923937093940788,
+"fitted": 1.113242503660019,
+"learned": 0.06791025917178983
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the purple drum without touching the yellow box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999998
+},
+{
+"goal": "Finish within 30 cm of the yellow box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 0.9999999999999998
+}
+]
+},
+{
+"seed": 9003,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.1485373640898615,
+0.33644276871345935,
+1.4190937501611187,
+-1.9927448667120187
+]
+}
+],
+"shift": 1.1619391183763579,
+"ms": 1957,
+"explained": true,
+"off": 1.0524164820470672,
+"before": 7.5703536295216605,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.195160759756034,
+0.6124568906784824,
+1.4735023159122418,
+-2.2750271011911694
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+2.482242029587171
+]
+},
+{
+"kind": "roll",
+"p": [
+2.3293679582282416
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.1363205654602604,
+"fitted": 2.2860253342496386,
+"learned": 0.048784713354844404
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9004,
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+-0.6707748011685908
+],
+"on": 3
+}
+],
+"shift": 0.43973444427938463,
+"ms": 2573,
+"explained": true,
+"off": 0.9817225893549968,
+"before": 5.344785169455801,
+"found": [
+{
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+-0.6709562460137132
+],
+"on": 3
+}
+],
+"chance": 0.999889920706799
+},
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+3.212991564479323,
+0.38330648929290584,
+2.0839378786720157,
+-0.6684784652983452
+]
+}
+],
+"chance": 0.0001100792932010741
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.7231039053753228
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.3885303862477312
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.511156185401222,
+"fitted": 0.7956461267824544,
+"learned": 9.485408140938738e-05
+},
+"ways": 2,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red drum without touching the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999999
+},
+{
+"goal": "Finish within 30 cm of the yellow drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999999
+}
+]
+},
+{
+"seed": 9005,
+"cause": [
+{
+"kind": "gravity",
+"p": [
+4.424046147381887
+]
+}
+],
+"shift": 0.19430432652981858,
+"ms": 4804,
+"explained": true,
+"off": 0.9724739918908458,
+"before": 4.660949107801865,
+"found": [
+{
+"cause": [
+{
+"kind": "gravity",
+"p": [
+4.428462900115245
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+4.428283803902576
+]
+}
+],
+"miss": {
+"default": 0.2543405605796557,
+"fitted": 0.0005461973868996279,
+"learned": 0.0005323125434771217
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the post",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9006,
+"cause": [
+{
+"kind": "air",
+"p": [
+10.198753335280344
+]
+}
+],
+"shift": 0.5727579784667621,
+"ms": 952,
+"explained": true,
+"off": 0.6570330258579882,
+"before": 7.465302204878314,
+"found": [
+{
+"cause": [
+{
+"kind": "air",
+"p": [
+10.202965392484876
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+17.721214122795402
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+1.1766516561647344
+]
+}
+],
+"miss": {
+"default": 0.6052052397434887,
+"fitted": 0.9202054718210918,
+"learned": 0.00043642677935338826
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9007,
+"cause": [
+{
+"kind": "spin",
+"p": [
+1.2966681830585003,
+-12.64694882556796,
+-48.96615598350763
+],
+"on": 0
+}
+],
+"shift": 0.9279401456397965,
+"ms": 1482,
+"explained": true,
+"off": 1.0056806876055113,
+"before": 7.369705130116294,
+"found": [
+{
+"cause": [
+{
+"kind": "spin",
+"p": [
+1.0380480849343634,
+-96.86213792573608,
+-48.87386607094487
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+0.0004578791224121963
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.9715383892677867,
+"fitted": 2.833543313797465,
+"learned": 0.003735105046640443
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1.0000000000000002
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1.0000000000000002
+}
+]
+},
+{
+"seed": 9008,
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.4508798411116004,
+1.1424617306096478,
+0.9617859862279146,
+1.6306692796293647,
+0.2587095019873232
+],
+"on": 6
+},
+{
+"kind": "bounce",
+"p": [
+0.8085556216072292
+],
+"on": 0
+}
+],
+"shift": 4.257737056670194,
+"ms": 7132,
+"explained": true,
+"off": 1.081906986873464,
+"before": 9.592219775207026,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.4820907753726542,
+0.32121670971954985,
+0.9536586707460882,
+1.6997977446448258,
+0.25825411381021
+],
+"on": 1
+},
+{
+"kind": "gravity",
+"p": [
+-2.5918474842576193
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+-2.5145223845596636
+]
+},
+{
+"kind": "roll",
+"p": [
+19.834157800461185
+],
+"on": 0
+}
+],
+"miss": {
+"default": 5.329093901021748,
+"fitted": 3.2557744309484007,
+"learned": 1.48419842424996
+},
+"ways": 4,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": null
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 0
+}
+]
+},
+{
+"seed": 9009,
+"cause": [
+{
+"kind": "weight",
+"p": [
+1.2553009808296338
+],
+"on": 3
+}
+],
+"shift": 1.6600139374545448e-11,
+"ms": 43,
+"explained": true,
+"off": 1.1381541744513033,
+"before": 1.1381541744513033,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9010,
+"cause": [],
+"shift": 0,
+"ms": 69,
+"explained": true,
+"off": 0.5713140734009287,
+"before": 0.5713140734009287,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red box without touching the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9011,
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.04889102512970567
+],
+"on": 0
+}
+],
+"shift": 0.009814579694818658,
+"ms": 111,
+"explained": true,
+"off": 1.1639907080186593,
+"before": 1.1639907080186593,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0.14873248504470088,
+"fitted": 0.14873248504470088,
+"learned": 0.14873248504470088
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the green drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9012,
+"cause": [
+{
+"kind": "wind",
+"p": [
+-0.8718831219668549,
+-0.19484229589774704
+]
+}
+],
+"shift": 0.9248396478124505,
+"ms": 2279,
+"explained": true,
+"off": 0.9536298987491703,
+"before": 7.719899227265494,
+"found": [
+{
+"cause": [
+{
+"kind": "wind",
+"p": [
+-0.8713979229248007,
+-0.19449502537015423
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+3.766233380856529
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.7965133604724095,
+"fitted": 0.3246726575461912,
+"learned": 0.003205603893476497
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red box without touching the post",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9013,
+"cause": [
+{
+"kind": "zone",
+"p": [
+2.1842334349639714,
+-0.2317387059330941,
+1.3486304081510752,
+0.969875997537747,
+0.5294203246643195,
+0,
+1.9627303414683168
+]
+}
+],
+"shift": 0.5989846550211934,
+"ms": 1768,
+"explained": true,
+"off": 0.9908811278632406,
+"before": 7.393346839591179,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+2.192433903708495,
+0.06751265606307247,
+1.338622989046445,
+2.1092051533595444,
+0.5281002356008067,
+-0.12762025872858007,
+1.9616431804720516
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+1.832774727648991
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.3646360484001
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.5948260841742581,
+"fitted": 0.569004946378686,
+"learned": 0.6487062275826905
+},
+"ways": 5,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red box without touching the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999999
+},
+{
+"goal": "Finish within 30 cm of the green drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": false,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999999
+}
+]
+},
+{
+"seed": 9014,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.7979968811850995,
+0.2724820641102269,
+1.547668325994164,
+0.7648496619425713
+]
+}
+],
+"shift": 0.32333244789357296,
+"ms": 1807,
+"explained": true,
+"off": 1.0097089641478467,
+"before": 5.545320368989699,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.8363237825981877,
+0.2602688348379703,
+1.6120230655594203,
+0.8057238167195575
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.31856294349841535
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+1.7863386905158192
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.7815799674896982,
+"fitted": 1.014048547054741,
+"learned": 0.011608326258221186
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow box without touching the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9015,
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+1.0303632711060344
+],
+"on": 3
+},
+{
+"kind": "magnet",
+"p": [
+2.424056980293244,
+0.27166548268869517,
+1.02650123690255,
+-1.3131151326466353
+]
+}
+],
+"shift": 1.2404419817188719,
+"ms": 8024,
+"explained": false,
+"off": 1.4193989202060464,
+"before": 6.777538558088463,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.1943382654105457,
+0.0027320625546430033,
+-0.12742405755823263,
+0.4863029642970062
+]
+},
+{
+"kind": "tether",
+"p": [
+1.174053279822496,
+-0.31738317951383405,
+-1.2183292002643884,
+1.2300523397830851,
+1.2256380965331577
+],
+"on": 1
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.0906871107532257
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.14171113636807353
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.5226038595556273,
+"fitted": 2.5870052490926736,
+"learned": 0.49281417501995933
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the red box",
+"default": true,
+"fitted": true,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9016,
+"cause": [
+{
+"kind": "gravity",
+"p": [
+5.4636642194818705
+]
+}
+],
+"shift": 0.2829603573594089,
+"ms": 1429,
+"explained": true,
+"off": 0.9431714469994162,
+"before": 6.231960170952564,
+"found": [
+{
+"cause": [
+{
+"kind": "gravity",
+"p": [
+5.4603379216044665
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+5.4603379216044665
+]
+}
+],
+"miss": {
+"default": 0.351864075338455,
+"fitted": 0.00016476887797788747,
+"learned": 0.00016476887797788747
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9017,
+"cause": [
+{
+"kind": "air",
+"p": [
+14.973834039177746
+]
+}
+],
+"shift": 0.9867145451187594,
+"ms": 1822,
+"explained": true,
+"off": 0.9467526604253819,
+"before": 7.416664017511624,
+"found": [
+{
+"cause": [
+{
+"kind": "air",
+"p": [
+14.969984308178505
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+4.341021973786253
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+15.850067416653305
+]
+}
+],
+"miss": {
+"default": 1.382419712690137,
+"fitted": 0.10925653802168735,
+"learned": 0.00019651007125609282
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow drum without touching the red drum",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9018,
+"cause": [],
+"shift": 0,
+"ms": 111,
+"explained": true,
+"off": 0.9356085265788239,
+"before": 0.9356085265788239,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue drum without touching the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9019,
+"cause": [],
+"shift": 0,
+"ms": 93,
+"explained": true,
+"off": 0.9938080280499597,
+"before": 0.9938080280499597,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9020,
+"cause": [],
+"shift": 0,
+"ms": 117,
+"explained": true,
+"off": 1.0087206664906678,
+"before": 1.0087206664906678,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green drum without touching the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the post",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9021,
+"cause": [
+{
+"kind": "friction",
+"p": [
+0.9951414559152909
+],
+"on": 0
+}
+],
+"shift": 0.20977699512338022,
+"ms": 1420,
+"explained": true,
+"off": 0.4209135886557882,
+"before": 2.369836693477969,
+"found": [
+{
+"cause": [
+{
+"kind": "friction",
+"p": [
+1
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+1
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.040634995148883475,
+"fitted": 0.001031713936092744,
+"learned": 0.001031713936092744
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red box without touching the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9022,
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.09073320946190506
+],
+"on": 0
+}
+],
+"shift": 0.005728868425953874,
+"ms": 100,
+"explained": true,
+"off": 1.114908421369521,
+"before": 1.114908421369521,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0.0003493275365764229,
+"fitted": 0.0003493275365764229,
+"learned": 0.0003493275365764229
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9023,
+"cause": [],
+"shift": 0,
+"ms": 99,
+"explained": true,
+"off": 1.007168270276228,
+"before": 1.007168270276228,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9024,
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.8714300859719515,
+0.21182628422975536,
+1.2373879939084873,
+0.74596213104669,
+-2.1981393439384505,
+0,
+2.6094846698125687
+]
+}
+],
+"shift": 1.247986805878991,
+"ms": 1931,
+"explained": true,
+"off": 0.8733947321239838,
+"before": 7.135402157569162,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.6481864801149988,
+0.3723218520007392,
+0.7650038466821538,
+1.1771442111236174,
+-2.2400276095293847,
+2.3969302083576647,
+2.685500941811188
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+4.286377860334417
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.22214539547775994
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.7134389114221489,
+"fitted": 1.2658956587383552,
+"learned": 0.6014888431012491
+},
+"ways": 7,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999998
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999998
+}
+]
+},
+{
+"seed": 9025,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+3.5734648008365184,
+0.4348430648911744,
+-1.5199813874205574,
+-0.8379857608582824
+]
+}
+],
+"shift": 1.1978057595030749,
+"ms": 1874,
+"explained": true,
+"off": 0.9686417254589494,
+"before": 6.892066829345757,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+3.8022759566604676,
+0.009193941630650323,
+-1.6282992816003647,
+-1.128604937884444
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "bounce",
+"p": [
+0.8523407099456054
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+7.06414713834405
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.5475261170692879,
+"fitted": 1.6948103031731092,
+"learned": 0.11217439192523022
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue drum without touching the yellow box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9026,
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+0.9617668803315609
+],
+"on": 3
+}
+],
+"shift": 0.7503127339717851,
+"ms": 2034,
+"explained": true,
+"off": 0.9761903473448266,
+"before": 6.459178944178794,
+"found": [
+{
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+0.9621612814191066
+],
+"on": 3
+}
+],
+"chance": 0.999702352236864
+},
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.7500468975458177,
+0.24824426870157512,
+-1.4978318620810642,
+0.9580540169045174
+]
+}
+],
+"chance": 0.0002976477631360626
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.2552490872094055
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+-0.8333915385527445
+]
+}
+],
+"miss": {
+"default": 1.0533602561850273,
+"fitted": 1.2598075096725296,
+"learned": 0.0004956118540527792
+},
+"ways": 2,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue drum without touching the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9027,
+"cause": [],
+"shift": 0,
+"ms": 116,
+"explained": true,
+"off": 1.0436989333148199,
+"before": 1.0436989333148199,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow drum without touching the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9028,
+"cause": [
+{
+"kind": "air",
+"p": [
+13.63619284122251
+]
+}
+],
+"shift": 1.6870964986730015,
+"ms": 1721,
+"explained": true,
+"off": 0.9876442316435715,
+"before": 10.608162652712279,
+"found": [
+{
+"cause": [
+{
+"kind": "air",
+"p": [
+13.617760050093725
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+15.185206436071864
+]
+},
+{
+"kind": "roll",
+"p": [
+4.753672640222242
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.285896667988552,
+"fitted": 0.21465926592628815,
+"learned": 0.0014538960564137464
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue drum without touching the wall",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9029,
+"cause": [
+{
+"kind": "spin",
+"p": [
+5.6781853176653385,
+-6.75067238509655,
+5.984870307147503
+],
+"on": 0
+}
+],
+"shift": 0.06516060673767937,
+"ms": 3802,
+"explained": true,
+"off": 0.942629525848379,
+"before": 3.315395000450118,
+"found": [
+{
+"cause": [
+{
+"kind": "spin",
+"p": [
+5.506623696950029,
+-11.334230601503561,
+5.83691940661815
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.1010665929886607
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+0.05985563267761657
+]
+}
+],
+"miss": {
+"default": 0.16579321026754926,
+"fitted": 0.10065402698992788,
+"learned": 0.005593596626091731
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red box without touching the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the green box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9030,
+"cause": [
+{
+"kind": "tether",
+"p": [
+0.5975921023637056,
+0.40610639888327565,
+-0.7095547150354832,
+1.1374770723283292,
+0.2551107053179294
+],
+"on": 5
+}
+],
+"shift": 1.01625161100581,
+"ms": 7309,
+"explained": true,
+"off": 0.7261837119460186,
+"before": 5.593487390108035,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+0.5862380983377485,
+0.4320466523737369,
+-0.6764275044940862,
+0.8635499623491704,
+0.02622860775801225
+],
+"on": 1
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+-0.7857341336838939
+]
+},
+{
+"kind": "roll",
+"p": [
+4.015163306571563
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.6829558991473579,
+"fitted": 1.8019880662398646,
+"learned": 0.11629151987823068
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red drum without touching the post",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9031,
+"cause": [
+{
+"kind": "weight",
+"p": [
+-1.1814119616989047
+],
+"on": 1
+},
+{
+"kind": "bounce",
+"p": [
+0.04077574156690389
+],
+"on": 0
+}
+],
+"shift": 0.0008791329612004911,
+"ms": 196,
+"explained": true,
+"off": 0.5569794107904897,
+"before": 0.5569794107904897,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0.13259046692563223,
+"fitted": 0.13259046692563223,
+"learned": 0.13259046692563223
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the yellow box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9032,
+"cause": [
+{
+"kind": "friction",
+"p": [
+0.989635188842658
+],
+"on": 0
+}
+],
+"shift": 0.07760948696494549,
+"ms": 4150,
+"explained": true,
+"off": 0.6676312961244735,
+"before": 1.857274207458153,
+"found": [
+{
+"cause": [
+{
+"kind": "friction",
+"p": [
+0.9830157377511185
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.9830157377511185
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.008535054676721485,
+"fitted": 2.73753101983622e-07,
+"learned": 2.73753101983622e-07
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow box without touching the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the purple drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9033,
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.925719175953418
+],
+"on": 0
+}
+],
+"shift": 0.32352462062506454,
+"ms": 2678,
+"explained": true,
+"off": 0.6648932724701238,
+"before": 2.6187678560847605,
+"found": [
+{
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.9381745404752534
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "bounce",
+"p": [
+0.9381745404752534
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.2464588223070045,
+"fitted": 0.009835628142411304,
+"learned": 0.009835628142411304
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the purple box without touching the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9034,
+"cause": [
+{
+"kind": "wind",
+"p": [
+-1.050540144851111,
+-1.452540007626144
+]
+},
+{
+"kind": "part_magnet",
+"p": [
+-1.5039659359958022
+],
+"on": 2
+}
+],
+"shift": 1.8684245738006393,
+"ms": 3904,
+"explained": true,
+"off": 0.9960462556941654,
+"before": 8.484613361300234,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+0.6237527246537158,
+0.18134087499159535,
+1.4077207845615178,
+1.2082508362655124,
+-1.3440294043179024,
+0.35502640801999297,
+-1.5237511757931719
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+6.962387527261766
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+1
+],
+"on": 0
+}
+],
+"miss": {
+"default": 4.607297444519971,
+"fitted": 3.2060743074308866,
+"learned": 2.998970837220665
+},
+"ways": 4,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red drum without touching the purple drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the purple drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9035,
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.9374837260693312,
+-0.5272266902029514,
+0.8541673842584714,
+1.464082139986567,
+-2.2945511640316028,
+0,
+0.7360584626161211
+]
+},
+{
+"kind": "tether",
+"p": [
+1.2860019248910248,
+0.6643283426295965,
+0.961091788415797,
+0.7923980576451868,
+0.38938234914094216
+],
+"on": 6
+}
+],
+"shift": 1.1828310851714523,
+"ms": 11850,
+"explained": true,
+"off": 0.8530394676230882,
+"before": 6.523018154645372,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.2816830061414435,
+0.6065932861629943,
+0.9475392447210857,
+0.8361675483571784,
+0.40418933162010273
+],
+"on": 1
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.256942896356626
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+-4.174672193127958
+]
+}
+],
+"miss": {
+"default": 2.232551088212491,
+"fitted": 2.9825357437357503,
+"learned": 0.07254002718137142
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the red drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the purple box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9036,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.6273442665114999,
+0.10611670326907188,
+-1.1293636550428348,
+-1.232812810735777
+]
+}
+],
+"shift": 0.3742702117098824,
+"ms": 2978,
+"explained": true,
+"off": 0.999754019035063,
+"before": 6.665218933302217,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.62825641987881,
+0.10852754173751233,
+-1.1971329652970695,
+-1.3071798607748846
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "bounce",
+"p": [
+0.0138670352145981
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+2.414785004438648
+],
+"on": 0
+}
+],
+"miss": {
+"default": 4.047111485662592,
+"fitted": 3.830789597415185,
+"learned": 0.1458154926695336
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow box without touching the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9037,
+"cause": [],
+"shift": 0,
+"ms": 136,
+"explained": true,
+"off": 0.8215851304582552,
+"before": 0.8215851304582552,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the purple box without touching the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the green box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9038,
+"cause": [],
+"shift": 0,
+"ms": 167,
+"explained": true,
+"off": 0.489704767981662,
+"before": 0.489704767981662,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green drum without touching the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the yellow box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9039,
+"cause": [
+{
+"kind": "air",
+"p": [
+12.443167616147548
+]
+},
+{
+"kind": "part_magnet",
+"p": [
+-1.1213236854411661
+],
+"on": 2
+}
+],
+"shift": 1.4144069800430137,
+"ms": 14585,
+"explained": false,
+"off": 1.1903318794782949,
+"before": 10.016986606844432,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+0.5746922386217662,
+-0.4073687001578503,
+1.1902383929522178,
+0.8382785570322616,
+-1.991492072709616,
+-2.365747350366791,
+0.8204807992432814
+]
+},
+{
+"kind": "wind",
+"p": [
+-0.2661135578227068,
+-0.03385605622266326
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+11.680452072312795
+]
+},
+{
+"kind": "roll",
+"p": [
+4.817931802510336
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.6356672984996945,
+"fitted": 0.5625175056237116,
+"learned": 2.2739990852736662
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": true,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9040,
+"cause": [
+{
+"kind": "spin",
+"p": [
+-5.424180570989847,
+-57.03241026028991,
+-12.21721775829792
+],
+"on": 0
+}
+],
+"shift": 0.2599960678617579,
+"ms": 3788,
+"explained": true,
+"off": 0.9849993807202109,
+"before": 5.2216271878791005,
+"found": [
+{
+"cause": [
+{
+"kind": "spin",
+"p": [
+-4.026855154623953,
+20.48716639819357,
+-12.015391680404967
+],
+"on": 0
+}
+],
+"chance": 0.9998089568920656
+},
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+0.618567534752795,
+0.12306947313005079,
+0.3293021641685905,
+1.1351460963673299,
+2.0858785735825673,
+-0.8397282336673064,
+-0.7492258586049433
+]
+}
+],
+"chance": 0.00019104310793445045
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+1.658947330581525
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+-1.5743358650875081
+]
+}
+],
+"miss": {
+"default": 0.37329489277569544,
+"fitted": 0.3041481818126575,
+"learned": 0.030545470069667766
+},
+"ways": 6,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the yellow box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": false,
+"eitherSure": 0.9999999999999998
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": true,
+"eitherSure": 0.9994270895773718
+},
+{
+"goal": "Hit the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999998
+}
+]
+},
+{
+"seed": 9041,
+"cause": [
+{
+"kind": "tether",
+"p": [
+-0.2810323783196509,
+0.7020318546798079,
+0.5561536710010841,
+1.6928108497057108,
+0.7589706328697503
+],
+"on": 4
+}
+],
+"shift": 4.271730566218995,
+"ms": 16196,
+"explained": true,
+"off": 0.9774909021405345,
+"before": 10.625130568406249,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+-0.29103942710669223,
+0.7176320654296073,
+0.5523822986513901,
+1.6965887007050724,
+0.7728620652867977
+],
+"on": 1
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+20
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.8513675742896589
+],
+"on": 0
+}
+],
+"miss": {
+"default": 5.335448063632767,
+"fitted": 3.6768512227747525,
+"learned": 0.011350734651482538
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the red drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9042,
+"cause": [
+{
+"kind": "weight",
+"p": [
+-1.0550657405750825
+],
+"on": 3
+}
+],
+"shift": 0.07237526190297666,
+"ms": 8944,
+"explained": true,
+"off": 0.6351446534147946,
+"before": 1.2365680347940797,
+"found": [
+{
+"cause": [
+{
+"kind": "weight",
+"p": [
+1.0539758369145062
+],
+"on": 0
+}
+],
+"chance": 0.9798947285083586
+},
+{
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.03037194208862491
+],
+"on": 3
+}
+],
+"chance": 0.020105271491641506
+}
+],
+"plain": [
+{
+"kind": "weight",
+"p": [
+-1.0538531218946077
+],
+"on": 3
+}
+],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 1.7937340515193845e-07
+},
+"ways": 2,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue drum without touching the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9043,
+"cause": [],
+"shift": 0,
+"ms": 205,
+"explained": true,
+"off": 0.8615983543734969,
+"before": 0.8615983543734969,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the yellow box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9044,
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.7889482404571027
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.93002381590195
+],
+"on": 0
+}
+],
+"shift": 0.19318192929235167,
+"ms": 3378,
+"explained": true,
+"off": 0.6252675151741147,
+"before": 1.3609069381886434,
+"found": [
+{
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.7874419862850787
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.95
+],
+"on": 0
+}
+],
+"chance": 0.7152618331353915
+},
+{
+"cause": [
+{
+"kind": "glide",
+"p": [
+0.006417248426976523
+]
+},
+{
+"kind": "bounce",
+"p": [
+0.774013607886169
+],
+"on": 0
+}
+],
+"chance": 0.2510207434686718
+},
+{
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.7763716300905412
+],
+"on": 0
+},
+{
+"kind": "wind",
+"p": [
+-0.03876564056724196,
+-0.003432905920991704
+]
+}
+],
+"chance": 0.0337174233959367
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.5978784252391989
+],
+"on": 0
+},
+{
+"kind": "bounce",
+"p": [
+0.7728250555091402
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.44406477879367023,
+"fitted": 0.025603490241131847,
+"learned": 0.0023398404110848963
+},
+"ways": 5,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the purple box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the purple box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9045,
+"cause": [
+{
+"kind": "wind",
+"p": [
+-0.41748700029384694,
+-1.4514378883039019
+]
+}
+],
+"shift": 1.1126073092542468,
+"ms": 3518,
+"explained": true,
+"off": 0.9623628351669341,
+"before": 6.899507652991941,
+"found": [
+{
+"cause": [
+{
+"kind": "wind",
+"p": [
+-0.4164723401626262,
+-1.4506501462547117
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.5924919459565734
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.759607335059193
+],
+"on": 0
+}
+],
+"miss": {
+"default": 3.2385283294011216,
+"fitted": 3.1135532543119564,
+"learned": 0.0018155701699705915
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the purple box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9046,
+"cause": [
+{
+"kind": "zone",
+"p": [
+2.439730904530734,
+-0.1108880527317524,
+1.082845398155041,
+1.1505513995187358,
+2.758577213979992,
+0,
+-2.737441504616819
+]
+}
+],
+"shift": 0,
+"ms": 166,
+"explained": true,
+"off": 1.0504815330272255,
+"before": 1.0504815330272255,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0,
+"fitted": 0,
+"learned": 0
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green drum without touching the blue box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9047,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.1417146660387516,
+0.4128289061132818,
+-1.0476948974886908,
+-1.3007618756964803
+]
+}
+],
+"shift": 2.666865477459989,
+"ms": 3413,
+"explained": true,
+"off": 1.037966447728781,
+"before": 9.143703615979804,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+2.1765842287950417,
+0.3210100347453685,
+-1.0838366878118086,
+-1.3017243876262863
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+1.1528541363628506
+]
+},
+{
+"kind": "roll",
+"p": [
+19.068134903746323
+],
+"on": 0
+}
+],
+"miss": {
+"default": 3.108691376206123,
+"fitted": 1.9473123320206314,
+"learned": 0.02640459320616636
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the blue box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9048,
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+-0.83013850976713
+],
+"on": 3
+},
+{
+"kind": "spin",
+"p": [
+8.19295771420002,
+-55.112831834703684,
+31.247020661830902
+],
+"on": 0
+}
+],
+"shift": 1.412281985336515,
+"ms": 17262,
+"explained": false,
+"off": 2.513371179355344,
+"before": 8.321745739325006,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.6884389896873395,
+0.9103829444780112,
+0.7808223042091255,
+1.296387702043825,
+-1.3538198667703525,
+-4.300119623482699,
+-0.020242808155971133
+]
+},
+{
+"kind": "wind",
+"p": [
+-0.7941747102549118,
+0.24815670430305717
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+6.43967964561787
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+0.28210194747547684
+]
+}
+],
+"miss": {
+"default": 0.9740881435170912,
+"fitted": 1.3128240706714827,
+"learned": 1.8207236299142255
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the post",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 0.9999999999999999
+},
+{
+"goal": "Finish within 30 cm of the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": true,
+"fitted": true,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 0.9999999999999999
+}
+]
+},
+{
+"seed": 9049,
+"cause": [
+{
+"kind": "gravity",
+"p": [
+8.051041564671323
+]
+},
+{
+"kind": "air",
+"p": [
+16.650523491436616
+]
+}
+],
+"shift": 2.0687789788000583,
+"ms": 8605,
+"explained": true,
+"off": 1.0417781439104583,
+"before": 11.5444848751605,
+"found": [
+{
+"cause": [
+{
+"kind": "air",
+"p": [
+16.711160710580877
+]
+},
+{
+"kind": "gravity",
+"p": [
+7.977904152267947
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+27.322112411510087
+]
+},
+{
+"kind": "roll",
+"p": [
+5.643608350785665
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.326980733247725,
+"fitted": 0.2698695959701687,
+"learned": 0.0011929387166955323
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the green box without touching the blue box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9050,
+"cause": [
+{
+"kind": "air",
+"p": [
+12.18261813907884
+]
+}
+],
+"shift": 1.7165480733467244,
+"ms": 2511,
+"explained": true,
+"off": 0.9976675590257464,
+"before": 9.275779091224498,
+"found": [
+{
+"cause": [
+{
+"kind": "air",
+"p": [
+12.167747917671356
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+18.578182573812644
+]
+},
+{
+"kind": "roll",
+"p": [
+4.7838842237547246
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.0648109009496203,
+"fitted": 0.2993876340336815,
+"learned": 0.0014813987336673169
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the post",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9051,
+"cause": [
+{
+"kind": "spin",
+"p": [
+-0.7377517037093639,
+-48.71846476569772,
+8.277872996404767
+],
+"on": 0
+}
+],
+"shift": 0.15052225115896609,
+"ms": 3595,
+"explained": true,
+"off": 0.9577132800120401,
+"before": 3.600484210905858,
+"found": [
+{
+"cause": [
+{
+"kind": "spin",
+"p": [
+-0.5886343382787032,
+-22.417308649596862,
+8.24577971369659
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.169748272433712
+],
+"on": 0
+},
+{
+"kind": "friction",
+"p": [
+0.8267374525618552
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.14593213220307288,
+"fitted": 0.14934851012099093,
+"learned": 0.1681892036960891
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the purple box without touching the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9052,
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.4641769942827523,
+0.3968707827385515,
+0.9980681976070627,
+1.182017436530441,
+0.6558089571539314
+],
+"on": 4
+}
+],
+"shift": 1.2821971667861571,
+"ms": 10501,
+"explained": true,
+"off": 1.0000984392891268,
+"before": 9.974104776992997,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.4837459695131263,
+1.1830064739088844,
+0.9266491227563278,
+0.651170718685607,
+0.27871964783209846
+],
+"on": 1
+},
+{
+"kind": "spin",
+"p": [
+5.044909228521061,
+132.78910703041194,
+-3.5413865773381734
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.4203320155903087
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+-6.1903525936378205
+]
+}
+],
+"miss": {
+"default": 2.054726090321449,
+"fitted": 2.1558186976696514,
+"learned": 0.2317265863324622
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the blue drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the post",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9053,
+"cause": [
+{
+"kind": "weight",
+"p": [
+-1.4144329101080075
+],
+"on": 1
+},
+{
+"kind": "tether",
+"p": [
+1.3350500203669071,
+1.1834646520670502,
+1.1243043331196532,
+1.4371512894053011,
+0.7619093650020661
+],
+"on": 4
+}
+],
+"shift": 1.3628857615604133,
+"ms": 16948,
+"explained": true,
+"off": 1.1594981469883985,
+"before": 10.337532162163543,
+"found": [
+{
+"cause": [
+{
+"kind": "tether",
+"p": [
+1.3504750884169732,
+1.1848254359693884,
+1.1027404578112636,
+1.0049114366605785,
+0.31200246335517773
+],
+"on": 1
+},
+{
+"kind": "zone",
+"p": [
+1.7978223001201545,
+0.30549190953605565,
+0.567554545389149,
+1.3196536409483346,
+0.36917573874610105,
+4.838881623956373,
+-0.3608634776692738
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+-5.441970720410654
+]
+},
+{
+"kind": "roll",
+"p": [
+11.45654521638822
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.6316120601895876,
+"fitted": 2.173193590178816,
+"learned": 0.06392486158275726
+},
+"ways": 6,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the red box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green box",
+"default": false,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9054,
+"cause": [
+{
+"kind": "friction",
+"p": [
+0.0731148190726526
+],
+"on": 0
+}
+],
+"shift": 0.2602203348779262,
+"ms": 3008,
+"explained": true,
+"off": 0.7589484887990261,
+"before": 4.853743017690332,
+"found": [
+{
+"cause": [
+{
+"kind": "friction",
+"p": [
+0.07313671858894137
+],
+"on": 0
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.07313604465527777
+],
+"on": 0
+}
+],
+"miss": {
+"default": 0.2753672913631033,
+"fitted": 1.1874398747652491e-05,
+"learned": 1.5198230831492263e-05
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the yellow drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the yellow drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the wall",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9055,
+"cause": [
+{
+"kind": "bounce",
+"p": [
+0.04950544894672931
+],
+"on": 0
+}
+],
+"shift": 0.00904504276103264,
+"ms": 263,
+"explained": true,
+"off": 0.6480227294193845,
+"before": 0.6480227294193845,
+"found": [
+{
+"cause": [],
+"chance": 1
+}
+],
+"plain": [],
+"miss": {
+"default": 0.13360502413977773,
+"fitted": 0.13360502413977773,
+"learned": 0.13360502413977773
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the purple drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the purple drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9056,
+"cause": [
+{
+"kind": "wind",
+"p": [
+0.31082919632165307,
+0.9298806671128769
+]
+}
+],
+"shift": 2.0716438298214337,
+"ms": 3608,
+"explained": true,
+"off": 0.7014117173222957,
+"before": 6.400911891153338,
+"found": [
+{
+"cause": [
+{
+"kind": "wind",
+"p": [
+0.31016916120638766,
+0.9306063341614217
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.20516735783715268
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+2.8634263583594746
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.3040530729439572,
+"fitted": 2.434409952996748,
+"learned": 0.002615069837075329
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the red drum without touching the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the wall",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Hit the yellow drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9057,
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.2263892735354602,
+0.3278963033109903,
+0.7850141226314008,
+0.9225145006319508,
+-2.586656190197153,
+0,
+4.258859028480569
+]
+}
+],
+"shift": 1.7045722477402507,
+"ms": 17636,
+"explained": false,
+"off": 1.2820664187700823,
+"before": 9.775874758259961,
+"found": [
+{
+"cause": [
+{
+"kind": "zone",
+"p": [
+1.1248666194163524,
+0.5892522588182109,
+1.2075513036640164,
+0.7736830073527106,
+-2.0867867019517976,
+-27.474307167535223,
+3.444048481460501
+]
+},
+{
+"kind": "zone",
+"p": [
+1.4498081299985333,
+1.132831344367311,
+1.2075513036640164,
+0.031279693231653416,
+6.929277938102869,
+-9.99065715183099,
+-11.866968624126184
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.2893724836251499
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+5.485083209186165
+],
+"on": 0
+}
+],
+"miss": {
+"default": 2.3397505326976655,
+"fitted": 2.189538279840828,
+"learned": 1.1440296107837589
+},
+"ways": 7,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the blue box without touching the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the post",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9058,
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.1918773043435067,
+0.5763001425890252,
+1.3448493335628884,
+0.7057572218589484
+]
+},
+{
+"kind": "part_magnet",
+"p": [
+1.352288026129827
+],
+"on": 3
+}
+],
+"shift": 0.7094072510500201,
+"ms": 7247,
+"explained": true,
+"off": 0.9878482662710744,
+"before": 6.12472131027391,
+"found": [
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.654764140882312,
+1.099071601412071,
+1.9228308890944892,
+2.254552437735475
+]
+},
+{
+"kind": "swerve",
+"p": [
+0.04006390042469129
+]
+}
+],
+"chance": 0.4013766748358615
+},
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.571925456803523,
+1.0319222935403862,
+2.135563270647323,
+2.9412908686625436
+]
+},
+{
+"kind": "roll",
+"p": [
+1.9422009838272738
+],
+"on": 0
+}
+],
+"chance": 0.3978231985825142
+},
+{
+"cause": [
+{
+"kind": "magnet",
+"p": [
+1.6007478700109579,
+0.747251617758303,
+2.198774459234215,
+2.809049668606462
+]
+},
+{
+"kind": "glide",
+"p": [
+-0.015585605986284992
+]
+}
+],
+"chance": 0.2008001265816243
+}
+],
+"plain": [
+{
+"kind": "friction",
+"p": [
+0.3440606557798221
+],
+"on": 0
+},
+{
+"kind": "roll",
+"p": [
+2.076503123520166
+],
+"on": 0
+}
+],
+"miss": {
+"default": 1.490421885901311,
+"fitted": 1.4961393445777695,
+"learned": 0.22166608140214195
+},
+"ways": 3,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the purple drum without touching the green drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": true,
+"either": false,
+"eitherSure": 1.0000000000000002
+},
+{
+"goal": "Finish within 30 cm of the green drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1.0000000000000002
+}
+]
+},
+{
+"seed": 9059,
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+-1.29052087594755
+],
+"on": 3
+}
+],
+"shift": 1.2768090011401216,
+"ms": 3556,
+"explained": true,
+"off": 0.9556707727588709,
+"before": 8.463118527480441,
+"found": [
+{
+"cause": [
+{
+"kind": "part_magnet",
+"p": [
+-1.2765786895467963
+],
+"on": 3
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "roll",
+"p": [
+2.8462408876973497
+],
+"on": 0
+},
+{
+"kind": "gravity",
+"p": [
+2.4495408843534365
+]
+}
+],
+"miss": {
+"default": 2.131816045921928,
+"fitted": 1.4059163323917896,
+"learned": 0.01640273909592099
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the post without touching the blue drum",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the blue drum",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the green drum",
+"default": false,
+"fitted": false,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+},
+{
+"seed": 9060,
+"cause": [
+{
+"kind": "gravity",
+"p": [
+4.779876637971029
+]
+}
+],
+"shift": 0.4144990707111206,
+"ms": 545,
+"explained": true,
+"off": 0.6956090032678496,
+"before": 3.6051842285203644,
+"found": [
+{
+"cause": [
+{
+"kind": "gravity",
+"p": [
+4.769817573990042
+]
+}
+],
+"chance": 1
+}
+],
+"plain": [
+{
+"kind": "gravity",
+"p": [
+4.769817573990042
+]
+}
+],
+"miss": {
+"default": 0.29592708499790177,
+"fitted": 0.002782578228677918,
+"learned": 0.002782578228677918
+},
+"ways": 1,
+"push": null,
+"second": {},
+"goals": [
+{
+"goal": "Hit the wall without touching the green box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+},
+{
+"goal": "Finish within 30 cm of the green box",
+"default": false,
+"fitted": false,
+"learned": false,
+"truth": false,
+"either": false,
+"eitherSure": 0
+},
+{
+"goal": "Hit the red box",
+"default": true,
+"fitted": true,
+"learned": true,
+"truth": true,
+"either": true,
+"eitherSure": 1
+}
+]
+}
+]

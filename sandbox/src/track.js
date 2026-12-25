@@ -1,4 +1,6 @@
-// Follow one moving thing through a video from a camera that stands still. No trained network: what differs from the
+import { steadier } from './steady.js'
+
+// Follow one moving thing through a video from a camera that stands still, or that a hand holds. No trained network: what differs from the
 // empty scene, has the colours of the thing that was clicked, and is near where it should be by now.
 
 const BINS = 8, bin = (r, g, b) => (r * BINS >> 8) * BINS * BINS + (g * BINS >> 8) * BINS + (b * BINS >> 8)
@@ -186,22 +188,68 @@ export async function follow(frame, count, W, H, seed, { empty = null, tell = ()
   return { points: out, size: round?.r ?? spot.r, round }
 }
 
+// Everything in a picture that stands out from the empty scene, as compact patches.
+function patches(pixels, empty, W, H, least) {
+  const seen = new Uint8Array(W * H), list = [], on = k => far(pixels, 4 * k, empty, 4 * k) > 60
+  for (let s = 0; s < W * H; s++) if (!seen[s] && on(s)) {
+    const stack = [s]; let n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sum = 0; seen[s] = 1
+    while (stack.length) {
+      const k = stack.pop(), x = k % W, y = (k - x) / W; n++; sx += x; sy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); sum += Math.min(200, far(pixels, 4 * k, empty, 4 * k))
+      for (const t of [x + 1 < W ? k + 1 : -1, x ? k - 1 : -1, y + 1 < H ? k + W : -1, y ? k - W : -1]) if (t >= 0 && !seen[t] && on(t)) { seen[t] = 1; stack.push(t) }
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1
+    if (n > least && n < W * H / 12 && x0 > 0 && y0 > 0 && x1 < W - 1 && y1 < H - 1) list.push({ x: sx / n, y: sy / n, n, full: n / (w * h), long: Math.max(w / h, h / w), sum: sum / n })
+  }
+  return list
+}
+
+// Something fast is far away in the next picture, and nothing near its last place says which patch it is. But a thrown
+// thing goes on smoothly. Start from any three patches that could be one throw, go on both ways, and keep the longest.
+export function link(all) {
+  const N = all.length, like = (a, b) => Math.abs(Math.log(a.n / b.n)) < .9
+  // Films that were converted miss single pictures, so the time that has really passed (t) can be one more than the count.
+  const at = (path, t) => { const p = path.slice(-5), T = p.map(q => q.t - t); return { x: curveAt(T, p.map(q => q.x), p.length > 3 ? 2 : 1), y: curveAt(T, p.map(q => q.y), 2) } }
+  const grow = (path, way) => {
+    for (let i = path.at(-1).i + way, miss = 0; i >= 0 && i < N && miss < 4; i += way) {
+      const last = path.at(-1); let best = null, near = 1
+      for (const late of [0, 1]) {
+        const t = last.t + (i - last.i) + way * late, g = at(path, t), room = 5 + .2 * Math.hypot(g.x - last.x, g.y - last.y) / (late + 1)
+        for (const q of all[i]) if (like(q, last)) { const d = Math.hypot(q.x - g.x, q.y - g.y) / room + .3 * late; if (d < near) { near = d; best = { ...q, i, t } } }
+      }
+      if (best) { path.push(best); miss = 0 } else miss++
+    }
+    return path
+  }
+  let best = null, most = 0
+  for (let a = 0; a < N - 2; a++) for (const p of all[a]) for (let b = a + 1; b <= Math.min(a + 2, N - 2); b++) for (const q of all[b]) {
+    const far = Math.hypot(q.x - p.x, q.y - p.y) / (b - a), size = Math.sqrt(p.n / Math.PI); if (!like(p, q) || far < .4 * size || far > 25 * size) continue
+    for (let c = b + 1; c <= Math.min(b + 2, N - 1); c++) for (const r of all[c]) {
+      if (!like(q, r) || best?.some(m => m.i === b && m.x === q.x)) continue
+      for (const [u, v] of [[0, 0], [1, 0], [0, 1]]) {
+        const k = (c - b + v) / (b - a + u), dx = r.x - q.x - k * (q.x - p.x), dy = r.y - q.y - k * (q.y - p.y), f = far / (u + 1); if (Math.abs(dx) > 3 + .12 * f || Math.abs(dy) > 5 + .35 * f) continue
+        const later = grow([{ ...p, i: a, t: a }, { ...q, i: b, t: b + u }, { ...r, i: c, t: c + u + v }], 1), path = grow([...later].reverse(), -1), worth = travelled(path)
+        if (worth > most) { most = worth; best = path }
+      }
+    }
+  }
+  return best && best.length > 5 ? best.sort((a, b) => a.i - b.i) : null
+}
+// How much a path is worth: the pictures it is seen in, if it really goes somewhere.
+function travelled(path) {
+  const p = path.filter(Boolean); if (p.length < 3) return 0
+  const r = p[0].r ?? Math.sqrt(middle(p.map(q => q.n)) / Math.PI), wide = Math.hypot(...['x', 'y'].map(k => Math.max(...p.map(q => q[k])) - Math.min(...p.map(q => q[k])))); return p.length * Math.min(1, wide / (10 * r))
+}
+// Least squares of degree 0 to 2, read off at t = 0.
+function curveAt(t, v, deg) {
+  const n = deg + 1, A = Array.from({ length: n }, () => new Array(n + 1).fill(0)); t.forEach((x, k) => { for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) A[i][j] += x ** (i + j); A[i][n] += x ** i * v[k] } })
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; [A[i], A[p]] = [A[p], A[i]]; for (let k = 0; k < n; k++) if (k !== i) { const f = A[k][i] / A[i][i]; for (let j = i; j <= n; j++) A[k][j] -= f * A[i][j] } }
+  return A[0][n] / A[0][0]
+}
+
 // Guess what is worth following: a compact patch that stands out from the empty scene and is in a new place each time.
 // `few` holds some frames in order as [{ i, pixels }]. Returns { i, x, y } or null.
 export function spotMover(few, empty, W, H) {
-  const all = few.map(({ i, pixels }) => {
-    const seen = new Uint8Array(W * H), list = [], on = k => far(pixels, 4 * k, empty, 4 * k) > 60
-    for (let s = 0; s < W * H; s++) if (!seen[s] && on(s)) {
-      const stack = [s]; let n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sum = 0; seen[s] = 1
-      while (stack.length) {
-        const k = stack.pop(), x = k % W, y = (k - x) / W; n++; sx += x; sy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); sum += Math.min(200, far(pixels, 4 * k, empty, 4 * k))
-        for (const t of [x + 1 < W ? k + 1 : -1, x ? k - 1 : -1, y + 1 < H ? k + W : -1, y ? k - W : -1]) if (t >= 0 && !seen[t] && on(t)) { seen[t] = 1; stack.push(t) }
-      }
-      const w = x1 - x0 + 1, h = y1 - y0 + 1
-      if (n > W * H / 20000 + 8 && n < W * H / 12 && x0 > 0 && y0 > 0 && x1 < W - 1 && y1 < H - 1) list.push({ i, x: sx / n, y: sy / n, n, full: n / (w * h), long: Math.max(w / h, h / w), sum: sum / n })
-    }
-    return list
-  })
+  const all = few.map(({ i, pixels }) => patches(pixels, empty, W, H, W * H / 20000 + 8).map(p => ({ i, ...p })))
   let best = null
   all.forEach((list, k) => { for (const b of list) {
     // How many of the other frames have a patch of the same size somewhere else?
@@ -218,9 +266,28 @@ export function spotMover(few, empty, W, H) {
 
 // The whole job for a film: the empty scene, what moves, and where it is in every picture. `at` is where to look instead
 // of guessing what moves: { i, x, y }. frame(i) gives RGBA pixels, or a promise of them.
-export async function watch(frame, count, W, H, { at = null, empty = null, tell = () => {} } = {}) {
-  if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
+export async function watch(picture, count, W, H, options = {}) {
+  // Is the camera still? Look at a few pictures, in order. Then hold every picture to the first one if it is not.
+  const { tell = () => {} } = options, first = await picture(0), hand = steadier(first, W, H), still = m => Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => { const q = hand.back(m, x, y); return Math.hypot(q[0] - x, q[1] - y) })) < 1.2
+  let shaky = 0, seen = 0; const n = Math.min(10, count)
+  if (hand.places >= 10) for (let k = 1; k < n; k++) { tell(.1 * k / n, 'look'); const f = await picture(Math.floor(k * (count - 1) / (n - 1))), m = hand.move(f, true); if (m) { seen++; if (!still(m) && hand.helps(f, m)) shaky++ } }
+  if (shaky < 3 || seen < 5) return track(picture, count, W, H, options)
+  const calm = steadier(first, W, H), moves = [[1, 0, 0, 0]]; for (let i = 1; i < count; i++) { tell(.1 + .4 * i / count, 'hold'); moves.push(calm.move(await picture(i)) ?? moves[i - 1]) }
+  const at = options.at && (([a, b, c, d]) => { const x = options.at.x - c, y = options.at.y - d, k = a * a + b * b; return { ...options.at, x: (a * x + b * y) / k, y: (a * y - b * x) / k } })(moves[options.at.i])
+  return { ...await track(async i => calm.hold(await picture(i), moves[i]), count, W, H, { ...options, at, tell: (p, doing) => tell(.5 + .5 * p, doing) }), moves }
+}
+async function track(frame, count, W, H, { at = null, empty = null, tell = () => {} } = {}) {
+  const clicked = !!at; if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
   if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
-  if (!at) return { empty, points: null }
-  let n = 0; return { empty, at, ...await follow(i => { tell(.45 + .55 * ++n / count, 'follow'); return frame(i) }, count, W, H, at, { empty }) }
+  // While following, also note everything that stands out in each picture.
+  const all = Array.from({ length: count }, () => null), note = async i => { const f = await frame(i); all[i] ??= patches(f, empty, W, H, 12).sort((a, b) => b.n * b.sum - a.n * a.sum).slice(0, 14); return f }
+  let n = 0, got = null; if (at) try { got = await follow(i => { tell(.45 + .55 * Math.min(1, ++n / count), 'follow'); return clicked ? frame(i) : note(i) }, count, W, H, at, { empty }) } catch (e) { if (clicked || e.message === 'stopped') throw e }
+  // It may have followed the wrong thing, or lost it on the way. Look whether something flies through more of the film.
+  if (!clicked && !(got && travelled(got.points) > .7 * count)) {
+    for (let i = 0; i < count; i++) if (!all[i]) { tell(.99, 'follow'); await note(i) }
+    const path = link(all)
+    if (path && travelled(path) > 1.15 * (got ? travelled(got.points) : 0)) { const size = Math.sqrt(middle(path.map(p => p.n)) / Math.PI), points = new Array(count).fill(null); for (const p of path) points[p.i] = { x: p.x, y: p.y, r: size }; return { empty, at: path[path.length >> 1], points, size, round: null } }
+  }
+  if (!got) return { empty, points: null }
+  return { empty, at, ...got }
 }

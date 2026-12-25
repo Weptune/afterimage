@@ -21,13 +21,27 @@ const seen = (points, from, to) => {
   const f = [], x = [], y = []; for (let i = from; i <= to; i++) if (points[i]) { f.push(i); x.push(points[i].x); y.push(points[i].y) }
   return { f: steady(f, x, y), i: f, x, y }
 }
-// Films that were converted or sped up often miss single frames: the thing then makes one step of double length in the
-// middle of even ones. Put the missing time back. `f` becomes the time in frames, starting where it did.
+// Films that were converted or sped up often miss frames: the thing then makes steps of two or three times the length
+// among even ones. Put the missing time back. `f` becomes the time in frames, starting where it did.
 function steady(f, x, y) {
-  const step = f.map((v, k) => k ? Math.hypot(x[k] - x[k - 1], y[k] - y[k - 1]) / (v - f[k - 1]) : NaN), out = [f[0]]
-  const jumps = f.map((_, k) => { if (!k) return 1; const near = mid([k - 3, k - 2, k - 1, k + 1, k + 2, k + 3].map(i => step[i]).concat(NaN)), q = step[k] / near; return near > 1.5 && step[k] - near > 3 && q > 1.65 && q < 2.35 ? 2 : 1 })
-  // One odd step is more likely a slip of the tracker.
-  const real = jumps.filter(j => j > 1).length >= 3
+  // Sideways, something in the air goes on at the same speed, so every step is one, two or three times the same length.
+  const side = f.map((v, k) => k ? x[k] - x[k - 1] : NaN).slice(1), way = Math.sign(x.at(-1) - x[0]), size = side.map(v => v * way).sort((a, b) => a - b)
+  if (side.length > 6 && size[Math.floor(.1 * size.length)] > 4) {
+    let best = null
+    for (const from of size.slice(0, Math.ceil(.6 * size.length))) for (let u = .94 * from; u <= 1.06 * from; u += .01 * from) {
+      const n = side.map(v => Math.max(1, Math.round(v * way / u))), miss = side.map((v, k) => Math.abs(v * way / u - n[k])), good = miss.filter(m => m < .2).length / side.length, worth = good - mid(miss)
+      if (good > .8 && (!best || worth > best.worth + (u < best.u ? .06 : 0))) best = { u, n, worth }
+    }
+    if (best && best.n.filter((n, k) => n > f[k + 1] - f[k]).length > 2) { const out = [f[0]]; best.n.forEach(n => out.push(out.at(-1) + n)); return out }
+  }
+  const step = f.map((v, k) => k ? Math.hypot(x[k] - x[k - 1], y[k] - y[k - 1]) / (v - f[k - 1]) : NaN), out = [f[0]], jumps = f.map(() => 1); let odd = 0, clear = 0, all = 0
+  for (let k = 1; k < f.length; k++) {
+    // The size of a single step around here. Some of the steps nearby may be double ones too, so not the middle one.
+    const near = step.slice(Math.max(1, k - 5), k + 6).sort((a, b) => a - b), one = near[Math.floor(.3 * near.length)], q = step[k] / one; if (!(one > 1.5)) continue
+    all++; const n = Math.round(q); if (Math.abs(q - n) < .13 * n + .04) clear++; if (n > 1 && n < 5 && step[k] - one > 3 && Math.abs(q - n) < .35) { jumps[k] = n; odd++ }
+  }
+  // One odd step is more likely a slip of the tracker, and steps of every size mean something else is going on.
+  const real = odd >= 3 && clear > .75 * all
   for (let k = 1; k < f.length; k++) out.push(out[k - 1] + (f[k] - f[k - 1]) * (real ? jumps[k] : 1))
   return out
 }
@@ -68,7 +82,7 @@ export function freePart(points) {
     // Too little of it was clean. Take what there is: the person can cut it.
     if (b - a < 12) { a = Math.max(0, hits[0] - 25); b = Math.min(f.length - 1, hits.at(-1) + 12) }
   } else {
-    const step = k => Math.hypot(x[Math.min(k + 3, x.length - 1)] - x[Math.max(0, k - 3)], y[Math.min(k + 3, y.length - 1)] - y[Math.max(0, k - 3)]), fast = Math.max(...f.map((_, k) => step(k)))
+    const step = k => Math.hypot(x[Math.min(k + 3, x.length - 1)] - x[Math.max(0, k - 3)], y[Math.min(k + 3, y.length - 1)] - y[Math.max(0, k - 3)]) / (f[Math.min(k + 3, f.length - 1)] - f[Math.max(0, k - 3)]), fast = Math.max(...f.map((_, k) => step(k)))
     while (a < b - 8 && step(a) < .04 * fast) a++
     // Something that speeds up along a slope ends with a knock: take it up to its fastest moment.
     const top = f.findIndex((_, k) => step(k) === fast); if (top > a + 12 && step(b) < .5 * fast) b = Math.max(a + 8, top - 3)

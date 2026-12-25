@@ -60,7 +60,7 @@ If no launch succeeds, the closest attempts remain available with unmet conditio
 
 ## Learn from a video
 
-Choose **Learn**, then **Use a video**, or drop a video onto the page. Film one thing from the side with the camera still: a ball thrown, dropped or bounced, or something that rolls or slides down a slope. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film one thing from the side, with the camera as still as you can: a ball thrown, dropped or bounced, or something that rolls or slides down a slope. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
 
 1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it.
 2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. On a surface it needs both.
@@ -68,7 +68,7 @@ Choose **Learn**, then **Use a video**, or drop a video onto the page. Film one 
 4. Under **What if**, change the slope, the speed, the bounce, what is inside, or the planet. The blue path is what would happen.
 5. **Open it as a world** puts the thing and its floor or ramp into the editor.
 
-It cannot follow several things, a moving camera, or a film from above, and it loses a dark thing in front of a dark background. [What was measured, and what fails](benchmark/film/README.md).
+A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow several things, or learn from a film taken from above, and something very fast needs at least ten pictures. [What was measured, and what fails](benchmark/film/README.md).
 
 ## Learn what is different here
 

@@ -85,6 +85,14 @@ if (want('track')) {
   }
   const got = await watch(picture, n, W, H), off = got.points.map((p, i) => p ? Math.hypot(p.x - at(i)[0], p.y - at(i)[1]) : null).filter(v => v !== null)
   assert(off.length >= n - 6, `Seen in ${off.length} of ${n}`); near(off.sort((a, b) => a - b)[off.length >> 1], 0, 1.2, 'Middle of the ball'); near(got.size, 11, 1.3, 'Its radius, without the shadow')
+  // The same, filmed by a shaking hand: the places come out as the first picture would have seen them.
+  const hand = i => [1, .0018 * Math.sin(.21 * i), 6 * Math.sin(.17 * i), 5 * Math.sin(.11 * i)], big = (x, y) => { const u = (x + 800) * .09, v = (y + 800) * .11; return 130 + 45 * Math.sin(u) * Math.cos(v) + 25 * Math.sin(.31 * x + .2 * y) + 20 * ((Math.floor((x + 800) / 23) + Math.floor((y + 800) / 19)) % 2) }
+  const shaken = i => { const f = new Uint8ClampedArray(W * H * 4), [bx, by] = at(i), [a, b, c, d] = hand(i), k = a * a + b * b; for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) { const x = (a * (u - c) + b * (v - d)) / k, y = (a * (v - d) - b * (u - c)) / k, on = Math.min(1, Math.max(0, 11.5 - Math.hypot(x - bx, y - by))), g = big(x, y); f.set([g * (1 - on) + 235 * on, g * (1 - on) + 60 * on, g * (1 - on) + 30 * on, 255], 4 * (v * W + u)) } return f }
+  const held = await watch(shaken, n, W, H); assert(held.moves, 'It notices the hand'); assert.equal(got.moves, undefined, 'It leaves a still film alone')
+  const slip = held.points.map((p, i) => p ? Math.hypot(p.x - at(i)[0], p.y - at(i)[1]) : null).filter(v => v !== null).sort((a, b) => a - b); assert(slip.length > n - 10 && slip[slip.length >> 1] < 1.5, `Off by ${slip[slip.length >> 1]} pixels, seen in ${slip.length}`)
+  // A fast throw: 26 pixels a picture, with some pictures missing, and leaves shaking at the side.
+  const real = Array.from({ length: 24 }, (_, i) => i).filter(i => ![4, 9, 10, 15].includes(i)), fast = i => [20 + 12.5 * real[i], 170 - 13 * real[i] + .55 * real[i] ** 2], throwing = i => { const f = new Uint8ClampedArray(W * H * 4), [bx, by] = fast(i); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const leaf = Math.hypot(x - 285 - 5 * Math.sin(2.1 * i), y - 215) < 8 || Math.hypot(x - 262, y - 220 - 4 * Math.cos(1.7 * i)) < 6, g = Math.hypot(x - bx, y - by) < 5 ? 25 : leaf ? 90 : wall[y * W + x] + shake(3); f.set([g, g, g, 255], 4 * (y * W + x)) } return f }
+  const flown = await watch(throwing, real.length, W, H), near5 = flown.points.filter((p, i) => p && Math.hypot(p.x - fast(i)[0], p.y - fast(i)[1]) < 2).length; assert(near5 >= real.length - 3, `Followed in ${near5} of ${real.length}`)
   const still = await watch(() => { const f = new Uint8ClampedArray(W * H * 4); f.fill(120); return f }, 20, W, H); assert.equal(still.points, null, 'Nothing moves')
   console.log('track: ok')
 }
