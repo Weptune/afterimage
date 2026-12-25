@@ -68,6 +68,29 @@ export function islands(mesh, most = 600) {
   })
 }
 
+// How deep the end of one part goes into the other, as a share of the points at that end that are inside, and
+// their middle depth. A pole goes into its base. A cup only touches the table.
+function plug(a, b, up) {
+  const pos = a.mesh.geometry.attributes.position, end = up ? a.box.max.y : a.box.min.y, near = .02 * (a.box.max.y - a.box.min.y) + 1e-9, pts = []
+  for (let i = 0; i < pos.count && pts.length < 4000; i++) if (Math.abs(pos.getY(i) - end) < near) pts.push([pos.getX(i), pos.getY(i), pos.getZ(i)])
+  if (!pts.length) return 0
+  const q = b.mesh.geometry.attributes.position, ix = b.mesh.geometry.index?.array, n = ix?.length ?? q.count, dir = up ? -1 : 1, depths = []
+  const mid = pts.reduce((m, p) => m.map((v, k) => v + p[k] / pts.length), [0, 0, 0])
+  // A little inwards, so that a point does not run along an edge.
+  for (const p of pts.filter((_, i) => i % Math.ceil(pts.length / 12) === 0)) {
+    const x = p[0] + .07 * (mid[0] - p[0]) + 1e-7, z = p[2] + .07 * (mid[2] - p[2]) + 2e-7; let turns = 0, out = Infinity
+    for (let i = 0; i < n; i += 3) {
+      const [A, B, C] = [0, 1, 2].map(k => ix ? ix[i + k] : i + k), ax = q.getX(A) - x, az = q.getZ(A) - z, bx = q.getX(B) - x, bz = q.getZ(B) - z, cx = q.getX(C) - x, cz = q.getZ(C) - z
+      const u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx
+      if (!(u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) || !(u + v + w)) continue
+      const d = ((u * q.getY(A) + v * q.getY(B) + w * q.getY(C)) / (u + v + w) - p[1]) * dir
+      if (d > 0) { turns += Math.sign(u + v + w); out = Math.min(out, d) }
+    }
+    depths.push(turns ? out : 0)
+  }
+  return depths.sort((s, t) => s - t)[depths.length >> 1]
+}
+
 // Do two meshes touch, and does the first stand on the second?
 function contact(a, b, eps) {
   const ba = a.box.clone().expandByScalar(eps), zone = ba.intersect(b.box.clone().expandByScalar(eps))
@@ -99,8 +122,10 @@ function contact(a, b, eps) {
   if (!hits) return null
   // Standing on something is a flat meeting at the bottom of one and not in the middle of its height.
   const flat = hi - lo < Math.max(4 * eps, 2.2 * step)
-  if (flat && lo < a.box.min.y + 3 * eps + step && a.box.min.y > b.box.min.y + 2 * eps) return 'on'
-  if (flat && lo < b.box.min.y + 3 * eps + step && b.box.min.y > a.box.min.y + 2 * eps) return 'under'
+  const over = (p, q) => flat && lo < p.box.min.y + 3 * eps + step && p.box.min.y > q.box.min.y + 2 * eps
+  const fixed = (p, q) => Math.max(plug(p, q, false), plug(q, p, true)) > Math.max(eps, .015 * Math.min(p.box.max.y - p.box.min.y, q.box.max.y - q.box.min.y))
+  if (over(a, b)) return fixed(a, b) ? 'joined' : 'on'
+  if (over(b, a)) return fixed(b, a) ? 'joined' : 'under'
   return 'joined'
 }
 
@@ -118,10 +143,11 @@ function assemble(list) {
     if (wide(m, 0) && wide(m, 2) && m.box.max.y > all.max.y - .02 * S[1] - eps && s[1] < .1 * Math.min(S[0], S[2])) frame.add(m)
   }
   const loose = list.filter(m => !frame.has(m)), up = new Map(loose.map(m => [m, m])), root = m => { while (up.get(m) !== m) m = up.get(m); return m }
-  const join = (a, b) => up.set(root(a), root(b)), on = []
+  const join = (a, b) => up.set(root(a), root(b)), on = [], met = []
   const slim = m => { const s = size(m); return s[1] > 2.5 * Math.min(s[0], s[2]) }, tippy = m => { const s = size(m); return s[1] > 6 * Math.min(s[0], s[2]) }
   for (let i = 0; i < loose.length; i++) for (let j = i + 1; j < loose.length; j++) {
     const c = contact(loose[i], loose[j], eps)
+    if (c) met.push([loose[i], loose[j]])
     if (c === 'joined') join(loose[i], loose[j])
     else if (c) on.push(c === 'on' ? [loose[i], loose[j]] : [loose[j], loose[i]])
   }
@@ -130,9 +156,28 @@ function assemble(list) {
     const legs = on.filter(([a]) => a === top).map(([, b]) => b).filter(slim), s = size(top)
     const stem = legs.length === 1 && s[0] * s[2] > 4 * size(legs[0])[0] * size(legs[0])[2] && !tippy(top)
     if (legs.length > 1 || stem) legs.forEach(l => join(l, top))
+    // Short feet and side panels carry a slab too: equally high, small beside it, and none can hold it alone.
+    const feet = on.filter(([a]) => a === top).map(([, b]) => b).filter(b => size(b)[0] * size(b)[2] < .12 * s[0] * s[2])
+    const alone = f => [0, 2].every(k => { const c = (top.box.min.getComponent(k) + top.box.max.getComponent(k)) / 2; return c > f.box.min.getComponent(k) && c < f.box.max.getComponent(k) })
+    // Bumps on one thing below are not feet.
+    if (feet.length > 1 && new Set(feet.map(root)).size === feet.length && !feet.some(alone) && Math.max(...feet.map(f => f.box.max.y)) - Math.min(...feet.map(f => f.box.max.y)) < 2 * eps) feet.forEach(f => join(f, top))
     // Something that would fall over by itself, such as a chair back, belongs to what it stands on.
     const under = on.filter(([a]) => a === top)
     if (tippy(top) && under.length === 1) join(top, under[0][1])
+  }
+  // A part that touches nothing but sits in or around another, such as a lampshade, belongs to it.
+  const touched = new Set(met.flat())
+  for (const m of loose) if (!touched.has(m) && ![...frame].some(f => contact(m, f, eps))) {
+    let best = null
+    for (const o of loose) {
+      // A box around walls says nothing about what is inside them.
+      if (o === m || wide(o, 0) && wide(o, 2) || Math.max(...size(o)) > 6 * Math.max(...size(m))) continue
+      const v = m.box.clone().intersect(o.box)
+      if (v.isEmpty()) continue
+      const s = sides(v), part = s[1] > eps ? s[0] * s[2] / Math.max(1e-30, Math.min(...[m, o].map(x => size(x)[0] * size(x)[2]))) : 0
+      if (part > .3 && (!best || part > best.part)) best = { o, part }
+    }
+    if (best) join(m, best.o)
   }
   const groups = new Map()
   for (const m of loose) { const r = root(m); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m) }
