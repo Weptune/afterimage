@@ -111,6 +111,8 @@ function arrow(root,from,dir,length,color){
   overlay(root,new T.ConeGeometry(1,1,12),material,put(length*.42,new T.Vector3(.08,length*.25,.08)))
 }
 function drawWater(root,n){
+  // Air everywhere has nothing to draw.
+  if(Math.min(...n.s)>1000)return
   const material=new T.MeshStandardMaterial({color:'#4aa3d8',transparent:true,opacity:.34,roughness:.12,metalness:.05,depthWrite:false})
   const m=overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s.map(v=>v*.998)))
   m.renderOrder=6
@@ -142,6 +144,11 @@ function drawMagnet(root,n){
     return true
   })
 }
+// Arrows on the floor show a push that was learned from recordings.
+function drawPush(root,n){
+  const size=l=>Math.hypot(l[2],l[3],l[4]),most=Math.max(1e-6,...n.l.map(size)),far=.9*n.r
+  for(const l of n.l)if(size(l)>.12*most)arrow(root,[l[0],.02*n.r+.01,l[1]],l.slice(2),far*size(l)/most,'#0b7a63')
+}
 function drawZone(root,n){
   const material=new T.MeshBasicMaterial({color:'#e2463c',transparent:true,opacity:.14,depthWrite:false})
   overlay(root,new T.BoxGeometry(1,1,1),material,at(n.c,n.s)).renderOrder=5
@@ -154,6 +161,7 @@ function drawNotes(root,item){
     else if(n.k==='water')drawWater(root,n)
     else if(n.k==='magnet')drawMagnet(root,n)
     else if(n.k==='zone')drawZone(root,n)
+    else if(n.k==='push')drawPush(root,n)
     else drawSurface(root,n)
 }
 export function createView(item,assets){

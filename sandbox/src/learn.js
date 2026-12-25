@@ -150,6 +150,16 @@ export const KINDS = {
     put: (w, [d], on, id) => system(w, 'water', { id, name: 'Thick air', center: [0, 0, 0], size: [HUGE, HUGE, HUGE], density: 1.2, drag: d }),
     words: ([d]) => `The air slows things ${say(d)} times as much as usual.`,
   },
+  swerve: {
+    title: 'Things that curve', unit: ['r'], step: [.25], lo: [-20], hi: [20],
+    put: (w, [k], on, id) => system(w, 'pushes', { id, name: 'Swerve', spots: [], reach: 1, turn: k }),
+    words: ([k]) => `Things curve to the ${k > 0 ? 'right' : 'left'} as they move, more the faster they go (${say(Math.abs(k), 2)} m/s² for each m/s).`,
+  },
+  glide: {
+    title: 'Speed that changes by itself', unit: ['r'], step: [.2], lo: [-5], hi: [20],
+    put: (w, [k], on, id) => system(w, 'pushes', { id, name: k > 0 ? 'Slowing' : 'Boost', spots: [], reach: 1, slow: k }),
+    words: ([k]) => k > 0 ? `Moving things are slowed down everywhere (${say(k, 2)} m/s² for each m/s).` : `Moving things keep gaining speed (${say(-k, 2)} m/s² for each m/s).`,
+  },
   friction: {
     title: 'Different grip', on: 'touched', step: [.12], lo: [0], hi: [1],
     put: (w, [f], on) => item(w, on, { friction: f }),
@@ -188,22 +198,34 @@ export const KINDS = {
   },
 }
 
+// When no kind above explains it: the push itself, as it was measured along the paths that were seen.
+KINDS.unknown = {
+  title: 'Something without a name', step: [], lo: [], hi: [],
+  put: (w, p, on, id, thrown, data) => system(w, 'pushes', { id, name: 'Learned from recordings', ...data }),
+  words: (p, on, w, base, thrown, data) => {
+    const most = data.spots.reduce((a, b) => Math.hypot(...b.slice(2)) > Math.hypot(...a.slice(2)) ? b : a, [0, 0, 0, 0, 0]), more = []
+    if (Math.abs(data.turn) > .15) more.push(`Things curve to the ${data.turn > 0 ? 'right' : 'left'} as they move.`)
+    if (data.slow > .1) more.push('Moving things are slowed down.'); else if (data.slow < -.1) more.push('Moving things are sped up.')
+    return ['A push that matches nothing I know by name, so I learned it from the path. It is strongest near ' + place(most.slice(0, 2)) + ', at ' + say(Math.hypot(...most.slice(2))) + ' m/s².', ...more, 'I only know it where something has been thrown.'].join(' ')
+  },
+}
+
 // Scenes range from a chess board to a street. Steps in metres, m/s² and newtons grow with the path that was seen.
 export function scaleOf(world, clip) {
   const tr = clip.tracks[0].filter(Boolean); let path = 0
   for (let i = 3; i < tr.length; i += 3) path += len(sub(tr[i], tr[i - 3]))
   const m = clamp(path / 4, .03, 50), time = Math.max(.2, clip.times.at(-1) - clip.times[0]), a = clamp(path / time ** 2, .15, 20), mass = world.items[clip.bodies[0]].mass
-  return { m, a, N: a * mass / .4 * Math.min(1, m * m), k: a * mass / .4 / m }
+  return { m, a, r: a * time / Math.max(.05, path), N: a * mass / .4 * Math.min(1, m * m), k: a * mass / .4 / m }
 }
 export const stepOf = (c, k, S) => KINDS[c.kind].step[k] * (S?.[KINDS[c.kind].unit?.[k]] ?? 1)
 
 // The world with a cause put into it. These are ordinary parts of a scene: they can be seen, edited and removed.
 export function withCause(base, cause, thrown = 0) {
   const w = { ...base, items: [...base.items], systems: { ...emptySystems(), ...(base.systems ?? {}) } }
-  cause.forEach((c, n) => KINDS[c.kind].put(w, c.p, c.on, 'found-' + (n + 1), thrown))
+  cause.forEach((c, n) => KINDS[c.kind].put(w, c.p, c.on, 'found-' + (n + 1), thrown, c.data))
   return w
 }
-export const describe = (base, cause, thrown = 0) => { const w = withCause(base, cause, thrown); return cause.length ? cause.map(c => KINDS[c.kind].words(c.p, c.on, w, base, thrown)) : ['Nothing unusual.'] }
+export const describe = (base, cause, thrown = 0) => { const w = withCause(base, cause, thrown); return cause.length ? cause.map(c => KINDS[c.kind].words(c.p, c.on, w, base, thrown, c.data)) : ['Nothing unusual.'] }
 
 // ---------- where the prediction went wrong ----------
 
@@ -287,6 +309,7 @@ export function guesses(world, clip, rows, S = scaleOf(world, clip)) {
   for (const s of far) push('magnet', [...s.c, s.k * m], undefined, s.left)
   world.items.map((o, i) => [o, i]).filter(([o, i]) => i !== me).map(([o, i]) => ({ i, ...along(rows, pull(o.pos)) })).sort((a, b) => a.left - b.left).slice(0, 4).forEach(s => push('part_magnet', [s.k * m], s.i, s.left))
   const slow = along(rows, r => r.v.map(v => -v * len(r.v))); push('air', [clamp(slow.k * 20 / .8, .5, 19)], undefined, slow.left)
+  { const t = along(rows, r => [-r.v[2], 0, r.v[0]]), g = along(rows, r => r.v.map(v => -v)); push('swerve', [t.k], undefined, t.left); push('glide', [g.k], undefined, g.left) }
   for (const i of [me, ...touched.slice(0, 5)]) { for (const f of [.03, .2, .95]) push('friction', [f], i); for (const b of [.02, .5, .85]) push('bounce', [b], i) }
   push('roll', [.1], me); push('roll', [6], me)
   for (const i of new Set([me, ...clip.bodies, ...touched])) if (world.items[i].dynamic) for (const k of [-1, 1]) push('weight', [k], i)
@@ -371,7 +394,7 @@ function feel(ctx, from) {
 
 const count = clips => clips.reduce((n, c) => n + 3 * c.tracks.reduce((q, t) => q + t.filter(Boolean).length, 0), 0)
 // A longer sentence has to earn its extra numbers.
-const price = (cause, n) => cause.length ? cause.reduce((q, c) => q + 3 + .5 * c.p.length * Math.log(n), 0) : 0
+const price = (cause, n) => cause.length ? cause.reduce((q, c, i) => q + (i ? 10 : 3) + .5 * c.p.length * Math.log(n), 0) : 0
 
 // Every point has its own tolerance. Once things have knocked into each other, a hair's breadth early on becomes a
 // hand's breadth later, so what comes after the first knock counts for less.
@@ -441,8 +464,44 @@ async function search(ctx, front, { only, wide, tell, breathe }) {
   return pool
 }
 
+// Learn the missing push itself: what it is at spots along the paths, and how it depends on speed. Measure what is
+// still missing, add it, and look again, until the whole recording is followed.
+function measurePush(ctx, cause, { rounds = 9, reaches = [.3, .6] } = {}) {
+  const { runner, base, clips, thrown, S } = ctx; let best = null
+  for (const wide of reaches) {
+    const reach = wide * S.m, spots = []
+    for (const c of clips) for (const p of c.tracks[0]) if (p && spots.length < 70 && spots.every(q => Math.hypot(q[0] - p[0], q[1] - p[2]) > .8 * reach)) spots.push([p[0], p[2]])
+    const J = spots.length, size = 3 * J + 2; let W = new Array(size).fill(0), worse = 0
+    const part = w => ({ kind: 'unknown', p: [], data: { spots: spots.map((q, j) => [...q, w[3 * j], w[3 * j + 1], w[3 * j + 2]]), reach, turn: w[3 * J], slow: w[3 * J + 1] } })
+    let mine = null
+    for (let round = 0; round < rounds && worse < 3; round++) {
+      const now = [...cause, part(W)]; let e = Infinity, rows = []
+      try { const w = withCause(base, now, thrown); e = cost(mismatch(runner, w, clips)); rows = clips.flatMap(c => missingPush(runner, w, c)) } catch { break }
+      if (!mine || e < mine.cost - 1) { mine = { cause: now, cost: e, W: [...W] }; worse = 0 } else worse++
+      if (e < .5 * count(clips) * 1.15) break
+      const A = Array.from({ length: size }, () => new Array(size).fill(0)), b = new Array(size).fill(0)
+      for (const r of rows) {
+        const f = spots.map(q => Math.exp(-((r.p[0] - q[0]) ** 2 + (r.p[2] - q[1]) ** 2) / (2 * reach * reach))), near = f.map((v, j) => [j, v]).filter(x => x[1] > .01), v = r.v
+        // A strange bounce is not a push. Let one loud row count for no more than its neighbours.
+        const loud = 1 / (1 + (len(r.push) / (12 * S.a)) ** 2), extra = [[-v[2], -v[0]], [0, -v[1]], [v[0], -v[2]]]
+        for (let k = 0; k < 3; k++) {
+          const x = [...near.map(([j, q]) => [3 * j + k, q]), [3 * J, extra[k][0]], [3 * J + 1, extra[k][1]]]
+          for (const [i, p] of x) { b[i] += loud * p * r.push[k]; for (const [j, q] of x) A[i][j] += loud * p * q }
+        }
+      }
+      const soft = .02 * A.reduce((n, r, i) => Math.max(n, i < 3 * J ? r[i] : 0), 0) + 1e-6
+      for (let i = 0; i < size; i++) A[i][i] += i < 3 * J ? soft : soft + .05 * A[i][i]
+      const d = solve(A, b); if (!d) break
+      const from = worse ? mine.W : W, step = worse ? .35 : 1
+      W = from.map((v, i) => v + step * d[i])
+    }
+    if (mine && (!best || mine.cost < best.cost)) best = mine
+  }
+  return best
+}
+
 // Returns the explanations that still fit, best first. `tell` hears how it is going.
-export async function explain(world, clips, assets = new Map(), { tell = () => {}, parts = 2, wide = 26, only: allowed = null, from = [], patience = 25000, breathe = async () => {} } = {}) {
+export async function explain(world, clips, assets = new Map(), { tell = () => {}, parts = 2, wide = 26, only: allowed = null, from = [], patience = 25000, unknown = true, breathe = async () => {} } = {}) {
   const began = Date.now(), runner = new Runner(assets), thrown = clips[0].bodies[0], list = clips.map(c => weigh(world, c)), S = scaleOf(world, clips[0]), only = allowed && (p => allowed.includes(p.kind))
   const ctx = { runner, base: world, clips: list, thrown, S }, N = count(list), good = c => c.cost < .5 * N * 1.35 + 10
   const rate = (ctx, cause) => { let e = Infinity; try { e = cost(mismatch(runner, withCause(ctx.base, cause, thrown), ctx.clips)) } catch { /* not a world that runs */ } return { cause, cost: e } }
@@ -469,6 +528,12 @@ export async function explain(world, clips, assets = new Map(), { tell = () => {
       const closer = note(improve(ctx, c.cause, 1, 4)); if (!good(closer) && closer.cost < 4 * N) note(feel(ctx, closer))
     }
   }
+  if (!good(ranked()[0]) && !(crowd && !early) && unknown && !only) {
+    // Nothing with a name does it. Learn the push itself, alone or on top of the closest named cause.
+    tell({ kind: 'unknown', part: .95 }); await breathe()
+    const top = ranked()[0], c = crowd ? { ...ctx, base: { ...world, items: world.items.map((o, i) => i === thrown ? o : { ...o, dynamic: false }) }, clips: simple } : ctx
+    for (const from of top.cause.length && top.cost < .25 * none.cost ? [[], top.cause] : [[]]) { const got = measurePush(c, from); if (got && !crowd) { got.total = got.cost + price(from, N) + 30; seen.set('unknown' + from.length, got) } }
+  }
   // Where it first went another way.
   const where = (() => { for (const c of list) { const got = runner.run(world, c)[0], i = got.findIndex((p, k) => c.tracks[0][k] && len(sub(p, c.tracks[0][k])) > 6 * c.sigma); if (i >= 0) return c.tracks[0][i] } return null })()
   // In a crowd, a difference that only shows after the first knock could be almost anything.
@@ -478,7 +543,7 @@ export async function explain(world, clips, assets = new Map(), { tell = () => {
     const top = ranked()[0], sizes = top.cause.length ? [top.cause.length + 1] : [1, 2]
     let front = [top]
     for (const size of sizes) {
-      if (size > parts + (top.cause.length ? 1 : 0) || Date.now() - began > patience) break
+      if (size > parts || Date.now() - began > patience) break
       const got = await search(ctx, front, { ...opts, wide: crowd ? 14 : wide, only: p => (!only || only(p)) && (!crowd || !top.cause.length || ['weight', 'friction', 'bounce'].includes(p.kind)), tell: p => tell({ ...p, part: .7 + .3 * p.part }) })
       got.forEach(note); front = ranked().filter(c => c.cause.length === size).slice(0, 3)
       if (!front.length || good(ranked()[0])) break

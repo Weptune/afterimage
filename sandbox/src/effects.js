@@ -4,7 +4,7 @@ import R from '@dimforge/rapier3d-compat'
 // its state in plain data. A restored snapshot therefore replays without solver
 // handles, and the same rules run live, in workers and in Node.
 
-export const effectLists=['links','water','surfaces','magnets','triggers']
+export const effectLists=['links','water','surfaces','magnets','pushes','triggers']
 // Joint loads are averaged over a fixed physical time. A rigid hit has no finite
 // peak force, so a per-step reading would grow as the timestep shrinks.
 export const LOAD_WINDOW=1/60
@@ -129,8 +129,15 @@ export function validateEffects(scene,bodies){
       ['constant','linear','inverse_square'].includes(g.falloff)&&flag(g)&&(g.only===undefined||Array.isArray(g.only)&&g.only.every(id=>bodies.get(id)?.dynamic)),
       'A magnet needs a part or a center, a strength in newtons, a range in metres and a falloff.')
   }
+  // A push that was measured, not named: how things speed up at a few spots on the floor plan, fading out between and
+  // beyond them, and how it depends on their speed.
+  for(const p of s.pushes??[]){
+    keys(p,['id','name','spots','reach','turn','slow','on'],'learned push')
+    need(Array.isArray(p.spots)&&p.spots.length<=400&&p.spots.every(q=>Array.isArray(q)&&q.length===5&&q.every(n=>num(n,-10000,10000)))&&num(p.reach,1e-3,10000)&&maybe(p.turn,-100,100)&&maybe(p.slow,-20,100)&&flag(p),
+      'A learned push needs spots (x, z and three accelerations each) and a reach in metres.')
+  }
   const breaks=new Set([...(s.links??[]),...(s.joints??[])].map(o=>o.id)),switched=new Set([
-    ...(s.joints??[]).filter(j=>j.motor),...(s.fields??[]),...(s.agents??[]),...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[])].map(o=>o.id))
+    ...(s.joints??[]).filter(j=>j.motor),...(s.fields??[]),...(s.agents??[]),...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[]),...(s.pushes??[])].map(o=>o.id))
   for(const t of s.triggers??[]){
     keys(t,['id','name','when','mode','do'],'trigger')
     const w=t.when??{}
@@ -164,6 +171,7 @@ export function drawEffects(scene){
   }
   for(const f of s.surfaces??[])if(f.on!==false&&byId.has(f.part))note(f.part,{k:f.type,s:byId.get(f.part).size,d:f.direction&&scale(f.direction,Math.sign(f.speed)||1)})
   if(first)for(const g of s.magnets??[])if(g.on!==false)note(g.part??first.id,{k:'magnet',c:g.center,r:Math.min(g.range,3),push:g.strength<0})
+  if(first)for(const p of s.pushes??[])if(p.on!==false)note(first.id,{k:'push',l:p.spots.map(q=>q.map(v=>Number(v.toFixed(3)))),r:p.reach})
   for(const o of byId.values()){
     if(o.detail!==undefined&&!o.detail.startsWith('fx:'))continue
     if(notes.has(o.id))o.detail='fx:'+JSON.stringify(notes.get(o.id))
@@ -181,7 +189,7 @@ export function keepEffects(scene,state){
   if(s.links)s.links=s.links.filter(whole)
   for(const j of s.joints)if(j.motor&&state.on[j.id]!==undefined)j.motor.on=state.on[j.id]
   for(const o of [...s.fields,...s.agents])if(state.on[o.id]!==undefined)o.enabled=state.on[o.id]
-  for(const o of [...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[])])if(state.on[o.id]!==undefined)o.on=state.on[o.id]
+  for(const o of [...(s.water??[]),...(s.surfaces??[]),...(s.magnets??[]),...(s.pushes??[])])if(state.on[o.id]!==undefined)o.on=state.on[o.id]
   if(s.triggers){
     const left=new Set([...s.joints,...(s.links??[])].map(o=>o.id))
     s.triggers=s.triggers.filter(t=>!(t.mode==='once'&&state.fired[t.id])&&!(t.when.type==='broken'&&!left.has(t.when.target)))
@@ -346,6 +354,7 @@ export function compileEffects(scene,index){
     magnets:(s.magnets??[]).map(m=>({...m,part:m.part===undefined?null:index.get(m.part),only:m.only?.map(id=>index.get(id))})),
     links:(s.links??[]).map(l=>({...l,a:index.get(l.a),b:index.get(l.b)})),
     water:s.water??[],
+    pushes:s.pushes??[],
     bodies:scene.items.map(o=>({kind:o.kind,size:o.size,dynamic:o.dynamic})),
   })
 }
@@ -362,7 +371,7 @@ export function bindEffects(rules,bodies,gravity){
   for(const o of fx.joints)start(o,o.motor?.on)
   for(const o of [...rules.fields,...rules.agents])start(o,o.enabled)
   const held=[...new Set(fx.triggers.flatMap(t=>t.do.flatMap(d=>d.action==='release'?[d.body]:[])))]
-  for(const o of [...fx.water,...fx.surfaces,...fx.magnets])start(o,o.on)
+  for(const o of [...fx.water,...fx.surfaces,...fx.magnets,...fx.pushes])start(o,o.on)
   const shell=i=>bodies[i].collider(0)
   const moving=fx.bodies.flatMap((o,i)=>o.dynamic?[i]:[])
   const shapes=fx.water.length?fx.bodies.map(o=>o.dynamic?solid(o):null):[]
@@ -370,7 +379,7 @@ export function bindEffects(rules,bodies,gravity){
   // Steady forces go in as Rapier forces, which act through both of its substeps.
   // As one impulse they would press a body to a wall for only half of each step.
   // They are cleared every step, so none leaks into a rewind or a branch.
-  const steady=new Map(),pushes=fx.water.length||fx.surfaces.length||fx.magnets.length
+  const steady=new Map(),pushes=fx.water.length||fx.surfaces.length||fx.magnets.length||fx.pushes.length
   function press(i,force,torque){
     const e=steady.get(i)??{f:[0,0,0],t:[0,0,0]}
     e.f=add(e.f,force)
@@ -677,6 +686,24 @@ export function bindEffects(rules,bodies,gravity){
       if(source?.isDynamic())press(g.part,back)
     }
   }
+  function carry(){
+    for(const p of fx.pushes){
+      if(!state.on[p.id])continue
+      const wide=2*p.reach*p.reach
+      for(const i of moving){
+        const b=bodies[i]
+        if(!b.isDynamic())continue
+        const {x,z}=b.translation(),v=b.linvel(),m=b.mass(),a=[-(p.turn??0)*v.z-(p.slow??0)*v.x,-(p.slow??0)*v.y,(p.turn??0)*v.x-(p.slow??0)*v.z]
+        for(const [sx,sz,ax,ay,az] of p.spots){
+          const d=((x-sx)**2+(z-sz)**2)/wide
+          if(d>12)continue
+          const w=Math.exp(-d)
+          a[0]+=w*ax;a[1]+=w*ay;a[2]+=w*az
+        }
+        press(i,scale(a,m))
+      }
+    }
+  }
   // Every trigger reads the same state before anything changes, so their order in the
   // file never matters. If two disagree in one step, off wins over on.
   function fire(dt){
@@ -719,6 +746,7 @@ export function bindEffects(rules,bodies,gravity){
       if(pushes)release()
       if(fx.surfaces.length)surfaces(dt)
       if(fx.magnets.length)pull(dt)
+      if(fx.pushes.length)carry()
       if(fx.water.length)for(const i of moving)if(bodies[i].isDynamic())float(i,dt)
       if(items.length)solve(dt)
       state.time+=dt

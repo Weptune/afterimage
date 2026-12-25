@@ -43,7 +43,7 @@ function vector(item,key,label,index){
 }
 const jointNames={hinge:'Hinge',ball:'Pivot',spherical:'Pivot',slider:'Slider',prismatic:'Slider',fixed:'Fixed joint'}
 const capital=t=>String(t).charAt(0).toUpperCase()+String(t).slice(1)
-const effectNames={links:o=>capital(o.type),water:()=>'Water',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
+const effectNames={links:o=>capital(o.type),water:()=>'Water',pushes:()=>'Learned push',surfaces:o=>({conveyor:'Conveyor belt',pad:'Launch pad'})[o.type]??capital(o.type)+' surface',magnets:o=>o.strength<0||o.force<0?'Repeller':'Magnet',triggers:()=>'Trigger'}
 function systemsPanel(world,sim){
   const s=world.systems
   const names=new Map(world.items.map((o,i)=>[o.id,'#'+(i+1)+' '+escape(o.name)]))
