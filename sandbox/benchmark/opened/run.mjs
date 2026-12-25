@@ -11,6 +11,7 @@ import { settle } from '../../src/settle.js'
 import { convexPieces } from '../../src/solids.js'
 import { ballFor, ideas, thrower } from '../../src/opened.js'
 import { solve } from './solve.mjs'
+import { study } from './unsure.mjs'
 import { kaykit, layouts, pack, ycb } from './models.mjs'
 
 const [data, ...rest] = process.argv.slice(2), flag = n => { const i = rest.indexOf('--' + n); return i < 0 ? null : rest[i + 1] }
@@ -208,6 +209,27 @@ async function stand() {
 }
 async function goals() { return ask(false) }
 async function hard() { return ask(true) }
+// Not part of the default run: hours of work. See UNSURE-PROTOCOL.md.
+async function unsure() {
+  const rows = [], only = flag('scenes')?.split(',')
+  let at = 0
+  for (const s of await scenes()) {
+    const n = at++
+    if (only && !only.includes(String(n))) continue
+    const { scene, assets } = await open(glb(await built(s)))
+    let actor = thrower(scene, assets)
+    if (!actor) { actor = ballFor(scene, assets); if (actor) scene.items.push(actor) }
+    if (!actor) continue
+    const asked = [['suggested', ideas(scene, actor)], ['fixed', templates(scene, actor, random(500 + n))]]
+    for (const [kind, list] of asked) for (const goal of new Set(list)) {
+      let row; try { row = study(scene, assets, scene.items.indexOf(actor), goal, 1e6 * (n + 1)) } catch (e) { row = { goal, solved: false, error: e.message.slice(0, 120) } }
+      rows.push({ scene: s.name, things: scene.items.length, moves: scene.items.filter(o => o.dynamic).length, kind, ...row })
+      console.log(JSON.stringify(rows.at(-1)))
+      if (flag('out')) writeFileSync(flag('out'), JSON.stringify({ collection: folder, unsure: rows }, null, 1) + '\n')
+    }
+  }
+  return rows
+}
 async function ask(fixed) {
   const rows = [], budget = Number(flag('budget') ?? 128)
   for (const s of await scenes()) {
@@ -232,5 +254,5 @@ async function ask(fixed) {
 }
 
 await initPhysics()
-for (const [name, f] of Object.entries({ shape, size, split, stand, goals, hard })) if (parts.includes(name)) out[name] = await f()
+for (const [name, f] of Object.entries({ shape, size, split, stand, goals, hard, unsure })) if (parts.includes(name)) out[name] = await f()
 if (flag('out')) writeFileSync(flag('out'), JSON.stringify({ collection: folder, made: new Date().toISOString(), ...out }, null, 1) + '\n')
