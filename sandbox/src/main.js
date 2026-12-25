@@ -669,7 +669,8 @@ function showFound(scene,found){
   }
   $('guessThing').onchange=()=>{$('guessLong').value=longest(world.items.find(o=>o.id===$('guessThing').value))}
   $('foundClose').onclick=()=>$('modal').close()
-  if(actor){selected=actor.id;tab='object';refresh()}
+  const pick=actor??scene.items.find(o=>o.dynamic)
+  if(pick){selected=pick.id;tab='object';refresh()}
   for(const b of $('dialogContent').querySelectorAll('[data-idea]'))b.onclick=()=>{
     $('modal').close()
     if(spare){
