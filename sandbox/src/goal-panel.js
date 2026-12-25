@@ -1,7 +1,7 @@
 import { $,icon } from './ui.js'
 import { vocabulary,describe } from './language.js'
 import { compileScenario } from './scenario.js'
-import { automaticLimits,planner,bestFirst } from './planner.js'
+import { automaticLimits,levelPush,planner,bestFirst } from './planner.js'
 import { eligible,shortlist,forecast } from './learned.js'
 import { shotFrame } from './shot-features.js'
 import { extended } from './systems.js'
@@ -114,8 +114,11 @@ export class GoalPanel{
         if(goal.rules.some(r=>r.deadline>seconds))throw Error('Increase the duration to cover the requested time.')
         this.goal=goal
         const display=['You asked: '+input.value.trim(),'Afterimage will check: '+lines.join(' · ')]
+        this.level=false
         if(!custom){
           const p=this.limits=automaticLimits(this.world,goal,seconds)
+          this.level=levelPush(input.value)
+          if(this.level)p.down=p.up=0
           display.push('Auto · 360° · 0–'+p.max+' m/s · Y '+p.down+' to '+p.up)
         }
         $('interpretation').textContent=display.join('\n')

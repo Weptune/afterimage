@@ -1,3 +1,5 @@
+import { automaticLimits } from './planner.js'
+import { notCovered } from './world-model.js'
 import { Simulation } from './runtime.js'
 import { applyPose } from './world.js'
 import { $, icon, toast, dialog, escape } from './ui.js'
@@ -12,7 +14,7 @@ import { createSim,defaultAlternativeObjectives,prepareObjectiveComparison,build
 import { defaultFlipParams,applyParamValue,checkMassNoEffect } from './flip-search.js'
 import { findFirstContactDifference } from './compare-replay.js'
 import { ParallelStage3D } from './parallel-view3d.js'
-import { stopPlan } from './plan-view.js'
+import { stopPlan, pushMarks } from './plan-view.js'
 import { setupDesignPanel } from './design-panel.js'
 import { compileScenario } from './scenario.js'
 import { describe as describeWorld } from './interchange.js'
@@ -273,6 +275,7 @@ export class Explorer {
     this.play(false)
     this.restore()
     this.preview=this.chosen=null
+    this.setPlan(null)
     this.prompt.evidence(null)
     this.previous=null
     $('watch').disabled=$('seek').disabled=true
@@ -294,6 +297,7 @@ export class Explorer {
     this.pool?.free()
     this.pool=null
     this.frozen=null
+    this.threw=false
     this.adaptive=!!this.prompt.goal&&this.prompt.first
     this.planned=[]
     this.refine=null
@@ -353,6 +357,10 @@ export class Explorer {
         this.runPreview({...params,...this.prompt.limits})
         return
       }
+      if(this.adaptive&&this.prompt.method==='guided'&&!notCovered(this.world,this.prompt.goal)){
+        this.runOrdered({...params,...this.prompt.limits})
+        return
+      }
       if(this.adaptive){
         $('pathHint').textContent='Searching for a solution'
         this.pool.runFirst(this.actor.vel,()=>{
@@ -399,6 +407,33 @@ export class Explorer {
       if(passed)break
     }
     return tested
+  }
+  // A fast forecast picks a few launches at a time. Rapier runs them and decides.
+  async runOrdered(params){
+    const pool=this.pool,setup={world:this.world,goal:this.prompt.goal,actor:val('actor'),params}
+    $('pathHint').textContent='Searching for a solution'
+    try{
+      this.batch(await new Promise(resolve=>pool.probe([{id:0,vel:[...this.actor.vel]}],resolve)))
+      // Level pushes first when the goal says roll or push. Throws only if half the tries find nothing.
+      let half=this.prompt.level?Math.ceil(params.count/2):Infinity
+      this.threw=false
+      while(this.pool===pool&&this.rows.length<params.count){
+        if(this.rows.length>=half){
+          half=Infinity
+          Object.assign(params,automaticLimits(this.world,this.prompt.goal,params.seconds))
+          setup.from=this.rows.length
+          pool.ordering=false
+          this.threw=true
+          $('pathHint').textContent='No level push works yet. Trying throws'
+        }
+        const rows=this.rows.map(({id,vel,score,trials})=>({id,vel,score:{pass:score.pass&&trials===undefined,loss:score.loss}}))
+        const next=(await pool.order(setup,rows)).slice(0,params.count-this.rows.length)
+        if(this.pool!==pool||!next.length)break
+        this.planned=next
+        if((await this.hunt(next)).some(r=>r.id&&r.score.pass))break
+      }
+      if(this.pool===pool)this.finish(false)
+    }catch(e){if(this.pool===pool)this.error(e.message)}
   }
   // The pool stops at its first 120 Hz pass. If that launch fails at a finer
   // rate, go on with what is left of the budget.
@@ -587,6 +622,7 @@ export class Explorer {
     this.paths()
   }
   paths(){
+    if(this.plan)return this.trails.draw([],this.plan.row,'one',null,null)
     const original=this.ghost&&this.chosen?.id!==0?this.rows.find(r=>r.id===0):null
     const prediction=this.prompt.prediction(this.chosen)
     this.trails.draw(this.ranked,this.chosen,$('trailMode').value,original,prediction)
@@ -598,8 +634,8 @@ export class Explorer {
     const items=this.ranked, list=$('resultList'), scroll=list.scrollTop
     $('matches').textContent=items.length
     $('baseline').disabled=!this.rows.some(r=>r.id===0)
-    $('openCf').disabled=this.active||!this.prompt.goal||this.rows.length<2
-    $('openDesign').disabled=this.active||!this.prompt.goal||!this.chosen
+    $('openCf').disabled=Boolean(this.plan)||this.active||!this.prompt.goal||this.rows.length<2
+    $('openDesign').disabled=this.active||!this.prompt.goal||!(this.chosen||this.plan)
     $('ghost').disabled=$('baseline').disabled
     $('ranking').querySelector('[value=deviation]').disabled=$('baseline').disabled&&this.rows.length>0
     if(this.prompt.goal&&!this.rows.length)this.prompt.results([])
@@ -619,7 +655,7 @@ export class Explorer {
       if($('ranking').value==='deviation')heading=(r.deviation??0).toFixed(2)+' m apart'
       if(r.score)heading=speed(r)+' m/s'
       r.plot??=miniature(r.path)
-      return '<div class="outcome'+(this.chosen?.id===r.id?' current':'')+'"><button class="choose" data-id="'+r.id+'" title="'+escape(contacts.join(' → ')||'No contact')+'"><strong><b>'+label(r.id)+'</b><em>'+escape(heading)+'</em></strong><span>'+info+'</span>'+r.plot+'</button>'+
+      return '<div class="outcome'+(!this.plan&&this.chosen?.id===r.id?' current':'')+'"><button class="choose" data-id="'+r.id+'" title="'+escape(contacts.join(' → ')||'No contact')+'"><strong><b>'+label(r.id)+'</b><em>'+escape(heading)+'</em></strong><span>'+info+'</span>'+r.plot+'</button>'+
         '<button class="pin" title="Star '+label(r.id)+'" aria-pressed="'+this.stars.has(r.id)+'" data-id="'+r.id+'">'+icon('Star',15)+'</button></div>'
     }).join('')+(items.length>this.limit?'<button id="moreResults">Show more</button>':'')
     list.scrollTop=scroll
@@ -627,6 +663,7 @@ export class Explorer {
   pick(row,autoplay,review=0){
     if(!row||!this.pool)return
     this.pool.stopCheck()
+    this.setPlan(null)
     $('checkStep').disabled=true
     $('stepReport').hidden=true
     if(row.id===0&&this.chosen?.id!==0)this.previous=this.chosen
@@ -726,18 +763,42 @@ export class Explorer {
     this.last=time
     if(this.frame>=end)this.play(false)
   }
+  // Several timed pushes shown in place of a single launch: {pushes, seconds, pass}. Tools that can
+  // only take one launch are switched off, so that nothing silently works on a different action.
+  setPlan(plan){
+    if(!plan&&!this.plan)return
+    this.plan=plan
+    this.pushMarks?.free()
+    this.pushMarks=plan?pushMarks(this.app,plan.pushes,plan.path):null
+    $('openCf').title=plan?'This compares single launches. Pick one from the list to use it.':''
+    this.cards()
+    if(!plan)return
+    $('applyPanel').hidden=false
+    for(const id of ['applyLaunch','saveFuture','checkStep'])$(id).disabled=true
+    $('launchId').textContent=plan.pushes.length+' push'+(plan.pushes.length===1?'':'es')
+    $('components').textContent=plan.pushes.map((p,i)=>(i+1)+'. at '+p.at.toFixed(1)+' s, '+Math.hypot(...p.vel).toFixed(1)+' m/s').join('   ')
+    $('events').textContent=''
+    $('evidence').replaceChildren()
+    $('seek').max=Math.round(plan.seconds*60)
+  }
+  // What the user is looking at now, exactly as it would be replayed.
+  action(){
+    const p=this.plan
+    if(p)return {works:p.pass,seconds:p.seconds,launch:{id:'plan',vel:[...p.pushes[0].vel],pushes:p.pushes.map(q=>({at:q.at,vel:[...q.vel]}))}}
+    const row=this.chosen
+    return {works:Boolean(row?.score?.pass)&&!row.trials?.some(t=>t.goalChanged),seconds:val('horizon'),launch:row&&{id:row.id,vel:[...row.vel]}}
+  }
   openDesign(){
     if(this.design)this.design.refresh()
     else this.design=setupDesignPanel($('designHost'),{
-      get:()=>({works:Boolean(this.chosen?.score?.pass)&&!this.chosen.trials?.some(t=>t.goalChanged),world:this.world,actor:val('actor'),goal:$('goalText').value,seconds:val('horizon'),assets:this.app.assets,
-        launch:this.chosen&&{id:this.chosen.id,vel:[...this.chosen.vel]}}),
+      get:()=>({...this.action(),world:this.world,actor:val('actor'),goal:$('goalText').value,assets:this.app.assets}),
       worker:()=>this.cfWorker(),
       // Keep the launch as the object's own velocity, so the new world opens with it.
       apply:world=>{
-        const actor=world.items[val('actor')],goal=$('goalText').value,horizon=val('horizon')
-        actor.vel=[...this.chosen.vel]
+        const actor=world.items[val('actor')],goal=$('goalText').value,horizon=val('horizon'),{launch,seconds}=this.action()
+        actor.vel=[...launch.vel]
         $('designDialog').close()
-        this.replan(world,goal,{actorId:actor.id,horizon})
+        this.replan(world,goal,{actorId:actor.id,horizon,plan:launch.pushes&&{pushes:launch.pushes,seconds}})
         toast('Change applied. Go back to the editor and press Undo to restore.')
       },
       undo(){}
@@ -1421,6 +1482,8 @@ export class Explorer {
   }
   free(){
     stopPlan()
+    this.pushMarks?.free()
+    this.pushMarks=this.plan=null
     this.cancelCf()
     this.design?.free()
     this.design=null

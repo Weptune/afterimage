@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-25",
+ "count": 80,
+ "weights": "f67ac9354a5ff9cdaabdb721b234a645aea7619300180aaa8f1c7c2eae04c9bf",
+ "files": {
+  "worldmodel/evaluate.mjs": "2e8284e2b979fd141b20d78b7f74a03ac7c438d2c05c5a5031bb85ecbadc778b",
+  "worldmodel/families.mjs": "f04b0f45fb7d9af63ff223d04960e7726bb9dcc2562fae1545b7649e87fe645b",
+  "worldmodel/lab.mjs": "4a6b6f9442929183f91ecf4060c1ef05860e4372e2bdcd26ef21c679df88080c",
+  "worldmodel/summary.mjs": "0efafc9fe27e2e06997ee3711800d49461bf859e27600e15b5128de6773f30c4",
+  "src/world-model.js": "17f9af2e8997d1b0546deafab661748f875004b17492fdf0fa286528172d76c1",
+  "src/planner.js": "dc85af92c422514f0e27cc166d68830adf4b67a737e0b41e8c73280354885cf6",
+  "src/branches.js": "7f67fadd1207e07da6534850528618480ab36a9bd7de34d7b79aa032c77f8826",
+  "src/scenario.js": "f3d9ab637114f6841522fa2972f42c89bee05c382cc2a09555a609d73e5b8d2a",
+  "src/procedural-world.js": "c260fd11ab6a3f5e9162cea43eceb6403a65bd46d4d35833cac83930dbd3a109",
+  "src/scene-examples-15.js": "4cc252831e1817f5f70efb7c06e35967d5944ff0d057eb9e0082df5e645b44d9"
+ }
+}

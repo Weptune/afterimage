@@ -6,6 +6,7 @@ import { pendulum, pin } from './mechanism.js'
 import { emptySystems, removeBody } from './systems.js'
 import { shapes, make, sample, thumbnail } from './world.js'
 import { Viewport } from './viewport.js'
+import { keepPlan } from './plan-view.js'
 import { Explorer } from './explore.js'
 import { setupBuilder } from './builder.js'
 import { showcase } from './showcase.js'
@@ -716,7 +717,8 @@ function explore(){
     }
     $('goalText').value=$('editorGoal').value
     $('goalText').dispatchEvent(new Event('input'))
-    if(opts.autoRun&&!$('runBatch').disabled)$('experiment').requestSubmit()
+    if(opts.plan)keepPlan(explorer,opts.plan)
+    else if(opts.autoRun&&!$('runBatch').disabled)$('experiment').requestSubmit()
     else $('goalText').focus()
   })
 }

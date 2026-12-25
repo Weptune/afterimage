@@ -31,6 +31,10 @@ export class Pool {
         this.probed(data.probes)
         return
       }
+      if(data.ordered){
+        this.onOrder(data.ordered)
+        return
+      }
       if(data.results){
         this.onBatch(data.results)
         const won=this.slot&&data.results.some(r=>r.id!==0&&r.score.pass)
@@ -64,6 +68,16 @@ export class Pool {
     const w=[...this.workers].find(w=>!w.busy)||this.create()
     w.busy=true
     w.postMessage({probes:actions,first:!!this.slot})
+  }
+  // Ask the worker which launches look best next. setup is sent once.
+  order(setup,rows,n=4){
+    const w=[...this.workers].find(w=>!w.busy)||this.create()
+    w.busy=true
+    return new Promise(resolve=>{
+      this.onOrder=resolve
+      w.postMessage({order:{...(this.ordering?{}:setup),rows,n}})
+      this.ordering=true
+    })
   }
   run(actions,refine){
     this.refine=refine

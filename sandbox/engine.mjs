@@ -6,6 +6,7 @@
 //   const {works} = await search(handle, {launches: 256})
 //   await whatIf(handle, works[0], {kind: 'gravity', value: 1.62})
 //   await flip(handle, works[0], 'gravity')
+import { LaunchSearch, notCovered } from './src/world-model.js'
 import { existsSync } from 'node:fs'
 import { initPhysics } from './src/physics.js'
 import { Simulation } from './src/runtime.js'
@@ -13,7 +14,7 @@ import { createView } from './src/world.js'
 import { buildPrompt } from './src/world-prompt.js'
 import { preflightRapier, worldAABB } from './src/preflight.js'
 import { freeze, simulate, checkSensitivity, sameOutcome, deviation } from './src/branches.js'
-import { automaticLimits, planner, bestFirst } from './src/planner.js'
+import { automaticLimits, levelPush, planner, bestFirst } from './src/planner.js'
 import { compileScenario } from './src/scenario.js'
 import { buildInterventions, prepareSingleIntervention, finalizeInterventionRun } from './src/counterfactual.js'
 import { defaultFlipParams, applyParamValue, searchParameterFlips } from './src/flip-search.js'
@@ -336,7 +337,7 @@ function checked(h, frozen, row, seconds) {
   }
 }
 
-// The app's guided search: three rounds, then replays at 120, 240 and 480 Hz.
+// Forecast-ordered batches where supported, otherwise three guided rounds. Confirm at 120, 240 and 480 Hz.
 // Stops early at the time limit, or after the round in which `enough` launches are confirmed.
 export async function search(h, { launches = 256, seconds = h.seconds, limit = 600, keep = 3, enough = Infinity, onProgress = null } = {}) {
   await ready()
@@ -348,7 +349,11 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
   const begin = now(), left = () => limit * 1000 - (now() - begin)
   const frozen = frozenWorld(h.world, h.actor, goal)
   const range = automaticLimits(h.world, goal, seconds)
-  const next = planner(h.world, goal, { count: launches, seconds, ...range })
+  // A sentence that says roll, push or slide gets level pushes first, and throws only when none works.
+  const level = levelPush(h.goal)
+  if (level) range.down = range.up = 0
+  const params = { count: launches, seconds, ...range }, ordered = !notCovered(h.world, goal)
+  const next = ordered ? null : planner(h.world, goal, params)
   const rows = [], seen = new Map()
   const good = () => rows.filter(r => r.id && r.score.pass).sort(bestFirst)
   const confirm = () => {
@@ -361,7 +366,36 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
     return sure
   }
   let stopped = null
-  for (let r = 0; r < 3 && !stopped; r++) {
+  // A fast forecast picks the next few launches where it covers the world. Rapier decides every one.
+  const steady = r => seen.has(r.id) && !seen.get(r.id)?.confirmed ? { ...r, score: { ...r.score, pass: false } } : r
+  if (ordered) {
+    let half = level ? Math.ceil(launches / 2) : Infinity
+    let order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null })
+    rows.push(simulate(frozen, { id: 0, vel: [...h.world.items[h.actor].vel] }, seconds))
+    while (rows.length < launches && !stopped) {
+      if (rows.length >= half) {
+        half = Infinity
+        if (!confirm().length) {
+          Object.assign(params, automaticLimits(h.world, goal, seconds)); Object.assign(range, params)
+          const id = order.id
+          order = new LaunchSearch(h.world, h.actor, goal, params, { net: null, trust: null })
+          order.id = id
+        }
+      }
+      const batch = order.next(4, rows.map(steady)).slice(0, launches - rows.length)
+      if (!batch.length) break
+      let hit = false
+      for (const a of batch) {
+        const row = simulate(frozen, a, seconds)
+        rows.push(row)
+        hit ||= row.score.pass
+        if (rows.length % 16 === 0) onProgress?.(rows.length, launches)
+        if (left() < 0) { stopped = 'time limit'; break }
+      }
+      if (hit && !stopped && confirm().length >= enough) stopped = 'found enough'
+    }
+  }
+  for (let r = 0; r < 3 && !stopped && !ordered; r++) {
     for (const a of next(r, rows)) {
       rows.push(simulate(frozen, a, seconds))
       if (rows.length % 16 === 0) onProgress?.(rows.length, launches)
@@ -376,7 +410,7 @@ export async function search(h, { launches = 256, seconds = h.seconds, limit = 6
     ok: works.length > 0, works, tried: rows.length - 1, planned: launches - 1, passed120: passing.length, stopped,
     fragile: [...seen.values()].filter(c => c && !c.confirmed), seconds,
     range: { speed: [range.min, range.max], up: [range.down, range.up] },
-    withoutLaunch: Boolean(original?.score.pass),
+    withoutLaunch: Boolean(original?.score.pass), thrown: level && range.up > 0 && works.length > 0,
     ms: Math.round(now() - begin),
   }
   if (!works.length && best) result.closest = { id: best.id, velocity: best.vel.map(v => round(v)), ...heading(best.vel), tests: tests(best), contacts: contacts(h, best), works120: Boolean(best.score.pass) }

@@ -3,9 +3,10 @@ import { simulate,checkSensitivity,deviation } from './branches.js'
 import { bindMotion } from './systems.js'
 import { designWorker } from './design-search.js'
 import { planWorker } from './plan-worker.js'
+import { LaunchSearch } from './world-model.js'
 
 const ready=R.init()
-let frozen,seconds,reference
+let frozen,seconds,reference,order
 self.onmessage=async({data})=>{
   try{
     await ready
@@ -158,6 +159,14 @@ self.onmessage=async({data})=>{
     }
     if(data.sensitivity){
       self.postMessage({trials:checkSensitivity(frozen,data.sensitivity,seconds)})
+      return
+    }
+    // Forecasts choose which launches to simulate next. They are never shown as results.
+    if(data.order){
+      const {world,goal,actor,params,rows,n,from}=data.order
+      if(world)order=new LaunchSearch(world,actor,goal,params,{net:null,trust:null})
+      if(world&&from)order.id=from
+      self.postMessage({ordered:order.next(n,rows).map(({id,vel})=>({id,vel}))})
       return
     }
     if(data.reference){

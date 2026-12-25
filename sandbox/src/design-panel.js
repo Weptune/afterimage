@@ -17,6 +17,7 @@ const template=`
 <div class="dsTabs" role="group" aria-label="What are you after?">${Object.entries(modes).map(([k,m])=>`<button type="button" data-mode="${k}">${m.tab}</button>`).join('')}</div>
 <p class="dsAsk"></p>
 <p class="dsGoal"></p>
+<p class="dsNote dsAction"></p>
 <details class="dsAllow"><summary>What may change</summary>
   <div class="dsChips dsKinds"></div>
   <div class="dsChips dsParts"></div>
@@ -102,6 +103,8 @@ export function setupDesignPanel(host,api){
     q('.dsGo').textContent=modes[mode].run
     const goal=state?.goal?.trim(),ready=Boolean(goal&&state.launch)
     q('.dsGoal').textContent=goal?'“'+goal+'”':''
+    const pushes=state?.launch?.pushes
+    q('.dsAction').textContent=!ready?'':(pushes?'Tested with your '+pushes.length+' pushes at '+pushes.map(p=>p.at.toFixed(1)).join(', ')+' s':'Tested with the launch you picked')+', over '+Number(state.seconds.toFixed(1))+' s.'
     q('.dsGo').disabled=!ready
     if(!ready)q('.dsStatus').textContent=goal?'Pick a launch first.':'Say what should happen first.'
   }
@@ -216,7 +219,7 @@ export function setupDesignPanel(host,api){
     for(const b of q('.dsList').querySelectorAll('button'))b.disabled=on
     q('.dsDone').textContent=on?'Applied to your world.':''
   }
-  q('.dsApply').onclick=()=>{if(chosen&&!applied){api.apply(structuredClone(chosen.world),chosen);mark(true)}}
+  q('.dsApply').onclick=()=>{if(chosen&&!applied){const {world}=chosen;mark(true);api.apply(structuredClone(world),chosen)}}
   q('.dsUndo').onclick=()=>{if(applied){api.undo();mark(false)}}
   refresh()
   return {refresh,stop:halt,free(){halt();pause();stage?.dispose();stage=null;host.replaceChildren()}}

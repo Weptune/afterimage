@@ -37,8 +37,14 @@ export const UNSUPPORTED_RULES = [
     closest: 'a still water volume where things float, sink or drift in a current',
   },
   {
+    category: 'liquid_mixing',
+    re: /\b(?:runny|batter|yolk|stir(?:s|red|ring)?|dissolv(?:e|es|ed|ing)|mix(?:es|ed|ing)?\s+(?:in|into|with|together))\b|\bcracks?\s+(?:it\s+)?(?:on|open|against|the\s+egg)\b/i,
+    reason: 'Unsupported: runny food and mixing, and things that crack open, are not simulated.',
+    closest: 'a solid object that lands in a bowl',
+  },
+  {
     category: 'cloth_softbody',
-    re: /\b(?:cloth|fabric|silk|linen|curtain|tablecloth|drape|draped|waving\s+flag|flag\s+waving|balloon|inflating|pillow|memory-?foam|foam\s+pillow|soft-?body|deformable|jelly)\b/i,
+    re: /\b(?:cloth|fabric|silk|linen|curtain|bed\s?sheet|blanket|sheet\s+(?:wraps?|folds?|drapes?)|tablecloth|drape|draped|waving\s+flag|flag\s+waving|balloon|inflating|pillow|memory-?foam|foam\s+pillow|soft-?body|deformable|jelly)\b/i,
     reason: 'Unsupported: cloth, fabric, and deformable soft-body physics (flags, curtains, balloons, foam) are not supported.',
     closest: 'a rope, a chain of links, or a stiff panel on a hinge',
   },
@@ -50,7 +56,7 @@ export const UNSUPPORTED_RULES = [
   },
   {
     category: 'breakage_destruction',
-    re: /\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|until\s+it\s+pops|smash\s+into\s+pieces)\b/i,
+    re: /\b(?:rips?|ripped|ripping|tears?|tearing|torn)\s+(?:the\s+|an?\s+|it\b|through|apart|open|in\s+half|right)|\b(?:destroy|shatter|shattering|shards?|crumble|crumbling|rubble|fracture|cracking|until\s+it\s+pops|smash\s+into\s+pieces)\b/i,
     reason: 'Unsupported: a solid object cannot fracture, shatter or be destroyed.',
     closest: 'separate blocks held by joints that break above a set force, or a loose stack',
   },

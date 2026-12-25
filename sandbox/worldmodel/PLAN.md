@@ -63,3 +63,22 @@ At least 150 held-out world and goal pairs, at most two goals per world. A pair 
 Secondary: position error over time against ballistic motion and against "nothing moves", contact precision and recall, whether stated uncertainty matches real error, and first-pick accuracy of the pass probability. Failures are listed by family.
 
 The model, search settings and code are frozen by hash in `freeze.json` before the held-out worlds are simulated. The held-out run happens once. All choices are made on the tuning split.
+
+## Amendment, 25 December 2026, before any held-out world was simulated
+
+Tuning is finished: 86 pairs in 45 tuning worlds.
+
+| Tuning result | Fewer-runs score | Equal-time score |
+|---|---|---|
+| Hand-written contact minus planner | +27.7 points [18.9, 36.8] | +17.4 [10.6, 25.2] |
+| Learned contact network minus hand-written | -2.1 [-5.7, 0.9] | -6.6 [-10.9, -3.0] |
+| Learned network and learned trust score minus hand-written | -5.1 [-10.5, -0.2] | -8.1 [-14.2, -2.7] |
+
+So the learned parts are not expected to help. What changes, and what does not:
+
+* **Learned** in rules A, B and C is the contact network without the trust score, because that is the better learned version on tuning. The version with the trust score is also reported.
+* The product candidate is **hand-written contact**, with no network. It is recommended as the default order only if it passes A and C with "hand-written" in place of "learned". The numbers, budgets and intervals are as written above.
+* If the learned version fails B, the report says that the hand-written part does the work, and the network is not shipped.
+* Time is now measured. Every method is charged the measured processor time of each launch it ran, each finer check it needed, passed or failed, and its own predictions. The planner gets the better of its settings at every time limit. An independent review asked for this.
+* A pair with a missing method stops the summary. Rows carry a hash of the code, weights and split.
+* 80 generated held-out worlds with at most two goals each, plus the hand-made examples.
