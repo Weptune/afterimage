@@ -88,3 +88,24 @@ Three of the five thrown balls that are still refused are seen in fewer than eig
 **A shaking hand.** Six of the development films were shaken by computer: up to 12 pixels, half a degree and one percent of
 size. The place of the thing then differs from the film that was not shaken by 0.3 to 0.8 pixels in the middle. Films really
 taken by hand have not been tested.
+
+## Strings, springs and things that run into each other
+
+Written before the test films were followed or looked at. `more.mjs` does it.
+
+**Films.** Morpheus (MIT): a ball on a rod, a weight on a spring, and two steel balls that meet on a ruler. IRIS (CC BY-NC
+4.0): one ball on a string let go at 20, 45 and 90 degrees, and two balls side by side on strings, one or both let go.
+Not used: the double pendulum and the skittles, which this cannot do yet.
+
+**Development.** IRIS takes 01 to 03. Morpheus rod below 6, spring 0 to 2, big hits small 0 and 1, equal 0, small hits big 0 and
+1. **Test:** IRIS takes 04 to 06 (04 and 05 for the single string, which are 700 MB each), and all other Morpheus takes.
+
+**Clicks.** Two things have to be pointed at. In the IRIS films a script does it by colour, in one picture around the middle in
+which the two are apart. In the Morpheus films the first picture is used. Nothing else is given by hand. The program is
+told that the IRIS films run at normal speed, and for Morpheus how wide the thing is (rough) and, except for the rod, that the
+film is slowed down 8 times (a guess: nobody wrote it down, and it only changes the units).
+
+**What is measured.** (1) The second half from the first half: mean distance in millimetres, against the same world before
+anything was learned and, for one thing that goes back and forth, against doing the last swing again. (2) The length of the
+strings, which the makers of IRIS give as 50 cm. (3) How the two weights compare. (4) What was learned from one film, carried
+to another in which something else was done with the same things. From that film only the beginning is used.

@@ -47,7 +47,7 @@ export function snap(f, W, H, x, y, most = W / 9) {
 }
 
 // How much a path shakes: what is left after a smooth curve through each point's neighbours, in all but the worst tenth.
-function shakes(points) {
+export function shakes(points) {
   const e = []; for (let i = 2; i < points.length - 2; i++) { const q = points.slice(i - 2, i + 3); if (q.every(Boolean)) e.push(Math.hypot(...['x', 'y'].map(k => q[0][k] - 4 * q[1][k] + 6 * q[2][k] - 4 * q[3][k] + q[4][k])) / 8.37) }
   return e.length ? e.sort((a, b) => a - b)[Math.floor(.9 * e.length)] : 0
 }

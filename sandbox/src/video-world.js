@@ -1,9 +1,11 @@
 // From a path in a video to a world that can be asked questions. The camera looks from the side, at right angles to
 // the motion. The world is upright: x to the right, y up, and nothing moves towards the camera.
+import { drawEffects } from './effects.js'
 import { make } from './world.js'
 import { Runner, cost, count, feel, improve, mismatch, price, scaleOf, weigh, withCause, describe } from './learn.js'
+import { G, changeMore, kindOf, learnFilmMore, placeIn, runMore } from './film-worlds.js'
 
-export const G = 9.81
+export { G, kindOf }
 const mid = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN }
 const wide = a => Math.max(...a) - Math.min(...a)
 // A line (deg 1) or parabola (deg 2) through points, least squares.
@@ -168,7 +170,7 @@ export function videoWorld(points, fps, range, { size = null, shape = 'Ball', sl
   return { world: { name: 'From a video', gravity: G, floor: false, items }, clip, times: t, path: all, frames: whole.i, px, origin: [m.x[0], m.y[0]], zero: [X[0], Y[0]], rate, slow, size, notes, straight: m.straight, slope, hits: m.hits, keeps: m.keeps, sway, falls: measured, known, learned: Math.min(cut, whole.f.length) }
 }
 // Back to the picture: where a place in the world is, in the pixels of the tracked film.
-export const toPicture = (v, [x, y], t = 0) => [v.origin[0] + (x - v.zero[0]) * v.px, v.origin[1] - (y - v.zero[1] + between(v.sway, t) - between(v.sway, 0)) * v.px]
+export const toPicture = (v, [x, y], t = 0, n = 0) => v.kind ? placeIn(v.view, [x, y], n) : [v.origin[0] + (x - v.zero[0]) * v.px, v.origin[1] - (y - v.zero[1] + between(v.sway, t) - between(v.sway, 0)) * v.px]
 
 // ---------- learning from it ----------
 
@@ -193,10 +195,17 @@ export function settle(world, cause) {
   const w = withCause(world, cause, 0), more = w.start ?? [0, 0, 0]; delete w.start
   return { world: w, vel: vel => vel.map((x, k) => x + more[k]) }
 }
-export function predict(v, learned, times = v.times.slice(1)) { return new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
+export function predict(v, learned, times = v.times.slice(1)) { return v.kind ? runMore(v, learned.world, times)[0] : new Runner(new Map()).run(learned.world, { ...v.clip, launch: { body: 0, vel: learned.vel }, times, tracks: [] })[0] }
+
+// The same for every thing in the film.
+export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
 
 // First a test: learn from the first half and see how well it predicts the second. Then learn from all of it.
-export function learnFilm(points, fps, range, { test = true, ...options } = {}) {
+// `others` holds the path of a second thing. `on` says what kind of film it is: air, surface, swing, spring or meet.
+export function learnFilm(points, fps, range, { test = true, others = [], ...options } = {}) {
+  const tracks = [points, ...others], kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)
+  if (kind) return learnFilmMore(tracks, fps, range, kind, { ...options, test })
+  if (others.length) throw Error('Two things have to hang on strings side by side, or run into each other on something level.')
   let check = null
   if (test) {
     const v = videoWorld(points, fps, range, { ...options, learnFrom: .5 }), got = learnVideo(v), p = predict(v, got), late = v.path.slice(v.learned), off = late.map((q, i) => Math.hypot(q[0] - p[v.learned + i - 1][0], q[1] - p[v.learned + i - 1][1]))
@@ -210,7 +219,9 @@ export function learnFilm(points, fps, range, { test = true, ...options } = {}) 
 const turnBy = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z]
 // The same start with something changed. `tilt` is how much steeper the slope is, in degrees, `speed` multiplies how
 // fast it left, `aim` turns the throw (degrees, up is positive), and the rest replaces what was learned.
-export function change(v, learned, { tilt = 0, speed = 1, aim = 0, spread, bounce, grip, gravity } = {}) {
+export function change(v, learned, changes = {}) {
+  if (v.kind) return changeMore(v, learned, changes)
+  const { tilt = 0, speed = 1, aim = 0, spread, bounce, grip, gravity } = changes
   const world = structuredClone(learned.world), [thing, ground] = world.items; let vel = learned.vel.map(x => x * speed)
   if (v.straight && tilt) {
     const a = (v.slope > 0 ? 1 : -1) * tilt * Math.PI / 180, arm = ground.pos.map((p, k) => p - thing.pos[k])
@@ -227,6 +238,7 @@ export function change(v, learned, { tilt = 0, speed = 1, aim = 0, spread, bounc
 // A scene for the editor, with the thing leaving as it did in the film.
 export function asScene(v, learned) {
   const world = structuredClone(learned.world), o = world.items[0], round = v => Number(v.toFixed(4))
+  if (v.kind) { for (const i of world.items) { for (const k of ['pos', 'size', 'vel']) i[k] = i[k].map(round); if (i.kind === 'Ball') i.size = i.size.map(() => i.size[0]); if (i.spin) i.spin = i.spin.map(round) } for (const l of world.systems.links ?? []) for (const k of ['length', 'restLength', 'stiffness']) if (l[k] !== undefined) l[k] = round(l[k]); drawEffects(world); return world }
   o.vel = learned.vel.map(round); if (v.clip.rolls) o.spin = [0, 0, round(-Math.sign(o.vel[0]) * Math.hypot(...o.vel) / (o.size[0] / 2))]
   world.items.forEach(i => { i.pos = i.pos.map(round); i.size = i.kind === 'Ball' ? i.size : i.size.map(round); i.rot = i.rot.map(round) })
   return world

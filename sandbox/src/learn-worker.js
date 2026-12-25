@@ -6,7 +6,7 @@ import { learnFilm } from './video-world.js'
 // Worker side of the Learn panel. The page never does this work itself, so it stays smooth.
 export async function learnWorker({ op, world, assets, clips, from, ways, goal: text, actor, film }, post) {
   try {
-    if (op === 'film') return post({ learned: learnFilm(film.points, film.fps, film.range, film.options) })
+    if (op === 'film') return post({ learned: learnFilm(film.points, film.fps, film.range, { ...film.options, tell: p => p.part && post({ filmPart: p.part }) }) })
     if (op === 'plan') {
       const { goal } = compileScenario(text, { engine: 'rapier', world, actor })
       return post({ learned: { best: planEither(world, ways, actor, goal, assets, { clip: clips[0] }) } })

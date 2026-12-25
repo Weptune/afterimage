@@ -86,7 +86,7 @@ function tidy(tracks, [from, to], kind) {
     else { const c = circle(p.x, p.y); if (!c) return t; off = p.x.map((v, k) => Math.abs(Math.hypot(v - c.x, p.y[k] - c.y) - c.r)) }
     const bad = new Set(p.i.filter((_, k) => off[k] > .45 * r)); return bad.size < .4 * p.i.length ? t.map((q, i) => bad.has(i) ? null : q) : t
   })
-  let end = to; for (const t of out) for (let i = from, lost = 0; i <= to; i++) { lost = t[i] ? 0 : lost + 1; if (lost > 8 && i > from + .3 * (to - from)) { end = Math.min(end, i - lost); break } }
+  let end = to; for (const t of out) for (let i = from, lost = 0; i <= to; i++) { lost = t[i] ? 0 : lost + 1; if (lost > 8 && i > from + .3 * (to - from) && t.slice(i, to + 1).filter(Boolean).length < .3 * (to + 1 - i)) { end = Math.min(end, i - lost); break } }
   return { tracks: out, to: end }
 }
 // 'swing', 'spring', 'meet' or null for everything that video-world.js reads by itself.
@@ -144,9 +144,9 @@ function bob(p) {
 
 const many = v => new Array(8).fill(v)
 Object.assign(KINDS, {
-  // In proportion to how fast it goes, as in air, and always equally hard, as when it rubs or rolls.
-  slows: { title: 'What slows it down', step: [.1, .05], lo: [0, 0], hi: [20, 20], words: () => '',
-    put: (w, [slow, rub], on, id) => { w.systems.pushes = [...(w.systems.pushes ?? []), { id, name: 'Slowing', spots: [], reach: 1, slow, rub }] } },
+  // In proportion to how fast it goes, always equally hard, as when it rubs, and with the square of the speed, as in air.
+  slows: { title: 'What slows it down', step: [.1, .05, .05], lo: [0, 0, 0], hi: [20, 20, 20], words: () => '',
+    put: (w, [slow, rub, air], on, id) => { w.systems.pushes = [...(w.systems.pushes ?? []), { id, name: 'Slowing', spots: [], reach: 1, slow, rub, air }] } },
   // Where on its circle each one starts, and how fast.
   swing: { title: 'How it was let go', step: [.02, .1, .02, .1], lo: many(-30), hi: many(30), words: () => '',
     put: (w, p, on, id, thrown, data) => data.hang.forEach((h, n) => { const a = h.angle + p[2 * n], v = h.length * p[2 * n + 1]; w.items[n] = { ...w.items[n], pos: [h.hook[0] + h.length * Math.sin(a), h.hook[1] - h.length * Math.cos(a), 0], vel: [v * Math.cos(a), v * Math.sin(a), 0] } }) },
@@ -178,7 +178,7 @@ export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = n
   if (end > to) throw Error('The part of the film is too short.')
   if (touch !== null && touch > end - 5) { touch = null; solid = r }
   const frames = []; for (let i = from; i <= to; i++) frames.push(i)
-  let px, rate, world, clip, back, there, cause, more = {}, links = []
+  let px, rate, world, clip, view, there, cause, more = {}, links = []
   const mass = n => Number((Math.max(.05, 500 * (2 * solid[0] / px) ** 3) * (solid[n] / solid[0]) ** 3).toPrecision(2))
   const ball = (n, pos, extra = {}) => make(shape === 'Box' && !two ? 'Box' : 'Ball', pos, { name: called[n], size: [0, 1, 2].map(() => 2 * solid[n] / px), mass: mass(n), bounce: .8, friction: .2, drag: 0, color: color[n], ...extra })
   if (kind === 'swing') {
@@ -186,31 +186,30 @@ export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = n
     // It swings by falling, so like everything that falls it is a ruler and a clock.
     if (size && !slow) { slow = Math.sqrt(G * 2 * r[0] / size / m.pull) / fps; if (slow > .8 && slow < 1.25) slow = 1; else notes.push(slow > 1 ? `The film looks slowed down ${slow.toFixed(1)} times, judging by how it swings.` : `The film looks sped up, or the size is not right.`) }
     slow ??= 1; rate = fps * slow; px = m.pull * rate * rate / G
-    const hooks = m.arcs.map(a => a.c), c0 = hooks[0], tilt = m.rest, turn = (dx, dy) => [dx * Math.cos(tilt) - dy * Math.sin(tilt), dx * Math.sin(tilt) + dy * Math.cos(tilt)], unturn = (x, d) => [x * Math.cos(tilt) + d * Math.sin(tilt), -x * Math.sin(tilt) + d * Math.cos(tilt)]
+    const hooks = m.arcs.map(a => a.c), c0 = hooks[0], tilt = m.rest, turn = (dx, dy) => [dx * Math.cos(tilt) - dy * Math.sin(tilt), dx * Math.sin(tilt) + dy * Math.cos(tilt)]
     const long = Math.max(...hooks.map(c => c.r)) / px, high = Math.max(1.25 * long + r[0] / px, bottom ? (bottom - c0.y) / px : 0)
     there = p => { const [x, d] = turn((p.x - c0.x) / px, (p.y - c0.y) / px); return [x, high - d, 0] }
-    // `wide` is how much larger everything turned out to be than was thought at first.
-    back = ([x, y], n, wide = 1) => { const [dx, dy] = unturn(x / wide, high - y / wide); return [c0.x + dx * px, c0.y + dy * px] }
+    view = { type: 'turn', x: c0.x, y: c0.y, tilt, high, px }
     const hang = hooks.map((c, n) => { const s = m.parts.findIndex(p => p.n === n), at = m.at[s], first = tracks[n][from], hook = there(c); return { hook, length: c.r / px, angle: Math.atan2(first.x - c.x, first.y - c.y) - tilt, speed: m.parts[s].t[0] - from < 4 ? at[1] * rate : 0 } })
     const items = [...hang.map((h, n) => ball(n, [h.hook[0] + h.length * Math.sin(h.angle), h.hook[1] - h.length * Math.cos(h.angle), 0])), ...hang.map((h, n) => make('Box', h.hook, { name: two ? `Hook ${n + 1}` : 'Hook', size: [.02, .02, .02].map(v => v * Math.max(.4, h.length * 2)), dynamic: false, color: '#59606b' }))]
     links = hang.map((h, n) => ({ id: 'string-' + (n + 1), name: two ? `String ${n + 1}` : 'String', type: 'rope', a: items[hang.length + n].id, b: items[n].id, anchorA: [0, 0, 0], anchorB: [0, 0, 0], length: h.length }))
     world = { name: 'From a video', gravity: G, floor: true, items, systems: { ...emptySystems(), links } }
-    cause = [{ kind: 'swing', p: hang.flatMap(h => [0, h.speed]), data: { hang } }, { kind: 'pull', p: [0] }, { kind: 'slows', p: [clamp(m.slow * rate, 0, 5), 0] }]
+    cause = [{ kind: 'swing', p: hang.flatMap(h => [0, h.speed]), data: { hang } }, { kind: 'pull', p: [0] }, { kind: 'slows', p: [clamp(m.slow * rate, 0, 5), 0, 0] }]
     const wide = m.arcs.map(({ p, c }) => spread(angles(p, c)) * 90 / Math.PI)
     notes.push(hangs(hang))
-    more = { hang, swings: rate * Math.sqrt(m.pull / hooks[0].r) / (2 * Math.PI), wide, reading: m }
+    more = { hang, swings: rate * Math.sqrt(m.pull / hooks[0].r) / (2 * Math.PI), wide }
   } else if (kind === 'spring') {
     if (!size) throw Error('How wide is the thing in the film? A spring does not tell how large things are.')
     slow ??= 1; rate = fps * slow; px = 2 * r[0] / size
     const p = list(tracks[0], from, end), m = bob(p); if (!m) throw Error('It has to go up and down at least once.')
     const stiff = m.k * rate * rate, sag = G / stiff, x0 = mid(p.x), long = Math.max(1.6 * sag, sag + 6 * r[0] / px, spread(p.y) / px + 4 * r[0] / px), rest = long - sag, high = Math.max(1.8 * long + spread(p.y) / px, .3)
-    there = q => [(q.x - x0) / px, high - long - (q.y - m.rest) / px, 0]; back = ([x, y]) => [x0 + x * px, m.rest + (high - long - y) * px]
+    there = q => [(q.x - x0) / px, high - long - (q.y - m.rest) / px, 0]; view = { type: 'up', x: x0, y: m.rest, high: high - long, px }
     // Only up and down is followed. What little it swings is left out.
     const flat = there; there = q => { const w = flat(q); return [0, w[1], 0] }; more.side = p.x.map(v => (v - x0) / px)
     const first = tracks[0][from], thing = ball(0, there(first), { name: called[0] === 'Ball' ? 'Weight' : called[0] }), hook = make('Box', [0, high, 0], { name: 'Hook', size: [3 * r[0] / px, .4 * r[0] / px, 2 * r[0] / px], dynamic: false, color: '#59606b' })
     links = [{ id: 'spring-1', name: 'Spring', type: 'spring', a: hook.id, b: thing.id, anchorA: [0, 0, 0], anchorB: [0, 0, 0], restLength: rest, stiffness: stiff * thing.mass, damping: 0 }]
     world = { name: 'From a video', gravity: G, floor: true, items: [thing, hook], systems: { ...emptySystems(), links } }
-    cause = [{ kind: 'bob', p: [0, -m.at[0][1] * rate / (r[0] * 10), 0], data: { size: r[0] / px } }, { kind: 'slows', p: [clamp(m.slow * rate, 0, 5), 0] }]
+    cause = [{ kind: 'bob', p: [0, -m.at[0][1] * rate / (r[0] * 10), 0], data: { size: r[0] / px } }, { kind: 'slows', p: [clamp(m.slow * rate, 0, 5), 0, 0] }]
     notes.push(`It goes up and down ${say(Math.sqrt(stiff) / (2 * Math.PI), 2)} times a second. The spring is stretched by ${say(100 * sag, 1)} cm when it hangs still.`)
     more = { ...more, swings: Math.sqrt(stiff) / (2 * Math.PI), sag }
   } else {
@@ -218,7 +217,7 @@ export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = n
     slow ??= 1; rate = fps * slow; px = 2 * r[0] / size
     const all = tracks.map(t => list(t, from, end)), x = all.flatMap(p => p.x), y = all.flatMap((p, n) => p.y.map(v => v - mid(p.y))), mx = mean(x), tilt = Math.atan(sum(x.map((v, k) => (v - mx) * y[k])) / sum(x.map(v => (v - mx) ** 2))), c = Math.cos(tilt), s = Math.sin(tilt), O = tracks[0][from]
     const along = p => ((p.x - O.x) * c + (p.y - O.y) * s) / px, side = all.map(p => mid(p.x.map((v, k) => -(v - O.x) * s + (p.y[k] - O.y) * c)))
-    there = (p, n = 0) => [along(p), solid[n] / px, 0]; back = ([q], n = 0) => [O.x + q * px * c - side[n] * s, O.y + q * px * s + side[n] * c]
+    there = (p, n = 0) => [along(p), solid[n] / px, 0]; view = { type: 'line', x: O.x, y: O.y, tilt, side, px }
     const items = tracks.map((t, n) => ball(n, there(t[from], n), { friction: .15, bounce: .9 })), far = tracks.flatMap(t => list(t, from, to).x.map((v, k) => v / px)), wide = 3 * spread(far) + 1
     items.push(make('Box', [0, -.01, 0], { name: 'Table', size: [2 * wide, .02, Math.max(.2, 12 * r[0] / px)], dynamic: false, bounce: 0, friction: .15, color: '#c9a26d' }))
     world = { name: 'From a video', gravity: G, floor: false, items, systems: emptySystems() }
@@ -231,18 +230,29 @@ export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = n
   if (two && touch !== null) { cause.push({ kind: 'weight', on: 1, p: [Math.log(1)] }, { kind: 'knock', p: [.8] }) }
   const times = frames.map(i => (i - from) / rate), paths = tracks.map((t, n) => frames.map(i => t[i] ? there(t[i], n) : null)), cut = end - from + 1
   clip = { own: true, times: times.slice(1, cut), bodies: tracks.map((_, n) => n), tracks: paths.map(p => p.slice(1, cut)), noise: Math.max(.0004, .45 / px, .02 * r[0] / px) }
-  return { kind, world, clip, cause, times, paths, path: paths[0], frames, px, rate, slow, size: 2 * r[0] / px, r, notes, back, straight: false, slope: null, hits: [], sway: [], learned: cut, touch, two, ...more }
+  return { kind, count: tracks.length, world, clip, cause, times, paths, path: paths[0], frames, px, rate, slow, size: 2 * r[0] / px, r, notes, view, straight: false, slope: null, hits: [], sway: [], learned: cut, touch, two, ...more }
 }
 KINDS.knock = { title: 'How well they bounce off each other', step: [.06], lo: [0], hi: [1], put: (w, [b]) => w.items.forEach((o, i) => { if (o.dynamic) w.items[i] = { ...o, bounce: b } }), words: ([b]) => `They keep ${say(100 * b, 0)}% of their speed when they knock into each other.` }
+
+// Where a place in the world is in the picture. `n` is which of the two things it is.
+export function placeIn({ type, x, y, tilt, high, px, side }, [a, b], n = 0) {
+  const c = Math.cos(tilt ?? 0), s = Math.sin(tilt ?? 0)
+  if (type === 'turn') { const d = high - b; return [x + (a * c + d * s) * px, y + (-a * s + d * c) * px] }
+  if (type === 'line') return [x + a * px * c - side[n] * s, y + a * px * s + side[n] * c]
+  return [x + a * px, y + (high - b) * px]
+}
 
 // ---------- learning ----------
 
 export function learnMore(v, { tell = () => {} } = {}) {
-  const runner = new Runner(new Map()), sigma = Math.max(.0006, v.clip.noise), clip = { ...v.clip, sigma, knock: v.clip.times.length, tol: v.clip.tracks.map(t => t.map(() => sigma)) }
-  const ctx = { runner, base: v.world, clips: [clip], thrown: 0, S: { m: 1, a: 1, r: 1, N: 1, k: 1 } }, n = count([clip]) * 2 / 3
+  const runner = new Runner(new Map()), sigma = Math.max(.0006, v.clip.noise)
+  // Two that keep knocking into each other for long soon tell nothing new, and every try has to run through all of it.
+  const enough = v.two && v.kind === 'swing' ? Math.max(40, v.clip.times.findIndex(t => t > 6.5)) : Infinity, some = enough > 40 && enough < v.clip.times.length ? { ...v.clip, times: v.clip.times.slice(0, enough), tracks: v.clip.tracks.map(t => t.slice(0, enough)) } : v.clip
+  const clip = { ...some, sigma, knock: some.times.length, tol: some.tracks.map(t => t.map(() => sigma)) }
+  const ctx = { runner, edges: true, base: v.world, clips: [clip], thrown: 0, S: { m: 1, a: 1, r: 1, N: 1, k: 1 } }, n = count([clip]) * 2 / 3
   // Only some of the numbers can be read from the beginning. The rest are held as they are until the film can tell.
   const fit = (cause, share, rounds, held = []) => { const c = cause.filter(q => !held.includes(q.kind)), ctx2 = { ...ctx, base: withCause(v.world, cause.filter(q => held.includes(q.kind)), 0) }, got = improve(ctx2, c, share, rounds); let k = 0; return { cause: cause.map(q => held.includes(q.kind) ? q : got.cause[k++]), cost: got.cost } }
-  const T = v.learned, first = v.touch === null ? 1 : clamp((v.touch - v.frames[0]) / T, 6 / T, 1); let best = null
+  const T = clip.times.length + 1, first = v.touch === null ? 1 : clamp((v.touch - v.frames[0]) / T, 6 / T, 1); let best = null
   if (v.touch === null) { best = fit(v.cause, T > 90 ? .4 : 1, 8, ['slows', 'pull']); best = fit(best.cause, 1, 12); best = feel(ctx, best) }
   else {
     // Before the first knock nothing says how heavy they are. Try a few guesses just after it, and go on with the best.
@@ -261,9 +271,33 @@ export function learnMore(v, { tell = () => {} } = {}) {
 function grow(v, world) {
   const s = v.kind === 'swing' ? G / world.gravity : 1; v.wide = s; if (s === 1) return
   world.gravity = G; const by = a => a.map(q => q * s)
-  world.items = world.items.map(o => ({ ...o, pos: by(o.pos), size: by(o.size), vel: by(o.vel) })); world.systems = { ...world.systems, links: world.systems.links.map(l => ({ ...l, length: l.length * s })), pushes: world.systems.pushes.map(p => ({ ...p, rub: p.rub * s })) }
-  v.paths = v.paths.map(t => t.map(p => p && by(p))); v.path = v.paths[0]; v.px /= s; v.size *= s; const back = v.back; v.back = (p, n) => back(p, n, s)
+  world.items = world.items.map(o => ({ ...o, pos: by(o.pos), size: by(o.size), vel: by(o.vel) })); world.systems = { ...world.systems, links: world.systems.links.map(l => ({ ...l, length: l.length * s })), pushes: world.systems.pushes.map(p => ({ ...p, rub: p.rub * s, air: p.air / s })) }
+  v.paths = v.paths.map(t => t.map(p => p && by(p))); v.path = v.paths[0]; v.px /= s; v.size *= s; v.view = { ...v.view, high: v.view.high * s, px: v.view.px / s }
   v.hang = v.hang.map(h => ({ ...h, hook: by(h.hook), length: h.length * s })); v.notes = v.notes.map(t => t.startsWith('They hang') || t.startsWith('It hangs') ? hangs(v.hang) : t)
 }
 const hangs = hang => hang.length > 1 ? `They hang on strings of ${hang.map(h => say(100 * h.length, 0)).join(' and ')} cm.` : `It hangs ${say(100 * hang[0].length, 0)} cm below its hook, judging by how it swings.`
 export const runMore = (v, world, times = v.times.slice(1)) => new Runner(new Map()).run(world, { own: true, times, bodies: v.clip.bodies, tracks: [] })
+
+// First the test, on the part it has not seen, then all of it. The same shape as learnFilm in video-world.js.
+export function learnFilmMore(tracks, fps, range, kind, { test = true, tell, ...options } = {}) {
+  let check = null
+  if (test) {
+    const v = filmWorld(tracks, fps, range, kind, { ...options, learnFrom: .5 }), got = learnMore(v, { tell: p => tell?.({ part: .4 * p.part }) }), p = runMore(v, got.world), off = [], ahead = []
+    v.paths.forEach((path, n) => { const late = path.slice(v.learned), before = path.slice(0, v.learned).findLast(Boolean); let last = before, far = 0; late.forEach((q, i) => { if (!q) return; const m = p[n][v.learned + i - 1]; off.push(Math.hypot(q[0] - m[0], q[1] - m[1])); if (last) far += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q }); ahead.push(far) })
+    if (off.length) check = { v, got, mean: mean(off), most: Math.max(...off), ahead: Math.max(...ahead) }
+  }
+  const v = filmWorld(tracks, fps, range, kind, options); return { v, ...learnMore(v, { tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }), test: check }
+}
+// What if: a longer string, another weight, the Moon, a string that breaks after `cut` seconds.
+export function changeMore(v, learned, { length, gravity, heavy, stiff, speed, bounce, cut } = {}) {
+  const w = structuredClone(learned.world), all = w.items.filter(o => o.dynamic), at = k => k === 'swing' && v.kind === k
+  if (gravity !== undefined) w.gravity = gravity
+  if (speed !== undefined) { const o = all[0]; o.vel = o.vel.map(x => x * speed); if (o.spin) o.spin = o.spin.map(x => x * speed) }
+  if (bounce !== undefined) for (const o of all) o.bounce = bounce
+  // On a spring it is the weight itself. Of two things it is the first.
+  if (heavy !== undefined) all[0].mass *= heavy
+  if (stiff !== undefined) for (const l of w.systems.links) l.stiffness *= stiff
+  if (length !== undefined && at('swing')) w.systems.links.forEach((l, n) => { const o = all[n], hook = w.items.find(i => i.id === l.a); l.length *= length; o.pos = o.pos.map((x, k) => hook.pos[k] + (x - hook.pos[k]) * length); if (o.pos[1] - o.size[1] / 2 < .02 || hook.pos[1] - l.length - o.size[1] / 2 < .02) w.floor = false })
+  if (cut !== undefined) w.systems.triggers = w.systems.links.slice(0, 1).map(l => ({ id: 'cut', name: 'The string breaks', when: { type: 'time', at: cut }, mode: 'once', do: [{ target: l.id, action: 'break' }] }))
+  return { world: w, vel: [0, 0, 0] }
+}

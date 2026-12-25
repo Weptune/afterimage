@@ -92,10 +92,10 @@ function drawLink(root,n){
     // The live player knows which links broke. A replay has poses only, so a rope
     // stretched past its length is taken as broken there.
     if(root.userData.broken?.has(n.i)||!spring&&d>n.l*1.03+.03)return false
-    if(spring)return span(out,a,b,.09)
+    if(spring)return span(out,a,b,Math.min(.09,.09*n.l))
     const sag=Math.sqrt(Math.max(0,n.l*n.l-d*d))*.45
     const p=t=>a.clone().lerp(b,t).addScaledVector(Y,-sag*4*t*(1-t))
-    return span(out,p(i/parts),p((i+1)/parts),.022)
+    return span(out,p(i/parts),p((i+1)/parts),Math.min(.022,.02*n.l))
   })
 }
 const at=(c,s)=>out=>{out.compose(new T.Vector3(...c),new T.Quaternion(),new T.Vector3(...s));return true}

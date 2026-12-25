@@ -1,3 +1,4 @@
+import { chase, shakes } from './chase.js'
 import { steadier } from './steady.js'
 
 // Follow one moving thing through a video from a camera that stands still, or that a hand holds. No trained network: what differs from the
@@ -273,21 +274,26 @@ export async function watch(picture, count, W, H, options = {}) {
   if (hand.places >= 10) for (let k = 1; k < n; k++) { tell(.1 * k / n, 'look'); const f = await picture(Math.floor(k * (count - 1) / (n - 1))), m = hand.move(f, true); if (m) { seen++; if (!still(m) && hand.helps(f, m)) shaky++ } }
   if (shaky < 3 || seen < 5) return track(picture, count, W, H, options)
   const calm = steadier(first, W, H), moves = [[1, 0, 0, 0]]; for (let i = 1; i < count; i++) { tell(.1 + .4 * i / count, 'hold'); moves.push(calm.move(await picture(i)) ?? moves[i - 1]) }
-  const at = options.at && (([a, b, c, d]) => { const x = options.at.x - c, y = options.at.y - d, k = a * a + b * b; return { ...options.at, x: (a * x + b * y) / k, y: (a * y - b * x) / k } })(moves[options.at.i])
+  const held = p => { const [a, b, c, d] = moves[p.i], x = p.x - c, y = p.y - d, k = a * a + b * b; return { ...p, x: (a * x + b * y) / k, y: (a * y - b * x) / k } }, at = options.at && (Array.isArray(options.at) ? options.at.map(held) : held(options.at))
   return { ...await track(async i => calm.hold(await picture(i), moves[i]), count, W, H, { ...options, at, tell: (p, doing) => tell(.5 + .5 * p, doing) }), moves }
 }
 async function track(frame, count, W, H, { at = null, empty = null, tell = () => {} } = {}) {
+  if (Array.isArray(at)) { if (at.length === 1) at = at[0]; else { let n = 0; const all = await chase(frame, count, W, H, at, { tell: () => tell(Math.min(1, ++n / count), 'follow') }); return { empty, at: at[0], points: all[0].points, others: all.slice(1).map(t => t.points), size: all[0].size, round: null } } }
   const clicked = !!at; if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
   if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
   // While following, also note everything that stands out in each picture.
   const all = Array.from({ length: count }, () => null), note = async i => { const f = await frame(i); all[i] ??= patches(f, empty, W, H, 12).sort((a, b) => b.n * b.sum - a.n * a.sum).slice(0, 14); return f }
-  let n = 0, got = null; if (at) try { got = await follow(i => { tell(.45 + .55 * Math.min(1, ++n / count), 'follow'); return clicked ? frame(i) : note(i) }, count, W, H, at, { empty }) } catch (e) { if (clicked || e.message === 'stopped') throw e }
+  let n = 0, got = null; if (at) try { got = await follow(i => { tell(.45 + .55 * Math.min(1, ++n / count), 'follow'); return clicked ? frame(i) : note(i) }, count, W, H, at, { empty }) } catch (e) { if (e.message === 'stopped') throw e }
   // It may have followed the wrong thing, or lost it on the way. Look whether something flies through more of the film.
   if (!clicked && !(got && travelled(got.points) > .7 * count)) {
     for (let i = 0; i < count; i++) if (!all[i]) { tell(.99, 'follow'); await note(i) }
     const path = link(all)
     if (path && travelled(path) > 1.15 * (got ? travelled(got.points) : 0)) { const size = Math.sqrt(middle(path.map(p => p.n)) / Math.PI), points = new Array(count).fill(null); for (const p of path) points[p.i] = { x: p.x, y: p.y, r: size }; return { empty, at: path[path.length >> 1], points, size, round: null } }
   }
+  // What was clicked may stay in one place all the time, be tied to something, or have colours like what is behind it.
+  // Then follow it by what it looks like instead.
+  const poor = p => { const from = p.findIndex(Boolean), to = p.findLastIndex(Boolean); return from < 0 ? 9 : shakes(p) / 1.2 + 4 * (1 - p.filter(Boolean).length / count) }
+  if (clicked && poor(got?.points ?? []) > .7) { let n = 0; const [t] = await chase(frame, count, W, H, [at], { empty, tell: () => tell(Math.min(1, .5 + ++n / count / 2), 'follow') }); if (poor(t.points) < .7 * poor(got?.points ?? [])) got = { points: t.points, size: t.size, round: null } }
   if (!got) return { empty, points: null }
   return { empty, at, ...got }
 }

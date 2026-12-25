@@ -403,7 +403,12 @@ export function improve(ctx, cause, share, rounds) {
     const w = r.map(v => 1 / (1 + v * v / (SOFT * SOFT))), A = J.map(a => J.map(b => { let t = 0; for (let i = 0; i < r.length; i++) t += w[i] * a[i] * b[i]; return t })), g = J.map(a => { let t = 0; for (let i = 0; i < r.length; i++) t += w[i] * a[i] * r[i]; return -t })
     let moved = false
     for (let tries = 0; tries < 4; tries++) {
-      const d = solve(A.map((row, i) => row.map((v, j) => i === j ? v * (1 + damp) + 1e-6 : v)), g)
+      let d = solve(A.map((row, i) => row.map((v, j) => i === j ? v * (1 + damp) + 1e-6 : v)), g)
+      // A number that is already at its limit and wants to go further stays there, and the others are worked out without it.
+      if (d && ctx.edges) for (let more = 0, out = new Set(); more < 4; more++) {
+        const y = flat(shaped(cause, x.map((v, k) => v + 1e-3 * Math.sign(d[k]) * s[k]))), stuck = d.map((v, k) => v && Math.abs(y[k] - x[k]) < 1e-9 * s[k] && !out.has(k) ? k : -1).filter(k => k >= 0); if (!stuck.length) break
+        stuck.forEach(k => out.add(k)); const q = solve(A.map((row, i) => row.map((v, j) => out.has(i) || out.has(j) ? +(i === j) : i === j ? v * (1 + damp) + 1e-6 : v)), g.map((v, k) => out.has(k) ? 0 : v)); if (!q) break; d = q
+      }
       if (!d) { damp *= 10; continue }
       const c = shaped(cause, x.map((v, k) => v + clamp(d[k], -4, 4) * s[k])), q = res(c), e = q ? cost(q) : Infinity
       if (e < best - 1e-9) { const gain = best - e; x = flat(c); r = q; best = e; damp = Math.max(1e-4, damp / 5); moved = gain > .002 * best + .01; break }

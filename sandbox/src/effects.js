@@ -132,8 +132,8 @@ export function validateEffects(scene,bodies){
   // A push that was measured, not named: how things speed up at a few spots on the floor plan, fading out between and
   // beyond them, and how it depends on their speed.
   for(const p of s.pushes??[]){
-    keys(p,['id','name','spots','reach','turn','slow','rub','only','on'],'learned push')
-    need(Array.isArray(p.spots)&&p.spots.length<=400&&p.spots.every(q=>Array.isArray(q)&&q.length===5&&q.every(n=>num(n,-10000,10000)))&&num(p.reach,1e-3,10000)&&maybe(p.turn,-100,100)&&maybe(p.slow,-20,100)&&maybe(p.rub,0,100)&&flag(p)&&(p.only===undefined||Array.isArray(p.only)&&p.only.every(id=>bodies.get(id)?.dynamic)),
+    keys(p,['id','name','spots','reach','turn','slow','rub','air','only','on'],'learned push')
+    need(Array.isArray(p.spots)&&p.spots.length<=400&&p.spots.every(q=>Array.isArray(q)&&q.length===5&&q.every(n=>num(n,-10000,10000)))&&num(p.reach,1e-3,10000)&&maybe(p.turn,-100,100)&&maybe(p.slow,-20,100)&&maybe(p.rub,0,100)&&maybe(p.air,0,100)&&flag(p)&&(p.only===undefined||Array.isArray(p.only)&&p.only.every(id=>bodies.get(id)?.dynamic)),
       'A learned push needs spots (x, z and three accelerations each) and a reach in metres.')
   }
   const breaks=new Set([...(s.links??[]),...(s.joints??[])].map(o=>o.id)),switched=new Set([
@@ -694,6 +694,8 @@ export function bindEffects(rules,bodies,gravity){
         const b=bodies[i]
         if(!b.isDynamic())continue
         const {x,z}=b.translation(),v=b.linvel(),m=b.mass(),a=[-(p.turn??0)*v.z-(p.slow??0)*v.x,-(p.slow??0)*v.y,(p.turn??0)*v.x-(p.slow??0)*v.z]
+        // Against the air: with the square of the speed.
+        if(p.air){const f=Math.hypot(v.x,v.y,v.z),k=Math.min(p.air*f,.5/dt);a[0]-=k*v.x;a[1]-=k*v.y;a[2]-=k*v.z}
         // Dry friction: always as strong, against the way it moves, and never enough to turn it round.
         if(p.rub){const f=Math.hypot(v.x,v.y,v.z),k=Math.min(p.rub,.5*f/dt)/Math.max(f,1e-9);a[0]-=k*v.x;a[1]-=k*v.y;a[2]-=k*v.z}
         for(const [sx,sz,ax,ay,az] of p.spots){

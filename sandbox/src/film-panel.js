@@ -1,7 +1,7 @@
 // "Learn from a video": follow one thing in an ordinary film, work out what it is like, and ask what if.
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
-import { asScene, change, freePart, predict, readMotion, toPicture } from './video-world.js'
+import { asScene, change, freePart, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
 import emptyCan from '../samples/empty-can.webm'
 import fullCan from '../samples/full-can.webm'
@@ -14,11 +14,12 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of one thing moving</b><p>Film it from the side, with the camera in one place: a ball thrown or bounced, or something rolling or sliding down a slope.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, or two balls that run into each other.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button> or <button type="button" data-sample="empty">an empty can</button></p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
-      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option></select></label>
+      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option></select></label>
+      <button type="button" class="outline fmAlso"></button>
       <label class="fmLine"><span>Width (cm)</span><input class="fmSize" type="number" min=".5" max="500" step=".1"></label>
       <label class="fmLine"><span>Slow motion</span><select class="fmSlow"><option value="1">No</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option><option value="">I don’t know</option></select></label>
       <label class="fmCheck"><input type="checkbox" class="fmTest" checked><span>Learn from the first half only, then test it on the rest</span></label>
@@ -53,7 +54,7 @@ export class FilmPanel {
     on(q('.fmRun'), 'click', () => this.play(!this.playing))
     on(q('.fmTime input'), 'input', () => { this.play(false); this.seek(Number(q('.fmTime input').value)) })
     on(q('.fmFrom'), 'click', () => this.trim(0)); on(q('.fmTo'), 'click', () => this.trim(1))
-    on(this.canvas, 'click', e => this.repick(e))
+    on(this.canvas, 'click', e => this.repick(e)); on(q('.fmAlso'), 'click', () => this.also())
     if (!this.host.open) this.host.showModal()
     this.setup(); if (file) this.load(file)
   }
@@ -89,16 +90,37 @@ export class FilmPanel {
     const f = 1 / gap; return [24, 25, 30, 48, 50, 60, 90, 100, 120, 240].find(n => Math.abs(n - f) < .04 * n) ?? f
   }
   go(i) { const v = this.video, t = Math.min(v.duration - 1e-3, (i + .5) / this.fps); return Math.abs(v.currentTime - t) < 1e-6 ? Promise.resolve() : new Promise(ok => { v.onseeked = () => ok(); v.currentTime = t }) }
-  async frame(i) { await this.go(i); this.small.drawImage(this.video, 0, 0, this.W, this.H); return this.small.getImageData(0, 0, this.W, this.H).data }
+  // Going to a moment of a video is slow, and following something looks at every picture several times. So keep them, small,
+  // as long as they fit in 450 MB: in full colour, or else in 16 bits.
+  async frame(i) {
+    const { W, H } = this, n = W * H, kept = this.kept ??= { list: [], deep: this.count * n * 3 < 4.5e8, any: this.count * n * 2 < 4.5e8 }, old = kept.list[i]
+    if (old) {
+      const out = new Uint8ClampedArray(4 * n)
+      if (kept.deep) for (let k = 0, a = 0, b = 0; k < n; k++, a += 4, b += 3) { out[a] = old[b]; out[a + 1] = old[b + 1]; out[a + 2] = old[b + 2]; out[a + 3] = 255 }
+      else for (let k = 0, a = 0; k < n; k++, a += 4) { const v = old[k]; out[a] = (v >> 11) * 255 / 31; out[a + 1] = (v >> 5 & 63) * 255 / 63; out[a + 2] = (v & 31) * 255 / 31; out[a + 3] = 255 }
+      return out
+    }
+    await this.go(i); this.small.drawImage(this.video, 0, 0, W, H); const all = this.small.getImageData(0, 0, W, H).data
+    if (kept.any) {
+      const small = kept.deep ? new Uint8Array(3 * n) : new Uint16Array(n); kept.list[i] = small
+      if (kept.deep) for (let k = 0, a = 0, b = 0; k < n; k++, a += 4, b += 3) { small[b] = all[a]; small[b + 1] = all[a + 1]; small[b + 2] = all[a + 2] }
+      else for (let k = 0, a = 0; k < n; k++, a += 4) small[k] = Math.round(all[a] * 31 / 255) << 11 | Math.round(all[a + 1] * 63 / 255) << 5 | Math.round(all[a + 2] * 31 / 255)
+    }
+    return all
+  }
   async track(seed, job = ++this.job) {
+    this.adding = false
     this.clearLearned(); this.busy('Looking for what moves…', 0)
     const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, tell: (p, doing) => this.busy({ look: 'Looking for what moves…', hold: 'Holding the camera still…' }[doing] ?? 'Following it…', p) })
     if (job !== this.job) return
     this.ready = true
     if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
-    this.points = got.points; this.moves = got.moves ?? null; this.busy()
+    this.points = got.points; this.others = got.others ?? []; this.moves = got.moves ?? null; this.busy()
     try {
-      this.range = freePart(this.points); this.motion = readMotion(this.points, this.range); this.q('.fmOn').value = this.motion.straight ? 'surface' : 'air'
+      const all = [this.points, ...this.others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]
+      this.kind = kindOf(all, seen); if (!this.kind && all.length > 1) this.kind = 'meet'
+      if (this.kind) { this.range = seen; if (this.kind === 'spring' && !this.shape) this.shape = 'Box' } else { this.range = freePart(this.points); this.motion = readMotion(this.points, this.range) }
+      this.q('.fmOn').value = this.kind ?? (this.motion.straight ? 'surface' : 'air')
       this.q('.fmThing').hidden = false; this.setup(); this.status()
     } catch (e) { this.status(e.message) }
     await this.seek(this.range?.[0] ?? 0); this.play(true)
@@ -107,42 +129,51 @@ export class FilmPanel {
     if (!this.ready || !this.count) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
-    this.play(false); try { await this.track({ i, x, y }) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
+    // A second thing: go on from where the first one is in this picture.
+    const p = this.points?.[i], seeds = this.adding && p ? [{ i, x: p.x, y: p.y, r: p.r }, { i, x, y }] : { i, x, y }
+    this.play(false); try { await this.track(seeds) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
+  }
+  also() {
+    if (this.others?.length) { const i = this.range[0], p = this.points[i]; this.others = []; return p && this.track({ i, x: p.x, y: p.y }).catch(e => { this.busy(); this.status(e.message) }) }
+    this.adding = !this.adding; this.play(false); if (this.adding && !this.points[Math.round(this.at ?? 0)]) this.seek(this.range[0]); this.setup()
+    this.status(this.adding ? 'Now click the second thing in the picture.' : '')
   }
   // Leave out a part, such as the hand that was still holding it.
   trim(end) {
     if (!this.points) return
     const r = [...this.range ?? [0, this.count - 1]], now = Math.round(this.at ?? 0); r[end] = now
-    try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); this.motion = readMotion(this.points, r); this.range = r; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
+    try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); if (!this.kind) this.motion = readMotion(this.points, r); this.range = r; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
   }
   // ---------- learning ----------
-  reset() { this.points = this.range = this.motion = this.moves = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  reset() { this.points = this.range = this.motion = this.moves = this.kind = null; this.others = []; this.adding = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
   clearLearned() { this.got = this.paths = null; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
     for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
-    const air = this.q('.fmOn').value === 'air', size = this.q('.fmSize'), slow = this.q('.fmSlow').value; size.placeholder = air ? 'Not needed' : 'Needed'
-    const lacks = !Number(size.value) && (!air || !slow)
-    this.q('.fmHint').textContent = !air && !Number(size.value) ? 'On a surface, only you can say how big it is.' : !air && !slow ? 'On a surface, only you can say how slowed down the film is.' : lacks ? 'Give the width or the slow motion. From one I can work out the other.' : ''
-    this.q('.fmGo').disabled = lacks || !air && !slow; this.draw()
+    const on = this.q('.fmOn').value, two = this.others?.length > 0, falls = on === 'air' || on === 'swing', size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
+    for (const o of this.q('.fmOn').options) o.hidden = o.disabled = two ? !['swing', 'meet'].includes(o.value) : o.value === 'meet'
+    this.q('.fmChoice').hidden = two || on === 'swing'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
+    const lacks = !wide && (!falls || !slow), what = on === 'spring' ? 'On a spring' : on === 'meet' ? 'On a table' : 'On a surface'
+    this.q('.fmHint').textContent = !falls && !wide ? `${what}, only you can say how big ${two ? 'the first thing' : 'it'} is.` : !falls && !slow ? `${what}, only you can say how slowed down the film is.` : lacks ? 'Give the width or the slow motion. From one I can work out the other.' : ''
+    this.q('.fmGo').disabled = lacks || !falls && !slow; this.draw()
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, bottom: this.H }
+    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, bottom: this.H, others: this.others }
     try {
-      const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
+      const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => { if (data.filmPart) return this.status(`Working it out… ${Math.round(100 * data.filmPart)}%`); if (data.error) no(Error(data.error)); else if (data.learned) ok(data.learned) }; w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
       if (job !== this.job) return
       this.got = got; this.status(); this.results()
     } catch (e) { if (job === this.job) this.status(e.message) } finally { w.terminate(); go.disabled = false }
   }
   times() { const { v } = this.got, end = Math.max(v.times.at(-1), (this.count - 1 - v.frames[0]) / v.rate), out = []; for (let t = 1 / 120; t <= end + 1e-9; t += Math.max(1 / 240, end / 400)) out.push(t); return out }
   results() {
-    const { v, says, vel } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says.map(s => s.replace(/^(Can|Ball|Box) /, (_, n) => 'The ' + n.toLowerCase().replace('box', 'block') + ' '))]
-    if (!says.length) list.push(`Gravity and how it left explain all of it.`)
+    const { v, says } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says.map(s => s.replace(/^(Can|Ball|Box) (?!\d)/, (_, n) => 'The ' + n.toLowerCase().replace('box', 'block') + ' '))]
+    if (!says.length && !v.kind) list.push(`Gravity and how it left explain all of it.`)
     this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
     const c = this.got.test
     this.q('.fmScore').innerHTML = !c ? `It matches the film to within ${speak(this.got.off)}.` : `<b>Test:</b> it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them. It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.`
-    const t = this.times(); this.paths = { t, found: c ? predict(c.v, c.got, t) : predict(v, this.got, t), next: null }
+    const t = this.times(); this.paths = { t, found: c ? predictAll(c.v, c.got, t) : predictAll(v, this.got, t), next: null }
     const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1), half = (c?.v ?? v).learned; s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[half - 1] - v.frames[0]) + '%'; s.title = c ? 'The part it learned from before the test' : 'The part it learned from'
     for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
     this.knobs(name)
@@ -152,7 +183,13 @@ export class FilmPanel {
   knobs(name) {
     const { v, world } = this.got, thing = world.items[0], list = []
     const slide = (key, text, min, max, step, value, unit) => list.push(`<label class="fmKnob"><span>${text}</span><output></output><input type="range" data-key="${key}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`), pick = (key, text, all, value) => list.push(`<label class="fmLine"><span>${text}</span><select data-key="${key}">${all.map(([x, t]) => `<option value="${x}"${x === value ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`)
-    if (v.straight) {
+    const two = v.count > 1
+    if (v.kind === 'swing') {
+      slide('length', two ? 'The strings were longer' : 'The string were longer', .3, 2, .05, 1, '×'); if (two) { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
+      slide('cut', two ? 'The first string broke after' : 'The string broke after', 0, Number(v.times.at(-1).toFixed(1)), .1, Number(v.times.at(-1).toFixed(1)), ' s')
+    } else if (v.kind === 'spring') { slide('heavy', 'It were heavier', .2, 5, .1, 1, '×'); slide('stiff', 'The spring were stiffer', .2, 5, .1, 1, '×') }
+    else if (v.kind === 'meet') { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('speed', 'Ball 1 were faster', 0, 3, .05, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
+    else if (v.straight) {
       slide('tilt', 'The slope were steeper', -Math.floor(Math.abs(v.slope)), Math.floor(75 - Math.abs(v.slope)), 1, 0, '°')
       if (thing.kind !== 'Box') pick('spread', 'It were', [['', 'as it is'], ['1', 'solid'], [thing.kind === 'Ball' ? '1.67' : '2', 'hollow'], ['.05', 'full of liquid']], '')
       else slide('grip', 'It gripped', 0, 1, .02, Number(thing.friction.toFixed(2)), '')
@@ -160,7 +197,7 @@ export class FilmPanel {
       slide('speed', 'It left faster', .3, 2, .05, 1, '×'); slide('aim', 'It were aimed higher', -45, 45, 1, 0, '°')
       if (v.hits.length) slide('bounce', 'It bounced more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '')
     }
-    pick('gravity', 'This were', [['', 'Earth'], ['1.62', 'the Moon'], ['3.72', 'Mars'], ['24.8', 'Jupiter']], '')
+    if (v.kind !== 'meet') pick('gravity', 'This were', [['', 'Earth'], ['1.62', 'the Moon'], ['3.72', 'Mars'], ['24.8', 'Jupiter']], '')
     const box = this.q('.fmKnobs'); box.innerHTML = list.join('')
     const say = n => { const o = n.closest('label').querySelector('output'), x = Number(n.value); if (o) o.textContent = (n.dataset.unit === '°' && x > 0 ? '+' : '') + n.value + n.dataset.unit }
     for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = () => { say(n); this.what() } }
@@ -168,8 +205,9 @@ export class FilmPanel {
   }
   what() {
     const c = {}; for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
-    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? predict(v, change(v, this.got, c), this.paths.t) : null
-    this.q('.fmThen').textContent = this.paths.next ? 'The blue one is what would happen.' : ''
+    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? predictAll(v, change(v, this.got, c), this.paths.t) : null
+    const out = this.paths.next?.some((a, n) => a.filter((p, k) => { const [x, y] = toPicture(v, p, this.paths.t[k], n); return x < 0 || y < 0 || x > this.W || y > this.H }).length > .15 * a.length)
+    this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }
   // ---------- on screen ----------
@@ -181,13 +219,19 @@ export class FilmPanel {
     const [ma, mb, mc, md] = this.moves?.[Math.min(this.moves.length - 1, Math.max(0, now))] ?? [1, 0, 0, 0], held = ([x, y]) => [ma * x - mb * y + mc, mb * x + ma * y + md]
     const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.map(held).forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }
     const disc = (p, r, color, fill) => { const [x, y] = held(p); pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
-    const seen = this.points?.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean) ?? []
+    const all = this.points ? [this.points, ...this.others ?? []] : [], seen = all.map(points => points.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean))
     if (this.paths) {
-      const { v, test: c } = this.got, t = this.worldTime(i), n = this.paths.t.findIndex(x => x > t), upTo = n < 0 ? this.paths.t.length : n, pic = (a, w = v) => a.map((p, k) => toPicture(w, p, this.paths.t[k])), split = this.paths.t.findIndex(x => x > v.times[(c?.v ?? v).learned - 1]), r = v.size / 2 * v.px
-      if (this.paths.next) { const a = pic(this.paths.next); path(a, COLOR.next, 2.2); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.next, true) }
-      const a = pic(this.paths.found, c?.v ?? v); if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
-      path(seen, COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r, COLOR.found, false)
-    } else { path(seen, COLOR.real, 2.4); const p = this.points?.[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) }
+      const { v, test: c } = this.got, t = this.worldTime(i), k = this.paths.t.findIndex(x => x > t), upTo = k < 0 ? this.paths.t.length : k, pic = (a, n, w = v) => a.map((p, k) => toPicture(w, p, this.paths.t[k], n)), split = this.paths.t.findIndex(x => x > v.times[(c?.v ?? v).learned - 1]), r = n => v.r?.[n] ?? v.size / 2 * v.px
+      // Things that go back and forth would soon cover the picture with their own path. Show the last moment of it.
+      const tail = v.kind && v.kind !== 'meet' ? Math.round(.6 / (v.swings || 1) / (this.paths.t[1] - this.paths.t[0])) : Infinity, last = (a, to = upTo) => tail < a.length ? a.slice(Math.max(0, to - tail), to + 1) : a
+      // What it hangs on, until it breaks.
+      const tie = (n, to, color) => { const l = v.world.systems?.links?.[n]; if (!v.kind || !l || this.changed?.cut !== undefined && !n && t > this.changed.cut) return; const [x, y] = held(toPicture(v, v.world.items.find(o => o.id === l.a).pos, 0, n)), [p, q] = held(to); pen.beginPath(); pen.moveTo(x * K, y * K); pen.lineTo(p * K, q * K); pen.lineWidth = 1.6 * K; pen.strokeStyle = color; pen.stroke() }
+      this.paths.next?.forEach((path1, n) => { const a = pic(path1, n); path(last(a), COLOR.next, 2.2); if (t >= 0) { const at = a[Math.min(a.length - 1, upTo)]; tie(n, at, COLOR.next); disc(at, r(n), COLOR.next, true) } })
+      this.paths.found.forEach((path1, n) => {
+        const a = pic(path1, n, c?.v ?? v); if (tail < a.length) { if (upTo > split) path(last(a), COLOR.found, 2, [5, 6]) } else if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
+        path(tail < a.length ? seen[n].slice(-Math.round(.6 / (v.swings || 1) * v.rate)) : seen[n], COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r(n), COLOR.found, false)
+      })
+    } else all.forEach((points, n) => { path(seen[n], COLOR.real, 2.4); const p = points[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) })
   }
   async seek(i) { this.at = i; const job = this.seeking = (this.seeking ?? 0) + 1; await this.go(i); if (job !== this.seeking || !this.video) return; this.q('.fmTime input').value = i; this.draw() }
   play(on) {
@@ -202,5 +246,5 @@ export class FilmPanel {
     v.playbackRate = Number(this.q('.fmSpeed').value)
     ;(async () => { if (v.currentTime >= v.duration - .05) await this.seek(from); await v.play().catch(() => {}); loop() })()
   }
-  free() { if (this.gone) return; this.gone = true; this.job++; this.playing = false; cancelAnimationFrame(this.raf); this.abort.abort(); this.video?.pause(); this.video = null; if (this.url) URL.revokeObjectURL(this.url); if (this.host.open) this.host.close(); this.host.innerHTML = ''; this.whenClosed() }
+  free() { if (this.gone) return; this.gone = true; this.job++; this.playing = false; cancelAnimationFrame(this.raf); this.abort.abort(); this.video?.pause(); this.video = this.kept = null; if (this.url) URL.revokeObjectURL(this.url); if (this.host.open) this.host.close(); this.host.innerHTML = ''; this.whenClosed() }
 }
