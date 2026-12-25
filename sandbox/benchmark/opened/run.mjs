@@ -57,6 +57,20 @@ function insideOf(tri) {
   return p => { const c = [0, 1, 2].map(k => cast(p, k)); return { in: c[0] + c[1] + c[2] > 1, sure: c[0] === c[1] && c[1] === c[2] } }
 }
 const planes = pts => { const h = new ConvexHull().setFromPoints(pts); return h.faces.map(f => [f.normal.x, f.normal.y, f.normal.z, f.constant]) }
+// Closed: every edge has a face on both sides. Only then does "inside" have one meaning.
+function closed(tri) {
+  const lo = [1 / 0, 1 / 0, 1 / 0], hi = [-1 / 0, -1 / 0, -1 / 0]
+  tri.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v) })
+  const eps = 1e-5 * Math.max(...hi.map((h, k) => h - lo[k])), id = new Map(), edges = new Map()
+  const at = i => { const k = [0, 1, 2].map(a => Math.round(tri[3 * i + a] / eps)).join(); if (!id.has(k)) id.set(k, id.size); return id.get(k) }
+  for (let t = 0; t < tri.length / 9; t++) {
+    const v = [at(3 * t), at(3 * t + 1), at(3 * t + 2)]
+    if (new Set(v).size < 3) continue
+    for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const k = Math.min(v[a], v[b]) + ',' + Math.max(v[a], v[b]); edges.set(k, (edges.get(k) ?? 0) + 1) }
+  }
+  let open = 0; for (const n of edges.values()) if (n % 2) open++
+  return open < .01 * edges.size
+}
 const holds = (hull, p) => hull.every(([a, b, c, d]) => a * p[0] + b * p[1] + c * p[2] <= d)
 async function shape() {
   const rows = []
@@ -74,11 +88,13 @@ async function shape() {
       c.both += a && real.in; c.any += a || real.in; c.hBoth += one && real.in; c.hAny += one || real.in
     }
     if (c.sure < .9 * n || !c.any) { rows.push({ name: o.name, skipped: 'no clear inside' }); continue }
-    rows.push({ name: o.name, pieces: pieces.length, iou: r3(c.both / c.any), hull: r3(c.hBoth / c.hAny), ms: Math.round(ms) })
+    rows.push({ name: o.name, closed: closed(tri), pieces: pieces.length, iou: r3(c.both / c.any), hull: r3(c.hBoth / c.hAny), ms: Math.round(ms) })
   }
   const ok = rows.filter(r => r.iou !== undefined), hollow = ok.filter(r => r.hull < .6)
   console.log(`\nSHAPE  ${ok.length} models, ${rows.length - ok.length} left out. Shared volume, median: pieces ${pct(mid(ok.map(r => r.iou)))}, one hull ${pct(mid(ok.map(r => r.hull)))}`)
   console.log(`       models with much empty space (${hollow.length}): pieces ${pct(mid(hollow.map(r => r.iou)) ?? 0)}, one hull ${pct(mid(hollow.map(r => r.hull)) ?? 0)}. Time, median ${mid(ok.map(r => r.ms))} ms, worst ${Math.max(...ok.map(r => r.ms))} ms`)
+  const shut = ok.filter(r => r.closed), empty = shut.filter(r => r.hull < .6)
+  console.log(`       closed models only (${shut.length}): pieces ${pct(mid(shut.map(r => r.iou)) ?? 0)}, one hull ${pct(mid(shut.map(r => r.hull)) ?? 0)}; of those with much empty space (${empty.length}): pieces ${pct(mid(empty.map(r => r.iou)) ?? 0)}, one hull ${pct(mid(empty.map(r => r.hull)) ?? 0)}`)
   console.log('       worst:', [...ok].sort((a, b) => a.iou - b.iou).slice(0, 8).map(r => `${r.name} ${r.iou} (hull ${r.hull})`).join(', '))
   return rows
 }

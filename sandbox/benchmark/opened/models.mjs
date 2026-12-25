@@ -13,11 +13,12 @@ const bake = root => {
   return mergeGeometries(list)
 }
 export async function gltf(path) {
-  const j = JSON.parse(readFileSync(path, 'utf8'))
+  const file = readFileSync(path), glb = file.readUInt32LE(0) === 0x46546c67, cut = glb && 20 + file.readUInt32LE(12)
+  const j = JSON.parse(glb ? file.subarray(20, cut).toString() : file.toString())
   for (const k of ['images', 'textures', 'samplers', 'materials', 'animations', 'skins', 'extensions', 'extensionsUsed', 'extensionsRequired']) delete j[k]
   for (const m of j.meshes) for (const p of m.primitives) { delete p.material; p.attributes = { POSITION: p.attributes.POSITION } }
   if (j.buffers.length !== 1) throw Error('one buffer expected')
-  const { uri } = j.buffers[0], bin = uri.startsWith('data:') ? Buffer.from(uri.split(',')[1], 'base64') : readFileSync(join(path, '..', decodeURIComponent(uri)))
+  const { uri } = j.buffers[0], bin = glb ? file.subarray(cut + 8) : uri.startsWith('data:') ? Buffer.from(uri.split(',')[1], 'base64') : readFileSync(join(path, '..', decodeURIComponent(uri)))
   delete j.buffers[0].uri
   return bake((await new GLTFLoader().parseAsync(pack(j, bin), '')).scene)
 }
@@ -38,9 +39,9 @@ export function ycb(root) {
   }))
 }
 export function kaykit(root, folder) {
-  const find = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? e.name === '.git' ? [] : find(join(d, e.name)) : e.name.endsWith('.gltf') ? [join(d, e.name)] : [])
+  const find = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? e.name === '.git' ? [] : find(join(d, e.name)) : /\.(gltf|glb)$/.test(e.name) ? [join(d, e.name)] : [])
   const at = join(root, folder)
-  return existsSync(at) ? find(at).sort().map(p => ({ name: basename(p, '.gltf'), read: () => gltf(p) })) : []
+  return existsSync(at) ? find(at).sort().map(p => ({ name: basename(p).replace(/(\.gltf|\.glb)+$/, ''), read: () => gltf(p) })) : []
 }
 // The published GRASPA layouts: which object stands where, in metres.
 export function layouts(root) {

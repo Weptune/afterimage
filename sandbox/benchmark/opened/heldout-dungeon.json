@@ -1,0 +1,2205 @@
+{
+ "collection": "kaykit-dungeon",
+ "made": "2026-12-25T11:01:57.989Z",
+ "shape": [
+  {
+   "name": "banner_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternA_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternB_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_patternC_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_shield_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_thin_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_blue",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_brown",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_green",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_red",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_triple_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_white",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "banner_yellow",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "barrel_large",
+   "pieces": 1,
+   "iou": 0.8833,
+   "hull": 0.8753,
+   "ms": 18
+  },
+  {
+   "name": "barrel_large_decorated",
+   "pieces": 2,
+   "iou": 0.8529,
+   "hull": 0.8354,
+   "ms": 76
+  },
+  {
+   "name": "barrel_small",
+   "pieces": 2,
+   "iou": 0.898,
+   "hull": 0.8501,
+   "ms": 59
+  },
+  {
+   "name": "barrel_small_stack",
+   "pieces": 5,
+   "iou": 0.818,
+   "hull": 0.6744,
+   "ms": 178
+  },
+  {
+   "name": "barrier",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "barrier_colum_half",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "barrier_column",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "barrier_corner",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "barrier_half",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "bed_decorated",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "bed_floor",
+   "pieces": 3,
+   "iou": 0.8903,
+   "hull": 0.7752,
+   "ms": 55
+  },
+  {
+   "name": "bed_frame",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "bottle_A_brown",
+   "pieces": 1,
+   "iou": 0.8286,
+   "hull": 0.8357,
+   "ms": 4
+  },
+  {
+   "name": "bottle_A_green",
+   "pieces": 1,
+   "iou": 0.8286,
+   "hull": 0.8357,
+   "ms": 4
+  },
+  {
+   "name": "bottle_A_labeled_brown",
+   "pieces": 1,
+   "iou": 0.8286,
+   "hull": 0.8357,
+   "ms": 4
+  },
+  {
+   "name": "bottle_A_labeled_green",
+   "pieces": 1,
+   "iou": 0.8286,
+   "hull": 0.8357,
+   "ms": 4
+  },
+  {
+   "name": "bottle_B_brown",
+   "pieces": 2,
+   "iou": 0.9537,
+   "hull": 0.7881,
+   "ms": 40
+  },
+  {
+   "name": "bottle_B_green",
+   "pieces": 2,
+   "iou": 0.9537,
+   "hull": 0.7881,
+   "ms": 40
+  },
+  {
+   "name": "bottle_C_brown",
+   "pieces": 2,
+   "iou": 0.9136,
+   "hull": 0.7771,
+   "ms": 53
+  },
+  {
+   "name": "bottle_C_green",
+   "pieces": 2,
+   "iou": 0.9136,
+   "hull": 0.7771,
+   "ms": 53
+  },
+  {
+   "name": "box_large",
+   "pieces": 14,
+   "iou": 0.7252,
+   "hull": 0.6808,
+   "ms": 491
+  },
+  {
+   "name": "box_small",
+   "pieces": 13,
+   "iou": 0.7266,
+   "hull": 0.6808,
+   "ms": 503
+  },
+  {
+   "name": "box_small_decorated",
+   "pieces": 16,
+   "iou": 0.6739,
+   "hull": 0.5176,
+   "ms": 464
+  },
+  {
+   "name": "box_stacked",
+   "pieces": 7,
+   "iou": 0.6298,
+   "hull": 0.4837,
+   "ms": 403
+  },
+  {
+   "name": "candle",
+   "pieces": 1,
+   "iou": 0.9815,
+   "hull": 0.9815,
+   "ms": 6
+  },
+  {
+   "name": "candle_lit",
+   "pieces": 1,
+   "iou": 0.9461,
+   "hull": 0.9461,
+   "ms": 6
+  },
+  {
+   "name": "candle_melted",
+   "pieces": 1,
+   "iou": 0.9724,
+   "hull": 0.9724,
+   "ms": 7
+  },
+  {
+   "name": "candle_thin",
+   "pieces": 1,
+   "iou": 0.9772,
+   "hull": 0.9772,
+   "ms": 5
+  },
+  {
+   "name": "candle_thin_lit",
+   "pieces": 1,
+   "iou": 0.9412,
+   "hull": 0.9412,
+   "ms": 6
+  },
+  {
+   "name": "candle_triple",
+   "pieces": 2,
+   "iou": 0.8874,
+   "hull": 0.8311,
+   "ms": 43
+  },
+  {
+   "name": "chair",
+   "pieces": 6,
+   "iou": 0.854,
+   "hull": 0.4741,
+   "ms": 140
+  },
+  {
+   "name": "chest",
+   "pieces": 3,
+   "iou": 0.4758,
+   "hull": 0.4446,
+   "ms": 103
+  },
+  {
+   "name": "chest_gold",
+   "pieces": 3,
+   "iou": 0.6904,
+   "hull": 0.6456,
+   "ms": 120
+  },
+  {
+   "name": "coin",
+   "pieces": 1,
+   "iou": 0.8832,
+   "hull": 0.8832,
+   "ms": 6
+  },
+  {
+   "name": "coin_stack_large",
+   "pieces": 10,
+   "iou": 0.6759,
+   "hull": 0.4291,
+   "ms": 340
+  },
+  {
+   "name": "coin_stack_medium",
+   "pieces": 12,
+   "iou": 0.7351,
+   "hull": 0.5934,
+   "ms": 412
+  },
+  {
+   "name": "coin_stack_small",
+   "pieces": 10,
+   "iou": 0.7776,
+   "hull": 0.4591,
+   "ms": 235
+  },
+  {
+   "name": "column",
+   "pieces": 2,
+   "iou": 0.9353,
+   "hull": 0.8466,
+   "ms": 24
+  },
+  {
+   "name": "crates_stacked",
+   "pieces": 11,
+   "iou": 0.583,
+   "hull": 0.4401,
+   "ms": 362
+  },
+  {
+   "name": "floor_dirt_large",
+   "pieces": 1,
+   "iou": 0.7264,
+   "hull": 0.7264,
+   "ms": 6
+  },
+  {
+   "name": "floor_dirt_large_rocky",
+   "pieces": 3,
+   "iou": 0.7263,
+   "hull": 0.5228,
+   "ms": 57
+  },
+  {
+   "name": "floor_dirt_small_A",
+   "pieces": 1,
+   "iou": 0.8067,
+   "hull": 0.8067,
+   "ms": 5
+  },
+  {
+   "name": "floor_dirt_small_B",
+   "pieces": 1,
+   "iou": 0.8209,
+   "hull": 0.8209,
+   "ms": 4
+  },
+  {
+   "name": "floor_dirt_small_C",
+   "pieces": 1,
+   "iou": 0.801,
+   "hull": 0.801,
+   "ms": 4
+  },
+  {
+   "name": "floor_dirt_small_D",
+   "pieces": 1,
+   "iou": 0.9539,
+   "hull": 0.9539,
+   "ms": 4
+  },
+  {
+   "name": "floor_dirt_small_corner",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_dirt_small_weeds",
+   "pieces": 2,
+   "iou": 0.8281,
+   "hull": 0.6251,
+   "ms": 40
+  },
+  {
+   "name": "floor_foundation_allsides",
+   "pieces": 2,
+   "iou": 0.9246,
+   "hull": 0.8982,
+   "ms": 69
+  },
+  {
+   "name": "floor_foundation_corner",
+   "pieces": 2,
+   "iou": 0.9583,
+   "hull": 0.9407,
+   "ms": 67
+  },
+  {
+   "name": "floor_foundation_diagonal_corner",
+   "pieces": 1,
+   "iou": 0.9395,
+   "hull": 0.9395,
+   "ms": 15
+  },
+  {
+   "name": "floor_foundation_front",
+   "pieces": 1,
+   "iou": 0.966,
+   "hull": 0.966,
+   "ms": 15
+  },
+  {
+   "name": "floor_foundation_front_and_back",
+   "pieces": 2,
+   "iou": 0.9571,
+   "hull": 0.9426,
+   "ms": 61
+  },
+  {
+   "name": "floor_foundation_front_and_sides",
+   "pieces": 2,
+   "iou": 0.9408,
+   "hull": 0.9199,
+   "ms": 65
+  },
+  {
+   "name": "floor_tile_big_grate",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_big_grate_open",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_big_spikes",
+   "pieces": 7,
+   "iou": 0.5407,
+   "hull": 0.1319,
+   "ms": 135
+  },
+  {
+   "name": "floor_tile_extralarge_grates",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_extralarge_grates_open",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_grate",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_grate_open",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "floor_tile_large",
+   "pieces": 1,
+   "iou": 0.99,
+   "hull": 0.99,
+   "ms": 7
+  },
+  {
+   "name": "floor_tile_large_rocks",
+   "pieces": 2,
+   "iou": 0.7887,
+   "hull": 0.5267,
+   "ms": 47
+  },
+  {
+   "name": "floor_tile_small",
+   "pieces": 1,
+   "iou": 0.9883,
+   "hull": 0.9883,
+   "ms": 8
+  },
+  {
+   "name": "floor_tile_small_broken_A",
+   "pieces": 1,
+   "iou": 0.9363,
+   "hull": 0.9363,
+   "ms": 7
+  },
+  {
+   "name": "floor_tile_small_broken_B",
+   "pieces": 1,
+   "iou": 0.9393,
+   "hull": 0.9393,
+   "ms": 5
+  },
+  {
+   "name": "floor_tile_small_corner",
+   "pieces": 1,
+   "iou": 0.9925,
+   "hull": 0.9925,
+   "ms": 5
+  },
+  {
+   "name": "floor_tile_small_decorated",
+   "pieces": 3,
+   "iou": 0.7685,
+   "hull": 0.4725,
+   "ms": 93
+  },
+  {
+   "name": "floor_tile_small_weeds_A",
+   "pieces": 4,
+   "iou": 0.7107,
+   "hull": 0.6517,
+   "ms": 118
+  },
+  {
+   "name": "floor_tile_small_weeds_B",
+   "pieces": 4,
+   "iou": 0.7726,
+   "hull": 0.683,
+   "ms": 101
+  },
+  {
+   "name": "floor_wood_large",
+   "pieces": 1,
+   "iou": 0.9929,
+   "hull": 0.9929,
+   "ms": 10
+  },
+  {
+   "name": "floor_wood_large_dark",
+   "pieces": 1,
+   "iou": 0.9929,
+   "hull": 0.9929,
+   "ms": 10
+  },
+  {
+   "name": "floor_wood_small",
+   "pieces": 1,
+   "iou": 0.9926,
+   "hull": 0.9926,
+   "ms": 9
+  },
+  {
+   "name": "floor_wood_small_dark",
+   "pieces": 1,
+   "iou": 0.9926,
+   "hull": 0.9926,
+   "ms": 9
+  },
+  {
+   "name": "keg",
+   "pieces": 8,
+   "iou": 0.8486,
+   "hull": 0.7612,
+   "ms": 268
+  },
+  {
+   "name": "keg_decorated",
+   "pieces": 11,
+   "iou": 0.7419,
+   "hull": 0.5581,
+   "ms": 275
+  },
+  {
+   "name": "key",
+   "pieces": 4,
+   "iou": 0.7162,
+   "hull": 0.5278,
+   "ms": 48
+  },
+  {
+   "name": "keyring",
+   "pieces": 11,
+   "iou": 0.485,
+   "hull": 0.2071,
+   "ms": 161
+  },
+  {
+   "name": "keyring_hanging",
+   "pieces": 14,
+   "iou": 0.3871,
+   "hull": 0.1988,
+   "ms": 218
+  },
+  {
+   "name": "pillar",
+   "pieces": 2,
+   "iou": 0.8425,
+   "hull": 0.702,
+   "ms": 34
+  },
+  {
+   "name": "pillar_decorated",
+   "pieces": 4,
+   "iou": 0.8722,
+   "hull": 0.6524,
+   "ms": 106
+  },
+  {
+   "name": "plate",
+   "pieces": 1,
+   "iou": 0.8248,
+   "hull": 0.8248,
+   "ms": 15
+  },
+  {
+   "name": "plate_food_A",
+   "pieces": 3,
+   "iou": 0.8106,
+   "hull": 0.6699,
+   "ms": 113
+  },
+  {
+   "name": "plate_food_B",
+   "pieces": 7,
+   "iou": 0.8635,
+   "hull": 0.7125,
+   "ms": 145
+  },
+  {
+   "name": "plate_small",
+   "pieces": 5,
+   "iou": 0.9152,
+   "hull": 0.8783,
+   "ms": 102
+  },
+  {
+   "name": "plate_stack",
+   "pieces": 3,
+   "iou": 0.8261,
+   "hull": 0.7624,
+   "ms": 86
+  },
+  {
+   "name": "rubble_half",
+   "pieces": 7,
+   "iou": 0.8279,
+   "hull": 0.686,
+   "ms": 169
+  },
+  {
+   "name": "rubble_large",
+   "pieces": 3,
+   "iou": 0.7615,
+   "hull": 0.6346,
+   "ms": 70
+  },
+  {
+   "name": "shelf_large",
+   "pieces": 3,
+   "iou": 0.8895,
+   "hull": 0.6251,
+   "ms": 44
+  },
+  {
+   "name": "shelf_small",
+   "pieces": 2,
+   "iou": 0.9863,
+   "hull": 0.7591,
+   "ms": 27
+  },
+  {
+   "name": "shelf_small_candles",
+   "pieces": 4,
+   "iou": 0.8542,
+   "hull": 0.6077,
+   "ms": 124
+  },
+  {
+   "name": "shelves",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "stairs",
+   "pieces": 4,
+   "iou": 0.8915,
+   "hull": 0.7321,
+   "ms": 139
+  },
+  {
+   "name": "stairs_narrow",
+   "pieces": 4,
+   "iou": 0.882,
+   "hull": 0.7422,
+   "ms": 124
+  },
+  {
+   "name": "stairs_wall_left",
+   "pieces": 4,
+   "iou": 0.8632,
+   "hull": 0.6126,
+   "ms": 139
+  },
+  {
+   "name": "stairs_wall_right",
+   "pieces": 4,
+   "iou": 0.8613,
+   "hull": 0.5814,
+   "ms": 150
+  },
+  {
+   "name": "stairs_walled",
+   "pieces": 7,
+   "iou": 0.8803,
+   "hull": 0.6681,
+   "ms": 215
+  },
+  {
+   "name": "stairs_wide",
+   "pieces": 3,
+   "iou": 0.889,
+   "hull": 0.7223,
+   "ms": 83
+  },
+  {
+   "name": "stairs_wood",
+   "pieces": 12,
+   "iou": 0.7027,
+   "hull": 0.3303,
+   "ms": 184
+  },
+  {
+   "name": "stairs_wood_decorated",
+   "pieces": 16,
+   "iou": 0.6243,
+   "hull": 0.4603,
+   "ms": 381
+  },
+  {
+   "name": "stool",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "sword_shield",
+   "pieces": 5,
+   "iou": 0.4882,
+   "hull": 0.3504,
+   "ms": 109
+  },
+  {
+   "name": "sword_shield_broken",
+   "pieces": 4,
+   "iou": 0.5808,
+   "hull": 0.4758,
+   "ms": 74
+  },
+  {
+   "name": "sword_shield_gold",
+   "pieces": 5,
+   "iou": 0.4882,
+   "hull": 0.3504,
+   "ms": 111
+  },
+  {
+   "name": "table_long",
+   "pieces": 4,
+   "iou": 0.7309,
+   "hull": 0.2292,
+   "ms": 86
+  },
+  {
+   "name": "table_long_broken",
+   "pieces": 12,
+   "iou": 0.4793,
+   "hull": 0.1788,
+   "ms": 175
+  },
+  {
+   "name": "table_long_decorated_A",
+   "pieces": 11,
+   "iou": 0.5477,
+   "hull": 0.2676,
+   "ms": 273
+  },
+  {
+   "name": "table_long_decorated_C",
+   "pieces": 16,
+   "iou": 0.637,
+   "hull": 0.3457,
+   "ms": 352
+  },
+  {
+   "name": "table_long_tablecloth",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "table_long_tablecloth_decorated_A",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "table_medium",
+   "pieces": 7,
+   "iou": 0.7932,
+   "hull": 0.2587,
+   "ms": 209
+  },
+  {
+   "name": "table_medium_broken",
+   "pieces": 12,
+   "iou": 0.5768,
+   "hull": 0.2293,
+   "ms": 215
+  },
+  {
+   "name": "table_medium_decorated_A",
+   "pieces": 16,
+   "iou": 0.6755,
+   "hull": 0.2882,
+   "ms": 540
+  },
+  {
+   "name": "table_medium_tablecloth",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "table_medium_tablecloth_decorated_B",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "table_small",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "table_small_decorated_A",
+   "pieces": 14,
+   "iou": 0.6226,
+   "hull": 0.2954,
+   "ms": 284
+  },
+  {
+   "name": "table_small_decorated_B",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "torch",
+   "pieces": 10,
+   "iou": 0.5395,
+   "hull": 0.2855,
+   "ms": 140
+  },
+  {
+   "name": "torch_lit",
+   "pieces": 7,
+   "iou": 0.5445,
+   "hull": 0.3342,
+   "ms": 114
+  },
+  {
+   "name": "torch_mounted",
+   "pieces": 11,
+   "iou": 0.4886,
+   "hull": 0.2567,
+   "ms": 128
+  },
+  {
+   "name": "trunk_large_A",
+   "pieces": 2,
+   "iou": 0.8774,
+   "hull": 0.8532,
+   "ms": 48
+  },
+  {
+   "name": "trunk_large_B",
+   "pieces": 2,
+   "iou": 0.8774,
+   "hull": 0.8532,
+   "ms": 48
+  },
+  {
+   "name": "trunk_large_C",
+   "pieces": 2,
+   "iou": 0.8774,
+   "hull": 0.8532,
+   "ms": 48
+  },
+  {
+   "name": "trunk_medium_A",
+   "pieces": 2,
+   "iou": 0.8665,
+   "hull": 0.8531,
+   "ms": 67
+  },
+  {
+   "name": "trunk_medium_B",
+   "pieces": 2,
+   "iou": 0.8665,
+   "hull": 0.8531,
+   "ms": 55
+  },
+  {
+   "name": "trunk_medium_C",
+   "pieces": 2,
+   "iou": 0.8665,
+   "hull": 0.8531,
+   "ms": 50
+  },
+  {
+   "name": "trunk_small_A",
+   "pieces": 2,
+   "iou": 0.8815,
+   "hull": 0.8537,
+   "ms": 49
+  },
+  {
+   "name": "trunk_small_B",
+   "pieces": 2,
+   "iou": 0.8815,
+   "hull": 0.8537,
+   "ms": 56
+  },
+  {
+   "name": "trunk_small_C",
+   "pieces": 2,
+   "iou": 0.8815,
+   "hull": 0.8537,
+   "ms": 51
+  },
+  {
+   "name": "wall",
+   "pieces": 2,
+   "iou": 0.7733,
+   "hull": 0.663,
+   "ms": 55
+  },
+  {
+   "name": "wall_Tsplit",
+   "pieces": 7,
+   "iou": 0.7672,
+   "hull": 0.4813,
+   "ms": 229
+  },
+  {
+   "name": "wall_Tsplit_sloped",
+   "pieces": 8,
+   "iou": 0.7651,
+   "hull": 0.4759,
+   "ms": 232
+  },
+  {
+   "name": "wall_arched",
+   "pieces": 7,
+   "iou": 0.7431,
+   "hull": 0.4902,
+   "ms": 240
+  },
+  {
+   "name": "wall_archedwindow_gated",
+   "pieces": 9,
+   "iou": 0.7563,
+   "hull": 0.5602,
+   "ms": 307
+  },
+  {
+   "name": "wall_archedwindow_gated_scaffold",
+   "pieces": 7,
+   "iou": 0.7885,
+   "hull": 0.5735,
+   "ms": 226
+  },
+  {
+   "name": "wall_archedwindow_open",
+   "pieces": 7,
+   "iou": 0.7829,
+   "hull": 0.5519,
+   "ms": 149
+  },
+  {
+   "name": "wall_broken",
+   "pieces": 3,
+   "iou": 0.7579,
+   "hull": 0.5887,
+   "ms": 105
+  },
+  {
+   "name": "wall_corner",
+   "pieces": 6,
+   "iou": 0.7946,
+   "hull": 0.5335,
+   "ms": 152
+  },
+  {
+   "name": "wall_corner_gated",
+   "pieces": 12,
+   "iou": 0.7383,
+   "hull": 0.3299,
+   "ms": 293
+  },
+  {
+   "name": "wall_corner_scaffold",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_corner_small",
+   "pieces": 5,
+   "iou": 0.8434,
+   "hull": 0.6589,
+   "ms": 65
+  },
+  {
+   "name": "wall_cracked",
+   "pieces": 3,
+   "iou": 0.7865,
+   "hull": 0.5803,
+   "ms": 142
+  },
+  {
+   "name": "wall_crossing",
+   "pieces": 13,
+   "iou": 0.7824,
+   "hull": 0.4324,
+   "ms": 540
+  },
+  {
+   "name": "wall_doorway",
+   "pieces": 4,
+   "iou": 0.6976,
+   "hull": 0.5201,
+   "ms": 135
+  },
+  {
+   "name": "wall_doorway_Tsplit",
+   "pieces": 6,
+   "iou": 0.691,
+   "hull": 0.3689,
+   "ms": 156
+  },
+  {
+   "name": "wall_doorway_scaffold",
+   "pieces": 6,
+   "iou": 0.7185,
+   "hull": 0.5399,
+   "ms": 173
+  },
+  {
+   "name": "wall_doorway_sides",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_endcap",
+   "pieces": 2,
+   "iou": 0.8009,
+   "hull": 0.6485,
+   "ms": 29
+  },
+  {
+   "name": "wall_gated",
+   "pieces": 10,
+   "iou": 0.7757,
+   "hull": 0.4141,
+   "ms": 256
+  },
+  {
+   "name": "wall_half",
+   "pieces": 2,
+   "iou": 0.7899,
+   "hull": 0.6714,
+   "ms": 33
+  },
+  {
+   "name": "wall_half_endcap",
+   "pieces": 3,
+   "iou": 0.8584,
+   "hull": 0.6206,
+   "ms": 45
+  },
+  {
+   "name": "wall_half_endcap_sloped",
+   "pieces": 2,
+   "iou": 0.7513,
+   "hull": 0.5559,
+   "ms": 31
+  },
+  {
+   "name": "wall_open_scaffold",
+   "pieces": 5,
+   "iou": 0.7079,
+   "hull": 0.2045,
+   "ms": 145
+  },
+  {
+   "name": "wall_pillar",
+   "pieces": 4,
+   "iou": 0.7986,
+   "hull": 0.6141,
+   "ms": 97
+  },
+  {
+   "name": "wall_scaffold",
+   "pieces": 2,
+   "iou": 0.7685,
+   "hull": 0.6782,
+   "ms": 56
+  },
+  {
+   "name": "wall_shelves",
+   "pieces": 5,
+   "iou": 0.7991,
+   "hull": 0.6026,
+   "ms": 207
+  },
+  {
+   "name": "wall_sloped",
+   "pieces": 2,
+   "iou": 0.7546,
+   "hull": 0.5554,
+   "ms": 50
+  },
+  {
+   "name": "wall_window_closed",
+   "pieces": 7,
+   "iou": 0.823,
+   "hull": 0.6565,
+   "ms": 172
+  },
+  {
+   "name": "wall_window_closed_scaffold",
+   "skipped": "no clear inside"
+  },
+  {
+   "name": "wall_window_open",
+   "pieces": 7,
+   "iou": 0.8038,
+   "hull": 0.6139,
+   "ms": 140
+  },
+  {
+   "name": "wall_window_open_scaffold",
+   "pieces": 6,
+   "iou": 0.7723,
+   "hull": 0.6255,
+   "ms": 151
+  }
+ ],
+ "size": [],
+ "split": [
+  {
+   "name": "table_0",
+   "things": 7,
+   "right": 7,
+   "found": 15,
+   "wrong": [],
+   "ms": 173
+  },
+  {
+   "name": "table_1",
+   "things": 7,
+   "right": 6,
+   "found": 10,
+   "wrong": [
+    "table_long"
+   ],
+   "ms": 93
+  },
+  {
+   "name": "table_2",
+   "things": 7,
+   "right": 5,
+   "found": 11,
+   "wrong": [
+    "table_medium_tablecloth",
+    "plate_food_B"
+   ],
+   "ms": 112
+  },
+  {
+   "name": "table_3",
+   "things": 7,
+   "right": 6,
+   "found": 16,
+   "wrong": [
+    "table_long_decorated_A"
+   ],
+   "ms": 145
+  },
+  {
+   "name": "table_4",
+   "things": 4,
+   "right": 3,
+   "found": 6,
+   "wrong": [
+    "table_small_decorated_B"
+   ],
+   "ms": 183
+  },
+  {
+   "name": "table_5",
+   "things": 7,
+   "right": 6,
+   "found": 9,
+   "wrong": [
+    "table_long"
+   ],
+   "ms": 57
+  },
+  {
+   "name": "table_6",
+   "things": 7,
+   "right": 6,
+   "found": 17,
+   "wrong": [
+    "plate_food_B"
+   ],
+   "ms": 142
+  },
+  {
+   "name": "table_7",
+   "things": 3,
+   "right": 1,
+   "found": 3,
+   "wrong": [
+    "table_small_decorated_B",
+    "bottle_C_green"
+   ],
+   "ms": 150
+  }
+ ],
+ "goals": [
+  {
+   "scene": "table_1",
+   "openMs": 529,
+   "moves": 6,
+   "goal": "Knock the bottle labeled green off the table long",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 6295
+  },
+  {
+   "scene": "table_1",
+   "openMs": 529,
+   "moves": 6,
+   "goal": "Hit the plate food without touching the table long",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -2.199,
+    3.519,
+    -6.117
+   ],
+   "ms": 362
+  },
+  {
+   "scene": "table_1",
+   "openMs": 529,
+   "moves": 6,
+   "goal": "Hit the table long",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.448,
+    5,
+    -1.344
+   ],
+   "ms": 291
+  },
+  {
+   "scene": "table_1",
+   "openMs": 529,
+   "moves": 6,
+   "goal": "Hit the plate food",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.441,
+    5,
+    -1.227
+   ],
+   "ms": 292
+  },
+  {
+   "scene": "table_1",
+   "openMs": 529,
+   "moves": 6,
+   "goal": "Hit the bottle labeled green",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.611,
+    3.625,
+    -3.056
+   ],
+   "ms": 304
+  },
+  {
+   "scene": "table_2",
+   "openMs": 357,
+   "moves": 7,
+   "goal": "Hit the table medium tablecloth",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.295,
+    5,
+    1.181
+   ],
+   "ms": 369
+  },
+  {
+   "scene": "table_2",
+   "openMs": 357,
+   "moves": 7,
+   "goal": "Hit the candle melted",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.483,
+    7,
+    1.364
+   ],
+   "ms": 397
+  },
+  {
+   "scene": "table_2",
+   "openMs": 357,
+   "moves": 7,
+   "goal": "Hit the plate food",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.295,
+    6.308,
+    0.895
+   ],
+   "ms": 351
+  },
+  {
+   "scene": "table_3",
+   "openMs": 481,
+   "moves": 2,
+   "goal": "Hit the table long decorated",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.633,
+    5,
+    -1.266
+   ],
+   "ms": 167
+  },
+  {
+   "scene": "table_4",
+   "openMs": 485,
+   "moves": 2,
+   "goal": "Hit the table small decorated",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.91,
+    6,
+    1.092
+   ],
+   "ms": 154
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 7,
+   "goal": "Knock the candle thin lit off the table long",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.322,
+    5,
+    1.719
+   ],
+   "ms": 347
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 7,
+   "goal": "Hit the plate stack without touching the table long",
+   "solved": true,
+   "by": "forecast",
+   "tries": 5,
+   "passed": 1,
+   "vel": [
+    -0.54,
+    4.714,
+    1.535
+   ],
+   "ms": 516
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 7,
+   "goal": "Hit the table long",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.225,
+    5,
+    1.351
+   ],
+   "ms": 345
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 7,
+   "goal": "Hit the bottle brown 2",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.054,
+    5,
+    1.57
+   ],
+   "ms": 317
+  },
+  {
+   "scene": "table_5",
+   "openMs": 309,
+   "moves": 7,
+   "goal": "Hit the candle thin lit",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.322,
+    5,
+    1.719
+   ],
+   "ms": 331
+  },
+  {
+   "scene": "table_7",
+   "openMs": 416,
+   "moves": 3,
+   "goal": "Hit the table small decorated",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -1.092,
+    6,
+    -0.91
+   ],
+   "ms": 167
+  },
+  {
+   "scene": "table_7",
+   "openMs": 416,
+   "moves": 3,
+   "goal": "Hit the bottle green",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -1.048,
+    7.822,
+    -0.912
+   ],
+   "ms": 164
+  }
+ ],
+ "hard": [
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Hit the candle thin without touching the candle thin lit",
+   "solved": true,
+   "by": "forecast",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    2.283,
+    6.416,
+    -1.835
+   ],
+   "ms": 210
+  },
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Hit the candle thin and the bottle green",
+   "solved": true,
+   "by": "forecast",
+   "tries": 73,
+   "passed": 1,
+   "vel": [
+    1.984,
+    6.854,
+    -1.313
+   ],
+   "ms": 1074
+  },
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Finish within 30 cm of the bottle green without touching the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2091
+  },
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Finish within 15 cm of the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2051
+  },
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Hit the candle thin within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    2.762,
+    6.022,
+    -2.444
+   ],
+   "ms": 57
+  },
+  {
+   "scene": "table_0",
+   "openMs": 69,
+   "moves": 1,
+   "goal": "Stop on the candle melted",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2613
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Hit the table long without touching the bottle labeled green 1",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.448,
+    5,
+    -1.344
+   ],
+   "ms": 284
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Hit the bottle labeled green 1 and the candle thin",
+   "solved": true,
+   "by": "forecast",
+   "tries": 12,
+   "passed": 1,
+   "vel": [
+    -1.623,
+    3.528,
+    -2.3
+   ],
+   "ms": 1199
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Finish within 30 cm of the plate food without touching the shelf small candles",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 5640
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Finish within 15 cm of the bottle labeled green",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 7459
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Hit the plate food within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -1.292,
+    2.903,
+    -3.592
+   ],
+   "ms": 281
+  },
+  {
+   "scene": "table_1",
+   "openMs": 447,
+   "moves": 6,
+   "goal": "Stop on the candle thin",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 9228
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Hit the bottle brown without touching the plate food",
+   "solved": true,
+   "by": "forecast",
+   "tries": 3,
+   "passed": 1,
+   "vel": [
+    -0.485,
+    5.712,
+    0.966
+   ],
+   "ms": 775
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Hit the candle and the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 9419
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the candle melted without touching the candle",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 8968
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 8581
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Hit the candle within 1 second",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 9280
+  },
+  {
+   "scene": "table_2",
+   "openMs": 431,
+   "moves": 7,
+   "goal": "Stop on the plate food",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 8696
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Hit the table long decorated without touching the bottle brown",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.633,
+    5,
+    -1.266
+   ],
+   "ms": 141
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Hit the plate stack and the table long decorated",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    0.633,
+    5,
+    -1.266
+   ],
+   "ms": 139
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the bottle brown 1 without touching the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3534
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the bottle brown",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4379
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Hit the table long decorated within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    1.811,
+    2.475,
+    -3.623
+   ],
+   "ms": 154
+  },
+  {
+   "scene": "table_3",
+   "openMs": 601,
+   "moves": 2,
+   "goal": "Stop on the bottle brown 2",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4561
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Hit the candle thin lit without touching the shelf small candles",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.537,
+    10,
+    1.027
+   ],
+   "ms": 163
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Hit the candle thin lit and the shelf small candles",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.363,
+    9.636,
+    0.745
+   ],
+   "ms": 155
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Finish within 30 cm of the shelf small candles without touching the candle thin lit",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 4711
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Finish within 15 cm of the candle thin lit",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3942
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Hit the shelf small candles within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -1.291,
+    7.126,
+    1.387
+   ],
+   "ms": 243
+  },
+  {
+   "scene": "table_4",
+   "openMs": 547,
+   "moves": 2,
+   "goal": "Stop on the shelf small candles",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 7047
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Hit the table long without touching the bottle brown",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.329,
+    0,
+    1.973
+   ],
+   "ms": 364
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Hit the candle thin lit 1 and the candle thin lit",
+   "solved": true,
+   "by": "forecast",
+   "tries": 4,
+   "passed": 1,
+   "vel": [
+    -0.311,
+    5,
+    1.635
+   ],
+   "ms": 662
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Finish within 30 cm of the candle thin lit 1 without touching the table long",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 7871
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Finish within 15 cm of the plate stack",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 11924
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Hit the table long within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -0.65,
+    2.135,
+    3.901
+   ],
+   "ms": 477
+  },
+  {
+   "scene": "table_5",
+   "openMs": 423,
+   "moves": 7,
+   "goal": "Stop on the plate stack",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 11272
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Hit the candle triple without touching the candle thin",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    1.014,
+    7.058,
+    1.029
+   ],
+   "ms": 320
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Hit the candle thin and the candle lit",
+   "solved": true,
+   "by": "forecast",
+   "tries": 35,
+   "passed": 1,
+   "vel": [
+    5.567,
+    8,
+    1.982
+   ],
+   "ms": 972
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Finish within 30 cm of the plate food without touching the candle lit",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 2982
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Finish within 15 cm of the plate food",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 3648
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Hit the candle lit within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    3.225,
+    6.336,
+    1.575
+   ],
+   "ms": 94
+  },
+  {
+   "scene": "table_6",
+   "openMs": 426,
+   "moves": 1,
+   "goal": "Stop on the plate food",
+   "solved": true,
+   "by": "forecast",
+   "tries": 61,
+   "passed": 1,
+   "vel": [
+    0.845,
+    6.352,
+    -1.073
+   ],
+   "ms": 1918
+  },
+  {
+   "scene": "table_7",
+   "openMs": 661,
+   "moves": 3,
+   "goal": "Finish within 15 cm of the bottle green",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 7678
+  },
+  {
+   "scene": "table_7",
+   "openMs": 661,
+   "moves": 3,
+   "goal": "Hit the bottle green within 1 second",
+   "solved": true,
+   "by": "forecast",
+   "tries": 1,
+   "passed": 1,
+   "vel": [
+    -1.483,
+    7.073,
+    -1.29
+   ],
+   "ms": 329
+  },
+  {
+   "scene": "table_7",
+   "openMs": 661,
+   "moves": 3,
+   "goal": "Stop on the bottle green",
+   "solved": false,
+   "by": "forecast",
+   "tries": 128,
+   "passed": 0,
+   "why": "no launch worked",
+   "ms": 10000
+  }
+ ]
+}
