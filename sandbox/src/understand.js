@@ -157,13 +157,12 @@ function assemble(list) {
     const stem = legs.length === 1 && s[0] * s[2] > 4 * size(legs[0])[0] * size(legs[0])[2] && !tippy(top)
     if (legs.length > 1 || stem) legs.forEach(l => join(l, top))
     // Short feet and side panels carry a slab too: equally high, small beside it, and none can hold it alone.
-    const feet = on.filter(([a]) => a === top).map(([, b]) => b).filter(b => size(b)[0] * size(b)[2] < .12 * s[0] * s[2])
-    const alone = f => [0, 2].every(k => { const c = (top.box.min.getComponent(k) + top.box.max.getComponent(k)) / 2; return c > f.box.min.getComponent(k) && c < f.box.max.getComponent(k) })
-    // Bumps on one thing below are not feet.
-    if (feet.length > 1 && new Set(feet.map(root)).size === feet.length && !feet.some(alone) && Math.max(...feet.map(f => f.box.max.y)) - Math.min(...feet.map(f => f.box.max.y)) < 2 * eps) feet.forEach(f => join(f, top))
-    // Something that would fall over by itself, such as a chair back, belongs to what it stands on.
-    const under = on.filter(([a]) => a === top)
-    if (tippy(top) && under.length === 1) join(top, under[0][1])
+    const feet = new Map()
+    for (const [a, b] of on) if (a === top) { const r = root(b), f = feet.get(r) ?? feet.set(r, new T.Box3()).get(r); f.union(b.box) }
+    // Bumps on one thing below are not feet: each foot is a thing of its own so far, such as a trestle.
+    const each = [...feet].filter(([, f]) => { const q = sides(f); return q[0] * q[2] < .12 * s[0] * s[2] }), tops = each.map(([, f]) => f.max.y)
+    const alone = f => [0, 2].every(k => { const c = (top.box.min.getComponent(k) + top.box.max.getComponent(k)) / 2; return c > f.min.getComponent(k) && c < f.max.getComponent(k) })
+    if (each.length > 1 && !each.some(([, f]) => alone(f)) && Math.max(...tops) - Math.min(...tops) < 2 * eps) each.forEach(([r]) => join(r, top))
   }
   // A part that touches nothing but sits in or around another, such as a lampshade, belongs to it.
   const touched = new Set(met.flat())
@@ -179,9 +178,24 @@ function assemble(list) {
     }
     if (best) join(m, best.o)
   }
-  const groups = new Map()
-  for (const m of loose) { const r = root(m); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m) }
-  return [...[...frame].map(m => ({ meshes: [m], frame: true })), ...[...groups.values()].map(meshes => ({ meshes }))]
+  const whole = () => { const g = new Map(); for (const m of loose) { const r = root(m); if (!g.has(r)) g.set(r, []); g.get(r).push(m) } return [...g.values()] }
+  // Something that would fall over by itself, such as a chair back, belongs to what it stands on. A sign on two
+  // thin posts stands, so this asks about the whole and not about each post.
+  for (const g of whole()) {
+    const under = new Set(on.filter(([a, b]) => g.includes(a) && root(b) !== root(g[0])).map(([, b]) => root(b)))
+    if (under.size === 1 && tippy({ box: g.reduce((b, m) => b.union(m.box), new T.Box3()) })) join(g[0], [...under][0])
+  }
+  // Nothing hangs in the air. A top that touches neither the floor nor anything below it, such as a cloth over
+  // trestles, is carried by what reaches up to it.
+  for (const g of whole()) {
+    const box = g.reduce((b, m) => b.union(m.box), new T.Box3()), s = sides(box), long = Math.max(...s)
+    if (box.min.y < all.min.y + .02 * S[1] + 2 * eps || on.some(([a, b]) => g.includes(a) && !g.includes(b)) || g.some(m => [...frame].some(f => contact(m, f, eps)))) continue
+    const below = loose.filter(o => !g.includes(o) && o.box.min.y < box.min.y - eps && o.box.max.y < box.max.y + eps && o.box.max.y > box.min.y + 2 * eps && [0, 2].every(k => { const c = (o.box.min.getComponent(k) + o.box.max.getComponent(k)) / 2; return c > box.min.getComponent(k) - eps && c < box.max.getComponent(k) + eps }))
+    const high = Math.max(...below.map(o => o.box.max.y))
+    below.filter(o => o.box.max.y > high - .03 * long).forEach(o => join(o, g[0]))
+  }
+  const groups = whole()
+  return [...[...frame].map(m => ({ meshes: [m], frame: true })), ...groups.map(meshes => ({ meshes }))]
 }
 
 // One product modelled in several parts, such as a chair with its fabric, legs and label: nothing in it is

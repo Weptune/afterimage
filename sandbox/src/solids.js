@@ -153,6 +153,45 @@ export function lighter({ vertices, indices, size }) {
   return out
 }
 
+// Triangles that share corners belong together. People model a fence as separate planks, and those are better
+// pieces than any cut through the whole fence.
+function islandsOf(tris, eps) {
+  const id = new Map(), up = [], root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i }
+  const of = tris.map(t => {
+    const c = t.map(p => { const k = p.map(v => Math.round(v / eps)).join(); if (!id.has(k)) { id.set(k, up.length); up.push(up.length) } return id.get(k) })
+    up[root(c[1])] = root(c[0]); up[root(c[2])] = root(c[0]); return c[0]
+  })
+  const out = new Map()
+  tris.forEach((t, i) => { const r = root(of[i]); if (!out.has(r)) out.set(r, []); out.get(r).push(t) })
+  return [...out.values()]
+}
+// Joins those parts, always the two that together enclose the least extra space, until few enough are left.
+// Null when much of the model is loose flat faces, which enclose nothing by themselves.
+function parted(tris, long, most, points) {
+  const isles = islandsOf(tris, 1e-4 * long)
+  if (isles.length < 2 || isles.length > 600) return null
+  const area = polys => polys.reduce((n, [a, b, c]) => n + Math.hypot((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), 0)
+  const part = (polys, corners) => { const hull = hullOf(corners); return hull && { polys, hull, volume: heft(hull).volume, lo: [0, 1, 2].map(k => Math.min(...hull.corners.map(c => c.getComponent(k)))), hi: [0, 1, 2].map(k => Math.max(...hull.corners.map(c => c.getComponent(k)))) } }
+  let parts = [], flat = 0
+  for (const polys of isles) { const q = part(polys, points(polys)); if (q && q.volume > 1e-9 * long ** 3) parts.push(q); else flat += area(polys) }
+  if (parts.length < 2 || flat > .03 * area(tris)) return null
+  const gap = (a, b) => Math.hypot(...[0, 1, 2].map(k => Math.max(0, a.lo[k] - b.hi[k], b.lo[k] - a.hi[k])))
+  const both = (a, b) => { const q = part(null, [...a.hull.corners, ...b.hull.corners]); return q && { a, b, q, extra: q.volume - a.volume - b.volume } }
+  const near = (a, n) => parts.filter(b => b !== a).map(b => [gap(a, b), b]).sort((x, y) => x[0] - y[0]).slice(0, n).map(x => x[1])
+  const merge = m => { m.q.polys = [...m.a.polys, ...m.b.polys]; parts = parts.filter(x => x !== m.a && x !== m.b); parts.push(m.q); return m.q }
+  while (parts.length > 100) { const a = parts.reduce((m, x) => x.volume < m.volume ? x : m), m = both(a, near(a, 1)[0]); if (!m) return null; merge(m) }
+  let pairs = []; const have = new Set(), number = new Map(), no = x => { if (!number.has(x)) number.set(x, number.size); return number.get(x) }
+  const add = a => { for (const b of near(a, 6)) { const k = [no(a), no(b)].sort((x, y) => x - y).join(); if (have.has(k)) continue; have.add(k); const m = both(a, b); if (m) pairs.push(m) } }
+  parts.forEach(add)
+  const total = parts.reduce((n, x) => n + x.volume, 0)
+  while (parts.length > 1 && pairs.length) {
+    const m = pairs.reduce((x, y) => y.extra < x.extra ? y : x)
+    if (parts.length <= most && m.extra > .002 * total) break
+    const made = merge(m); pairs = pairs.filter(x => x.a !== m.a && x.b !== m.a && x.a !== m.b && x.b !== m.b); add(made)
+  }
+  return parts.length > 1 && parts.length <= most ? parts : null
+}
+
 // vertices and indices as Float32Array and Uint32Array. detail is the share of the shape that may stay
 // wrongly filled in. Returns {pieces: [Float32Array], filled, volume}: filled is that share, and volume an
 // estimate of the solid part in the same units cubed.
@@ -206,8 +245,8 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
   }
   const first = make(tris, open)
   if (!first) return { pieces: [], filled: 0, volume: 0 }
-  const allowed = detail * (kept.surface + kept.inside + first.wrong.length)
-  const done = [first], before = first.wrong.length
+  const allowed = detail * (kept.surface + kept.inside + first.wrong.length), before = first.wrong.length
+  const refine = done => {
   let left = 0 // what no cut can improve
   while (done.length < limit && done.reduce((n, p) => n + p.wrong.length, 0) > allowed) {
     done.sort((a, b) => b.wrong.length - a.wrong.length)
@@ -234,6 +273,12 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
     if (!best) { left += part.wrong.length; part.wrong = []; continue }
     done.splice(0, 1, ...best.kids)
   }
+  return { done, left, solid: done.reduce((n, p) => n + heft(p.hull).volume, 0) }
+  }
+  let { done, left, solid } = refine([first])
+  // The parts it was modelled in, kept when they hug the model more closely.
+  const own = done.length > 1 && parted(tris, long, limit, points), parts = own ? own.map(q => make(q.polys, open)) : [null]
+  if (!parts.includes(null)) { const other = refine(parts); if (other.solid < .97 * solid) ({ done, left } = other) }
   const now = left + done.reduce((n, p) => n + p.wrong.length, 0)
   return {
     pieces: done.map(p => {
