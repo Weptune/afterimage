@@ -275,29 +275,33 @@ const TOOLS = [
   },
   {
     name: 'learn_from_video', title: 'Learn a world from a video', annotations: reads('Learn a world from a video'),
-    description: `Learn from a video of one moving thing, filmed from the side with the camera in one place: thrown, dropped, bouncing, or rolling or sliding down a slope. It follows the thing, works out how it falls, bounces, rolls or grips, tests itself on the second half of the video, and answers what would happen with one thing changed. Only use a path the user gave you. Reading a file needs ffmpeg on this computer; without it, give "points". On a surface you must know how wide the thing is and whether the film is slowed down: ask the user, do not guess. Always tell the user how far off the test was.`,
+    description: `Learn from a video of something moving, filmed from the side with the camera in one place: thrown, dropped, bouncing, rolling or sliding down a slope, swinging on a string, bobbing on a spring, or two things that run into each other on a table or side by side on strings. It follows it, works out how it falls, bounces, rolls, grips or swings and how the weights of two things compare, tests itself on the second half of the video, and answers what would happen with one thing changed. Only use a path the user gave you. Reading a file needs ffmpeg on this computer; without it, give "points". On a surface, a table or a spring you must know how wide the thing is and whether the film is slowed down: ask the user, do not guess. Always tell the user how far off the test was.`,
     inputSchema: obj({
       file: str('Full path of the video, as the user gave it', 1000),
       points: { type: 'array', minItems: 10, maxItems: 3000, description: 'Instead of a file: where the thing is in each picture, [x, y, radius] in pixels with y downwards, or null', items: { type: ['array', 'null'], items: { type: 'number' }, minItems: 3, maxItems: 3 } },
       pictures_per_second: { type: 'number', minimum: 5, maximum: 1000, description: 'With "points"' },
+      second_points: { type: 'array', minItems: 10, maxItems: 3000, description: 'With "points": the same for a second thing', items: { type: ['array', 'null'], items: { type: 'number' }, minItems: 3, maxItems: 3 } },
       thing: { type: 'string', enum: ['ball', 'can', 'block'], description: 'Default ball' },
-      where: { type: 'string', enum: ['in the air', 'on a surface'], description: 'Left out: judged from the path' },
+      where: { type: 'string', enum: ['in the air', 'on a surface', 'on a string', 'on a spring', 'on a table'], description: 'Left out: judged from the path. "on a table" is for two things that run into each other.' },
       width_cm: { type: 'number', minimum: .1, maximum: 1000, description: 'Real width of the thing. Not needed for something that falls freely in a film at normal speed.' },
       slowed_down: { type: 'number', minimum: .1, maximum: 100, description: 'How many times slower than life the film plays: 1 for an ordinary film, 8 for 240 pictures a second shown at 30. Left out: worked out from how things fall, which needs width_cm.' },
       start: { type: 'number', minimum: 0, maximum: 36000, description: 'Seconds. Leave out the part where a hand still holds it.' }, end: { type: 'number', minimum: 0, maximum: 36000 },
       click: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'If it follows the wrong thing: where the right one is, [x, y, second], x and y from 0 to 1 from the top left' },
+      second_click: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'To follow two things, give "click" for the first and this for the second, best in a picture in which they are apart' },
       skip_test: { type: 'boolean', description: 'Skip the test on the second half. What is learned always comes from the whole film.' },
       what_if: { ...obj({
         steeper_deg: { type: 'number', minimum: -80, maximum: 80 }, times_as_fast: { type: 'number', minimum: 0, maximum: 10 }, aimed_higher_deg: { type: 'number', minimum: -180, maximum: 180 },
         inside: { type: 'string', enum: ['solid', 'hollow', 'liquid'] }, bounce: { type: 'number', minimum: 0, maximum: 1 }, grip: { type: 'number', minimum: 0, maximum: 1 }, gravity: { type: 'number', minimum: 0, maximum: 100, description: 'm/s2' },
+        times_as_heavy: { type: 'number', minimum: .01, maximum: 100, description: 'The first thing. On a spring, or when two things meet.' }, string_times_as_long: { type: 'number', minimum: .1, maximum: 5 }, string_breaks_after_s: { type: 'number', minimum: 0, maximum: 60 }, spring_times_as_stiff: { type: 'number', minimum: .05, maximum: 20 },
       }), description: 'One or more changes to compare with the film' },
     }),
-    async call({ file, points, pictures_per_second: fps, thing = 'ball', where, width_cm, slowed_down, start = 0, end, click, skip_test: all, what_if: q }, ctx) {
+    async call({ file, points, pictures_per_second: fps, thing = 'ball', second_points: others, where, width_cm, slowed_down, start = 0, end, click, second_click: second, skip_test: all, what_if: q }, ctx) {
       if (!file === !points) throw Error('Give either "file" or "points".')
       if (points && !fps) throw Error('With "points", give "pictures_per_second" too.')
-      const shape = { ball: 'Ball', can: 'Can', block: 'Box' }[thing], ask = q && Object.keys(q).length ? { tilt: q.steeper_deg, speed: q.times_as_fast, aim: q.aimed_higher_deg, spread: q.inside && { solid: 1, hollow: shape === 'Can' ? 2 : 1.67, liquid: .05 }[q.inside], bounce: q.bounce, grip: q.grip, gravity: q.gravity } : undefined
+      const shape = { ball: 'Ball', can: 'Can', block: 'Box' }[thing], ask = q && Object.keys(q).length ? { tilt: q.steeper_deg, speed: q.times_as_fast, aim: q.aimed_higher_deg, spread: q.inside && { solid: 1, hollow: shape === 'Can' ? 2 : 1.67, liquid: .05 }[q.inside], bounce: q.bounce, grip: q.grip, gravity: q.gravity, heavy: q.times_as_heavy, length: q.string_times_as_long, cut: q.string_breaks_after_s, stiff: q.spring_times_as_stiff } : undefined
       if (ask) for (const k of Object.keys(ask)) if (ask[k] === undefined) delete ask[k]
-      const { result, world: scene } = await run('film', { file, points: points?.map(p => p && { x: p[0], y: p[1], r: p[2] }), fps, start, end, click, test: !all, ask, options: { shape, size: width_cm ? width_cm / 100 : null, slow: slowed_down ?? null, on: where ? (where === 'in the air' ? 'air' : 'surface') : null } }, ctx)
+      if (second && !click) throw Error('With "second_click", give "click" for the first thing too.')
+      const spots = list => list?.map(p => p && { x: p[0], y: p[1], r: p[2] }), { result, world: scene } = await run('film', { file, points: spots(points), others: others ? [spots(others)] : [], fps, start, end, click, second, test: !all, ask, options: { shape, size: width_cm ? width_cm / 100 : null, slow: slowed_down ?? null, on: { 'in the air': 'air', 'on a surface': 'surface', 'on a string': 'swing', 'on a spring': 'spring', 'on a table': 'meet' }[where] ?? null } }, ctx)
       const w = keep({ scene: null, sentence: '', raw: { world: scene, actor: 0 }, ready: false, problems: [{ kind: 'goal', fix: 'This world has no goal. Use learn_from_video again with what_if, or open_in_app.' }], name: scene.name })
       return { world: w.id, ...result, next: 'Tell the user what was learned and how far off the test was. open_in_app gives them the world to play with.' }
     },

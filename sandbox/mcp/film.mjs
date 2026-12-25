@@ -7,7 +7,7 @@ import { watch } from '../src/track.js'
 
 const WIDE = 640, MOST = 900
 const tool = name => process.env[name.toUpperCase() + '_PATH'] || name
-export async function readFilm(file, { start = 0, end = null, click = null } = {}, progress = () => {}) {
+export async function readFilm(file, { start = 0, end = null, click = null, second = null } = {}, progress = () => {}) {
   if (!existsSync(file) || !statSync(file).isFile()) throw Error(`There is no file "${file}".`)
   const p = spawnSync(tool('ffprobe'), ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,avg_frame_rate:stream_side_data=rotation:format=duration', '-of', 'json', file], { encoding: 'utf8', windowsHide: true })
   if (p.error) throw Error('Reading a video needs ffmpeg on this computer, and I cannot find it. Install it, open the video in the Afterimage app instead, or give "points".')
@@ -24,8 +24,8 @@ export async function readFilm(file, { start = 0, end = null, click = null } = {
     })
     const count = Math.floor(statSync(raw).size / size); if (count < 10) throw Error('That part of the video is too short.')
     fd = openSync(raw, 'r'); const frame = i => { const o = new Uint8ClampedArray(size); readSync(fd, o, 0, size, i * size); return o }
-    const got = await watch(frame, count, W, H, { at: click && { i: Math.min(count - 1, Math.max(0, Math.round((click[2] - start) * fps))), x: click[0] * W, y: click[1] * H }, tell: p => progress(Math.round(100 * p), 100) })
+    const seed = c => ({ i: Math.min(count - 1, Math.max(0, Math.round((c[2] - start) * fps))), x: c[0] * W, y: c[1] * H }), got = await watch(frame, count, W, H, { at: click && second ? [seed(click), seed(second)] : click && seed(click), tell: p => progress(Math.round(100 * p), 100) })
     if (!got.points) throw Error('I could not tell what moves in this video. Give "click": where the thing is in one picture.')
-    return { points: got.points, fps, W, H, start }
+    return { points: got.points, others: got.others ?? [], fps, W, H, start }
   } finally { if (fd !== null) closeSync(fd); rmSync(dir, { recursive: true, force: true }) }
 }

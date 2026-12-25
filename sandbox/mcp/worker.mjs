@@ -5,7 +5,7 @@ import { designChange } from '../src/design-search.js'
 import { describe, explain, readRecording, withCause } from '../src/learn.js'
 import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
 import { drawEffects } from '../src/effects.js'
-import { asScene, change as changeFilm, freePart, learnFilm, predict } from '../src/video-world.js'
+import { asScene, change as changeFilm, freePart, kindOf, learnFilm, predictAll } from '../src/video-world.js'
 import { readFilm } from './film.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
@@ -174,13 +174,15 @@ const ops = {
     }) }
   },
 
-  async film({ file, points, fps, start, end, click, options, test, ask }, progress) {
-    const f = file ? await readFilm(file, { start, end, click }, progress) : { points, fps, H: undefined, start: 0 }
-    const range = freePart(f.points), got = learnFilm(f.points, f.fps, range, { ...options, test, bottom: f.H }), { v, test: c } = got
-    const world = asScene(v, got), cm = x => n(100 * x, 1), T = v.times.at(-1), end3 = c => { const t = [T / 2, T], w = c ? changeFilm(v, got, c) : got; return predict(v, w, t).map((q, i) => ({ after_seconds: n(t[i], 2), moved_cm: [cm(q[0] - v.path[0][0]), cm(q[1] - v.path[0][1])] })) }
+  async film({ file, points, others = [], fps, start, end, click, second, options, test, ask }, progress) {
+    const f = file ? await readFilm(file, { start, end, click, second }, progress) : { points, others, fps, H: undefined, start: 0 }
+    const all = [f.points, ...f.others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))], more = ['swing', 'spring', 'meet'].includes(options.on) || f.others.length || !options.on && kindOf(all, seen)
+    const range = more ? seen : freePart(f.points), got = learnFilm(f.points, f.fps, range, { ...options, others: f.others, test, bottom: f.H }), { v, test: c } = got
+    const world = asScene(v, got), cm = x => n(100 * x, 1), T = v.times.at(-1), end3 = c => { const t = [T / 2, T], w = c ? changeFilm(v, got, c) : got; const each = predictAll(v, w, t).map((track, k) => { const from = (v.paths?.[k] ?? v.path)[0]; return track.map((q, i) => ({ after_seconds: n(t[i], 2), moved_cm: [cm(q[0] - from[0]), cm(q[1] - from[1])] })) }); return each.length > 1 ? { first: each[0], second: each[1] } : each[0] }
     return { world, result: drop({
       followed: `${range[1] - range[0] + 1} pictures, ${n(f.start + range[0] / f.fps, 2)} to ${n(f.start + range[1] / f.fps, 2)} s of the video, ${n(T, 2)} s in reality`, learned: [...v.notes, ...got.says].length ? [...v.notes, ...got.says] : ['Gravity and how it left explain all of it.'],
-      width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: got.vel.slice(0, 2).map(x => n(x)),
+      width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: v.kind ? undefined : got.vel.slice(0, 2).map(x => n(x)),
+      kind: { swing: 'on a string', spring: 'on a spring', meet: 'two things on a table' }[v.kind],
       test: c ? { what: 'Learned from the first half only, then predicted the second half without seeing it', path_still_to_come_cm: cm(c.ahead), off_by_cm_on_average: cm(c.mean), at_most_cm: cm(c.most) } : undefined,
       what_if: ask ? { changed: ask, as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started.' } : undefined,
     }) }

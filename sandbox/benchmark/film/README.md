@@ -91,7 +91,7 @@ taken by hand have not been tested.
 
 ## Strings, springs and things that run into each other
 
-Written before the test films were followed or looked at. `more.mjs` does it.
+Written before the test films were followed or scored. `more.mjs` does it.
 
 **Films.** Morpheus (MIT): a ball on a rod, a weight on a spring, and two steel balls that meet on a ruler. IRIS (CC BY-NC
 4.0): one ball on a string let go at 20, 45 and 90 degrees, and two balls side by side on strings, one or both let go.

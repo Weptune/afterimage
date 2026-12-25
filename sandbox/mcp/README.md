@@ -69,7 +69,7 @@ Write the scene in one sentence and the goal in the next. Your assistant is told
 | `find_flip` | The smallest tested change of gravity, mass, friction, bounce, wind or obstacle position that flips the outcome |
 | `suggest_change` | The reverse of `what_if`: small changes to the world that make a missing launch work, make it more reliable, or stop it. Nothing is applied |
 | `learn_from_recording` | Give it what was measured after a real launch. It works out what is different about the world, such as a wrong weight or a wind, and returns a world with that in it. If several reasons fit, it names the launch that would settle it |
-| `learn_from_video` | Follows one thing in a video from your computer, learns how it falls, bounces, rolls or grips, tests itself on the second half, and answers one what-if question about it. Needs `ffmpeg` |
+| `learn_from_video` | Follows one or two things in a video from your computer, learns how they fall, bounce, roll, grip, swing or knock into each other, tests itself on the second half, and answers one what-if question about it. Needs `ffmpeg` |
 | `open_in_app` | Writes a page and a small `.afterimage` file to the `Afterimage` folder in your home folder |
 
 The reference texts are also available as resources: `afterimage://scene`, `afterimage://claims`, `afterimage://goal-checks` and `afterimage://mechanisms`.

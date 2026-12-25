@@ -227,11 +227,13 @@ export function filmWorld(tracks, fps, [from, to], kind, { size = null, slow = n
     notes.push(touch !== null ? 'They run into each other.' : 'They do not touch in this part.')
   }
   // What the first knock tells: how heavy each is, and how well they bounce off each other.
-  if (two && touch !== null) { cause.push({ kind: 'weight', on: 1, p: [Math.log(1)] }, { kind: 'knock', p: [.8] }) }
+  if (two && touch !== null) { cause.push({ kind: 'weight', on: 1, p: [Math.log(1)] }, { kind: 'knock', p: [.8] }, ...kind === 'swing' ? [{ kind: 'reach', p: [0] }] : []) }
   const times = frames.map(i => (i - from) / rate), paths = tracks.map((t, n) => frames.map(i => t[i] ? there(t[i], n) : null)), cut = end - from + 1
   clip = { own: true, times: times.slice(1, cut), bodies: tracks.map((_, n) => n), tracks: paths.map(p => p.slice(1, cut)), noise: Math.max(.0004, .45 / px, .02 * r[0] / px) }
   return { kind, count: tracks.length, world, clip, cause, times, paths, path: paths[0], frames, px, rate, slow, size: 2 * r[0] / px, r, notes, view, straight: false, slope: null, hits: [], sway: [], learned: cut, touch, two, ...more }
 }
+// How near their middles come before they touch. An edge in a film is not sharp enough to say.
+KINDS.reach = { title: 'How large they are', step: [.03], lo: [-.2], hi: [.2], words: () => '', put: (w, [k]) => w.items.forEach((o, i) => { if (o.dynamic) w.items[i] = { ...o, size: o.size.map(v => v * Math.exp(k)) } }) }
 KINDS.knock = { title: 'How well they bounce off each other', step: [.06], lo: [0], hi: [1], put: (w, [b]) => w.items.forEach((o, i) => { if (o.dynamic) w.items[i] = { ...o, bounce: b } }), words: ([b]) => `They keep ${say(100 * b, 0)}% of their speed when they knock into each other.` }
 
 // Where a place in the world is in the picture. `n` is which of the two things it is.
@@ -244,7 +246,7 @@ export function placeIn({ type, x, y, tilt, high, px, side }, [a, b], n = 0) {
 
 // ---------- learning ----------
 
-export function learnMore(v, { tell = () => {} } = {}) {
+export function learnMore(v, { tell = () => {}, known = null } = {}) {
   const runner = new Runner(new Map()), sigma = Math.max(.0006, v.clip.noise)
   // Two that keep knocking into each other for long soon tell nothing new, and every try has to run through all of it.
   const enough = v.two && v.kind === 'swing' ? Math.max(40, v.clip.times.findIndex(t => t > 6.5)) : Infinity, some = enough > 40 && enough < v.clip.times.length ? { ...v.clip, times: v.clip.times.slice(0, enough), tracks: v.clip.tracks.map(t => t.slice(0, enough)) } : v.clip
@@ -256,10 +258,12 @@ export function learnMore(v, { tell = () => {} } = {}) {
   if (v.touch === null) { best = fit(v.cause, T > 90 ? .4 : 1, 8, ['slows', 'pull']); best = fit(best.cause, 1, 12); best = feel(ctx, best) }
   else {
     // Before the first knock nothing says how heavy they are. Try a few guesses just after it, and go on with the best.
-    const before = fit(v.cause, first * .97, 10, ['slows', 'pull', 'weight', 'knock', ...first * T < 40 ? ['rolls'] : []]).cause, short = Math.min(1, first + Math.max(.12, 14 / T)), tries = []
+    const before = fit(v.cause, first * .97, 10, ['slows', 'pull', 'weight', 'knock', 'reach', ...first * T < 40 ? ['rolls'] : []]).cause, short = Math.min(1, first + Math.max(.12, 14 / T)), tries = []
     for (const k of [0, -1, 1]) for (const b of [.85, .4]) { tell({ part: .3 * tries.length / 6 }); tries.push(fit(before.map(c => c.kind === 'weight' ? { ...c, p: [k] } : c.kind === 'knock' ? { ...c, p: [b] } : c), short, 7, ['slows', 'pull'])) }
     tries.sort((a, b) => a.cost - b.cost)
-    for (const [i, t] of tries.slice(0, 2).entries()) { let c = t.cause; for (const share of [.3, .5, .75].filter(s => s > short * 1.15)) { tell({ part: .3 + .7 * (i + share) / 2 }); c = fit(c, share, 6, share < .5 ? ['slows', 'pull'] : []).cause } const got = fit(c, 1, 10); if (!best || got.cost < best.cost) best = got; if (best.cost < 1.5 * n) break }
+    // What fitted the first half is a good place to start from.
+    if (known && known.length === v.cause.length) best = feel(ctx, fit(v.cause.map((c, i) => ({ ...c, p: known[i].p })), 1, 12))
+    if (!best || best.cost > 1.5 * n) for (const [i, t] of tries.slice(0, best ? 1 : 2).entries()) { let c = t.cause; for (const share of [.3, .5, .75].filter(s => s > short * 1.15)) { tell({ part: .3 + .7 * (i + share) / 2 }); c = fit(c, share, 6, share < .5 ? ['slows', 'pull'] : []).cause } const got = fit(c, 1, 10); if (!best || got.cost < best.cost) best = got; if (best.cost < 1.5 * n) break }
     best = feel(ctx, best)
   }
   const world = withCause(v.world, best.cause, 0), says = [], w = world.items; grow(v, world)
@@ -286,7 +290,7 @@ export function learnFilmMore(tracks, fps, range, kind, { test = true, tell, ...
     v.paths.forEach((path, n) => { const late = path.slice(v.learned), before = path.slice(0, v.learned).findLast(Boolean); let last = before, far = 0; late.forEach((q, i) => { if (!q) return; const m = p[n][v.learned + i - 1]; off.push(Math.hypot(q[0] - m[0], q[1] - m[1])); if (last) far += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q }); ahead.push(far) })
     if (off.length) check = { v, got, mean: mean(off), most: Math.max(...off), ahead: Math.max(...ahead) }
   }
-  const v = filmWorld(tracks, fps, range, kind, options); return { v, ...learnMore(v, { tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }), test: check }
+  const v = filmWorld(tracks, fps, range, kind, options); return { v, ...learnMore(v, { known: check?.got.cause, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }), test: check }
 }
 // What if: a longer string, another weight, the Moon, a string that breaks after `cut` seconds.
 export function changeMore(v, learned, { length, gravity, heavy, stiff, speed, bounce, cut } = {}) {

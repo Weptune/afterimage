@@ -31,7 +31,7 @@ for (const f of films) {
     const got = learnMore(v), now = errors(v, runMore(v, got.world)), scale = v.wide ?? 1
     row.ahead = Math.max(...v.paths.map(p => { const s = p.slice(v.learned).filter(Boolean); return s.slice(1).reduce((n, q, i) => n + dist(q, s[i]), 0) }))
     Object.assign(row, { frames: v.frames.length, learned: mean(now), most: Math.max(...now), before: mean(was) * scale, again: again && again * scale, seconds: v.times.at(-1) - v.times[v.learned - 1] })
-    const all = filmWorld(d.tracks, d.fps, d.range, d.kind, o), full = learnMore(all); whole[f.name] = { v: all, got: full, d, o }
+    const all = filmWorld(d.tracks, d.fps, d.range, d.kind, o), full = learnMore(all, { known: got.cause }); whole[f.name] = { v: all, got: full, d, o }
     Object.assign(row, { strings: all.hang?.map(h => h.length), truth: string, slow: all.slow, swings: all.swings, ratio: all.two && full.cause.some(c => c.kind === 'weight') ? full.world.items[0].mass / full.world.items[1].mass : null, bounce: full.world.items[0].bounce, fit: full.off, says: full.says })
   } catch (e) { row.failed = e.message }
   const r = row; console.log(r.failed ? `${r.name}: FAILED ${r.failed}` : `${r.name}: ${r.kind}, ${r.seconds.toFixed(1)} s and ${(100 * r.ahead).toFixed(0)} cm ahead | off ${mm(r.learned)} mm, most ${mm(r.most)}, before learning ${mm(r.before)}${r.again ? `, last swing again ${mm(r.again)}` : ''}${r.strings ? ` | strings ${r.strings.map(s => (100 * s).toFixed(1)).join(' ')} cm` : ''}${r.ratio ? ` | first/second weight ${r.ratio.toFixed(2)}, bounce ${r.bounce.toFixed(2)}` : ''}`)
@@ -42,7 +42,7 @@ function carry(A, B, { swap = false } = {}) {
   const from = A.got.world, { d, o } = B, v = filmWorld(d.tracks, d.fps, d.range, d.kind, o), world = structuredClone(v.world), two = v.paths.length > 1
   const pick = n => A.v.paths.length > 1 ? from.items[swap ? 1 - n : n] : from.items[0], hung = v.kind === 'swing'
   if (hung) { const L = n => from.systems.links[A.v.paths.length > 1 && swap ? 1 - n : A.v.paths.length > 1 ? n : 0].length; world.systems.links.forEach((l, n) => { l.length = L(n) }); v.cause[0].data = { hang: v.hang.map((h, n) => ({ ...h, length: L(n) })) } }
-  for (let n = 0; n < v.paths.length; n++) { const p = pick(n); world.items[n].mass = p.mass; world.items[n].bounce = p.bounce; if (!hung) world.items[n].size = p.size }
+  for (let n = 0; n < v.paths.length; n++) { const p = pick(n); world.items[n].mass = p.mass; world.items[n].bounce = p.bounce; world.items[n].size = p.size }
   world.systems.pushes = from.systems.pushes.map((p, k) => p.only ? { ...p, only: [world.items[swap ? 1 - k : k].id] } : p)
   // For things on strings everything is compared as places on the arc of film A's string.
   const seen = v.paths.map((path, n) => path.map(q => { if (!q || !hung) return q; const h = v.hang[n], a = Math.atan2(q[0] - h.hook[0], h.hook[1] - q[1]), L = world.systems.links[n].length; return [h.hook[0] + L * Math.sin(a), h.hook[1] - L * Math.cos(a), 0] }))

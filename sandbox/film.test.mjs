@@ -1,12 +1,14 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|panel ...]
+// Usage: node film.test.mjs [track|world|strings|panel ...]
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { initPhysics } from './src/physics.js'
 import { Runner } from './src/learn.js'
 import { make } from './src/world.js'
-import { asScene, change, freePart, learnFilm, predict } from './src/video-world.js'
+import { asScene, change, freePart, kindOf, learnFilm, predict, predictAll } from './src/video-world.js'
 import { watch } from './src/track.js'
+import { chase } from './src/chase.js'
+import { emptySystems } from './src/systems.js'
 import { serialize, deserialize, validate } from './src/document.js'
 import { openBrowser, out } from './test-env.mjs'
 
@@ -70,6 +72,51 @@ if (want('world')) {
   // Where only the person can know something, it says so.
   assert.throws(() => learn(roll(1), 30, { on: 'surface', shape: 'Can' }), /How wide/); assert.throws(() => freePart([null, null]), /anything moving/)
   console.log('world: ok')
+}
+
+if (want('strings')) {
+  // Worlds whose answer is known: what a camera would see of them, in pixels.
+  const see = (world, { fps = 60, seconds = 5, slow = 1, px = 500, noise = .15, tilt = 0 } = {}) => {
+    const n = Math.floor(seconds * fps * slow), times = Array.from({ length: n - 1 }, (_, i) => (i + 1) / fps / slow), who = world.items.map((o, i) => o.dynamic ? i : -1).filter(i => i >= 0), t = new Runner(none).run(world, { own: true, times, bodies: who, tracks: [] }), c = Math.cos(tilt), q = Math.sin(tilt)
+    return who.map((k, i) => [world.items[k].pos, ...t[i]].map(p => { const x = p[0] * px, y = -p[1] * px; return { x: 320 + c * x - q * y + shake(noise), y: 40 + q * x + c * y + shake(noise), r: world.items[k].size[0] / 2 * px } }))
+  }
+  const ball = (pos, size, mass, more = {}) => make('Ball', pos, { size: [size, size, size], mass, bounce: .7, friction: .2, drag: 0, ...more }), rub = (slow, dry = 0) => [{ id: 'air', spots: [], reach: 1, slow, rub: dry }]
+  const hang = (list, slow = .1) => { const items = list.map(({ x = 0, angle, L, size = .07, mass = .1, v = 0 }) => ball([x + L * Math.sin(angle), -L * Math.cos(angle), 0], size, mass, { vel: [v * Math.cos(angle), v * Math.sin(angle), 0] })), hooks = list.map(({ x = 0 }) => make('Box', [x, 0, 0], { size: [.01, .01, .01], dynamic: false })); return { name: 'h', gravity: 9.81, floor: false, items: [...items, ...hooks], systems: { ...emptySystems(), pushes: rub(slow), links: list.map((h, n) => ({ id: 's' + n, type: 'rope', a: hooks[n].id, b: items[n].id, anchorA: [0, 0, 0], anchorB: [0, 0, 0], length: h.L })) } } }
+  const go = ([a, ...others], fps, o) => learnFilm(a, fps, [0, a.length - 1], { ...o, others })
+
+  // One on a string. Its length comes out without being told anything, even when the camera is held a little askew.
+  const one = go(see(hang([{ angle: -.8, L: .42 }]), { tilt: .03 }), 60, { slow: 1 }); assert.equal(one.v.kind, 'swing'); near(one.v.hang[0].length, .42, .006, 'Length of the string'); assert(one.test.mean < .004, `The unseen half is off by ${one.test.mean} m`)
+  // Told its width instead, it finds the slow motion.
+  near(go(see(hang([{ angle: .6, L: .3 }]), { fps: 30, slow: 8, seconds: 2 }), 30, { size: .07 }).v.slow, 8, .2, 'Slow motion')
+  // A string twice as long, or on the Moon: the same as filming that.
+  const longer = predict(one.v, change(one.v, one, { length: 2 })), real = new Runner(none).run(hang([{ angle: -.8, L: .84 }]), { own: true, times: one.v.times.slice(1), bodies: [0], tracks: [] })[0], base = one.v.hang[0].hook
+  near(longer[120][0] - base[0], real[120][0], .03, 'A longer string'); const cut = predict(one.v, change(one.v, one, { cut: .5 })); assert(cut.at(-1)[1] < .1 && Math.hypot(cut.at(-1)[0] - base[0], cut.at(-1)[1] - base[1]) > .43, 'When the string breaks it falls to the floor')
+
+  // Two side by side that knock into each other: how the weights compare and how well they bounce.
+  for (const [mass, bounce] of [[.1, .7], [.25, .5]]) {
+    const w = hang([{ x: -.036, angle: -.7, L: .45 }, { x: .036, angle: 0, L: .45, mass }]); w.items.slice(0, 2).forEach(o => { o.bounce = bounce })
+    const got = go(see(w), 60, { slow: 1 }), [a, b] = got.world.items; near(b.mass / a.mass, mass / .1, .12 * mass / .1, 'Second over first weight'); near(a.bounce, bounce, .06, 'How well they bounce'); assert(got.test.mean < .008, `Two on strings, unseen half off by ${got.test.mean} m`)
+    assert.match(got.says.join(' '), mass === .1 ? /equally heavy/ : /Ball 2 is 2\.\d times as heavy/); validate(asScene(got.v, got), none)
+  }
+  // The same on a table, where only a person can say how large things are.
+  const table = (m, v) => ({ name: 't', gravity: 9.81, floor: false, items: [ball([0, .01, 0], .02, .1, { vel: [v, 0, 0], spin: [0, 0, -v / .01], bounce: .8, friction: .15 }), ball([.12, .01, 0], .02, m, { bounce: .8, friction: .15 }), make('Box', [0, -.01, 0], { size: [3, .02, .2], dynamic: false, bounce: 0, friction: .15 })], systems: { ...emptySystems(), pushes: rub(0, .05) } })
+  const met = see(table(.3, .35), { fps: 30, slow: 8, seconds: 1.1, px: 1500 }), hit = go(met, 30, { size: .02, slow: 8 }); assert.equal(hit.v.kind, 'meet'); near(hit.world.items[1].mass / hit.world.items[0].mass, 3, .45, 'Weights on the table'); assert(hit.off < .001)
+  assert.throws(() => go(met, 30, { slow: 8 }), /How wide/)
+  const swapped = predictAll(hit.v, change(hit.v, hit, { heavy: 9 })), as = predictAll(hit.v, hit); assert(swapped[0].at(-1)[0] > as[0].at(-1)[0] + .03 && swapped[1].at(-1)[0] > as[1].at(-1)[0] + .02, 'A heavier first ball goes on, and pushes harder')
+
+  // On a spring: how fast it bobs, and that a heavier one bobs slower.
+  const hook = make('Box', [0, 0, 0], { size: [.02, .02, .02], dynamic: false }), weight = make('Box', [0, -.17, 0], { size: [.03, .03, .03], mass: .2, drag: 0 }), spring = { name: 's', gravity: 9.81, floor: false, items: [weight, hook], systems: { ...emptySystems(), pushes: rub(.2), links: [{ id: 'l', type: 'spring', a: hook.id, b: weight.id, anchorA: [0, 0, 0], anchorB: [0, 0, 0], restLength: .1, stiffness: 60 }] } }
+  const bob = go(see(spring, { px: 900, seconds: 3 }), 60, { size: .03, slow: 1, shape: 'Box' }); assert.equal(bob.v.kind, 'spring'); near(bob.v.swings, Math.sqrt(60 / .2) / 2 / Math.PI, .03, 'Times a second'); assert(bob.test.mean < .002)
+  const turnsIn = p => { let n = 0; for (let i = 2; i < p.length; i++) if ((p[i][1] - p[i - 1][1]) * (p[i - 1][1] - p[i - 2][1]) < 0) n++; return n }; near(turnsIn(predict(bob.v, change(bob.v, bob, { heavy: 4 }))) / turnsIn(predict(bob.v, bob)), .5, .12, 'Four times as heavy bobs half as often')
+  // A ball that bounces is not on a spring, and one that rolls is not on a string.
+  for (const [w, v, spin] of [[bouncer(.8), [.2, 0, 0], false], [ramp('Cylinder', 1), down(.3), true]]) { const p = filmed(w, v, { spin }); assert.equal(kindOf([p], [0, p.length - 1]), null) }
+
+  // Pictures: two balls that touch, one of them still at first, and a striped block that would slip along its stripes.
+  const W = 320, H = 200, n = 50, a = i => [40 + 3.1 * Math.min(i, 30) + .4 * Math.max(0, i - 30), 100], b = i => [157 + 2.6 * Math.max(0, i - 30), 100], c = i => [250, 100 + 22 * Math.sin(.35 * i)]
+  const picture = i => { const f = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = [170, 165, 150].map(q => q + 12 * Math.sin(.11 * x) + shake(2)); for (const [at, r, col] of [[a(i), 12, [40, 50, 110]], [b(i), 12, [120, 170, 180]]]) { const on = Math.min(1, Math.max(0, r + .5 - Math.hypot(x - at[0], y - at[1]))); v = v.map((q, k) => q * (1 - on) + col[k] * on) } const [p, q] = c(i); if (Math.abs(x - p) < 11 && Math.abs(y - q) < 16) v = [0, 0, 0].map(() => 110 + 90 * Math.sin(1.1 * (x - p))); f.set([...v, 255], 4 * (y * W + x)) } return f }
+  const two = await chase(picture, n, W, H, [{ i: 5, x: a(5)[0] + 3, y: 102 }, { i: 5, x: 154, y: 98 }]); for (const [t, at] of [[two[0], a], [two[1], b]]) { near(t.size, 12, 1.6, 'Radius'); for (let i = 0; i < n; i++) assert(t.points[i] && Math.hypot(t.points[i].x - at(i)[0], t.points[i].y - at(i)[1]) < 2, `Lost at ${i}`) }
+  const [stripes] = await chase(picture, n, W, H, [{ i: 0, x: 250, y: 100, r: 9 }]), slid = stripes.points.map((p, i) => p ? Math.abs(p.y - c(i)[1]) : 99).sort((a, b) => a - b); assert(slid[Math.floor(.9 * n)] < 1.5, `The stripes slip by ${slid[Math.floor(.9 * n)]} pixels`)
+  console.log('strings: ok')
 }
 
 if (want('track')) {
