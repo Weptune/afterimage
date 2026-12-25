@@ -66,6 +66,13 @@ try{
   await p.click('#foundClose')
   await p.click('#explore')
   assert.match(await p.$eval('#actor',s=>s.selectedOptions[0].textContent),/^Ball/)
+  // Nor does selecting the chair to change its weight.
+  await p.click('#exitLab')
+  await p.fill('#editorGoal','Knock over the chair')
+  await p.locator('#scene >> text=/^Chair$/').first().click().catch(()=>p.getByText('Chair',{exact:true}).first().click())
+  assert.equal(await p.inputValue('#name'),'Chair')
+  await p.click('#explore')
+  assert.match(await p.$eval('#actor',s=>s.selectedOptions[0].textContent),/^Ball/)
   assert.deepEqual(errors,[])
 }finally{await browser.close()}
 console.log('Opening a model passed')

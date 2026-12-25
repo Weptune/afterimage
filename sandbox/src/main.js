@@ -25,6 +25,7 @@ import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
 import { importers } from './importers.js'
 import { ROLL } from './solids.js'
+import { compileScenario } from './scenario.js'
 import { ballFor, correct, foundIn, ideas, report, thrower } from './opened.js'
 import { serializeWorld } from './interchange.js'
 import { $, icon, toast, dialog, escape, num, inspector, clamp, normalize } from './ui.js'
@@ -779,6 +780,13 @@ function explore(){
     if(ball){addBall(ball);toast('Added a ball to throw. Select another object first to launch that instead.')}
   }
   if(!world.items.some(i=>i.dynamic))return toast('Add a ball or make an object dynamic before exploring.')
+  // Selecting the king to change its weight does not mean throwing it. The goal says what is thrown at.
+  const ball=foundIn(world)&&thrower(world,app.assets),at=world.items.findIndex(i=>i.id===selected)
+  if(ball&&ball.id!==selected&&at>=0){
+    const names=actor=>{try{return compileScenario($('editorGoal').value,{engine:'rapier',world,actor}).goal.rules.some(r=>[r.target,r.subject,...(r.targets??[]),...(r.subjects??[])].includes(at))}catch{return null}}
+    const about=names(at)!==false&&names(world.items.indexOf(ball))
+    if(about||!world.items[at].dynamic)selected=ball.id
+  }
   const id=selected
   explorer=new Explorer(app,world,id,launch=>{
     $('editorGoal').value=$('goalText').value
