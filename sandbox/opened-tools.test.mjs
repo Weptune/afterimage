@@ -16,8 +16,16 @@ try{
   await p.click('#confirmImport')
   await p.waitForSelector('[data-idea]',{timeout:90000})
   await p.click('#foundClose')
-  // Find one, in everyday words. The forecast chooses the order.
+  // A goal the forecast alone misses. After 12 tries the two searches take turns.
   await p.click('#explore')
+  await p.fill('#goalText','Knock the mug off the table')
+  await p.click('#firstMode')
+  await p.click('#runBatch')
+  await p.waitForFunction(()=>/^(Verified|Limit reached|Search stopped)/.test(document.querySelector('#runStatus').textContent),null,{timeout:150000})
+  const turns=await p.innerText('#runStatus')
+  assert.match(turns,/^Verified/,turns)
+  assert(+turns.match(/(\d+) \/ 256/)[1]>12,'this goal should need both searches: '+turns)
+  // Find one, in everyday words. The forecast chooses the order.
   await p.fill('#goalText','Get the ball into the bowl')
   assert.match(await p.innerText('#interpretation'),/inside Bowl/i)
   await p.click('#firstMode')

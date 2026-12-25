@@ -427,7 +427,7 @@ export class Explorer {
           this.threw=true
           $('pathHint').textContent='No level push works yet. Trying throws'
         }
-        const rows=this.rows.map(({id,vel,score,trials})=>({id,vel,score:{pass:score.pass&&trials===undefined,loss:score.loss}}))
+        const rows=this.rows.map(({id,vel,hits,score,trials})=>({id,vel,hits,score:{pass:score.pass&&trials===undefined,passed:score.passed,loss:score.loss}}))
         const next=(await pool.order(setup,rows)).slice(0,params.count-this.rows.length)
         if(this.pool!==pool||!next.length)break
         this.planned=next
