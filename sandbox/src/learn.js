@@ -40,6 +40,8 @@ export class Runner {
     try {
       const bodies = handles.map(h => w.getRigidBody(h)), motion = bindMotion(motionRules(world), bodies), dt = w.timestep
       if (clip.launch) leave(bodies[clip.launch.body], clip, world, world.items[clip.launch.body])
+      // A film of several things: each leaves as the world says.
+      if (clip.own) world.items.forEach((o, i) => { if (o.dynamic) { bodies[i].setLinvel({ x: o.vel[0], y: o.vel[1], z: o.vel[2] }, true); if (o.spin) bodies[i].setAngvel({ x: o.spin[0], y: o.spin[1], z: o.spin[2] }, true) } })
       const out = clip.bodies.map(() => []), last = clip.bodies.map(i => at(bodies[i])); let step = 0
       for (const t of clip.times) {
         if (t > until) break
