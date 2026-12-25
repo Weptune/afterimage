@@ -42,8 +42,8 @@ export function glb(nodes,scale=1){
 }
 const file=b=>new File([b],'room.glb')
 export async function open(data,name='room.glb',unit='auto'){
-  const source=await unpack([new File([data],name)],'things'),{entries,found}=placeThings(source,name.split('.').pop(),unit)
+  const source=await unpack([new File([data],name)],'things'),{entries,found}=await placeThings(source,name.split('.').pop(),unit)
   const assets=new Map(entries.map(e=>[e.item.asset,e.asset])),scene={name:'Room',items:entries.map(e=>e.item),floor:true,gravity:9.81}
-  const held=settle(scene,assets)
+  const held=await settle(scene,assets)
   return {scene,assets,found,held}
 }

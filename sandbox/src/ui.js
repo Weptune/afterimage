@@ -94,7 +94,7 @@ function exchangePanel(world){
 export function inspector(world,item,tab,sim){
   $('worldTab').classList.toggle('active',tab==='world')
   $('objectTab').classList.toggle('active',tab==='object')
-  if(tab==='world')return '<section><h3>World settings</h3><label>Scene name<input id="sceneName" maxlength="80" value="'+escape(world.name)+'"></label>'+
+  if(tab==='world')return (world.context?.sources?.some(s=>s.extensions?.placement?.found)?'<section><h3>Opened from a model</h3><p class="note">Sizes, weights and what can move were guessed.</p><button class="outline" id="reviewGuesses">Review the guesses</button></section>':'')+'<section><h3>World settings</h3><label>Scene name<input id="sceneName" maxlength="80" value="'+escape(world.name)+'"></label>'+
     field('Gravity','gravity',world.gravity,'m/s²',-100,100,.01)+
     '<label class="line">Ground plane<input type="checkbox" id="ground" '+(world.floor?'checked':'')+'></label>'+
     '<p class="note">Positive gravity pulls down along Y. Set it to zero for weightless motion.</p></section>'+
@@ -114,7 +114,7 @@ export function inspector(world,item,tab,sim){
     '<input aria-label="Custom color" type="color" value="'+(item.color||'#8a93a3')+'"></div></section>'+
     '<section><h3>Physics</h3><div class="switch"><button id="dynamic" class="'+(item.dynamic?'active':'')+'">'+icon('Box')+'Dynamic</button><button id="fixed" class="'+(!item.dynamic?'active':'')+'">'+icon('Lock')+'Fixed</button></div>'+
     (item.dynamic?field('Mass','mass',item.mass,'kg',.001,10000):'')+slider('Friction','friction',item.friction)+slider('Bounce','bounce',item.bounce)+
-    (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
+    (item.asset?'<label class="line">Collider<select id="box"><option value="mesh">'+(item.pieces?'Real shape':item.dynamic?'Convex hull':'Triangles')+'</option><option value="box" '+(item.box?'selected':'')+'>Box</option></select></label>':'<div class="line">Collider <span>'+collision+'</span></div>')+
     '<label class="line">Show collider<input type="checkbox" id="inspectCollider"></label></section>'+
     (item.dynamic?'<section><h3>Launch</h3>'+vector(item,'vel','Start velocity (m/s)')+vector({spin:item.spin??[0,0,0]},'spin','Angular velocity (rad/s)')+'</section>':'')
 }

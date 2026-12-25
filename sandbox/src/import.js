@@ -9,6 +9,7 @@ import { PLYLoader } from 'three/addons/loaders/PLYLoader.js'
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js'
 import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js'
+import { draco } from './draco.js'
 import { make,shapes } from './world.js'
 
 export const formats=['glb','gltf','obj','fbx','stl','ply','dae','3mf']
@@ -55,12 +56,7 @@ async function parse(files) {
     const text=()=>new TextDecoder().decode(bytes)
     switch(suffix){
       case 'glb':case 'gltf': {
-        const loader=new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
-        try{root=(await loader.parseAsync(bytes,'')).scene}
-        catch(e){
-          if(/DRACOLoader/.test(e?.message))throw Error('This file uses Draco compression, which cannot be opened yet. Export it again with compression turned off.')
-          throw e
-        }
+        root=(await new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(draco).parseAsync(bytes,'')).scene
         break
       }
       case 'obj': {
@@ -171,17 +167,12 @@ export function place(source,mode,unit,origin){
 }
 
 // Place a scene that has been read into things. Returns what was decided with the bodies.
-export function placeThings(source,format,unit){
-  const found=decide(source.parts,format)
-  if(unit!=='auto'&&+unit!==found.unit){
-    const by=(+unit/found.unit)**3
-    for(const t of found.things)t.mass=Math.min(2000,Math.max(.005,t.mass*by))
-    Object.assign(found,{unit:+unit,unitName:null,unitFrom:'your choice',unitSure:true})
-  }
+export async function placeThings(source,format,unit,tick){
+  const found=await decide(source.parts,format,unit,tick)
   const entries=place(source,'world',found.unit,new T.Vector3())
   entries.forEach(({item},i)=>{
     const t=found.things[i]
-    Object.assign(item,{name:t.name,dynamic:t.moves,mass:t.mass,...(t.moves?{pieces:true}:{}),...(t.cavity?{cavity:t.cavity}:{})})
+    Object.assign(item,{name:t.name,dynamic:t.moves,mass:t.mass,...(t.moves?{pieces:true}:{}),...(t.flat?{box:true}:{}),...(t.cavity?{cavity:t.cavity}:{})})
   })
   return {entries,found}
 }

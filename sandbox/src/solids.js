@@ -98,10 +98,10 @@ const fewer = corners => corners.length <= 42 ? corners : [...new Set([...AROUND
   return best
 }))]
 
-// A lighter copy of very detailed scenery, for collisions only.
-export function lighter({ vertices, indices, size }, most = 60000) {
+// A lighter copy of detailed scenery, for collisions only. Anything resting on many tiny triangles is slow.
+export function lighter({ vertices, indices, size }) {
   let out = { vertices, indices }
-  for (const n of [500, 300, 180, 100]) { if (out.indices.length <= most) break; const less = simplify(vertices, indices, Math.max(...size) / n); if (!less.indices.length) break; out = less }
+  for (const [n, most] of [[500, 9000], [300, 15000], [180, 60000], [100, 60000]]) { if (out.indices.length <= most) break; const less = simplify(vertices, indices, Math.max(...size) / n); if (!less.indices.length) break; out = less }
   return out
 }
 
@@ -109,14 +109,14 @@ export function lighter({ vertices, indices, size }, most = 60000) {
 // wrongly filled in. Returns {pieces: [Float32Array], filled, volume}: filled is that share, and volume an
 // estimate of the solid part in the same units cubed.
 export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit = MAX_PIECES } = {}) {
-  if (indices.length > 9e3) {
+  if (indices.length > 6e3) {
     const a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity]
     vertices.forEach((v, i) => { a[i % 3] = Math.min(a[i % 3], v); b[i % 3] = Math.max(b[i % 3], v) })
     const long = Math.max(...b.map((v, k) => v - a[k]))
-    if (long > 0) for (const n of [90, 60, 40]) {
+    if (long > 0) for (const n of [90, 60, 40, 30]) {
       const less = simplify(vertices, indices, long / n)
       if (less.indices.length) ({ vertices, indices } = less)
-      if (indices.length <= 9e3) break
+      if (indices.length <= 6e3) break
     }
   }
   const V = i => [vertices[3 * i], vertices[3 * i + 1], vertices[3 * i + 2]], tris = []
@@ -135,7 +135,16 @@ export function convexPieces(vertices, indices, { detail = .03, grid = 28, limit
     const hull = hullOf(points(polys))
     if (!hull) return null
     // Open cells well inside the hull are space that this piece would wrongly fill.
-    const wrong = near.filter(p => hull.planes.every(([a, b, c, d]) => a * p[0] + b * p[1] + c * p[2] - d < -.3 * h))
+    // Neighbouring points mostly fail at the same plane, so that one is tried first.
+    const P = hull.planes, wrong = [], gap = -.3 * h
+    let last = 0
+    for (const p of near) {
+      const q = P[last]
+      if (q[0] * p[0] + q[1] * p[1] + q[2] * p[2] - q[3] >= gap) continue
+      let k = 0
+      while (k < P.length && P[k][0] * p[0] + P[k][1] * p[1] + P[k][2] * p[2] - P[k][3] < gap) k++
+      if (k === P.length) wrong.push(p); else last = k
+    }
     // A thin sheet across a gap, such as a wall between two table legs, holds no whole cell. Its surface shows it.
     const seen = new Map()
     for (const [a, b, c] of hull.faces) {

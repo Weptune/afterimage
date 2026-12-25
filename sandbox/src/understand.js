@@ -249,14 +249,17 @@ export function unitOf(parts, format, extent) {
 const MOVING = 80
 const tidy = s => { const w = words(s).join(' '), n = String(s).match(/(\d+)\D*$/)?.[1]; return w ? w[0].toUpperCase() + w.slice(1) + (n && +n && +n < 100 ? ' ' + +n : '') : '' }
 // Decide for every part of the file. Sizes are in the file's own units.
-export function decide(parts, format) {
+// unit is metres per unit of the file, or 'auto'. tick(done, total) may pause, so that a page stays alive.
+export async function decide(parts, format, unit = 'auto', tick) {
   const all = new T.Box3()
   for (const p of parts) all.union(new T.Box3().setFromCenterAndSize(p.center, new T.Vector3(...p.size)))
-  const extent = Math.max(...sides(all)), scale = unitOf(parts, format, extent), u = scale.unit, taken = new Map()
+  const extent = Math.max(...sides(all)), scale = unit === 'auto' ? unitOf(parts, format, extent) : { unit: +unit, name: null, from: 'your choice', sure: true }, u = scale.unit, taken = new Map()
   // Many moving things make every run slow. Keep the ones we know, then the smaller ones.
   const first = parts.map((p, i) => ({ i, known: !!kindOf(p.name)?.size, long: Math.max(...p.size) })).sort((a, b) => b.known - a.known || a.long - b.long), rank = [], twins = new Map()
   let room = MOVING
-  const things = first.map(({ i }) => {
+  const things = []
+  for (const { i } of first) {
+    await tick?.(things.length, parts.length)
     const part = parts[i], k = kindOf(part.name), size = part.size.map(v => v * u), long = Math.max(...size), S = sides(all)
     let why = null
     if (parts.length > 1) {
@@ -279,9 +282,10 @@ export function decide(parts, format) {
     const n = taken.get(name) ?? 0; taken.set(name, n + 1)
     if (n) name += ' ' + (n + 1)
     const vol = seen && (closedVolume(part) ?? part.solid.volume) * u ** 3
-    return { name: name.slice(0, 80), known: k?.word ?? null, moves: !why, why, ...(seen?.cavity ? { cavity: seen.cavity } : {}),
-      mass: seen ? Number(Math.min(2000, Math.max(.005, vol * (k?.density ?? 500))).toPrecision(3)) : 1 }
-  })
+    things.push({ name: name.slice(0, 80), known: k?.word ?? null, moves: !why, why, ...(seen?.cavity ? { cavity: seen.cavity } : {}),
+      // Print and stickers lie flat on something. A thin box stands in for them.
+      flat: why === 'too thin to simulate' && long < .5, mass: seen ? Number(Math.min(2000, Math.max(.005, vol * (k?.density ?? 500))).toPrecision(3)) : 1 })
+  }
   first.forEach(({ i }, n) => { rank[i] = things[n] })
   return { unit: u, unitName: scale.name, unitFrom: scale.from, unitSure: scale.sure, things: rank }
 }

@@ -156,3 +156,13 @@ dialog h2{font-size:17px}
  main,header{min-width:740px}body{overflow:auto}
 }
 @media(max-height:720px){header{height:52px}footer{padding:6px 14px}#shapes{margin-top:9px}#inspector section{gap:10px;padding-top:12px;padding-bottom:12px}.bottom{margin-top:4px}}
+
+#guesses summary{cursor:pointer;font-size:13px;font-weight:560}
+#guessForm{display:grid;gap:10px;margin-top:10px}
+#guessForm input[type=number],#guessForm select{height:32px;min-width:0}
+.guessList{max-height:210px;overflow:auto;border:1px solid var(--line,#d9dce5);border-radius:6px}
+.guessList table{width:100%;border-collapse:collapse;font-size:12.5px}
+.guessList th{position:sticky;top:0;background:#fff;text-align:left;font-weight:560;padding:7px 9px}
+.guessList td{padding:4px 9px;border-top:1px solid #eceef3}
+.guessList td input[type=number]{width:84px}
+.guessList input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}

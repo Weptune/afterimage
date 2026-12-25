@@ -45,6 +45,9 @@ export function ideas(scene, actor) {
   return out
 }
 
+// What was decided when this scene was read from a model, if it was.
+export const foundIn = scene => scene.context?.sources?.findLast(s => s.extensions?.placement?.found)?.extensions.placement.found
+
 export function report(scene, found) {
   const move = scene.items.filter(o => o.dynamic), held = new Map(found.held.map(h => [h.name, h.why]))
   const list = (a, n = 8) => a.slice(0, n).join(', ') + (a.length > n ? ' and ' + (a.length - n) + ' more' : '')
@@ -54,4 +57,31 @@ export function report(scene, found) {
   lines.push(found.unitName ? 'Sizes read as ' + found.unitName + ', going by ' + found.unitFrom + '.' + (found.unitSure ? '' : ' That is a guess, so check a size you know.') : 'Sizes set from ' + found.unitFrom + '.')
   lines.push('Weights are estimates from size and name.')
   return lines
+}
+
+// Apply what someone knows about their own scene. size: {id, long} sets the longest side of one thing in
+// metres, and everything else keeps its proportion to it. things: id -> {dynamic, mass}. Returns a new scene.
+export function correct(scene, { size, things = {} } = {}) {
+  const next = structuredClone(scene), one = size && next.items.find(o => o.id === size.id), by = one ? size.long / Math.max(...one.size) : 1
+  if (!(by > 0 && by < 1e5)) throw Error('Give a size above zero.')
+  for (const o of next.items) {
+    const t = things[o.id]
+    if (by !== 1) {
+      o.pos = o.pos.map(v => v * by); o.size = o.size.map(v => v * by)
+      o.mass = Math.min(10000, Math.max(.001, o.mass * by ** 3))
+    }
+    if (!t) continue
+    if (t.mass !== undefined) {
+      if (!(t.mass > 0 && t.mass <= 10000)) throw Error('The weight of ' + o.name + ' must be above 0 and at most 10,000 kg.')
+      o.mass = t.mass
+    }
+    if (t.dynamic !== undefined && t.dynamic !== o.dynamic) { o.dynamic = t.dynamic; if (o.dynamic) { o.pieces = true; delete o.box } }
+  }
+  if (next.items.some(o => o.size.some(v => !(v > 0 && v <= 10000)) || o.pos.some(v => Math.abs(v) > 10000))) throw Error('That size makes the scene too large or too small to simulate.')
+  const found = foundIn(next)
+  if (found) {
+    if (by !== 1) Object.assign(found, { unit: found.unit * by, unitName: null, unitFrom: 'the size you gave for ' + one.name, unitSure: true })
+    found.held = found.held.filter(h => !next.items.find(o => o.name === h.name)?.dynamic)
+  }
+  return next
 }

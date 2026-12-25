@@ -24,7 +24,7 @@ import {openNative} from './mujoco.js'
 import {runtime as nativeRuntime} from './mujoco-package.js'
 import {project} from './interchange.js'
 import { importers } from './importers.js'
-import { ballFor, ideas, report, thrower } from './opened.js'
+import { ballFor, correct, foundIn, ideas, report, thrower } from './opened.js'
 import { serializeWorld } from './interchange.js'
 import { $, icon, toast, dialog, escape, num, inspector, clamp, normalize } from './ui.js'
 import { validate, serialize } from './document.js'
@@ -458,6 +458,7 @@ function inspectorEvents(){
     if(b.id==='delete')remove()
     if(b.id==='exportWorld')save(world,true)
     if(b.id==='connectBodies')connectionDialog()
+    if(b.id==='reviewGuesses'&&!sim){showFound(world,foundIn(world));$('guesses').open=true}
     if(b.dataset.drop)change(()=>{
       world.systems[b.dataset.drop].splice(Number(b.dataset.index),1)
       if(Object.values(world.systems).every(rows=>!rows.length))delete world.systems
@@ -583,6 +584,7 @@ function openFiles(files,point){
   $('confirmImport').onclick=async()=>{
     const file=roots[+$('fileRoot').value]
     const mode=choice,unit=$('units').value,split=mode==='world'&&$('things').checked?'things':$('split').checked
+    let shown=0
     busy=true
     $('error').hidden=true
     for(const b of $('dialogContent').querySelectorAll('button,select,input'))b.disabled=true
@@ -592,7 +594,15 @@ function openFiles(files,point){
       const origin=mode==='world'?new T.Vector3():point||new T.Vector3(app.controls.target.x,
         Math.max(0,new T.Box3().setFromObject(app.group).max.y)+.15,app.controls.target.z)
       const {scene:next,assets}=await importers.open(files,{root:file,mode,unit,split,origin,
-        base:{scene:world,assets:app.assets}})
+        base:{scene:world,assets:app.assets},
+        // Give the page a moment to draw, but not after every small step.
+        onProgress:text=>{
+          const now=performance.now()
+          if(now-shown<120)return
+          shown=now
+          $('confirmImport').textContent=text
+          return new Promise(r=>setTimeout(r,0))
+        }})
       if(!$('modal').open)return
       const first=mode==='world'?0:world.items.length
       const count=next.items.length-first
@@ -607,7 +617,7 @@ function openFiles(files,point){
         commit(before)
         app.fit()
       }
-      const found=next.context?.sources.at(-1)?.extensions?.placement?.found
+      const found=foundIn(next)
       if(mode==='world'&&found)return requestAnimationFrame(()=>showFound(next,found))
       toast('Imported '+count+' '+(count===1?'body':'bodies')+' · Check scale and collision settings')
     }catch(e){
@@ -622,6 +632,18 @@ function openFiles(files,point){
   }
 }
 // Say what was found in a model and offer goals that fit it.
+const longest=o=>Number(Math.max(...o.size).toPrecision(3))
+// The guesses behind a scene read from a model, ready to be corrected.
+function guesses(scene){
+  const known=thrower(scene,app.assets)??scene.items.find(o=>o.dynamic)??scene.items[0]
+  return '<details id="guesses"><summary>Correct my guesses</summary><form id="guessForm">'+
+    '<label class="line">Longest side of<select id="guessThing">'+scene.items.slice(0,300).map(o=>'<option value="'+o.id+'"'+(o===known?' selected':'')+'>'+escape(o.name)+'</option>').join('')+'</select></label>'+
+    '<label class="line">in metres<input id="guessLong" type="number" min="0.001" step="any" required value="'+longest(known)+'"></label>'+
+    '<p class="note">Everything else keeps its proportion to it. Weights change with size.</p>'+
+    '<div class="guessList"><table><thead><tr><th>Thing</th><th>Can move</th><th>Weight, kg</th></tr></thead><tbody>'+
+    scene.items.slice(0,300).map(o=>{const kg=Number(o.mass.toPrecision(3));return '<tr data-thing="'+o.id+'"><td>'+escape(o.name)+'</td><td><input type="checkbox" aria-label="'+escape(o.name)+' can move" data-was="'+(o.dynamic?1:0)+'"'+(o.dynamic?' checked':'')+'></td><td><input type="number" aria-label="Weight of '+escape(o.name)+' in kilograms" min="0.001" max="10000" step="any" required data-was="'+kg+'" value="'+kg+'"></td></tr>'}).join('')+
+    '</tbody></table></div><p class="error" id="guessError" hidden></p><button class="outline" type="submit">Apply</button></form></details>'
+}
 function showFound(scene,found){
   let actor=thrower(scene,app.assets)
   const spare=actor?null:ballFor(scene)
@@ -629,7 +651,23 @@ function showFound(scene,found){
   dialog(scene.name,report(scene,found).map(t=>'<p>'+escape(t)+'</p>').join('')+
     (goals.length?'<h3>Try one</h3>'+goals.map((g,i)=>'<button class="outline" data-idea="'+i+'">'+escape(g)+'</button>').join('')+
       (spare?'<p class="note">Nothing here is easy to throw, so this adds a ball.</p>':''):'')+
+    guesses(scene)+
     '<button class="primary" id="foundClose">Look around</button>')
+  $('guessForm').onsubmit=e=>{
+    e.preventDefault()
+    const things={},long=Number($('guessLong').value),id=$('guessThing').value
+    for(const row of $('guessForm').querySelectorAll('[data-thing]')){
+      const [move,mass]=row.querySelectorAll('input')
+      if(move.checked!==(move.dataset.was==='1'))(things[row.dataset.thing]??={}).dynamic=move.checked
+      if(mass.value!==mass.dataset.was)(things[row.dataset.thing]??={}).mass=Number(mass.value)
+    }
+    try{
+      const was=Math.max(...world.items.find(o=>o.id===id).size),next=correct(world,{things,size:Math.abs(long-Number(was.toPrecision(3)))>1e-9?{id,long}:undefined}),before=world
+      world=next;commit(before);app.fit()
+      showFound(world,foundIn(world))
+    }catch(error){$('guessError').textContent=error.message;$('guessError').hidden=false}
+  }
+  $('guessThing').onchange=()=>{$('guessLong').value=longest(world.items.find(o=>o.id===$('guessThing').value))}
   $('foundClose').onclick=()=>$('modal').close()
   if(actor){selected=actor.id;tab='object';refresh()}
   for(const b of $('dialogContent').querySelectorAll('[data-idea]'))b.onclick=()=>{

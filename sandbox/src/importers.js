@@ -72,12 +72,12 @@ importers.register({
 })
 importers.register({
   id:'mesh',extensions:formats,placement:true,
-  async read(file,companions,{mode='world',unit='1',split=true,origin=new Vector3(),base}){
+  async read(file,companions,{mode='world',unit='1',split=true,origin=new Vector3(),base,onProgress}){
     if(!['world','object'].includes(mode)||unit!=='fit'&&!(unit==='auto'&&split==='things')&&!(Number.isFinite(+unit)&&+unit>0))
       throw Error('Invalid import mode or scale.')
     if(mode==='object'&&!base)throw Error('Adding an object requires a destination scene.')
     const source=await unpack([file,...companions],split)
-    const read=split==='things'&&mode==='world'?placeThings(source,ext(file.name),unit):null
+    const read=split==='things'&&mode==='world'?await placeThings(source,ext(file.name),unit,onProgress&&((n,of)=>onProgress('Looking at thing '+(n+1)+' of '+of+'…'))):null
     const entries=read?.entries??place(source,mode,unit,origin)
     // One added object keeps its real shape, so that a cup can be filled.
     if(mode==='object')for(const {asset,item} of entries)if(item.dynamic){
@@ -89,7 +89,7 @@ importers.register({
     const items=entries.map(e=>e.item)
     for(const {asset,item} of entries)assets.set(item.asset,asset)
     scene.items.push(...items)
-    const found=read&&{unit:read.found.unit,unitName:read.found.unitName,unitFrom:read.found.unitFrom,unitSure:read.found.unitSure,held:settle(scene,assets)}
+    const found=read&&{unit:read.found.unit,unitName:read.found.unitName,unitFrom:read.found.unitFrom,unitSure:read.found.unitSure,held:await settle(scene,assets,onProgress&&(()=>onProgress('Checking what stands still…')))}
     tag(scene,items,ext(file.name),file.name,
       'Mesh transforms baked. Original scripts, animations, joints and physics are omitted.',
       {extensions:{placement:{mode,unit,split,origin:origin.toArray(),...(found?{found}:{})}}})

@@ -51,7 +51,7 @@ export function touching(world, a, b, f) {
 export function collider(item, asset) {
   const [w,h,d] = item.size
   // Scenery of a scene that was read into things. Older worlds keep every triangle.
-  if (asset?.source?.split === 'things' && !item.dynamic && asset.indices.length > 60000) asset = asset.light ??= { size: asset.size, ...lighter(asset) }
+  if (asset?.source?.split === 'things' && !item.dynamic && asset.indices.length > 9000) asset = asset.light ??= { size: asset.size, ...lighter(asset) }
   if (asset) {
     const pts = asset.vertices.slice()
     for (let i=0;i<pts.length;i++) pts[i] *= item.size[i%3]/asset.size[i%3]

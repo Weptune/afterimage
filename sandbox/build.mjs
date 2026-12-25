@@ -39,6 +39,7 @@ const html = read('src/index.html').replace('<!--style-->',()=>'<style>'+css+'\n
   .replace('<!--script-->',()=>'<script>'+script+'</script>')
 const notices = [
   ...['three','@dimforge/rapier3d-compat','lucide','@fontsource-variable/inter'].map(name=>[name,'node_modules/'+name+'/LICENSE']),
+  ['Draco (inside three)','licenses/draco.txt'],
   ['fflate (inside three)','licenses/fflate.txt'],
   ['base64-js (inside @dimforge/rapier3d-compat)','licenses/base64-js.txt'],
   ['half_cheetah.xml from Gymnasium','examples/half_cheetah_sac/GYMNASIUM_LICENSE.txt'],
