@@ -2,7 +2,7 @@
 // broken and hostile input, cancellation, and the page it writes for the app.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -54,7 +54,7 @@ assert.match(hello.instructions, /word for word/)
 s.raw('{"jsonrpc":"2.0","method":"notifications/initialized"}')
 assert.deepEqual((await s.rpc('ping')).result, {})
 const { tools } = (await s.rpc('tools/list')).result
-assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'open_in_app'])
+assert.deepEqual(tools.map(t => t.name), ['get_format', 'build_world', 'open_model', 'check_world', 'find_launch', 'plan_pushes', 'what_if', 'find_flip', 'suggest_change', 'open_in_app'])
 for (const t of tools) assert(t.inputSchema.type === 'object' && t.description && t.call === undefined)
 const about = Object.fromEntries(tools.map(t => [t.name, t.description]))
 assert.match(about.build_world, /exact sentence/i)
@@ -180,6 +180,33 @@ for (let k = 0; k < 40; k++) {
   s.raw(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 'c' + k } }))
 }
 assert((await s.tool('what_if', { world: yes.world, launch: 'L1', change: { kind: 'gravity', value: 1.62 } })).data.outcome)
+
+// ---------- a 3D model from disk ----------
+const { glb, room } = await import('./understand.lib.mjs')
+const model = join(folder, 'My room.glb')
+writeFileSync(model, glb(room().flatMap(([name, l]) => l.length === 1 ? [[name, l[0], null]] : [[name, null, null], ...l.map((g, i) => [name + (i ? '_leg_' + i : '_top'), g, name])])))
+const seen = (await s.tool('open_model', { file: model })).data
+assert.equal(seen.ready, false)
+assert.match(seen.read.join(' '), /I found 9 things\. 5 can move/)
+assert.equal(seen.launched, 'football')
+assert(seen.goals_that_fit.includes('Get the football into the bowl'), seen.goals_that_fit.join())
+assert(seen.parts.some(p => /^mug \| .*hollow, open at the top/.test(p)))
+assert.match((await s.tool('find_launch', { world: seen.world })).text, /not ready/)
+assert.match((await s.tool('open_model', { file: model, goal: 'Paint the bowl blue' })).data.goal_problem, /./)
+const inside = (await s.tool('open_model', { file: model, goal: 'Get the football into the bowl', changes: [{ part: 'mug', kg: .2 }] })).data
+assert(inside.ready && inside.parts.some(p => /^mug .*about 0\.2 kg/.test(p)), JSON.stringify(inside))
+const lob = (await s.tool('find_launch', { world: inside.world })).data
+assert(lob.found, JSON.stringify(lob))
+assert.match(lob.launches[0].result, /works at 120, 240 and 480/)
+const moon = (await s.tool('what_if', { world: inside.world, launch: lob.launches[0].launch, change: { kind: 'gravity', value: 1.62 } })).data
+assert.equal(moon.outcome, 'stops working')
+const kept = (await s.tool('open_in_app', { world: inside.world, launch: lob.launches[0].launch })).data
+assert(kept.world_file, JSON.stringify(kept))
+assert.equal(JSON.parse(readFileSync(kept.world_file, 'utf8')).sources[0].files[0].name, 'My room.glb')
+for (const [file, want] of [['room.glb', /full path/], [join(folder, 'none.glb'), /No file at/], [join(folder, 'x.exe'), /reads \.glb/], [folder + '/', /reads \.glb/]]) assert.match((await s.tool('open_model', { file })).text, want)
+writeFileSync(join(folder, 'bad.glb'), 'not a model')
+assert.match((await s.tool('open_model', { file: join(folder, 'bad.glb') })).text, /not a readable glTF/)
+console.log('A model file opened, was solved, changed and saved')
 
 // ---------- 5. The current, stateless protocol on the same process ----------
 const meta = v => ({ 'io.modelcontextprotocol/protocolVersion': v, 'io.modelcontextprotocol/clientCapabilities': {}, 'io.modelcontextprotocol/clientInfo': { name: 't', version: '1' } })

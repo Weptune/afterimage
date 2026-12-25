@@ -96,7 +96,7 @@ function world(id) {
   if (!w) throw Error(`No world "${id}". The server keeps the last ${KEEP} worlds until it restarts. Call build_world again.`)
   return w
 }
-const forEngine = w => ({ id: w.id, scene: w.scene, sentence: w.sentence })
+const forEngine = w => ({ id: w.id, scene: w.scene, sentence: w.sentence, model: w.model })
 function launchOf(w, ref) {
   if (Array.isArray(ref)) return { velocity: ref }
   const l = w.launches[Number(String(ref).replace(/^L/i, '')) - 1]
@@ -128,6 +128,27 @@ const TOOLS = [
     call: (a, ctx) => buildTool(a, ctx, true),
   },
   {
+    name: 'open_model', title: 'Open a 3D model', annotations: reads('Open a 3D model'),
+    description: `Open a 3D model file from the user's computer (.glb, .gltf, .obj, .stl or .ply) as a world: it finds the separate things in it, decides which can move, and estimates sizes and weights. Only use a path the user gave you. First call it with the file alone, tell the user what was found and that sizes, weights and what can move are guesses, and offer the goals listed. Then call it again with the same file and the user's goal, word for word, to get a world for find_launch, plan_pushes, what_if, find_flip, suggest_change and open_in_app. Pass "size" or "changes" when the user corrects a guess. Large scenes can take a minute.`,
+    inputSchema: obj({
+      file: str('Full path of the model file, as the user gave it', 1000),
+      goal: str('What should happen, in the user\'s words, naming things as listed. For example "Get the ball into the bowl without touching the mug."', 400),
+      launched: str('Part id of the thing to launch. Left out: a ball in the scene, or one is added.'),
+      size: { ...obj({ part: str('Part id'), metres: { type: 'number', minimum: .001, maximum: 1000 } }, ['part', 'metres']), description: 'The real longest side of one part. Everything else keeps its proportion.' },
+      changes: { type: 'array', minItems: 1, maxItems: 100, description: 'Corrections to single parts', items: obj({ part: str('Part id'), moves: { type: 'boolean' }, kg: { type: 'number', minimum: .001, maximum: 10000 } }, ['part']) },
+      seconds: { type: 'integer', minimum: 1, maximum: LIMITS.seconds, description: 'Simulated seconds after the launch. Default 4.' },
+    }, ['file']),
+    async call(model, ctx) {
+      const w = keep({ model, sentence: model.goal ?? '', scene: null })
+      let answer
+      try { answer = await run('open', { id: w.id, model }, ctx) } catch (e) { worlds.delete(w.id); throw e }
+      const { result, kept } = answer
+      if (kept) Object.assign(w, { ready: result.ready, problems: result.ready ? [] : [{ kind: 'goal', fix: 'Call open_model again with the same file and a goal.' }], name: result.name })
+      else worlds.delete(w.id)
+      return { ...(kept ? { world: w.id } : {}), ...result, next: result.goal_problem ? 'Explain the problem to the user. Do not change the goal without asking them.' : result.ready ? 'find_launch' : 'Tell the user what was found and which parts were guessed, offer the goals that fit, then call open_model again with their goal.' }
+    },
+  },
+  {
     name: 'check_world', title: 'Check a world', annotations: reads('Check a world'),
     description: 'The full check report. With a world id: every measured claim and the position and size of each part. With sentence and scene: the same checks without keeping the world. Use it to see why a claim fails or to describe the built scene to the user.',
     inputSchema: obj({ world: WORLD, sentence: SENTENCE, scene: SCENE }),
@@ -136,7 +157,7 @@ const TOOLS = [
         if (a.sentence === undefined || a.scene === undefined) throw Error('Give a world id, or both sentence and scene.')
         return buildTool(a, ctx, false)
       }
-      const w = world(a.world), { result } = await run('build', { ...forEngine(w), detail: true }, ctx)
+      const w = world(a.world), { result } = await run(w.model ? 'open' : 'build', { ...forEngine(w), detail: true, ...(w.model ? { limit: 200 } : {}) }, ctx)
       return { world: w.id, sentence: w.sentence, ...result, launches_found: w.launches.length || undefined }
     },
   },
@@ -251,6 +272,7 @@ function saveFiles(w, launch, text) {
   const base = join(FOLDER, (String(w.name).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'World') + '-' + w.id.slice(2, 8))
   writeFileSync(base + '.afterimage', text)
   const out = { world: w.id, world_file: base + '.afterimage', world_file_help: `In Afterimage choose Open and pick this file. ${launch ? 'The launch is set: press Space or Play to watch it.' : 'No launch is set yet.'}` }
+  if (w.model) return { ...out, page: null, page_help: 'The model is inside the world file. Open it from the Afterimage app.' }
   if (!existsSync(PAGE)) return { ...out, page: null, page_help: 'The app has not been built, so no page was written. Run "npm run build" in the sandbox folder first.' }
   const fill = JSON.stringify({ sentence: w.sentence, scene: JSON.stringify(w.scene, null, 2) }).replace(/[<>&\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
   // Types the sentence and the scene into the app's own dialog, as a person would.

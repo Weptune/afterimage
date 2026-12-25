@@ -1,18 +1,21 @@
 // Runs the engine in a process of its own. The server can stop this process at any time
 // (time limit, cancelled call, physics crash) and start another, so nothing here is the only copy.
-import { ready, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
+import { ready, openWorld, forgetWorld, meshes, build, search, plan, whatIf, flip, worldFile, byRate, RATES } from '../engine.mjs'
 import { designChange } from '../src/design-search.js'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
 const n = (x, d = 2) => Number(Number(x).toFixed(d))
 const drop = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && !(Array.isArray(v) && !v.length)))
 
-async function handleOf({ id, scene, sentence }) {
+const store = (id, h) => {
+  if (handles.size >= 20) { const [old, x] = handles.entries().next().value; handles.delete(old); forgetWorld(x) }
+  handles.set(id, h)
+}
+async function handleOf({ id, scene, sentence, model }) {
   if (!handles.has(id)) {
-    const { handle } = await build(scene, sentence)
+    const { handle } = model ? await openWorld(model) : await build(scene, sentence)
     if (!handle) throw Error('This world no longer builds. Call build_world again.')
-    if (handles.size >= 20) handles.delete(handles.keys().next().value)
-    handles.set(id, handle)
+    store(id, handle)
   }
   return handles.get(id)
 }
@@ -42,6 +45,19 @@ const ops = {
       }
     }
     return { result: out, scene: h?.scene, built: Boolean(h) }
+  },
+
+  async open({ id, model, limit = 60 }, progress) {
+    const m = await openWorld(model, progress), h = m.handle, o = h.world.items
+    if (id && !m.goalError) store(id, h)
+    const shown = [...o].map((x, i) => ({ x, i })).sort((a, b) => b.x.dynamic - a.x.dynamic || Math.max(...b.x.size) - Math.max(...a.x.size)).slice(0, limit)
+    return { result: drop({
+      ready: Boolean(h.compiledGoal), name: h.world.name, read: m.said,
+      parts: shown.map(({ x }) => `${x.id} | ${x.name} | centre [${x.pos.map(v => n(v))}] | size [${x.size.map(v => n(v, 3))}]${x.dynamic ? ` | moves, about ${n(x.mass, 3)} kg` : ' | held still'}${x.cavity ? ' | hollow, open at the top' : ''}`),
+      more_parts: o.length > limit ? o.length - limit : undefined,
+      launched: o[h.actor].id, added: m.added ? 'The scene had nothing easy to throw, so a ball was added.' : undefined,
+      goal: h.goal || undefined, checked_as: h.lines, goal_problem: m.goalError ?? undefined, goals_that_fit: m.ideas,
+    }), kept: !m.goalError }
   },
 
   async search({ world, launches, seconds, limit }, progress) {
@@ -124,7 +140,7 @@ const ops = {
   async design({ world, launch, aim, allow, lock, limit }, progress) {
     const h = await handleOf(world), seconds = Math.max(1, Math.min(10, Math.round(launch.seconds ?? h.seconds)))
     const mode = { make_it_work: 'fix', make_it_reliable: 'robust', stop_it: 'prevent' }[aim]
-    const d = await designChange(h.world, h.actor, { text: h.goal, checks: h.goalChecks }, launch.exact ?? launch.velocity, { mode, allow, lock, seconds, budgetMs: 1000 * (limit ?? 30), yieldMs: 250, onProgress: p => progress(Math.round(100 * p.done), 100) })
+    const d = await designChange(h.world, h.actor, { text: h.goal, checks: h.goalChecks }, launch.exact ?? launch.velocity, { assets: meshes, mode, allow, lock, seconds, budgetMs: 1000 * (limit ?? 30), yieldMs: 250, onProgress: p => progress(Math.round(100 * p.done), 100) })
     const near = r => r && `${r.passed} of ${r.of}`, still = mode === 'prevent' ? 'near_copies_it_also_stops' : 'near_copies_that_also_work'
     const every = { fix: 'works', robust: 'works', prevent: 'no longer happens' }[mode] + ' at 120, 240 and 480 Hz'
     return { result: drop({

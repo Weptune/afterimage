@@ -51,6 +51,7 @@ Put the same `mcpServers` block in `.cursor/mcp.json` in your project, or in `.c
 - "Use Afterimage: a marble on a shelf 1.2 m high and an empty bucket on the floor 2 m away. Get the marble into the bucket."
 - "Use Afterimage: a ball, a 1 m high fence and a crate 6 m away. Hit the crate without touching the fence. Then tell me how much stronger gravity would have to be for that shot to miss."
 - "Use Afterimage: three cups on a table and a marble. Knock exactly one cup off the table. Would the same shot work on the Moon? Open it in the app."
+- "Use Afterimage: open C:\Users\me\Downloads\kitchen.glb. What is in it, and can a ball end up in the bowl without touching the mug?"
 
 Write the scene in one sentence and the goal in the next. Your assistant is told to pass both on unchanged.
 
@@ -60,6 +61,7 @@ Write the scene in one sentence and the goal in the next. Your assistant is told
 |---|---|
 | `get_format` | The scene format, placement, goal checks, claims rules and two complete examples |
 | `build_world` | Builds a scene and checks it against your sentence. Each problem names the part, what was measured and what is wanted |
+| `open_model` | Opens a 3D model from your computer (.glb, .gltf, .obj, .stl, .ply), says what it found and guessed, and suggests goals. Nothing is uploaded |
 | `check_world` | The full report: every measured phrase, and where each part is |
 | `find_launch` | Up to 512 launches. Those it returns were replayed at 120, 240 and 480 Hz. If none works you get the closest miss |
 | `plan_pushes` | Two to five pushes in a row, for goals one launch cannot reach, such as a maze |
