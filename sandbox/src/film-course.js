@@ -10,17 +10,17 @@ import { make } from './world.js'
 const G = 9.81, dot = (a, b) => a[0] * b[0] + a[1] * b[1], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1]], len = a => Math.hypot(a[0], a[1])
 const mid = a => { const s = [...a].filter(Number.isFinite).sort((x, y) => x - y); return s[s.length >> 1] }
 
-// Everything that is fitted, as a list of numbers: the pull, how the ball is filled, how it starts (three), how crooked the camera is, and
-// five numbers for each surface.
-const HEAD = 6, EACH = 5
+// Everything that is fitted, as a list of numbers: the pull, how the ball is filled, how it starts (three), how crooked the camera is, how well
+// it is gripped in a knock, and five numbers for each surface.
+const HEAD = 7, EACH = 5
 export function build(c, z, wider = 0) {
-  const g = [Math.exp(z[0]) * Math.sin(z[5]), Math.exp(z[0]) * Math.cos(z[5])], up = [0, -1], S = c.S.map((o, k) => {
-    const [h, w, drag, e, end] = z.slice(HEAD + EACH * k, HEAD + EACH * (k + 1)), t = [o.t[0] * Math.cos(w) - o.t[1] * Math.sin(w), o.t[0] * Math.sin(w) + o.t[1] * Math.cos(w)], m = add(o.m, o.n, h), lo = o.end?.lo !== undefined ? o.end.lo + end : o.lo - (o.more ?? 25) - wider, hi = o.end?.hi !== undefined ? o.end.hi + end : o.hi + (o.more ?? 25) + wider
-    return surface(add(m, t, lo), add(m, t, hi), Math.abs(dot(o.n, up)) > .2 ? [o.n[0], o.n[1]] : o.n, { drag, e, lo: 0, hi: 0, next: null, prev: null, from: lo })
+  const g = [Math.exp(z[0]) * Math.sin(z[5]), Math.exp(z[0]) * Math.cos(z[5])], S = c.S.map((o, k) => {
+    const [h, w, drag, e, end] = z.slice(HEAD + EACH * k, HEAD + EACH * (k + 1)), t = o.level ? [o.level * Math.cos(z[5] - w), -o.level * Math.sin(z[5] - w)] : [o.t[0] * Math.cos(w) - o.t[1] * Math.sin(w), o.t[0] * Math.sin(w) + o.t[1] * Math.cos(w)], m = add(o.m, o.n, h), lo = o.end?.lo !== undefined ? o.end.lo + end : o.lo - (o.more ?? 25) - wider, hi = o.end?.hi !== undefined ? o.end.hi + end : o.hi + (o.more ?? 25) + wider
+    return surface(add(m, t, lo), add(m, t, hi), o.n, { drag, e, lo: 0, hi: 0, next: null, prev: null, from: lo })
   })
   // Surfaces that go on into each other meet where they cross.
   for (const { a, b } of c.links) { const p = S[a], q = S[b], D = p.t[0] * q.t[1] - p.t[1] * q.t[0]; if (Math.abs(D) < 1e-6) continue; const w = sub(q.a, p.a), s = (w[0] * q.t[1] - w[1] * q.t[0]) / D, x = add(p.a, p.t, s), u = dot(sub(x, q.a), q.t), pHi = s > p.long / 2, qLo = u < q.long / 2; if (pHi) { p.long = s; p.next = b } else { p.from += s; p.a = x; p.long -= s; p.prev = b } if (qLo) { q.from += u; q.a = x; q.long -= u; q.prev = a } else { q.long = u; q.next = a } }
-  return { surfaces: S, g, r: c.r, turn: z[1] }
+  return { surfaces: S, g, r: c.r, turn: z[1], bite: z[6] }
 }
 export function begin(c, z, world) { return c.start.on !== null ? { on: c.start.on, s: z[2] - world.surfaces[c.start.on].from, v: c.held ? 0 : z[3] } : { p: [z[2], z[3]], v: [c.start.v[0], z[4]] } }
 const times = (c, z) => c.held ? c.t.map(t => Math.max(0, t - z[3])) : c.t
@@ -38,11 +38,16 @@ export function courseOf(points, fps, [from, to], { size = null, slow = null, un
 // Is this a course at all, and not a throw or a slide? It has rolled somewhere, touched at least two things, and either flown far enough to
 // be sure of it or rolled over two that do not lie in one line.
 export const isCourse = c => { if (!c) return false; const roll = c.parts.filter(p => p.kind === 'roll' && p.on !== null && p.line), air = c.parts.filter(p => p.kind === 'air'), n = c.parts.reduce((s, p) => s + p.n, 0), all = c.list.length; const flown = air.some(p => c.g * p.n * p.n / 8 > Math.max(2.5, .15 * c.r)), far = c.S.filter(o => o.places.length > 7 && o.hi - o.lo > 2 * c.r), bent = far.some(o => far.some(q => Math.abs(o.t[0] * q.t[1] - o.t[1] * q.t[0]) > .12))
-  return roll.length > 0 && (flown || bent) && c.S.length > 1 && c.S.length < 9 && c.odd < 4 + .05 * n && c.S.every(o => dot(o.n, [0, -1]) > .3) && c.parts.length < 26 }
+  return roll.length > 0 && (flown || bent) && c.S.length > (flown ? 0 : 1) && c.S.length < 9 && c.odd < 4 + .05 * n && c.S.every(o => dot(o.n, [0, -1]) > .3) && c.parts.length < 26 }
 
 export function learnCourse(c, { draws = 14, tell = () => {} } = {}) {
   // A quick look at each way to read it, and then the best one properly. Every surface has to earn its place.
-  const n = c.reads.length, rate = q => { try { const f = fitCourse({ ...c, ...q, g: c.g, first: q.parts[0] }, { draws: 0 }); return { q, e: f.e + 14 * q.S.length } } catch { return { q, e: Infinity } } }
+  // In the picture it can be seen which knocks were on the same plank, so that comes first.
+  const known = new Map(), look = c.look && (o => { const key = [...o.m, ...o.t, o.lo, o.hi, o.places?.length].map(v => Math.round(50 * v)).join(); if (!known.has(key)) known.set(key, c.look(o)); return known.get(key) })
+  const seen = q => { for (let again = true; again;) { again = false; const L = q.S.map(o => { const v = look(o); return v && { ...v, m: v.turned?.m ?? o.m, t: v.turned?.t ?? o.t, n: v.turned?.n ?? o.n } })
+    for (let a = 0; a < L.length && !again; a++) for (let b = a + 1; b < L.length && !again; b++) { const p = L[a], w = L[b]; if (!p || !w) continue; const d = sub(w.m, p.m), s = dot(d, p.t), far = Math.abs(dot(d, p.n)); if (Math.abs(p.t[0] * w.t[1] - p.t[1] * w.t[0]) < .035 && far < 3 + .012 * Math.abs(s) && s > p.lo - 8 && s < p.hi + 8) { q = merged(q, a, b); again = true } } } return q }
+  if (look) { const more = c.reads.map(seen), key = q => q.parts.map(p => p.on).join() + '|' + q.S.map(o => o.hits.map(h => h.from).join()).join(';'), all = [...more, ...c.reads]; c = { ...c, look, reads: all.filter((q, i) => all.findIndex(p => key(p) === key(q)) === i) } }
+  const n = c.reads.length, rate = q => { try { const f = fitCourse({ ...c, ...q, g: c.g, first: q.parts[0], ends: look }, { draws: 0 }); return { q, e: f.e + 14 * q.S.length } } catch { return { q, e: Infinity } } }
   let tried = c.reads.map((q, i) => { tell({ part: .2 * (i + 1) / n }); return rate(q) }).sort((a, b) => a.e - b.e)
   // Two that lie in one line may be one.
   for (let round = 0; round < 4; round++) {
@@ -52,19 +57,24 @@ export function learnCourse(c, { draws = 14, tell = () => {} } = {}) {
   const { q } = tried[0]; return fitCourse({ ...c, ...q, g: c.g, first: q.parts[0], ends: c.look }, { draws, hard: true, tell: p => tell({ part: .4 + .6 * p.part }) })
 }
 function fitCourse(c, { draws, tell = () => {}, hard = false }) {
-  const S = c.S.map(o => ({ m: o.m, t: o.t, n: o.n, lo: o.lo, hi: o.hi, end: o.end, sure: o.sure, bounced: o.bounced, rolled: o.places.length })), links = []
+  const S = c.S.map(o => ({ m: o.m, t: o.t, n: o.n, lo: o.lo, hi: o.hi, end: o.end, sure: o.sure, bounced: o.bounced, rolled: o.places.length, places: o.places, hits: o.hits })), links = []
   // How far a plank goes on beyond where the ball touched it can often be seen in the picture.
-  if (c.ends) S.forEach(o => { const q = c.ends(o); if (!q) return; if (o.end?.lo === undefined && q.lo !== undefined) o.end = { ...o.end, lo: Math.min(o.lo, q.lo) }; if (o.end?.hi === undefined && q.hi !== undefined) o.end = { ...o.end, hi: Math.max(o.hi, q.hi) }; o.looked = true })
+  if (c.ends) S.forEach(o => { const q = c.ends(o); if (!q) return; if (q.turned) { const at = p => dot(sub(p, q.turned.m), q.turned.t), move = v => v === undefined ? v : at(add(o.m, o.t, v)), end = o.end && { lo: move(o.end.lo), hi: move(o.end.hi) }, [lo, hi] = [move(o.lo), move(o.hi)]; Object.assign(o, q.turned, { lo, hi, end }) } if (o.end?.lo === undefined && q.lo !== undefined) o.end = { ...o.end, lo: Math.min(o.lo, q.lo) }; if (o.end?.hi === undefined && q.hi !== undefined) o.end = { ...o.end, hi: Math.max(o.hi, q.hi) }; o.looked = true })
+  // A table and a floor are level, and which way that is, the falling says.
+  const floor = Math.max(...S.map(o => o.m[1])); S.forEach(o => { if (Math.abs(o.t[1]) < .06 && (o.across || o.m[1] > floor - 6 && o.hi - o.lo > 3 * c.r) && o.sure > .002) o.level = o.t[0] < 0 ? -1 : 1 })
+  // The front of a plank is nearer to the camera than the line the ball rolls on, so it looks a little longer than it is. Where the ball went past, there is none.
+  if (c.ends) S.forEach(o => { if (!o.end) return; for (let k = 1; k < c.list.length; k++) { const a = c.list[k - 1], b = c.list[k], d = p => dot(sub([p.x, p.y], o.m), o.n), s = p => dot(sub([p.x, p.y], o.m), o.t), da = d(a), db = d(b); if (b.i - a.i > 3 || !(da > 0 && db <= 0)) continue; const at = s(a) + (s(b) - s(a)) * da / (da - db); if (at > o.hi + .6 * c.r && at < o.end.hi + 1) o.end.hi = Math.max(o.hi, at - 1); if (at < o.lo - .6 * c.r && at > o.end.lo - 1) o.end.lo = Math.min(o.lo, at + 1) } })
+  S.forEach(o => { delete o.places; delete o.hits })
   c.S.forEach((o, a) => { for (const l of o.link ?? []) if (!links.some(q => q.a === a && q.b === l.to || q.b === a && q.a === l.to)) links.push({ a, b: l.to }) })
   const on = c.first.kind === 'roll' ? c.first.on ?? null : null, o = on !== null ? S[on] : null, t0 = c.list[0].i, model = { S, links, r: c.r, held: c.held && on !== null, start: { on }, t: c.list.map(p => p.i - t0) }, obs = c.list.flatMap(p => [p.x, p.y]), g = c.g
   const s0 = o ? dot(sub(c.held ? c.rest : [c.list[0].x, c.list[0].y], o.m), o.t) : 0, v0 = o ? dot(c.first.fit.v, o.t) : 0; if (!o) model.start.v = [...c.first.fit.v]
   // When was it let go? It must have been a little before it was seen to move.
   const gone = c.held ? c.list.findIndex(p => Math.hypot(p.x - c.rest[0], p.y - c.rest[1]) > 1.2 + .1 * c.r) : 0, slide = o ? Math.abs(g * o.t[1]) / 1.4 : g, tau = c.held ? Math.max(0, model.t[Math.max(0, gone)] - Math.sqrt(2.4 / Math.max(1e-3, slide))) : 0
-  const z = [Math.log(g), .42, ...o ? [s0, model.held ? tau : v0, 0] : [c.list[0].x, c.list[0].y, c.first.fit.v[1]], 0], prior = [[Math.log(c.known ?? g), c.known ? .03 : .3], [.45, .12], null, null, o ? [0, 1] : null, [0, .015]], size = [1e-4, 1e-4, 1e-3, 1e-3, 1e-3, 1e-5], low = [-Infinity, .3, -Infinity, model.held ? 0 : -Infinity, -Infinity, -.1], high = [Infinity, 1, Infinity, Infinity, Infinity, .1]
+  const z = [Math.log(g), .42, ...o ? [s0, model.held ? tau : v0, 0] : [c.list[0].x, c.list[0].y, c.first.fit.v[1]], 0, 1], prior = [[Math.log(c.known ?? g), c.known ? .03 : .3], [.45, .12], null, null, o ? [0, 1] : null, [0, .015], [1, .08]], size = [1e-4, 1e-4, 1e-3, 1e-3, 1e-3, 1e-5, 1e-4], low = [-Infinity, .3, -Infinity, model.held ? 0 : -Infinity, -Infinity, -.1, .4], high = [Infinity, 1, Infinity, Infinity, Infinity, .1, 1.6]
   S.forEach((q, k) => {
     // How it holds the ball back shows in how its speed changes there.
     const drags = c.parts.filter(p => p.on === k && p.kind === 'roll' && p.line && p.n > 8).map(p => { const way = Math.sign(dot(p.fit.v, q.t) + dot(p.fit.a, q.t) * p.n / 2) || 1; return [(g * q.t[1] / 1.42 - dot(p.fit.a, q.t)) * way / (g * Math.abs(q.n[1]) / 1.42), p.n] }), drag = drags.length ? drags.reduce((s, [d, n]) => s + d * n, 0) / drags.reduce((s, [, n]) => s + n, 0) : .02
-    z.push(0, 0, Math.max(.001, Math.min(.25, drag)), Math.max(.03, Math.min(.9, q.bounced ? c.S[k].e : .35)), 0); prior.push([0, .8], [0, Math.max(.004, 2 * q.sure)], [.02, .03], [.45, .3], [0, .4 * c.r + 1]); size.push(1e-3, 1e-5, 1e-5, 1e-4, 1e-3); low.push(-5, -.5, 0, .01, -2 * c.r); high.push(5, .5, .4, .98, 2 * c.r)
+    z.push(0, 0, Math.max(.001, Math.min(.25, drag)), Math.max(.03, Math.min(.9, q.bounced ? c.S[k].e : .35)), 0); prior.push([0, .8], [0, q.level ? .008 : Math.max(.004, 2 * q.sure)], [.02, .03], [.45, .3], [0, .4 * c.r + 1]); size.push(1e-3, 1e-5, 1e-5, 1e-4, 1e-3); low.push(-5, -.5, 0, .01, -2 * c.r); high.push(5, .5, .4, .98, 2 * c.r)
   })
   const upto = share => Math.max(12, Math.round(share * model.t.length)), misses = (obs, n) => z => { const w = build(model, z), T = times(model, z).slice(0, n), p = run(w, begin(model, z, w), T).at, out = new Array(2 * n); for (let i = 0; i < n; i++) { const q = p[i]; if (!q || !Number.isFinite(q[0] + q[1])) return null; out[2 * i] = Math.max(-80, Math.min(80, q[0] - obs[2 * i])); out[2 * i + 1] = Math.max(-80, Math.min(80, q[1] - obs[2 * i + 1])) } return out }
   // Whether it hops once more or starts to roll is a matter of a hair, and a fit cannot cross that by small steps. So start from several
@@ -74,21 +84,38 @@ function fitCourse(c, { draws, tell = () => {}, hard = false }) {
   for (const [k, by] of [1, .65, 1.4].entries()) { climb(still(z.map((v, j) => j >= HEAD && (j - HEAD) % EACH === 3 ? v * by : v)), steps); tell({ part: .1 * (k + 1) }); if (!draws && !hard || best?.off < .4) break }
   if (!best) throw Error('I could not work out this course.')
   if (draws || hard) for (let k = 0; k < 8 && best.off > .45; k++) { const from = best.z; climb(still(from.map((v, j) => { const j2 = (j - HEAD) % EACH; return j < HEAD ? v : j2 === 0 ? v + .5 * n01() : j2 === 1 ? v + .4 * prior[j][1] * n01() : j2 === 2 ? v * Math.exp(.4 * n01()) : j2 === 3 ? v * Math.exp(.25 * n01()) : v + .5 * n01() })), k % 2 ? [.6, 1] : [1]); tell({ part: .3 + .1 * k / 8 }) }
+  // Most balls are either solid or a thin shell, and one film alone often cannot tell them from something in between. So these come first.
+  const kinds = [{ prior, e: best.e + 5, best }]; if (hard) { for (const [v, d] of [[.4, .012], [.667, .02]]) { const own = prior.map((q, j) => j === 1 ? [v, d] : q), f = explainBest(best.z.map((q, j) => j === 1 ? v : q), misses(obs, model.t.length), { ...options, prior: own }); if (f) kinds.push({ prior: own, e: f.e, best: f }) } kinds.sort((a, b) => a.e - b.e); best = kinds[0].best }
+  const among = kinds.filter(q => q.e < kinds[0].e + 4)
   const left = Math.max(.3, Math.min(1.5, best.off)), ways = []
-  for (let k = 0; k < draws; k++) { let e = [n01(), n01()], was = 0; const shaken = model.t.flatMap((t, i) => { const w = Math.exp(-(t - was) / 6), q = Math.sqrt(1 - w * w); was = t; e = e.map(v => w * v + q * n01()); return [obs[2 * i] + left * e[0], obs[2 * i + 1] + left * e[1]] }), p = prior.map(q => q && [q[0] + q[1] * n01() * .7, q[1]]), f = explainBest(best.z, misses(shaken, model.t.length), { ...options, prior: p.map((q, j) => q && low[j] > -Infinity ? [Math.max(low[j], q[0]), q[1]] : q), rounds: 8 }); if (f) ways.push(f.z); tell({ part: .4 + .6 * (k + 1) / draws }) }
+  for (let k = 0; k < draws; k++) { let e = [n01(), n01()], was = 0; const shaken = model.t.flatMap((t, i) => { const w = Math.exp(-(t - was) / 6), q = Math.sqrt(1 - w * w); was = t; e = e.map(v => w * v + q * n01()); return [obs[2 * i] + left * e[0], obs[2 * i + 1] + left * e[1]] }), kind = among[k % among.length], p = kind.prior.map(q => q && [q[0] + q[1] * n01() * .7, q[1]]), f = explainBest(kind.best.z, misses(shaken, model.t.length), { ...options, prior: p.map((q, j) => q && low[j] > -Infinity ? [Math.max(low[j], q[0]), q[1]] : q), rounds: 8 }); if (f) ways.push(f.z); tell({ part: .4 + .6 * (k + 1) / draws }) }
   return { model, z: best.z, e: best.e, off: best.off, ways, t0 }
 }
 
 // How far a plank goes on, seen in the picture without the ball. Under the line where it touched there is the colour of the plank, and above
-// it something else. Follow that both ways until it ends. `empty` is that picture (RGBA).
-export function plankEnds(empty, W, H, r) {
-  const at = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = 4 * (y * W + x); return [empty[i], empty[i + 1], empty[i + 2]] }, far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])
+// it something else. Follow that both ways until it ends. A table seen from above has the same colour on both sides: then follow that colour.
+// If the ball only bounced there, the picture also says how steep the plank is. `empty` is that picture (RGBA). Where the ball lay for long, at
+// the places in `lay`, it may still be in it.
+export function plankEnds(empty, W, H, r, lay = []) {
+  const at = (x, y) => { const a = Math.floor(x), b = Math.floor(y); if (a < 0 || b < 0 || a >= W - 1 || b >= H - 1) return null; const i = 4 * (b * W + a), u = x - a, v = y - b; return [0, 1, 2].map(k => (empty[i + k] * (1 - u) + empty[i + 4 + k] * u) * (1 - v) + (empty[i + 4 * W + k] * (1 - u) + empty[i + 4 * W + 4 + k] * u) * v) }
+  const far = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])
+  const follow = (m, t, n, lo, hi, level) => {
+    const look = (s, d) => { const p = add(add(m, t, s), n, -d); return at(p[0], p[1]) }, mean = l => l.some(v => !v) ? null : [0, 1, 2].map(k => l.reduce((n, v) => n + v[k], 0) / l.length)
+    const under = s => mean([look(s, r + 2), look(s, r + 3), look(s, r + 4)]), over = s => mean([look(s, r - 3), look(s, r - 4)]), seen = []; for (let s = lo; s <= hi; s += 1) { const u = under(s), v = over(s); if (u && v) seen.push({ u, c: far(u, v) }) } if (seen.length < 5) return null
+    const contrast = mid(seen.map(q => q.c)), usual = [0, 1, 2].map(k => mid(seen.map(q => q.u[k]))), rough = [...seen.map(q => far(q.u, usual))].sort((a, b) => a - b)[Math.floor(.9 * seen.length)], same = contrast < 45 && level, room = Math.max(same ? 75 : 38, 1.5 * rough), most = same ? 12 : 5; if (contrast < 30 && !level) return null; 
+    const go = way => { let s = way > 0 ? hi : lo, last = s, miss = 0, now = usual; for (let n = 0; n < 2 * W && miss < most; n++) { s += way; const u = under(s), v = over(s); if (!u || !v) return { end: s, border: true }; { const p = add(m, t, s); if (lay.some(q => Math.hypot(p[0] - q.x, p[1] - q.y) < 1.6 * r)) continue } if (Math.min(far(u, now), far(u, usual)) < room && (same || far(u, v) > .35 * contrast)) { last = s; miss = 0; now = now.map((q, k) => .9 * q + .1 * u[k]) } else miss++ } return { end: last, border: false } }
+    const a = go(-1), b = go(1); return { lo: a.end - (a.border ? 300 : 0), hi: b.end + (b.border ? 300 : 0), long: b.end - a.end, contrast, border: [a.border, b.border] }
+  }
   return o => {
-    const look = (s, d) => { const p = add(add(o.m, o.t, s), o.n, -d); return at(p[0], p[1]) }, mean = l => l.some(v => !v) ? null : [0, 1, 2].map(k => l.reduce((n, v) => n + v[k], 0) / l.length)
-    const under = s => mean([look(s, r + 2), look(s, r + 3), look(s, r + 4)]), over = s => mean([look(s, r - 3), look(s, r - 4)]), lo = Math.min(o.lo, o.hi - 6), hi = Math.max(o.hi, o.lo + 6), seen = []; for (let s = lo; s <= hi; s += 1) { const u = under(s), v = over(s); if (u && v) seen.push({ u, c: far(u, v) }) } if (seen.length < 5) return null
-    const contrast = mid(seen.map(q => q.c)), usual = [0, 1, 2].map(k => mid(seen.map(q => q.u[k]))), rough = [...seen.map(q => far(q.u, usual))].sort((a, b) => a - b)[Math.floor(.9 * seen.length)], room = Math.max(38, 1.5 * rough); if (contrast < 30) return null
-    const go = way => { let s = way > 0 ? hi : lo, last = s, miss = 0, now = usual; for (let n = 0; n < 2 * W && miss < 5; n++) { s += way; const u = under(s), v = over(s); if (!u || !v) return { end: s, border: true }; if (Math.min(far(u, now), far(u, usual)) < room && far(u, v) > .35 * contrast) { last = s; miss = 0; now = now.map((q, k) => .9 * q + .1 * u[k]) } else miss++ } return { end: last, border: false } }
-    const a = go(-1), b = go(1); return { lo: a.end - (a.border ? 200 : 0), hi: b.end + (b.border ? 200 : 0), border: [a.border, b.border] }
+    const flat = Math.abs(o.t[1]) < .06, wide = o.hi - o.lo, side = o.t[0] < 0 ? -1 : 1; if (o.places?.length > 8 && wide > 2 * r || wide > 6 * r) { const q = follow(o.m, o.t, o.n, Math.min(o.lo, o.hi - 6), Math.max(o.hi, o.lo + 6), flat); if (q || wide > 6 * r) return q }
+    // Only touched in a place or two. Turn a line around that place until it lies on an edge that goes on the longest.
+    const p = o.hits?.length ? o.hits[0].p : o.m, flip = side; let best = null
+    // Something level that goes on right across the picture is a table or the floor.
+    if (Math.abs(o.t[1]) < .3) { const t = flat ? o.t : [side, 0], q = follow(p, t, flat ? o.n : [0, -1], -5, 5, true); if (q && q.long > .6 * W) return { ...q, turned: { m: p, t, n: flat ? o.n : [0, -1], sure: .012, across: true } } }
+    const rate = a => { const t = [flip * Math.cos(a), flip * Math.sin(a)], n = [Math.sin(a), -Math.cos(a)], q = follow(p, t, n, -5, 5, false); return q && { ...q, t, n, a, m: p, score: Math.min(q.long, 400) + .02 * q.contrast } }, first = Math.atan2(flip * o.t[1], flip * o.t[0])
+    for (let d = -.5; d <= .5; d += .01) { const q = rate(first + d); if (q && Math.abs(q.a) < 1.1 && (!best || q.score > best.score)) best = q }
+    if (best && best.long > 3 * r) { const near = []; for (let d = -.03; d <= .03; d += .0025) { const q = rate(best.a + d); if (q) near.push(q) } const top = Math.max(...near.map(q => q.long)), good = near.filter(q => q.long > .96 * top), a = good.reduce((s, q) => s + q.a, 0) / good.length; best = rate(a) ?? best; return { lo: best.lo, hi: best.hi, border: best.border, turned: { m: p, t: best.t, n: best.n, sure: .004 } } }
+    return follow(p, o.t, o.n, -5, 5, Math.abs(o.t[1]) < .06)
   }
 }
 
@@ -103,7 +130,7 @@ export function halfCourse(points, [from, to]) {
 const say = (v, n = 1) => Number(v.toFixed(n)).toString(), WIDE = 150, NAMES = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth']
 const worldOf = (course, z = course.z) => build(course.model, z, course.model.S.some(o => o.looked) ? 0 : WIDE)
 export function learnFilmCourse(points, fps, range, { tell, size = null, slow = null, until = null, scene = null } = {}) {
-  const r = mid(points.filter(Boolean).map(p => p.r)), c = courseOf(points, fps, range, { size, slow, until, look: scene ? plankEnds(scene.empty, scene.W, scene.H, r) : null }); if (!isCourse(c)) throw Error('This does not look like a ball that goes over planks or a table.')
+  const r = mid(points.filter(Boolean).map(p => p.r)), c = courseOf(points, fps, range, { size, slow, until, look: scene ? plankEnds(scene.empty, scene.W, scene.H, r, [points[range[0]], points.slice(range[0], range[1] + 1).findLast(Boolean)].filter(Boolean)) : null }); if (!isCourse(c)) throw Error('This does not look like a ball that goes over planks or a table.')
   const got = learnCourse(c, { tell }), { model, z } = got, g = Math.exp(z[0]); let { rate } = c, px = size ? 2 * r / size : null; const notes = []
   // Falling is a ruler and a clock at once: from either the size or the speed of the film it gives the other.
   if (rate) { const seen = g * rate * rate / G; if (px && Math.abs(seen / px - 1) > .12) notes.push(`From how it falls, the ball would be ${say(200 * r / seen)} cm wide. Is the size right?`); px = seen } else if (px) { rate = Math.sqrt(G * px / g); const by = rate / fps; if (by > .8 && by < 1.25) rate = fps; else notes.push(by > 1 ? `The film looks slowed down ${by.toFixed(1)} times, judging by how the ball falls.` : 'The film looks sped up, or the size is not right.') } else throw Error('Give the width or the slow motion. From one I can work out the other.')

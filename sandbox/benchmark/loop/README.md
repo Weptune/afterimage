@@ -28,7 +28,29 @@ Needs Python with `mujoco`, `numpy` and `opencv-python`, and ffmpeg. Seeds below
 Written on 26 December 2026 before the run: seeds 2001 to 2050, never used before, once for each of the two tasks, with the code frozen. Counted: every desk, also those where Afterimage gives no answer. Looked at: how far the
 ball ends from the spot, how often that is within what Afterimage had said beforehand (meant to be about nine of ten), the same for the rules, and whether the second film is judged as it really was. Nothing is changed afterwards.
 
-RESULTS
+**Stop at a spot.** 48 of the 50 desks got an answer. One film was too long for the program (it says so), in one the ramp was not recognised.
+
+| 48 desks | median miss | 9 of 10 within | worst | within 2 cm |
+|---|---|---|---|---|
+| Afterimage | 1.0 cm | 2.5 cm | 31 cm | 37 |
+| Length rule | 3.0 cm | 12.8 cm | 80 cm | 18 |
+| Height rule | 0.9 cm | 3.8 cm | 80 cm | 35 |
+
+So here the learned model does **not** beat the best simple rule on a usual desk: "twice as high, twice as far", applied to the same tracked film, is as good. The model has fewer bad misses. An exact hand would have
+missed by 0.5 cm in the median. What Afterimage said beforehand held for 39 of 48, less often than the nine in ten it is meant to. On the worst desk (2040) the ball hardly slows down, and Afterimage had said it could be a metre off.
+
+**Fall into a cup.** 45 of 50 got an answer; in five films the ramp and the edge were not recognised.
+
+| 45 desks | median miss | 9 of 10 within | worst |
+|---|---|---|---|
+| Afterimage | 0.3 cm | 0.9 cm | 1.4 cm |
+| Length rule | 0.9 cm | 3.1 cm | 5.0 cm |
+| Height rule | 0.9 cm | 2.4 cm | 4.8 cm |
+| Book | 3.5 cm | 6.8 cm | 13.9 cm |
+
+All 45 would have landed in a cup 8 cm wide. What was said beforehand held for 39 of 45.
+
+**Checking the second film.** The place it really stopped was read to 0.6 mm (median) and the verdict was right for 47 of 48; for the cup 0.7 mm and 44 of 44.
 
 ## On a real desk
 

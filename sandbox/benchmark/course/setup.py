@@ -17,14 +17,16 @@ def course(seed):
 
 def run(c, up, seconds=6., dt=1 / 38400, every=1 / 480, planks=None):
     """Let go from rest `up` metres above the lower end of the first plank, measured along it. Rows: time, x, z of the middle of the ball."""
-    R = c['size'] / 2; geoms = ''; P = planks or c['planks']; k = 8e6; t = .004
-    for p in P:
+    R = c['size'] / 2; geoms = pairs = ''; P = planks or c['planks']; k = 8e6; t = .004
+    for i, p in enumerate(P):
         (x0, z0), (x1, z1) = p['a'], p['b']; a = math.atan2(z1 - z0, x1 - x0); a = a if abs(a) < math.pi / 2 else a - math.copysign(math.pi, a); L = math.hypot(x1 - x0, z1 - z0) / 2; cx, cz = (x0 + x1) / 2 + t * math.sin(a), (z0 + z1) / 2 - t * math.cos(a)
-        q = math.log(p['e']); zeta = -q / math.sqrt(math.pi ** 2 + q * q); geoms += f'<geom type="box" size="{L} .05 {t}" pos="{cx} 0 {cz}" euler="0 {-math.degrees(a)} 0" friction="{c["grip"]} .001 {p["drag"] * R}" solref="{-k} {-2 * zeta * math.sqrt(k)}"/>'
+        q = math.log(p['e']); zeta = -q / math.sqrt(math.pi ** 2 + q * q); geoms += f'<geom name="p{i}" type="box" size="{L} .05 {t}" pos="{cx} 0 {cz}" euler="0 {-math.degrees(a)} 0"/>'
+        # Friction works much faster than a knock lasts, as between hard things. Otherwise how well it grips would depend on how well it bounces.
+        pairs += f'<pair geom1="p{i}" geom2="ball" condim="6" friction="{c["grip"]} {c["grip"]} .001 {p["drag"] * R} {p["drag"] * R}" solref="{-k} {-2 * zeta * math.sqrt(k)}" solreffriction=".0001 1" solimp=".99 .999 .0001"/>'
     (x0, z0), (x1, z1) = P[0]['a'], P[0]['b']; L = math.hypot(x1 - x0, z1 - z0); d = ((x1 - x0) / L, (z1 - z0) / L); n = (-d[1], d[0]) if d[0] > 0 else (d[1], -d[0]); sx, sz = x1 - up * d[0] + R * n[0], z1 - up * d[1] + R * n[1]
     m = .5 * c['size'] ** 3 * 1000; I = c['inertia'] * m * R * R
-    xml = f'''<mujoco><compiler angle="degree"/><option timestep="{dt}" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10"/><default><geom condim="6" solimp=".99 .999 .0001" priority="1"/></default><worldbody>{geoms}
-    <body pos="{sx} 0 {sz + 1e-6}"><freejoint/><inertial pos="0 0 0" mass="{m}" diaginertia="{I} {I} {I}"/><geom type="sphere" size="{R}" friction="{c['grip']} .001 .00001" priority="0"/></body></worldbody></mujoco>'''
+    xml = f'''<mujoco><compiler angle="degree"/><option timestep="{dt}" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10"/><default><geom contype="0" conaffinity="0"/></default><worldbody>{geoms}
+    <body pos="{sx} 0 {sz + 1e-6}"><freejoint/><inertial pos="0 0 0" mass="{m}" diaginertia="{I} {I} {I}"/><geom name="ball" type="sphere" size="{R}"/></body></worldbody><contact>{pairs}</contact></mujoco>'''
     M = mujoco.MjModel.from_xml_string(xml); D = mujoco.MjData(M); step = round(every / dt); out = [(0, *D.qpos[[0, 2]])]; still = 0
     for i in range(int(seconds / every)):
         for _ in range(step): mujoco.mj_step(M, D)

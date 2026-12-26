@@ -391,8 +391,24 @@ async function closer(got, { k, frame }, count, W, H, tell) {
   if (late.filter(q => q.ok).length < .6 * seen.length) return got
   return { ...got, points: out, size: r / k, round: { ...got.round, r: r / k } }
 }
+// A pale ball in front of a pale wall: only its bright side stands out in one picture, so the place found is off to that side, always by the
+// same amount. Lay many pictures over each other, with that place in the middle, and the whole disc comes out of the noise.
+async function whole(got, frame, W, H) {
+  const { points: P, empty, round } = got; if (!P || !empty || got.others) return got; const { r, flat } = round ?? { r: got.size, flat: 1 }, seen = P.map((p, i) => p ? i : -1).filter(i => i >= 0); if (seen.length < 16 || r < 5) return got
+  const R = Math.ceil(2.2 * r), n = 2 * R + 1, few = Array.from({ length: 31 }, (_, k) => seen[Math.floor((k + .5) * seen.length / 31)]).filter((v, k, a) => a.indexOf(v) === k), all = Array.from({ length: n * n }, () => [])
+  for (const i of few) { const f = await frame(i), { x, y } = P[i], a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; for (let q = -R; q <= R; q++) for (let p = -R; p <= R; p++) { let s = 0; if (a + p < 0 || b + q < 0 || a + p + 1 >= W || b + q + 1 >= H) continue; for (const [c, d, w] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const k = 4 * ((b + q + d) * W + a + p + c); s += w * Math.min(120, far(f, k, empty, k)) } all[(q + R) * n + p + R].push(s) } }
+  const M = all.map(v => v.length > 6 ? middle(v) : NaN), rest = []; for (let q = -R; q <= R; q++) for (let p = -R; p <= R; p++) { const l = Math.hypot(p, q / flat); if (l > 1.75 * r && l < 2.15 * r && Number.isFinite(M[(q + R) * n + p + R])) rest.push(M[(q + R) * n + p + R]) } if (rest.length < 20) return got
+  const base = middle(rest), soft = 2 + .25 * base, at = (x, y) => { const a = Math.floor(x + R), b = Math.floor(y + R), u = x + R - a, v = y + R - b; if (a < 0 || b < 0 || a + 1 >= n || b + 1 >= n) return NaN; return (M[b * n + a] * (1 - u) + M[b * n + a + 1] * u) * (1 - v) + (M[(b + 1) * n + a] * (1 - u) + M[(b + 1) * n + a + 1] * u) * v }
+  const rate = (x, y, r) => { let s = 0, k = 0; for (const [c, q] of SPOKES) { const i1 = at(x + (r - 1) * c, y + (r - 1) * flat * q), i2 = at(x + (r - 2) * c, y + (r - 2) * flat * q), o1 = at(x + (r + 1) * c, y + (r + 1) * flat * q), o2 = at(x + (r + 2) * c, y + (r + 2) * flat * q), v = i1 + i2 + o1 + o2; if (!Number.isFinite(v)) continue; k++; s += Math.max(0, Math.min(2.6, Math.log((Math.max(0, (i1 + i2) / 2 - base) + soft) / (Math.max(0, (o1 + o2) / 2 - base) + soft)))) } return k > .7 * SPOKES.length ? s / k : 0 }
+  let best = { x: 0, y: 0, r, s: rate(0, 0, r) }; const was = best.s; for (let x = -.6; x <= .601; x += .1) for (let y = -.6; y <= .601; y += .1) for (let k = .85; k <= (round ? 1.61 : 2.01); k += .05) { const s = rate(x * r, y * r, k * r); if (s > best.s) best = { x: x * r, y: y * r, r: k * r, s } }
+  for (const h of [.05 * r, .02 * r]) { const c = best; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) { const s = rate(c.x + i * h, c.y + j * h, c.r + k * h); if (s > best.s) best = { x: c.x + i * h, y: c.y + j * h, r: c.r + k * h, s } } }
+  if (best.s < .5 || best.s < 1.25 * was || !round && best.s < .8 || Math.hypot(best.x, best.y) + Math.abs(best.r - r) < .12 * r) return got
+  // Blur spreads the edge a little outwards.
+  best.r *= .94
+  return { ...got, points: P.map(p => p && { ...p, x: p.x + best.x, y: p.y + best.y, r: best.r }), size: best.r, round: { flat, ...round, r: best.r } }
+}
 async function track(frame, count, W, H, options = {}) {
-  const { sharp = null, tell = () => {} } = options, got = await find(frame, count, W, H, { ...options, tell: (p, doing) => tell(sharp ? .7 * p : p, doing) })
+  const { sharp = null, tell = () => {} } = options, got = await whole(await find(frame, count, W, H, { ...options, tell: (p, doing) => tell(sharp ? .7 * p : p, doing) }), frame, W, H)
   return sharp && sharp.k > 1.3 && got.round && got.round.r < 14 && !got.others ? closer(got, sharp, count, W, H, p => tell(.7 + .3 * p, 'follow')) : got
 }
 async function find(frame, count, W, H, { at = null, empty = null, bar = false, tell = () => {} } = {}) {

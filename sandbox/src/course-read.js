@@ -47,7 +47,7 @@ export function stretches(list, g, { noise = .3 } = {}) {
         const q = f.free(); if (q) {
           // It rolls along a line: then the speed changes along the way it goes and not across.
           const T = list[j].i - t0, a = at({ ...q, t0: 0 }, 0), b = at({ ...q, t0: 0 }, T), way = sub(b, a), l = len(way), across = l > 2 ? Math.abs(way[0] * q.a[1] - way[1] * q.a[0]) / l * T * T / 8 : len(q.a) * T * T / 8, fall = len(sub(q.a, g)) < .12 * len(g) && n < 12
-          put('roll', q, q.off / s2 + 19 + (across / .25) ** 2 + (fall ? 30 : 0))
+          put('roll', q, q.off / s2 + 19 + (across / .25) ** 2 + (fall ? 30 : 0) + (n < 6 && i && j < N - 1 ? 18 : 0))
         }
       }
       // A stretch that has become this poor does not get better again.

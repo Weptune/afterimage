@@ -33,7 +33,7 @@ export function run(world, start, times, { most = 60, until = Infinity } = {}) {
       if (!hit || t + T >= stop) { v = add(v, g, stop - t); p = place && add(add(P, V, stop - t), g, (stop - t) ** 2 / 2); t = stop; break }
       t += T; const q = S[hit.i], w = add(v, g, T), vn = dot(w, q.n), vt = dot(w, q.t), sense = Math.sign(q.n[0] * q.t[1] - q.n[1] * q.t[0]) || 1, spun = u * sense
       // The surface grips the ball: afterwards it turns as fast as it moves along.
-      const slip = vt - spun, most = (q.grip ?? .6) * (1 + q.e) * Math.abs(vn), need = slip * turn / (1 + turn), J = Math.abs(need) <= most ? need : Math.sign(slip) * most, after = vt - J, spin0 = spun + J / turn, up = -q.e * vn
+      const slip = vt - spun, most = (q.grip ?? .6) * (1 + q.e) * Math.abs(vn), need = (world.bite ?? 1) * slip * turn / (1 + turn), J = Math.abs(need) <= most ? need : Math.sign(slip) * most, after = vt - J, spin0 = spun + J / turn, up = -q.e * vn
       // What holds a rolling ball back also does so in the moment of the knock, when it is pressed on hard.
       const held = Math.min(Math.abs(after), q.drag * (1 + q.e) * Math.abs(vn) / (1 + turn)) * Math.sign(after), along = after - held, spin = spin0 - held
       events.push({ kind: 'hit', t, on: hit.i, s: hit.along, p: hit.w, vn, vt, up }); p = hit.w; left = hit.i; bored = t - (events.at(-2)?.t ?? -1) < 1e-6 ? bored + 1 : 0
@@ -59,9 +59,10 @@ export function run(world, start, times, { most = 60, until = Infinity } = {}) {
     // A slow ball first turns over the edge while it still touches it.
     const fall = -dot(g, q.n), slope = dot(g, flat)
     if (speed * speed < fall * r) {
-      let x = 1e-3, w = Math.max(1e-4, speed / r), T = 0; const h = .02 * Math.sqrt(r / G), P0 = here, way2 = []
-      for (let m = 0; m < 4000 && x < 1.5; m++) { const pullIn = fall * Math.cos(x) - slope * Math.sin(x); if (pullIn <= r * w * w) break; w += h * (fall * Math.sin(x) + slope * Math.cos(x)) / r / (1 + turn); if (w <= 0) break; x += h * w; T += h; way2.push([T, x]) }
-      const spot = x => add(add(P0, flat, r * Math.sin(x)), q.n, -r * (1 - Math.cos(x))); give(t + Math.min(T, stop - t), y => spot((way2.find(m => m[0] >= y) ?? way2.at(-1) ?? [0, 0])[1])); t += T; p = spot(x); v = add([r * w * Math.cos(x) * flat[0], r * w * Math.cos(x) * flat[1]], q.n, -r * w * Math.sin(x)); u = r * w * Math.sign(u || 1)
+      // x: how far it has turned over the edge, w: how fast, c: how fast it spins. The further over, the less it is pressed on, until it slips and then lets go.
+      let x = 1e-3, w = Math.max(1e-4, speed / r), c = w, T = 0; const h = .02 * Math.sqrt(r / G), P0 = here, way2 = [[0, 0]], grip = q.grip ?? .6
+      for (let m = 0; m < 4000 && x < 1.5; m++) { const N = fall * Math.cos(x) - slope * Math.sin(x) - r * w * w; if (N <= 0) break; const along = fall * Math.sin(x) + slope * Math.cos(x), hold = along * turn / (1 + turn), f = c >= w - 1e-6 * w && Math.abs(hold) <= grip * N ? hold : grip * N; w += h * (along - f) / r; c = f === hold ? w : Math.min(w, c + h * f / turn / r); if (w <= 0) break; x += h * w; T += h; way2.push([T, x]) }
+      const angle = y => { let i = way2.findIndex(m => m[0] >= y); if (i < 0) return x; if (!i) return 0; const [a, p] = way2[i - 1], [b, q] = way2[i]; return p + (q - p) * (y - a) / (b - a) }, spot = x => add(add(P0, flat, r * Math.sin(x)), q.n, -r * (1 - Math.cos(x))); give(t + Math.min(T, stop - t), y => spot(angle(y))); t += T; p = spot(x); v = add([r * w * Math.cos(x) * flat[0], r * w * Math.cos(x) * flat[1]], q.n, -r * w * Math.sin(x)); u = r * c * Math.sign(u || 1)
     } else v = [speed * flat[0], speed * flat[1]]
   }
   if (mode === 'roll') p = place(j, s); while (k < times.length) out[k++] = p
