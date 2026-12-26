@@ -12,6 +12,8 @@ BROWSER_MODULES = [
     os.path.join(HERE, "safe_second_fit.mjs"),
     os.path.join(HERE, "export_production", "epistemic_selector.mjs"),
     os.path.join(HERE, "export_production", "epistemic_ensemble_planner.mjs"),
+    os.path.join(HERE, "export_production", "video_track_stabilizer.mjs"),
+    os.path.join(HERE, "export_production", "perspective_rectifier.mjs"),
 ]
 
 
@@ -68,10 +70,13 @@ def main():
         assert js_dec2 == js_dec, f"Zero-leakage invariance failed on {sp}!"
         print(f"  [PASS] Zero-leakage invariance on {sp}: max_diff == 0", flush=True)
 
-    # 3. Verify all 13 fail-closed dual-clip gate tests pass on independent stable fixture
+    # 3. Verify all 13 fail-closed dual-clip gate tests + Pass 8 stabilizer & rectifier unit tests
     res_g = subprocess.run(["node", GATE_TEST_JS], capture_output=True, text=True, check=True)
     assert "all passed" in res_g.stdout.lower(), res_g.stdout
     print("  [PASS] test_gate_failclosed.mjs: 1 positive unequal pair + 13 adversarial probes + canonical world check passed", flush=True)
+    for ut in ("test_video_track_stabilizer.mjs", "test_perspective_rectifier.mjs"):
+        res_u = subprocess.run(["node", os.path.join(HERE, ut)], capture_output=True, text=True, check=True)
+        print(f"  {res_u.stdout.strip()}", flush=True)
 
 
 if __name__ == "__main__":

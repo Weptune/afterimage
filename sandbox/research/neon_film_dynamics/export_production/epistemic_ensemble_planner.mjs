@@ -396,3 +396,124 @@ export function chooseDiagnosticReleaseBOED(got, ensemble, candidateFracs, opts 
     demo1_frac_est: Number(d1Frac.toFixed(3)),
   }
 }
+
+// Pass 8B-1: Halfway-Default + Blind-Halfway BOED Fallback.
+// Uses simple 0.50 halfway release whenever 0.50 genuinely separates the plausible worlds
+// (max_div_mm >= blindMaxDivMm AND trackable_frac >= minTrackableFrac), avoiding over-selection
+// of low-energy 0.30 releases on generic scenes; switches to BOED ONLY when 0.50 is blind/stalled!
+export function chooseDiagnosticReleaseHalfwayFallback(got, ensemble, candidateFracs, opts = {}) {
+  const blindMaxDivMm = opts.blindMaxDivMm ?? 40.0
+  const minTrackableFrac = opts.minTrackableFrac ?? 0.70
+  const halfEval = chooseDiagnosticRelease(got, ensemble, [0.50], opts)
+  const hs = halfEval.chosen_stats
+  const halfwayInformative = Boolean(
+    hs && hs.max_div_mm >= blindMaxDivMm && hs.trackable_frac >= minTrackableFrac
+  )
+  if (halfwayInformative) {
+    return {
+      chosen_frac: 0.50,
+      mode: 'halfway_informative',
+      halfway_stats: hs,
+      boed_result: null,
+      n_hypotheses: halfEval.n_hypotheses,
+    }
+  }
+  const boed = chooseDiagnosticReleaseBOED(got, ensemble, candidateFracs, opts)
+  return {
+    chosen_frac: boed.chosen_frac,
+    mode: 'boed_fallback_blind_halfway',
+    halfway_stats: hs,
+    boed_result: boed,
+    n_hypotheses: boed.n_hypotheses,
+  }
+}
+
+// Pass 8C: Browser-Loadable Bayesian Posterior Updater for the Plausible World Ensemble.
+// Reweights the Demo-1-consistent hypotheses {H_m} using the exact likelihood of Clip 2's
+// observed trajectory (with +-1.5 frame release-time alignment), without needing to re-run
+// nonlinear optimization! Returns normalized posterior weights, Effective Sample Size (ESS),
+// and per-world Clip-2 RMS errors.
+export function updateEnsembleWithClip2(got, ensemble, pts2, fps2, opts = {}) {
+  const sigmaObsM = opts.sigmaObsM ?? 0.018
+  const { course } = got
+  const px = course.px
+  const rate = course.rate
+  const startOn = course.model.start.on ?? 0
+  const hyps = ensemble.hypotheses
+  const M = hyps.length
+
+  // Extract valid points and detect initial held-release frame
+  const list = []
+  for (let i = 0; i < pts2.length; i++) {
+    const p = pts2[i]
+    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) list.push({ i, x: p.x, y: p.y })
+  }
+  if (list.length < 15) {
+    const u = 1 / Math.max(1, M)
+    return { updated: false, weights: hyps.map(() => u), ess: M, rms2_mm: hyps.map(() => null) }
+  }
+  const med = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] }
+  const x0 = med(list.slice(0, 5).map(p => p.x)), y0 = med(list.slice(0, 5).map(p => p.y))
+  const r = course.r
+  const off = list.findIndex((p, k) => Math.hypot(p.x - x0, p.y - y0) > 1.2 + 0.1 * r && list.slice(k, k + 4).every(q => Math.hypot(q.x - x0, q.y - y0) > 1.2))
+  const held = off > 4
+  const active = held ? list.slice(Math.max(0, off - 1)) : list
+  const tStart0 = active[0].i
+  const scaleT = rate / (fps2 || rate)
+
+  const rms2M = new Float64Array(M)
+  const logW = new Float64Array(M)
+  let maxLW = -Infinity
+  const twoSig2 = 2 * sigmaObsM * sigmaObsM
+
+  for (let m = 0; m < M; m++) {
+    const wM = hyps[m].world
+    const ss = wM.surfaces[startOn]
+    const sProj = Math.max(0, Math.min(ss.long, (x0 - ss.a[0]) * ss.t[0] + (y0 - ss.a[1]) * ss.t[1]))
+    // Align release time over tiny sub-frame shifts [-2..+2] frames (zero leakage: uses only Clip 2)
+    let bestRmsPx = Infinity
+    for (const dtShift of [-1.5, -0.75, 0, 0.75, 1.5]) {
+      const tArr = active.map(p => Math.max(0, (p.i - tStart0 - dtShift) * scaleT))
+      try {
+        const at = run(wM, { on: startOn, s: sProj, v: 0 }, tArr).at
+        let s2 = 0, ok = true
+        for (let i = 0; i < active.length; i++) {
+          const q = at[i]
+          if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) { ok = false; break }
+          const dx = q[0] - active[i].x, dy = q[1] - active[i].y
+          s2 += dx * dx + dy * dy
+        }
+        if (ok) {
+          const rms = Math.sqrt(s2 / active.length)
+          if (rms < bestRmsPx) bestRmsPx = rms
+        }
+      } catch {}
+    }
+    const rM = Number.isFinite(bestRmsPx) ? Math.min(0.50, bestRmsPx / px) : 0.50
+    rms2M[m] = rM
+    // Combine Demo-1 gentle prior weight + Clip-2 Gaussian likelihood
+    const r1M = (hyps[m].demo1_rms_px ?? 0) / px
+    const lw = -(r1M * r1M) / (2 * 0.025 * 0.025) - (rM * rM) / twoSig2
+    logW[m] = lw
+    if (lw > maxLW) maxLW = lw
+  }
+
+  let sumW = 0
+  const weights = new Array(M)
+  for (let m = 0; m < M; m++) {
+    weights[m] = Math.exp(logW[m] - maxLW)
+    sumW += weights[m]
+  }
+  let sumSq = 0
+  for (let m = 0; m < M; m++) {
+    weights[m] /= Math.max(1e-12, sumW)
+    sumSq += weights[m] * weights[m]
+  }
+  const ess = 1 / Math.max(1e-12, sumSq)
+  return {
+    updated: true,
+    weights,
+    ess: Number(ess.toFixed(2)),
+    rms2_mm: Array.from(rms2M, v => Number((v * 1000).toFixed(1))),
+  }
+}
