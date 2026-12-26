@@ -4,6 +4,12 @@
 import { runArms } from './film-arms.js'
 import { freePart, kindOf, learnFilm, predictAll, readMotion, toPicture } from './video-world.js'
 
+// Which thing is meant, as places in one picture of the first part: where all are seen and furthest apart, or in the middle.
+export function pointAt(tracks, from, cut) {
+  let best = null, at = null
+  for (let i = from; i <= cut; i++) { if (tracks.some(t => !t[i] || t[i].whole === false)) continue; const far = tracks.length > 1 ? Math.hypot(tracks[0][i].x - tracks[1][i].x, tracks[0][i].y - tracks[1][i].y) : -Math.abs(i - (from + cut) / 2); if (best === null || far > best) { best = far; at = tracks.map(t => ({ i, x: t[i].x, y: t[i].y })) } }
+  return at
+}
 const mean = a => a.reduce((n, v) => n + v, 0) / Math.max(1, a.length)
 const ends = tracks => [Math.max(...tracks.map(t => t.findIndex(Boolean))), Math.min(...tracks.map(t => t.findLastIndex(Boolean)))]
 // Judged from the path alone, as the app does it when nobody says.

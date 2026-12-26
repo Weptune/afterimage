@@ -1,5 +1,5 @@
 // Learning from a video: following something, building its world, testing it, and asking what if.
-// Usage: node film.test.mjs [track|world|strings|arms|panel ...]
+// Usage: node film.test.mjs [track|world|strings|arms|blind|panel ...]
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { initPhysics } from './src/physics.js'
@@ -161,14 +161,31 @@ if (want('arms')) {
   const [a, b] = q[120], got = await watch(async i => frame(i), N, W, H, { at: { i: 120, x: O[0] + L * Math.sin(a) + R * Math.sin(b), y: O[1] + L * Math.cos(a) + R * Math.cos(b) }, bar: true })
   assert(got.points.filter(p => p?.whole).length > .6 * N, 'the arm is followed'); const film = learnFilm(got.points, 30, [0, N - 1], { on: 'arms', slow: 4 }), { arms } = film, c = film.test, real = 9.81 * m[1] / m[3] / (120 * 120)
   assert(Math.abs(arms.L / real - 1) < .03, `first arm ${arms.L} instead of ${real}`); assert(Math.abs(film.v.view.x - O[0]) < 1 && Math.abs(film.v.view.y - O[1]) < 1, 'the first joint is found')
-  assert(c.kept > .7 && c.kept > .6 * c.sure, `right for ${c.kept} of ${c.unseen} s, expected ${c.sure}`)
+  assert(c.kept[25].until > .7 && c.kept[25].until > .6 * Math.min(c.left, c.expected), `right for ${c.kept[25].until} of ${c.left} s, expected ${c.expected}`)
   // Nothing changed is the same again. A longer last arm that starts the same goes elsewhere.
   const t = [.2, .5, 1], far = (a, b) => Math.max(...a.map((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]))), same = predictAll(film.v, film, t)[0]
   assert(far(same, predictAll(film.v, change(film.v, film, { heavy: 1, length: 1 }), t)[0]) < 1e-9); assert(far(same, predictAll(film.v, change(film.v, film, { length: 1.5 }), t)[0]) > .02)
   const scene = asScene(film.v, film); validate(scene, new Map()); assert.equal(scene.arms, undefined)
   // The scene in the editor starts out the same way, on real hinges.
   const w = new Runner(new Map()).run(scene, { own: true, times: [.05], bodies: [0], tracks: [] })[0][0], [p] = predictAll(film.v, film, [.05])[0], way = [p[0] - p[3], p[1] - p[4]].map(x => x / arms.r), mid = [p[3] + arms.r2 * way[0], p[4] + arms.r2 * way[1]]
-  assert(Math.hypot(w[0] - mid[0], w[1] - mid[1]) < .01, 'the hinged scene starts out like the film'); console.log(`arms: ok (right for ${c.kept.toFixed(1)} of ${c.unseen.toFixed(1)} s)`)
+  assert(Math.hypot(w[0] - mid[0], w[1] - mid[1]) < .01, 'the hinged scene starts out like the film'); console.log(`arms: ok (right for ${c.kept[25].until.toFixed(1)} of ${c.left.toFixed(1)} s)`)
+}
+
+if (want('blind')) {
+  // What happens later must not change what was said before. The same first part with quite different ends: another motion, other
+  // sizes, nothing at all, or a film that stops there. Kind, scale, clock, numbers and places have to be the same to the last digit.
+  const { foresee, judge } = await import('./src/film-test.js'), same = (tracks, fps, cut, until, o) => {
+    const ends = { changed: tracks.map(t => t.map((p, i) => p && i > cut ? { ...p, x: p.x * .7 + 30, y: 400 - p.y, r: p.r * 1.6 } : p)), blank: tracks.map(t => t.map((p, i) => i > cut ? null : p)), whole: tracks }
+    const said = Object.values(ends).map(all => { const f = foresee(all.map(t => t.slice(0, cut + 1)), fps, { cut, until, ...o }); return JSON.stringify([f.on, f.v.px, f.v.rate, f.v.times, f.got.cause ?? null, f.paths, f.sure]) }); assert(said.every(s => s === said[0])); return JSON.parse(said[0])
+  }
+  const roll = Array.from({ length: 100 }, (_, i) => ({ x: 40 + 10 * i - (i > 49 ? 5 * (i - 49) : 0), y: 200, r: 12 })); same([roll], 60, 49, 99, { size: .1, slow: 1, on: 'surface' })
+  const up = Array.from({ length: 201 }, (_, i) => ({ x: 200, y: 200 + 30 * Math.cos(i / 9), r: 10 })); same([up], 60, 100, 200, { size: .033, slow: 1, shape: 'Box', on: 'spring' }); assert.equal(judge([up.slice(0, 101)]), 'spring')
+  // Given more than the first part, it refuses.
+  assert.throws(() => foresee([roll], 60, { cut: 49, until: 99, on: 'surface' }), /more than the first part/)
+  // From the pictures on: the tracker, too, may only see the first part. Asking for a later picture is an error here.
+  const W = 200, H = 160, cut = 40, ball = (i, late) => { const f = new Uint8ClampedArray(W * H * 4), x = 20 + 2.2 * i, y = late && i > cut ? 30 : 130 - 4.2 * i + .062 * i * i; for (let q = 0; q < H; q++) for (let p = 0; p < W; p++) { const d = Math.max(0, Math.min(1, 7.5 - Math.hypot(p - x, q - y))), k = 4 * (q * W + p); f.set([[205, 60], [200, 90], [190, 200]].map(([a, b]) => a + (b - a) * d + (p * 7 + q * 13) % 5).concat(255), k) } return f }
+  const see = async late => { const got = await watch(async i => { assert(i <= cut, 'The tracker asked for a picture of the second part'); return ball(i, late) }, cut + 1, W, H, { at: { i: 20, x: 64, y: 71 } }); return same([got.points], 60, cut, 70, { slow: 1, on: 'air' }) }
+  assert.deepEqual(await see(false), await see(true)); console.log('blind: ok')
 }
 
 if (want('panel')) {

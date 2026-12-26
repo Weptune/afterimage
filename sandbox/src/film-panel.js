@@ -2,6 +2,7 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
+import { pointAt } from './film-test.js'
 import { asScene, change, freePart, fromPicture, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
 import doublePendulum from '../samples/double-pendulum.webm'
@@ -53,7 +54,7 @@ export class FilmPanel {
     for (const b of this.host.querySelectorAll('[data-sample]')) on(b, 'click', () => { const [film, known] = SAMPLES[b.dataset.sample]; this.load(new Blob([Uint8Array.from(atob(film), c => c.charCodeAt(0))], { type: 'video/webm' }), known) })
     for (const b of this.host.querySelectorAll('[data-shape]')) on(b, 'click', () => { this.shape = b.dataset.shape; if (this.shape === 'Can' && !q('.fmSize').value) q('.fmSize').value = 6.6; this.setup() })
     for (const s of ['.fmSize', '.fmSlow', '.fmTest']) on(q(s), 'change', () => this.setup())
-    on(q('.fmOn'), 'change', () => this.place())
+    on(q('.fmOn'), 'change', () => { this.chosen = true; this.place() })
     on(q('.fmSpeed'), 'change', () => { if (this.video) this.video.playbackRate = Number(q('.fmSpeed').value) })
     on(q('.fmGo'), 'click', () => this.learn())
     on(q('.fmOpen'), 'click', () => { const w = asScene(this.got.v, this.got); this.host.close(); this.openWorld(w) })
@@ -125,7 +126,7 @@ export class FilmPanel {
     return all
   }
   async track(seed, job = ++this.job) {
-    this.adding = false
+    this.adding = this.trimmed = false
     this.clearLearned(); this.busy('Looking for what moves…', 0)
     const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, this.count, this.W, this.H, { at: seed, bar: this.bar, tell: (p, doing) => this.busy({ look: 'Looking for what moves…', hold: 'Holding the camera still…' }[doing] ?? 'Following it…', p) })
     if (job !== this.job) return
@@ -181,10 +182,10 @@ export class FilmPanel {
   trim(end) {
     if (!this.points) return
     const r = [...this.range ?? [0, this.count - 1]], now = Math.round(this.at ?? 0); r[end] = now
-    try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); if (!this.kind) this.motion = readMotion(this.points, r); this.range = r; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
+    try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); if (!this.kind) this.motion = readMotion(this.points, r); this.range = r; if (!end) this.trimmed = true; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
   }
   // ---------- learning ----------
-  reset() { this.points = this.range = this.motion = this.moves = this.kind = null; this.others = []; this.adding = this.bar = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  reset() { this.points = this.range = this.motion = this.moves = this.kind = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
   clearLearned() { this.got = this.paths = this.target = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
@@ -198,22 +199,35 @@ export class FilmPanel {
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const options = { shape: this.shape, on: this.q('.fmOn').value, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, bottom: this.H, others: this.others }
+    const cut = Math.floor((this.range[0] + this.range[1]) / 2), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others }
     try {
+      // For the test, follow it once more in a film that ends in the middle. Otherwise what comes later would help.
+      if (test) { options.prefix = await this.firstHalf(cut, job); if (job !== this.job) return; this.status('Working it out…') }
       const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => { if (data.filmPart) return this.status(`Working it out… ${Math.round(100 * data.filmPart)}%`); if (data.error) no(Error(data.error)); else if (data.learned) ok(data.learned) }; w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
       if (job !== this.job) return
       this.got = got; this.status(); this.results()
     } catch (e) { if (job === this.job) this.status(e.message) } finally { w.terminate(); go.disabled = false }
   }
-  times() { const { v } = this.got, end = Math.max(v.times.at(-1), (this.count - 1 - v.frames[0]) / v.rate), out = []; for (let t = 1 / 120; t <= end + 1e-9; t += Math.max(1 / 240, end / 400)) out.push(t); return out }
+  // The tracks of the first half, from a tracker that sees nothing else. Which thing is meant is the only thing it is told.
+  async firstHalf(cut, job) {
+    const all = [this.points, ...this.others ?? []], at = pointAt(all, this.range[0], cut)?.map(({ i, x, y }) => { const [p, q] = this.held([x, y], i); return { i, x: p, y: q } })
+    if (!at) return [[]]
+    const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, cut + 1, this.W, this.H, { at: all.length > 1 ? at : at[0], bar: this.bar, tell: p => this.status(`Following the first half on its own… ${Math.round(100 * p)}%`) }).catch(e => { if (e.message === 'stopped') throw e; return {} })
+    return [got.points ?? [], ...got.others ?? []]
+  }
+  // Where everything is in each picture of the film, from the first one it was learned from. In pixels.
+  inPictures(world) {
+    const { v } = this.got, first = v.frames[0], times = []; for (let i = first + 1; i < this.count; i++) times.push(this.worldTime(i))
+    return { first, paths: predictAll(v, world, times).map((path, n) => path.map((p, k) => { const q = toPicture(v, p, times[k], n); return v.kind === 'arms' ? [...q, ...toPicture(v, [p[3], p[4]])] : q })) }
+  }
   results() {
     const { v, says } = this.got, name = v.world.items[0].name.toLowerCase(), list = [...v.notes, ...says.map(s => s.replace(/^(Can|Ball|Box) (?!\d)/, (_, n) => 'The ' + n.toLowerCase().replace('box', 'block') + ' '))]
     if (!says.length && !v.kind) list.push(`Gravity and how it left explain all of it.`)
     this.q('.fmSays').innerHTML = list.map(s => `<p>${escape(s)}</p>`).join('')
     const c = this.got.test
-    this.q('.fmScore').innerHTML = v.kind === 'arms' ? this.armScore(c) : !c ? `It matches the film to within ${speak(this.got.off)}.` : `<b>Test:</b> it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them. It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.`
-    const t = this.times(); this.paths = { t, found: c ? predictAll(c.v, c.got, t) : predictAll(v, this.got, t), next: null }
-    const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1), half = (c?.v ?? v).learned; s.style.display = ''; s.style.left = k(v.frames[0]) + '%'; s.style.width = k(v.frames[half - 1] - v.frames[0]) + '%'; s.title = c ? 'The part it learned from before the test' : 'The part it learned from'
+    this.q('.fmScore').innerHTML = !c ? `It matches the film to within ${speak(this.got.off)}.` : c.failed ? `<b>Test:</b> from the first half alone it could not have told. ${escape(c.failed)}` : v.kind === 'arms' ? this.armScore(c) : `<b>Test:</b> it learned from the first half and predicted the other ${speak(c.ahead)} without seeing them. It was off by <b>${speak(c.mean)}</b> on average, ${speak(c.most)} at most.${c.unseen > .1 * (c.unseen + c.pictures) ? ` In ${c.unseen} pictures of that part nothing could be compared.` : ''}`
+    const good = c && !c.failed; this.paths = { found: good ? { first: c.first, paths: c.paths } : this.inPictures(this.got), next: null }
+    const s = this.q('.fmSpan'), k = i => 100 * i / (this.count - 1), from = good ? c.first : v.frames[0], to = good ? c.cut : v.frames[v.learned - 1]; this.split = to; s.style.display = ''; s.style.left = k(from) + '%'; s.style.width = k(to - from) + '%'; s.title = good ? 'The part it learned from before the test' : 'The part it learned from'
     for (const c of ['.fmFound', '.fmIf', '.fmLast']) this.q(c).hidden = false
     this.knobs(name)
     this.q('aside').scrollTop = this.q('.fmFound').offsetTop - this.q('aside').offsetTop
@@ -222,8 +236,7 @@ export class FilmPanel {
   // Two arms are never the same twice. After some time nobody can say where they will be, so say how long it could be right.
   armScore(c) {
     const s = x => x < .095 ? (100 * x).toFixed(0) + ' hundredths of a second' : x.toFixed(1) + ' s'
-    if (!c) return `It matches the film to within ${speak(this.got.off)}.`
-    return `<b>Test:</b> it learned from the first half and predicted the rest without seeing it. ${c.lost ? `The prediction stayed with the film for <b>${s(c.kept)}</b> of the ${s(c.unseen)} that were left. It had expected ${s(c.sure)}.` : `The prediction stayed with the film for all of the <b>${s(c.unseen)}</b> that were left, off by ${speak(c.whole)} on average.`} Small differences grow quickly in arms like these.`
+    const k = c.kept[25], left = c.left; return `<b>Test:</b> it learned from the first half and predicted the rest without seeing it. The prediction stayed with the film for ${k.lost ? `<b>${s(k.until)}</b> of the ${s(left)} that were left.` : `all of the <b>${s(left)}</b> that were left.`} ${c.expected === null ? 'It could not say beforehand for how long.' : `It had expected ${s(Math.min(c.expected, left))}.`} Small differences grow quickly in arms like these.`
   }
   knobs(name) {
     const { v, world } = this.got, thing = world.items[0], list = []
@@ -252,8 +265,8 @@ export class FilmPanel {
   }
   what(exact = null) {
     this.target = null; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
-    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? predictAll(v, change(v, this.got, c), this.paths.t) : null
-    const out = this.paths.next?.some((a, n) => a.filter((p, k) => { const [x, y] = toPicture(v, p, this.paths.t[k], n); return x < 0 || y < 0 || x > this.W || y > this.H }).length > .15 * a.length)
+    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
+    const out = this.paths.next?.paths.some(a => a.filter(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
     if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
@@ -269,33 +282,40 @@ export class FilmPanel {
     const disc = (p, r, color, fill) => { const [x, y] = held(p); pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
     const all = this.points ? [this.points, ...this.others ?? []] : [], seen = all.map(points => points.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean))
     if (this.paths) {
-      const { v, test: c } = this.got, t = this.worldTime(i), k = this.paths.t.findIndex(x => x > t), upTo = k < 0 ? this.paths.t.length : k, pic = (a, n, w = v) => a.map((p, k) => toPicture(w, p, this.paths.t[k], n)), split = this.paths.t.findIndex(x => x > v.times[(c?.v ?? v).learned - 1]), r = n => v.r?.[n] ?? v.size / 2 * v.px
+      const { v } = this.got, t = this.worldTime(i), r = n => v.r?.[n] ?? v.size / 2 * v.px, where = ({ first }) => i - first - 1
       // Things that go back and forth would soon cover the picture with their own path. Show the last moment of it.
-      const tail = v.kind && v.kind !== 'meet' ? Math.round(.6 / (v.swings || 1) / (this.paths.t[1] - this.paths.t[0])) : Infinity, last = (a, to = upTo) => tail < a.length ? a.slice(Math.max(0, to - tail), to + 1) : a
-      // What it hangs on, until it breaks.
-      const tie = (n, to, color) => { const l = v.world.systems?.links?.[n]; if (!v.kind || !l || this.changed?.cut !== undefined && !n && t > this.changed.cut) return; const [x, y] = held(toPicture(v, v.world.items.find(o => o.id === l.a).pos, 0, n)), [p, q] = held(to); pen.beginPath(); pen.moveTo(x * K, y * K); pen.lineTo(p * K, q * K); pen.lineWidth = 1.6 * K; pen.strokeStyle = color; pen.stroke() }
-      if (v.kind === 'arms') return this.arms(t, upTo, held, last, path, pic, seen, split)
-      this.paths.next?.forEach((path1, n) => { const a = pic(path1, n); path(last(a), COLOR.next, 2.2); if (t >= 0) { const at = a[Math.min(a.length - 1, upTo)]; tie(n, at, COLOR.next); disc(at, r(n), COLOR.next, true) } })
-      this.paths.found.forEach((path1, n) => {
-        const a = pic(path1, n, c?.v ?? v); if (tail < a.length) { if (upTo > split) path(last(a), COLOR.found, 2, [5, 6]) } else if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
-        path(tail < a.length ? seen[n].slice(-Math.round(.6 / (v.swings || 1) * v.rate)) : seen[n], COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r(n), COLOR.found, false)
-      })
+      const tail = v.kind && v.kind !== 'meet' ? Math.round((v.kind === 'arms' ? .5 : .6) / (v.swings || 1) * v.rate) : Infinity, last = (a, to) => a.slice(Math.max(0, tail < a.length ? to - tail : 0), Math.max(0, tail < a.length ? to + 1 : a.length))
+      // Between two pictures, in between.
+      const now = (a, k) => { const u = Math.max(0, Math.min(a.length - 1, k)), p = a[Math.floor(u)], q = a[Math.ceil(u)]; return p.map((x, j) => x + (q[j] - x) * (u % 1)) }
+      if (v.kind === 'arms') this.arms(i, last, now, path, seen[0], tail)
+      else {
+        // What it hangs on, until it breaks.
+        const tie = (n, to, color) => { const l = v.world.systems?.links?.[n]; if (!v.kind || !l || this.changed?.cut !== undefined && !n && t > this.changed.cut) return; const [x, y] = held(toPicture(v, v.world.items.find(o => o.id === l.a).pos, 0, n)), [p, q] = held(to); pen.beginPath(); pen.moveTo(x * K, y * K); pen.lineTo(p * K, q * K); pen.lineWidth = 1.6 * K; pen.strokeStyle = color; pen.stroke() }
+        const N = this.paths.next, F = this.paths.found
+        N?.paths.forEach((a, n) => { path(last(a, Math.floor(where(N))), COLOR.next, 2.2); if (where(N) >= -1) { const p = now(a, where(N)); tie(n, p, COLOR.next); disc(p, r(n), COLOR.next, true) } })
+        F.paths.forEach((a, n) => {
+          const k = Math.floor(where(F)); if (tail < a.length) { if (i > this.split) path(last(a, k), COLOR.found, 2, [5, 6]) } else path(a.slice(Math.max(0, this.split - F.first - 1)), COLOR.found, 2, [5, 6])
+          path(tail < a.length ? seen[n].slice(-tail) : seen[n], COLOR.real, 2.4); if (where(F) >= -1) disc(now(a, where(F)), r(n), COLOR.found, false)
+        })
+      }
       if (this.target) { const [x, y] = held(this.target).map(q => q * K); for (const [c, w] of [['#fff', 5], [COLOR.next, 2.6]]) { pen.strokeStyle = c; pen.lineWidth = w * K; pen.beginPath(); pen.moveTo(x - 9 * K, y); pen.lineTo(x + 9 * K, y); pen.moveTo(x, y - 9 * K); pen.lineTo(x, y + 9 * K); pen.stroke() } }
     } else all.forEach((points, n) => { path(seen[n], COLOR.real, 2.4); const p = points[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) })
   }
   // Both arms as they are thought to lie, over the film.
-  arms(t, upTo, held, last, path, pic, seen, split) {
-    const { pen, canvas } = this, { v, test: c } = this.got, K = canvas.width / this.W, w = c?.v ?? v
-    const draw = (list, view, color, solid) => {
-      const p = list[Math.min(list.length - 1, upTo)], at = q => held(toPicture(view, q)).map(x => x * K), o = at([0, view.view.high]), e = at([p[3], p[4]]), m = at(p), k = 1 + view.long * K / Math.max(1, Math.hypot(m[0] - e[0], m[1] - e[1])), end = [0, 1].map(j => e[j] + (m[j] - e[j]) * k)
+  arms(i, last, now, path, seen, tail) {
+    const { pen, canvas } = this, { v, test } = this.got, c = test && !test.failed ? test : null, K = canvas.width / this.W, w = c?.v ?? v, held = p => this.held(p, Math.round(i))
+    const draw = ({ first, paths: [a] }, view, color, solid) => {
+      const p = now(a, i - first - 1), at = (x, y) => held([x, y]).map(q => q * K), o = at(...toPicture(view, [0, view.view.high])), e = at(p[2], p[3]), m = at(p[0], p[1]), k = 1 + view.long * K / Math.max(1, Math.hypot(m[0] - e[0], m[1] - e[1])), end = [0, 1].map(j => e[j] + (m[j] - e[j]) * k)
       for (const [ink, wide] of [['#ffffffc0', 6], [color, 3]]) { pen.strokeStyle = ink; pen.lineWidth = wide * K; pen.lineCap = pen.lineJoin = 'round'; pen.setLineDash(solid ? [] : [7 * K, 6 * K]); pen.beginPath(); pen.moveTo(...o); pen.lineTo(...e); pen.lineTo(...end); pen.stroke() }
       pen.setLineDash([]); for (const q of [o, e]) { pen.beginPath(); pen.arc(...q, 4 * K, 0, 7); pen.fillStyle = '#fff'; pen.fill(); pen.lineWidth = 2 * K; pen.strokeStyle = color; pen.stroke() }
     }
-    path(seen[0].slice(-Math.round(.5 / v.swings * v.rate)), COLOR.real, 2.4); if (t < 0) return
-    if (upTo > split) path(last(pic(this.paths.found[0], 0, w)), COLOR.found, 2, [5, 6])
-    // Beyond the time for which it is sure, only a dashed guess.
-    draw(this.paths.found[0], w, COLOR.found, !c || t < w.times[w.learned - 1] + c.sure)
-    if (this.paths.next) { path(last(pic(this.paths.next[0], 0)), COLOR.next, 2.2); draw(this.paths.next[0], v, COLOR.next, true) }
+    const F = this.paths.found, N = this.paths.next, line = (s, color, ...how) => path(last(s.paths[0].map(p => [p[0], p[1]]), Math.floor(i - s.first - 1)), color, ...how)
+    path(seen.slice(-tail), COLOR.real, 2.4); if (i > F.first) {
+      if (i > this.split) line(F, COLOR.found, 2, [5, 6])
+      // Beyond the time for which it is sure, only a dashed guess.
+      draw(F, w, COLOR.found, !c || c.sure !== null && i < Math.max(c.cut, c.sure))
+    }
+    if (N && i > N.first) { line(N, COLOR.next, 2.2); draw(N, v, COLOR.next, true) }
   }
   async seek(i) { this.at = i; const job = this.seeking = (this.seeking ?? 0) + 1; await this.go(i); if (job !== this.seeking || !this.video) return; this.q('.fmTime input').value = i; this.draw() }
   play(on) {
