@@ -75,7 +75,14 @@ export function readTrack(points, [from, to]) {
   const r = mid(points.slice(from, to + 1).filter(Boolean).map(p => p.r)), way = Math.sign(list.at(-1).x - list[0].x) || 1, wide = Math.abs(list.at(-1).x - list[0].x); if (wide < 4 * r) return null
   // It goes one way, apart from a little shaking.
   let far = -Infinity, back = 0; for (const p of list) { far = Math.max(far, way * p.x); back = Math.max(back, far - way * p.x) } if (back > .12 * wide + r) return null
-  const shape = pieces(list.map(p => ({ ...p, x: way * p.x })), r); if (!shape || shape.knots.length < 3 || shape.off > .06 * r + .8) return null
+  const shape = pieces(list.map(p => ({ ...p, x: way * p.x })), r)
+  // A finger that lifts off, or a last tremble, can bend the path a little at its ends. Such a bit goes on as the piece next to it.
+  if (shape) for (const [end, step] of [[0, 1], [-1, -1]]) {
+    const q = shape.knots, [a, b, c] = [0, 1, 2].map(k => q.at(end + step * k)); if (q.length < 4 || Math.abs(b[0] - a[0]) > Math.max(8, .8 * r)) continue
+    const m = (c[1] - b[1]) / (c[0] - b[0]); if (end === 0 && (b[1] - a[1]) / (b[0] - a[0]) > m + .02) continue
+    a[1] = b[1] + m * (a[0] - b[0]); q.splice(end === 0 ? 1 : -2, 1)
+  }
+  if (!shape || shape.knots.length < 3 || shape.off > .06 * r + .8) return null
   const R = rail(shape.knots.map(([x, y]) => [way * x, y])), first = R.down[0], last = R.down.at(-1); if (!(first > last + .05)) return null
   // Something thrown also goes down, but ever steeper. A track gets flatter.
   let up = 0, on = 0; for (let k = 1; k < R.down.length; k++) { const d = R.down[k] - R.down[k - 1]; if (d > 0) up += d; else on -= d } if (up > .35 * on) return null
@@ -142,11 +149,12 @@ export function changeTrack(learned, { higher = 0, table = 1, inside, gravity = 
 // Where to let it go, without a push, so that its middle stops at `goal` (a place along the rail). Every way that explains the film as
 // well gives its own answer for where it then stops: that says how sure this is.
 export function letGoFor(track, goal, { most = null } = {}) {
-  const { rail, m, ways, px } = track, foot = rail.at[rail.first], top = most ?? Math.min(0, foot - 1.6 * (foot - track.from[0])), stop = (m, s) => comesTo(rail, m, s).s
+  const { rail, m, ways, px } = track, foot = rail.at[rail.first], top = most ?? Math.min(0, foot - 2.6 * (foot - track.from[0])), stop = (m, s) => comesTo(rail, m, s).s
   const find = m => { let a = top, b = foot; if (stop(m, a) < goal) return { s: a, short: true }; if (stop(m, b) > goal) return { s: b, long: true }; for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (stop(m, c) > goal) a = c; else b = c } return { s: (a + b) / 2 } }
   const best = find(m); if (best.short || best.long) return { ...best, reaches: stop(m, best.s), works: false }
   const ends = ways.map(w => stop(w, best.s)).sort((a, b) => a - b), pick = q => ends[Math.round(q * (ends.length - 1))]
-  // Room for what these numbers leave out, and for a hand that is not exact: half a centimetre up the ramp counts too.
-  const hand = Math.abs(stop(m, best.s - .003 * px) - stop(m, best.s + .003 * px)) / 2, spread = ends.length > 4 ? Math.hypot(1.3 * Math.max(goal - pick(.1), pick(.9) - goal), hand) : null
+  // Room for what these numbers leave out, and for a hand that is not exact: three millimetres up the ramp count too. Above where it
+  // started in the film, nothing is known about the ramp except that it probably goes on.
+  const hand = Math.abs(stop(m, best.s - .003 * px) - stop(m, best.s + .003 * px)) / 2, above = Math.max(0, track.from[0] - best.s), blind = above ? .2 * Math.abs(stop(m, best.s) - stop(m, track.from[0])) : 0, spread = ends.length > 4 ? Math.hypot(1.3 * Math.max(goal - pick(.1), pick(.9) - goal), hand, blind) : null
   return { s: best.s, works: true, ends, spread, hand, foot, up: (foot - best.s) / px, moved: (track.from[0] - best.s) / px }
 }

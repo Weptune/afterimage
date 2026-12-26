@@ -2,6 +2,8 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
+import { placeOn } from './film-track.js'
+import { intact, judgeTry, lineUp, sayTry, writeDown } from './film-try.js'
 import { pointAt } from './film-test.js'
 import { asScene, change, freePart, fromPicture, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
@@ -20,11 +22,11 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button> or <button type="button" data-sample="arms">a double pendulum</button></p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button> or <button type="button" data-sample="arms">a double pendulum</button></p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
-      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option><option value="arms">The last of two arms</option></select></label>
+      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option><option value="track">Down a ramp, then level</option><option value="arms">The last of two arms</option></select></label>
       <button type="button" class="outline fmAlso"></button>
       <label class="fmLine"><span class="fmWide">Width (cm)</span><input class="fmSize" type="number" min=".5" max="500" step=".1"></label>
       <label class="fmLine"><span>Slow motion</span><select class="fmSlow"><option value="1">No</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option><option value="">I don’t know</option></select></label>
@@ -32,13 +34,14 @@ const template = `
       <p class="fmNote fmHint"></p>
       <button type="button" class="primary fmGo">Learn from this</button></section>
     <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
-    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p></section>
+    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
+    <section class="fmJudge" hidden><h3>The real try</h3><p class="fmVerdict"></p><button type="button" class="outline fmBack">Back to the first film</button></section>
     <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
     <p class="fmStatus" role="status"></p>
   </aside>
 </div>
 <div class="fmPlay" hidden><button type="button" class="outline fmRun"></button><div class="fmTime"><div class="fmSpan"></div><input type="range" min="0" step="1" value="0" aria-label="Time"></div><select class="fmSpeed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><button type="button" class="outline fmFrom" title="Leave out everything before this moment">Start here</button><button type="button" class="outline fmTo" title="Leave out everything after this moment">End here</button><button type="button" class="outline fmOther">Other video</button></div>
-<input type="file" accept="video/*,.mp4,.mov,.webm,.mkv" hidden>`
+<input type="file" accept="video/*,.mp4,.mov,.webm,.mkv,.json" hidden>`
 
 export class FilmPanel {
   constructor({ worker, close, open }, file) {
@@ -47,10 +50,11 @@ export class FilmPanel {
     const q = this.q = s => this.host.querySelector(s), on = (n, e, f) => n.addEventListener(e, f, { signal: this.abort.signal })
     q('.fmClose').innerHTML = icon('X'); this.canvas = q('canvas'); this.pen = this.canvas.getContext('2d')
     on(q('.fmClose'), 'click', () => this.host.close()); on(this.host, 'close', () => this.free())
-    for (const s of ['.fmPick', '.fmOther']) on(q(s), 'click', () => q('input[type=file]').click())
-    on(q('input[type=file]'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.load(f) })
+    for (const s of ['.fmPick', '.fmOther']) on(q(s), 'click', () => { this.wantTry = false; q('input[type=file]').click() })
+    on(q('.fmReal'), 'click', () => { this.wantTry = true; q('input[type=file]').click() }); on(q('.fmKeep'), 'click', () => this.keep()); on(q('.fmBack'), 'click', () => this.back())
+    on(q('input[type=file]'), 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) this.take(f) })
     on(this.host, 'dragover', e => e.preventDefault())
-    on(this.host, 'drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) this.load(f) })
+    on(this.host, 'drop', e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer.files[0]; if (f) this.take(f) })
     for (const b of this.host.querySelectorAll('[data-sample]')) on(b, 'click', () => { const [film, known] = SAMPLES[b.dataset.sample]; this.load(new Blob([Uint8Array.from(atob(film), c => c.charCodeAt(0))], { type: 'video/webm' }), known) })
     for (const b of this.host.querySelectorAll('[data-shape]')) on(b, 'click', () => { this.shape = b.dataset.shape; if (this.shape === 'Can' && !q('.fmSize').value) q('.fmSize').value = 6.6; this.setup() })
     for (const s of ['.fmSize', '.fmSlow', '.fmTest']) on(q(s), 'change', () => this.setup())
@@ -159,16 +163,44 @@ export class FilmPanel {
   }
   // The question the other way round: click a place, and it works out what would have to change to get there.
   aim(on) {
-    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : 'Make it get somewhere'
+    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? 'Make it stop somewhere' : 'Make it get somewhere'
     if (on) { this.play(false); this.q('.fmThen').textContent = '' }
+  }
+  // A prediction that was kept, a film of the try, or just a film.
+  async take(file) {
+    if (/\.json$/i.test(file.name)) { try { const p = JSON.parse(await file.text()); if (!await intact(p)) throw Error('This prediction was changed after it was made, or it is another kind of file.'); this.promise = p; this.reset(); this.q('.fmDrop').hidden = false; return this.status(`A prediction from ${new Date(p.made).toLocaleString()}. Now open the film of the real try.`) } catch (e) { return this.status(e.message) } }
+    if (this.wantTry && this.asked) { this.promise = await writeDown({ ...this.asked, picture: this.view() }); this.first = this.file }
+    this.wantTry = false; this.file = file; if (this.promise) return this.tryOut(file); return this.load(file)
+  }
+  // The first picture of the film, small, to see later whether the camera is still in the same place.
+  view() { const c = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }), f = this.kept?.list[0]; if (!f) return null; const d = c.getContext('2d').createImageData(this.W, this.H), o = d.data; if (this.kept.deep) for (let k = 0, a = 0, b = 0; b < f.length; k++, a += 4, b += 3) { o[a] = f[b]; o[a + 1] = f[b + 1]; o[a + 2] = f[b + 2]; o[a + 3] = 255 } else for (let k = 0, a = 0; k < f.length; k++, a += 4) { o[a] = (f[k] >> 11) * 255 / 31; o[a + 1] = (f[k] >> 5 & 63) * 255 / 63; o[a + 2] = (f[k] & 31) * 255 / 31; o[a + 3] = 255 } c.getContext('2d').putImageData(d, 0, 0); return c.toDataURL('image/jpeg', .85) }
+  async keep() {
+    if (!this.asked) return; const p = await writeDown({ ...this.asked, picture: this.view() }), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 1)], { type: 'application/json' })); a.download = 'afterimage-prediction.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    this.status(`Kept. It is dated ${new Date(p.made).toLocaleTimeString()}, and any later change to it shows.`)
+  }
+  back() { this.promise = this.judged = null; this.q('.fmJudge').hidden = true; if (this.first) { this.file = this.first; this.load(this.first) } else { this.reset(); this.q('.fmDrop').hidden = false } }
+  async tryOut(file) {
+    const promise = this.promise; await this.load(file); if (promise !== this.promise || !this.points) return
+    this.play(false); for (const s of ['.fmThing', '.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true
+    // Hold it to the first film, in case the camera moved a little in between.
+    let line = null
+    if (promise.picture && promise.W === this.W && promise.H === this.H) { const img = new Image(); img.src = promise.picture; await img.decode(); const c = Object.assign(document.createElement('canvas'), { width: this.W, height: this.H }).getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0); line = lineUp(c.getImageData(0, 0, this.W, this.H).data, await this.frame(0), this.W, this.H) }
+    const sure = !!line, { back, to, grown } = line ?? { back: p => p, to: p => p, grown: 1 }
+    const j = judgeTry(promise, this.points.map(back)); this.q('.fmJudge').hidden = false
+    if (!j) { this.q('.fmVerdict').textContent = 'I could not follow the ball in this film. Click it in a picture where it stands out.'; return }
+    this.judged = { ...j, places: Object.fromEntries(Object.entries(j.places).map(([n, p]) => [n, to(p)])), wide: promise.within * grown }
+    this.q('.fmVerdict').textContent = `${sayTry(j)} The prediction was made ${new Date(promise.made).toLocaleString()}.${sure ? '' : ' I could not tell whether the camera was still in the same place.'}`
+    this.draw(); this.play(true)
   }
   async reach(p) {
     const { v } = this.got, spot = fromPicture(v, p), w = this.makeWorker(), job = this.job; this.aim(false); this.target = p; this.q('.fmThen').textContent = 'Trying out ways to get there…'; this.draw()
     try {
-      const way = (await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'aim', film: { v, got: { world: this.got.world, vel: this.got.vel }, spot } } }) })).way
+      const way = (await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'aim', film: { v, got: { world: this.got.world, vel: this.got.vel, track: this.got.track }, spot } } }) })).way
       if (job !== this.job || !this.got) return
       for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) { n.value = way.changes[n.dataset.key] ?? n.dataset.was; n.oninput(null, true) }
-      this.what(way.changes); this.target = p; this.q('.fmThen').textContent = sayReach(v, way); await this.seek(v.frames[0]); this.play(true)
+      this.what(way.works || v.kind !== 'track' ? way.changes : {}); this.target = p; this.q('.fmThen').textContent = sayReach(v, way)
+      if (v.kind === 'track' && way.works) { this.target = placeOn(this.got.track.rail, way.goal); this.asked = { track: this.got.track, answer: way.answer, goal: way.goal, W: this.W, H: this.H }; this.q('.fmTry').hidden = false }
+      await this.seek(v.frames[0]); this.play(true)
     } catch (e) { if (job === this.job) this.q('.fmThen').textContent = e.message } finally { w.terminate() }
   }
   // A place in this picture, held to the first one if a hand moved the camera, or the other way.
@@ -185,14 +217,14 @@ export class FilmPanel {
     try { if (r[1] - r[0] < 8) throw Error('That leaves too little of the video.'); if (!this.kind) this.motion = readMotion(this.points, r); this.range = r; if (!end) this.trimmed = true; this.q('.fmThing').hidden = false; this.setup(); this.status(end ? 'It ends here now.' : 'It starts here now.') } catch (e) { this.status(e.message) }
   }
   // ---------- learning ----------
-  reset() { this.points = this.range = this.motion = this.moves = this.kind = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
-  clearLearned() { this.got = this.paths = this.target = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
+  reset() { this.points = this.range = this.motion = this.moves = this.kind = this.judged = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
+  clearLearned() { this.got = this.paths = this.target = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast', '.fmTry', '.fmJudge']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
     for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
-    const on = this.q('.fmOn').value, two = this.others?.length > 0, arms = on === 'arms', falls = on === 'air' || on === 'swing' || arms, size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
+    const on = this.q('.fmOn').value, two = this.others?.length > 0, arms = on === 'arms', falls = on === 'air' || on === 'swing' || on === 'track' || arms, size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
     for (const o of this.q('.fmOn').options) o.hidden = o.disabled = two ? !['swing', 'meet'].includes(o.value) : o.value === 'meet'
-    this.q('.fmChoice').hidden = two || arms || on === 'swing'; this.q('.fmAlso').hidden = arms; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
+    this.q('.fmChoice').hidden = two || arms || on === 'swing' || on === 'track'; this.q('.fmAlso').hidden = arms; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
     const lacks = !wide && (!falls || !slow), what = on === 'spring' ? 'On a spring' : on === 'meet' ? 'On a table' : 'On a surface'
     this.q('.fmHint').textContent = !falls && !wide ? `${what}, only you can say how big ${two ? 'the first thing' : 'it'} is.` : !falls && !slow ? `${what}, only you can say how slowed down the film is.` : lacks ? arms ? 'Give its length or the slow motion. From one I can work out the other.' : 'Give the width or the slow motion. From one I can work out the other.' : ''
     this.q('.fmGo').disabled = !this.points || lacks || !falls && !slow; this.draw()
@@ -246,6 +278,7 @@ export class FilmPanel {
       slide('length', two ? 'The strings were longer' : 'The string were longer', .3, 2, .05, 1, '×'); if (two) { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
       slide('cut', two ? 'The first string broke after' : 'The string broke after', 0, Number(v.times.at(-1).toFixed(2)), .01, Number(v.times.at(-1).toFixed(2)), ' s')
     } else if (v.kind === 'arms') { slide('turn1', 'The first arm started further round', -90, 90, 1, 0, '°'); slide('turn2', 'The last arm started further round', -90, 90, 1, 0, '°'); slide('length', 'The last arm were longer', .4, 1.6, .05, 1, '×'); slide('heavy', 'The last arm were heavier', .1, 5, .1, 1, '×')
+    } else if (v.kind === 'track') { const up = this.got.track, most = (up.rail.at[up.rail.first] - up.from[0]) / up.px * 100; slide('higher', 'It were let go higher up', -Math.floor(.9 * most), Math.ceil(.6 * most), .5, 0, ' cm'); slide('table', 'The table held it back more', .3, 4, .1, 1, '×')
     } else if (v.kind === 'spring') { slide('heavy', 'It were heavier', .2, 5, .1, 1, '×'); slide('stiff', 'The spring were stiffer', .2, 5, .1, 1, '×') }
     else if (v.kind === 'meet') { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('speed', 'Ball 1 were faster', .05, 3, .01, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
     else if (v.straight) {
@@ -264,7 +297,7 @@ export class FilmPanel {
     this.q('.fmThen').textContent = ''
   }
   what(exact = null) {
-    this.target = null; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
+    this.target = null; this.asked = null; this.q('.fmTry').hidden = true; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
     const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
     const out = this.paths.next?.paths.some(a => a.filter(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
@@ -298,7 +331,11 @@ export class FilmPanel {
           path(tail < a.length ? seen[n].slice(-tail) : seen[n], COLOR.real, 2.4); if (where(F) >= -1) disc(now(a, where(F)), r(n), COLOR.found, false)
         })
       }
+      if (this.asked) { const { track, answer } = this.asked, [x, y] = held(placeOn(track.rail, answer.s)); this.zone(this.target, answer.spread, held); pen.setLineDash([5 * K, 4 * K]); pen.beginPath(); pen.arc(x * K, y * K, (r(0) + 3) * K, 0, 7); pen.lineWidth = 2.4 * K; pen.strokeStyle = COLOR.next; pen.stroke(); pen.setLineDash([]) }
       if (this.target) { const [x, y] = held(this.target).map(q => q * K); for (const [c, w] of [['#fff', 5], [COLOR.next, 2.6]]) { pen.strokeStyle = c; pen.lineWidth = w * K; pen.beginPath(); pen.moveTo(x - 9 * K, y); pen.lineTo(x + 9 * K, y); pen.moveTo(x, y - 9 * K); pen.lineTo(x, y + 9 * K); pen.stroke() } }
+    } else if (this.judged) {
+      const { places: q, wide } = this.judged, mark = (p, color, dash) => { pen.setLineDash(dash ? [5 * K, 4 * K] : []); disc(p, this.points.find(Boolean).r, color, false); pen.setLineDash([]) }
+      this.zone(q.goal, wide); mark(q.let_go, COLOR.next, true); mark(q.goal, COLOR.next, true); path(seen[0], COLOR.real, 2.4); const p = this.points[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false)
     } else all.forEach((points, n) => { path(seen[n], COLOR.real, 2.4); const p = points[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) })
   }
   // Both arms as they are thought to lie, over the film.
@@ -317,6 +354,8 @@ export class FilmPanel {
     }
     if (N && i > N.first) { line(N, COLOR.next, 2.2); draw(N, v, COLOR.next, true) }
   }
+  // Where it should stop, give or take.
+  zone(p, wide, held = q => q) { if (!wide) return; const { pen, canvas } = this, K = canvas.width / this.W, [x, y] = held(p), h = 16; pen.fillStyle = '#426cf433'; pen.fillRect((x - wide) * K, (y - h) * K, 2 * wide * K, 2 * h * K); pen.fillStyle = '#426cf4cc'; for (const s of [-1, 1]) pen.fillRect((x + s * wide) * K - 1.2 * K, (y - h) * K, 2.4 * K, 2 * h * K) }
   async seek(i) { this.at = i; const job = this.seeking = (this.seeking ?? 0) + 1; await this.go(i); if (job !== this.seeking || !this.video) return; this.q('.fmTime input').value = i; this.draw() }
   play(on) {
     this.playing = on; const v = this.video, b = this.q('.fmRun'); if (b) b.innerHTML = icon(on ? 'Pause' : 'Play') + (on ? 'Pause' : 'Play')

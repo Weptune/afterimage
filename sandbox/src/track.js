@@ -26,6 +26,26 @@ export function emptyScene(frames, W, H) {
     let most = same, best = -1; for (let k = 0; k < n; k++) { let m = 0; for (let q = 0; q < n; q++) if (near(frames[k], frames[q], i)) m++; if (m > most) { most = m; best = k } }
     if (best >= 0) for (let c = 0; c < 3; c++) { let sum = 0, m = 0; for (let q = 0; q < n; q++) if (near(frames[best], frames[q], i)) { sum += frames[q][i + c]; m++ } out[i + c] = sum / m }
   }
+  return n < 8 ? out : lifted(frames, out, W, H)
+}
+// Something that comes to rest, or that lies still for long before it goes, is in one place for most of the film, and ends up in
+// the empty scene. Compare the start with the end: where they differ, one of the two shows the thing and the other what is behind
+// it. The one with the thing has an edge around that place. The other has not.
+function lifted(frames, out, W, H) {
+  const N = W * H, ends = [frames.slice(0, 3), frames.slice(-3)].map(f => { const m = new Uint8ClampedArray(4 * N); for (let i = 0; i < 4 * N; i++) { const a = f[0][i], b = f[1][i], c = f[2][i]; m[i] = Math.max(Math.min(a, b), Math.min(Math.max(a, b), c)) } return m }), seen = new Uint8Array(N), [A, B] = ends, on = k => far(A, 4 * k, B, 4 * k) > 60
+  for (let s = 0; s < N; s++) if (!seen[s] && on(s)) {
+    const stack = [s], list = []; seen[s] = 1
+    while (stack.length) { const k = stack.pop(), x = k % W; list.push(k); for (const t of [x + 1 < W ? k + 1 : -1, x ? k - 1 : -1, k + W < N ? k + W : -1, k >= W ? k - W : -1]) if (t >= 0 && !seen[t] && on(t)) { seen[t] = 1; stack.push(t) } }
+    if (list.length < 20 || list.length > N / 12) continue
+    const mine = new Set(list), edge = [0, 0]; let n = 0
+    for (const k of list) { const x = k % W, y = (k - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (mine.has(k + dx + dy * W)) continue; const u = x + 3 * dx, v = y + 3 * dy, p = x - 2 * dx, q = y - 2 * dy; if (u < 0 || v < 0 || u >= W || v >= H || p < 0 || q < 0 || p >= W || q >= H || mine.has(v * W + u)) continue; n++; ends.forEach((f, j) => { edge[j] += Math.min(150, far(f, 4 * (q * W + p), f, 4 * (v * W + u))) }) } }
+    if (n < 8 || Math.max(...edge) < 1.4 * Math.min(...edge)) continue
+    const thing = edge[0] > edge[1] ? A : B, bare = edge[0] > edge[1] ? B : A; let wrong = 0; for (const k of list) if (far(out, 4 * k, thing, 4 * k) < far(out, 4 * k, bare, 4 * k)) wrong++
+    if (wrong < .3 * list.length) continue
+    // Its soft rim and its shadow too, a little beyond.
+    const wide = new Set(list); for (let j = 0; j < 4; j++) for (const k of [...wide]) { const x = k % W; if (x + 1 < W) wide.add(k + 1); if (x) wide.add(k - 1); if (k + W < N) wide.add(k + W); if (k >= W) wide.add(k - W) }
+    for (const k of wide) for (let c = 0; c < 3; c++) out[4 * k + c] = bare[4 * k + c]
+  }
   return out
 }
 
@@ -42,6 +62,11 @@ export function pick(frame, empty, W, H, x, y) {
     return list
   }
   let list = empty && far(frame, at(x, y), empty, at(x, y)) > 45 ? grow(i => far(frame, i, empty, i) > 45) : []
+  // A stripe on it may look like what is behind it. Then start next to the click, if that takes in the click as well.
+  if (empty && list.length < 9) {
+    const u = x, w = y; let near = null; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (u + i >= 0 && w + j >= 0 && u + i < W && w + j < H && far(frame, at(u + i, w + j), empty, at(u + i, w + j)) > 45 && (!near || i * i + j * j < near[2])) near = [u + i, w + j, i * i + j * j]
+    if (near) { [x, y] = near; const l = grow(i => far(frame, i, empty, i) > 45), k = w * W + u; if (l.length >= 9 && l.length < W * H / 6 && inside(l.map(([a, b]) => b * W + a), W).includes(k)) list = l; else [x, y] = [u, w] }
+  }
   if (list.length < 9) { const s = at(x, y), c = [frame[s], frame[s + 1], frame[s + 2]]; list = grow(i => Math.abs(frame[i] - c[0]) + Math.abs(frame[i + 1] - c[1]) + Math.abs(frame[i + 2] - c[2]) < 70) }
   if (list.length < 9 || list.length >= W * H / 6) return null
   for (const k of inside(list.map(([a, b]) => b * W + a), W)) list.push([k % W, Math.floor(k / W)])
@@ -129,7 +154,10 @@ function sharpen(out, pieces, empty, W, r0) {
     const first = [...tries].sort((p, q) => q.s - p.s)[0].i, at = i => ring(pieces[i], empty, W, patch[i], [r], [flat], .45 * r), from = at(first); here[first] = { x: from.x, y: from.y, r }
     for (const way of [1, -1]) for (let i = first + way, last = first, lost = 0; i >= 0 && i < out.length; i += way) {
       if (!patch[i]) continue
-      const guess = { x: here[last].x + patch[i].x - patch[last].x, y: here[last].y + patch[i].y - patch[last].y }, g = ring(pieces[i], empty, W, lost > 5 ? patch[i] : guess, [r], [flat], (lost > 5 ? .45 : .2) * r)
+      const guess = { x: here[last].x + patch[i].x - patch[last].x, y: here[last].y + patch[i].y - patch[last].y }, look = p => ring(pieces[i], empty, W, p, [r], [flat], (lost > 5 ? .45 : .2) * r)
+      let g = look(lost > 5 ? patch[i] : guess)
+      // A hand that lets go is part of the patch and pulls its middle away. The thing itself goes on as it did.
+      if (!(g.s > .6 * good) && lost < 6) { const b = here[last], a = here[last - 2 * way], k = (i - last) / 2, h = look(a ? { x: b.x + k * (b.x - a.x), y: b.y + k * (b.y - a.y) } : b); if (h.s > g.s) g = h }
       if (g.s > .6 * good) { here[i] = { x: g.x, y: g.y, r }; lost = 0 } else { here[i] = { ...guess, r }; lost++ }
       last = i
     }
@@ -201,7 +229,7 @@ export async function follow(frame, count, W, H, seed, { empty = null, tell = ()
 }
 
 // Everything in a picture that stands out from the empty scene, as compact patches.
-function patches(pixels, empty, W, H, least) {
+export function patches(pixels, empty, W, H, least) {
   const seen = new Uint8Array(W * H), list = [], on = k => far(pixels, 4 * k, empty, 4 * k) > 60
   for (let s = 0; s < W * H; s++) if (!seen[s] && on(s)) {
     const stack = [s]; let n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sum = 0; seen[s] = 1
@@ -273,7 +301,9 @@ export function spotMover(few, empty, W, H) {
   if (!(best?.value > 0)) return null
   // Of all the frames that show it, start from one where it stands out and has its usual size.
   const same = all.flat().filter(o => Math.abs(Math.log(o.n / best.n)) < .5 && Math.abs(o.full - best.full) < .2), n = middle(same.map(o => o.n)), clear = o => o.full * o.sum / 100 - Math.abs(Math.log(o.n / n)), pick = same.reduce((a, o) => clear(o) > clear(a) ? o : a, best)
-  return { i: pick.i, x: pick.x, y: pick.y }
+  // Other pictures to start from, in case something else touches it in this one.
+  const more = [...new Map(same.sort((a, b) => clear(a) - clear(b)).map(o => [o.i, o])).values()].filter(o => o.i !== pick.i).sort((a, b) => clear(b) - clear(a)).slice(0, 3).map(({ i, x, y }) => ({ i, x, y }))
+  return { i: pick.i, x: pick.x, y: pick.y, more }
 }
 
 // The whole job for a film: the empty scene, what moves, and where it is in every picture. `at` is where to look instead
@@ -294,11 +324,16 @@ async function track(frame, count, W, H, { at = null, empty = null, bar = false,
   const clicked = !!at; if (!empty) { const n = Math.min(41, count), some = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); some.push(await frame(Math.floor(k * (count - 1) / Math.max(1, n - 1)))) } empty = emptyScene(some, W, H) }
   // An arm that turns: its direction counts as well as its place.
   if (bar) { if (!at) throw Error('Click the middle of the last arm.'); const got = await followBar(frame, count, W, H, at, { empty, tell: p => tell(.3 + .7 * p, 'follow') }); return { empty, at, ...got } }
-  if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
+  let seeds = []; if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H); seeds = at?.more ?? [] }
   // While following, also note everything that stands out in each picture.
   const all = Array.from({ length: count }, () => null), note = async i => { const f = await frame(i); all[i] ??= patches(f, empty, W, H, 12).sort((a, b) => b.n * b.sum - a.n * a.sum).slice(0, 14); return f }
   let n = 0, got = null; if (at) try { got = await follow(i => { tell(.45 + .55 * Math.min(1, ++n / count), 'follow'); return clicked ? frame(i) : note(i) }, count, W, H, at, { empty }) } catch (e) { if (e.message === 'stopped') throw e }
   const poor = p => { const from = p.findIndex(Boolean), to = p.findLastIndex(Boolean); return from < 0 ? 9 : shakes(p) / 1.2 + 4 * (1 - p.filter(Boolean).length / count) }
+  if (!clicked) for (const seed of seeds) {
+    if (got && poor(got.points) < 1.2) break
+    let next = null; try { next = await follow(i => { tell(.75, 'follow'); return frame(i) }, count, W, H, seed, { empty }) } catch (e) { if (e.message === 'stopped') throw e }
+    if (next && poor(next.points) < .8 * poor(got?.points ?? [])) { got = next; at = seed }
+  }
   // Now that it is known that it is round and how large, look for it anew in all pictures.
   if (got?.round) {
     const { r, flat } = got.round, all = []; for (let i = 0; i < count; i++) { tell(.75 + .2 * i / count, 'follow'); all.push(candidates(await frame(i), empty, W, H, r, flat)) }

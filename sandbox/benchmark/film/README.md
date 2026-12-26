@@ -226,3 +226,36 @@ The films are the same as before, so this is a corrected measurement and not a t
 that were for development from the start. Groups: *development* and *kept back*, as above. Nothing is changed after the run.
 
 Compared with: the same world before learning, a parabola through the first part (things in the air or on a slope), and the last swing over and over (one thing on a string or spring).
+
+### Result (26 December 2026, code `95cf100`, one run)
+
+| What the film shows | Films | No prediction | Went ahead (cm) | Off (cm) | Within a tenth of the way | Before learning (cm) | Simple rule (cm) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A ball or an apple falls or bounces, kept back | 38 | 0 | 44.8 | 4.4 | 28 of 38 | 9.3 | 12.7 |
+| A thrown ball, kept back | 18 | 9 | 48.1 | 17.4 | 0 of 18 | 19.2 | 32.5 |
+| A can or an orange rolls down a slope, kept back | 5 | 0 | 36.6 | 0.7 | 5 of 5 | 6.8 | 1.2 |
+| One thing swings on a string, kept back | 19 | 4 | 86.4 | 1.2 | 13 of 19 | 2.1 | 5.2 |
+| Two things on strings that hit each other, kept back | 18 | 5 | 54.2 | 1.1 | 11 of 18 | 3.1 | – |
+| A block on a spring, kept back | 4 | 0 | 39.4 | 0.3 | 4 of 4 | 0.3 | 0.3 |
+| Two steel balls hit each other, kept back | 7 | 0 | 9.7 | 0.6 | 4 of 7 | 4.3 | – |
+| A ball or an apple falls or bounces, development | 16 | 0 | 84.1 | 5.8 | 14 of 16 | 8.9 | 25.4 |
+| A thrown ball, development | 3 | 0 | 67.9 | 4.0 | 3 of 3 | 3.9 | 5.4 |
+| A can or an orange rolls down a slope, development | 9 | 0 | 34.1 | 0.9 | 9 of 9 | 3.0 | 1.3 |
+| One thing swings on a string, development | 14 | 3 | 427.0 | 1.3 | 11 of 14 | 2.7 | 8.1 |
+| Two things on strings that hit each other, development | 18 | 5 | 59.1 | 1.2 | 9 of 18 | 6.7 | – |
+| A block on a spring, development | 3 | 0 | 30.3 | 0.2 | 3 of 3 | 0.2 | 0.3 |
+| Two steel balls hit each other, development | 5 | 0 | 9.3 | 0.3 | 4 of 5 | 2.0 | – |
+| Two arms joined end to end, development | 3 | 0 | 316.5 | 4.8 | 3 of 3 | – | – |
+
+Kept back: 109 films, 18 without a prediction, 65 off by less than a tenth of the way. Better than before learning in 70 of 91, better than the rule in 56 of 69. Off by more than half of the way: Falling_ball_mid_05, Two_Moving_Pendulums_pendulum_45_06, Two_Moving_Pendulums_pendulum_90_06, projectile-16, projectile-17, projectile-9.
+
+Development: 71 films, 8 without a prediction, 56 off by less than a tenth of the way. Better than before learning in 50 of 60, better than the rule in 36 of 42. Off by more than half of the way: Two_Moving_Pendulums_pendulum_20_03, Two_Moving_Pendulums_pendulum_45_02, Two_Moving_Pendulums_pendulum_90_01.
+
+Off is the mean distance between the predicted and the seen place over the rest of the film, and the table gives the middle film of each group. Every film is in
+[blind.json](blind.json).
+
+What this shows. For things that roll, swing, spring or fall, half a film is mostly enough to say what comes next to within a few percent of the way. A thrown ball is not one of them:
+half of a throw is only a few pictures, nine of the 18 films kept back have fewer than the eight that are needed, and no prediction is within a tenth of the way.
+Two films on strings (`90_01`, `90_06`) and one single string (`Pendulum_90_05`) are badly wrong because the thing was not followed: the learned string is then up to 54 m long, and
+the program did not notice. In eight films on strings, everything still hangs or is held when the first part ends, so there is nothing to learn from. They count as no prediction.
+On a spring, learning adds nothing: the world with the usual numbers is as good. For a full can, an empty can and an orange, a parabola is nearly as good.
