@@ -1,5 +1,6 @@
 import { chase, shakes } from './chase.js'
 import { followBar } from './bar.js'
+import { candidates, smoothest } from './round.js'
 import { steadier } from './steady.js'
 
 // Follow one moving thing through a video from a camera that stands still, or that a hand holds. No trained network: what differs from the
@@ -14,13 +15,16 @@ const shade = (a, i, b, j) => {
   return m > .42 && m < 1.02 && Math.max(p, q, r) - Math.min(p, q, r) < .1
 }
 
-// The scene without the moving thing: the middle value of each pixel over time.
+// The scene without the moving thing: the middle value of each pixel over time. Where something is in front of a pixel for a
+// good part of the time, take the colour that comes back most often instead: a thing that moves shows ever different ones.
 export function emptyScene(frames, W, H) {
-  const out = new Uint8ClampedArray(W * H * 4), n = frames.length, v = new Uint8Array(n)
-  for (let i = 0; i < W * H * 4; i++) {
-    if (i % 4 === 3) { out[i] = 255; continue }
-    for (let k = 0; k < n; k++) v[k] = frames[k][i]
-    v.sort(); out[i] = v[n >> 1]
+  const out = new Uint8ClampedArray(W * H * 4), n = frames.length, v = new Uint8Array(n), near = (a, b, i) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 26
+  for (let i = 0; i < W * H * 4; i += 4) {
+    for (let c = 0; c < 3; c++) { for (let k = 0; k < n; k++) v[k] = frames[k][i + c]; v.sort(); out[i + c] = v[n >> 1] }
+    out[i + 3] = 255; let same = 0; for (let k = 0; k < n; k++) if (near(frames[k], out, i)) same++
+    if (same > .75 * n) continue
+    let most = same, best = -1; for (let k = 0; k < n; k++) { let m = 0; for (let q = 0; q < n; q++) if (near(frames[k], frames[q], i)) m++; if (m > most) { most = m; best = k } }
+    if (best >= 0) for (let c = 0; c < 3; c++) { let sum = 0, m = 0; for (let q = 0; q < n; q++) if (near(frames[best], frames[q], i)) { sum += frames[q][i + c]; m++ } out[i + c] = sum / m }
   }
   return out
 }
@@ -100,6 +104,12 @@ function reachOf({ d: f, x0, y0, w, h }, empty, W, { x, y, r, flat }) {
     for (let i = p.length - 1; i > 0; i--) if (p[i - 1] >= (top + base) / 2) return .5 + .02 * i
     return NaN
   })
+}
+// The exact middle, from the edge all round it.
+async function settle(frame, path, empty, W, H, r, flat, tell) {
+  const out = new Array(path.length).fill(null), good = []
+  for (let i = 0; i < path.length; i++) if (path[i]) { const p = path[i], g = ring(cut(await frame(i), W, H, { ...p, r }), empty, W, p, [r], [flat], .35 * r); out[i] = { x: g.x, y: g.y, r, s: g.s }; good.push(g.s); tell(i) }
+  const usual = middle(good.concat(0)); return out.map((p, i) => p && (p.s > .45 * usual ? { x: p.x, y: p.y, r } : { x: path[i].x, y: path[i].y, r }))
 }
 const middle = a => [...a].sort((p, q) => p - q)[a.length >> 1]
 // Look at the edge in some frames to learn the size and the shape. The patch moves more evenly than an edge found anew in
@@ -281,13 +291,21 @@ export async function watch(picture, count, W, H, options = {}) {
 async function track(frame, count, W, H, { at = null, empty = null, bar = false, tell = () => {} } = {}) {
   if (bar && Array.isArray(at)) at = at[0]
   if (Array.isArray(at)) { if (at.length === 1) at = at[0]; else { let n = 0; const all = await chase(frame, count, W, H, at, { tell: () => tell(Math.min(1, ++n / count), 'follow') }); return { empty, at: at[0], points: all[0].points, others: all.slice(1).map(t => t.points), size: all[0].size, round: null } } }
-  const clicked = !!at; if (!empty) { const n = Math.min(21, count), all = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); all.push(await frame(Math.floor(k * (count - 1) / Math.max(1, Math.min(20, count - 1))))) } empty = emptyScene(all, W, H) }
+  const clicked = !!at; if (!empty) { const n = Math.min(41, count), some = []; for (let k = 0; k < n; k++) { tell(.3 * k / n, 'look'); some.push(await frame(Math.floor(k * (count - 1) / Math.max(1, n - 1)))) } empty = emptyScene(some, W, H) }
   // An arm that turns: its direction counts as well as its place.
   if (bar) { if (!at) throw Error('Click the middle of the last arm.'); const got = await followBar(frame, count, W, H, at, { empty, tell: p => tell(.3 + .7 * p, 'follow') }); return { empty, at, ...got } }
   if (!at) { const n = Math.min(12, count), few = []; for (let k = 0; k < n; k++) { tell(.3 + .15 * k / n, 'look'); const i = Math.floor((k + .5) * count / n); few.push({ i, pixels: await frame(i) }) } at = spotMover(few, empty, W, H) }
   // While following, also note everything that stands out in each picture.
   const all = Array.from({ length: count }, () => null), note = async i => { const f = await frame(i); all[i] ??= patches(f, empty, W, H, 12).sort((a, b) => b.n * b.sum - a.n * a.sum).slice(0, 14); return f }
   let n = 0, got = null; if (at) try { got = await follow(i => { tell(.45 + .55 * Math.min(1, ++n / count), 'follow'); return clicked ? frame(i) : note(i) }, count, W, H, at, { empty }) } catch (e) { if (e.message === 'stopped') throw e }
+  const poor = p => { const from = p.findIndex(Boolean), to = p.findLastIndex(Boolean); return from < 0 ? 9 : shakes(p) / 1.2 + 4 * (1 - p.filter(Boolean).length / count) }
+  // Now that it is known that it is round and how large, look for it anew in all pictures.
+  if (got?.round) {
+    const { r, flat } = got.round, all = []; for (let i = 0; i < count; i++) { tell(.75 + .2 * i / count, 'follow'); all.push(candidates(await frame(i), empty, W, H, r, flat)) }
+    const { path } = smoothest(all, r), usual = middle(path.filter(Boolean).map(p => p.s).concat(0)), sure = path.map(p => p && p.s > .5 * usual ? p : null)
+    // What was followed evenly already stays as it is.
+    if (sure.filter(Boolean).length > .7 * got.points.filter(Boolean).length) { const here = await settle(frame, sure, empty, W, H, r, flat, i => tell(.95 + .05 * i / count, 'follow')); if (poor(got.points) > .6 && poor(here) < .8 * poor(got.points)) got = { ...got, points: here } }
+  }
   // It may have followed the wrong thing, or lost it on the way. Look whether something flies through more of the film.
   if (!clicked && !(got && travelled(got.points) > .7 * count)) {
     for (let i = 0; i < count; i++) if (!all[i]) { tell(.99, 'follow'); await note(i) }
@@ -296,7 +314,6 @@ async function track(frame, count, W, H, { at = null, empty = null, bar = false,
   }
   // What was clicked may stay in one place all the time, be tied to something, or have colours like what is behind it.
   // Then follow it by what it looks like instead.
-  const poor = p => { const from = p.findIndex(Boolean), to = p.findLastIndex(Boolean); return from < 0 ? 9 : shakes(p) / 1.2 + 4 * (1 - p.filter(Boolean).length / count) }
   if (clicked && poor(got?.points ?? []) > .7) { let n = 0; const [t] = await chase(frame, count, W, H, [at], { empty, tell: () => tell(Math.min(1, .5 + ++n / count / 2), 'follow') }); if (poor(t.points) < .7 * poor(got?.points ?? [])) got = { points: t.points, size: t.size, round: null } }
   if (!got) return { empty, points: null }
   return { empty, at, ...got }

@@ -103,7 +103,8 @@ function bars(m, g, long) {
   const e = hi, r2 = (end - e) / 2; return { e, r2, end, carried: m[1] * g.L / r2 }
 }
 
-export function armWorld(points, fps, [from, to], { size = null, slow = null, learnFrom = 1, like = null } = {}) {
+export function armWorld(points, fps, [from, to], { size = null, slow = null, learnFrom = 1, like = null, until = null } = {}) {
+  // `until` is the last picture that is asked about.
   // `like` is another film of the same arms from the same place, already read: then a short beginning is enough.
   const seen = points.map((p, i) => p && i >= from && i <= to && p.whole ? { ...p, i } : null).filter(Boolean); if (seen.length < 40) throw Error('The arm is hidden too often to follow it. Click the last arm, in a picture where all of it can be seen.')
   const span = seen.at(-1).i - seen[0].i, stop = seen[0].i + learnFrom * span, half = seen.filter(p => p.i <= stop), g = like?.g ?? joints(half); if (!g) throw Error('I can’t find the joint that this arm turns round. It has to be the last of two arms, seen from the side.')
@@ -117,7 +118,7 @@ export function armWorld(points, fps, [from, to], { size = null, slow = null, le
   const v = turning(start.i + 1, 1), used = all.filter(q => q.i >= start.i), guess = [Math.max(a > 0 ? a : 0, 1.3 * b * b + 1), b, g1 > 0 ? g1 : 3 * g2, g2].map(Math.log)
   const z = [...guess, 0, 0, 0, 0, 0, v[0].q - v[0].v, v[0].v, v[1].q - v[1].v, v[1].v], rub = .4 * Math.sqrt(g2) * .1
   const d = { g, t: used.map(q => q.i - start.i), p: used.map(q => q.p), prior: [[guess[0], .7], [guess[1], .3], [guess[2], .7], [guess[3], .3], [0, .4 * g2], [0, rub * 2], [0, .2 * g2], [0, rub * 2], [0, .03], [0, 0], [0, 0], [0, 0], [0, 0]] }
-  return { kind: 'arms', count: 1, points, fps, g, long, wide, d, z, start: start.i, learned: used.filter(q => q.i <= stop).length, last: to, size, slow, used, options: { size, slow } }
+  return { kind: 'arms', count: 1, points, fps, g, long, wide, d, z, start: start.i, learned: used.filter(q => q.i <= stop).length, last: until ?? to, size, slow, used, options: { size, slow } }
 }
 
 export function learnArms(v, { tell = () => {}, known = null, hold = false, draws = 14 } = {}) {
@@ -142,8 +143,9 @@ export function learnArms(v, { tell = () => {}, known = null, hold = false, draw
   }).filter(Boolean)
   const end = v.last - v.start, grid = Array.from({ length: Math.floor(end / 2) }, (_, i) => 2 * i), main = swingArms(m, best.z.slice(9), grid).map(q => place(g, q)), others = ways.map(y => { const k = numbers(y); return k[0] > 1.02 * k[1] ** 2 ? swingArms(k, y.slice(9), grid).map(q => place(g, q)) : null }).filter(Boolean)
   const apart = grid.map((_, i) => { const a = others.map(o => Math.hypot(o[i][0] - main[i][0], o[i][1] - main[i][1])).sort((p, q) => p - q); return 2 * (a[Math.floor(.7 * a.length)] ?? 0) }), first = apart.findIndex((a, i) => a > .25 * (g.L + g.r) && grid[i] > d.t[N - 1])
-  arms.sure = (first < 0 ? end : grid[first]) / rate; arms.all = first < 0
-  const ahead = arms.sure - d.t[N - 1] / rate, cm = q => say(100 * q, q < .1 ? 1 : 0), says = [`The hidden first arm is ${cm(arms.L)} cm long from joint to joint. The last one is ${cm(arms.r + arms.half)} cm long.`]
+  // If almost none of the tries holds together, nothing can be said about it.
+  arms.tries = others.length; arms.sure = others.length < 5 ? null : (first < 0 ? end : grid[first]) / rate; arms.all = first < 0
+  const ahead = arms.sure === null ? null : arms.sure - d.t[N - 1] / rate, cm = q => say(100 * q, q < .1 ? 1 : 0), says = [`The hidden first arm is ${cm(arms.L)} cm long from joint to joint. The last one is ${cm(arms.r + arms.half)} cm long.`]
   return { world: sceneOf(arms), vel: [0, 0, 0], cause: best.z, says, notes, arms, off: best.off / px, noise: 1 / px, others: [], ahead, runs: 0 }
 }
 const random = s => () => (s = s * 16807 % 2147483647) / 2147483647
@@ -173,18 +175,11 @@ export function changeArms(learned, { heavy = 1, length = 1, gravity = G, turn1 
   return { world: { ...sceneOf(o), gravity }, vel: [0, 0, 0] }
 }
 
-export function learnFilmArms(points, fps, range, { test = true, tell, ...options } = {}) {
+export function learnFilmArms(points, fps, range, { tell, ...options } = {}) {
   // Everything that is shown and scored needs the same things as other films: places in metres, and when.
   const read = (v, got) => {
     const { rate, px, high } = got.arms, { g } = v, there = p => [(p[0] - g.x) / px, high - (p[1] - g.y) / px, 0], frames = []; for (let i = v.start; i <= v.last; i++) frames.push(i); const at = new Map(v.used.map(q => [q.i, q.p]))
     const path = frames.map(i => at.has(i) ? there(at.get(i)) : null); return { kind: 'arms', count: 1, frames, times: frames.map(i => (i - v.start) / rate), paths: [path], path, px, rate, slow: rate / fps, size: 2 * got.arms.half, r: [v.wide / 2], view: { type: 'up', x: g.x, y: g.y, high, px }, world: got.world, notes: got.notes, clip: { bodies: [0] }, learned: v.used[v.learned - 1].i - v.start + 1, swings: rate * Math.sqrt(got.arms.m[3]) / 6.283, straight: false, hits: [], touch: null, long: v.long / 2 }
   }
-  let check = null
-  if (test) {
-    const raw = armWorld(points, fps, range, { ...options, learnFrom: .5 }), got = learnArms(raw, { tell: p => tell?.({ part: .4 * p.part }) }), v = read(raw, got), p = runArms(got.world, v.times)[0], T = v.times[v.learned - 1], reach = got.arms.L + got.arms.r, off = [], all = []
-    let lost = null, far = 0, last = null; v.path.forEach((q, i) => { if (!q || i < v.learned) return; const e = Math.hypot(q[0] - p[i][0], q[1] - p[i][1]); all.push(e); if (lost === null && e > .25 * reach) lost = v.times[i] - T; if (v.times[i] <= Math.max(got.arms.sure, T + .05)) { off.push(e); if (last) far += Math.hypot(q[0] - last[0], q[1] - last[1]) } last = q })
-    if (all.length) check = { v, got, mean: mean(off), most: Math.max(...off), ahead: far, sure: Math.max(0, got.ahead), kept: lost ?? v.times.at(-1) - T, lost: lost !== null, unseen: v.times.at(-1) - T, whole: mean(all) }
-  }
-  const raw = armWorld(points, fps, range, options), got = learnArms(raw, { tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) })
-  return { v: read(raw, got), ...got, test: check }
+  const raw = armWorld(points, fps, range, options), got = learnArms(raw, { tell }); return { v: read(raw, got), ...got }
 }

@@ -208,3 +208,21 @@ these follow from the slow motion of 4 times, so only their agreement counts.
 
 This is one test film of one machine. No prediction of such arms can
 last: by the learned numbers, a very small difference in how they are let go is 3 to 340 times as large three seconds later.
+
+## The strict test: the film really ends in the middle
+
+Written on 26 December 2026 before the run. A review by another program (Codex) found that everything above has a leak. The program did
+learn from the first half only, but what it learned from had been prepared with the whole film: the tracker had seen all of it, and so had the steps that
+judge how large the thing is, what kind of motion it is, which pictures are missing and where the usable part ends. So the numbers above do not
+show what the program knows after half a film. They are kept as they were, and this test replaces them.
+
+`blind.mjs` cuts each film off at the picture given in `cuts.json` before anything looks at it. The video is not even decoded further. The
+tracker, the empty scene, the kind of motion, the scale, the clock, the fit and the expected errors come from that first part alone. What is given from
+outside is written down beforehand: where the first part ends, a click on the thing in a picture of the first part, how wide it is or how much the film is
+slowed down, and where it is (in the air, on a string and so on). The prediction is made in pixels for each later picture and a fingerprint of it is stored. Only then are the tracks of
+the whole film opened, to score it. Pictures in which the thing is not seen are counted.
+
+The films are the same as before, so this is a corrected measurement and not a test on new films. The tracker was changed after the leak was found, using only the films
+that were for development from the start. Groups: *development* and *kept back*, as above. Nothing is changed after the run.
+
+Compared with: the same world before learning, a parabola through the first part (things in the air or on a slope), and the last swing over and over (one thing on a string or spring).

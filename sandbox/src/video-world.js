@@ -2,6 +2,7 @@
 // the motion. The world is upright: x to the right, y up, and nothing moves towards the camera.
 import { changeArms, learnFilmArms, runArms } from './film-arms.js'
 import { drawEffects } from './effects.js'
+import { tryHalf } from './film-test.js'
 import { make } from './world.js'
 import { Runner, cost, count, feel, improve, mismatch, price, scaleOf, weigh, withCause, describe } from './learn.js'
 import { G, changeMore, kindOf, learnFilmMore, placeIn, placeOut, runMore } from './film-worlds.js'
@@ -202,18 +203,15 @@ export function predict(v, learned, times = v.times.slice(1)) { return v.kind ==
 // The same for every thing in the film.
 export const predictAll = (v, learned, times = v.times.slice(1)) => v.kind === 'arms' ? runArms(learned.world, times) : v.kind ? runMore(v, learned.world, times) : [predict(v, learned, times)]
 
-// First a test: learn from the first half and see how well it predicts the second. Then learn from all of it.
-// `others` holds the path of a second thing. `on` says what kind of film it is: air, surface, swing, spring, meet or arms.
-export function learnFilm(points, fps, range, { test = true, others = [], ...options } = {}) {
-  if (options.on === 'arms') return learnFilmArms(points, fps, range, { ...options, test })
-  const tracks = [points, ...others], kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)
-  if (kind) return learnFilmMore(tracks, fps, range, kind, { ...options, test })
+// Learn from a film, and first try whether it would have known: see film-test.js. `others` holds the path of a second
+// thing. `on` says what kind of film it is: air, surface, swing, spring, meet or arms. `prefix` holds the tracks of
+// a tracker that saw only the pictures up to `cut`.
+export function learnFilm(points, fps, range, { test = true, others = [], prefix = null, cut = null, trimmed = false, auto = false, tell, ...options } = {}) {
+  const tracks = [points, ...others], check = test ? tryHalf(tracks, fps, range, { ...options, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
+  if (options.on === 'arms') return { ...learnFilmArms(points, fps, range, more), test: check }
+  const kind = ['swing', 'spring', 'meet'].includes(options.on) ? options.on : options.on && !others.length ? null : kindOf(tracks, range)
+  if (kind) return { ...learnFilmMore(tracks, fps, range, kind, { ...more, known: check?.got?.cause }), test: check }
   if (others.length) throw Error('Two things have to hang on strings side by side, or run into each other on something level.')
-  let check = null
-  if (test) {
-    const v = videoWorld(points, fps, range, { ...options, learnFrom: .5 }), got = learnVideo(v), p = predict(v, got), late = v.path.slice(v.learned), off = late.map((q, i) => Math.hypot(q[0] - p[v.learned + i - 1][0], q[1] - p[v.learned + i - 1][1]))
-    if (off.length) check = { v, got, mean: off.reduce((a, b) => a + b, 0) / off.length, most: Math.max(...off), ahead: late.reduce((n, q, i) => n + Math.hypot(q[0] - v.path[v.learned + i - 1][0], q[1] - v.path[v.learned + i - 1][1]), 0) }
-  }
   const v = videoWorld(points, fps, range, options); return { v, ...learnVideo(v), test: check }
 }
 

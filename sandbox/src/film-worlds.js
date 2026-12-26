@@ -270,7 +270,7 @@ export function learnMore(v, { tell = () => {}, known = null } = {}) {
     for (const k of [0, -1, 1]) for (const b of [.85, .4]) { tell({ part: .3 * tries.length / 6 }); tries.push(fit(before.map(c => c.kind === 'weight' ? { ...c, p: [k] } : c.kind === 'knock' ? { ...c, p: [b] } : c), short, 7, ['slows', 'pull'])) }
     tries.sort((a, b) => a.cost - b.cost)
     // What fitted the first half is a good place to start from.
-    if (known && known.length === v.cause.length) best = feel(ctx, fit(v.cause.map((c, i) => ({ ...c, p: known[i].p })), 1, 12))
+    if (known && known.length === v.cause.length && known.every((c, i) => c.kind === v.cause[i].kind)) best = feel(ctx, fit(v.cause.map((c, i) => ({ ...c, p: known[i].p })), 1, 12))
     if (!best || best.cost > 1.5 * n) for (const [i, t] of tries.slice(0, best ? 1 : 2).entries()) { let c = t.cause; for (const share of [.3, .5, .75].filter(s => s > short * 1.15)) { tell({ part: .3 + .7 * (i + share) / 2 }); c = fit(c, share, 6, share < .5 ? ['slows', 'pull'] : []).cause } const got = fit(c, 1, 10); if (!best || got.cost < best.cost) best = got; if (best.cost < 1.5 * n) break }
     best = feel(ctx, best)
   }
@@ -290,16 +290,8 @@ function grow(v, world) {
 const hangs = hang => hang.length > 1 ? `They hang on strings of ${hang.map(h => say(100 * h.length, 0)).join(' and ')} cm.` : `It hangs ${say(100 * hang[0].length, 0)} cm below its hook, judging by how it swings.`
 export const runMore = (v, world, times = v.times.slice(1)) => new Runner(new Map()).run(world, { own: true, times, bodies: v.clip.bodies, tracks: [] })
 
-// First the test, on the part it has not seen, then all of it. The same shape as learnFilm in video-world.js.
-export function learnFilmMore(tracks, fps, range, kind, { test = true, tell, ...options } = {}) {
-  let check = null
-  if (test) {
-    const v = filmWorld(tracks, fps, range, kind, { ...options, learnFrom: .5 }), got = learnMore(v, { tell: p => tell?.({ part: .4 * p.part }) }), p = runMore(v, got.world), off = [], ahead = []
-    v.paths.forEach((path, n) => { const late = path.slice(v.learned), before = path.slice(0, v.learned).findLast(Boolean); let last = before, far = 0; late.forEach((q, i) => { if (!q) return; const m = p[n][v.learned + i - 1]; off.push(Math.hypot(q[0] - m[0], q[1] - m[1])); if (last) far += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q }); ahead.push(far) })
-    if (off.length) check = { v, got, mean: mean(off), most: Math.max(...off), ahead: Math.max(...ahead) }
-  }
-  const v = filmWorld(tracks, fps, range, kind, options); return { v, ...learnMore(v, { known: check?.got.cause, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }), test: check }
-}
+// `known` is what the first part of the film alone gave: a good place to start from.
+export function learnFilmMore(tracks, fps, range, kind, { tell, known = null, ...options } = {}) { const v = filmWorld(tracks, fps, range, kind, options); return { v, ...learnMore(v, { known, tell }) } }
 // What if: a longer string, another weight, the Moon, a string that breaks after `cut` seconds.
 export function changeMore(v, learned, { length, gravity, heavy, stiff, speed, bounce, cut } = {}) {
   const w = structuredClone(learned.world), all = w.items.filter(o => o.dynamic), at = k => k === 'swing' && v.kind === k
