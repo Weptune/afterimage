@@ -1,0 +1,32 @@
+{
+  "split": "dev_id",
+  "noise_spec": {
+    "start_sigma_px": 3.0,
+    "move_sigma_px": 4.0,
+    "move_rot_sigma_deg": 1.5,
+    "match_sigma_px": 4.0
+  },
+  "answered": 468,
+  "total": 480,
+  "always_one": {
+    "correct": 206,
+    "all30": 0.4292,
+    "start_all30": 0.6208,
+    "moved_all30": 0.2375
+  },
+  "always_two": {
+    "correct": 219,
+    "all30": 0.4562,
+    "rescued": 30,
+    "broken": 17
+  },
+  "binary_nom_hit_untouched": {
+    "correct": 228,
+    "all30": 0.475,
+    "asked": 127,
+    "saved_second_pct": 73.54,
+    "rescued": 23,
+    "broken": 1
+  },
+  "wall_s": 181.88
+}
