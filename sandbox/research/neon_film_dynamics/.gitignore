@@ -1,0 +1,7 @@
+data/
+outputs/checkpoints/
+outputs/dev_id_preds.npz
+_tmp_*
+__pycache__/
+*.pyc
+*.mp4
