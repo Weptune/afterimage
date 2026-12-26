@@ -1,6 +1,8 @@
 data/
 outputs/checkpoints/
 outputs/dev_id_preds.npz
+outputs_v2/checkpoints/
+outputs_v2/*.npz
 _tmp_*
 __pycache__/
 *.pyc
