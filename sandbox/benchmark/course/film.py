@@ -33,7 +33,9 @@ def back(c, see, planks):
     for p in planks[:-1]:
         a, b = p['a'], p['b']; stand = r.uniform(40, 200, 3).tolist(); L = math.dist(a, b); own = np.clip(card + r.normal(0, 12, 3) + cloud(r, [(4, 10), (60, 12)], 300, 60)[..., None], 0, 255).astype(np.float32)
         for s in (.15, .85): x, z = a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s; poly([(x - .006, z - deep, .045), (x + .006, z - deep, .045), (x + .006, c['floor'], .045), (x - .006, c['floor'], .045)], stand)
-        sheet(a, b, -.04, .04, own); poly([(*a, -.04), (*b, -.04), (b[0], b[1] - deep, -.04), (a[0], a[1] - deep, -.04)], (own.mean((0, 1)) * .55).tolist())
+        # Seen from below, it is the underside that shows and not the top.
+        c0 = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - deep); low = deep if see([(*c0, .04)])[0][1] > see([(*c0, -.04)])[0][1] else 0
+        sheet((a[0], a[1] - low), (b[0], b[1] - low), -.04, .04, own); poly([(*a, -.04), (*b, -.04), (b[0], b[1] - deep, -.04), (a[0], a[1] - deep, -.04)], (own.mean((0, 1)) * .55).tolist())
     return np.clip(img, 0, 255)
 def ball(c, turn, big=160):
     r = np.random.default_rng(c['seed'] + 2 * 10 ** 6); col = np.array([(40, 40, 200), (30, 140, 240), (60, 200, 230), (200, 90, 30), (60, 160, 60), (235, 235, 240), (35, 35, 40), (150, 60, 170)][int(r.integers(8))], np.float32); marked = r.random() < .6
