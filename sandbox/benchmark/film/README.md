@@ -146,3 +146,13 @@ The second row is no real gain: the plain guess was better in 46 of the 81 pairs
 
 **What did not work.** In four films of the ball on a rod it was lost when it passed in front of dark equipment, and the program
 then followed a piece of empty wall. All four were turned down as something it does not recognise.
+
+### The question the other way round
+
+`aim.mjs` learns from one film of two steel balls and asks how fast the first ball has to be so that the second gets to where it
+really was at the end of another film. From that film come only where the balls lie at first and that last place and time. The
+answer is compared with how fast the first ball really was. Nothing was adjusted to these films after the first run, but some of
+them had been used to build the learner, so this is not a clean test.
+
+38 pairs of films: off by 10% (median, worst 32%). Without learning, with weights from the sizes, no rolling drag and a usual
+bounce, off by 42%. Closer after learning in 37 of 38.
