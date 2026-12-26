@@ -188,3 +188,22 @@ count of the pictures in which a first colour filter found the arm. The same cod
   Before it sees the second half, it also says how long it expects that to be.
 - The same without learning: two even bars as large as in the picture, with nothing that rubs, and the start that fits best.
 - Learn from one film. Then, from the first 15% of another one, predict the rest of it.
+
+### Result
+
+| Film | Second half | Prediction stays right for | It had expected | Without learning |
+|---|---:|---:|---:|---:|
+| 0 (used to build it) | 2.2 s | 1.7 s | 1.9 s | 0.1 s |
+| 1 (used to build it) | 2.1 s | 1.8 s | 1.7 s | 0.1 s |
+| **2 (test)** | 2.1 s | **1.5 s** | 1.9 s | 0.0 s |
+
+Seconds are real ones; in the films they last four times as long. Off by 4.8 cm on average over the whole second half of film 2, for
+arms that reach 33 cm. On the test film it was too sure of itself by 0.4 s.
+
+From one film to another, after about 0.6 s of the new one: right for 1.5 s in both pairs that ask about film 2 (expected 1.6 and 1.4),
+for 1.4 and 1.2 s in the two that learned from film 2 (expected 1.6 and 1.2), and for 1.5 and 3.2 s between films 0 and 1.
+
+The hidden first arm comes out 18.6, 18.9 and 18.6 cm long, and the last one 14.6, 14.8 and 14.6 cm. The makers do not give the lengths, and
+these follow from the slow motion of 4 times, so only their agreement counts.
+
+This is one test film of one machine. No prediction of such arms can last: the smallest differences grow about tenfold every second or so.
