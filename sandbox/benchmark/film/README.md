@@ -147,6 +147,14 @@ The second row is no real gain: the plain guess was better in 46 of the 81 pairs
 **What did not work.** In four films of the ball on a rod it was lost when it passed in front of dark equipment, and the program
 then followed a piece of empty wall. All four were turned down as something it does not recognise.
 
+**Checked separately.** The table was counted again from `more.json` in another language, with the same result. With an even number of films
+it shows the upper of the two middle ones; the usual median is 8.4 mm for one ball on a string and 1.4 mm for the spring.
+
+`check.py` uses none of this code. It fits the textbook equation of a pendulum, with two kinds of drag, to the first half of the same 15
+films with one ball and predicts the second half. Its median error is 4.7% of the length on a string and 2.8% on a rod. The learner's is 1.6% and
+1.1%, and it is closer in all 15. The check assumes that the picture is not squeezed and was not tuned further, so it shows that these errors are
+real and small, not that no better pendulum program exists.
+
 ### After the test
 
 The tracker now notices when it no longer sees a thing, stops, and looks for it again. The same 48 films were then followed and
