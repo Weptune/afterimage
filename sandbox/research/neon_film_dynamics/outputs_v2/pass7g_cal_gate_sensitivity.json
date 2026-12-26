@@ -1,0 +1,63 @@
+{
+  "split": "cal",
+  "n_courses": 60,
+  "total_q": 360,
+  "wall_s": 107.2,
+  "floors": {
+    "legacy": {
+      "accepted_courses": 57,
+      "always_two_correct": 298,
+      "always_two_all30": 0.8278,
+      "always_two_rescued": 31,
+      "always_two_broken": 5,
+      "two_part_45mm_correct": 299,
+      "two_part_45mm_all30": 0.8306,
+      "two_part_45mm_rescued": 31,
+      "two_part_45mm_broken": 4
+    },
+    "0.6": {
+      "accepted_courses": 44,
+      "always_two_correct": 299,
+      "always_two_all30": 0.8306,
+      "always_two_rescued": 30,
+      "always_two_broken": 3,
+      "two_part_45mm_correct": 299,
+      "two_part_45mm_all30": 0.8306,
+      "two_part_45mm_rescued": 30,
+      "two_part_45mm_broken": 3
+    },
+    "1.0": {
+      "accepted_courses": 54,
+      "always_two_correct": 298,
+      "always_two_all30": 0.8278,
+      "always_two_rescued": 31,
+      "always_two_broken": 5,
+      "two_part_45mm_correct": 299,
+      "two_part_45mm_all30": 0.8306,
+      "two_part_45mm_rescued": 31,
+      "two_part_45mm_broken": 4
+    },
+    "1.4": {
+      "accepted_courses": 55,
+      "always_two_correct": 298,
+      "always_two_all30": 0.8278,
+      "always_two_rescued": 31,
+      "always_two_broken": 5,
+      "two_part_45mm_correct": 299,
+      "two_part_45mm_all30": 0.8306,
+      "two_part_45mm_rescued": 31,
+      "two_part_45mm_broken": 4
+    },
+    "2.0": {
+      "accepted_courses": 55,
+      "always_two_correct": 298,
+      "always_two_all30": 0.8278,
+      "always_two_rescued": 31,
+      "always_two_broken": 5,
+      "two_part_45mm_correct": 299,
+      "two_part_45mm_all30": 0.8306,
+      "two_part_45mm_rescued": 31,
+      "two_part_45mm_broken": 4
+    }
+  }
+}

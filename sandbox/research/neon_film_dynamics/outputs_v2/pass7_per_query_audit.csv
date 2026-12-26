@@ -1,0 +1,961 @@
+split,seed,qid,kind,fit_ok,query_ok,ask_binary,ask_two_part,max_spread_mm,cal_max_spread_mm,f1_pass,f2_50_leg_pass,f2_50_rep_pass,f2_causal_rep_pass,f2_batch_rep_pass,frac_causal,frac_batch,rep50_gate_ok,rep50_gate_reason
+dev_id,60000,0,start,True,True,False,False,2.13,2.13,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60000,1,start,True,True,False,False,2.61,2.61,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60000,2,start,True,True,False,False,2.96,2.96,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60000,3,moved,True,True,False,False,5.08,5.08,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60000,4,moved,True,True,False,False,5.2,5.2,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60000,5,moved,True,True,False,False,5.88,5.88,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,0,start,True,True,False,False,3.6,3.6,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,1,start,True,True,False,False,2.47,2.47,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,2,start,True,True,False,False,2.43,2.43,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,3,moved,True,True,False,False,6.79,6.79,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,4,moved,True,True,False,False,4.7,4.7,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60001,5,moved,True,True,False,False,12.75,12.75,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60002,0,start,True,True,True,True,16.98,16.98,True,True,True,True,True,0.3,0.45,True,
+dev_id,60002,1,start,True,True,True,True,11.25,11.25,True,True,True,True,True,0.3,0.45,True,
+dev_id,60002,2,start,True,True,True,True,5.87,5.87,True,True,True,True,True,0.3,0.45,True,
+dev_id,60002,3,moved,True,True,True,True,21.38,21.38,True,True,True,True,True,0.3,0.45,True,
+dev_id,60002,4,moved,True,True,True,True,78.55,78.55,False,False,False,True,False,0.3,0.45,True,
+dev_id,60002,5,moved,True,True,True,True,6.77,6.77,True,True,True,True,True,0.3,0.45,True,
+dev_id,60003,0,start,True,True,False,False,4.98,4.98,True,True,True,True,True,0.5,0.5,True,
+dev_id,60003,1,start,True,True,False,False,3.23,3.23,True,True,True,True,True,0.5,0.5,True,
+dev_id,60003,2,start,True,True,False,False,3.36,3.36,True,True,True,True,True,0.5,0.5,True,
+dev_id,60003,3,moved,True,True,False,False,11.92,11.92,True,True,True,True,True,0.5,0.5,True,
+dev_id,60003,4,moved,True,True,False,False,8.9,8.9,True,True,True,True,True,0.5,0.5,True,
+dev_id,60003,5,moved,True,True,False,False,6.79,6.79,True,True,True,True,True,0.5,0.5,True,
+dev_id,60004,0,start,True,True,False,False,5.76,5.76,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60004,1,start,True,True,False,False,5.94,5.94,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60004,2,start,True,True,False,False,6.42,6.42,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60004,3,moved,True,True,False,True,85.39,85.39,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60004,4,moved,True,True,False,False,17.84,17.84,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60004,5,moved,True,True,False,False,9.82,9.82,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60005,0,start,True,True,True,True,84.91,84.91,False,True,True,True,True,0.45,0.3,True,
+dev_id,60005,1,start,True,True,True,True,1435.01,1435.01,False,False,False,False,False,0.45,0.3,True,
+dev_id,60005,2,start,True,True,False,True,189.72,189.72,False,False,False,False,False,0.45,0.3,True,
+dev_id,60005,3,moved,True,True,False,False,22.16,22.16,True,True,True,True,True,0.45,0.3,True,
+dev_id,60005,4,moved,True,True,False,True,70.17,70.17,False,False,False,False,False,0.45,0.3,True,
+dev_id,60005,5,moved,True,True,False,True,152.58,152.58,True,True,True,True,True,0.45,0.3,True,
+dev_id,60006,0,start,True,True,False,False,3.83,3.83,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60006,1,start,True,True,False,False,3.52,3.52,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60006,2,start,True,True,False,False,4.07,4.07,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60006,3,moved,True,True,False,False,7.11,7.11,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60006,4,moved,True,True,False,False,16.58,16.58,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60006,5,moved,True,True,False,False,12.33,12.33,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,0,start,True,True,False,False,4.91,4.91,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,1,start,True,True,False,False,4.16,4.16,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,2,start,True,True,False,False,4.55,4.55,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,3,moved,True,True,False,False,13.3,13.3,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,4,moved,True,True,False,False,11.76,11.76,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60007,5,moved,True,True,False,False,8.46,8.46,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,0,start,True,True,False,False,2.01,2.01,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,1,start,True,True,False,False,2.58,2.58,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,2,start,True,True,False,False,3.2,3.2,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,3,moved,True,True,False,False,8.72,8.72,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,4,moved,True,True,False,False,3.65,3.65,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60008,5,moved,True,True,False,False,5.51,5.51,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60009,0,start,True,True,True,True,93.78,93.78,False,False,False,True,True,0.3,0.3,True,
+dev_id,60009,1,start,True,True,True,True,54.86,54.86,False,True,True,True,True,0.3,0.3,True,
+dev_id,60009,2,start,True,True,True,True,30.7,30.7,True,True,True,True,True,0.3,0.3,True,
+dev_id,60009,3,moved,True,True,True,True,31.54,31.54,False,True,True,True,True,0.3,0.3,True,
+dev_id,60009,4,moved,True,True,True,True,127.59,127.59,False,True,True,False,False,0.3,0.3,True,
+dev_id,60009,5,moved,True,True,True,True,31.54,31.54,False,True,True,True,True,0.3,0.3,True,
+dev_id,60010,0,start,True,True,True,True,132.35,132.35,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60010,1,start,True,True,False,False,11.5,11.5,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60010,2,start,True,True,False,False,13.67,13.67,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60010,3,moved,True,True,True,True,195.46,195.46,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60010,4,moved,True,True,True,True,162.88,162.88,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60010,5,moved,True,True,True,True,124.45,124.45,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60011,0,start,True,True,False,True,64.98,64.98,False,True,True,False,False,0.3,0.3,True,
+dev_id,60011,1,start,True,True,False,False,7.38,7.38,True,True,True,True,True,0.3,0.3,True,
+dev_id,60011,2,start,True,True,False,False,35.19,35.19,False,True,True,False,False,0.3,0.3,True,
+dev_id,60011,3,moved,True,True,False,False,9.91,9.91,True,True,True,True,True,0.3,0.3,True,
+dev_id,60011,4,moved,True,True,False,False,15.38,15.38,True,True,True,True,True,0.3,0.3,True,
+dev_id,60011,5,moved,True,True,False,True,1373.83,1373.83,False,False,False,False,False,0.3,0.3,True,
+dev_id,60012,0,start,True,True,True,True,118.81,118.81,False,False,False,True,True,0.3,0.3,True,
+dev_id,60012,1,start,True,True,True,True,760.82,760.82,False,False,False,False,False,0.3,0.3,True,
+dev_id,60012,2,start,True,True,False,False,9.83,9.83,True,True,True,True,True,0.3,0.3,True,
+dev_id,60012,3,moved,True,True,True,True,120.87,120.87,False,False,False,False,False,0.3,0.3,True,
+dev_id,60012,4,moved,True,True,False,True,85.71,85.71,False,False,False,False,False,0.3,0.3,True,
+dev_id,60012,5,moved,True,True,False,False,44.73,44.73,False,True,True,True,True,0.3,0.3,True,
+dev_id,60013,0,start,True,True,True,True,9.91,9.91,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60013,1,start,True,True,True,True,5.29,5.29,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60013,2,start,True,True,True,True,5.62,5.62,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60013,3,moved,True,True,True,True,7.36,7.36,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60013,4,moved,True,True,True,True,9.34,9.34,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60013,5,moved,True,True,True,True,93.48,93.48,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60014,0,start,True,True,False,False,3.58,3.58,True,True,True,True,True,0.3,0.3,True,
+dev_id,60014,1,start,True,True,False,False,4.31,4.31,True,True,True,True,True,0.3,0.3,True,
+dev_id,60014,2,start,True,True,False,False,4.8,4.8,True,True,True,True,True,0.3,0.3,True,
+dev_id,60014,3,moved,True,True,False,True,46.73,46.73,True,True,True,True,True,0.3,0.3,True,
+dev_id,60014,4,moved,True,True,False,True,58.9,58.9,True,True,True,True,True,0.3,0.3,True,
+dev_id,60014,5,moved,True,True,False,False,27.56,27.56,True,True,True,True,True,0.3,0.3,True,
+dev_id,60015,0,start,True,True,False,False,4.62,4.62,True,True,True,True,True,0.5,0.5,True,
+dev_id,60015,1,start,True,True,False,False,5.59,5.59,True,True,True,True,True,0.5,0.5,True,
+dev_id,60015,2,start,True,True,False,False,6.23,6.23,True,True,True,True,True,0.5,0.5,True,
+dev_id,60015,3,moved,True,True,False,False,13.57,13.57,True,True,True,True,True,0.5,0.5,True,
+dev_id,60015,4,moved,True,True,False,False,20.21,20.21,True,True,True,True,True,0.5,0.5,True,
+dev_id,60015,5,moved,True,True,False,False,10.63,10.63,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,0,start,True,True,False,False,2.66,2.66,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,1,start,True,True,False,False,3.4,3.4,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,2,start,True,True,False,False,4.09,4.09,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,3,moved,True,True,False,False,19.08,19.08,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,4,moved,True,True,False,False,13.25,13.25,True,True,True,True,True,0.5,0.5,True,
+dev_id,60016,5,moved,True,True,False,False,12.33,12.33,True,True,True,True,True,0.5,0.5,True,
+dev_id,60017,0,start,True,True,False,False,5.61,5.61,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60017,1,start,True,True,False,False,5.52,5.52,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60017,2,start,True,True,False,False,4.57,4.57,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60017,3,moved,True,True,False,False,7.83,7.83,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60017,4,moved,True,True,False,False,17.97,17.97,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60017,5,moved,True,True,False,False,12.51,12.51,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60018,0,start,True,True,True,True,122.54,122.54,False,True,True,False,False,0.3,0.3,True,
+dev_id,60018,1,start,True,True,True,True,126.2,126.2,False,True,True,False,False,0.3,0.3,True,
+dev_id,60018,2,start,True,True,True,True,120.16,120.16,False,True,True,False,False,0.3,0.3,True,
+dev_id,60018,3,moved,True,True,True,True,112.7,112.7,False,True,True,False,False,0.3,0.3,True,
+dev_id,60018,4,moved,True,True,True,True,18.26,18.26,True,True,True,True,True,0.3,0.3,True,
+dev_id,60018,5,moved,True,True,True,True,124.98,124.98,False,True,True,False,False,0.3,0.3,True,
+dev_id,60019,0,start,True,True,True,True,99.52,99.52,False,False,False,False,True,0.45,0.3,True,
+dev_id,60019,1,start,True,True,True,True,62.07,62.07,False,True,True,True,True,0.45,0.3,True,
+dev_id,60019,2,start,True,True,True,True,42.68,42.68,False,True,True,True,True,0.45,0.3,True,
+dev_id,60019,3,moved,True,True,True,True,913.0,913.0,False,False,False,False,False,0.45,0.3,True,
+dev_id,60019,4,moved,True,True,True,True,122.24,122.24,False,True,True,True,True,0.45,0.3,True,
+dev_id,60019,5,moved,True,True,True,True,67.41,67.41,False,True,True,True,True,0.45,0.3,True,
+dev_id,60020,0,start,True,True,False,False,6.84,6.84,True,True,True,True,True,0.3,0.3,True,
+dev_id,60020,1,start,True,True,False,False,8.56,8.56,True,True,True,True,True,0.3,0.3,True,
+dev_id,60020,2,start,True,True,False,False,9.68,9.68,True,True,True,True,True,0.3,0.3,True,
+dev_id,60020,3,moved,True,True,False,False,11.39,11.39,True,True,True,True,True,0.3,0.3,True,
+dev_id,60020,4,moved,True,True,False,True,149.64,149.64,True,False,False,False,False,0.3,0.3,True,
+dev_id,60020,5,moved,True,True,False,True,143.6,143.6,True,True,True,True,True,0.3,0.3,True,
+dev_id,60021,0,start,True,True,True,True,123.59,123.59,False,True,True,True,True,0.3,0.45,True,
+dev_id,60021,1,start,True,True,True,True,127.67,127.67,False,True,True,True,True,0.3,0.45,True,
+dev_id,60021,2,start,True,True,True,True,361.77,361.77,False,True,True,True,True,0.3,0.45,True,
+dev_id,60021,3,moved,True,True,False,False,9.8,9.8,True,True,True,True,True,0.3,0.45,True,
+dev_id,60021,4,moved,True,True,False,False,9.8,9.8,True,True,True,True,True,0.3,0.45,True,
+dev_id,60021,5,moved,True,True,True,True,117.59,117.59,False,False,False,False,False,0.3,0.45,True,
+dev_id,60022,0,start,True,True,False,False,24.75,24.75,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60022,1,start,True,True,False,False,5.18,5.18,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60022,2,start,True,True,False,False,5.82,5.82,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60022,3,moved,True,True,False,False,33.17,33.17,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60022,4,moved,True,True,False,False,8.12,8.12,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60022,5,moved,True,True,False,False,8.08,8.08,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60023,0,start,True,True,False,False,22.34,22.34,True,True,True,True,True,0.3,0.3,True,
+dev_id,60023,1,start,True,True,False,True,86.88,86.88,False,False,False,False,False,0.3,0.3,True,
+dev_id,60023,2,start,True,True,False,False,12.08,12.08,True,True,True,True,True,0.3,0.3,True,
+dev_id,60023,3,moved,True,True,False,True,111.59,111.59,True,True,True,True,True,0.3,0.3,True,
+dev_id,60023,4,moved,True,True,False,False,10.6,10.6,True,True,True,True,True,0.3,0.3,True,
+dev_id,60023,5,moved,True,True,False,True,1707.55,1707.55,False,False,False,False,False,0.3,0.3,True,
+dev_id,60024,0,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60024,1,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60024,2,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60024,3,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60024,4,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60024,5,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60025,0,start,True,True,False,False,4.27,4.27,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60025,1,start,True,True,False,False,2.15,2.15,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60025,2,start,True,True,False,False,2.19,2.19,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60025,3,moved,True,True,False,False,6.11,6.11,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60025,4,moved,True,True,False,False,4.07,4.07,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60025,5,moved,True,True,False,False,4.53,4.53,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60026,0,start,True,True,True,True,15.99,15.99,True,True,True,True,True,0.3,0.3,True,
+dev_id,60026,1,start,True,True,True,True,56.97,56.97,False,False,False,False,False,0.3,0.3,True,
+dev_id,60026,2,start,True,True,True,True,154.03,154.03,True,True,True,True,True,0.3,0.3,True,
+dev_id,60026,3,moved,True,True,True,True,90.72,90.72,True,False,False,True,True,0.3,0.3,True,
+dev_id,60026,4,moved,True,True,True,True,26.89,26.89,True,True,True,True,True,0.3,0.3,True,
+dev_id,60026,5,moved,True,True,True,True,29.96,29.96,True,True,True,True,True,0.3,0.3,True,
+dev_id,60027,0,start,True,True,False,False,2.38,2.38,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60027,1,start,True,True,False,False,2.23,2.23,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60027,2,start,True,True,False,False,2.11,2.11,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60027,3,moved,True,True,False,False,4.64,4.64,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60027,4,moved,True,True,False,False,11.22,11.22,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60027,5,moved,True,True,False,False,4.7,4.7,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60028,0,start,True,True,False,False,4.72,4.72,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60028,1,start,True,True,False,False,6.43,6.43,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60028,2,start,True,True,False,False,7.26,7.26,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60028,3,moved,True,True,False,False,7.87,7.87,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60028,4,moved,True,True,False,False,18.12,18.12,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60028,5,moved,True,True,False,False,12.36,12.36,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60029,0,start,True,True,True,True,129.33,129.33,False,True,True,False,False,0.3,0.3,True,
+dev_id,60029,1,start,True,True,False,False,12.92,12.92,False,False,False,True,True,0.3,0.3,True,
+dev_id,60029,2,start,True,True,False,False,14.41,14.41,False,False,False,False,False,0.3,0.3,True,
+dev_id,60029,3,moved,True,True,False,False,15.11,15.11,True,False,False,True,True,0.3,0.3,True,
+dev_id,60029,4,moved,True,True,False,False,15.11,15.11,True,False,False,True,True,0.3,0.3,True,
+dev_id,60029,5,moved,True,True,False,False,15.11,15.11,True,False,False,True,True,0.3,0.3,True,
+dev_id,60030,0,start,True,True,False,True,700.4,700.4,False,True,False,False,False,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60030,1,start,True,True,False,False,27.86,27.86,False,False,False,False,False,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60030,2,start,True,True,False,False,19.36,19.36,False,False,False,False,False,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60030,3,moved,True,True,False,True,79.79,79.79,True,True,True,True,True,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60030,4,moved,True,True,False,True,104.28,104.28,False,True,False,False,False,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60030,5,moved,True,True,False,True,83.73,83.73,False,True,False,False,False,0.3,0.58,False,clip1_degraded_after_fusion
+dev_id,60031,0,start,True,True,False,False,27.47,27.47,True,True,True,True,True,0.5,0.5,True,
+dev_id,60031,1,start,True,True,False,False,32.0,32.0,True,True,True,True,True,0.5,0.5,True,
+dev_id,60031,2,start,True,True,False,True,82.69,82.69,False,False,False,False,False,0.5,0.5,True,
+dev_id,60031,3,moved,True,True,False,False,11.97,11.97,True,True,True,True,True,0.5,0.5,True,
+dev_id,60031,4,moved,True,True,False,False,9.46,9.46,True,True,True,True,True,0.5,0.5,True,
+dev_id,60031,5,moved,True,True,False,True,176.79,176.79,False,False,False,False,False,0.5,0.5,True,
+dev_id,60032,0,start,True,True,False,True,101.21,101.21,True,True,True,True,True,0.3,0.3,True,
+dev_id,60032,1,start,True,True,False,True,74.75,74.75,True,True,True,True,True,0.3,0.3,True,
+dev_id,60032,2,start,True,True,False,False,12.16,12.16,True,True,True,True,True,0.3,0.3,True,
+dev_id,60032,3,moved,True,True,False,False,33.22,33.22,False,False,False,False,False,0.3,0.3,True,
+dev_id,60032,4,moved,True,True,False,False,13.34,13.34,False,False,False,False,False,0.3,0.3,True,
+dev_id,60032,5,moved,True,True,False,True,50.73,50.73,True,True,True,True,True,0.3,0.3,True,
+dev_id,60033,0,start,True,True,False,False,2.4,2.4,True,True,True,True,True,0.5,0.5,True,
+dev_id,60033,1,start,True,True,False,False,3.11,3.11,True,True,True,True,True,0.5,0.5,True,
+dev_id,60033,2,start,True,True,False,False,3.61,3.61,True,True,True,True,True,0.5,0.5,True,
+dev_id,60033,3,moved,True,True,False,False,11.4,11.4,True,True,True,True,True,0.5,0.5,True,
+dev_id,60033,4,moved,True,True,False,False,3.37,3.37,True,True,True,True,True,0.5,0.5,True,
+dev_id,60033,5,moved,True,True,False,False,4.64,4.64,True,True,True,True,True,0.5,0.5,True,
+dev_id,60034,0,start,True,True,False,False,7.21,7.21,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60034,1,start,True,True,False,False,3.8,3.8,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60034,2,start,True,True,False,False,4.42,4.42,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60034,3,moved,True,True,False,False,10.21,10.21,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60034,4,moved,True,True,False,False,11.36,11.36,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60034,5,moved,True,True,False,False,11.0,11.0,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60035,0,start,True,True,True,True,1208.2,1208.2,False,False,False,False,False,0.45,0.45,True,
+dev_id,60035,1,start,True,True,True,True,4.85,4.85,True,True,True,True,True,0.45,0.45,True,
+dev_id,60035,2,start,True,True,True,True,4.55,4.55,True,True,True,True,True,0.45,0.45,True,
+dev_id,60035,3,moved,True,True,True,True,7.57,7.57,True,True,True,True,True,0.45,0.45,True,
+dev_id,60035,4,moved,True,True,True,True,4.36,4.36,True,True,True,True,True,0.45,0.45,True,
+dev_id,60035,5,moved,True,True,True,True,11.82,11.82,True,True,True,True,True,0.45,0.45,True,
+dev_id,60036,0,start,True,True,False,False,4.44,4.44,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60036,1,start,True,True,False,False,5.69,5.69,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60036,2,start,True,True,False,False,6.26,6.26,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60036,3,moved,True,True,False,False,11.25,11.25,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60036,4,moved,True,True,False,False,9.55,9.55,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60036,5,moved,True,True,False,False,7.68,7.68,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60037,0,start,True,True,False,False,4.48,4.48,True,True,True,True,True,0.5,0.5,True,
+dev_id,60037,1,start,True,True,False,False,1.74,1.74,True,True,True,True,True,0.5,0.5,True,
+dev_id,60037,2,start,True,True,False,False,2.09,2.09,True,True,True,True,True,0.5,0.5,True,
+dev_id,60037,3,moved,True,True,False,False,21.52,21.52,True,True,True,True,True,0.5,0.5,True,
+dev_id,60037,4,moved,True,True,False,False,11.09,11.09,True,True,True,True,True,0.5,0.5,True,
+dev_id,60037,5,moved,True,True,False,False,4.38,4.38,True,True,True,True,True,0.5,0.5,True,
+dev_id,60038,0,start,True,True,False,True,75.73,75.73,False,False,False,True,True,0.3,0.3,True,
+dev_id,60038,1,start,True,True,False,False,9.95,9.95,True,True,True,True,True,0.3,0.3,True,
+dev_id,60038,2,start,True,True,False,False,10.55,10.55,True,True,True,True,True,0.3,0.3,True,
+dev_id,60038,3,moved,True,True,False,False,10.2,10.2,True,True,True,True,True,0.3,0.3,True,
+dev_id,60038,4,moved,True,True,False,True,159.58,159.58,False,False,False,False,False,0.3,0.3,True,
+dev_id,60038,5,moved,True,True,False,False,10.2,10.2,True,True,True,True,True,0.3,0.3,True,
+dev_id,60039,0,start,True,True,True,True,4.98,4.98,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60039,1,start,True,True,True,True,6.9,6.9,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60039,2,start,True,True,True,True,7.6,7.6,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60039,3,moved,True,True,True,True,47.79,47.79,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60039,4,moved,True,True,True,True,9.18,9.18,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60039,5,moved,True,True,True,True,194.62,194.62,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_id,60040,0,start,True,True,False,False,6.85,6.85,True,True,True,True,True,0.5,0.5,True,
+dev_id,60040,1,start,True,True,False,False,8.47,8.47,True,True,True,True,True,0.5,0.5,True,
+dev_id,60040,2,start,True,True,False,False,10.04,10.04,True,True,True,True,True,0.5,0.5,True,
+dev_id,60040,3,moved,True,True,False,False,8.13,8.13,True,True,True,True,True,0.5,0.5,True,
+dev_id,60040,4,moved,True,True,False,False,17.99,17.99,True,True,True,True,True,0.5,0.5,True,
+dev_id,60040,5,moved,True,True,False,False,18.69,18.69,True,True,True,True,True,0.5,0.5,True,
+dev_id,60041,0,start,True,True,False,True,74.06,74.06,True,True,True,True,True,0.45,0.45,True,
+dev_id,60041,1,start,True,True,False,True,100.4,100.4,True,True,True,True,True,0.45,0.45,True,
+dev_id,60041,2,start,True,True,False,False,8.54,8.54,True,True,True,True,True,0.45,0.45,True,
+dev_id,60041,3,moved,True,True,False,False,6.97,6.97,True,True,True,True,True,0.45,0.45,True,
+dev_id,60041,4,moved,True,True,False,False,10.55,10.55,True,True,True,True,True,0.45,0.45,True,
+dev_id,60041,5,moved,True,True,False,False,38.28,38.28,False,True,True,False,False,0.45,0.45,True,
+dev_id,60042,0,start,True,True,False,False,33.97,33.97,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60042,1,start,True,True,False,False,39.94,39.94,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60042,2,start,True,True,False,False,43.07,43.07,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60042,3,moved,True,True,False,True,52.4,52.4,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60042,4,moved,True,True,False,True,75.07,75.07,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60042,5,moved,True,True,False,True,59.62,59.62,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60043,0,start,True,True,False,False,3.59,3.59,True,True,True,True,True,0.3,0.3,True,
+dev_id,60043,1,start,True,True,False,False,3.47,3.47,True,True,True,True,True,0.3,0.3,True,
+dev_id,60043,2,start,True,True,False,False,3.73,3.73,True,True,True,True,True,0.3,0.3,True,
+dev_id,60043,3,moved,True,True,False,False,28.89,28.89,True,True,True,True,True,0.3,0.3,True,
+dev_id,60043,4,moved,True,True,False,False,6.4,6.4,True,True,True,True,True,0.3,0.3,True,
+dev_id,60043,5,moved,True,True,False,True,88.9,88.9,False,False,False,False,False,0.3,0.3,True,
+dev_id,60044,0,start,True,True,False,False,5.7,5.7,False,False,False,False,False,0.3,0.3,True,
+dev_id,60044,1,start,True,True,False,False,4.71,4.71,True,True,True,True,True,0.3,0.3,True,
+dev_id,60044,2,start,True,True,False,False,4.67,4.67,True,True,True,True,True,0.3,0.3,True,
+dev_id,60044,3,moved,True,True,False,False,14.15,14.15,True,True,True,True,True,0.3,0.3,True,
+dev_id,60044,4,moved,True,True,False,False,13.62,13.62,True,True,True,True,True,0.3,0.3,True,
+dev_id,60044,5,moved,True,True,False,True,59.74,59.74,False,False,False,False,False,0.3,0.3,True,
+dev_id,60045,0,start,True,True,True,True,70.05,70.05,False,True,True,True,True,0.3,0.3,True,
+dev_id,60045,1,start,True,True,False,True,745.09,745.09,False,False,False,False,False,0.3,0.3,True,
+dev_id,60045,2,start,True,True,False,False,17.28,17.28,True,True,True,True,True,0.3,0.3,True,
+dev_id,60045,3,moved,True,True,False,False,18.81,18.81,True,True,True,True,True,0.3,0.3,True,
+dev_id,60045,4,moved,True,True,False,False,18.81,18.81,True,True,True,True,True,0.3,0.3,True,
+dev_id,60045,5,moved,True,True,True,True,98.75,98.75,True,True,True,True,True,0.3,0.3,True,
+dev_id,60046,0,start,True,True,True,True,78.71,78.71,False,False,False,False,False,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60046,1,start,True,True,True,True,176.92,176.92,False,False,False,False,False,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60046,2,start,True,True,False,True,86.53,86.53,True,True,True,True,True,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60046,3,moved,True,True,True,True,143.65,143.65,False,False,False,False,False,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60046,4,moved,True,True,False,True,80.7,80.7,True,True,True,True,True,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60046,5,moved,True,True,False,True,80.7,80.7,True,True,True,True,True,0.45,0.72,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60047,0,start,True,True,False,False,5.25,5.25,True,True,True,True,True,0.5,0.5,True,
+dev_id,60047,1,start,True,True,False,False,4.35,4.35,True,True,True,True,True,0.5,0.5,True,
+dev_id,60047,2,start,True,True,False,False,4.27,4.27,True,True,True,True,True,0.5,0.5,True,
+dev_id,60047,3,moved,True,True,False,False,8.73,8.73,True,True,True,True,True,0.5,0.5,True,
+dev_id,60047,4,moved,True,True,False,False,9.58,9.58,True,True,True,True,True,0.5,0.5,True,
+dev_id,60047,5,moved,True,True,False,False,10.45,10.45,True,True,True,True,True,0.5,0.5,True,
+dev_id,60048,0,start,True,True,False,False,22.4,22.4,False,False,False,False,False,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60048,1,start,True,True,False,True,91.31,91.31,False,False,False,False,False,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60048,2,start,True,True,False,False,8.96,8.96,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60048,3,moved,True,True,False,False,13.5,13.5,False,False,False,False,False,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60048,4,moved,True,True,False,True,50.38,50.38,False,False,False,False,False,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60048,5,moved,True,True,False,False,23.47,23.47,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60049,0,start,True,True,False,False,3.24,3.24,True,True,True,True,True,0.5,0.5,True,
+dev_id,60049,1,start,True,True,False,False,4.08,4.08,True,True,True,True,True,0.5,0.5,True,
+dev_id,60049,2,start,True,True,False,False,4.41,4.41,True,True,True,True,True,0.5,0.5,True,
+dev_id,60049,3,moved,True,True,False,False,11.88,11.88,True,True,True,True,True,0.5,0.5,True,
+dev_id,60049,4,moved,True,True,False,False,6.54,6.54,True,True,True,True,True,0.5,0.5,True,
+dev_id,60049,5,moved,True,True,False,False,25.67,25.67,True,True,True,True,True,0.5,0.5,True,
+dev_id,60050,0,start,True,True,True,True,304.63,304.63,False,False,False,False,False,0.45,0.45,True,
+dev_id,60050,1,start,True,True,True,True,140.85,140.85,False,False,False,False,False,0.45,0.45,True,
+dev_id,60050,2,start,True,True,True,True,128.07,128.07,True,True,True,True,True,0.45,0.45,True,
+dev_id,60050,3,moved,True,True,True,True,138.16,138.16,False,False,False,False,False,0.45,0.45,True,
+dev_id,60050,4,moved,True,True,True,True,92.26,92.26,True,True,True,True,True,0.45,0.45,True,
+dev_id,60050,5,moved,True,True,True,True,263.03,263.03,False,True,True,False,False,0.45,0.45,True,
+dev_id,60051,0,start,True,True,True,True,26.72,26.72,False,True,True,True,True,0.45,0.45,True,
+dev_id,60051,1,start,True,True,True,True,16.38,16.38,False,True,True,True,True,0.45,0.45,True,
+dev_id,60051,2,start,True,True,True,True,12.83,12.83,False,True,True,True,True,0.45,0.45,True,
+dev_id,60051,3,moved,True,True,True,True,33.39,33.39,False,False,False,False,False,0.45,0.45,True,
+dev_id,60051,4,moved,True,True,True,True,17.6,17.6,False,False,False,False,False,0.45,0.45,True,
+dev_id,60051,5,moved,True,True,True,True,96.31,96.31,False,True,True,True,True,0.45,0.45,True,
+dev_id,60052,0,start,True,True,True,True,5.62,5.62,True,True,True,True,True,0.3,0.3,True,
+dev_id,60052,1,start,True,True,True,True,5.41,5.41,True,True,True,True,True,0.3,0.3,True,
+dev_id,60052,2,start,True,True,True,True,5.74,5.74,True,True,True,True,True,0.3,0.3,True,
+dev_id,60052,3,moved,True,True,True,True,6.05,6.05,True,True,True,True,True,0.3,0.3,True,
+dev_id,60052,4,moved,True,True,True,True,10.74,10.74,True,True,True,True,True,0.3,0.3,True,
+dev_id,60052,5,moved,True,True,True,True,29.24,29.24,True,True,True,True,True,0.3,0.3,True,
+dev_id,60053,0,start,True,True,True,True,436.79,436.79,False,True,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60053,1,start,True,True,True,True,124.72,124.72,False,False,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60053,2,start,True,True,True,True,49.36,49.36,False,False,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60053,3,moved,True,True,True,True,918.25,918.25,False,False,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60053,4,moved,True,True,True,True,442.97,442.97,False,True,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60053,5,moved,True,True,True,True,167.53,167.53,False,False,False,False,False,0.3,0.5,False,clip1_degraded_after_fusion
+dev_id,60054,0,start,True,True,True,True,41.27,41.27,False,True,True,True,True,0.3,0.3,True,
+dev_id,60054,1,start,True,True,True,True,24.12,24.12,False,True,True,True,True,0.3,0.3,True,
+dev_id,60054,2,start,True,True,True,True,16.37,16.37,True,True,True,True,True,0.3,0.3,True,
+dev_id,60054,3,moved,True,True,True,True,25.21,25.21,False,True,True,True,True,0.3,0.3,True,
+dev_id,60054,4,moved,True,True,True,True,12.59,12.59,True,True,True,True,True,0.3,0.3,True,
+dev_id,60054,5,moved,True,True,True,True,19.44,19.44,True,True,True,True,True,0.3,0.3,True,
+dev_id,60055,0,start,True,True,False,False,25.41,25.41,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60055,1,start,True,True,False,False,17.74,17.74,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60055,2,start,True,True,False,True,63.73,63.73,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60055,3,moved,True,True,False,False,31.54,31.54,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60055,4,moved,True,True,False,False,27.09,27.09,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60055,5,moved,True,True,False,False,18.35,18.35,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60056,0,start,True,True,False,False,13.5,13.5,True,True,True,True,True,0.58,0.5,True,
+dev_id,60056,1,start,True,True,False,False,8.64,8.64,True,True,True,True,True,0.58,0.5,True,
+dev_id,60056,2,start,True,True,False,False,9.01,9.01,True,True,True,True,True,0.58,0.5,True,
+dev_id,60056,3,moved,True,True,True,True,92.05,92.05,False,False,False,False,False,0.58,0.5,True,
+dev_id,60056,4,moved,True,True,True,True,228.65,228.65,False,False,False,False,False,0.58,0.5,True,
+dev_id,60056,5,moved,True,True,True,True,39.63,39.63,False,False,False,False,False,0.58,0.5,True,
+dev_id,60057,0,start,True,True,False,False,19.33,19.33,False,False,False,False,False,0.5,0.5,True,
+dev_id,60057,1,start,True,True,False,False,8.69,8.69,True,True,True,True,True,0.5,0.5,True,
+dev_id,60057,2,start,True,True,False,False,8.66,8.66,True,True,True,True,True,0.5,0.5,True,
+dev_id,60057,3,moved,True,True,False,False,25.0,25.0,True,True,True,True,True,0.5,0.5,True,
+dev_id,60057,4,moved,True,True,False,False,24.73,24.73,True,True,True,True,True,0.5,0.5,True,
+dev_id,60057,5,moved,True,True,False,False,20.26,20.26,True,True,True,True,True,0.5,0.5,True,
+dev_id,60058,0,start,True,True,False,False,4.68,4.68,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60058,1,start,True,True,False,False,3.63,3.63,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60058,2,start,True,True,False,False,4.32,4.32,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60058,3,moved,True,True,False,False,8.51,8.51,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60058,4,moved,True,True,False,False,14.77,14.77,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60058,5,moved,True,True,False,False,12.1,12.1,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60059,0,start,True,True,False,False,4.75,4.75,True,True,True,True,True,0.3,0.3,True,
+dev_id,60059,1,start,True,True,False,False,7.01,7.01,True,True,True,True,True,0.3,0.3,True,
+dev_id,60059,2,start,True,True,False,False,8.17,8.17,True,True,True,True,True,0.3,0.3,True,
+dev_id,60059,3,moved,True,True,False,True,101.99,101.99,True,False,False,True,True,0.3,0.3,True,
+dev_id,60059,4,moved,True,True,False,False,10.33,10.33,True,True,True,True,True,0.3,0.3,True,
+dev_id,60059,5,moved,True,True,False,False,16.01,16.01,True,True,True,True,True,0.3,0.3,True,
+dev_id,60060,0,start,True,True,True,True,131.23,131.23,False,True,True,True,True,0.3,0.3,True,
+dev_id,60060,1,start,True,True,True,True,134.61,134.61,False,False,False,False,False,0.3,0.3,True,
+dev_id,60060,2,start,True,True,False,False,6.78,6.78,True,False,False,True,True,0.3,0.3,True,
+dev_id,60060,3,moved,True,True,False,False,10.23,10.23,True,True,True,True,True,0.3,0.3,True,
+dev_id,60060,4,moved,True,True,False,False,10.5,10.5,True,True,True,True,True,0.3,0.3,True,
+dev_id,60060,5,moved,True,True,False,False,7.26,7.26,True,False,False,False,False,0.3,0.3,True,
+dev_id,60061,0,start,True,True,False,True,266.02,266.02,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60061,1,start,True,True,False,False,36.84,36.84,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60061,2,start,True,True,False,False,13.32,13.32,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60061,3,moved,True,True,False,False,44.64,44.64,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60061,4,moved,True,True,False,True,46.66,46.66,True,True,True,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60061,5,moved,True,True,False,False,11.9,11.9,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60062,0,start,True,True,False,False,6.62,6.62,True,True,True,True,True,0.5,0.5,True,
+dev_id,60062,1,start,True,True,False,False,8.11,8.11,True,True,True,True,True,0.5,0.5,True,
+dev_id,60062,2,start,True,True,False,False,8.69,8.69,True,True,True,True,True,0.5,0.5,True,
+dev_id,60062,3,moved,True,True,False,False,9.18,9.18,True,True,True,True,True,0.5,0.5,True,
+dev_id,60062,4,moved,True,True,False,False,8.16,8.16,True,True,True,True,True,0.5,0.5,True,
+dev_id,60062,5,moved,True,True,False,False,13.33,13.33,True,True,True,True,True,0.5,0.5,True,
+dev_id,60063,0,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60063,1,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60063,2,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60063,3,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60063,4,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60063,5,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_id,60064,0,start,True,True,False,False,6.35,6.35,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60064,1,start,True,True,False,False,7.27,7.27,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60064,2,start,True,True,False,False,7.58,7.58,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60064,3,moved,True,True,False,False,10.29,10.29,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60064,4,moved,True,True,False,False,11.11,11.11,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60064,5,moved,True,True,False,False,16.55,16.55,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60065,0,start,True,True,False,False,13.27,13.27,True,True,True,True,True,0.72,0.3,True,
+dev_id,60065,1,start,True,True,False,False,16.35,16.35,True,True,True,True,True,0.72,0.3,True,
+dev_id,60065,2,start,True,True,False,False,12.45,12.45,True,True,True,True,True,0.72,0.3,True,
+dev_id,60065,3,moved,True,True,False,True,45.83,45.83,True,True,True,True,True,0.72,0.3,True,
+dev_id,60065,4,moved,True,True,False,False,26.83,26.83,True,True,True,True,True,0.72,0.3,True,
+dev_id,60065,5,moved,True,True,False,True,235.2,235.2,False,True,True,False,False,0.72,0.3,True,
+dev_id,60066,0,start,True,True,False,False,4.74,4.74,True,True,True,True,True,0.5,0.5,True,
+dev_id,60066,1,start,True,True,False,False,6.71,6.71,True,True,True,True,True,0.5,0.5,True,
+dev_id,60066,2,start,True,True,False,False,7.94,7.94,True,True,True,True,True,0.5,0.5,True,
+dev_id,60066,3,moved,True,True,False,False,33.0,33.0,True,True,True,True,True,0.5,0.5,True,
+dev_id,60066,4,moved,True,True,False,False,8.41,8.41,True,True,True,True,True,0.5,0.5,True,
+dev_id,60066,5,moved,True,True,False,False,33.31,33.31,True,True,True,True,True,0.5,0.5,True,
+dev_id,60067,0,start,True,True,True,True,119.48,119.48,False,True,True,False,False,0.3,0.3,True,
+dev_id,60067,1,start,True,True,True,True,91.13,91.13,False,True,True,False,False,0.3,0.3,True,
+dev_id,60067,2,start,True,True,True,True,59.58,59.58,False,False,False,False,False,0.3,0.3,True,
+dev_id,60067,3,moved,True,True,True,True,72.57,72.57,True,True,True,True,True,0.3,0.3,True,
+dev_id,60067,4,moved,True,True,True,True,127.67,127.67,False,True,True,False,False,0.3,0.3,True,
+dev_id,60067,5,moved,True,True,True,True,113.57,113.57,False,True,True,False,False,0.3,0.3,True,
+dev_id,60068,0,start,True,True,False,False,3.38,3.38,True,True,True,True,True,0.5,0.5,True,
+dev_id,60068,1,start,True,True,False,False,3.4,3.4,True,True,True,True,True,0.5,0.5,True,
+dev_id,60068,2,start,True,True,False,False,3.45,3.45,True,True,True,True,True,0.5,0.5,True,
+dev_id,60068,3,moved,True,True,False,False,7.25,7.25,True,True,True,True,True,0.5,0.5,True,
+dev_id,60068,4,moved,True,True,False,False,12.03,12.03,True,True,True,True,True,0.5,0.5,True,
+dev_id,60068,5,moved,True,True,False,False,6.68,6.68,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,0,start,True,True,False,False,3.36,3.36,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,1,start,True,True,False,False,3.54,3.54,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,2,start,True,True,False,False,3.76,3.76,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,3,moved,True,True,False,False,10.21,10.21,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,4,moved,True,True,False,False,20.38,20.38,True,True,True,True,True,0.5,0.5,True,
+dev_id,60069,5,moved,True,True,False,False,15.68,15.68,True,True,True,True,True,0.5,0.5,True,
+dev_id,60070,0,start,True,True,False,False,3.1,3.1,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60070,1,start,True,True,False,False,3.31,3.31,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60070,2,start,True,True,False,False,3.57,3.57,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60070,3,moved,True,True,False,False,4.7,4.7,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60070,4,moved,True,True,False,False,5.47,5.47,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60070,5,moved,True,True,False,False,4.34,4.34,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60071,0,start,True,True,False,False,6.28,6.28,True,True,True,True,True,0.3,0.3,True,
+dev_id,60071,1,start,True,True,False,False,6.48,6.48,True,True,True,True,True,0.3,0.3,True,
+dev_id,60071,2,start,True,True,False,False,6.64,6.64,True,True,True,True,True,0.3,0.3,True,
+dev_id,60071,3,moved,True,True,False,False,27.93,27.93,True,True,True,True,True,0.3,0.3,True,
+dev_id,60071,4,moved,True,True,False,False,14.4,14.4,True,True,True,True,True,0.3,0.3,True,
+dev_id,60071,5,moved,True,True,False,True,50.43,50.43,True,True,True,True,True,0.3,0.3,True,
+dev_id,60072,0,start,True,True,True,True,2000.0,2000.0,False,False,False,True,True,0.3,0.3,True,
+dev_id,60072,1,start,True,True,True,True,10.65,10.65,True,True,True,True,True,0.3,0.3,True,
+dev_id,60072,2,start,True,True,True,True,12.25,12.25,True,True,True,True,True,0.3,0.3,True,
+dev_id,60072,3,moved,True,True,True,True,72.12,72.12,True,False,False,False,False,0.3,0.3,True,
+dev_id,60072,4,moved,True,True,True,True,153.72,153.72,True,True,True,True,True,0.3,0.3,True,
+dev_id,60072,5,moved,True,True,True,True,458.37,458.37,False,False,False,False,False,0.3,0.3,True,
+dev_id,60073,0,start,True,True,False,False,10.74,10.74,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60073,1,start,True,True,False,False,30.23,30.23,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60073,2,start,True,True,False,False,10.39,10.39,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60073,3,moved,True,True,False,False,31.15,31.15,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60073,4,moved,True,True,False,False,13.14,13.14,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60073,5,moved,True,True,False,False,20.41,20.41,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60074,0,start,True,True,True,True,237.19,237.19,False,True,True,True,True,0.3,0.3,True,
+dev_id,60074,1,start,True,True,True,True,147.39,147.39,False,True,True,True,True,0.3,0.3,True,
+dev_id,60074,2,start,True,True,True,True,84.91,84.91,False,False,False,False,False,0.3,0.3,True,
+dev_id,60074,3,moved,True,True,True,True,46.86,46.86,True,True,True,True,True,0.3,0.3,True,
+dev_id,60074,4,moved,True,True,True,True,57.51,57.51,True,True,True,True,True,0.3,0.3,True,
+dev_id,60074,5,moved,True,True,True,True,458.4,458.4,False,False,False,False,False,0.3,0.3,True,
+dev_id,60075,0,start,True,True,False,True,73.56,73.56,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60075,1,start,True,True,False,False,5.56,5.56,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60075,2,start,True,True,False,True,48.66,48.66,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60075,3,moved,True,True,False,False,19.41,19.41,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60075,4,moved,True,True,False,False,7.41,7.41,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60075,5,moved,True,True,False,False,9.79,9.79,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,0,start,True,True,False,False,24.57,24.57,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,1,start,True,True,False,False,5.45,5.45,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,2,start,True,True,False,False,6.29,6.29,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,3,moved,True,True,False,False,8.61,8.61,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,4,moved,True,True,False,False,8.99,8.99,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60076,5,moved,True,True,False,False,8.59,8.59,True,True,True,True,True,0.5,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_id,60077,0,start,True,True,False,False,3.92,3.92,True,True,True,True,True,0.5,0.5,True,
+dev_id,60077,1,start,True,True,False,False,3.51,3.51,True,True,True,True,True,0.5,0.5,True,
+dev_id,60077,2,start,True,True,False,False,3.89,3.89,True,True,True,True,True,0.5,0.5,True,
+dev_id,60077,3,moved,True,True,False,False,17.46,17.46,True,True,True,True,True,0.5,0.5,True,
+dev_id,60077,4,moved,True,True,False,False,11.71,11.71,True,True,True,True,True,0.5,0.5,True,
+dev_id,60077,5,moved,True,True,False,False,14.69,14.69,True,True,True,True,True,0.5,0.5,True,
+dev_id,60078,0,start,True,True,False,False,5.79,5.79,False,True,False,False,False,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60078,1,start,True,True,False,False,5.44,5.44,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60078,2,start,True,True,False,False,6.35,6.35,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60078,3,moved,True,True,False,False,15.76,15.76,False,False,False,False,False,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60078,4,moved,True,True,False,False,21.86,21.86,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60078,5,moved,True,True,False,False,11.45,11.45,False,False,False,False,False,0.5,0.5,False,clip1_degraded_after_fusion
+dev_id,60079,0,start,True,True,True,True,43.46,43.46,False,True,True,False,True,0.45,0.5,True,
+dev_id,60079,1,start,True,True,True,True,51.08,51.08,False,True,True,False,True,0.45,0.5,True,
+dev_id,60079,2,start,True,True,True,True,6.08,6.08,False,False,False,False,False,0.45,0.5,True,
+dev_id,60079,3,moved,True,True,True,True,39.28,39.28,False,True,True,False,True,0.45,0.5,True,
+dev_id,60079,4,moved,True,True,True,True,51.9,51.9,False,True,True,False,True,0.45,0.5,True,
+dev_id,60079,5,moved,True,True,True,True,42.23,42.23,False,True,True,False,True,0.45,0.5,True,
+dev_ood,70000,0,start,True,True,True,True,1975.04,1975.04,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70000,1,start,True,True,False,False,13.37,13.37,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70000,2,start,True,True,False,False,13.46,13.46,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70000,3,moved,True,True,False,False,13.92,13.92,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70000,4,moved,True,True,True,True,286.53,286.53,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70000,5,moved,True,True,False,False,13.92,13.92,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70001,0,start,True,True,True,True,224.66,224.66,False,False,False,False,False,0.3,0.5,True,
+dev_ood,70001,1,start,True,True,True,True,106.52,106.52,False,False,False,False,False,0.3,0.5,True,
+dev_ood,70001,2,start,True,True,False,False,14.82,14.82,False,False,False,False,False,0.3,0.5,True,
+dev_ood,70001,3,moved,True,True,False,False,18.28,18.28,True,True,True,True,True,0.3,0.5,True,
+dev_ood,70001,4,moved,True,True,True,True,91.38,91.38,False,False,False,True,False,0.3,0.5,True,
+dev_ood,70001,5,moved,True,True,False,True,82.44,82.44,True,False,False,False,False,0.3,0.5,True,
+dev_ood,70002,0,start,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70002,1,start,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70002,2,start,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70002,3,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70002,4,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70002,5,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,0,start,True,True,True,True,174.8,174.8,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,1,start,True,True,True,True,122.4,122.4,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,2,start,True,True,True,True,149.31,149.31,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,3,moved,True,True,True,True,112.65,112.65,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,4,moved,True,True,True,True,119.73,119.73,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70003,5,moved,True,True,True,True,111.2,111.2,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70004,0,start,True,True,False,False,17.63,17.63,True,False,False,False,False,0.5,0.5,True,
+dev_ood,70004,1,start,True,True,False,False,31.33,31.33,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70004,2,start,True,True,False,False,32.9,32.9,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70004,3,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.5,0.5,True,
+dev_ood,70004,4,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.5,0.5,True,
+dev_ood,70004,5,moved,True,True,False,False,13.97,13.97,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70005,0,start,True,True,True,True,276.48,276.48,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70005,1,start,True,True,False,False,14.67,14.67,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70005,2,start,True,True,False,False,15.47,15.47,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70005,3,moved,True,True,False,False,15.54,15.54,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70005,4,moved,True,True,False,False,15.54,15.54,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70005,5,moved,True,True,False,False,40.81,40.81,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70006,0,start,True,True,False,False,8.54,8.54,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70006,1,start,True,True,False,False,5.65,5.65,False,False,False,False,False,0.5,0.5,True,
+dev_ood,70006,2,start,True,True,False,False,5.71,5.71,False,False,False,False,False,0.5,0.5,True,
+dev_ood,70006,3,moved,True,True,False,False,9.27,9.27,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70006,4,moved,True,True,False,False,17.36,17.36,True,False,False,False,False,0.5,0.5,True,
+dev_ood,70006,5,moved,True,True,False,False,8.17,8.17,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,0,start,True,True,False,False,14.0,14.0,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,1,start,True,True,False,False,14.85,14.85,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,2,start,True,True,False,False,33.42,33.42,False,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,3,moved,True,True,False,False,14.06,14.06,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,4,moved,True,True,False,False,35.38,35.38,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70007,5,moved,True,True,False,False,13.64,13.64,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70008,0,start,True,True,True,True,969.1,969.1,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70008,1,start,True,True,True,True,53.22,53.22,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70008,2,start,True,True,True,True,12.8,12.8,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70008,3,moved,True,True,True,True,25.37,25.37,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70008,4,moved,True,True,True,True,8.1,8.1,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70008,5,moved,True,True,True,True,8.5,8.5,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,0,start,True,True,False,True,50.83,50.83,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,1,start,True,True,False,False,22.71,22.71,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,2,start,True,True,False,False,21.36,21.36,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,3,moved,True,True,False,False,20.95,20.95,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,4,moved,True,True,False,False,39.86,39.86,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70009,5,moved,True,True,False,False,40.87,40.87,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70010,0,start,True,True,True,True,112.38,112.38,False,True,True,True,True,0.45,0.5,True,
+dev_ood,70010,1,start,True,True,True,True,100.4,100.4,False,True,True,True,True,0.45,0.5,True,
+dev_ood,70010,2,start,True,True,False,True,54.64,54.64,False,False,False,False,False,0.45,0.5,True,
+dev_ood,70010,3,moved,True,True,True,True,132.57,132.57,False,False,False,False,False,0.45,0.5,True,
+dev_ood,70010,4,moved,True,True,False,False,37.81,37.81,False,False,False,False,False,0.45,0.5,True,
+dev_ood,70010,5,moved,True,True,False,False,20.85,20.85,True,True,True,True,True,0.45,0.5,True,
+dev_ood,70011,0,start,True,True,False,False,12.85,12.85,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70011,1,start,True,True,False,False,8.75,8.75,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70011,2,start,True,True,False,False,8.84,8.84,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70011,3,moved,True,True,False,False,6.96,6.96,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70011,4,moved,True,True,False,False,6.96,6.96,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70011,5,moved,True,True,False,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70012,0,start,True,True,True,True,1032.0,1032.0,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70012,1,start,True,True,False,False,8.45,8.45,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70012,2,start,True,True,False,False,8.18,8.18,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70012,3,moved,True,True,False,False,8.35,8.35,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70012,4,moved,True,True,False,False,8.35,8.35,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70012,5,moved,True,True,False,False,10.74,10.74,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70013,0,start,True,True,True,True,105.28,105.28,True,False,False,True,True,0.58,0.58,True,
+dev_ood,70013,1,start,True,True,True,True,113.87,113.87,True,True,True,True,True,0.58,0.58,True,
+dev_ood,70013,2,start,True,True,False,False,17.0,17.0,True,True,True,True,True,0.58,0.58,True,
+dev_ood,70013,3,moved,True,True,False,False,16.81,16.81,True,True,True,True,True,0.58,0.58,True,
+dev_ood,70013,4,moved,True,True,False,False,16.81,16.81,True,True,True,True,True,0.58,0.58,True,
+dev_ood,70013,5,moved,True,True,False,False,16.81,16.81,True,True,True,True,True,0.58,0.58,True,
+dev_ood,70014,0,start,True,True,False,True,494.02,494.02,True,True,True,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70014,1,start,True,True,False,False,18.59,18.59,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70014,2,start,True,True,False,False,19.23,19.23,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70014,3,moved,True,True,False,True,157.92,157.92,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70014,4,moved,True,True,False,True,520.88,520.88,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70014,5,moved,True,True,False,True,431.61,431.61,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70015,0,start,True,True,False,True,139.27,139.27,False,False,False,True,True,0.3,0.3,True,
+dev_ood,70015,1,start,True,True,False,False,18.46,18.46,True,False,False,True,True,0.3,0.3,True,
+dev_ood,70015,2,start,True,True,False,False,15.01,15.01,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70015,3,moved,True,True,False,False,13.77,13.77,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70015,4,moved,True,True,False,False,13.77,13.77,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70015,5,moved,True,True,False,True,121.2,121.2,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,0,start,True,True,True,True,97.02,97.02,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,1,start,True,True,True,True,28.88,28.88,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,2,start,True,True,True,True,13.67,13.67,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,3,moved,True,True,True,True,8.32,8.32,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,4,moved,True,True,True,True,22.78,22.78,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70016,5,moved,True,True,True,True,8.32,8.32,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70017,0,start,True,True,False,False,8.55,8.55,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70017,1,start,True,True,False,False,5.74,5.74,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70017,2,start,True,True,False,False,7.06,7.06,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70017,3,moved,True,True,False,False,10.75,10.75,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70017,4,moved,True,True,False,True,116.3,116.3,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70017,5,moved,True,True,False,False,8.93,8.93,True,False,False,True,True,0.3,0.3,True,
+dev_ood,70018,0,start,True,True,False,False,9.55,9.55,True,False,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70018,1,start,True,True,False,False,13.66,13.66,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70018,2,start,True,True,False,False,16.27,16.27,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70018,3,moved,True,True,False,False,29.19,29.19,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70018,4,moved,True,True,False,False,15.39,15.39,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70018,5,moved,True,True,False,False,18.44,18.44,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70019,0,start,True,True,False,False,27.83,27.83,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70019,1,start,True,True,False,False,39.76,39.76,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70019,2,start,True,True,False,False,6.26,6.26,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70019,3,moved,True,True,False,True,73.47,73.47,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70019,4,moved,True,True,False,False,28.92,28.92,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70019,5,moved,True,True,False,False,33.06,33.06,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70020,0,start,True,True,False,False,16.24,16.24,False,False,False,False,True,0.45,0.3,True,
+dev_ood,70020,1,start,True,True,False,False,10.86,10.86,True,True,True,True,True,0.45,0.3,True,
+dev_ood,70020,2,start,True,True,False,False,11.85,11.85,True,True,True,True,True,0.45,0.3,True,
+dev_ood,70020,3,moved,True,True,False,False,25.53,25.53,True,True,True,True,True,0.45,0.3,True,
+dev_ood,70020,4,moved,True,True,True,True,149.19,149.19,False,False,False,False,False,0.45,0.3,True,
+dev_ood,70020,5,moved,True,True,False,True,208.06,208.06,False,False,False,False,False,0.45,0.3,True,
+dev_ood,70021,0,start,True,True,False,False,15.13,15.13,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70021,1,start,True,True,False,False,12.83,12.83,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70021,2,start,True,True,False,False,12.56,12.56,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70021,3,moved,True,True,False,False,23.05,23.05,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70021,4,moved,True,True,False,False,28.55,28.55,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70021,5,moved,True,True,False,True,85.15,85.15,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70022,0,start,True,True,True,True,162.63,162.63,False,False,False,True,True,0.3,0.3,True,
+dev_ood,70022,1,start,True,True,False,True,120.12,120.12,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70022,2,start,True,True,False,True,187.24,187.24,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70022,3,moved,True,True,False,False,37.47,37.47,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70022,4,moved,True,True,False,True,87.11,87.11,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70022,5,moved,True,True,False,False,14.38,14.38,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,0,start,True,True,True,True,35.48,35.48,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,1,start,True,True,True,True,15.16,15.16,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,2,start,True,True,True,True,18.02,18.02,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,3,moved,True,True,True,True,16.62,16.62,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,4,moved,True,True,True,True,17.7,17.7,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70023,5,moved,True,True,True,True,87.92,87.92,False,False,False,True,True,0.3,0.3,True,
+dev_ood,70024,0,start,True,True,False,False,9.49,9.49,True,False,False,False,False,0.5,0.5,True,
+dev_ood,70024,1,start,True,True,False,False,12.65,12.65,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70024,2,start,True,True,False,False,13.55,13.55,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70024,3,moved,True,True,False,False,16.62,16.62,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70024,4,moved,True,True,False,False,15.29,15.29,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70024,5,moved,True,True,False,False,15.23,15.23,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70025,0,start,True,True,False,True,188.57,188.57,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70025,1,start,True,True,False,True,185.49,185.49,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70025,2,start,True,True,False,False,29.8,29.8,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70025,3,moved,True,True,False,True,65.68,65.68,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70025,4,moved,True,True,False,True,224.25,224.25,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70025,5,moved,True,True,False,True,153.68,153.68,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70026,0,start,True,True,True,True,95.87,95.87,False,True,False,False,False,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70026,1,start,True,True,True,True,119.59,119.59,False,True,False,False,False,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70026,2,start,True,True,False,True,251.46,251.46,False,False,False,False,False,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70026,3,moved,True,True,False,True,258.56,258.56,True,True,True,True,True,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70026,4,moved,True,True,False,True,191.54,191.54,False,False,False,False,False,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70026,5,moved,True,True,False,True,258.56,258.56,True,True,True,True,True,0.45,0.5,False,clip1_degraded_after_fusion
+dev_ood,70027,0,start,True,True,False,False,9.14,9.14,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70027,1,start,True,True,False,False,9.13,9.13,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70027,2,start,True,True,False,False,9.9,9.9,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70027,3,moved,True,True,False,False,12.11,12.11,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70027,4,moved,True,True,False,False,19.83,19.83,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70027,5,moved,True,True,False,False,14.27,14.27,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70028,0,start,True,True,True,True,74.7,74.7,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70028,1,start,True,True,True,True,11.77,11.77,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70028,2,start,True,True,True,True,5.66,5.66,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70028,3,moved,True,True,True,True,13.93,13.93,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70028,4,moved,True,True,True,True,14.66,14.66,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70028,5,moved,True,True,True,True,14.69,14.69,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70029,0,start,True,True,True,True,62.73,62.73,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70029,1,start,True,True,False,False,11.41,11.41,True,True,True,False,False,0.3,0.3,True,
+dev_ood,70029,2,start,True,True,False,False,12.28,12.28,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70029,3,moved,True,True,True,True,62.22,62.22,True,False,False,True,True,0.3,0.3,True,
+dev_ood,70029,4,moved,True,True,False,False,28.09,28.09,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70029,5,moved,True,True,False,False,15.13,15.13,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70030,0,start,True,True,False,True,63.05,63.05,False,False,False,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70030,1,start,True,True,False,False,14.94,14.94,True,True,True,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70030,2,start,True,True,False,False,15.61,15.61,True,True,True,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70030,3,moved,True,True,False,False,30.44,30.44,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70030,4,moved,True,True,False,False,19.09,19.09,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70030,5,moved,True,True,False,True,70.1,70.1,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70031,0,start,True,True,True,True,80.43,80.43,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70031,1,start,True,True,True,True,48.24,48.24,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70031,2,start,True,True,True,True,35.58,35.58,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70031,3,moved,True,True,True,True,41.47,41.47,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70031,4,moved,True,True,True,True,87.41,87.41,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70031,5,moved,True,True,True,True,32.51,32.51,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70032,0,start,True,True,True,True,39.21,39.21,False,False,False,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70032,1,start,True,True,True,True,31.22,31.22,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70032,2,start,True,True,True,True,37.37,37.37,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70032,3,moved,True,True,True,True,36.91,36.91,False,False,False,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70032,4,moved,True,True,True,True,1.77,1.77,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70032,5,moved,True,True,True,True,1.84,1.84,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70033,0,start,True,True,True,True,39.41,39.41,False,True,False,True,False,0.3,0.45,False,clip2_high_residual
+dev_ood,70033,1,start,True,True,True,True,595.3,595.3,False,False,False,True,False,0.3,0.45,False,clip2_high_residual
+dev_ood,70033,2,start,True,True,True,True,36.95,36.95,False,False,False,False,False,0.3,0.45,False,clip2_high_residual
+dev_ood,70033,3,moved,True,True,True,True,72.27,72.27,False,False,False,False,False,0.3,0.45,False,clip2_high_residual
+dev_ood,70033,4,moved,True,True,False,False,8.58,8.58,True,True,True,True,True,0.3,0.45,False,clip2_high_residual
+dev_ood,70033,5,moved,True,True,False,False,7.91,7.91,True,True,True,True,True,0.3,0.45,False,clip2_high_residual
+dev_ood,70034,0,start,True,True,False,False,6.48,6.48,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70034,1,start,True,True,False,False,2.78,2.78,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70034,2,start,True,True,False,False,3.0,3.0,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70034,3,moved,True,True,False,False,4.69,4.69,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70034,4,moved,True,True,False,False,5.34,5.34,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70034,5,moved,True,True,False,False,6.0,6.0,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70035,0,start,True,True,False,True,98.59,98.59,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70035,1,start,True,True,False,True,81.15,81.15,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70035,2,start,True,True,False,True,139.23,139.23,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70035,3,moved,True,True,False,True,72.78,72.78,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70035,4,moved,True,True,False,True,297.47,297.47,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70035,5,moved,True,True,False,False,16.84,16.84,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70036,0,start,True,True,False,False,5.02,5.02,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70036,1,start,True,True,False,False,6.36,6.36,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70036,2,start,True,True,False,False,7.17,7.17,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70036,3,moved,True,True,False,False,11.6,11.6,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70036,4,moved,True,True,False,False,12.52,12.52,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70036,5,moved,True,True,False,False,11.82,11.82,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70037,0,start,True,True,False,True,171.54,171.54,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70037,1,start,True,True,False,False,31.54,31.54,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70037,2,start,True,True,False,False,34.23,34.23,True,False,True,True,True,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70037,3,moved,True,True,False,True,61.11,61.11,True,True,True,True,True,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70037,4,moved,True,True,False,True,182.45,182.45,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70037,5,moved,True,True,False,True,108.58,108.58,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70038,0,start,True,True,True,True,1591.18,1591.18,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70038,1,start,True,True,False,False,12.14,12.14,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70038,2,start,True,True,False,False,14.57,14.57,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70038,3,moved,True,True,False,False,16.42,16.42,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70038,4,moved,True,True,False,False,16.17,16.17,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70038,5,moved,True,True,False,False,42.96,42.96,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70039,0,start,True,True,False,False,10.53,10.53,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70039,1,start,True,True,False,True,209.54,209.54,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70039,2,start,True,True,False,False,18.07,18.07,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70039,3,moved,True,True,False,True,291.03,291.03,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70039,4,moved,True,True,False,True,57.35,57.35,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70039,5,moved,True,True,False,False,13.01,13.01,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70040,0,start,True,True,False,False,21.5,21.5,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70040,1,start,True,True,False,False,15.97,15.97,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70040,2,start,True,True,False,False,14.94,14.94,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70040,3,moved,True,True,False,True,78.67,78.67,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70040,4,moved,True,True,False,False,13.99,13.99,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70040,5,moved,True,True,False,False,13.99,13.99,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70041,0,start,True,True,True,True,10.49,10.49,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70041,1,start,True,True,True,True,11.05,11.05,True,True,True,True,True,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70041,2,start,True,True,True,True,8.03,8.03,True,True,True,True,True,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70041,3,moved,True,True,True,True,86.14,86.14,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70041,4,moved,True,True,True,True,22.33,22.33,True,True,True,True,True,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70041,5,moved,True,True,True,True,582.34,582.34,False,False,False,False,False,0.45,0.3,False,clip1_degraded_after_fusion
+dev_ood,70042,0,start,True,True,True,True,1969.91,1969.91,False,False,False,False,False,0.45,0.45,True,
+dev_ood,70042,1,start,True,True,False,False,9.34,9.34,True,True,True,False,False,0.45,0.45,True,
+dev_ood,70042,2,start,True,True,False,False,11.17,11.17,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70042,3,moved,True,True,False,False,11.82,11.82,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70042,4,moved,True,True,False,False,31.03,31.03,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70042,5,moved,True,True,False,True,475.67,475.67,False,False,False,False,False,0.45,0.45,True,
+dev_ood,70043,0,start,True,True,True,True,16.1,16.1,False,True,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70043,1,start,True,True,True,True,32.11,32.11,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70043,2,start,True,True,True,True,9.1,9.1,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70043,3,moved,True,True,True,True,12.41,12.41,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70043,4,moved,True,True,True,True,9.54,9.54,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70043,5,moved,True,True,True,True,9.54,9.54,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70044,0,start,True,True,False,True,79.69,79.69,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70044,1,start,True,True,False,False,5.71,5.71,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70044,2,start,True,True,False,False,6.18,6.18,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70044,3,moved,True,True,False,False,6.63,6.63,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70044,4,moved,True,True,False,False,6.7,6.7,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70044,5,moved,True,True,False,False,6.63,6.63,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,0,start,True,True,True,True,1119.77,1119.77,False,False,False,True,True,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,1,start,True,True,False,True,55.44,55.44,False,False,False,False,False,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,2,start,True,True,False,False,10.43,10.43,True,True,True,True,True,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,3,moved,True,True,False,False,10.76,10.76,True,True,True,True,True,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,4,moved,True,True,False,False,10.76,10.76,True,True,True,True,True,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70045,5,moved,True,True,False,False,13.77,13.77,True,True,True,True,True,0.3,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70046,0,start,True,True,False,False,10.87,10.87,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70046,1,start,True,True,False,False,7.41,7.41,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70046,2,start,True,True,False,False,8.8,8.8,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70046,3,moved,True,True,False,False,21.65,21.65,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70046,4,moved,True,True,False,False,11.22,11.22,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70046,5,moved,True,True,False,False,44.94,44.94,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70047,0,start,True,True,True,True,63.38,63.38,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70047,1,start,True,True,True,True,60.63,60.63,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70047,2,start,True,True,True,True,39.97,39.97,True,True,True,True,True,0.45,0.45,True,
+dev_ood,70047,3,moved,True,True,True,True,32.0,32.0,False,True,True,True,True,0.45,0.45,True,
+dev_ood,70047,4,moved,True,True,True,True,21.67,21.67,False,False,False,False,False,0.45,0.45,True,
+dev_ood,70047,5,moved,True,True,True,True,21.67,21.67,False,False,False,False,False,0.45,0.45,True,
+dev_ood,70048,0,start,True,True,False,True,326.29,326.29,False,False,False,False,False,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70048,1,start,True,True,False,True,98.98,98.98,False,False,False,False,False,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70048,2,start,True,True,False,True,296.54,296.54,False,False,False,False,False,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70048,3,moved,True,True,False,False,16.2,16.2,False,False,False,False,False,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70048,4,moved,True,True,False,False,14.38,14.38,False,False,False,False,False,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70048,5,moved,True,True,False,False,7.5,7.5,True,True,True,True,True,0.3,0.5,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70049,0,start,True,True,False,False,18.18,18.18,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70049,1,start,True,True,False,False,18.61,18.61,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70049,2,start,True,True,False,False,17.0,17.0,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70049,3,moved,True,True,False,False,17.76,17.76,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70049,4,moved,True,True,False,False,37.74,37.74,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70049,5,moved,True,True,False,False,32.02,32.02,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70050,0,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70050,1,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70050,2,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70050,3,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70050,4,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70050,5,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70051,0,start,True,True,False,False,21.04,21.04,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70051,1,start,True,True,False,False,21.13,21.13,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70051,2,start,True,True,False,False,21.25,21.25,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70051,3,moved,True,True,False,False,22.04,22.04,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70051,4,moved,True,True,False,True,228.77,228.77,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70051,5,moved,True,True,False,True,131.54,131.54,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,0,start,True,True,True,True,224.1,224.1,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,1,start,True,True,True,True,158.0,158.0,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,2,start,True,True,True,True,94.52,94.52,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,3,moved,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,4,moved,True,True,True,True,45.83,45.83,False,False,False,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70052,5,moved,True,True,True,True,51.11,51.11,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70053,0,start,True,True,True,True,1800.81,1800.81,False,False,False,False,False,0.3,0.45,True,
+dev_ood,70053,1,start,True,True,True,True,175.7,175.7,False,False,False,False,True,0.3,0.45,True,
+dev_ood,70053,2,start,True,True,False,False,16.29,16.29,True,True,True,True,True,0.3,0.45,True,
+dev_ood,70053,3,moved,True,True,False,False,15.77,15.77,True,True,True,True,True,0.3,0.45,True,
+dev_ood,70053,4,moved,True,True,False,False,20.27,20.27,False,False,False,False,True,0.3,0.45,True,
+dev_ood,70053,5,moved,True,True,False,False,15.77,15.77,True,True,True,True,True,0.3,0.45,True,
+dev_ood,70054,0,start,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70054,1,start,True,True,False,False,20.61,20.61,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70054,2,start,True,True,False,False,22.2,22.2,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70054,3,moved,True,True,False,False,22.08,22.08,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70054,4,moved,True,True,False,False,22.08,22.08,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70054,5,moved,True,True,False,False,22.08,22.08,True,True,True,True,True,0.3,0.3,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70055,0,start,True,True,True,True,163.87,163.87,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70055,1,start,True,True,True,True,92.8,92.8,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70055,2,start,True,True,True,True,9.79,9.79,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70055,3,moved,True,True,True,True,101.71,101.71,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70055,4,moved,True,True,True,True,120.02,120.02,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70055,5,moved,True,True,True,True,125.97,125.97,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70056,0,start,True,True,True,True,138.8,138.8,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70056,1,start,True,True,True,True,119.93,119.93,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70056,2,start,True,True,True,True,70.37,70.37,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70056,3,moved,True,True,True,True,105.49,105.49,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70056,4,moved,True,True,True,True,37.97,37.97,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70056,5,moved,True,True,True,True,148.37,148.37,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70057,0,start,True,True,True,True,231.58,231.58,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70057,1,start,True,True,True,True,240.7,240.7,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70057,2,start,True,True,True,True,237.78,237.78,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70057,3,moved,True,True,True,True,214.25,214.25,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70057,4,moved,True,True,True,True,371.67,371.67,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70057,5,moved,True,True,True,True,214.25,214.25,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70058,0,start,True,True,True,True,764.87,764.87,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70058,1,start,True,True,False,True,92.09,92.09,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70058,2,start,True,True,False,True,57.62,57.62,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70058,3,moved,True,True,False,False,9.72,9.72,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70058,4,moved,True,True,False,False,9.72,9.72,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70058,5,moved,True,True,False,False,20.05,20.05,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70059,0,start,True,True,True,True,316.82,316.82,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70059,1,start,True,True,True,True,53.85,53.85,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70059,2,start,True,True,True,True,8.47,8.47,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70059,3,moved,True,True,True,True,183.42,183.42,True,False,False,True,True,0.3,0.3,True,
+dev_ood,70059,4,moved,True,True,True,True,27.67,27.67,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70059,5,moved,True,True,True,True,30.2,30.2,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70060,0,start,True,True,True,True,816.66,816.66,False,False,False,False,False,0.3,0.58,True,
+dev_ood,70060,1,start,True,True,True,True,162.84,162.84,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70060,2,start,True,True,False,False,28.37,28.37,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70060,3,moved,True,True,False,False,25.08,25.08,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70060,4,moved,True,True,True,True,1175.27,1175.27,False,False,False,False,False,0.3,0.58,True,
+dev_ood,70060,5,moved,True,True,False,False,17.11,17.11,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70061,0,start,True,True,False,True,332.58,332.58,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70061,1,start,True,True,False,False,17.4,17.4,True,False,False,True,True,0.3,0.3,True,
+dev_ood,70061,2,start,True,True,True,True,419.28,419.28,False,False,False,True,True,0.3,0.3,True,
+dev_ood,70061,3,moved,True,True,False,False,10.86,10.86,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70061,4,moved,True,True,False,False,11.81,11.81,True,False,False,False,False,0.3,0.3,True,
+dev_ood,70061,5,moved,True,True,False,False,10.86,10.86,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70062,0,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70062,1,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70062,2,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70062,3,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70062,4,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70062,5,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70063,0,start,True,True,True,True,2000.0,2000.0,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70063,1,start,True,True,False,False,8.73,8.73,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70063,2,start,True,True,False,False,8.67,8.67,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70063,3,moved,True,True,False,False,8.65,8.65,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70063,4,moved,True,True,True,True,220.03,220.03,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70063,5,moved,True,True,False,False,8.65,8.65,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70064,0,start,True,True,False,True,409.3,409.3,False,False,False,False,False,0.3,0.3,False,clip2_high_residual
+dev_ood,70064,1,start,True,True,False,False,15.1,15.1,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70064,2,start,True,True,False,False,16.06,16.06,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70064,3,moved,True,True,False,False,16.97,16.97,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70064,4,moved,True,True,False,False,17.54,17.54,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70064,5,moved,True,True,False,False,16.97,16.97,True,True,True,True,True,0.3,0.3,False,clip2_high_residual
+dev_ood,70065,0,start,True,True,True,True,359.58,359.58,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70065,1,start,True,True,True,True,1719.45,1719.44,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70065,2,start,True,True,True,True,550.13,550.13,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70065,3,moved,True,True,True,True,569.07,569.07,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70065,4,moved,True,True,True,True,575.14,575.14,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70065,5,moved,True,True,True,True,536.64,536.64,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70066,0,start,True,True,False,False,7.24,7.24,True,False,False,False,False,0.5,0.5,True,
+dev_ood,70066,1,start,True,True,False,False,9.44,9.44,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70066,2,start,True,True,False,False,11.58,11.58,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70066,3,moved,True,True,False,False,19.01,19.01,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70066,4,moved,True,True,False,False,41.77,41.77,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70066,5,moved,True,True,False,False,11.58,11.58,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,0,start,True,True,False,False,7.63,7.63,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,1,start,True,True,False,False,7.71,7.71,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,2,start,True,True,False,False,7.03,7.03,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,3,moved,True,True,False,False,12.28,12.28,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,4,moved,True,True,False,False,11.02,11.02,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70067,5,moved,True,True,False,False,13.17,13.17,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70068,0,start,True,True,False,False,7.77,7.77,True,False,False,False,False,0.5,0.5,True,
+dev_ood,70068,1,start,True,True,False,False,8.35,8.35,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70068,2,start,True,True,False,False,9.44,9.44,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70068,3,moved,True,True,False,False,26.63,26.63,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70068,4,moved,True,True,False,False,9.97,9.97,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70068,5,moved,True,True,False,False,9.82,9.82,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70069,0,start,True,True,True,True,145.96,145.96,False,False,False,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70069,1,start,True,True,True,True,140.15,140.15,False,False,False,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70069,2,start,True,True,True,True,143.86,143.86,False,False,False,True,True,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70069,3,moved,True,True,True,True,224.18,224.18,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70069,4,moved,True,True,True,True,173.58,173.58,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70069,5,moved,True,True,True,True,1290.05,1290.05,False,False,False,False,False,0.45,0.45,False,I cannot explain both films with the same planks. Did something move in between?
+dev_ood,70070,0,start,True,True,True,True,77.38,77.38,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70070,1,start,True,True,False,True,757.82,757.82,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70070,2,start,True,True,False,False,7.58,7.58,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70070,3,moved,True,True,False,False,8.0,8.0,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70070,4,moved,True,True,True,True,75.55,75.55,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70070,5,moved,True,True,True,True,90.58,90.58,False,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,0,start,True,True,True,True,6.34,6.34,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,1,start,True,True,True,True,11.35,11.35,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,2,start,True,True,True,True,10.49,10.49,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,3,moved,True,True,True,True,22.59,22.59,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,4,moved,True,True,True,True,12.46,12.46,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70071,5,moved,True,True,True,True,27.39,27.39,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70072,0,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70072,1,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70072,2,start,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70072,3,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70072,4,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70072,5,moved,False,False,False,False,0.0,0.0,False,False,False,False,False,,,False,fit_failed
+dev_ood,70073,0,start,True,True,True,True,93.11,93.11,False,False,False,False,False,0.3,0.58,True,
+dev_ood,70073,1,start,True,True,True,True,30.68,30.68,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70073,2,start,True,True,False,True,1037.33,1037.33,False,False,False,False,False,0.3,0.58,True,
+dev_ood,70073,3,moved,True,True,True,True,37.17,37.17,True,False,False,True,True,0.3,0.58,True,
+dev_ood,70073,4,moved,True,True,True,True,26.27,26.27,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70073,5,moved,True,True,True,True,30.9,30.9,True,True,True,True,True,0.3,0.58,True,
+dev_ood,70074,0,start,True,True,True,True,112.22,112.22,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70074,1,start,True,True,False,True,1545.75,1545.75,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70074,2,start,True,True,False,False,11.74,11.74,True,True,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70074,3,moved,True,True,False,False,20.62,20.62,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70074,4,moved,True,True,True,True,138.39,138.39,False,False,False,False,False,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70074,5,moved,True,True,False,False,12.63,12.63,True,False,True,True,True,0.3,0.3,False,clip1_degraded_after_fusion
+dev_ood,70075,0,start,True,True,False,False,3.7,3.7,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70075,1,start,True,True,False,False,5.8,5.8,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70075,2,start,True,True,False,False,6.41,6.41,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70075,3,moved,True,True,False,False,12.72,12.72,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70075,4,moved,True,True,False,False,19.35,19.35,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70075,5,moved,True,True,False,False,7.03,7.03,True,True,True,True,True,0.5,0.5,False,clip1_degraded_after_fusion
+dev_ood,70076,0,start,True,True,False,False,3.75,3.75,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70076,1,start,True,True,False,False,3.89,3.89,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70076,2,start,True,True,False,False,4.86,4.86,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70076,3,moved,True,True,False,False,13.59,13.59,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70076,4,moved,True,True,False,False,6.6,6.6,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70076,5,moved,True,True,False,False,11.23,11.23,True,True,True,True,True,0.5,0.5,True,
+dev_ood,70077,0,start,True,True,True,True,5.63,5.63,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70077,1,start,True,True,True,True,6.69,6.69,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70077,2,start,True,True,True,True,8.06,8.06,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70077,3,moved,True,True,True,True,17.98,17.98,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70077,4,moved,True,True,True,True,10.54,10.54,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70077,5,moved,True,True,True,True,10.96,10.96,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70078,0,start,True,True,False,True,247.46,247.46,False,False,False,True,True,0.3,0.3,True,
+dev_ood,70078,1,start,True,True,False,True,229.54,229.54,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70078,2,start,True,True,False,False,8.43,8.43,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70078,3,moved,True,True,False,True,68.14,68.14,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70078,4,moved,True,True,False,True,89.47,89.47,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70078,5,moved,True,True,False,True,65.18,65.18,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70079,0,start,True,True,False,True,223.81,223.81,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70079,1,start,True,True,False,True,214.97,214.97,False,True,True,False,False,0.3,0.3,True,
+dev_ood,70079,2,start,True,True,False,True,148.88,148.88,False,False,False,False,False,0.3,0.3,True,
+dev_ood,70079,3,moved,True,True,False,False,22.72,22.72,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70079,4,moved,True,True,False,False,21.62,21.62,True,True,True,True,True,0.3,0.3,True,
+dev_ood,70079,5,moved,True,True,False,False,22.85,22.85,True,True,True,True,True,0.3,0.3,True,

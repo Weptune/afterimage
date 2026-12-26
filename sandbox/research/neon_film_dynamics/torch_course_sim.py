@@ -398,21 +398,42 @@ def run_course_torch(world: dict, begin: dict, times_frames: list,
             along = after - held
             spin = spin0 - held
 
-            # Optional learned per-collision impulse residual!
+            # Optional learned per-collision impulse residual (3-tuple or 4-tuple with contact dwell d_tau in frames)!
+            d_tau = None
             if collision_fn is not None:
-                d_up, d_along, d_spin = collision_fn(
+                c_out = collision_fn(
                     hit_count, hit["i"], vn, vt, spun, hit["own"] is not None, hit["along"], q["long"]
                 )
+                if len(c_out) == 4:
+                    d_up, d_along, d_spin, d_tau = c_out
+                else:
+                    d_up, d_along, d_spin = c_out
                 up = torch.clamp(up + d_up, min=0.0)
                 along = along + d_along
                 spin = spin + d_spin
+
+            p_after = hit["w"]
+            if d_tau is not None:
+                d_tau_pos = torch.clamp(d_tau, min=0.0, max=2.5)
+                dt_val = float(d_tau_pos.detach())
+                if dt_val > 1e-6:
+                    t_cur_f = float(t.detach())
+                    v_slide = 0.5 * (vt + along) * q["t"]
+                    give(min(t_cur_f + dt_val, stop), lambda dt_q, W0=hit["w"], VS=v_slide: W0 + VS * dt_q)
+                    if t_cur_f + dt_val >= stop:
+                        rem = torch.tensor(stop, dtype=dtype, device=dev) - t
+                        p = hit["w"] + v_slide * rem
+                        t = torch.tensor(stop, dtype=dtype, device=dev)
+                        break
+                    t = t + d_tau_pos
+                    p_after = hit["w"] + v_slide * d_tau_pos
 
             t_now_f = float(t.detach())
             bored = bored + 1 if (t_now_f - last_hit_t) < 1e-6 else 0
             last_hit_t = t_now_f
             events.append({"t": t_now_f, "on": hit["i"], "tip": hit["own"] is not None})
             hit_count += 1
-            p = hit["w"]
+            p = p_after
             left = hit["i"]
 
             if hit["own"] is not None:

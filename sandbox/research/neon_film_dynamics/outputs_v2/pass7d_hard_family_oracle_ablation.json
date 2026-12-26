@@ -1,0 +1,301 @@
+{
+  "wall_s": 288.0,
+  "families": {
+    "zigzag_4plank": {
+      "total_q": 84,
+      "js_vs_torch_off_mm": {
+        "med": 0.0,
+        "max": 0.0
+      },
+      "mujoco_dt_76800_vs_38400_mm": {
+        "med": 13.706,
+        "max": 37.497
+      },
+      "first_wrong_event_causes": {
+        "pre_contact_roll_or_edge": 6,
+        "later_multi_bounce_drift": 10
+      },
+      "controls_and_oracles": {
+        "ctrl_js": {
+          "correct": 68,
+          "all30": 0.8095,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 17.9,
+          "peak_max_mm": 149.4
+        },
+        "ctrl_torch_off": {
+          "correct": 68,
+          "all30": 0.8095,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 17.9,
+          "peak_max_mm": 149.4
+        },
+        "oracle_ortho_cam": {
+          "correct": 63,
+          "all30": 0.75,
+          "rescued": 0,
+          "broken": 5,
+          "peak_med_mm": 19.2,
+          "peak_max_mm": 148.1
+        },
+        "oracle_geom_only": {
+          "correct": 34,
+          "all30": 0.4048,
+          "rescued": 4,
+          "broken": 38,
+          "peak_med_mm": 35.5,
+          "peak_max_mm": 1633.9
+        },
+        "oracle_mat_only": {
+          "correct": 14,
+          "all30": 0.1667,
+          "rescued": 3,
+          "broken": 57,
+          "peak_med_mm": 73.2,
+          "peak_max_mm": 316.1
+        },
+        "oracle_time_only": {
+          "correct": 44,
+          "all30": 0.5238,
+          "rescued": 3,
+          "broken": 27,
+          "peak_med_mm": 29.0,
+          "peak_max_mm": 160.7
+        },
+        "oracle_vn_only": {
+          "correct": 68,
+          "all30": 0.8095,
+          "rescued": 5,
+          "broken": 5,
+          "peak_med_mm": 17.8,
+          "peak_max_mm": 118.7
+        },
+        "oracle_vt_only": {
+          "correct": 73,
+          "all30": 0.869,
+          "rescued": 5,
+          "broken": 0,
+          "peak_med_mm": 17.2,
+          "peak_max_mm": 155.8
+        },
+        "oracle_vn_vt": {
+          "correct": 72,
+          "all30": 0.8571,
+          "rescued": 9,
+          "broken": 5,
+          "peak_med_mm": 17.3,
+          "peak_max_mm": 129.2
+        },
+        "oracle_vn_vt_time": {
+          "correct": 58,
+          "all30": 0.6905,
+          "rescued": 7,
+          "broken": 17,
+          "peak_med_mm": 23.5,
+          "peak_max_mm": 136.5
+        }
+      }
+    },
+    "steep_rebound": {
+      "total_q": 84,
+      "js_vs_torch_off_mm": {
+        "med": 0.0,
+        "max": 29.059
+      },
+      "mujoco_dt_76800_vs_38400_mm": {
+        "med": 103.113,
+        "max": 681.159
+      },
+      "first_wrong_event_causes": {
+        "later_multi_bounce_drift": 58,
+        "pre_contact_roll_or_edge": 9,
+        "normal_restitution_error": 2
+      },
+      "controls_and_oracles": {
+        "ctrl_js": {
+          "correct": 9,
+          "all30": 0.1071,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 120.7,
+          "peak_max_mm": 1340.7
+        },
+        "ctrl_torch_off": {
+          "correct": 9,
+          "all30": 0.1071,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 120.7,
+          "peak_max_mm": 1340.7
+        },
+        "oracle_ortho_cam": {
+          "correct": 9,
+          "all30": 0.1071,
+          "rescued": 1,
+          "broken": 1,
+          "peak_med_mm": 120.4,
+          "peak_max_mm": 1341.2
+        },
+        "oracle_geom_only": {
+          "correct": 3,
+          "all30": 0.0357,
+          "rescued": 1,
+          "broken": 7,
+          "peak_med_mm": 322.9,
+          "peak_max_mm": 23584.8
+        },
+        "oracle_mat_only": {
+          "correct": 2,
+          "all30": 0.0238,
+          "rescued": 0,
+          "broken": 7,
+          "peak_med_mm": 145.8,
+          "peak_max_mm": 28900.5
+        },
+        "oracle_time_only": {
+          "correct": 2,
+          "all30": 0.0238,
+          "rescued": 2,
+          "broken": 9,
+          "peak_med_mm": 164.0,
+          "peak_max_mm": 1455.9
+        },
+        "oracle_vn_only": {
+          "correct": 15,
+          "all30": 0.1786,
+          "rescued": 10,
+          "broken": 4,
+          "peak_med_mm": 91.9,
+          "peak_max_mm": 10150.4
+        },
+        "oracle_vt_only": {
+          "correct": 16,
+          "all30": 0.1905,
+          "rescued": 10,
+          "broken": 3,
+          "peak_med_mm": 87.6,
+          "peak_max_mm": 1992.8
+        },
+        "oracle_vn_vt": {
+          "correct": 30,
+          "all30": 0.3571,
+          "rescued": 22,
+          "broken": 1,
+          "peak_med_mm": 49.9,
+          "peak_max_mm": 10126.3
+        },
+        "oracle_vn_vt_time": {
+          "correct": 2,
+          "all30": 0.0238,
+          "rescued": 2,
+          "broken": 9,
+          "peak_med_mm": 84.8,
+          "peak_max_mm": 9777.6
+        }
+      }
+    },
+    "extreme_contrast": {
+      "total_q": 72,
+      "js_vs_torch_off_mm": {
+        "med": 0.0,
+        "max": 2.443
+      },
+      "mujoco_dt_76800_vs_38400_mm": {
+        "med": 54.305,
+        "max": 566.526
+      },
+      "first_wrong_event_causes": {
+        "later_multi_bounce_drift": 23,
+        "tangential_spin_error": 7,
+        "normal_restitution_error": 13,
+        "contact_timing_shift": 5,
+        "pre_contact_roll_or_edge": 11,
+        "missed_or_wrong_surface": 1
+      },
+      "controls_and_oracles": {
+        "ctrl_js": {
+          "correct": 6,
+          "all30": 0.0833,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 253.5,
+          "peak_max_mm": 15371.0
+        },
+        "ctrl_torch_off": {
+          "correct": 6,
+          "all30": 0.0833,
+          "rescued": 0,
+          "broken": 0,
+          "peak_med_mm": 253.5,
+          "peak_max_mm": 15371.0
+        },
+        "oracle_ortho_cam": {
+          "correct": 5,
+          "all30": 0.0694,
+          "rescued": 0,
+          "broken": 1,
+          "peak_med_mm": 252.9,
+          "peak_max_mm": 15368.8
+        },
+        "oracle_geom_only": {
+          "correct": 1,
+          "all30": 0.0139,
+          "rescued": 0,
+          "broken": 5,
+          "peak_med_mm": 454.0,
+          "peak_max_mm": 30501.0
+        },
+        "oracle_mat_only": {
+          "correct": 1,
+          "all30": 0.0139,
+          "rescued": 1,
+          "broken": 6,
+          "peak_med_mm": 421.6,
+          "peak_max_mm": 23971.8
+        },
+        "oracle_time_only": {
+          "correct": 0,
+          "all30": 0.0,
+          "rescued": 0,
+          "broken": 6,
+          "peak_med_mm": 313.6,
+          "peak_max_mm": 15115.9
+        },
+        "oracle_vn_only": {
+          "correct": 1,
+          "all30": 0.0139,
+          "rescued": 0,
+          "broken": 5,
+          "peak_med_mm": 342.9,
+          "peak_max_mm": 28557.8
+        },
+        "oracle_vt_only": {
+          "correct": 2,
+          "all30": 0.0278,
+          "rescued": 1,
+          "broken": 5,
+          "peak_med_mm": 251.0,
+          "peak_max_mm": 17326.3
+        },
+        "oracle_vn_vt": {
+          "correct": 2,
+          "all30": 0.0278,
+          "rescued": 1,
+          "broken": 5,
+          "peak_med_mm": 283.4,
+          "peak_max_mm": 23180.2
+        },
+        "oracle_vn_vt_time": {
+          "correct": 0,
+          "all30": 0.0,
+          "rescued": 0,
+          "broken": 6,
+          "peak_med_mm": 346.6,
+          "peak_max_mm": 29021.6
+        }
+      }
+    }
+  }
+}
