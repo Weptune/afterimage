@@ -70,7 +70,7 @@ async function once(frame, count, W, H, seeds, { empty = null, tell = () => {}, 
     if (!r) { const p = snap(f, W, H, x, y) ?? pick(f, empty, W, H, x, y); if (p && p.r > 3 && Math.hypot(p.x - x, p.y - y) < 1.2 * p.r) ({ x, y, r, flat = 1 } = p); else r = W / 36 }
     // Stripes look the same a little further along. Take in more of it until every small shift can be seen.
     let look = null
-    for (const wide of [1, 1.2, 1.45]) { look = learnLook(f, W, H, { x, y, r: more * wide * r, own: more > 1 ? 9 * r : r, flat }); const X = Math.round(x), Y = Math.round(y), far = Math.max(2, .2 * r); if (Math.min(...SPOKES.filter((_, k) => k % 4 === 0).map(([c, q]) => differs(f, W, H, look, X + Math.round(far * c), Y + Math.round(far * q)))) > 16) break }
+    for (const wide of [1, 1.2, 1.45, 1.8, 2.2]) { look = learnLook(f, W, H, { x, y, r: more * wide * r, own: more > 1 || wide > 1.5 ? 9 * r : r, flat }); const X = Math.round(x), Y = Math.round(y), far = Math.max(2, .2 * r); const shift = SPOKES.filter((_, k) => k % 4 === 0).map(([c, q]) => differs(f, W, H, look, X + Math.round(far * c), Y + Math.round(far * q))), least = Math.min(...shift); if (least > 16 || least > .4 * Math.max(...shift)) break }
     things.push({ i: s.i, x, y, r, flat, look, out: new Array(count).fill(null), off: new Array(count).fill(null) })
   }
   const only = things.length === 1
@@ -98,8 +98,8 @@ async function once(frame, count, W, H, seeds, { empty = null, tell = () => {}, 
       found.forEach(({ t }, k) => {
         let [x, y] = chosen[k]; const at = (x, y) => differs(f, W, H, t.look, x, y); let low = at(x, y)
         for (let more = true, n = 0; more && n < 6; n++) { more = false; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const v = at(x + a, y + b); if (v < low - 1e-9) { low = v; x += a; y += b; more = true; break } } }
-        const sure = [...t.fits].sort((a, b) => a - b)[Math.floor(.3 * t.fits.length)] ?? 0, limit = Math.max(.62, Math.min(.8, 1.5 * sure)), usual = t.costs.length > 5 ? middle(t.costs.slice(-40)) : 25, q = t.now
-        if (low > Math.max(48, 2.6 * usual) || !t.far && low / t.other > limit) { q.lost++; if (q.lost > 3) q.v = q.v.map(v => .7 * v); return }
+        const usual = t.costs.length > 5 ? middle(t.costs.slice(-40)) : 25, q = t.now
+        if (low > Math.max(48, 2.6 * usual) || !t.far && low / t.other > .8) { q.lost++; if (q.lost > 3) q.v = q.v.map(v => .7 * v); return }
         const p = { x: x + between(at(x - 1, y), low, at(x + 1, y)) + t.look.dx, y: y + between(at(x, y - 1), low, at(x, y + 1)) + t.look.dy }, now = [(p.x - q.x) / (q.lost + 1), (p.y - q.y) / (q.lost + 1)]
         t.costs.push(low); t.fits.push(low / Math.min(400, t.other)); q.v = t.far ? [0, 0] : [0, 1].map(j => .75 * now[j] + .25 * q.v[j]); q.x = p.x; q.y = p.y; q.lost = 0; t.out[i] = { ...p, r: t.r }; t.off[i] = low / Math.min(400, t.other)
       })

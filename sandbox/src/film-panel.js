@@ -1,7 +1,8 @@
 // "Learn from a video": follow one thing in an ordinary film, work out what it is like, and ask what if.
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
-import { asScene, change, freePart, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
+import { canAim, sayReach } from './film-aim.js'
+import { asScene, change, freePart, fromPicture, kindOf, predictAll, readMotion, toPicture } from './video-world.js'
 
 import emptyCan from '../samples/empty-can.webm'
 import fullCan from '../samples/full-can.webm'
@@ -29,7 +30,7 @@ const template = `
       <p class="fmNote fmHint"></p>
       <button type="button" class="primary fmGo">Learn from this</button></section>
     <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
-    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><p class="fmThen"></p></section>
+    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p></section>
     <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
     <p class="fmStatus" role="status"></p>
   </aside>
@@ -57,7 +58,7 @@ export class FilmPanel {
     on(q('.fmRun'), 'click', () => this.play(!this.playing))
     on(q('.fmTime input'), 'input', () => { this.play(false); this.seek(Number(q('.fmTime input').value)) })
     on(q('.fmFrom'), 'click', () => this.trim(0)); on(q('.fmTo'), 'click', () => this.trim(1))
-    on(this.canvas, 'click', e => this.repick(e)); on(q('.fmAlso'), 'click', () => this.also())
+    on(this.canvas, 'click', e => this.repick(e)); on(q('.fmAlso'), 'click', () => this.also()); on(q('.fmAim'), 'click', () => this.aim(!this.aiming))
     if (!this.host.open) this.host.showModal()
     this.setup(); if (file) this.load(file)
   }
@@ -132,10 +133,27 @@ export class FilmPanel {
     if (!this.ready || !this.count) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
+    if (this.aiming) return this.reach(this.held([x, y], i, true))
     // A second thing: go on from where the first one is in this picture.
     const p = this.points?.[i], seeds = this.adding && p ? [{ i, x: p.x, y: p.y, r: p.r }, { i, x, y }] : { i, x, y }
     this.play(false); try { await this.track(seeds) } catch (err) { if (err.message !== 'stopped') { this.busy(); this.status(err.message) } }
   }
+  // The question the other way round: click a place, and it works out what would have to change to get there.
+  aim(on) {
+    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : 'Make it get somewhere'
+    if (on) { this.play(false); this.q('.fmThen').textContent = '' }
+  }
+  async reach(p) {
+    const { v } = this.got, spot = fromPicture(v, p), w = this.makeWorker(), job = this.job; this.aim(false); this.target = p; this.q('.fmThen').textContent = 'Trying out ways to get there…'; this.draw()
+    try {
+      const way = (await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'aim', film: { v, got: { world: this.got.world, vel: this.got.vel }, spot } } }) })).way
+      if (job !== this.job || !this.got) return
+      for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) { n.value = way.changes[n.dataset.key] ?? n.dataset.was; n.oninput(null, true) }
+      this.what(way.changes); this.target = p; this.q('.fmThen').textContent = sayReach(v, way); await this.seek(v.frames[0]); this.play(true)
+    } catch (e) { if (job === this.job) this.q('.fmThen').textContent = e.message } finally { w.terminate() }
+  }
+  // A place in this picture, held to the first one if a hand moved the camera, or the other way.
+  held([x, y], i, back = false) { const [a, b, c, d] = this.moves?.[Math.min(this.moves.length - 1, Math.max(0, i))] ?? [1, 0, 0, 0]; if (!back) return [a * x - b * y + c, b * x + a * y + d]; const k = a * a + b * b; return [(a * (x - c) + b * (y - d)) / k, (a * (y - d) - b * (x - c)) / k] }
   also() {
     if (this.others?.length) { const i = this.range[0], p = this.points[i]; this.others = []; return p && this.track({ i, x: p.x, y: p.y }).catch(e => { this.busy(); this.status(e.message) }) }
     this.adding = !this.adding; this.play(false); if (this.adding && !this.points[Math.round(this.at ?? 0)]) this.seek(this.range[0]); this.setup()
@@ -149,7 +167,7 @@ export class FilmPanel {
   }
   // ---------- learning ----------
   reset() { this.points = this.range = this.motion = this.moves = this.kind = null; this.others = []; this.adding = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
-  clearLearned() { this.got = this.paths = null; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
+  clearLearned() { this.got = this.paths = this.target = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
     for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
@@ -189,28 +207,30 @@ export class FilmPanel {
     const two = v.count > 1
     if (v.kind === 'swing') {
       slide('length', two ? 'The strings were longer' : 'The string were longer', .3, 2, .05, 1, '×'); if (two) { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
-      slide('cut', two ? 'The first string broke after' : 'The string broke after', 0, Number(v.times.at(-1).toFixed(1)), .1, Number(v.times.at(-1).toFixed(1)), ' s')
+      slide('cut', two ? 'The first string broke after' : 'The string broke after', 0, Number(v.times.at(-1).toFixed(2)), .01, Number(v.times.at(-1).toFixed(2)), ' s')
     } else if (v.kind === 'spring') { slide('heavy', 'It were heavier', .2, 5, .1, 1, '×'); slide('stiff', 'The spring were stiffer', .2, 5, .1, 1, '×') }
-    else if (v.kind === 'meet') { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('speed', 'Ball 1 were faster', 0, 3, .05, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
+    else if (v.kind === 'meet') { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('speed', 'Ball 1 were faster', .05, 3, .01, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
     else if (v.straight) {
       slide('tilt', 'The slope were steeper', -Math.floor(Math.abs(v.slope)), Math.floor(75 - Math.abs(v.slope)), 1, 0, '°')
       if (thing.kind !== 'Box') pick('spread', 'It were', [['', 'as it is'], ['1', 'solid'], [thing.kind === 'Ball' ? '1.67' : '2', 'hollow'], ['.05', 'full of liquid']], '')
       else slide('grip', 'It gripped', 0, 1, .02, Number(thing.friction.toFixed(2)), '')
     } else {
-      slide('speed', 'It left faster', .3, 2, .05, 1, '×'); slide('aim', 'It were aimed higher', -45, 45, 1, 0, '°')
+      slide('speed', 'It left faster', .25, 3, .01, 1, '×'); slide('aim', 'It were aimed higher', -70, 70, 1, 0, '°')
       if (v.hits.length) slide('bounce', 'It bounced more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '')
     }
     if (v.kind !== 'meet') pick('gravity', 'This were', [['', 'Earth'], ['1.62', 'the Moon'], ['3.72', 'Mars'], ['24.8', 'Jupiter']], '')
     const box = this.q('.fmKnobs'); box.innerHTML = list.join('')
     const say = n => { const o = n.closest('label').querySelector('output'), x = Number(n.value); if (o) o.textContent = (n.dataset.unit === '°' && x > 0 ? '+' : '') + n.value + n.dataset.unit }
-    for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = () => { say(n); this.what() } }
+    for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = (e, quiet) => { say(n); if (!quiet) this.what() } }
+    this.q('.fmAim').hidden = !canAim(v); this.target = null; this.aim(false)
     this.q('.fmThen').textContent = ''
   }
-  what() {
-    const c = {}; for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
+  what(exact = null) {
+    this.target = null; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value)
     const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? predictAll(v, change(v, this.got, c), this.paths.t) : null
     const out = this.paths.next?.some((a, n) => a.filter((p, k) => { const [x, y] = toPicture(v, p, this.paths.t[k], n); return x < 0 || y < 0 || x > this.W || y > this.H }).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
+    if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }
   // ---------- on screen ----------
@@ -219,7 +239,7 @@ export class FilmPanel {
     const { pen, canvas, video } = this; if (!video || !this.count) return
     const i = this.at ?? 0, K = canvas.width / this.W, now = Math.round(i); pen.drawImage(video, 0, 0, canvas.width, canvas.height)
     // A hand moved the camera: put what is drawn where this picture has it.
-    const [ma, mb, mc, md] = this.moves?.[Math.min(this.moves.length - 1, Math.max(0, now))] ?? [1, 0, 0, 0], held = ([x, y]) => [ma * x - mb * y + mc, mb * x + ma * y + md]
+    const held = p => this.held(p, now)
     const path = (points, color, width, dash = []) => { if (points.length < 2) return; for (const [c, w] of [['#ffffffb0', width + 2.5], [color, width]]) { pen.beginPath(); pen.strokeStyle = c; pen.lineWidth = w * K; pen.lineJoin = pen.lineCap = 'round'; pen.setLineDash(c === color ? dash.map(d => d * K) : []); points.map(held).forEach(([x, y], k) => k ? pen.lineTo(x * K, y * K) : pen.moveTo(x * K, y * K)); pen.stroke() } pen.setLineDash([]) }
     const disc = (p, r, color, fill) => { const [x, y] = held(p); pen.beginPath(); pen.arc(x * K, y * K, r * K, 0, 7); if (fill) { pen.fillStyle = color + '66'; pen.fill() } pen.lineWidth = 2.2 * K; pen.strokeStyle = color; pen.stroke() }
     const all = this.points ? [this.points, ...this.others ?? []] : [], seen = all.map(points => points.map((p, k) => p && this.range && k >= this.range[0] && k <= Math.min(now, this.range[1]) ? [p.x, p.y] : null).filter(Boolean))
@@ -234,6 +254,7 @@ export class FilmPanel {
         const a = pic(path1, n, c?.v ?? v); if (tail < a.length) { if (upTo > split) path(last(a), COLOR.found, 2, [5, 6]) } else if (split > 0) path(a.slice(Math.max(0, split - 1)), COLOR.found, 2, [5, 6])
         path(tail < a.length ? seen[n].slice(-Math.round(.6 / (v.swings || 1) * v.rate)) : seen[n], COLOR.real, 2.4); if (t >= 0) disc(a[Math.min(a.length - 1, upTo)], r(n), COLOR.found, false)
       })
+      if (this.target) { const [x, y] = held(this.target).map(q => q * K); for (const [c, w] of [['#fff', 5], [COLOR.next, 2.6]]) { pen.strokeStyle = c; pen.lineWidth = w * K; pen.beginPath(); pen.moveTo(x - 9 * K, y); pen.lineTo(x + 9 * K, y); pen.moveTo(x, y - 9 * K); pen.lineTo(x, y + 9 * K); pen.stroke() } }
     } else all.forEach((points, n) => { path(seen[n], COLOR.real, 2.4); const p = points[now]; if (p) disc([p.x, p.y], p.r, COLOR.real, false) })
   }
   async seek(i) { this.at = i; const job = this.seeking = (this.seeking ?? 0) + 1; await this.go(i); if (job !== this.seeking || !this.video) return; this.q('.fmTime input').value = i; this.draw() }

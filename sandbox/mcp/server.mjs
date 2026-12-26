@@ -288,6 +288,7 @@ const TOOLS = [
       start: { type: 'number', minimum: 0, maximum: 36000, description: 'Seconds. Leave out the part where a hand still holds it.' }, end: { type: 'number', minimum: 0, maximum: 36000 },
       click: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'If it follows the wrong thing: where the right one is, [x, y, second], x and y from 0 to 1 from the top left' },
       second_click: { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: 'To follow two things, give "click" for the first and this for the second, best in a picture in which they are apart' },
+      make_it_reach: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 2, maxItems: 2, description: 'The question the other way round, for a file: a place in the picture, [x, y] from 0 to 1. Works out how fast and in which direction the thing has to leave to get there, when a string has to break, or how fast the first ball has to be so that the second stops there.' },
       skip_test: { type: 'boolean', description: 'Skip the test on the second half. What is learned always comes from the whole film.' },
       what_if: { ...obj({
         steeper_deg: { type: 'number', minimum: -80, maximum: 80 }, times_as_fast: { type: 'number', minimum: 0, maximum: 10 }, aimed_higher_deg: { type: 'number', minimum: -180, maximum: 180 },
@@ -295,13 +296,14 @@ const TOOLS = [
         times_as_heavy: { type: 'number', minimum: .01, maximum: 100, description: 'The first thing. On a spring, or when two things meet.' }, string_times_as_long: { type: 'number', minimum: .1, maximum: 5 }, string_breaks_after_s: { type: 'number', minimum: 0, maximum: 60 }, spring_times_as_stiff: { type: 'number', minimum: .05, maximum: 20 },
       }), description: 'One or more changes to compare with the film' },
     }),
-    async call({ file, points, pictures_per_second: fps, thing = 'ball', second_points: others, where, width_cm, slowed_down, start = 0, end, click, second_click: second, skip_test: all, what_if: q }, ctx) {
+    async call({ file, points, pictures_per_second: fps, thing = 'ball', second_points: others, where, width_cm, slowed_down, start = 0, end, click, second_click: second, make_it_reach: reach, skip_test: all, what_if: q }, ctx) {
       if (!file === !points) throw Error('Give either "file" or "points".')
       if (points && !fps) throw Error('With "points", give "pictures_per_second" too.')
       const shape = { ball: 'Ball', can: 'Can', block: 'Box' }[thing], ask = q && Object.keys(q).length ? { tilt: q.steeper_deg, speed: q.times_as_fast, aim: q.aimed_higher_deg, spread: q.inside && { solid: 1, hollow: shape === 'Can' ? 2 : 1.67, liquid: .05 }[q.inside], bounce: q.bounce, grip: q.grip, gravity: q.gravity, heavy: q.times_as_heavy, length: q.string_times_as_long, cut: q.string_breaks_after_s, stiff: q.spring_times_as_stiff } : undefined
       if (ask) for (const k of Object.keys(ask)) if (ask[k] === undefined) delete ask[k]
       if (second && !click) throw Error('With "second_click", give "click" for the first thing too.')
-      const spots = list => list?.map(p => p && { x: p[0], y: p[1], r: p[2] }), { result, world: scene } = await run('film', { file, points: spots(points), others: others ? [spots(others)] : [], fps, start, end, click, second, test: !all, ask, options: { shape, size: width_cm ? width_cm / 100 : null, slow: slowed_down ?? null, on: { 'in the air': 'air', 'on a surface': 'surface', 'on a string': 'swing', 'on a spring': 'spring', 'on a table': 'meet' }[where] ?? null } }, ctx)
+      if (reach && !file) throw Error('"make_it_reach" needs a file.')
+      const spots = list => list?.map(p => p && { x: p[0], y: p[1], r: p[2] }), { result, world: scene } = await run('film', { file, points: spots(points), others: others ? [spots(others)] : [], fps, start, end, click, second, test: !all, ask, reach, options: { shape, size: width_cm ? width_cm / 100 : null, slow: slowed_down ?? null, on: { 'in the air': 'air', 'on a surface': 'surface', 'on a string': 'swing', 'on a spring': 'spring', 'on a table': 'meet' }[where] ?? null } }, ctx)
       const w = keep({ scene: null, sentence: '', raw: { world: scene, actor: 0 }, ready: false, problems: [{ kind: 'goal', fix: 'This world has no goal. Use learn_from_video again with what_if, or open_in_app.' }], name: scene.name })
       return { world: w.id, ...result, next: 'Tell the user what was learned and how far off the test was. open_in_app gives them the world to play with.' }
     },

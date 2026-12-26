@@ -3,7 +3,7 @@
 import { drawEffects } from './effects.js'
 import { make } from './world.js'
 import { Runner, cost, count, feel, improve, mismatch, price, scaleOf, weigh, withCause, describe } from './learn.js'
-import { G, changeMore, kindOf, learnFilmMore, placeIn, runMore } from './film-worlds.js'
+import { G, changeMore, kindOf, learnFilmMore, placeIn, placeOut, runMore } from './film-worlds.js'
 
 export { G, kindOf }
 const mid = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN }
@@ -171,6 +171,7 @@ export function videoWorld(points, fps, range, { size = null, shape = 'Ball', sl
 }
 // Back to the picture: where a place in the world is, in the pixels of the tracked film.
 export const toPicture = (v, [x, y], t = 0, n = 0) => v.kind ? placeIn(v.view, [x, y], n) : [v.origin[0] + (x - v.zero[0]) * v.px, v.origin[1] - (y - v.zero[1] + between(v.sway, t) - between(v.sway, 0)) * v.px]
+export const fromPicture = (v, [p, q], t = 0) => v.kind ? placeOut(v.view, [p, q]) : [v.zero[0] + (p - v.origin[0]) / v.px, v.zero[1] - (q - v.origin[1]) / v.px - between(v.sway, t) + between(v.sway, 0), 0]
 
 // ---------- learning from it ----------
 

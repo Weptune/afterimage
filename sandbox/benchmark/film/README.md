@@ -109,3 +109,40 @@ film is slowed down 8 times (a guess: nobody wrote it down, and it only changes 
 anything was learned and, for one thing that goes back and forth, against doing the last swing again. (2) The length of the
 strings, which the makers of IRIS give as 50 cm. (3) How the two weights compare. (4) What was learned from one film, carried
 to another in which something else was done with the same things. From that film only the beginning is used.
+
+### Result
+
+48 films, run once on 26 December 2026 with the code of commit `5d0f1e7`. Every film is in `more.json`. One film of the 48
+got its clicks by hand, and one from an earlier picture, because the script found no picture in which the two balls were apart.
+
+| Second half from the first | Films | Median error | Worst film | Path still to come | Before learning | Last swing again |
+|---|---:|---:|---:|---:|---:|---:|
+| One ball on a string | 6 of 6 | 9.3 mm | 33 mm | 6.2 m | 16 mm | 105 mm |
+| A ball on a rod | 9 of 13 | 2.4 mm | 25 mm | 87 cm | 7.8 mm | 56 mm |
+| A weight on a spring | 4 of 4 | 2.0 mm | 2.4 mm | 40 cm | 2.2 mm | 2.7 mm |
+| Two on strings, one let go | 9 of 9 | 7.9 mm | 16 mm | 60 cm | 22 mm | |
+| Two on strings, both let go | 9 of 9 | 8.4 mm | 19 mm | 28 cm | 32 mm | |
+| Two steel balls on a ruler | 7 of 7 | 4.5 mm | 8.0 mm | 9 cm | 31 mm | |
+
+“Before learning” already knows the arc and the period, which are read off the picture. For one thing on a spring that is
+nearly everything, so learning adds little there: it was better in 2 of 4 films.
+
+- **Length of the strings**, only from how they swing: median 52.3 cm for one ball (51.8 to 53.5), 48.1 and 47.5 cm for two
+  (47.8 to 49.5, and 44.0 to 50.0). The makers give 50 cm and do not say to which point of the ball.
+- **Weights.** The two hanging balls come out between 0.91 and 1.03 times as heavy as each other. They look the same, but nobody
+  wrote down what they weigh. The large steel ball comes out 3.6 to 4.8 times as heavy as the small one. From their width in the
+  picture one would expect about 3.5 to 4.
+- **Carried to another film**, using only its beginning:
+
+| Learned from | Asked | Pairs | Median error | Path | Equal weights, perfect bounce |
+|---|---|---:|---:|---:|---:|
+| One ball let go | Both let go | 81 | 24 mm | 1.7 m | 82 mm |
+| Both let go | One let go | 81 | 31 mm | 2.0 m | 42 mm |
+| Large hits small | Small hits large | 6 | 30 mm | 24 cm | 266 mm |
+| Small hits large | Large hits small | 6 | 16 mm | 21 cm | 61 mm |
+| Let go from 45° | From 20° and 90° | 8 | 83 mm | 7.3 m | |
+
+The second row is no real gain: the plain guess was better in 46 of the 81 pairs.
+
+**What did not work.** In four films of the ball on a rod it was lost when it passed in front of dark equipment, and the program
+then followed a piece of empty wall. All four were turned down as something it does not recognise.

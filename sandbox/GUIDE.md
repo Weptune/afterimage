@@ -60,15 +60,16 @@ If no launch succeeds, the closest attempts remain available with unmet conditio
 
 ## Learn from a video
 
-Choose **Learn**, then **Use a video**, or drop a video onto the page. Film one thing from the side, with the camera as still as you can: a ball thrown, dropped or bounced, or something that rolls or slides down a slope. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
+Choose **Learn**, then **Use a video**, or drop a video onto the page. Film it from the side, with the camera as still as you can: something thrown, dropped or bounced, something that rolls or slides down a slope, swings on a string or bobs on a spring, or two balls that run into each other on a table or side by side on strings. MP4 (H.264) and WebM work in every browser. Nothing is uploaded.
 
-1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it.
-2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. On a surface it needs both.
+1. Afterimage finds what moves and draws its path. If it follows the wrong thing, click the right one. **Start here** and **End here** cut away a hand that still holds it. For two things, click the first one, choose **Follow a second thing too** and click the other, best in a picture in which they are apart.
+2. Say what it is. Something that falls freely needs only one of its width and the slow motion, because falling itself is the ruler. The same goes for swinging: the length of the string comes out of how fast it swings. On a surface, a table or a spring it needs both.
 3. **Learn from this** first learns from the first half and predicts the rest, and tells you how far off it was. Then it learns from the whole film.
-4. Under **What if**, change the slope, the speed, the bounce, what is inside, or the planet. The blue path is what would happen.
-5. **Open it as a world** puts the thing and its floor or ramp into the editor.
+4. Under **What if**, change the slope, the speed, the bounce, what is inside, the length of the string, the weight or the planet, or let the string break. The blue path is what would happen.
+5. **Make it get somewhere** asks the other way round. Click a place in the picture, and it works out how to throw, when the string has to break, or how fast the first ball has to be so that the second stops there.
+6. **Open it as a world** puts the thing and its floor or ramp into the editor.
 
-A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow several things, or learn from a film taken from above, and something very fast needs at least ten pictures. [What was measured, and what fails](benchmark/film/README.md).
+A film from a hand is held still first, but stand in one place and do not follow the thing with the camera. It cannot follow more than two things, or read a film taken from above unless two things meet on something level, and something very fast needs at least ten pictures. A weight can only be compared with that of the other thing: a film alone does not give kilograms. [What was measured, and what fails](benchmark/film/README.md).
 
 ## Learn what is different here
 

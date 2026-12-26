@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { initPhysics } from './src/physics.js'
 import { Runner } from './src/learn.js'
 import { make } from './src/world.js'
+import { reach, sayReach } from './src/film-aim.js'
 import { asScene, change, freePart, kindOf, learnFilm, predict, predictAll } from './src/video-world.js'
 import { watch } from './src/track.js'
 import { chase } from './src/chase.js'
@@ -104,6 +105,11 @@ if (want('strings')) {
   assert.throws(() => go(met, 30, { slow: 8 }), /How wide/)
   const swapped = predictAll(hit.v, change(hit.v, hit, { heavy: 9 })), as = predictAll(hit.v, hit); assert(swapped[0].at(-1)[0] > as[0].at(-1)[0] + .03 && swapped[1].at(-1)[0] > as[1].at(-1)[0] + .02, 'A heavier first ball goes on, and pushes harder')
 
+  // The other way round. Ask for the place where something faster really stops, and it finds that speed again.
+  const whole = go(see(table(.3, .35), { fps: 30, slow: 8, seconds: 2.4, px: 1500 }), 30, { size: .02, slow: 8 }), quick = new Runner(none).run(table(.3, .35 * 1.4), { own: true, times: [12], bodies: [1], tracks: [] })[0][0], way = reach(whole.v, whole, [quick[0], 0, 0]); near(way.changes.speed, 1.4, .08, 'How much faster'); assert(way.works); assert.match(sayReach(whole.v, way), /Ball 1 has to leave 1\.\d+ times as fast\. Ball 2 stops there/)
+  const drop = reach(one.v, one, predict(one.v, change(one.v, one, { cut: .9 }), [1.1])[0]); assert(drop.works && drop.off < .01, 'When the string has to break'); assert(!reach(one.v, one, [base[0], base[1] + 3, 0]).works, 'It says when there is no way')
+  const flying = learn(filmed(bouncer(.7), [1.2, 1.5, 0]), 60, { on: 'air', slow: 1 }), wish = predict(flying.v, change(flying.v, flying, { speed: 1.3, aim: 12 }), [.5])[0], shot = reach(flying.v, flying, wish); assert(shot.works && shot.off < .02, 'A throw that gets there')
+
   // On a spring: how fast it bobs, and that a heavier one bobs slower.
   const hook = make('Box', [0, 0, 0], { size: [.02, .02, .02], dynamic: false }), weight = make('Box', [0, -.17, 0], { size: [.03, .03, .03], mass: .2, drag: 0 }), spring = { name: 's', gravity: 9.81, floor: false, items: [weight, hook], systems: { ...emptySystems(), pushes: rub(.2), links: [{ id: 'l', type: 'spring', a: hook.id, b: weight.id, anchorA: [0, 0, 0], anchorB: [0, 0, 0], restLength: .1, stiffness: 60 }] } }
   const bob = go(see(spring, { px: 900, seconds: 3 }), 60, { size: .03, slow: 1, shape: 'Box' }); assert.equal(bob.v.kind, 'spring'); near(bob.v.swings, Math.sqrt(60 / .2) / 2 / Math.PI, .03, 'Times a second'); assert(bob.test.mean < .002)
@@ -164,5 +170,8 @@ if (want('panel')) {
   await page.goto('about:blank'); await page.goto(app + '#film'); await page.click('[data-sample=two]'); await page.waitForSelector('.fmThing:not([hidden])', { timeout: 120000 }); assert.equal(await page.inputValue('.fmOn'), 'meet'); assert.match(await page.textContent('.fmAlso'), /only one/)
   await page.click('.fmGo'); await page.waitForSelector('.fmFound:not([hidden])', { timeout: 60000 }); assert.match(await page.textContent('.fmSays'), /Ball 1 is [\d.]+ times as heavy as Ball 2/)
   await page.click('.fmRun'); await page.$eval('.fmTime input', e => { e.value = 200; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(400); const before = await blue(); await page.$eval('.fmKnobs [data-key=heavy]', e => { e.value = .1; e.dispatchEvent(new Event('input', { bubbles: true })) }); await page.waitForTimeout(300); assert(await blue() > before + 200, 'Both are drawn again')
+  // Asked to stop somewhere, it finds the speed and sets the slider.
+  await page.click('.fmAim'); const box = await page.$eval('.fmStage canvas', c => { const b = c.getBoundingClientRect(), k = Math.min(b.width / 640, b.height / 512); return { x: b.left + (b.width - 640 * k) / 2, y: b.top + (b.height - 512 * k) / 2, k } }); await page.mouse.click(box.x + 430 * box.k, box.y + 226 * box.k)
+  await page.waitForFunction(() => /Ball 2 stops there/.test(document.querySelector('.fmThen').textContent), null, { timeout: 60000 }); assert(Number(await page.inputValue('.fmKnobs [data-key=speed]')) < .8)
   await page.click('.fmClose'); assert.deepEqual(bad, []); await browser.close(); console.log('panel: ok')
 }

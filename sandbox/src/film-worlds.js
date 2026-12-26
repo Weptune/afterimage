@@ -244,6 +244,14 @@ export function placeIn({ type, x, y, tilt, high, px, side }, [a, b], n = 0) {
   return [x + a * px, y + (high - b) * px]
 }
 
+// And back again: which place in the world a place in the picture is.
+export function placeOut({ type, x, y, tilt, high, px }, [p, q]) {
+  const c = Math.cos(tilt ?? 0), s = Math.sin(tilt ?? 0), a = (p - x) / px, b = (q - y) / px
+  if (type === 'turn') return [a * c - b * s, high - (a * s + b * c), 0]
+  if (type === 'line') return [a * c + b * s, 0, 0]
+  return [a, high - b, 0]
+}
+
 // ---------- learning ----------
 
 export function learnMore(v, { tell = () => {}, known = null } = {}) {

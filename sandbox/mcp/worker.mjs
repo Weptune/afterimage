@@ -5,7 +5,8 @@ import { designChange } from '../src/design-search.js'
 import { describe, explain, readRecording, withCause } from '../src/learn.js'
 import { alternatives, tellingPush, clearPush } from '../src/learn-plan.js'
 import { drawEffects } from '../src/effects.js'
-import { asScene, change as changeFilm, freePart, kindOf, learnFilm, predictAll } from '../src/video-world.js'
+import { asScene, change as changeFilm, freePart, fromPicture, kindOf, learnFilm, predictAll } from '../src/video-world.js'
+import { reach as reachIt, sayReach } from '../src/film-aim.js'
 import { readFilm } from './film.mjs'
 
 const handles = new Map() // world id -> engine handle, rebuilt from the scene when missing
@@ -174,7 +175,7 @@ const ops = {
     }) }
   },
 
-  async film({ file, points, others = [], fps, start, end, click, second, options, test, ask }, progress) {
+  async film({ file, points, others = [], fps, start, end, click, second, options, test, ask, reach }, progress) {
     const f = file ? await readFilm(file, { start, end, click, second }, progress) : { points, others, fps, H: undefined, start: 0 }
     const all = [f.points, ...f.others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))], more = ['swing', 'spring', 'meet'].includes(options.on) || f.others.length || !options.on && kindOf(all, seen)
     const range = more ? seen : freePart(f.points), got = learnFilm(f.points, f.fps, range, { ...options, others: f.others, test, bottom: f.H }), { v, test: c } = got
@@ -184,6 +185,7 @@ const ops = {
       width_cm: cm(v.size), slowed_down: n(v.slow, 1), left_at_m_per_s: v.kind ? undefined : got.vel.slice(0, 2).map(x => n(x)),
       kind: { swing: 'on a string', spring: 'on a spring', meet: 'two things on a table' }[v.kind],
       test: c ? { what: 'Learned from the first half only, then predicted the second half without seeing it', path_still_to_come_cm: cm(c.ahead), off_by_cm_on_average: cm(c.mean), at_most_cm: cm(c.most) } : undefined,
+      make_it_reach: reach ? (() => { const r = reachIt(v, got, fromPicture(v, [reach[0] * f.W, reach[1] * f.H])); return r ? { answer: sayReach(v, r), changes: r.changes, possible: r.works, misses_by_cm: cm(r.off) } : { answer: 'On a slope or a spring this question has no use: what if has the slope, the weight and the speed.' } })() : undefined,
       what_if: ask ? { changed: ask, as_filmed: end3(), changed_instead: end3(ask), note: 'moved_cm is [to the right, up] from where it started.' } : undefined,
     }) }
   },
