@@ -206,4 +206,5 @@ for 1.4 and 1.2 s in the two that learned from film 2 (expected 1.6 and 1.2), an
 The hidden first arm comes out 18.6, 18.9 and 18.6 cm long, and the last one 14.6, 14.8 and 14.6 cm. The makers do not give the lengths, and
 these follow from the slow motion of 4 times, so only their agreement counts.
 
-This is one test film of one machine. No prediction of such arms can last: the smallest differences grow about tenfold every second or so.
+This is one test film of one machine. No prediction of such arms can
+last: by the learned numbers, a very small difference in how they are let go is 3 to 340 times as large three seconds later.
