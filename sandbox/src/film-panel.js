@@ -2,6 +2,7 @@
 import { $, escape, icon } from './ui.js'
 import { watch } from './track.js'
 import { canAim, sayReach } from './film-aim.js'
+import { changeCourse, sayStory, topOf } from './film-course.js'
 import { getsTo, comesTo, placeOff, placeOn } from './film-track.js'
 import { intact, judgeTry, sayTry, writeDown } from './film-try.js'
 import { lineUp } from './line-up.js'
@@ -24,11 +25,11 @@ const template = `
 <div class="fmTop"><h2>Learn from a video</h2><button type="button" class="fmClose" aria-label="Close">${'<i></i>'}</button></div>
 <div class="fmBody">
   <div class="fmStage"><canvas></canvas>
-    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button>, <button type="button" data-sample="arms">a double pendulum</button>. Or one that a computer drew: <button type="button" data-sample="ramp">a ball on a ramp</button>.</p></div>
+    <div class="fmDrop"><b>Choose a video of something moving</b><p>Film it from the side, with the camera in one place: something thrown or bounced, rolling down a slope, swinging on a string, bobbing on a spring, two balls that run into each other, a ball that rolls down a ramp and out over the table, a ball that falls from plank to plank, or two arms joined end to end.</p><button type="button" class="primary fmPick">Choose a video</button><p class="fmNote">It stays on this computer.</p><p class="fmNote fmSample">No video? Try one of ours: <button type="button" data-sample="full">a full can rolling</button>, <button type="button" data-sample="empty">an empty can</button>, <button type="button" data-sample="two">two steel balls</button>, <button type="button" data-sample="rod">a ball on a rod</button>, <button type="button" data-sample="arms">a double pendulum</button>. Or one that a computer drew: <button type="button" data-sample="ramp">a ball on a ramp</button>.</p></div>
     <div class="fmBusy" hidden><progress max="1"></progress><span></span></div></div>
   <aside>
     <section class="fmThing" hidden><h3>What is it?</h3>${choice('shape', [['Ball', 'Ball'], ['Can', 'Can'], ['Box', 'Block']])}
-      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option><option value="track">Down a ramp, then level</option><option value="arms">The last of two arms</option></select></label>
+      <label class="fmLine"><span>Where is it?</span><select class="fmOn"><option value="air">In the air</option><option value="surface">On a surface</option><option value="swing">On a string</option><option value="spring">On a spring</option><option value="meet">On a table</option><option value="track">Down a ramp, then level</option><option value="course">Over planks and a table</option><option value="arms">The last of two arms</option></select></label>
       <button type="button" class="outline fmAlso"></button>
       <label class="fmLine"><span class="fmWide">Width (cm)</span><input class="fmSize" type="number" min=".5" max="500" step=".1"></label>
       <label class="fmLine"><span>Slow motion</span><select class="fmSlow"><option value="1">No</option><option value="2">2 times</option><option value="4">4 times</option><option value="8">8 times</option><option value="">I don’t know</option></select></label>
@@ -36,7 +37,7 @@ const template = `
       <p class="fmNote fmHint"></p>
       <button type="button" class="primary fmGo">Learn from this</button></section>
     <section class="fmFound" hidden><h3>What it learned</h3><div class="fmSays"></div><p class="fmScore"></p></section>
-    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
+    <section class="fmIf" hidden><h3>What if…</h3><div class="fmKnobs"></div><p class="fmNote fmDrag" hidden>Drag a plank in the picture, or one of its ends, or the ball along the first plank.</p><button type="button" class="outline fmPlank" hidden>Add a plank</button><button type="button" class="outline fmUndo" hidden>Put the planks back</button><button type="button" class="outline fmAim">Make it get somewhere</button><p class="fmThen"></p><div class="fmTry" hidden><button type="button" class="outline fmKeep">Keep this prediction</button><button type="button" class="outline fmReal">Open the film of the real try</button><p class="fmNote">Film the try from the same place. Keep the prediction first if you want to show that it was made before.</p></div></section>
     <section class="fmJudge" hidden><h3>The real try</h3><p class="fmVerdict"></p><button type="button" class="outline fmBack">Back to the first film</button></section>
     <section class="fmLast" hidden><button type="button" class="dark fmOpen">Open it as a world</button></section>
     <p class="fmStatus" role="status"></p>
@@ -45,6 +46,7 @@ const template = `
 <div class="fmPlay" hidden><button type="button" class="outline fmRun"></button><div class="fmTime"><div class="fmSpan"></div><input type="range" min="0" step="1" value="0" aria-label="Time"></div><select class="fmSpeed" aria-label="Speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select><button type="button" class="outline fmFrom" title="Leave out everything before this moment">Start here</button><button type="button" class="outline fmTo" title="Leave out everything after this moment">End here</button><button type="button" class="outline fmOther">Other video</button></div>
 <input type="file" accept="video/*,.mp4,.mov,.webm,.mkv,.json" hidden>`
 
+const topOfAll = course => { const now = changeCourse({ course }).course; return now.world.surfaces.map(s => topOf(now, s)) }
 export class FilmPanel {
   constructor({ worker, close, open }, file) {
     Object.assign(this, { makeWorker: worker, whenClosed: close, openWorld: open })
@@ -68,6 +70,8 @@ export class FilmPanel {
     on(q('.fmTime input'), 'input', () => { this.play(false); this.seek(Number(q('.fmTime input').value)) })
     on(q('.fmFrom'), 'click', () => this.trim(0)); on(q('.fmTo'), 'click', () => this.trim(1))
     on(this.canvas, 'click', e => this.repick(e)); on(q('.fmAlso'), 'click', () => this.also()); on(q('.fmAim'), 'click', () => this.aim(!this.aiming))
+    on(this.canvas, 'pointerdown', e => this.grab(e)); on(this.canvas, 'pointermove', e => this.haul(e)); for (const s of ['pointerup', 'pointercancel']) on(this.canvas, s, () => { this.hand = null })
+    on(q('.fmPlank'), 'click', () => this.plank()); on(q('.fmUndo'), 'click', () => { this.planks = null; this.what() })
     if (!this.host.open) this.host.showModal()
     this.setup(); if (file) this.load(file)
   }
@@ -143,7 +147,7 @@ export class FilmPanel {
     if (job !== this.job) return
     this.ready = true
     if (!got.points) { this.busy(); await this.seek(0); return this.status('I could not tell what to follow. Go to a moment where it stands out and click it.') }
-    this.points = got.points; this.others = got.others ?? []; this.moves = got.moves ?? null; this.busy()
+    this.empty = got.moves ? null : got.empty ?? null; this.points = got.points; this.others = got.others ?? []; this.moves = got.moves ?? null; this.busy()
     try {
       const all = [this.points, ...this.others], seen = [Math.max(...all.map(t => t.findIndex(Boolean))), Math.min(...all.map(t => t.findLastIndex(Boolean)))]
       this.kind = this.bar ? 'arms' : kindOf(all, seen); if (!this.kind && all.length > 1) this.kind = 'meet'
@@ -153,8 +157,30 @@ export class FilmPanel {
     } catch (e) { this.status(e.message) }
     await this.seek(this.range?.[0] ?? 0); this.play(true)
   }
+  // Where in the film a pointer is, in the pixels of the picture that was learned from.
+  spot(e) { const b = this.canvas.getBoundingClientRect(), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k; return { at: this.held([x - .5, y - .5], Math.round(this.at ?? 0), true), near: 13 / k } }
+  // The planks as they are now, those that were moved or added included.
+  planksNow() { const { course } = changeCourse(this.got, this.planks ?? {}); return course.world.surfaces.map((s, k) => ({ k, ends: topOf(course, s), long: s.long })) }
+  grab(e) {
+    this.dragged = false; if (this.got?.v.kind !== 'course' || this.aiming || e.button) return; const { at: [x, y], near } = this.spot(e), now = change(this.got.v, this.got, this.changed ?? {}).course, b = now.begin, q = now.world.surfaces[b.on]
+    if (q && Math.hypot(q.a[0] + b.s * q.t[0] - x, q.a[1] + b.s * q.t[1] - y) < Math.max(near, now.r + 3)) this.hand = { ball: true }
+    else { let best = null; for (const { k, ends: [a, c], long } of this.planksNow()) { if (long > this.W) continue; const u = Math.max(0, Math.min(1, ((x - a[0]) * (c[0] - a[0]) + (y - a[1]) * (c[1] - a[1])) / long ** 2)), d = Math.hypot(a[0] + u * (c[0] - a[0]) - x, a[1] + u * (c[1] - a[1]) - y); if (d < near && (!best || d < best.d)) best = { d, k, a, c, from: [x, y], part: u * long < Math.max(near, .15 * long) ? 'a' : (1 - u) * long < Math.max(near, .15 * long) ? 'b' : null } } if (!best) return; this.hand = best }
+    this.dragged = true; this.canvas.setPointerCapture(e.pointerId); this.play(false); e.preventDefault()
+  }
+  haul(e) {
+    const h = this.hand; if (!h) { if (this.got?.v.kind === 'course' && !this.aiming) { const { at: [x, y], near } = this.spot(e); this.canvas.style.cursor = this.planksNow().some(({ ends: [a, c], long }) => long < this.W && Math.abs((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / long < near && Math.min(a[0], c[0]) - near < x && x < Math.max(a[0], c[0]) + near) ? 'grab' : '' } return }
+    const { at: [x, y] } = this.spot(e)
+    if (h.ball) {
+      const { course } = changeCourse(this.got, this.planks ?? {}), { begin: b, world: w, px } = course, q = w.surfaces[b.on], s = (x - q.a[0]) * q.t[0] + (y - q.a[1]) * q.t[1], n = this.q('[data-key=higher]'); n.value = (b.s - s) * (q.t[1] >= 0 ? 1 : -1) / px * 100; n.oninput()
+    } else {
+      const dx = x - h.from[0], dy = y - h.from[1], go = (p, on) => on ? [p[0] + dx, p[1] + dy] : [...p], to = { a: go(h.a, h.part !== 'b'), b: go(h.c, h.part !== 'a') }; if (Math.hypot(to.b[0] - to.a[0], to.b[1] - to.a[1]) < 12) return
+      const n = this.got.course.model.S.length, moved = { ...this.planks?.moved }, added = [...this.planks?.added ?? []]; if (h.k < n) moved[h.k] = to; else added[h.k - n] = to; this.planks = { moved, added }; this.what()
+    }
+  }
+  // A new one, somewhere in the middle and a little on a slope. It bounces and holds back like the others do on average.
+  plank() { const n = this.planks?.added?.length ?? 0, x = this.W / 2, y = this.H * (.45 + .08 * n), l = this.W * .11; this.planks = { moved: {}, ...this.planks, added: [...this.planks?.added ?? [], { a: [x - l, y - .14 * l], b: [x + l, y + .14 * l] }] }; this.play(false); this.what() }
   async repick(e) {
-    if (!this.ready || !this.count) return
+    if (!this.ready || !this.count || this.dragged) return
     const b = this.canvas.getBoundingClientRect(), i = Math.round(this.at ?? 0), k = Math.min(b.width / this.W, b.height / this.H), x = (e.clientX - b.left - (b.width - k * this.W) / 2) / k, y = (e.clientY - b.top - (b.height - k * this.H) / 2) / k
     if (x < 0 || y < 0 || x >= this.W || y >= this.H) return
     if (this.aiming) return this.reach(this.held([x - .5, y - .5], i, true))
@@ -170,7 +196,7 @@ export class FilmPanel {
   }
   // The question the other way round: click a place, and it works out what would have to change to get there.
   aim(on) {
-    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? v?.kind === 'track' && this.got.track.rail.end !== undefined ? 'Click the opening of the cup' : 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? this.got.track.rail.end === undefined ? 'Make it stop somewhere' : 'Make it fall into a cup' : 'Make it get somewhere'
+    this.aiming = on; const b = this.q('.fmAim'), v = this.got?.v; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? v?.kind === 'track' && this.got.track.rail.end !== undefined ? 'Click the opening of the cup' : 'Click where in the picture' : v?.kind === 'meet' ? 'Make ball 2 stop somewhere' : v?.kind === 'course' ? 'Let it go so that it gets somewhere' : v?.kind === 'swing' ? 'Break the string so that it lands somewhere' : v?.kind === 'track' ? this.got.track.rail.end === undefined ? 'Make it stop somewhere' : 'Make it fall into a cup' : 'Make it get somewhere'
     if (on) { this.play(false); this.q('.fmThen').textContent = '' }
   }
   // A prediction that was kept, a film of the try, or just a film.
@@ -205,10 +231,10 @@ export class FilmPanel {
   async reach(p) {
     const { v } = this.got, spot = fromPicture(v, p), w = this.makeWorker(), job = this.job; this.aim(false); this.target = p; this.q('.fmThen').textContent = 'Trying out ways to get there…'; this.draw()
     try {
-      const way = (await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'aim', film: { v, got: { world: this.got.world, vel: this.got.vel, track: this.got.track }, spot } } }) })).way
+      const way = (await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => data.error ? no(Error(data.error)) : data.learned && ok(data.learned); w.postMessage({ learn: { op: 'aim', film: { v, got: { world: this.got.world, vel: this.got.vel, track: this.got.track, course: this.got.course, planks: this.planks }, spot } } }) })).way
       if (job !== this.job || !this.got) return
-      for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) { n.value = way.changes[n.dataset.key] ?? n.dataset.was; n.oninput(null, true) }
-      this.what(way.works || v.kind !== 'track' ? way.changes : {}); this.target = p; this.q('.fmThen').textContent = sayReach(v, way)
+      for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) { n.value = n.dataset.key in way.changes ? way.changes[n.dataset.key] * (n.dataset.key === 'higher' ? 100 : 1) : n.dataset.was; n.oninput(null, true) }
+      this.what(way.works || v.kind !== 'track' && v.kind !== 'course' ? way.changes : {}); this.target = p; this.q('.fmThen').textContent = sayReach(v, way)
       if (v.kind === 'track' && way.works) { this.target = way.down ? placeOff(this.got.track.rail, [way.goal, way.down]) : placeOn(this.got.track.rail, way.goal); this.asked = { track: this.got.track, answer: way.answer, goal: way.goal, down: way.down, W: this.W, H: this.H }; this.q('.fmTry').hidden = false }
       await this.seek(v.frames[0]); this.play(true)
     } catch (e) { if (job === this.job) this.q('.fmThen').textContent = e.message } finally { w.terminate() }
@@ -228,23 +254,23 @@ export class FilmPanel {
   }
   // ---------- learning ----------
   reset() { this.points = this.range = this.motion = this.moves = this.kind = this.judged = null; this.others = []; this.adding = this.bar = this.chosen = this.trimmed = false; this.kept = null; this.ready = false; this.count = 0; this.shape = null; for (const s of ['.fmThing', '.fmPlay']) this.q(s).hidden = true; this.q('.fmSize').value = ''; this.clearLearned(); this.status() }
-  clearLearned() { this.got = this.paths = this.target = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast', '.fmTry', '.fmJudge']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
+  clearLearned() { this.got = this.paths = this.target = this.planks = this.hand = null; this.aiming = false; for (const s of ['.fmFound', '.fmIf', '.fmLast', '.fmTry', '.fmJudge']) this.q(s).hidden = true; this.q('.fmSpan').style.display = 'none' }
   setup() {
     this.shape ??= 'Ball'; this.clearLearned()
     for (const b of this.host.querySelectorAll('[data-shape]')) b.setAttribute('aria-pressed', String(b.dataset.shape === this.shape))
-    const on = this.q('.fmOn').value, two = this.others?.length > 0, arms = on === 'arms', falls = on === 'air' || on === 'swing' || on === 'track' || arms, size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
+    const on = this.q('.fmOn').value, two = this.others?.length > 0, arms = on === 'arms', falls = on === 'air' || on === 'swing' || on === 'track' || on === 'course' || arms, size = this.q('.fmSize'), slow = this.q('.fmSlow').value, wide = Number(size.value) > 0; size.placeholder = falls ? 'Not needed' : 'Needed'
     for (const o of this.q('.fmOn').options) o.hidden = o.disabled = two ? !['swing', 'meet'].includes(o.value) : o.value === 'meet'
-    this.q('.fmChoice').hidden = two || arms || on === 'swing' || on === 'track'; this.q('.fmAlso').hidden = arms; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
+    this.q('.fmChoice').hidden = two || arms || on === 'swing' || on === 'track' || on === 'course'; this.q('.fmAlso').hidden = arms; this.q('.fmWide').textContent = arms ? 'Its length (cm)' : 'Width (cm)'; this.q('.fmAlso').textContent = two ? 'Follow only one thing' : this.adding ? 'Click it in the picture' : 'Follow a second thing too'; this.q('.fmAlso').setAttribute('aria-pressed', String(!!this.adding))
     const lacks = !wide && (!falls || !slow), what = on === 'spring' ? 'On a spring' : on === 'meet' ? 'On a table' : 'On a surface'
     this.q('.fmHint').textContent = !falls && !wide ? `${what}, only you can say how big ${two ? 'the first thing' : 'it'} is.` : !falls && !slow ? `${what}, only you can say how slowed down the film is.` : lacks ? arms ? 'Give its length or the slow motion. From one I can work out the other.' : 'Give the width or the slow motion. From one I can work out the other.' : ''
     this.q('.fmGo').disabled = !this.points || lacks || !falls && !slow; this.draw()
   }
   async learn() {
     const go = this.q('.fmGo'), test = this.q('.fmTest').checked, w = this.makeWorker(), job = ++this.job; go.disabled = true; this.status('Working it out…')
-    const { cut } = halves([this.points, ...this.others ?? []], this.range, this.chosen ? this.q('.fmOn').value : null), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others }
+    const { cut } = halves([this.points, ...this.others ?? []], this.range, this.chosen ? this.q('.fmOn').value : null), options = { shape: this.shape, on: this.q('.fmOn').value, auto: !this.chosen, size: Number(this.q('.fmSize').value) / 100 || null, slow: Number(this.q('.fmSlow').value) || null, test, cut, trimmed: !!this.trimmed, bottom: this.H, others: this.others, scene: this.empty && { empty: this.empty, W: this.W, H: this.H } }
     try {
       // For the test, follow it once more in a film that ends in the middle. Otherwise what comes later would help.
-      if (test) { options.prefix = await this.firstHalf(cut, job); if (job !== this.job) return; this.status('Working it out…') }
+      if (test && cut !== null) { [options.prefix, options.early] = await this.firstHalf(cut, job); if (job !== this.job) return; this.status('Working it out…') }
       const got = await new Promise((ok, no) => { w.onerror = () => no(Error('Something went wrong while working it out.')); w.onmessage = ({ data }) => { if (data.filmPart) return this.status(`Working it out… ${Math.round(100 * data.filmPart)}%`); if (data.error) no(Error(data.error)); else if (data.learned) ok(data.learned) }; w.postMessage({ learn: { op: 'film', film: { points: this.points, fps: this.fps, range: this.range, options } } }) })
       if (job !== this.job) return
       this.got = got; this.status(); this.results()
@@ -253,13 +279,15 @@ export class FilmPanel {
   // The tracks of the first half, from a tracker that sees nothing else. Which thing is meant is the only thing it is told.
   async firstHalf(cut, job) {
     const all = [this.points, ...this.others ?? []], at = pointAt(all, this.range[0], cut)?.map(({ i, x, y }) => { const [p, q] = this.held([x, y], i); return { i, x: p, y: q } })
-    if (!at) return [[]]
+    if (!at) return [[[]], null]
     const got = await watch(async i => { if (job !== this.job) throw Error('stopped'); return this.frame(i) }, cut + 1, this.W, this.H, { sharp: this.sharp(), at: all.length > 1 ? at : at[0], bar: this.bar, tell: p => this.status(`Following the first half on its own… ${Math.round(100 * p)}%`) }).catch(e => { if (e.message === 'stopped') throw e; return {} })
-    return [got.points ?? [], ...got.others ?? []]
+    return [[got.points ?? [], ...got.others ?? []], got.empty && !got.moves ? { empty: got.empty, W: this.W, H: this.H } : null]
   }
   // Where everything is in each picture of the film, from the first one it was learned from. In pixels.
   inPictures(world) {
     const { v } = this.got, first = v.frames[0], times = []; for (let i = first + 1; i < this.count; i++) times.push(this.worldTime(i))
+    // On a course it may take longer than in the film before it has come to rest.
+    if (v.kind === 'course' && world !== this.got) for (let i = 1, t = times.at(-1) ?? 0; i < 5 * v.rate; i++) times.push(t + i / v.rate)
     return { first, paths: predictAll(v, world, times).map((path, n) => path.map((p, k) => { const q = toPicture(v, p, times[k], n); return v.kind === 'arms' ? [...q, ...toPicture(v, [p[3], p[4]])] : q })) }
   }
   results() {
@@ -289,6 +317,10 @@ export class FilmPanel {
       slide('cut', two ? 'The first string broke after' : 'The string broke after', 0, Number(v.times.at(-1).toFixed(2)), .01, Number(v.times.at(-1).toFixed(2)), ' s')
     } else if (v.kind === 'arms') { slide('turn1', 'The first arm started further round', -90, 90, 1, 0, '°'); slide('turn2', 'The last arm started further round', -90, 90, 1, 0, '°'); slide('length', 'The last arm were longer', .4, 1.6, .05, 1, '×'); slide('heavy', 'The last arm were heavier', .1, 5, .1, 1, '×')
     } else if (v.kind === 'track') { const up = this.got.track, most = (up.rail.at[up.rail.first] - up.from[0]) / up.px * 100; slide('higher', 'It were let go higher up', -Math.floor(.9 * most), Math.ceil(.6 * most), .5, 0, ' cm'); slide('table', 'The table held it back more', .3, 4, .1, 1, '×')
+    } else if (v.kind === 'course') {
+      const { world: w, begin: b } = changeCourse(this.got).course, { course } = this.got, q = b.on === undefined ? null : w.surfaces[b.on]
+      if (q) { const down = q.t[1] >= 0, up = (down ? b.s : q.long - b.s) / course.px * 100, low = (down ? q.long - b.s : b.s) / course.px * 100; slide('higher', 'It were let go higher up', -Math.floor(low), Math.ceil(Math.max(1, up)), .5, 0, ' cm') }
+      slide('bounce', 'It bounced better', .3, 1.8, .05, 1, '×'); slide('drag', 'Everything held it back more', .2, 5, .1, 1, '×')
     } else if (v.kind === 'spring') { slide('heavy', 'It were heavier', .2, 5, .1, 1, '×'); slide('stiff', 'The spring were stiffer', .2, 5, .1, 1, '×') }
     else if (v.kind === 'meet') { slide('heavy', 'Ball 1 were heavier', .1, 10, .1, 1, '×'); slide('speed', 'Ball 1 were faster', .05, 3, .01, 1, '×'); slide('bounce', 'They bounced off more', 0, 1, .02, Number(thing.bounce.toFixed(2)), '') }
     else if (v.straight) {
@@ -303,12 +335,12 @@ export class FilmPanel {
     const box = this.q('.fmKnobs'); box.innerHTML = list.join('')
     const say = n => { const o = n.closest('label').querySelector('output'), x = Number(n.value); if (o) o.textContent = (n.dataset.unit === '°' && x > 0 ? '+' : '') + n.value + n.dataset.unit }
     for (const n of box.querySelectorAll('[data-key]')) { n.dataset.was = n.value; say(n); n.oninput = (e, quiet) => { say(n); if (!quiet) this.what() } }
-    this.q('.fmAim').hidden = !canAim(v); this.target = null; this.aim(false)
+    this.q('.fmAim').hidden = !canAim(v); this.target = null; this.planks = null; for (const s of ['.fmDrag', '.fmPlank']) this.q(s).hidden = v.kind !== 'course'; this.q('.fmUndo').hidden = true; this.aim(false)
     this.q('.fmThen').textContent = ''
   }
   what(exact = null) {
     this.target = null; this.asked = null; this.q('.fmTry').hidden = true; const c = { ...exact }; if (!exact) for (const n of this.q('.fmKnobs').querySelectorAll('[data-key]')) if (n.value !== n.dataset.was) c[n.dataset.key] = Number(n.value) / (n.dataset.key === 'higher' ? 100 : 1)
-    const { v } = this.got; this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
+    const { v } = this.got; if (v.kind === 'course' && this.planks) Object.assign(c, this.planks); this.changed = c; this.paths.next = Object.keys(c).length ? this.inPictures(change(v, this.got, c)) : null
     const out = this.paths.next?.paths.some(a => a.filter(([x, y]) => x < 0 || y < 0 || x > this.W || y > this.H).length > .15 * a.length)
     this.q('.fmThen').textContent = this.paths.next ? `The blue one${v.count > 1 ? 's are' : ' is'} what would happen.${out ? ' Part of it is outside the picture.' : ''}` : ''
     if (v.kind === 'track' && this.paths.next) {
@@ -316,6 +348,7 @@ export class FilmPanel {
       const say = (t, e) => e.left && down ? `is ${cm(getsTo(t.rail, t.m, t.from[0], down) - t.rail.end)} cm from the edge when it is down` : `stops ${cm(e.s - foot)} cm from the foot of the ramp`
       this.q('.fmThen').textContent = `The blue one is what would happen: it ${say(track, b)} instead of ${!!a.left === !!b.left ? cm(a.left && down ? getsTo(was.rail, was.m, was.from[0], down) - was.rail.end : a.s - foot) + ' cm' : 'what the film shows'}.`
     }
+    if (v.kind === 'course') { this.q('.fmUndo').hidden = !this.planks; if (this.paths.next) this.q('.fmThen').textContent = 'The blue one is what would happen. ' + sayStory(this.got, change(v, this.got, c), [this.W, this.H]) }
     if (exact) return
     if (!this.playing) this.draw(); else if (this.at < v.frames[0]) this.seek(v.frames[0])
   }
@@ -332,7 +365,7 @@ export class FilmPanel {
     if (this.paths) {
       const { v } = this.got, t = this.worldTime(i), r = n => v.r?.[n] ?? v.size / 2 * v.px, where = ({ first }) => i - first - 1
       // Things that go back and forth would soon cover the picture with their own path. Show the last moment of it.
-      const tail = v.kind && v.kind !== 'meet' ? Math.round((v.kind === 'arms' ? .5 : .6) / (v.swings || 1) * v.rate) : Infinity, last = (a, to) => a.slice(Math.max(0, tail < a.length ? to - tail : 0), Math.max(0, tail < a.length ? to + 1 : a.length))
+      const tail = v.kind && v.kind !== 'meet' && v.kind !== 'course' ? Math.round((v.kind === 'arms' ? .5 : .6) / (v.swings || 1) * v.rate) : Infinity, last = (a, to) => a.slice(Math.max(0, tail < a.length ? to - tail : 0), Math.max(0, tail < a.length ? to + 1 : a.length))
       // Between two pictures, in between.
       const now = (a, k) => { const u = Math.max(0, Math.min(a.length - 1, k)), p = a[Math.floor(u)], q = a[Math.ceil(u)]; return p.map((x, j) => x + (q[j] - x) * (u % 1)) }
       if (v.kind === 'arms') this.arms(i, last, now, path, seen[0], tail)
@@ -340,6 +373,8 @@ export class FilmPanel {
         // What it hangs on, until it breaks.
         const tie = (n, to, color) => { const l = v.world.systems?.links?.[n]; if (!v.kind || !l || this.changed?.cut !== undefined && !n && t > this.changed.cut) return; const [x, y] = held(toPicture(v, v.world.items.find(o => o.id === l.a).pos, 0, n)), [p, q] = held(to); pen.beginPath(); pen.moveTo(x * K, y * K); pen.lineTo(p * K, q * K); pen.lineWidth = 1.6 * K; pen.strokeStyle = color; pen.stroke() }
         const N = this.paths.next, F = this.paths.found
+        // What it rolls on and knocks against, as it was seen and as it would be.
+        if (v.kind === 'course') { const was = topOfAll(this.got.course), now = this.planks ? this.planksNow().map(p => p.ends) : []; was.forEach((ends, k) => path(ends, this.planks?.moved?.[k] ? '#8b8f98' : COLOR.found, 2)); now.forEach((ends, k) => { if (k < was.length && !this.planks.moved?.[k]) return; path(ends, COLOR.next, 4) }); for (const { ends, long } of this.planksNow()) if (long < this.W) for (const p of ends) disc(p, 2.4, COLOR.next, true) }
         N?.paths.forEach((a, n) => { path(last(a, Math.floor(where(N))), COLOR.next, 2.2); if (where(N) >= -1) { const p = now(a, where(N)); tie(n, p, COLOR.next); disc(p, r(n), COLOR.next, true) } })
         F.paths.forEach((a, n) => {
           const k = Math.floor(where(F)); if (tail < a.length) { if (i > this.split) path(last(a, k), COLOR.found, 2, [5, 6]) } else path(a.slice(Math.max(0, this.split - F.first - 1)), COLOR.found, 2, [5, 6])

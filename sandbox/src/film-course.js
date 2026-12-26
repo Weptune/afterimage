@@ -142,15 +142,39 @@ export function learnFilmCourse(points, fps, range, { tell, size = null, slow = 
   if (model.S.some(o => !o.looked)) notes.push('Where some of the planks end cannot be seen, so I take them to go on a little.')
   const world = sceneOf(course); return { v: { kind: 'course', count: 1, frames, times: frames.map(i => (i - start) / rate), paths: [path], path, px, rate, slow: rate / fps, size: wide, r: [r], view, world, notes, clip: { bodies: [0] }, learned: frames.length, straight: false, hits: [], touch: null }, world, vel: [0, 0, 0], cause: null, says, off: got.off / px, noise: 1 / px, others: [], runs: 0, course }
 }
-export function nameOf(course, k) { const o = course.model.S[k], level = Math.abs(o.t[1]) < .035, low = Math.max(...course.model.S.map(q => q.m[1])); return level && o.m[1] > low - 6 ? 'the floor' : level ? 'the table' : `the ${NAMES[k] ?? k + 1 + 'th'} plank` }
+// What to call them: in the order in which the ball gets to them.
+export function nameOf(course, k) {
+  const S = course.model.S, n = S.length; if (k >= n) return course.added > 1 ? `new plank ${k - n + 1}` : 'the new plank'
+  const flat = o => Math.abs(o.t[1]) < .035, table = S.reduce((b, o, i) => flat(o) && (b < 0 || o.m[1] > S[b].m[1]) ? i : b, -1); if (k === table) return 'the table'
+  const w = worldOf(course), seen = [course.model.start.on, ...run(w, begin(course.model, course.z, w), [2000]).events.map(e => e.on)], order = [...new Set([...seen, ...S.keys()])].filter(i => i !== null && i !== undefined && i !== table)
+  return order.length === 1 ? 'the plank' : `the ${NAMES[order.indexOf(k)] ?? order.indexOf(k) + 1 + 'th'} plank`
+}
+// What happens, in order: which ones it touches, and where it ends up. `edge` is how far the picture goes.
+export function storyOf({ course }, [W, H]) {
+  const w = course.world ?? worldOf(course), b = course.begin ?? begin(course.model, course.z, w), { rate } = course, got = run(w, b, Array.from({ length: 1200 }, (_, i) => i * rate / 60)), out = got.at.findIndex(p => p[0] < 0 || p[0] > W || p[1] > H), until = out < 0 ? Infinity : out * rate / 60
+  const touched = []; if (b.on !== undefined) touched.push(b.on); for (const e of got.events) if (e.t < until && e.kind === 'hit' && touched.at(-1) !== e.on) touched.push(e.on)
+  return { touched, out: out >= 0 ? got.at[out][1] > H ? 'below' : got.at[out][0] < 0 ? 'left' : 'right' : null, still: got.end.still && out < 0, at: got.end.p, on: got.end.on }
+}
+export function sayStory(was, now, size) {
+  const list = k => k.length < 2 ? k.join('') : k.slice(0, -1).join(', ') + ' and then ' + k.at(-1), a = storyOf(was, size), b = storyOf(now, size), name = k => nameOf(now.course, k), missed = [...new Set(a.touched)].filter(k => !b.touched.includes(k)), px = now.course.px, cm = (b.at[0] - a.at[0]) / px * 100, far = Math.abs(cm)
+  const says = [b.touched.length > 1 ? `It would go over ${list(b.touched.map(name))}.` : 'It would touch nothing else.']; if (missed.length) says.push(`It would miss ${list(missed.map(name)).replace(' and then ', ' and ')}.`)
+  says.push(b.still ? a.still ? far < .3 ? 'It would come to rest in the same place.' : `It would come to rest ${far.toFixed(far < 10 ? 1 : 0)} cm further to the ${cm > 0 ? 'right' : 'left'}.` : 'It would come to rest in the picture.' : b.out === 'below' ? 'It would fall out of the picture.' : `It would leave the picture on the ${b.out ?? 'side'}.`)
+  return says.join(' ')
+}
 // The places over time, in the world of the editor.
 export function runCourse({ course }, times) { const w = course.world ?? worldOf(course), { px, view, rate } = course, p = run(w, course.begin ?? begin(course.model, course.z, w), times.map(t => t * rate)).at; return [p.map(([x, y]) => [(x - view.x) / px, view.high - (y - view.y) / px, 0])] }
-// What if: let go higher up, planks that were moved (in pixels, with a turn), a ball that bounces more, surfaces that hold back more, another planet.
-export function changeCourse(learned, { higher = 0, at = null, bounce = 1, drag = 1, gravity = G, moved = {}, inside } = {}) {
-  const c = { ...learned.course }, w = worldOf(c), s0 = begin(c.model, c.z, w), f = gravity / G; w.g = w.g.map(v => v * f); if (inside) w.turn = { solid: .4, hollow: .667 }[inside] ?? inside
-  w.surfaces.forEach((s, k) => { s.e = Math.min(.97, s.e * bounce); s.drag *= drag; const m = moved[k]; if (m) { const { dx = 0, dy = 0, turn = 0, about } = m, o = about ?? [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2], spin = p => { const x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * Math.cos(turn) - y * Math.sin(turn) + dx, o[1] + x * Math.sin(turn) + y * Math.cos(turn) + dy] }, q = surface(spin(s.a), spin(s.b), [s.n[0] * Math.cos(turn) - s.n[1] * Math.sin(turn), s.n[0] * Math.sin(turn) + s.n[1] * Math.cos(turn)]); Object.assign(s, { a: q.a, b: q.b, t: q.t, n: q.n, long: q.long }); if (turn || dx || dy) { for (const o of w.surfaces) { if (o.next === k) o.next = null; if (o.prev === k) o.prev = null } s.next = s.prev = null } } })
-  const b = s0.on !== undefined ? { on: s0.on, s: at ?? s0.s - higher * c.px * (w.surfaces[s0.on].t[1] * Math.cos(0) >= 0 ? 1 : -1), v: higher || at !== null ? 0 : s0.v } : s0; if (b.on !== undefined) b.s = Math.max(0, Math.min(w.surfaces[b.on].long, b.s))
-  const course = { ...c, world: w, begin: b }; return { world: { ...sceneOf(course), gravity }, course, vel: [0, 0, 0] }
+// The line along the top of a plank, from end to end, in pixels, and back to the line the middle of the ball follows.
+export const topOf = (course, s) => [add(s.a, s.n, -course.r), add(s.b, s.n, -course.r)]
+const under = ({ a, b }, r, more) => { const s = surface(a, b, [0, -1]); return surface(add(a, s.n, r), add(b, s.n, r), s.n, more) }
+// What if: let go higher up (metres along the plank), a plank somewhere else (`moved`: for each number the two ends of its top, in pixels), new
+// planks (`added`), a ball that bounces better, surfaces that hold it back more, another planet.
+export function changeCourse(learned, { higher = 0, at = null, bounce = 1, drag = 1, gravity = G, moved = {}, added = [], inside } = {}) {
+  const c = { ...learned.course }, w = worldOf(c), s0 = begin(c.model, c.z, w), f = gravity / G, mean = k => w.surfaces.reduce((s, q) => s + q[k], 0) / w.surfaces.length, usual = { e: mean('e'), drag: mean('drag') }; w.g = w.g.map(v => v * f); if (inside) w.turn = { solid: .4, hollow: .667 }[inside] ?? inside
+  for (const [k, to] of Object.entries(moved)) { const s = w.surfaces[k]; if (!s || !to) continue; const q = under(to, c.r); Object.assign(s, { a: q.a, b: q.b, t: q.t, n: q.n, long: q.long, next: null, prev: null }); for (const o of w.surfaces) { if (o.next === Number(k)) o.next = null; if (o.prev === Number(k)) o.prev = null } }
+  for (const to of added) w.surfaces.push(under(to, c.r, { ...usual, lo: 0, hi: 0, next: null, prev: null }))
+  for (const s of w.surfaces) { s.e = Math.min(.97, s.e * bounce); s.drag *= drag }
+  const b = s0.on !== undefined ? { on: s0.on, s: at ?? s0.s - higher * c.px * (w.surfaces[s0.on].t[1] >= 0 ? 1 : -1), v: higher || at !== null ? 0 : s0.v } : s0; if (b.on !== undefined) b.s = Math.max(0, Math.min(w.surfaces[b.on].long, b.s))
+  const course = { ...c, world: w, begin: b, added: added.length }; return { world: { ...sceneOf(course), gravity }, course, vel: [0, 0, 0] }
 }
 function sceneOf(course) {
   const { view, px, size, r } = course, w = course.world ?? worldOf(course), b = course.begin ?? begin(course.model, course.z, w), there = ([x, y]) => [(x - view.x) / px, view.high - (y - view.y) / px], p = b.p ?? add(w.surfaces[b.on].a, w.surfaces[b.on].t, b.s), items = [make('Ball', [...there(p), 0], { name: 'Ball', size: [size, size, size], mass: Number(Math.max(.002, 500 * size ** 3).toPrecision(2)), bounce: .5, friction: .8, drag: 0, color: '#ff783d', vel: b.v && b.p ? [b.v[0] * course.rate / px, -b.v[1] * course.rate / px, 0] : [0, 0, 0] })]
@@ -159,8 +183,8 @@ function sceneOf(course) {
 }
 // Where to let it go on the first plank so that it stops at, or passes, a place in the picture. Looks at every start, because on a course a little higher can
 // mean somewhere else altogether. `room` is how near counts, in pixels.
-export function letGoOnCourse(course, goal, { room = Math.max(4, .5 * course.r) } = {}) {
-  const w = worldOf(course), first = begin(course.model, course.z, w); if (first.on === undefined) return null; const q = w.surfaces[first.on], long = 14 * course.rate, times = Array.from({ length: 900 }, (_, i) => long * (i + 1) / 900 * ((i + 1) / 900)), ways = course.ways.map(z => { const w = worldOf(course, z); return { w, s: s => { const p = add(q.a, q.t, s), o = w.surfaces[first.on]; return dot(sub(p, o.a), o.t) } } })
+export function letGoOnCourse(course, goal, planks = {}, { room = Math.max(4, .5 * course.r) } = {}) {
+  const worldOf = (c, z = c.z) => changeCourse({ course: { ...c, z } }, planks).course.world, w = worldOf(course), first = begin(course.model, course.z, w); if (first.on === undefined) return null; const q = w.surfaces[first.on], long = 14 * course.rate, times = Array.from({ length: 900 }, (_, i) => long * (i + 1) / 900 * ((i + 1) / 900)), ways = course.ways.map(z => { const w = worldOf(course, z); return { w, s: s => { const p = add(q.a, q.t, s), o = w.surfaces[first.on]; return dot(sub(p, o.a), o.t) } } })
   const rate = (w, s) => { const got = run(w, { on: first.on, s, v: 0 }, times), e = got.end; let off = e.still ? Math.hypot(e.p[0] - goal[0], e.p[1] - goal[1]) : Infinity, how = 'stops'; if (off > room) got.at.forEach((p, i) => { if (!i) return; const a = got.at[i - 1], d = sub(p, a), l = dot(d, d), u = l ? Math.max(0, Math.min(1, dot(sub(goal, a), d) / l)) : 0, m = add(a, d, u), h = Math.hypot(m[0] - goal[0], m[1] - goal[1]); if (h < off) { off = h; how = 'passes' } }); return { off, how } }
   const list = []; for (let i = 0; i <= 240; i++) { const s = q.long * i / 240; list.push({ s, ...rate(w, s) }) } let best = null
   for (const c of [...list].sort((a, b) => a.off - b.off).slice(0, 8)) { let now = c, step = q.long / 240; while (step > .02) { const up = [now.s - step, now.s + step].filter(s => s >= 0 && s <= q.long).map(s => ({ s, ...rate(w, s) })).sort((a, b) => a.off - b.off)[0]; if (up && up.off < now.off - 1e-6) now = up; else step /= 2.5 }

@@ -219,7 +219,7 @@ export function learnFilm(points, fps, range, { test = true, others = [], prefix
   // A track may end in a fall, and what comes after it hits the floor does not count. Where the table ends can be seen in the picture, so the test may know it.
   if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') { const e = trackEnds(points, range); if (e) { range = [range[0], e.last]; cut ??= e.cut; options = { ...options, edge: e.edge } } }
   const course = options.on === 'course' || !options.on && !others.length && kindOf(tracks, range) === 'course'; if (course) { cut ??= halfCourse(points, range); test &&= cut !== null }
-  const check = test ? tryHalf(tracks, fps, range, { ...options, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
+  const check = test ? tryHalf(tracks, fps, range, { ...options, scene: options.early ?? options.scene, prefix, cut, trimmed, auto, tell: p => tell?.({ part: .4 * p.part }) }) : null, more = { ...options, tell: p => tell?.({ part: check ? .4 + .6 * p.part : p.part }) }
   if (options.on === 'arms') return { ...learnFilmArms(points, fps, range, more), test: check }
   if (options.on === 'track' || !options.on && !others.length && kindOf(tracks, range) === 'track') return { ...learnFilmTrack(points, fps, range, more), test: check }
   if (course) return { ...learnFilmCourse(points, fps, range, more), test: check }
